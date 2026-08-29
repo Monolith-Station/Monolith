@@ -8,6 +8,7 @@ namespace Content.Shared.Shuttles.Components
         State,
         Thrusting,
         BurnPitch, // Mono
+        PlanetTransit,
     }
 
     [Serializable, NetSerializable]

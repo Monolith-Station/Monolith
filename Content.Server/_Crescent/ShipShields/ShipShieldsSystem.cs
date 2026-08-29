@@ -105,6 +105,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
                     emitter.Shielded = parent.Value;
                     emitter.StrainWarning = false; // Mono
                     PlayShieldSound(parent.Value, emitter.PowerUpSound);
+                    emitter.CrashRespooling = false;
                 }
             }
             else if ((emitter.Recharging || emitter.OverloadAccumulator > 0) && emitter.Shield is not null || HasComp<ShipShieldDisabledGridComponent>(Transform(uid).GridUid))
