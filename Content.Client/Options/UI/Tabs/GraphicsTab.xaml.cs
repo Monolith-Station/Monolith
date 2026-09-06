@@ -63,6 +63,10 @@ public sealed partial class GraphicsTab : Control
         Control.AddOptionCheckBox(CCVars.ViewportScaleRender, ViewportLowResCheckBox, invert: true);
         Control.AddOptionCheckBox(CCVars.ParallaxLowQuality, ParallaxLowQualityCheckBox);
         Control.AddOptionCheckBox(ExplosionCVars.ClassicGraphics, ClassicExplosionsCheckBox); // Mono
+        Control.AddOptionSlider(Content.Shared._Mono.CCVar.MonoCVars.RadarTerrainBatchSize,
+            RadarTerrainBatchSlider, 16, 2048);
+        Control.AddOptionSlider(Content.Shared._Mono.CCVar.MonoCVars.RadarTerrainWorkers,
+            RadarTerrainWorkersSlider, 1, 16);
         Control.AddOptionCheckBox(CCVars.HudFpsCounterVisible, FpsCounterCheckBox);
 
         Control.AddOptionCheckBox(FHCCVars.RenderStarSystem, RenderStarSystemCheckBox); // Far Horizons

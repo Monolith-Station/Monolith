@@ -304,6 +304,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _radarModeButtons.AddChild(_radarRotationButton);
         _radarModeButtons.AddChild(_radarAnchorButton);
         _radarModeButtons.AddChild(_radarResetButton);
+        var terrainButton = CreateRadarModeButton(RadarModeButtonIcon.Azimuth);
+        terrainButton.ToolTip = Loc.GetString("shuttle-console-terrain");
+        terrainButton.ToggleMode = true;
+        terrainButton.Pressed = ShowTerrain;
+        terrainButton.OnToggled += args => ShowTerrain = args.Pressed;
+        _radarModeButtons.AddChild(terrainButton);
 
         parent.AddChild(_radarModeButtons);
         LayoutContainer.SetAnchorAndMarginPreset(_radarModeButtons, LayoutContainer.LayoutPreset.BottomLeft, margin: 10);
@@ -685,6 +691,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         var worldToView = worldToShuttle * shuttleToView;
 
         DrawStarSystem(handle, worldToShuttle, shuttleToView, xform.MapUid); // Far Horizons
+        DrawTerrain(handle, worldToView, mapPos.Position, xform.MapUid);
 
         // Mono planet map terrain, including structures built on the planet grid, hopefully under everything else
         var radarViewBox = PlanetTerrainSystem.GetViewBox(worldToView, PixelSize);
@@ -695,7 +702,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         }
 
         _grids.Clear();
-        _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(xform.MapID, new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector), ref _grids, approx: true, includeMap: false);
+        var radarBounds = new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector);
+        var radarMaps = EntManager.AllEntityQueryEnumerator<MapComponent>();
+        while (radarMaps.MoveNext(out var mapUid, out var map))
+        {
+            if (_detection.SharesRadarSpace(xform.MapUid, mapUid))
+                _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(map.MapId, radarBounds, ref _grids, approx: true, includeMap: false);
+        }
 
         // Draw our grid's fill.
         var ourGridId = xform.GridUid;
@@ -842,12 +855,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     private void DrawGrids(DrawingHandleScreen handle, Matrix3x2 worldToView, MapCoordinates mapPos) // Mono
     {
         var xformQuery = EntManager.GetEntityQuery<TransformComponent>();
-        foreach (var (grid, gridBody, iff, curGridToWorld, curGridToView, labelColor, detail, label) in _contacts)
+        foreach (var (grid, gridBody, iff, curGridToWorld, curGridToView, labelColor, detail, label, altitude, opacity) in _contacts)
         {
             var gUid = grid.Owner;
             if (label)
             {
                 var hideLabel = iff != null && (iff.Flags & IFFFlags.HideLabel) != 0x0;
+
                 // Others default:
                 // Color.FromHex("#FFC000FF")
                 // Hostile default: Color.Firebrick
@@ -933,13 +947,14 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                             CompanyPrototype? prototype = null;
                             if (prototypeManager.TryIndex(companyComp.CompanyName, out prototype) && prototype != null)
                             {
-                                displayColor = prototype.Color;
+                                displayColor = prototype.Color.WithAlpha(prototype.Color.A * opacity);
                             }
                         }
 
                         // Split label text into lines
                         var split = labelText.IndexOf('\n'); // Mono
                         var mainLabel = split == -1 ? labelText : labelText[..split];
+                        mainLabel += altitude > 0.05f ? " ↑" : altitude < -0.05f ? " ↓" : "";
 
                         // Draw main ship label with company color if available
                         if (ShowIFF) // Mono - to make IFF and D. IFF render separately
@@ -957,7 +972,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                             handle.DrawString(Font, (uiPosition + companyLabelOffset) * UIScale, companyLabel, UIScale * 0.7f, displayColor);
 
                             // Draw coordinates
-                            var coordsText = $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0})";
+                            var coordsText = GetStackRadarAltitude(gUid) is { } gridAltitude
+                                ? $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0}, {gridAltitude:0.00})"
+                                : $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0})";
                             var coordOffset = companyLabelOffset + new Vector2(0, handle.GetDimensions(Font, companyLabel, 0.7f).Y);
                             handle.DrawString(Font, (uiPosition + coordOffset) * UIScale, coordsText, 0.7f * UIScale, displayColor);
 
@@ -981,7 +998,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             {
                 DrawGrid(handle, curGridToView, grid, labelColor);
                 RememberOutline(gUid, curGridToWorld, labelColor);
-                DrawDocks(handle, gUid, curGridToView);
+                if (MathF.Abs(altitude) < 0.05f)
+                    DrawDocks(handle, gUid, curGridToView);
             }
         }
         // Frontier Don't skip drawing blips if they're out of range.
