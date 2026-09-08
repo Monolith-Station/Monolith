@@ -10,6 +10,7 @@ namespace Content.Client.Shuttles;
 
 public sealed partial class ThrusterSystem
 {
+
     private const float MaximumSpeed = 4f;
     private static readonly ResPath OverclockedRsi = new("_FarHorizons/Effects/overclocked_thruster.rsi");
     private static readonly RSI.StateId OverclockedState = new("overclocked");
