@@ -912,3 +912,6 @@
 # Part exchangers
 - type: Tag
   id: PartExchanger
+
+- type: Tag
+  id: MAWCScrap
