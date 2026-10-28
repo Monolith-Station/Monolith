@@ -84,6 +84,8 @@
     Steel: 3000
     Plastic: 600
 
+# MAWC
+
 - type: latheRecipe
   parent: SecBreachingHammerMMC
   id: SecBreachingHammerTSF
@@ -105,3 +107,16 @@
     Plastic: 1000
     Glass: 500
     PdvComposite: 1000
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponMawcClawMAWC
+  categories:
+  - Energy
+  - Weapons
+  result: WeaponMawcClaw
+  materials:
+    Steel: 1200
+    Plasteel: 1500
+    Plastic: 300
+    Plasma: 500
