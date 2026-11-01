@@ -240,6 +240,7 @@
     - FactionUniversal
     - MechaEngineering
     - NavalWeaponry
+    - MAWC
 
 - type: entity
   parent: ResearchAndDevelopmentServer
