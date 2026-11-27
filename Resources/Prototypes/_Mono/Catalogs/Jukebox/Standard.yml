@@ -83,3 +83,101 @@
   name: Brothers In Arms - Michael Salvatori and Martin O'Donnell
   path:
     path: /Audio/Lobby/brothers_in_arms.ogg
+
+# Vinyls
+
+- type: jukebox
+  name: Nulb - EMULATOR
+  id: Emulator
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/emulator.ogg
+
+- type: jukebox
+  name: Nulb - Eruption
+  id: Eruption
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/eruption.ogg
+
+- type: jukebox
+  name: Nulb - Everpresence
+  id: Everpresence
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/everpresence.ogg
+
+- type: jukebox
+  name: Nulb - Hakonechloa
+  id: Hakonechloa
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/hakonechloa.ogg
+
+- type: jukebox
+  name: Nulb - Hyperacusis
+  id: Hyperacusis
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/hyperacusis.ogg
+
+- type: jukebox
+  name: Nulb - I'm Down
+  id: ImDown
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/imdown.ogg
+
+- type: jukebox
+  name: Nulb - Recalled
+  id: Recalled
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/recalled.ogg
+
+- type: jukebox
+  name: Nulb - Take Your TIME
+  id: TakeYourTime
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/takeyourtime.ogg
+
+- type: jukebox
+  name: Nulb - Ballsfish
+  id: Ballsfish
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/ballsfish.ogg
+
+- type: jukebox
+  name: Nulb - Chronograph
+  id: Chronograph
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/chronograph.ogg
+
+- type: jukebox
+  name: Nulb - Cruelty Engines
+  id: CrueltyEngines
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/crueltyengines.ogg
+
+- type: jukebox
+  name: Nulb - Due Time
+  id: DueTime
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/duetime.ogg
+
+- type: jukebox
+  name: Nulb - Interloc
+  id: Interloc
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/interloc.ogg
+
+- type: jukebox
+  name: Nulb - RE-Recalled
+  id: ReRecalled
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/rerecalled.ogg
+
+- type: jukebox
+  name: Nulb - SEIGE! # not a typo
+  id: Seige
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/seige.ogg
+
+- type: jukebox
+  name: Nulb - Timeout!
+  id: Timeout
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/timeout.ogg
