@@ -23,5 +23,9 @@
     tags:
     - CaptainSabre
   - type: DisarmMalus
+  - type: ReverseEngineerable # Mono
+    category: MeleeWeapon
+    progressValue: 30
+    originCompany: TSF
   - type: Execution
     doAfterDuration: 30 # Mono: it should take a while to behead someone
