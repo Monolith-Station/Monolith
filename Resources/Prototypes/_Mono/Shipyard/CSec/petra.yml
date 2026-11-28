@@ -33,3 +33,8 @@
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          SecurityGuard: [ 0, 0 ]
+          MdMedic: [ 0, 0 ]
+          CCServiceWorker: [ 0, 0 ]
