@@ -27971,3 +27971,10 @@ Entries:
   id: 2995
   time: '2026-11-28T18:39:45.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4861
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: During Biothreat (PDV), Helios spawns with a Biodome now.
+  id: 2996
+  time: '2026-11-28T19:18:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5142
