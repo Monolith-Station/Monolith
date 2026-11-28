@@ -27951,3 +27951,23 @@ Entries:
   id: 2994
   time: '2026-11-28T16:02:20.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5140
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        Gave the Director of Care a handheld overwatch console that tracks
+        everyone with a Caelestinus medical tracking implant!
+    - type: Tweak
+      message: >-
+        It now takes thousands of points of damage to sever or gib something.
+        Bodies are much more likely to survive glassings now. Body parts become
+        non-functional at the same thresholds still.
+    - type: Tweak
+      message: >-
+        The navy officer's sabre and vizier's shamshir now behead (deal 4000
+        slash to the head of) anyone they execute, but take 30 seconds to do so.
+    - type: Fix
+      message: Fixed references to "CCTC" with the caelestinus overwatch consoles.
+  id: 2995
+  time: '2026-11-28T18:39:45.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4861
