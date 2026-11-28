@@ -119,7 +119,7 @@
     enabled: false
     radius: 3
     energy: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -159,7 +159,7 @@
       head-vox:
       - state: equipped-HEAD-vox
   - type: Sprite
-    sprite: _Goobstation/Clothing/Head/Modsuits/security.rsi
+    sprite: _Mono/Clothing/Head/Modsuits/soldat.rsi # Mono
   - type: SealableClothingVisuals
     spriteLayer: sealed
     clothingVisuals:
@@ -182,7 +182,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -256,7 +256,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -317,7 +317,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -367,7 +367,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -430,7 +430,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -480,7 +480,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
@@ -545,7 +545,7 @@
     enabled: false
     radius: 5
     energy: 3
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: HandheldLight
