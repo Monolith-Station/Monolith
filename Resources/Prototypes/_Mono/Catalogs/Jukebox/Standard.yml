@@ -185,10 +185,10 @@
 # xDyou/Zethine's boombox stuff
 
 - type: jukebox
-  id: micomplex
+  id: milcomplex
   name: Punk Rock Opera - Military Industrial Complex
   path:
-    path: /Audio/_Mono/Jukebox/micomplex.ogg
+    path: /Audio/_Mono/Jukebox/milcomplex.ogg
 
 - type: jukebox
   id: periscope
@@ -203,10 +203,10 @@
     path: /Audio/_Mono/Jukebox/cut_it_loose.ogg
 
 - type: jukebox
-  id: greendaze
+  id: green_daze
   name: Green Daze by Jason Shaw
   path:
-    path: /Audio/_Mono/Jukebox/greendaze.ogg
+    path: /Audio/_Mono/Jukebox/green_daze.ogg
 
 - type: jukebox
   id: soma
