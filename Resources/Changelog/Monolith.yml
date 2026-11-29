@@ -28029,3 +28029,12 @@ Entries:
   id: 3000
   time: '2026-11-29T23:38:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5146
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: Codespeak translator implants no longer appear in surplus crates.
+    - type: Tweak
+      message: Fugitives can purchase codespeak translator implants now.
+  id: 3001
+  time: '2026-11-29T23:41:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5147
