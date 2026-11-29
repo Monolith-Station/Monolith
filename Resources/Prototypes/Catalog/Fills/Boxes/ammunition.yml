@@ -198,10 +198,10 @@
 #mono edit end
 
 - type: entity
-  name: box of 5.56x45mm (practice) magazines
+  name: box of 5.56x45mm (practice) magazines #Mono - Fix spelling error
   parent: BoxMagazine
   id: BoxMagazine556x45mmPractice
-  description: A box full of 5.56x45mm (practice) magazines.
+  description: A box full of 5.56x45mm (practice) magazines. #Mono - Fix spelling error
   components:
   - type: StorageFill
     contents:
