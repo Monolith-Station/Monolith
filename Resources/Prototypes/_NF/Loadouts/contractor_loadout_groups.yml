@@ -843,6 +843,7 @@
   - ContractorHoverbikeFlatpack
   - ContractorEmotionalPetCarrier
   - ContractorCrayonMagic
+  - ContractorBoombox # Mono
 
 - type: loadoutGroup
   id: ContractorFace
