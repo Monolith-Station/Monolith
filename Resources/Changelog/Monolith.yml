@@ -28015,3 +28015,17 @@ Entries:
   id: 2999
   time: '2026-11-29T23:16:08.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5149
+- author: DoubleHypercube
+  changes:
+    - type: Add
+      message: >-
+        Added the Boombox, a portable jukebox & vinyl player. Carry it in your
+        back when boarding, or anchor it down on a table to bring the party
+        anywhere.
+    - type: Add
+      message: >-
+        Nulb's vinyl tracks have been added to the list of selectable jukebox
+        tracks.
+  id: 3000
+  time: '2026-11-29T23:38:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5146
