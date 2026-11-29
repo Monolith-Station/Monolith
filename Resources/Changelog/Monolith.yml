@@ -28002,3 +28002,16 @@ Entries:
   id: 2998
   time: '2026-11-29T11:58:40.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5137
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: Rewrote the description of the CST worker's ID card.
+    - type: Fix
+      message: CST Workers are now considered Caelestinus on the crew manifest.
+    - type: Fix
+      message: >-
+        Vagrants with certain PDAs are no longer considered Caelestinus on the
+        crew manifest.
+  id: 2999
+  time: '2026-11-29T23:16:08.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5149
