@@ -181,3 +181,66 @@
   id: Timeout
   path:
     path: /Audio/_Mono/RadioStation/music/nulb/timeout.ogg
+
+# xDyou/Zethine's boombox stuff
+
+- type: jukebox
+  id: micomplex
+  name: Punk Rock Opera - Military Industrial Complex
+  path:
+    path: /Audio/_Mono/Jukebox/micomplex.ogg
+
+- type: jukebox
+  id: periscope
+  name: PERISCOPE - Jason Shaw Audionautix
+  path:
+    path: /Audio/_Mono/Jukebox/periscope.ogg
+
+- type: jukebox
+  id: cutitloose
+  name: Last Annual - Cut It Loose
+  path:
+    path: /Audio/_Mono/Jukebox/cut_it_loose.ogg
+
+- type: jukebox
+  id: greendaze
+  name: Green Daze by Jason Shaw
+  path:
+    path: /Audio/_Mono/Jukebox/greendaze.ogg
+
+- type: jukebox
+  id: soma
+  name: Karl Casey - Soma
+  path:
+    path: /Audio/_Mono/Jukebox/soma.ogg
+
+- type: jukebox
+  id: more_human_than_human
+  name: Karl Casey - More Human Than Human
+  path:
+    path: /Audio/_Mono/Jukebox/more_human_than_human.ogg
+
+- type: jukebox
+  id: last_stop
+  name: Karl Casey - Last Stop
+  path:
+    path: /Audio/_Mono/Jukebox/last_stop.ogg
+
+- type: jukebox
+  id: katana
+  name: Karl Casey - Katana
+  path:
+    path: /Audio/_Mono/Jukebox/katana.ogg
+
+- type: jukebox
+  id: dust
+  name: Karl Casey - Dust
+  path:
+    path: /Audio/_Mono/Jukebox/dust.ogg
+
+- type: jukebox
+  id: dimension_shifter
+  name: Karl Casey - Dimension Shifter
+  path:
+    path: /Audio/_Mono/Jukebox/dimension_shifter.ogg
+

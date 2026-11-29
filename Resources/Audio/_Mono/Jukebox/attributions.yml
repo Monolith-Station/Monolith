@@ -32,3 +32,23 @@
   license: "CC-BY-NC-SA-4.0"
   copyright: "- Turjan Alyahn"
   source: "https://aylahn.bandcamp.com"
+
+- files: ["greendaze.ogg"]
+  license: "public domain"
+  copyright: "Created by Jason Shaw "
+  source: "https://youtu.be/FQ3xDezCtNY?si=BwU3plvoUIOD9Srp"
+
+- files: ["cutitloose.ogg"]
+  license: " CC-BY 3.0"
+  copyright: "Created by Last Annual"
+  source: "https://www.soundclick.com/music/songinfo_standalone/default.cfm?songID=14616002&redirect_module=track&utm"
+
+- files: ["periscope.ogg"]
+  license: "Public domain"
+  copyright: "Created by Jason Shaw"
+  source: "https://youtu.be/_U127jnETBE?si=cdzZUnvTXHz7e2kZ"
+
+- files: ["micomplex.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Created by Punk Rock Opera"
+  source: "https://www.youtube.com/watch?v=Iwh99WRC3VQ"
