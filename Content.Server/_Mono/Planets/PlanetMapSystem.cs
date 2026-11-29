@@ -78,6 +78,9 @@ public sealed partial class PlanetMapSystem : EntitySystem
                     if (TryComp<MetaDataComponent>(entity, out var meta) && meta.EntityLifeStage == EntityLifeStage.Initialized)
                         EntityManager.RunMapInit(entity, meta);
                 }
+
+                foreach (var transit in loaded.Transits)
+                    _levels.RestoreTransitMap(transit);
             }
             return network;
         }
@@ -85,6 +88,8 @@ public sealed partial class PlanetMapSystem : EntitySystem
         {
             foreach (var map in state.Layers.Values)
                 Del(map);
+            foreach (var transit in saved?.Transits ?? [])
+                Del(transit);
             Del(network);
             throw;
         }

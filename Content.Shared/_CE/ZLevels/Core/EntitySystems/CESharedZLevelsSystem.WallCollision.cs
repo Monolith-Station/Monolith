@@ -20,6 +20,11 @@ namespace Content.Shared._CE.ZLevels.Core.EntitySystems;
 public abstract partial class CESharedZLevelsSystem
 {
     [Dependency] private EntityQuery<FixturesComponent> _wallFixturesQuery = default!;
+    [Dependency] private EntityQuery<CETallWallComponent> _tallWallQuery = default!;
+
+    private const float CrushOverlapTolerance = 0.05f;
+
+    private readonly HashSet<EntityUid> _transitWalls = new();
     private readonly Vector2[] _wallFootprint = new Vector2[PhysicsConstants.MaxPolygonVertices];
     private readonly Vector2[] _hullFootprint = new Vector2[PhysicsConstants.MaxPolygonVertices];
     private readonly Dictionary<EntityUid, (EntityUid Map, Box2Rotated Bounds)> _previousGridPosition = new();
@@ -35,13 +40,17 @@ public abstract partial class CESharedZLevelsSystem
         if (!_gridQuery.TryComp(gridUid, out var gridComp))
             return;
 
-        if (Transform(gridUid).MapUid is not { } map
-            || map == gridUid
-            || !_zMapQuery.HasComp(map)
-            || !_gridQuery.HasComp(map))
+        if (Transform(gridUid).MapUid is not { } map || map == gridUid)
+            return;
+
+        if (TryComp<CEZTransitMapComponent>(map, out var transit))
         {
+            AddTransitWallContacts((gridUid, gridComp), transit, contacts);
             return;
         }
+
+        if (!_zMapQuery.HasComp(map) || !_gridQuery.HasComp(map))
+            return;
 
         var gridMatrix = _transform.GetWorldMatrix(gridUid);
         var toMap = gridMatrix * _transform.GetInvWorldMatrix(map);
@@ -81,6 +90,30 @@ public abstract partial class CESharedZLevelsSystem
 
     private void CacheWalls(EntityUid map, Box2Rotated bounds, HashSet<EntityUid> walls)
         => _lookup.GetLocalEntitiesIntersecting(map, bounds, walls, LookupFlags.Static | LookupFlags.Approximate);
+
+    /// <summary>
+    /// Tall walls on the level below a transit gap, mirrored up to the ship while it's within a level of them.
+    /// </summary>
+    private void AddTransitWallContacts(Entity<MapGridComponent> grid, CEZTransitMapComponent transit, List<CEWallContact> contacts)
+    {
+        if (transit.LowerMap is not { } lower || !_gridQuery.HasComp(lower))
+            return;
+
+        if (GetTransitProgress(transit) * GetTransitSpan(transit) > 1f)
+            return;
+
+        var gridMatrix = _transform.GetWorldMatrix(grid);
+        var bounds = gridMatrix.TransformBox(grid.Comp.LocalAABB);
+        var cacheBounds = bounds.Enlarged(grid.Comp.TileSize);
+
+        _transitWalls.Clear();
+        CacheWalls(lower, new Box2Rotated(bounds), _transitWalls);
+        foreach (var wall in _transitWalls)
+        {
+            if (_tallWallQuery.HasComp(wall) && Transform(wall).Anchored)
+                AddWallContacts(grid, wall, gridMatrix, bounds, cacheBounds, contacts);
+        }
+    }
 
     private bool AddWallContacts(Entity<MapGridComponent> grid, EntityUid wall, Matrix3x2 gridMatrix,
         Box2 bounds, Box2 cacheBounds, List<CEWallContact> contacts)
@@ -144,7 +177,8 @@ public abstract partial class CESharedZLevelsSystem
         foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, bounds))
         {
             var count = WriteTileFootprint(tile, grid.Comp.TileSize, matrix, _hullFootprint);
-            if (TryGetWallContact(_hullFootprint.AsSpan(0, count), 0f, footprint, radius, out _))
+            if (TryGetWallContact(_hullFootprint.AsSpan(0, count), 0f, footprint, radius, out var contact) &&
+                contact.Depth > CrushOverlapTolerance)
                 return true;
         }
 

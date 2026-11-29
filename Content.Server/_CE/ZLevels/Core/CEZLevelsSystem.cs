@@ -137,9 +137,9 @@ public sealed partial class CEZLevelsSystem : CESharedZLevelsSystem
     {
         base.Update(frameTime);
 
+        UpdateWallCollision();
         UpdateGridGravity(frameTime);
         UpdateGroundFriction();
-        UpdateWallCollision();
         UpdateView(frameTime);
         CleanupOrphanedTransitMaps();
     }

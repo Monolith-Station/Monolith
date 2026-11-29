@@ -94,6 +94,8 @@ public sealed partial class ScalingViewport
     private IClydeViewport? _transitViewport;
     private ShaderInstance? _zDeckComposite;
     private ShaderInstance? _transitBlitShader;
+    private ShaderInstance? _zStackBlur;
+    private IRenderTexture? _zStackBuffer;
     private ShaderInstance? _cloudShader;
 
     internal static (float Scale, float Offset) ZProjection(float depth, float anchorDepth = 0f) // Mono: Shared with the ship shield renderer.
@@ -485,7 +487,11 @@ public sealed partial class ScalingViewport
                 PrepareBeams(beamLevel.Depth, target);
             target.Render();
             if (isolate)
+            {
+                if (depth < 0f && !(mapUid == playerMap && !isTransit))
+                    BlurZStack(renderHandle, viewport, mapUid, depth);
                 CompositeZDeck(renderHandle, viewport, target.RenderTarget.Texture);
+            }
 
         }
 
@@ -789,6 +795,35 @@ public sealed partial class ScalingViewport
             handle.DrawTextureRect(texture, new UIBox2(Vector2.Zero, texture.Size));
             handle.UseShader(null);
         }, null);
+    }
+
+    private void BlurZStack(IRenderHandle render, IClydeViewport viewport, EntityUid mapUid, float depth)
+    {
+        _zStackBlur ??= _prototypeManager.Index<ShaderPrototype>("CEZBlur").InstanceUnique();
+        if (_zStackBuffer?.Size != viewport.Size)
+        {
+            _zStackBuffer?.Dispose();
+            _zStackBuffer = _clyde.CreateRenderTarget(viewport.Size, RenderTargetColorFormat.Rgba8Srgb, name: nameof(_zStackBuffer));
+        }
+
+        var ambient = _entityManager.TryGetComponent(mapUid, out MapLightComponent? light)
+            ? new Vector3(light.AmbientLightColor.R, light.AmbientLightColor.G, light.AmbientLightColor.B)
+            : new Vector3(0f, 0f, 1f);
+
+        var stack = viewport.RenderTarget.Texture;
+        _zStackBlur.SetParameter("SCREEN_TEXTURE", stack);
+        _zStackBlur.SetParameter("BLUR_COLOR", ambient);
+        _zStackBlur.SetParameter("STRENGTH", Math.Clamp(-depth, 0f, 1f));
+
+        var handle = render.DrawingHandleScreen;
+        var rect = new UIBox2(Vector2.Zero, stack.Size);
+        handle.RenderInRenderTarget(_zStackBuffer, () =>
+        {
+            handle.UseShader(_zStackBlur);
+            handle.DrawTextureRect(stack, rect);
+            handle.UseShader(null);
+        }, null);
+        handle.RenderInRenderTarget(viewport.RenderTarget, () => handle.DrawTextureRect(_zStackBuffer.Texture, rect), null);
     }
 
     /// <summary>Composites a transit hull over the cloud deck with tint and fade.</summary>

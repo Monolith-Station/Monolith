@@ -196,9 +196,9 @@ public abstract partial class CESharedZLevelsSystem
         if (float.Abs(oldHeight - zPhysicsComponent.LocalPosition) > 0.001f)
             DirtyField(entity, zPhysicsComponent, nameof(CEZPhysicsComponent.LocalPosition));
 
-        if (zPhysicsComponent.VelocityGravity)
+        if (zPhysicsComponent.VelocityGravity && !HasComp<MapGridComponent>(entity))
         {
-            distanceToGround = zPhysicsComponent.LocalPosition - zPhysicsComponent.CachedGroundHeight;
+            distanceToGround =zPhysicsComponent.LocalPosition - zPhysicsComponent.CachedGroundHeight;
             var targetStatus = distanceToGround > AirborneHeightThreshold ? BodyStatus.InAir : BodyStatus.OnGround;
             if (entity.Comp2.BodyStatus != targetStatus)
             {
