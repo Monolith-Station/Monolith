@@ -9,7 +9,7 @@ public abstract partial class CESharedZLevelsSystem
 {
     public static int MaxZLevelsBelowRendering = 10;
     public const int MaxZLevelsAboveRendering = 3;
-    public const float ZLevelOffset = 0.7f;
+    public const float ZLevelOffset = 23f / 32f;
 
     /// <summary>
     /// Per-level perspective factor: each z-level below the observer is drawn this

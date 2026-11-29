@@ -111,7 +111,6 @@
   - type: ShipRepairable
     repairTime: 3
     repairCost: 3
-  - type: CEGridStabilitySupport
 
 - type: entity
   parent: Window

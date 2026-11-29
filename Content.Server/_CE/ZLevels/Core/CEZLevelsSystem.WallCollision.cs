@@ -5,6 +5,7 @@
 
 using System.Numerics;
 using Content.Server._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -30,9 +31,10 @@ public sealed partial class CEZLevelsSystem
             if (body.BodyType == BodyType.Static) // Stopped.
                 continue;
 
-            if (xform.MapUid is not { } map
-                || !_zMapQuery.HasComp(map) // wall collision only applies on Z levels
-                || !_mapGridQuery.HasComp(map)) // only relevant if the map has a mapgrid
+            if (xform.MapUid is not { } map)
+                continue;
+
+            if (!HasComp<CEZTransitMapComponent>(map) && (!_zMapQuery.HasComp(map) || !_mapGridQuery.HasComp(map)))
                 continue;
 
             _wallContacts.Clear();

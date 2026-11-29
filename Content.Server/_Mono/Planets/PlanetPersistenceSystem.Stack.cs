@@ -51,7 +51,8 @@ public sealed partial class PlanetPersistenceSystem
     private void SaveStack(ResPath folder, PlanetTypePrototype planet, PlanetMapGenerationComponent generation)
     {
         var network = generation.Owner;
-        var (serializer, resets) = BuildEntityTree(planet, generation.Layers.Values.Append(network), FileCategory.Save);
+        var transitMaps = GetSavableTransits(planet, generation);
+        var (serializer, resets) = BuildEntityTree(planet, generation.Layers.Values.Append(network).Concat(transitMaps), FileCategory.Save);
         var networkId = serializer.GetYamlUid(network);
         if (!serializer.EntityData.ContainsKey(networkId))
             throw new InvalidOperationException($"Planet {planet.ID} could not save its Z-level network.");
@@ -66,6 +67,13 @@ public sealed partial class PlanetPersistenceSystem
             depths.Add(Format(depth), Format(id));
         }
 
+        var transits = new SequenceDataNode();
+        foreach (var map in transitMaps)
+        {
+            if (serializer.YamlUidMap.TryGetValue(map, out var id) && serializer.Maps.Contains(id))
+                transits.Add(new ValueDataNode(Format(id)));
+        }
+
         var stack = serializer.Write();
         stack.Add("planetStack", new MappingDataNode
         {
@@ -74,9 +82,48 @@ public sealed partial class PlanetPersistenceSystem
             { "mode", planet.Persistence.ToString() },
             { "network", Format(networkId) },
             { "depths", depths },
+            { "transits", transits },
             { "resets", resets },
         });
         WriteYaml(StackPath(folder), new YamlDocument(stack.ToYamlNode()));
+    }
+
+    private List<EntityUid> GetSavableTransits(PlanetTypePrototype planet, PlanetMapGenerationComponent generation)
+    {
+        var layers = generation.Layers.Values.ToHashSet();
+        var savable = new List<EntityUid>();
+        var query = EntityQueryEnumerator<CEZTransitMapComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var transit, out var xform))
+        {
+            if (!(transit.LowerMap is { } lower && layers.Contains(lower) || transit.UpperMap is { } upper && layers.Contains(upper)))
+                continue;
+
+            try
+            {
+                var (serializer, _) = BuildEntityTree(planet, [uid], FileCategory.Save);
+                var grids = 0;
+                var intact = true;
+                var children = xform.ChildEnumerator;
+                while (children.MoveNext(out var child))
+                {
+                    if (!HasComp<MapGridComponent>(child))
+                        continue;
+
+                    grids++;
+                    intact &= serializer.YamlUidMap.TryGetValue(child, out var id) && serializer.EntityData.ContainsKey(id) &&
+                              !serializer.ErroringEntities.Contains(child);
+                }
+
+                if (grids > 0 && intact)
+                    savable.Add(uid);
+            }
+            catch (Exception e)
+            {
+                _sawmill.Warning($"Skipping transit map {ToPrettyString(uid)} for planet persistence: {e.Message}");
+            }
+        }
+
+        return savable;
     }
 
     internal EntitySerializer SerializeEntityTree(PlanetTypePrototype planet, EntityUid root, Predicate<EntityUid> omit)
@@ -351,7 +398,7 @@ public sealed partial class PlanetPersistenceSystem
         };
     }
 
-    internal (Entity<CEZMapNetworkComponent>? Network, Dictionary<int, EntityUid> Layers, List<EntityUid> Resets)?
+    internal (Entity<CEZMapNetworkComponent>? Network, Dictionary<int, EntityUid> Layers, List<EntityUid> Resets, List<EntityUid> Transits)?
         LoadStack(PlanetTypePrototype planet, PlanetMapPrototype definition, int seed)
     {
         if (planet.Persistence is not (PlanetPersistenceMode.Semi or PlanetPersistenceMode.Full) ||
@@ -398,7 +445,13 @@ public sealed partial class PlanetPersistenceSystem
                     throw new InvalidOperationException("Map loader rejected the saved stack after omitting missing prototypes.");
             }
 
-            var maps = loaded.Maps.ToDictionary(map => Comp<YamlUidComponent>(map).Uid, map => map.Owner);
+            var transitIds = metadata.TryGet<SequenceDataNode>("transits", out var transitNode)
+                ? transitNode.Cast<ValueDataNode>().Select(node => int.Parse(node.Value, CultureInfo.InvariantCulture)).ToHashSet()
+                : new HashSet<int>();
+            var allMaps = loaded.Maps.ToDictionary(map => Comp<YamlUidComponent>(map).Uid, map => map.Owner);
+            var transits = allMaps.Where(pair => transitIds.Contains(pair.Key) && HasComp<CEZTransitMapComponent>(pair.Value))
+                .Select(pair => pair.Value).ToList();
+            var maps = allMaps.Where(pair => !transitIds.Contains(pair.Key)).ToDictionary();
             if (maps.Count != depths.Count || !depths.Values.ToHashSet().SetEquals(maps.Keys))
                 throw new InvalidOperationException("Saved maps do not match the planet's Z-levels. If the planet definition updated you may need to remove all backups.");
 
@@ -427,7 +480,7 @@ public sealed partial class PlanetPersistenceSystem
                     $"DEFCON 5 - Planet {planet.ID} loaded with prototype loss. Check server logs for {path}.");
                 AlertAdmins("planet-prototype-loss-admin", planet.ID);
             }
-            return (network, layers, resets);
+            return (network, layers, resets, transits);
         }
         catch (Exception e)
         {

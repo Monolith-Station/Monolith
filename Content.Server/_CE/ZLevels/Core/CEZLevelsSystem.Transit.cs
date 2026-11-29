@@ -254,6 +254,23 @@ public sealed partial class CEZLevelsSystem
         return grids;
     }
 
+    /// <summary>
+    /// Brings a transit map loaded from a save back online.
+    /// </summary>
+    public void RestoreTransitMap(EntityUid map)
+    {
+        if (TryComp<MapComponent>(map, out var mapComp) && !_map.IsInitialized(mapComp.MapId))
+            _map.InitializeMap(mapComp.MapId);
+
+        foreach (var grid in CollectGridsOnMap(map))
+        {
+            _pvsOverride.AddGlobalOverride(grid);
+            _shuttle.Enable(grid);
+        }
+
+        QueueAllViewerUpdates();
+    }
+
     public HashSet<EntityUid> CollectTransitSet(EntityUid grid) =>
         Transform(grid).MapUid is { } map && HasComp<CEZTransitMapComponent>(map)
             ? CollectGridsOnMap(map)

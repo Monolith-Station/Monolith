@@ -597,7 +597,7 @@ public sealed partial class CEZLevelsSystem
             {
                 var hullCount = WriteTileFootprint(shipTile, grid.Comp.TileSize, shipMatrix, _shipGroundFootprint);
                 var hull = _shipGroundFootprint.AsSpan(0, hullCount);
-                if (!TryGetWallContact(hull, 0f, ground, 0f, out var contact) || contact.Depth <= 0.001f)
+                if (!TryGetWallContact(hull, 0f, ground, 0f, out var contact) || contact.Depth <= WallPenetrationDeadZone * 2f)
                     continue;
 
                 overlaps = true;
