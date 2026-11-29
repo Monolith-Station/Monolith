@@ -27978,3 +27978,20 @@ Entries:
   id: 2996
   time: '2026-11-28T19:18:58.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5142
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: upgraded CCs power infrastructure (hopefully) it can run the radars
+    - type: Tweak
+      message: Hokkaidos gas dock has been extended to allow every atmos ship to dock
+    - type: Tweak
+      message: >-
+        Halcyon and Helios now have fire extinguishers (Hyperwar versions
+        soon..)
+    - type: Tweak
+      message: Halcyons disposals has been fixed
+    - type: Tweak
+      message: Helios fuel vend is now powered
+  id: 2997
+  time: '2026-11-29T11:30:21.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5145
