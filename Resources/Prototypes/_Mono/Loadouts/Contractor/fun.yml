@@ -1,6 +1,6 @@
 - type: loadout
   id: ContractorBoombox
-  name:
+  name: boombox
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT1

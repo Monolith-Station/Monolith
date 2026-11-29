@@ -821,6 +821,7 @@
   name: loadout-group-contractor-fun
   minLimit: 0
   loadouts:
+  - ContractorBoombox # Mono
   - ContractorBriefcaseBrownFilled
   - ContractorToolboxEmergency
   - ContractorToolboxMechanical
@@ -843,7 +844,6 @@
   - ContractorHoverbikeFlatpack
   - ContractorEmotionalPetCarrier
   - ContractorCrayonMagic
-  - ContractorBoombox # Mono
 
 - type: loadoutGroup
   id: ContractorFace
