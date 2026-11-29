@@ -14,6 +14,7 @@
   - RakhshanPDA
   - ContractorWallet
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - ContractorEncryptionKey
@@ -40,6 +41,7 @@
   - AsvaranPDA
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - ContractorEncryptionKey
@@ -67,6 +69,7 @@
   - GrandVizierPDA
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
   - PirateCaptainTrinkets
   - PDVBelt
   - ContractorEncryptionKey
@@ -92,7 +95,6 @@
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - PirateTrinkets
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearm
@@ -116,6 +118,7 @@
   - PDVDenasvarPDA
   - ContractorWallet
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - ContractorEncryptionKey
@@ -132,6 +135,7 @@
   - ContractorBoxSurvival
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
   - PirateTrinkets
   - ContractorCartridge
   - ContractorEncryptionKey
