@@ -33,11 +33,6 @@
   copyright: "- Turjan Alyahn"
   source: "https://aylahn.bandcamp.com"
 
-- files: ["cutitloose.ogg"]
-  license: "CC-BY-3.0"
-  copyright: "Created by Last Annual"
-  source: "https://www.soundclick.com/music/songinfo_standalone/default.cfm?songID=14616002&redirect_module=track&utm"
-
 - files: ["micomplex.ogg"]
   license: "CC-BY-3.0"
   copyright: "Created by Punk Rock Opera"
