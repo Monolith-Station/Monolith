@@ -20,7 +20,6 @@ using Robust.Shared.Physics.Components;
 
 // Mono
 using Content.Shared._White.Standing;
-using Content.Shared.Movement.Components;
 
 namespace Content.Shared.Mobs.Systems;
 
@@ -48,31 +47,9 @@ public partial class MobStateSystem
         SubscribeLocalEvent<MobStateComponent, TryingToSleepEvent>(OnSleepAttempt);
         SubscribeLocalEvent<MobStateComponent, CombatModeShouldHandInteractEvent>(OnCombatModeShouldHandInteract);
         SubscribeLocalEvent<MobStateComponent, AttemptPacifiedAttackEvent>(OnAttemptPacifiedAttack);
-        SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(OnStateChange); // Monolith
 
         SubscribeLocalEvent<MobStateComponent, UnbuckleAttemptEvent>(OnUnbuckleAttempt);
     }
-
-    // Monolith start
-    private void OnStateChange(Entity<MobStateComponent> ent, ref MobStateChangedEvent args)
-    {
-        switch (args.NewMobState)
-        {
-            case MobState.Alive:
-            case MobState.Critical:
-            {
-                EnsureComp<ActiveInputMoverComponent>(ent.Owner);
-                break;
-            }
-
-            case MobState.Dead:
-            {
-                RemComp<ActiveInputMoverComponent>(ent.Owner);
-                break;
-            }
-        }
-    }
-    // Monolith end
 
     private void OnUnbuckleAttempt(Entity<MobStateComponent> ent, ref UnbuckleAttemptEvent args)
     {
