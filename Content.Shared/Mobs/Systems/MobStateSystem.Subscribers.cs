@@ -64,7 +64,7 @@ public partial class MobStateSystem
                 EnsureComp<ActiveInputMoverComponent>(ent.Owner);
                 break;
             }
-            
+
             case MobState.Dead:
             {
                 RemComp<ActiveInputMoverComponent>(ent.Owner);
