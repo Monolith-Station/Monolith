@@ -27927,3 +27927,71 @@ Entries:
   id: 2992
   time: '2026-11-28T02:02:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5130
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: Caelestinus vessels now use the designation "CST".
+  id: 2993
+  time: '2026-11-28T14:13:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5138
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: CST Judges can spawn with the CSW-15 "Constable" hardsuit now.
+    - type: Tweak
+      message: Caelestinus LPCs are now green.
+    - type: Tweak
+      message: >-
+        The CDW-20 "Soldat" modsuit is now green, recolour done by
+        thoughtlessuser.
+    - type: Fix
+      message: >-
+        The CST voidsuit selectors now show the correct sprites for their
+        options.
+  id: 2994
+  time: '2026-11-28T16:02:20.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5140
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        Gave the Director of Care a handheld overwatch console that tracks
+        everyone with a Caelestinus medical tracking implant!
+    - type: Tweak
+      message: >-
+        It now takes thousands of points of damage to sever or gib something.
+        Bodies are much more likely to survive glassings now. Body parts become
+        non-functional at the same thresholds still.
+    - type: Tweak
+      message: >-
+        The navy officer's sabre and vizier's shamshir now behead (deal 4000
+        slash to the head of) anyone they execute, but take 30 seconds to do so.
+    - type: Fix
+      message: Fixed references to "CCTC" with the caelestinus overwatch consoles.
+  id: 2995
+  time: '2026-11-28T18:39:45.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4861
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: During Biothreat (PDV), Helios spawns with a Biodome now.
+  id: 2996
+  time: '2026-11-28T19:18:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5142
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: upgraded CCs power infrastructure (hopefully) it can run the radars
+    - type: Tweak
+      message: Hokkaidos gas dock has been extended to allow every atmos ship to dock
+    - type: Tweak
+      message: >-
+        Halcyon and Helios now have fire extinguishers (Hyperwar versions
+        soon..)
+    - type: Tweak
+      message: Halcyons disposals has been fixed
+    - type: Tweak
+      message: Helios fuel vend is now powered
+  id: 2997
+  time: '2026-11-29T11:30:21.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5145
