@@ -27995,3 +27995,10 @@ Entries:
   id: 2997
   time: '2026-11-29T11:30:21.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5145
+- author: TheScienceOfKSP
+  changes:
+    - type: Fix
+      message: UnAdmemed an APC on Sturnus
+  id: 2998
+  time: '2026-11-29T11:58:40.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5137
