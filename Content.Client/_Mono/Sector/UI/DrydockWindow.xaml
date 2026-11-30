@@ -1,0 +1,24 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc drydock-title}"
+                      MinSize="520 480"
+                      SetSize="880 520">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <Label Name="NameLabel" StyleClasses="LabelHeading"/>
+        <Label Name="OwnerLabel"/>
+        <Label Name="CapacityLabel"/>
+        <Label Name="PoolsLabel"/>
+
+        <BoxContainer Orientation="Horizontal" SeparationOverride="6" Margin="0 8 0 0">
+            <Label Name="DeedLabel" HorizontalExpand="True"/>
+            <Button Name="DepositButton" Text="{Loc drydock-deposit}"/>
+        </BoxContainer>
+
+        <Label Text="{Loc drydock-stored}" StyleClasses="LabelHeading" Margin="0 10 0 0"/>
+        <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
+            <BoxContainer Name="HullList" Orientation="Vertical" SeparationOverride="6"/>
+        </ScrollContainer>
+
+        <Label Name="OwnerOnlyLabel" StyleClasses="LabelSubText"/>
+    </BoxContainer>
+</controls:FancyWindow>

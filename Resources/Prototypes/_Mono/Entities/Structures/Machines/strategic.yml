@@ -23,3 +23,16 @@
     interfaces:
       enum.StrategicStockpileUiKey.Key:
         type: StrategicStockpileBoundUserInterface
+
+- type: entity
+  id: StrategicDrydockTerminal
+  parent: BaseComputer
+  name: strategic drydock terminal
+  components:
+  - type: DrydockTerminal
+  - type: UserInterface
+    interfaces:
+      enum.DrydockUiKey.Key:
+        type: DrydockBoundUserInterface
+  - type: ActivatableUI
+    key: enum.DrydockUiKey.Key

@@ -1,0 +1,29 @@
+using Content.Shared._Mono.Sector.Drydock;
+using Robust.Client.UserInterface;
+
+namespace Content.Client._Mono.Sector.UI;
+
+public sealed class DrydockBoundUserInterface : BoundUserInterface
+{
+    private DrydockWindow? _window;
+
+    public DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    {
+    }
+
+    protected override void Open()
+    {
+        base.Open();
+        _window = this.CreateWindow<DrydockWindow>();
+        _window.OnDeposit += () => SendMessage(new DrydockDepositMessage());
+        _window.OnLaunch += id => SendMessage(new DrydockLaunchMessage { HullId = id });
+        _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
+    }
+
+    protected override void UpdateState(BoundUserInterfaceState state)
+    {
+        base.UpdateState(state);
+        if (state is DrydockBoundUserInterfaceState s)
+            _window?.UpdateState(s);
+    }
+}

@@ -21,6 +21,26 @@
   stations:
     NFDev:
       stationProto: StandardFrontierStation
+      gridComponents:
+      - type: StrategicOutpost
+        passiveIncome: 5
+        passiveIncomeInterval: 1
+        claimDuration: 10
+      - type: Drydock
+        deedPrototype: ShuttleDeed
+        repairRatePerSecond: 1
+        partsCostPerFullRepair: 100
+        maxStoredHulls: 8
+        launchFuelCostBySize:
+          Micro: 10
+          Small: 25
+          Medium: 50
+          Large: 100
+        launchMunitionsCostBySize:
+          Micro: 5
+          Small: 15
+          Medium: 30
+          Large: 60
       components:
         - type: StationNameSetup
           mapNameTemplate: "MonoDev"

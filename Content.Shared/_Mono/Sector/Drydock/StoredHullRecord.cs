@@ -1,0 +1,34 @@
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
+
+namespace Content.Shared._Mono.Sector.Drydock;
+
+[DataDefinition]
+[Serializable, NetSerializable]
+public sealed partial class StoredHullRecord
+{
+    [DataField]
+    public string Id = Guid.NewGuid().ToString("N");
+
+    [DataField]
+    public ProtoId<VesselPrototype> Vessel;
+
+    [DataField]
+    public string CustomName = string.Empty;
+
+    [DataField]
+    public float Durability = 1f;
+
+    [DataField]
+    public float RepairProgress = 1f;
+
+    [DataField]
+    public bool StoredFromPreviousRound;
+
+    [DataField]
+    public string? RepairDataSnapshot;
+
+    [NonSerialized]
+    public EntityUid? LiveGridUid;
+}

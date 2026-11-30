@@ -798,3 +798,16 @@
     companyName: Colonial
     vessels:
     - Petra
+
+# Used for drydock
+
+- type: entity
+  parent: BaseShipVoucher
+  id: ShuttleDeed
+  name: ship LPC
+  description: Contains the necessary data for a shipyard console to produce a certain design.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/newlpc.rsi
+    layers:
+    - state: icon

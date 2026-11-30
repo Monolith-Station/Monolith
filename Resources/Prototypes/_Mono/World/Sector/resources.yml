@@ -5,8 +5,44 @@
   amount: 1
 
 - type: strategicTradeContribution
+  id: StrategicTradeComponents
+  goodPrototype: TradeGoodComponents
+  resource: Parts
+  amount: 2
+
+- type: strategicTradeContribution
+  id: StrategicTradeShipComponents
+  goodPrototype: TradeGoodShipComponents
+  resource: Parts
+  amount: 4
+
+- type: strategicTradeContribution
+  id: StrategicTradeWeaponParts
+  goodPrototype: TradeGoodWeaponParts
+  resource: Parts
+  amount: 3
+
+- type: strategicTradeContribution
   id: StrategicTradeFissionFuel
   goodPrototype: TradeGoodFissionFuel
+  resource: Fuel
+  amount: 6
+
+- type: strategicTradeContribution
+  id: StrategicTradeFusionFuel
+  goodPrototype: TradeGoodFusionFuel
+  resource: Fuel
+  amount: 10
+
+- type: strategicTradeContribution
+  id: StrategicTradeChemicalsVolatile
+  goodPrototype: TradeGoodChemicalsVolatile
+  resource: Fuel
+  amount: 3
+
+- type: strategicTradeContribution
+  id: StrategicTradeChemicals
+  goodPrototype: TradeGoodChemicals
   resource: Fuel
   amount: 1
 
