@@ -1,0 +1,38 @@
+- type: entity
+  parent: BaseWall
+  id: CEWallStoneBrick
+  name: stone brick wall
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _CE/Structures/Architecture/Walls/bricks_stone.rsi
+  - type: Icon
+    sprite: _CE/Structures/Architecture/Walls/bricks_stone.rsi
+  - type: IconSmooth
+    key: walls
+    base: stonebricks
+  - type: CETallWall
+  - type: CEGridStabilitySupport
+
+- type: entity
+  parent: CEWallStoneBrick
+  id: CEWallStoneBrickBrown
+  name: brown stone brick wall
+  components:
+  - type: Sprite
+    sprite: _CE/Structures/Architecture/Walls/bricks_brown.rsi
+  - type: Icon
+    sprite: _CE/Structures/Architecture/Walls/bricks_brown.rsi
+  - type: IconSmooth
+    key: walls
+    base: bricksA
+
+- type: entity
+  parent: CEWallStoneBrick
+  id: CEWallMarbleBrick
+  name: marble brick wall
+  components:
+  - type: Sprite
+    sprite: _CE/Structures/Architecture/Walls/bricks_marble.rsi
+  - type: Icon
+    sprite: _CE/Structures/Architecture/Walls/bricks_marble.rsi
