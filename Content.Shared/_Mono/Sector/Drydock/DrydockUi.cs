@@ -41,6 +41,7 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
     public string? HeldDeedName;
     public bool CanDeposit;
     public List<DrydockHullEntry> Hulls = new();
+    public bool IsTargetIdPresent;
 }
 
 [Serializable, NetSerializable]

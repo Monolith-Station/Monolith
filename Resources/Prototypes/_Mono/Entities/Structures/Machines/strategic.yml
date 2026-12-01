@@ -7,6 +7,7 @@
   - type: ActivatableUI
     key: enum.StrategicControlUiKey.Key
   - type: UserInterface
+    singleUser: true
     interfaces:
       enum.StrategicControlUiKey.Key:
         type: StrategicControlBoundUserInterface
@@ -18,6 +19,7 @@
   components:
   - type: StrategicStockpileTerminal
   - type: ActivatableUI
+    singleUser: true
     key: enum.StrategicStockpileUiKey.Key
   - type: UserInterface
     interfaces:
@@ -29,10 +31,27 @@
   parent: BaseComputer
   name: strategic drydock terminal
   components:
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+      DrydockConsole-targetId: !type:ContainerSlot
   - type: DrydockTerminal
+    targetIdSlot:
+      name: id-card-console-target-id
+      ejectSound: /Audio/Machines/id_swipe.ogg
+      insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+      ejectOnBreak: true
+      swap: true
+      whitelist:
+        components:
+        - IdCard
+        - ShuttleDeed
+        - ShipyardVoucher
   - type: UserInterface
     interfaces:
       enum.DrydockUiKey.Key:
         type: DrydockBoundUserInterface
   - type: ActivatableUI
+    singleUser: true
     key: enum.DrydockUiKey.Key

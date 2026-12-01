@@ -1,4 +1,22 @@
+using Content.Shared.Containers.ItemSlots;
+using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
+
 namespace Content.Shared._Mono.Sector.Drydock;
 
-[RegisterComponent]
-public sealed partial class DrydockTerminalComponent : Component;
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DrydockTerminalComponent : Component
+{
+    public const string TargetIdSlotId = "DrydockConsole-targetId";
+
+    [DataField]
+    public ItemSlot TargetIdSlot = new();
+
+    [DataField("soundError")]
+    public SoundSpecifier ErrorSound =
+        new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg");
+
+    [DataField("soundConfirm")]
+    public SoundSpecifier ConfirmSound =
+        new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
+}

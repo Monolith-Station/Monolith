@@ -11,7 +11,8 @@
 
         <BoxContainer Orientation="Horizontal" SeparationOverride="6" Margin="0 8 0 0">
             <Label Name="DeedLabel" HorizontalExpand="True"/>
-            <Button Name="DepositButton" Text="{Loc drydock-deposit}"/>
+            <Button Name="TargetIdButton" Access="Public"/>
+            <controls:ConfirmButton Name="DepositButton" Text="{Loc drydock-deposit}"/>
         </BoxContainer>
 
         <Label Text="{Loc drydock-stored}" StyleClasses="LabelHeading" Margin="0 10 0 0"/>

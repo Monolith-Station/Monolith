@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared.Containers.ItemSlots;
 using Robust.Client.UserInterface;
 
 namespace Content.Client._Mono.Sector.UI;
@@ -18,6 +19,7 @@ public sealed class DrydockBoundUserInterface : BoundUserInterface
         _window.OnDeposit += () => SendMessage(new DrydockDepositMessage());
         _window.OnLaunch += id => SendMessage(new DrydockLaunchMessage { HullId = id });
         _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
+        _window.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("DrydockConsole-targetId"));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

@@ -46,6 +46,9 @@ public sealed partial class DrydockWindow : FancyWindow
         DeedLabel.Text = state.HeldDeedName == null
             ? Loc.GetString("drydock-no-held-deed")
             : Loc.GetString("drydock-held-deed", ("name", state.HeldDeedName));
+        TargetIdButton.Text = state.IsTargetIdPresent
+            ? Loc.GetString("id-card-console-window-eject-button")
+            : Loc.GetString("id-card-console-window-insert-button");
 
         DepositButton.Disabled = !state.CanDeposit;
         OwnerOnlyLabel.Text = state.IsOwner

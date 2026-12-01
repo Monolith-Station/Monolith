@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Server._NF.Shipyard.Components;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Popups;
 using Content.Server.Shuttles.Components;
@@ -11,8 +12,10 @@ using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
-using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Access.Components;
+using Content.Shared.Containers.ItemSlots;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -30,10 +33,11 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private StationSystem _station = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private MapSystem _map = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
 
     private TimeSpan _nextUiRefresh;
     private float _parkIndex;
@@ -41,6 +45,9 @@ public sealed partial class DrydockSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
+        SubscribeLocalEvent<DrydockTerminalComponent, ComponentInit>(OnTerminalInit);
+        SubscribeLocalEvent<DrydockTerminalComponent, ComponentRemove>(OnTerminalRemove);
 
         Subs.BuiEvents<DrydockTerminalComponent>(DrydockUiKey.Key,
             subs =>
@@ -50,6 +57,16 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockLaunchMessage>(OnLaunch);
             subs.Event<DrydockRenameMessage>(OnRename);
         });
+    }
+
+    private void OnTerminalInit(EntityUid uid, DrydockTerminalComponent component, ComponentInit args)
+    {
+        _slots.AddItemSlot(uid, DrydockTerminalComponent.TargetIdSlotId, component.TargetIdSlot);
+    }
+
+    private void OnTerminalRemove(EntityUid uid, DrydockTerminalComponent component, ComponentRemove args)
+    {
+        _slots.RemoveItemSlot(uid, component.TargetIdSlot);
     }
 
     public override void Update(float frameTime)
@@ -79,23 +96,25 @@ public sealed partial class DrydockSystem : EntitySystem
         if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
             return;
 
-        if (!TryFindHeldDeed(args.Actor, out var deedUid, out var deed) || deed.ShuttleUid is not { Valid: true } shuttle)
+        if (!TryGetSlotDeed(ent.Owner, ent.Comp, out var deedUid, out var deed)
+            || deed.ShuttleUid is not { Valid: true } shuttle)
         {
             _popup.PopupEntity(Loc.GetString("drydock-no-deed"), ent.Owner, args.Actor);
+            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
             return;
         }
 
         if (!TryDepositHull(drydockUid, drydock, shuttle, args.Actor, out var reason))
         {
             _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
+            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
             return;
         }
 
-        if (!Deleted(deedUid))
-            QueueDel(deedUid);
-
+        ClearDeedAfterDeposit(deedUid);
         _popup.PopupEntity(Loc.GetString("drydock-deposited"), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
+        PlayConfirmSound(args.Actor, ent.Owner, ent.Comp);
     }
 
     private void OnLaunch(Entity<DrydockTerminalComponent> ent, ref DrydockLaunchMessage args)
@@ -107,17 +126,20 @@ public sealed partial class DrydockSystem : EntitySystem
         if (station == null)
         {
             _popup.PopupEntity(Loc.GetString("drydock-no-station"), ent.Owner, args.Actor);
+            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
             return;
         }
 
         if (!TryLaunchHull(drydockUid, drydock, args.HullId, args.Actor, station.Value, out var reason, out _))
         {
             _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
+            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
             return;
         }
 
         _popup.PopupEntity(Loc.GetString("drydock-launched"), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
+        PlayConfirmSound(args.Actor, ent.Owner, ent.Comp);
     }
 
     private void OnRename(Entity<DrydockTerminalComponent> ent, ref DrydockRenameMessage args)
@@ -162,9 +184,13 @@ public sealed partial class DrydockSystem : EntitySystem
 
         string? heldName = null;
         var canDeposit = false;
-        if (actor != null && TryFindHeldDeed(actor.Value, out _, out var deed) && deed.ShuttleUid is { Valid: true })
+        if (TryComp(terminal, out DrydockTerminalComponent? term)
+            && TryGetSlotDeed(terminal, term, out _, out var deed)
+            && deed.ShuttleUid is { Valid: true })
         {
-            heldName = string.IsNullOrWhiteSpace(deed.ShuttleName) ? Loc.GetString("drydock-unnamed") : deed.ShuttleName;
+            heldName = string.IsNullOrWhiteSpace(deed.ShuttleName)
+                ? Loc.GetString("drydock-unnamed")
+                : deed.ShuttleName;
             canDeposit = isOwner && drydock.StoredHulls.Count < drydock.MaxStoredHulls;
         }
 
@@ -181,9 +207,9 @@ public sealed partial class DrydockSystem : EntitySystem
                 partsRemaining = (int)Math.Ceiling(drydock.PartsCostPerFullRepair * (1f - record.RepairProgress));
 
             var canLaunch = isOwner
-                && (!record.StoredFromPreviousRound || record.RepairProgress >= 1f)
-                && outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) >= fuelCost
-                && outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) >= munitionsCost;
+                            && (!record.StoredFromPreviousRound || record.RepairProgress >= 1f)
+                            && outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) >= fuelCost
+                            && outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) >= munitionsCost;
 
             var status = record is { StoredFromPreviousRound: true, RepairProgress: < 1f }
                 ? Loc.GetString("drydock-status-repairing", ("percent", (int)(record.RepairProgress * 100)))
@@ -210,20 +236,22 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
+        var hasDeed = term is { TargetIdSlot.ContainerSlot.ContainedEntity: not null };
         _ui.SetUiState(terminal,
             DrydockUiKey.Key,
             new DrydockBoundUserInterfaceState
-        {
-            OutpostName = MetaData(grid).EntityName,
-            Owner = outpost.Owner,
-            IsOwner = isOwner,
-            StoredCount = drydock.StoredHulls.Count,
-            MaxStored = drydock.MaxStoredHulls,
-            Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
-            HeldDeedName = heldName,
-            CanDeposit = canDeposit,
-            Hulls = hulls,
-        });
+            {
+                OutpostName = MetaData(grid).EntityName,
+                Owner = outpost.Owner,
+                IsOwner = isOwner,
+                StoredCount = drydock.StoredHulls.Count,
+                MaxStored = drydock.MaxStoredHulls,
+                Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
+                HeldDeedName = heldName,
+                CanDeposit = canDeposit,
+                Hulls = hulls,
+                IsTargetIdPresent = hasDeed,
+            });
     }
 
     private void RefreshOpenUis()
@@ -307,6 +335,12 @@ public sealed partial class DrydockSystem : EntitySystem
         var durability = EstimateDurability(shuttleUid);
         var name = MetaData(shuttleUid).EntityName;
 
+        if (!TryParkShuttle(shuttleUid))
+        {
+            reason = "drydock-park-failed";
+            return false;
+        }
+
         drydock.StoredHulls.Add(new StoredHullRecord
         {
             Vessel = vesselComp.VesselId,
@@ -321,10 +355,7 @@ public sealed partial class DrydockSystem : EntitySystem
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
 
-        if (TryParkShuttle(shuttleUid))
-            return true;
-        reason = "drydock-deposit-failed";
-        return false;
+        return true;
     }
 
     public bool TryLaunchHull(
@@ -393,7 +424,7 @@ public sealed partial class DrydockSystem : EntitySystem
         }
         else
         {
-            if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned) || spawned == null)
+            if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
             {
                 RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
                 reason = "drydock-spawn-failed";
@@ -501,25 +532,46 @@ public sealed partial class DrydockSystem : EntitySystem
         return true;
     }
 
-    private bool TryFindHeldDeed(EntityUid actor, out EntityUid deedUid, [NotNullWhen(true)] out ShuttleDeedComponent? deed)
+    private bool TryGetSlotDeed(
+        EntityUid terminal,
+        DrydockTerminalComponent terminalComp,
+        out EntityUid deedUid,
+        [NotNullWhen(true)] out ShuttleDeedComponent? deed)
     {
         deedUid = default;
         deed = null;
 
-        foreach (var held in _hands.EnumerateHeld(actor))
-        {
-            if (TryComp(held, out ShuttleDeedComponent? heldDeed) && heldDeed.ShuttleUid != null)
-            {
-                deedUid = held;
-                deed = heldDeed;
-                return true;
-            }
+        if (terminalComp.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } inserted)
+            return false;
 
-            if (TryFindDeedInEntity(held, out deedUid, out deed))
-                return true;
+        if (TryComp(inserted, out ShuttleDeedComponent? onCard) && onCard.ShuttleUid != null)
+        {
+            deedUid = inserted;
+            deed = onCard;
+            return true;
         }
 
-        return TryFindDeedInEntity(actor, out deedUid, out deed);
+        return TryFindDeedInEntity(inserted, out deedUid, out deed);
+    }
+
+    private void ClearDeedAfterDeposit(EntityUid deedUid)
+    {
+        if (TryComp<ShipyardVoucherComponent>(deedUid, out var voucher))
+        {
+            if (voucher.DestroyOnDeposit)
+                QueueDel(deedUid);
+            else
+                RemComp<ShuttleDeedComponent>(deedUid);
+            return;
+        }
+
+        if (HasComp<IdCardComponent>(deedUid))
+        {
+            RemComp<ShuttleDeedComponent>(deedUid);
+            return;
+        }
+
+        QueueDel(deedUid);
     }
 
     private bool TryFindDeedInEntity(EntityUid uid, out EntityUid deedUid, [NotNullWhen(true)] out ShuttleDeedComponent? deed)
@@ -643,5 +695,15 @@ public sealed partial class DrydockSystem : EntitySystem
         _shipyard.AssignShuttleDeedProperties(shuttleDeed, shuttle, name, owner, purchasedWithVoucher: false);
 
         _xform.SetCoordinates(deed, Transform(actor).Coordinates);
+    }
+
+    private void PlayDenySound(EntityUid playerUid, EntityUid consoleUid, DrydockTerminalComponent component)
+    {
+        _audio.PlayEntity(component.ErrorSound, playerUid, consoleUid);
+    }
+
+    private void PlayConfirmSound(EntityUid playerUid, EntityUid consoleUid, DrydockTerminalComponent component)
+    {
+        _audio.PlayEntity(component.ConfirmSound, playerUid, consoleUid);
     }
 }

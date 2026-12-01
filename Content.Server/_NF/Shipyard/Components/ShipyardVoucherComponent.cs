@@ -59,4 +59,10 @@ public sealed partial class ShipyardVoucherComponent : Component
     /// </summary>
     [DataField]
     public bool CanBeUnassigned = true;
+
+    /// <summary>
+    ///     Mono: If we delete the voucher when we put it into Drydock.
+    /// </summary>
+    [DataField]
+    public bool DestroyOnDeposit;
 }

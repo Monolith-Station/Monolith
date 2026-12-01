@@ -1,9 +1,11 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:ui="clr-namespace:Content.Client._Mono.Sector.UI"
                       Title="{Loc strategic-control-title}"
-                      MinSize="550 480"
-                      SetSize="550 480">
-    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+                      MinSize="980 550"
+                      SetSize="980 550">
+    <BoxContainer Orientation="Horizontal" Margin="8" SeparationOverride="4">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4" HorizontalExpand="True">
         <Label Name="NameLabel" StyleClasses="LabelHeading"/>
         <Label Name="OwnerLabel"/>
         <Label Name="ProgressLabel"/>
@@ -48,5 +50,7 @@
                 <Button Name="PartPriceIncrease" Text="+100"/>
             </BoxContainer>
         </BoxContainer>
+    </BoxContainer>
+        <ui:StrategicScreen Name="MapScreen" HorizontalExpand="True" VerticalExpand="True" MinWidth="300"/>
     </BoxContainer>
 </controls:FancyWindow>
