@@ -1,0 +1,65 @@
+- type: entity
+  id: Boombox
+  name: boombox
+  parent: BaseItem
+  description: It's like a jukebox, but you can carry it around!
+  components:
+  - type: Clothing
+    sprite: _Mono/Objects/Fun/boombox.rsi
+    quickEquip: false
+    slots:
+      - SuitStorage
+  - type: Item
+    sprite: _Mono/Objects/Fun/boombox.rsi
+    size: Normal
+  - type: Sprite
+    sprite: _Mono/Objects/Fun/boombox.rsi
+    layers:
+    - state: "icon"
+      map: ["enum.JukeboxVisualLayers.Base"]
+    state: icon
+    drawdepth: SmallObjects
+  - type: Fixtures
+    fixtures:
+      fix1:
+        mask:
+        - TabletopMachineMask
+  - type: Appearance
+  - type: Jukebox
+    onState: icon
+    offState: icon
+    selectState: select
+  - type: ActivatableUI
+    key: enum.JukeboxUiKey.Key
+  - type: UserInterface
+    interfaces:
+        enum.JukeboxUiKey.Key:
+          type: JukeboxBoundUserInterface
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+  - type: VinylPlayer
+  - type: ContainerContainer
+    containers:
+      vinyl: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      vinyl:
+        name: vinyl
+        whitelist:
+          components:
+          - Vinyl
