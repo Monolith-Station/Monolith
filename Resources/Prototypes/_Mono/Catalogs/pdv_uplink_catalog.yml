@@ -1443,7 +1443,7 @@
   id: UplinkPirateJuggernaut
   name: uplink-pirate-juggernaut-hardsuit-name
   description: uplink-pirate-juggernaut-hardsuit-desc
-  productEntity: ClothingOuterHardsuitJuggernaut
+  productEntity: ClothingOuterHardsuitJuggernautPDV
   cost:
     Doubloon: 90
   categories:

@@ -286,3 +286,23 @@
     coefficient: 0.3
   - type: ClothingSlowOnDamageModifier # Sorry dude. It's my awesome fucking exosuit.
     modifier: 0.5
+
+- type: entity
+  parent: ClothingOuterHardsuitJuggernaut
+  id: ClothingOuterHardsuitJuggernautPDV
+  name: phaethon juggernaut hardsuit
+  description: "A heavy up armored combat hardsuit for use against overwhelming odds. A light exoskeleton keeps the weight from crushing your spine."
+  components: 
+   - type: Sprite
+     sprite: _Mono/Clothing/OuterClothing/Hardsuits/pdv_juggernaut.rsi
+   - type: Clothing
+     sprite: _Mono/Clothing/OuterClothing/Hardsuits/pdv_juggernaut.rsi
+   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
+     requiredSlot: outerclothing
+     blockUnequipWhenAttached: false
+     replaceCurrentClothing: true
+     clothingPrototypes:
+      head: ClothingHeadHelmetHardsuitJuggernautPDV
+      helmetcover: ClothingHeadHelmetCoverBlock
+      helmetattachment: ClothingHeadHelmetAttachmentBlock
+  # overwritten components here
