@@ -37,3 +37,9 @@ strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
+
+strategic-stockpile-balance-label = Balance:
+strategic-stockpile-passive-label = Income:
+strategic-stockpile-pools-label = Stock:
+strategic-stockpile-passive-value = { $amount } / { $time }s
+strategic-stockpile-pools-value = { $fuel }F / { $munitions }M / { $parts }P

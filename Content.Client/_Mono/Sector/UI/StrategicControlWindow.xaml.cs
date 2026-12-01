@@ -99,28 +99,15 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public void UpdateState(StrategicControlBoundUserInterfaceState state)
     {
         NameLabel.Text = state.OutpostName;
-        OwnerLabel.Text = Loc.GetString("strategic-ui-owner",
-            ("owner", state.Owner?.Id ?? Loc.GetString("strategic-ui-owner-none")));
+        OwnerLabel.Text = state.Owner?.Id ?? Loc.GetString("strategic-ui-owner-none");
 
-        var statusExtra = state.Relinquishing
-            ? Loc.GetString("strategic-control-status-relinquishing")
-            : state.ClaimProgress is > 0f and < 1f
-                ? Loc.GetString("strategic-control-status-claiming")
-                : string.Empty;
-
-        ProgressLabel.Text = Loc.GetString("strategic-control-progress",
-            ("percent", (state.ClaimProgress * 100f).ToString("F0")),
-            ("status", statusExtra));
-
-        CoordsLabel.Text = Loc.GetString("strategic-ui-coords",
-            ("x", state.WorldPos.X.ToString("F0")),
-            ("y", state.WorldPos.Y.ToString("F0")));
+        ProgressLabel.Text = $"{(state.ClaimProgress * 100f):F0}%";
+        CoordsLabel.Text = $"{state.WorldPos.X:F0}, {state.WorldPos.Y:F0}";
 
         state.Pools.TryGetValue(StrategicResource.Fuel, out var fuel);
         state.Pools.TryGetValue(StrategicResource.Munitions, out var munitions);
         state.Pools.TryGetValue(StrategicResource.Parts, out var parts);
-        PoolsLabel.Text = Loc.GetString("strategic-control-pools",
-            ("fuel", fuel), ("munitions", munitions), ("parts", parts));
+        PoolsLabel.Text = $"{fuel}F / {munitions}M / {parts}P";
 
         if (_pricesSeeded)
             return;

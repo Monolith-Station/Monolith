@@ -7,13 +7,23 @@ drydock-stored = Stored vessels
 drydock-owner-only = Only the controlling company can use this drydock.
 drydock-no-held-deed = No shuttle deed in slot.
 drydock-held-deed = Deed: {$name}
-drydock-rename = Rename
+drydock-rename = RENAME
 drydock-launch = LAUNCH
 drydock-unitref = U.REF
 drydock-hull-info = {$vessel} | {$size} | {$status} | LAUNCH COST: {$fuel} FUEL, {$munitions} MUN. | REPAIR PARTS REMAINING: {$parts}
 drydock-status-ready = Ready
 drydock-status-repairing = Repairing {$percent}%
 drydock-unnamed = Unnamed vessel
+
+drydock-label-outpost = Outpost:
+drydock-label-owner = Owner:
+drydock-label-capacity = Berths:
+drydock-label-pools = Pools:
+drydock-deed-label = Inserted deed
+drydock-capacity-value = { $count } / { $max }
+drydock-hull-vessel = { $vessel } ({ $size })
+drydock-hull-status = { $status }
+drydock-hull-cost = { $fuel } fuel & { $munitions } munitions to launch, { $parts } parts left for full repair.
 
 drydock-not-owner = You do not control this outpost!
 drydock-no-deed = Put a deed in the console to deposit!

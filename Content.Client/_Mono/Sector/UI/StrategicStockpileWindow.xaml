@@ -1,36 +1,65 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="{Loc strategic-stockpile-title}"
-                      MinSize="380 420"
-                      SetSize="380 420">
+                      SetSize="320 360"
+                      MinSize="320 360"
+                      Resizable="False">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
-        <Label Name="NameLabel" StyleClasses="LabelHeading"/>
-        <Label Name="BalanceLabel"/>
-        <Label Name="PassiveLabel"/>
-        <Label Name="PoolsLabel" Margin="0 6 0 0"/>
+        <PanelContainer HorizontalExpand="True">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
+                <Label Name="NameLabel" StyleClasses="LabelHeading"/>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-balance-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="BalanceLabel"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-passive-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="PassiveLabel"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-pools-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="PoolsLabel"/>
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
 
-        <Label Text="{Loc strategic-stockpile-buy}" StyleClasses="LabelHeading" Margin="0 10 0 0"/>
-        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
-            <BoxContainer Orientation="Vertical">
-            <Button Name="BuyFuelButton" Text="{Loc strategic-stockpile-buy-fuel}" HorizontalExpand="True"/>
-            <Label Name="FuelPriceLabel"/>
-            </BoxContainer>
-            <BoxContainer Orientation="Vertical">
-            <Button Name="BuyMunitionsButton" Text="{Loc strategic-stockpile-buy-munitions}" HorizontalExpand="True"/>
-            <Label Name="AmmoPriceLabel"/>
-            </BoxContainer>
-            <BoxContainer Orientation="Vertical">
-            <Button Name="BuyPartsButton" Text="{Loc strategic-stockpile-buy-parts}" HorizontalExpand="True"/>
-            <Label Name="PartsPriceLabel"/>
-            </BoxContainer>
-        </BoxContainer>
+        <Label Text="{Loc strategic-stockpile-buy}" StyleClasses="LabelHeading" Margin="0 6 0 0"/>
 
-        <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 12 0 0"/>
+        <GridContainer Columns="3" HorizontalExpand="True">
+            <Button Name="BuyFuelButton"
+                    Text="{Loc strategic-stockpile-buy-fuel}"
+                    StyleClasses="ButtonSquare"
+                    HorizontalExpand="True"/>
+            <Button Name="BuyMunitionsButton"
+                    Text="{Loc strategic-stockpile-buy-munitions}"
+                    StyleClasses="ButtonSquare"
+                    HorizontalExpand="True"/>
+            <Button Name="BuyPartsButton"
+                    Text="{Loc strategic-stockpile-buy-parts}"
+                    StyleClasses="ButtonSquare"
+                    HorizontalExpand="True"/>
+
+            <Label Name="FuelPriceLabel" Align="Center"/>
+            <Label Name="AmmoPriceLabel" Align="Center"/>
+            <Label Name="PartsPriceLabel" Align="Center"/>
+        </GridContainer>
+
+        <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 8 0 0"/>
         <Label Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
         <BoxContainer Orientation="Horizontal" SeparationOverride="4">
-            <LineEdit Name="WithdrawEdit" HorizontalExpand="True" PlaceHolder="0"/>
-            <Button Name="WithdrawButton" Text="{Loc strategic-stockpile-withdraw}"/>
+            <LineEdit Name="WithdrawEdit"
+                      HorizontalExpand="True"
+                      PlaceHolder="0"/>
+            <Button Name="WithdrawButton"
+                    Text="{Loc strategic-stockpile-withdraw}"
+                    StyleClasses="ButtonSquare"
+                    MinWidth="80"/>
         </BoxContainer>
+
         <Label Name="OwnerOnlyLabel" StyleClasses="LabelSubText"/>
     </BoxContainer>
 </controls:FancyWindow>

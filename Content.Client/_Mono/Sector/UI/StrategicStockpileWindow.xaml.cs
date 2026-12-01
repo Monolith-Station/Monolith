@@ -22,40 +22,47 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
 
         WithdrawButton.OnPressed += _ =>
         {
-            int.TryParse(WithdrawEdit.Text, out var amount);
-            if (amount > 0)
-                OnWithdraw?.Invoke(amount);
+            if (!int.TryParse(WithdrawEdit.Text, out var amount) || amount <= 0)
+                return;
+
+            OnWithdraw?.Invoke(amount);
         };
     }
 
     public void UpdateState(StrategicStockpileBoundUserInterfaceState state)
     {
         NameLabel.Text = state.OutpostName;
-        BalanceLabel.Text = Loc.GetString("strategic-stockpile-balance", ("balance", state.Balance));
-        PassiveLabel.Text = Loc.GetString("strategic-stockpile-passive", ("amount", state.PassiveIncome), ("time", state.PassiveInterval));
+
+        BalanceLabel.Text = BankSystemExtensions.ToSpesoString(state.Balance);
+        PassiveLabel.Text = Loc.GetString("strategic-stockpile-passive-value",
+            ("amount", state.PassiveIncome),
+            ("time", state.PassiveInterval));
 
         state.Pools.TryGetValue(StrategicResource.Fuel, out var fuel);
         state.Pools.TryGetValue(StrategicResource.Munitions, out var munitions);
         state.Pools.TryGetValue(StrategicResource.Parts, out var parts);
-        PoolsLabel.Text = Loc.GetString("strategic-control-pools",
+        PoolsLabel.Text = Loc.GetString("strategic-stockpile-pools-value",
             ("fuel", fuel),
             ("munitions", munitions),
             ("parts", parts));
 
-        var fp = state.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel);
-        var mp = state.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions);
-        var pp = state.ResourcePrices.GetValueOrDefault(StrategicResource.Parts);
-        FuelPriceLabel.Text = BankSystemExtensions.ToSpesoString(fp);
-        AmmoPriceLabel.Text = BankSystemExtensions.ToSpesoString(mp);
-        PartsPriceLabel.Text = BankSystemExtensions.ToSpesoString(pp);
+        FuelPriceLabel.Text = BankSystemExtensions.ToSpesoString(
+            state.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel));
+        AmmoPriceLabel.Text = BankSystemExtensions.ToSpesoString(
+            state.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions));
+        PartsPriceLabel.Text = BankSystemExtensions.ToSpesoString(
+            state.ResourcePrices.GetValueOrDefault(StrategicResource.Parts));
 
         BuyFuelButton.Disabled = !state.BuyEnabled;
         BuyMunitionsButton.Disabled = !state.BuyEnabled;
         BuyPartsButton.Disabled = !state.BuyEnabled;
 
-        WithdrawButton.Disabled = !state.IsOwner;
-        WithdrawEdit.Editable = state.IsOwner;
-        OwnerOnlyLabel.Text = state.IsOwner
+        var owner = state.IsOwner;
+        WithdrawButton.Disabled = !owner;
+        if (!WithdrawEdit.HasKeyboardFocus())
+            WithdrawEdit.Editable = owner;
+
+        OwnerOnlyLabel.Text = owner
             ? string.Empty
             : Loc.GetString("strategic-stockpile-owner-only");
     }

@@ -1,0 +1,27 @@
+<PanelContainer xmlns="https://spacestation14.io"
+                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                HorizontalExpand="True"
+                SetHeight="110"
+                Margin="0 0 0 2">
+    <PanelContainer.PanelOverride>
+        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#101010" BackgroundColor="#242424"/>
+    </PanelContainer.PanelOverride>
+    <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+        <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="5 2 5 0">
+            <LineEdit Name="NameEdit" Access="Public" HorizontalExpand="True"/>
+            <Label Name="DesignationLabel" Access="Public" MinWidth="70" Align="Right" VerticalAlignment="Center" Margin="4 0 4 0"/>
+            <BoxContainer Orientation="Horizontal" SeparationOverride="0" Margin="4 0 0 0">
+                <controls:ConfirmButton Name="RenameButton" Access="Public" Text="{Loc drydock-rename}" StyleClasses="ButtonSquare"/>
+                <controls:ConfirmButton Name="LaunchButton" Access="Public" Text="{Loc drydock-launch}" StyleClasses="ButtonSquare"/>
+                <Button Name="UnitRefButton" Access="Public" Text="{Loc drydock-unitref}" StyleClasses="ButtonSquare"/>
+            </BoxContainer>
+        </BoxContainer>
+
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="8 -1 5 4" SeparationOverride="1">
+            <Label Name="VesselLabel" Access="Public"/>
+            <Label Name="StatusLabel" Access="Public" Modulate="#999999"/>
+            <Label Name="CostLabel" Access="Public" Modulate="#999999"/>
+        </BoxContainer>
+    </BoxContainer>
+</PanelContainer>

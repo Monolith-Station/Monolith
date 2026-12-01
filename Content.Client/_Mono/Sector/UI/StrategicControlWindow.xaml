@@ -1,56 +1,118 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                      xmlns:ui="clr-namespace:Content.Client._Mono.Sector.UI"
+                      xmlns:sectorUi="clr-namespace:Content.Client._Mono.Sector.UI"
                       Title="{Loc strategic-control-title}"
-                      MinSize="980 550"
-                      SetSize="980 550">
-    <BoxContainer Orientation="Horizontal" Margin="8" SeparationOverride="4">
-    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4" HorizontalExpand="True">
-        <Label Name="NameLabel" StyleClasses="LabelHeading"/>
-        <Label Name="OwnerLabel"/>
-        <Label Name="ProgressLabel"/>
-        <Label Name="CoordsLabel"/>
-        <Label Name="PoolsLabel" Margin="0 8 0 0"/>
+                      SetSize="1100 640"
+                      Resizable="False">
+    <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="0 8 0 2">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d"/>
+        </PanelContainer.PanelOverride>
+        <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="4">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Horizontal" Margin="5 0 5 0" SeparationOverride="8">
+                <BoxContainer Orientation="Vertical" MinWidth="360" MaxWidth="390" VerticalExpand="True">
+                    <PanelContainer HorizontalExpand="True" Margin="0 8 0 2">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#333333" BackgroundColor="#141414"/>
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" MinWidth="360" MaxWidth="390" VerticalExpand="True">
+                    <PanelContainer HorizontalExpand="True" Margin="0 0 0 4">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#151515" BackgroundColor="#050505"/>
+                        </PanelContainer.PanelOverride>
+                        <GridContainer Columns="2" Margin="6" HorizontalExpand="True">
+                            <Label Text="{Loc strategic-control-label-name}" FontColorOverride="#00ff2a"/>
+                            <Label Name="NameLabel" FontColorOverride="#00ff2a" Align="Right" HorizontalExpand="True"/>
+                            <Label Text="{Loc strategic-control-label-owner}" FontColorOverride="#00ff2a"/>
+                            <Label Name="OwnerLabel" FontColorOverride="#00ff2a" Align="Right" HorizontalExpand="True"/>
+                            <Label Text="{Loc strategic-control-label-progress}" FontColorOverride="#00ff2a"/>
+                            <Label Name="ProgressLabel" FontColorOverride="#00ff2a" Align="Right" HorizontalExpand="True"/>
+                            <Label Text="{Loc strategic-control-label-coords}" FontColorOverride="#00ff2a"/>
+                            <Label Name="CoordsLabel" FontColorOverride="#00ff2a" Align="Right" HorizontalExpand="True"/>
+                            <Label Text="{Loc strategic-control-label-pools}" FontColorOverride="#00ff2a"/>
+                            <Label Name="PoolsLabel" FontColorOverride="#00ff2a" Align="Right" HorizontalExpand="True"/>
+                        </GridContainer>
+                    </PanelContainer>
+                        <PanelContainer>
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#101010" BackgroundColor="#242424"/>
+                            </PanelContainer.PanelOverride>
+                            <BoxContainer Orientation="Horizontal" Margin="2" SeparationOverride="6">
+                                <Button Name="ClaimButton" Text="{Loc strategic-control-claim}"
+                                        StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                                <Button Name="RelinquishButton" Text="{Loc strategic-control-relinquish}"
+                                        StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                            </BoxContainer>
+                        </PanelContainer>
+                    </BoxContainer>
+                    </PanelContainer>
 
-        <BoxContainer Orientation="Horizontal" SeparationOverride="6" Margin="0 8 0 0">
-            <Button Name="ClaimButton" Text="{Loc strategic-control-claim}" HorizontalExpand="True"/>
-            <Button Name="RelinquishButton" Text="{Loc strategic-control-relinquish}" HorizontalExpand="True"/>
-        </BoxContainer>
+                        <Label Text="{Loc strategic-control-trade}" StyleClasses="LabelHeading" Margin="0 12 0 4"/>
+                        <CheckBox Name="BuyCheck" Text="{Loc strategic-control-buy-enabled}"/>
+                        <CheckBox Name="SellCheck" Text="{Loc strategic-control-sell-enabled}" Margin="0 0 0 4"/>
 
-        <Label Text="{Loc strategic-control-trade}" StyleClasses="LabelHeading" Margin="0 12 0 0"/>
-        <CheckBox Name="BuyCheck" Text="{Loc strategic-control-buy-enabled}"/>
-        <CheckBox Name="SellCheck" Text="{Loc strategic-control-sell-enabled}"/>
+                        <GridContainer Columns="4" HorizontalExpand="True" Margin="0 2 0 0">
+                            <Label Text="{Loc strategic-resource-fuel}"
+                                   MinWidth="80"
+                                   VerticalAlignment="Center"/>
+                            <LineEdit Name="FuelPriceLabel"
+                                      SetWidth="70"
+                                      Margin="0 0 4 0"/>
+                            <Slider Name="FuelPriceSlider"
+                                    HorizontalExpand="True"
+                                    MinValue="0"
+                                    MaxValue="5000"
+                                    VerticalAlignment="Center"/>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="0">
+                                <Button Name="FuelPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                                <Button Name="FuelPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                            </BoxContainer>
 
-        <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalExpand="True">
-            <Label Text="{Loc strategic-resource-fuel}" MinWidth="80"/>
-            <LineEdit Name="FuelPriceLabel" MinSize="70 0"/>
-            <Slider Name="FuelPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000"/>
-            <BoxContainer Orientation="Horizontal">
-                <Button Name="FuelPriceDecrease" Text="-100"/>
-                <Button Name="FuelPriceIncrease" Text="+100"/>
+                            <Label Text="{Loc strategic-resource-munitions}"
+                                   MinWidth="80"
+                                   VerticalAlignment="Center"/>
+                            <LineEdit Name="AmmoPriceLabel"
+                                      SetWidth="70"
+                                      Margin="0 0 4 0"/>
+                            <Slider Name="AmmoPriceSlider"
+                                    HorizontalExpand="True"
+                                    MinValue="0"
+                                    MaxValue="5000"
+                                    VerticalAlignment="Center"/>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="0">
+                                <Button Name="AmmoPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                                <Button Name="AmmoPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                            </BoxContainer>
+
+                            <Label Text="{Loc strategic-resource-parts}"
+                                   MinWidth="80"
+                                   VerticalAlignment="Center"/>
+                            <LineEdit Name="PartPriceLabel"
+                                      SetWidth="70"
+                                      Margin="0 0 4 0"/>
+                            <Slider Name="PartPriceSlider"
+                                    HorizontalExpand="True"
+                                    MinValue="0"
+                                    MaxValue="5000"
+                                    VerticalAlignment="Center"/>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="0">
+                                <Button Name="PartPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                                <Button Name="PartPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
+                            </BoxContainer>
+                        </GridContainer>
+                </BoxContainer>
+
+                <PanelContainer HorizontalExpand="True" VerticalExpand="True" Margin="0 8 0 2">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                    </PanelContainer.PanelOverride>
+                    <sectorUi:StrategicScreen Name="MapScreen" HorizontalExpand="True" VerticalExpand="True" Margin="4"/>
+                </PanelContainer>
             </BoxContainer>
-        </BoxContainer>
-
-        <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalExpand="True">
-            <Label Text="{Loc strategic-resource-munitions}" MinWidth="80"/>
-            <LineEdit Name="AmmoPriceLabel" MinSize="70 0"/>
-            <Slider Name="AmmoPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000"/>
-            <BoxContainer Orientation="Horizontal">
-                <Button Name="AmmoPriceDecrease" Text="-100"/>
-                <Button Name="AmmoPriceIncrease" Text="+100"/>
-            </BoxContainer>
-        </BoxContainer>
-
-        <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalExpand="True">
-            <Label Text="{Loc strategic-resource-parts}" MinWidth="80"/>
-            <LineEdit Name="PartPriceLabel" MinSize="70 0"/>
-            <Slider Name="PartPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000"/>
-            <BoxContainer Orientation="Horizontal">
-                <Button Name="PartPriceDecrease" Text="-100"/>
-                <Button Name="PartPriceIncrease" Text="+100"/>
-            </BoxContainer>
-        </BoxContainer>
-    </BoxContainer>
-        <ui:StrategicScreen Name="MapScreen" HorizontalExpand="True" VerticalExpand="True" MinWidth="300"/>
-    </BoxContainer>
+        </PanelContainer>
+    </PanelContainer>
 </controls:FancyWindow>

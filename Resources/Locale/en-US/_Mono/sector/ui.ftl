@@ -1,13 +1,20 @@
 strategic-ui-outposts = Locations
 strategic-ui-refresh = Refresh
 strategic-ui-stockpiles = Stockpiles
-strategic-ui-owner = Owner: {$owner}
+strategic-ui-owner =  {$owner}
 strategic-ui-owner-none = None
 strategic-ui-control-unclaimed = Unclaimed
 strategic-ui-control-contested = Contested
 strategic-ui-control-controlled = Controlled
 strategic-ui-sector = Grid {$x}|{$y}
-strategic-ui-coords = X/Y ({$x}, {$y})
+strategic-ui-coords = ({$x}, {$y})
 strategic-ui-pool-fuel = Fuel: {$amount}
 strategic-ui-pool-munitions = Munitions: {$amount}
 strategic-ui-pool-parts = Parts: {$amount}
+strategic-ui-detail-none = NO SELECTION
+
+strategic-control-label-name = OUTPOST
+strategic-control-label-owner = OWNER
+strategic-control-label-progress = CLAIM
+strategic-control-label-coords = POS
+strategic-control-label-pools = POOLS

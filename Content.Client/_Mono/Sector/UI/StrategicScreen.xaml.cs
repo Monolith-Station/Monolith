@@ -77,25 +77,17 @@ public sealed partial class StrategicScreen : Control
 
         foreach (var o in _state.Outposts)
         {
-            var btn = new Button
-            {
-                Text = $"{o.Name}  [{ControlLabel(o.Control)}]",
-                ToggleMode = true,
-                Pressed = _selected == o.Grid,
-                HorizontalExpand = true,
-                StyleClasses = { "ButtonSquare" },
-            };
-
-            var grid = o.Grid;
-            btn.OnPressed += _ =>
+            var row = new StrategicOutpostRow();
+            row.Update(o, _selected == o.Grid);
+            row.OnSelected += grid =>
             {
                 _selected = grid;
-                _map.SetState(_state, _selected);
+                if (_state != null)
+                    _map.SetState(_state, _selected);
                 ShowDetail(grid);
                 RebuildList();
             };
-
-            OutpostList.AddChild(btn);
+            OutpostList.AddChild(row);
         }
     }
 
@@ -108,11 +100,17 @@ public sealed partial class StrategicScreen : Control
         RebuildList();
     }
 
-    private void ShowDetail(NetEntity grid)
+    private void ShowDetail(NetEntity? grid)
     {
-        if (_state == null)
+        if (_state == null || grid == null)
         {
-            DetailPanel.Visible = false;
+            DetailName.Text = Loc.GetString("strategic-ui-detail-none");
+            DetailOwner.Text = string.Empty;
+            DetailSector.Text = string.Empty;
+            DetailCoords.Text = string.Empty;
+            DetailFuel.Text = string.Empty;
+            DetailMunitions.Text = string.Empty;
+            DetailParts.Text = string.Empty;
             return;
         }
 
@@ -128,25 +126,23 @@ public sealed partial class StrategicScreen : Control
 
         if (found == null)
         {
-            DetailPanel.Visible = false;
+            ShowDetail(null);
             return;
         }
 
-        var usedOutpost = found.Value;
-        DetailPanel.Visible = true;
-        DetailName.Text = usedOutpost.Name;
+        var used = found.Value;
+        DetailName.Text = used.Name;
         DetailOwner.Text = Loc.GetString("strategic-ui-owner",
-            ("owner", usedOutpost.Owner?.Id ?? Loc.GetString("strategic-ui-owner-none")));
+            ("owner", used.Owner?.Id ?? Loc.GetString("strategic-ui-owner-none")));
         DetailSector.Text = Loc.GetString("strategic-ui-sector",
-            ("x", usedOutpost.SectorX), ("y", usedOutpost.SectorY));
+            ("x", used.SectorX), ("y", used.SectorY));
         DetailCoords.Text = Loc.GetString("strategic-ui-coords",
-            ("x", usedOutpost.WorldPos.X.ToString("F0")),
-            ("y", usedOutpost.WorldPos.Y.ToString("F0")));
+            ("x", used.WorldPos.X.ToString("F0")),
+            ("y", used.WorldPos.Y.ToString("F0")));
 
-        usedOutpost.Pools.TryGetValue(StrategicResource.Fuel, out var fuel);
-        usedOutpost.Pools.TryGetValue(StrategicResource.Munitions, out var munitions);
-        usedOutpost.Pools.TryGetValue(StrategicResource.Parts, out var parts);
-
+        used.Pools.TryGetValue(StrategicResource.Fuel, out var fuel);
+        used.Pools.TryGetValue(StrategicResource.Munitions, out var munitions);
+        used.Pools.TryGetValue(StrategicResource.Parts, out var parts);
         DetailFuel.Text = Loc.GetString("strategic-ui-pool-fuel", ("amount", fuel));
         DetailMunitions.Text = Loc.GetString("strategic-ui-pool-munitions", ("amount", munitions));
         DetailParts.Text = Loc.GetString("strategic-ui-pool-parts", ("amount", parts));
