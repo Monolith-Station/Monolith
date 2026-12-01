@@ -123,7 +123,7 @@
   id: ClothingHeadHelmetHardsuitJuggernautPDV
   name: phaeton juggernaut helmet
   description: An armored dome protecting your head. Hard to move around in, but the camera systems make it usable.
-  #categories: [ HideSpawnMenu ]
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: _Mono/Clothing/Head/Hardsuits/pdv_juggernaut.rsi
