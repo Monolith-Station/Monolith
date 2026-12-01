@@ -4,9 +4,6 @@ strategic-control-relinquish = Release
 strategic-control-trade = Stockpile Trade
 strategic-control-buy-enabled = Allow buying
 strategic-control-sell-enabled = Allow selling
-strategic-control-progress = Progress: {$percent}% {$status}
-strategic-control-status-claiming = (claiming)
-strategic-control-status-relinquishing = (releasing)
 strategic-control-pools = Fuel: {$fuel}u, Munitions: {$munitions}u, Parts: {$parts}u
 strategic-control-no-company = You are not assigned to a company.
 strategic-control-not-owner = You do not control this outpost.
@@ -14,7 +11,6 @@ strategic-control-claim-started = Claim in progress.
 strategic-control-relinquish-started = Releasing control.
 
 strategic-stockpile-title = Strategic Stockpile
-strategic-stockpile-balance = Treasury: {$balance} cr
 strategic-stockpile-passive = Passive income: {$amount} cr / {$time}s
 strategic-stockpile-buy = Buy (1u)
 strategic-stockpile-buy-fuel = Fuel
