@@ -26,6 +26,25 @@
         passiveIncome: 5
         passiveIncomeInterval: 1
         claimDuration: 10
+        buyEnabled: true
+        sellEnabled: true
+        purchasableGoods:
+        - TradeGoodAmmo
+        - TradeGoodChemicalSupplies
+        - TradeGoodChemicalsVolatile
+        - TradeGoodFusionFuel
+        - TradeGoodFissionFuel
+        - TradeGoodLuxuries
+        - TradeGoodWeaponParts
+        - TradeGoodShipComponents
+        - TradeGoodEquipment
+        - TradeGoodComponents
+        - TradeGoodMedicalSupplies
+        - TradeGoodFertilizer
+        - TradeGoodFabric
+        - TradeGoodMetals
+        - TradeGoodScrap
+        - TradeGoodSupplies
       - type: Drydock
         deedPrototype: ShuttleDeed
         repairRatePerSecond: 1

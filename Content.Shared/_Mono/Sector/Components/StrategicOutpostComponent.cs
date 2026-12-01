@@ -60,4 +60,7 @@ public sealed partial class StrategicOutpostComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
     public TimeSpan NextPassiveIncome;
+
+    [DataField, AutoNetworkedField]
+    public List<EntProtoId> PurchasableGoods = [];
 }

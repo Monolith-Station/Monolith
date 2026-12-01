@@ -12,8 +12,5 @@ public sealed partial class StrategicTradeContributionPrototype : IPrototype
     public EntProtoId GoodPrototype;
 
     [DataField(required: true)]
-    public StrategicResource Resource;
-
-    [DataField]
-    public int Amount = 1;
+    public Dictionary<StrategicResource, int> Resources = new();
 }

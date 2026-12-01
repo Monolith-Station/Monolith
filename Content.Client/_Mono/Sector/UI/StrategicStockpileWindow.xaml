@@ -2,8 +2,8 @@
                       xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="{Loc strategic-stockpile-title}"
-                      SetSize="320 360"
-                      MinSize="320 360"
+                      SetSize="430 390"
+                      MinSize="430 390"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
         <PanelContainer HorizontalExpand="True">
@@ -27,26 +27,14 @@
             </BoxContainer>
         </PanelContainer>
 
-        <Label Text="{Loc strategic-stockpile-buy}" StyleClasses="LabelHeading" Margin="0 6 0 0"/>
-
-        <GridContainer Columns="3" HorizontalExpand="True">
-            <Button Name="BuyFuelButton"
-                    Text="{Loc strategic-stockpile-buy-fuel}"
-                    StyleClasses="ButtonSquare"
-                    HorizontalExpand="True"/>
-            <Button Name="BuyMunitionsButton"
-                    Text="{Loc strategic-stockpile-buy-munitions}"
-                    StyleClasses="ButtonSquare"
-                    HorizontalExpand="True"/>
-            <Button Name="BuyPartsButton"
-                    Text="{Loc strategic-stockpile-buy-parts}"
-                    StyleClasses="ButtonSquare"
-                    HorizontalExpand="True"/>
-
-            <Label Name="FuelPriceLabel" Align="Center"/>
-            <Label Name="AmmoPriceLabel" Align="Center"/>
-            <Label Name="PartsPriceLabel" Align="Center"/>
-        </GridContainer>
+        <PanelContainer HorizontalExpand="True">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+        <ScrollContainer VerticalExpand="True" MinHeight="120" Margin="5 0 0 0">
+            <BoxContainer Name="OfferList" Orientation="Vertical" SeparationOverride="2"/>
+        </ScrollContainer>
+        </PanelContainer>
 
         <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 8 0 0"/>
         <Label Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>

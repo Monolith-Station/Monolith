@@ -1,9 +1,9 @@
+using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server.Popups;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector;
 using Content.Shared._Mono.Sector.Components;
-using Content.Shared._NF.Bank;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
@@ -172,6 +172,9 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             _byGood = new Dictionary<string, StrategicTradeContributionPrototype>();
             foreach (var proto in _protos.EnumeratePrototypes<StrategicTradeContributionPrototype>())
             {
+                if (proto.Resources.Count == 0)
+                    continue;
+
                 _byGood[proto.GoodPrototype] = proto;
             }
 
@@ -216,6 +219,37 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         if (actor != null && TryGetActorCompany(actor.Value, out var company))
             isOwner = SameCompany(outpost.Owner, company);
 
+        var offers = new List<StrategicStockpileOfferDto>();
+        foreach (var goodId in outpost.PurchasableGoods)
+        {
+            if (!ByGood.TryGetValue(goodId.Id, out var contrib) || contrib.Resources.Count == 0)
+                continue;
+
+            var unitCost = PriceOf(outpost, contrib.Resources);
+            var canPools = true;
+            foreach (var (res, amount) in contrib.Resources)
+            {
+                if (amount > 0 && outpost.Pools.GetValueOrDefault(res, 0) < amount)
+                {
+                    canPools = false;
+                    break;
+                }
+            }
+
+            var name = goodId.Id;
+            if (_protos.TryIndex(goodId, out var entProto))
+                name = entProto.Name;
+
+            offers.Add(new StrategicStockpileOfferDto
+            {
+                GoodId = goodId,
+                Name = name,
+                Resources = new Dictionary<StrategicResource, int>(contrib.Resources),
+                UnitCost = unitCost,
+                CanAffordPools = canPools,
+            });
+        }
+
         _ui.SetUiState(terminal,
             StrategicStockpileUiKey.Key,
             new StrategicStockpileBoundUserInterfaceState
@@ -230,6 +264,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             ResourcePrices = new Dictionary<StrategicResource, int>(outpost.ResourcePrices),
             Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
             IsOwner = isOwner,
+            Offers = offers,
         });
     }
 
@@ -275,7 +310,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             return;
         }
 
-        // Trade good sell into pools
         var meta = MetaData(args.Used);
         if (meta.EntityPrototype == null)
             return;
@@ -291,9 +325,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             return;
         }
 
-        var unit = outpost.ResourcePrices.GetValueOrDefault(contrib.Resource, 0);
-        var payout = unit * contrib.Amount;
-
+        var payout = PriceOf(outpost, contrib.Resources);
         if (payout > outpost.Balance)
         {
             _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-funds"), ent.Owner, args.User);
@@ -301,7 +333,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         }
 
         outpost.Balance -= payout;
-        outpost.Pools[contrib.Resource] = outpost.Pools.GetValueOrDefault(contrib.Resource) + contrib.Amount;
+        AddPools(outpost, contrib.Resources);
         Dirty(grid, outpost);
         QueueDel(args.Used);
 
@@ -314,8 +346,8 @@ public sealed partial class StrategicDepotSystem : EntitySystem
 
         _popup.PopupEntity(
             Loc.GetString("strategic-stockpile-deposited",
-                ("resource", contrib.Resource.ToString()),
-                ("amount", contrib.Amount),
+                ("resource", FormatResources(contrib.Resources)),
+                ("amount", 1),
                 ("paid", payout)),
             ent.Owner,
             args.User);
@@ -333,38 +365,39 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             return;
         }
 
+        if (!outpost.PurchasableGoods.Contains(new EntProtoId(args.GoodId)))
+            return;
+
+        if (!ByGood.TryGetValue(args.GoodId, out var contrib) || contrib.Resources.Count == 0)
+            return;
+
         var amount = Math.Max(1, args.Amount);
-        var available = outpost.Pools.GetValueOrDefault(args.Resource, 0);
-        if (available < amount)
+        if (!TryTakePools(outpost, contrib.Resources, amount))
         {
             _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-stock"), ent.Owner, args.Actor);
             return;
         }
 
-        var unit = outpost.ResourcePrices.GetValueOrDefault(args.Resource, 0);
-        var cost = unit * amount;
-
+        var unitCost = PriceOf(outpost, contrib.Resources);
+        var cost = unitCost * amount;
         if (!TryChargeActor(args.Actor, cost))
         {
+            AddPools(outpost, ScaleResources(contrib.Resources, amount));
             _popup.PopupEntity(Loc.GetString("strategic-stockpile-cannot-afford", ("cost", cost)), ent.Owner, args.Actor);
             return;
         }
 
-        outpost.Pools[args.Resource] = available - amount;
         outpost.Balance += cost;
         Dirty(grid, outpost);
 
-        if (TryFindGoodForResource(args.Resource, amount, out var goodId, out var goodsToSpawn))
+        for (var i = 0; i < amount; i++)
         {
-            for (var i = 0; i < goodsToSpawn; i++)
-            {
-                SpawnAtPosition(goodId, Transform(args.Actor).Coordinates);
-            }
+            SpawnAtPosition(contrib.GoodPrototype, Transform(args.Actor).Coordinates);
         }
 
         _popup.PopupEntity(
             Loc.GetString("strategic-stockpile-bought",
-                ("resource", args.Resource.ToString()),
+                ("resource", contrib.GoodPrototype.Id),
                 ("amount", amount),
                 ("cost", cost)),
             ent.Owner,
@@ -372,30 +405,65 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         UpdateStockpileUi(ent.Owner, args.Actor);
     }
 
-    private bool TryFindGoodForResource(StrategicResource resource, int amount, out string goodId, out int count)
+    private static Dictionary<StrategicResource, int> ScaleResources(Dictionary<StrategicResource, int> src, int times)
     {
-        goodId = string.Empty;
-        count = 0;
-
-        StrategicTradeContributionPrototype? best = null;
-        foreach (var proto in _protos.EnumeratePrototypes<StrategicTradeContributionPrototype>())
+        var result = new Dictionary<StrategicResource, int>(src.Count);
+        foreach (var (res, amount) in src)
         {
-            if (proto.Resource != resource || proto.Amount <= 0)
-                continue;
-
-            if (amount % proto.Amount != 0)
-                continue;
-
-            if (best == null || proto.Amount > best.Amount)
-                best = proto;
+            result[res] = amount * times;
         }
 
-        if (best == null)
-            return false;
+        return result;
+    }
 
-        goodId = best.GoodPrototype;
-        count = amount / best.Amount;
-        return count > 0;
+    private static string FormatResources(Dictionary<StrategicResource, int> resources)
+    {
+        return string.Join(", ",
+            resources
+            .Where(kv => kv.Value > 0)
+            .Select(kv => $"{kv.Value} {kv.Key}"));
+    }
+
+    private static int PriceOf(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources)
+    {
+        var total = 0;
+        foreach (var (res, amount) in resources)
+        {
+            if (amount <= 0)
+                continue;
+            total += amount * outpost.ResourcePrices.GetValueOrDefault(res, 0);
+        }
+        return total;
+    }
+
+    private static bool TryTakePools(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources, int times)
+    {
+        foreach (var (res, amount) in resources)
+        {
+            if (amount <= 0)
+                continue;
+            if (outpost.Pools.GetValueOrDefault(res, 0) < amount * times)
+                return false;
+        }
+
+        foreach (var (res, amount) in resources)
+        {
+            if (amount <= 0)
+                continue;
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - amount * times;
+        }
+
+        return true;
+    }
+
+    private static void AddPools(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources)
+    {
+        foreach (var (res, amount) in resources)
+        {
+            if (amount <= 0)
+                continue;
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) + amount;
+        }
     }
 
     private bool TryChargeActor(EntityUid actor, int cost)
@@ -448,7 +516,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         outpost.Balance -= amount;
         Dirty(grid, outpost);
 
-        var cash = Spawn("SpaceCash", Transform(args.Actor).Coordinates);
+        var cash = SpawnAtPosition("SpaceCash", Transform(args.Actor).Coordinates);
         if (TryComp<StackComponent>(cash, out var stack))
             _stacks.SetCount(cash, amount, stack);
 

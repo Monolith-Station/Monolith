@@ -3,20 +3,16 @@ using Robust.Client.UserInterface;
 
 namespace Content.Client._Mono.Sector.UI;
 
-public sealed class StrategicStockpileBoundUserInterface : BoundUserInterface
+public sealed class StrategicStockpileBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private StrategicStockpileWindow? _window;
-
-    public StrategicStockpileBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-    }
 
     protected override void Open()
     {
         base.Open();
         _window = this.CreateWindow<StrategicStockpileWindow>();
-        _window.OnBuy += (res, amount) =>
-            SendMessage(new StrategicStockpileBuyMessage { Resource = res, Amount = amount });
+        _window.OnBuy += (goodId, amount) =>
+            SendMessage(new StrategicStockpileBuyMessage { GoodId = goodId, Amount = amount });
         _window.OnWithdraw += amount =>
             SendMessage(new StrategicStockpileWithdrawMessage { Amount = amount });
     }

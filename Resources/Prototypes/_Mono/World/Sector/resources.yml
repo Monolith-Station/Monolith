@@ -1,53 +1,98 @@
 - type: strategicTradeContribution
   id: StrategicTradeSupplies
   goodPrototype: TradeGoodSupplies
-  resource: Parts
-  amount: 1
+  resources:
+    Parts: 1
+    Munitions: 1
+
+- type: strategicTradeContribution
+  id: StrategicTradeScrap
+  goodPrototype: TradeGoodScrap
+  resources:
+    Parts: 1
+    Munitions: 1
+    Fuel: 1
+
+- type: strategicTradeContribution
+  id: StrategicTradeMetals
+  goodPrototype: TradeGoodMetals
+  resources:
+    Parts: 1
+
+- type: strategicTradeContribution
+  id: StrategicTradeFabric
+  goodPrototype: TradeGoodFabric
+  resources:
+    Parts: 1
+
+- type: strategicTradeContribution
+  id: StrategicTradeFertilizer
+  goodPrototype: TradeGoodFertilizer
+  resources:
+    Parts: 1
+
+- type: strategicTradeContribution
+  id: StrategicTradeMedicalSupplies
+  goodPrototype: TradeGoodMedicalSupplies
+  resources:
+    Parts: 1
 
 - type: strategicTradeContribution
   id: StrategicTradeComponents
   goodPrototype: TradeGoodComponents
-  resource: Parts
-  amount: 2
+  resources:
+    Parts: 2
+
+- type: strategicTradeContribution
+  id: StrategicTradeEquipment
+  goodPrototype: TradeGoodEquipment
+  resources:
+    Parts: 3
 
 - type: strategicTradeContribution
   id: StrategicTradeShipComponents
   goodPrototype: TradeGoodShipComponents
-  resource: Parts
-  amount: 4
+  resources:
+    Parts: 4
 
 - type: strategicTradeContribution
   id: StrategicTradeWeaponParts
   goodPrototype: TradeGoodWeaponParts
-  resource: Parts
-  amount: 3
+  resources:
+    Parts: 3
+
+- type: strategicTradeContribution
+  id: StrategicTradeLuxuries
+  goodPrototype: TradeGoodLuxuries
+  resources:
+    Parts: 5
 
 - type: strategicTradeContribution
   id: StrategicTradeFissionFuel
   goodPrototype: TradeGoodFissionFuel
-  resource: Fuel
-  amount: 6
+  resources:
+    Fuel: 6
 
 - type: strategicTradeContribution
   id: StrategicTradeFusionFuel
   goodPrototype: TradeGoodFusionFuel
-  resource: Fuel
-  amount: 10
+  resources:
+    Fuel: 10
 
 - type: strategicTradeContribution
   id: StrategicTradeChemicalsVolatile
   goodPrototype: TradeGoodChemicalsVolatile
-  resource: Fuel
-  amount: 3
+  resources:
+    Fuel: 3
 
 - type: strategicTradeContribution
-  id: StrategicTradeChemicals
-  goodPrototype: TradeGoodChemicals
-  resource: Fuel
-  amount: 1
+  id: StrategicTradeChemicalSupplies
+  goodPrototype: TradeGoodChemicalSupplies
+  resources:
+    Fuel: 1
 
 - type: strategicTradeContribution
   id: StrategicTradeAmmo
   goodPrototype: TradeGoodAmmo
-  resource: Munitions
-  amount: 1
+  resources:
+    Munitions: 3

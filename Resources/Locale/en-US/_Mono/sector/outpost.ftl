@@ -12,10 +12,7 @@ strategic-control-relinquish-started = Releasing control.
 
 strategic-stockpile-title = Strategic Stockpile
 strategic-stockpile-passive = Passive income: {$amount} cr / {$time}s
-strategic-stockpile-buy = Buy (1u)
-strategic-stockpile-buy-fuel = Fuel
-strategic-stockpile-buy-munitions = Munitions
-strategic-stockpile-buy-parts = Parts
+strategic-stockpile-buy = Buy
 strategic-stockpile-bank = Treasury
 strategic-stockpile-deposit-hint = Click with credits to deposit.
 strategic-stockpile-withdraw = Withdraw
