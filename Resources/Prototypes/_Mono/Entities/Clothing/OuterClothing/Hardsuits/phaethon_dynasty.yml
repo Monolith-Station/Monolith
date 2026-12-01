@@ -290,8 +290,8 @@
 - type: entity
   parent: ClothingOuterHardsuitJuggernaut
   id: ClothingOuterHardsuitJuggernautPDV
-  name: phaethon juggernaut hardsuit
-  description: "A heavy armored hardsuit excessively clad in durable anomalous materials. A rugged exoskeleton keeps its weight from crushing the wearer."
+  name: CV-08 juggernaut hardsuit
+  description: "A heavy armored hardsuit excessively clad in durable anomalous materials, made by the Phaeton Dynasty. A rugged exoskeleton keeps its weight from crushing the wearer."
   components: 
    - type: Sprite
      sprite: _Mono/Clothing/OuterClothing/Hardsuits/pdv_juggernaut.rsi
