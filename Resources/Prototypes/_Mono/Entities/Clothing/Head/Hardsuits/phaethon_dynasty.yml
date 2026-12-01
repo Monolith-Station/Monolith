@@ -122,7 +122,7 @@
   parent: [ClothingHeadHelmetHardsuitCybersun]
   id: ClothingHeadHelmetHardsuitJuggernautPDV
   name: phaeton juggernaut helmet
-  description: An armored dome protecting your head. Hard to move around in, but the camera systems make it usable.
+  description: An armored dome protecting your head. Cameras compensate for its awful maneuverability, but they lack even basic amenities in favor of thicker plating.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite

@@ -291,7 +291,7 @@
   parent: ClothingOuterHardsuitJuggernaut
   id: ClothingOuterHardsuitJuggernautPDV
   name: phaethon juggernaut hardsuit
-  description: "A heavy armored combat hardsuit excessively clad in anomalous materials. A rugged exoskeleton keeps the weight from crushing the wearer."
+  description: "A heavy armored hardsuit excessively clad in durable anomalous materials. A rugged exoskeleton keeps its weight from crushing the wearer."
   components: 
    - type: Sprite
      sprite: _Mono/Clothing/OuterClothing/Hardsuits/pdv_juggernaut.rsi
