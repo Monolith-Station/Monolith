@@ -50,6 +50,9 @@ public sealed partial class StrategicOutpostComponent : Component
     };
 
     [DataField, AutoNetworkedField]
+    public List<EntProtoId> PurchasableGoods = new();
+
+    [DataField, AutoNetworkedField]
     public int Balance;
 
     [DataField, AutoNetworkedField]
@@ -62,5 +65,19 @@ public sealed partial class StrategicOutpostComponent : Component
     public TimeSpan NextPassiveIncome;
 
     [DataField, AutoNetworkedField]
-    public List<EntProtoId> PurchasableGoods = [];
+    public float IoInterval = 60f;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
+    public TimeSpan NextIoTick;
+
+    // Only runs when all input requirements are met
+    [DataField, AutoNetworkedField]
+    public Dictionary<StrategicResource, int> IoInputs = new();
+
+    [DataField, AutoNetworkedField]
+    public Dictionary<StrategicResource, int> IoOutputs = new();
+
+    // Always runs
+    [DataField, AutoNetworkedField]
+    public Dictionary<StrategicResource, int> PoolUpkeep = new();
 }

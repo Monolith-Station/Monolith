@@ -51,6 +51,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         {
             TickClaim(grid, outpost);
             TickPassiveIncome(grid, outpost);
+            TickIo(grid, outpost);
         }
 
         if (_timing.CurTime < _nextUiRefresh)
@@ -58,6 +59,82 @@ public sealed partial class StrategicDepotSystem : EntitySystem
 
         _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
         RefreshOpenStockpileUis();
+    }
+
+    private void TickIo(EntityUid grid, StrategicOutpostComponent outpost)
+    {
+        if (outpost.Control != SectorControl.Controlled || outpost.Owner == null)
+            return;
+
+        if (outpost.IoInterval <= 0f)
+            return;
+
+        if (outpost.IoInputs.Count == 0 && outpost.IoOutputs.Count == 0 && outpost.PoolUpkeep.Count == 0)
+            return;
+
+        if (outpost.NextIoTick <= TimeSpan.Zero)
+        {
+            outpost.NextIoTick = _timing.CurTime + TimeSpan.FromSeconds(outpost.IoInterval);
+            Dirty(grid, outpost);
+            return;
+        }
+
+        if (_timing.CurTime < outpost.NextIoTick)
+            return;
+
+        outpost.NextIoTick = _timing.CurTime + TimeSpan.FromSeconds(outpost.IoInterval);
+
+        var changed = false;
+
+        foreach (var (res, amount) in outpost.PoolUpkeep)
+        {
+            if (amount <= 0)
+                continue;
+
+            var have = outpost.Pools.GetValueOrDefault(res, 0);
+            if (have <= 0)
+                continue;
+
+            outpost.Pools[res] = Math.Max(0, have - amount);
+            changed = true;
+        }
+
+        var canIo = true;
+        foreach (var (res, amount) in outpost.IoInputs)
+        {
+            if (amount <= 0)
+                continue;
+
+            if (outpost.Pools.GetValueOrDefault(res, 0) < amount)
+            {
+                canIo = false;
+                break;
+            }
+        }
+
+        if (canIo && (outpost.IoInputs.Count > 0 || outpost.IoOutputs.Count > 0))
+        {
+            foreach (var (res, amount) in outpost.IoInputs)
+            {
+                if (amount <= 0)
+                    continue;
+
+                outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - amount;
+            }
+
+            foreach (var (res, amount) in outpost.IoOutputs)
+            {
+                if (amount <= 0)
+                    continue;
+
+                outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) + amount;
+            }
+
+            changed = true;
+        }
+
+        if (changed)
+            Dirty(grid, outpost);
     }
 
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)

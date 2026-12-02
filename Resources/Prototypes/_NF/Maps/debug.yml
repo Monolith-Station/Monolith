@@ -28,6 +28,11 @@
         claimDuration: 10
         buyEnabled: true
         sellEnabled: true
+        ioInterval: 5
+        ioOutputs:
+          Parts: 1
+          Fuel: 1
+          Munitions: 1
         purchasableGoods:
         - TradeGoodAmmo
         - TradeGoodChemicalSupplies
