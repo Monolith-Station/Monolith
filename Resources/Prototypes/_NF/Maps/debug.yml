@@ -52,19 +52,18 @@
         - TradeGoodSupplies
       - type: Drydock
         deedPrototype: ShuttleDeed
-        repairRatePerSecond: 1
-        partsCostPerFullRepair: 100
+        repairRatePerSecond: 0.05
         maxStoredHulls: 8
         launchFuelCostBySize:
-          Micro: 10
-          Small: 25
-          Medium: 50
-          Large: 100
+          Micro: 1
+          Small: 2
+          Medium: 3
+          Large: 4
         launchMunitionsCostBySize:
-          Micro: 5
-          Small: 15
-          Medium: 30
-          Large: 60
+          Micro: 1
+          Small: 2
+          Medium: 3
+          Large: 4
       components:
         - type: StationNameSetup
           mapNameTemplate: "MonoDev"

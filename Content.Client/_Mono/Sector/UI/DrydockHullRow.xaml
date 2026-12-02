@@ -14,6 +14,7 @@
             <BoxContainer Orientation="Horizontal" SeparationOverride="0" Margin="4 0 0 0">
                 <controls:ConfirmButton Name="RenameButton" Access="Public" Text="{Loc drydock-rename}" StyleClasses="ButtonSquare"/>
                 <controls:ConfirmButton Name="LaunchButton" Access="Public" Text="{Loc drydock-launch}" StyleClasses="ButtonSquare"/>
+                <Button Name="ExpediteButton" Access="Public" Text="{Loc drydock-expedite}" StyleClasses="ButtonSquare" ToggleMode="True"/>
                 <Button Name="UnitRefButton" Access="Public" Text="{Loc drydock-unitref}" StyleClasses="ButtonSquare"/>
             </BoxContainer>
         </BoxContainer>

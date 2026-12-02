@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Numerics;
 using Content.Server._NF.Shipyard.Components;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Popups;
@@ -9,6 +8,7 @@ using Content.Server.Station.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector;
 using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -18,6 +18,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -27,7 +28,6 @@ public sealed partial class DrydockSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
-    [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -40,7 +40,6 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
 
     private TimeSpan _nextUiRefresh;
-    private float _parkIndex;
 
     public override void Initialize()
     {
@@ -56,6 +55,7 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockDepositMessage>(OnDeposit);
             subs.Event<DrydockLaunchMessage>(OnLaunch);
             subs.Event<DrydockRenameMessage>(OnRename);
+            subs.Event<DrydockExpediteMessage>(OnExpedite);
         });
     }
 
@@ -96,7 +96,7 @@ public sealed partial class DrydockSystem : EntitySystem
         if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
             return;
 
-        if (!TryGetSlotDeed(ent.Owner, ent.Comp, out var deedUid, out var deed)
+        if (!TryGetSlotDeed(ent.Comp, out var deedUid, out var deed)
             || deed.ShuttleUid is not { Valid: true } shuttle)
         {
             _popup.PopupEntity(Loc.GetString("drydock-no-deed"), ent.Owner, args.Actor);
@@ -185,7 +185,7 @@ public sealed partial class DrydockSystem : EntitySystem
         string? heldName = null;
         var canDeposit = false;
         if (TryComp(terminal, out DrydockTerminalComponent? term)
-            && TryGetSlotDeed(terminal, term, out _, out var deed)
+            && TryGetSlotDeed(term, out _, out var deed)
             && deed.ShuttleUid is { Valid: true })
         {
             heldName = string.IsNullOrWhiteSpace(deed.ShuttleName)
@@ -202,16 +202,16 @@ public sealed partial class DrydockSystem : EntitySystem
             drydock.LaunchFuelCostBySize.TryGetValue(size, out var fuelCost);
             drydock.LaunchMunitionsCostBySize.TryGetValue(size, out var munitionsCost);
 
-            var partsRemaining = 0;
-            if (record.RepairProgress < 1f)
-                partsRemaining = (int)Math.Ceiling(drydock.PartsCostPerFullRepair * (1f - record.RepairProgress));
+            var partsRemaining = record.RepairProgress >= 1f
+                ? 0
+                : Math.Max(0, record.PartsCostFull - (int)Math.Floor(record.PartsCostFull * record.RepairProgress + 1e-4f));
 
             var canLaunch = isOwner
-                            && (!record.StoredFromPreviousRound || record.RepairProgress >= 1f)
+                            && record.RepairProgress >= 1f
                             && outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) >= fuelCost
                             && outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) >= munitionsCost;
 
-            var status = record is { StoredFromPreviousRound: true, RepairProgress: < 1f }
+            var status = record.RepairProgress < 1f
                 ? Loc.GetString("drydock-status-repairing", ("percent", (int)(record.RepairProgress * 100)))
                 : Loc.GetString("drydock-status-ready");
 
@@ -226,7 +226,7 @@ public sealed partial class DrydockSystem : EntitySystem
                 Size = size,
                 Durability = record.Durability,
                 RepairProgress = record.RepairProgress,
-                StoredFromPreviousRound = record.StoredFromPreviousRound,
+                Expedite = record.Expedite,
                 CanLaunch = canLaunch,
                 LaunchFuelCost = fuelCost,
                 LaunchMunitionsCost = munitionsCost,
@@ -307,15 +307,10 @@ public sealed partial class DrydockSystem : EntitySystem
             return false;
         }
 
-        if (!TryComp<VesselComponent>(shuttleUid, out var vesselComp))
+        if (!TryComp<VesselComponent>(shuttleUid, out var vesselComp)
+            || !_prototypes.TryIndex(vesselComp.VesselId, out var vessel))
         {
             reason = "drydock-no-vessel";
-            return false;
-        }
-
-        if (!_prototypes.TryIndex(vesselComp.VesselId, out var _))
-        {
-            reason = "drydock-invalid-vessel";
             return false;
         }
 
@@ -332,29 +327,29 @@ public sealed partial class DrydockSystem : EntitySystem
             return false;
         }
 
-        var durability = EstimateDurability(shuttleUid);
         var name = MetaData(shuttleUid).EntityName;
-
-        if (!TryParkShuttle(shuttleUid))
-        {
-            reason = "drydock-park-failed";
-            return false;
-        }
+        var durability = EstimateDurability(shuttleUid);
+        var progress = Math.Clamp(durability, 0f, 1f);
+        var size = vessel.Category;
+        if (!drydock.PartsCostBySize.TryGetValue(size, out var partsFull) || partsFull <= 0)
+            partsFull = 50;
 
         drydock.StoredHulls.Add(new StoredHullRecord
         {
             Vessel = vesselComp.VesselId,
             CustomName = name,
-            Durability = durability,
-            RepairProgress = durability >= 1f ? 1f : durability,
-            StoredFromPreviousRound = false,
-            LiveGridUid = shuttleUid,
+            Durability = progress,
+            RepairProgress = progress,
+            PartsCostFull = partsFull,
+            PartsSpent = 0f,
+            Expedite = false,
         });
         Dirty(drydockUid, drydock);
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
 
+        QueueDel(shuttleUid);
         return true;
     }
 
@@ -384,7 +379,7 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         var record = drydock.StoredHulls[index];
-        if (record is { StoredFromPreviousRound: true, RepairProgress: < 1f })
+        if (record.RepairProgress < 1f)
         {
             reason = "drydock-needs-repair";
             return false;
@@ -408,50 +403,49 @@ public sealed partial class DrydockSystem : EntitySystem
             return false;
         }
 
-        EntityUid shuttle;
-        var hasLive = record.LiveGridUid is { Valid: true } live
-                      && !Deleted(live)
-                      && HasComp<ShuttleComponent>(live);
-        if (hasLive)
+        if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
         {
-            shuttle = record.LiveGridUid!.Value;
-            if (!TryDockToStation(shuttle, dockStation))
-            {
-                RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
-                reason = "drydock-dock-failed";
-                return false;
-            }
-        }
-        else
-        {
-            if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
-            {
-                RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
-                reason = "drydock-spawn-failed";
-                return false;
-            }
-
-            shuttle = spawned.Value;
-            if (!string.IsNullOrWhiteSpace(record.CustomName))
-                _meta.SetEntityName(shuttle, record.CustomName);
-
-            var vesselComp = EnsureComp<VesselComponent>(shuttle);
-            vesselComp.VesselId = record.Vessel;
-            Dirty(shuttle, vesselComp);
-        }
-
-        SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
-        var removed = drydock.StoredHulls.RemoveAll(h => h.Id == hullId);
-        if (removed <= 0)
-        {
-            reason = "drydock-hull-missing";
-            launchedShuttle = null;
+            RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
+            reason = "drydock-spawn-failed";
             return false;
         }
 
+        var shuttle = spawned.Value;
+        if (!string.IsNullOrWhiteSpace(record.CustomName))
+            _meta.SetEntityName(shuttle, record.CustomName);
+
+        var vesselComp = EnsureComp<VesselComponent>(shuttle);
+        vesselComp.VesselId = record.Vessel;
+        Dirty(shuttle, vesselComp);
+
+        SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
+
+        drydock.StoredHulls.RemoveAt(index);
         Dirty(drydockUid, drydock);
+
         launchedShuttle = shuttle;
         return true;
+    }
+
+    private void OnExpedite(Entity<DrydockTerminalComponent> ent, ref DrydockExpediteMessage args)
+    {
+        if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
+            return;
+
+        if (!TryGetOwnedOutpost(drydockUid, args.Actor, out _, out _))
+        {
+            _popup.PopupEntity(Loc.GetString("drydock-not-owner"), ent.Owner, args.Actor);
+            return;
+        }
+
+        var hullId = args.HullId;
+        var hull = drydock.StoredHulls.Find(h => h.Id == hullId);
+        if (hull == null || hull.RepairProgress >= 1f)
+            return;
+
+        hull.Expedite = args.Enabled;
+        Dirty(drydockUid, drydock);
+        UpdateUi(ent.Owner, args.Actor);
     }
 
     private void TickRepairs(EntityUid drydockUid, DrydockComponent drydock, StrategicOutpostComponent outpost, float frameTime)
@@ -459,31 +453,74 @@ public sealed partial class DrydockSystem : EntitySystem
         if (drydock.RepairRatePerSecond <= 0f || drydock.StoredHulls.Count == 0)
             return;
 
+        if (outpost.Control != SectorControl.Controlled || outpost.Owner == null)
+            return;
+
+        var outpostUid = Transform(drydockUid).GridUid ?? drydockUid;
+        var partsAvail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
         var changed = false;
+
         foreach (var hull in drydock.StoredHulls)
         {
             if (hull.RepairProgress >= 1f)
                 continue;
 
-            var missing = 1f - hull.RepairProgress;
-            var step = Math.Min(missing, drydock.RepairRatePerSecond * frameTime);
-            if (step <= 0f)
-                continue;
-
-            var partsNeeded = drydock.PartsCostPerFullRepair * step;
-            var partsAvail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
-            if (partsNeeded > 0f && partsAvail <= 0)
-                continue;
-
-            if (partsNeeded > 0f)
+            var cost = hull.PartsCostFull;
+            if (cost <= 0)
             {
-                var spend = Math.Min(partsAvail, (int)Math.Ceiling(partsNeeded));
-                outpost.Pools[StrategicResource.Parts] = partsAvail - spend;
+                hull.RepairProgress = 1f;
+                hull.Durability = 1f;
+                hull.Expedite = false;
+                changed = true;
+                continue;
             }
 
-            hull.RepairProgress = Math.Clamp(hull.RepairProgress + step, 0f, 1f);
-            if (hull.RepairProgress >= 1f)
+            var rate = drydock.RepairRatePerSecond;
+            var partsMult = 1f;
+            if (hull.Expedite)
+            {
+                rate *= drydock.ExpediteRateMultiplier;
+                partsMult = drydock.ExpeditePartsMultiplier;
+            }
+
+            hull.PartsSpent += cost * rate * partsMult * frameTime;
+
+            var earned = (int)Math.Floor(hull.PartsSpent);
+            if (earned < 1)
+            {
+                changed = true;
+                continue;
+            }
+
+            if (partsAvail < 1)
+                continue;
+
+            var alreadyApplied = (int)Math.Floor(cost * hull.RepairProgress + 1e-4f);
+            var remaining = cost - alreadyApplied;
+            if (remaining <= 0)
+            {
+                hull.RepairProgress = 1f;
                 hull.Durability = 1f;
+                hull.PartsSpent = 0f;
+                hull.Expedite = false;
+                changed = true;
+                continue;
+            }
+
+            var spend = Math.Min(earned, Math.Min(partsAvail, remaining));
+
+            hull.PartsSpent -= spend;
+            partsAvail -= spend;
+            outpost.Pools[StrategicResource.Parts] = partsAvail;
+
+            hull.RepairProgress = Math.Clamp(alreadyApplied + spend, 0, cost) / (float)cost;
+            if (hull.RepairProgress >= 1f)
+            {
+                hull.RepairProgress = 1f;
+                hull.Durability = 1f;
+                hull.PartsSpent = 0f;
+                hull.Expedite = false;
+            }
 
             changed = true;
         }
@@ -492,7 +529,7 @@ public sealed partial class DrydockSystem : EntitySystem
             return;
 
         Dirty(drydockUid, drydock);
-        Dirty(drydockUid, outpost);
+        Dirty(outpostUid, outpost);
     }
 
     private bool TryGetOwnedOutpost(
@@ -533,7 +570,6 @@ public sealed partial class DrydockSystem : EntitySystem
     }
 
     private bool TryGetSlotDeed(
-        EntityUid terminal,
         DrydockTerminalComponent terminalComp,
         out EntityUid deedUid,
         [NotNullWhen(true)] out ShuttleDeedComponent? deed)
@@ -600,7 +636,49 @@ public sealed partial class DrydockSystem : EntitySystem
 
     private float EstimateDurability(EntityUid shuttleUid)
     {
-        return 1f;
+        if (!TryComp<ShipRepairDataComponent>(shuttleUid, out var data)
+            || !TryComp<MapGridComponent>(shuttleUid, out var grid))
+            return 1f;
+
+        var expected = 0;
+        var present = 0;
+
+        foreach (var (chunkIdx, chunk) in data.Chunks)
+        {
+            for (var i = 0; i < chunk.Tiles.Length; i++)
+            {
+                var stored = chunk.Tiles[i];
+                if (stored == Tile.Empty.TypeId)
+                    continue;
+
+                expected++;
+                var relX = i % data.ChunkSize;
+                var relY = i / data.ChunkSize;
+                var gridIndices = new Vector2i(
+                    chunkIdx.X * data.ChunkSize + relX,
+                    chunkIdx.Y * data.ChunkSize + relY);
+
+                var current = _map.GetTileRef(shuttleUid, grid, gridIndices).Tile.TypeId;
+                if (current == stored)
+                    present++;
+            }
+
+            foreach (var spec in chunk.Entities.Values)
+            {
+                expected++;
+                if (spec.OriginalEntity == null)
+                    continue;
+
+                var uid = GetEntity(spec.OriginalEntity.Value);
+                if (!Deleted(uid) && !Terminating(uid))
+                    present++;
+            }
+        }
+
+        if (expected <= 0)
+            return 1f;
+
+        return Math.Clamp(present / (float)expected, 0f, 1f);
     }
 
     private bool IsDockedToGrid(EntityUid shuttleUid, EntityUid targetGrid)
@@ -618,40 +696,6 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         return false;
-    }
-
-    private bool TryParkShuttle(EntityUid shuttleUid)
-    {
-        _docking.UndockDocks(shuttleUid);
-
-        _shipyard.SetupShipyardIfNeeded();
-        if (_shipyard.ShipyardMap is not { } mapId || !_map.MapExists(mapId))
-            return false;
-
-        var mapUid = _map.GetMap(mapId);
-        var xform = Transform(shuttleUid);
-        if (xform.MapUid == mapUid)
-            return true;
-
-        _parkIndex += 64f;
-        _xform.SetCoordinates(shuttleUid, new EntityCoordinates(mapUid, new Vector2(500f + _parkIndex, 0f)));
-        return Transform(shuttleUid).MapUid == mapUid;
-    }
-
-    private bool TryDockToStation(EntityUid shuttleUid, EntityUid station)
-    {
-        if (!TryComp<ShuttleComponent>(shuttleUid, out var shuttle))
-            return false;
-
-        if (!TryComp(station, out Content.Shared.Station.Components.StationDataComponent? data))
-            return false;
-
-        var target = _station.GetLargestGrid((station, data));
-        if (target == null)
-            return false;
-
-        _docking.UndockDocks(shuttleUid);
-        return _shuttle.TryFTLDock(shuttleUid, shuttle, target.Value);
     }
 
     private bool TryGetLaunchCost(DrydockComponent drydock, VesselSize size, out int fuel, out int munitions)

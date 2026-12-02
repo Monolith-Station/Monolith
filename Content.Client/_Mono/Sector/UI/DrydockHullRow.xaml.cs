@@ -16,6 +16,9 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     public event Action<string>? OnLaunch;
     public event Action<string, string>? OnRename;
+    public event Action<string, bool>? OnExpedite;
+
+    private bool _suppressExpedite;
 
     public DrydockHullRow()
     {
@@ -44,6 +47,14 @@ public sealed partial class DrydockHullRow : PanelContainer
                 return;
             var window = new VesselReferenceWindow();
             window.OpenToVessel(VesselId);
+        };
+
+        ExpediteButton.OnToggled += args =>
+        {
+            if (_suppressExpedite || HullId.Length == 0)
+                return;
+
+            OnExpedite?.Invoke(HullId, args.Pressed);
         };
     }
 
@@ -75,6 +86,11 @@ public sealed partial class DrydockHullRow : PanelContainer
 
         LaunchButton.Disabled = !hull.CanLaunch;
         UnitRefButton.ToolTip = hull.VesselId;
+
+        _suppressExpedite = true;
+        ExpediteButton.Disabled = !isOwner || hull.RepairProgress >= 1f;
+        ExpediteButton.Pressed = hull is { Expedite: true, RepairProgress: < 1f };
+        _suppressExpedite = false;
     }
 
     private static void SplitName(string full, out string name, out string designation)

@@ -8,6 +8,7 @@ drydock-no-held-deed = No shuttle deed in slot.
 drydock-held-deed = Deed: {$name}
 drydock-rename = RENAME
 drydock-launch = LAUNCH
+drydock-expedite = EXPEDITE
 drydock-unitref = U.REF
 drydock-status-ready = Ready
 drydock-status-repairing = Repairing {$percent}%

@@ -10,10 +10,22 @@ public sealed partial class DrydockComponent : Component
     public EntProtoId DeedPrototype;
 
     [DataField]
-    public float RepairRatePerSecond = 0.03f;
+    public float RepairRatePerSecond = 0.02f;
 
     [DataField]
-    public float PartsCostPerFullRepair = 100f;
+    public float ExpediteRateMultiplier = 4f;
+
+    [DataField]
+    public float ExpeditePartsMultiplier = 2.5f;
+
+    [DataField]
+    public Dictionary<VesselSize, int> PartsCostBySize = new()
+    {
+        [VesselSize.Micro] = 5,
+        [VesselSize.Small] = 20,
+        [VesselSize.Medium] = 100,
+        [VesselSize.Large] = 200,
+    };
 
     [DataField]
     public Dictionary<VesselSize, int> LaunchFuelCostBySize = new()

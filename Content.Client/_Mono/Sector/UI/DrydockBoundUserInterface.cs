@@ -4,13 +4,9 @@ using Robust.Client.UserInterface;
 
 namespace Content.Client._Mono.Sector.UI;
 
-public sealed class DrydockBoundUserInterface : BoundUserInterface
+public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private DrydockWindow? _window;
-
-    public DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-    }
 
     protected override void Open()
     {
@@ -20,6 +16,8 @@ public sealed class DrydockBoundUserInterface : BoundUserInterface
         _window.OnLaunch += id => SendMessage(new DrydockLaunchMessage { HullId = id });
         _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
         _window.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("DrydockConsole-targetId"));
+        _window.OnExpedite += (id, enabled) =>
+            SendMessage(new DrydockExpediteMessage { HullId = id, Enabled = enabled });
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

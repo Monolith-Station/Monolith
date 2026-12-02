@@ -21,8 +21,8 @@ public sealed class DrydockHullEntry
     public VesselSize Size;
     public float Durability;
     public float RepairProgress;
-    public bool StoredFromPreviousRound;
     public bool CanLaunch;
+    public bool Expedite;
     public int LaunchFuelCost;
     public int LaunchMunitionsCost;
     public int PartsRemaining;
@@ -58,4 +58,11 @@ public sealed class DrydockRenameMessage : BoundUserInterfaceMessage
 {
     public string HullId = string.Empty;
     public string Name = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockExpediteMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public bool Enabled;
 }

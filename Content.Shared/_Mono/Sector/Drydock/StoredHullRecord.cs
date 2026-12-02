@@ -24,11 +24,11 @@ public sealed partial class StoredHullRecord
     public float RepairProgress = 1f;
 
     [DataField]
-    public bool StoredFromPreviousRound;
+    public int PartsCostFull;
 
     [DataField]
-    public string? RepairDataSnapshot;
+    public float PartsSpent;
 
-    [NonSerialized]
-    public EntityUid? LiveGridUid;
+    [DataField]
+    public bool Expedite;
 }

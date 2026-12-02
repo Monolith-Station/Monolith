@@ -12,6 +12,7 @@ public sealed partial class DrydockWindow : FancyWindow
     public event Action? OnDeposit;
     public event Action<string>? OnLaunch;
     public event Action<string, string>? OnRename;
+    public event Action<string, bool>? OnExpedite;
 
     private readonly Dictionary<string, DrydockHullRow> _rows = new();
 
@@ -62,6 +63,7 @@ public sealed partial class DrydockWindow : FancyWindow
                 row = new DrydockHullRow();
                 row.OnLaunch += id => OnLaunch?.Invoke(id);
                 row.OnRename += (id, name) => OnRename?.Invoke(id, name);
+                row.OnExpedite += (id, enabled) => OnExpedite?.Invoke(id, enabled);
                 _rows[hull.Id] = row;
                 HullList.AddChild(row);
             }
