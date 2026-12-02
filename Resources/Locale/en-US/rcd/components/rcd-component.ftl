@@ -38,6 +38,13 @@ rcd-component-latticetiles = Lattice tiles
 rcd-component-platingtiles = Plating tiles
 rcd-component-windows-and-grilles = Windows and grilles
 rcd-component-airlocks = Airlocks
+rcd-component-solidairlocks = Airlocks
+rcd-component-glassairlocks = Glass Airlocks
+rcd-component-catwalks = Catwalks
+rcd-component-flooring = Catwalks
+rcd-component-darktile = Dark Tiles
+rcd-component-steeltile = Steel Tiles
+rcd-component-whitetile = White Tiles
 rcd-component-electrical = Electrical
 rcd-component-lighting = Lighting
 rcd-component-piping = Piping
@@ -108,3 +115,9 @@ rcd-component-LatticeHalfTiltNEWUpper = Lattice half tilt NEW upper
 rcd-component-LatticeHalfTiltSENUpper = Lattice half tilt SEN upper
 rcd-component-LatticeHalfTiltSWEUpper = Lattice half tilt SWE upper
 rcd-component-LatticeHalfTiltNWSUpper = Lattice half tilt NWS upper
+
+# Tiles
+
+rcd-component-floor-white = white Tile
+rcd-component-floor-dark = dark Tile
+rcd-component-floor-maint = maintanence Tile
