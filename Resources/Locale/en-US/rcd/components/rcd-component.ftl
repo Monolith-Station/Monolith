@@ -118,6 +118,6 @@ rcd-component-LatticeHalfTiltNWSUpper = Lattice half tilt NWS upper
 
 # Tiles
 
-rcd-component-floor-white = white Tile
-rcd-component-floor-dark = dark Tile
-rcd-component-floor-maint = maintanence Tile
+rcd-component-floor-white = White Tile
+rcd-component-floor-dark = Dark Tile
+rcd-component-floor-maint = Maintanence Tile
