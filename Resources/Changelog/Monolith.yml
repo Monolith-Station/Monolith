@@ -28038,3 +28038,14 @@ Entries:
   id: 3001
   time: '2026-11-29T23:41:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5147
+- author: Strasenschild
+  changes:
+    - type: Add
+      message: >-
+        Added the CV-08 juggernaut hardsuit to the PDV uplink. Shares stats with
+        the previous cybersun juggernaut suit.
+    - type: Remove
+      message: Juggernaut suits are no longer sold on the underground black market.
+  id: 3002
+  time: '2026-12-02T08:07:42.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5150
