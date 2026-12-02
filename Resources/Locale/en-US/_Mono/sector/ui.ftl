@@ -12,6 +12,7 @@ strategic-ui-pool-fuel = Fuel: {$amount}
 strategic-ui-pool-munitions = Munitions: {$amount}
 strategic-ui-pool-parts = Parts: {$amount}
 strategic-ui-detail-none = NO SELECTION
+strategic-control-shop = Offer Control
 
 strategic-control-label-name = OUTPOST
 strategic-control-label-owner = OWNER

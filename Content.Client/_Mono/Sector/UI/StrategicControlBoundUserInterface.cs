@@ -55,6 +55,13 @@ public sealed class StrategicControlBoundUserInterface : BoundUserInterface, IBu
             _sell = sell;
             _tradeDirty = true;
         };
+
+        _window.OnShopOfferToggled += (id, enabled) =>
+            SendMessage(new StrategicControlSetShopOfferMessage
+            {
+                OfferId = id,
+                Enabled = enabled,
+            });
     }
 
     void IBuiPreTickUpdate.PreTickUpdate()

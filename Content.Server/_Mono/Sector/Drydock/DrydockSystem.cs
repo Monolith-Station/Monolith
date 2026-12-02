@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using Content.Server._Mono.Grid;
 using Content.Server._NF.Shipyard.Components;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Popups;
@@ -6,7 +8,9 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Grid;
 using Content.Shared._Mono.Sector;
+using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._Mono.Ships.Components;
@@ -19,6 +23,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -38,15 +43,13 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private MapSystem _map = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private GridModifierSystem _gridModifiers = default!;
 
     private TimeSpan _nextUiRefresh;
 
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<DrydockTerminalComponent, ComponentInit>(OnTerminalInit);
-        SubscribeLocalEvent<DrydockTerminalComponent, ComponentRemove>(OnTerminalRemove);
 
         Subs.BuiEvents<DrydockTerminalComponent>(DrydockUiKey.Key,
             subs =>
@@ -59,14 +62,16 @@ public sealed partial class DrydockSystem : EntitySystem
         });
     }
 
-    private void OnTerminalInit(EntityUid uid, DrydockTerminalComponent component, ComponentInit args)
+    [SubscribeLocalEvent]
+    private void OnTerminalInit(Entity<DrydockTerminalComponent> ent, ref ComponentInit args)
     {
-        _slots.AddItemSlot(uid, DrydockTerminalComponent.TargetIdSlotId, component.TargetIdSlot);
+        _slots.AddItemSlot(ent.Owner, DrydockTerminalComponent.TargetIdSlotId, ent.Comp.TargetIdSlot);
     }
 
-    private void OnTerminalRemove(EntityUid uid, DrydockTerminalComponent component, ComponentRemove args)
+    [SubscribeLocalEvent]
+    private void OnTerminalRemove(Entity<DrydockTerminalComponent> ent, ref ComponentRemove args)
     {
-        _slots.RemoveItemSlot(uid, component.TargetIdSlot);
+        _slots.RemoveItemSlot(ent.Owner, ent.Comp.TargetIdSlot);
     }
 
     public override void Update(float frameTime)
@@ -77,6 +82,7 @@ public sealed partial class DrydockSystem : EntitySystem
         while (query.MoveNext(out var uid, out var drydock, out var outpost))
         {
             TickRepairs(uid, drydock, outpost, frameTime);
+            TickHullUpkeep(uid, drydock, outpost);
         }
 
         if (_timing.CurTime < _nextUiRefresh)
@@ -147,9 +153,9 @@ public sealed partial class DrydockSystem : EntitySystem
         if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
             return;
 
-        if (!TryGetOwnedOutpost(drydockUid, args.Actor, out _, out _))
+        if (!CanUseDrydock(drydockUid, drydock, args.Actor, out var outpost, out var ckey, out var company, out var reason))
         {
-            _popup.PopupEntity(Loc.GetString("drydock-not-owner"), ent.Owner, args.Actor);
+            _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
             return;
         }
 
@@ -160,12 +166,45 @@ public sealed partial class DrydockSystem : EntitySystem
             return;
         }
 
-        var id = args.HullId;
-        var hull = drydock.StoredHulls.Find(h => h.Id == id);
+        var hullId = args.HullId; // can't use args in lambda
+        var hull = drydock.StoredHulls.Find(h => h.Id == hullId);
         if (hull == null)
             return;
 
+        if (!CanAccessHull(hull, ckey, company, outpost, drydock))
+        {
+            _popup.PopupEntity(Loc.GetString("drydock-not-your-hull"), ent.Owner, args.Actor);
+            return;
+        }
+
         hull.CustomName = name;
+        Dirty(drydockUid, drydock);
+        UpdateUi(ent.Owner, args.Actor);
+    }
+
+    private void OnExpedite(Entity<DrydockTerminalComponent> ent, ref DrydockExpediteMessage args)
+    {
+        if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
+            return;
+
+        if (!CanUseDrydock(drydockUid, drydock, args.Actor, out var outpost, out var ckey, out var company, out var reason))
+        {
+            _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
+            return;
+        }
+
+        var hullId = args.HullId; // can't use args in lambda
+        var hull = drydock.StoredHulls.Find(h => h.Id == hullId);
+        if (hull == null || hull.RepairProgress >= 1f)
+            return;
+
+        if (!CanAccessHull(hull, ckey, company, outpost, drydock))
+        {
+            _popup.PopupEntity(Loc.GetString("drydock-not-your-hull"), ent.Owner, args.Actor);
+            return;
+        }
+
+        hull.Expedite = args.Enabled;
         Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
     }
@@ -178,9 +217,22 @@ public sealed partial class DrydockSystem : EntitySystem
         if (!TryComp(Transform(drydockUid).GridUid ?? drydockUid, out StrategicOutpostComponent? outpost))
             return;
 
-        var isOwner = false;
-        if (actor != null && TryGetActorCompany(actor.Value, out var company))
-            isOwner = outpost.Owner is { } owner && owner.Id == company.Id;
+        string? ckey = null;
+        ProtoId<CompanyPrototype>? company = null;
+        var canUse = false;
+        var accessHint = string.Empty;
+
+        if (actor != null)
+        {
+            canUse = CanUseDrydock(drydockUid, drydock, actor.Value, out _, out ckey, out company, out var reason);
+            if (!canUse && reason != null)
+                accessHint = Loc.GetString(reason);
+        }
+
+        var isOwner = canUse
+                      && outpost.Owner is { } owner
+                      && company is { } c
+                      && owner.Id == c.Id;
 
         string? heldName = null;
         var canDeposit = false;
@@ -191,12 +243,25 @@ public sealed partial class DrydockSystem : EntitySystem
             heldName = string.IsNullOrWhiteSpace(deed.ShuttleName)
                 ? Loc.GetString("drydock-unnamed")
                 : deed.ShuttleName;
-            canDeposit = isOwner && drydock.StoredHulls.Count < drydock.MaxStoredHulls;
+
+            if (canUse && drydock.StoredHulls.Count < drydock.MaxStoredHulls)
+            {
+                if (isOwner || IsAuthorizedCompany(drydock, outpost, company))
+                    canDeposit = true;
+                else if (drydock.AllowPersonalStorage && ckey != null)
+                {
+                    var personalCount = drydock.StoredHulls.Count(h => h.Personal && h.OwnerCkey == ckey);
+                    canDeposit = personalCount < drydock.MaxPersonalHulls;
+                }
+            }
         }
 
-        var hulls = new List<DrydockHullEntry>(drydock.StoredHulls.Count);
+        var hulls = new List<DrydockHullEntry>();
         foreach (var record in drydock.StoredHulls)
         {
+            if (actor != null && !CanAccessHull(record, ckey, company, outpost, drydock))
+                continue;
+
             _prototypes.TryIndex(record.Vessel, out var vessel);
             var size = vessel?.Category ?? VesselSize.Small;
             drydock.LaunchFuelCostBySize.TryGetValue(size, out var fuelCost);
@@ -206,14 +271,19 @@ public sealed partial class DrydockSystem : EntitySystem
                 ? 0
                 : Math.Max(0, record.PartsCostFull - (int)Math.Floor(record.PartsCostFull * record.RepairProgress + 1e-4f));
 
-            var canLaunch = isOwner
-                            && record.RepairProgress >= 1f
+            var canManage = canUse && CanAccessHull(record, ckey, company, outpost, drydock);
+            var canLaunch = canManage
+                            && (record.RepairProgress >= 1f || drydock.AllowPartialLaunch)
                             && outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) >= fuelCost
                             && outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) >= munitionsCost;
 
-            var status = record.RepairProgress < 1f
-                ? Loc.GetString("drydock-status-repairing", ("percent", (int)(record.RepairProgress * 100)))
-                : Loc.GetString("drydock-status-ready");
+            string status;
+            if (record.RepairProgress >= 1f)
+                status = Loc.GetString("drydock-status-ready");
+            else if (drydock.AllowPartialLaunch)
+                status = Loc.GetString("drydock-status-repairing-partial", ("percent", (int)(record.RepairProgress * 100)));
+            else
+                status = Loc.GetString("drydock-status-repairing", ("percent", (int)(record.RepairProgress * 100)));
 
             hulls.Add(new DrydockHullEntry
             {
@@ -227,7 +297,9 @@ public sealed partial class DrydockSystem : EntitySystem
                 Durability = record.Durability,
                 RepairProgress = record.RepairProgress,
                 Expedite = record.Expedite,
+                Personal = record.Personal,
                 CanLaunch = canLaunch,
+                CanManage = canManage,
                 LaunchFuelCost = fuelCost,
                 LaunchMunitionsCost = munitionsCost,
                 PartsRemaining = partsRemaining,
@@ -237,21 +309,24 @@ public sealed partial class DrydockSystem : EntitySystem
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
         var hasDeed = term is { TargetIdSlot.ContainerSlot.ContainedEntity: not null };
+
         _ui.SetUiState(terminal,
             DrydockUiKey.Key,
             new DrydockBoundUserInterfaceState
-            {
-                OutpostName = MetaData(grid).EntityName,
-                Owner = outpost.Owner,
-                IsOwner = isOwner,
-                StoredCount = drydock.StoredHulls.Count,
-                MaxStored = drydock.MaxStoredHulls,
-                Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
-                HeldDeedName = heldName,
-                CanDeposit = canDeposit,
-                Hulls = hulls,
-                IsTargetIdPresent = hasDeed,
-            });
+        {
+            OutpostName = MetaData(grid).EntityName,
+            Owner = outpost.Owner,
+            IsOwner = isOwner,
+            CanUse = canUse,
+            StoredCount = drydock.StoredHulls.Count,
+            MaxStored = drydock.MaxStoredHulls,
+            Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
+            HeldDeedName = heldName,
+            CanDeposit = canDeposit,
+            Hulls = hulls,
+            IsTargetIdPresent = hasDeed,
+            AccessHint = accessHint,
+        });
     }
 
     private void RefreshOpenUis()
@@ -295,16 +370,32 @@ public sealed partial class DrydockSystem : EntitySystem
     {
         reason = null;
 
-        if (!TryGetOwnedOutpost(drydockUid, actor, out _, out _))
-        {
-            reason = "drydock-not-owner";
+        if (!CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out reason))
             return false;
-        }
+
+        var isOwner = outpost.Owner is { } owner && company is { } c && owner.Id == c.Id;
+        var isAuth = IsAuthorizedCompany(drydock, outpost, company);
 
         if (drydock.StoredHulls.Count >= drydock.MaxStoredHulls)
         {
             reason = "drydock-full";
             return false;
+        }
+
+        if (!isOwner && !isAuth)
+        {
+            if (!drydock.AllowPersonalStorage)
+            {
+                reason = "drydock-not-owner";
+                return false;
+            }
+
+            var personalCount = drydock.StoredHulls.Count(h => h.Personal && h.OwnerCkey == ckey);
+            if (personalCount >= drydock.MaxPersonalHulls)
+            {
+                reason = "drydock-personal-full";
+                return false;
+            }
         }
 
         if (!TryComp<VesselComponent>(shuttleUid, out var vesselComp)
@@ -343,6 +434,8 @@ public sealed partial class DrydockSystem : EntitySystem
             PartsCostFull = partsFull,
             PartsSpent = 0f,
             Expedite = false,
+            OwnerCkey = ckey,
+            Personal = !isOwner && !isAuth,
         });
         Dirty(drydockUid, drydock);
 
@@ -365,11 +458,10 @@ public sealed partial class DrydockSystem : EntitySystem
         reason = null;
         launchedShuttle = null;
 
-        if (!TryGetOwnedOutpost(drydockUid, actor, out var outpostUid, out var outpost))
-        {
-            reason = "drydock-not-owner";
+        if (!CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out reason))
             return false;
-        }
+
+        var outpostUid = Transform(drydockUid).GridUid ?? drydockUid;
 
         var index = drydock.StoredHulls.FindIndex(h => h.Id == hullId);
         if (index < 0)
@@ -379,7 +471,13 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         var record = drydock.StoredHulls[index];
-        if (record.RepairProgress < 1f)
+        if (!CanAccessHull(record, ckey, company, outpost, drydock))
+        {
+            reason = "drydock-not-your-hull";
+            return false;
+        }
+
+        if (record.RepairProgress < 1f && !drydock.AllowPartialLaunch)
         {
             reason = "drydock-needs-repair";
             return false;
@@ -418,6 +516,9 @@ public sealed partial class DrydockSystem : EntitySystem
         vesselComp.VesselId = record.Vessel;
         Dirty(shuttle, vesselComp);
 
+        if (record.RepairProgress < 1f && TryGetPartialModifier(drydock, record.RepairProgress, out var mod))
+            _gridModifiers.ModifyGrid(shuttle, [mod]);
+
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
 
         drydock.StoredHulls.RemoveAt(index);
@@ -427,25 +528,65 @@ public sealed partial class DrydockSystem : EntitySystem
         return true;
     }
 
-    private void OnExpedite(Entity<DrydockTerminalComponent> ent, ref DrydockExpediteMessage args)
+    private static bool TryGetPartialModifier(
+        DrydockComponent drydock,
+        float progress,
+        out ProtoId<GridModificationPrototype> mod)
     {
-        if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
+        mod = default;
+        foreach (var tier in drydock.PartialLaunchTiers)
+        {
+            if (!(progress >= tier.MinProgress) || !(progress < tier.MaxProgress) || tier.Modifier == null)
+                continue;
+            mod = tier.Modifier.Value;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void TickHullUpkeep(EntityUid drydockUid, DrydockComponent drydock, StrategicOutpostComponent outpost)
+    {
+        if (drydock.StoredHulls.Count == 0)
             return;
 
-        if (!TryGetOwnedOutpost(drydockUid, args.Actor, out _, out _))
+        if (drydock is { HullUpkeepPartsPerHour: <= 0f, HullCrossRoundPartsExtra: <= 0 })
+            return;
+
+        if (drydock.NextHullUpkeep <= TimeSpan.Zero)
         {
-            _popup.PopupEntity(Loc.GetString("drydock-not-owner"), ent.Owner, args.Actor);
+            drydock.NextHullUpkeep = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, drydock.HullUpkeepIntervalSeconds));
+            Dirty(drydockUid, drydock);
             return;
         }
 
-        var hullId = args.HullId;
-        var hull = drydock.StoredHulls.Find(h => h.Id == hullId);
-        if (hull == null || hull.RepairProgress >= 1f)
+        if (_timing.CurTime < drydock.NextHullUpkeep)
             return;
 
-        hull.Expedite = args.Enabled;
+        drydock.NextHullUpkeep = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, drydock.HullUpkeepIntervalSeconds));
+
+        var hours = drydock.HullUpkeepIntervalSeconds / 3600f;
+        var parts = 0;
+        foreach (var hull in drydock.StoredHulls)
+        {
+            parts += (int)Math.Ceiling(drydock.HullUpkeepPartsPerHour * hours);
+            if (hull.RoundsStored > 0)
+                parts += drydock.HullCrossRoundPartsExtra * hull.RoundsStored;
+        }
+
+        if (parts <= 0)
+        {
+            Dirty(drydockUid, drydock);
+            return;
+        }
+
+        var outpostUid = Transform(drydockUid).GridUid ?? drydockUid;
+        var avail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
+        var spend = Math.Min(avail, parts);
+        outpost.Pools[StrategicResource.Parts] = avail - spend;
+
         Dirty(drydockUid, drydock);
-        UpdateUi(ent.Owner, args.Actor);
+        Dirty(outpostUid, outpost);
     }
 
     private void TickRepairs(EntityUid drydockUid, DrydockComponent drydock, StrategicOutpostComponent outpost, float frameTime)
@@ -532,28 +673,112 @@ public sealed partial class DrydockSystem : EntitySystem
         Dirty(outpostUid, outpost);
     }
 
-    private bool TryGetOwnedOutpost(
+    private bool CanUseDrydock(
         EntityUid drydockUid,
+        DrydockComponent drydock,
         EntityUid actor,
-        out EntityUid outpostUid,
-        [NotNullWhen(true)] out StrategicOutpostComponent? outpost)
+        [NotNullWhen(true)] out StrategicOutpostComponent? outpost,
+        [NotNullWhen(true)] out string? ckey,
+        out ProtoId<CompanyPrototype>? company,
+        [NotNullWhen(false)] out string? reason)
     {
-        outpostUid = default;
         outpost = null;
+        ckey = null;
+        company = null;
+        reason = null;
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
         if (!TryComp(grid, out StrategicOutpostComponent? op))
+        {
+            reason = "drydock-no-outpost";
             return false;
+        }
 
-        if (!TryGetActorCompany(actor, out var company))
-            return false;
-
-        if (op.Owner is not { } owner || owner.Id != company.Id)
-            return false;
-
-        outpostUid = grid;
         outpost = op;
+
+        if (!TryGetActorCkey(actor, out ckey))
+        {
+            reason = "drydock-no-session";
+            return false;
+        }
+
+        if (TryGetActorCompany(actor, out var comp))
+            company = comp;
+
+        if (op.Owner is { } owner && company is { } c && owner.Id == c.Id)
+            return true;
+
+        if (IsAuthorizedCompany(drydock, op, company))
+            return true;
+
+        if (!drydock.AllowPersonalStorage)
+        {
+            reason = "drydock-not-owner";
+            return false;
+        }
+
+        if (drydock.PersonalRequireMatchingCompany)
+        {
+            if (op.Owner is not { } req || company is not { } pc || pc.Id != req.Id)
+            {
+                reason = "drydock-company-required";
+                return false;
+            }
+        }
+
         return true;
+    }
+
+    private static bool IsAuthorizedCompany(
+        DrydockComponent drydock,
+        StrategicOutpostComponent outpost,
+        ProtoId<CompanyPrototype>? company)
+    {
+        if (company is not { } c)
+            return false;
+
+        foreach (var auth in drydock.AuthorizedCompanies)
+        {
+            if (auth.Id == c.Id)
+                return true;
+        }
+
+        foreach (var auth in outpost.DrydockExtraCompanies)
+        {
+            if (auth.Id == c.Id)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool CanAccessHull(
+        StoredHullRecord hull,
+        string? ckey,
+        ProtoId<CompanyPrototype>? company,
+        StrategicOutpostComponent outpost,
+        DrydockComponent drydock)
+    {
+        if (outpost.Owner is { } owner && company is { } c && owner.Id == c.Id)
+            return true;
+
+        if (IsAuthorizedCompany(drydock, outpost, company) && !hull.Personal)
+            return true;
+
+        if (hull.Personal)
+            return ckey != null && hull.OwnerCkey == ckey;
+
+        return false;
+    }
+
+    private bool TryGetActorCkey(EntityUid actor, [NotNullWhen(true)] out string? ckey)
+    {
+        ckey = null;
+        if (!TryComp<ActorComponent>(actor, out var actorComp))
+            return false;
+
+        ckey = actorComp.PlayerSession.Name;
+        return !string.IsNullOrWhiteSpace(ckey);
     }
 
     private bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)

@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class StrategicOutpostComponent : Component
@@ -50,7 +50,13 @@ public sealed partial class StrategicOutpostComponent : Component
     };
 
     [DataField, AutoNetworkedField]
-    public List<EntProtoId> PurchasableGoods = new();
+    public List<ProtoId<StrategicShopOfferPrototype>> ShopOffers = [];
+
+    [DataField, AutoNetworkedField]
+    public HashSet<ProtoId<StrategicShopOfferPrototype>> DisabledShopOffers = [];
+
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<CompanyPrototype>> DrydockExtraCompanies = [];
 
     [DataField, AutoNetworkedField]
     public int Balance;

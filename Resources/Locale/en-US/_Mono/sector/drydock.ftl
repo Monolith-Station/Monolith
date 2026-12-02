@@ -12,6 +12,7 @@ drydock-expedite = EXPEDITE
 drydock-unitref = U.REF
 drydock-status-ready = Ready
 drydock-status-repairing = Repairing {$percent}%
+drydock-status-repairing-partial = Repairing {$percent}% (can launch w/ damage)
 drydock-unnamed = Unnamed vessel
 
 drydock-label-outpost = Outpost:
@@ -41,3 +42,9 @@ drydock-no-launch-cost = No launch cost configured for that size!
 drydock-insufficient-resources = Not enough fuel or munitions in the stockpile!
 drydock-dock-failed = Could not dock the stored vessel!
 drydock-spawn-failed = Could not load vessel from shipyard entry!
+
+drydock-not-your-hull = That hull isn't yours.
+drydock-personal-full = Your personal drydock is full.
+drydock-company-required = Drydock requires company affiliation.
+drydock-no-session = No valid player session, you really shouldn't see this.
+drydock-no-outpost = No strategic outpost on this grid, you really shouldn't see this.

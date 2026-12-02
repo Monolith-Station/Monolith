@@ -104,6 +104,15 @@
                                 <Button Name="PartPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
                             </BoxContainer>
                         </GridContainer>
+                        <Label Text="{Loc strategic-control-shop}" StyleClasses="LabelHeading" Margin="0 12 0 4"/>
+                        <PanelContainer HorizontalExpand="True" MinHeight="120" MaxHeight="160">
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                            </PanelContainer.PanelOverride>
+                            <ScrollContainer VerticalExpand="True" HorizontalExpand="True" MinHeight="120">
+                                <BoxContainer Name="ShopOfferList" Orientation="Vertical" SeparationOverride="2" Margin="4"/>
+                            </ScrollContainer>
+                        </PanelContainer>
                 </BoxContainer>
 
                 <PanelContainer HorizontalExpand="True" VerticalExpand="True" Margin="0 8 0 2">

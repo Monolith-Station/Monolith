@@ -53,9 +53,15 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
                 SeparationOverride = 4,
             };
 
+            var costText = offer.CashCost > 0
+                ? BankSystemExtensions.ToSpesoString(offer.CashCost)
+                : string.Empty;
+
             var label = new Label
             {
-                Text = $"{offer.Name}  [{FormatBag(offer.Resources)}]  {BankSystemExtensions.ToSpesoString(offer.UnitCost)}",
+                Text = string.IsNullOrEmpty(costText)
+                    ? $"{offer.Name}  [{FormatBag(offer.Resources)}]"
+                    : $"{offer.Name}  [{FormatBag(offer.Resources)}]  {costText}",
                 HorizontalExpand = true,
             };
 
@@ -66,8 +72,8 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
                 StyleClasses = { "ButtonSquare" },
             };
 
-            var goodId = offer.GoodId;
-            buy.OnPressed += _ => OnBuy?.Invoke(goodId, 1);
+            var offerId = offer.OfferId;
+            buy.OnPressed += _ => OnBuy?.Invoke(offerId, 1);
 
             row.AddChild(label);
             row.AddChild(buy);
@@ -88,7 +94,7 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
     {
         return string.Join(" ",
             resources
-            .Where(kv => kv.Value > 0)
-            .Select(kv => $"{kv.Value}{kv.Key.ToString()[0]}"));
+                .Where(kv => kv.Value > 0)
+                .Select(kv => $"{kv.Value}{kv.Key.ToString()[0]}"));
     }
 }

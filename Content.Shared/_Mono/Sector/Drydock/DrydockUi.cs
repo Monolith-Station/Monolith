@@ -22,7 +22,9 @@ public sealed class DrydockHullEntry
     public float Durability;
     public float RepairProgress;
     public bool CanLaunch;
+    public bool CanManage;
     public bool Expedite;
+    public bool Personal;
     public int LaunchFuelCost;
     public int LaunchMunitionsCost;
     public int PartsRemaining;
@@ -35,6 +37,7 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
     public string OutpostName = string.Empty;
     public ProtoId<CompanyPrototype>? Owner;
     public bool IsOwner;
+    public bool CanUse;
     public int StoredCount;
     public int MaxStored;
     public Dictionary<StrategicResource, int> Pools = new();
@@ -42,6 +45,7 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
     public bool CanDeposit;
     public List<DrydockHullEntry> Hulls = new();
     public bool IsTargetIdPresent;
+    public string AccessHint = string.Empty;
 }
 
 [Serializable, NetSerializable]

@@ -12,6 +12,16 @@ public enum StrategicControlUiKey : byte
 }
 
 [Serializable, NetSerializable]
+public sealed class StrategicControlShopOfferDto
+{
+    public string OfferId = string.Empty;
+    public string Name = string.Empty;
+    public Dictionary<StrategicResource, int> Resources = new();
+    public int CashCost;
+    public bool Enabled;
+}
+
+[Serializable, NetSerializable]
 public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterfaceState
 {
     public string OutpostName = string.Empty;
@@ -27,6 +37,8 @@ public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterface
     public int SectorX;
     public int SectorY;
     public int SectorRadius;
+    public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public bool IsOwner;
 }
 
 [Serializable, NetSerializable]
@@ -41,4 +53,11 @@ public sealed class StrategicControlSetTradeMessage : BoundUserInterfaceMessage
     public bool BuyEnabled;
     public bool SellEnabled;
     public Dictionary<StrategicResource, int> ResourcePrices = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlSetShopOfferMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public bool Enabled;
 }

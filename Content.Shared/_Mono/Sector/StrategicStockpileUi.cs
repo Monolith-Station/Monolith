@@ -13,11 +13,12 @@ public enum StrategicStockpileUiKey : byte
 [Serializable, NetSerializable]
 public sealed class StrategicStockpileOfferDto
 {
-    public string GoodId = string.Empty;
+    public string OfferId = string.Empty;
     public string Name = string.Empty;
     public Dictionary<StrategicResource, int> Resources = new();
-    public int UnitCost;
+    public int CashCost;
     public bool CanAffordPools;
+    public bool CanAffordCash;
 }
 
 [Serializable, NetSerializable]
@@ -39,7 +40,7 @@ public sealed class StrategicStockpileBoundUserInterfaceState : BoundUserInterfa
 [Serializable, NetSerializable]
 public sealed class StrategicStockpileBuyMessage : BoundUserInterfaceMessage
 {
-    public string GoodId = string.Empty;
+    public string OfferId = string.Empty;
     public int Amount = 1;
 }
 

@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -21,10 +22,10 @@ public sealed partial class DrydockComponent : Component
     [DataField]
     public Dictionary<VesselSize, int> PartsCostBySize = new()
     {
-        [VesselSize.Micro] = 5,
-        [VesselSize.Small] = 20,
-        [VesselSize.Medium] = 100,
-        [VesselSize.Large] = 200,
+        [VesselSize.Micro] = 25,
+        [VesselSize.Small] = 80,
+        [VesselSize.Medium] = 250,
+        [VesselSize.Large] = 700,
     };
 
     [DataField]
@@ -49,5 +50,35 @@ public sealed partial class DrydockComponent : Component
     public int MaxStoredHulls = 8;
 
     [DataField]
-    public List<StoredHullRecord> StoredHulls = new();
+    public bool AllowPersonalStorage = true;
+
+    [DataField]
+    public int MaxPersonalHulls = 2;
+
+    [DataField]
+    public bool PersonalRequireMatchingCompany;
+
+    [DataField]
+    public List<ProtoId<CompanyPrototype>> AuthorizedCompanies = [];
+
+    [DataField]
+    public float HullUpkeepPartsPerHour = 1f;
+
+    [DataField]
+    public int HullCrossRoundPartsExtra = 15;
+
+    [DataField]
+    public float HullUpkeepIntervalSeconds = 3600f;
+
+    [DataField]
+    public TimeSpan NextHullUpkeep;
+
+    [DataField]
+    public bool AllowPartialLaunch = true;
+
+    [DataField]
+    public List<DrydockRepairDamageTier> PartialLaunchTiers = [];
+
+    [DataField]
+    public List<StoredHullRecord> StoredHulls = [];
 }

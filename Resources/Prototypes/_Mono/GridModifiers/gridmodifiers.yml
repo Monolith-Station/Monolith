@@ -181,3 +181,96 @@
     - chance: 0.5
       toReplace: WallReinforced
       replaceWith: WallReinforcedRust
+
+- type: gridModifier
+  id: ShipyardDamageHeavy
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.4
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: InflatableWall
+    - chance: 0.2
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: ReinforcedGirder
+    - chance: 0.8
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.8
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.6
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed
+
+- type: gridModifier
+  id: ShipyardDamageMedium
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.05
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: InflatableWall
+    - chance: 0.1
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: ReinforcedGirder
+    - chance: 0.7
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.7
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.5
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed
+
+- type: gridModifier
+  id: ShipyardDamageLight
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.025
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: InflatableWall
+    - chance: 0.05
+      whitelist:
+        components:
+        - Occluder
+      replaceWith: ReinforcedGirder
+    - chance: 0.5
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.5
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.1
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed

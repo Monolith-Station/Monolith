@@ -29,8 +29,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<StrategicStockpileTerminalComponent, InteractUsingEvent>(OnStockpileInteractUsing);
-
         Subs.BuiEvents<StrategicStockpileTerminalComponent>(StrategicStockpileUiKey.Key,
             subs =>
         {
@@ -52,6 +50,12 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             TickClaim(grid, outpost);
             TickPassiveIncome(grid, outpost);
             TickIo(grid, outpost);
+        }
+
+        var materialQuery = EntityQueryEnumerator<StrategicMaterialStorageComponent, StrategicOutpostComponent>();
+        while (materialQuery.MoveNext(out var grid, out var storage, out var outpost))
+        {
+            TickMaterialUpkeep(grid, storage, outpost);
         }
 
         if (_timing.CurTime < _nextUiRefresh)
@@ -135,6 +139,44 @@ public sealed partial class StrategicDepotSystem : EntitySystem
 
         if (changed)
             Dirty(grid, outpost);
+    }
+
+    private void TickMaterialUpkeep(EntityUid grid, StrategicMaterialStorageComponent storage, StrategicOutpostComponent outpost)
+    {
+        if (storage.UpkeepIntervalSeconds <= 0f)
+            return;
+
+        if (storage.NextUpkeep <= TimeSpan.Zero)
+        {
+            storage.NextUpkeep = _timing.CurTime + TimeSpan.FromSeconds(storage.UpkeepIntervalSeconds);
+            Dirty(grid, storage);
+            return;
+        }
+
+        if (_timing.CurTime < storage.NextUpkeep)
+            return;
+
+        storage.NextUpkeep = _timing.CurTime + TimeSpan.FromSeconds(storage.UpkeepIntervalSeconds);
+
+        var n = storage.Materials.Values.Sum();
+
+        if (n <= 0)
+            return;
+
+        var cost = storage.UpkeepBaseCash
+                   + storage.UpkeepLinearPerUnit * n
+                   + storage.UpkeepQuadraticPerUnit * n * n;
+        var cash = Math.Clamp((int)Math.Ceiling(cost), 0, storage.UpkeepCashCap);
+
+        if (outpost.Balance < cash)
+        {
+            Dirty(grid, storage);
+            return;
+        }
+
+        outpost.Balance -= cash;
+        Dirty(grid, outpost);
+        Dirty(grid, storage);
     }
 
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)
@@ -266,7 +308,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         if (!TryComp(actor, out CompanyComponent? comp))
             return false;
 
-        // ProtoId<"None"> is the empty affiliation
         if (comp.CompanyName == "None" || string.IsNullOrWhiteSpace(comp.CompanyName.Id))
             return false;
 
@@ -296,53 +337,67 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         if (actor != null && TryGetActorCompany(actor.Value, out var company))
             isOwner = SameCompany(outpost.Owner, company);
 
+        var offers = BuildShopOffers(outpost);
+
+        _ui.SetUiState(terminal,
+            StrategicStockpileUiKey.Key,
+            new StrategicStockpileBoundUserInterfaceState
+            {
+                OutpostName = MetaData(grid).EntityName,
+                Owner = outpost.Owner,
+                BuyEnabled = outpost.BuyEnabled,
+                SellEnabled = outpost.SellEnabled,
+                Balance = outpost.Balance,
+                PassiveIncome = outpost.PassiveIncome,
+                PassiveInterval = outpost.PassiveIncomeInterval,
+                ResourcePrices = new Dictionary<StrategicResource, int>(outpost.ResourcePrices),
+                Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
+                Offers = offers,
+                IsOwner = isOwner,
+            });
+    }
+
+    private List<StrategicStockpileOfferDto> BuildShopOffers(StrategicOutpostComponent outpost)
+    {
         var offers = new List<StrategicStockpileOfferDto>();
-        foreach (var goodId in outpost.PurchasableGoods)
+
+        foreach (var offerId in outpost.ShopOffers)
         {
-            if (!ByGood.TryGetValue(goodId.Id, out var contrib) || contrib.Resources.Count == 0)
+            if (outpost.DisabledShopOffers.Contains(offerId))
                 continue;
 
-            var unitCost = PriceOf(outpost, contrib.Resources);
+            if (!_protos.TryIndex(offerId, out StrategicShopOfferPrototype? offer))
+                continue;
+
             var canPools = true;
-            foreach (var (res, amount) in contrib.Resources)
+            foreach (var (res, need) in offer.ResourceCost)
             {
-                if (amount > 0 && outpost.Pools.GetValueOrDefault(res, 0) < amount)
+                if (need <= 0)
+                    continue;
+
+                if (outpost.Pools.GetValueOrDefault(res, 0) < need)
                 {
                     canPools = false;
                     break;
                 }
             }
 
-            var name = goodId.Id;
-            if (_protos.TryIndex(goodId, out var entProto))
+            var name = offer.Product.Id;
+            if (_protos.TryIndex(offer.Product, out var entProto))
                 name = entProto.Name;
 
             offers.Add(new StrategicStockpileOfferDto
             {
-                GoodId = goodId,
+                OfferId = offer.ID,
                 Name = name,
-                Resources = new Dictionary<StrategicResource, int>(contrib.Resources),
-                UnitCost = unitCost,
+                Resources = new Dictionary<StrategicResource, int>(offer.ResourceCost),
+                CashCost = offer.CashCost,
                 CanAffordPools = canPools,
+                CanAffordCash = true,
             });
         }
 
-        _ui.SetUiState(terminal,
-            StrategicStockpileUiKey.Key,
-            new StrategicStockpileBoundUserInterfaceState
-        {
-            OutpostName = MetaData(grid).EntityName,
-            Owner = outpost.Owner,
-            BuyEnabled = outpost.BuyEnabled,
-            SellEnabled = outpost.SellEnabled,
-            Balance = outpost.Balance,
-            PassiveIncome = outpost.PassiveIncome,
-            PassiveInterval = outpost.PassiveIncomeInterval,
-            ResourcePrices = new Dictionary<StrategicResource, int>(outpost.ResourcePrices),
-            Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
-            IsOwner = isOwner,
-            Offers = offers,
-        });
+        return offers;
     }
 
     private void RefreshOpenStockpileUis()
@@ -353,7 +408,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             if (!_ui.IsUiOpen((uid, ui), StrategicStockpileUiKey.Key))
                 continue;
 
-            // Must refresh per actor or IsOwner is wrong
             foreach (var actor in _ui.GetActors((uid, ui), StrategicStockpileUiKey.Key))
             {
                 UpdateStockpileUi(uid, actor);
@@ -361,6 +415,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnStockpileInteractUsing(Entity<StrategicStockpileTerminalComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
@@ -369,7 +424,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         if (!TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost))
             return;
 
-        // Cash deposit into outpost bank
         if (TryComp<StackComponent>(args.Used, out var stack) &&
             MetaData(args.Used).EntityPrototype?.ID is { } protoId &&
             (protoId == "SpaceCash" || protoId.StartsWith("SpaceCash")))
@@ -442,55 +496,65 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             return;
         }
 
-        if (!outpost.PurchasableGoods.Contains(new EntProtoId(args.GoodId)))
+        if (string.IsNullOrWhiteSpace(args.OfferId))
             return;
 
-        if (!ByGood.TryGetValue(args.GoodId, out var contrib) || contrib.Resources.Count == 0)
+        var offerProtoId = new ProtoId<StrategicShopOfferPrototype>(args.OfferId);
+
+        if (!outpost.ShopOffers.Contains(offerProtoId))
+            return;
+
+        if (outpost.DisabledShopOffers.Contains(offerProtoId))
+            return;
+
+        if (!_protos.TryIndex(offerProtoId, out StrategicShopOfferPrototype? offer))
             return;
 
         var amount = Math.Max(1, args.Amount);
-        if (!TryTakePools(outpost, contrib.Resources, amount))
+
+        foreach (var (res, need) in offer.ResourceCost)
         {
-            _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-stock"), ent.Owner, args.Actor);
+            if (need <= 0)
+                continue;
+
+            if (outpost.Pools.GetValueOrDefault(res, 0) < need * amount)
+            {
+                _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-stock"), ent.Owner, args.Actor);
+                return;
+            }
+        }
+
+        var cash = offer.CashCost * amount;
+        if (cash > 0 && !TryChargeActor(args.Actor, cash))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-stockpile-cannot-afford", ("cost", cash)), ent.Owner, args.Actor);
             return;
         }
 
-        var unitCost = PriceOf(outpost, contrib.Resources);
-        var cost = unitCost * amount;
-        if (!TryChargeActor(args.Actor, cost))
+        foreach (var (res, need) in offer.ResourceCost)
         {
-            AddPools(outpost, ScaleResources(contrib.Resources, amount));
-            _popup.PopupEntity(Loc.GetString("strategic-stockpile-cannot-afford", ("cost", cost)), ent.Owner, args.Actor);
-            return;
+            if (need <= 0)
+                continue;
+
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - need * amount;
         }
 
-        outpost.Balance += cost;
+        if (cash > 0)
+            outpost.Balance += cash;
+
         Dirty(grid, outpost);
 
         for (var i = 0; i < amount; i++)
-        {
-            SpawnAtPosition(contrib.GoodPrototype, Transform(args.Actor).Coordinates);
-        }
+            SpawnAtPosition(offer.Product, Transform(args.Actor).Coordinates);
 
         _popup.PopupEntity(
             Loc.GetString("strategic-stockpile-bought",
-                ("resource", contrib.GoodPrototype.Id),
+                ("resource", offer.ID),
                 ("amount", amount),
-                ("cost", cost)),
+                ("cost", cash)),
             ent.Owner,
             args.Actor);
         UpdateStockpileUi(ent.Owner, args.Actor);
-    }
-
-    private static Dictionary<StrategicResource, int> ScaleResources(Dictionary<StrategicResource, int> src, int times)
-    {
-        var result = new Dictionary<StrategicResource, int>(src.Count);
-        foreach (var (res, amount) in src)
-        {
-            result[res] = amount * times;
-        }
-
-        return result;
     }
 
     private static string FormatResources(Dictionary<StrategicResource, int> resources)
@@ -511,26 +575,6 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             total += amount * outpost.ResourcePrices.GetValueOrDefault(res, 0);
         }
         return total;
-    }
-
-    private static bool TryTakePools(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources, int times)
-    {
-        foreach (var (res, amount) in resources)
-        {
-            if (amount <= 0)
-                continue;
-            if (outpost.Pools.GetValueOrDefault(res, 0) < amount * times)
-                return false;
-        }
-
-        foreach (var (res, amount) in resources)
-        {
-            if (amount <= 0)
-                continue;
-            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - amount * times;
-        }
-
-        return true;
     }
 
     private static void AddPools(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources)

@@ -55,3 +55,16 @@
   - type: ActivatableUI
     singleUser: true
     key: enum.DrydockUiKey.Key
+
+- type: entity
+  id: ComputerStrategicMaterialStorage
+  parent: BaseComputer
+  name: strategic material storage terminal
+  components:
+  - type: StrategicMaterialStorageTerminal
+  - type: ActivatableUI
+    key: enum.StrategicMaterialStorageUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.StrategicMaterialStorageUiKey.Key:
+        type: StrategicMaterialStorageBoundUserInterface

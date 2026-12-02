@@ -33,23 +33,11 @@
           Parts: 1
           Fuel: 1
           Munitions: 1
-        purchasableGoods:
-        - TradeGoodAmmo
-        - TradeGoodChemicalSupplies
-        - TradeGoodChemicalsVolatile
-        - TradeGoodFusionFuel
-        - TradeGoodFissionFuel
-        - TradeGoodLuxuries
-        - TradeGoodWeaponParts
-        - TradeGoodShipComponents
-        - TradeGoodEquipment
-        - TradeGoodComponents
-        - TradeGoodMedicalSupplies
-        - TradeGoodFertilizer
-        - TradeGoodFabric
-        - TradeGoodMetals
-        - TradeGoodScrap
-        - TradeGoodSupplies
+        shopOffers:
+        - DebugOffer1
+        - DebugOffer2
+        - DebugOffer3
+        - DebugOffer4
       - type: Drydock
         deedPrototype: ShuttleDeed
         repairRatePerSecond: 0.05
@@ -64,6 +52,34 @@
           Small: 2
           Medium: 3
           Large: 4
+        allowPersonalStorage: true
+        authorizedCompanies: [ ]
+        personalRequireMatchingCompany: false
+        maxPersonalHulls: 2
+        hullUpkeepPartsPerHour: 1
+        hullCrossRoundPartsExtra: 15
+        hullUpkeepIntervalSeconds: 3600
+        allowPartialLaunch: true
+        partialLaunchTiers:
+        - minProgress: 0
+          maxProgress: 0.3
+          modifier: ShipyardDamageHeavy
+        - minProgress: 0.3
+          maxProgress: 0.7
+          modifier: ShipyardDamageMedium
+        - minProgress: 0.8
+          maxProgress: 0.95
+          modifier: ShipyardDamageLight
+        - minProgress: 0.95
+          maxProgress: 1
+          modifier: CosmeticRust
+      - type: StrategicMaterialStorage
+        maxUnits: 2000
+        upkeepIntervalSeconds: 60
+        allowedMaterials:
+        - Steel
+        - Plasteel
+        - Glass
       components:
         - type: StationNameSetup
           mapNameTemplate: "MonoDev"

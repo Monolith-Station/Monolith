@@ -31,4 +31,22 @@ public sealed partial class StoredHullRecord
 
     [DataField]
     public bool Expedite;
+
+    [DataField]
+    public string? OwnerCkey;
+
+    [DataField]
+    public bool Personal;
+
+    [DataField]
+    public int RoundsStored;
+
+    [DataField]
+    public bool StoredFromPreviousRound;
+
+    [DataField]
+    public string? RepairDataSnapshot;
+
+    [NonSerialized]
+    public EntityUid? LiveGridUid;
 }

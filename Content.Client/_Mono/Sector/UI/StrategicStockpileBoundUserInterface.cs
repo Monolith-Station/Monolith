@@ -11,8 +11,8 @@ public sealed class StrategicStockpileBoundUserInterface(EntityUid owner, Enum u
     {
         base.Open();
         _window = this.CreateWindow<StrategicStockpileWindow>();
-        _window.OnBuy += (goodId, amount) =>
-            SendMessage(new StrategicStockpileBuyMessage { GoodId = goodId, Amount = amount });
+        _window.OnBuy += (offerId, amount) =>
+            SendMessage(new StrategicStockpileBuyMessage { OfferId = offerId, Amount = amount });
         _window.OnWithdraw += amount =>
             SendMessage(new StrategicStockpileWithdrawMessage { Amount = amount });
     }

@@ -50,9 +50,11 @@ public sealed partial class DrydockWindow : FancyWindow
             : Loc.GetString("id-card-console-window-insert-button");
 
         DepositButton.Disabled = !state.CanDeposit;
-        OwnerOnlyLabel.Text = state.IsOwner
+        OwnerOnlyLabel.Text = state.CanUse
             ? string.Empty
-            : Loc.GetString("drydock-owner-only");
+            : (string.IsNullOrEmpty(state.AccessHint)
+                ? Loc.GetString("drydock-owner-only")
+                : state.AccessHint);
 
         var seen = new HashSet<string>();
         foreach (var hull in state.Hulls)
@@ -68,7 +70,7 @@ public sealed partial class DrydockWindow : FancyWindow
                 HullList.AddChild(row);
             }
 
-            row.Update(hull, state.IsOwner);
+            row.Update(hull, hull.CanManage);
         }
 
         foreach (var (id, row) in _rows)

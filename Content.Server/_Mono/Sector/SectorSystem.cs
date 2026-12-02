@@ -11,9 +11,9 @@ public sealed partial class SectorSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
 
-    public bool TryGetOutpostOnGrid(EntityUid grid, out Entity<StrategicOutpostComponent> outpost)
+    public bool TryGetOutpostOnGrid(EntityUid grid, out Entity<Shared._Mono.Sector.Components.StrategicOutpostComponent> outpost)
     {
-        if (TryComp<StrategicOutpostComponent>(grid, out var comp))
+        if (TryComp<Shared._Mono.Sector.Components.StrategicOutpostComponent>(grid, out var comp))
         {
             outpost = (grid, comp);
             return true;
@@ -23,7 +23,7 @@ public sealed partial class SectorSystem : EntitySystem
         return false;
     }
 
-    public bool TryGetOutpostFromDepot(EntityUid depot, out Entity<StrategicOutpostComponent> outpost)
+    public bool TryGetOutpostFromDepot(EntityUid depot, out Entity<Shared._Mono.Sector.Components.StrategicOutpostComponent> outpost)
     {
         var grid = _xform.GetGrid(depot);
         if (grid == null)
@@ -35,14 +35,14 @@ public sealed partial class SectorSystem : EntitySystem
         return TryGetOutpostOnGrid(grid.Value, out outpost);
     }
 
-    public void AddResource(Entity<StrategicOutpostComponent> outpost, StrategicResource resource, int amount)
+    public void AddResource(Entity<Shared._Mono.Sector.Components.StrategicOutpostComponent> outpost, StrategicResource resource, int amount)
     {
         outpost.Comp.Pools.TryGetValue(resource, out var cur);
         outpost.Comp.Pools[resource] = Math.Max(0, cur + amount);
         Dirty(outpost);
     }
 
-    public void SetControl(Entity<StrategicOutpostComponent> outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
+    public void SetControl(Entity<Shared._Mono.Sector.Components.StrategicOutpostComponent> outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
     {
         outpost.Comp.Control = control;
         outpost.Comp.Owner = owner;
@@ -56,7 +56,7 @@ public sealed partial class SectorSystem : EntitySystem
         var controlled = false;
         var contested = false;
 
-        var query = EntityQueryEnumerator<StrategicOutpostComponent, TransformComponent, MapGridComponent>();
+        var query = EntityQueryEnumerator<Shared._Mono.Sector.Components.StrategicOutpostComponent, TransformComponent, MapGridComponent>();
         while (query.MoveNext(out var uid, out var outpost, out var xform, out _))
         {
             if (outpost.Control != SectorControl.Controlled || outpost.Owner == null)
@@ -90,7 +90,7 @@ public sealed partial class SectorSystem : EntitySystem
     public SectorMapStateMessage BuildMapState()
     {
         var msg = new SectorMapStateMessage();
-        var query = EntityQueryEnumerator<StrategicOutpostComponent, TransformComponent, MetaDataComponent>();
+        var query = EntityQueryEnumerator<Shared._Mono.Sector.Components.StrategicOutpostComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var outpost, out var xform, out var meta))
         {
             var world = _xform.GetWorldPosition(uid);

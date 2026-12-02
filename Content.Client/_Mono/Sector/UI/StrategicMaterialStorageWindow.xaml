@@ -1,0 +1,16 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc strategic-mat-title}"
+                      SetSize="420 360"
+                      MinSize="420 360">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <Label Name="NameLabel" StyleClasses="LabelHeading"/>
+        <Label Name="CapacityLabel"/>
+        <Label Name="UpkeepLabel"/>
+        <Label Name="BalanceLabel"/>
+        <ScrollContainer VerticalExpand="True" MinHeight="180">
+            <BoxContainer Name="MaterialList" Orientation="Vertical" SeparationOverride="2"/>
+        </ScrollContainer>
+        <Label Name="OwnerOnlyLabel" StyleClasses="LabelSubText"/>
+    </BoxContainer>
+</controls:FancyWindow>
