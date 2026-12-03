@@ -6,8 +6,6 @@
 # GitHub: thoughtlessuser
 # Discord: thoughtlessuser
 
-# Notes:
-# The local Science lab
 - type: pointOfInterest
   id: SuryaDevelopmentHub
   parent: BasePOI
