@@ -27,7 +27,7 @@ public sealed partial class DrydockWindow : FancyWindow
         NameLabel.Text = state.OutpostName;
         OwnerLabel.Text = state.Owner == null
             ? Loc.GetString("drydock-owner-none")
-            : Loc.GetString("drydock-owner", ("company", state.Owner.Value.Id));
+            : state.OwnerName;
 
         CapacityLabel.Text = Loc.GetString("drydock-capacity-value",
             ("count", state.StoredCount),

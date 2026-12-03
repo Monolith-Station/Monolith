@@ -36,6 +36,7 @@ public sealed class DrydockHullEntry
 public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
 {
     public string OutpostName = string.Empty;
+    public string? OwnerName;
     public ProtoId<CompanyPrototype>? Owner;
     public bool IsOwner;
     public bool CanUse;

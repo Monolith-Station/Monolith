@@ -228,12 +228,16 @@ public sealed partial class DrydockSystem
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
         var hasDeed = term is { TargetIdSlot.ContainerSlot.ContainedEntity: not null };
+        var ownerName = string.Empty;
+        if (_prototypes.TryIndex(outpost.Owner, out var companyProto))
+            ownerName = companyProto.Name;
 
         _ui.SetUiState(terminal,
             DrydockUiKey.Key,
             new DrydockBoundUserInterfaceState
         {
             OutpostName = MetaData(grid).EntityName,
+            OwnerName = ownerName,
             Owner = outpost.Owner,
             IsOwner = isOwner,
             CanUse = canUse,
