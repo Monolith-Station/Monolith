@@ -2,7 +2,7 @@ using Content.Shared._Mono.Company;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.Datums;
 
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class SectorCellData

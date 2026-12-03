@@ -1,0 +1,316 @@
+using System.Diagnostics.CodeAnalysis;
+using Content.Server._NF.Shipyard.Components;
+using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.Ships.Components;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Access.Components;
+using Robust.Shared.Containers;
+
+namespace Content.Server._Mono.Sector.Drydock;
+
+public sealed partial class DrydockSystem
+{
+    public bool TryDepositHull(
+        EntityUid drydockUid,
+        DrydockComponent drydock,
+        EntityUid shuttleUid,
+        EntityUid actor,
+        [NotNullWhen(false)] out string? reason)
+    {
+        reason = null;
+
+        if (!CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out reason))
+            return false;
+
+        var isOwner = outpost.Owner is { } owner && company is { } c && owner.Id == c.Id;
+        var isAuth = IsAuthorizedCompany(drydock, outpost, company);
+
+        if (drydock.StoredHulls.Count >= drydock.MaxStoredHulls)
+        {
+            reason = "drydock-full";
+            return false;
+        }
+
+        if (!isOwner && !isAuth)
+        {
+            if (!drydock.AllowPersonalStorage)
+            {
+                reason = "drydock-not-owner";
+                return false;
+            }
+            var personalCount = 0;
+            foreach (var hull in drydock.StoredHulls)
+            {
+                if (hull.Personal && hull.OwnerCkey == ckey)
+                {
+                    personalCount++;
+                }
+            }
+
+            if (personalCount >= drydock.MaxPersonalHulls)
+            {
+                reason = "drydock-personal-full";
+                return false;
+            }
+        }
+
+        if (!TryComp<VesselComponent>(shuttleUid, out var vesselComp)
+            || !_prototypes.TryIndex(vesselComp.VesselId, out var vessel))
+        {
+            reason = "drydock-no-vessel";
+            return false;
+        }
+
+        if (!HasComp<ShuttleComponent>(shuttleUid))
+        {
+            reason = "drydock-not-shuttle";
+            return false;
+        }
+
+        var outpostGrid = Transform(drydockUid).GridUid ?? drydockUid;
+        if (!IsDockedToGrid(shuttleUid, outpostGrid))
+        {
+            reason = "drydock-not-docked";
+            return false;
+        }
+
+        var name = MetaData(shuttleUid).EntityName;
+        var durability = EstimateDurability(shuttleUid);
+        var progress = Math.Clamp(durability, 0f, 1f);
+        var size = vessel.Category;
+        if (!drydock.PartsCostBySize.TryGetValue(size, out var partsFull) || partsFull <= 0)
+            partsFull = 50;
+
+        drydock.StoredHulls.Add(new StoredHullRecord
+        {
+            Vessel = vesselComp.VesselId,
+            CustomName = name,
+            Durability = progress,
+            RepairProgress = progress,
+            PartsCostFull = partsFull,
+            PartsSpent = 0f,
+            Expedite = false,
+            OwnerCkey = ckey,
+            Personal = !isOwner && !isAuth,
+        });
+        Dirty(drydockUid, drydock);
+
+        if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
+            RemComp<ShuttleDeedComponent>(shuttleUid);
+
+        QueueDel(shuttleUid);
+        return true;
+    }
+
+    public bool TryLaunchHull(
+        EntityUid drydockUid,
+        DrydockComponent drydock,
+        string hullId,
+        EntityUid actor,
+        EntityUid dockStation,
+        [NotNullWhen(false)] out string? reason,
+        [NotNullWhen(true)] out EntityUid? launchedShuttle)
+    {
+        reason = null;
+        launchedShuttle = null;
+
+        if (!CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out reason))
+            return false;
+
+        var outpostUid = Transform(drydockUid).GridUid ?? drydockUid;
+
+        var index = drydock.StoredHulls.FindIndex(h => h.Id == hullId);
+        if (index < 0)
+        {
+            reason = "drydock-hull-missing";
+            return false;
+        }
+
+        var record = drydock.StoredHulls[index];
+        if (!CanAccessHull(record, ckey, company, outpost, drydock))
+        {
+            reason = "drydock-not-your-hull";
+            return false;
+        }
+
+        if (record.RepairProgress < 1f && !drydock.AllowPartialLaunch)
+        {
+            reason = "drydock-needs-repair";
+            return false;
+        }
+
+        if (!_prototypes.TryIndex(record.Vessel, out var vessel))
+        {
+            reason = "drydock-invalid-vessel";
+            return false;
+        }
+
+        if (!TryGetLaunchCost(drydock, vessel.Category, out var fuelCost, out var munitionsCost))
+        {
+            reason = "drydock-no-launch-cost";
+            return false;
+        }
+
+        if (!TryDeductResources(outpostUid, outpost, fuelCost, munitionsCost))
+        {
+            reason = "drydock-insufficient-resources";
+            return false;
+        }
+
+        if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
+        {
+            RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
+            reason = "drydock-spawn-failed";
+            return false;
+        }
+
+        var shuttle = spawned.Value;
+        if (!string.IsNullOrWhiteSpace(record.CustomName))
+            _meta.SetEntityName(shuttle, record.CustomName);
+
+        var vesselComp = EnsureComp<VesselComponent>(shuttle);
+        vesselComp.VesselId = record.Vessel;
+        Dirty(shuttle, vesselComp);
+
+        if (record.RepairProgress < 1f && TryGetPartialModifier(drydock, record.RepairProgress, out var mod))
+            _gridModifiers.ModifyGrid(shuttle, [mod]);
+
+        SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
+
+        drydock.StoredHulls.RemoveAt(index);
+        Dirty(drydockUid, drydock);
+
+        launchedShuttle = shuttle;
+        return true;
+    }
+
+
+    private bool TryGetSlotDeed(
+        DrydockTerminalComponent terminalComp,
+        out EntityUid deedUid,
+        [NotNullWhen(true)] out ShuttleDeedComponent? deed)
+    {
+        deedUid = default;
+        deed = null;
+
+        if (terminalComp.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } inserted)
+            return false;
+
+        if (TryComp(inserted, out ShuttleDeedComponent? onCard) && onCard.ShuttleUid != null)
+        {
+            deedUid = inserted;
+            deed = onCard;
+            return true;
+        }
+
+        return TryFindDeedInEntity(inserted, out deedUid, out deed);
+    }
+
+    private void ClearDeedAfterDeposit(EntityUid deedUid)
+    {
+        if (TryComp<ShipyardVoucherComponent>(deedUid, out var voucher))
+        {
+            if (voucher.DestroyOnDeposit)
+                QueueDel(deedUid);
+            else
+                RemComp<ShuttleDeedComponent>(deedUid);
+            return;
+        }
+
+        if (HasComp<IdCardComponent>(deedUid))
+        {
+            RemComp<ShuttleDeedComponent>(deedUid);
+            return;
+        }
+
+        QueueDel(deedUid);
+    }
+
+    private bool TryFindDeedInEntity(EntityUid uid, out EntityUid deedUid, [NotNullWhen(true)] out ShuttleDeedComponent? deed)
+    {
+        deedUid = default;
+        deed = null;
+
+        if (!TryComp(uid, out ContainerManagerComponent? manager))
+            return false;
+
+        foreach (var container in manager.Containers.Values)
+        {
+            foreach (var ent in container.ContainedEntities)
+            {
+                if (!TryComp(ent, out ShuttleDeedComponent? d) || d.ShuttleUid == null)
+                    continue;
+
+                deedUid = ent;
+                deed = d;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void SpawnAndAssignDeed(DrydockComponent drydock, EntityUid shuttle, EntityUid actor, string shipName)
+    {
+        var name = string.IsNullOrWhiteSpace(shipName) ? MetaData(shuttle).EntityName : shipName;
+        var owner = Name(actor).Trim();
+
+        var deed = Spawn(drydock.DeedPrototype);
+        var deedComp = EnsureComp<ShuttleDeedComponent>(deed);
+        _shipyard.AssignShuttleDeedProperties(deedComp, shuttle, name, owner, purchasedWithVoucher: false);
+
+        var shuttleDeed = EnsureComp<ShuttleDeedComponent>(shuttle);
+        _shipyard.AssignShuttleDeedProperties(shuttleDeed, shuttle, name, owner, purchasedWithVoucher: false);
+
+        _xform.SetCoordinates(deed, Transform(actor).Coordinates);
+    }
+
+    private bool IsDockedToGrid(EntityUid shuttleUid, EntityUid targetGrid)
+    {
+        var shuttleDocks = _docking.GetDocks(shuttleUid);
+        var gridDocks = _docking.GetDocks(targetGrid);
+
+        foreach (var shuttleDock in shuttleDocks)
+        {
+            foreach (var gridDock in gridDocks)
+            {
+                if (shuttleDock.Comp.DockedWith == gridDock.Owner)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool TryGetLaunchCost(DrydockComponent drydock, VesselSize size, out int fuel, out int munitions)
+    {
+        fuel = 0;
+        munitions = 0;
+        return drydock.LaunchFuelCostBySize.TryGetValue(size, out fuel)
+               && drydock.LaunchMunitionsCostBySize.TryGetValue(size, out munitions);
+    }
+
+    private bool TryDeductResources(EntityUid outpostUid, StrategicOutpostComponent outpost, int fuel, int munitions)
+    {
+        var fuelPool = outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0);
+        var munitionsPool = outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0);
+        if (fuelPool < fuel || munitionsPool < munitions)
+            return false;
+
+        outpost.Pools[StrategicResource.Fuel] = fuelPool - fuel;
+        outpost.Pools[StrategicResource.Munitions] = munitionsPool - munitions;
+        Dirty(outpostUid, outpost);
+        return true;
+    }
+
+    private void RefundResources(EntityUid outpostUid, StrategicOutpostComponent outpost, int fuel, int munitions)
+    {
+        outpost.Pools[StrategicResource.Fuel] = outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) + fuel;
+        outpost.Pools[StrategicResource.Munitions] = outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) + munitions;
+        Dirty(outpostUid, outpost);
+    }
+}

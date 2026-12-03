@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Sector.Datums;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -50,10 +51,10 @@ public sealed partial class StrategicOutpostComponent : Component
     };
 
     [DataField, AutoNetworkedField]
-    public List<ProtoId<StrategicShopOfferPrototype>> ShopOffers = [];
+    public List<ProtoId<Prototypes.StrategicShopOfferPrototype>> ShopOffers = [];
 
     [DataField, AutoNetworkedField]
-    public HashSet<ProtoId<StrategicShopOfferPrototype>> DisabledShopOffers = [];
+    public HashSet<ProtoId<Prototypes.StrategicShopOfferPrototype>> DisabledShopOffers = [];
 
     [DataField, AutoNetworkedField]
     public List<ProtoId<CompanyPrototype>> DrydockExtraCompanies = [];

@@ -1,4 +1,4 @@
-using Content.Shared._Mono.Sector;
+using Content.Shared._Mono.Sector.Datums;
 
 namespace Content.Client._Mono.Sector;
 

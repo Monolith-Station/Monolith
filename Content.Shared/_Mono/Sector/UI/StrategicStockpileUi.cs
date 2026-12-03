@@ -1,8 +1,9 @@
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Sector.Datums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.UI;
 
 [Serializable, NetSerializable]
 public enum StrategicStockpileUiKey : byte

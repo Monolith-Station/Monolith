@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;

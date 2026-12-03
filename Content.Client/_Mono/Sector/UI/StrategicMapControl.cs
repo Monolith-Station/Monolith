@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector;
+using Content.Shared._Mono.Sector.Datums;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
@@ -8,7 +9,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mono.Sector.UI;
 
-public sealed class StrategicMapControl : Control
+public sealed partial class StrategicMapControl : Control
 {
     private const float BaseCellPx = 28f;
     private const float MinZoom = 0.35f;

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.Datums;
 
 public static class SectorGrid
 {

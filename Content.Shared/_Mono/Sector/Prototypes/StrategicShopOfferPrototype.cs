@@ -1,6 +1,7 @@
+using Content.Shared._Mono.Sector.Datums;
 using Robust.Shared.Prototypes;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.Prototypes;
 
 [Prototype]
 public sealed partial class StrategicShopOfferPrototype : IPrototype

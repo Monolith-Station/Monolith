@@ -1,9 +1,10 @@
 using System.Numerics;
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Sector.Datums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.UI;
 
 [Serializable, NetSerializable]
 public enum StrategicControlUiKey : byte
@@ -32,6 +33,7 @@ public sealed class StrategicControlCompanyDto
 public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterfaceState
 {
     public string OutpostName = string.Empty;
+    public string? OwnerName;
     public ProtoId<CompanyPrototype>? Owner;
     public SectorControl Control;
     public float ClaimProgress;

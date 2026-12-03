@@ -4,6 +4,7 @@ using Content.Server.Stack;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector;
 using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Stacks;
@@ -11,7 +12,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
-namespace Content.Server._Mono.Sector;
+namespace Content.Server._Mono.Sector.Depot;
 
 public sealed partial class StrategicMaterialStorageSystem : EntitySystem
 {
@@ -19,7 +20,7 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private StrategicDepotSystem _depot = default!;
+    [Dependency] private Depot.StrategicDepotSystem _depot = default!;
     [Dependency] private StackSystem _stacks = default!;
 
     private TimeSpan _nextUiRefresh;

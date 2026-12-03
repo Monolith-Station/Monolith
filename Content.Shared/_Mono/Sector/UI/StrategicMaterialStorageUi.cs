@@ -1,6 +1,6 @@
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.UI;
 
 [Serializable, NetSerializable]
 public enum StrategicMaterialStorageUiKey : byte

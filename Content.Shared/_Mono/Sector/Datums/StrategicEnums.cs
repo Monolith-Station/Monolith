@@ -1,4 +1,4 @@
-namespace Content.Shared._Mono.Sector;
+namespace Content.Shared._Mono.Sector.Datums;
 
 public enum StrategicResource : byte
 {
