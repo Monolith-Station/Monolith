@@ -22,13 +22,14 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public event Action<string, bool>? OnShopOfferToggled;
     public event Action<string>? OnAddDrydockCompany;
     public event Action<string>? OnRemoveDrydockCompany;
+
     private readonly List<string> _availableCompanyIds = [];
 
     private bool _suppressSliderEvents;
     private bool _suppressShop;
     private bool _pricesSeeded;
+    private bool _companiesSeeded;
     private string? _shopFingerprint;
-    private string? _availableCompaniesFingerprint;
     private string? _selectedCompanyId;
 
     public StrategicControlWindow()
@@ -62,16 +63,16 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
         AddCompanyButton.OnPressed += _ =>
         {
-            if (CompanyOption.SelectedId < 0 || CompanyOption.SelectedId >= _availableCompanyIds.Count)
+            if (_selectedCompanyId == null)
                 return;
 
-            var id = _availableCompanyIds[CompanyOption.SelectedId];
-            _selectedCompanyId = id;
-            OnAddDrydockCompany?.Invoke(id);
+            OnAddDrydockCompany?.Invoke(_selectedCompanyId);
         };
 
         CompanyOption.OnItemSelected += args =>
         {
+            CompanyOption.Select(args.Id);
+
             if (args.Id < 0 || args.Id >= _availableCompanyIds.Count)
                 return;
 
@@ -150,8 +151,9 @@ public sealed partial class StrategicControlWindow : FancyWindow
         RebuildShopOffers(state);
         _suppressShop = false;
 
-        RebuildCompanyDropdown(state);
+        SeedCompanyDropdown(state);
         RebuildCompanyList(state);
+
         AddCompanyButton.Disabled = !state.IsOwner;
         CompanyOption.Disabled = !state.IsOwner;
 
@@ -190,6 +192,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
             {
                 if (_suppressShop)
                     return;
+
                 OnShopOfferToggled?.Invoke(offerId, args.Pressed);
             };
 
@@ -197,45 +200,32 @@ public sealed partial class StrategicControlWindow : FancyWindow
         }
     }
 
-    private void RebuildCompanyDropdown(StrategicControlBoundUserInterfaceState state)
+    private void SeedCompanyDropdown(StrategicControlBoundUserInterfaceState state)
     {
-        var fp = string.Join("\n", state.AvailableCompanies.Select(c => c.Id));
-
-        if (fp == _availableCompaniesFingerprint
-            && CompanyOption.ItemCount == state.AvailableCompanies.Count
-            && _availableCompanyIds.Count == state.AvailableCompanies.Count)
-        {
+        if (_companiesSeeded)
             return;
-        }
 
-        if (CompanyOption.SelectedId >= 0
-            && CompanyOption.SelectedId < _availableCompanyIds.Count)
-        {
-            _selectedCompanyId = _availableCompanyIds[CompanyOption.SelectedId];
-        }
+        if (state.AvailableCompanies.Count == 0)
+            return;
 
-        _availableCompaniesFingerprint = fp;
         _availableCompanyIds.Clear();
         CompanyOption.Clear();
 
         var i = 0;
-        var selectIndex = 0;
         foreach (var company in state.AvailableCompanies)
         {
             CompanyOption.AddItem(company.Name, i);
             _availableCompanyIds.Add(company.Id);
-
-            if (_selectedCompanyId != null && company.Id == _selectedCompanyId)
-                selectIndex = i;
-
             i++;
         }
 
-        if (CompanyOption.ItemCount <= 0)
-            return;
+        if (CompanyOption.ItemCount > 0)
+        {
+            CompanyOption.Select(0);
+            _selectedCompanyId = _availableCompanyIds[0];
+        }
 
-        CompanyOption.Select(selectIndex);
-        _selectedCompanyId = _availableCompanyIds[selectIndex];
+        _companiesSeeded = true;
     }
 
     private void RebuildCompanyList(StrategicControlBoundUserInterfaceState state)

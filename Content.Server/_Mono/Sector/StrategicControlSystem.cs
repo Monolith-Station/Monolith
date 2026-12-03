@@ -282,7 +282,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             return;
         }
 
-        if (!_protos.TryIndex<CompanyPrototype>(id, out _))
+        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown", ("company", id)), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
@@ -299,14 +299,14 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
         if (outpost.DrydockExtraCompanies.Any(c => c.Id == protoId.Id))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-company-already", ("company", id)), ent.Owner, args.Actor);
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-already", ("company", proto.Name)), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
             return;
         }
 
         outpost.DrydockExtraCompanies.Add(protoId);
         Dirty(grid, outpost);
-        _popup.PopupEntity(Loc.GetString("strategic-control-company-added", ("company", id)), ent.Owner, args.Actor);
+        _popup.PopupEntity(Loc.GetString("strategic-control-company-added", ("company", proto.Name)), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
     }
 
@@ -323,15 +323,22 @@ public sealed partial class StrategicControlSystem : EntitySystem
             return;
 
         var removed = outpost.DrydockExtraCompanies.RemoveAll(c => c.Id == id);
+        if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown", ("company", id)), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
         if (removed <= 0)
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-company-missing", ("company", id)), ent.Owner, args.Actor);
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-missing", ("company", proto.Name)), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
             return;
         }
 
         Dirty(grid, outpost);
-        _popup.PopupEntity(Loc.GetString("strategic-control-company-removed", ("company", id)), ent.Owner, args.Actor);
+        _popup.PopupEntity(Loc.GetString("strategic-control-company-removed", ("company", proto.Name)), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
     }
 }
