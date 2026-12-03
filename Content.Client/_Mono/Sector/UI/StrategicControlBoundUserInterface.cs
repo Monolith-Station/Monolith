@@ -4,7 +4,8 @@ using Robust.Client.UserInterface;
 
 namespace Content.Client._Mono.Sector.UI;
 
-public sealed class StrategicControlBoundUserInterface : BoundUserInterface, IBuiPreTickUpdate
+public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiKey)
+    : BoundUserInterface(owner, uiKey), IBuiPreTickUpdate
 {
     private StrategicControlWindow? _window;
     private InputCoalescer<float> _fp;
@@ -20,10 +21,6 @@ public sealed class StrategicControlBoundUserInterface : BoundUserInterface, IBu
         { StrategicResource.Munitions, 0 },
         { StrategicResource.Parts, 0 },
     };
-
-    public StrategicControlBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
-    {
-    }
 
     protected override void Open()
     {
@@ -62,6 +59,12 @@ public sealed class StrategicControlBoundUserInterface : BoundUserInterface, IBu
                 OfferId = id,
                 Enabled = enabled,
             });
+
+        _window.OnAddDrydockCompany += id =>
+            SendMessage(new StrategicControlAddDrydockCompanyMessage { CompanyId = id });
+
+        _window.OnRemoveDrydockCompany += id =>
+            SendMessage(new StrategicControlRemoveDrydockCompanyMessage { CompanyId = id });
     }
 
     void IBuiPreTickUpdate.PreTickUpdate()
@@ -103,19 +106,18 @@ public sealed class StrategicControlBoundUserInterface : BoundUserInterface, IBu
         if (state is not StrategicControlBoundUserInterfaceState s)
             return;
 
-        if (_window is not null)
+        if (_prices[StrategicResource.Fuel] == 0
+            && _prices[StrategicResource.Munitions] == 0
+            && _prices[StrategicResource.Parts] == 0
+            && s.ResourcePrices.Count > 0)
         {
-            if (_prices[StrategicResource.Fuel] == 0
-                && _prices[StrategicResource.Munitions] == 0
-                && _prices[StrategicResource.Parts] == 0
-                && s.ResourcePrices.Count > 0)
+            foreach (var (res, price) in s.ResourcePrices)
             {
-                foreach (var (res, price) in s.ResourcePrices)
-                    _prices[res] = price;
-
-                _buy = s.BuyEnabled;
-                _sell = s.SellEnabled;
+                _prices[res] = price;
             }
+
+            _buy = s.BuyEnabled;
+            _sell = s.SellEnabled;
         }
 
         _window?.UpdateState(s);

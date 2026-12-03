@@ -26,91 +26,112 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
 
     public override void Initialize()
     {
-
         Subs.BuiEvents<StrategicMaterialStorageTerminalComponent>(StrategicMaterialStorageUiKey.Key,
             subs =>
         {
+            SubscribeLocalEvent<StrategicMaterialStorageTerminalComponent, InteractUsingEvent>(OnInteractUsing);
+
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<StrategicMaterialWithdrawMessage>(OnWithdraw);
         });
     }
 
-    public override void Update(float frameTime)
-    {
-        var q = EntityQueryEnumerator<StrategicMaterialStorageComponent, StrategicOutpostComponent>();
-        while (q.MoveNext(out var uid, out var storage, out var outpost))
-        {
-            TickUpkeep(uid, storage, outpost);
-        }
-
-        if (_timing.CurTime < _nextUiRefresh)
-            return;
-
-        _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
-        RefreshOpenUis();
-    }
-
-    private void OnOpened(Entity<StrategicMaterialStorageTerminalComponent> ent, ref BoundUIOpenedEvent args)
-    {
-        UpdateUi(ent.Owner, args.Actor);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnInteractUsing(Entity<StrategicMaterialStorageTerminalComponent> ent, ref InteractUsingEvent args)
+    private void OnInteractUsing(EntityUid uid, StrategicMaterialStorageTerminalComponent component, InteractUsingEvent args)
     {
         if (args.Handled)
             return;
 
-        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out _))
+        var hasMaterial = HasComp<MaterialComponent>(args.Used);
+        var hasComposition = TryComp<PhysicalCompositionComponent>(args.Used, out var composition)
+                             && composition.MaterialComposition.Count > 0;
+
+        if (!hasMaterial && !hasComposition)
             return;
 
-        if (!TryComp(grid, out StrategicMaterialStorageComponent? storage))
+        var grid = Transform(uid).GridUid;
+        if (grid == null)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-mat-no-grid"), uid, args.User);
+            args.Handled = true;
             return;
+        }
 
-        if (!TryComp<PhysicalCompositionComponent>(args.Used, out var composition)
-            || composition.MaterialComposition.Count == 0)
+        if (!TryComp(grid.Value, out StrategicMaterialStorageComponent? storage))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-mat-no-storage"), uid, args.User);
+            args.Handled = true;
             return;
+        }
+
+        if (composition == null || composition.MaterialComposition.Count == 0)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-mat-not-material"), uid, args.User);
+            args.Handled = true;
+            return;
+        }
 
         var stackCount = 1;
         if (TryComp<StackComponent>(args.Used, out var stack))
-            stackCount = stack.Count;
+            stackCount = Math.Max(1, stack.Count);
 
         var toAdd = new Dictionary<string, int>();
         var totalAdd = 0;
+
         foreach (var (mat, amountPer) in composition.MaterialComposition)
         {
             var id = mat.Id;
             if (storage.AllowedMaterials.Count > 0 && !storage.AllowedMaterials.Contains(id))
             {
-                _popup.PopupEntity(Loc.GetString("strategic-mat-not-allowed", ("material", id)), ent.Owner, args.User);
+                var display = id;
+                if (_protos.TryIndex<MaterialPrototype>(id, out var matProto))
+                    display = matProto.Name;
+
+                _popup.PopupEntity(Loc.GetString("strategic-mat-not-allowed", ("material", display)), uid, args.User);
+                args.Handled = true;
                 return;
             }
 
             var amount = amountPer * stackCount;
+            if (amount <= 0)
+                continue;
+
             toAdd[id] = toAdd.GetValueOrDefault(id) + amount;
             totalAdd += amount;
         }
 
         if (totalAdd <= 0)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-mat-not-material"), uid, args.User);
+            args.Handled = true;
             return;
+        }
 
         var used = storage.Materials.Values.Sum();
+
         if (used + totalAdd > storage.MaxUnits)
         {
-            _popup.PopupEntity(Loc.GetString("strategic-mat-full"), ent.Owner, args.User);
+            _popup.PopupEntity(Loc.GetString("strategic-mat-full"), uid, args.User);
+            args.Handled = true;
             return;
         }
 
         args.Handled = true;
+
         foreach (var (id, amount) in toAdd)
         {
             storage.Materials[id] = storage.Materials.GetValueOrDefault(id) + amount;
         }
 
+        Dirty(grid.Value, storage);
         QueueDel(args.Used);
-        Dirty(grid, storage);
-        _popup.PopupEntity(Loc.GetString("strategic-mat-deposited", ("amount", totalAdd)), ent.Owner, args.User);
-        UpdateUi(ent.Owner, args.User);
+
+        _popup.PopupEntity(Loc.GetString("strategic-mat-deposited", ("amount", totalAdd)), uid, args.User);
+        UpdateUi(uid, args.User);
+    }
+
+    private void OnOpened(Entity<StrategicMaterialStorageTerminalComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateUi(ent.Owner, args.Actor);
     }
 
     private void OnWithdraw(Entity<StrategicMaterialStorageTerminalComponent> ent, ref StrategicMaterialWithdrawMessage args)
@@ -148,21 +169,56 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
             return;
         }
 
+        var unitsPerSheet = 1;
+        if (_protos.TryIndex(stackProto, out var sheetProto)
+            && sheetProto.TryComp<PhysicalCompositionComponent>(out var sheetComp, EntityManager.ComponentFactory)
+            && sheetComp.MaterialComposition.TryGetValue(args.MaterialId, out var per))
+        {
+            unitsPerSheet = per;
+        }
+
+        if (amount % unitsPerSheet != 0)
+            amount = amount / unitsPerSheet * unitsPerSheet;
+
+        if (amount < unitsPerSheet)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-mat-insufficient"), ent.Owner, args.Actor);
+            return;
+        }
+
+        var sheets = amount / unitsPerSheet;
         storage.Materials[args.MaterialId] = have - amount;
         if (storage.Materials[args.MaterialId] <= 0)
             storage.Materials.Remove(args.MaterialId);
 
         Dirty(grid, storage);
 
-        var spawned = SpawnAtPosition(stackProto, Transform(args.Actor).Coordinates);
-        if (TryComp<StackComponent>(spawned, out var stackComp))
-            _stacks.SetCount(spawned, amount, stackComp);
+        var spawned = _stacks.SpawnMultiple(stackProto, sheets, Transform(args.Actor).Coordinates);
+        foreach (var entSpawned in spawned)
+        {
+            _stacks.TryMergeToContacts(entSpawned);
+        }
 
         _popup.PopupEntity(
-            Loc.GetString("strategic-mat-withdrew", ("amount", amount), ("material", matProto.Name)),
+            Loc.GetString("strategic-mat-withdrew", ("amount", sheets), ("material", matProto.Name)),
             ent.Owner,
             args.Actor);
         UpdateUi(ent.Owner, args.Actor);
+    }
+
+    public override void Update(float frameTime)
+    {
+        var q = EntityQueryEnumerator<StrategicMaterialStorageComponent, StrategicOutpostComponent>();
+        while (q.MoveNext(out var uid, out var storage, out var outpost))
+        {
+            TickUpkeep(uid, storage, outpost);
+        }
+
+        if (_timing.CurTime < _nextUiRefresh)
+            return;
+
+        _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+        RefreshOpenUis();
     }
 
     private void UpdateUi(EntityUid terminal, EntityUid? actor = null)

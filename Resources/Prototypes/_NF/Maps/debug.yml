@@ -76,10 +76,6 @@
       - type: StrategicMaterialStorage
         maxUnits: 2000
         upkeepIntervalSeconds: 60
-        allowedMaterials:
-        - Steel
-        - Plasteel
-        - Glass
       components:
         - type: StationNameSetup
           mapNameTemplate: "MonoDev"

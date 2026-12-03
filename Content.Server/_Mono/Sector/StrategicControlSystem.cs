@@ -16,7 +16,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IPrototypeManager _protos = default!;
 
     private TimeSpan _nextUiRefresh;
 
@@ -32,6 +32,8 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
             subs.Event<StrategicControlSetTradeMessage>(OnSetTrade);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
+            subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
+            subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
         });
     }
 
@@ -77,11 +79,11 @@ public sealed partial class StrategicControlSystem : EntitySystem
         var shop = new List<StrategicControlShopOfferDto>();
         foreach (var offerId in outpost.ShopOffers)
         {
-            if (!_proto.TryIndex(offerId, out var offer))
+            if (!_protos.TryIndex(offerId, out var offer))
                 continue;
 
             var name = offer.Product.Id;
-            if (_proto.TryIndex(offer.Product, out var entProto))
+            if (_protos.TryIndex(offer.Product, out var entProto))
                 name = entProto.Name;
 
             shop.Add(new StrategicControlShopOfferDto
@@ -93,6 +95,33 @@ public sealed partial class StrategicControlSystem : EntitySystem
                 Enabled = !outpost.DisabledShopOffers.Contains(offerId),
             });
         }
+
+        var authorized = new List<StrategicControlCompanyDto>();
+        foreach (var c in outpost.DrydockExtraCompanies)
+        {
+            var name = c.Id;
+            if (_protos.TryIndex(c, out var proto))
+                name = proto.Name;
+
+            authorized.Add(new StrategicControlCompanyDto { Id = c.Id, Name = name });
+        }
+
+        var available = new List<StrategicControlCompanyDto>();
+        foreach (var proto in _protos.EnumeratePrototypes<CompanyPrototype>())
+        {
+            if (proto.ID == "None")
+                continue;
+
+            if (outpost.Owner is { } owner && owner.Id == proto.ID)
+                continue;
+
+            if (outpost.DrydockExtraCompanies.Any(c => c.Id == proto.ID))
+                continue;
+
+            available.Add(new StrategicControlCompanyDto { Id = proto.ID, Name = proto.Name });
+        }
+
+        available.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
 
         _ui.SetUiState(terminal,
             StrategicControlUiKey.Key,
@@ -112,6 +141,8 @@ public sealed partial class StrategicControlSystem : EntitySystem
             SectorY = cell.Y,
             SectorRadius = outpost.SectorRadius,
             ShopOffers = shop,
+            DrydockExtraCompanies = authorized,
+            AvailableCompanies = available,
             IsOwner = isOwner,
         });
     }
@@ -122,11 +153,36 @@ public sealed partial class StrategicControlSystem : EntitySystem
         if (!TryComp<CompanyComponent>(actor, out var comp))
             return false;
 
-        if (string.IsNullOrEmpty(comp.CompanyName))
+        if (string.IsNullOrEmpty(comp.CompanyName) || comp.CompanyName.Id is "None" or "")
             return false;
 
         company = comp.CompanyName;
         return true;
+    }
+
+    private bool TryRequireOwner(
+        EntityUid terminal,
+        EntityUid actor,
+        out EntityUid grid,
+        out StrategicOutpostComponent outpost)
+    {
+        grid = default;
+        outpost = null!;
+
+        if (!_depot.TryGetOutpostFromMachine(terminal, out grid, out outpost))
+            return false;
+
+        if (!TryGetActorCompany(actor, out var company))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-no-company"), terminal, actor);
+            return false;
+        }
+
+        if (outpost.Owner is { } owner && owner.Id == company.Id)
+            return true;
+        _popup.PopupEntity(Loc.GetString("strategic-control-not-owner"), terminal, actor);
+        return false;
+
     }
 
     private void OnClaim(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlClaimMessage args)
@@ -141,34 +197,28 @@ public sealed partial class StrategicControlSystem : EntitySystem
         }
 
         _depot.StartClaim(grid, outpost, company);
-        UpdateUi(ent.Owner);
+        UpdateUi(ent.Owner, args.Actor);
         _popup.PopupEntity(Loc.GetString("strategic-control-claim-started"), ent.Owner, args.Actor);
     }
 
     private void OnRelinquish(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlRelinquishMessage args)
     {
-        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost))
-            return;
-
-        if (!TryGetActorCompany(args.Actor, out var company) || outpost.Owner != company)
+        if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-not-owner"), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
             return;
         }
 
         _depot.StartRelinquish(grid, outpost);
-        UpdateUi(ent.Owner);
+        UpdateUi(ent.Owner, args.Actor);
         _popup.PopupEntity(Loc.GetString("strategic-control-relinquish-started"), ent.Owner, args.Actor);
     }
 
     private void OnSetTrade(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlSetTradeMessage args)
     {
-        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost))
-            return;
-
-        if (!TryGetActorCompany(args.Actor, out var company) || outpost.Owner != company)
+        if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-not-owner"), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
             return;
         }
 
@@ -181,23 +231,13 @@ public sealed partial class StrategicControlSystem : EntitySystem
         }
 
         Dirty(grid, outpost);
-        UpdateUi(ent.Owner);
+        UpdateUi(ent.Owner, args.Actor);
     }
+
     private void OnSetShopOffer(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlSetShopOfferMessage args)
     {
-        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost))
-            return;
-
-        if (!TryGetActorCompany(args.Actor, out var company))
+        if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-no-company"), ent.Owner, args.Actor);
-            UpdateUi(ent.Owner, args.Actor);
-            return;
-        }
-
-        if (outpost.Owner is not { } owner || owner.Id != company.Id)
-        {
-            _popup.PopupEntity(Loc.GetString("strategic-control-not-owner"), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
             return;
         }
@@ -217,19 +257,81 @@ public sealed partial class StrategicControlSystem : EntitySystem
             return;
         }
 
-        if (!_proto.TryIndex(offerId, out var _))
-        {
-            _popup.PopupEntity(Loc.GetString("strategic-control-shop-invalid"), ent.Owner, args.Actor);
-            UpdateUi(ent.Owner, args.Actor);
-            return;
-        }
-
         if (args.Enabled)
             outpost.DisabledShopOffers.Remove(offerId);
         else
             outpost.DisabledShopOffers.Add(offerId);
 
         Dirty(grid, outpost);
+        UpdateUi(ent.Owner, args.Actor);
+    }
+
+    private void OnAddDrydockCompany(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlAddDrydockCompanyMessage args)
+    {
+        if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))
+        {
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        var id = args.CompanyId.Trim();
+        if (string.IsNullOrWhiteSpace(id) || id == "None")
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-invalid"), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        if (!_protos.TryIndex<CompanyPrototype>(id, out _))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown", ("company", id)), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        var protoId = new ProtoId<CompanyPrototype>(id);
+        if (outpost.Owner is { } owner && owner.Id == protoId.Id)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-is-owner"), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        if (outpost.DrydockExtraCompanies.Any(c => c.Id == protoId.Id))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-already", ("company", id)), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        outpost.DrydockExtraCompanies.Add(protoId);
+        Dirty(grid, outpost);
+        _popup.PopupEntity(Loc.GetString("strategic-control-company-added", ("company", id)), ent.Owner, args.Actor);
+        UpdateUi(ent.Owner, args.Actor);
+    }
+
+    private void OnRemoveDrydockCompany(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlRemoveDrydockCompanyMessage args)
+    {
+        if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))
+        {
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        var id = args.CompanyId.Trim();
+        if (string.IsNullOrWhiteSpace(id))
+            return;
+
+        var removed = outpost.DrydockExtraCompanies.RemoveAll(c => c.Id == id);
+        if (removed <= 0)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-missing", ("company", id)), ent.Owner, args.Actor);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
+        Dirty(grid, outpost);
+        _popup.PopupEntity(Loc.GetString("strategic-control-company-removed", ("company", id)), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
     }
 }

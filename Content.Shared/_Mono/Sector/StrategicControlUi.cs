@@ -22,6 +22,13 @@ public sealed class StrategicControlShopOfferDto
 }
 
 [Serializable, NetSerializable]
+public sealed class StrategicControlCompanyDto
+{
+    public string Id = string.Empty;
+    public string Name = string.Empty;
+}
+
+[Serializable, NetSerializable]
 public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterfaceState
 {
     public string OutpostName = string.Empty;
@@ -38,6 +45,8 @@ public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterface
     public int SectorY;
     public int SectorRadius;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public List<StrategicControlCompanyDto> DrydockExtraCompanies = [];
+    public List<StrategicControlCompanyDto> AvailableCompanies = [];
     public bool IsOwner;
 }
 
@@ -60,4 +69,16 @@ public sealed class StrategicControlSetShopOfferMessage : BoundUserInterfaceMess
 {
     public string OfferId = string.Empty;
     public bool Enabled;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlAddDrydockCompanyMessage : BoundUserInterfaceMessage
+{
+    public string CompanyId = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlRemoveDrydockCompanyMessage : BoundUserInterfaceMessage
+{
+    public string CompanyId = string.Empty;
 }

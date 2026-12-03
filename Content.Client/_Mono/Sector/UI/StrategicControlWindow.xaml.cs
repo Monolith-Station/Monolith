@@ -20,11 +20,16 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public event Action<float>? PartPriceChanged;
     public event Action<bool, bool>? TradeTogglesChanged;
     public event Action<string, bool>? OnShopOfferToggled;
+    public event Action<string>? OnAddDrydockCompany;
+    public event Action<string>? OnRemoveDrydockCompany;
+    private readonly List<string> _availableCompanyIds = [];
 
     private bool _suppressSliderEvents;
     private bool _suppressShop;
-    private string? _shopFingerprint;
     private bool _pricesSeeded;
+    private string? _shopFingerprint;
+    private string? _availableCompaniesFingerprint;
+    private string? _selectedCompanyId;
 
     public StrategicControlWindow()
     {
@@ -39,12 +44,39 @@ public sealed partial class StrategicControlWindow : FancyWindow
         SellCheck.OnToggled += args =>
             TradeTogglesChanged?.Invoke(BuyCheck.Pressed, args.Pressed);
 
-        WirePrice(FuelPriceLabel, FuelPriceSlider, FuelPriceDecrease, FuelPriceIncrease,
+        WirePrice(FuelPriceLabel,
+            FuelPriceSlider,
+            FuelPriceDecrease,
+            FuelPriceIncrease,
             v => FuelPriceChanged?.Invoke(v));
-        WirePrice(AmmoPriceLabel, AmmoPriceSlider, AmmoPriceDecrease, AmmoPriceIncrease,
+        WirePrice(AmmoPriceLabel,
+            AmmoPriceSlider,
+            AmmoPriceDecrease,
+            AmmoPriceIncrease,
             v => AmmoPriceChanged?.Invoke(v));
-        WirePrice(PartPriceLabel, PartPriceSlider, PartPriceDecrease, PartPriceIncrease,
+        WirePrice(PartPriceLabel,
+            PartPriceSlider,
+            PartPriceDecrease,
+            PartPriceIncrease,
             v => PartPriceChanged?.Invoke(v));
+
+        AddCompanyButton.OnPressed += _ =>
+        {
+            if (CompanyOption.SelectedId < 0 || CompanyOption.SelectedId >= _availableCompanyIds.Count)
+                return;
+
+            var id = _availableCompanyIds[CompanyOption.SelectedId];
+            _selectedCompanyId = id;
+            OnAddDrydockCompany?.Invoke(id);
+        };
+
+        CompanyOption.OnItemSelected += args =>
+        {
+            if (args.Id < 0 || args.Id >= _availableCompanyIds.Count)
+                return;
+
+            _selectedCompanyId = _availableCompanyIds[args.Id];
+        };
     }
 
     private void WirePrice(LineEdit label, Slider slider, Button decrease, Button increase, Action<float> onChanged)
@@ -118,15 +150,20 @@ public sealed partial class StrategicControlWindow : FancyWindow
         RebuildShopOffers(state);
         _suppressShop = false;
 
+        RebuildCompanyDropdown(state);
+        RebuildCompanyList(state);
+        AddCompanyButton.Disabled = !state.IsOwner;
+        CompanyOption.Disabled = !state.IsOwner;
+
         if (_pricesSeeded)
             return;
 
         BuyCheck.Pressed = state.BuyEnabled;
         SellCheck.Pressed = state.SellEnabled;
 
-        SetPriceRow(FuelPriceLabel, FuelPriceSlider, state.ResourcePrices[StrategicResource.Fuel]);
-        SetPriceRow(AmmoPriceLabel, AmmoPriceSlider, state.ResourcePrices[StrategicResource.Munitions]);
-        SetPriceRow(PartPriceLabel, PartPriceSlider, state.ResourcePrices[StrategicResource.Parts]);
+        SetPriceRow(FuelPriceLabel, FuelPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel));
+        SetPriceRow(AmmoPriceLabel, AmmoPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions));
+        SetPriceRow(PartPriceLabel, PartPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Parts));
         _pricesSeeded = true;
     }
 
@@ -153,18 +190,96 @@ public sealed partial class StrategicControlWindow : FancyWindow
             {
                 if (_suppressShop)
                     return;
-
                 OnShopOfferToggled?.Invoke(offerId, args.Pressed);
             };
 
             ShopOfferList.AddChild(check);
         }
     }
+
+    private void RebuildCompanyDropdown(StrategicControlBoundUserInterfaceState state)
+    {
+        var fp = string.Join("\n", state.AvailableCompanies.Select(c => c.Id));
+
+        if (fp == _availableCompaniesFingerprint
+            && CompanyOption.ItemCount == state.AvailableCompanies.Count
+            && _availableCompanyIds.Count == state.AvailableCompanies.Count)
+        {
+            return;
+        }
+
+        if (CompanyOption.SelectedId >= 0
+            && CompanyOption.SelectedId < _availableCompanyIds.Count)
+        {
+            _selectedCompanyId = _availableCompanyIds[CompanyOption.SelectedId];
+        }
+
+        _availableCompaniesFingerprint = fp;
+        _availableCompanyIds.Clear();
+        CompanyOption.Clear();
+
+        var i = 0;
+        var selectIndex = 0;
+        foreach (var company in state.AvailableCompanies)
+        {
+            CompanyOption.AddItem(company.Name, i);
+            _availableCompanyIds.Add(company.Id);
+
+            if (_selectedCompanyId != null && company.Id == _selectedCompanyId)
+                selectIndex = i;
+
+            i++;
+        }
+
+        if (CompanyOption.ItemCount <= 0)
+            return;
+
+        CompanyOption.Select(selectIndex);
+        _selectedCompanyId = _availableCompanyIds[selectIndex];
+    }
+
+    private void RebuildCompanyList(StrategicControlBoundUserInterfaceState state)
+    {
+        CompanyList.RemoveAllChildren();
+
+        foreach (var company in state.DrydockExtraCompanies)
+        {
+            var row = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 4,
+                HorizontalExpand = true,
+            };
+
+            row.AddChild(new Label
+            {
+                Text = company.Name,
+                HorizontalExpand = true,
+            });
+
+            var remove = new Button
+            {
+                Text = Loc.GetString("strategic-control-company-remove"),
+                StyleClasses = { "ButtonSquare" },
+                Disabled = !state.IsOwner,
+            };
+
+            var id = company.Id;
+            remove.OnPressed += _ => OnRemoveDrydockCompany?.Invoke(id);
+
+            row.AddChild(remove);
+            CompanyList.AddChild(row);
+        }
+    }
+
     private static string FormatShopLabel(StrategicControlShopOfferDto offer)
     {
         var parts = new List<string> { offer.Name };
 
-        var res = FormatResources(offer.Resources);
+        var res = string.Join(" ",
+            offer.Resources
+                .Where(kv => kv.Value > 0)
+                .Select(kv => $"{kv.Value}{kv.Key.ToString()[0]}"));
         if (!string.IsNullOrEmpty(res))
             parts.Add($"[{res}]");
 
@@ -172,13 +287,5 @@ public sealed partial class StrategicControlWindow : FancyWindow
             parts.Add(BankSystemExtensions.ToSpesoString(offer.CashCost));
 
         return string.Join("  ", parts);
-    }
-
-    private static string FormatResources(Dictionary<StrategicResource, int> resources)
-    {
-        return string.Join(" ",
-            resources
-                .Where(kv => kv.Value > 0)
-                .Select(kv => $"{kv.Value}{kv.Key.ToString()[0]}"));
     }
 }
