@@ -28,6 +28,10 @@
     SuryaDevelopmentHub:
       stationProto: StandardFrontierOutpost
       components:
+      - type: IFF
+        color: "#37946e"
+      - type: VesselInfo
+        description: "The air stinks of rot. Something is wrong here..."
       - type: VesselMusic
         ambientMusicPrototype: SuryaDevelopmentHubMusic
         - type: DeleteNearbyDrones
