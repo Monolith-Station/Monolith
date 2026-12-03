@@ -28,6 +28,12 @@
     SuryaDevelopmentHub:
       stationProto: StandardFrontierOutpost
       components:
+      - type: VesselMusic
+        ambientMusicPrototype: SuryaDevelopmentHubMusic
+        - type: DeleteNearbyDrones
+          distance: 2000
+        - type: TradeCrateDestination
+          destinationProto: CargoA
         - type: StationNameSetup
           mapNameTemplate: 'Surya Development Hub'
         - type: StationJobs
