@@ -8,6 +8,7 @@ using Content.Server.Station.Systems;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Hands.EntitySystems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
@@ -31,6 +32,7 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private GridModifierSystem _gridModifiers = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     private TimeSpan _nextUiRefresh;
 

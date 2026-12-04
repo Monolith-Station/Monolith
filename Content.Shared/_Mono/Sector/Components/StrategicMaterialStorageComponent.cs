@@ -27,6 +27,10 @@ public sealed partial class StrategicMaterialStorageComponent : Component
     [DataField, AutoNetworkedField]
     public float UpkeepIntervalSeconds = 1800f;
 
+    // The IRS steals this much from each of your material stacks when you fail to pay
+    [DataField, AutoNetworkedField]
+    public float UnpaidSeizeFraction = 0.05f;
+
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
     public TimeSpan NextUpkeep;
 

@@ -42,11 +42,15 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
         if (args.Handled)
             return;
 
-        var hasMaterial = HasComp<MaterialComponent>(args.Used);
-        var hasComposition = TryComp<PhysicalCompositionComponent>(args.Used, out var composition)
-                             && composition.MaterialComposition.Count > 0;
+        if (!TryComp<StackComponent>(args.Used, out var stack))
+            return;
 
-        if (!hasMaterial && !hasComposition)
+        var protoId = MetaData(args.Used).EntityPrototype?.ID;
+        if (string.IsNullOrWhiteSpace(protoId))
+            return;
+
+        if (!HasComp<MaterialComponent>(args.Used)
+            && !(TryComp<PhysicalCompositionComponent>(args.Used, out var comp) && comp.MaterialComposition.Count > 0))
             return;
 
         var grid = Transform(uid).GridUid;
@@ -64,52 +68,16 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
             return;
         }
 
-        if (composition == null || composition.MaterialComposition.Count == 0)
+        if (storage.AllowedMaterials.Count > 0 && !storage.AllowedMaterials.Contains(protoId))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-mat-not-material"), uid, args.User);
+            _popup.PopupEntity(Loc.GetString("strategic-mat-not-allowed", ("material", protoId)), uid, args.User);
             args.Handled = true;
             return;
         }
 
-        var stackCount = 1;
-        if (TryComp<StackComponent>(args.Used, out var stack))
-            stackCount = Math.Max(1, stack.Count);
-
-        var toAdd = new Dictionary<string, int>();
-        var totalAdd = 0;
-
-        foreach (var (mat, amountPer) in composition.MaterialComposition)
-        {
-            var id = mat.Id;
-            if (storage.AllowedMaterials.Count > 0 && !storage.AllowedMaterials.Contains(id))
-            {
-                var display = id;
-                if (_protos.TryIndex<MaterialPrototype>(id, out var matProto))
-                    display = matProto.Name;
-
-                _popup.PopupEntity(Loc.GetString("strategic-mat-not-allowed", ("material", display)), uid, args.User);
-                args.Handled = true;
-                return;
-            }
-
-            var amount = amountPer * stackCount;
-            if (amount <= 0)
-                continue;
-
-            toAdd[id] = toAdd.GetValueOrDefault(id) + amount;
-            totalAdd += amount;
-        }
-
-        if (totalAdd <= 0)
-        {
-            _popup.PopupEntity(Loc.GetString("strategic-mat-not-material"), uid, args.User);
-            args.Handled = true;
-            return;
-        }
-
+        var count = Math.Max(1, stack.Count);
         var used = storage.Materials.Values.Sum();
-
-        if (used + totalAdd > storage.MaxUnits)
+        if (used + count > storage.MaxUnits)
         {
             _popup.PopupEntity(Loc.GetString("strategic-mat-full"), uid, args.User);
             args.Handled = true;
@@ -117,16 +85,11 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
         }
 
         args.Handled = true;
-
-        foreach (var (id, amount) in toAdd)
-        {
-            storage.Materials[id] = storage.Materials.GetValueOrDefault(id) + amount;
-        }
-
+        storage.Materials[protoId] = storage.Materials.GetValueOrDefault(protoId) + count;
         Dirty(grid.Value, storage);
         QueueDel(args.Used);
 
-        _popup.PopupEntity(Loc.GetString("strategic-mat-deposited", ("amount", totalAdd)), uid, args.User);
+        _popup.PopupEntity(Loc.GetString("strategic-mat-deposited", ("amount", count)), uid, args.User);
         UpdateUi(uid, args.User);
     }
 
@@ -163,45 +126,27 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
             return;
         }
 
-        if (!_protos.TryIndex<MaterialPrototype>(args.MaterialId, out var matProto)
-            || matProto.StackEntity is not { } stackProto)
+        if (!_protos.TryIndex<EntityPrototype>(args.MaterialId, out var sheetProto))
         {
             _popup.PopupEntity(Loc.GetString("strategic-mat-no-stack"), ent.Owner, args.Actor);
             return;
         }
 
-        var unitsPerSheet = 1;
-        if (_protos.TryIndex(stackProto, out var sheetProto)
-            && sheetProto.TryComp<PhysicalCompositionComponent>(out var sheetComp, EntityManager.ComponentFactory)
-            && sheetComp.MaterialComposition.TryGetValue(args.MaterialId, out var per))
-        {
-            unitsPerSheet = per;
-        }
-
-        if (amount % unitsPerSheet != 0)
-            amount = amount / unitsPerSheet * unitsPerSheet;
-
-        if (amount < unitsPerSheet)
-        {
-            _popup.PopupEntity(Loc.GetString("strategic-mat-insufficient"), ent.Owner, args.Actor);
-            return;
-        }
-
-        var sheets = amount / unitsPerSheet;
         storage.Materials[args.MaterialId] = have - amount;
         if (storage.Materials[args.MaterialId] <= 0)
             storage.Materials.Remove(args.MaterialId);
 
         Dirty(grid, storage);
 
-        var spawned = _stacks.SpawnMultiple(stackProto, sheets, Transform(args.Actor).Coordinates);
+        var spawned = _stacks.SpawnMultiple(args.MaterialId, amount, Transform(args.Actor).Coordinates);
         foreach (var entSpawned in spawned)
         {
             _stacks.TryMergeToContacts(entSpawned);
         }
 
+        var name = sheetProto.Name;
         _popup.PopupEntity(
-            Loc.GetString("strategic-mat-withdrew", ("amount", sheets), ("material", matProto.Name)),
+            Loc.GetString("strategic-mat-withdrew", ("amount", amount), ("material", name)),
             ent.Owner,
             args.Actor);
         UpdateUi(ent.Owner, args.Actor);
@@ -240,8 +185,8 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
         foreach (var (id, amount) in storage.Materials.OrderBy(kv => kv.Key))
         {
             var name = id;
-            if (_protos.TryIndex<MaterialPrototype>(id, out var mat))
-                name = mat.Name;
+            if (_protos.TryIndex<EntityPrototype>(id, out var entProto))
+                name = entProto.Name;
 
             list.Add(new StrategicMaterialEntryDto
             {
@@ -308,17 +253,39 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
 
         storage.NextUpkeep = _timing.CurTime + TimeSpan.FromSeconds(storage.UpkeepIntervalSeconds);
 
-        var cash = ComputeUpkeep(storage, storage.Materials.Values.Sum());
+        var used = storage.Materials.Values.Sum();
+        var cash = ComputeUpkeep(storage, used);
         if (cash <= 0)
-            return;
-
-        if (outpost.Balance < cash)
         {
             Dirty(grid, storage);
             return;
         }
 
-        outpost.Balance -= cash;
+        if (outpost.Balance >= cash)
+        {
+            outpost.Balance -= cash;
+            Dirty(grid, outpost);
+            Dirty(grid, storage);
+            return;
+        }
+
+        var seizeFraction = storage.UnpaidSeizeFraction;
+        var keys = storage.Materials.Keys.ToList();
+        foreach (var key in keys)
+        {
+            var have = storage.Materials[key];
+            var lose = Math.Max(1, (int)Math.Ceiling(have * seizeFraction));
+            lose = Math.Min(lose, have);
+            var left = have - lose;
+            if (left <= 0)
+                storage.Materials.Remove(key);
+            else
+                storage.Materials[key] = left;
+        }
+
+        if (outpost.Balance > 0)
+            outpost.Balance = 0;
+
         Dirty(grid, outpost);
         Dirty(grid, storage);
     }

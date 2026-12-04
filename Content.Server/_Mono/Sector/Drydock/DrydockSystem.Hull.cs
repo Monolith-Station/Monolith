@@ -300,6 +300,7 @@ public sealed partial class DrydockSystem
         var owner = Name(actor).Trim();
 
         var deed = Spawn(drydock.DeedPrototype);
+        _hands.TryPickupAnyHand(actor, deed);
         var deedComp = EnsureComp<ShuttleDeedComponent>(deed);
         _shipyard.AssignShuttleDeedProperties(deedComp, shuttle, name, owner, purchasedWithVoucher: false);
 

@@ -129,9 +129,32 @@ public sealed partial class DrydockSystem
             return;
         }
 
+        var oldFull = EffectivePartsCostFull(drydock, hull);
         hull.Expedite = args.Enabled;
+        var newFull = EffectivePartsCostFull(drydock, hull);
+        if (oldFull > 0 && newFull != oldFull)
+        {
+            var ratio = hull.PartsSpent / oldFull;
+            hull.PartsSpent = ratio * newFull;
+        }
         Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
+    }
+
+    private static int EffectivePartsCostFull(DrydockComponent drydock, StoredHullRecord hull)
+    {
+        var full = Math.Max(0, hull.PartsCostFull);
+        if (!hull.Expedite)
+            return full;
+
+        return (int)Math.Ceiling(full * drydock.ExpeditePartsMultiplier);
+    }
+
+    private static int PartsRemaining(DrydockComponent drydock, StoredHullRecord hull)
+    {
+        var full = EffectivePartsCostFull(drydock, hull);
+        var spent = Math.Clamp(hull.PartsSpent, 0f, full);
+        return Math.Max(0, (int)Math.Ceiling(full - spent));
     }
 
     private void UpdateUi(EntityUid terminal, EntityUid? actor = null)
@@ -199,9 +222,7 @@ public sealed partial class DrydockSystem
             drydock.LaunchFuelCostBySize.TryGetValue(size, out var fuelCost);
             drydock.LaunchMunitionsCostBySize.TryGetValue(size, out var munitionsCost);
 
-            var partsRemaining = record.RepairProgress >= 1f
-                ? 0
-                : Math.Max(0, record.PartsCostFull - (int)Math.Floor(record.PartsCostFull * record.RepairProgress + 1e-4f));
+            var partsRemaining = PartsRemaining(drydock, record);
 
             var launchCash = 0;
             if (record.Personal)
