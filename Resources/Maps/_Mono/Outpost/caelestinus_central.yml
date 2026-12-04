@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/29/2026 10:45:35
-  entityCount: 10167
+  entityCount: 10172
 maps:
 - 1
 grids:
@@ -56938,27 +56938,27 @@ entities:
       pos: 14.5,11.5
 - proto: SpawnPointCaelestinusSteward
   entities:
-  - uid: 10166
+  - uid: 10168
     components:
     - type: Transform
       pos: 14.5,5.5
       parent: 2
-  - uid: 10167
+  - uid: 10169
     components:
     - type: Transform
       pos: 17.5,5.5
       parent: 2
-  - uid: 10168
+  - uid: 10170
     components:
     - type: Transform
       pos: 17.5,11.5
       parent: 2
-  - uid: 10169
+  - uid: 10171
     components:
     - type: Transform
       pos: 14.5,11.5
       parent: 2
-  - uid: 10170
+  - uid: 10172
     components:
     - type: Transform
       pos: 11.5,11.5
