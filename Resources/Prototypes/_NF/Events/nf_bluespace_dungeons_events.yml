@@ -26,7 +26,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      vgroid: !type:DungeonSpawnGroup
+      vgroid: !type:BluespaceDungeonSpawnGroup
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 5000 # Mono
@@ -56,7 +56,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      vgroid: !type:DungeonSpawnGroup
+      vgroid: !type:BluespaceDungeonSpawnGroup
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 5000 # Mono
@@ -71,7 +71,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      vgroid: !type:DungeonSpawnGroup
+      vgroid: !type:BluespaceDungeonSpawnGroup
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 5000 # Mono
@@ -86,7 +86,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      vgroid: !type:DungeonSpawnGroup
+      vgroid: !type:BluespaceDungeonSpawnGroup
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 5000 # Mono
@@ -101,7 +101,7 @@
   components:
   - type: BluespaceErrorRule
     groups:
-      vgroid: !type:DungeonSpawnGroup
+      vgroid: !type:BluespaceDungeonSpawnGroup
         nameDataset: NamesBorer
         minimumDistance: 1500
         maximumDistance: 5000 # Mono
