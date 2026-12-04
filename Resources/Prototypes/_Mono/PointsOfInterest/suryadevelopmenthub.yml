@@ -27,7 +27,7 @@
   stations:
     SuryaDevelopmentHub:
       stationProto: RecordsFrontierOutpostCargo
-      GridComponents:
+      gridComponents:
         - type: IFF
           color: "#37946e"
         - type: VesselInfo
@@ -36,7 +36,7 @@
           ambientMusicPrototype: SuryaDevelopmentHubMusic
         - type: DeleteNearbyDrones
           distance: 2000
-      Components:
+      components:
         - type: TradeCrateDestination
           destinationProto: CargoS
         - type: StationNameSetup
