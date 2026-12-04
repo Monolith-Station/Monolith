@@ -99,7 +99,7 @@ public sealed partial class StrategicDepotSystem
         if (meta.EntityPrototype == null)
             return;
 
-        if (!ByGood.TryGetValue(meta.EntityPrototype.ID, out var contrib))
+        if (!ByGood.TryGetValue(meta.EntityPrototype.ID, out var resources))
             return;
 
         args.Handled = true;
@@ -110,7 +110,7 @@ public sealed partial class StrategicDepotSystem
             return;
         }
 
-        var payout = PriceOf(outpost, contrib.Resources);
+        var payout = PriceOf(outpost, resources);
         if (payout > outpost.Balance)
         {
             _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-funds"), ent.Owner, args.User);
@@ -118,7 +118,7 @@ public sealed partial class StrategicDepotSystem
         }
 
         outpost.Balance -= payout;
-        AddPools(outpost, contrib.Resources);
+        AddPools(outpost, resources);
         Dirty(grid, outpost);
         QueueDel(args.Used);
 
@@ -131,7 +131,7 @@ public sealed partial class StrategicDepotSystem
 
         _popup.PopupEntity(
             Loc.GetString("strategic-stockpile-deposited",
-                ("resource", FormatResources(contrib.Resources)),
+                ("resource", FormatResources(resources)),
                 ("amount", 1),
                 ("paid", payout)),
             ent.Owner,
@@ -277,20 +277,36 @@ public sealed partial class StrategicDepotSystem
             });
     }
 
-    private Dictionary<string, StrategicTradeContributionPrototype> ByGood
+    private Dictionary<string, Dictionary<StrategicResource, int>> ByGood
     {
         get
         {
             if (_byGood != null)
                 return _byGood;
 
-            _byGood = new Dictionary<string, StrategicTradeContributionPrototype>();
+            _byGood = new Dictionary<string, Dictionary<StrategicResource, int>>();
+
             foreach (var proto in _protos.EnumeratePrototypes<StrategicTradeContributionPrototype>())
             {
                 if (proto.Resources.Count == 0)
                     continue;
 
-                _byGood[proto.GoodPrototype] = proto;
+                _byGood[proto.GoodPrototype] = new Dictionary<StrategicResource, int>(proto.Resources);
+            }
+
+            foreach (var offer in _protos.EnumeratePrototypes<StrategicShopOfferPrototype>())
+            {
+                if (offer.ResourceCost.Count == 0)
+                    continue;
+
+                var productId = offer.Product.Id;
+                if (string.IsNullOrWhiteSpace(productId))
+                    continue;
+
+                if (_byGood.ContainsKey(productId))
+                    continue;
+
+                _byGood[productId] = new Dictionary<StrategicResource, int>(offer.ResourceCost);
             }
 
             return _byGood;

@@ -73,8 +73,10 @@ public sealed partial class DrydockComponent : Component
     [DataField]
     public TimeSpan NextHullUpkeep;
 
+    // Note - Be careful of setting this to true, I only have it available because it seemed like it would be useful in edge cases.
+    // This is pretty buggy, and it can let you skip a lot of the repair process left since it goes off the SRD data.
     [DataField]
-    public bool AllowPartialLaunch = true;
+    public bool AllowPartialLaunch;
 
     [DataField]
     public List<DrydockRepairDamageTier> PartialLaunchTiers = [];

@@ -22,7 +22,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private BankSystem _bank = default!;
 
-    private Dictionary<string, StrategicTradeContributionPrototype>? _byGood;
+    private Dictionary<string, Dictionary<StrategicResource, int>>? _byGood;
     private TimeSpan _nextUiRefresh;
 
     public override void Initialize()
