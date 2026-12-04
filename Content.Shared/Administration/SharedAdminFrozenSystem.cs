@@ -76,6 +76,11 @@ public abstract partial class SharedAdminFrozenSystem : EntitySystem
         args.Cancel();
     }
 
+    private void UpdateCanMove(EntityUid uid, AdminFrozenComponent component, ref ComponentShutdown args)
+    {
+        _blocker.UpdateCanMove(uid);
+    }
+
     private void UpdateCanMove(EntityUid uid, AdminFrozenComponent component, EntityEventArgs args)
     {
         _blocker.UpdateCanMove(uid);
