@@ -2,8 +2,8 @@
                       xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="{Loc strategic-stockpile-title}"
-                      SetSize="430 390"
-                      MinSize="430 390"
+                      SetSize="430 410"
+                      MinSize="430 410"
                       Resizable="False">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
         <PanelContainer HorizontalExpand="True">
