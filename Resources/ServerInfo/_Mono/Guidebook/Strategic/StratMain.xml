@@ -1,0 +1,27 @@
+<Document>
+  # Strategic POIs
+
+  Some POIs are able to be taken over by groups, such as player companies or factions. [bold]Inviduals with no allegiance can't take these, however.[/bold]
+  You can see them on the STRAT tab in the shuttle console.
+
+  <Box>
+    <GuideEntityEmbed Entity="StrategicControlTerminal"/>
+    <GuideEntityEmbed Entity="StrategicStockpileTerminal"/>
+    <GuideEntityEmbed Entity="StrategicDrydockTerminal"/>
+    <GuideEntityEmbed Entity="StrategicMaterialStorage"/>
+  </Box>
+
+  ## General Persistence Info
+
+  No data about the state of a POI or a ship is saved. When you store the ship, and you take it out, it resets to what the original shipyard state was. When a POI is loaded into the next round, none of it's state like machines, guns, damage, etc are saved either.
+  The only saved data is the "metadata" values of these. The resources, controllers, balance, prices, sold items, etc of POIs, and the owners, names, upkeep costs, etc of ships.
+  Further info on the 4 different terminals are available in tabs under this.
+
+  ## Resources
+
+  The 3 main resources are [color=cornflowerblue]parts[/color], [color=green]munitions[/color], and [color=orange]fuel[/color].
+  Each POI may produce or consume a specific amount of these.
+  You can get these by depositing trade goods, such as those made in a precision assembler into the stockpile terminal.
+  They are used for ship repairs & launching, the production of sold goods (via the stockpile terminal), and of course for the production of other ones in other POIs.
+
+</Document>

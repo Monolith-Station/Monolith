@@ -1,0 +1,21 @@
+<Document>
+  # Strategic Control
+
+  The strategic control terminal is the core of a strategic location.
+
+  <Box>
+    <GuideEntityEmbed Entity="StrategicControlTerminal"/>
+  </Box>
+
+  ## Available Controls
+
+  With the strategic control terminal, you can:
+  - relinquish control of a location
+  - lay claim to a location (there is no restriction on this except getting to the console, so keep it safe!)
+  - change the values of the 3 main resources
+  - enable selling of specific trade goods
+  - add companies to the authorized members to use your drydock
+
+  There is also a map of the strategic area, identical to the one in the shuttle console.
+
+</Document>

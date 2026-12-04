@@ -57,7 +57,7 @@
     key: enum.DrydockUiKey.Key
 
 - type: entity
-  id: ComputerStrategicMaterialStorage
+  id: StrategicMaterialStorage
   parent: BaseComputer
   name: strategic material storage terminal
   components:

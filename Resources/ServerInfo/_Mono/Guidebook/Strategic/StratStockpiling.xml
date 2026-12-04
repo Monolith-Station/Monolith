@@ -1,0 +1,22 @@
+<Document>
+  # Strategic Stockpile & Material Storage
+
+  These 2 are rather unimportant consoles compared to the control & drydock terminals, but still needed.
+
+  <Box>
+    <GuideEntityEmbed Entity="StrategicStockpileTerminal"/>
+    <GuideEntityEmbed Entity="StrategicMaterialStorage"/>
+  </Box>
+
+  ## Material Storage
+
+  The material storage lets you store stacks of material between rounds. There is an upkeep cost, as with all things in life.
+  If you fail to pay the upkeep cost, you will have a small amount of your materials taken each failed payment, but it *is* persistent between rounds.
+
+  ## Stockpile Terminal
+
+  These terminals are basically the input/output of locations. You can buy or deposit strategic resources here, or buy whatever the location sells, which is usually unique to each spot.
+  There is no upkeep or penalty to stockpile terminals, and they're pretty safe to just leave out in public areas.
+  The strategic control console can control the selling of special objects here.
+
+</Document>
