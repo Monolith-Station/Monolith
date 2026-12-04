@@ -24,6 +24,8 @@ public partial class ShipShieldsSystem
     public void InitializeEmitters()
     {
         SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedEvent>(OnShieldDeflected);
+        SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedHitscanEvent>(OnShieldDeflectedHitscan); // Mono - for hitscans
+        SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedHitscanExplosionEvent>(OnShieldDeflectedHitscanExplosion); // Mono - for the explosions hitscans can spawn
         SubscribeLocalEvent<ShipShieldEmitterComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentRemove>(OnRemoved);
     }
@@ -35,6 +37,21 @@ public partial class ShipShieldsSystem
         if (parent is null)
             return;
         UnshieldEntity(parent.Value, null);
+    }
+
+    private void OnShieldDeflectedHitscan(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanEvent args)
+    { // Mono - for hitscan damage
+        component.Damage += (float)args.Damage.GetTotal();
+    }
+
+    private void OnShieldDeflectedHitscanExplosion(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanExplosionEvent args)
+    { // Mono - for hitscan explosion damage
+        if(_prototypeManager.TryIndex(args.HitscanEntity, out var proto)
+        && proto.TryComp<ExplosiveComponent>(out var exp, Factory)
+        && _prototypeManager.TryIndex(exp.ExplosionType, out var type))
+        {
+            component.Damage += exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
+        }
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)
