@@ -1868,7 +1868,7 @@ entities:
     - type: Transform
       pos: -6.7710943,7.535159
       parent: 1
-- proto: StrategicControlTerminal
+- proto: ComputerStrategicControlTerminal
   entities:
   - uid: 551
     components:
@@ -1876,14 +1876,14 @@ entities:
       rot: 3.141592653589793 rad
       pos: -7.5,4.5
       parent: 1
-- proto: StrategicDrydockTerminal
+- proto: ComputerStrategicDrydockTerminal
   entities:
   - uid: 388
     components:
     - type: Transform
       pos: 7.5,5.5
       parent: 1
-- proto: StrategicStockpileTerminal
+- proto: ComputerStrategicStockpileTerminal
   entities:
   - uid: 392
     components:

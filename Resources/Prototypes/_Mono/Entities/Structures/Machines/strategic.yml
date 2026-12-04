@@ -1,6 +1,6 @@
 - type: entity
-  id: StrategicControlTerminal
-  parent: BaseComputer
+  id: ComputerStrategicControlTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic control terminal
   components:
   - type: StrategicControlTerminal
@@ -13,8 +13,8 @@
         type: StrategicControlBoundUserInterface
 
 - type: entity
-  id: StrategicStockpileTerminal
-  parent: BaseComputer
+  id: ComputerStrategicStockpileTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic stockpile terminal
   components:
   - type: StrategicStockpileTerminal
@@ -27,8 +27,8 @@
         type: StrategicStockpileBoundUserInterface
 
 - type: entity
-  id: StrategicDrydockTerminal
-  parent: BaseComputer
+  id: ComputerStrategicDrydockTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic drydock terminal
   components:
   - type: ItemSlots
@@ -57,8 +57,8 @@
     key: enum.DrydockUiKey.Key
 
 - type: entity
-  id: StrategicMaterialStorage
-  parent: BaseComputer
+  id: ComputerStrategicMaterialStorage
+  parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic material storage terminal
   components:
   - type: StrategicMaterialStorageTerminal
@@ -68,3 +68,34 @@
     interfaces:
       enum.StrategicMaterialStorageUiKey.Key:
         type: StrategicMaterialStorageBoundUserInterface
+
+- type: entity
+  parent: CargoPallet
+  id: StrategicResourcePad
+  name: strategic resource pad
+  description: Designates valid items to sell into a strategic location's reserves.
+  components:
+  - type: StrategicResourcePad
+  - type: Sprite
+    drawdepth: FloorTiles
+    sprite: _Mono/Structures/cargo_pallets.rsi
+  - type: Icon
+    sprite: _Mono/Structures/cargo_pallets.rsi
+    state: cargo_pallet_strat
+  - type: IconSmooth
+    key: cargo_pallet_strat
+    base: cargo_pallet_strat_
+
+- type: entity
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  id: ComputerStrategicResourcePad
+  name: strategic resource pad console
+  components:
+  - type: StrategicResourcePadConsole
+    padDistance: 8
+  - type: UserInterface
+    interfaces:
+      enum.StrategicResourcePadUiKey.Key:
+        type: StrategicResourcePadBoundUserInterface
+  - type: ActivatableUI
+    key: enum.StrategicResourcePadUiKey.Key
