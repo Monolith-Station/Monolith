@@ -17,7 +17,7 @@
   requireAdminNotify: true
   supervisors: job-supervisors-nobody
   weight: 170
-  displayWeight: 60 # Top
+  displayWeight: 100 # Top
   canBeAntag: false
   accessGroups:
   - GeneralAccess

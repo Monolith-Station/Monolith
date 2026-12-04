@@ -43,13 +43,14 @@
             # Mercenary: [ -1, -1 ]
             Borg: [ -1, -1 ]
             StationRepresentative: [ 1, 1 ]
+            DirectorOfCare: [ 1, 1 ]
             #StationTrafficController: [ 2, 2 ]
             SecurityGuard: [ 3, 3 ]
-            CCServiceWorker: [ 4, 4 ]
+            MdMedic: [ -1, -1 ]
+            CCServiceWorker: [ -1, -1 ]
+            CaelestinusSteward: [ 2, 2 ]
             #NFJanitor: [ 2, 2 ]
             #MailCarrier: [ 2, 2 ]
-            DirectorOfCare: [ 1, 1 ]
-            MdMedic: [ -1, -1 ]
           tags:
           - CaelestinusCommand
         - type: Announcer

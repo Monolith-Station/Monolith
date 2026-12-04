@@ -111,7 +111,7 @@
   parent: ClothingModsuitBase
   id: ClothingModsuitSecurity
   name: MD-MOD CDW-20 "Soldat" hardsuit control unit # Mono
-  description: A robust MODsuit worn by the judges of Caelestinus, equipped with 12 gauge knuckle-dusters. # Mono
+  description: A robust MODsuit worn by Caelestinus, equipped with 12 gauge knuckle-dusters. # Mono
   components:
   - type: Sprite
     sprite: _Goobstation/Clothing/Back/Modsuits/security.rsi

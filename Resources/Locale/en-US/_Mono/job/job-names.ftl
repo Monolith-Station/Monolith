@@ -9,6 +9,7 @@ job-supervisors-ussp-sergeant = the Serzhants
 # MARK: CAELESTINUS
 job-name-md-medic = CST Emergency Responder
 job-name-caelestinus-minuteman = CST Minuteman
+job-name-caelestinus-steward = CST Steward
 job-supervisors-caelestinus-judges = the Judges, Overseer and Director of Care
 job-supervisors-overseer-doc = the Overseer and Director of Care
 

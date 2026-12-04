@@ -56916,6 +56916,33 @@ entities:
     - type: Transform
       pos: 14.5,11.5
       parent: 2
+- proto: SpawnPointCaelestinusSteward
+  entities:
+  - uid: 10166
+    components:
+    - type: Transform
+      pos: 14.5,5.5
+      parent: 2
+  - uid: 10167
+    components:
+    - type: Transform
+      pos: 17.5,5.5
+      parent: 2
+  - uid: 10168
+    components:
+    - type: Transform
+      pos: 17.5,11.5
+      parent: 2
+  - uid: 10169
+    components:
+    - type: Transform
+      pos: 14.5,11.5
+      parent: 2
+  - uid: 10170
+    components:
+    - type: Transform
+      pos: 11.5,11.5
+      parent: 2
 - proto: SpawnPointContractor
   entities:
   - uid: 7937
