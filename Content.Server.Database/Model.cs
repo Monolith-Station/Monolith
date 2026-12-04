@@ -49,6 +49,7 @@ namespace Content.Server.Database
         public DbSet<CompanyMember> CompanyMembers { get; set; } = null!;
         public DbSet<WayfarerSafetyDepositBox> WayfarerSafetyDepositBox { get; set; } = null!;
         public DbSet<WayfarerSafetyDepositBoxItem> WayfarerSafetyDepositBoxItem { get; set; } = null!;
+        public DbSet<SectorPersistentPoi> SectorPersistentPoi { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -413,6 +414,10 @@ namespace Content.Server.Database
 
             modelBuilder.Entity<WayfarerSafetyDepositBoxItem>()
                 .HasIndex(i => i.BoxId);
+
+            modelBuilder.Entity<SectorPersistentPoi>()
+                .HasIndex(p => new { p.ServerId, p.PersistenceKey })
+                .IsUnique();
         }
 
         public virtual IQueryable<AdminLog> SearchLogs(IQueryable<AdminLog> query, string searchText)
@@ -1505,5 +1510,37 @@ namespace Content.Server.Database
         /// When this item was deposited
         /// </summary>
         public DateTime DepositDate { get; set; }
+    }
+
+    [Table("sector_persistent_poi")]
+    public class SectorPersistentPoi
+    {
+        public int Id { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string ServerId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string PersistenceKey { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string? OwnerCompany { get; set; }
+
+        public int Balance { get; set; }
+
+        public bool BuyEnabled { get; set; } = true;
+
+        public bool SellEnabled { get; set; } = true;
+
+        public int Control { get; set; }
+
+        public int DataVersion { get; set; } = 1;
+
+        [Required]
+        public string Payload { get; set; } = "{}";
+
+        public DateTime UpdatedAt { get; set; }
     }
 }

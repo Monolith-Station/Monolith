@@ -56,6 +56,13 @@ namespace Content.Server.Database
         Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default);
         #endregion
 
+        #region Strategic
+        Task<SectorPersistentPoi?> GetSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default);
+        Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default);
+        Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default);
+        Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default);
+        #endregion
+
         #region User Ids
         // Username assignment (for guest accounts, so they persist GUID)
         Task AssignUserIdAsync(string name, NetUserId userId);
@@ -547,6 +554,30 @@ namespace Content.Server.Database
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.AddMonoCoinsAsync(userId, amount, cancel));
+        }
+
+        public Task<SectorPersistentPoi?> GetSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetSectorPersistentPoiAsync(serverId, persistenceKey, cancel));
+        }
+
+        public Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpsertSectorPersistentPoiAsync(row, cancel));
+        }
+
+        public Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.WipeSectorPersistentPoiAsync(serverId, persistenceKey, cancel));
+        }
+
+        public Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.WipeAllSectorPersistentPoiAsync(serverId, cancel));
         }
 
         public Task AssignUserIdAsync(string name, NetUserId userId)
