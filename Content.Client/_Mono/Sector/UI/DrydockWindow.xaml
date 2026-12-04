@@ -19,23 +19,18 @@
                     </PanelContainer.PanelOverride>
                     <BoxContainer Orientation="Vertical" Margin="5 4 5 4" SeparationOverride="2">
                         <BoxContainer Orientation="Horizontal">
-                            <Label Text="{Loc drydock-label-outpost}" StyleClasses="LabelKeyText"/>
-                            <Label Name="NameLabel"/>
+                            <Label Text="{Loc drydock-label-outpost}" Name="NameLabel"/>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">
-                            <Label Text="{Loc drydock-label-owner}" StyleClasses="LabelKeyText"/>
-                            <Label Name="OwnerLabel"/>
+                            <Label Text="{Loc drydock-owner-none}" Name="OwnerLabel"/>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">
-                            <Label Text="{Loc drydock-label-capacity}" StyleClasses="LabelKeyText"/>
-                            <Label Name="CapacityLabel"/>
+                            <Label Text="{Loc drydock-capacity-value}" Name="CapacityLabel"/>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">
-                            <Label Text="{Loc drydock-label-personal}" StyleClasses="LabelKeyText"/>
-                            <Label Name="PersonalLabel"/>
+                            <Label Text="{Loc drydock-personal-value}" Name="PersonalLabel"/>
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal">
-                            <Label Text="{Loc drydock-label-pools}" StyleClasses="LabelKeyText"/>
                             <Label Name="PoolsLabel"/>
                         </BoxContainer>
                     </BoxContainer>
@@ -63,6 +58,7 @@
                     </PanelContainer>
                 </PanelContainer>
 
+                <Label Text="{Loc drydock-warning}" StyleClasses="LabelSubText" Margin="0 2 0 2" HorizontalAlignment="Center"/>
                 <Label Text="{Loc drydock-stored}" StyleClasses="LabelHeading" Margin="0 6 0 2"/>
 
                 <ScrollContainer HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="6">
