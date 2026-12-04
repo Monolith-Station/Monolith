@@ -192,11 +192,15 @@
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: InflatableWall
     - chance: 0.2
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: ReinforcedGirder
     - chance: 0.8
       toReplace: WallReinforced
@@ -223,11 +227,15 @@
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: InflatableWall
     - chance: 0.1
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: ReinforcedGirder
     - chance: 0.7
       toReplace: WallReinforced
@@ -254,11 +262,15 @@
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: InflatableWall
     - chance: 0.05
       whitelist:
         components:
         - Occluder
+        tags:
+        - Wall
       replaceWith: ReinforcedGirder
     - chance: 0.5
       toReplace: WallReinforced
