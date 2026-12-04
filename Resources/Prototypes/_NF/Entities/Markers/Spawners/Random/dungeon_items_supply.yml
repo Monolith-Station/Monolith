@@ -248,7 +248,7 @@
     chance: 1
     offset: 0.0
     rarePrototypes:
-    - VendingMachineSyndieContraband
+    #- VendingMachineSyndieContraband
     - VendingMachineSyndieDrobe
     - VendingMachineArcadia
     rareChance: 0.01
