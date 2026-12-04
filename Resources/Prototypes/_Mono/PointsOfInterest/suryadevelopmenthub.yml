@@ -37,10 +37,10 @@
         - type: DeleteNearbyDrones
           distance: 2000
         - type: TradeCrateDestination
-          destinationProto: CargoA
+          destinationProto: CargoS
         - type: StationNameSetup
           mapNameTemplate: 'Surya Development Hub'
         - type: StationJobs
           availableJobs: {}
         - type: StationDeadDrop
-          maxDeadDrops: 4
+          maxDeadDrops: 6
