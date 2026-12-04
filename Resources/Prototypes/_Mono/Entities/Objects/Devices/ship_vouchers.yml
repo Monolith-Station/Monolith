@@ -11,6 +11,7 @@
     state: icon
   - type: ShipyardVoucher
     destroyOnDeposit: true
+    canCopyDeeds: false
     destroyOnEmpty: true
     cooldown: 1800 # thirty minutes
 
@@ -26,6 +27,7 @@
     state: icon
   - type: ShipyardVoucher
     redemptionsLeft: 12 # Lowest cooldown is half an hour. It's unlikely it'll be met, but hey.
+    canCopyDeeds: false
     destroyOnEmpty: false
 
 #Ironman Voucher
@@ -834,3 +836,6 @@
     - state: screen1
       color: "#fa860aFF"
       shader: unshaded
+  - type: ShipyardVoucher
+    destroyOnDeposit: true
+    canCopyDeeds: false

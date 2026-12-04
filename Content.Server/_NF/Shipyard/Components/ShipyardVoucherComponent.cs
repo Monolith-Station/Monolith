@@ -61,6 +61,12 @@ public sealed partial class ShipyardVoucherComponent : Component
     public bool CanBeUnassigned = true;
 
     /// <summary>
+    ///     Mono: Whether we can copy deeds from this.
+    /// </summary>
+    [DataField]
+    public bool CanCopyDeeds = true;
+
+    /// <summary>
     ///     Mono: If we delete the voucher when we put it into Drydock.
     /// </summary>
     [DataField]

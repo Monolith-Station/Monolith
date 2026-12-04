@@ -1,3 +1,4 @@
+using Content.Server._NF.Shipyard.Components;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared._NF.Shipyard.Components;
@@ -56,6 +57,14 @@ public sealed partial class DeedCopySystem : EntitySystem
     /// </summary>
     private void CopyDeedToTarget(ShuttleDeedComponent sourceDeed, EntityUid targetId, EntityUid user)
     {
+        if (TryComp<ShipyardVoucherComponent>(targetId, out var voucher) && !voucher.CanCopyDeeds)
+        {
+            _popupSystem.PopupEntity(
+                Loc.GetString("deed-copy-fail"),
+                targetId,
+                user);
+        }
+
         // Remove any existing deed component first
         RemComp<ShuttleDeedComponent>(targetId);
 
@@ -63,7 +72,7 @@ public sealed partial class DeedCopySystem : EntitySystem
         var copiedDeed = _serializationManager.CreateCopy(sourceDeed, notNullableOverride: true);
 
         // Add the copied component to the target entity
-        EntityManager.AddComponent(targetId, copiedDeed, overwrite: true);
+        AddComp(targetId, copiedDeed, overwrite: true);
 
         // Success message
         _popupSystem.PopupEntity(
