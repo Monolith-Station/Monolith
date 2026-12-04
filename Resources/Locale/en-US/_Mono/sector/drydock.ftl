@@ -48,3 +48,13 @@ drydock-personal-full = Your personal drydock is full.
 drydock-company-required = Drydock requires company affiliation.
 drydock-no-session = No valid player session, you really shouldn't see this.
 drydock-no-outpost = No strategic outpost on this grid, you really shouldn't see this.
+
+drydock-label-personal = Personal:
+drydock-personal-value = { $count } / { $max }
+drydock-personal-disabled = Disabled
+drydock-deposit-personal-toggle = Personal berth
+drydock-hull-vessel-personal = { $vessel } ({ $size }) (personal storage)
+drydock-personal-disabled = Personal storage is disabled on this drydock.
+drydock-personal-no-expedite = You can't expedite personal ships!
+drydock-insufficient-funds = Not enough funds in your bank account to cover for fees!
+drydock-hull-cost-personal = Launch/upkeep fee: ${$cash}

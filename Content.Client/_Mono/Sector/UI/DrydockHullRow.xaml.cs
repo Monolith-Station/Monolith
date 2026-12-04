@@ -72,17 +72,31 @@ public sealed partial class DrydockHullRow : PanelContainer
         DesignationLabel.Text = designation;
         RenameButton.Disabled = !isOwner;
 
-        VesselLabel.Text = Loc.GetString("drydock-hull-vessel",
-            ("vessel", hull.VesselName),
-            ("size", hull.Size.ToString()));
+        VesselLabel.Text = hull.Personal
+            ? Loc.GetString("drydock-hull-vessel-personal",
+                ("vessel", hull.VesselName),
+                ("size", hull.Size.ToString()))
+            : Loc.GetString("drydock-hull-vessel",
+                ("vessel", hull.VesselName),
+                ("size", hull.Size.ToString()));
 
         StatusLabel.Text = Loc.GetString("drydock-hull-status",
             ("status", hull.Status));
 
-        CostLabel.Text = Loc.GetString("drydock-hull-cost",
-            ("fuel", hull.LaunchFuelCost),
-            ("munitions", hull.LaunchMunitionsCost),
-            ("parts", hull.PartsRemaining));
+        if (hull.Personal)
+        {
+            CostLabel.Text = Loc.GetString("drydock-hull-cost-personal", ("cash", hull.LaunchCashCost));
+            ExpediteButton.Disabled = true;
+            ExpediteButton.Pressed = false;
+        }
+        else
+        {
+            CostLabel.Text = Loc.GetString("drydock-hull-cost",
+                ("fuel", hull.LaunchFuelCost),
+                ("munitions", hull.LaunchMunitionsCost),
+                ("parts", hull.PartsRemaining));
+            ExpediteButton.Disabled = false;
+        }
 
         LaunchButton.Disabled = !hull.CanLaunch;
         UnitRefButton.ToolTip = hull.VesselId;

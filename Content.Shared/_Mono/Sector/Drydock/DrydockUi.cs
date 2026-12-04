@@ -29,6 +29,7 @@ public sealed class DrydockHullEntry
     public int LaunchFuelCost;
     public int LaunchMunitionsCost;
     public int PartsRemaining;
+    public int LaunchCashCost;
     public string Status = string.Empty;
 }
 
@@ -42,6 +43,11 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
     public bool CanUse;
     public int StoredCount;
     public int MaxStored;
+    public bool AllowPersonal;
+    public int PersonalCount;
+    public int MaxPersonal;
+    public bool CanCompanyDeposit;
+    public bool CanPersonalDeposit;
     public Dictionary<StrategicResource, int> Pools = new();
     public string? HeldDeedName;
     public bool CanDeposit;
@@ -51,7 +57,10 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
 }
 
 [Serializable, NetSerializable]
-public sealed class DrydockDepositMessage : BoundUserInterfaceMessage;
+public sealed class DrydockDepositMessage : BoundUserInterfaceMessage
+{
+    public bool Personal;
+}
 
 [Serializable, NetSerializable]
 public sealed class DrydockLaunchMessage : BoundUserInterfaceMessage

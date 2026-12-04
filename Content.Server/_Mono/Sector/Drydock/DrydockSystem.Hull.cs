@@ -19,6 +19,7 @@ public sealed partial class DrydockSystem
         DrydockComponent drydock,
         EntityUid shuttleUid,
         EntityUid actor,
+        bool personal,
         [NotNullWhen(false)] out string? reason)
     {
         reason = null;
@@ -29,31 +30,38 @@ public sealed partial class DrydockSystem
         var isOwner = outpost.Owner is { } owner && company is { } c && owner.Id == c.Id;
         var isAuth = IsAuthorizedCompany(drydock, outpost, company);
 
-        if (drydock.StoredHulls.Count >= drydock.MaxStoredHulls)
-        {
-            reason = "drydock-full";
-            return false;
-        }
-
-        if (!isOwner && !isAuth)
+        if (personal)
         {
             if (!drydock.AllowPersonalStorage)
+            {
+                reason = "drydock-personal-disabled";
+                return false;
+            }
+
+            if (drydock.PersonalRequireMatchingCompany
+                && (outpost.Owner is not { } req || company is not { } pc || pc.Id != req.Id))
+            {
+                reason = "drydock-company-required";
+                return false;
+            }
+
+            if (CountPersonalHulls(drydock, ckey) >= drydock.MaxPersonalHulls)
+            {
+                reason = "drydock-personal-full";
+                return false;
+            }
+        }
+        else
+        {
+            if (!isOwner && !isAuth)
             {
                 reason = "drydock-not-owner";
                 return false;
             }
-            var personalCount = 0;
-            foreach (var hull in drydock.StoredHulls)
-            {
-                if (hull.Personal && hull.OwnerCkey == ckey)
-                {
-                    personalCount++;
-                }
-            }
 
-            if (personalCount >= drydock.MaxPersonalHulls)
+            if (CountCompanyHulls(drydock) >= drydock.MaxStoredHulls)
             {
-                reason = "drydock-personal-full";
+                reason = "drydock-full";
                 return false;
             }
         }
@@ -84,6 +92,7 @@ public sealed partial class DrydockSystem
         var size = vessel.Category;
         if (!drydock.PartsCostBySize.TryGetValue(size, out var partsFull) || partsFull <= 0)
             partsFull = 50;
+        var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
         drydock.StoredHulls.Add(new StoredHullRecord
         {
@@ -95,7 +104,9 @@ public sealed partial class DrydockSystem
             PartsSpent = 0f,
             Expedite = false,
             OwnerCkey = ckey,
-            Personal = !isOwner && !isAuth,
+            Personal = personal,
+            AccruedUpkeepParts = 0,
+            PartsBaseline = baseline,
         });
         Dirty(drydockUid, drydock);
 
@@ -155,7 +166,23 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        if (!TryDeductResources(outpostUid, outpost, fuelCost, munitionsCost))
+        var chargedCash = 0;
+        if (record.Personal)
+        {
+            chargedCash = ComputePersonalLaunchCash(drydock, outpost, record, fuelCost, munitionsCost);
+            if (chargedCash > 0 && !_bank.TryBankWithdraw(actor, chargedCash))
+            {
+                reason = "drydock-insufficient-funds";
+                return false;
+            }
+
+            if (chargedCash > 0)
+            {
+                outpost.Balance += chargedCash;
+                Dirty(outpostUid, outpost);
+            }
+        }
+        else if (!TryDeductResources(outpostUid, outpost, fuelCost, munitionsCost))
         {
             reason = "drydock-insufficient-resources";
             return false;
@@ -163,7 +190,20 @@ public sealed partial class DrydockSystem
 
         if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
         {
-            RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
+            if (record.Personal)
+            {
+                if (chargedCash > 0)
+                {
+                    _bank.TryBankDeposit(actor, chargedCash);
+                    outpost.Balance = Math.Max(0, outpost.Balance - chargedCash);
+                    Dirty(outpostUid, outpost);
+                }
+            }
+            else
+            {
+                RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
+            }
+
             reason = "drydock-spawn-failed";
             return false;
         }
@@ -312,5 +352,58 @@ public sealed partial class DrydockSystem
         outpost.Pools[StrategicResource.Fuel] = outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) + fuel;
         outpost.Pools[StrategicResource.Munitions] = outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) + munitions;
         Dirty(outpostUid, outpost);
+    }
+
+    private static int CountCompanyHulls(DrydockComponent drydock)
+    {
+        var count = 0;
+        foreach (var h in drydock.StoredHulls)
+        {
+            if (!h.Personal)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static int CountPersonalHulls(DrydockComponent drydock, string? ckey)
+    {
+        if (ckey == null)
+            return 0;
+
+        var count = 0;
+        foreach (var h in drydock.StoredHulls)
+        {
+            if (h.Personal && h.OwnerCkey == ckey)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static int GetResourcePrice(StrategicOutpostComponent outpost, StrategicResource res)
+    {
+        return Math.Max(0, outpost.ResourcePrices.GetValueOrDefault(res, 0));
+    }
+
+    private int ComputePersonalLaunchCash(
+        DrydockComponent drydock,
+        StrategicOutpostComponent outpost,
+        StoredHullRecord record,
+        int fuelCost,
+        int munitionsCost)
+    {
+        var z = GetResourcePrice(outpost, StrategicResource.Parts);
+        var x = GetResourcePrice(outpost, StrategicResource.Fuel);
+        var y = GetResourcePrice(outpost, StrategicResource.Munitions);
+
+        var repairParts = Math.Max(0,
+            (int)Math.Floor(record.PartsCostFull * record.RepairProgress + 1e-4f) - record.PartsBaseline);
+
+        var upkeepParts = record.AccruedUpkeepParts;
+        if (record.RoundsStored > 0)
+            upkeepParts += drydock.HullCrossRoundPartsExtra * record.RoundsStored;
+
+        return upkeepParts * z + repairParts * z + fuelCost * x + munitionsCost * y;
     }
 }

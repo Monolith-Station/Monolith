@@ -49,4 +49,10 @@ public sealed partial class StoredHullRecord
 
     [NonSerialized]
     public EntityUid? LiveGridUid;
+
+    [DataField]
+    public int AccruedUpkeepParts;
+
+    [DataField]
+    public int PartsBaseline;
 }

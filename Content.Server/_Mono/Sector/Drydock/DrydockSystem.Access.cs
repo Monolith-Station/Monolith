@@ -107,22 +107,17 @@ public sealed partial class DrydockSystem
         StrategicOutpostComponent outpost,
         DrydockComponent drydock)
     {
-        if (outpost.Owner is { } owner && company is { } c && owner.Id == c.Id)
-        {
-            return true;
-        }
-
-        if (IsAuthorizedCompany(drydock, outpost, company) && !hull.Personal)
-        {
-            return true;
-        }
-
         if (hull.Personal)
         {
-            return ckey != null && hull.OwnerCkey == ckey;
+            return ckey != null
+                   && hull.OwnerCkey != null
+                   && string.Equals(hull.OwnerCkey, ckey, StringComparison.OrdinalIgnoreCase);
         }
 
-        return false;
+        if (outpost.Owner is { } owner && company is { } c && owner.Id == c.Id)
+            return true;
+
+        return IsAuthorizedCompany(drydock, outpost, company);
     }
 
     private bool TryGetActorCkey(EntityUid actor, [NotNullWhen(true)] out string? ckey)

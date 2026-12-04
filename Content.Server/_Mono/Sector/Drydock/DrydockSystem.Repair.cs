@@ -49,27 +49,38 @@ public sealed partial class DrydockSystem
         drydock.NextHullUpkeep = _timing.CurTime + TimeSpan.FromSeconds(Math.Max(1f, drydock.HullUpkeepIntervalSeconds));
 
         var hours = drydock.HullUpkeepIntervalSeconds / 3600f;
-        var parts = 0;
+        var perHull = (int)Math.Ceiling(drydock.HullUpkeepPartsPerHour * hours);
+        var companyParts = 0;
+        var changed = false;
+
         foreach (var hull in drydock.StoredHulls)
         {
-            parts += (int)Math.Ceiling(drydock.HullUpkeepPartsPerHour * hours);
-            if (hull.RoundsStored > 0)
-                parts += drydock.HullCrossRoundPartsExtra * hull.RoundsStored;
-        }
+            if (hull.Personal)
+            {
+                if (perHull > 0)
+                {
+                    hull.AccruedUpkeepParts += perHull;
+                    changed = true;
+                }
 
-        if (parts <= 0)
-        {
-            Dirty(drydockUid, drydock);
-            return;
+                continue;
+            }
+
+            companyParts += perHull;
         }
 
         var outpostUid = Transform(drydockUid).GridUid ?? drydockUid;
-        var avail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
-        var spend = Math.Min(avail, parts);
-        outpost.Pools[StrategicResource.Parts] = avail - spend;
 
-        Dirty(drydockUid, drydock);
-        Dirty(outpostUid, outpost);
+        if (companyParts > 0)
+        {
+            var avail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
+            var spend = Math.Min(avail, companyParts);
+            outpost.Pools[StrategicResource.Parts] = avail - spend;
+            Dirty(outpostUid, outpost);
+        }
+
+        if (changed || companyParts > 0)
+            Dirty(drydockUid, drydock);
     }
 
     private void TickRepairs(EntityUid drydockUid, DrydockComponent drydock, StrategicOutpostComponent outpost, float frameTime)
@@ -101,7 +112,12 @@ public sealed partial class DrydockSystem
 
             var rate = drydock.RepairRatePerSecond;
             var partsMult = 1f;
-            if (hull.Expedite)
+
+            if (hull.Personal)
+            {
+                hull.Expedite = false;
+            }
+            else if (hull.Expedite)
             {
                 rate *= drydock.ExpediteRateMultiplier;
                 partsMult = drydock.ExpeditePartsMultiplier;
@@ -116,9 +132,6 @@ public sealed partial class DrydockSystem
                 continue;
             }
 
-            if (partsAvail < 1)
-                continue;
-
             var alreadyApplied = (int)Math.Floor(cost * hull.RepairProgress + 1e-4f);
             var remaining = cost - alreadyApplied;
             if (remaining <= 0)
@@ -131,12 +144,22 @@ public sealed partial class DrydockSystem
                 continue;
             }
 
-            var spend = Math.Min(earned, Math.Min(partsAvail, remaining));
+            int spend;
+            if (hull.Personal)
+            {
+                spend = Math.Min(earned, remaining);
+            }
+            else
+            {
+                if (partsAvail < 1)
+                    continue;
+
+                spend = Math.Min(earned, Math.Min(partsAvail, remaining));
+                partsAvail -= spend;
+                outpost.Pools[StrategicResource.Parts] = partsAvail;
+            }
 
             hull.PartsSpent -= spend;
-            partsAvail -= spend;
-            outpost.Pools[StrategicResource.Parts] = partsAvail;
-
             hull.RepairProgress = Math.Clamp(alreadyApplied + spend, 0, cost) / (float)cost;
             if (hull.RepairProgress >= 1f)
             {

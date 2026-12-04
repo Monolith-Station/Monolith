@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._Mono.Grid;
+using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Popups;
 using Content.Server.Shuttles.Systems;
@@ -29,6 +30,7 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private GridModifierSystem _gridModifiers = default!;
+    [Dependency] private BankSystem _bank = default!;
 
     private TimeSpan _nextUiRefresh;
 

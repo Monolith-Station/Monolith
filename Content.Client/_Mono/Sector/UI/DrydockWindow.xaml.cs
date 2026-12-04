@@ -9,17 +9,25 @@ namespace Content.Client._Mono.Sector.UI;
 [GenerateTypedNameReferences]
 public sealed partial class DrydockWindow : FancyWindow
 {
-    public event Action? OnDeposit;
+    public event Action<bool>? OnDeposit;
     public event Action<string>? OnLaunch;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
 
     private readonly Dictionary<string, DrydockHullRow> _rows = new();
+    private bool _wantPersonal;
+    private bool _suppressPersonal;
 
     public DrydockWindow()
     {
         RobustXamlLoader.Load(this);
-        DepositButton.OnPressed += _ => OnDeposit?.Invoke();
+        DepositButton.OnPressed += _ => OnDeposit?.Invoke(PersonalDepositCheck.Pressed);
+        PersonalDepositCheck.OnToggled += args =>
+        {
+            if (_suppressPersonal)
+                return;
+            _wantPersonal = args.Pressed;
+        };
     }
 
     public void UpdateState(DrydockBoundUserInterfaceState state)
@@ -32,6 +40,15 @@ public sealed partial class DrydockWindow : FancyWindow
         CapacityLabel.Text = Loc.GetString("drydock-capacity-value",
             ("count", state.StoredCount),
             ("max", state.MaxStored));
+
+        if (!state.AllowPersonal)
+            PersonalLabel.Text = Loc.GetString("drydock-personal-disabled");
+        else
+        {
+            PersonalLabel.Text = Loc.GetString("drydock-personal-value",
+                ("count", state.PersonalCount),
+                ("max", state.MaxPersonal));
+        }
 
         state.Pools.TryGetValue(StrategicResource.Fuel, out var fuel);
         state.Pools.TryGetValue(StrategicResource.Munitions, out var munitions);
@@ -49,7 +66,20 @@ public sealed partial class DrydockWindow : FancyWindow
             ? Loc.GetString("id-card-console-window-eject-button")
             : Loc.GetString("id-card-console-window-insert-button");
 
-        DepositButton.Disabled = !state.CanDeposit;
+        _suppressPersonal = true;
+        PersonalDepositCheck.Visible = state.AllowPersonal;
+        PersonalDepositCheck.Disabled = !state.CanPersonalDeposit;
+        if (!state.CanPersonalDeposit)
+            _wantPersonal = false;
+        else if (!state.CanCompanyDeposit)
+            _wantPersonal = true;
+        PersonalDepositCheck.Pressed = _wantPersonal && state.CanPersonalDeposit;
+        _suppressPersonal = false;
+
+        var depositOk = state.CanDeposit
+                        && (_wantPersonal ? state.CanPersonalDeposit : state.CanCompanyDeposit);
+        DepositButton.Disabled = !depositOk;
+
         OwnerOnlyLabel.Text = state.CanUse
             ? string.Empty
             : (string.IsNullOrEmpty(state.AccessHint)
