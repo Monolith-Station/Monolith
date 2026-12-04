@@ -26,10 +26,6 @@
   - DirectorOfCare
   - MdMedic
   - CaelestinusSteward # Mono
-  - Chemist # Mono start
-  - MedicalDoctor
-  - Paramedic
-  - MedicalIntern
 
 - type: department
   id: Antag

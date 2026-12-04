@@ -59,5 +59,6 @@
     - BoxFolderMedicalDoctor
     - StationAdministrationConsoleFlatpack
     - PhoneInstrumentHigh
-    - CCHandheldOverwatchConsole
+    - CCHandheldOverwatchConsole # tracks caelestinus members
+    - MDHandheldOverwatchConsole # tracks anyone with the implant
     - EncryptionKeySecurity # Mono
