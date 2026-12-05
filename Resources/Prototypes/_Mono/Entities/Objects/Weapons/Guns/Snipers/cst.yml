@@ -29,55 +29,30 @@
   - type: Item
     size: Large
     storedRotation: 45
+  - type: StaticPrice # anchored on enfield
+    price: 675
+    vendPrice: 12250
 
 - type: entity
-  name: CST 'Pebble' (14.5x114mm) # Monolith: Rename
-  parent: [ BaseGunMelee, BaseWeaponSniper, BaseGunWieldable ] # add BaseGunMelee
-  id: Musket
-  description: An exquisite lever-action rifle issued only to Caelestinus minutemen. # Monolith: Redesc
+  name: CST 'Pebble' (14.5x114mm)
+  parent: Musket
+  id: WeaponRiflePebble
+  description: An exquisite lever-action rifle issued only to Caelestinus minutemen.
   components:
-  - type: Sharp
-  - type: Item
-    size: Large
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
-    state: base
-  - type: Clothing
-    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
   - type: Gun
-    selectedMode: SemiAuto
-    damageModifier: 2 # Mono
-    availableModes:
-    - SemiAuto
-    projectileSpeed: 25 # Mono
+    damageModifier: 2
   - type: UseDelayOnShoot
-  - type: UseDelayBlockShoot # Mono
+  - type: UseDelayOnCycle
+  - type: UseDelayBlockShoot
   - type: UseDelay
-    delay: 10 # Mono
+    delay: 10
   - type: BallisticAmmoProvider
-    whitelist:
-      tags:
-      - Cartridge145x114mm
-    capacity: 1
-    proto: Cartridge145x114mm
-    autoCycle: false # Monolith
-  - type: MeleeWeapon
-    wideAnimationRotation: -135
-    damage:
-      types:
-        Piercing: 15 #you fucking stab em
-        Bloodloss: 2 #no way to apply bleed, triangular bayonet wounds are hard to fix(source:that one copypasta)
-    angle: 0
-    animation: WeaponArcThrust
-    soundHit:
-      path: /Audio/Weapons/bladeslice.ogg
-  - type: AltFireMelee # Frontier
-    attackType: Light # Frontier
-  - type: GunRequiresWield # Mono
-  - type: CursorOffsetRequiresWield # Mono
-  - type: EyeCursorOffset # Mono
+    autoCycle: false
+  - type: GunRequiresWield
+  - type: CursorOffsetRequiresWield
+  - type: EyeCursorOffset
     maxOffset: 8
     pvsIncrease: 1.2
-  - type: HeldSpeedModifier # Mono; lever actions are HEAVY
+  - type: HeldSpeedModifier
     sprintModifier: 0.8
     walkModifier: 0.8

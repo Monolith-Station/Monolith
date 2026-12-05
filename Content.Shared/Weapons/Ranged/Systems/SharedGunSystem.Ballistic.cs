@@ -10,6 +10,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
+using Content.Shared._Mono.Weapons.UseDelay;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -256,6 +257,10 @@ public abstract partial class SharedGunSystem
 
         var shots = GetBallisticShots(component);
         Cycle(uid, component, coordinates);
+
+        // Monolith: Enforce delay on cycle
+        if (HasComp<UseDelayOnCycleComponent>(uid) && delay != null)
+            _useDelay.TryResetDelay((uid, delay));
 
         var text = Loc.GetString(shots == 0 ? "gun-ballistic-cycled-empty" : "gun-ballistic-cycled");
 

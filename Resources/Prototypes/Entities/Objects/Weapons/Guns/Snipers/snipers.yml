@@ -78,10 +78,10 @@
 # Mono - moved Hristov & Mosin to _Mono
 
 - type: entity
-  name: CST lever-action rifle (NAME TODO) # Monolith: Rename
+  name: musket
   parent: [ BaseGunMelee, BaseWeaponSniper, BaseGunWieldable ] # add BaseGunMelee
   id: Musket
-  description: TODO # Monolith: Redesc
+  description: This should've been in a museum long before you were born. Uses 145x114mm ammo.
   components:
   - type: Sharp
   - type: Item
@@ -93,21 +93,18 @@
     sprite: Objects/Weapons/Guns/Snipers/musket.rsi
   - type: Gun
     selectedMode: SemiAuto
-    damageModifier: 2 # Mono
     availableModes:
     - SemiAuto
     projectileSpeed: 25 # Mono
   - type: UseDelayOnShoot
-  - type: UseDelayBlockShoot # Mono
   - type: UseDelay
-    delay: 10 # Mono
+    delay: 8 #it's a musket
   - type: BallisticAmmoProvider
     whitelist:
       tags:
       - Cartridge145x114mm
     capacity: 1
     proto: Cartridge145x114mm
-    autoCycle: false # Monolith
   - type: MeleeWeapon
     wideAnimationRotation: -135
     damage:
@@ -120,7 +117,6 @@
       path: /Audio/Weapons/bladeslice.ogg
   - type: AltFireMelee # Frontier
     attackType: Light # Frontier
-  - type: GunRequiresWield # Mono
 
 - type: entity
   name: flintlock pistol

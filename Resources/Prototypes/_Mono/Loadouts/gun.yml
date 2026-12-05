@@ -467,7 +467,7 @@
   price: 0
   storage:
     back:
-    - Musket
+    - WeaponRiflePebble
 
 - type: loadout #Iroh Ammo
   id: Caelestinus556x45mmAmmoLoadout
