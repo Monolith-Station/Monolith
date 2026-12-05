@@ -1,5 +1,5 @@
 - type: entity
-  name: M1 Garand
+  name: M1 Garand (7.62x54mmR)
   parent: [ BaseWeaponSniper, BaseGunWieldable ]
   id: WeaponSniperM1Garand
   description: An ancient weapon once wielded by Solarian infantrymen, now used en masse by Caelestinus.
