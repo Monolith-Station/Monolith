@@ -134,9 +134,9 @@
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - SecurityGuardFirearm # Mono
+  - MinutemanFirearm # Mono
   - SecurityGuardPistol # Mono
-  - SecurityGuardAmmo # Mono
+  - CaelestinusAmmo # Mono
 
 - type: roleLoadout
   id: JobNFJanitor

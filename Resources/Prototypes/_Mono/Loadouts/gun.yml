@@ -448,12 +448,26 @@
     back:
     - WeaponRifleLeeEnfield
 
+- type: loadout #Garand
+  id: CaelestinusGarandLoadout
+  price: 0
+  storage:
+    back:
+    - WeaponSniperM1Garand
+
 - type: loadout
   id: CaelestinusN2524Loadout #N2524
   price: 0
   storage:
     back:
     - WeaponSniperRepeater
+
+- type: loadout #Pebble
+  id: CaelestinusPebbleLoadout
+  price: 0
+  storage:
+    back:
+    - Musket
 
 - type: loadout #Iroh Ammo
   id: Caelestinus556x45mmAmmoLoadout
