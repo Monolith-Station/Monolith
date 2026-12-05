@@ -470,8 +470,8 @@ public sealed partial class MoverController : SharedMoverController
 
     private void HandleShuttleMovement(float frameTime)
     {
-        var shuttleQuery = EntityQueryEnumerator<ShuttleComponent, PilotedShuttleComponent, PhysicsComponent>();
-        while (shuttleQuery.MoveNext(out var uid, out var shuttle, out var piloted, out var body))
+        var shuttleQuery = EntityQueryEnumerator<PilotedShuttleComponent, ShuttleComponent, PhysicsComponent>();
+        while (shuttleQuery.MoveNext(out var uid, out var piloted, out var shuttle, out var body))
         {
             var inputs = new List<ShuttleInput>();
             // query all our pilots for input
