@@ -46,7 +46,7 @@
   name: chat-radio-security
   keycode: 'g'
   frequency: 1359
-  color: "#ff4242"
+  color: "#44f19b" # Mono (CST Command)
 
 - type: radioChannel
   id: Service
