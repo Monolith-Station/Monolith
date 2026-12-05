@@ -9,7 +9,7 @@
   startingGear: MdMedicGear
   alwaysUseSpawner: true
   icon: "JobIconMedicalDoctor"
-  supervisors: job-supervisors-doc
+  supervisors: job-supervisors-caelestinus-judges
   weight: 170
   displayWeight: 45 # bottom
   assignedCompany: Colonial

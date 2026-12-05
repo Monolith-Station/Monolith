@@ -113,10 +113,12 @@
   name: loadout-group-contractor-jumpsuit
   minLimit: 1
   loadouts:
+  - MonoCaelestinusJumpsuitGreen
   - MonoSecJumpsuitRed
   - MonoSecJumpsuitMaroon
   - MonoSecJumpsuitRedAlt
   - MonoSecJumpsuitGrey
+  - MonoCaelestinusJumpskirtGreen
   - MonoSecJumpskirtRedAlt
   - MonoSecJumpskirtGrey
   - MonoSecJumpsuitMilitary
@@ -126,12 +128,17 @@
   - MonoSecJumpskirtMilitaryShort
   - MonoSecJumpskirtMilitaryGuard
   fallbacks:
-  - MonoSecJumpsuitRed
+  - MonoCaelestinusJumpsuitGreen
 
 - type: loadout
   id: MonoSecJumpsuitRed
   equipment:
     jumpsuit: ClothingUniformJumpsuitMilitaryColorRed
+
+- type: loadout
+  id: MonoCaelestinusJumpsuitGreen
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitMilitaryColorDarkGreen
 
 - type: loadout
   id: MonoSecJumpsuitMaroon
@@ -152,6 +159,11 @@
   id: MonoSecJumpskirtGrey
   equipment:
     jumpsuit: ClothingUniformJumpskirtSecGrey
+
+- type: loadout
+  id: MonoCaelestinusJumpskirtGreen
+  equipment:
+    jumpsuit: ClothingUniformJumpskirtColorDarkGreen
 
 - type: loadout
   id: MonoSecJumpskirtRedAlt
