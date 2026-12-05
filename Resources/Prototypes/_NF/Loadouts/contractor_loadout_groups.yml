@@ -813,6 +813,7 @@
   name: loadout-group-contractor-fun
   minLimit: 0
   loadouts:
+  - ContractorBoombox # Mono
   - ContractorBriefcaseBrownFilled
   - ContractorToolboxEmergency
   - ContractorToolboxMechanical

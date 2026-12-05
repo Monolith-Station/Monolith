@@ -113,17 +113,17 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
-  - ContractorHead # Mono
   - ContractorNeck # Monolith: Misc slot
-  - ContractorMisc # Monolith: Misc slot
-  - ContractorJumpsuit # Mono:
-  - ContractorGloves # Mono
-  - ContractorBackpack
-  - ContractorOuterClothing # Mono
-  - ContractorShoes
+  - MonoSecurityGuardGaiter # Mono
+  - MonoSecurityGuardJumpsuit # Mono
+  - MonoSecurityGuardBack # Mono
+  - MonoSecurityGuardOuterClothing # Mono
+  - MonoSecurityGuardShoes # Mono
+  - SecurityGuardHead # Mono
+  - SecurityGuardGloves # Mono
   - ContractorFace
-  - ContractorGlasses
-  - ContractorBelt
+  - MonoSecurityGuardHud # Mono
+  - MercenaryBelt # Mono
   - ContractorEars
   - ContractorEncryptionKey
   - ContractorBoxSurvival
@@ -135,9 +135,9 @@
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - MercenaryFirearm # Mono
+  - SecurityGuardFirearm # Mono
   - SecurityGuardPistol # Mono
-  - MercenaryMag # Mono
+  - SecurityGuardAmmo # Mono
 
 - type: roleLoadout
   id: JobNFJanitor
@@ -226,6 +226,7 @@
 #  - ContractorFace
 #  - ContractorGlasses
 #  - ContractorBelt
+  - MercenaryBelt # Mono
   - MonoSecurityGuardHud
   - StationRepEars
   - MonoSecurityGuardShoes
@@ -249,8 +250,9 @@
   id: JobSecurityGuard
   groups:
   # Mono Start
+  - ContractorNeck # Monolith: Misc slot
   - MonoSecurityGuardOuterClothing
-  - MonoSecurityGuardBelt
+  - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
   - MonoSecurityGuardHud
   - MonoSecurityGuardShoes
@@ -289,7 +291,7 @@
   - DocShoes
   - ContractorFace
   - ContractorGlasses
-  - ContractorBelt
+  - MercenaryBelt # Mono
   - DocEars
   - ContractorBoxSurvival
   - DocPDA

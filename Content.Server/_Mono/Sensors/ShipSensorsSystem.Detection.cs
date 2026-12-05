@@ -114,7 +114,7 @@ public sealed partial class ShipSensorsSystem
                 : 0f;
 
             var esmRange = passiveSens > 0f && emissions > 0f
-                ? passiveSens * emissions
+                ? passiveSens * MathF.Sqrt(emissions / 1000f) * 10f
                 : 0f;
 
             var seenByArs = activeRange > 0f && dist <= activeRange;

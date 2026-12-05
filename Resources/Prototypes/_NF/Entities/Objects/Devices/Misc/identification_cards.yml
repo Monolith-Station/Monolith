@@ -205,11 +205,11 @@
 - type: entity
   parent: CCServiceWorkerIDCard
   id: CCServiceWorkerNFIDCard #Mono
-  name: colossus sector service ID card
-  description: An identification card belonging to a service worker in the Colossus Sector.
+  name: caelestinus worker ID card # Mono
+  description: An identification card belonging to a Caelestinus worker. # Mono
   components:
   - type: PresetIdCard
-    job: ServiceWorker
+    job: CCServiceWorker # Mono
   - type: Sprite
     sprite: _NF/Objects/Misc/id_cards.rsi
     layers:
