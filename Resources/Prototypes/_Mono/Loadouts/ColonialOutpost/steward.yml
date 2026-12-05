@@ -1,7 +1,7 @@
 - type: roleLoadout # exact same as Minuteman (CCServiceWorker)
   id: JobCaelestinusSteward # Mono
   groups:
-  - ContractorNeck # Monolith: Misc slot
+  - SecurityGuardNeck
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono

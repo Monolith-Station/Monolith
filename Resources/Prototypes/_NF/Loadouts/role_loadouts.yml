@@ -85,6 +85,8 @@
   - MercenaryHead
   - ContractorMisc # Monolith: Misc slot
   - ContractorNeck # Monolith: Misc slot
+  - MercenaryJumpsuit
+  - MercenaryGloves
   - MercenaryBackpack
   - MercenaryOuterClothing
   - MercenaryShoes
@@ -113,7 +115,7 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
-  - ContractorNeck # Monolith: Misc slot
+  - SecurityGuardNeck # Monolith: Misc slot
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -165,6 +167,7 @@
 - type: roleLoadout
   id: JobMailCarrier
   groups:
+  - ContractorNeck # Monolith: Misc slot
   - ContractorMisc # Monolith: Misc slot
   - MailCarrierJumpsuit
   - ContractorGloves
@@ -250,7 +253,7 @@
   id: JobSecurityGuard
   groups:
   # Mono Start
-  - ContractorNeck # Monolith: Misc slot
+  - SecurityGuardNeck # Monolith: Misc slot
   - MonoSecurityGuardOuterClothing
   - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
