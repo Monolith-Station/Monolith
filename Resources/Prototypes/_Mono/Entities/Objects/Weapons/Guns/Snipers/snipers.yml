@@ -76,3 +76,70 @@
   - type: StaticPrice
     price: 800
     vendPrice: 12500
+
+- type: entity
+  name: M1 Garand (7.62x54mmR)
+  parent: [ BaseWeaponSniper, BaseGunWieldable ]
+  id: WeaponRifleM1Garand
+  description: An ancient weapon once wielded by Solarian infantrymen, now used en masse by civilians, Caelestinus, and really anyone who can get their hands on it.
+  components:
+  - type: Sprite
+    sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
+    state: base
+  - type: Clothing
+    sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
+  - type: Gun
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: BallisticAmmoProvider
+    soundEmpty:
+      path: /Audio/_Goobstation/Weapons/Guns/ping.ogg # PING
+      params:
+        volume: 10
+    whitelist:
+      tags:
+      - Cartridge762x54mmRFMJ
+    capacity: 8
+    proto: Cartridge762x54mmRFMJ
+  - type: GunRequiresWield
+  - type: Item
+    size: Large
+    storedRotation: 45
+  - type: CursorOffsetRequiresWield
+  - type: EyeCursorOffset
+    maxOffset: 2.5
+  - type: StaticPrice # anchored on enfield
+    price: 675
+    vendPrice: 12250
+
+- type: entity
+  name: Pebble (7.62x54mmR)
+  parent: [ BaseWeaponSniper, BaseGunWieldable ]
+  id: WeaponRiflePebble # based on the Russian Winchester 1895
+  description: An exquisite lever-action rifle fielded by old TSF units before being dropped and bought in surplus by civilians.
+  components:
+  - type: Sprite # It looks different without the mag
+    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
+    state: base
+  - type: Clothing
+    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
+  - type: Gun
+    fireRate: 2
+    damageModifier: 2.5
+  - type: UseDelayOnCycle
+  - type: UseDelayBlockShoot
+  - type: UseDelay
+    delay: 1.15
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - Cartridge762x54mmRFMJ
+    proto: Cartridge762x54mmRFMJ
+    capacity: 5
+    autoCycle: false
+  - type: EyeCursorOffset
+    maxOffset: 4
+  - type: StaticPrice
+    price: 1750
+    vendPrice: 22500

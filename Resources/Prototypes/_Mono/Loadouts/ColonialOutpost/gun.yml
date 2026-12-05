@@ -18,12 +18,22 @@
   - CaelestinusIrohLoadout
   - CaelestinusFirestarterLoadout
   - SecurityGuardEnforcerLoadout
-  - CaelestinusLeeEnfieldLoadout
-  - CaelestinusMosinLoadout
-  - CaelestinusSVSLoadout
-  - CaelestinusN2524Loadout
+  subgroups:
+  - CaelestinusFirearm
   fallbacks:
   - CaelestinusIrohLoadout
+
+- type: loadoutGroup
+  id: CaelestinusFirearm
+  name: loadout-group-weapon
+  minLimit: 0
+  loadouts:
+  - CaelestinusLeeEnfieldLoadout
+  - CaelestinusGarandLoadout
+  - CaelestinusPebbleLoadout
+  - CaelestinusN2524Loadout
+  fallbacks:
+  - CaelestinusLeeEnfieldLoadout
 
 - type: loadoutGroup
   id: SecurityGuardPistol
@@ -38,13 +48,23 @@
 - type: loadoutGroup
   id: SecurityGuardAmmo
   name: loadout-group-magazine
-  minLimit: 1
+  minLimit: 0
   loadouts:
   - SecurityGuardBeanbagAmmoLoadout #Beanbag
   - Caelestinus556x45mmAmmoLoadout # iroh
   - Caelestinus46x30mmAmmoLoadout # Firestarter
-  - Faction762x51mmAmmoLoadout # Enfield
-  - Faction762x54mmRAmmoLoadout # Mosin / SVS
-  - FactionMagnum357Loadout # N2524 
+  subgroups:
+  - CaelestinusAmmo
   fallbacks:
   - Caelestinus556x45mmAmmoLoadout
+
+- type: loadoutGroup
+  id: CaelestinusAmmo
+  name: loadout-group-magazine
+  minLimit: 0
+  loadouts:
+  - Faction762x51mmAmmoLoadout # Enfield
+  - Faction762x54mmRAmmoLoadout # Garand
+  - FactionMagnum357Loadout # N2524
+  fallbacks:
+  - Faction762x51mmAmmoLoadout
