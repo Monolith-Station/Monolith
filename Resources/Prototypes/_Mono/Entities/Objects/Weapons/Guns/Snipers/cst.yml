@@ -1,5 +1,5 @@
 - type: entity
-  name: M1 garand
+  name: M1 Garand
   parent: [ BaseWeaponSniper, BaseGunWieldable ]
   id: WeaponSniperM1Garand
   description: An ancient weapon once wielded by Solarian infantrymen, now used en masse by Caelestinus.
@@ -34,13 +34,13 @@
     vendPrice: 12250
 
 - type: entity
-  name: CST 'Pebble' (14.5x114mm)
+  name: CST 'Pebble'
   parent: Musket
   id: WeaponRiflePebble
   description: An exquisite lever-action rifle issued only to Caelestinus minutemen.
   components:
   - type: Gun
-    damageModifier: 2
+    damageModifier: 4
   - type: UseDelayOnShoot
   - type: UseDelayOnCycle
   - type: UseDelayBlockShoot
@@ -48,6 +48,10 @@
     delay: 10
   - type: BallisticAmmoProvider
     autoCycle: false
+    proto: Cartridge762x54mmRFMJ
+    whitelist:
+      tags:
+      - Cartridge762x54mmRFMJ
   - type: GunRequiresWield
   - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset

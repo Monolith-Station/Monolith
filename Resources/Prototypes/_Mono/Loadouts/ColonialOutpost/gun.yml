@@ -34,16 +34,17 @@
   fallbacks:
   - CaelestinusLeeEnfieldLoadout
 
-- type: loadoutGroup
-  id: MinutemanFirearm
-  name: loadout-group-weapon
-  minLimit: 1
-  loadouts:
-  - CaelestinusPebbleLoadout # not giving this to judges
-  subgroups:
-  - CaelestinusFirearm
-  fallbacks:
-  - CaelestinusPebbleLoadout
+# TODO bikeshed this
+# - type: loadoutGroup
+#   id: MinutemanFirearm
+#   name: loadout-group-weapon
+#   minLimit: 1
+#   loadouts:
+#   - CaelestinusPebbleLoadout
+#   fallbacks:
+#   - CaelestinusPebbleLoadout
+#   subgroups:
+#   - CaelestinusFirearm
 
 - type: loadoutGroup
   id: SecurityGuardPistol
