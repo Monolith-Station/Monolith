@@ -152,6 +152,18 @@
   equipment:
     suitstorage: WeaponRifleLeeEnfield
 
+- type: loadout #Lee Enfield
+  id: MercenaryGarandLoadout
+  price: 12250
+  equipment:
+    suitstorage: WeaponRifleGarand
+
+- type: loadout #Lee Enfield
+  id: MercenaryPebbleLoadout
+  price: 22500
+  equipment:
+    suitstorage: WeaponRiflePebble
+
 - type: loadout #Vulcan-C / Lee Enfield Ammo
   id: Mercenary762x51mmAmmoLoadout
   price: 1000
