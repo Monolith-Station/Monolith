@@ -262,8 +262,6 @@ public abstract partial class SharedGunSystem
         Popup(text, uid, user);
         UpdateBallisticAppearance(uid, component);
         UpdateAmmoCount(uid);
-
-        Log.Info($"Have {component.Count} shots left");
     }
 
     protected abstract void Cycle(EntityUid uid, BallisticAmmoProviderComponent component, MapCoordinates coordinates);

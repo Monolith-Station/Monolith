@@ -1,6 +1,6 @@
 - type: entity
   name: M1 garand
-  parent: [ BaseWeaponRifle, BaseSecurityContraband ]
+  parent: [ BaseWeaponSniper, BaseGunWieldable ]
   id: WeaponSniperM1Garand
   description: An ancient weapon once wielded by Solarian infantrymen, now used en masse by Caelestinus.
   components:
@@ -16,7 +16,10 @@
     availableModes:
     - SemiAuto
   - type: BallisticAmmoProvider
-    soundEmpty: /Audio/_Goobstation/Weapons/Guns/ping.ogg # PING
+    soundEmpty:
+      path: /Audio/_Goobstation/Weapons/Guns/ping.ogg # PING
+      params:
+        volume: 10
     whitelist:
       tags:
       - Cartridge762x54mmRFMJ
@@ -26,4 +29,3 @@
   - type: Item
     size: Large
     storedRotation: 45
-  - type: AmmoCounter
