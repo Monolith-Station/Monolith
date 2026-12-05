@@ -4695,11 +4695,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5,-21.5
+    - type: FuelGenerator
+      targetPower: 31000
   - uid: 582
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-20.5
+    - type: FuelGenerator
+      targetPower: 31000
 - proto: PottedPlant5
   entities:
   - uid: 629

@@ -1591,7 +1591,7 @@ entities:
       pos: -0.5,-1.5
       parent: 1
     - type: FuelGenerator
-      targetPower: 32000
+      targetPower: 40000
 - proto: PottedPlantRandom
   entities:
   - uid: 56
