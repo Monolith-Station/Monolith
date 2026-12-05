@@ -4,8 +4,8 @@
   These 2 are rather unimportant consoles compared to the control & drydock terminals, but still needed.
 
   <Box>
-    <GuideEntityEmbed Entity="StrategicStockpileTerminal"/>
-    <GuideEntityEmbed Entity="StrategicMaterialStorage"/>
+    <GuideEntityEmbed Entity="ComputerStrategicStockpileTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicMaterialStorage"/>
   </Box>
 
   ## Material Storage

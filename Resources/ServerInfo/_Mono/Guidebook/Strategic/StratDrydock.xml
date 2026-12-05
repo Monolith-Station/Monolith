@@ -4,7 +4,7 @@
   The strategic drydock terminal is the main bread-and-butter of holding strategic areas.
 
   <Box>
-    <GuideEntityEmbed Entity="StrategicDrydockTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicDrydockTerminal"/>
   </Box>
 
   ## Usage

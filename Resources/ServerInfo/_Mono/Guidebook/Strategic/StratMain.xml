@@ -5,10 +5,10 @@
   You can see them on the STRAT tab in the shuttle console.
 
   <Box>
-    <GuideEntityEmbed Entity="StrategicControlTerminal"/>
-    <GuideEntityEmbed Entity="StrategicStockpileTerminal"/>
-    <GuideEntityEmbed Entity="StrategicDrydockTerminal"/>
-    <GuideEntityEmbed Entity="StrategicMaterialStorage"/>
+    <GuideEntityEmbed Entity="ComputerStrategicControlTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicStockpileTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicDrydockTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicMaterialStorage"/>
   </Box>
 
   ## General Persistence Info

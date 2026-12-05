@@ -4,7 +4,7 @@
   The strategic control terminal is the core of a strategic location.
 
   <Box>
-    <GuideEntityEmbed Entity="StrategicControlTerminal"/>
+    <GuideEntityEmbed Entity="ComputerStrategicControlTerminal"/>
   </Box>
 
   ## Available Controls
