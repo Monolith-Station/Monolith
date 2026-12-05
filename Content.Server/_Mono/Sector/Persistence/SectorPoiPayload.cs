@@ -1,0 +1,62 @@
+using System.Text.Json.Serialization;
+
+namespace Content.Server._Mono.Sector.Persistence;
+
+public sealed class SectorPoiPayload
+{
+    public const int CurrentVersion = 1;
+
+    [JsonPropertyName("pools")]
+    public Dictionary<string, int> Pools { get; set; } = new();
+
+    [JsonPropertyName("resourcePrices")]
+    public Dictionary<string, int> ResourcePrices { get; set; } = new();
+
+    [JsonPropertyName("disabledShopOffers")]
+    public List<string> DisabledShopOffers { get; set; } = [];
+
+    [JsonPropertyName("drydockExtraCompanies")]
+    public List<string> DrydockExtraCompanies { get; set; } = [];
+
+    [JsonPropertyName("drydockAuthorizedCompanies")]
+    public List<string> DrydockAuthorizedCompanies { get; set; } = [];
+
+    [JsonPropertyName("materials")]
+    public Dictionary<string, int> Materials { get; set; } = new();
+
+    [JsonPropertyName("hulls")]
+    public List<SectorPoiHullPayload> Hulls { get; set; } = [];
+}
+
+public sealed class SectorPoiHullPayload
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
+
+    [JsonPropertyName("vessel")]
+    public string Vessel { get; set; } = string.Empty;
+
+    [JsonPropertyName("customName")]
+    public string CustomName { get; set; } = string.Empty;
+
+    [JsonPropertyName("partsCostFull")]
+    public int PartsCostFull { get; set; }
+
+    [JsonPropertyName("partsSpent")]
+    public float PartsSpent { get; set; }
+
+    [JsonPropertyName("ownerCkey")]
+    public string? OwnerCkey { get; set; }
+
+    [JsonPropertyName("personal")]
+    public bool Personal { get; set; }
+
+    [JsonPropertyName("roundsStored")]
+    public int RoundsStored { get; set; }
+
+    [JsonPropertyName("accruedUpkeepParts")]
+    public int AccruedUpkeepParts { get; set; }
+
+    [JsonPropertyName("partsBaseline")]
+    public int PartsBaseline { get; set; }
+}

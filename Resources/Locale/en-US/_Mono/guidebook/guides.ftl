@@ -15,6 +15,12 @@ guide-entry-energy = Energy
 guide-entry-missiles = Missiles
 guide-entry-emcon = EMCON
 
+# Strategic Guides
+guide-entry-strat = Strategic Control
+guide-entry-strat-c = Control
+guide-entry-strat-d = Drydocks
+guide-entry-strat-s = Stockpiling
+
 # Generic guides
 guide-entry-misc = Miscellaneous
 

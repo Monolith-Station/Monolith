@@ -1,0 +1,29 @@
+<Document>
+  # Strategic Drydock
+
+  The strategic drydock terminal is the main bread-and-butter of holding strategic areas.
+
+  <Box>
+    <GuideEntityEmbed Entity="ComputerStrategicDrydockTerminal"/>
+  </Box>
+
+  ## Usage
+
+  The drydock has 2 main capacities, it's main berth, and the personal storage.
+  The main berth is shared with everyone. Only those in the group who control the POI (or who are added on in the strat terminal) can manage the drydock.
+  The personal storage is per-player, and can store your ships (in their base shipyard state, without any of your modifications) between rounds.
+
+  ## Cost
+
+  Ships all cost [color=orange]fuel[/color] & [color=green]munitions[/color] to launch from a berth. The larger ships usually cost much much more than the smallest, obviously.
+  Ships also need [color=cornflowerblue]parts[/color] to repair - this is calculated from the [color=lime]SRD[/color] repair data of a grid, so you'll benefit more if you have less damaged [color=cornflowerblue]parts[/color] on the [color=lime]SRD[/color] display.
+  On top of all of that, there is a flat upkeep cost of [color=cornflowerblue]parts[/color]. Nothing happens if it runs out, but it is a flat cost per ship, so you'll have to keep [color=cornflowerblue]parts[/color] constantly coming in if you want [color=cornflowerblue]parts[/color] left to repair.
+  For personal ones, the cost is simply calculated as money, and all stored up without taking anything from the port. When you want to withdraw your ship, you'll pay all your fees for repairing, launching, upkeep, etc.
+  100% of personal fees goes to the dockholder.
+
+  - The fees for personal ships are based on the set prices by the dockholder at the control console, and is 1:1 to what the resources for a normal ship of it's size would cost.
+  - Storing ships between rounds keeps them fully repaired when the next one starts, but has a flat part cost too of course.
+  - You can expedite repairs to make them go faster, but this is usually less efficient than just letting it repair at normal speed.
+  - [bold]You cannot take a ship out while it's only partially repaired at most drydocks.[/bold]
+
+</Document>

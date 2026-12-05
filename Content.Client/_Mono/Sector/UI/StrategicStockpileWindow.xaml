@@ -1,0 +1,53 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc strategic-stockpile-title}"
+                      SetSize="430 410"
+                      MinSize="430 410"
+                      Resizable="False">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <PanelContainer HorizontalExpand="True">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
+                <Label Name="NameLabel" StyleClasses="LabelHeading"/>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-balance-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="BalanceLabel"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-passive-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="PassiveLabel"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc strategic-stockpile-pools-label}" StyleClasses="LabelKeyText"/>
+                    <Label Name="PoolsLabel"/>
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+
+        <PanelContainer HorizontalExpand="True">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+        <ScrollContainer VerticalExpand="True" MinHeight="120" Margin="5 0 0 0">
+            <BoxContainer Name="OfferList" Orientation="Vertical" SeparationOverride="2"/>
+        </ScrollContainer>
+        </PanelContainer>
+
+        <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 8 0 0"/>
+        <Label Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <LineEdit Name="WithdrawEdit"
+                      HorizontalExpand="True"
+                      PlaceHolder="0"/>
+            <Button Name="WithdrawButton"
+                    Text="{Loc strategic-stockpile-withdraw}"
+                    StyleClasses="ButtonSquare"
+                    MinWidth="80"/>
+        </BoxContainer>
+
+        <Label Name="OwnerOnlyLabel" StyleClasses="LabelSubText"/>
+    </BoxContainer>
+</controls:FancyWindow>
