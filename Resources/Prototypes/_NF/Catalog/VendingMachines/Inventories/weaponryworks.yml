@@ -72,6 +72,7 @@
 # Sniper
     WeaponRifleLeeEnfield: 4294967295
     WeaponSniperM1Garand: 4294967295
+    WeaponSniperPebble: 4294967295
 # Rifles
     WeaponRifleVulcanFCMC: 4294967295
     WeaponRiflePrometheus: 4294967295

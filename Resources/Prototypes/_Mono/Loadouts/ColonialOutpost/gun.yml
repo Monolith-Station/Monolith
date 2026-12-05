@@ -30,21 +30,10 @@
   loadouts:
   - CaelestinusLeeEnfieldLoadout
   - CaelestinusGarandLoadout
+  - CaelestinusPebbleLoadout
   - CaelestinusN2524Loadout
   fallbacks:
   - CaelestinusLeeEnfieldLoadout
-
-# TODO bikeshed this
-# - type: loadoutGroup
-#   id: MinutemanFirearm
-#   name: loadout-group-weapon
-#   minLimit: 1
-#   loadouts:
-#   - CaelestinusPebbleLoadout
-#   fallbacks:
-#   - CaelestinusPebbleLoadout
-#   subgroups:
-#   - CaelestinusFirearm
 
 - type: loadoutGroup
   id: SecurityGuardPistol

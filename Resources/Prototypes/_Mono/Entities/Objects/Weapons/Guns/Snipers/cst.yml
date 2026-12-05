@@ -10,8 +10,6 @@
   - type: Clothing
     sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
   - type: Gun
-    fireRate: 0.66 # slower than mosin
-    damageModifier: 1.75 # bit higher than mosin
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -29,34 +27,36 @@
   - type: Item
     size: Large
     storedRotation: 45
+  - type: CursorOffsetRequiresWield
+  - type: EyeCursorOffset
+    maxOffset: 2.5
   - type: StaticPrice # anchored on enfield
     price: 675
     vendPrice: 12250
 
 - type: entity
-  name: CST 'Pebble'
-  parent: Musket
-  id: WeaponRiflePebble
-  description: An exquisite lever-action rifle issued only to Caelestinus minutemen.
+  name: Pebble (7.62x54mmR)
+  parent: [ BaseWeaponSniper, BaseGunWieldable ]
+  id: WeaponRiflePebble # based on the Russian Winchester 1895
+  description: An exquisite lever-action rifle issued primarily to Caelestinus forces.
   components:
+  - type: Sprite # It looks different without the mag
+    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
+    state: base
+  - type: Clothing
+    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
   - type: Gun
-    damageModifier: 4
-  - type: UseDelayOnShoot
+    fireRate: 2
+    damageModifier: 2
   - type: UseDelayOnCycle
   - type: UseDelayBlockShoot
   - type: UseDelay
-    delay: 10
+    delay: 1.15
   - type: BallisticAmmoProvider
+    capacity: 5
     autoCycle: false
-    proto: Cartridge762x54mmRFMJ
-    whitelist:
-      tags:
-      - Cartridge762x54mmRFMJ
-  - type: GunRequiresWield
-  - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset
-    maxOffset: 8
-    pvsIncrease: 1.2
-  - type: HeldSpeedModifier
-    sprintModifier: 0.8
-    walkModifier: 0.8
+    maxOffset: 4
+  - type: StaticPrice
+    price: 1750
+    vendPrice: 22500
