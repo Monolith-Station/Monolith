@@ -424,7 +424,7 @@
   id: CaelestinusGarandLoadout
   price: 0
   equipment: # Mono
-    suitstorage: WeaponSniperM1Garand
+    suitstorage: WeaponRifleM1Garand
 
 - type: loadout
   id: CaelestinusN2524Loadout #N2524
