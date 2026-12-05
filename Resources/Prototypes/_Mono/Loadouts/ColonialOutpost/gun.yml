@@ -45,6 +45,6 @@
   - Caelestinus46x30mmAmmoLoadout # Firestarter
   - Faction762x51mmAmmoLoadout # Enfield
   - Faction762x54mmRAmmoLoadout # Mosin / SVS
-  - AmmoBox357_magnumFMJ # N2524 
+  - FactionMagnum357Loadout # N2524 
   fallbacks:
   - Caelestinus556x45mmAmmoLoadout
