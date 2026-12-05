@@ -1,0 +1,29 @@
+- type: entity
+  name: M1 garand
+  parent: [ BaseWeaponRifle, BaseSecurityContraband ]
+  id: WeaponSniperM1Garand
+  description: An ancient weapon once wielded by Solarian infantrymen, now used en masse by Caelestinus.
+  components:
+  - type: Sprite
+    sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
+    state: base
+  - type: Clothing
+    sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
+  - type: Gun
+    fireRate: 0.66 # slower than mosin
+    damageModifier: 1.75 # bit higher than mosin
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: BallisticAmmoProvider
+    soundEmpty: /Audio/_Goobstation/Weapons/Guns/ping.ogg # PING
+    whitelist:
+      tags:
+      - Cartridge762x54mmRFMJ
+    capacity: 8
+    proto: Cartridge762x54mmRFMJ
+  - type: GunRequiresWield
+  - type: Item
+    size: Large
+    storedRotation: 45
+  - type: AmmoCounter

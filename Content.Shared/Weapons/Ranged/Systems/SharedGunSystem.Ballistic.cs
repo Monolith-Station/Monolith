@@ -2,6 +2,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Timing;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -234,6 +235,14 @@ public abstract partial class SharedGunSystem
         if (!component.Cycleable)
             return;
 
+        // Monolith: PING
+        if (component.Count == 1)
+            Audio.PlayPredicted(component.SoundEmpty, uid, user);
+
+        // Monolith: Prevent cycling via the verb when delayed
+        if (TryComp<UseDelayComponent>(uid, out var delay) && _useDelay.IsDelayed((uid, delay)))
+            return;
+
         // Reset shotting for cycling
         if (Resolve(uid, ref gunComp, false) &&
             gunComp is { FireRateModified: > 0f } &&
@@ -253,6 +262,8 @@ public abstract partial class SharedGunSystem
         Popup(text, uid, user);
         UpdateBallisticAppearance(uid, component);
         UpdateAmmoCount(uid);
+
+        Log.Info($"Have {component.Count} shots left");
     }
 
     protected abstract void Cycle(EntityUid uid, BallisticAmmoProviderComponent component, MapCoordinates coordinates);
@@ -319,6 +330,11 @@ public abstract partial class SharedGunSystem
                     component.Entities.Add(entity);
                     Containers.Insert(entity, component.Container);
                     DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
+                }
+                else
+                {
+                    if (component.Count <= 0) // Monolith: PING
+                        Audio.PlayPredicted(component.SoundEmpty, uid, args.User);
                 }
                 // Goobstation - end
             }
