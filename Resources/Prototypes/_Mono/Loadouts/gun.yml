@@ -156,7 +156,7 @@
   id: MercenaryGarandLoadout
   price: 12250
   equipment:
-    suitstorage: WeaponRifleGarand
+    suitstorage: WeaponRifleM1Garand
 
 - type: loadout #Lee Enfield
   id: MercenaryPebbleLoadout
