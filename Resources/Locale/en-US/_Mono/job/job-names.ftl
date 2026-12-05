@@ -7,8 +7,11 @@ job-supervisors-ussp-commissars = the Commissar
 job-supervisors-ussp-sergeant = the Serzhants
 
 # MARK: CAELESTINUS
-job-name-md-medic = Emergency Responder
-job-name-caelestinus-worker = Caelestinus Worker
+job-name-md-medic = CST Emergency Responder
+job-name-caelestinus-minuteman = CST Minuteman
+job-name-caelestinus-steward = CST Steward
+job-supervisors-caelestinus-judges = the Judges, Overseer and Director of Care
+job-supervisors-overseer-doc = the Overseer and Director of Care
 
 # MARK: TSF
 job-name-tsf-engineer = TSFMC Engineer
