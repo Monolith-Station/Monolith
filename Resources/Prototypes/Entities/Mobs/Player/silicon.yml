@@ -5,8 +5,8 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: ShuttleBoostingPilot
-  - angularMultiplier: 1.25
-  - accelerationMultiplier: 1.25
+    angularMultiplier: 1.25
+    accelerationMultiplier: 1.25
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
