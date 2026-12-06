@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/05/2026 13:13:21
-  entityCount: 293
+  time: 12/06/2026 07:35:29
+  entityCount: 297
 maps: []
 grids:
 - 1
@@ -150,20 +150,20 @@ entities:
             id: BrickTileSteelInnerSe
             color: '#FFFFFFFF'
           decals:
-            566: 4,-3
+            684: 4,-3
         - node:
             zIndex: 4
             id: BrickTileSteelInnerSw
             color: '#FFFFFFFF'
           decals:
-            558: -4,-3
+            693: -4,-3
         - node:
             zIndex: 4
             id: BrickTileSteelLineE
             color: '#FFFFFFFF'
           decals:
             563: -6,-4
-            564: 4,-4
+            685: 4,-4
         - node:
             zIndex: 4
             id: BrickTileSteelLineN
@@ -176,15 +176,15 @@ entities:
             id: BrickTileSteelLineS
             color: '#FFFFFFFF'
           decals:
-            559: -5,-3
-            569: 5,-3
+            680: 5,-3
+            692: -5,-3
         - node:
             zIndex: 4
             id: BrickTileSteelLineW
             color: '#FFFFFFFF'
           decals:
-            557: -4,-4
             570: 6,-4
+            694: -4,-4
         - node:
             zIndex: 2
             id: BrickTileWhiteCornerSe
@@ -255,15 +255,11 @@ entities:
             id: DirtHeavy
             color: '#FFFFFFFF'
           decals:
-            587: -4,-3
             588: 6,-5
-            589: 4,-4
-        - node:
-            zIndex: 1
-            id: DirtHeavyMonotile
-            color: '#FFFFFFFF'
-          decals:
-            668: 5,-4
+            702: 4,-4
+            703: 5,-3
+            704: -4,-3
+            705: -4,-4
         - node:
             zIndex: 1
             id: DirtMedium
@@ -278,8 +274,6 @@ entities:
             color: '#FFFFFFFF'
           decals:
             585: -5,-5
-            586: -4,-4
-            590: 5,-3
         - node:
             zIndex: 1
             id: LatticeCornerNE
@@ -437,16 +431,16 @@ entities:
             572: -6,-5
             573: -5,-5
             574: -4,-5
-            575: -4,-4
-            576: -4,-3
-            577: -5,-3
-            578: 4,-3
-            579: 5,-3
-            580: 4,-4
             581: 4,-5
             582: 5,-5
             583: 6,-5
             584: 6,-4
+            686: 5,-3
+            687: 4,-3
+            688: 4,-4
+            689: -5,-3
+            690: -4,-3
+            691: -4,-4
         - node:
             zIndex: 6
             id: ShiptestSplineNorthEast
@@ -500,27 +494,27 @@ entities:
             id: TechCornerE
             color: '#FFFFFFFF'
           decals:
-            538: 5,-4
-            553: -4,-4
+            699: 5,-4
         - node:
             zIndex: 5
             id: TechCornerN
             color: '#FFFFFFFF'
           decals:
-            552: 4,-4
             555: -5,-4
         - node:
             zIndex: 5
             id: TechCornerS
             color: '#FFFFFFFF'
           decals:
-            554: -4,-4
+            698: -4,-4
+            700: 5,-3
         - node:
             zIndex: 5
             id: TechCornerW
             color: '#FFFFFFFF'
           decals:
-            551: 4,-4
+            697: 4,-4
+            701: -5,-3
         - node:
             zIndex: 5
             id: TechE
@@ -529,20 +523,30 @@ entities:
             622: -1,-7
             623: -1,-6
         - node:
+            zIndex: 4
+            id: TechN
+            color: '#FFFFFFFF'
+          decals:
+            683: 4,-3
+        - node:
+            zIndex: 5
+            id: TechN
+            color: '#FFFFFFFF'
+          decals:
+            681: 5,-3
+            695: -4,-3
+            696: -5,-3
+        - node:
             zIndex: 5
             id: TechNE
             color: '#FFFFFFFF'
           decals:
-            537: 5,-3
             539: 6,-4
-            550: -4,-3
         - node:
             zIndex: 5
             id: TechNW
             color: '#FFFFFFFF'
           decals:
-            542: 4,-3
-            545: -5,-3
             546: -6,-4
         - node:
             zIndex: 5
@@ -692,11 +696,11 @@ entities:
     - type: DetectionRangeMultiplier
     - type: SpreaderGrid
       spreadQueues:
-        ESTileFire: []
         Smoke: []
+        MetalFoam: []
+        ESTileFire: []
         Puddle: []
         Kudzu: []
-        MetalFoam: []
     - type: ChunkContainer
       chunkEntities: []
     - type: ImplicitRoof
@@ -1462,11 +1466,11 @@ entities:
       pos: 7.5,-3.5
 - proto: ExtinguisherCabinetFilled
   entities:
-  - uid: 15
+  - uid: 297
     components:
     - type: Transform
       parent: 1
-      pos: -3.5,-1.5
+      pos: -5.5,-2.5
 - proto: FaxMachineShip
   entities:
   - uid: 123
@@ -1671,14 +1675,13 @@ entities:
       powerLoad: 10
     - type: Battery
       startingCharge: 0
-- proto: Gyroscope
+- proto: GyroscopeSecurity
   entities:
-  - uid: 144
+  - uid: 15
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
-      pos: -5.5,-3.5
+      pos: -3.5,-2.5
 - proto: HardpointMissileHeavy
   entities:
   - uid: 147
@@ -1953,6 +1956,28 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -5.5,-1.5
+- proto: Railing
+  entities:
+  - uid: 144
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,-2.5
+  - uid: 294
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,-2.5
+  - uid: 295
+    components:
+    - type: Transform
+      parent: 1
+      pos: -4.5,-2.5
+  - uid: 296
+    components:
+    - type: Transform
+      parent: 1
+      pos: -3.5,-2.5
 - proto: RailingCorner
   entities:
   - uid: 163
