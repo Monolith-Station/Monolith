@@ -243,8 +243,8 @@ public sealed partial class DetectionSystem : EntitySystem
             if (esens.SensorType != SensorType.ActiveRadar)
                 continue;
 
-            var watts = esens.Sensitivity * 25_000f;
-            if (distance <= passiveSens * watts)
+            var kilowatts = esens.Sensitivity * 25f;
+            if (distance <= passiveSens * MathF.Sqrt(kilowatts) * 10f)
                 return true;
         }
 
