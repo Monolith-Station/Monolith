@@ -109,6 +109,7 @@
   - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset
     maxOffset: 2.5
+    pvsIncrease: 1.33
   - type: StaticPrice # anchored on enfield
     price: 675
     vendPrice: 12250
@@ -119,11 +120,10 @@
   id: WeaponRiflePebble # based on the Russian Winchester 1895
   description: An exquisite lever-action rifle fielded by old TSF units before being dropped and bought in surplus by civilians.
   components:
-  - type: Sprite # It looks different without the mag
-    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
-    state: base
+  - type: Sprite
+    sprite: _DV/Objects/Weapons/Guns/Rifles/ceremonial_grand.rsi
   - type: Clothing
-    sprite: _NF/Objects/Weapons/Guns/Rifles/svs42.rsi
+    sprite: _DV/Objects/Weapons/Guns/Rifles/ceremonial_grand.rsi
   - type: Gun
     fireRate: 2
     damageModifier: 2.5
@@ -140,6 +140,7 @@
     autoCycle: false
   - type: EyeCursorOffset
     maxOffset: 4
+    pvsIncrease: 1.5
   - type: StaticPrice
     price: 1750
     vendPrice: 22500
