@@ -3,9 +3,9 @@ using Content.Server.Popups;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
-using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Hands.Components;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -21,6 +21,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     [Dependency] private SharedStackSystem _stacks = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private SharedPowerReceiverSystem _power = default!;
 
     private Dictionary<string, Dictionary<StrategicResource, int>>? _byGood;
     private TimeSpan _nextUiRefresh;

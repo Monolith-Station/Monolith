@@ -11,6 +11,12 @@ public sealed partial class StrategicDepotSystem
         if (outpost.Control != SectorControl.Controlled || outpost.Owner == null)
             return;
 
+        TickOutpostIo(grid, outpost);
+        TickMachineIo(grid, outpost);
+    }
+
+    private void TickOutpostIo(EntityUid grid, StrategicOutpostComponent outpost)
+    {
         if (outpost.IoInterval <= 0f)
             return;
 
@@ -44,42 +50,87 @@ public sealed partial class StrategicDepotSystem
             changed = true;
         }
 
-        var canIo = true;
-        foreach (var (res, amount) in outpost.IoInputs)
+        if (TryRunIo(outpost, outpost.IoInputs, outpost.IoOutputs))
+            changed = true;
+
+        if (changed)
+            Dirty(grid, outpost);
+    }
+
+    private void TickMachineIo(EntityUid grid, StrategicOutpostComponent outpost)
+    {
+        var query = EntityQueryEnumerator<StrategicIoMachineComponent, TransformComponent>();
+        var changed = false;
+
+        while (query.MoveNext(out var uid, out var machine, out var xform))
+        {
+            if (xform.GridUid != grid)
+                continue;
+
+            if (machine.Interval <= 0f)
+                continue;
+
+            if (machine.Inputs.Count == 0 && machine.Outputs.Count == 0)
+                continue;
+
+            if (machine.RequirePower && !_power.IsPowered(uid))
+                continue;
+
+            if (machine.NextTick <= TimeSpan.Zero)
+            {
+                machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
+                Dirty(uid, machine);
+                continue;
+            }
+
+            if (_timing.CurTime < machine.NextTick)
+                continue;
+
+            machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
+            Dirty(uid, machine);
+
+            if (TryRunIo(outpost, machine.Inputs, machine.Outputs))
+                changed = true;
+        }
+
+        if (changed)
+            Dirty(grid, outpost);
+    }
+
+    private static bool TryRunIo(
+        StrategicOutpostComponent outpost,
+        Dictionary<StrategicResource, int> inputs,
+        Dictionary<StrategicResource, int> outputs)
+    {
+        if (inputs.Count == 0 && outputs.Count == 0)
+            return false;
+
+        foreach (var (res, amount) in inputs)
         {
             if (amount <= 0)
                 continue;
 
             if (outpost.Pools.GetValueOrDefault(res, 0) < amount)
-            {
-                canIo = false;
-                break;
-            }
+                return false;
         }
 
-        if (canIo && (outpost.IoInputs.Count > 0 || outpost.IoOutputs.Count > 0))
+        foreach (var (res, amount) in inputs)
         {
-            foreach (var (res, amount) in outpost.IoInputs)
-            {
-                if (amount <= 0)
-                    continue;
+            if (amount <= 0)
+                continue;
 
-                outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - amount;
-            }
-
-            foreach (var (res, amount) in outpost.IoOutputs)
-            {
-                if (amount <= 0)
-                    continue;
-
-                outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) + amount;
-            }
-
-            changed = true;
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - amount;
         }
 
-        if (changed)
-            Dirty(grid, outpost);
+        foreach (var (res, amount) in outputs)
+        {
+            if (amount <= 0)
+                continue;
+
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) + amount;
+        }
+
+        return true;
     }
 
     private void TickMaterialUpkeep(EntityUid grid, StrategicMaterialStorageComponent storage, StrategicOutpostComponent outpost)
