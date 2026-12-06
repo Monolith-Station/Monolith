@@ -427,6 +427,34 @@
     back:
     - WeaponSubMachineGunFirestarter
 
+- type: loadout #Mosin
+  id: CaelestinusMosinLoadout
+  price: 0
+  storage:
+    back:
+    - WeaponSniperMosin
+
+- type: loadout #SVS
+  id: CaelestinusSVSLoadout
+  price: 0
+  storage:
+    back:
+    - WeaponRifleSVS
+
+- type: loadout #Lee Enfield
+  id: CaelestinusLeeEnfieldLoadout
+  price: 0
+  storage:
+    back:
+    - WeaponRifleLeeEnfield
+
+- type: loadout
+  id: CaelestinusN2524Loadout #N2524
+  price: 0
+  storage:
+    back:
+    - WeaponSniperRepeater
+
 - type: loadout #Iroh Ammo
   id: Caelestinus556x45mmAmmoLoadout
   price: 0

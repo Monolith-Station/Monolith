@@ -116,6 +116,11 @@ public abstract partial class SharedStunSystem : EntitySystem
 
     }
 
+    private void UpdateCanMove(EntityUid uid, StunnedComponent component, ref ComponentShutdown args)
+    {
+        _blocker.UpdateCanMove(uid);
+    }
+
     private void UpdateCanMove(EntityUid uid, StunnedComponent component, EntityEventArgs args)
     {
         _blocker.UpdateCanMove(uid);

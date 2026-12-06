@@ -69,11 +69,11 @@
     vendPrice: 10000
   - type: UseDelay
     delay: 0.65
-    
+
 - type: entity
   name: empty medipen
   parent: BaseItem
-  description: A empty medipen with endless potential. Does not allow for deviation from Nanotrasen recipes.
+  description: A empty medipen with endless potential. Does not allow for deviation from Harmony Medical Enterprises recipes.
   id: BlankMediPen
   components:
   - type: Sprite
