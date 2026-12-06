@@ -14,7 +14,6 @@ using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
-using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -29,7 +28,6 @@ public sealed partial class FancyResearchConsoleMenu : FancyWindow
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IInputManager _input = default!;
 
     private readonly ResearchSystem _research;
     private readonly SpriteSystem _sprite;
