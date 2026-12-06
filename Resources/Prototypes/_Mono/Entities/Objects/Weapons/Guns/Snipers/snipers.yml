@@ -138,6 +138,7 @@
     proto: Cartridge762x54mmRFMJ
     capacity: 5
     autoCycle: false
+  - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset
     maxOffset: 4
     pvsIncrease: 1.5
