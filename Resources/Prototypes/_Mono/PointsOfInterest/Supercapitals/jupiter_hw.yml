@@ -27,6 +27,9 @@
   stations:
     Jupiter_HW:
       stationProto: RecordsFrontierOutpostCargo
+      gridComponents:
+      - type: Company
+        companyName: PDV
       components:
         - type: StationNameSetup
           mapNameTemplate: 'PDV Jupiter Class Carrier'

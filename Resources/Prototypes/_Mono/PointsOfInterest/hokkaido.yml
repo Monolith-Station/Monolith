@@ -31,6 +31,8 @@
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: DeleteNearbyDrones
+        - type: Company
+          companyName: MMC
       components:
         - type: StationNameSetup
           mapNameTemplate: 'MMC Hokkaido'

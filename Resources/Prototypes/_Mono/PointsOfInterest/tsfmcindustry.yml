@@ -42,6 +42,8 @@
       gridComponents:
       - type: VesselInfo
         description: "A colony ship from the Federation system, sent to the Colossus Radius for industrial expansion. Home to TSF civilians."
+      - type: Company
+        companyName: TSFCivilian
       components:
         - type: StationNameSetup
           mapNameTemplate: 'TSF-CIV "Stellar Blessing"'
