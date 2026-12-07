@@ -7,7 +7,7 @@
   description: Comes with 4 Type-54 autopulsars and a bomb bay. Rather fast to accelerate but lacking in missile countermeasures. After it's decomissioning from the TSFMC fleet, GS purchased and... Wait, isn't this just the Solarian variant?
   price: 43000 # Appraisal was at 32K
   category: Small
-  shuttlePath: /SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml
+  shuttlePath: /SharedMaps/_Mono/Shuttles/CivilianMil/qj490classic.yml
   guidebookPage: Null
   class:
   - Pursuit
@@ -19,15 +19,15 @@
 - type: gameMap
   id: QJ490classic
   mapName: 'QJ-490/A'
-  mapPath: /SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml
+  mapPath: /SharedMaps/_Mono/Shuttles/CivilianMil/qj490classic.yml
   minPlayers: 0
   stations:
     QJ490classic:
       stationProto: StandardFrontierVessel
-      gridComponents:
-      - type: GridModifier
-        modifications:
-        - QJ490Classic
+ #     gridComponents: Removed until the SRD - gridmod thing can be fixed.
+ #     - type: GridModifier
+ #       modifications:
+#        - QJ490Classic
       components:
       - type: StationNameSetup
         mapNameTemplate: 'QJ-490/A MIL{1}'
