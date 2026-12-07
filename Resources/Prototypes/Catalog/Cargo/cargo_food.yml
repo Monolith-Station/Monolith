@@ -26,7 +26,7 @@
     sprite: Objects/Consumable/Food/snacks.rsi
     state: nutribrick
   product: CrateFoodMRE
-  cost: 1000
+  cost: 6000 # Mono 1k >> 6k
   category: cargoproduct-category-name-food
   group: market
 
