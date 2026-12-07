@@ -720,6 +720,8 @@
 - type: entity
   id: MechRipleyBatteryClamp
   parent: MechRipley
+  name: Ripley APLU
+  description: One Ripley Autonomous Power Loading Unit, cell and clamp included.
   suffix: Battery+Clamp
   components:
   - type: ContainerFill
