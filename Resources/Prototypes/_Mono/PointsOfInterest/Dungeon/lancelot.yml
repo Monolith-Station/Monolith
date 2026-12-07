@@ -11,8 +11,10 @@
   id: Lancelot
   parent: BasePOI
   name: 'Lancelot Mining Outpost'
-  minimumDistance: 10000
-  maximumDistance: 20000
+  minimumDistance: 0
+  maximumDistance: 1700
+  posX: 4500
+  posY: -3900
   spawnGroup: Optional
   gridPath: /Maps/_Mono/POI/Dungeons/lancelot.yml
   addComponents:
