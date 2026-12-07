@@ -22,7 +22,6 @@
 
 - type: cargoProduct
   id: FoodMRE
-  abstract: true # Frontier
   icon:
     sprite: Objects/Consumable/Food/snacks.rsi
     state: nutribrick
