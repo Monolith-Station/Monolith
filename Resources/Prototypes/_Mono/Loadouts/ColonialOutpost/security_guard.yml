@@ -130,6 +130,15 @@
   fallbacks:
   - MonoCaelestinusJumpsuitGreen
 
+- type: loadoutGroup
+  id: SecurityGuardNeck
+  name: loadout-group-contractor-neck
+  hidden: false
+  minLimit: 0
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
+
 - type: loadout
   id: MonoSecJumpsuitRed
   equipment:
