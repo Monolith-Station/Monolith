@@ -16,7 +16,7 @@
     reoccurrenceDelay: 15
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - mono-monolithic-event-name-MonolithicFragment
         minCount: 1
