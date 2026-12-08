@@ -1,8 +1,0 @@
-id-card-access-level-frontier = Frontier (DEPRECATED)
-id-card-access-level-pilot = Pilot (DEPRECATED)
-id-card-access-level-mail = Mail (DEPRECATED)
-id-card-access-level-mercenary = Mercenary (DEPRECATED)
-id-card-access-level-stc = Station Traffic Controller (DEPRECATED)
-id-card-access-level-sergeant = TSFMC Fireteam Leader (DEPRECATED)
-id-card-access-level-bailiff = TSFMC Command (DEPRECATED)
-id-card-access-level-pirate = PDV (DEPRECATED)

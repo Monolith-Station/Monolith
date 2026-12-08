@@ -1,6 +1,0 @@
-- type: loadout #Keyboard
-  id: FugitiveTypewriterLoadout
-  price: 25000
-  storage:
-    back:
-    - WeaponSubMachineGunTypewriter

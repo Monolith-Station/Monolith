@@ -1,9 +1,0 @@
-- type: loadout
-  id: ContractorBoombox
-  name: boombox
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: ContractorT1
-  price: 5000
-  inhand:
-    - Boombox

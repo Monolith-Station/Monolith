@@ -1,9 +1,0 @@
-- type: accessLevel
-  id: NuclearOperative
-  name: id-card-access-level-nuclear-operative
-  deprecated: true
-
-- type: accessLevel
-  id: SyndicateAgent
-  name: id-card-access-level-syndicate-agent
-  deprecated: true
