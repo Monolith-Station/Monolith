@@ -9,20 +9,16 @@
   startingGear: SecurityGuardGear
   alwaysUseSpawner: true
   icon: "JobIconSecurityGuard"
-  supervisors: job-supervisors-sr
+  supervisors: job-supervisors-overseer-doc
   assignedCompany: Colonial
   weight: 80
-  displayWeight: 55 # Second from the top
+  displayWeight: 55 # Third from the top
   canBeAntag: false
   access:
-  - Security
-  - Brig
+  - Caelestinus
   - Maintenance
-  - Service
   - External
   - Mercenary
-  - Captain
-  - Frontier
   guides:
   - Caelestinus
   special:

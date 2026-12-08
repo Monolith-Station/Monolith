@@ -128,7 +128,7 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
 
         foreach (var ent in toSell)
         {
-            if (HasComp<HereticComponent>(ent) && _mind.TryGetMind(ent, out var mind, out _))
+            if (_mind.TryGetMind(ent, out var mind, out _)) // Mono: mark turned-in heretics or fugitives as uncloneable
             {
                 _geneticDatabase.MarkUncloneable(mind);
             }
@@ -164,10 +164,9 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
 
                 if (TryComp<ContrabandComponent>(ent, out var comp))
                 {
-                    if (!comp.TurnInValues.ContainsKey(console.RewardType))
+                    if (!comp.TurnInValues.TryGetValue(console.RewardType.Id, out var value))
                         continue;
 
-                    var value = comp.TurnInValues[console.RewardType];
                     // Mono Begin - Accounting for stacks of contraband
                     if (TryComp<StackComponent>(ent, out var stackcomp))
                         value *= stackcomp.Count;

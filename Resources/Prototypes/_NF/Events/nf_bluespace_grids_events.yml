@@ -17,7 +17,7 @@
     #  Sheriff: 1
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - station-event-bluespace-name-SyndicateWeaponsCache
         minimumDistance: 1500
@@ -59,7 +59,7 @@
     #  Sheriff: 1
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - station-event-bluespace-name-SecureNTVault
         minimumDistance: 1500
@@ -80,9 +80,10 @@
     rewardAccounts:
       Nfsd: 1.0
   - type: CurrencyInjectionOnBluespaceError # Mono: reward TSF with FMC for defending solarian vault
-    company: TSF
-    amount:
-      FederationMilitaryCredit: 250
+    injection:
+      company: TSF
+      amount:
+        FederationMilitaryCredit: 250
     requiredEntities:
     - DataChitStorageServer # no cheesing it
 
@@ -106,7 +107,7 @@
     #  Sheriff: 1
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - station-event-bluespace-name-SecureNTVault
         minimumDistance: 1500
@@ -127,9 +128,10 @@
     rewardAccounts:
       Nfsd: 1.0
   - type: CurrencyInjectionOnBluespaceError # Mono: reward TSF with FMC for defending solarian vault
-    company: TSF
-    amount:
-      FederationMilitaryCredit: 100
+    injection:
+      company: TSF
+      amount:
+        FederationMilitaryCredit: 100
 
 - type: entity
   id: BluespaceSyndicateFTLInterception
@@ -149,7 +151,7 @@
     reoccurrenceDelay: 240 # Mono: From 8 to 4 hours
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - station-event-bluespace-name-UnidentifiedVessel
         minimumDistance: 1500
@@ -189,7 +191,7 @@
     reoccurrenceDelay: 240 # Mono: From 8 to 4 hours
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup
         nameLoc:
         - station-event-bluespace-name-UnidentifiedVessel
         minimumDistance: 2500
@@ -222,7 +224,7 @@
 #     reoccurrenceDelay: 240 # Mono: From 8 to 4 hours
 #   - type: BluespaceErrorRule
 #     groups:
-#       grid: !type:GridSpawnGroup
+#       grid: !type:BluespaceGridSpawnGroup
 #         nameLoc:
 #         - station-event-bluespace-name-UnidentifiedVessel
 #         minimumDistance: 1500
@@ -259,7 +261,7 @@
 #     reoccurrenceDelay: 240 # Mono: From 8 to 4 hours
 #   - type: BluespaceErrorRule
 #     groups:
-#       grid: !type:GridSpawnGroup
+#       grid: !type:BluespaceGridSpawnGroup
 #         nameLoc:
 #         - station-event-bluespace-name-UnidentifiedVessel
 #         minimumDistance: 1500
@@ -295,7 +297,7 @@
 #     maxOccurrences: 1
 #   - type: BluespaceErrorRule
 #     groups:
-#       grid: !type:GridSpawnGroup
+#       grid: !type:BluespaceGridSpawnGroup
 #         nameLoc:
 #         - station-event-bluespace-name-Cave
 #         minimumDistance: 1500
@@ -331,7 +333,7 @@
 #     reoccurrenceDelay: 120 # Mono: From 4 to 2 hours
 #   - type: BluespaceErrorRule
 #     groups:
-#       grid: !type:GridSpawnGroup
+#       grid: !type:BluespaceGridSpawnGroup
 #         nameLoc:
 #         - station-event-bluespace-name-BrokenMcDelivery
 #         minCount: 2

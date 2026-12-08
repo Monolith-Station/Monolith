@@ -14,9 +14,9 @@
   - MdMedicEars
   - ContractorBoxSurvival
   - MdMedicPDA
-  - MercenaryFirearm
-  - MercenaryPistol
-  - MercenaryMag
+  - SecurityGuardFirearm
+  - SecurityGuardPistol
+  - SecurityGuardAmmo
   - ContractorWallet
   - ContractorCartridge
   - ContractorImplanter

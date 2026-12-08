@@ -1,7 +1,7 @@
 - type: job
   id: CCServiceWorker
-  name: job-name-caelestinus-worker # Mono
-  description: job-description-caelestinus-worker # Mono
+  name: job-name-caelestinus-minuteman # Mono
+  description: job-description-caelestinus-minuteman # Mono
   playTimeTracker: JobCCServiceWorker
 # requirements:
 #   - !type:OverallPlaytimeRequirement # Mono: remove playtime requirements.
@@ -9,16 +9,17 @@
   startingGear: CCServiceWorkerGear
   alwaysUseSpawner: true
   icon: "JobIconValet" # Frontier: JobIconServiceWorker<JobIconValet
-  supervisors: job-supervisors-sr
+  supervisors: job-supervisors-caelestinus-judges # Mono
   weight: 60 # Frontier
   displayWeight: 10 # Frontier
   assignedCompany: Colonial
   canBeAntag: false
+  guides:
+  - Caelestinus
   access:
   - Maintenance
   - External # Frontier
-  - Service
-  - Frontier # Frontier
+  - Caelestinus
   special:
 # - !type:AddImplantSpecial # Mono: remove TSFMC implant
 #   implants: [ MindShieldImplant ]
@@ -30,8 +31,6 @@
 - type: startingGear
   id: CCServiceWorkerGear
   equipment:
-    head: ClothingHeadHatBellhop
-    gloves: ClothingHandsGlovesColorWhite
     id: CCServiceWorkerPDA
   storage:
     back:
