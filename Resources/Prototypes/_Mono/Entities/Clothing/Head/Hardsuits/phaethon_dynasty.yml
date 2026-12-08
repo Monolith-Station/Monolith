@@ -117,3 +117,18 @@
     action: ActionToggleNightVision
     phosphorColor: "#41D7D9"
     lightingColor: "#FFFFFF32"
+
+- type: entity
+  parent: [ClothingHeadHelmetHardsuitCybersun, ClothingHeadSuitWithLightBase]
+  id: ClothingHeadHelmetHardsuitJuggernautPDV
+  name: phaeton juggernaut helmet
+  description: An armored dome protecting your head. Cameras compensate for its awful maneuverability, but they lack even basic amenities in favor of thicker plating.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/pdv_juggernaut.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/pdv_juggernaut.rsi
+  - type: PointLight
+    radius: 6 # Mono
+    color: green

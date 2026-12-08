@@ -2,6 +2,7 @@ using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Client.GameStates;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
@@ -17,6 +18,8 @@ public sealed partial class DoorSystem : SharedDoorSystem
     {
         base.Initialize();
         SubscribeLocalEvent<DoorComponent, AppearanceChangeEvent>(OnAppearanceChange);
+        SubscribeLocalEvent<DoorComponent, AnimationCompletedEvent>(OnAnimationCompleted);
+        SubscribeLocalEvent<DoorComponent, ReenteredPvsEvent>(OnPvsReenter);
     }
 
     protected override void OnComponentInit(Entity<DoorComponent> ent, ref ComponentInit args)
@@ -75,6 +78,33 @@ public sealed partial class DoorSystem : SharedDoorSystem
                 },
             },
         };
+
+        base.OnComponentInit(ent, ref args);
+    }
+
+    private void OnAnimationCompleted(Entity<DoorComponent> ent, ref AnimationCompletedEvent args)
+    {
+        if (args.Key != DoorComponent.OpenKey && args.Key != DoorComponent.CloseKey)
+            return;
+
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+
+        var states = ent.Comp.State switch
+        {
+            DoorState.Open => ent.Comp.OpenSpriteStates,
+            DoorState.Closed => ent.Comp.ClosedSpriteStates,
+            _ => null
+        };
+
+        if (states == null)
+            return;
+
+        foreach (var (layer, state) in states)
+        {
+            _sprite.LayerSetAutoAnimated((ent.Owner, sprite), layer, true);
+            _sprite.LayerSetRsiState((ent.Owner, sprite), layer, state);
+        }
     }
 
     private void OnAppearanceChange(Entity<DoorComponent> entity, ref AppearanceChangeEvent args)
@@ -88,19 +118,25 @@ public sealed partial class DoorSystem : SharedDoorSystem
         if (AppearanceSystem.TryGetData<string>(entity, DoorVisuals.BaseRSI, out var baseRsi, args.Component))
             UpdateSpriteLayers((entity.Owner, args.Sprite), baseRsi);
 
-        if (_animationSystem.HasRunningAnimation(entity, DoorComponent.AnimationKey))
-            _animationSystem.Stop(entity.Owner, DoorComponent.AnimationKey);
-
         UpdateAppearanceForDoorState(entity, args.Sprite, state);
     }
 
     private void UpdateAppearanceForDoorState(Entity<DoorComponent> entity, SpriteComponent sprite, DoorState state)
     {
         _sprite.SetDrawDepth((entity.Owner, sprite), state is DoorState.Open ? entity.Comp.OpenDrawDepth : entity.Comp.ClosedDrawDepth);
-
         switch (state)
         {
             case DoorState.Open:
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.OpenKey))
+                    return;
+
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.CloseKey))
+                {
+                    _animationSystem.Stop(entity, null, DoorComponent.CloseKey);
+                    _animationSystem.Play(entity, (Animation)entity.Comp.OpeningAnimation, DoorComponent.OpenKey);
+                    return;
+                }
+
                 foreach (var (layer, layerState) in entity.Comp.OpenSpriteStates)
                 {
                     // Allow animations to play while it's open (e.g., pinion);
@@ -111,6 +147,16 @@ public sealed partial class DoorSystem : SharedDoorSystem
 
                 return;
             case DoorState.Closed:
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.CloseKey))
+                    return;
+
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.OpenKey))
+                {
+                    _animationSystem.Stop(entity, null, DoorComponent.OpenKey);
+                    _animationSystem.Play(entity, (Animation)entity.Comp.ClosingAnimation, DoorComponent.CloseKey);
+                    return;
+                }
+
                 foreach (var (layer, layerState) in entity.Comp.ClosedSpriteStates)
                 {
                     _sprite.LayerSetAutoAnimated((entity.Owner, sprite), layer, true);
@@ -119,25 +165,33 @@ public sealed partial class DoorSystem : SharedDoorSystem
 
                 return;
             case DoorState.Opening:
-                if (entity.Comp.OpeningAnimationTime == 0.0)
+                if (entity.Comp.OpeningAnimationTime == 0.0 ||
+                    _animationSystem.HasRunningAnimation(entity, DoorComponent.OpenKey))
                     return;
 
-                _animationSystem.Play(entity, (Animation)entity.Comp.OpeningAnimation, DoorComponent.AnimationKey);
+                _animationSystem.Play(entity, (Animation)entity.Comp.OpeningAnimation, DoorComponent.OpenKey);
 
                 return;
             case DoorState.Closing:
-                if (entity.Comp.ClosingAnimationTime == 0.0 || entity.Comp.CurrentlyCrushing.Count != 0)
+                if (entity.Comp.ClosingAnimationTime == 0.0 || entity.Comp.CurrentlyCrushing.Count != 0 ||
+                    _animationSystem.HasRunningAnimation(entity, DoorComponent.CloseKey))
                     return;
 
-                _animationSystem.Play(entity, (Animation)entity.Comp.ClosingAnimation, DoorComponent.AnimationKey);
+                _animationSystem.Play(entity, (Animation)entity.Comp.ClosingAnimation, DoorComponent.CloseKey);
 
                 return;
             case DoorState.Denying:
-                _animationSystem.Play(entity, (Animation)entity.Comp.DenyingAnimation, DoorComponent.AnimationKey);
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.DenyKey))
+                    return;
+
+                _animationSystem.Play(entity, (Animation)entity.Comp.DenyingAnimation, DoorComponent.DenyKey);
 
                 return;
             case DoorState.Emagging:
-                _animationSystem.Play(entity, (Animation)entity.Comp.EmaggingAnimation, DoorComponent.AnimationKey);
+                if (_animationSystem.HasRunningAnimation(entity, DoorComponent.EmagKey))
+                    return;
+
+                _animationSystem.Play(entity, (Animation)entity.Comp.EmaggingAnimation, DoorComponent.EmagKey);
 
                 return;
         }
@@ -152,5 +206,15 @@ public sealed partial class DoorSystem : SharedDoorSystem
         }
 
         _sprite.SetBaseRsi(sprite.AsNullable(), res.RSI);
+    }
+
+    private void OnPvsReenter(Entity<DoorComponent> ent, ref ReenteredPvsEvent ev) // Monolith
+    {
+        var door = ent.Comp;
+
+        var collidable = door.State == DoorState.Closed
+                         || door.State == DoorState.Closing && door.Partial;
+
+        SetCollidable(ent, collidable, door);
     }
 }
