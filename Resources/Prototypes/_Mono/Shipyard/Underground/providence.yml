@@ -28,7 +28,7 @@
       stationProto: StandardFrontierVessel
       gridComponents:
       - type: VesselInfo
-        description: "You sometimes wonder if the small frame won't just tear itself apart upon firing the Leviathan."
+        description: "Though I walk through the valley of the shadow of death, I fear no evil, for you are with me."
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Providence UGR{1}'
