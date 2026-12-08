@@ -496,7 +496,7 @@
     # - VendingMachineChemicalsSyndicate # A bit less Syndicate loot
     - VendingMachineArcadia
     # - VendingMachineSyndieDrobe # A bit less Syndicate loot
-    - VendingMachineSyndieContraband
+    #- VendingMachineSyndieContraband
     rareChance: 0.03 # actually rare vs. entry frequencies
 
 - type: entity
@@ -542,7 +542,7 @@
     - VendingMachineArcadia
     - VendingMachineBountyVendPunk
     - VendingMachineSyndieDrobe #Mono in
-    - VendingMachineSyndieContraband
+    #- VendingMachineSyndieContraband
     - SpawnDungeonMachineFrame
     rareChance: 0.03
 
@@ -574,7 +574,7 @@
     - VendingMachineFlatpackVend
     - VendingMachineExpeditionaryFlatpackVend
     - VendingMachineAmmo
-    - VendingMachineSyndieContraband
+  # - VendingMachineSyndieContraband
     - VendingMachineSec
     - VendingMachineArcadia
     - SpawnDungeonMachineFrame
