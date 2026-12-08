@@ -1,0 +1,42 @@
+# Author Info
+# Ship is a slightly modified version of FloatingFeeling's Providence.
+
+# Shuttle Notes:
+- type: vessel
+  id: Providence
+  parent: BaseVesselIFFDisabled
+  name: UGR Providence
+  description: A vessel based upon a prototype artillery cruiser that GS had built using data recovered from wayward servers. This prototype was ironically stolen from them during transport between docks and promptly refitted for use by fugitives. Comes with a high grade directional radar and a Leviathan cannon. Default generator output is rated for it's less powerful set of radars.
+  price: 157200
+  category: Medium
+  group: Syndicate # Underground
+  access: Underground
+  shuttlePath: /SharedMaps/_Mono/Shuttles/Underground/providence.yml
+  guidebookPage: Null
+  class:
+  - EarlyWarning
+  engine:
+  - Uranium
+
+- type: gameMap
+  id: Providence
+  mapName: 'UGR Providence'
+  mapPath: /SharedMaps/_Mono/Shuttles/Underground/providence.yml
+  minPlayers: 0
+  stations:
+    Providence:
+      stationProto: StandardFrontierVessel
+      gridComponents:
+      - type: VesselInfo
+        description: "You sometimes wonder if the small frame won't just tear itself apart upon firing the Leviathan."
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Providence UGR{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+            Contractor: [ 0, 0 ]
+            # Pilot: [ 0, 0 ]
+            # Mercenary: [ 0, 0 ]
