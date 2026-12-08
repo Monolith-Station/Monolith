@@ -16,7 +16,7 @@
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueSidearm
   - RogueMag
@@ -42,7 +42,7 @@
   - ContractorWallet
   - PirateTrinkets
   - PDVBelt
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -68,7 +68,7 @@
   - ContractorWallet
   - PirateCaptainTrinkets
   - PDVBelt
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -93,7 +93,7 @@
   - ContractorWallet
   - PirateTrinkets
   - PDVBelt
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueMag
   #- FactionArmorPlates
@@ -117,7 +117,7 @@
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -132,8 +132,8 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateTrinkets
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueSidearm
   - RoguePistolMag
   #- FactionArmorPlates
@@ -157,7 +157,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun

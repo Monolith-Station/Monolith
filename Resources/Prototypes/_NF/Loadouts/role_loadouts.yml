@@ -35,7 +35,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -66,7 +66,7 @@
   - ContractorBoxSurvival
   - PilotPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -100,7 +100,7 @@
   - ContractorBoxSurvival
   - MercenaryPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -125,7 +125,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -150,7 +150,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -173,7 +173,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - MailCarrierWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -199,7 +199,7 @@
   - StcEars
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -234,7 +234,7 @@
   - ContractorBoxSurvival
   - StationRepPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
  # - ContractorFun # Mono - no fun allowed
@@ -263,10 +263,10 @@
   - NfsdBoxSurvival
   - SecurityGuardPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -290,10 +290,10 @@
   - ContractorBoxSurvival
   - DocPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -322,9 +322,9 @@
   - NfsdBoxSurvival
   - NFDetectivePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -345,9 +345,9 @@
   - NfsdBoxSurvival
   - PalPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NFSpeciesSpecific # Explicitly civilian variant

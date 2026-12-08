@@ -22,7 +22,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - EncryptionKeyCommon
+      - EncryptionKeyStationFactionAllCivilian #Mono
       - EncryptionKeyNfsd
 
 - type: entity
