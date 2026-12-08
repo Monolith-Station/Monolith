@@ -41,8 +41,8 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: PointLight
-    radius: 0.8
-    energy: 0.5
+    radius: 1.2
+    energy: 0.8
     color: "#00AACC"
   - type: PowerConsumer
     voltage: High
@@ -78,7 +78,93 @@
   - type: PowerConsumer
     voltage: High
     drawRate: 150000
+  - type: PointLight
+    radius: 1.2
+    energy: 0.8
+    color: "#00AACC"
 
+# split station drill start
+
+- type: entity
+  id: StationLaserDrillCommon
+  name: advanced automated laser drill
+  suffix: "Malachite, Iron, Lithium, Coal, Quartz"
+  parent: StationLaserDrill
+  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  components:
+  - type: Anchorable
+    flags: None # 1984
+  - type: ItemMiner
+    proto: SpawnLootOres15Common
+    interval: 10
+
+- type: entity
+  id: StationLaserDrillRare
+  name: advanced automated laser drill
+  parent: LaserDrillBase
+  suffix: "Plasma, Uranium, Gold, Silver"
+  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  components:
+  - type: Anchorable
+    flags: None # 1984
+  - type: ItemMiner
+    proto: SpawnLootOres15Rare
+    interval: 15
+
+- type: entity
+  id: StationLaserDrillSuperRare
+  name: advanced automated laser drill
+  suffix: "Bananium, Bluespace, Diamond"
+  parent: LaserDrillBase
+  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  components:
+  - type: Anchorable
+    flags: None # 1984
+  - type: ItemMiner
+    proto: SpawnLootOres15SuperRare
+    interval: 20
+
+- type: entity
+  name: random ores common
+  id: SpawnLootOres15Common
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Common, 15"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - SteelOre15
+    - SpaceQuartz15
+    - Coal15
+    - LithiumOre15
+    - CopperOre15
+
+- type: entity
+  name: random ores rare
+  id: SpawnLootOres15Rare
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Rare, 15"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - GoldOre15
+    - PlasmaOre15
+    - UraniumOre15
+    - SilverOre15
+
+- type: entity
+  name: random ores super rare
+  id: SpawnLootOres15SuperRare
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, SuperRare, 15"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - BananiumOre1
+    - DiamondOre1
+    - BluespaceOre1
+
+# split station drill end
+    
 - type: entity
   name: random ores
   id: SpawnLootOres15
