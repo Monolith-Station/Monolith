@@ -175,6 +175,9 @@
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: ripley
+    - map: ["enum.PaperLabelVisuals.Layer"] # Mono: missing label slot
+      sprite: Structures/Storage/Crates/labels.rsi
+      state: paper
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
@@ -198,10 +201,11 @@
     baseSprintSpeed: 3.6
   - type: Damageable
     damageModifierSet: MechArmorIndustrial # Mono
-  - type: Tag
+  - type: Tag # Mono: CivillianMechBounty
     tags:
     - DoorBumpOpener
-    - CivilianMechBounty # Mono
+    - FootstepSound
+    - CivilianMechBounty
   - type: Prying # Mono
     pryPowered: true
     speedModifier: 2
@@ -231,6 +235,9 @@
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: honker
+    - map: ["enum.PaperLabelVisuals.Layer"] # Mono: missing label slot
+      sprite: Structures/Storage/Crates/labels.rsi
+      state: paper
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepClown
@@ -280,6 +287,9 @@
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: hamtr
+    - map: ["enum.PaperLabelVisuals.Layer"] # Mono: missing label slot
+      sprite: Structures/Storage/Crates/labels.rsi
+      state: paper
   - type: FootstepModifier
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
@@ -325,7 +335,7 @@
   parent: BaseMech
   id: MechVim
   name: Vim
-  description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
+  description: A miniature exosuit, developed to let your irreplaceable pets live a little longer. # Mono: edit
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -334,6 +344,9 @@
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: vim
+    - map: ["enum.PaperLabelVisuals.Layer"] # Mono: missing label slot
+      sprite: Structures/Storage/Crates/labels.rsi
+      state: paper
   - type: Fixtures
     fixtures:
       fix1:
