@@ -52,10 +52,11 @@
 - type: startingGear
   id: PirateNFGear
   equipment:
-    ears: ClothingHeadsetAltFreelancer
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
     #pocket2: AppraisalTool
   storage:
     back:
     - RadioHandheldNF
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand

@@ -41,7 +41,6 @@
   access:
   - PDV
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -71,10 +70,11 @@
 - type: startingGear
   id: PDVDenasvarGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
     #pocket2: AppraisalTool
   storage:
     back:
     - RadioHandheldNF
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand

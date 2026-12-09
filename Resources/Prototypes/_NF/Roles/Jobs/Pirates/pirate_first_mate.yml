@@ -27,7 +27,6 @@
   access:
   - PDV
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -57,7 +56,6 @@
 - type: startingGear
   id: PirateFirstMateNFGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkAsvaran
     #pocket2: AppraisalTool
@@ -65,3 +63,5 @@
     back:
     - RadioHandheldNF
     - RubberStampPDVAsvaran # mono
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
