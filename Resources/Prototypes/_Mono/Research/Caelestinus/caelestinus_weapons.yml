@@ -24,6 +24,7 @@
   recipeUnlocks:
   - WeaponRifleIrohCaelestinus
   technologyPrerequisites:
+  - CaelestinusBasicGuns
   - UniversalMaterialResearchT2
   position: 2, -22
 
@@ -38,7 +39,7 @@
   - WeaponRifleJackdawCaelestinus
   - Magazine635x40mmCaseless
   technologyPrerequisites:
-  - CaelestinusBasicGuns
+  - CaelestinusAdvancedGuns
   - UniversalMaterialResearchT3
   position: 2, -30
 
