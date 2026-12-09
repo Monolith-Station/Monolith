@@ -8,7 +8,7 @@
   - SecurityGuardEnforcerLoadout
   - SecurityGuardDisablerSMGLoadout
   fallbacks:
-  - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
 
 - type: loadoutGroup
   id: SecurityGuardFirearm
@@ -21,7 +21,7 @@
   subgroups:
   - CaelestinusFirearm
   fallbacks:
-  - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
 
 - type: loadoutGroup
   id: CaelestinusFirearm
@@ -52,12 +52,12 @@
   minLimit: 0
   loadouts:
   - SecurityGuardBeanbagAmmoLoadout #Beanbag
-  - Caelestinus556x45mmAmmoLoadout # iroh
+  # - Caelestinus556x45mmAmmoLoadout # iroh
   - Caelestinus46x30mmAmmoLoadout # Firestarter
   subgroups:
   - CaelestinusAmmo
   fallbacks:
-  - Caelestinus556x45mmAmmoLoadout
+  - Caelestinus46x30mmAmmoLoadout
 
 - type: loadoutGroup
   id: CaelestinusAmmo
@@ -67,5 +67,6 @@
   - Faction762x51mmAmmoLoadout # Enfield
   - Faction762x54mmRAmmoLoadout # Garand
   - FactionMagnum357Loadout # N2524
+  - Caelestinus46x30mmAmmoLoadout # Firestarter
   fallbacks:
   - Faction762x51mmAmmoLoadout
