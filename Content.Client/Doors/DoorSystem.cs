@@ -2,6 +2,7 @@ using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Client.GameStates;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
@@ -18,6 +19,7 @@ public sealed partial class DoorSystem : SharedDoorSystem
         base.Initialize();
         SubscribeLocalEvent<DoorComponent, AppearanceChangeEvent>(OnAppearanceChange);
         SubscribeLocalEvent<DoorComponent, AnimationCompletedEvent>(OnAnimationCompleted);
+        SubscribeLocalEvent<DoorComponent, ReenteredPvsEvent>(OnPvsReenter);
     }
 
     protected override void OnComponentInit(Entity<DoorComponent> ent, ref ComponentInit args)
@@ -122,7 +124,6 @@ public sealed partial class DoorSystem : SharedDoorSystem
     private void UpdateAppearanceForDoorState(Entity<DoorComponent> entity, SpriteComponent sprite, DoorState state)
     {
         _sprite.SetDrawDepth((entity.Owner, sprite), state is DoorState.Open ? entity.Comp.OpenDrawDepth : entity.Comp.ClosedDrawDepth);
-
         switch (state)
         {
             case DoorState.Open:
@@ -205,5 +206,15 @@ public sealed partial class DoorSystem : SharedDoorSystem
         }
 
         _sprite.SetBaseRsi(sprite.AsNullable(), res.RSI);
+    }
+
+    private void OnPvsReenter(Entity<DoorComponent> ent, ref ReenteredPvsEvent ev) // Monolith
+    {
+        var door = ent.Comp;
+
+        var collidable = door.State == DoorState.Closed
+                         || door.State == DoorState.Closing && door.Partial;
+
+        SetCollidable(ent, collidable, door);
     }
 }
