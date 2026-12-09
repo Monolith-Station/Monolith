@@ -402,14 +402,20 @@
 
 # Rifles
 
-- type: loadout #Iroh
-  id: CaelestinusIrohLoadout
-  price: 0
-  equipment:
-    suitstorage: WeaponRifleIroh
+# - type: loadout #Iroh
+#   id: CaelestinusIrohLoadout
+#   price: 0
+#   equipment:
+#     suitstorage: WeaponRifleIroh
 
 - type: loadout #Firestarter
   id: CaelestinusFirestarterLoadout
+  price: 12500
+  equipment:
+    suitstorage: WeaponSubMachineGunFirestarter
+
+- type: loadout #Firestarter
+  id: CaelestinusJudgeFirestarterLoadout
   price: 0
   equipment:
     suitstorage: WeaponSubMachineGunFirestarter

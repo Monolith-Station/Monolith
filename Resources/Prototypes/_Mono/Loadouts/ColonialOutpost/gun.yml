@@ -3,8 +3,8 @@
   name: loadout-group-weapon-civilian
   minLimit: 1
   loadouts:
-  - CaelestinusIrohLoadout
-  - CaelestinusFirestarterLoadout
+  # - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
   - SecurityGuardEnforcerLoadout
   - SecurityGuardDisablerSMGLoadout
   fallbacks:
@@ -15,8 +15,8 @@
   name: loadout-group-weapon
   minLimit: 0
   loadouts:
-  - CaelestinusIrohLoadout
-  - CaelestinusFirestarterLoadout
+  # - CaelestinusIrohLoadout
+  - CaelestinusJudgeFirestarterLoadout
   - SecurityGuardEnforcerLoadout
   subgroups:
   - CaelestinusFirearm
@@ -32,6 +32,7 @@
   - CaelestinusGarandLoadout
   - CaelestinusPebbleLoadout
   - CaelestinusN2524Loadout
+  - CaelestinusFirestarterLoadout
   fallbacks:
   - CaelestinusLeeEnfieldLoadout
 
