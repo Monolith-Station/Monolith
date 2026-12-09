@@ -19,10 +19,10 @@
   name: research-technology-caelestinus-advanced-weaponry
   entityIcon: WeaponRifleIroh
   discipline: Caelestinus
-  tier: 1
-  cost: 25000
+  tier: 2
+  cost: 30000
   recipeUnlocks:
-  # - WeaponRifleIrohCaelestinus
+  - WeaponRifleIrohCaelestinus
   technologyPrerequisites:
   - UniversalMaterialResearchT2
   position: 2, -22
