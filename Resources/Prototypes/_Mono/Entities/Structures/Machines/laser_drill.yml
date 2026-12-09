@@ -41,8 +41,8 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: PointLight
-    radius: 1.2
-    energy: 0.8
+    radius: 0.8
+    energy: 0.5
     color: "#00AACC"
   - type: PowerConsumer
     voltage: High
@@ -78,90 +78,92 @@
   - type: PowerConsumer
     voltage: High
     drawRate: 150000
-  - type: PointLight
-    radius: 1.2
-    energy: 0.8
-    color: "#00AACC"
 
 # split station drill start
 
 - type: entity
-  id: StationLaserDrillCommon
-  name: advanced automated laser drill
+  id: StationLaserDrillAramid
+  name: aramid's automated laser drill
   suffix: "Malachite, Iron, Lithium, Coal, Quartz"
   parent: StationLaserDrill
-  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for iron, lithium, gold, and bluespace.
   components:
-  - type: Anchorable
-    flags: None # 1984
   - type: ItemMiner
-    proto: SpawnLootOres15Common
-    interval: 10
+    proto: SpawnLootOres15Aramid
+    interval: 1
 
 - type: entity
-  id: StationLaserDrillRare
-  name: advanced automated laser drill
+  id: StationLaserDrillBorax
+  name: borax's automated laser drill
   parent: LaserDrillBase
   suffix: "Plasma, Uranium, Gold, Silver"
-  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for quartz, plasma, bananium, and silver.
   components:
-  - type: Anchorable
-    flags: None # 1984
   - type: ItemMiner
-    proto: SpawnLootOres15Rare
-    interval: 15
+    proto: SpawnLootOres15Borax
+    interval: 1
 
 - type: entity
-  id: StationLaserDrillSuperRare
-  name: advanced automated laser drill
+  id: StationLaserDrillCherno
+  name: cherno's automated laser drill
   suffix: "Bananium, Bluespace, Diamond"
   parent: LaserDrillBase
-  description: A large bluespace automated drill that digs up random materials when powered with 150 kW of HV. Now works in space! You can just make out a scratched off logo starting with an embossed 'N' on the side.
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, malachite, uranium, and diamond.
   components:
-  - type: Anchorable
-    flags: None # 1984
   - type: ItemMiner
-    proto: SpawnLootOres15SuperRare
-    interval: 20
+    proto: SpawnLootOres15Cherno
+    interval: 1
 
 - type: entity
-  name: random ores common
-  id: SpawnLootOres15Common
+  name: random ores aramid
+  id: SpawnLootOres15Aramid
   parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, Common, 15"
+  suffix: "Laser Drill, Aramid"
   components:
   - type: RandomSpawner
     prototypes:
     - SteelOre15
-    - SpaceQuartz15
-    - Coal15
     - LithiumOre15
-    - CopperOre15
-
-- type: entity
-  name: random ores rare
-  id: SpawnLootOres15Rare
-  parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, Rare, 15"
-  components:
-  - type: RandomSpawner
-    prototypes:
     - GoldOre15
-    - PlasmaOre15
-    - UraniumOre15
-    - SilverOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
+    - BlueSpaceOre1
+    rareChance: 0.01
 
 - type: entity
-  name: random ores super rare
-  id: SpawnLootOres15SuperRare
+  name: random ores borax
+  id: SpawnLootOres15Borax
   parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, SuperRare, 15"
+  suffix: "Laser Drill, Borax"
   components:
   - type: RandomSpawner
     prototypes:
+    - SpaceQuartzOre15
+    - PlasmaOre15
+    - SilverOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
     - BananiumOre1
+    rareChance: 0.01
+
+- type: entity
+  name: random ores cherno
+  id: SpawnLootOres15Cherno
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Cherno"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - CoalOre15
+    - MalachiteOre15
+    - UraniumOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
     - DiamondOre1
-    - BluespaceOre1
+    rareChance: 0.01
 
 # split station drill end
     
