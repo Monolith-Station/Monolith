@@ -83,8 +83,8 @@
   name: 'Borax-640B Drillsite'
   minimumDistance: 0
   maximumDistance: 100
-  posX: 3736
-  posY: 8592
+  posX: 3743
+  posY: 8578
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/derelictdrillsites/borax-640B.yml
   addComponents:

@@ -52,6 +52,7 @@ entities:
       name: Cherno
     - type: Transform
       parent: invalid
+      pos: 0,0
     - type: Physics
       fixedRotation: False
       bodyType: Dynamic

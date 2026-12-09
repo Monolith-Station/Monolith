@@ -58,7 +58,7 @@ entities:
       name: grid
     - type: Transform
       parent: invalid
-      pos: 44.546875,8.46875
+      pos: 0,0
     - type: Physics
       fixedRotation: False
       bodyType: Dynamic
