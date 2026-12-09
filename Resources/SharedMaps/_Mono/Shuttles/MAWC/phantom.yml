@@ -59,7 +59,7 @@ entities:
     - type: MetaData
       name: Phantom
     - type: Transform
-      pos: 44.524483,56.807808
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:

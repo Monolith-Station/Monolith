@@ -62,7 +62,7 @@ entities:
     - type: MetaData
       name: Merchant
     - type: Transform
-      pos: 98.52448,59.807808
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:

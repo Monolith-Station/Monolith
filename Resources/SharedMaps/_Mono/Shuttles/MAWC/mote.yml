@@ -43,7 +43,7 @@ entities:
     - type: MetaData
       name: Mote
     - type: Transform
-      pos: -78.12413,-10.342367
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:

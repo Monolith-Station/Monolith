@@ -45,7 +45,7 @@ entities:
     - type: MetaData
       name: Spark
     - type: Transform
-      pos: 106.07175,0.5845957
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:
