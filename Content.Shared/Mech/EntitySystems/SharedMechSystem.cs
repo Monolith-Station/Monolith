@@ -1,4 +1,4 @@
-using System.Linq;
+
 using Content.Shared.Access.Components;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -11,16 +11,25 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.Equipment.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Components;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Dynamics;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
+using System.Linq;
+using System.Security.Cryptography;
+using static Robust.Shared.Utility.SpriteSpecifier;
 
 // Goobstation Change
 using Content.Shared.CCVar;
@@ -55,6 +64,7 @@ public abstract partial class SharedMechSystem : EntitySystem
     [Dependency] private SharedVirtualItemSystem _virtualItem = default!; // Goobstation Change
     [Dependency] private IConfigurationManager _config = default!; // Goobstation Change
     [Dependency] private SharedContentEyeSystem _eye = default!; // Mono edit - Pilot camera zoom on mech enter
+    [Dependency] private FixtureSystem _fixtures = default!; // Mono: switch fixturetype based on integrity state
 
     // Goobstation: Local variable for checking if mech guns can be used out of them.
     private bool _canUseMechGunOutside;
@@ -351,11 +361,15 @@ public abstract partial class SharedMechSystem : EntitySystem
         if (component.Integrity <= 0)
         {
             BreakMech(uid, component);
+            //Mono: No broken mechs as cover
+            UpdateFixture(uid, (int)CollisionGroup.TableLayer, (int)CollisionGroup.TableMask);
         }
         else if (component.Broken)
         {
             component.Broken = false;
             UpdateAppearance(uid, component);
+            //Mono: Restore bullet collision if repaired
+            UpdateFixture(uid, (int)CollisionGroup.MobLayer, (int)CollisionGroup.MobMask);
         }
 
         Dirty(uid, component);
@@ -450,6 +464,8 @@ public abstract partial class SharedMechSystem : EntitySystem
         UpdateAppearance(uid, component);
         UpdateHands(pilot.Value, uid, false); // Goobstation
         UpdateMechZoom(pilot.Value, component, true); // Mono
+        RemComp<NpcFactionMemberComponent>(uid); // Mono: Deaggro empty mech
+        RemComp<MobStateComponent>(uid); // Mono: Deaggro
         return true;
     }
 
@@ -588,6 +604,36 @@ public abstract partial class SharedMechSystem : EntitySystem
         _eye.SetMaxZoom(uid, component.Zoom);
         _eye.SetZoom(uid, component.Zoom);
     }
+
+    // edit 2 - Update fixturetype, so the mech doesn't act as cover for a freshly ejected user
+    private void UpdateFixture(EntityUid uid, int newLayer, int newMask)
+    {
+        if (!TryComp<FixturesComponent>(uid, out var fixturesCompOut))
+            return;
+
+        var fixture = _fixtures.GetFixtureOrNull(uid, "fix1", fixturesCompOut);
+        if (fixture == null)
+            return;
+
+        // Destroy the old fixture
+        _fixtures.DestroyFixture(uid, "fix1", fixture, updates: false, manager: fixturesCompOut);
+
+        // Rebuild the whole got dang thing, with new layer+mask
+        // God knows why we can't just solely update the layer and mask on its own
+        _fixtures.TryCreateFixture(
+            uid,
+            fixture.Shape,
+            "fix1",
+            fixture.Density,
+            fixture.Hard,
+            newLayer,
+            newMask,
+            fixture.Friction,
+            fixture.Restitution,
+            manager: fixturesCompOut
+        );
+    }
+
     // Mono edit end
 
     private void OnCanDragDrop(EntityUid uid, MechComponent component, ref CanDropTargetEvent args)

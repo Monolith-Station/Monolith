@@ -379,12 +379,21 @@
     - CableTerminal
     - Deconstruct
     # mono start
+    - CatwalkMono
+    - DarkCatwalkMono
+    - WhiteCatwalkMono
+    - ReinforcedWindowDiagonal
+    - WindowDiagonal
+    - GrilleDiagonal
+    - WallSolidDiagonal
     - WallReinforced
+    - WallReinforcedDiagonal
     - AirlockShuttle
     - AirlockGlassShuttle
     - SMES
     - Substation
     - BaseAPC
+    - AirAlarm
     - MachineFrame
     - Plating # Not mono, taken in for prettiness
     - PlatingCornerNE
@@ -440,6 +449,65 @@
     - LatticeHalfTiltSENUpper
     - LatticeHalfTiltSWEUpper
     - LatticeHalfTiltNWSUpper
+    - FloorSteelMini
+    - FloorSteelPavement
+    - FloorSteelDiagonal
+    - FloorSteelMono
+    - FloorSteelPavementVertical
+    - FloorSteelHerringbone
+    - FloorSteelDiagonalMini
+    - FloorPlastic
+    - FloorWhite
+    - FloorWhiteMini
+    - FloorWhitePavement
+    - FloorWhiteDiagonal
+    - FloorWhiteMono
+    - FloorWhitePavementVertical
+    - FloorWhiteHerringbone
+    - FloorWhiteDiagonalMini
+    - FloorWhitePlastic
+    - FloorDark
+    - FloorDarkMini
+    - FloorDarkPavement
+    - FloorDarkDiagonal
+    - FloorDarkMono
+    - FloorDarkPavementVertical
+    - FloorDarkHerringbone
+    - FloorDarkDiagonalMini
+    - FloorDarkPlastic
+    - FloorTechMaint
+    - FloorTechMaintDark
+    - FloorTechMaint2
+    - FirelockGlass
+    - AirlockFreezer
+    - AirlockEngineering
+    - AirlockAtmospherics
+    - AirlockCargo
+    - AirlockSalvage
+    - AirlockMining
+    - AirlockHydroponics
+    - AirlockMedical
+    - AirlockVirology
+    - AirlockChemistry
+    - AirlockScience
+    - AirlockCommand
+    - AirlockSecurity
+    - AirlockMaint
+    - AirlockExternal
+    - AirlockEngineeringGlass
+    - AirlockAtmosphericsGlass
+    - AirlockCargoGlass
+    - AirlockSalvageGlass
+    - AirlockMiningGlass
+    - AirlockHydroponicsGlass
+    - AirlockMedicalGlass
+    - AirlockVirologyGlass
+    - AirlockChemistryGlass
+    - AirlockScienceGlass
+    - AirlockCommandGlass
+    - AirlockSecurityGlass
+    - AirlockMaintGlass
+    - AirlockExternalGlass
     delayMultiplier: 0.65 # Mono
   - type: LimitedCharges
     maxCharges: 125 # mono 30 -> 125
