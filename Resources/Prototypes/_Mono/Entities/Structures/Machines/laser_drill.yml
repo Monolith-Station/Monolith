@@ -89,7 +89,7 @@
   description: A large drill that uses the bluespace dimension to dig into far away surfaces for iron, lithium, gold, and bluespace.
   components:
   - type: ItemMiner
-    proto: SpawnLootOres15Aramid
+    proto: SpawnLootOresAramid
     interval: 1
 
 - type: entity
@@ -100,7 +100,7 @@
   description: A large drill that uses the bluespace dimension to dig into far away surfaces for quartz, plasma, bananium, and silver.
   components:
   - type: ItemMiner
-    proto: SpawnLootOres15Borax
+    proto: SpawnLootOresBorax
     interval: 1
 
 - type: entity
@@ -111,12 +111,12 @@
   description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, malachite, uranium, and diamond.
   components:
   - type: ItemMiner
-    proto: SpawnLootOres15Cherno
+    proto: SpawnLootOresCherno
     interval: 1
 
 - type: entity
   name: random ores aramid
-  id: SpawnLootOres15Aramid
+  id: SpawnLootOresAramid
   parent: MarkerBasePlaceFree
   suffix: "Laser Drill, Aramid"
   components:
@@ -129,41 +129,41 @@
     offset: 0.0
     rarePrototypes:
     - BlueSpaceOre1
-    rareChance: 0.01
+    rareChance: 0.1
 
 - type: entity
   name: random ores borax
-  id: SpawnLootOres15Borax
+  id: SpawnLootOresBorax
   parent: MarkerBasePlaceFree
   suffix: "Laser Drill, Borax"
   components:
   - type: RandomSpawner
     prototypes:
-    - SpaceQuartzOre15
+    - SpaceQuartz15
     - PlasmaOre15
     - SilverOre15
     chance: 0.95
     offset: 0.0
     rarePrototypes:
     - BananiumOre1
-    rareChance: 0.01
+    rareChance: 0.1
 
 - type: entity
   name: random ores cherno
-  id: SpawnLootOres15Cherno
+  id: SpawnLootOresCherno
   parent: MarkerBasePlaceFree
   suffix: "Laser Drill, Cherno"
   components:
   - type: RandomSpawner
     prototypes:
-    - CoalOre15
-    - MalachiteOre15
+    - Coal15
+    - CopperOre15
     - UraniumOre15
     chance: 0.95
     offset: 0.0
     rarePrototypes:
     - DiamondOre1
-    rareChance: 0.01
+    rareChance: 0.1
 
 # split station drill end
     

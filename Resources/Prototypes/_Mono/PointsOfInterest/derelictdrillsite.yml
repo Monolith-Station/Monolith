@@ -45,13 +45,13 @@
 - type: pointOfInterest
   id: Cherno
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'CHERNO-242C Drillsite'
+  name: 'Cherno-242C Drillsite'
   minimumDistance: 0
   maximumDistance: 100
-  posX: -9302
-  posY: 8691
+  posX: -9377
+  posY: 8615
   spawnGroup: Required
-  gridPath: /Maps/_Mono/POI/derelictdrillsite_split/cherno-242C.yml
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/cherno-242C.yml
   addComponents:
   - type: IFF
     color: "#ccaa55"
@@ -65,28 +65,28 @@
 
 - type: gameMap
   id: Cherno
-  mapName: 'CHERNO-242C Drillsite'
-  mapPath: /Maps/_Mono/POI/derelictdrillsite_split/cherno-242C.yml
+  mapName: 'Cherno-242C Drillsite'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/cherno-242C.yml
   minPlayers: 0
   stations:
     Cherno:
       stationProto: RecordsFrontierOutpost
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'CHERNO-242C Drillsite'
+          mapNameTemplate: 'Cherno-242C Drillsite'
         - type: StationDeadDrop
           maxDeadDrops: 2
 
 - type: pointOfInterest
   id: Borax
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'BORAX-640B Drillsite'
+  name: 'Borax-640B Drillsite'
   minimumDistance: 0
   maximumDistance: 100
-  posX: 3799
-  posY: 8537
+  posX: 3736
+  posY: 8592
   spawnGroup: Required
-  gridPath: /Maps/_Mono/POI/derelictdrillsite_split/borax-640B.yml
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/borax-640B.yml
   addComponents:
   - type: IFF
     color: "#ccaa55"
@@ -100,28 +100,28 @@
 
 - type: gameMap
   id: Borax
-  mapName: 'BORAX-640B Drillsite'
-  mapPath: /Maps/_Mono/POI/derelictdrillsite_split/borax-640B.yml
+  mapName: 'Borax-640B Drillsite'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/borax-640B.yml
   minPlayers: 0
   stations:
     Borax:
       stationProto: RecordsFrontierOutpost
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'BORAX-640B Drillsite'
+          mapNameTemplate: 'Borax-640B Drillsite'
         - type: StationDeadDrop
           maxDeadDrops: 2
 
 - type: pointOfInterest
   id: Aramid
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'ARAMID-075A Drillsite'
+  name: 'Aramid-075A Drillsite'
   minimumDistance: 0
   maximumDistance: 100
-  posX: -15978
-  posY: -6887
+  posX: -15973
+  posY: -7012
   spawnGroup: Required
-  gridPath: /Maps/_Mono/POI/derelictdrillsite_split/aramid-075A.yml
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/aramid-075A.yml
   addComponents:
   - type: IFF
     color: "#ccaa55"
@@ -135,8 +135,8 @@
 
 - type: gameMap
   id: Aramid
-  mapName: 'aramid-075A'
-  mapPath: /Maps/_Mono/POI/derelictdrillsite_split/aramid-075A.yml
+  mapName: 'Aramid-075A'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/aramid-075A.yml
   minPlayers: 0
   stations:
     Aramid:
