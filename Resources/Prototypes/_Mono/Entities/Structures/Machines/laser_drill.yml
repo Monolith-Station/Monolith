@@ -128,7 +128,7 @@
     chance: 0.95
     offset: 0.0
     rarePrototypes:
-    - BlueSpaceOre1
+    - BluespaceOre1
     rareChance: 0.1
 
 - type: entity
