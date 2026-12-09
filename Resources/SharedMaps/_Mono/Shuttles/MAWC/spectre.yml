@@ -43,7 +43,7 @@ entities:
     - type: MetaData
       name: Spectre
     - type: Transform
-      pos: 69.70845,-6.287903
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:

@@ -48,7 +48,7 @@ entities:
     - type: MetaData
       name: Wisp
     - type: Transform
-      pos: -49.041893,-4.9628696
+      pos: 0,0
       parent: invalid
     - type: MapGrid
       chunks:
