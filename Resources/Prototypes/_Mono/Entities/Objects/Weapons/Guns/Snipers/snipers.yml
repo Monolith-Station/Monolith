@@ -89,6 +89,7 @@
   - type: Clothing
     sprite: _Omu/Objects/Weapons/Guns/Snipers/garand.rsi
   - type: Gun
+    damageModifier: 2
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -126,7 +127,7 @@
     sprite: _DV/Objects/Weapons/Guns/Rifles/ceremonial_grand.rsi
   - type: Gun
     fireRate: 2
-    damageModifier: 2.5
+    damageModifier: 2.75
   - type: UseDelayOnCycle
   - type: UseDelayBlockShoot
   - type: UseDelay
