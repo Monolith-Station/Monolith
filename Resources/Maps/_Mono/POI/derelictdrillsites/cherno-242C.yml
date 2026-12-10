@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/09/2026 09:08:02
-  entityCount: 4079
+  time: 12/10/2026 20:00:34
+  entityCount: 4084
 maps: []
 grids:
 - 1
@@ -28,6 +28,7 @@ tilemap:
   22: FloorMaintGridDark
   27: FloorMetalDiamond
   7: FloorMiningDark
+  30: FloorMiningLight
   11: FloorSteel
   19: FloorSteelAlt
   12: FloorSteelMono
@@ -52,30 +53,953 @@ entities:
       name: Cherno
     - type: Transform
       parent: invalid
-      pos: 0,0
     - type: Physics
       fixedRotation: False
       bodyType: Dynamic
       bodyStatus: InAir
+    - type: GridSplitNode
+    - type: ImplicitRoof
+    - type: DetectionRangeMultiplier
+    - type: ExplosionAirtightGrid
     - type: RadiationGridResistance
     - type: NavMap
-    - type: SpreaderGrid
-      spreadQueues:
-        ESTileFire: []
-        MetalFoam: []
-        Puddle: []
-        Smoke: []
-        Kudzu: []
-    - type: Broadphase
+    - type: ThermalSignature
     - type: GridPathfinding
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
+    - type: Broadphase
+    - type: GasTileOverlay
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: DecalGrid
+      chunkCollection:
+        version: 2
+        nodes:
+        - node:
+            id: Bot
+            color: '#FFFFFF1F'
+          decals:
+            603: 11,11
+            604: 11,11
+            605: 11,11
+            606: 11,11
+            607: 11,11
+            608: 11,11
+            609: 11,11
+            610: 11,11
+            611: 11,11
+            612: 11,11
+        - node:
+            id: BrickTileDarkInnerNe
+            color: '#FFFFFFFF'
+          decals:
+            488: 29,57
+        - node:
+            id: BrickTileDarkInnerNw
+            color: '#FFFFFFFF'
+          decals:
+            486: 27,57
+        - node:
+            id: BrickTileDarkInnerSe
+            color: '#FFFFFFFF'
+          decals:
+            465: 27,57
+        - node:
+            id: BrickTileDarkInnerSw
+            color: '#FFFFFFFF'
+          decals:
+            466: 29,57
+        - node:
+            id: BrickTileDarkLineE
+            color: '#FFFFFFFF'
+          decals:
+            467: 27,56
+            469: 27,54
+            472: 27,51
+            473: 27,50
+            474: 29,50
+            476: 29,52
+            477: 29,53
+            478: 29,54
+        - node:
+            id: BrickTileDarkLineS
+            color: '#FFFFFFFF'
+          decals:
+            490: 28,57
+        - node:
+            id: BrickTileDarkLineW
+            color: '#FFFFFFFF'
+          decals:
+            457: 29,50
+            459: 29,52
+            460: 29,53
+            461: 29,54
+            479: 27,54
+            482: 27,51
+            483: 27,50
+        - node:
+            id: BrickTileSteelCornerNe
+            color: '#FFFFFFFF'
+          decals:
+            1002: 20,10
+            1019: 12,20
+            1037: 14,4
+        - node:
+            id: BrickTileSteelCornerNw
+            color: '#FFFFFFFF'
+          decals:
+            1000: 17,10
+            1030: 0,4
+            1032: 12,4
+        - node:
+            id: BrickTileSteelCornerSe
+            color: '#FFFFFFFF'
+          decals:
+            924: -2,-7
+            1008: 20,6
+            1035: 14,2
+        - node:
+            id: BrickTileSteelCornerSw
+            color: '#FFFFFFFF'
+          decals:
+            1015: 8,14
+        - node:
+            id: BrickTileSteelEndE
+            color: '#FFFFFFFF'
+          decals:
+            920: -2,-9
+        - node:
+            id: BrickTileSteelEndN
+            color: '#FFFFFFFF'
+          decals:
+            912: 0,-5
+            918: -6,-5
+        - node:
+            id: BrickTileSteelEndS
+            color: '#FFFFFFFF'
+          decals:
+            913: 0,-7
+            919: -6,-7
+        - node:
+            id: BrickTileSteelEndW
+            color: '#FFFFFFFF'
+          decals:
+            921: -4,-9
+        - node:
+            id: BrickTileSteelInnerSw
+            color: '#FFFFFFFF'
+          decals:
+            1026: 12,20
+        - node:
+            id: BrickTileSteelLineE
+            color: '#DE3A3AFF'
+          decals:
+            496: 29,59
+        - node:
+            id: BrickTileSteelLineE
+            color: '#FFFFFFFF'
+          decals:
+            907: -2,-6
+            908: -2,-5
+            909: -2,-4
+            910: -2,-2
+            911: -2,-1
+            915: 0,-6
+            916: -6,-6
+            931: -4,-5
+            932: -4,-4
+            933: -4,-3
+            1003: 20,9
+            1004: 20,8
+            1010: 20,7
+            1016: 12,16
+            1017: 12,17
+            1018: 12,18
+            1021: 8,15
+            1022: 8,16
+            1036: 14,3
+        - node:
+            id: BrickTileSteelLineN
+            color: '#DE3A3AFF'
+          decals:
+            494: 31,57
+        - node:
+            id: BrickTileSteelLineN
+            color: '#FFFFFFFF'
+          decals:
+            923: -3,-9
+            1001: 18,10
+            1020: 10,14
+            1031: 1,4
+        - node:
+            id: BrickTileSteelLineS
+            color: '#DE3A3AFF'
+          decals:
+            491: 25,55
+            492: 31,55
+        - node:
+            id: BrickTileSteelLineS
+            color: '#FFFFFFFF'
+          decals:
+            922: -3,-9
+            1011: 17,6
+            1013: 19,6
+            1014: 10,14
+            1027: 4,1
+            1028: 3,1
+            1034: 13,2
+            1038: 18,6
+        - node:
+            id: BrickTileSteelLineW
+            color: '#DE3A3AFF'
+          decals:
+            495: 27,59
+        - node:
+            id: BrickTileSteelLineW
+            color: '#FFFFFFFF'
+          decals:
+            903: -4,-3
+            904: -4,-4
+            905: -4,-5
+            914: 0,-6
+            917: -6,-6
+            925: -2,-6
+            926: -2,-5
+            928: -2,-4
+            929: -2,-2
+            930: -2,-1
+            1023: 12,16
+            1024: 12,17
+            1025: 12,18
+            1029: 0,3
+            1033: 12,3
+        - node:
+            id: FloorTextCaution1
+            color: '#FFFF0025'
+          decals:
+            641: 2,8
+        - node:
+            id: FloorTextCaution2
+            color: '#FFFF0025'
+          decals:
+            642: 3,8
+            643: 3,8
+        - node:
+            id: FloorTextCaution3
+            color: '#FFFF0025'
+          decals:
+            644: 4,8
+            645: 4,8
+            646: 4,8
+        - node:
+            id: ShiptestOverlayTrimlineEast
+            color: '#EFB341FF'
+          decals:
+            440: 27,50
+            441: 27,51
+            444: 27,54
+            446: 27,56
+        - node:
+            id: ShiptestOverlayTrimlineSouth
+            color: '#EFB341FF'
+          decals:
+            489: 28,57
+        - node:
+            id: ShiptestOverlayTrimlineSouthEastCorner
+            color: '#EFB341FF'
+          decals:
+            455: 27,57
+        - node:
+            id: ShiptestOverlayTrimlineSouthWestCorner
+            color: '#EFB341FF'
+          decals:
+            456: 29,57
+        - node:
+            id: ShiptestOverlayTrimlineWest
+            color: '#EFB341FF'
+          decals:
+            448: 29,50
+            450: 29,52
+            451: 29,53
+            452: 29,54
+        - node:
+            id: TechCornerE
+            color: '#FFFFFFFF'
+          decals:
+            361: 30,33
+            418: 29,34
+            438: 26,41
+        - node:
+            id: TechCornerS
+            color: '#FFFFFFFF'
+          decals:
+            360: 30,33
+            395: 29,40
+            437: 26,41
+        - node:
+            id: TechE
+            color: '#FFFFFFFF'
+          decals:
+            135: -2,12
+            355: 29,29
+            356: 29,30
+            363: 29,35
+            365: 29,38
+            368: 30,42
+            369: 30,43
+            370: 30,44
+            371: 30,45
+            372: 30,46
+            373: 30,47
+            426: 32,44
+            427: 32,43
+            436: 26,40
+            882: -10,23
+            883: -10,24
+            884: -10,25
+            936: -2,3
+            937: -2,5
+            958: -2,10
+            959: -2,9
+            960: -2,11
+        - node:
+            id: TechFullCornerN
+            color: '#FFFFFFFF'
+          decals:
+            886: -11,25
+        - node:
+            id: TechFullCornerS
+            color: '#FFFFFFFF'
+          decals:
+            939: -2,6
+        - node:
+            id: TechFullCornerW
+            color: '#FFFFFFFF'
+          decals:
+            885: -11,23
+        - node:
+            id: TechN
+            color: '#FFFFFFFF'
+          decals:
+            375: 29,48
+            376: 27,48
+            439: 25,42
+            584: 15,18
+            948: 14,8
+            949: 12,8
+            950: 11,8
+            951: 10,8
+            952: 8,8
+            953: 6,8
+            954: 1,8
+            955: -1,8
+            956: 0,8
+        - node:
+            id: TechNE
+            color: '#FFFFFFFF'
+          decals:
+            221: -2,13
+            374: 30,48
+            425: 32,45
+            435: 26,42
+            878: -10,26
+        - node:
+            id: TechNW
+            color: '#FFFFFFFF'
+          decals:
+            131: -5,12
+            218: -4,13
+            377: 26,48
+            424: 34,45
+            434: 24,42
+            876: -12,25
+            877: -11,26
+            938: -1,5
+        - node:
+            id: TechS
+            color: '#FFFFFFFF'
+          decals:
+            379: 27,44
+            429: 25,39
+            430: 24,39
+            940: 1,6
+            941: 6,6
+            942: 8,6
+            943: 9,6
+            944: 10,6
+            945: 12,6
+            946: 14,6
+            947: 15,6
+        - node:
+            id: TechSE
+            color: '#FFFFFFFF'
+          decals:
+            354: 29,28
+            366: 30,40
+            419: 32,42
+            428: 26,39
+            879: -10,22
+            935: -2,1
+        - node:
+            id: TechSW
+            color: '#FFFFFFFF'
+          decals:
+            378: 26,44
+            420: 34,41
+            880: -11,22
+            881: -12,23
+            934: -4,1
+            957: -1,9
+        - node:
+            id: TechW
+            color: '#FFFFFFFF'
+          decals:
+            380: 26,45
+            382: 26,47
+            421: 34,42
+            422: 34,43
+            423: 34,44
+            431: 24,39
+            432: 24,40
+            433: 24,41
+            875: -12,24
+            961: -5,11
+            962: -5,10
+            963: -5,9
+            964: -5,8
+            965: -5,7
+            966: -5,5
+            967: -5,4
+            968: -5,3
+        - node:
+            id: TrimWarnEast
+            color: '#FDFE89FF'
+          decals:
+            160: -4,13
+        - node:
+            id: TrimWarnEast
+            color: '#FFFF0025'
+          decals:
+            658: 2,9
+            659: 2,9
+        - node:
+            id: TrimWarnEast
+            color: '#FFFF00FF'
+          decals:
+            183: -4,13
+        - node:
+            id: TrimWarnEast
+            color: '#FFFFFFFF'
+          decals:
+            196: -4,13
+            220: -4,13
+            396: 27,44
+            399: 27,47
+            400: 27,48
+            887: -11,24
+            888: -11,25
+            889: -11,23
+            969: -4,10
+            970: -4,9
+            971: -4,8
+            972: -4,7
+            973: -4,6
+            974: -4,4
+            975: -4,3
+            976: -4,2
+        - node:
+            id: TrimWarnNorth
+            color: '#FFFF2E31'
+          decals:
+            834: -8,23
+            835: -7,23
+            836: -7,23
+            849: -8,25
+            850: -8,25
+            851: -8,25
+            852: -8,25
+            853: -7,25
+            854: -7,25
+        - node:
+            id: TrimWarnNorth
+            color: '#FFFFFFFF'
+          decals:
+            394: 30,40
+            992: 15,6
+            993: 14,6
+            994: 12,6
+            995: 10,6
+            996: 9,6
+            997: 8,6
+            998: 6,6
+            999: 1,6
+        - node:
+            id: TrimWarnNorthWest
+            color: '#FFFFFFFF'
+          decals:
+            391: 29,40
+            404: 29,35
+            979: -2,6
+        - node:
+            id: TrimWarnSouth
+            color: '#FFFF2E31'
+          decals:
+            837: -8,23
+            838: -8,23
+            839: -8,23
+            840: -8,23
+            841: -7,23
+            842: -7,23
+            843: -7,23
+            844: -8,25
+            845: -7,25
+            846: -8,25
+            847: -8,25
+            848: -7,25
+        - node:
+            id: TrimWarnSouth
+            color: '#FFFFFFFF'
+          decals:
+            393: 30,42
+            413: 30,34
+            983: 0,8
+            984: -1,8
+            985: 1,8
+            986: 6,8
+            987: 8,8
+            988: 12,8
+            989: 11,8
+            990: 10,8
+            991: 14,8
+        - node:
+            id: TrimWarnSouthWest
+            color: '#FFFFFFFF'
+          decals:
+            412: 29,34
+        - node:
+            id: TrimWarnWest
+            color: '#FDFE89FF'
+          decals:
+            162: -2,12
+        - node:
+            id: TrimWarnWest
+            color: '#FFFF0025'
+          decals:
+            655: 4,9
+            656: 4,9
+            657: 4,9
+        - node:
+            id: TrimWarnWest
+            color: '#FFFF00FF'
+          decals:
+            181: -2,12
+        - node:
+            id: TrimWarnWest
+            color: '#FFFFFFFF'
+          decals:
+            217: -2,12
+            222: -2,13
+            385: 29,43
+            387: 29,45
+            388: 29,46
+            389: 29,47
+            390: 29,48
+            401: 29,38
+            409: 29,30
+            410: 29,28
+            411: 29,29
+            890: -10,23
+            891: -10,24
+            892: -10,25
+            977: -2,3
+            978: -2,5
+            980: -2,9
+            981: -2,10
+            982: -2,11
+        - node:
+            id: TrimlineNorthEastCorner
+            color: '#FFFFFFFF'
+          decals:
+            894: -11,22
+        - node:
+            id: TrimlineNorthWestCorner
+            color: '#FFFFFFFF'
+          decals:
+            895: -10,22
+        - node:
+            id: TrimlineSouth
+            color: '#3EB38896'
+          decals:
+            578: 15,18
+        - node:
+            id: TrimlineSouthEastCorner
+            color: '#FFFFFFFF'
+          decals:
+            893: -11,26
+        - node:
+            id: TrimlineSouthWestCorner
+            color: '#FFFFFFFF'
+          decals:
+            896: -10,26
+        - node:
+            id: WarnCornerGreyscaleNE
+            color: '#FFFF0025'
+          decals:
+            702: 20,20
+        - node:
+            id: WarnCornerGreyscaleNW
+            color: '#FFFF0022'
+          decals:
+            1066: 1,30
+            1067: 1,30
+        - node:
+            id: WarnCornerGreyscaleNW
+            color: '#FFFF0025'
+          decals:
+            701: 18,20
+        - node:
+            id: WarnCornerGreyscaleSE
+            color: '#FFFF0022'
+          decals:
+            1039: 5,26
+            1040: 5,26
+            1041: 5,26
+            1042: 5,26
+            1043: 5,26
+            1044: 5,26
+            1045: 5,26
+        - node:
+            id: WarnCornerGreyscaleSE
+            color: '#FFFF0025'
+          decals:
+            699: 20,18
+            700: 20,18
+        - node:
+            id: WarnCornerGreyscaleSW
+            color: '#FFFF0022'
+          decals:
+            1046: 3,26
+            1047: 3,26
+            1048: 3,26
+            1049: 3,26
+            1050: 3,26
+            1051: 3,26
+            1052: 3,26
+            1053: 3,26
+            1054: 3,26
+            1055: 3,26
+            1056: 3,26
+            1062: 1,28
+            1063: 1,28
+            1064: 1,28
+            1065: 1,28
+        - node:
+            id: WarnCornerGreyscaleSW
+            color: '#FFFF0025'
+          decals:
+            683: 18,18
+            684: 18,18
+            685: 18,18
+            686: 18,18
+            687: 18,18
+            688: 18,18
+        - node:
+            id: WarnCornerSmallGreyscaleNE
+            color: '#FFFF0025'
+          decals:
+            622: 10,10
+            623: 10,10
+            624: 10,10
+            625: 10,10
+            626: 10,10
+            627: 10,10
+            628: 10,10
+            629: 10,10
+            630: 10,10
+            631: 10,10
+            632: 10,10
+            633: 10,10
+            634: 10,10
+        - node:
+            id: WarnCornerSmallGreyscaleSE
+            color: '#FFFF0025'
+          decals:
+            618: 10,12
+            619: 10,12
+            620: 10,12
+            621: 10,12
+        - node:
+            id: WarnCornerSmallNW
+            color: '#FFFFFFFF'
+          decals:
+            666: 2,11
+            902: -2,23
+        - node:
+            id: WarnCornerSmallSE
+            color: '#FFFFFFFF'
+          decals:
+            899: -12,22
+        - node:
+            id: WarnCornerSmallSW
+            color: '#FFFFFFFF'
+          decals:
+            901: -2,25
+        - node:
+            id: WarnFullGreyscale
+            color: '#FFFF0025'
+          decals:
+            705: 19,17
+            706: 19,17
+            707: 19,17
+            708: 19,17
+            709: 19,17
+            710: 19,17
+        - node:
+            id: WarnLineGreyscaleE
+            color: '#FFFF0025'
+          decals:
+            668: 4,8
+            669: 4,8
+            670: 4,8
+            671: 4,8
+            672: 4,8
+            673: 4,8
+            703: 20,19
+        - node:
+            id: WarnLineGreyscaleN
+            color: '#FFFF0025'
+          decals:
+            635: 11,10
+            636: 11,10
+            637: 11,10
+            638: 11,10
+            639: 11,10
+            640: 11,10
+            704: 19,20
+        - node:
+            id: WarnLineGreyscaleS
+            color: '#FFFF0022'
+          decals:
+            1057: 4,26
+            1058: 4,26
+            1059: 4,26
+            1060: 4,26
+            1061: 4,26
+        - node:
+            id: WarnLineGreyscaleS
+            color: '#FFFF0025'
+          decals:
+            689: 19,18
+            690: 19,18
+            691: 19,18
+            692: 19,18
+            693: 19,18
+            694: 19,18
+            695: 19,18
+        - node:
+            id: WarnLineGreyscaleW
+            color: '#FFFF0022'
+          decals:
+            1068: 1,29
+        - node:
+            id: WarnLineGreyscaleW
+            color: '#FFFF0025'
+          decals:
+            617: 12,11
+            674: 2,8
+            696: 18,19
+            697: 18,19
+            698: 18,19
+        - node:
+            id: WarnLineN
+            color: '#FFFFFFFF'
+          decals:
+            897: -11,22
+            898: -10,22
+        - node:
+            id: WarnLineS
+            color: '#FFFFFFFF'
+          decals:
+            667: 2,13
+            900: -2,24
+        - node:
+            id: burnt1
+            color: '#FFFF0025'
+          decals:
+            720: 19,16
+            721: 19,16
+            722: 19,16
+            723: 19,16
+            724: 19,16
+            725: 19,16
+            726: 19,16
+            727: 19,16
+            728: 19,16
+            729: 19,16
+            730: 19,16
+            731: 19,16
+            732: 19,16
+            733: 19,16
+            734: 19,16
+            735: 19,16
+            736: 19,16
+            737: 19,16
+            738: 19,16
+            746: 20,16
+            747: 20,16
+            748: 20,16
+            749: 20,16
+            750: 20,16
+            751: 20,16
+            752: 20,16
+            753: 20,16
+            754: 19,15
+            755: 19,15
+            756: 19,15
+            757: 19,15
+            758: 19,15
+            759: 19,15
+            760: 19,15
+            761: 19,15
+            794: 18,18
+            795: 18,18
+            796: 18,18
+            797: 18,18
+            798: 18,18
+            799: 18,18
+            800: 18,18
+            801: 18,18
+            802: 18,18
+            803: 18,18
+            804: 18,18
+            805: 18,18
+            806: 18,18
+            807: 18,18
+            808: 18,18
+            809: 18,18
+            810: 18,18
+        - node:
+            id: burnt2
+            color: '#FFFF0025'
+          decals:
+            739: 21,17
+            740: 20,17
+            741: 20,17
+            742: 20,17
+            743: 20,17
+            744: 20,17
+            745: 20,16
+        - node:
+            id: burnt3
+            color: '#FFFF0025'
+          decals:
+            714: 18,17
+            715: 18,17
+            716: 18,17
+            717: 18,17
+            718: 18,17
+            719: 18,17
+            762: 20,18
+            763: 20,18
+            764: 20,18
+            765: 20,18
+            766: 20,18
+            811: 20,18
+            812: 20,18
+            813: 20,18
+            814: 20,18
+            815: 20,18
+            816: 20,18
+            817: 20,18
+            818: 20,18
+            819: 20,18
+            820: 19,15
+            821: 19,15
+            822: 19,15
+        - node:
+            id: burnt4
+            color: '#FFFF0025'
+          decals:
+            711: 18,16
+            712: 18,16
+            713: 18,16
+            767: 18,18
+            768: 18,18
+            769: 18,18
+            770: 18,19
+            771: 18,19
+            772: 18,19
+            773: 18,19
+            774: 18,18
+            775: 18,18
+            776: 18,19
+            777: 18,19
+            778: 18,19
+            779: 18,19
+            780: 18,18
+            781: 18,19
+            782: 18,18
+            783: 18,19
+            784: 18,19
+            785: 18,19
+            786: 18,19
+            787: 18,19
+            788: 18,19
+            789: 18,19
+            790: 18,19
+            791: 18,19
+            792: 18,19
+            793: 18,19
+        - node:
+            id: radiation
+            color: '#FFFF0025'
+          decals:
+            654: 3,9
+        - node:
+            id: syndlogo12
+            color: '#FFFFFFFF'
+          decals:
+            874: -12,24
+        - node:
+            id: syndlogo15
+            color: '#FFFFFFFF'
+          decals:
+            873: -12,23
+        - node:
+            id: syndlogo2
+            color: '#FFFFFFFF'
+          decals:
+            870: -12,25
+        - node:
+            id: syndlogo3
+            color: '#FFFFFFFF'
+          decals:
+            866: -11,25
+        - node:
+            id: syndlogo4
+            color: '#FFFFFFFF'
+          decals:
+            869: -10,25
+        - node:
+            id: syndlogo7
+            color: '#FFFFFFFF'
+          decals:
+            867: -11,24
+        - node:
+            id: syndlogo8
+            color: '#FFFFFFFF'
+          decals:
+            868: -10,24
     - type: OccluderTree
     - type: Shuttle
       dampingModifier: 0.25
-    - type: ExplosionAirtightGrid
-    - type: ThermalSignature
+    - type: Fixtures
+      fixtures: {}
+    - type: SpreaderGrid
+      spreadQueues:
+        Kudzu: []
+        ESTileFire: []
+        Smoke: []
+        MetalFoam: []
+        Puddle: []
     - type: GridAtmosphere
       version: 2
       data:
@@ -408,21 +1332,24 @@ entities:
             0: 3
             1: 8
         chunkSize: 4
-    - type: ChunkContainer
-      chunkEntities: []
+    - type: GridSensors
+      datalinkCodes: []
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
     - type: MapGrid
       chunks:
         0,0:
           ind: 0,0
-          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAAQAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAcAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAUAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAMAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAABsAAAAAAAAbAAAAAAAAGwAAAAAAAAcAAAAAAAAHAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGwAAAAAAAAAAAAAAAAAIAAAAAAAAGQAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAaAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAAGgAAAAAAABkAAAAAAAAAAAAAAAAAGwAAAAAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAACAAAAAAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAZAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAAQAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAcAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAUAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAMAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAABsAAAAAAAAbAAAAAAAAGwAAAAAAAAcAAAAAAAAHAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAGwAAAAAAAAAAAAAAAAAIAAAAAAAAGQAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAaAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAAGgAAAAAAABkAAAAAAAAAAAAAAAAAGwAAAAAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZAAAAAAAACAAAAAAAABsAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAZAAAAAAAAAAAAAAAAABsAAAAAAAAbAAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
         -1,0:
           ind: -1,0
-          tiles: AgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAABsAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAAGwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAHAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAcAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: AgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAABsAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAeAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAAGwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAHAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAB4AAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAeAAAAAAAABwAAAAAAAAAAAAAAAAAHAAAAAAAABwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
         -1,-1:
           ind: -1,-1
-          tiles: AgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAAAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAABMAAAAAAQAUAAAAAAEAEwAAAAABAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAABgAAAAAAABMAAAAAAgAGAAAAAAAAFAAAAAAAABQAAAAAAQAUAAAAAAEABgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAYAAAAAAAAUAAAAAAAABgAAAAAAABQAAAAAAQAAAAAAAAAAFAAAAAAAAAYAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAGAAAAAAAAEwAAAAABAAYAAAAAAAAUAAAAAAAAAAAAAAAAABQAAAAAAAAGAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAABQAAAAAAQAAAAAAAAAAFAAAAAABAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAACAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAABQAAAAAAQAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAA==
+          tiles: AgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAAAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAABMAAAAAAQAUAAAAAAEAEwAAAAABAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAABgAAAAAAABMAAAAAAgAGAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAEABgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAYAAAAAAAAUAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAYAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAGAAAAAAAAEwAAAAABAAYAAAAAAAAUAAAAAAAAAAAAAAAAABQAAAAAAAAGAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAABQAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAQAAAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAA==
           version: 7
         0,-1:
           ind: 0,-1
@@ -438,7 +1365,7 @@ entities:
           version: 7
         0,1:
           ind: 0,1
-          tiles: CQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAFgAAAAAAABUAAAAAAgADAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAABUAAAAAAwAWAAAAAAAAAAAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAAMAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAAQAAAAAAAAAAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAAAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAAEgAAAAAAAAkAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAADQAAAAAAAA0AAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAABIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAACAAAAAAAAAgAAAAAAAA0AAAAAAAANAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAAgAAAAAAAAIAAAAAAAANAAAAAAAADQAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAADQAAAAAAAA0AAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAgAAAAAAAACAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAAA==
+          tiles: CQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAFgAAAAAAABUAAAAAAgADAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAABUAAAAAAwAWAAAAAAAAAAAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAAMAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwAAAAAAAAsAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAAQAAAAAAAAAAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAAAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAABsAAAAAAAAbAAAAAAAAGwAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAAEgAAAAAAAAkAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAADQAAAAAAABsAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAABIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAACAAAAAAAAAgAAAAAAAA0AAAAAAAAbAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAAgAAAAAAAAIAAAAAAAASAAAAAAAAAgAAAAAAAAIAAAAAAAANAAAAAAAAGwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAADQAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAADQAAAAAAAA0AAAAAAAAXAAAAAAAAFwAAAAAAABcAAAAAAAAXAAAAAAAAFwAAAAAAAA0AAAAAAAASAAAAAAAAEgAAAAAAAAgAAAAAAAACAAAAAAAAEgAAAAAAABIAAAAAAAASAAAAAAAAEgAAAAAAAA==
           version: 7
         0,2:
           ind: 0,2
@@ -504,698 +1431,6 @@ entities:
           ind: -2,3
           tiles: AgAAAAAAAAIAAAAAAAASAAAAAAAAEgAAAAAAABIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAACAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAgAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAA==
           version: 7
-    - type: ImplicitRoof
-    - type: DecalGrid
-      chunkCollection:
-        version: 2
-        nodes:
-        - node:
-            id: Bot
-            color: '#FFFFFF1F'
-          decals:
-            603: 11,11
-            604: 11,11
-            605: 11,11
-            606: 11,11
-            607: 11,11
-            608: 11,11
-            609: 11,11
-            610: 11,11
-            611: 11,11
-            612: 11,11
-        - node:
-            id: BrickTileDarkInnerNe
-            color: '#FFFFFFFF'
-          decals:
-            488: 29,57
-        - node:
-            id: BrickTileDarkInnerNw
-            color: '#FFFFFFFF'
-          decals:
-            486: 27,57
-        - node:
-            id: BrickTileDarkInnerSe
-            color: '#FFFFFFFF'
-          decals:
-            465: 27,57
-        - node:
-            id: BrickTileDarkInnerSw
-            color: '#FFFFFFFF'
-          decals:
-            466: 29,57
-        - node:
-            id: BrickTileDarkLineE
-            color: '#FFFFFFFF'
-          decals:
-            467: 27,56
-            469: 27,54
-            472: 27,51
-            473: 27,50
-            474: 29,50
-            476: 29,52
-            477: 29,53
-            478: 29,54
-        - node:
-            id: BrickTileDarkLineS
-            color: '#FFFFFFFF'
-          decals:
-            490: 28,57
-        - node:
-            id: BrickTileDarkLineW
-            color: '#FFFFFFFF'
-          decals:
-            457: 29,50
-            459: 29,52
-            460: 29,53
-            461: 29,54
-            479: 27,54
-            482: 27,51
-            483: 27,50
-        - node:
-            id: BrickTileSteelLineE
-            color: '#DE3A3AFF'
-          decals:
-            496: 29,59
-        - node:
-            id: BrickTileSteelLineN
-            color: '#DE3A3AFF'
-          decals:
-            494: 31,57
-        - node:
-            id: BrickTileSteelLineS
-            color: '#DE3A3AFF'
-          decals:
-            491: 25,55
-            492: 31,55
-        - node:
-            id: BrickTileSteelLineW
-            color: '#DE3A3AFF'
-          decals:
-            495: 27,59
-        - node:
-            id: FloorTextCaution1
-            color: '#FFFF0025'
-          decals:
-            641: 2,8
-        - node:
-            id: FloorTextCaution2
-            color: '#FFFF0025'
-          decals:
-            642: 3,8
-            643: 3,8
-        - node:
-            id: FloorTextCaution3
-            color: '#FFFF0025'
-          decals:
-            644: 4,8
-            645: 4,8
-            646: 4,8
-        - node:
-            id: ShiptestOverlayTrimlineEast
-            color: '#EFB341FF'
-          decals:
-            440: 27,50
-            441: 27,51
-            444: 27,54
-            446: 27,56
-        - node:
-            id: ShiptestOverlayTrimlineSouth
-            color: '#EFB341FF'
-          decals:
-            489: 28,57
-        - node:
-            id: ShiptestOverlayTrimlineSouthEastCorner
-            color: '#EFB341FF'
-          decals:
-            455: 27,57
-        - node:
-            id: ShiptestOverlayTrimlineSouthWestCorner
-            color: '#EFB341FF'
-          decals:
-            456: 29,57
-        - node:
-            id: ShiptestOverlayTrimlineWest
-            color: '#EFB341FF'
-          decals:
-            448: 29,50
-            450: 29,52
-            451: 29,53
-            452: 29,54
-        - node:
-            id: TechCornerE
-            color: '#FFFFFFFF'
-          decals:
-            361: 30,33
-            418: 29,34
-            438: 26,41
-        - node:
-            id: TechCornerS
-            color: '#FFFFFFFF'
-          decals:
-            360: 30,33
-            395: 29,40
-            437: 26,41
-        - node:
-            id: TechE
-            color: '#FFFFFFFF'
-          decals:
-            135: -2,12
-            355: 29,29
-            356: 29,30
-            363: 29,35
-            365: 29,38
-            368: 30,42
-            369: 30,43
-            370: 30,44
-            371: 30,45
-            372: 30,46
-            373: 30,47
-            426: 32,44
-            427: 32,43
-            436: 26,40
-            882: -10,23
-            883: -10,24
-            884: -10,25
-        - node:
-            id: TechFullCornerN
-            color: '#FFFFFFFF'
-          decals:
-            886: -11,25
-        - node:
-            id: TechFullCornerW
-            color: '#FFFFFFFF'
-          decals:
-            885: -11,23
-        - node:
-            id: TechN
-            color: '#FFFFFFFF'
-          decals:
-            375: 29,48
-            376: 27,48
-            439: 25,42
-            584: 15,18
-        - node:
-            id: TechNE
-            color: '#FFFFFFFF'
-          decals:
-            221: -2,13
-            374: 30,48
-            425: 32,45
-            435: 26,42
-            878: -10,26
-        - node:
-            id: TechNW
-            color: '#FFFFFFFF'
-          decals:
-            131: -5,12
-            218: -4,13
-            377: 26,48
-            424: 34,45
-            434: 24,42
-            876: -12,25
-            877: -11,26
-        - node:
-            id: TechS
-            color: '#FFFFFFFF'
-          decals:
-            379: 27,44
-            429: 25,39
-            430: 24,39
-        - node:
-            id: TechSE
-            color: '#FFFFFFFF'
-          decals:
-            354: 29,28
-            366: 30,40
-            419: 32,42
-            428: 26,39
-            879: -10,22
-        - node:
-            id: TechSW
-            color: '#FFFFFFFF'
-          decals:
-            378: 26,44
-            420: 34,41
-            880: -11,22
-            881: -12,23
-        - node:
-            id: TechW
-            color: '#FFFFFFFF'
-          decals:
-            380: 26,45
-            382: 26,47
-            421: 34,42
-            422: 34,43
-            423: 34,44
-            431: 24,39
-            432: 24,40
-            433: 24,41
-            875: -12,24
-        - node:
-            id: TrimWarnEast
-            color: '#FDFE89FF'
-          decals:
-            160: -4,13
-        - node:
-            id: TrimWarnEast
-            color: '#FFFF0025'
-          decals:
-            658: 2,9
-            659: 2,9
-        - node:
-            id: TrimWarnEast
-            color: '#FFFF00FF'
-          decals:
-            183: -4,13
-        - node:
-            id: TrimWarnEast
-            color: '#FFFFFFFF'
-          decals:
-            196: -4,13
-            220: -4,13
-            396: 27,44
-            399: 27,47
-            400: 27,48
-            887: -11,24
-            888: -11,25
-            889: -11,23
-        - node:
-            id: TrimWarnNorth
-            color: '#FFFF2E31'
-          decals:
-            834: -8,23
-            835: -7,23
-            836: -7,23
-            849: -8,25
-            850: -8,25
-            851: -8,25
-            852: -8,25
-            853: -7,25
-            854: -7,25
-        - node:
-            id: TrimWarnNorth
-            color: '#FFFFFFFF'
-          decals:
-            394: 30,40
-        - node:
-            id: TrimWarnNorthWest
-            color: '#FFFFFFFF'
-          decals:
-            391: 29,40
-            404: 29,35
-        - node:
-            id: TrimWarnSouth
-            color: '#FFFF2E31'
-          decals:
-            837: -8,23
-            838: -8,23
-            839: -8,23
-            840: -8,23
-            841: -7,23
-            842: -7,23
-            843: -7,23
-            844: -8,25
-            845: -7,25
-            846: -8,25
-            847: -8,25
-            848: -7,25
-        - node:
-            id: TrimWarnSouth
-            color: '#FFFFFFFF'
-          decals:
-            393: 30,42
-            413: 30,34
-        - node:
-            id: TrimWarnSouthWest
-            color: '#FFFFFFFF'
-          decals:
-            412: 29,34
-        - node:
-            id: TrimWarnWest
-            color: '#FDFE89FF'
-          decals:
-            162: -2,12
-        - node:
-            id: TrimWarnWest
-            color: '#FFFF0025'
-          decals:
-            655: 4,9
-            656: 4,9
-            657: 4,9
-        - node:
-            id: TrimWarnWest
-            color: '#FFFF00FF'
-          decals:
-            181: -2,12
-        - node:
-            id: TrimWarnWest
-            color: '#FFFFFFFF'
-          decals:
-            217: -2,12
-            222: -2,13
-            385: 29,43
-            387: 29,45
-            388: 29,46
-            389: 29,47
-            390: 29,48
-            401: 29,38
-            409: 29,30
-            410: 29,28
-            411: 29,29
-            890: -10,23
-            891: -10,24
-            892: -10,25
-        - node:
-            id: TrimlineNorthEastCorner
-            color: '#FFFFFFFF'
-          decals:
-            894: -11,22
-        - node:
-            id: TrimlineNorthWestCorner
-            color: '#FFFFFFFF'
-          decals:
-            895: -10,22
-        - node:
-            id: TrimlineSouth
-            color: '#3EB38896'
-          decals:
-            578: 15,18
-        - node:
-            id: TrimlineSouthEastCorner
-            color: '#FFFFFFFF'
-          decals:
-            893: -11,26
-        - node:
-            id: TrimlineSouthWestCorner
-            color: '#FFFFFFFF'
-          decals:
-            896: -10,26
-        - node:
-            id: WarnCornerGreyscaleNE
-            color: '#FFFF0025'
-          decals:
-            702: 20,20
-        - node:
-            id: WarnCornerGreyscaleNW
-            color: '#FFFF0025'
-          decals:
-            701: 18,20
-        - node:
-            id: WarnCornerGreyscaleSE
-            color: '#FFFF0025'
-          decals:
-            699: 20,18
-            700: 20,18
-        - node:
-            id: WarnCornerGreyscaleSW
-            color: '#FFFF0025'
-          decals:
-            683: 18,18
-            684: 18,18
-            685: 18,18
-            686: 18,18
-            687: 18,18
-            688: 18,18
-        - node:
-            id: WarnCornerSmallGreyscaleNE
-            color: '#FFFF0025'
-          decals:
-            622: 10,10
-            623: 10,10
-            624: 10,10
-            625: 10,10
-            626: 10,10
-            627: 10,10
-            628: 10,10
-            629: 10,10
-            630: 10,10
-            631: 10,10
-            632: 10,10
-            633: 10,10
-            634: 10,10
-        - node:
-            id: WarnCornerSmallGreyscaleSE
-            color: '#FFFF0025'
-          decals:
-            618: 10,12
-            619: 10,12
-            620: 10,12
-            621: 10,12
-        - node:
-            id: WarnCornerSmallNW
-            color: '#FFFFFFFF'
-          decals:
-            666: 2,11
-            902: -2,23
-        - node:
-            id: WarnCornerSmallSE
-            color: '#FFFFFFFF'
-          decals:
-            899: -12,22
-        - node:
-            id: WarnCornerSmallSW
-            color: '#FFFFFFFF'
-          decals:
-            901: -2,25
-        - node:
-            id: WarnFullGreyscale
-            color: '#FFFF0025'
-          decals:
-            705: 19,17
-            706: 19,17
-            707: 19,17
-            708: 19,17
-            709: 19,17
-            710: 19,17
-        - node:
-            id: WarnLineGreyscaleE
-            color: '#FFFF0025'
-          decals:
-            668: 4,8
-            669: 4,8
-            670: 4,8
-            671: 4,8
-            672: 4,8
-            673: 4,8
-            703: 20,19
-        - node:
-            id: WarnLineGreyscaleN
-            color: '#FFFF0025'
-          decals:
-            635: 11,10
-            636: 11,10
-            637: 11,10
-            638: 11,10
-            639: 11,10
-            640: 11,10
-            704: 19,20
-        - node:
-            id: WarnLineGreyscaleS
-            color: '#FFFF0025'
-          decals:
-            689: 19,18
-            690: 19,18
-            691: 19,18
-            692: 19,18
-            693: 19,18
-            694: 19,18
-            695: 19,18
-        - node:
-            id: WarnLineGreyscaleW
-            color: '#FFFF0025'
-          decals:
-            617: 12,11
-            674: 2,8
-            696: 18,19
-            697: 18,19
-            698: 18,19
-        - node:
-            id: WarnLineN
-            color: '#FFFFFFFF'
-          decals:
-            897: -11,22
-            898: -10,22
-        - node:
-            id: WarnLineS
-            color: '#FFFFFFFF'
-          decals:
-            667: 2,13
-            900: -2,24
-        - node:
-            id: burnt1
-            color: '#FFFF0025'
-          decals:
-            720: 19,16
-            721: 19,16
-            722: 19,16
-            723: 19,16
-            724: 19,16
-            725: 19,16
-            726: 19,16
-            727: 19,16
-            728: 19,16
-            729: 19,16
-            730: 19,16
-            731: 19,16
-            732: 19,16
-            733: 19,16
-            734: 19,16
-            735: 19,16
-            736: 19,16
-            737: 19,16
-            738: 19,16
-            746: 20,16
-            747: 20,16
-            748: 20,16
-            749: 20,16
-            750: 20,16
-            751: 20,16
-            752: 20,16
-            753: 20,16
-            754: 19,15
-            755: 19,15
-            756: 19,15
-            757: 19,15
-            758: 19,15
-            759: 19,15
-            760: 19,15
-            761: 19,15
-            794: 18,18
-            795: 18,18
-            796: 18,18
-            797: 18,18
-            798: 18,18
-            799: 18,18
-            800: 18,18
-            801: 18,18
-            802: 18,18
-            803: 18,18
-            804: 18,18
-            805: 18,18
-            806: 18,18
-            807: 18,18
-            808: 18,18
-            809: 18,18
-            810: 18,18
-        - node:
-            id: burnt2
-            color: '#FFFF0025'
-          decals:
-            739: 21,17
-            740: 20,17
-            741: 20,17
-            742: 20,17
-            743: 20,17
-            744: 20,17
-            745: 20,16
-        - node:
-            id: burnt3
-            color: '#FFFF0025'
-          decals:
-            714: 18,17
-            715: 18,17
-            716: 18,17
-            717: 18,17
-            718: 18,17
-            719: 18,17
-            762: 20,18
-            763: 20,18
-            764: 20,18
-            765: 20,18
-            766: 20,18
-            811: 20,18
-            812: 20,18
-            813: 20,18
-            814: 20,18
-            815: 20,18
-            816: 20,18
-            817: 20,18
-            818: 20,18
-            819: 20,18
-            820: 19,15
-            821: 19,15
-            822: 19,15
-        - node:
-            id: burnt4
-            color: '#FFFF0025'
-          decals:
-            711: 18,16
-            712: 18,16
-            713: 18,16
-            767: 18,18
-            768: 18,18
-            769: 18,18
-            770: 18,19
-            771: 18,19
-            772: 18,19
-            773: 18,19
-            774: 18,18
-            775: 18,18
-            776: 18,19
-            777: 18,19
-            778: 18,19
-            779: 18,19
-            780: 18,18
-            781: 18,19
-            782: 18,18
-            783: 18,19
-            784: 18,19
-            785: 18,19
-            786: 18,19
-            787: 18,19
-            788: 18,19
-            789: 18,19
-            790: 18,19
-            791: 18,19
-            792: 18,19
-            793: 18,19
-        - node:
-            id: radiation
-            color: '#FFFF0025'
-          decals:
-            654: 3,9
-        - node:
-            id: syndlogo12
-            color: '#FFFFFFFF'
-          decals:
-            874: -12,24
-        - node:
-            id: syndlogo15
-            color: '#FFFFFFFF'
-          decals:
-            873: -12,23
-        - node:
-            id: syndlogo2
-            color: '#FFFFFFFF'
-          decals:
-            870: -12,25
-        - node:
-            id: syndlogo3
-            color: '#FFFFFFFF'
-          decals:
-            866: -11,25
-        - node:
-            id: syndlogo4
-            color: '#FFFFFFFF'
-          decals:
-            869: -10,25
-        - node:
-            id: syndlogo7
-            color: '#FFFFFFFF'
-          decals:
-            867: -11,24
-        - node:
-            id: syndlogo8
-            color: '#FFFFFFFF'
-          decals:
-            868: -10,24
-    - type: GasTileOverlay
-    - type: Fixtures
-      fixtures: {}
-    - type: GridSensors
-      datalinkCodes: []
-    - type: DetectionRangeMultiplier
-    - type: GridSplitNode
 - proto: ActionToggleLight
   entities:
   - uid: 3
@@ -1849,6 +2084,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,13.5
+- proto: AmeControllerUnanchoredFlatpack
+  entities:
+  - uid: 2718
+    components:
+    - type: Transform
+      parent: 1
+      pos: 20.534815,8.909314
 - proto: AmePartFlatpack
   entities:
   - uid: 88
@@ -8312,6 +8554,26 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,-5.5
+  - uid: 2745
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-4.5
+  - uid: 2746
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-8.5
+  - uid: 2799
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,3.5
+  - uid: 3732
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,16.5
 - proto: DiamondOre1
   entities:
   - uid: 1353
@@ -8701,7 +8963,7 @@ entities:
       pos: 6.5,7.5
     - type: Door
       state: Closing
-      secondsUntilStateChange: -22986.508
+      secondsUntilStateChange: -23972.504
     - type: DeviceNetwork
       deviceLists:
       - 5
@@ -8786,25 +9048,25 @@ entities:
       pos: -10.293573,27.503553
 - proto: GasMixerFlipped
   entities:
-  - uid: 1404
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 17.5,9.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
-    - type: GasMixer
-      inletTwoConcentration: 0.79
-      inletOneConcentration: 0.21
   - uid: 1405
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 33.5,44.5
+    - type: GasMixer
+      inletTwoConcentration: 0.79
+      inletOneConcentration: 0.21
     - type: AtmosPipeColor
       color: '#0055CCFF'
+- proto: GasMixerOnFlipped
+  entities:
+  - uid: 260
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 17.5,9.5
     - type: GasMixer
       inletTwoConcentration: 0.79
       inletOneConcentration: 0.21
@@ -8816,10 +9078,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -5.5,-1.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
   - uid: 1407
     components:
     - type: Transform
@@ -11596,10 +11858,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.5,13.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 15
@@ -11609,10 +11871,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 34.5,42.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 7
@@ -11622,10 +11884,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 29.5,46.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 11
@@ -11634,10 +11896,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,57.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 8
@@ -11647,10 +11909,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 25.5,55.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 8
@@ -11660,10 +11922,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 27.5,59.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 8
@@ -11673,10 +11935,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -5.5,-6.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 10
@@ -11685,10 +11947,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,-4.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 10
@@ -11698,10 +11960,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,-8.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 10
@@ -11711,10 +11973,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,3.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 17
@@ -11724,10 +11986,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 10.5,6.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 5
@@ -11736,10 +11998,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,11.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 14
@@ -11749,10 +12011,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -3.5,8.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 6
@@ -11763,20 +12025,20 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -3.5,15.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
   - uid: 1739
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 18.5,6.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 4
@@ -11786,10 +12048,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 10.5,2.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 16
@@ -11799,10 +12061,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 31.5,35.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 9
@@ -11812,10 +12074,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 29.5,26.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 9
@@ -11825,10 +12087,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 29.5,34.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 9
@@ -11838,10 +12100,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 24.5,42.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#99000FFF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 12
@@ -11850,10 +12112,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 24.5,13.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
     - type: DeviceNetwork
       deviceLists:
       - 15
@@ -11863,10 +12125,10 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -9.5,23.5
-    - type: AtmosPipeLayers
-      pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: AtmosPipeLayers
+      pipeLayer: Secondary
 - proto: GeigerCounter
   entities:
   - uid: 1155
@@ -11878,12 +12140,12 @@ entities:
     - type: Physics
       linearDamping: 0
       angularDamping: 0
-    - type: RadiationReceiver
+    - type: Conveyed
     - type: CollisionWake
       enabled: False
     - type: Geiger
       isEnabled: True
-    - type: Conveyed
+    - type: RadiationReceiver
 - proto: GeneratorRTG
   entities:
   - uid: 1746
@@ -11933,12 +12195,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,1.5
-  - uid: 260
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 0.5,30.5
   - uid: 280
     components:
     - type: Transform
@@ -12003,12 +12259,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -14.5,24.5
-  - uid: 384
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 0.5,29.5
   - uid: 385
     components:
     - type: Transform
@@ -12177,6 +12427,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,47.5
+  - uid: 1861
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,28.5
   - uid: 2191
     components:
     - type: Transform
@@ -12192,6 +12447,35 @@ entities:
     - type: Transform
       parent: 1
       pos: -0.5,13.5
+  - uid: 2474
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 2.5,29.5
+  - uid: 2482
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -2.5,29.5
+  - uid: 2483
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,27.5
+  - uid: 2724
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -2.5,28.5
+  - uid: 3832
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 3.5,29.5
 - proto: HeadSkeleton
   entities:
   - uid: 237
@@ -12225,7 +12509,7 @@ entities:
       canCollide: False
     - type: Door
       state: Opening
-      secondsUntilStateChange: -42848.723
+      secondsUntilStateChange: -43834.72
     - type: Airtight
       airBlocked: False
   - uid: 2818
@@ -12368,26 +12652,6 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-- proto: LiquidNitrogenCanister
-  entities:
-  - uid: 1355
-    components:
-    - type: Transform
-      parent: 1
-      pos: 18.5,10.5
-      anchored: True
-    - type: Physics
-      bodyType: Static
-- proto: LiquidOxygenCanister
-  entities:
-  - uid: 1301
-    components:
-    - type: Transform
-      parent: 1
-      pos: 17.5,10.5
-      anchored: True
-    - type: Physics
-      bodyType: Static
 - proto: LockerJanitorFilled
   entities:
   - uid: 1812
@@ -12395,13 +12659,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,37.5
-- proto: LockerMaterialsBasic10Filled
-  entities:
-  - uid: 1813
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,13.5
 - proto: LockerWallColorL2RadiationFilled
   entities:
   - uid: 156
@@ -13041,9 +13298,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.4666443,1.8126526
+    - type: Conveyed
     - type: CollisionWake
       enabled: False
-    - type: Conveyed
 - proto: NFEnergyPickaxe
   entities:
   - uid: 1837
@@ -13166,11 +13423,6 @@ entities:
       pos: -29.5,40.5
 - proto: NFWallSandstoneDiamond
   entities:
-  - uid: 1861
-    components:
-    - type: Transform
-      parent: 1
-      pos: 8.5,28.5
   - uid: 1862
     components:
     - type: Transform
@@ -13232,11 +13484,6 @@ entities:
       pos: -11.5,42.5
 - proto: NFWallSandstoneQuartz
   entities:
-  - uid: 1873
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,33.5
   - uid: 1874
     components:
     - type: Transform
@@ -13264,6 +13511,14 @@ entities:
       pos: 11.5,39.5
 - proto: NitrogenCanister
   entities:
+  - uid: 384
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,10.5
+      anchored: True
+    - type: Physics
+      bodyType: Static
   - uid: 1880
     components:
     - type: Transform
@@ -13303,6 +13558,14 @@ entities:
       pos: 5.5,1.5
 - proto: OxygenCanister
   entities:
+  - uid: 369
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,10.5
+      anchored: True
+    - type: Physics
+      bodyType: Static
   - uid: 1887
     components:
     - type: Transform
@@ -13353,6 +13616,31 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5,5.5
+- proto: PlastitaniumWindowIndestructible
+  entities:
+  - uid: 511
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 2.5,29.5
+  - uid: 2475
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 3.5,29.5
+  - uid: 2478
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,27.5
+  - uid: 2484
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 4.5,28.5
 - proto: PlastitaniumWindowOutpost
   entities:
   - uid: 310
@@ -13669,6 +13957,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 29.5,22.5
+- proto: PoweredStrobePinkEnabled
+  entities:
+  - uid: 3936
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,29.5
 - proto: PoweredWarmSmallLight
   entities:
   - uid: 153
@@ -13681,18 +13976,18 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,19.5
+  - uid: 300
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -1.5,29.5
   - uid: 347
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -7.5,23.5
-  - uid: 369
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -0.5,30.5
   - uid: 1828
     components:
     - type: Transform
@@ -13868,6 +14163,12 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -7.5,23.5
+  - uid: 298
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,29.5
   - uid: 305
     components:
     - type: Transform
@@ -13880,6 +14181,12 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 3.5,1.5
+  - uid: 1404
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,30.5
   - uid: 1977
     components:
     - type: Transform
@@ -13932,6 +14239,17 @@ entities:
     - type: Transform
       parent: 1
       pos: 21.5,13.5
+  - uid: 2480
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,28.5
+  - uid: 3927
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,26.5
 - proto: RailingCorner
   entities:
   - uid: 1987
@@ -13939,6 +14257,17 @@ entities:
     - type: Transform
       parent: 1
       pos: 25.5,13.5
+  - uid: 3922
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,26.5
+  - uid: 3923
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,26.5
 - proto: RailingCornerSmall
   entities:
   - uid: 1792
@@ -14418,6 +14747,9 @@ entities:
       damageOverloadTimePunishment: 5
       damageLimit: 25000000
       baseDraw: 0
+    missingComponents:
+    - Destructible
+    - Damageable
 - proto: ShuttersNormal
   entities:
   - uid: 521
@@ -14868,13 +15200,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 18.5,13.5
-- proto: SpawnMobOreCrab
-  entities:
-  - uid: 511
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,2.5
 - proto: StairStageDark
   entities:
   - uid: 2076
@@ -17223,11 +17548,21 @@ entities:
       pos: 22.5,21.5
 - proto: WallPlastitaniumIndestructible
   entities:
-  - uid: 2465
+  - uid: 1813
     components:
     - type: Transform
       parent: 1
       pos: 6.5,27.5
+  - uid: 1873
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,28.5
+  - uid: 2465
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,27.5
   - uid: 2466
     components:
     - type: Transform
@@ -17257,7 +17592,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 3.5,28.5
+      pos: 2.5,31.5
   - uid: 2472
     components:
     - type: Transform
@@ -17268,16 +17603,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,31.5
-  - uid: 2474
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,27.5
-  - uid: 2475
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.5,27.5
   - uid: 2476
     components:
     - type: Transform
@@ -17287,42 +17612,17 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 3.5,27.5
-  - uid: 2478
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.5,28.5
+      pos: 5.5,29.5
   - uid: 2479
     components:
     - type: Transform
       parent: 1
       pos: 5.5,30.5
-  - uid: 2480
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,31.5
   - uid: 2481
     components:
     - type: Transform
       parent: 1
       pos: 3.5,30.5
-  - uid: 2482
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,29.5
-  - uid: 2483
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,29.5
-  - uid: 2484
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,28.5
   - uid: 2485
     components:
     - type: Transform
@@ -17337,12 +17637,52 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 3.5,29.5
+      pos: 1.5,27.5
   - uid: 2488
     components:
     - type: Transform
       parent: 1
       pos: 4.5,30.5
+  - uid: 2698
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,31.5
+  - uid: 2707
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,32.5
+  - uid: 2719
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,29.5
+  - uid: 2720
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,28.5
+  - uid: 2729
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,30.5
+  - uid: 2744
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,32.5
+  - uid: 3904
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,27.5
+  - uid: 3906
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,28.5
 - proto: WallPlastitaniumOutpost
   entities:
   - uid: 247
@@ -17658,16 +17998,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -0.5,27.5
-  - uid: 298
-    components:
-    - type: Transform
-      parent: 1
-      pos: 0.5,28.5
-  - uid: 300
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,28.5
   - uid: 341
     components:
     - type: Transform
@@ -17683,6 +18013,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,21.5
+  - uid: 1301
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,28.5
+  - uid: 1355
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,33.5
   - uid: 2489
     components:
     - type: Transform
@@ -18518,11 +18858,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,35.5
-  - uid: 2698
-    components:
-    - type: Transform
-      parent: 1
-      pos: 3.5,26.5
   - uid: 2699
     components:
     - type: Transform
@@ -18563,11 +18898,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.5,33.5
-  - uid: 2707
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.5,26.5
   - uid: 2708
     components:
     - type: Transform
@@ -18613,26 +18943,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,26.5
-  - uid: 2718
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,27.5
-  - uid: 2719
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,30.5
-  - uid: 2720
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,31.5
   - uid: 2721
     components:
     - type: Transform
       parent: 1
-      pos: 1.5,32.5
+      pos: 7.5,27.5
   - uid: 2722
     components:
     - type: Transform
@@ -18643,11 +18958,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,35.5
-  - uid: 2724
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,28.5
   - uid: 2725
     components:
     - type: Transform
@@ -18668,11 +18978,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5,32.5
-  - uid: 2729
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,26.5
   - uid: 2730
     components:
     - type: Transform
@@ -18743,21 +19048,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,31.5
-  - uid: 2744
-    components:
-    - type: Transform
-      parent: 1
-      pos: 7.5,29.5
-  - uid: 2745
-    components:
-    - type: Transform
-      parent: 1
-      pos: 7.5,28.5
-  - uid: 2746
-    components:
-    - type: Transform
-      parent: 1
-      pos: 7.5,27.5
   - uid: 2747
     components:
     - type: Transform
@@ -18998,11 +19288,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.5,7.5
-  - uid: 2799
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,29.5
   - uid: 2801
     components:
     - type: Transform
@@ -23323,11 +23608,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.5,15.5
-  - uid: 3732
-    components:
-    - type: Transform
-      parent: 1
-      pos: 7.5,30.5
   - uid: 3733
     components:
     - type: Transform
@@ -23775,11 +24055,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,32.5
-  - uid: 3832
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,32.5
   - uid: 3833
     components:
     - type: Transform
@@ -24128,11 +24403,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,31.5
-  - uid: 3906
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,29.5
   - uid: 3907
     components:
     - type: Transform
@@ -25171,7 +25441,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.99612,10.882572
+    - type: Conveyed
     - type: CollisionWake
       enabled: False
-    - type: Conveyed
 ...
