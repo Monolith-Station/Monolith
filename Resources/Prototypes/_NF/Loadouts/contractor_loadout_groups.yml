@@ -446,6 +446,7 @@
   - ContractorClothingBeltPilotFilled
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge # Mono
   - ContractorClothingBeltChaplainSash
   - ContractorClothingBeltChaplainSashFilled
   - ContractorBooksBag
@@ -458,7 +459,6 @@
   - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
   - ContractorClothingBeltChampion
-  - ContractorClothingBeltHolsterLarge # Mono
 
 - type: loadoutGroup
   id: ContractorShoes
