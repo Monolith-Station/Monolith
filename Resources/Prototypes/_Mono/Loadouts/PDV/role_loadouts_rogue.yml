@@ -13,9 +13,11 @@
   - ContractorBoxSurvival
   - RakhshanPDA
   - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueSidearm
@@ -40,8 +42,10 @@
   - AsvaranPDA
   - NFSpeciesSpecific
   - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
@@ -66,8 +70,10 @@
   - GrandVizierPDA
   - NFSpeciesSpecific
   - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateCaptainTrinkets
   - PDVBelt
+  - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
@@ -91,8 +97,10 @@
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
   - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueMag
@@ -114,9 +122,11 @@
   - ContractorBoxSurvival
   - PDVDenasvarPDA
   - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
@@ -153,7 +163,7 @@
   - MercenaryGlasses
   - MercenaryBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
