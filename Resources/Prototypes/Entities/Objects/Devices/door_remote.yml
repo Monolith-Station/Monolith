@@ -30,7 +30,6 @@
   - type: Access
     groups: # Mono: Command -> CST accesses
     - Caelestinus
-    - CaelestinusCommand
 
 - type: entity
   parent: DoorRemoteDefault
