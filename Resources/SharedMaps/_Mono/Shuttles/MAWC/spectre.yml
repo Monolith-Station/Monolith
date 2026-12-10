@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/10/2026 14:16:42
-  entityCount: 1030
+  time: 12/10/2026 22:00:01
+  entityCount: 1033
 maps: []
 grids:
 - 1
@@ -82,10 +82,10 @@ entities:
     - type: SpreaderGrid
       spreadQueues:
         Puddle: []
-        ESTileFire: []
         MetalFoam: []
-        Smoke: []
         Kudzu: []
+        ESTileFire: []
+        Smoke: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -2654,7 +2654,7 @@ entities:
       startingCharge: 0
 - proto: ComputerRadar
   entities:
-  - uid: 396
+  - uid: 395
     components:
     - type: Transform
       parent: 1
@@ -2665,7 +2665,7 @@ entities:
       startingCharge: 0
 - proto: ComputerShuttle
   entities:
-  - uid: 395
+  - uid: 396
     components:
     - type: Transform
       parent: 1
@@ -5215,6 +5215,26 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,12.5
+- proto: SuitStorageWallmountMAWCZero
+  entities:
+  - uid: 1031
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -1.5,1.5
+  - uid: 1032
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,1.5
+  - uid: 1033
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -2.5,10.5
 - proto: TableReinforced
   entities:
   - uid: 761

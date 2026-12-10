@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/10/2026 14:17:12
-  entityCount: 372
+  time: 12/10/2026 22:00:19
+  entityCount: 373
 maps: []
 grids:
 - 1
@@ -80,10 +80,10 @@ entities:
     - type: SpreaderGrid
       spreadQueues:
         Puddle: []
-        ESTileFire: []
         MetalFoam: []
-        Smoke: []
         Kudzu: []
+        ESTileFire: []
+        Smoke: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -2335,6 +2335,13 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,0.5
+- proto: SuitStorageWallmountMAWCZero
+  entities:
+  - uid: 373
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
 - proto: Thruster
   entities:
   - uid: 298

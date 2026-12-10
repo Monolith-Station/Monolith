@@ -344,3 +344,24 @@
 - type: entity
   parent: [ SuitStorageWallmount, SuitStorageViperJackal ]
   id: SuitStorageWallmountViperJackal
+
+#MAWC
+- type: entity
+  parent: [ SuitStorageWallmount, SuitStorageMAWCZero ]
+  id: SuitStorageWallmountMAWCZero
+
+- type: entity
+  parent: [ SuitStorageWallmount, SuitStorageMAWCTermite ]
+  id: SuitStorageWallmountMAWCTermite
+
+- type: entity
+  parent: [ SuitStorageWallmount, SuitStorageMAWCCarpenter ]
+  id: SuitStorageWallmountMAWCCarpenter
+
+- type: entity
+  parent: [ SuitStorageWallmount, SuitStorageMAWCWeaver ]
+  id: SuitStorageWallmountMAWCWeaver
+
+- type: entity
+  parent: [ SuitStorageWallmount, SuitStorageMAWCWidowmaker ]
+  id: SuitStorageWallmountMAWCWidowmaker

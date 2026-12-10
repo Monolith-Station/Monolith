@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/10/2026 14:18:48
-  entityCount: 1784
+  time: 12/10/2026 22:00:36
+  entityCount: 1788
 maps: []
 grids:
 - 1
@@ -106,10 +106,10 @@ entities:
     - type: SpreaderGrid
       spreadQueues:
         Puddle: []
-        ESTileFire: []
         MetalFoam: []
-        Smoke: []
         Kudzu: []
+        ESTileFire: []
+        Smoke: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -4496,18 +4496,6 @@ entities:
         13:
         - - device-button-3
           - DoorBolt
-    - type: ApcPowerReceiver
-      powerLoad: 5
-    - type: Battery
-      startingCharge: 0
-- proto: ComputerWallmountRadar
-  entities:
-  - uid: 694
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 2.5,-8.5
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery
@@ -8921,6 +8909,38 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,17.5
+- proto: SuitStorageWallmountMAWCZero
+  entities:
+  - uid: 694
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -6.5,12.5
+  - uid: 1785
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-8.5
+  - uid: 1786
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 7.5,12.5
+  - uid: 1787
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -6.5,6.5
+  - uid: 1788
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 7.5,6.5
 - proto: TableCounterWood
   entities:
   - uid: 1335

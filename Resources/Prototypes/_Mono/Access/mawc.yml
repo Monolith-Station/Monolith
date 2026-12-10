@@ -20,4 +20,9 @@
 
 - type: accessGroup
   id: MAWC
-  tags: [MAWC]
+  tags:
+  - MAWC
+  - MAWCInitiate
+  - MAWCCarpenter
+  - MAWCAcolyte
+  - MAWCSeraph
