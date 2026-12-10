@@ -69,7 +69,7 @@
   - type: StaticPrice
     price: 200
   - type: MachinePart
-    part: Capacitor
+    part: MatterBin
     rating: 2
 
 - type: entity
@@ -113,7 +113,7 @@
   - type: StaticPrice
     price: 600
   - type: MachinePart
-    part: Capacitor
+    part: MatterBin
     rating: 4
 
 - type: entity
@@ -173,7 +173,7 @@
   - type: StaticPrice
     price: 2000
   - type: MachinePart
-    part: Capacitor
+    part: MatterBin
     rating: 5
 
 # end matter bins
