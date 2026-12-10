@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/10/2026 14:20:02
-  entityCount: 1793
+  time: 12/10/2026 22:01:24
+  entityCount: 1803
 maps: []
 grids:
 - 1
@@ -109,10 +109,10 @@ entities:
     - type: SpreaderGrid
       spreadQueues:
         Puddle: []
-        ESTileFire: []
         MetalFoam: []
-        Smoke: []
         Kudzu: []
+        ESTileFire: []
+        Smoke: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -4384,12 +4384,41 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -0.5,15.5
-  - uid: 671
+  - uid: 1798
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
-      pos: 2.5,-8.5
+      pos: -3.5,-0.5
+  - uid: 1799
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,-0.5
+  - uid: 1800
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -3.5,10.5
+  - uid: 1801
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 4.5,10.5
+  - uid: 1802
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -6.5,6.5
+  - uid: 1803
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,14.5
 - proto: FaxMachineShip
   entities:
   - uid: 672
@@ -8946,6 +8975,38 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,17.5
+- proto: SuitStorageWallmountMAWCZero
+  entities:
+  - uid: 671
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-8.5
+  - uid: 1794
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -6.5,14.5
+  - uid: 1795
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,10.5
+  - uid: 1796
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -3.5,-1.5
+  - uid: 1797
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,-1.5
 - proto: TableReinforced
   entities:
   - uid: 1327

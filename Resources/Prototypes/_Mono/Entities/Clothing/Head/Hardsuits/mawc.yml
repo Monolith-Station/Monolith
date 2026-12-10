@@ -19,7 +19,7 @@
   - type: PersonalShield
     shield:
       requiredSlot: HEAD
-      maxCharge: 65
+      maxCharge: 68.25 #21hp so it takes two .45 ACP shots to break
       spinupTime: 2
     visuals:
       color: "#ffc759"
@@ -37,9 +37,6 @@
   - type: ShieldLinkSource
     linkId: MAWC
     shieldBonusPerLink: 35
-  - type: ClothingSpeedModifier
-    walkModifier: 0.7
-    sprintModifier: 0.7
   - type: ItemToggle
     predictable: false
   - type: NightVision # Gen 4 wide
@@ -79,7 +76,7 @@
   parent: ClothingHeadHardsuitBase
   id: ClothingHelmetHardsuitMAWCCarpenter
   name: M-WC LH-8 Carpenter helmet
-  description: A refitting of the termite helm, given bulk and added protections tailored towards eye safety. The IFF sensor set has been tuned for diagnostics work instead.
+  description: A refitting of the termite helm, given bulk and added protections tailored towards eye safety. The IFF sensor and hud has been tuned for diagnostics work instead.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -92,7 +89,6 @@
     damageContainers:
     - Inorganic
     - Silicon
-    - Biological
   - type: SpeechSoundsReplacer
     speechSounds: MawcHeavy
 
@@ -107,5 +103,26 @@
     sprite: _Mono/Clothing/Head/Hardsuits/termite.rsi
   - type: Clothing
     sprite: _Mono/Clothing/Head/Hardsuits/termite.rsi
+  - type: SpeechSoundsReplacer
+    speechSounds: Mawc
+
+- type: entity
+  parent: [ClothingHeadHardsuitBase , ShowSecurityIcons]
+  id: ClothingHelmetHardsuitMAWCZero
+  name: M-WC UC-S4 Zero helmet
+  description: A stripped down version of the weaver helmet, only includes security icons as its medihud has been removed.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/zero.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/zero.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+  - type: FlashImmunity
   - type: SpeechSoundsReplacer
     speechSounds: Mawc
