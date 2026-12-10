@@ -75,6 +75,7 @@
     #pocket2: AppraisalTool
   storage:
     back:
+    - ContractorIDCard
     - RadioHandheldNF
     - EncryptionKeyFreelance
     - EncryptionKeyVanguardCommand
