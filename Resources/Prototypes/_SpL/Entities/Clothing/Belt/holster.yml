@@ -2,6 +2,9 @@
   id: BaseHolsterableStorage
   abstract: true
   components:
+  - type: ContainerContainer
+    containers:
+      sidearm: !type:ContainerSlot {}
   - type: ItemSlots
     slots:
       sidearm:
