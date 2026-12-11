@@ -49,9 +49,7 @@
         - type: StationNameSetup
           mapNameTemplate: 'Freeport Camelot'
         - type: ExtraStationInformation
-          icon:
-            sprite: _NF/Structures/Storage/Crates/secure_ammo.rsi
-            state: icon
+          icon: /Textures/_Mono/Interface/Misc/LateJoin/freeport.png
           stationSubtext: 'frontier-lobby-camelot-subtext'
           stationDescription: 'frontier-lobby-camelot-description'
           lobbySortOrder: 4

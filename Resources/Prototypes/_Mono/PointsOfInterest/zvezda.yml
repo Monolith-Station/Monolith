@@ -54,9 +54,7 @@
         - type: TradeCrateDestination
           destinationProto: CargoZ
         - type: ExtraStationInformation
-          icon:
-            sprite: _NF/Structures/Storage/Crates/secure_ammo.rsi
-            state: icon
+          icon: /Textures/_Mono/Interface/Misc/LateJoin/zvezda.png
           stationSubtext: 'frontier-lobby-zvezda-subtext'
           stationDescription: 'frontier-lobby-zvezda-description'
           lobbySortOrder: 5

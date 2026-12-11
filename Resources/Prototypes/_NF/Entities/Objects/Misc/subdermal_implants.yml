@@ -3,7 +3,7 @@
 - type: entity
   parent: BaseSubdermalImplant
   id: MedicalTrackingImplant
-  name: medical tracking implant
+  name: CST medical tracking implant # Mono
   description: This implant has a tracking device monitor for the Medical radio channel. It also transmits the user's coordinates to the Director of Care's overwatch console at all times. # Mono
   categories: [ HideSpawnMenu ]
   components:
@@ -31,8 +31,8 @@
 - type: entity
   parent: BaseSubdermalImplant
   id: FreelanceTrackingImplant
-  name: freelance tracking implant
-  description: This implant has a tracking device monitor for the Freelance radio channel.
+  name: PDV tracking implant # Mono
+  description: This implant has a tracking device monitor for the Vanguard radio channel.
   categories: [ HideSpawnMenu ]
   components:
     - type: SubdermalImplant
@@ -166,8 +166,8 @@
 - type: entity
   parent: BaseSubdermalImplant
   id: RadioImplantFreelance
-  name: freelance radio implant # Added freelance to name
-  description: This implant grants access to the Freelance channel without a headset.
+  name: PDV radio implant # Added freelance to name
+  description: This implant grants access to the Vanguard channel without a headset.
   categories: [ HideSpawnMenu ]
   components:
   - type: SubdermalImplant

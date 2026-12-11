@@ -7,16 +7,51 @@
 # Discord: ???
 
 # Notes:
+#- type: pointOfInterest
+#  id: Mining
+#  parent: [BasePOI, BaseRepairablePOI]
+#  name: 'Derelict Drillsite'
+#  minimumDistance: 5500
+#  maximumDistance: 9500
+#  spawnGroup: Required
+#  gridPath: /Maps/_Mono/POI/derelictdrillsite.yml
+#  addComponents:
+#  - type: IFF
+#    color: "#ccaa55"
+#  - type: WorldGenDistanceCarver
+#    distanceThresholds:
+#    # Dead zone
+#    - maxDistance: 800
+#      prob: 0.0
+#    - maxDistance: 1500
+#      prob: 0.3
+
+#- type: gameMap
+#  id: Mining
+#  mapName: 'Derelict Drillsite'
+#  mapPath: /Maps/_Mono/POI/derelictdrillsite.yml
+#  minPlayers: 0
+#  stations:
+#    Mining:
+#      stationProto: RecordsFrontierOutpost
+#      components:
+#        - type: StationNameSetup
+#          mapNameTemplate: 'Derelict Drillsite'
+#        - type: StationDeadDrop
+#          maxDeadDrops: 6
+
+# split drillsite
+
 - type: pointOfInterest
-  id: Mining
+  id: Cherno
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'Derelict Drillsite'
+  name: 'Cherno-242C Drillsite'
   minimumDistance: 0
-  maximumDistance: 1000
-  posX: -9000
-  posY: -200
+  maximumDistance: 100
+  posX: -9377
+  posY: 8615
   spawnGroup: Required
-  gridPath: /Maps/_Mono/POI/derelictdrillsite.yml
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/cherno-242C.yml
   addComponents:
   - type: IFF
     color: "#ccaa55"
@@ -29,18 +64,88 @@
       prob: 0.3
 
 - type: gameMap
-  id: Mining
-  mapName: 'Derelict Drillsite'
-  mapPath: /Maps/_Mono/POI/derelictdrillsite.yml
+  id: Cherno
+  mapName: 'Cherno-242C Drillsite'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/cherno-242C.yml
   minPlayers: 0
   stations:
-    Mining:
+    Cherno:
       stationProto: RecordsFrontierOutpost
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'Derelict Drillsite'
+          mapNameTemplate: 'Cherno-242C Drillsite'
         - type: StationDeadDrop
-          maxDeadDrops: 6
+          maxDeadDrops: 2
+
+- type: pointOfInterest
+  id: Borax
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'Borax-640B Drillsite'
+  minimumDistance: 0
+  maximumDistance: 100
+  posX: 3743
+  posY: 8578
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/borax-640B.yml
+  addComponents:
+  - type: IFF
+    color: "#ccaa55"
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    # Dead zone
+    - maxDistance: 800
+      prob: 0.0
+    - maxDistance: 1500
+      prob: 0.3
+
+- type: gameMap
+  id: Borax
+  mapName: 'Borax-640B Drillsite'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/borax-640B.yml
+  minPlayers: 0
+  stations:
+    Borax:
+      stationProto: RecordsFrontierOutpost
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Borax-640B Drillsite'
+        - type: StationDeadDrop
+          maxDeadDrops: 2
+
+- type: pointOfInterest
+  id: Aramid
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'Aramid-075A Drillsite'
+  minimumDistance: 0
+  maximumDistance: 100
+  posX: -15973
+  posY: -7012
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/derelictdrillsites/aramid-075A.yml
+  addComponents:
+  - type: IFF
+    color: "#ccaa55"
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    # Dead zone
+    - maxDistance: 800
+      prob: 0.0
+    - maxDistance: 1500
+      prob: 0.3
+
+- type: gameMap
+  id: Aramid
+  mapName: 'Aramid-075A'
+  mapPath: /Maps/_Mono/POI/derelictdrillsites/aramid-075A.yml
+  minPlayers: 0
+  stations:
+    Aramid:
+      stationProto: RecordsFrontierOutpost
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Aramid-075A Drillsite'
+        - type: StationDeadDrop
+          maxDeadDrops: 2
 
 ## Hyperwar
 
