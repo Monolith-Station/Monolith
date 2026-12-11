@@ -427,27 +427,10 @@
   name: loadout-group-contractor-belt
   minLimit: 0
   loadouts:
-  # - ContractorClothingBeltPlant # Mono: removed all of these
-  # - ContractorClothingBeltPlantFilled
-  # - ContractorClothingBeltChef
-  # - ContractorClothingBeltChefFilled
-  # - ContractorClothingBeltStorageWaistbag
-  # - ContractorClothingBeltMedical
-  # - ContractorClothingBeltMedicalFilled
-  # - ContractorClothingBeltMedicalEMT
-  # - ContractorClothingBeltMedicalEMTFilled
-  # - ContractorClothingBeltUtility
-  # - ContractorClothingBeltUtilityFilled
-  # - ContractorClothingBeltSalvageWebbing
-  # - ContractorClothingBeltSalvageWebbingFilledNF
-  # - ContractorClothingBeltDrakeIndustries
-  # - ContractorBoxFolderClipboard
-  # - ContractorClothingBeltPilot
-  # - ContractorClothingBeltPilotFilled # Mono end
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge # Mono
-  # - ContractorClothingBeltChaplainSash # Mono: Removed
+  # - ContractorClothingBeltChaplainSash # Mono: Removed all these
   # - ContractorClothingBeltChaplainSashFilled
   # - ContractorBooksBag
   # - ContractorChemBag
@@ -458,7 +441,24 @@
   # - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
   # - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
-  # - ContractorClothingBeltChampion # Mono: removed
+  - ContractorClothingBeltStorageWaistbag
+  - ContractorClothingBeltPlant
+  # - ContractorClothingBeltPlantFilled # Mono
+  - ContractorClothingBeltChef
+  # - ContractorClothingBeltChefFilled # Mono
+  - ContractorClothingBeltMedical
+  # - ContractorClothingBeltMedicalFilled # Mono
+  - ContractorClothingBeltMedicalEMT
+  # - ContractorClothingBeltMedicalEMTFilled # Mono
+  - ContractorClothingBeltUtility
+  # - ContractorClothingBeltUtilityFilled # Mono
+  - ContractorClothingBeltSalvageWebbing
+  # - ContractorClothingBeltSalvageWebbingFilledNF # Mono
+  - ContractorClothingBeltDrakeIndustries
+  # - ContractorBoxFolderClipboard # Mono
+  - ContractorClothingBeltPilot
+  # - ContractorClothingBeltPilotFilled # Mono
+  # - ContractorClothingBeltChampion # Mono
 
 - type: loadoutGroup
   id: ContractorShoes
