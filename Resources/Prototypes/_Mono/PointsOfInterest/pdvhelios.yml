@@ -50,6 +50,8 @@
       - type: ApplyIFFFlagsToDockedShips
         flags:
         - HideLabelAlways # hide all docked ships
+      - type: Company
+        companyName: PDV
       components:
         - type: StationNameSetup
           mapNameTemplate: 'PDV Helio Fortress'
