@@ -608,7 +608,7 @@
     - Kangaroo
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+  parent: [NFClothingBeltStorageBase, BaseHolsterableStorage] # Mono/SpL: Holstering
   id: ClothingBeltHolster
   name: shoulder holster
   description: 'A holster to carry a handgun and ammo. WARNING: Badasses only.'
