@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/24/2026 20:58:35
-  entityCount: 11903
+  entityCount: 11906
 maps: []
 grids:
 - 1
@@ -66292,6 +66292,23 @@ entities:
       pos: 7.5,37.5
       parent: 1
   - uid: 9211
+    components:
+    - type: Transform
+      pos: 8.5,37.5
+      parent: 1 # 11903
+- proto: SpawnPointTSFCivilian
+  entities:
+  - uid: 11904
+    components:
+    - type: Transform
+      pos: 6.5,37.5
+      parent: 1
+  - uid: 11905
+    components:
+    - type: Transform
+      pos: 7.5,37.5
+      parent: 1
+  - uid: 11906
     components:
     - type: Transform
       pos: 8.5,37.5
