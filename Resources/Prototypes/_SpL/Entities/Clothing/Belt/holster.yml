@@ -1,9 +1,12 @@
 - type: entity
   id: BaseHolsterableStorage
+  parent: NFClothingBeltStorageBase # Mono
   abstract: true
   components:
   - type: ContainerContainer
     containers:
+      storagebase: !type:Container
+        ents: []
       sidearm: !type:ContainerSlot {}
   - type: ItemSlots
     slots:
