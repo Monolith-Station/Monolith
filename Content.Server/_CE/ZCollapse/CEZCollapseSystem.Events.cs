@@ -63,7 +63,17 @@ public sealed partial class CEZCollapseSystem
 
     private void OnTileChanged(Entity<CEGridStabilityComponent> ent, ref TileChangedEvent args)
     {
-        MarkDirty(ent.Owner);
+        if (HasImplicitGroundSupport(ent.Owner, ent.Comp))
+            return; // Anchoring changes still invalidate supports that connect the ground to the next level.
+
+        foreach (var change in args.Changes)
+        {
+            if (change.OldTile.TypeId == change.NewTile.TypeId)
+                continue;
+
+            MarkDirty(ent.Owner);
+            break;
+        }
     }
 
     private void OnStabilityMapInit(Entity<CEGridStabilityComponent> ent, ref MapInitEvent args)

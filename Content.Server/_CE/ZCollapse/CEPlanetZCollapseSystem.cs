@@ -19,7 +19,6 @@ public sealed partial class CEPlanetZCollapseSystem : EntitySystem
     {
         base.Initialize();
         UpdatesBefore.Add(typeof(CEZCollapseSystem));
-        SubscribeLocalEvent<PlanetSurfaceComponent, ComponentStartup>(OnPlanetSurfaceStartup);
         SubscribeLocalEvent<CEGridStabilityComponent, ComponentStartup>(OnStabilityStartup);
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
     }
@@ -37,11 +36,8 @@ public sealed partial class CEPlanetZCollapseSystem : EntitySystem
         _cleanup.Clear();
     }
 
-    private void OnPlanetSurfaceStartup(Entity<PlanetSurfaceComponent> ent, ref ComponentStartup args)
+    public void InitializePlanetLayers(PlanetMapGenerationComponent planet)
     {
-        if (!TryComp<PlanetMapGenerationComponent>(ent.Owner, out var planet))
-            return;
-
         foreach (var (depth, mapUid) in planet.Layers)
         {
             if (!_mapQuery.HasComponent(mapUid) || !_gridQuery.HasComponent(mapUid))

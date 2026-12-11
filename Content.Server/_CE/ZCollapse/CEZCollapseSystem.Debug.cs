@@ -183,9 +183,12 @@ public sealed partial class CEZCollapseSystem
     private Dictionary<Vector2i, int> BuildOverlayTiles(EntityUid gridUid, MapGridComponent grid, Dictionary<Vector2i, int> stability)
     {
         var result = new Dictionary<Vector2i, int>(stability);
+        var baseline = _stabilityQuery.TryComp(gridUid, out var comp) && HasImplicitGroundSupport(gridUid, comp)
+            ? LowestLevelSupportValue
+            : 0;
         var enumerator = _map.GetAllTilesEnumerator(gridUid, grid);
         while (enumerator.MoveNext(out var tileRef))
-            result.TryAdd(tileRef.Value.GridIndices, 0);
+            result.TryAdd(tileRef.Value.GridIndices, baseline);
         return result;
     }
 }

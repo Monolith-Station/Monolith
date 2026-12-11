@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Spreader;
 
-[RegisterComponent]
+[RegisterComponent, UnsavedComponent]
 public sealed partial class SpreaderGridComponent : Component
 {
     [DataField]
@@ -13,6 +13,5 @@ public sealed partial class SpreaderGridComponent : Component
     [DataField]
     public float UpdateSpacing = 1f;
 
-    [DataField]
     public Dictionary<ProtoId<EdgeSpreaderPrototype>, Queue<Entity<EdgeSpreaderComponent>>> SpreadQueues = new();
 }

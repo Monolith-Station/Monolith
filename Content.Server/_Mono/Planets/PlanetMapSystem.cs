@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._CE.ZCollapse;
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.Mining;
 using Content.Server.Parallax;
@@ -25,6 +26,7 @@ public sealed partial class PlanetMapSystem : EntitySystem
     [Dependency] private BiomeSystem _biomes = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private PlanetPersistenceSystem _persistence = default!;
+    [Dependency] private CEPlanetZCollapseSystem _collapse = default!;
 
     public EntityUid Create(ProtoId<PlanetMapPrototype> id, int? seed = null)
         => Create(id, seed, null);
@@ -71,6 +73,7 @@ public sealed partial class PlanetMapSystem : EntitySystem
                 throw new InvalidOperationException($"Could not link planet map {id}.");
 
             _levels.InitializeZNetwork(network);
+            _collapse.InitializePlanetLayers(state);
             if (saved is { } loaded)
             {
                 foreach (var entity in loaded.Resets)

@@ -33,6 +33,8 @@ public sealed partial class SharedShipShieldShellSystem
     [Dependency] private INetManager _net = default!;
 
     private readonly List<(EntityUid Shield, EntityUid Body, EntityUid? Map, bool Inside, float Padding, float Limit)> _shellSolveChecks = new();
+    private readonly Dictionary<EntityUid, List<Entity<PhysicsComponent, TransformComponent>>> _shellBodies = new();
+    private readonly Stack<List<Entity<PhysicsComponent, TransformComponent>>> _shellBodyLists = new();
 
     private void InitializeContainment()
     {
@@ -80,25 +82,33 @@ public sealed partial class SharedShipShieldShellSystem
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
         _shellSolveChecks.Clear();
+        var indexed = false;
         var shells = EntityQueryEnumerator<ShipShieldProjectorComponent, TransformComponent>();
         while (shells.MoveNext(out var uid, out var shield, out var xform))
         {
-            if (xform.MapUid == null || !IsSolid(shield))
+            if (xform.MapUid is not { } map || !IsSolid(shield))
                 continue;
 
-            var stack = GetStack(xform.MapUid);
+            if (!indexed)
+            {
+                IndexShellBodies();
+                indexed = true;
+            }
+
+            var stack = GetStack(map);
+            if (!_shellBodies.TryGetValue(stack ?? map, out var bodies))
+                continue;
+
             var inverse = _transform.GetInvWorldMatrix(xform);
             var (center, rotation) = _transform.GetWorldPositionRotation(xform);
             var shellVelocity = _physics.GetMapLinearVelocity(uid);
             var shellAngularVelocity = _physics.GetMapAngularVelocity(uid);
-            var bodies = EntityQueryEnumerator<PhysicsComponent, TransformComponent>();
-            while (bodies.MoveNext(out var bodyUid, out var body, out var bodyXform))
+            foreach (var (bodyUid, body, bodyXform) in bodies)
             {
                 if (bodyUid == uid || !body.Awake || !body.CanCollide || !body.Hard || body.InvMass <= 0f || bodyXform.Anchored ||
                     (_net.IsClient && !body.Predict) ||
-                    (stack == null && (bodyXform.MapUid != xform.MapUid || body.BodyType != BodyType.KinematicController)) ||
-                    HasComp<MapGridComponent>(bodyUid) || HasComp<ShipShieldColliderComponent>(bodyUid) ||
-                    HasComp<ProjectileComponent>(bodyUid) || !BlocksBody(shield.Shield, bodyUid) || !CanHitShell(bodyUid) ||
+                    (stack == null && body.BodyType != BodyType.KinematicController) ||
+                    !BlocksBody(shield.Shield, bodyUid) || !CanHitShell(bodyUid) ||
                     !TryGetSlice((uid, shield), bodyXform.MapUid, _levels.GetAbsoluteAltitude(bodyUid), out var radii))
                     continue;
 
@@ -149,6 +159,35 @@ public sealed partial class SharedShipShieldShellSystem
                 if (!IsSolid(shield))
                     break;
             }
+        }
+
+        foreach (var bodies in _shellBodies.Values)
+        {
+            bodies.Clear();
+            _shellBodyLists.Push(bodies);
+        }
+        _shellBodies.Clear();
+    }
+
+    private void IndexShellBodies()
+    {
+        foreach (var entity in _physics.AwakeBodies)
+        {
+            var (uid, body, xform) = entity;
+            if (xform.MapUid is not { } map || !body.Hard || body.InvMass <= 0f || xform.Anchored ||
+                (_net.IsClient && !body.Predict) || IsPaused(uid) ||
+                HasComp<MapGridComponent>(uid) || HasComp<ShipShieldColliderComponent>(uid) || HasComp<ProjectileComponent>(uid))
+                continue;
+
+            var stack = GetStack(map);
+            if (stack == null && body.BodyType != BodyType.KinematicController)
+                continue;
+
+            var key = stack ?? map;
+            if (!_shellBodies.TryGetValue(key, out var bodies))
+                _shellBodies.Add(key, bodies = _shellBodyLists.TryPop(out var list) ? list : new());
+
+            bodies.Add(entity);
         }
     }
 

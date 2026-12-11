@@ -52,8 +52,12 @@ public sealed partial class CEZCollapseSystem
                     continue;
 
                 var supportCell = _map.TileIndicesFor(belowGrid, belowGridComp, xform.Coordinates);
-                AddSupport(aboveCell, Math.Min(support.SupportStrength,
-                    belowStability.Stability.GetValueOrDefault(supportCell) - support.TransferLoss));
+                var belowStrength = belowStability.Stability.GetValueOrDefault(supportCell);
+                if (HasImplicitGroundSupport(belowGrid, belowStability) &&
+                    _map.TryGetTile(belowGridComp, supportCell, out var ground) && !ground.IsEmpty)
+                    belowStrength = Math.Max(belowStrength, LowestLevelSupportValue);
+
+                AddSupport(aboveCell, Math.Min(support.SupportStrength, belowStrength - support.TransferLoss));
             }
         }
 
@@ -83,5 +87,5 @@ public sealed partial class CEZCollapseSystem
     }
 
     private bool IsPending(EntityUid grid) =>
-        _dirtyGrids.Contains(grid) || _busyGrids.Contains(grid) || _pendingIndexScan.Contains(grid);
+        _dirtyGrids.Contains(grid) || _activeGrids.ContainsKey(grid) || _pendingIndexScan.Contains(grid);
 }

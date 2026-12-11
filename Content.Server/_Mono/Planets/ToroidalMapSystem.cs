@@ -2,13 +2,14 @@ using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._Mono.Planets;
-using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mono.Planets;
 
 public sealed partial class ToroidalMapSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
+
+    private readonly List<(EntityUid Entity, Vector2 Position)> _wrapMoves = new();
 
     public override void Update(float frameTime)
     {
@@ -49,20 +50,29 @@ public sealed partial class ToroidalMapSystem : EntitySystem
             return;
 
         var half = size / 2f;
-        var query = EntityQueryEnumerator<TransformComponent>();
-        while (query.MoveNext(out var uid, out var xform))
+        var children = Transform(mapUid).ChildEnumerator;
+        while (children.MoveNext(out var uid))
         {
-            if (uid == mapUid || xform.MapUid != mapUid || xform.Anchored)
-                continue;
-
-            if (!HasComp<MapGridComponent>(uid) && xform.ParentUid != mapUid)
+            var xform = Transform(uid);
+            if (xform.Anchored || IsPaused(uid))
                 continue;
 
             var position = xform.LocalPosition;
+            if (position.X >= -half && position.X < half && position.Y >= -half && position.Y < half)
+                continue;
+
             var wrapped = new Vector2(Wrap(position.X, half, size), Wrap(position.Y, half, size));
             if (wrapped != position)
-                _transform.SetLocalPositionNoLerp(uid, wrapped, xform);
+                _wrapMoves.Add((uid, wrapped));
         }
+
+        // Moving an entity can change its parent and invalidate the child enumerator.
+        foreach (var (uid, position) in _wrapMoves)
+        {
+            if (!TerminatingOrDeleted(uid) && Transform(uid).ParentUid == mapUid)
+                _transform.SetLocalPositionNoLerp(uid, position);
+        }
+        _wrapMoves.Clear();
     }
 
     private static float Wrap(float value, float half, float size)
