@@ -1,0 +1,10 @@
+- type: cargoProduct
+  id: CrateTradeSecureMieyo
+  icon:
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi
+    state: icon
+  description: Sell at the right destination to send tickets to the kiosk.
+  product: CrateTradeSecureMieyo
+  cost: 3500 # 1K profit if sold at the correct destination.
+  category: cargoproduct-category-name-cargo
+  group: mieyo

@@ -15729,7 +15729,7 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-- proto: ComputerCargoOrders
+- proto: ComputerCargoOrdersMieyo
   entities:
   - uid: 2334
     components:

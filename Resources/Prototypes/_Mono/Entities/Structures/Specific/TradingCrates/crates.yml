@@ -26,4 +26,44 @@
   - type: TradeCrate
     valueAtDestination: 30000
     valueElsewhere: 100 # since they're buyable, might as well nuke the elsewhere price.
-  
+
+- type: entity
+  parent: [ CrateTradeSecureNormal ]
+  id: CrateTradeSecureMieyo
+  name: mieyo essential parts crate
+  description: Contains a small batch of parts essential for the maintenance of a station, which will be activated and sent to them upon sale at a cargo depot. MMC will be rewarded if delivered correctly. A tamper-lock will acidify the crate's already-useless contents upon its destruction.
+  components:
+  - type: Icon
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi
+  - type: Sprite
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi
+    layers:
+    - state: icon
+    - sprite: _NF/Interface/Misc/cargo_destination_icons.rsi
+      state: cargo_other
+      offset: 0.275,-0.265
+      map: ["enum.TradeCrateVisualLayers.Icon"]
+      visible: false
+    - sprite: _NF/Interface/Misc/cargo_destination_icons.rsi
+      state: cargo_priority_inactive
+      offset: 0.025,-0.265
+      map: ["enum.TradeCrateVisualLayers.Priority"]
+      visible: false
+    - state: paper
+      sprite: Structures/Storage/Crates/labels.rsi
+      offset: "-0.5,0"
+      map: ["enum.PaperLabelVisuals.Layer"]
+  - type: CurrencyInjectionOnSell
+    injection:
+      company: MMC
+      amount:
+        MMCIndustrialCredit: 4
+  - type: ExtendDescription
+    descriptionList:
+    - description: Selling this item will fund Mieyo's kiosk.
+      color: "#4f94ad"
+      requireDetailRange: true
+  - type: TradeCrate
+    valueAtDestination: 3000
+    valueElsewhere: 300
+  - type: IgnoreMarketModifier
