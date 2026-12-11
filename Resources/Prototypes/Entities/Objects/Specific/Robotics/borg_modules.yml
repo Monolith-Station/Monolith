@@ -499,7 +499,15 @@
     - Ointment10Lingering
     - Gauze10Lingering
     - Bloodpack10Lingering
+    - BorgHypoEpi # Mono
     - Syringe
+  - type: DroppableBorgModule #Mono
+    moduleId: Treatment
+    items:
+    - id: Beaker
+      whitelist:
+        tags:
+        - GlassBeaker
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: treatment-module }
 
@@ -536,6 +544,7 @@
     # - Beaker # Frontier
     - BorgDropper
     - BorgHypo
+    - BorgHypoEmergency
   # Frontier: droppable borg items
   - type: DroppableBorgModule
     moduleId: AdvancedTreatment
