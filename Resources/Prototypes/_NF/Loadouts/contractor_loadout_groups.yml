@@ -427,38 +427,38 @@
   name: loadout-group-contractor-belt
   minLimit: 0
   loadouts:
-  - ContractorClothingBeltPlant
-  - ContractorClothingBeltPlantFilled
-  - ContractorClothingBeltChef
-  - ContractorClothingBeltChefFilled
-  - ContractorClothingBeltStorageWaistbag
-  - ContractorClothingBeltMedical
-  - ContractorClothingBeltMedicalFilled
-  - ContractorClothingBeltMedicalEMT
-  - ContractorClothingBeltMedicalEMTFilled
-  - ContractorClothingBeltUtility
-  - ContractorClothingBeltUtilityFilled
-  - ContractorClothingBeltSalvageWebbing
-  - ContractorClothingBeltSalvageWebbingFilledNF
-  - ContractorClothingBeltDrakeIndustries
-  - ContractorBoxFolderClipboard
-  - ContractorClothingBeltPilot
-  - ContractorClothingBeltPilotFilled
+  # - ContractorClothingBeltPlant # Mono: removed all of these
+  # - ContractorClothingBeltPlantFilled
+  # - ContractorClothingBeltChef
+  # - ContractorClothingBeltChefFilled
+  # - ContractorClothingBeltStorageWaistbag
+  # - ContractorClothingBeltMedical
+  # - ContractorClothingBeltMedicalFilled
+  # - ContractorClothingBeltMedicalEMT
+  # - ContractorClothingBeltMedicalEMTFilled
+  # - ContractorClothingBeltUtility
+  # - ContractorClothingBeltUtilityFilled
+  # - ContractorClothingBeltSalvageWebbing
+  # - ContractorClothingBeltSalvageWebbingFilledNF
+  # - ContractorClothingBeltDrakeIndustries
+  # - ContractorBoxFolderClipboard
+  # - ContractorClothingBeltPilot
+  # - ContractorClothingBeltPilotFilled # Mono end
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge # Mono
-  - ContractorClothingBeltChaplainSash
-  - ContractorClothingBeltChaplainSashFilled
-  - ContractorBooksBag
-  - ContractorChemBag
-  - ContractorOreBag
-  - ContractorPlantBag
-  - ContractorConstructionBag
-  - ContractorClothingBeltMartialBlack
-  - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
-  - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
+  # - ContractorClothingBeltChaplainSash # Mono: Removed
+  # - ContractorClothingBeltChaplainSashFilled
+  # - ContractorBooksBag
+  # - ContractorChemBag
+  # - ContractorOreBag
+  # - ContractorPlantBag
+  # - ContractorConstructionBag
+  # - ContractorClothingBeltMartialBlack
+  # - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
+  # - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
-  - ContractorClothingBeltChampion
+  # - ContractorClothingBeltChampion # Mono: removed
 
 - type: loadoutGroup
   id: ContractorShoes
