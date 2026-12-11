@@ -5,6 +5,6 @@
     state: icon
   description: Sell at the right destination to send tickets to the kiosk.
   product: CrateTradeSecureMieyo
-  cost: 3500 # 1K profit if sold at the correct destination.
+  cost: 4000 # 500 in profit if sold at the correct destination + 4k in tickets.
   category: cargoproduct-category-name-cargo
   group: mieyo
