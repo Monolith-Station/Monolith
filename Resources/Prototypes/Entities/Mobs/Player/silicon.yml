@@ -4,6 +4,9 @@
   description: Components added / removed from an entity that gets inserted into an AI core.
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShuttleBoostingPilot #Mono
+    angularMultiplier: 1.25
+    accelerationMultiplier: 1.25
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
     channels:
