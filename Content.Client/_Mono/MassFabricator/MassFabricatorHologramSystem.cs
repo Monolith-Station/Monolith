@@ -6,6 +6,7 @@ using Robust.Client.GameObjects;
 using Content.Client.IconSmoothing;
 using Content.Client.Clickable;
 using Content.Client.Graphics;
+using Content.Client.DoAfter;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.ContentPack;
@@ -19,12 +20,13 @@ namespace Content.Client._Mono.MassFabricator;
 public sealed partial class MassFabricatorHologramSystem : EntitySystem
 {
     private const string PlanShader = "MonoMassFabricatorPlan";
-    private const float IdleOpacity = 0.72f;
+    private const float IdleOpacity = 0.42f;
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private DoAfterSystem _doAfter = default!;
 
     private SpriteSystem _sprites = default!;
     private MassFabricatorClientSystem _fabricator = default!;
@@ -130,6 +132,16 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
         _sprites.SetVisible((uid, sprite), true);
     }
 
+    private float PrintProgress(Entity<MassFabricatorHologramComponent> ent)
+    {
+        var plan = ent.Comp;
+        if (plan.Printer != null &&
+            _doAfter.TryFindActiveDoAfter<MassFabricatorPrintDoAfterEvent>(ent.Owner, out _, out _, out var progress))
+            return progress;
+
+        return plan.PrintDuration <= TimeSpan.Zero ? 1f : (float) ((_timing.CurTime - plan.PrintStarted) / plan.PrintDuration);
+    }
+
     private void OnShaderRender(Entity<MassFabricatorHologramComponent> ent, ref BeforePostShaderRenderEvent args)
     {
         if (args.Id != PlanShader)
@@ -154,23 +166,24 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
         }
         var alpha = IdleOpacity;
         var flash = 0f;
-        var elapsed = (float) (_timing.CurTime - ent.Comp.PrintStarted).TotalSeconds;
-        if (ent.Comp.PrintState == MassFabricatorPrintState.Printing)
+        if (ent.Comp.PrintState == MassFabricatorPrintState.Fading)
         {
-            var progress = Math.Clamp(elapsed / Math.Max(ent.Comp.PrintDuration, float.Epsilon), 0f, 1f);
+            var elapsed = (float) (_timing.CurTime - ent.Comp.PrintEnds).TotalSeconds;
+            var fade = Math.Clamp(elapsed / MassFabricatorHologramComponent.FadeSeconds, 0f, 1f);
+            first = new Vector3(0.8f, 0.85f, 0.95f);
+            second = Vector3.One;
+            alpha = 1f - fade;
+            flash = alpha;
+        }
+        else if (ent.Comp.PrintState == MassFabricatorPrintState.Printing)
+        {
+            var progress = PrintProgress(ent);
             if (!removed)
             {
                 first = blue;
                 second = brightBlue;
             }
-            alpha = IdleOpacity + (1f - IdleOpacity) * progress;
-        }
-        else if (ent.Comp.PrintState == MassFabricatorPrintState.Fading)
-        {
-            var fade = Math.Clamp(elapsed / MassFabricatorHologramComponent.FadeSeconds, 0f, 1f);
-            first = second = Vector3.One;
-            alpha = 1f - fade;
-            flash = alpha;
+            alpha = IdleOpacity + (1f - IdleOpacity) * Math.Clamp(progress, 0f, 1f);
         }
 
         args.Shader.SetParameter("color1", first);
