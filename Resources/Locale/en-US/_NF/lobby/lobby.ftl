@@ -29,20 +29,17 @@ frontier-lobby-medical-description = TSF civilian medical dispatch hub. Here you
  Some of the roles on this station are whitelist-only and require an application in the discord to be accepted.
 
 frontier-lobby-nfsd-subtext = The center of operations for the TSFMC.
-frontier-lobby-nfsd-description = The TFSMC-FOB is the center of operations for the TSF's armed expansion into the Colossus. Here you can:
-   - Join the TSFMC department
-   - Apply for a bounty hunting license
-   - Report crimes
-   - Turn in contraband
+frontier-lobby-nfsd-description = Flagship Halcyon is the TSFMC's only flagship in the Colossus sector.
+   Mothballed, unable to move yet still equipped with enough guns to annihilate a small moon, it serves as the forward operating base for the TSFMC's armed expansion into the Colossus sector.
+   Its position close to the Inner Rubicon cements the Federation's hold on the sector for as long as it remains standing.
 
 monolith-lobby-tsf-industry-subtext = The center of TSF civilian operations.
 monolith-lobby-tsf-industry-description = The "Stellar Blessing" is a small colony vessel filled with prospecting civilians looking to make a living. Spawn here as a civilian and make said living, while obeying your government's authority.
 
-frontier-lobby-pirate-subtext = The center of operations for the PDV.
-frontier-lobby-pirate-description = This is the ultimate hideout where Phaethon Imperial Forces gather. Here you can:
-   - Start an Imperial crew
-   - Find a crew to join
-   - Socialize with other Phaethon Dynasty soldiers
+frontier-lobby-pirate-subtext = The hideout of a theocratic insurgent group.
+frontier-lobby-pirate-description = Helios Fortress is a bastion hidden deep within the Outer Cloud with its transponder disabled, and is the hideout of the theocratic insurgent group known as the Phaethon Dynasty Vanguard.
+   It serves as the center of operations from which the PDV conducts their relentless inquisition, hunting down the heretics who besmirch their Sultan.
+   It has become infamous as the site of several grisly recorded executions which the Vanguard claims responsibility for.
 
 # Crew Menu
 frontier-lobby-crew-vessel = [bold][color=#A88B5E]Vessel:[/color][/bold] {$name}
