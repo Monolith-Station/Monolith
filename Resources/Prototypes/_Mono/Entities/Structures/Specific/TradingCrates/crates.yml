@@ -31,7 +31,7 @@
   parent: [ CrateTradeSecureNormal ]
   id: CrateTradeSecureMieyo
   name: mieyo essential parts crate
-  description: Contains a small batch of parts essential for the maintenance of a station, which will be activated and sent to them upon sale at a cargo depot. MMC will be rewarded if delivered correctly. A tamper-lock will acidify the crate's already-useless contents upon its destruction.
+  description: Contains a small batch of parts essential for the maintenance of a station, which will be activated and sent to them upon sale at a cargo depot. MMC will be rewarded with industrial credits if delivered correctly. A tamper-lock will acidify the crate's already-useless contents upon its destruction.
   components:
   - type: Icon
     sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi

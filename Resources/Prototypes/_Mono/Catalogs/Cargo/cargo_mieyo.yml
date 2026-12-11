@@ -3,7 +3,7 @@
   icon:
     sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi
     state: icon
-  description: Sell at the right destination to send tickets to the kiosk.
+  description: Sell at the right destination to send industrial credits to the kiosk.
   product: CrateTradeSecureMieyo
   cost: 4000 # 500 in profit if sold at the correct destination + 4k in tickets.
   category: cargoproduct-category-name-cargo
