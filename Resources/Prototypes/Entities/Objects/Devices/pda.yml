@@ -83,6 +83,10 @@
       - NewsReaderCartridge
       - BountyContractsCartridge # Frontier
       - AstroNavCartridge # Frontier
+      - AppraisalCartridge #Mono
+      - MedTekCartridge #Mono
+      - NetProbeCartridge #Mono
+      - LogProbeCartridge #Mono
     cartridgeSlot:
       priority: -1
       name: device-pda-slot-component-slot-name-cartridge
@@ -156,6 +160,10 @@
     - BountyContractsCartridge # Frontier
     - AstroNavCartridge # Frontier
     - WantedListCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
 
 - type: entity
   parent: BasePDA
@@ -171,6 +179,9 @@
     - BountyContractsCartridge # Frontier
     - AstroNavCartridge # Frontier
     - MedTekCartridge
+    - AppraisalCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
   # End Frontier
 
 - type: entity
@@ -884,6 +895,9 @@
     - NewsReaderCartridge
     - WantedListCartridge
     - LogProbeCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
 
 - type: entity
   parent: BaseSecurityPDA
@@ -954,6 +968,8 @@
       - WantedListCartridge
       - LogProbeCartridge
       - AstroNavCartridge
+      - AppraisalCartridge #Mono
+      - NetProbeCartridge #Mono
 
 - type: entity
   parent: CentcomPDA
@@ -985,6 +1001,9 @@
       - WantedListCartridge
       - MedTekCartridge
       - AstroNavCartridge
+      - AppraisalCartridge #Mono
+      - NetProbeCartridge #Mono
+      - LogProbeCartridge #Mono
   - type: Tag #  Ignore Chameleon tags
     tags:
     - DoorBumpOpener
@@ -1102,8 +1121,16 @@
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
     preinstalled:
-      - NotekeeperCartridge
       - AstroNavCartridge # Frontier
+      - CrewManifestCartridge #Mono
+      - NotekeeperCartridge #Mono
+      - NewsReaderCartridge #Mono
+      - BountyContractsCartridge #Mono
+      - AstroNavCartridge #Mono
+      - AppraisalCartridge #Mono
+      - MedTekCartridge #Mono
+      - NetProbeCartridge #Mono
+      - LogProbeCartridge #Mono
 
 - type: entity
   parent: BaseSecurityPDA
@@ -1136,6 +1163,8 @@
       - LogProbeCartridge
       - AstroNavCartridge
       - MailMetricsCartridge # Frontier
+      - AppraisalCartridge #Mono
+      - NetProbeCartridge #Mono
   - type: Geiger # Mono
     showExamine: true
     showControl: true
@@ -1315,6 +1344,9 @@
     - NewsReaderCartridge
     - WantedListCartridge
     - LogProbeCartridge
+    - AppraisalCartridge #Mono
+    - MedTekCartridge #Mono
+    - NetProbeCartridge #Mono
 
 - type: entity
   parent: BaseMedicalPDA
@@ -1342,6 +1374,9 @@
     - NewsReaderCartridge
     - WantedListCartridge
     - MedTekCartridge
+    - AppraisalCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
 
 - type: entity
   parent: ClownPDA
@@ -1490,8 +1525,16 @@
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
     preinstalled:
-      - NotekeeperCartridge
-      - MedTekCartridge
+      - AstroNavCartridge # Mono
+      - CrewManifestCartridge #Mono
+      - NotekeeperCartridge #Mono
+      - NewsReaderCartridge #Mono
+      - BountyContractsCartridge #Mono
+      - AstroNavCartridge #Mono
+      - AppraisalCartridge #Mono
+      - MedTekCartridge #Mono
+      - NetProbeCartridge #Mono
+      - LogProbeCartridge #Mono
 
 - type: entity
   parent: BasePDA

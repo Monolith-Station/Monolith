@@ -67,6 +67,28 @@
     - Traffic
     defaultChannel: Service
 
+# Universal variant mainly for faction members but it can be selected by civilians, doesnt include CC channels like the SR or TSF like the standard.
+
+- type: entity
+  parent: EncryptionKeyStationMaster
+  id: EncryptionKeyStationFactionAllCivilian
+  name: universal civilian encryption key
+  description: An encryption key used by all faction members, saves the need for inserting a bunch of individual keys.
+  components:
+  - type: EncryptionKey
+    channels:
+    - Common
+    - Engineering
+    - Medical
+    - Science
+    - Supply
+    - Traffic
+    defaultChannel: Common
+  - type: Sprite
+    layers:
+    - state: crypt_silver
+    - state: cap_label
+
  # Diplomacy with faction heads, seperated from master key to allow toggling off
 - type: entity
   parent: EncryptionKeyStationMaster

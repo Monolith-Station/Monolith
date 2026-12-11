@@ -16,11 +16,11 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGInfanteerPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -47,11 +47,11 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGLieutenantPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -78,11 +78,11 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGCommanderPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
