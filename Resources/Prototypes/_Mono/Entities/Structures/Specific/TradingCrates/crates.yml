@@ -57,7 +57,7 @@
     injection:
       company: MMC
       amount:
-        MMCIndustrialCredit: 4
+        MMCIndustrialCredit: 7
   - type: ExtendDescription
     descriptionList:
     - description: Selling this item will fund Mieyo's kiosk.
