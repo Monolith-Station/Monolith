@@ -34,7 +34,7 @@ public sealed partial class MassFabricatorMenu : RadialMenu
     {
         var sprites = _entities.System<SpriteSystem>();
         var choices = new List<(MassFabricatorBlueprintPrototype Blueprint, string Name, string Target, SpriteSpecifier? Icon)>();
-        foreach (var id in fabricator.AvailableBlueprints.Union(fabricator.ChipBlueprints))
+        foreach (var id in fabricator.AvailableBlueprints.Union(fabricator.ChipBlueprints).OrderBy(id => id.Id, StringComparer.Ordinal))
         {
             if (!_prototypes.TryIndex(id, out var blueprint))
                 continue;
@@ -46,34 +46,26 @@ public sealed partial class MassFabricatorMenu : RadialMenu
                     choices.Add((blueprint, variant.Name, variant.Target, variant.Sprite));
         }
 
+        var categories = new Dictionary<string, RadialContainer>();
         foreach (var group in choices.GroupBy(choice => (choice.Blueprint.Category, choice.Blueprint.Subcategory)))
         {
-            var category = FindControl<RadialContainer>(group.Key.Category.ToString());
-            if (category == null)
-                continue;
-
-            RadialContainer destination = category;
-            if (group.Count() > 1)
+            var first = group.First();
+            var icon = GetIcon(first.Blueprint.Kind, first.Target, first.Icon);
+            if (!categories.TryGetValue(group.Key.Category, out var category))
             {
-                var groupName = group.Key.Category + "_" + group.Key.Subcategory;
-                var stairs = group.Key.Subcategory is "Straight Stairs" or "Corner Stairs";
-                destination = new RadialContainer
-                {
-                    Name = groupName,
-                    VerticalExpand = true,
-                    HorizontalExpand = true,
-                    InitialRadius = stairs ? 145 : 100,
-                };
-                AddChild(destination);
-                var representative = group.First();
-                var icon = group.Key.Subcategory == "Windows"
-                    ? sprites.Frame0(new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/Radial/RCD/windows_and_grilles.png")))
-                    : GetIcon(representative.Blueprint.Kind, representative.Target, representative.Icon);
-                var groupButton = Button(group.Key.Subcategory, groupName, showLabel: icon == null);
-                if (icon != null)
-                    groupButton.AddChild(RadialIcon(icon));
-                category.AddChild(groupButton);
+                var representative = choices.FirstOrDefault(c => c.Blueprint.Category == group.Key.Category &&
+                    c.Blueprint.Variants.Count == 0);
+                var categoryIcon = representative.Blueprint == null ? icon :
+                    GetIcon(representative.Blueprint.Kind, representative.Target, representative.Icon);
+                category = AddLayer(Main, group.Key.Category, first.Blueprint.CategoryIcon is { } custom
+                    ? sprites.Frame0(custom) : categoryIcon);
+                categories.Add(group.Key.Category, category);
             }
+
+            var destination = category;
+            if (group.Count() > 1 && group.Key.Subcategory.Length > 0)
+                destination = AddLayer(category, group.Key.Subcategory,
+                    first.Blueprint.GroupIcon is { } groupIcon ? sprites.Frame0(groupIcon) : icon);
 
             foreach (var choice in group)
             {
@@ -97,7 +89,27 @@ public sealed partial class MassFabricatorMenu : RadialMenu
             }
         }
 
-        EraseButton.OnButtonUp += _ => Choose(null, null, MassFabricatorEraseMode.Single);
+        var erase = Button(Loc.GetString("mass-fabricator-erase"), showLabel: false);
+        erase.AddChild(RadialIcon(sprites.Frame0(new SpriteSpecifier.Texture(
+            new ResPath("/Textures/Interface/Radial/RCD/deconstruct.png")))));
+        erase.OnButtonUp += _ => Choose(null, null, MassFabricatorEraseMode.Single);
+        Main.AddChild(erase);
+
+        RadialContainer AddLayer(RadialContainer parent, string title, Texture? texture)
+        {
+            var layer = new RadialContainer
+            {
+                Name = $"Layer{ChildCount}",
+                VerticalExpand = true,
+                HorizontalExpand = true,
+            };
+            AddChild(layer);
+            var button = Button(title, layer.Name, texture == null);
+            if (texture != null)
+                button.AddChild(RadialIcon(texture));
+            parent.AddChild(button);
+            return layer;
+        }
 
         Texture? GetIcon(MassFabricatorBlueprintKind kind, string target, SpriteSpecifier? icon)
         {

@@ -262,9 +262,39 @@ public sealed partial class MassFabricatorClientSystem : MassFabricatorSystem
 
         staged?.Add(coordinates);
         _queuedBlueprintLoad += blueprint.Load;
-        _queuedRequests.Enqueue(new MassFabricatorPlaceEvent(GetNetEntity(uid), netCoords, rotation, id, target));
+        _queuedRequests.Enqueue(new MassFabricatorPlaceEvent(GetNetEntity(uid), [netCoords], rotation, id, target));
         if (_placement is PlacementManager { CurrentMode: AlignMassFabricator mode })
             mode.HoldPlacement(coordinates, rotation);
+    }
+
+    public void PlaceTiles(EntityCoordinates[] cells)
+    {
+        if (cells.Length == 0 || Returning || EraseMode != MassFabricatorEraseMode.None ||
+            ActiveFabricatorUid is not { } uid ||
+            ActiveFabricator is not { SelectedBlueprint: { } id, SelectedTarget: { } target } fab ||
+            !_prototypes.TryIndex(id, out var blueprint) || blueprint.Kind != MassFabricatorBlueprintKind.Tile)
+            return;
+
+        var accepted = new List<NetCoordinates>();
+        foreach (var cell in cells)
+        {
+            if (PredictedBlueprintLoad + blueprint.Load > fab.MaxBlueprintLoad)
+            {
+                _rejections.Add(cell, Angle.Zero);
+                continue;
+            }
+
+            if (!_stagedTiles.Add(cell))
+                continue;
+
+            accepted.Add(GetNetCoordinates(cell));
+            _queuedBlueprintLoad += blueprint.Load;
+            if (_placement is PlacementManager { CurrentMode: AlignMassFabricator mode })
+                mode.HoldPlacement(cell, Angle.Zero);
+        }
+
+        if (accepted.Count != 0)
+            _queuedRequests.Enqueue(new MassFabricatorPlaceEvent(GetNetEntity(uid), accepted.ToArray(), Angle.Zero, id, target));
     }
 
     public bool CanPreviewTile(EntityUid user, EntityCoordinates coordinates) =>
@@ -372,6 +402,9 @@ public sealed partial class MassFabricatorClientSystem : MassFabricatorSystem
             _states.RequestStateChange<MassFabricatorState>();
         else if (fabricator == null && _states.CurrentState is MassFabricatorState)
             _states.RequestStateChange<GameplayState>();
+
+        if (_states.CurrentState is MassFabricatorState { MenuOpen: true })
+            return;
 
         if (_queuedRequests.Count == 0 && _placement is PlacementManager manager)
         {

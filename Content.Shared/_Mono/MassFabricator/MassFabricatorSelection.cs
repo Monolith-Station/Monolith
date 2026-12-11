@@ -12,11 +12,11 @@ public sealed class MassFabricatorEraseEvent(NetEntity fabricator, NetEntity[] p
 }
 
 [Serializable, NetSerializable]
-public sealed class MassFabricatorPlaceEvent(NetEntity fabricator, NetCoordinates coordinates, Angle rotation,
+public sealed class MassFabricatorPlaceEvent(NetEntity fabricator, NetCoordinates[] coordinates, Angle rotation,
     ProtoId<MassFabricatorBlueprintPrototype> blueprint, string target) : EntityEventArgs
 {
     public readonly NetEntity Fabricator = fabricator;
-    public readonly NetCoordinates Coordinates = coordinates;
+    public readonly NetCoordinates[] Coordinates = coordinates;
     public readonly Angle Rotation = rotation;
     public readonly ProtoId<MassFabricatorBlueprintPrototype> Blueprint = blueprint;
     public readonly string Target = target;

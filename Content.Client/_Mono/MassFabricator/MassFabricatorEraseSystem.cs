@@ -116,7 +116,8 @@ public sealed partial class MassFabricatorEraseSystem : EntitySystem
             var query = EntityQueryEnumerator<MassFabricatorHologramComponent, SpriteComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var plan, out var sprite, out var xform))
             {
-                if (plan.Fabricator != fabricator || xform.MapID != map.MapId || !sprite.Visible ||
+                if (plan.PrintState == MassFabricatorPrintState.Fading ||
+                    plan.Fabricator != fabricator || xform.MapID != map.MapId || !sprite.Visible ||
                     !_fabricator.CanEraseFromEditor(user, uid, range))
                     continue;
 
@@ -131,7 +132,8 @@ public sealed partial class MassFabricatorEraseSystem : EntitySystem
             var query = EntityQueryEnumerator<MassFabricatorHologramComponent, SpriteComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out var plan, out var sprite, out var xform))
             {
-                if (plan.Fabricator != fabricator || xform.MapID != map.MapId || !sprite.Visible)
+                if (plan.PrintState == MassFabricatorPrintState.Fading ||
+                    plan.Fabricator != fabricator || xform.MapID != map.MapId || !sprite.Visible)
                     continue;
 
                 if (!_clickable.CheckClick((uid, null, sprite, xform), map.Position, _eyes.CurrentEye, out _, out _, out _) ||

@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.MassFabricator;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class MassFabricatorHologramComponent : Component
 {
     public const float FadeSeconds = 1.2f;
@@ -23,7 +23,7 @@ public sealed partial class MassFabricatorHologramComponent : Component
     [AutoNetworkedField]
     public MassFabricatorPrintState PrintState;
 
-    [AutoNetworkedField]
+    [AutoNetworkedField, AutoPausedField]
     public TimeSpan PrintStarted;
 
     [AutoNetworkedField]
@@ -34,6 +34,9 @@ public sealed partial class MassFabricatorHologramComponent : Component
 
     [AutoNetworkedField]
     public bool AutomaticPrint;
+
+    [AutoNetworkedField]
+    public int SupportStrength = -1;
 
     [AutoNetworkedField]
     public bool LoadReleased;

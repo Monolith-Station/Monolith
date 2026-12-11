@@ -1,3 +1,4 @@
+mass-fabricator-erase = Erase
 mass-fabricator-chip-slot-1 = Blueprint slot 1
 mass-fabricator-chip-slot-2 = Blueprint slot 2
 mass-fabricator-chip-slot-3 = Blueprint slot 3

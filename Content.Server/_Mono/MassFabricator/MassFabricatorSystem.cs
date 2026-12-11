@@ -1,4 +1,9 @@
 using System.Linq;
+using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Robust.Shared;
+using Robust.Shared.Configuration;
+using Robust.Shared.Timing;
 using Content.Server._CE.ZCollapse;
 using Content.Shared._Mono.MassFabricator;
 using Content.Shared.Containers.ItemSlots;
@@ -14,6 +19,11 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
+
+    [Dependency] private CESharedZLevelsSystem _levels = default!;
+    [Dependency] private IGameTiming _clock = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    private TimeSpan _nextSnapshot;
 
     private static readonly string[] ChipSlots = ["chip1", "chip2", "chip3"];
 
@@ -59,7 +69,66 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
     protected override bool? HasStructuralSupport(EntityUid grid, Vector2i cell) =>
         _collapse.CanSupportTile(grid, cell);
 
+    private void RefreshEditorSupport()
+    {
+        var views = EntityQueryEnumerator<MassFabricatorViewComponent, TransformComponent>();
+        while (views.MoveNext(out var user, out var view, out var transform))
+        {
+            if (view.Returning || transform.MapUid is not { } frame)
+                continue;
+
+            if (TryComp<CEZLevelViewerComponent>(user, out var viewer) && viewer.LookUp)
+            {
+                if (TryComp<CEZTransitMapComponent>(frame, out var transit) && transit.UpperMap is { } upper)
+                    frame = upper;
+                else if (_levels.TryMapUp(frame, out var above))
+                    frame = above.Owner;
+            }
+
+            if (!TryComp<MapGridComponent>(frame, out var grid) || !HasComp<CEGridStabilityComponent>(frame))
+            {
+                RemCompDeferred<MassFabricatorSupportComponent>(user);
+                continue;
+            }
+
+            var radius = Math.Clamp((int) Math.Ceiling(_config.GetCVar(CVars.NetMaxUpdateRange) / 2), 1, 32);
+            var width = 2 * radius + 1;
+            var center = new Robust.Shared.Map.MapCoordinates(_transform.GetWorldPosition(user), Transform(frame).MapID);
+            var origin = _maps.TileIndicesFor(frame, grid, center) - new Vector2i(radius, radius);
+            var cells = new HashSet<Vector2i>();
+            for (var i = 0; i < width * width; i++)
+                cells.Add(origin + new Vector2i(i % width, i / width));
+
+            var seeds = _collapse.GetConstructionSeeds(frame, cells);
+            var values = new int[width * width];
+            for (var i = 0; i < values.Length; i++)
+                values[i] = seeds?.GetValueOrDefault(origin + new Vector2i(i % width, i / width)) ?? -1;
+
+            var data = EnsureComp<MassFabricatorSupportComponent>(user);
+            if (data.Grid == frame && data.Origin == origin && data.Strengths.AsSpan().SequenceEqual(values))
+                continue;
+
+            data.Grid = frame;
+            data.Origin = origin;
+            data.Width = width;
+            data.Strengths = values;
+            Dirty(user, data);
+        }
+    }
+
     public override void Update(float frameTime)
+    {
+        if (_clock.CurTime >= _nextSnapshot)
+        {
+            _nextSnapshot = _clock.CurTime + TimeSpan.FromMilliseconds(250);
+            RefreshEditorSupport();
+            RefreshPlans();
+        }
+
+        base.Update(frameTime);
+    }
+
+    private void RefreshPlans()
     {
         var byGrid = new Dictionary<EntityUid, List<Entity<MassFabricatorHologramComponent>>>();
         var plans = EntityQueryEnumerator<MassFabricatorHologramComponent, TransformComponent>();
@@ -103,57 +172,15 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
             if (onGrid.Count == 0)
                 continue;
 
-            if (HasComp<CEGridStabilityComponent>(frame) || onGrid.Any(plan => plan.Comp.Unsupported || plan.Comp.PrintBlocked))
-            {
-                var cells = onGrid.Select(plan => plan.Comp.Cell).ToHashSet();
-                if (_collapse.GetConstructionSupport(frame, cells) is not { } support)
-                    continue;
+            var cells = onGrid.Select(plan => plan.Comp.Cell).ToHashSet();
+            if (_collapse.GetConstructionSeeds(frame, cells) is not { } seeds)
+                continue;
 
-                foreach (var plan in onGrid)
-                    UpdateStructuralSupport(plan, support.Printable.Contains(plan.Comp.Cell), support.Projected.Contains(plan.Comp.Cell));
-            }
+            foreach (var plan in onGrid)
+                SetStrength(plan, seeds.GetValueOrDefault(plan.Comp.Cell));
 
-            foreach (var group in onGrid.GroupBy(plan => (plan.Comp.Fabricator, plan.Comp.Blueprint, plan.Comp.Target)))
-            {
-                var roots = group.Where(plan => !plan.Comp.Unsupported && !plan.Comp.PrintBlocked &&
-                    HasPrintFooting(grid, plan.Comp.Cell)).Select(plan => plan.Comp.Cell).ToHashSet();
-                var reachable = Reachable(group.Where(plan => !plan.Comp.Unsupported).Select(plan => plan.Comp.Cell),
-                    roots.Contains);
-                foreach (var plan in group)
-                {
-                    var blocked = !plan.Comp.Unsupported && !reachable.Contains(plan.Comp.Cell);
-                    if (plan.Comp.NoWaveStart == blocked)
-                        continue;
-
-                    plan.Comp.NoWaveStart = blocked;
-                    Dirty(plan);
-                }
-            }
+            ResolveSupport(grid, onGrid);
         }
-
-        base.Update(frameTime);
-    }
-
-    private static HashSet<Vector2i> Reachable(IEnumerable<Vector2i> cells, Func<Vector2i, bool> isRoot)
-    {
-        var pending = cells.ToHashSet();
-        var reached = pending.Where(isRoot).ToHashSet();
-        pending.ExceptWith(reached);
-        var queue = new Queue<Vector2i>(reached);
-        while (queue.TryDequeue(out var cell))
-        {
-            foreach (var offset in BuildNeighbors)
-            {
-                var next = cell + offset;
-                if (pending.Remove(next))
-                {
-                    reached.Add(next);
-                    queue.Enqueue(next);
-                }
-            }
-        }
-
-        return reached;
     }
 
     private void OnGridSplit(ref PostGridSplitEvent args)
