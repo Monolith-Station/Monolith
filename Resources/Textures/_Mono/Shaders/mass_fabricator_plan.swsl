@@ -12,6 +12,7 @@ void fragment()
     highp vec4 base = texture2D(TEXTURE, UV);
     highp float scan = sin(3.14159265 * (UV.y + t) * texHeight);
     highp vec3 tint = scan < 0.0 ? color2 : color1;
-    highp float brightness = mix(zGrayscale(base.rgb), base.a, flash);
+    highp float grey = zGrayscale(base.rgb);
+    highp float brightness = mix(grey, sqrt(grey * base.a), flash);
     COLOR = vec4(tint * brightness, base.a) * opacity;
 }

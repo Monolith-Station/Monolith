@@ -50,6 +50,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private SharedDoAfterSystem _printDoAfter = default!;
     [Dependency] private IConfigurationManager _eraseConfig = default!;
     [Dependency] private ExamineSystemShared _eraseExamine = default!;
@@ -133,10 +134,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         _transforms.InRange(Transform(user).Coordinates, Transform(plan).Coordinates,
             SharedInteractionSystem.InteractionRange);
 
-    public bool TryStartPrintDoAfter(EntityUid user, EntityUid plan, EntityUid gun, float duration)
+    private bool TryStartPrintDoAfter(EntityUid user, Entity<MassFabricatorHologramComponent> plan, TimeSpan duration)
     {
-        var args = new DoAfterArgs(EntityManager, user, duration,
-            new MassFabricatorPrintDoAfterEvent(), plan, used: gun)
+        var ev = new MassFabricatorPrintDoAfterEvent();
+        var args = new DoAfterArgs(EntityManager, user, duration, ev, plan.Owner, target: plan.Owner, used: plan.Comp.Fabricator)
         {
             NeedHand = true,
             BreakOnMove = true,
@@ -144,7 +145,13 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             BlockDuplicate = true,
             CancelDuplicate = false,
         };
-        return _printDoAfter.TryStartDoAfter(args);
+        if (!_printDoAfter.TryStartDoAfter(args, out var id))
+            return false;
+
+        plan.Comp.PrintStarted = ev.DoAfter.StartTime;
+        plan.Comp.Printer = _printDoAfter.IsRunning(id) ? user : null;
+        plan.Comp.PrintDuration = plan.Comp.Printer == null ? TimeSpan.Zero : ev.DoAfter.Args.Delay;
+        return true;
     }
 
     private void OnPrint(Entity<MassFabricatorHologramComponent> ent, ref InteractUsingEvent args)
@@ -197,7 +204,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
 
             SetStrength(neighbor, strength);
             UpdateStructuralSupport(neighbor, true, true);
-            StartPrint(neighbor, blueprint);
+            StartPrint(neighbor, blueprint, waveStart: source.PrintEnds);
         }
     }
 
@@ -211,13 +218,14 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         var plans = EntityQueryEnumerator<MassFabricatorHologramComponent>();
         while (plans.MoveNext(out var uid, out var plan))
         {
-            var elapsed = (_timing.CurTime - plan.PrintStarted).TotalSeconds;
             switch (plan.PrintState)
             {
-                case MassFabricatorPrintState.Printing when plan.AutomaticPrint && elapsed >= plan.PrintDuration:
-                    (ready ??= new()).Add((uid, plan));
+                case MassFabricatorPrintState.Printing when _timing.CurTime >= plan.PrintEnds:
+                    // only the printer and server run the manual do-after
+                    if (plan.Printer == null || _net.IsClient && plan.Printer != _players.LocalEntity)
+                        (ready ??= new()).Add((uid, plan));
                     break;
-                case MassFabricatorPrintState.Fading when elapsed >= MassFabricatorHologramComponent.FadeSeconds:
+                case MassFabricatorPrintState.Fading when _timing.CurTime >= plan.FadeEnds:
                     QueueDel(uid);
                     break;
             }
@@ -251,7 +259,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     }
 
     protected bool StartPrint(Entity<MassFabricatorHologramComponent> ent,
-        MassFabricatorBlueprintPrototype blueprint, EntityUid? user = null)
+        MassFabricatorBlueprintPrototype blueprint, EntityUid? user = null, TimeSpan? waveStart = null)
     {
         if (ent.Comp.PrintState != MassFabricatorPrintState.Idle || EntityManager.IsQueuedForDeletion(ent.Owner) ||
             !TryComp<MassFabricatorComponent>(ent.Comp.Fabricator, out var fabricator) || !fabricator.HasBlueprint(blueprint.ID) ||
@@ -264,18 +272,24 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             available.GetValueOrDefault(pair.Key) < pair.Value))
             return false;
 
-        var duration = blueprint.PrintDuration(fabricator.MaxBlueprintLoad);
-        if (user is { } actor && !TryStartPrintDoAfter(actor, ent.Owner, ent.Comp.Fabricator, duration))
-            return false;
+        var duration = TimeSpan.FromSeconds(blueprint.PrintDuration(fabricator.MaxBlueprintLoad));
+        if (user is { } actor)
+        {
+            if (!TryStartPrintDoAfter(actor, ent, duration))
+                return false;
+        }
+        else
+        {
+            ent.Comp.PrintStarted = waveStart ?? _timing.CurTime;
+            ent.Comp.PrintDuration = duration;
+            ent.Comp.Printer = null;
+        }
 
         ent.Comp.ReservedMaterials = new(costs);
         foreach (var (material, amount) in costs)
             fabricator.ReservedMaterials[material] = fabricator.ReservedMaterials.GetValueOrDefault(material) + amount;
         Dirty(ent.Comp.Fabricator, fabricator);
-        ent.Comp.AutomaticPrint = user == null;
         ent.Comp.PrintState = MassFabricatorPrintState.Printing;
-        ent.Comp.PrintStarted = _timing.CurTime;
-        ent.Comp.PrintDuration = duration;
         Dirty(ent.Owner, ent.Comp);
         return true;
     }
@@ -283,7 +297,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     private void OnPrintFinished(Entity<MassFabricatorHologramComponent> ent, ref MassFabricatorPrintDoAfterEvent args)
     {
         if (args.Handled || ent.Comp.PrintState != MassFabricatorPrintState.Printing ||
-            ent.Comp.AutomaticPrint || args.Used != ent.Comp.Fabricator)
+            ent.Comp.Printer != args.User || args.Used != ent.Comp.Fabricator)
             return;
 
         args.Handled = true;
@@ -291,7 +305,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             ResetPrint(ent);
         else
         {
-            ent.Comp.AutomaticPrint = true;
+            ent.Comp.PrintStarted = args.DoAfter.StartTime;
+            ent.Comp.Printer = null;
             Dirty(ent);
         }
     }
@@ -300,9 +315,12 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     {
         ReleaseMaterials(ent);
         ent.Comp.ReservedMaterials = new();
+        ent.Comp.Printer = null;
         ent.Comp.PrintState = MassFabricatorPrintState.Idle;
         Dirty(ent.Owner, ent.Comp);
     }
+
+    protected virtual bool RefreshWaveSupport(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans) => true;
 
     private void FinishPrints(List<Entity<MassFabricatorHologramComponent>> ready)
     {
@@ -321,10 +339,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
                 continue;
             }
 
-            if (!TryComp<MapGridComponent>(frame, out var grid))
+            if (!TryComp<MapGridComponent>(frame, out var grid) || !RefreshWaveSupport(frame, group))
                 continue;
 
-            // The first tile mutation invalidates CE support for the entire grid.
+            // the first tile mutation invalidates CE support for the entire grid.
             var changes = new List<(Vector2i, Tile)>();
             var completed = new List<Entity<MassFabricatorHologramComponent>>();
             foreach (var plan in group.OrderBy(p => p.Comp.Cell.Y).ThenBy(p => p.Comp.Cell.X))
@@ -361,14 +379,11 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             return false;
         }
 
-        if (ent.Comp.BuildGrid is { } frame && HasStructuralSupport(frame, ent.Comp.Cell) == null)
-            return false;
-
         if (fabricator.HasBlueprint(ent.Comp.Blueprint) &&
             _prototypes.TryIndex(ent.Comp.Blueprint, out var blueprint) && blueprint.HasTarget(ent.Comp.Target) &&
             (ent.Comp.Kind == MassFabricatorBlueprintKind.Tile
                 ? _prototypes.HasIndex<ContentTileDefinition>(ent.Comp.Target)
-                : _prototypes.HasIndex<EntityPrototype>(ent.Comp.Target)) && CanPrintCell(ent))
+                : _prototypes.HasIndex<EntityPrototype>(ent.Comp.Target)) && CanPrintCell(ent, fromWave: true))
             return true;
 
         ResetPrint(ent);
@@ -389,8 +404,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         ReleaseBlueprintLoad(plan);
         plan.Comp.ReservedMaterials = new();
         plan.Comp.PrintState = MassFabricatorPrintState.Fading;
-        plan.Comp.AutomaticPrint = false;
-        plan.Comp.PrintStarted = _timing.CurTime;
+        plan.Comp.Printer = null;
         Dirty(plan);
         return true;
     }

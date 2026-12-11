@@ -190,8 +190,8 @@ public abstract partial class MassFabricatorSystem
             return CanPlacePlanOnTile(Transform(plan).Coordinates);
 
         if (plan.Comp.BuildGrid is not { } frame || !TryComp<MapGridComponent>(frame, out var grid) ||
-            Transform(plan).ParentUid != frame || !fromWave && HasStructuralSupport(frame, plan.Comp.Cell) != true ||
-            _net.IsClient && plan.Comp.PrintBlocked)
+            Transform(plan).ParentUid != frame || plan.Comp.PrintBlocked ||
+            !fromWave && HasStructuralSupport(frame, plan.Comp.Cell) != true)
             return false;
 
         return HasPrintFooting((frame, grid), plan.Comp.Cell) && !OverlapsForeignGrid((frame, grid), plan.Comp.Cell);

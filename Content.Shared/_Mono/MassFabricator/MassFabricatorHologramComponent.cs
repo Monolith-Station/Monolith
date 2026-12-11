@@ -27,13 +27,16 @@ public sealed partial class MassFabricatorHologramComponent : Component
     public TimeSpan PrintStarted;
 
     [AutoNetworkedField]
-    public float PrintDuration;
+    public TimeSpan PrintDuration;
+
+    public TimeSpan PrintEnds => PrintStarted + PrintDuration;
+    public TimeSpan FadeEnds => PrintEnds + TimeSpan.FromSeconds(FadeSeconds);
 
     [AutoNetworkedField]
     public Dictionary<string, int> ReservedMaterials = new();
 
     [AutoNetworkedField]
-    public bool AutomaticPrint;
+    public EntityUid? Printer;
 
     [AutoNetworkedField]
     public int SupportStrength = -1;

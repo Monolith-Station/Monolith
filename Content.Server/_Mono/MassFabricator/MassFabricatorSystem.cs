@@ -69,6 +69,22 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
     protected override bool? HasStructuralSupport(EntityUid grid, Vector2i cell) =>
         _collapse.CanSupportTile(grid, cell);
 
+    protected override bool RefreshWaveSupport(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans)
+    {
+        var cells = plans.Select(plan => plan.Comp.Cell).ToHashSet();
+        if (_collapse.GetConstructionSeeds(grid, cells) is not { } seeds)
+            return false;
+
+        foreach (var plan in plans)
+        {
+            var strength = seeds.GetValueOrDefault(plan.Comp.Cell);
+            SetStrength(plan, strength);
+            UpdateStructuralSupport(plan, strength > 0, strength > 0 || !plan.Comp.Unsupported);
+        }
+
+        return true;
+    }
+
     private void RefreshEditorSupport()
     {
         var views = EntityQueryEnumerator<MassFabricatorViewComponent, TransformComponent>();
