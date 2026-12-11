@@ -57,6 +57,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesAfter.Add(typeof(SharedDoAfterSystem));
         SubscribeLocalEvent<MassFabricatorComponent, UseInHandEvent>(OnUse);
         SubscribeLocalEvent<MassFabricatorViewComponent, ComponentShutdown>(OnViewShutdown);
         SubscribeLocalEvent<MassFabricatorComponent, ComponentShutdown>(OnFabricatorShutdown);
@@ -171,43 +172,33 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         return StartPrint(ent, blueprint, user);
     }
 
-    private readonly HashSet<EntityUid> _waitingNeighbors = new();
-
     private void StartNeighbors(Entity<MassFabricatorHologramComponent> completed, EntityUid grid, Vector2i index)
     {
-        var query = EntityQueryEnumerator<MassFabricatorHologramComponent>();
-        while (query.MoveNext(out var uid, out var plan))
+        var source = completed.Comp;
+        var fabricator = Comp<MassFabricatorComponent>(source.Fabricator);
+        var neighbors = new Dictionary<Vector2i, Entity<MassFabricatorHologramComponent>>(4);
+        foreach (var uid in fabricator.Plans)
         {
-            if (plan.Kind != MassFabricatorBlueprintKind.Tile ||
-                plan.PrintState != MassFabricatorPrintState.Idle ||
-                plan.Fabricator != completed.Comp.Fabricator || plan.Blueprint != completed.Comp.Blueprint ||
-                plan.Target != completed.Comp.Target || plan.BuildGrid != grid)
-                continue;
-
-            var cell = plan.Cell;
-            if (Math.Abs(cell.X - index.X) + Math.Abs(cell.Y - index.Y) != 1 ||
-                !_prototypes.TryIndex(plan.Blueprint, out var blueprint))
-                continue;
-
-            if (HasStructuralSupport(grid, cell) == null)
-                _waitingNeighbors.Add(uid);
-            else
-                StartPrint((uid, plan), blueprint);
+            if (TryComp<MassFabricatorHologramComponent>(uid, out var plan) &&
+                plan.BuildGrid == grid && plan.PrintState == MassFabricatorPrintState.Idle &&
+                plan.Blueprint == source.Blueprint && plan.Target == source.Target &&
+                Math.Abs(plan.Cell.X - index.X) + Math.Abs(plan.Cell.Y - index.Y) == 1)
+                neighbors[plan.Cell] = (uid, plan);
         }
-    }
 
-    private void UpdateAutomaticPrintsNow()
-    {
-        var ready = new List<EntityUid>();
-        var query = EntityQueryEnumerator<MassFabricatorHologramComponent>();
-        while (query.MoveNext(out var uid, out var plan))
-            if (plan.AutomaticPrint && plan.PrintState == MassFabricatorPrintState.Printing &&
-                (_timing.CurTime - plan.PrintStarted).TotalSeconds >= plan.PrintDuration)
-                ready.Add(uid);
+        foreach (var offset in BuildNeighbors)
+        {
+            if (!neighbors.TryGetValue(index + offset, out var neighbor))
+                continue;
 
-        foreach (var uid in ready)
-            if (TryComp<MassFabricatorHologramComponent>(uid, out var plan))
-                FinishPrint((uid, plan));
+            var strength = Math.Max(neighbor.Comp.SupportStrength, source.SupportStrength - 1);
+            if (strength <= 0 || !_prototypes.TryIndex(neighbor.Comp.Blueprint, out var blueprint))
+                continue;
+
+            SetStrength(neighbor, strength);
+            UpdateStructuralSupport(neighbor, true, true);
+            StartPrint(neighbor, blueprint);
+        }
     }
 
     public override void Update(float frameTime)
@@ -216,31 +207,24 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         if (_net.IsClient && !_timing.InPrediction)
             return;
 
-        foreach (var uid in _waitingNeighbors.ToArray())
+        List<Entity<MassFabricatorHologramComponent>>? ready = null;
+        var plans = EntityQueryEnumerator<MassFabricatorHologramComponent>();
+        while (plans.MoveNext(out var uid, out var plan))
         {
-            if (!TryComp<MassFabricatorHologramComponent>(uid, out var plan) ||
-                plan.PrintState != MassFabricatorPrintState.Idle || plan.BuildGrid is not { } grid)
+            var elapsed = (_timing.CurTime - plan.PrintStarted).TotalSeconds;
+            switch (plan.PrintState)
             {
-                _waitingNeighbors.Remove(uid);
-                continue;
+                case MassFabricatorPrintState.Printing when plan.AutomaticPrint && elapsed >= plan.PrintDuration:
+                    (ready ??= new()).Add((uid, plan));
+                    break;
+                case MassFabricatorPrintState.Fading when elapsed >= MassFabricatorHologramComponent.FadeSeconds:
+                    QueueDel(uid);
+                    break;
             }
-
-            if (HasStructuralSupport(grid, plan.Cell) == null)
-                continue;
-
-            _waitingNeighbors.Remove(uid);
-            if (_prototypes.TryIndex(plan.Blueprint, out var blueprint))
-                StartPrint((uid, plan), blueprint);
         }
 
-        UpdateAutomaticPrintsNow();
-        var fading = EntityQueryEnumerator<MassFabricatorHologramComponent>();
-        while (fading.MoveNext(out var uid, out var plan))
-        {
-            if (plan.PrintState == MassFabricatorPrintState.Fading &&
-                (_timing.CurTime - plan.PrintStarted).TotalSeconds >= MassFabricatorHologramComponent.FadeSeconds)
-                PredictedQueueDel(uid);
-        }
+        if (ready != null)
+            FinishPrints(ready);
 
         var finished = new List<EntityUid>();
         var views = EntityQueryEnumerator<MassFabricatorViewComponent>();
@@ -271,7 +255,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     {
         if (ent.Comp.PrintState != MassFabricatorPrintState.Idle || EntityManager.IsQueuedForDeletion(ent.Owner) ||
             !TryComp<MassFabricatorComponent>(ent.Comp.Fabricator, out var fabricator) || !fabricator.HasBlueprint(blueprint.ID) ||
-            !CanPrintCell(ent))
+            !CanPrintCell(ent, fromWave: user == null))
             return false;
 
         var costs = blueprint.GetMaterials(ent.Comp.Target);
@@ -306,7 +290,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         if (args.Cancelled)
             ResetPrint(ent);
         else
-            FinishPrint(ent);
+        {
+            ent.Comp.AutomaticPrint = true;
+            Dirty(ent);
+        }
     }
 
     protected void ResetPrint(Entity<MassFabricatorHologramComponent> ent)
@@ -317,67 +304,75 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         Dirty(ent.Owner, ent.Comp);
     }
 
-    protected void FinishPrint(Entity<MassFabricatorHologramComponent> ent)
+    private void FinishPrints(List<Entity<MassFabricatorHologramComponent>> ready)
     {
-        if (ent.Comp.PrintState != MassFabricatorPrintState.Printing)
-            return;
-
-        // Tile chunks and fixtures are authoritative. Predict the animation, not grid topology.
-        if (_net.IsClient && ent.Comp.Kind == MassFabricatorBlueprintKind.Tile)
-            return;
-
-        if (!TryComp<MassFabricatorComponent>(ent.Comp.Fabricator, out var fabricator) ||
-            !fabricator.HasBlueprint(ent.Comp.Blueprint) ||
-            !_prototypes.TryIndex(ent.Comp.Blueprint, out var blueprint) || !blueprint.HasTarget(ent.Comp.Target))
+        foreach (var group in ready.GroupBy(p => p.Comp.BuildGrid))
         {
-            ResetPrint(ent);
-            return;
+            if (group.Key is not { } frame)
+            {
+                foreach (var plan in group)
+                {
+                    if (ValidatePrint(plan) && ConsumePlanMaterials(plan))
+                    {
+                        var transform = Transform(plan.Owner);
+                        PredictedSpawnAttachedTo(plan.Comp.Target, transform.Coordinates, rotation: transform.LocalRotation);
+                    }
+                }
+                continue;
+            }
+
+            if (!TryComp<MapGridComponent>(frame, out var grid))
+                continue;
+
+            // The first tile mutation invalidates CE support for the entire grid.
+            var changes = new List<(Vector2i, Tile)>();
+            var completed = new List<Entity<MassFabricatorHologramComponent>>();
+            foreach (var plan in group.OrderBy(p => p.Comp.Cell.Y).ThenBy(p => p.Comp.Cell.X))
+            {
+                if (!ValidatePrint(plan) || !ConsumePlanMaterials(plan))
+                    continue;
+
+                var tile = _prototypes.Index<ContentTileDefinition>(plan.Comp.Target);
+                changes.Add((plan.Comp.Cell, new Tile(tile.TileId)));
+                completed.Add(plan);
+            }
+
+            if (changes.Count == 0)
+                continue;
+
+            _maps.SetTiles(frame, grid, changes);
+            foreach (var plan in completed)
+            {
+                AdvanceBuildSupport(plan, frame);
+                StartNeighbors(plan, frame, plan.Comp.Cell);
+            }
+        }
+    }
+
+    private bool ValidatePrint(Entity<MassFabricatorHologramComponent> ent)
+    {
+        if (EntityManager.IsQueuedForDeletion(ent.Owner) || ent.Comp.PrintState != MassFabricatorPrintState.Printing)
+            return false;
+
+        if (!TryComp<MassFabricatorComponent>(ent.Comp.Fabricator, out var fabricator))
+        {
+            if (_net.IsServer)
+                ResetPrint(ent);
+            return false;
         }
 
         if (ent.Comp.BuildGrid is { } frame && HasStructuralSupport(frame, ent.Comp.Cell) == null)
-        {
-            // The do-after is complete; wait for Z-collapse before consuming materials.
-            ent.Comp.AutomaticPrint = true;
-            Dirty(ent);
-            return;
-        }
+            return false;
 
-        if (!CanPrintCell(ent))
-        {
-            ResetPrint(ent);
-            return;
-        }
+        if (fabricator.HasBlueprint(ent.Comp.Blueprint) &&
+            _prototypes.TryIndex(ent.Comp.Blueprint, out var blueprint) && blueprint.HasTarget(ent.Comp.Target) &&
+            (ent.Comp.Kind == MassFabricatorBlueprintKind.Tile
+                ? _prototypes.HasIndex<ContentTileDefinition>(ent.Comp.Target)
+                : _prototypes.HasIndex<EntityPrototype>(ent.Comp.Target)) && CanPrintCell(ent))
+            return true;
 
-        var coords = Transform(ent.Owner).Coordinates;
-        if (ent.Comp.Kind == MassFabricatorBlueprintKind.Tile &&
-            _prototypes.TryIndex<ContentTileDefinition>(ent.Comp.Target, out var tile) &&
-            ent.Comp.BuildGrid is { } grid &&
-            TryComp<MapGridComponent>(grid, out var mapGrid))
-        {
-            if (!ConsumePlanMaterials(ent))
-                return;
-
-            var index = ent.Comp.Cell;
-            _maps.SetTile(grid, mapGrid, index, new Tile(tile.TileId));
-            ent.Comp.PrintState = MassFabricatorPrintState.Fading;
-            ent.Comp.PrintStarted = _timing.CurTime;
-            Dirty(ent.Owner, ent.Comp);
-            AdvanceBuildSupport(ent, grid);
-            StartNeighbors(ent, grid, index);
-        }
-        else if (ent.Comp.Kind == MassFabricatorBlueprintKind.Entity &&
-                 _prototypes.HasIndex<EntityPrototype>(ent.Comp.Target))
-        {
-            if (!ConsumePlanMaterials(ent))
-                return;
-
-            PredictedSpawnAttachedTo(ent.Comp.Target, coords, rotation: Transform(ent.Owner).LocalRotation);
-            ent.Comp.PrintState = MassFabricatorPrintState.Fading;
-            ent.Comp.PrintStarted = _timing.CurTime;
-            Dirty(ent.Owner, ent.Comp);
-        }
-        else
-            ResetPrint(ent);
+        ResetPrint(ent);
+        return false;
     }
 
     private bool ConsumePlanMaterials(Entity<MassFabricatorHologramComponent> plan)
@@ -393,6 +388,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         ReleaseMaterials(plan);
         ReleaseBlueprintLoad(plan);
         plan.Comp.ReservedMaterials = new();
+        plan.Comp.PrintState = MassFabricatorPrintState.Fading;
+        plan.Comp.AutomaticPrint = false;
+        plan.Comp.PrintStarted = _timing.CurTime;
+        Dirty(plan);
         return true;
     }
 
@@ -483,8 +482,51 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             !_prototypes.TryIndex(message.Blueprint, out var blueprint) || !blueprint.HasTarget(message.Target))
             return;
 
-        CreatePlan(user, (gun, component), blueprint, message.Target,
-            GetCoordinates(message.Coordinates), message.Rotation);
+        if (message.Coordinates is not { Length: > 0 and <= 256 })
+            return;
+
+        if (message.Coordinates.Length == 1)
+            CreatePlan(user, (gun, component), blueprint, message.Target,
+                GetCoordinates(message.Coordinates[0]), message.Rotation);
+        else if (blueprint.Kind == MassFabricatorBlueprintKind.Tile)
+        {
+            var requested = message.Coordinates.Select(c => GetCoordinates(c));
+            foreach (var cell in ConnectedTiles(user, requested))
+                CreatePlan(user, (gun, component), blueprint, message.Target, cell, Angle.Zero);
+        }
+
+        if (_net.IsClient && blueprint.Kind == MassFabricatorBlueprintKind.Tile)
+            PredictSupport(component);
+    }
+
+    public IEnumerable<EntityCoordinates> ConnectedTiles(EntityUid user, IEnumerable<EntityCoordinates> requested)
+    {
+        var pending = new HashSet<EntityCoordinates>();
+        var connected = new HashSet<EntityCoordinates>();
+        var queue = new Queue<EntityCoordinates>();
+        foreach (var tile in requested)
+        {
+            if (!TryGetPlacementCoordinates(user, MassFabricatorBlueprintKind.Tile, tile, out var resolved) ||
+                resolved.EntityId != tile.EntityId || !CanSeePlanPlacement(user, resolved))
+                continue;
+
+            if (!CanPlaceTile(user, resolved))
+                pending.Add(resolved);
+            else if (connected.Add(resolved))
+                queue.Enqueue(resolved);
+        }
+
+        for (var count = 0; count < 256 && queue.TryDequeue(out var tile); count++)
+        {
+            yield return tile;
+            var size = Comp<MapGridComponent>(tile.EntityId).TileSize;
+            foreach (var offset in BuildNeighbors)
+            {
+                var next = tile.Offset((Vector2) offset * size);
+                if (pending.Remove(next) && CanPlaceTile(user, next, connected) && connected.Add(next))
+                    queue.Enqueue(next);
+            }
+        }
     }
 
     private void OnEraseRequest(MassFabricatorEraseEvent message, EntitySessionEventArgs args)
@@ -501,6 +543,9 @@ public abstract partial class MassFabricatorSystem : EntitySystem
                 hologram.Fabricator == gun &&
                 CanEraseFromEditor(user, plan, range))
                 ErasePlan(gun, (plan, hologram));
+
+        if (_net.IsClient)
+            PredictSupport(Comp<MassFabricatorComponent>(gun));
     }
 
     public bool CanEraseFromEditor(EntityUid user, EntityUid plan, float range)
@@ -538,6 +583,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             var grid = Comp<MapGridComponent>(coordinates.EntityId);
             plan.Cell = _maps.CoordinatesToTile(grid.Owner, grid, coordinates);
             TryGetPlanSupport(user, (grid.Owner, grid), plan.Cell, out plan.SupportCell);
+            if (TryComp<MassFabricatorSupportComponent>(user, out var support) && support.Grid == grid.Owner)
+                plan.SupportStrength = support.Sample(plan.Cell);
         }
         Dirty(uid, plan);
 
@@ -550,13 +597,13 @@ public abstract partial class MassFabricatorSystem : EntitySystem
 
     public bool ErasePlan(EntityUid gun, Entity<MassFabricatorHologramComponent> plan)
     {
-        if (plan.Comp.Fabricator != gun)
+        if (plan.Comp.Fabricator != gun || plan.Comp.PrintState == MassFabricatorPrintState.Fading)
             return false;
 
         if (plan.Comp.PrintState == MassFabricatorPrintState.Printing)
             ResetPrint(plan);
         ReleasePlan(plan);
-        PredictedQueueDel(plan.Owner);
+        QueueDel(plan.Owner);
         return true;
     }
 
@@ -621,7 +668,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         var plans = EntityQueryEnumerator<MassFabricatorHologramComponent>();
         while (plans.MoveNext(out var uid, out var plan))
         {
-            if (!EntityManager.IsQueuedForDeletion(uid) && plan.BuildGrid == grid && plan.Cell == cell)
+            if (!EntityManager.IsQueuedForDeletion(uid) && plan.PrintState != MassFabricatorPrintState.Fading &&
+                plan.BuildGrid == grid && plan.Cell == cell)
                 return false;
         }
 
@@ -728,6 +776,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
+        if (_net.IsServer)
+            RemCompDeferred<MassFabricatorSupportComponent>(ent.Owner);
         _eyes.SetTarget(ent.Owner, null);
         RemComp<RelayInputMoverComponent>(ent.Owner);
         _eyes.SetDrawFov(ent.Owner, true);

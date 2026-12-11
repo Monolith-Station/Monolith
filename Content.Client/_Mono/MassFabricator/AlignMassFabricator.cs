@@ -18,7 +18,6 @@ public sealed partial class AlignMassFabricator : PlacementMode
     [Dependency] private IInputManager _input = default!;
     private HashSet<EntityCoordinates>? _dragPreview;
     private readonly List<(EntityCoordinates Coordinates, Angle Rotation)> _submitted = new();
-    private static readonly Vector2[] Neighbors = [Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, -Vector2.UnitY];
 
     public AlignMassFabricator(PlacementManager manager) : base(manager)
     {
@@ -107,10 +106,7 @@ public sealed partial class AlignMassFabricator : PlacementMode
 
         var system = pManager.EntityManager.System<MassFabricatorClientSystem>();
         if (HasValidDragCursor(_input.MouseScreenPosition))
-        {
-            foreach (var tile in GetConnectedDragTiles())
-                system.Place(tile, Angle.Zero);
-        }
+            system.PlaceTiles(GetConnectedDragTiles().ToArray());
 
         pManager.PlacementType = PlacementManager.PlacementTypes.None;
     }
@@ -141,38 +137,12 @@ public sealed partial class AlignMassFabricator : PlacementMode
     private IEnumerable<EntityCoordinates> GetConnectedDragTiles()
     {
         if (_players.LocalEntity is not { } user)
-            yield break;
+            return [];
 
-        var system = pManager.EntityManager.System<MassFabricatorClientSystem>();
         var coordinates = pManager.PlacementType == PlacementManager.PlacementTypes.Grid
             ? GridCoordinates()
             : LineCoordinates();
-        var pending = new HashSet<EntityCoordinates>();
-        var connected = new HashSet<EntityCoordinates>();
-        var queue = new Queue<EntityCoordinates>();
-        foreach (var tile in coordinates)
-        {
-            if (!system.TryGetPlacementCoordinates(user, MassFabricatorBlueprintKind.Tile, tile, out var resolved) ||
-                resolved.EntityId != tile.EntityId || !system.CanSeePlanPlacement(user, resolved))
-                continue;
-
-            if (!system.CanPlaceTile(user, resolved))
-                pending.Add(resolved);
-            else if (connected.Add(resolved))
-                queue.Enqueue(resolved);
-        }
-
-        // Submit supported cells before the cells that depend on them.
-        for (var count = 0; count < 256 && queue.TryDequeue(out var tile); count++)
-        {
-            yield return tile;
-            foreach (var neighbor in Neighbors)
-            {
-                var next = tile.Offset(neighbor * GridDistancing);
-                if (pending.Remove(next) && system.CanPlaceTile(user, next, connected) && connected.Add(next))
-                    queue.Enqueue(next);
-            }
-        }
+        return pManager.EntityManager.System<MassFabricatorClientSystem>().ConnectedTiles(user, coordinates);
     }
 
     public bool HasValidDragCursor(ScreenCoordinates mouse)

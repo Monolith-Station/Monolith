@@ -5,16 +5,19 @@ namespace Content.Server._CE.ZCollapse;
 public sealed partial class CEZCollapseSystem
 {
     public bool? CanSupportTile(EntityUid grid, Vector2i cell) =>
-        GetConstructionSupport(grid, [cell])?.Printable.Contains(cell);
+        GetConstructionSeeds(grid, [cell])?.ContainsKey(cell);
 
-    public (HashSet<Vector2i> Printable, HashSet<Vector2i> Projected)? GetConstructionSupport(
-        EntityUid grid, HashSet<Vector2i> cells)
+    public Dictionary<Vector2i, int>? GetConstructionSeeds(EntityUid grid, HashSet<Vector2i> cells)
     {
-        if (!_stabilityQuery.TryGetComponent(grid, out var stability) || !_gridQuery.TryGetComponent(grid, out var gridComp))
-            return (cells, cells);
-
-        if (stability.SupportLowestLevel && IsLowestZLevel(grid))
-            return (cells, cells);
+        if (!_stabilityQuery.TryGetComponent(grid, out var stability) ||
+            !_gridQuery.TryGetComponent(grid, out var gridComp) ||
+            stability.SupportLowestLevel && IsLowestZLevel(grid))
+        {
+            var full = new Dictionary<Vector2i, int>(cells.Count);
+            foreach (var cell in cells)
+                full.Add(cell, LowestLevelSupportValue);
+            return full;
+        }
 
         if (IsPending(grid))
             return null;
@@ -61,28 +64,12 @@ public sealed partial class CEZCollapseSystem
             }
         }
 
-        var printable = new HashSet<Vector2i>(strengths.Keys);
-        var pending = new Queue<Vector2i>(printable);
-        while (pending.TryDequeue(out var cell))
+        return strengths;
+
+        void AddSupport(Vector2i cell, int strength)
         {
-            var strength = strengths[cell] - 1;
-            foreach (var offset in CEStabilityFloodFill.CardinalOffsets)
-            {
-                var next = cell + offset;
-                if (cells.Contains(next) && AddSupport(next, strength))
-                    pending.Enqueue(next);
-            }
-        }
-
-        return (printable, new HashSet<Vector2i>(strengths.Keys));
-
-        bool AddSupport(Vector2i cell, int strength)
-        {
-            if (strength <= strengths.GetValueOrDefault(cell))
-                return false;
-
-            strengths[cell] = strength;
-            return true;
+            if (strength > strengths.GetValueOrDefault(cell))
+                strengths[cell] = strength;
         }
     }
 

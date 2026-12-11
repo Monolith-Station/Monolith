@@ -5,11 +5,11 @@ using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Content.Client.IconSmoothing;
 using Content.Client.Clickable;
+using Content.Client.Graphics;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameStates;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
@@ -18,6 +18,7 @@ namespace Content.Client._Mono.MassFabricator;
 
 public sealed partial class MassFabricatorHologramSystem : EntitySystem
 {
+    private const string PlanShader = "MonoMassFabricatorPlan";
     private const float IdleOpacity = 0.72f;
 
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -44,14 +45,6 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
         {
             if (plan.Kind == MassFabricatorBlueprintKind.Entity)
                 UpdateEntityFlashDepth(uid, plan, sprite);
-
-            if (plan.BuildGrid is not { } frame || !TryComp<MapGridComponent>(frame, out var grid))
-                continue;
-
-            var visible = plan.PrintState == MassFabricatorPrintState.Fading ||
-                !_fabricator.OverlapsForeignGrid((frame, grid), plan.Cell);
-            if (visible != sprite.Visible)
-                _sprites.SetVisible((uid, sprite), visible);
         }
     }
 
@@ -103,10 +96,6 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
             {
                 sprite = _serialization.CreateCopy(template, notNullableOverride: true);
                 AddComp(uid, sprite);
-                var originalOwner = template.Owner;
-                template.Owner = uid;
-                _sprites.CopySprite((uid, template), (uid, sprite));
-                template.Owner = originalOwner;
             }
             else
                 sprite = AddComp<SpriteComponent>(uid);
@@ -129,23 +118,23 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
 
     private void ApplyShader(EntityUid uid, SpriteComponent sprite)
     {
-        var shader = _prototypes.Index<ShaderPrototype>("Hologram").InstanceUnique();
-        shader.SetParameter("color1", new Vector3(0.12f, 0.38f, 0.85f));
-        shader.SetParameter("color2", new Vector3(0.15f, 0.43f, 0.9f));
-        shader.SetParameter("alpha", IdleOpacity);
-        shader.SetParameter("intensity", 1f);
+        var shader = _prototypes.Index<ShaderPrototype>(PlanShader).InstanceUnique();
         shader.SetParameter("texHeight", (float) sprite.AllLayers.Max(layer => layer.PixelSize.Y));
-        shader.SetParameter("t", (float) _timing.CurTime.TotalSeconds * 0.125f +
-            (float) (GetNetEntity(uid).Id * 0.61803398875 % 1.0));
         for (var i = 0; i < sprite.AllLayers.Count(); i++)
             sprite.LayerSetShader(i, "unshaded");
-        sprite.PostShader = shader;
-        sprite.RaiseShaderEvent = true;
+        _sprites.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(PlanShader, shader)
+        {
+            Before = ContentPostShaderIds.BeforeOutlines,
+            RaiseShaderEvent = true,
+        });
         _sprites.SetVisible((uid, sprite), true);
     }
 
     private void OnShaderRender(Entity<MassFabricatorHologramComponent> ent, ref BeforePostShaderRenderEvent args)
     {
+        if (args.Id != PlanShader)
+            return;
+
         var erase = EntityManager.System<MassFabricatorEraseSystem>().IsHighlighted(ent.Owner);
         var blue = new Vector3(0.12f, 0.38f, 0.85f);
         var brightBlue = new Vector3(0.15f, 0.43f, 0.9f);
@@ -164,7 +153,7 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
             second = new Vector3(1f, 1f, 0.38f);
         }
         var alpha = IdleOpacity;
-        var intensity = 1f;
+        var flash = 0f;
         var elapsed = (float) (_timing.CurTime - ent.Comp.PrintStarted).TotalSeconds;
         if (ent.Comp.PrintState == MassFabricatorPrintState.Printing)
         {
@@ -181,14 +170,13 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
             var fade = Math.Clamp(elapsed / MassFabricatorHologramComponent.FadeSeconds, 0f, 1f);
             first = second = Vector3.One;
             alpha = 1f - fade;
-            intensity += 3f * (1f - fade);
+            flash = alpha;
         }
 
-        args.Sprite.PostShader?.SetParameter("color1", first);
-        args.Sprite.PostShader?.SetParameter("color2", second);
-        args.Sprite.PostShader?.SetParameter("alpha", alpha);
-        args.Sprite.PostShader?.SetParameter("intensity", intensity);
-        var phase = (float) (GetNetEntity(ent.Owner).Id * 0.61803398875 % 1.0);
-        args.Sprite.PostShader?.SetParameter("t", (float) _timing.CurTime.TotalSeconds * 0.125f + phase);
+        args.Shader.SetParameter("color1", first);
+        args.Shader.SetParameter("color2", second);
+        args.Shader.SetParameter("opacity", alpha);
+        args.Shader.SetParameter("flash", flash);
+        args.Shader.SetParameter("t", (float) (_timing.CurTime.TotalSeconds % 16) * 0.125f);
     }
 }

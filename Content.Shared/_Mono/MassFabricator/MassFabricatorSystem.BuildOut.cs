@@ -184,13 +184,13 @@ public abstract partial class MassFabricatorSystem
             Dirty(plan);
     }
 
-    private bool CanPrintCell(Entity<MassFabricatorHologramComponent> plan)
+    private bool CanPrintCell(Entity<MassFabricatorHologramComponent> plan, bool fromWave = false)
     {
         if (plan.Comp.Kind != MassFabricatorBlueprintKind.Tile)
             return CanPlacePlanOnTile(Transform(plan).Coordinates);
 
         if (plan.Comp.BuildGrid is not { } frame || !TryComp<MapGridComponent>(frame, out var grid) ||
-            Transform(plan).ParentUid != frame || HasStructuralSupport(frame, plan.Comp.Cell) != true ||
+            Transform(plan).ParentUid != frame || !fromWave && HasStructuralSupport(frame, plan.Comp.Cell) != true ||
             _net.IsClient && plan.Comp.PrintBlocked)
             return false;
 

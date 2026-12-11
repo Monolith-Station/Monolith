@@ -28,6 +28,7 @@ public sealed partial class MassFabricatorState : GameplayStateBase, IMainViewpo
     [Dependency] private IPlacementManager _placement = default!;
 
     private MassFabricatorMenu? _menu;
+    public bool MenuOpen => _menu != null;
     private bool _rotationKeyHeld;
     private bool _singleTilePress;
     private Tooltip? _supportTooltip;
@@ -232,10 +233,11 @@ public sealed partial class MassFabricatorState : GameplayStateBase, IMainViewpo
             {
                 _menu?.Close();
                 erase.Clear();
-                system.Select(null, null, MassFabricatorEraseMode.None);
+                system.ClearPlacement();
                 _menu = UserInterfaceManager.CreateWindow<MassFabricatorMenu>();
                 _menu.Populate(fabricator);
                 _menu.Selected += system.Select;
+                _menu.OnClose += () => _menu = null;
                 _menu.OpenCenteredAt(_input.MouseScreenPosition.Position / _clyde.ScreenSize);
             }
             return;

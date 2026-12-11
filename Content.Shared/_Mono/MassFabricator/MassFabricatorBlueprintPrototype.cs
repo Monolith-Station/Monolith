@@ -3,12 +3,6 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._Mono.MassFabricator;
 
-public enum MassFabricatorBlueprintCategory : byte
-{
-    Tiling,
-    Bulkheads,
-}
-
 public enum MassFabricatorBlueprintKind : byte
 {
     Tile,
@@ -44,7 +38,13 @@ public sealed partial class MassFabricatorBlueprintPrototype : IPrototype
     public string Description { get; private set; } = string.Empty;
 
     [DataField]
-    public MassFabricatorBlueprintCategory Category { get; private set; }
+    public string Category { get; private set; } = "Tiling";
+
+    [DataField]
+    public SpriteSpecifier? CategoryIcon { get; private set; }
+
+    [DataField]
+    public SpriteSpecifier? GroupIcon { get; private set; }
 
     [DataField]
     public string Subcategory { get; private set; } = string.Empty;
