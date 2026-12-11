@@ -2,7 +2,7 @@
   id: FloorPlanetDirt
   radarColor: "#66513D"
   name: tiles-dirt-floor
-  sprite: /Textures/Tiles/Planet/dirt.rsi/dirt.png
+  sprite: /Textures/Tiles/Planet/dirt.png
   variants: 4
   placementVariants:
   - 1.0

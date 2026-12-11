@@ -1,7 +1,7 @@
 - type: tile
   id: FloorAerumnaFlesh
   name: tiles-aerumna-flesh
-  sprite: /Textures/_Mono/Objects/Misc/fleshkudzu.rsi/kudzu_22.png
+  sprite: /Textures/_Mono/Tiles/planet/aerumna_flesh.png
   radarColor: "#873F48"
   isSubfloor: true
   indestructible: true

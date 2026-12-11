@@ -7,15 +7,19 @@ using Content.Shared._FarHorizons.StarSystem.Helpers;
 using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
+using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Utility;
+using YamlDotNet.RepresentationModel;
 
 namespace Content.Server._FarHorizons.StarSystem;
 
 public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
 {
     [Dependency] private IPrototypeManager _protoMan = default!;
+    [Dependency] private IResourceManager _resources = default!;
     [Dependency] private PlanetPersistenceSystem _persistence = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
@@ -40,6 +44,26 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
             SetSystem((mapUid.Value, comp), system);
     }
 
+    protected override Dictionary<string, (float Parallax, float RadiusScale)> ReadShaderProjections()
+    {
+        // The server ignores shader prototypes, but needs their defaults for approach distances.
+        var yaml = _resources.ContentFileReadYaml(new ResPath("/Prototypes/_FarHorizons/Shaders/shaders.yml"));
+        var result = new Dictionary<string, (float, float)>();
+        foreach (var node in (YamlSequenceNode) yaml.Documents[0].RootNode)
+        {
+            if (node is YamlMappingNode shader &&
+                shader.TryGetNode("id", out var id) &&
+                shader.TryGetNode("params", out var data) && data is YamlMappingNode parameters &&
+                parameters.TryGetNode("parallaxFactor", out var parallax) &&
+                parameters.TryGetNode("planetaryRadiusFactor", out var radius))
+            {
+                result[id.AsString()] = (parallax.AsFloat(), radius.AsFloat());
+            }
+        }
+
+        return result;
+    }
+
     public void SetSystem(Entity<StarSystemMapComponent> ent, ProtoId<StarSystemPrototype> system)
     {
         ent.Comp.System = system;
@@ -60,7 +84,7 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
         if (_protoMan.TryIndex<EntityPrototype>(Star.STAR_ENTITY, out var starEnt))
         {
             var coords = new EntityCoordinates(ent, ent.Comp.StarSystem.Star.Position);
-            var spawned = SpawnAtPosition(starEnt.ID, coords);
+            var spawned = Spawn(starEnt.ID, coords);
             _metadata.SetEntityName(spawned, ent.Comp.StarSystem.Star.Name);
             _pvs.AddGlobalOverride(spawned);
         }
@@ -76,7 +100,7 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
                     : Vector2.Zero;
                 var position = center + _random.NextAngle().ToVec() * planet.Position.Length();
                 var planetCoords = new EntityCoordinates(ent, position);
-                var spawnedPlanet = SpawnAtPosition(planetEnt.ID, planetCoords);
+                var spawnedPlanet = Spawn(planetEnt.ID, planetCoords);
                 spawnedBodies.Add(spawnedPlanet);
                 _metadata.SetEntityName(spawnedPlanet, planet.Name);
 

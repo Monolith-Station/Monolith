@@ -4,7 +4,6 @@
  */
 
 using System.Numerics;
-using System.Threading;
 using Content.Server._CE.ZLevels.Gravity;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
@@ -18,8 +17,6 @@ using Content.Shared.Maps;
 using Robust.Shared.Analyzers;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.CPUJob.JobQueues;
-using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -54,7 +51,6 @@ public sealed partial class CEZCollapseSystem : EntitySystem
     [Dependency] private EntityQuery<DamageableComponent> _damageableQuery = default!;
     [Dependency] private EntityQuery<MapComponent> _mapCompQuery = default!;
 
-    private const double ZCollapseJobTime = 0.005;
     private static readonly DamageSpecifier CollapseDamage = new()
     {
         DamageDict =
@@ -73,9 +69,6 @@ public sealed partial class CEZCollapseSystem : EntitySystem
     private const float DropImpulseMin = 0f;
     private const float DropImpulseMax = 1.5f;
 
-    private readonly JobQueue _jobQueue = new(ZCollapseJobTime);
-    private readonly List<(StabilityJob Job, CancellationTokenSource Cts, List<EntityUid> Grids)> _inFlightJobs = new();
-    private readonly HashSet<EntityUid> _busyGrids = new();
     private readonly HashSet<EntityUid> _dirtyGrids = new();
     private HashSet<EntityUid> _pendingIndexScan = new();
 
@@ -96,31 +89,23 @@ public sealed partial class CEZCollapseSystem : EntitySystem
     {
         base.Update(frameTime);
         ProcessPendingIndexScans();
-        StartPendingJobs();
-        _jobQueue.Process();
-        CollectFinishedJobs();
+        UpdateStability();
         ProcessPendingCollapses();
         PushDirtySnapshots();
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent ev)
     {
-        foreach (var (_, cts, _) in _inFlightJobs)
-        {
-            cts.Cancel();
-            cts.Dispose();
-        }
-
-        _inFlightJobs.Clear();
-        _busyGrids.Clear();
+        StopStabilityWork();
         _dirtyGrids.Clear();
+        _dirtyQueue.Clear();
         _pendingIndexScan.Clear();
     }
 
     private void MarkDirty(EntityUid gridUid)
     {
-        if (_stabilityQuery.HasComponent(gridUid))
-            _dirtyGrids.Add(gridUid);
+        if (_stabilityQuery.HasComponent(gridUid) && _dirtyGrids.Add(gridUid))
+            _dirtyQueue.Enqueue(gridUid);
     }
 
     private bool IsZCollapseEligible(EntityUid gridUid)
@@ -146,6 +131,9 @@ public sealed partial class CEZCollapseSystem : EntitySystem
 
         return zMap.Depth == network.SortedMin;
     }
+
+    private bool HasImplicitGroundSupport(EntityUid uid, CEGridStabilityComponent comp) =>
+        comp.SupportLowestLevel && comp.Cores.Count == 0 && IsLowestZLevel(uid);
 
     private bool TryGetOwningMap(EntityUid gridUid, out EntityUid mapUid)
     {
@@ -271,102 +259,6 @@ public sealed partial class CEZCollapseSystem : EntitySystem
         return above;
     }
 
-    private void StartPendingJobs()
-    {
-        if (_dirtyGrids.Count == 0)
-            return;
-
-        var toStart = new List<EntityUid>(_dirtyGrids);
-        foreach (var gridUid in toStart)
-        {
-            if (!_dirtyGrids.Contains(gridUid) || _busyGrids.Contains(gridUid))
-                continue;
-
-            var column = GetColumn(gridUid, _stabilityQuery.HasComponent);
-            var columnBusy = false;
-            foreach (var g in column)
-            {
-                if (_busyGrids.Contains(g))
-                {
-                    columnBusy = true;
-                    break;
-                }
-            }
-
-            if (columnBusy)
-                continue;
-
-            foreach (var g in column)
-                _dirtyGrids.Remove(g);
-            StartJob(column);
-        }
-    }
-
-    private void StartJob(List<EntityUid> column)
-    {
-        var aboveOf = new Dictionary<EntityUid, EntityUid>();
-        foreach (var gridUid in column)
-        {
-            if (TryGetOwningMap(gridUid, out var mapUid) &&
-                _zMapQuery.TryGetComponent(mapUid, out var zMap) &&
-                _zLevel.TryMapUp((mapUid, zMap), out var aboveMap) &&
-                TryGetParticipatingGrid(aboveMap.Owner, out var aboveGrid))
-            {
-                aboveOf[gridUid] = aboveGrid;
-            }
-        }
-
-        var liveNodes = new HashSet<(EntityUid, Vector2i)>();
-        var coreSeeds = new List<(EntityUid, Vector2i, int)>();
-        var bridges = new Dictionary<(EntityUid, Vector2i), List<((EntityUid Grid, Vector2i Tile) Node, int Strength, int Loss)>>();
-
-        foreach (var gridUid in column)
-        {
-            if (!_stabilityQuery.TryGetComponent(gridUid, out var comp) || !_gridQuery.TryGetComponent(gridUid, out var grid))
-                continue;
-
-            var supportLowestLevel = comp.SupportLowestLevel && IsLowestZLevel(gridUid);
-            var tileEnumerator = _map.GetAllTilesEnumerator(gridUid, grid);
-            while (tileEnumerator.MoveNext(out var tileRef))
-            {
-                var tile = tileRef.Value.GridIndices;
-                liveNodes.Add((gridUid, tile));
-                if (supportLowestLevel)
-                    coreSeeds.Add((gridUid, tile, LowestLevelSupportValue));
-            }
-
-            foreach (var coreUid in comp.Cores)
-            {
-                if (!_coreQuery.TryGetComponent(coreUid, out var core) || !_xformQuery.TryGetComponent(coreUid, out var xform))
-                    continue;
-
-                coreSeeds.Add((gridUid, _map.TileIndicesFor(gridUid, grid, xform.Coordinates), core.LevitationForce));
-            }
-
-            if (!aboveOf.TryGetValue(gridUid, out var aboveGrid) || !_gridQuery.TryGetComponent(aboveGrid, out var aboveGridComp))
-                continue;
-
-            foreach (var supportUid in comp.Supports)
-            {
-                if (!_supportQuery.TryGetComponent(supportUid, out var support) || !_xformQuery.TryGetComponent(supportUid, out var xform))
-                    continue;
-                if (!TryGetTileOnGrid(aboveGrid, aboveGridComp, _transform.GetWorldPosition(xform), out var aboveTile))
-                    continue;
-
-                var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-                AddBridge(bridges, (gridUid, tile), (aboveGrid, aboveTile), support.SupportStrength, support.TransferLoss);
-            }
-        }
-
-        var cts = new CancellationTokenSource();
-        var job = new StabilityJob(ZCollapseJobTime, liveNodes, coreSeeds, bridges, cts.Token);
-        foreach (var gridUid in column)
-            _busyGrids.Add(gridUid);
-
-        _inFlightJobs.Add((job, cts, column));
-        _jobQueue.EnqueueJob(job);
-    }
-
     private static void AddBridge(
         Dictionary<(EntityUid, Vector2i), List<((EntityUid Grid, Vector2i Tile) Node, int Strength, int Loss)>> bridges,
         (EntityUid, Vector2i) a,
@@ -382,109 +274,13 @@ public sealed partial class CEZCollapseSystem : EntitySystem
         listB.Add((a, strength, loss));
     }
 
-    private void CollectFinishedJobs()
-    {
-        if (_inFlightJobs.Count == 0)
-            return;
-
-        List<int>? finishedIndices = null;
-        for (var i = 0; i < _inFlightJobs.Count; i++)
-        {
-            if (_inFlightJobs[i].Job.Status != JobStatus.Finished)
-                continue;
-            finishedIndices ??= new List<int>();
-            finishedIndices.Add(i);
-        }
-
-        if (finishedIndices == null)
-            return;
-
-        for (var i = finishedIndices.Count - 1; i >= 0; i--)
-        {
-            var idx = finishedIndices[i];
-            var (job, cts, grids) = _inFlightJobs[idx];
-            _inFlightJobs.RemoveAt(idx);
-            cts.Dispose();
-            foreach (var g in grids)
-                _busyGrids.Remove(g);
-            ApplyJobResult(grids, job);
-        }
-    }
-
-    private void ApplyJobResult(List<EntityUid> grids, StabilityJob job)
-    {
-        if (job.Exception != null)
-        {
-            Log.Error($"ZCollapse: stability job faulted: {job.Exception}");
-            return;
-        }
-
-        var result = job.Result ?? new Dictionary<(EntityUid, Vector2i), int>();
-        var stabilityByGrid = new Dictionary<EntityUid, Dictionary<Vector2i, int>>();
-        foreach (var ((nodeGrid, tile), value) in result)
-        {
-            if (!stabilityByGrid.TryGetValue(nodeGrid, out var dict))
-                stabilityByGrid[nodeGrid] = dict = new Dictionary<Vector2i, int>();
-            dict[tile] = value;
-        }
-
-        var liveByGrid = new Dictionary<EntityUid, HashSet<Vector2i>>();
-        foreach (var (nodeGrid, tile) in job.LiveNodes)
-        {
-            if (!liveByGrid.TryGetValue(nodeGrid, out var set))
-                liveByGrid[nodeGrid] = set = new HashSet<Vector2i>();
-            set.Add(tile);
-        }
-
-        foreach (var gridUid in grids)
-        {
-            if (!_stabilityQuery.TryGetComponent(gridUid, out var comp) || !_gridQuery.TryGetComponent(gridUid, out var grid))
-                continue;
-
-            var newStability = stabilityByGrid.GetValueOrDefault(gridUid) ?? new Dictionary<Vector2i, int>();
-            var liveTiles = liveByGrid.GetValueOrDefault(gridUid) ?? new HashSet<Vector2i>();
-            ScheduleCollapsingTiles(gridUid, grid, comp, liveTiles, newStability);
-            comp.Stability.Clear();
-            foreach (var (tile, value) in newStability)
-                comp.Stability[tile] = value;
-            _debugDirtyGrids.Add(gridUid);
-        }
-    }
-
-    private void ScheduleCollapsingTiles(EntityUid gridUid, MapGridComponent grid, CEGridStabilityComponent comp, IReadOnlySet<Vector2i> liveTiles, Dictionary<Vector2i, int> newStability)
-    {
-        if (!_map.IsInitialized(Transform(gridUid).MapUid))
-            return;
-
-        foreach (var tile in liveTiles)
-        {
-            if (newStability.ContainsKey(tile))
-            {
-                comp.PendingCollapses.Remove(tile);
-                continue;
-            }
-
-            if (comp.PendingCollapses.ContainsKey(tile))
-                continue;
-            if (!_map.TryGetTile(grid, tile, out var currentTile) || currentTile.IsEmpty)
-                continue;
-            if (_tileDefMan[currentTile.TypeId] is ContentTileDefinition { Indestructible: true })
-                continue;
-
-            var coords = _map.GridTileToLocal(gridUid, grid, tile);
-            SpawnAtPosition(CollapseDustEffect, coords);
-            _audio.PlayPvs(CollapseSound, coords);
-            comp.PendingCollapses[tile] = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(CollapseDelayMinSeconds, CollapseDelayMaxSeconds));
-        }
-    }
-
     private void ProcessPendingCollapses()
     {
         var budget = MaxCollapsesPerTick;
         var query = AllEntityQuery<CEGridStabilityComponent, MapGridComponent>();
         while (budget > 0 && query.MoveNext(out var gridUid, out var comp, out var grid))
         {
-            if (comp.PendingCollapses.Count == 0)
+            if (comp.PendingCollapses.Count == 0 || IsPending(gridUid))
                 continue;
 
             List<Vector2i>? due = null;
