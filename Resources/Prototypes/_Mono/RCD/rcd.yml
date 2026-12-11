@@ -9,7 +9,7 @@
   cost: 4
   delay: 2
   collisionMask: FullTileMask
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
@@ -33,7 +33,7 @@
   cost: 6
   delay: 2
   collisionMask: FullTileMask
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
@@ -45,7 +45,7 @@
   cost: 4
   delay: 2
   collisionMask: Impassable
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 # Flooring
@@ -516,7 +516,7 @@
   collisionMask: Impassable
   rules:
   - IsWindow
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
