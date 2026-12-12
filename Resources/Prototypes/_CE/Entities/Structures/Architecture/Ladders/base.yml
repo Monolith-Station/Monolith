@@ -17,6 +17,15 @@
   - type: Transform
     anchored: True
   - type: Clickable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
   - type: Physics
     bodyType: Static
   - type: Fixtures

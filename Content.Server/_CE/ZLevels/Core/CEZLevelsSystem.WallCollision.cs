@@ -19,8 +19,6 @@ public sealed partial class CEZLevelsSystem
 
     private const float WallBounceMinSpeed = 0.4f;
 
-    private const float WallPenetrationDeadZone = 0.01f;
-
     private readonly List<CESharedZLevelsSystem.CEWallContact> _wallContacts = new();
 
     private void UpdateWallCollision()

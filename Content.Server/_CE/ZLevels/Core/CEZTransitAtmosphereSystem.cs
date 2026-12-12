@@ -17,7 +17,11 @@ public sealed partial class CEZTransitAtmosphereSystem : EntitySystem
     {
         base.Initialize();
         UpdatesBefore.Add(typeof(AtmosphereSystem));
+        SubscribeLocalEvent<GridAtmosphereComponent, CEZLevelMapMoveEvent>(OnGridMoved);
     }
+
+    private void OnGridMoved(Entity<GridAtmosphereComponent> grid, ref CEZLevelMapMoveEvent args) =>
+        _atmos.RebindZLevelAir(grid);
 
     public override void Update(float frameTime)
     {
@@ -31,10 +35,10 @@ public sealed partial class CEZTransitAtmosphereSystem : EntitySystem
 
         var query = EntityQueryEnumerator<CEZTransitMapComponent>();
         while (query.MoveNext(out var uid, out var transit))
-            UpdateAtmosphere(uid, transit);
+            UpdateAtmosphere(uid, transit, _zLevels.GetTransitProgress(transit));
     }
 
-    private void UpdateAtmosphere(EntityUid uid, CEZTransitMapComponent transit)
+    public void UpdateAtmosphere(EntityUid uid, CEZTransitMapComponent transit, float progress)
     {
         if (transit.LowerMap is not { } lower)
             return;
@@ -47,7 +51,6 @@ public sealed partial class CEZTransitAtmosphereSystem : EntitySystem
         if (lowerAtmos == null && upperAtmos == null)
             return;
 
-        var progress = _zLevels.GetTransitProgress(transit);
         var mixture = Interpolate(
             lowerAtmos?.Mixture ?? GasMixture.SpaceGas,
             upperAtmos?.Mixture ?? GasMixture.SpaceGas,

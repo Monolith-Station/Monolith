@@ -8,7 +8,7 @@
       volume: 2500
       immutable: true
       temperature: 293.15
-      moles: [21.824879, 82.10312]
+      moles: [21.824879, 78.10312, 0, 0, 0, 0, 4] # temporary ammonia haze
   - type: CEZLevelRoof
   - type: MapLight
     ambientLightColor: "#c8fdff"
@@ -35,6 +35,7 @@
     map: /Maps/_CE/empty.yml
   - !type:PlanetBiomeLayer
     biome: Asclepiu
+    atmosphere: false
     deposits:
       spacing: 128
       minimumGap: 24

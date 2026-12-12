@@ -357,8 +357,8 @@ public sealed partial class CEZLevelsSystem
         if (grids.Count == 0)
             return false;
 
-        var transitMap = CreateTransitMap(goDown ? neighbor.Owner : currentMap, goDown ? currentMap : neighbor.Owner, grid);
         var progress = Math.Clamp(startProgress ?? (goDown ? 1f : 0f), 0f, 1f);
+        var transitMap = CreateTransitMap(goDown ? neighbor.Owner : currentMap, goDown ? currentMap : neighbor.Owner, grid, progress);
         MoveGridSetToMap(grids, transitMap, goDown ? -1 : 1, neighbor.Comp.Depth);
         foreach (var uid in grids)
         {
@@ -394,6 +394,11 @@ public sealed partial class CEZLevelsSystem
         {
             if (transit.UpperMap is not { } upper)
             {
+                if (transit.PrimaryGrid is { } ship && GetTransitVerticalInput(transitMapUid) > 0f)
+                {
+                    var exit = new CEZOpenSkyExitAttemptEvent(anchor, true);
+                    RaiseLocalEvent(ship, ref exit);
+                }
                 progress = span;
                 break;
             }
@@ -431,7 +436,7 @@ public sealed partial class CEZLevelsSystem
 
         while (progress < 0f)
         {
-            if (transit.LowerMap is not { } lower || TransitBlockedByPlane(transitMapUid, lower))
+            if (transit.AutoLand || transit.LowerMap is not { } lower || TransitBlockedByPlane(transitMapUid, lower))
                 return TryExitTransit(grid, up: false);
 
             if (!TryMapDown(lower, out var below))
@@ -492,7 +497,7 @@ public sealed partial class CEZLevelsSystem
             {
                 var primary = remaining.First();
                 var cluster = TakeDockedCluster(primary, remaining);
-                var next = CreateTransitMap(gap.Comp.LowerMap, gap.Comp.UpperMap, primary);
+                var next = CreateTransitMap(gap.Comp.LowerMap, gap.Comp.UpperMap, primary, GetTransitProgress(gap.Comp));
                 Comp<CEZTransitMapComponent>(next).AutoLand = gap.Comp.AutoLand;
                 var depth = ZPhysicsQuery.TryComp(primary, out var zPhysics) ? zPhysics.CurrentZLevel : 0;
                 MoveGridSetToMap(cluster, next, 0, depth);
@@ -555,8 +560,7 @@ public sealed partial class CEZLevelsSystem
 
     private EntityUid HopTransitGap(Entity<CEZTransitMapComponent> old, EntityUid lower, EntityUid upper, int depth, bool up)
     {
-        var next = CreateTransitMap(lower, upper, old.Comp.PrimaryGrid ?? EntityUid.Invalid);
-        Comp<CEZTransitMapComponent>(next).AutoLand = old.Comp.AutoLand;
+        var next = CreateTransitMap(lower, upper, old.Comp.PrimaryGrid ?? EntityUid.Invalid, up ? 0f : 1f);
         var grids = CollectGridsOnMap(old);
         MoveGridSetToMap(grids, next, up ? 1 : -1, depth);
 
@@ -582,6 +586,7 @@ public sealed partial class CEZLevelsSystem
         if (!TryGetLiveTransitAnchor(goingUp ? transit.UpperMap : transit.LowerMap, out var destination))
             return false;
 
+        transit.AutoLand = false;
         var grids = CollectGridsOnMap(transitMap);
         var depth = destination.Comp.Depth;
         foreach (var member in grids)
@@ -655,7 +660,7 @@ public sealed partial class CEZLevelsSystem
             return false;
 
         RecenterGridSet(movedGrids, grid, target);
-        var transitMap = CreateTransitMap(top, null, grid);
+        var transitMap = CreateTransitMap(top, null, grid, 1f);
         Comp<CEZTransitMapComponent>(transitMap).AutoLand = true;
         MoveGridSetToMap(movedGrids, transitMap, 0, topZ.Depth);
 
@@ -807,7 +812,7 @@ public sealed partial class CEZLevelsSystem
         }
     }
 
-    private EntityUid CreateTransitMap(EntityUid? lowerMap, EntityUid? upperMap, EntityUid primaryGrid)
+    private EntityUid CreateTransitMap(EntityUid? lowerMap, EntityUid? upperMap, EntityUid primaryGrid, float progress)
     {
         var mapUid = _map.CreateMap(out _);
 
@@ -821,6 +826,8 @@ public sealed partial class CEZLevelsSystem
         if ((lowerMap ?? upperMap) is { } anchor &&
             TryGetMapNetwork(anchor, out var network) && network.Comp.Components.Count > 0)
             EntityManager.AddComponents(mapUid, network.Comp.Components, removeExisting: false);
+
+        EntityManager.System<CEZTransitAtmosphereSystem>().UpdateAtmosphere(mapUid, transit, progress);
 
         // Copy the lighting from the upper level (or lower if there isn't any above) so you can see.
         var light = EnsureComp<MapLightComponent>(mapUid);

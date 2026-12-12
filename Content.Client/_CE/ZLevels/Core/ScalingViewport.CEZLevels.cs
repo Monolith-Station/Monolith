@@ -195,9 +195,8 @@ public sealed partial class ScalingViewport
         // Clouds retain a dissolve band below the view cap; solid ground does not.
         float? occludeBelowDepth = null;
         EntityUid? backdropCloudMap = null;
-        var riderDeck = aboveDepth <= CloudFullCoverDepth
-            ? _entityManager.GetComponentOrNull<CEZCloudLayerComponent>(aboveMap)
-            : null;
+        var cloudAbovePlayer = _entityManager.GetComponentOrNull<CEZCloudLayerComponent>(aboveMap);
+        var riderDeck = aboveDepth <= CloudFullCoverDepth ? cloudAbovePlayer : null;
 
         if (riderDeck != null)
         {
@@ -417,6 +416,10 @@ public sealed partial class ScalingViewport
                 }
                 // Mono End
                 zEye.Primary = mapUid == playerMap && !isTransit;
+                if (zEye.Primary)
+                    zEye.MapGasDepth = 1f;
+                else if (!isTransit && mapUid != backdropCloudMap)
+                    zEye.MapGasDepth = Math.Clamp(-depth, 0f, 1f);
                 zEye.DrawFov = _fallbackEye.DrawFov && allowFov;
                 zEye.DrawParallax = riderDeck == null && !isTransit && depth == lowestDepth && cloudDeck == null;
 
@@ -974,6 +977,7 @@ public sealed partial class ScalingViewport
         /// <summary>Marks the player's own deck pass for screen-space overlays.</summary>
         public bool Primary;
 
+        public float MapGasDepth;
         public bool PlanetTransitBackdrop;
     }
 }

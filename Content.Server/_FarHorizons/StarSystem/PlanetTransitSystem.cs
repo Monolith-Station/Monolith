@@ -496,6 +496,10 @@ public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
 
     private void FinishArrival(Entity<PlanetTransitComponent> ent, Entity<MapGridComponent> grid)
     {
+        if (ent.Comp.Direction == PlanetTransitDirection.Descent &&
+            TryComp<CEZTransitMapComponent>(Transform(grid).MapUid, out var gap) && gap.AutoLand)
+            return;
+
         if (ent.Comp.Direction == PlanetTransitDirection.Ascent)
         {
             if (ent.Comp.TransitMap is not { } transitMap ||

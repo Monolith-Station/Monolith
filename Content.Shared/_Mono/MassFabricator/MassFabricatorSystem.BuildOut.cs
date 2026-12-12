@@ -191,7 +191,7 @@ public abstract partial class MassFabricatorSystem
 
         if (plan.Comp.BuildGrid is not { } frame || !TryComp<MapGridComponent>(frame, out var grid) ||
             Transform(plan).ParentUid != frame || plan.Comp.PrintBlocked ||
-            !fromWave && HasStructuralSupport(frame, plan.Comp.Cell) != true)
+            !fromWave && (plan.Comp.SupportPending || HasStructuralSupport(frame, plan.Comp.Cell) != true))
             return false;
 
         return HasPrintFooting((frame, grid), plan.Comp.Cell) && !OverlapsForeignGrid((frame, grid), plan.Comp.Cell);

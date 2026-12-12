@@ -320,7 +320,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         Dirty(ent.Owner, ent.Comp);
     }
 
-    protected virtual bool RefreshWaveSupport(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans) => true;
+    protected virtual bool RefreshWaveSupport(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans) =>
+        !plans.Any(plan => plan.Comp.SupportPending);
 
     private void FinishPrints(List<Entity<MassFabricatorHologramComponent>> ready)
     {
@@ -598,7 +599,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
             plan.Cell = _maps.CoordinatesToTile(grid.Owner, grid, coordinates);
             TryGetPlanSupport(user, (grid.Owner, grid), plan.Cell, out plan.SupportCell);
             if (TryComp<MassFabricatorSupportComponent>(user, out var support) && support.Grid == grid.Owner)
+            {
                 plan.SupportStrength = support.Sample(plan.Cell);
+                plan.SupportPending = plan.SupportStrength < 0;
+            }
         }
         Dirty(uid, plan);
 

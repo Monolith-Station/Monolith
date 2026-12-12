@@ -22,7 +22,8 @@ public abstract partial class CESharedZLevelsSystem
     [Dependency] private EntityQuery<FixturesComponent> _wallFixturesQuery = default!;
     [Dependency] private EntityQuery<CETallWallComponent> _tallWallQuery = default!;
 
-    private const float CrushOverlapTolerance = 0.05f;
+    protected const float WallPenetrationDeadZone = 0.01f;
+    private readonly List<CEWallContact> _crushContacts = new();
 
     private readonly HashSet<EntityUid> _transitWalls = new();
     private readonly Vector2[] _wallFootprint = new Vector2[PhysicsConstants.MaxPolygonVertices];
@@ -77,7 +78,8 @@ public abstract partial class CESharedZLevelsSystem
         _staleWalls.Clear();
         foreach (var wall in walls)
         {
-            if (TerminatingOrDeleted(wall) || Transform(wall) is not { Anchored: true } xform || xform.MapUid != map ||
+            if (TerminatingOrDeleted(wall) || EntityManager.IsQueuedForDeletion(wall) ||
+                Transform(wall) is not { Anchored: true } xform || xform.MapUid != map ||
                 !AddWallContacts((gridUid, gridComp), wall, gridMatrix, bounds, cacheBounds, contacts))
             {
                 _staleWalls.Add(wall);
@@ -176,10 +178,11 @@ public abstract partial class CESharedZLevelsSystem
         var bounds = GetFootprintBounds(footprint).Enlarged(radius);
         foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, bounds))
         {
-            var count = WriteTileFootprint(tile, grid.Comp.TileSize, matrix, _hullFootprint);
-            if (TryGetWallContact(_hullFootprint.AsSpan(0, count), 0f, footprint, radius, out var contact) &&
-                contact.Depth > CrushOverlapTolerance)
-                return true;
+            _crushContacts.Clear();
+            AddHullContacts(grid, tile, matrix, footprint, radius, _crushContacts);
+            foreach (var contact in _crushContacts)
+                if (contact.Depth > WallPenetrationDeadZone)
+                    return true;
         }
 
         return false;
