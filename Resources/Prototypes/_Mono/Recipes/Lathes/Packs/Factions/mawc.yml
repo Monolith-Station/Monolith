@@ -49,6 +49,7 @@
   recipes:
   - ClothingOuterHardsuitMAWCTermiteMAWC
   - ClothingOuterHardsuitMAWCCarpenterMAWC
+  - ClothingOuterHardsuitMAWCZeroMAWC
 
 - type: latheRecipePack
   id: MonoMAWCWeaponsDynamic
