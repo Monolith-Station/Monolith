@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._NF.Bank;
 using System.Numerics;
@@ -33,8 +34,14 @@ using Content.Server.Administration.Logs; // Frontier
 using Content.Shared.Database; // Frontier
 using Content.Shared._NF.Bank.BUI; // Frontier
 using Content.Server._Mono.VendingMachine;
+using Content.Server.Hands.Systems;
+using Content.Server.Mind;
 using Content.Shared._Mono.Traits.Physical;
-using Content.Shared._Mono.Economy; // Mono - Seperation of cash payment from VendingMachineComp
+using Content.Shared._Mono.Economy;
+using Content.Shared._Mono.VendingMachine;
+using Content.Shared.Interaction;
+using Content.Shared.Mind;
+using Robust.Server.Containers; // Mono - Seperation of cash payment from VendingMachineComp
 
 namespace Content.Server.VendingMachines
 {
@@ -57,6 +64,11 @@ namespace Content.Server.VendingMachines
         [Dependency] private IAdminLogManager _adminLogger = default!; // Frontier
         [Dependency] private VendingMachinePurchaseSystem _vendingPurchase = default!; // Mono
         [Dependency] private SharedCreditReceiverSystem _cash = default!; // Mono - Pwease chwose two pway wiw cawsh ow cwedit
+        [Dependency] private UserInterfaceSystem _ui = default!; // Mono
+        [Dependency] private HandsSystem _hands = default!; // Mono
+        [Dependency] private MindSystem _mind = default!;
+        [Dependency] private ContainerSystem _container = default!; // Mono
+
 
         private const float WallVendEjectDistanceFromWall = 1f;
 
@@ -68,6 +80,7 @@ namespace Content.Server.VendingMachines
             SubscribeLocalEvent<VendingMachineComponent, BreakageEventArgs>(OnBreak);
             SubscribeLocalEvent<VendingMachineComponent, DamageChangedEvent>(OnDamageChanged);
             SubscribeLocalEvent<VendingMachineComponent, PriceCalculationEvent>(OnVendingPrice);
+            SubscribeLocalEvent<VendingMachineComponent, InteractUsingEvent>(OnInteract); // Mono
             //SubscribeLocalEvent<VendingMachineComponent, EmpPulseEvent>(OnEmpPulse); // Frontier: Upstream - #28984
             //SubscribeLocalEvent<VendingMachineComponent, EntInsertedIntoContainerMessage>(OnEntityInserted); // Frontier //Mono: Moved this logic to CreditReceiverSystem
             //SubscribeLocalEvent<VendingMachineComponent, EntRemovedFromContainerMessage>(OnEntityRemoved); // Frontier //Mono: Moved this logic to CreditReceiverSystem
@@ -77,6 +90,11 @@ namespace Content.Server.VendingMachines
             Subs.BuiEvents<VendingMachineComponent>(VendingMachineUiKey.Key, subs =>
             {
                 subs.Event<VendingMachineEjectMessage>(OnInventoryEjectMessage);
+            });
+
+            Subs.BuiEvents<VendingMachineComponent>(VendingMachineAddEntryUiKey.Key, subs => // Mono
+            {
+                subs.Event<AddEntryConfirmationMessage>(OnAddEntryConfirm);
             });
 
             SubscribeLocalEvent<VendingMachineComponent, VendingMachineSelfDispenseEvent>(OnSelfDispense);
@@ -353,6 +371,19 @@ namespace Content.Server.VendingMachines
             if (priceVend > 0.0 && component.RequiresCash) // if vending price exists, overwrite it.
                 totalPrice = (int) priceVend;
 
+            if (component.Inventory.TryGetValue(itemId, out var inventory) && inventory.Price is { } itemPrice)
+            {
+                totalPrice = itemPrice;
+
+                if (component.LotData.TryGetValue(itemId, out var lotData) && lotData.LotOwner == _mind.GetMind(sender)) // Mono - eject without taking cash if its lot owner.
+                {
+                    TryEjectVendorItem(uid, type, itemId, component.CanShoot, component);
+                    if (inventory.Amount == 0)
+                        component.NextLotToRemove = itemId;
+                    return;
+                }
+            }
+
             if (IsAuthorized(uid, sender, component))
             {
                 int bankBalance = 0;
@@ -390,6 +421,11 @@ namespace Content.Server.VendingMachines
                             _bankSystem.TrySectorDeposit(account, tax, LedgerEntryType.VendorTax);
                         }
                     }
+
+                    if (component.LotData.TryGetValue(itemId, out var lotData)
+                        && TryComp<MindComponent>(lotData.LotOwner, out var mind) &&
+                        mind.CurrentEntity is { } mindEnt)
+                        _bankSystem.TryBankDeposit(mindEnt, totalPrice);
 
                     // Something was ejected, update the vending component's state
                     Dirty(uid, component);
@@ -527,13 +563,27 @@ namespace Content.Server.VendingMachines
                 spawnCoordinates = spawnCoordinates.Offset(offset);
             }
 
-            var ent = Spawn(vendComponent.NextItemToEject, spawnCoordinates);
+            // Mono start
+            EntityUid? ent = default!;
+
+            if (vendComponent.LotData.TryGetValue(vendComponent.NextItemToEject, out var lotData) &&
+                _container.TryGetContainer(uid, vendComponent.Container, out var container))
+            {
+                ent = lotData.LotEntities.First();
+                _container.Remove(ent.Value, container);
+                lotData.LotEntities.Remove(ent.Value);
+            }
+            else
+            {
+                ent = Spawn(vendComponent.NextItemToEject, spawnCoordinates);
+            }
+            // Mono end
 
             // Mono: Track vending machine purchases for pricing modifications
             // Only track if this was a paid purchase (not a random eject or force eject)
             if (!forceEject && vendComponent.LastPurchasePrice.HasValue)
             {
-                _vendingPurchase.MarkAsPurchased(ent, uid, vendComponent.LastPurchasePrice.Value);
+                _vendingPurchase.MarkAsPurchased(ent.Value, uid, vendComponent.LastPurchasePrice.Value);
                 vendComponent.LastPurchasePrice = null; // Clear after use
             }
 
@@ -541,9 +591,17 @@ namespace Content.Server.VendingMachines
             {
                 var range = vendComponent.NonLimitedEjectRange;
                 var direction = new Vector2(_random.NextFloat(-range, range), _random.NextFloat(-range, range));
-                _throwingSystem.TryThrow(ent, direction, vendComponent.NonLimitedEjectForce);
+                _throwingSystem.TryThrow(ent.Value, direction, vendComponent.NonLimitedEjectForce);
             }
 
+            if (vendComponent.NextLotToRemove is { } remove)
+            {
+                vendComponent.LotData.Remove(remove);
+                vendComponent.Inventory.Remove(remove);
+                Dirty(uid, vendComponent);
+            }
+
+            vendComponent.NextLotToRemove = null;
             vendComponent.NextItemToEject = null;
             vendComponent.ThrowNextItem = false;
         }
@@ -656,6 +714,77 @@ namespace Content.Server.VendingMachines
 
             args.Price += priceSets.Max();
         }
+
+        // Mono
+        private void OnInteract(Entity<VendingMachineComponent> ent, ref InteractUsingEvent args)
+        {
+            if (args.Handled)
+                return;
+
+            var vend = ent.Comp;
+
+            if (!vend.CanAddEntries || vend.Broken)
+                return;
+
+            if (CanAddToExistingEntry(ent, args.Used, args.User, true) || EntryExists(ent, args.Used, out _))
+            {
+                args.Handled = true;
+                return;
+            }
+
+            if (_ui.TryOpenUi(args.Target, VendingMachineAddEntryUiKey.Key, args.User))
+                args.Handled = true;
+        }
+
+        private void OnAddEntryConfirm(Entity<VendingMachineComponent> ent, ref AddEntryConfirmationMessage args)
+        {
+            var vend = ent.Comp;
+
+            if (!_hands.TryGetActiveItem(args.Actor, out var item) ||
+                !_container.TryGetContainer(ent, ent.Comp.Container, out var container) ||
+                MetaData(item.Value).EntityPrototype?.ID is not { } id ||
+                _mind.GetMind(args.Actor) is not { } mind)
+                return;
+
+            var entry = new VendingMachineInventoryEntry(InventoryType.Regular, id, 1);
+            var lotEntities = new List<EntityUid>();
+            lotEntities.Add(item.Value);
+
+            entry.Price = args.CashAmount;
+
+            vend.LotData.Add(id, new VendingMachineLotData(mind, lotEntities));
+            vend.Inventory.Add(id, entry);
+            _container.Insert(item.Value, container);
+
+            Dirty(ent);
+        }
+
+        private bool EntryExists(Entity<VendingMachineComponent> ent, EntityUid item, [NotNullWhen(returnValue: true)] out VendingMachineInventoryEntry? entry)
+        {
+            entry = default!;
+            return MetaData(item).EntityPrototype?.ID is { } id && ent.Comp.Inventory.TryGetValue(id, out entry);
+        }
+
+        private bool CanAddToExistingEntry(Entity<VendingMachineComponent> ent, EntityUid item, EntityUid user, bool add = false)
+        {
+            if (!EntryExists(ent, item, out var entry) ||
+                !_container.TryGetContainer(ent, ent.Comp.Container, out var container) ||
+                _mind.GetMind(user) is not { } mind ||
+                !ent.Comp.LotData.TryGetValue(entry.ID, out var data) ||
+                data.LotOwner != mind) // Deny adding to same lot.
+                return false;
+
+            if (!add)
+                return true;
+
+            entry.Amount += 1;
+            data.LotEntities.Add(item);
+            _container.Insert(item, container);
+
+            Dirty(ent);
+            return true;
+        }
+        // Mono end
 
         //private void OnEmpPulse(EntityUid uid, VendingMachineComponent component, ref EmpPulseEvent args) // Frontier: Upstream - #28984
         //{
