@@ -19,6 +19,11 @@
     Iridite: 300 # 75 scrap
 
 - type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MAWCScrapFurnaceMachineCircuitboard
+  result: MAWCScrapFurnaceMachineCircuitboard
+
+- type: latheRecipe
   parent: MonoHardsuitT1Recipe
   id: ClothingOuterHardsuitMAWCTermiteMAWC
   result: ClothingOuterHardsuitMAWCTermite
@@ -37,3 +42,8 @@
   parent: MonoHardsuitT3RecipeMAWC
   id: ClothingOuterHardsuitMAWCWidowmakerMAWC
   result: ClothingOuterHardsuitMAWCWidowmaker
+
+- type: latheRecipe
+  parent: MonoHardsuitT1Recipe
+  id: ClothingOuterHardsuitMAWCZeroMAWC
+  result: ClothingHelmetHardsuitMAWCZero

@@ -1,17 +1,4 @@
-- type: technology
-  id: MAWCSuits
-  name: research-technology-mawc-suits
-  entityIcon: ClothingOuterHardsuitMAWCWidowmaker
-  discipline: MAWC
-  tier: 2
-  cost: 65000
-  recipeUnlocks:
-  - ClothingOuterHardsuitMAWCWeaverMAWC
-  - ClothingOuterHardsuitMAWCWidowmakerMAWC
-  technologyPrerequisites:
-  - UniversalMaterialResearchT2
-  position: 13, -16
-
+### T1
 - type: technology
   id: MAWCTierOneVouchers
   name: research-technology-mawc-vouchers-t1
@@ -23,36 +10,9 @@
   - ShipVoucherMAWCT1Recipe
   technologyPrerequisites:
   - UniversalMaterialResearchT1
-  position: 11, -8
+  position: 5, -8
 
-- type: technology
-  id: MAWCTierTwoVouchers
-  name: research-technology-mawc-vouchers-t2
-  entityIcon: ShipVoucherMAWCT2
-  discipline: MAWC
-  tier: 2
-  cost: 60000
-  recipeUnlocks:
-  - ShipVoucherMAWCT2Recipe
-  technologyPrerequisites:
-  - MAWCTierOneVouchers
-  - UniversalMaterialResearchT2
-  position: 11, -16
-
-- type: technology
-  id: MAWCTierThreeVouchers
-  name: research-technology-mawc-vouchers-t3
-  entityIcon: ShipVoucherMAWCT3
-  discipline: MAWC
-  tier: 3
-  cost: 150000
-  recipeUnlocks:
-  - ShipVoucherMAWCT3Recipe
-  technologyPrerequisites:
-  - MAWCTierTwoVouchers
-  - UniversalMaterialResearchT3
-  position: 11, -26
-
+### T2
 - type: technology
   id: MAWCWeaponsBasic
   name: research-technology-mawc-weapons-basic
@@ -66,8 +26,37 @@
   - WeaponShotgunMAWCIntruderMAWC
   technologyPrerequisites:
   - UniversalMaterialResearchT2
-  position: 12, -16
+  position: 6, -16
 
+- type: technology
+  id: MAWCTierTwoVouchers
+  name: research-technology-mawc-vouchers-t2
+  entityIcon: ShipVoucherMAWCT2
+  discipline: MAWC
+  tier: 2
+  cost: 60000
+  recipeUnlocks:
+  - ShipVoucherMAWCT2Recipe
+  technologyPrerequisites:
+  - MAWCTierOneVouchers
+  - UniversalMaterialResearchT2
+  position: 5, -16
+
+- type: technology
+  id: MAWCSuits
+  name: research-technology-mawc-suits
+  entityIcon: ClothingOuterHardsuitMAWCWidowmaker
+  discipline: MAWC
+  tier: 2
+  cost: 65000
+  recipeUnlocks:
+  - ClothingOuterHardsuitMAWCWeaverMAWC
+  - ClothingOuterHardsuitMAWCWidowmakerMAWC
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 7, -16
+
+### T3
 - type: technology
   id: MAWCWeaponsAdvanced
   name: research-technology-mawc-weapons-advanced
@@ -81,4 +70,32 @@
   technologyPrerequisites:
   - MAWCWeaponsBasic
   - UniversalMaterialResearchT3
-  position: 12, -26
+  position: 6, -26
+
+- type: technology
+  id: MAWCTierThreeVouchers
+  name: research-technology-mawc-vouchers-t3
+  entityIcon: ShipVoucherMAWCT3
+  discipline: MAWC
+  tier: 3
+  cost: 150000
+  recipeUnlocks:
+  - ShipVoucherMAWCT3Recipe
+  technologyPrerequisites:
+  - MAWCTierTwoVouchers
+  - UniversalMaterialResearchT3
+  position: 5, -26
+
+- type: technology
+  id: MAWCScrap
+  name: research-technology-mawc-scrap
+  entityIcon: MAWCScrapFurnace
+  discipline: MAWC
+  tier: 3
+  cost: 150000
+  recipeUnlocks:
+  - MAWCScrapFurnaceMachineCircuitboard
+  technologyPrerequisites:
+  - UniversalMaterialResearchT3
+  - AdvancedProcessing
+  position: -5, -26
