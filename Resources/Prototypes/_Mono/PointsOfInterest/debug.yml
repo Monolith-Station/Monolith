@@ -26,6 +26,7 @@
       gridComponents:
       - type: PersistentPoi
         persistenceKey: "debug"
+        persistGrid: true
       - type: StrategicOutpost
         passiveIncome: 5
         passiveIncomeInterval: 1

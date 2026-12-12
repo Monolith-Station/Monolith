@@ -98,52 +98,84 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
         if (payload != null)
         {
-            outpost.Pools = ParseResourceDict(payload.Pools);
-            outpost.ResourcePrices = ParseResourceDict(payload.ResourcePrices);
-            outpost.DisabledShopOffers = ParseProtoSet<Content.Shared._Mono.Sector.Prototypes.StrategicShopOfferPrototype>(payload.DisabledShopOffers);
-            outpost.DrydockExtraCompanies = ParseProtoList<CompanyPrototype>(payload.DrydockExtraCompanies);
 
-            if (TryComp(uid, out StrategicMaterialStorageComponent? mats))
+            if (TryComp(uid, out PersistentPoiComponent? poiComp) &&
+                poiComp.PersistGrid &&
+                !string.IsNullOrWhiteSpace(payload.GridYaml))
             {
-                mats.Materials = new Dictionary<string, int>(payload.Materials);
-                Dirty(uid, mats);
-            }
+                TryApplyGridYaml(uid, poiComp, payload.GridYaml!, payload.LayoutVersion);
 
-            if (TryComp(uid, out DrydockComponent? drydock))
-            {
-                drydock.AuthorizedCompanies = ParseProtoList<CompanyPrototype>(payload.DrydockAuthorizedCompanies);
-                drydock.StoredHulls.Clear();
-
-                foreach (var h in payload.Hulls)
+                var key = poiComp.PersistenceKey;
+                EntityUid? replacement = null;
+                var q = EntityQueryEnumerator<PersistentPoiComponent>();
+                while (q.MoveNext(out var other, out var otherPoi))
                 {
-                    if (string.IsNullOrWhiteSpace(h.Vessel))
-                        continue;
-
-                    drydock.StoredHulls.Add(new StoredHullRecord
+                    if (otherPoi.PersistenceKey == key && Exists(other))
                     {
-                        Id = string.IsNullOrWhiteSpace(h.Id) ? Guid.NewGuid().ToString("N") : h.Id,
-                        Vessel = new ProtoId<VesselPrototype>(h.Vessel),
-                        CustomName = h.CustomName ?? string.Empty,
-                        Durability = 1f,
-                        RepairProgress = 1f,
-                        PartsCostFull = h.PartsCostFull,
-                        PartsSpent = 0f,
-                        Expedite = false,
-                        OwnerCkey = h.OwnerCkey,
-                        Personal = h.Personal,
-                        RoundsStored = h.RoundsStored + 1,
-                        StoredFromPreviousRound = true,
-                        AccruedUpkeepParts = h.AccruedUpkeepParts,
-                        PartsBaseline = 0,
-                    });
+                        replacement = other;
+                        break;
+                    }
                 }
 
-                Dirty(uid, drydock);
+                if (replacement != null && replacement != uid)
+                    ApplyEconomyOnly(replacement.Value, outpost, payload);
+                else
+                    ApplyEconomyOnly(uid, outpost, payload);
+            }
+            else
+            {
+                ApplyEconomyOnly(uid, outpost, payload);
             }
         }
 
         Dirty(uid, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
+    }
+
+    private void ApplyEconomyOnly(EntityUid uid, StrategicOutpostComponent outpost, SectorPoiPayload payload)
+    {
+        outpost.Pools = ParseResourceDict(payload.Pools);
+        outpost.ResourcePrices = ParseResourceDict(payload.ResourcePrices);
+        outpost.DisabledShopOffers = ParseProtoSet<Content.Shared._Mono.Sector.Prototypes.StrategicShopOfferPrototype>(payload.DisabledShopOffers);
+        outpost.DrydockExtraCompanies = ParseProtoList<CompanyPrototype>(payload.DrydockExtraCompanies);
+
+        if (TryComp(uid, out StrategicMaterialStorageComponent? mats))
+        {
+            mats.Materials = new Dictionary<string, int>(payload.Materials);
+            Dirty(uid, mats);
+        }
+
+        if (TryComp(uid, out DrydockComponent? drydock))
+        {
+            drydock.AuthorizedCompanies = ParseProtoList<CompanyPrototype>(payload.DrydockAuthorizedCompanies);
+            drydock.StoredHulls.Clear();
+
+            foreach (var h in payload.Hulls)
+            {
+                if (string.IsNullOrWhiteSpace(h.Vessel))
+                    continue;
+
+                drydock.StoredHulls.Add(new StoredHullRecord
+                {
+                    Id = string.IsNullOrWhiteSpace(h.Id) ? Guid.NewGuid().ToString("N") : h.Id,
+                    Vessel = new ProtoId<VesselPrototype>(h.Vessel),
+                    CustomName = h.CustomName,
+                    Durability = 1f,
+                    RepairProgress = 1f,
+                    PartsCostFull = h.PartsCostFull,
+                    PartsSpent = 0f,
+                    Expedite = false,
+                    OwnerCkey = h.OwnerCkey,
+                    Personal = h.Personal,
+                    RoundsStored = h.RoundsStored + 1,
+                    StoredFromPreviousRound = true,
+                    AccruedUpkeepParts = h.AccruedUpkeepParts,
+                    PartsBaseline = 0,
+                });
+            }
+
+            Dirty(uid, drydock);
+        }
     }
 
     private void OnRoundEnded(RoundEndedEvent args)
@@ -214,6 +246,11 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 });
             }
         }
+        if (TryComp(uid, out PersistentPoiComponent? poi) && poi.PersistGrid)
+        {
+            payload.LayoutVersion = poi.LayoutVersion;
+            payload.GridYaml = TrySerializeGrid(uid, poi);
+        }
 
         return new SectorPersistentPoi
         {
@@ -246,7 +283,10 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         var dst = new Dictionary<string, int>();
         foreach (var (k, v) in src)
+        {
             dst[k.ToString()] = v;
+        }
+
         return dst;
     }
 

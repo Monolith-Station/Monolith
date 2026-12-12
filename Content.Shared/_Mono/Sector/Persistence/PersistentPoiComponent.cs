@@ -1,7 +1,7 @@
 namespace Content.Shared._Mono.Sector.Persistence;
 
 /// <summary>
-/// Marks a POI for cross-round persistence of non-map data (cargo, balance, controller, stored hulls, etc.).
+/// Marks a POI for cross-round persistence of non-map data (cargo, balance, controller, stored hulls, etc.), and also normal map data.
 /// </summary>
 [RegisterComponent]
 public sealed partial class PersistentPoiComponent : Component
@@ -12,4 +12,10 @@ public sealed partial class PersistentPoiComponent : Component
     [DataField(required: true)]
     [ViewVariables(VVAccess.ReadWrite)]
     public string PersistenceKey { get; set; } = string.Empty;
+
+    [DataField]
+    public bool PersistGrid;
+
+    [DataField]
+    public string LayoutVersion = "1";
 }

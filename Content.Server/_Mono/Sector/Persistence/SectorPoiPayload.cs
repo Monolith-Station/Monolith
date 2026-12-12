@@ -4,7 +4,7 @@ namespace Content.Server._Mono.Sector.Persistence;
 
 public sealed class SectorPoiPayload
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     [JsonPropertyName("pools")]
     public Dictionary<string, int> Pools { get; set; } = new();
@@ -26,6 +26,12 @@ public sealed class SectorPoiPayload
 
     [JsonPropertyName("hulls")]
     public List<SectorPoiHullPayload> Hulls { get; set; } = [];
+
+    [JsonPropertyName("layoutVersion")]
+    public string? LayoutVersion { get; set; }
+
+    [JsonPropertyName("gridYaml")]
+    public string? GridYaml { get; set; }
 }
 
 public sealed class SectorPoiHullPayload
