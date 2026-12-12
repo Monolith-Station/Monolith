@@ -192,6 +192,9 @@ uplink-pirate-desword-desc = A two-handed variant of the Energy Sword.
 uplink-pirate-anaconda-name = Anaconda
 uplink-pirate-anaconda-desc = A handheld, compact, self-recharging ballistic firearm.
 
+uplink-pirate-hawk-name = HAWK-4 I.S
+uplink-pirate-hawk-desc = The Sultanate's innovation on the Anaconda. The assassin's sidearm of choice, cleaving through armour and delivering heavy punishment with each pull of the trigger.
+
 uplink-pirate-wspr-name = WSPR
 uplink-pirate-wspr-desc = A counter to the TSFMC's Annie. Uses the same 7.62x39mm ammo.
 
