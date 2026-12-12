@@ -35,6 +35,7 @@
   - WeaponRifleVulcanFCMC
   - WeaponShotgunKammererNF
   - WeaponSniperRepeater
+  - WeaponPistolAnaconda
   technologyPrerequisites:
   - BasicParts
   position: 2, 1
