@@ -13,8 +13,9 @@
 
   ## General Persistence Info
 
-  No data about the state of a POI or a ship is saved. When you store the ship, and you take it out, it resets to what the original shipyard state was. When a POI is loaded into the next round, none of it's state like machines, guns, damage, etc are saved either.
-  The only saved data is the "metadata" values of these. The resources, controllers, balance, prices, sold items, etc of POIs, and the owners, names, upkeep costs, etc of ships.
+  POI grids are persistent, but only the anchored objects on the grid. Items don't carry over, and item storage/containers plus research server data is wiped.
+
+  Stored ships are not persistent. When you store the ship, and you take it out, it resets to what the original shipyard state was. When a POI is loaded into the next round, none of it's state like machines, guns, damage, etc are saved either.
   Further info on the 4 different terminals are available in tabs under this.
 
   ## Resources
