@@ -361,7 +361,7 @@
   - type: Computer
     board: Null # FIXME
   - type: MarketModifier
-    mod: 1
+    mod: 1.5 #Mono
 
 - type: entity
   parent: GasSaleConsole
