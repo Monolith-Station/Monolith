@@ -430,8 +430,6 @@
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge # Mono
-  # - ContractorClothingBeltChaplainSash # Mono: Removed all these
-  # - ContractorClothingBeltChaplainSashFilled
   # - ContractorBooksBag
   # - ContractorChemBag
   # - ContractorOreBag
@@ -452,6 +450,8 @@
   # - ContractorClothingBeltMedicalEMTFilled # Mono
   - ContractorClothingBeltUtility
   # - ContractorClothingBeltUtilityFilled # Mono
+  - ContractorClothingBeltChaplainSash
+  # - ContractorClothingBeltChaplainSashFilled # Mono
   - ContractorClothingBeltSalvageWebbing
   # - ContractorClothingBeltSalvageWebbingFilledNF # Mono
   - ContractorClothingBeltDrakeIndustries
