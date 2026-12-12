@@ -85,7 +85,7 @@
   - type: CurrencyInjectionTarget
     company: Underground
     radioChannel: Syndicate
-    injectionAlert: underground-currency-injection-alert 
+    injectionAlert: underground-currency-injection-alert
 
 - type: entity
   parent: VendingMachineCredit
@@ -318,3 +318,54 @@
   components:
   - type: VendingMachine
     pack: CrocusPDVArmory
+
+- type: entity
+  id: VendingMachineCustom
+  name: automated vendor
+  parent: VendingMachineCredit
+  description: Initially empty vendor. Allows you to sell your own products.
+  components:
+  - type: VendingMachine
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+    requiresCash: true
+    canAddEntries: true
+  - type: Machine
+    board: VendingMachineCustomCircuitboard
+  - type: MarketModifier
+    mod: 1
+  - type: Destructible
+    thresholds: # No breakage, way more resistant
+    - trigger:
+        !type:DamageTrigger
+        damage: 1250
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/vendomat.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: ContainerContainer
+    containers:
+      cash_slot: !type:ContainerSlot
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      vending_storage: !type:Container

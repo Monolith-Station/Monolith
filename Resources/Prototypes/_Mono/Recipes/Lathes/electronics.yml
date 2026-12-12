@@ -90,6 +90,11 @@
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe
+  id: VendingMachineCustomCircuitboard
+  result: VendingMachineCustomCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
   id: ShipDrillMachineCircuitboard
   result: ShipDrillMachineCircuitboard
 
