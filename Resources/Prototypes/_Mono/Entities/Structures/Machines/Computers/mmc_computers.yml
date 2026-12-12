@@ -1,0 +1,33 @@
+- type: entity
+  parent: ComputerComms
+  id: MieyoComputerComms
+  name: mieyo communications computer
+  description: The primary communications computer for issuing MMC announcements.
+  components:
+  - type: AccessReader
+    access: [[ "MieyoSecurity" ]]
+  - type: CommunicationsConsole
+    title: comms-console-announcement-title-mieyo
+    color: "#FF8800"
+    canShuttle: false
+    global: true
+    sound: /Audio/Announcements/announce.ogg
+  - type: Computer
+    board: MieyoCommsComputerCircuitboard
+
+- type: entity
+  parent: ComputerCargoOrders
+  id: ComputerCargoOrdersMieyo
+  name: Mieyo cargo request console
+  description: Used to order supplies and approve requests. This one is also capable of ordering goods crates to be delivered for kiosk tickets.
+  components:
+  - type: CargoOrderConsole
+    allowedGroups:
+    - market
+    - mieyo
+
+- type: entity
+  parent: [ComputerTabletopCargoOrders, ComputerCargoOrdersMieyo]
+  id: ComputerTabletopCargoOrdersMieyo
+  name: Mieyo cargo request console
+  description: Used to order supplies and approve requests. This one is also capable of ordering goods crates to be delivered for kiosk tickets.
