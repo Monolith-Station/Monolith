@@ -1,0 +1,9 @@
+<ui:RadialMenu xmlns="https://spacestation14.io"
+    xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:fabricator="clr-namespace:Content.Client._Mono.MassFabricator"
+    BackButtonStyleClass="RadialMenuBackButton"
+    CloseButtonStyleClass="RadialMenuCloseButton"
+    VerticalExpand="True" HorizontalExpand="True" MinSize="450 450">
+    <ui:RadialContainer Name="Main" VerticalExpand="True" HorizontalExpand="True" InitialRadius="100">
+    </ui:RadialContainer>
+</ui:RadialMenu>

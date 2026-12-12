@@ -119,6 +119,7 @@
   - type: Fixtures
   - type: Transform
     anchored: true
+    noRot: false
   - type: Physics
     bodyType: Static
     canCollide: false

@@ -3,5 +3,7 @@
   name: ship shield
   categories: [ HideSpawnMenu ]
   components:
+  - type: Transform
+    gridTraversal: false
   - type: ShipShield
   - type: ShipShieldVisuals

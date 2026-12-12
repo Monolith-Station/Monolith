@@ -65,7 +65,10 @@ public sealed partial class StationSystem : SharedStationSystem
 
     private void OnStationSplitEvent(EntityUid uid, StationMemberComponent component, ref PostGridSplitEvent args)
     {
-        AddGridToStation(component.Station, args.Grid); // Add the new grid as a member.
+        if (!TryComp<StationDataComponent>(component.Station, out var stationData))
+            return;
+
+        AddGridToStation(component.Station, args.Grid, stationData: stationData);
     }
 
     private void OnStationGridDeleted(EntityUid uid, StationMemberComponent component, ComponentShutdown args)
@@ -509,4 +512,3 @@ public sealed class StationRenamedEvent : EntityEventArgs
         NewName = newName;
     }
 }
-

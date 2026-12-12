@@ -1,6 +1,8 @@
+using Content.Server._Mono.Planets;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Shuttles.Components;
+using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Maps;
 using Content.Shared.Spreader;
@@ -123,7 +125,7 @@ public sealed partial class SpreaderSystem : EntitySystem
 
     private void InitSpreaderGrid(EntityUid uid)
     {
-        if (!_mapGridQuery.TryComp(uid, out var mapGrid))
+        if (!_mapGridQuery.TryComp(uid, out var mapGrid) || IsPlanetLayer(uid))
             return;
 
         var spreaderGrid = EnsureComp<SpreaderGridComponent>(uid);
@@ -155,6 +157,9 @@ public sealed partial class SpreaderSystem : EntitySystem
             // abort on time limit exceeded
             if (_timing.RealTime - startTime > _maximumProcessTime)
                 break;
+
+            if (IsOnPlanet(Transform(gridUid).MapUid))
+                continue;
 
             spreaderGrid.UpdateAccumulator += frameTime;
             if (spreaderGrid.UpdateAccumulator < spreaderGrid.UpdateSpacing)
@@ -259,6 +264,9 @@ public sealed partial class SpreaderSystem : EntitySystem
 
         foreach (var (neighborEnt, neighborGrid, neighborPos, ourAtmosDir, otherAtmosDir) in neighborTiles)
         {
+            if (neighborEnt != grid.Owner && IsOnPlanet(Transform(neighborEnt).MapUid))
+                continue;
+
             // This tile is blocked to that direction.
             if ((blockedAtmosDirs & ourAtmosDir) != 0x0)
                 continue;
@@ -296,6 +304,15 @@ public sealed partial class SpreaderSystem : EntitySystem
         }
     }
 
+    private bool IsPlanetLayer(EntityUid? map) =>
+        HasComp<PlanetMapComponent>(map) ||
+        TryComp<CEZMapComponent>(map, out var level) && HasComp<PlanetMapGenerationComponent>(level.NetworkUid);
+
+    private bool IsOnPlanet(EntityUid? map) =>
+        IsPlanetLayer(map) ||
+        TryComp<CEZTransitMapComponent>(map, out var transit) &&
+        (IsPlanetLayer(transit.LowerMap) || IsPlanetLayer(transit.UpperMap));
+
     /// <summary>
     /// This function activates all spreaders that are adjacent to a given entity. This also activates other spreaders
     /// on the same tile as the current entity (for thin airtight entities like windoors).
@@ -321,6 +338,9 @@ public sealed partial class SpreaderSystem : EntitySystem
                 return;
             (gridUid, tile) = position.Value;
         }
+
+        if (IsOnPlanet(Transform(gridUid).MapUid))
+            return;
 
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
         while (anchored.MoveNext(out var entity))
