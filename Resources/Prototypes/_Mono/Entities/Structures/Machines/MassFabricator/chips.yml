@@ -25,3 +25,11 @@
   components:
   - type: MassFabricatorBlueprintChip
     blueprints: [HZBlueprintWindows]
+
+- type: entity
+  id: HZBlueprintChipTallWalls
+  parent: HZBlueprintChipBase
+  name: H-Z tall wall blueprint chip
+  components:
+  - type: MassFabricatorBlueprintChip
+    blueprints: [HZBlueprintTallWalls]

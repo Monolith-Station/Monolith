@@ -1,6 +1,16 @@
+cmd-pzntest_admin-desc = Open the PZN admin test tools.
+cmd-pzntest_admin-help = Usage: pzntest_admin
 cmd-pzntest-desc = Open the PZN testhost tools.
 cmd-pzntest-help = Usage: pzntest
 testhost-title = PZN Test Tools
+testhost-admin-title = PZN Admin Tools
+testhost-equipment = Equipment
+testhost-utilities = Utilities
+testhost-chips = Blueprint chips
+testhost-spawn = Spawn
+testhost-equipment-wait = { $seconds }s
+testhost-deposit = Add 5,000,000 to wallet
+testhost-deposit-wait = Add 5,000,000 ({ $seconds }s)
 testhost-ship = Spawn test ship
 testhost-ship-countdown = Spawn test ship ({ $seconds }s)
 testhost-ship-cooldown = You can spawn another ship in { $seconds }s.

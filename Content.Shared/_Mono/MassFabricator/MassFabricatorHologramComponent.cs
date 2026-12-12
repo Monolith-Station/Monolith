@@ -42,6 +42,9 @@ public sealed partial class MassFabricatorHologramComponent : Component
     public int SupportStrength = -1;
 
     [AutoNetworkedField]
+    public bool SupportPending;
+
+    [AutoNetworkedField]
     public bool LoadReleased;
 
     [AutoNetworkedField]

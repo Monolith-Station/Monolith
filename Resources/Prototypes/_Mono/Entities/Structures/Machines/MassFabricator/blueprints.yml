@@ -38,6 +38,23 @@
   sprite: /Textures/Interface/Radial/RCD/solid_wall.png
 
 - type: massFabricatorBlueprint
+  id: HZBlueprintTallWalls
+  load: 5
+  materials:
+    Steel: 200
+  name: tall walls
+  category: Bulkheads
+  subcategory: Tall Walls
+  kind: Entity
+  variants:
+  - name: stone brick wall
+    target: CEWallStoneBrick
+  - name: brown stone brick wall
+    target: CEWallStoneBrickBrown
+  - name: marble brick wall
+    target: CEWallMarbleBrick
+
+- type: massFabricatorBlueprint
   id: HZBlueprintStairs
   load: 4
   materials:

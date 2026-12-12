@@ -71,18 +71,38 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
 
     protected override bool RefreshWaveSupport(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans)
     {
-        var cells = plans.Select(plan => plan.Comp.Cell).ToHashSet();
-        if (_collapse.GetConstructionSeeds(grid, cells) is not { } seeds)
+        if (!RefreshStrengths(grid, plans))
             return false;
 
         foreach (var plan in plans)
         {
-            var strength = seeds.GetValueOrDefault(plan.Comp.Cell);
-            SetStrength(plan, strength);
-            UpdateStructuralSupport(plan, strength > 0, strength > 0 || !plan.Comp.Unsupported);
+            var printable = plan.Comp.SupportStrength > 0;
+            UpdateStructuralSupport(plan, printable, printable || !plan.Comp.Unsupported);
         }
 
         return true;
+    }
+
+    private bool RefreshStrengths(EntityUid grid, IEnumerable<Entity<MassFabricatorHologramComponent>> plans)
+    {
+        var seeds = _collapse.GetConstructionSeeds(grid, plans.Select(p => p.Comp.Cell).ToHashSet());
+        foreach (var plan in plans)
+        {
+            if (plan.Comp.SupportPending != (seeds == null))
+            {
+                if (plan.Comp.SupportPending && plan.Comp.PrintState == MassFabricatorPrintState.Printing &&
+                    _clock.CurTime > plan.Comp.PrintEnds)
+                    plan.Comp.PrintDuration = _clock.CurTime - plan.Comp.PrintStarted;
+
+                plan.Comp.SupportPending = seeds == null;
+                Dirty(plan);
+            }
+
+            if (seeds != null)
+                SetStrength(plan, seeds.GetValueOrDefault(plan.Comp.Cell));
+        }
+
+        return seeds != null;
     }
 
     private void RefreshEditorSupport()
@@ -185,17 +205,8 @@ public sealed partial class MassFabricatorSystem : Content.Shared._Mono.MassFabr
                 onGrid.RemoveAll(plan => EntityManager.IsQueuedForDeletion(plan.Owner));
             }
 
-            if (onGrid.Count == 0)
-                continue;
-
-            var cells = onGrid.Select(plan => plan.Comp.Cell).ToHashSet();
-            if (_collapse.GetConstructionSeeds(frame, cells) is not { } seeds)
-                continue;
-
-            foreach (var plan in onGrid)
-                SetStrength(plan, seeds.GetValueOrDefault(plan.Comp.Cell));
-
-            ResolveSupport(grid, onGrid);
+            if (onGrid.Count > 0 && RefreshStrengths(frame, onGrid))
+                ResolveSupport(grid, onGrid);
         }
     }
 

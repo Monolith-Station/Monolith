@@ -301,9 +301,7 @@ public sealed partial class CEZLevelsSystem
             {
                 faller.Velocity = ApproachTerminal(faller.Velocity, -input * accel, MaxPilotVerticalSpeed, frameTime);
             }
-            else if ((transit.UpperMap == null || transit.AutoLand) &&
-                     (distanceBelow > SettleZone ||
-                      transit.AutoLand && !TransitBlockedByPlane(transitMap, lowerMap)))
+            else if (transit.AutoLand && distanceBelow > SettleZone)
             {
                 var target = Math.Clamp(distanceBelow * ApproachGain, TouchdownSpeed, MaxPilotVerticalSpeed);
                 faller.Velocity = MoveTowards(faller.Velocity, target, damp * frameTime);

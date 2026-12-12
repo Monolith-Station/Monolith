@@ -10,7 +10,7 @@
       volume: 2500
       immutable: true
       temperature: 310
-      moles: [0, 0, 60, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 41]
+      moles: [0, 0, 60, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 41]
   - type: CEZLevelRoof
   - type: MapLight
     ambientLightColor: "#C9A080"

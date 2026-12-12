@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Server.Administration;
+using Content.Server.Administration.Managers;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
 using Content.Server.Mind;
@@ -20,10 +23,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Mono.Testhost;
 
-[AnyCommand]
-public sealed class TesthostCommand : LocalizedEntityCommands
+[AdminCommand(AdminFlags.Debug)]
+public sealed class TesthostAdminCommand : LocalizedEntityCommands
 {
-    public override string Command => "pzntest";
+    public override string Command => "pzntest_admin";
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -33,13 +36,14 @@ public sealed class TesthostCommand : LocalizedEntityCommands
             return;
         }
 
-        EntityManager.System<TesthostSystem>().Open(player);
+        EntityManager.System<TesthostSystem>().Open(player, admin: true);
     }
 }
 
 public sealed partial class TesthostSystem : EntitySystem
 {
     [Dependency] private readonly EuiManager _eui = default!;
+    [Dependency] private IAdminManager _admins = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly MapLoaderSystem _loader = default!;
     [Dependency] private readonly GameTicker _ticker = default!;
@@ -52,7 +56,7 @@ public sealed partial class TesthostSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private static readonly ResPath TestShip = new("/SharedMaps/_Mono/Shuttles/testship.yml");
-    private readonly Dictionary<ICommonSession, TesthostEui> _windows = new();
+    private readonly Dictionary<(ICommonSession Player, bool Admin), TesthostEui> _windows = new();
     private readonly Dictionary<NetUserId, TimeSpan> _shipCooldowns = new();
     private readonly Queue<float> _history = new(TesthostState.HistorySize);
     private float[] _samples = [];
@@ -60,14 +64,17 @@ public sealed partial class TesthostSystem : EntitySystem
     private TimeSpan? _sampleStart;
     private int _ticks;
 
-    public void Open(ICommonSession player)
+    public void Open(ICommonSession player, bool admin)
     {
-        if (_windows.ContainsKey(player))
+        if (admin && !_admins.HasAdminFlag(player, AdminFlags.Debug))
             return;
 
-        var window = new TesthostEui(this);
-        _windows.Add(player, window);
-        _planets = GetPlanets();
+        var window = new TesthostEui(this, admin);
+        if (!_windows.TryAdd((player, admin), window))
+            return;
+
+        if (admin)
+            _planets = GetPlanets();
         _eui.OpenEui(window, player);
     }
 
@@ -90,10 +97,9 @@ public sealed partial class TesthostSystem : EntitySystem
 
         _history.Enqueue((float) (_ticks / elapsed));
         if (_windows.Count > 0)
-        {
             _samples = _history.ToArray();
+        if (_windows.Keys.Any(key => key.Admin))
             _planets = GetPlanets();
-        }
 
         _sampleStart = now;
         _ticks = 0;
@@ -148,7 +154,7 @@ public sealed partial class TesthostSystem : EntitySystem
         return string.Empty;
     }
 
-    private string PerformAction(ICommonSession player, TesthostRequest request)
+    private string PerformAdminAction(ICommonSession player, TesthostRequest request)
     {
         if (player.AttachedEntity is not { } entity || TerminatingOrDeleted(entity))
             return Loc.GetString("testhost-no-position");
@@ -166,33 +172,57 @@ public sealed partial class TesthostSystem : EntitySystem
         };
     }
 
-    private sealed class TesthostEui(TesthostSystem system) : BaseEui
+    private sealed class TesthostEui(TesthostSystem system, bool admin) : BaseEui
     {
         private string _feedback = string.Empty;
 
         public override void Opened()
         {
+            if (admin)
+                system._admins.OnPermsChanged += OnPermsChanged;
             system._samples = system._history.ToArray();
             StateDirty();
         }
 
-        public override void Closed() => system._windows.Remove(Player);
+        public override void Closed()
+        {
+            system._admins.OnPermsChanged -= OnPermsChanged;
+            system._windows.Remove((Player, admin));
+        }
+
+        private void OnPermsChanged(AdminPermsChangedEventArgs args)
+        {
+            if (args.Player == Player && !system._admins.HasAdminFlag(Player, AdminFlags.Debug))
+                Close();
+        }
 
         public override EuiStateBase GetNewState() => new TesthostState(
             system._samples,
             system._timing.TickRate,
-            system.Cooldown(Player),
+            admin ? system.Cooldown(Player) : 0,
             system.HasComp<GhostComponent>(Player.AttachedEntity),
             _feedback,
-            system._planets);
+            admin ? system._planets : [],
+            admin,
+            system.Remaining(Player, false),
+            system.Remaining(Player, true));
 
         public override void HandleMessage(EuiMessageBase msg)
         {
             base.HandleMessage(msg);
-            if (msg is not TesthostRequest request || request.Action is < TesthostAction.SpawnShip or > TesthostAction.JumpToPlanet)
+            if (msg is not TesthostRequest request || admin && !system._admins.HasAdminFlag(Player, AdminFlags.Debug))
                 return;
 
-            var feedback = system.PerformAction(Player, request);
+            if (!admin)
+            {
+                var success = system.TryPlayerAction(Player, request.Action);
+                SendMessage(new TesthostResult(request.Action, success));
+                if (success)
+                    StateDirty();
+                return;
+            }
+
+            var feedback = system.PerformAdminAction(Player, request);
             if (feedback.Length > 0 && feedback == _feedback)
                 return;
 
