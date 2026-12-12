@@ -722,9 +722,10 @@
   parent: MechRipley
   suffix: Battery+Clamp
   components:
+  - type: Mech
+    startingEquipment:
+    - MechEquipmentGrabber
   - type: ContainerFill
     containers:
       mech-battery-slot:
       - PowerCellMedium
-      mech-equipment-container:
-      - MechEquipmentGrabber
