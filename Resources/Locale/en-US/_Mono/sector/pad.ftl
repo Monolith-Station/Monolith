@@ -1,0 +1,11 @@
+strategic-pad-title = Strategic Resource Pad
+strategic-pad-appraise = Appraise
+strategic-pad-sell = Sell
+strategic-pad-sell-enabled = Selling enabled
+strategic-pad-sell-disabled = Selling disabled
+strategic-pad-balance = Treasury: ${$balance}
+strategic-pad-count = Item count: {$count}
+strategic-pad-resources = Resources: {$fuel}F|{$parts}P|{$ammo}M
+strategic-pad-payout = Appraisal: ${$payout}
+strategic-pad-none = none
+strategic-pad-sold = Sold {$count} items ({$fuel}F|{$parts}P|{$ammo}M) for ${$paid}

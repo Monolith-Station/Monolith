@@ -465,6 +465,71 @@ namespace Content.Server.Database
 
         #endregion
 
+        #region Strategic
+
+        public async Task<SectorPersistentPoi?> GetSectorPersistentPoiAsync(
+            string serverId,
+            string persistenceKey,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await db.DbContext.SectorPersistentPoi
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    p => p.ServerId == serverId && p.PersistenceKey == persistenceKey,
+                    cancel);
+        }
+
+        public async Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            var existing = await db.DbContext.SectorPersistentPoi
+                .SingleOrDefaultAsync(
+                    p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey,
+                    cancel);
+
+            if (existing == null)
+            {
+                row.UpdatedAt = DateTime.UtcNow;
+                db.DbContext.SectorPersistentPoi.Add(row);
+            }
+            else
+            {
+                existing.OwnerCompany = row.OwnerCompany;
+                existing.Balance = row.Balance;
+                existing.BuyEnabled = row.BuyEnabled;
+                existing.SellEnabled = row.SellEnabled;
+                existing.Control = row.Control;
+                existing.DataVersion = row.DataVersion;
+                existing.Payload = row.Payload;
+                existing.UpdatedAt = DateTime.UtcNow;
+            }
+
+            await db.DbContext.SaveChangesAsync(cancel);
+        }
+
+        public async Task<int> WipeSectorPersistentPoiAsync(
+            string serverId,
+            string persistenceKey,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await db.DbContext.SectorPersistentPoi
+                .Where(p => p.ServerId == serverId && p.PersistenceKey == persistenceKey)
+                .ExecuteDeleteAsync(cancel);
+        }
+
+        public async Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await db.DbContext.SectorPersistentPoi
+                .Where(p => p.ServerId == serverId)
+                .ExecuteDeleteAsync(cancel);
+        }
+
+        #endregion
+
         #region Bans
         /*
          * BAN STUFF

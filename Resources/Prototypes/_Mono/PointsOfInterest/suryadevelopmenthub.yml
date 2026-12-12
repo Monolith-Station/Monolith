@@ -10,8 +10,10 @@
   id: SuryaDevelopmentHub
   parent: BasePOI
   name: 'Surya Development Hub'
-  minimumDistance: 7000
-  maximumDistance: 10800
+  minimumDistance: 0
+  maximumDistance: 3000
+  posX: -5000
+  posY: -3000
   spawnGroup: ScienceLab
   gridPath: /Maps/_Mono/POI/suryadevelopmenthub.yml
   addComponents:

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "rack_1, rack_2, autolathe, machine_1, and machine_2 taken from SS13 Polaris, compressor taken from Shiptest. Unshaded states made/edited by _starch_ (discord).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "rack_1"
+    },
+    {
+      "name": "rack_2"
+    },
+    {
+      "name": "autolathe"
+    },
+    {
+      "name": "machine_1"
+    },
+    {
+      "name": "machine_2"
+    },
+    {
+      "name": "rack_1_unshaded"
+    },
+    {
+      "name": "rack_2_unshaded"
+    },
+    {
+      "name": "autolathe_unshaded"
+    },
+    {
+      "name": "machine_1_unshaded"
+    },
+    {
+      "name": "machine_2_unshaded"
+    }
+  ]
+}

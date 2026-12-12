@@ -9,10 +9,10 @@
   id: TSFMCIndustry
   parent: [BasePOI, BaseRepairablePOI]
   name: 'TSF-CIV "Stellar Blessing"'
-  minimumDistance: 1 # Mono
-  maximumDistance: 200 # Mono
-  posX: 3500
-  posY: -5000
+  minimumDistance: 0
+  maximumDistance: 1200
+  posX: -11000
+  posY: -5600
   spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/tsfmc_industry.yml

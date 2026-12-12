@@ -10,6 +10,8 @@
     sprite: _Mono/Objects/Misc/newlpc.rsi
     state: icon
   - type: ShipyardVoucher
+    destroyOnDeposit: true
+    canCopyDeeds: false
     destroyOnEmpty: true
     cooldown: 1800 # thirty minutes
 
@@ -25,6 +27,7 @@
     state: icon
   - type: ShipyardVoucher
     redemptionsLeft: 12 # Lowest cooldown is half an hour. It's unlikely it'll be met, but hey.
+    canCopyDeeds: false
     destroyOnEmpty: false
 
 #Ironman Voucher
@@ -123,6 +126,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: TSF
+    destroyOnDeposit: true
     vessels:
     - Fujian
     - Banshee
@@ -151,6 +155,7 @@
     destroyOnEmpty: false
     cooldown: 5100 # hour and 25 minutes
     companyName: TSF
+    destroyOnDeposit: true
     vessels:
     - TSFNPolaris
 
@@ -175,6 +180,7 @@
     destroyOnEmpty: false
     cooldown: 5100 # hour and 25 minutes
     companyName: TSF
+    destroyOnDeposit: true
     vessels:
     - Hangzhou
 
@@ -199,6 +205,7 @@
     destroyOnEmpty: false
     companyName: TSF
     cooldown: 14400 # two hour
+    destroyOnDeposit: true
     vessels:
     - Luda
 
@@ -223,6 +230,7 @@
     destroyOnEmpty: false
     companyName: TSF
     cooldown: 14400 # two hour
+    destroyOnDeposit: true
     vessels:
     - Flyssa
 
@@ -326,6 +334,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: PDV
+    destroyOnDeposit: true
     vessels:
     - MotleyAnne
     - Neptune
@@ -350,6 +359,7 @@
     destroyOnEmpty: false
     cooldown: 5400 # 1.5 hours
     companyName: PDV
+    destroyOnDeposit: true
     vessels:
     - Sovremenny
     - Europa
@@ -375,6 +385,7 @@
     destroyOnEmpty: false
     cooldown: 5400 # 1 & 1/2 hours
     companyName: PDV
+    destroyOnDeposit: true
     vessels:
     - Sovremenny
   - type: StaticPrice
@@ -401,6 +412,7 @@
     destroyOnEmpty: false
     cooldown: 5400 # 1 & 1/2 hours
     companyName: PDV
+    destroyOnDeposit: true
     vessels:
     - Europa
   - type: StaticPrice
@@ -427,6 +439,7 @@
     destroyOnEmpty: false
     companyName: PDV
     cooldown: 14400 # two hour
+    destroyOnDeposit: true
     vessels:
     - Saturn
 
@@ -548,6 +561,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: USSP
+    destroyOnDeposit: true
     vessels:
     - Drakon
 
@@ -572,6 +586,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: USSP
+    destroyOnDeposit: true
     vessels:
     - Tayfun
 
@@ -596,6 +611,7 @@
     destroyOnEmpty: false
     cooldown: 5100 # hour and 25 minutes
     companyName: USSP
+    destroyOnDeposit: true
     vessels:
     - Buran
 
@@ -674,6 +690,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: TheViperGroup
+    destroyOnDeposit: true
     vessels:
     - Wolfsnake
   - type: StaticPrice
@@ -698,6 +715,7 @@
     destroyOnEmpty: false
     cooldown: 3600 # one hour
     companyName: TheViperGroup
+    destroyOnDeposit: true
     vessels:
     - Keelback
   - type: StaticPrice
@@ -722,6 +740,7 @@
     destroyOnEmpty: false
     cooldown: 7200 # Two Hours.
     companyName: TheViperGroup
+    destroyOnDeposit: true
     vessels:
     - Lancehead
   - type: StaticPrice
@@ -746,6 +765,7 @@
     destroyOnEmpty: false
     cooldown: 7200 # Two Hours.
     companyName: TheViperGroup
+    destroyOnDeposit: true
     vessels:
     - Leviathan
   - type: StaticPrice
@@ -798,3 +818,24 @@
     companyName: Colonial
     vessels:
     - Petra
+
+# Used for drydock
+
+- type: entity
+  parent: BaseShipVoucher
+  id: ShuttleDeed
+  name: ship LPC
+  description: Contains the necessary data for a shipyard console to produce a certain design.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: icon_capital
+    - state: screen
+      color: "#8c5619FF"
+    - state: screen1
+      color: "#fa860aFF"
+      shader: unshaded
+  - type: ShipyardVoucher
+    destroyOnDeposit: true
+    canCopyDeeds: false

@@ -11,8 +11,10 @@
   id: Zvezda
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Zvezda Orbital Habitation'
-  minimumDistance: 4000
-  maximumDistance: 10000
+  minimumDistance: 0
+  maximumDistance: 1000
+  posX: 1000
+  posY: 7000
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/Dungeons/zvezda.yml
   addComponents:

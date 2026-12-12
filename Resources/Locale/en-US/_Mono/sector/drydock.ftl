@@ -1,0 +1,57 @@
+drydock-title = Drydock
+drydock-owner-none = Owner: unaffiliated
+drydock-owner = Owner: {$company}
+drydock-deposit = Deposit
+drydock-warning = !-- STORED SHIPS WILL RESET TO ORIGINAL SHIPYARD STATE --!
+drydock-stored = Stored vessels
+drydock-owner-only = Only the controlling company can use this drydock.
+drydock-no-held-deed = No shuttle deed in slot.
+drydock-held-deed = Deed: {$name}
+drydock-rename = RENAME
+drydock-launch = LAUNCH
+drydock-expedite = EXPEDITE
+drydock-unitref = U.REF
+drydock-status-ready = Ready
+drydock-status-repairing = Repairing {$percent}%
+drydock-status-repairing-partial = Repairing {$percent}% (can launch w/ damage)
+drydock-unnamed = Unnamed vessel
+
+drydock-label-outpost = Outpost: {$outpost}
+drydock-label-pools = Pools:
+drydock-deed-label = Inserted deed
+drydock-capacity-value = Berths: { $count } / { $max }
+drydock-hull-vessel = { $vessel } ({ $size })
+drydock-hull-status = { $status }
+drydock-hull-cost = { $fuel } fuel & { $munitions } munitions to launch, { $parts } parts left for full repair.
+
+drydock-not-owner = You do not control this outpost!
+drydock-no-deed = Put a deed in the console to deposit!
+drydock-deposited = Vessel deposited into drydock!
+drydock-no-station = No station linked to this terminal!
+drydock-launched = Vessel launched!
+drydock-bad-name = Invalid vessel name!
+drydock-full = Drydock is full!
+drydock-not-docked = Ship not docked!
+drydock-no-vessel = Vessel has no shipyard entry!
+drydock-invalid-vessel = Unknown vessel!
+drydock-not-shuttle = Target is not a shuttle!
+drydock-hull-missing = Hull not found!
+drydock-needs-repair = Hull must finish repair before launch!
+drydock-no-launch-cost = No launch cost configured for that size!
+drydock-insufficient-resources = Not enough fuel or munitions in the stockpile!
+drydock-dock-failed = Could not dock the stored vessel!
+drydock-spawn-failed = Could not load vessel from shipyard entry!
+
+drydock-not-your-hull = That hull isn't yours.
+drydock-personal-full = Your personal drydock is full.
+drydock-company-required = Drydock requires company affiliation.
+drydock-no-session = No valid player session, you really shouldn't see this.
+drydock-no-outpost = No strategic outpost on this grid, you really shouldn't see this.
+
+drydock-personal-value = Personal: { $count } / { $max }
+drydock-deposit-personal-toggle = Personal berth
+drydock-hull-vessel-personal = { $vessel } ({ $size }) (personal storage)
+drydock-personal-disabled = Personal storage is disabled here.
+drydock-personal-no-expedite = You can't expedite personal ships!
+drydock-insufficient-funds = Not enough funds in your bank account to cover for fees!
+drydock-hull-cost-personal = Launch/upkeep fee: ${$cash}

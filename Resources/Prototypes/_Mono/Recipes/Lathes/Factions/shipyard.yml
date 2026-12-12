@@ -34,15 +34,15 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    Steel: 10000
-    Copper: 10000
-    Plasteel: 5000
-    Lithium: 10000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 1000
+    Steel: 25000
+    Copper: 25000
+    Plasteel: 12500
+    Lithium: 25000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 2500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -66,17 +66,17 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    Steel: 15000
-    Copper: 15000
-    Plasteel: 12000
-    Lithium: 15000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 2000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 37500
+    Copper: 37500
+    Plasteel: 30000
+    Lithium: 37500
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 5000
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -85,17 +85,17 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    Steel: 15000
-    Copper: 15000
-    Plasteel: 12000
-    Lithium: 15000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 2000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 37500
+    Copper: 37500
+    Plasteel: 30000
+    Lithium: 37500
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 5000
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -104,17 +104,17 @@
   completetime: 240
   materialDiscountScale: 0.2
   materials:
-    Steel: 30000
-    Copper: 15000
-    Plasteel: 25000
-    Lithium: 15000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 3000
-    UraniumDepleted: 3000
-    UraniumFissile: 1000
+    Steel: 75000
+    Copper: 35000
+    Plasteel: 65000
+    Lithium: 32500
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 8000
+    UraniumDepleted: 5000
+    UraniumFissile: 5000
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -123,17 +123,17 @@
   completetime: 240
   materialDiscountScale: 0.2
   materials:
-    Steel: 30000
-    Copper: 15000
-    Plasteel: 25000
-    Lithium: 15000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 3000
-    UraniumDepleted: 3000
-    UraniumFissile: 1000
+    Steel: 65000
+    Copper: 30000
+    Plasteel: 50000
+    Lithium: 30000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 5000
+    UraniumDepleted: 6000
+    UraniumFissile: 2500
 
 # PDV
 
@@ -162,7 +162,7 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    PdvComposite: 3000
+    PdvComposite: 7500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -171,7 +171,7 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    PdvComposite: 17000
+    PdvComposite: 42500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -180,7 +180,7 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    PdvComposite: 12000
+    PdvComposite: 30000
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -189,7 +189,7 @@
   completetime: 240
   materialDiscountScale: 0.2
   materials:
-    PdvComposite: 23000
+    PdvComposite: 57500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -234,15 +234,15 @@
   completetime: 10
   materialDiscountScale: 0.2
   materials:
-    Steel: 10000
-    Copper: 10000
-    Plasteel: 5000
-    Lithium: 5000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    UraniumDepleted: 1000
+    Steel: 25000
+    Copper: 25000
+    Plasteel: 12500
+    Lithium: 12500
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    UraniumDepleted: 2500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -251,15 +251,15 @@
   completetime: 10
   materialDiscountScale: 0.2
   materials:
-    Steel: 10000
-    Copper: 10000
-    Plasteel: 5000
-    Lithium: 5000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    UraniumDepleted: 1000
+    Steel: 25000
+    Copper: 25000
+    Plasteel: 12500
+    Lithium: 12500
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    UraniumDepleted: 2500
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -268,16 +268,16 @@
   completetime: 25
   materialDiscountScale: 0.2
   materials:
-    Steel: 10000
-    Copper: 10000
-    Plasteel: 5000
-    Lithium: 10000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 50000
+    Copper: 25000
+    Plasteel: 12500
+    Lithium: 25000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 # MMC
 
@@ -322,16 +322,16 @@
   completetime: 100
   materialDiscountScale: 0.2
   materials:
-    Steel: 10000
-    Copper: 10000
-    Plasteel: 5000
-    Lithium: 10000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 25000
+    Copper: 25000
+    Plasteel: 12500
+    Lithium: 25000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -340,17 +340,17 @@
   completetime: 180
   materialDiscountScale: 0.2
   materials:
-    Steel: 15000
-    Copper: 10000
-    Plasteel: 24000
-    Lithium: 10000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 2000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 40000
+    Copper: 25000
+    Plasteel: 48000
+    Lithium: 25000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 5000
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -359,17 +359,17 @@
   completetime: 180
   materialDiscountScale: 0.2
   materials:
-    Steel: 15000
-    Copper: 20000
-    Plasteel: 12000
-    Lithium: 20000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 2000
-    UraniumDepleted: 1000
-    UraniumFissile: 250
+    Steel: 40000
+    Copper: 30000
+    Plasteel: 30000
+    Lithium: 30000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 5000
+    UraniumDepleted: 2500
+    UraniumFissile: 750
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -378,17 +378,17 @@
   completetime: 240
   materialDiscountScale: 0.2
   materials:
-    Steel: 30000
-    Copper: 10000
-    Plasteel: 30000
-    Lithium: 10000
-    Glass: 5000
-    Plasma: 5000
-    Gold: 5000
-    Silver: 5000
-    Plastitanium: 5000
-    UraniumDepleted: 3000
-    UraniumFissile: 1000
+    Steel: 75000
+    Copper: 25000
+    Plasteel: 75000
+    Lithium: 25000
+    Glass: 12500
+    Plasma: 12500
+    Gold: 12500
+    Silver: 12500
+    Plastitanium: 12500
+    UraniumDepleted: 7500
+    UraniumFissile: 2500
 
 # Caelestinus
 - type: latheRecipe
