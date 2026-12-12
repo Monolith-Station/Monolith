@@ -79,6 +79,94 @@
     voltage: High
     drawRate: 150000
 
+# split station drill start
+
+- type: entity
+  id: StationLaserDrillAramid
+  name: aramid's automated laser drill
+  suffix: "Malachite, Iron, Lithium, Coal, Quartz"
+  parent: StationLaserDrill
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for iron, lithium, gold, and bluespace.
+  components:
+  - type: ItemMiner
+    proto: SpawnLootOresAramid
+    interval: 1
+
+- type: entity
+  id: StationLaserDrillBorax
+  name: borax's automated laser drill
+  parent: LaserDrillBase
+  suffix: "Plasma, Uranium, Gold, Silver"
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for quartz, plasma, bananium, and silver.
+  components:
+  - type: ItemMiner
+    proto: SpawnLootOresBorax
+    interval: 1
+
+- type: entity
+  id: StationLaserDrillCherno
+  name: cherno's automated laser drill
+  suffix: "Bananium, Bluespace, Diamond"
+  parent: LaserDrillBase
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, malachite, uranium, and diamond.
+  components:
+  - type: ItemMiner
+    proto: SpawnLootOresCherno
+    interval: 1
+
+- type: entity
+  name: random ores aramid
+  id: SpawnLootOresAramid
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Aramid"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - SteelOre15
+    - LithiumOre15
+    - GoldOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
+    - BluespaceOre1
+    rareChance: 0.1
+
+- type: entity
+  name: random ores borax
+  id: SpawnLootOresBorax
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Borax"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - SpaceQuartz15
+    - PlasmaOre15
+    - SilverOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
+    - BananiumOre1
+    rareChance: 0.1
+
+- type: entity
+  name: random ores cherno
+  id: SpawnLootOresCherno
+  parent: MarkerBasePlaceFree
+  suffix: "Laser Drill, Cherno"
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - Coal15
+    - CopperOre15
+    - UraniumOre15
+    chance: 0.95
+    offset: 0.0
+    rarePrototypes:
+    - DiamondOre1
+    rareChance: 0.1
+
+# split station drill end
+    
 - type: entity
   name: random ores
   id: SpawnLootOres15
