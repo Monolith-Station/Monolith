@@ -163,7 +163,7 @@
   - type: Appearance
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+  parent: BaseHolsterableStorage # Mono/SpL: Holstering
   id: ClothingBeltAssault
   name: assault belt
   description: A tactical assault belt.
@@ -461,7 +461,7 @@
   - type: Appearance
 
 - type: entity
-  parent: [ClothingBeltStorageBase, ContentsExplosionResistanceBase]
+  parent: [BaseHolsterableStorage, ContentsExplosionResistanceBase] # Mono/SpL: Holstering
   id: ClothingBeltSecurity
   name: security belt
   description: Can hold security gear like handcuffs and flashes.
@@ -566,7 +566,7 @@
 # Mono Edit
 
 - type: entity
-  parent: ClothingBeltSecurity
+  parent: ClothingBeltStorageBase
   id: ClothingBeltBandolier
   name: bandolier
   suffix: Mono
@@ -608,7 +608,7 @@
     - Kangaroo
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+  parent: BaseHolsterableStorage # Mono/SpL: Holstering
   id: ClothingBeltHolster
   name: shoulder holster
   description: 'A holster to carry a handgun and ammo. WARNING: Badasses only.'
@@ -622,7 +622,7 @@
     # - 0,0,3,1 # Frontier: commented out
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Monolith: It's not faction gear.
+  parent: BaseHolsterableStorage # Monolith: It's not faction gear; Mono/SpL: Holstering
   id: ClothingBeltSyndieHolster
   name: large shoulder holster # Monolith: What the fuck is a syndicate
   description: A deep shoulder holster capable of holding many types of ballistics.
@@ -649,7 +649,7 @@
     # - CartridgeAmmo
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+  parent: BaseHolsterableStorage # Mono/SpL: Holstering
   id: ClothingBeltSecurityWebbing
   name: security carrier
   description: Unique and versatile chest rig, can hold security gear.
@@ -660,7 +660,7 @@
     sprite: Clothing/Belt/securitywebbing.rsi
 
 - type: entity
-  parent: NFClothingBeltStorageBase
+  parent: BaseHolsterableStorage # Mono/SpL: Holstering
   id: ClothingBeltMercenaryWebbing # Frontier: Merc to Mercenary
   name: mercenary webbing
   description: Ideal for storing everything from ammo to weapons and combat essentials.
@@ -671,7 +671,7 @@
     sprite: Clothing/Belt/mercwebbing.rsi
 
 - type: entity
-  parent: NFClothingBeltStorageBase # Frontier: ClothingBeltStorageBase<NFClothingBeltStorageBase
+  parent: NFClothingBeltStorageBase
   id: ClothingBeltSalvageWebbing
   name: salvage rig
   description: Universal unloading system for work in space.
@@ -682,7 +682,7 @@
     sprite: Clothing/Belt/salvagewebbing.rsi
 
 - type: entity
-  parent: [NFClothingBeltStorageBase, ContentsExplosionResistanceBase]
+  parent: [BaseHolsterableStorage, ContentsExplosionResistanceBase] # Mono/SpL: Holstering
   id: ClothingBeltMilitaryWebbing
   name: chest rig
   description: A set of tactical webbing worn by boarding parties. # Frontier
