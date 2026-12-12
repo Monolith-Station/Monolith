@@ -19,7 +19,6 @@ public sealed partial class AddEntryBoundUserInterface : BoundUserInterface
 
     protected override void Open()
     {
-        Logger.Info("Open");
         base.Open();
         _menu = this.CreateWindow<AddEntryWindow>();
 
