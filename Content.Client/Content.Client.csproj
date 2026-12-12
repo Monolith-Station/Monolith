@@ -24,6 +24,11 @@
   <ItemGroup>
     <Folder Include="_Mono\Research\UI\" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Update="_Mono\VendingMachines\AddEntryWindow.xaml.cs">
+      <DependentUpon>AddEntryWindow.xaml.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
 </Project>
