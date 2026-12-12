@@ -361,35 +361,35 @@
   - type: Computer
     board: Null # FIXME
   - type: MarketModifier
-    mod: 1.5 #Mono
+    mod: 1
 
 - type: entity
   parent: GasSaleConsole
   id: GasSaleConsoleVeryHigh
   components:
   - type: MarketModifier
-    mod: 2 #Mono
+    mod: 1.5
 
 - type: entity
   parent: GasSaleConsole
   id: GasSaleConsoleHigh
   components:
   - type: MarketModifier
-    mod: 1.75 #Mono
+    mod: 1.25
 
 - type: entity
   parent: GasSaleConsole
   id: GasSaleConsoleLow
   components:
   - type: MarketModifier
-    mod: 1 #Mono
+    mod: 0.75
 
 - type: entity
   parent: GasSaleConsole
   id: GasSaleConsoleVeryLow
   components:
   - type: MarketModifier
-    mod: 0.75 #Mono
+    mod: 0.5
 
 # Station Traffic Controller consoles
 - type: entity
