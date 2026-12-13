@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Destructible;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -8,6 +9,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics; // Mono;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Projectiles;
 
@@ -170,47 +172,14 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
 
             bool ProcessHits(IEnumerable<RayCastResults> hits)
             {
-                // Process the closest hit
-                // IntersectRay results are not guaranteed to be sorted by distance, so we go through them all.
-                (EntityUid? Uid, float Distance) minHit = (null, float.MaxValue);
-                foreach (var hit in hits)
-                {
-                    var hitEnt = hit.HitEntity;
-
-                    if (!_physQuery.TryComp(hitEnt, out var otherBody) || !_fixQuery.TryComp(hitEnt, out var otherFix))
-                        continue;
-
-                    Fixture? hitFix = null;
-                    foreach (var kv in otherFix.Fixtures)
-                    {
-                        if (kv.Value.Hard)
-                        {
-                            hitFix = kv.Value;
-                            break;
-                        }
-                    }
-                    if (hitFix == null)
-                        continue;
-                    // this is cursed but necessary
-                    var ourEv = new PreventCollideEvent(uid, hitEnt, physicsComp, otherBody, projFix, hitFix);
-                    RaiseLocalEvent(uid, ref ourEv);
-                    if (ourEv.Cancelled)
-                        continue;
-
-                    var otherEv = new PreventCollideEvent(hitEnt, uid, otherBody, physicsComp, hitFix, projFix);
-                    RaiseLocalEvent(hitEnt, ref otherEv);
-                    if (otherEv.Cancelled)
-                        continue;
-
-                    if (hit.Distance < minHit.Distance)
-                        minHit = (hitEnt, hit.Distance);
-                }
-                if (minHit.Uid == null)
+                // First in the list is the first valid intersected entity with the correct fixtures closest to point A, sorted in IntersectRayWithPredicate
+                // Null if nothing is hit.
+                if (hits.FirstOrNull() is not { } hit)
                     return false;
 
                 // teleport us so we hit it
-                var hitXform = Transform(minHit.Uid.Value);
-                var hitMapCoord = lastMap.Offset(rayDirection * minHit.Distance);
+                var hitXform = Transform(hit.HitEntity);
+                var hitMapCoord = lastMap.Offset(rayDirection * hit.Distance);
                 var hitPos = _transformSystem.ToCoordinates(hitMapCoord);
                 // if we somehow hit something not directly parented to space or a grid
                 if (hitXform.Coordinates.EntityId != hitXform.GridUid && hitXform.GridUid != null)
