@@ -569,7 +569,6 @@ namespace Content.Server.VendingMachines
             if (vendComponent.LotData.TryGetValue(vendComponent.NextItemToEject, out var lotData) &&
                 _container.TryGetContainer(uid, vendComponent.Container, out var container))
             {
-                Logger.Info("Hi");
                 ent = lotData.LotEntities.First();
                 _container.Remove(ent.Value, container);
                 lotData.LotEntities.Remove(ent.Value);
