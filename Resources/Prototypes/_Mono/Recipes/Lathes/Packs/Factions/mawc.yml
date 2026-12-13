@@ -50,6 +50,8 @@
   - ClothingOuterHardsuitMAWCTermiteMAWC
   - ClothingOuterHardsuitMAWCCarpenterMAWC
   - ClothingOuterHardsuitMAWCZeroMAWC
+  - ClothingBeltHolsterMAWC
+  - ClothingMaskVisorMAWC
 
 - type: latheRecipePack
   id: MonoMAWCWeaponsDynamic
@@ -65,6 +67,8 @@
   recipes:
   - ClothingOuterHardsuitMAWCWeaverMAWC
   - ClothingOuterHardsuitMAWCWidowmakerMAWC
+  - ClothingMaskVisorMAWCAdvanced
+  - ClothingMaskVisorMAWCNight
 
 - type: latheRecipePack
   id: MonoMAWCVouchersDynamic

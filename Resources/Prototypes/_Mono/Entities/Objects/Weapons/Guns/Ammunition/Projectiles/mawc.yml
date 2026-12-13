@@ -148,8 +148,8 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 8
-        Structural: 45
+        Heat: 9
+        Structural: 400
   - type: HitscanBasicVisuals
     muzzleFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
@@ -171,6 +171,11 @@
       - Computer
       tags:
       - Wall
+    blacklist:
+      components:
+      - MiningScannerViewable #This should fix rocks giving scrap
+      - OreVein
+      - Gatherable
     yields:
     - whitelist:
         components:

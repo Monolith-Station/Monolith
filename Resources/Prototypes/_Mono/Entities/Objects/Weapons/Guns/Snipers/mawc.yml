@@ -17,21 +17,18 @@
     - Back
     - suitStorage
   - type: Gun
-    fireRate: 0.5
+    fireRate: 2.5
     projectileSpeed: 90
-    minAngle: 25
-    maxAngle: 40
+    minAngle: 1
+    maxAngle: 3
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     soundGunshot:
       collection: MAWCAmr
-  - type: GunWieldBonus
-    minAngle: -24
-    maxAngle: -38
   - type: HeatAmmoProvider
     proto: BulletMAWCStonehenge
-    maxHeat: 2
+    maxHeat: 4
     heatDissipation: 0.066667
   - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset

@@ -51,6 +51,45 @@
   fallbacks: [MAWCMask]
 
 - type: loadout
+  id: MAWCMaskAcolyte
+  equipment:
+    mask: ClothingMaskVisorMAWCNoble
+
+- type: loadoutGroup
+  id: MAWCMaskAcolyte
+  name: loadout-group-contractor-face
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCMaskAcolyte]
+  fallbacks: [MAWCMaskAcolyte]
+
+- type: loadout
+  id: MAWCMaskSeraph
+  equipment:
+    mask: ClothingMaskVisorMAWCAdvanced
+
+- type: loadoutGroup
+  id: MAWCMaskSeraph
+  name: loadout-group-contractor-face
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCMaskSeraph]
+  fallbacks: [MAWCMaskSeraph]
+
+- type: loadout
+  id: MAWCBelt
+  equipment:
+    belt: ClothingBeltHolsterMAWC
+
+- type: loadoutGroup
+  id: MAWCBelt
+  name: loadout-group-contractor-belt
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCBelt]
+  fallbacks: [MAWCBelt]
+
+- type: loadout
   id: MAWCNeck
   equipment:
     neck: ClothingNeckMAWCRing
