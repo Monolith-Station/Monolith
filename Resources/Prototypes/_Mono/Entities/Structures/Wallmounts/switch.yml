@@ -21,3 +21,27 @@
   components:
   - type: AccessReader
     access: [["Mieyo"]]
+
+- type: entity
+  id: LockableButtonMAWC
+  suffix: MAWC
+  parent: LockableButton
+  components:
+  - type: AccessReader
+    access: [["MAWC"]]
+
+- type: entity
+  id: LockableButtonMAWCAcolyte
+  suffix: MAWC
+  parent: LockableButton
+  components:
+  - type: AccessReader
+    access: [["MAWCAcolyte"]]
+
+- type: entity
+  id: LockableButtonMAWCSeraph
+  suffix: MAWC
+  parent: LockableButton
+  components:
+  - type: AccessReader
+    access: [["MAWCSeraph"]]

@@ -2,7 +2,7 @@
   parent: [ClothingMaskPullableBase, ShowSecurityIcons]
   id: ClothingMaskVisorMAWC
   name: ME-161 Cataract
-  description: Standard issue MAWC eyewear. Comes with a suite of scanning equipment.
+  description: Standard-issue MAWC Facial plating. Designed to cover the face with a light pressure seal, with cameras and IFF systems built in to the plate enabling the user to see whilst wearing it. Additional accommodations allow it to function like any other mask with breathing attach points. Notoriously simple but overengineered design.
   components:
   - type: Sprite
     sprite: _Mono/Clothing/Mask/visor.rsi
@@ -10,8 +10,63 @@
     sprite: _Mono/Clothing/Mask/visor.rsi
   - type: BreathMask
   - type: IngestionBlocker
-  - type: ThermalVision
-    flashDurationMultiplier: 2
-    pulseTime: 2
-    isEquipment: true
-    toggleAction: PulseThermalVision
+
+- type: entity
+  parent: [ClothingMaskPullableBase, ShowSecurityIcons]
+  id: ClothingMaskVisorMAWCNoble
+  name: ME-162 Iris
+  description: A light modification of the Cataract assigned to specialist units and high ranking employees within MAWC, essentially a designation of higher status among company individuals. Comes with polarized facial lenses and lights. Someone wearing this is usually someone on the company ladder you should be listening to.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Mask/noblevisor.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Mask/noblevisor.rsi
+  - type: BreathMask
+  - type: IngestionBlocker
+  - type: FlashImmunity
+  - type: EyeProtection
+
+- type: entity
+  parent: [ClothingMaskPullableBase, ShowSecurityIcons]
+  id: ClothingMaskVisorMAWCAdvanced
+  name: ME-163 Amblyopia
+  description: An equipment upgrade of the Cataract, essentially a cramming of additional information packages and polarization of the hidden cams equipped under the surface to protect the eyes from bright lights and intense conditions. More expensive, but overall better utility wise.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Mask/advancedvisor.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Mask/advancedvisor.rsi
+  - type: BreathMask
+  - type: IngestionBlocker
+  - type: ShowHealthBars #Not parented because it also has diaghud containers
+    damageContainers:
+    - Inorganic
+    - Silicon
+    - Biological
+  - type: ShowHealthIcons
+  - type: FlashImmunity
+  - type: EyeProtection
+
+- type: entity
+  parent: [ClothingMaskBase, ShowMedicalIcons]
+  id: ClothingMaskVisorMAWCNight
+  name: ME-164 Shinobi
+  description: A wide-view experimental night vision mask that provides excellent Gen-3 weaver vision at the cost of lacking IFF utilities. It comes with a life-form scanner instead and has a nifty hard-light weave seal that allows the user to operate the mask during CPR or consumption. While designed for medical oriented crewmen one wonders why the hardlight seal is a feature at all.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Mask/nvgvisor.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Mask/nvgvisor.rsi
+  - type: BreathMask
+  - type: FlashImmunity
+  - type: EyeProtection
+  - type: NightVision # Gen 3ish
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 450
+    viewCircleCount: 3
+    viewCircleSpacing: 260
+    phosphorColor: "#9cc589"
+    lightingColor: "#a1ab9d"
+  - type: IdentityBlocker

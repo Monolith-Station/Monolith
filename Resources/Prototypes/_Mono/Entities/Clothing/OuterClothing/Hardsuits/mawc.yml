@@ -20,8 +20,8 @@
   - type: ExplosionResistance
     damageCoefficient: 0.2
   - type: ClothingSpeedModifier
-    walkModifier: 0.7
-    sprintModifier: 0.7
+    walkModifier: 0.83
+    sprintModifier: 0.83
   - type: ToggleableClothing
     requiredSlot: outerclothing
     blockUnequipWhenAttached: false
@@ -52,22 +52,6 @@
         Caustic: 0.65
   - type: ExplosionResistance
     damageCoefficient: 0.65
-  - type: ItemToggle
-    onActivate: false
-    onUse: false
-    predictable: false
-  - type: PersonalShield
-    shield:
-      maxCharge: 20
-      spinupTime: 0.75
-    visuals:
-      color: "#ffc759"
-      scale: 2
-  - type: ShieldLinkSource
-    linkId: MAWC
-    shieldBonusPerLink: 20
-  - type: ShieldLinkReceiver
-    linkId: MAWC
   - type: ClothingSpeedModifier
     walkModifier: 0.85
     sprintModifier: 0.85

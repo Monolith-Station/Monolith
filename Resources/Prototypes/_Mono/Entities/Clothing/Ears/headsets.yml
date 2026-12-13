@@ -246,7 +246,7 @@
       - EncryptionKeyMawc
 
 - type: entity
-  parent: ClothingHeadsetAlt
+  parent: ClothingHeadsetMawcLow
   id: ClothingHeadsetMawcLowAlt
   name: MAWC lower nexus headset
   components:

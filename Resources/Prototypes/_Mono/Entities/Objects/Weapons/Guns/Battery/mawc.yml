@@ -22,7 +22,7 @@
     - Back
     - suitStorage
   - type: Gun
-    fireRate: 3
+    fireRate: 6
     minAngle: 2
     maxAngle: 4
     selectedMode: FullAuto
@@ -35,13 +35,13 @@
     proto: MAWCSiriusBeam
     fireCost: 100
   - type: Battery
-    maxCharge: 1200
-    startingCharge: 1200
+    maxCharge: 4800
+    startingCharge: 4800
   - type: BatterySelfRecharger
     autoRecharge: true
-    autoRechargeRate: 100
+    autoRechargeRate: 180
     autoRechargePause: true
-    autoRechargePauseTime: 10
+    autoRechargePauseTime: 4
   - type: MagazineVisuals
     magState: charge
     steps: 6

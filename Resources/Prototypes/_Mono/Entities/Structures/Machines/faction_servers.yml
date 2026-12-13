@@ -211,6 +211,7 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   id: ResearchAndDevelopmentServerDebug

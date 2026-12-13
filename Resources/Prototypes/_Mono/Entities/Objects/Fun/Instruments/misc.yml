@@ -1,0 +1,36 @@
+- type: entity
+  parent: BaseHandheldInstrument
+  id: PhoneInstrumentMAWC
+  name: MAWC Rubicon Hololine
+  description: When a corporate grows desperate...
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Fun/MAWCphone.rsi
+    state: icon
+  - type: EmitSoundOnPickup
+    sound:
+      path: /Audio/_Goobstation/Items/handling/phone_pickup.ogg
+      params:
+        volume: -2
+  - type: EmitSoundOnDrop
+    sound:
+      path: /Audio/_Goobstation/Items/handling/phone_drop.ogg
+      params:
+        volume: -2
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/ring.ogg
+  - type: Instrument
+    program: 124
+  - type: Item
+    size: Small
+  - type: Prayable
+    sentMessage: prayer-popup-notify-mawc-sent
+    notificationPrefix: prayer-chat-notify-mawc
+    verb: prayer-verbs-call
+    verbImage: null
+  - type: ExtendDescription
+    descriptionList:
+    - description: 'You used to call me on my cell-phone late night when you need my...'
+      color: "#4f94ad"
+      requireDetailRange: true

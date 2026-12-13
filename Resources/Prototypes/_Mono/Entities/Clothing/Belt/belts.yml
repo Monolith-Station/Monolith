@@ -309,3 +309,34 @@
     sprite: _Mono/Clothing/Belt/tarkhan.rsi
   - type: ExplosionResistance
     damageCoefficient: 0.5
+
+#holsters
+- type: entity
+  parent: [ClothingBeltHolster, ClothingSlotBase]
+  id: ClothingBeltHolsterMAWC
+  name: MAWC shoulder holster
+  description: A shoulder holster made from durathread, while its internal pockets are much smaller than other holsters, it can support a weapon of significant size.
+  components:
+  - type: ItemSlots
+    slots:
+      holster:
+        name: Holster
+        whitelist:
+          components:
+          - Gun
+        blacklist:
+          sizes:
+          - Ginormous
+  - type: ContainerContainer
+    containers:
+      holster: !type:ContainerSlot
+  - type: Storage
+    maxItemSize: Normal
+    defaultStorageOrientation: Vertical
+    grid:
+    - 0,0,2,1
+  - type: Sprite
+    sprite: _Mono/Clothing/Belt/mawcholster.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Mono/Clothing/Belt/mawcholster.rsi

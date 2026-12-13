@@ -56,6 +56,20 @@
   - UniversalMaterialResearchT2
   position: 7, -16
 
+- type: technology
+  id: MAWCMasks
+  name: research-technology-mawc-mask
+  entityIcon: ClothingMaskVisorMAWCAdvanced
+  discipline: MAWC
+  tier: 2
+  cost: 50000
+  recipeUnlocks:
+  - ClothingMaskVisorMAWCAdvanced
+  - ClothingMaskVisorMAWCNight
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 7, -15
+
 ### T3
 - type: technology
   id: MAWCWeaponsAdvanced

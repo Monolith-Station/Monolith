@@ -24,6 +24,36 @@
   result: MAWCScrapFurnaceMachineCircuitboard
 
 - type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingBeltHolsterMAWC
+  result: ClothingBeltHolsterMAWC
+  materials:
+    Durathread: 500
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWC
+  result: ClothingMaskVisorMAWC
+  materials:
+    MAWCScrap: 200
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWCAdvanced
+  result: ClothingMaskVisorMAWCAdvanced
+  materials:
+    MAWCScrap: 200
+    Iridite: 50
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWCNight
+  result: ClothingMaskVisorMAWCNight
+  materials:
+    MAWCScrap: 200
+    Iridite: 50
+
+- type: latheRecipe
   parent: MonoHardsuitT1Recipe
   id: ClothingOuterHardsuitMAWCTermiteMAWC
   result: ClothingOuterHardsuitMAWCTermite
