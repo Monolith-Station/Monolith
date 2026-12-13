@@ -1,12 +1,16 @@
-using Content.Server._Mono.Radar;
+using System.Linq;
+using System.Numerics;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Sensors;
-using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    private const float ArsFirmPortion = 0.55f;
+    private const float ArsMinRcsFraction = 0.35f;
+    private const float ArsOcclusionFloor = 0.05f;
+
     private void UpdateGridSensors(
         EntityUid gridUid,
         GridSensorsComponent sensors,
@@ -73,11 +77,8 @@ public sealed partial class ShipSensorsSystem
             return;
         }
 
-        foreach (var otherUid in mapGrids)
+        foreach (var otherUid in mapGrids.Where(otherUid => otherUid != gridUid))
         {
-            if (otherUid == gridUid)
-                continue;
-
             if (!_gridWorldPos.TryGetValue(otherUid, out var otherPos))
                 continue;
 
@@ -100,8 +101,26 @@ public sealed partial class ShipSensorsSystem
             _thermalCache.TryGetValue(otherUid, out var thermalSig);
             if (!_diagonalCache.TryGetValue(otherUid, out var diagonal))
                 diagonal = 0f;
+            _widthCache.TryGetValue(otherUid, out var width);
+            _heightCache.TryGetValue(otherUid, out var height);
+            if (!_gridWorldRot.TryGetValue(otherUid, out var otherRot))
+                otherRot = Angle.Zero;
 
-            var activeRange = activeSens > 0f ? diagonal * activeSens : 0f;
+            var seenByArsFirm = false;
+            var seenByArsWeak = false;
+            if (activeSens > 0f)
+            {
+                var rcs = GetAspectRcs(delta, dist, width, height, otherRot);
+                var occl = GetOcclusionRangeMul(ourPos, otherPos, dist, diagonal, gridUid, otherUid, mapGrids);
+                var activeRange = rcs * activeSens * occl;
+                if (activeRange > 0f && dist <= activeRange)
+                {
+                    if (dist <= activeRange * ArsFirmPortion)
+                        seenByArsFirm = true;
+                    else
+                        seenByArsWeak = true;
+                }
+            }
 
             const float visualRangeFloor = 500f;
             const float visualMaxRange = 3000f;
@@ -117,22 +136,21 @@ public sealed partial class ShipSensorsSystem
                 ? passiveSens * MathF.Sqrt(emissions / 1000f) * 10f
                 : 0f;
 
-            var seenByArs = activeRange > 0f && dist <= activeRange;
             var seenByEsm = esmRange > 0f && dist <= esmRange;
             var seenByIr = irRange > 0f && dist <= irRange;
             var seenByVisual = visualRange > 0f && dist <= visualRange;
 
-            if (!seenByArs && !seenByEsm && !seenByIr && !seenByVisual)
+            if (!seenByArsFirm && !seenByArsWeak && !seenByEsm && !seenByIr && !seenByVisual)
                 continue;
 
             var level = DetectionLevel.Undetected;
-            if (seenByArs || seenByVisual)
+            if (seenByArsFirm || seenByVisual)
                 level = DetectionLevel.Detected;
-            else if (seenByIr || seenByEsm)
+            else if (seenByArsWeak || seenByIr || seenByEsm)
                 level = DetectionLevel.PartialDetected;
 
             var flags = SensorContactFlags.None;
-            if (seenByArs)
+            if (seenByArsFirm || seenByArsWeak)
                 flags |= SensorContactFlags.ActiveRadar;
             if (seenByEsm)
                 flags |= SensorContactFlags.PassiveRadar;
@@ -199,6 +217,57 @@ public sealed partial class ShipSensorsSystem
         sensors.Contacts = newContacts;
         sensors.LocallySensed = locallySensed;
         Dirty(gridUid, sensors);
+    }
+
+    private static float GetAspectRcs(Vector2 delta, float dist, float width, float height, Angle worldRot)
+    {
+        if (dist < 0.001f)
+            return MathF.Max(width, height);
+
+        var local = worldRot.RotateVec(delta / dist);
+        var proj = width * MathF.Abs(local.Y) + height * MathF.Abs(local.X);
+        var minRcs = MathF.Min(width, height) * ArsMinRcsFraction;
+        return MathF.Max(proj, minRcs);
+    }
+
+    private float GetOcclusionRangeMul(
+        Vector2 ourPos,
+        Vector2 targetPos,
+        float dist,
+        float targetDiag,
+        EntityUid selfUid,
+        EntityUid targetUid,
+        List<EntityUid> mapGrids)
+    {
+        if (dist < 1f || targetDiag <= 0.001f)
+            return 1f;
+
+        var invDistSq = 1f / (dist * dist);
+        var mul = 1f;
+
+        foreach (var occUid in mapGrids.Where(occUid => occUid != selfUid && occUid != targetUid))
+        {
+            if (!_diagonalCache.TryGetValue(occUid, out var occDiag) || occDiag < 1f)
+                continue;
+            if (!_gridWorldPos.TryGetValue(occUid, out var occPos))
+                continue;
+
+            var toOcc = occPos - ourPos;
+            var t = (toOcc.X * (targetPos.X - ourPos.X) + toOcc.Y * (targetPos.Y - ourPos.Y)) * invDistSq;
+            if (t <= 0.05f || t >= 0.95f)
+                continue;
+
+            var closest = ourPos + (targetPos - ourPos) * t;
+            var lateral = (occPos - closest).Length();
+            if (lateral > occDiag * 0.5f)
+                continue;
+
+            mul *= targetDiag / (targetDiag + occDiag);
+            if (mul < ArsOcclusionFloor)
+                return ArsOcclusionFloor;
+        }
+
+        return mul;
     }
 
     private void ApplyOmniMultipliers(

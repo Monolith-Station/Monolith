@@ -16,10 +16,10 @@ public sealed partial class DetectionSystem : EntitySystem
 
     private float _thermalMul;
     private float _visualMul;
-    private float _mediumMass = 300;
-    private float _largeMass = 600;
-    private float _hugeMass = 1000;
-    private float _supermassiveMass = 2000;
+    private const float MediumMass = 300;
+    private const float LargeMass = 600;
+    private const float HugeMass = 1000;
+    private const float SupermassiveMass = 2000;
 
     public override void Initialize()
     {
@@ -71,8 +71,7 @@ public sealed partial class DetectionSystem : EntitySystem
         if (!xform.Coordinates.TryDistance(EntityManager, byXform.Coordinates, out var distance))
             return DetectionLevel.Undetected;
 
-        if (IsActiveRadarDetected(observerGrid, grid, gridDiagonal, distance, byXform, xform)
-            || (visualRadius > 0f && distance <= visualRadius))
+        if (visualRadius > 0f && distance <= visualRadius)
             level = DetectionLevel.Detected;
         else if ((thermalRadius > 0f && distance < thermalRadius)
                  || IsEsmDetected(observerGrid, grid, distance, byXform, xform))
@@ -115,17 +114,15 @@ public sealed partial class DetectionSystem : EntitySystem
     {
         var physics = Comp<PhysicsComponent>(grid);
 
-        if (physics.FixturesMass >= _supermassiveMass)
+        if (physics.FixturesMass >= SupermassiveMass)
             return MassLevel.Supermassive;
-        if (physics.FixturesMass >= _hugeMass)
+        if (physics.FixturesMass >= HugeMass)
             return MassLevel.Huge;
-        if (physics.FixturesMass >= _largeMass)
+        if (physics.FixturesMass >= LargeMass)
             return MassLevel.Large;
-        if (physics.FixturesMass >= _mediumMass)
+        if (physics.FixturesMass >= MediumMass)
             return MassLevel.Medium;
-        if (physics.FixturesMass >= 0)
-            return MassLevel.Small;
-        return MassLevel.Unknown;
+        return physics.FixturesMass >= 0 ? MassLevel.Small : MassLevel.Unknown;
     }
 
     public string HandleUnknownMassLabel(Entity<MapGridComponent?> grid)
@@ -134,59 +131,6 @@ public sealed partial class DetectionSystem : EntitySystem
         var massLevelKey = massLevel.ToString().ToLowerInvariant();
 
         return Loc.GetString("shuttle-console-signature-unknown", ("mass", massLevelKey));
-    }
-
-    private bool IsActiveRadarDetected(
-        EntityUid observerGrid,
-        EntityUid targetGrid,
-        float targetDiagonal,
-        float distance,
-        TransformComponent byXform,
-        TransformComponent targetXform)
-    {
-        if (byXform.MapID != targetXform.MapID)
-            return false;
-
-        var delta = _xform.GetWorldPosition(targetXform) - _xform.GetWorldPosition(byXform);
-        var bearing = delta.ToWorldAngle();
-
-        var bestSens = 0f;
-        var query = EntityQueryEnumerator<ShipSensorComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var sens, out var sensXform))
-        {
-            if (sensXform.GridUid != observerGrid)
-                continue;
-            if (sens.SensorType != SensorType.ActiveRadar)
-                continue;
-            if (!sens.Enabled || !sens.ActiveMode)
-                continue;
-
-            if (sens.ArcDegrees < 360f)
-            {
-                Angle center;
-                if (sens.GridRelativeArc)
-                {
-                    var gridRot = _xform.GetWorldRotation(observerGrid);
-                    center = gridRot + Angle.FromDegrees(sens.ArcOffset + 90);
-                }
-                else
-                {
-                    center = Angle.FromDegrees(sens.ArcOffset + 90);
-                }
-
-                var half = Angle.FromDegrees(sens.ArcDegrees * 0.5f);
-                var angularDelta = Angle.ShortestDistance(center, bearing);
-                if (Math.Abs(angularDelta.Theta) > half.Theta)
-                    continue;
-            }
-
-            bestSens = MathF.Max(bestSens, sens.Sensitivity);
-        }
-
-        if (bestSens <= 0f)
-            return false;
-
-        return distance <= targetDiagonal * bestSens;
     }
 
     private bool IsEsmDetected(
