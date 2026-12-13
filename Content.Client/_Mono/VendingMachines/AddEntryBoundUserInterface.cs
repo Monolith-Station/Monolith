@@ -30,7 +30,7 @@ public sealed partial class AddEntryBoundUserInterface : BoundUserInterface
                 _menu.Close();
             }
             else
-                _menu.InvalidInput.Text = "{Loc `vending-machine-add-entry-label-invalid`}";
+                _menu.InvalidInput.Text = "{Loc 'vending-machine-add-entry-label-invalid'}";
         };
     }
 }

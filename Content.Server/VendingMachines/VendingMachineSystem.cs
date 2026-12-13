@@ -744,7 +744,8 @@ namespace Content.Server.VendingMachines
             if (!_hands.TryGetActiveItem(args.Actor, out var item) ||
                 !_container.TryGetContainer(ent, ent.Comp.Container, out var container) ||
                 MetaData(item.Value).EntityPrototype?.ID is not { } id ||
-                _mind.GetMind(args.Actor) is not { } mind)
+                _mind.GetMind(args.Actor) is not { } mind ||
+                args.CashAmount < 0)
                 return;
 
             var entry = new VendingMachineInventoryEntry(InventoryType.Regular, id, 1);

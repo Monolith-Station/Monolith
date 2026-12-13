@@ -20,7 +20,7 @@ public sealed partial class AddEntryWindow : FancyWindow
 
     public bool TryGetCashAmount(out int cashAmount)
     {
-        return int.TryParse(CashInput.Text, out cashAmount);
+        return int.TryParse(CashInput.Text, out cashAmount) && cashAmount >= 0;
     }
 }
 
