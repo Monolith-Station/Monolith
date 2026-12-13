@@ -322,7 +322,7 @@
 - type: entity
   id: VendingMachineCustom
   name: automated vendor
-  parent: VendingMachineCredit
+  parent: VendingMachine
   description: Initially empty vendor. Allows you to sell your own products.
   components:
   - type: VendingMachine
@@ -365,7 +365,6 @@
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ContainerContainer
     containers:
-      cash_slot: !type:ContainerSlot
       machine_board: !type:Container
       machine_parts: !type:Container
       vending_storage: !type:Container
