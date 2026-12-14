@@ -47,9 +47,7 @@
         - type: StationNameSetup
           mapNameTemplate: 'Freeport Camelot'
         - type: ExtraStationInformation
-          icon:
-            sprite: _NF/Structures/Storage/Crates/secure_ammo.rsi
-            state: icon
+          icon: /Textures/_Mono/Interface/Misc/LateJoin/freeport.png
           stationSubtext: 'frontier-lobby-camelot-subtext'
           stationDescription: 'frontier-lobby-camelot-description'
           lobbySortOrder: 4
@@ -62,6 +60,7 @@
             VGLieutenant: [2, 2]
             VGInfanteer: [-1, -1]
             Contractor: [-1, -1]
+            TsfCivilian: [ -1, -1 ]
             #Pilot: [0, -1]
             #Mercenary: [0, -1]
           tags:
