@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/14/2026 01:23:36
+  time: 12/14/2026 10:22:11
   entityCount: 10197
 maps:
 - 1
@@ -120,11 +120,11 @@ entities:
     - type: Transform
     - type: ChunkContainer
       chunkEntities: []
-    - type: Parallax
     - type: OccluderTree
     - type: Map
       mapPaused: True
     - type: Broadphase
+    - type: Parallax
     - type: GridTree
   - uid: 2
     components:
@@ -137,21 +137,35 @@ entities:
       bodyType: Dynamic
       bodyStatus: InAir
     - type: NavMap
-    - type: SpreaderGrid
-      spreadQueues:
-        Kudzu: []
-        MetalFoam: []
-        Smoke: []
-        Puddle: []
-        ESTileFire: []
-    - type: ThermalSignature
     - type: GridGodMode
       protectedEntities: []
+    - type: RadiationGridResistance
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: StationTransit
+    - type: SpreaderGrid
+      spreadQueues:
+        Puddle: []
+        MetalFoam: []
+        Smoke: []
+        ESTileFire: []
+        Kudzu: []
     - type: BecomesStation
       id: Frontier
+    - type: ExplosionAirtightGrid
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: ForceAnchor
+    - type: CEZLevelsLaddersCache
+    - type: GridSensors
+      datalinkCodes: []
+    - type: ProtectedGrid
+      preventFloorRemoval: True
+      hostileMobKillSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/holy.ogg
+    - type: OccluderTree
     - type: ShipGridLock
       locked: False
-    - type: ForceAnchor
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier
         path: /Audio/Effects/alert.ogg
@@ -5393,6 +5407,7 @@ entities:
             5716: 20,12
             5717: 19,4
             5718: 20,4
+            7932: -7,30
         - node:
             id: WarnLineGreyscaleN
             color: '#A4610696'
@@ -5473,6 +5488,7 @@ entities:
             5720: 20,4
             5721: 19,12
             5722: 20,12
+            7931: -7,30
         - node:
             id: WarnLineGreyscaleS
             color: '#A4610696'
@@ -5947,21 +5963,9 @@ entities:
           decals:
             688: -66,-17
             689: -67,-18
-    - type: ProtectedGrid
-      preventFloorRemoval: True
-      hostileMobKillSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/holy.ogg
-    - type: ChunkContainer
-      chunkEntities: []
     - type: InitRepairSnapshot
-    - type: OccluderTree
-    - type: GridSensors
-      datalinkCodes: []
     - type: DetectionRangeMultiplier
-    - type: StationTransit
-    - type: RadiationGridResistance
-    - type: ImplicitRoof
-    - type: CEZLevelsLaddersCache
+    - type: GasTileOverlay
     - type: GridAtmosphere
       version: 2
       data:
@@ -7036,17 +7040,15 @@ entities:
             1: 16912
             0: 2252
         chunkSize: 4
-    - type: GasTileOverlay
+    - type: ThermalSignature
     - type: GridSplitNode
     - type: Broadphase
-    - type: GridPathfinding
     - type: Fixtures
       fixtures: {}
     - type: GridRaider
       protectedEntities: []
-    - type: Shuttle
-      dampingModifier: 0.25
-    - type: ExplosionAirtightGrid
+    - type: GridPathfinding
+    - type: ImplicitRoof
     - type: MapGrid
       chunks:
         0,0:
@@ -10711,6 +10713,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -24.44305,46.512592
+    - type: Storage
+      storedItems:
+        6244:
+          position: 0,0
+          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
@@ -10722,11 +10729,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: Storage
-      storedItems:
-        6244:
-          position: 0,0
-          _rotation: South
   - uid: 515
     components:
     - type: Transform
@@ -24085,10 +24087,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -38.5,-9.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerAnalysisConsole
   entities:
   - uid: 10128
@@ -24096,6 +24098,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -18.5,44.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         5016:
@@ -24103,8 +24107,6 @@ entities:
           - ArtifactAnalyzerReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
 - proto: ComputerBankATM
   entities:
   - uid: 3141
@@ -24112,75 +24114,75 @@ entities:
     - type: Transform
       parent: 2
       pos: -55.5,-16.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3142
     components:
     - type: Transform
       parent: 2
       pos: -53.5,-16.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3143
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -54.5,26.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3144
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -52.5,26.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3145
     components:
     - type: Transform
       parent: 2
       pos: 37.5,26.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3146
     components:
     - type: Transform
       parent: 2
       pos: 36.5,4.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3147
     components:
     - type: Transform
       parent: 2
       pos: -5.5,51.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3148
     components:
     - type: Transform
       parent: 2
       pos: -30.5,51.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: computerBodyScanner
   entities:
   - uid: 8236
@@ -24189,6 +24191,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -22.5,46.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         6177:
@@ -24199,8 +24203,6 @@ entities:
           - CloningPodReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
 - proto: ComputerBroken
   entities:
   - uid: 3149
@@ -24220,39 +24222,39 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -67.5,21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3151
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -58.5,28.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3152
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -58.5,-7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3153
     components:
     - type: Transform
       parent: 2
       pos: -67.5,-10.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerCargoOrders
   entities:
   - uid: 3154
@@ -24261,6 +24263,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -67.5,-20.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         2781:
@@ -24268,13 +24272,13 @@ entities:
           - OrderReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
   - uid: 3155
     components:
     - type: Transform
       parent: 2
       pos: -68.5,28.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         2782:
@@ -24282,14 +24286,14 @@ entities:
           - OrderReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
   - uid: 3156
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -66.5,30.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         2783:
@@ -24297,14 +24301,14 @@ entities:
           - OrderReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
   - uid: 3157
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -69.5,-18.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         2784:
@@ -24312,8 +24316,6 @@ entities:
           - OrderReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
 - proto: ComputerCloningConsole
   entities:
   - uid: 3158
@@ -24321,6 +24323,8 @@ entities:
     - type: Transform
       parent: 2
       pos: -22.5,49.5
+    - type: Battery
+      startingCharge: 0
     - type: DeviceLinkSource
       linkedPorts:
         3055:
@@ -24331,8 +24335,6 @@ entities:
           - MedicalScannerReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
-    - type: Battery
-      startingCharge: 0
 - proto: ComputerComms
   entities:
   - uid: 3188
@@ -24341,10 +24343,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -6.5,5.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerCrewMonitoring
   entities:
   - uid: 3160
@@ -24353,30 +24355,30 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -24.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 4169
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -13.5,44.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 8025
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -14.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerCriminalRecords
   entities:
   - uid: 3162
@@ -24385,10 +24387,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -17.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerId
   entities:
   - uid: 3163
@@ -24399,10 +24401,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -17.5,7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerMarketConsoleNFNormal
   entities:
   - uid: 3164
@@ -24411,39 +24413,39 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -67.5,-21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3165
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -70.5,-18.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3166
     components:
     - type: Transform
       parent: 2
       pos: -69.5,28.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3167
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -66.5,31.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerMassMedia
   entities:
   - uid: 3168
@@ -24452,10 +24454,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -17.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerMedicalRecords
   entities:
   - uid: 4328
@@ -24464,10 +24466,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -12.5,44.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerPalletConsoleNFHighMarket
   entities:
   - uid: 3170
@@ -24475,40 +24477,40 @@ entities:
     - type: Transform
       parent: 2
       pos: -68.5,-10.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3171
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -67.5,20.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3172
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -58.5,29.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3173
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -58.5,-8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 3174
@@ -24517,10 +24519,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -32.5,1.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerRadar
   entities:
   - uid: 3139
@@ -24529,19 +24531,19 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -15.5,-8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3159
     components:
     - type: Transform
       parent: 2
       pos: -7.5,6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerResearchAndDevelopment
   entities:
   - uid: 10125
@@ -24549,10 +24551,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -18.5,41.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyard
   entities:
   - uid: 3175
@@ -24561,20 +24563,20 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -9.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3176
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -11.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyardExpedition
   entities:
   - uid: 3177
@@ -24583,20 +24585,20 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -22.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3178
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -20.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyardMedical
   entities:
   - uid: 3179
@@ -24605,20 +24607,20 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -26.5,55.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3180
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -5.5,55.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyardScrap
   entities:
   - uid: 3181
@@ -24627,10 +24629,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -0.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShipyardSr
   entities:
   - uid: 3182
@@ -24639,20 +24641,20 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -21.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3183
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -10.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShuttleFrontierOutpostLocal
   entities:
   - uid: 3184
@@ -24661,10 +24663,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -16.5,-8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShuttleRecords
   entities:
   - uid: 3186
@@ -24673,10 +24675,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,9.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerSolarControl
   entities:
   - uid: 3187
@@ -24685,10 +24687,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 1.5,43.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerStationRecords
   entities:
   - uid: 3185
@@ -24697,19 +24699,19 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -18.5,-7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3190
     components:
     - type: Transform
       parent: 2
       pos: -15.5,10.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerSurveillanceCameraMonitor
   entities:
   - uid: 3192
@@ -24718,29 +24720,29 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -23.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3193
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -13.5,-7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3194
     components:
     - type: Transform
       parent: 2
       pos: -11.5,6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopBroken
   entities:
   - uid: 3195
@@ -24763,10 +24765,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -59.5,-19.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopCriminalRecords
   entities:
   - uid: 3198
@@ -24775,10 +24777,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -22.5,19.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopId
   entities:
   - uid: 3199
@@ -24787,10 +24789,10 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -16.5,57.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopMassMedia
   entities:
   - uid: 10059
@@ -24799,10 +24801,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 10.5,-6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopPalletConsoleNFHighMarket
   entities:
   - uid: 3200
@@ -24811,10 +24813,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -59.5,-18.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopRadar
   entities:
   - uid: 3201
@@ -24823,19 +24825,19 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -46.5,39.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3202
     components:
     - type: Transform
       parent: 2
       pos: -12.5,17.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopSurveillanceCameraMonitor
   entities:
   - uid: 3203
@@ -24844,10 +24846,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -23.5,18.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTelevision
   entities:
   - uid: 3010
@@ -24855,28 +24857,28 @@ entities:
     - type: Transform
       parent: 2
       pos: -6.5,25.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3205
     components:
     - type: Transform
       parent: 2
       pos: -53.5,10.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 10049
     components:
     - type: Transform
       parent: 2
       pos: 7.5,-4.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerWallmountBankATM
   entities:
   - uid: 3206
@@ -24884,60 +24886,60 @@ entities:
     - type: Transform
       parent: 2
       pos: 14.5,32.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3207
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -30.5,-23.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3208
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -1.5,-23.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3209
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 18.5,6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3210
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -19.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3211
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -12.5,8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerWallmountRadar
   entities:
   - uid: 3212
@@ -24946,136 +24948,136 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -29.5,21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3213
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -2.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3214
     components:
     - type: Transform
       parent: 2
       pos: -50.5,25.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3215
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -51.5,-15.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3216
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -5.5,-27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3217
     components:
     - type: Transform
       parent: 2
       pos: -5.5,-14.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3218
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -26.5,-27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3219
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 21.5,5.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3220
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -30.5,52.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3221
     components:
     - type: Transform
       parent: 2
       pos: -26.5,-14.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3222
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -5.5,52.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3223
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 0.5,30.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 3224
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 29.5,26.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 4199
     components:
     - type: Transform
       parent: 2
       pos: -8.5,33.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ConveyorBelt
   entities:
   - uid: 3225
@@ -25496,8 +25498,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -32.5,15.5
-    - type: PlaceableSurface
-      isPlaceable: True
     - type: EntityStorage
       removedMasks: 20
       open: True
@@ -25532,6 +25532,8 @@ entities:
           layer:
           - BulletImpassable
           - Opaque
+    - type: PlaceableSurface
+      isPlaceable: True
 - proto: CrateHydroponicsSeeds
   entities:
   - uid: 1821
@@ -31502,14 +31504,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -4.4918237,-2.2026305
-    - type: Tag
-      tags:
-      - Trash
-      - Skewer
-      - VimPilot
-      - ChefPilot
-      - Mouse
-      - Meat
     - type: FoodSequenceStartPoint
       foodLayers:
       - sprite:
@@ -31530,6 +31524,14 @@ entities:
         scale: 1,1
         proto: RatSkewer
         localOffset: 0,0
+    - type: Tag
+      tags:
+      - Trash
+      - Skewer
+      - VimPilot
+      - ChefPilot
+      - Mouse
+      - Meat
 - proto: FoodPlateSmall
   entities:
   - uid: 4329
@@ -31717,22 +31719,22 @@ entities:
     - type: Transform
       parent: 2
       pos: -35.5,-7.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: GasMixer
       inletTwoConcentration: 0.22000003
       inletOneConcentration: 0.78
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 8543
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 26.5,5.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: GasMixer
       inletTwoConcentration: 0.78
       inletOneConcentration: 0.22
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
 - proto: GasPassiveGate
   entities:
   - uid: 6361
@@ -41439,226 +41441,226 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,32.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 5206
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5552
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -37.5,16.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 7
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5553
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -32.5,29.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 18
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5554
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 8.5,33.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 9
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5555
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -2.5,-1.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 29
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5556
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -26.5,8.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 26
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5557
     components:
     - type: Transform
       parent: 2
       pos: -16.5,17.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 21
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5558
     components:
     - type: Transform
       parent: 2
       pos: -17.5,40.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 928
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5559
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 18.5,1.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 24
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5560
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,51.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 30
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5561
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -64.5,-14.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5562
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -32.5,-9.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 16
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5563
     components:
     - type: Transform
       parent: 2
       pos: -10.5,48.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 13
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5564
     components:
     - type: Transform
       parent: 2
       pos: -45.5,24.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 20
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5565
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -61.5,21.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 15
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5566
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -25.5,34.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 17
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5567
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -21.5,23.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 11
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5570
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -22.5,27.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 11
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5574
     components:
     - type: Transform
       parent: 2
       pos: -18.5,-3.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5575
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -12.5,1.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5576
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -18.5,6.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5577
     components:
     - type: Transform
@@ -41672,54 +41674,54 @@ entities:
     - type: Transform
       parent: 2
       pos: -21.5,48.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 8885
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5579
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -10.5,53.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 13
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5580
     components:
     - type: Transform
       parent: 2
       pos: -17.5,58.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 30
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5581
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 5.5,27.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 9
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5582
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 15.5,8.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 8
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5583
     components:
     - type: Transform
@@ -41734,55 +41736,55 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -29.5,39.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 31
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5585
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -2.5,44.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 23
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5586
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -28.5,-27.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 6
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5587
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -3.5,-23.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 28
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5588
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 19.5,22.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 9
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5589
     components:
     - type: Transform
@@ -41797,43 +41799,43 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -61.5,17.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 15
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5591
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -3.5,1.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5593
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -20.5,0.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5594
     components:
     - type: Transform
       parent: 2
       pos: -41.5,41.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 27
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
   - uid: 5733
     components:
     - type: Transform
@@ -41855,11 +41857,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 10.5,-6.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 29
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
 - proto: GasVentPumpFreezer
   entities:
   - uid: 5595
@@ -41868,11 +41870,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 19.5,18.5
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 32
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
 - proto: GasVentScrubber
   entities:
   - uid: 2841
@@ -41891,13 +41893,13 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,31.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 5206
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 5206
   - uid: 5596
     components:
     - type: Transform
@@ -41914,25 +41916,25 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 20.5,1.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 24
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 24
   - uid: 5599
     components:
     - type: Transform
       parent: 2
       pos: -16.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 928
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 928
   - uid: 5600
     components:
     - type: Transform
@@ -41949,432 +41951,432 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -0.5,-1.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 5602
     components:
     - type: Transform
       parent: 2
       pos: -8.5,48.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 13
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 13
   - uid: 5603
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -26.5,7.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 26
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 26
   - uid: 5605
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -32.5,-10.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 16
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 16
   - uid: 5606
     components:
     - type: Transform
       parent: 2
       pos: -22.5,48.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 8885
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 8885
   - uid: 5607
     components:
     - type: Transform
       parent: 2
       pos: -21.5,53.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 8885
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 8885
   - uid: 5608
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -18.5,57.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5609
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -17.5,51.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 30
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 30
   - uid: 5611
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -8.5,53.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 13
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 13
   - uid: 5612
     components:
     - type: Transform
       parent: 2
       pos: -46.5,24.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 20
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 20
   - uid: 5613
     components:
     - type: Transform
       parent: 2
       pos: -63.5,-11.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 5
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 5
   - uid: 5614
     components:
     - type: Transform
       parent: 2
       pos: -17.5,-3.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 5615
     components:
     - type: Transform
       parent: 2
       pos: -12.5,3.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 5616
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,6.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 5617
     components:
     - type: Transform
       parent: 2
       pos: -63.5,25.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 15
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 15
   - uid: 5618
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -25.5,36.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 17
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 17
   - uid: 5620
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -24.5,27.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 11
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 11
   - uid: 5621
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -24.5,23.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 11
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 11
   - uid: 5626
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -2.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 14
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 14
   - uid: 5627
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -27.5,40.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 31
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 31
   - uid: 5628
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 5.5,28.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 9
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 9
   - uid: 5629
     components:
     - type: Transform
       parent: 2
       pos: 18.5,9.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 8
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 8
   - uid: 5630
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -7.5,41.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 13
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 13
   - uid: 5631
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -2.5,45.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 23
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 23
   - uid: 5632
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -39.5,16.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 7
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 7
   - uid: 5633
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -32.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 18
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 18
   - uid: 5634
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 8.5,34.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 9
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 9
   - uid: 5635
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -28.5,-29.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 6
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 6
   - uid: 5636
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -3.5,-21.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 28
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 28
   - uid: 5637
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 19.5,23.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 9
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 9
   - uid: 5638
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -62.5,17.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 15
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 15
   - uid: 5639
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -3.5,0.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 5641
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -20.5,-0.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 5642
     components:
     - type: Transform
       parent: 2
       pos: -40.5,41.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 27
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 27
   - uid: 5906
     components:
     - type: Transform
@@ -42411,25 +42413,25 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 10.5,-5.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 29
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 29
   - uid: 10191
     components:
     - type: Transform
       parent: 2
       pos: -13.5,17.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 21
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 21
 - proto: GasVentScrubberFreezer
   entities:
   - uid: 5643
@@ -42438,13 +42440,13 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 19.5,19.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 32
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 32
 - proto: GasVolumePumpAlt1On
   entities:
   - uid: 5644
@@ -44599,11 +44601,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 9.5,5.5
-    - type: PlaceableSurface
-      isPlaceable: True
     - type: EntityStorage
       removedMasks: 20
       open: True
+    - type: Lock
+      locked: False
     - type: Fixtures
       fixtures:
         fix1:
@@ -44625,8 +44627,8 @@ entities:
           layer:
           - BulletImpassable
           - Opaque
-    - type: Lock
-      locked: False
+    - type: PlaceableSurface
+      isPlaceable: True
 - proto: GunSafeSr
   entities:
   - uid: 6043
@@ -44978,7 +44980,6 @@ entities:
       pos: -18.649595,18.853317
     - type: Physics
       canCollide: True
-    - type: ActionsContainer
     - type: HandheldLight
       toggleActionEntity: 6095
     - type: ContainerContainer
@@ -44992,6 +44993,7 @@ entities:
           - 6095
           showEnts: False
           occludes: True
+    - type: ActionsContainer
   - uid: 6096
     components:
     - type: Transform
@@ -45829,6 +45831,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -30.5,27.5
+    - type: Storage
+      storedItems:
+        6221:
+          position: 0,0
+          _rotation: South
     - type: ContainerContainer
       containers:
         storagebase: !type:Container
@@ -45836,11 +45843,6 @@ entities:
           - 6221
           showEnts: False
           occludes: True
-    - type: Storage
-      storedItems:
-        6221:
-          position: 0,0
-          _rotation: South
 - proto: NuclearBomb
   entities:
   - uid: 6222
@@ -48004,10 +48006,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 4.5,42.5
-    - type: BlinkingPoweredLight
-      stopBlinkingTime: 0
     - type: PoweredLight
       lastGhostBlink: 10540.3561262
+    - type: BlinkingPoweredLight
+      stopBlinkingTime: 0
 - proto: PoweredStrobeLightEmpty
   entities:
   - uid: 4492
@@ -48056,8 +48058,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -35.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 0
     - type: ContainerContainer
       containers:
         light_bulb: !type:ContainerSlot
@@ -48066,6 +48066,8 @@ entities:
           occludes: True
     - type: DamageOnInteract
       isDamageActive: False
+    - type: ApcPowerReceiver
+      powerLoad: 0
 - proto: PoweredStrobeOrange
   entities:
   - uid: 6502
@@ -48073,10 +48075,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -35.5,1.5
-    - type: BlinkingPoweredLight
-      stopBlinkingTime: 0
     - type: PoweredLight
       lastGhostBlink: 1918.1980818
+    - type: BlinkingPoweredLight
+      stopBlinkingTime: 0
 - proto: PoweredStrobeOrangeEnabled
   entities:
   - uid: 6503
@@ -55435,18 +55437,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -6.5,4.5
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 4144
-          - 4145
-          - 4146
-          - 4147
-          - 4148
-          - 4149
-          showEnts: False
-          occludes: True
     - type: Storage
       storedItems:
         4144:
@@ -55467,6 +55457,18 @@ entities:
         4149:
           position: 4,3
           _rotation: South
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 4144
+          - 4145
+          - 4146
+          - 4147
+          - 4148
+          - 4149
+          showEnts: False
+          occludes: True
   - uid: 7663
     components:
     - type: Transform
@@ -55479,21 +55481,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -15.5,55.5
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          ents:
-          - 4316
-          - 4308
-          - 4309
-          - 4310
-          - 4311
-          - 4312
-          - 4313
-          - 4314
-          - 4315
-          showEnts: False
-          occludes: True
     - type: Storage
       storedItems:
         4316:
@@ -55523,6 +55510,21 @@ entities:
         4315:
           position: 3,4
           _rotation: South
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents:
+          - 4316
+          - 4308
+          - 4309
+          - 4310
+          - 4311
+          - 4312
+          - 4313
+          - 4314
+          - 4315
+          showEnts: False
+          occludes: True
 - proto: ShieldGeneratorPOIBio
   entities:
   - uid: 7664
@@ -56781,10 +56783,10 @@ entities:
     - type: Transform
       parent: 2
       pos: 29.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: SpawnDungeonLootKitsFirstAid
   entities:
   - uid: 3137
@@ -57307,10 +57309,10 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -17.5,9.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StationAdminBankATMMedical
   entities:
   - uid: 7896
@@ -57319,10 +57321,10 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -14.5,58.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StationAnchor
   entities:
   - uid: 7897
@@ -57338,146 +57340,146 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -26.5,26.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 5209
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -8.5,30.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7899
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -26.5,-8.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7900
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: 0.5,3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7901
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 9.5,20.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7902
     components:
     - type: Transform
       parent: 2
       pos: -21.5,14.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7903
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -5.5,50.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7904
     components:
     - type: Transform
       parent: 2
       pos: -51.5,-11.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7905
     components:
     - type: Transform
       parent: 2
       pos: 29.5,30.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7906
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -30.5,50.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7907
     components:
     - type: Transform
       parent: 2
       pos: 21.5,11.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7908
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -2.5,30.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7909
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -1.5,-27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7910
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -50.5,21.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
   - uid: 7911
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -30.5,-27.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: StationMapBroken
   entities:
   - uid: 7912
@@ -58783,9 +58785,9 @@ entities:
       parent: 503
     - type: Physics
       canCollide: False
-    - type: InsideEntityStorage
     - type: DeviceLinkSink
       invokeCounter: 1
+    - type: InsideEntityStorage
 - proto: trayScanner
   entities:
   - uid: 8111
@@ -69567,6 +69569,8 @@ entities:
       parent: 7297
     - type: Physics
       canCollide: False
+    - type: ChamberMagazineAmmoProvider
+      boltClosed: True
     - type: ContainerContainer
       containers:
         gun_magazine: !type:ContainerSlot
@@ -69589,14 +69593,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: ChamberMagazineAmmoProvider
-      boltClosed: True
   - uid: 6148
     components:
     - type: Transform
       parent: 7297
     - type: Physics
       canCollide: False
+    - type: ChamberMagazineAmmoProvider
+      boltClosed: True
     - type: ContainerContainer
       containers:
         gun_magazine: !type:ContainerSlot
@@ -69619,14 +69623,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: ChamberMagazineAmmoProvider
-      boltClosed: True
   - uid: 6150
     components:
     - type: Transform
       parent: 7297
     - type: Physics
       canCollide: False
+    - type: ChamberMagazineAmmoProvider
+      boltClosed: True
     - type: ContainerContainer
       containers:
         gun_magazine: !type:ContainerSlot
@@ -69649,14 +69653,14 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: ChamberMagazineAmmoProvider
-      boltClosed: True
   - uid: 6152
     components:
     - type: Transform
       parent: 7297
     - type: Physics
       canCollide: False
+    - type: ChamberMagazineAmmoProvider
+      boltClosed: True
     - type: ContainerContainer
       containers:
         gun_magazine: !type:ContainerSlot
@@ -69679,8 +69683,6 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-    - type: ChamberMagazineAmmoProvider
-      boltClosed: True
 - proto: WeaponTurretHeavyRIPCC
   entities:
   - uid: 9978
