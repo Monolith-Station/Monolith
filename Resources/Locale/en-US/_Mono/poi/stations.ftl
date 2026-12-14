@@ -14,7 +14,7 @@ frontier-lobby-zvezda-description = Originally built as a potential civilian hab
    However, as there is officially nobody left to operate it, it still attracts anarchists and other rebellious vagrants who don't feel comfortable living under a major power.
 
    - [bold]Zvezda Orbital Habitation runs on a [color=red]nuclear reactor which must be set up manually[/color] before it becomes operational.[/bold]
-   - [bold]Additionally, the station's maintenance and abandoned areas contain several [color=red]shotgun traps, hostile fauna, landmines and kudzu[/color].[/bold]
+   - [bold]Additionally, the station's maintenance and abandoned areas contain [color=red]hostile fauna[/color].[/bold]
    - [bold]It also has a [color=red]limited selection[/color] of vessels available, and vessels purchased here will have [color=red]decayed[/color].[/bold]
    For these reasons, it is not recommended for new players and those who choose to weather its difficulties are advised to pack a firearm to defend themselves with.
 

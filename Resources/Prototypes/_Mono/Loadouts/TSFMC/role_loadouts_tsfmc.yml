@@ -18,9 +18,9 @@
   - NfsdBoxSurvival
   - CadetPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
 #  - ContractorImplanter # Mono - TSF has a skill issue sometimes
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -49,8 +49,8 @@
   - NfsdBoxSurvival
   - DeputyPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -81,8 +81,8 @@
   - NfsdBoxSurvival
   - BrigmedicPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -113,8 +113,8 @@
   - NfsdBoxSurvival
   - BailiffPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -145,8 +145,8 @@
   - NfsdBoxSurvival
   - SeniorOfficerPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -177,7 +177,7 @@
   - NfsdBoxSurvival
   - SheriffPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -208,8 +208,8 @@
   - NfsdBoxSurvival
   - TsfEngiPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -225,9 +225,9 @@
   - TsfmcBalaclava
   - NfsdBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorTrinkets
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - NfsdSpeciesSpecific
   - TsfmcSidearm
   - TsfmcSidearmAmmo
@@ -253,7 +253,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun

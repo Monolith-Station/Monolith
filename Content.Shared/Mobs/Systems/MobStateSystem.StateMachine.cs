@@ -1,6 +1,7 @@
 ﻿using Content.Shared.Database;
 using Content.Shared.Mobs.Components;
 using Content.Shared._Shitmed.Body.Organ;
+using Content.Shared.Movement.Components; // Monolith
 
 namespace Content.Shared.Mobs.Systems;
 
@@ -111,6 +112,24 @@ public partial class MobStateSystem
         component.CurrentState = newState;
         component.PreviousState = oldState;  // Mono
         OnEnterState(target, component, newState);
+
+        // Monolith start
+        switch (newState)
+        {
+            case MobState.Alive:
+            case MobState.Critical:
+            {
+                EnsureComp<ActiveInputMoverComponent>(target);
+                break;
+            }
+
+            case MobState.Dead:
+            {
+                RemComp<ActiveInputMoverComponent>(target);
+                break;
+            }
+        }
+        // Monolith end
 
         var ev = new MobStateChangedEvent(target, component, oldState, newState, origin);
         OnStateChanged(target, component, oldState, newState);

@@ -1,8 +1,6 @@
-using Content.Server._Mono.Radar;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
-using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mono.Sensors;
@@ -14,13 +12,17 @@ public sealed partial class ShipSensorsSystem
         _emissionsCache.Clear();
         _thermalCache.Clear();
         _diagonalCache.Clear();
+        _widthCache.Clear();
+        _heightCache.Clear();
         _gridWorldPos.Clear();
         _gridMapId.Clear();
         _gridWorldRot.Clear();
         _gridsByMap.Clear();
 
         foreach (var list in _hardwareByGrid.Values)
+        {
             list.Clear();
+        }
 
         var sensQ = EntityQueryEnumerator<ShipSensorComponent, TransformComponent>();
         while (sensQ.MoveNext(out var uid, out var sens, out var xform))
@@ -39,12 +41,11 @@ public sealed partial class ShipSensorsSystem
 
             list.Add((uid, sens, xform));
 
-            if (sens.ActiveMode && sens.SensorType == SensorType.ActiveRadar)
-            {
-                var watts = SensitivityToRadarWatts(sens.Sensitivity);
-                if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur)
-                    _emissionsCache[grid] = watts;
-            }
+            if (sens is not { ActiveMode: true, SensorType: SensorType.ActiveRadar })
+                continue;
+            var watts = SensitivityToRadarWatts(sens.Sensitivity);
+            if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur)
+                _emissionsCache[grid] = watts;
         }
 
         var globalMaxDiagonal = 0f;
@@ -55,7 +56,11 @@ public sealed partial class ShipSensorsSystem
         while (gridQ.MoveNext(out var gridUid, out var grid, out var xform))
         {
             var aabb = grid.LocalAABB;
-            var diagonal = MathF.Sqrt(aabb.Width * aabb.Width + aabb.Height * aabb.Height);
+            var w = aabb.Width;
+            var h = aabb.Height;
+            var diagonal = MathF.Sqrt(w * w + h * h);
+            _widthCache[gridUid] = w;
+            _heightCache[gridUid] = h;
             _diagonalCache[gridUid] = diagonal;
             if (diagonal > globalMaxDiagonal)
                 globalMaxDiagonal = diagonal;
@@ -78,13 +83,14 @@ public sealed partial class ShipSensorsSystem
             if (thermal > globalMaxThermal)
                 globalMaxThermal = thermal;
 
-            if (!_emissionsCache.ContainsKey(gridUid))
-                _emissionsCache[gridUid] = 0f;
+            if (_emissionsCache.TryAdd(gridUid, 0f))
+            {
+            }
             else if (_emissionsCache[gridUid] > globalMaxEmissions)
                 globalMaxEmissions = _emissionsCache[gridUid];
 
             if (!_hardwareByGrid.ContainsKey(gridUid))
-                _hardwareByGrid[gridUid] = new List<(EntityUid, ShipSensorComponent, TransformComponent)>();
+                _hardwareByGrid[gridUid] = [];
         }
 
         _globalMaxDiagonal = globalMaxDiagonal;
