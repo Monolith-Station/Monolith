@@ -1,0 +1,34 @@
+- type: pointOfInterest
+  id: Yangjiao
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'TSFMC "Yangjiao" Penitentiary'
+  minimumDistance: 9000
+  maximumDistance: 12500
+  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/tsf_penitentiary.yml
+  addComponents:
+  - type: IFF
+    color: "#047abd"
+  - type: VesselInfo
+    description: "The hum of the wires beneath you makes your skin crawl."
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    - maxDistance: 4000
+      prob: 0.0
+    - maxDistance: 6500
+      prob: 0.3
+
+- type: gameMap
+  id: Yangjiao
+  mapName: 'TSFMC "Yangjiao" Penitentiary'
+  mapPath: /Maps/_Mono/POI/tsf_penitentiary.yml
+  minPlayers: 0
+  stations:
+    Yangjiao:
+      stationProto: RecordsFrontierOutpost
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'TSFMC "Yangjiao" Penitentiary'
+        - type: StationDeadDrop
+          maxDeadDrops: 2
