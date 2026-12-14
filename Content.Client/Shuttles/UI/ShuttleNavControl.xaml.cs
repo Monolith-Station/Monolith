@@ -490,6 +490,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         if(args.Function == ContentKeyFunctions.RotateShield){
             _isShieldRotateKeyDown = true;
+            _isMouseDown = false;
             _lastMousePos = args.RelativePosition;
             TryRotateShield(args.RelativePosition);
         }
@@ -501,7 +502,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
         }
 
-        _isMouseDown = true;
         _lastMousePos = args.RelativePosition;
         TryFireAtPosition(args.RelativePosition);
     }
@@ -515,6 +515,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             if(args.Function == EngineKeyFunctions.UIClick){
                 _isMouseDown = false;
                 OnRadarClick?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
+                if (LockMode)
+                {
+                    args.Handle();
+                    TryLockAtPosition(args.RelativePosition);
+                    return;
+                }
             }
 
             if(args.Function == ContentKeyFunctions.RotateShield){
@@ -522,15 +528,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 OnRadarShieldRotate?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
             }
         }
-        else{
-            return;
-        }
-        if (LockMode)
-        {
-            args.Handle();
-            TryLockAtPosition(args.RelativePosition);
-            return;
-        }
+
 
         var coords = GetMouseEntityCoordinates(args.RelativePosition);
         OnRadarClick?.Invoke(coords);
