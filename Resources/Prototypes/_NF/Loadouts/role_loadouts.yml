@@ -114,6 +114,7 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
+  - CaelestinusBodyCam #Mono
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -253,6 +254,7 @@
   - MonoSecurityGuardOuterClothing
   - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
+  - CaelestinusBodyCam
   - MonoSecurityGuardHud
   - MonoSecurityGuardShoes
   - MonoSecurityGuardJumpsuit
@@ -282,6 +284,7 @@
   groups:
   - DocHead
   - DocNeck
+  - CaelestinusBodyCam # Mono
   - DocJumpsuit
   - DocGloves
   - MdMedicBackpack
