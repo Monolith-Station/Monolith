@@ -61,6 +61,10 @@
   - type: Sprite
     visible: false
   - type: MassFabricatorEye
+  - type: CEZPhysics
+    fallable: false
+    velocityGravity: false
+    autoStep: false
   - type: Eye
     drawFov: false
   - type: ContentEye

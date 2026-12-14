@@ -8,7 +8,7 @@
       volume: 2500
       immutable: true
       temperature: 293.15
-      moles: [21.824879, 78.10312, 0, 0, 0, 0, 4] # temporary ammonia haze
+      moles: [21.824879, 82.10312]
   - type: CEZLevelRoof
   - type: MapLight
     ambientLightColor: "#c8fdff"
@@ -129,46 +129,48 @@
 - type: biomeTemplate
   id: Asclepiu
   pointOfInterestSpacing: 256
-  pointOfInterestTiles: [FloorPlanetGrass, FloorPlanetDirt]
+  pointOfInterestTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
   layers:
   - !type:BiomeMetaLayer
     template: AsclepiuOcean
   - !type:BiomeMetaLayer
     template: AsclepiuBeach
-    threshold: 0.34
-    originBiasRadius: 2400
-    originBiasStrength: 1.5
-    noise:
-      frequency: 0.00035
+    threshold: 0.19
+    originBiasRadius: 960
+    originBiasStrength: 1.55
+    noise: &asclepiuCoast
+      seed: 0
+      frequency: 0.0011
       noiseType: OpenSimplex2
       fractalType: FBm
-      octaves: 3
-      lacunarity: 2
-      gain: 0.3
+      octaves: 7
+      lacunarity: 2.17
+      gain: 0.56
   - !type:BiomeMetaLayer
     template: AsclepiuGrasslands
-    threshold: 0.36
-    originBiasRadius: 2400
-    originBiasStrength: 1.5
-    noise:
-      frequency: 0.00035
+    threshold: 0.215
+    originBiasRadius: 960
+    originBiasStrength: 1.55
+    noise: *asclepiuCoast
+  - !type:BiomeMetaLayer
+    template: AsclepiuBeach
+    threshold: 0.455
+    originBiasRadius: 430
+    originBiasStrength: -1.6
+    noise: &asclepiuInlets
+      seed: 73
+      frequency: 0.0026
       noiseType: OpenSimplex2
       fractalType: FBm
-      octaves: 3
-      lacunarity: 2
-      gain: 0.3
-
+      octaves: 5
+      lacunarity: 2.23
+      gain: 0.51
   - !type:BiomeMetaLayer
     template: AsclepiuOcean
-    threshold: 0.95
-    originBiasRadius: 384
-    originBiasStrength: -2
-    noise:
-      seed: 73
-      frequency: 0.0005
-      noiseType: OpenSimplex2
-      fractalType: Ridged
-      octaves: 1
+    threshold: 0.49
+    originBiasRadius: 430
+    originBiasStrength: -1.6
+    noise: *asclepiuInlets
 
 - type: biomeTemplate
   id: AsclepiuOcean
@@ -191,69 +193,77 @@
     tile: FloorPlanetGrass
     threshold: -1
   - !type:BiomeTileLayer
+    tile: FloorPlanetMeadow
+    threshold: 0.21
+    noise:
+      seed: 47
+      frequency: 0.013
+      noiseType: OpenSimplex2
+      fractalType: FBm
+      octaves: 4
+      lacunarity: 2.3
+      gain: 0.54
+  - !type:BiomeTileLayer
     tile: FloorPlanetDirt
-    threshold: 0.55
+    threshold: 0.31
     noise:
       seed: 7
-      frequency: 0.015
+      frequency: 0.022
       noiseType: OpenSimplex2
+      fractalType: FBm
+      octaves: 4
+      lacunarity: 2.19
+      gain: 0.58
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow]
     entities: [FloraTree, FloraTreeLarge]
     radarColor: "#24432A"
-    threshold: 0.72
+    threshold: 0.79
     noise:
       seed: 11
-      frequency: 0.8
+      frequency: 0.72
       noiseType: OpenSimplex2
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
     entities: [FloraRockSolid]
     radarColor: "#827C70"
-    threshold: 0.94
+    threshold: 0.89
     noise:
       seed: 19
-      frequency: 2
+      frequency: 0.38
       noiseType: OpenSimplex2
   - !type:BiomeMetaLayer
     template: AsclepiuForest
-    threshold: 0.3
+    threshold: 0.235
     noise:
       seed: 31
-      frequency: 0.009
+      frequency: 0.008
       noiseType: OpenSimplex2
       fractalType: FBm
-      octaves: 2
+      octaves: 4
+      lacunarity: 2.15
+      gain: 0.57
   - !type:BiomeMetaLayer
     template: AsclepiuOre
-    threshold: 0.68
+    threshold: 0.57
     noise:
       seed: 67
       frequency: 0.025
       noiseType: OpenSimplex2
       fractalType: FBm
-      octaves: 2
-      gain: 0.25
-  - !type:BiomeMetaLayer
-    template: AsclepiuBeach
-    threshold: 0.92
-    originBiasRadius: 384
-    originBiasStrength: -2
-    noise:
-      seed: 73
-      frequency: 0.0005
-      noiseType: OpenSimplex2
-      fractalType: Ridged
-      octaves: 1
+      octaves: 3
+      lacunarity: 2.12
+      gain: 0.42
+
 - type: biomeTemplate
   id: AsclepiuOre
   layers:
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
     entities: [AsteroidRock]
     threshold: -1
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
     entities: [AsteroidRockCoal, AsteroidRockTin, AsteroidRockQuartz]
     threshold: 0.15
     noise:
@@ -261,7 +271,7 @@
       frequency: 0.15
       noiseType: OpenSimplex2
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
     entities: [AsteroidRockSilver, AsteroidRockGold]
     threshold: 0.7
     noise:
@@ -269,7 +279,7 @@
       frequency: 0.12
       noiseType: OpenSimplex2
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow, FloorPlanetDirt]
     entities: [AsteroidRockPlasma, AsteroidRockUranium]
     threshold: 0.85
     noise:
@@ -280,11 +290,8 @@
 - type: biomeTemplate
   id: AsclepiuForest
   layers:
-  - !type:BiomeTileLayer
-    tile: FloorPlanetGrass
-    threshold: -1
   - !type:BiomeEntityLayer
-    allowedTiles: [FloorPlanetGrass]
+    allowedTiles: [FloorPlanetGrass, FloorPlanetMeadow]
     entities: [FloraTree, FloraTreeLarge]
     radarColor: "#24432A"
     threshold: 0.4

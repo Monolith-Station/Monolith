@@ -41,13 +41,15 @@ public sealed partial class TileSystem : EntitySystem
     /// <summary>
     ///     Returns a weighted pick of a tile variant.
     /// </summary>
-    public byte PickVariant(ContentTileDefinition tile, System.Random random)
+    public byte PickVariant(ContentTileDefinition tile, System.Random random) =>
+        PickWeightedVariant(tile, random.NextFloat());
+
+    internal static byte PickWeightedVariant(ContentTileDefinition tile, float roll)
     {
         var variants = tile.PlacementVariants;
-
         var sum = variants.Sum();
         var accumulated = 0f;
-        var rand = random.NextFloat() * sum;
+        var rand = roll * sum;
 
         for (byte i = 0; i < variants.Length; ++i)
         {

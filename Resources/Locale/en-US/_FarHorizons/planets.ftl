@@ -17,7 +17,7 @@ planet-save-next-minutes = { $count ->
     [one] {$count} minute
    *[other] {$count} minutes
 }
-planet-save-command-ok = Planet {$planet} saved.
+planet-save-command-ok = Save queued for {$planet}.
 planet-save-command-not-loaded = No loaded planet named {$planet}.
 planet-save-command-ambiguous = More than one loaded planet is named {$planet}.
 planet-save-command-failed = Could not save {$planet}. Check that persistence is enabled, the round is active, and the planet has a loaded persistent surface.
@@ -27,6 +27,7 @@ planet-save-delete-current = Cannot delete this round's save before its final sa
 planet-save-delete-confirm = This will permanently delete {$folder}. Repeat the command with true at the end to confirm.
 planet-save-delete-ok = Deleted {$folder}.
 planet-save-delete-failed = Could not delete the planet save. Check the persistence::planet log.
+planet-save-delete-busy = A save is in progress for this planet. Try again when it finishes.
 planet-descent-too-far = Move closer to descend
 planet-descent-unavailable = Unable to locate area to land
 planet-descent-respooling = ERROR: Thrusters not responding

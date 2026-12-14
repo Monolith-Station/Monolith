@@ -1,6 +1,7 @@
 using Content.Shared.Parallax.Biomes.Layers;
 using Content.Shared.Parallax.Biomes.Markers;
 using Content.Shared.Maps;
+using Content.Shared.Decals;
 using Content.Shared.Procedural;
 using Robust.Shared.GameStates;
 using Robust.Shared.Noise;
@@ -51,8 +52,15 @@ public sealed partial class BiomeComponent : Component
     [DataField("decals")]
     public Dictionary<Vector2i, Dictionary<uint, Vector2i>> LoadedDecals = new();
 
+    public readonly Dictionary<uint, Decal> InitialDecals = new();
+
     [DataField("entities")]
     public Dictionary<Vector2i, Dictionary<EntityUid, Vector2i>> LoadedEntities = new();
+
+    public readonly Dictionary<EntityUid, Vector2i> EntityChunks = new();
+    public readonly Dictionary<EntityUid, List<IComponent>> InitialState = new();
+    public readonly Queue<Vector2i> UnloadQueue = new();
+    public readonly Dictionary<Vector2i, TimeSpan> LastActive = new();
 
     /// <summary>
     /// Currently active chunks

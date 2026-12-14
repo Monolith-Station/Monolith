@@ -1,3 +1,4 @@
+using Stopwatch = System.Diagnostics.Stopwatch;
 using System.Numerics;
 using System.Linq;
 using Content.Server._CE.Planets.Hellpods;
@@ -82,7 +83,7 @@ public sealed partial class RadarTerrainSystem : EntitySystem
 
     private void OnRequest(RequestRadarTerrainEvent request, EntitySessionEventArgs args)
     {
-        if (request.Chunks.Length > 16 || _requests.Count + request.Chunks.Length > 128
+        if (request.Chunks is not { Length: > 0 and <= 16 } || !request.Manifest && _requests.Count + request.Chunks.Length > 128
             || !CanRead(request, args.SenderSession, out var console, out var map)
             || _nextRequest.TryGetValue(args.SenderSession, out var next) && _timing.RealTime < next)
             return;
@@ -131,12 +132,14 @@ public sealed partial class RadarTerrainSystem : EntitySystem
     {
         if (_biomes.HasRecordedArea(Comp<BiomeComponent>(map), chunk.Origin, RadarTerrainChunk.Size))
             return true;
-        var bounds = new Box2((Vector2)chunk.Origin * grid.TileSize,
-            (Vector2)(chunk.Origin + new Vector2i(RadarTerrainChunk.Size, RadarTerrainChunk.Size)) * grid.TileSize);
-        var tiles = _maps.GetLocalTilesEnumerator(map, grid, bounds);
-        if (tiles.MoveNext(out _))
-            return true;
-        return _maps.GetLocalAnchoredEntities(map, grid, bounds).Any();
+        var min = _maps.GridTileToChunkIndices(grid, chunk.Origin);
+        var max = _maps.GridTileToChunkIndices(grid, chunk.Origin + new Vector2i(RadarTerrainChunk.Size - 1, RadarTerrainChunk.Size - 1));
+        for (var y = min.Y; y <= max.Y; y++)
+        for (var x = min.X; x <= max.X; x++)
+            if (_maps.HasChunk(map, grid, new Vector2i(x, y)))
+                return true;
+
+        return false;
     }
 
     public override void Update(float frameTime)
@@ -163,7 +166,8 @@ public sealed partial class RadarTerrainSystem : EntitySystem
             chart.Dirty.Clear();
         }
 
-        for (var count = 0; count < 2 && _requests.TryDequeue(out var pending); count++)
+        var started = Stopwatch.GetTimestamp();
+        for (var count = 0; count < 16 && _requests.TryDequeue(out var pending); count++)
         {
             var (request, session, chunk) = pending;
             if (!CanRead(request, session, out var console, out var map) || !TryComp<MapGridComponent>(map, out var grid))
@@ -184,8 +188,13 @@ public sealed partial class RadarTerrainSystem : EntitySystem
                 for (var x = 0; x < RadarTerrainChunk.Size; x++)
                 {
                     var index = origin + new Vector2i(x * chunk.Step, y * chunk.Step);
+                    var recorded = _biomes.HasRecordedTile(biome, index);
+                    _maps.TryGetTile(grid, index, out var actual);
+                    if (!recorded && actual.IsEmpty)
+                        continue;
+
                     var baseline = chart.Sampler.Sample(index.X, index.Y, out var tile, out var ground);
-                    var color = Sample(map, grid, biome, chart.Sampler, index, baseline, tile, ground);
+                    var color = Sample(map, grid, chart.Sampler, index, actual, recorded, baseline, tile, ground);
                     if (color == baseline)
                         continue;
                     indices.Add((ushort)(y * RadarTerrainChunk.Size + x));
@@ -197,16 +206,18 @@ public sealed partial class RadarTerrainSystem : EntitySystem
                 chart.CacheOrder.Enqueue(chunk);
             }
             RaiseNetworkEvent(update, session);
+            if (Stopwatch.GetElapsedTime(started).TotalMilliseconds >= 1)
+                break;
         }
     }
 
-    private uint Sample(EntityUid map, MapGridComponent grid, BiomeComponent biome, RadarTerrainSampler sampler,
-        Vector2i index, uint baseline, int tile, Color ground)
+    private uint Sample(EntityUid map, MapGridComponent grid, RadarTerrainSampler sampler,
+        Vector2i index, Tile actual, bool recorded, uint baseline, int tile, Color ground)
     {
         var originalTile = tile;
-        if (_maps.TryGetTileRef(map, grid, index, out var actual) && !actual.Tile.IsEmpty)
+        if (!actual.IsEmpty)
         {
-            tile = actual.Tile.TypeId;
+            tile = actual.TypeId;
             ground = ((ContentTileDefinition)_tiles[tile]).RadarColor.WithAlpha(0.55f);
         }
         var entities = _maps.GetAnchoredEntitiesEnumerator(map, grid, index);
@@ -219,8 +230,8 @@ public sealed partial class RadarTerrainSystem : EntitySystem
                 return RadarTerrainSampler.Pack(color);
             return RadarTerrainSampler.Pack(Color.Gray.WithAlpha(0.75f));
         }
-        if (_biomes.HasRecordedTile(biome, index))
-            return actual.Tile.IsEmpty ? 0 : RadarTerrainSampler.Pack(ground);
+        if (recorded)
+            return actual.IsEmpty ? 0 : RadarTerrainSampler.Pack(ground);
         if (tile == originalTile)
             return baseline;
         var entity = sampler.SampleEntity(index.X, index.Y, tile);

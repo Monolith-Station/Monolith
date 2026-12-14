@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes.Layers;
 using Robust.Shared.Map;
@@ -131,6 +132,7 @@ public sealed class CompiledBiome
 {
     public readonly CompiledBiomeLayer[] Layers;
     public readonly int Seed;
+    public readonly bool HasDecals;
 
     /// <summary>
     /// Every compiled layer, including meta children, indexed by <see cref="CompiledBiomeLayer.Id"/>.
@@ -142,6 +144,7 @@ public sealed class CompiledBiome
         Layers = layers;
         Seed = seed;
         AllLayers = allLayers;
+        HasDecals = allLayers.Any(layer => layer.Kind == CompiledBiomeLayerKind.Decal);
     }
 
     /// <summary>

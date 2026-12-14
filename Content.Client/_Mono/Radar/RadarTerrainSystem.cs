@@ -46,9 +46,7 @@ public sealed partial class RadarTerrainSystem : EntitySystem
         public int Seed;
         public readonly Scan Visible = new();
         public readonly Scan Prefetch = new();
-        public Vector2i RequestMin;
-        public Vector2i RequestMax;
-        public Vector2i RequestCursor;
+        public readonly Scan Manifest = new();
     }
 
     private sealed class Scan
@@ -114,61 +112,46 @@ public sealed partial class RadarTerrainSystem : EntitySystem
         if (_timing.RealTime < _nextRequest)
             return chart.Revision;
 
+        var now = _timing.RealTime;
+        _nextRequest = now + TimeSpan.FromMilliseconds(50);
+        _requests.Clear();
+        foreach (var (chunk, sent) in chart.Pending)
+            if (now - sent >= TimeSpan.FromSeconds(3))
+                chart.Pending.Remove(chunk);
+
+        var size = RadarTerrainChunk.Size * step;
         foreach (var chunk in chart.Stale)
         {
-            if (!chart.Preview.ContainsKey(chunk))
+            if (chart.Pending.Count >= 16 || _requests.Count >= 8)
+                break;
+            if (!chart.Preview.ContainsKey(chunk) || chart.Pending.ContainsKey(chunk) ||
+                !bounds.Intersects(Box2.FromDimensions(chunk.Origin, new Vector2(size))))
                 continue;
-            var chunkSize = RadarTerrainChunk.Size * step;
-            var chunkBounds = new Box2(chunk.Origin, chunk.Origin + new Vector2i(chunkSize, chunkSize));
-            if (!bounds.Intersects(chunkBounds))
-                continue;
-            if (chart.Pending.TryGetValue(chunk, out var pending) && _timing.RealTime - pending < TimeSpan.FromSeconds(3))
-                return chart.Revision;
-            chart.Pending[chunk] = _timing.RealTime;
-            RaiseNetworkEvent(new RequestRadarTerrainEvent(GetNetEntity(console), GetNetEntity(map), new[] { chunk }));
-            _nextRequest = _timing.RealTime + TimeSpan.FromMilliseconds(25);
-            return chart.Revision;
+
+            chart.Pending[chunk] = now;
+            _requests.Add(chunk);
         }
 
-        _requests.Clear();
-        if (chart.Pending.Count > 4096)
-            chart.Pending.Clear();
-        var size = RadarTerrainChunk.Size * step;
-        var left = (int)MathF.Floor(bounds.Left / size);
-        var bottom = (int)MathF.Floor(bounds.Bottom / size);
-        var right = (int)MathF.Floor(bounds.Right / size);
-        var top = (int)MathF.Floor(bounds.Top / size);
-        var min = new Vector2i(left, bottom);
-        var max = new Vector2i(right, top);
-        if (chart.RequestMin != min || chart.RequestMax != max)
+        var manifest = _requests.Count == 0;
+        if (manifest)
         {
-            chart.RequestMin = min;
-            chart.RequestMax = max;
-            chart.RequestCursor = min;
+            if (chart.Manifest.Complete)
+                chart.Manifest.Started = false;
+            foreach (var chunk in ScanChunks(chart.Manifest, bounds, step))
+            {
+                if (!chart.Preview.ContainsKey(chunk) || chart.Stale.Contains(chunk) ||
+                    chart.Checked.TryGetValue(chunk, out var sent) && now - sent < TimeSpan.FromSeconds(2))
+                    continue;
+
+                chart.Checked[chunk] = now;
+                _requests.Add(chunk);
+                if (_requests.Count == 16)
+                    break;
+            }
         }
-        var start = chart.RequestCursor;
-        for (var visited = 0; visited < 4096 && _requests.Count < 16; visited++)
-        {
-            var chunk = new RadarTerrainChunk(chart.RequestCursor, step);
-            chart.RequestCursor = new Vector2i(chart.RequestCursor.X + 1, chart.RequestCursor.Y);
-            if (chart.RequestCursor.X > right)
-                chart.RequestCursor = new Vector2i(left, chart.RequestCursor.Y + 1);
-            if (chart.RequestCursor.Y > top)
-                chart.RequestCursor = min;
-            if (visited > 0 && chunk.Index == start)
-                break;
-            if (!chart.Preview.ContainsKey(chunk))
-                continue;
-            if (chart.Checked.TryGetValue(chunk, out var sent) && _timing.RealTime - sent < TimeSpan.FromSeconds(2))
-                continue;
-            _requests.Add(chunk);
-            chart.Checked[chunk] = _timing.RealTime;
-        }
+
         if (_requests.Count > 0)
-        {
-            RaiseNetworkEvent(new RequestRadarTerrainEvent(GetNetEntity(console), GetNetEntity(map), _requests.ToArray(), manifest: true));
-        }
-        _nextRequest = _timing.RealTime + TimeSpan.FromSeconds(0.15);
+            RaiseNetworkEvent(new RequestRadarTerrainEvent(GetNetEntity(console), GetNetEntity(map), _requests.ToArray(), manifest));
         return chart.Revision;
     }
 
@@ -207,6 +190,7 @@ public sealed partial class RadarTerrainSystem : EntitySystem
             chart.PreviewJobs = null;
             chart.Snapshot = null;
             chart.Revision++;
+            chart.Manifest.Started = false;
             chart.Visible.Started = false;
             chart.Prefetch.Started = false;
         }
@@ -294,6 +278,17 @@ public sealed partial class RadarTerrainSystem : EntitySystem
 
     private static void CollectMissing(Chart chart, Scan scan, Box2 bounds, int step, int budget, List<RadarTerrainChunk> missing)
     {
+        foreach (var chunk in ScanChunks(scan, bounds, step))
+        {
+            if (!chart.Preview.ContainsKey(chunk) && !chart.Chunks.ContainsKey(chunk))
+                missing.Add(chunk);
+            if (missing.Count >= budget)
+                break;
+        }
+    }
+
+    private static IEnumerable<RadarTerrainChunk> ScanChunks(Scan scan, Box2 bounds, int step)
+    {
         var size = RadarTerrainChunk.Size * step;
         var min = new Vector2i((int)MathF.Floor(bounds.Left / size), (int)MathF.Floor(bounds.Bottom / size));
         var max = new Vector2i((int)MathF.Floor(bounds.Right / size), (int)MathF.Floor(bounds.Top / size));
@@ -306,11 +301,9 @@ public sealed partial class RadarTerrainSystem : EntitySystem
             scan.Complete = false;
             scan.Started = true;
         }
-        if (scan.Complete)
-            return;
         var center = min + (max - min) / 2;
         var radius = Math.Max(max.X - center.X, max.Y - center.Y);
-        for (var visited = 0; visited < 8192 && missing.Count < budget && !scan.Complete; visited++)
+        for (var visited = 0; visited < 8192 && !scan.Complete; visited++)
         {
             var ring = scan.Ring;
             var offset = scan.Offset;
@@ -328,9 +321,7 @@ public sealed partial class RadarTerrainSystem : EntitySystem
             scan.Complete = scan.Ring > radius;
             if (position.X < min.X || position.Y < min.Y || position.X > max.X || position.Y > max.Y)
                 continue;
-            var chunk = new RadarTerrainChunk(position, step);
-            if (!chart.Preview.ContainsKey(chunk) && !chart.Chunks.ContainsKey(chunk))
-                missing.Add(chunk);
+            yield return new RadarTerrainChunk(position, step);
         }
     }
 
@@ -357,6 +348,8 @@ public sealed partial class RadarTerrainSystem : EntitySystem
     private void OnChunk(RadarTerrainChunkEvent args, EntitySessionEventArgs session)
     {
         if (!TryGetEntity(args.Map, out var map) || map == null || !_charts.TryGetValue(map.Value, out var chart))
+            return;
+        if (chart.Revisions.TryGetValue(args.Chunk, out var current) && args.Revision < current)
             return;
         if (!chart.Preview.TryGetValue(args.Chunk, out var baseline) || args.Indices.Length != args.Pixels.Length)
             return;

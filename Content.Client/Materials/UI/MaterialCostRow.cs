@@ -23,7 +23,12 @@ public sealed class MaterialCostRow : BoxContainer
             HorizontalExpand = true,
             ClipText = clipName,
         };
-        var cost = new Label { Text = $"{amount:N0}" };
+        var storage = IoCManager.Resolve<IEntityManager>().System<MaterialStorageSystem>();
+        var units = (float) amount / storage.GetSheetVolume(material);
+        var cost = new Label
+        {
+            Text = Loc.GetString("lathe-menu-material-amount", ("amount", units), ("unit", Loc.GetString(material.Unit))),
+        };
         if (labelStyle != null)
         {
             name.AddStyleClass(labelStyle);

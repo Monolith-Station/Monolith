@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Maps;
 using Content.Shared._Mono.Planets;
@@ -8,6 +9,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Noise;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 
@@ -18,7 +20,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     [Dependency] protected IPrototypeManager ProtoManager = default!;
     [Dependency] private ISerializationManager _serManager = default!;
     [Dependency] protected ITileDefinitionManager TileDefManager = default!;
-    [Dependency] private TileSystem _tile = default!;
     [Dependency] private SharedMapSystem _map = default!;
 
     protected const byte ChunkSize = 8;
@@ -49,7 +50,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         return false;
     }
 
-    private T Pick<T>(List<T> collection, float value)
+    private static T Pick<T>(List<T> collection, float value)
     {
         // Listen I don't need this exact and I'm too lazy to finetune just for random ent picking.
         value %= 1f;
@@ -67,29 +68,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
             if (randValue <= 0f)
             {
                 return item;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException();
-    }
-
-    private int Pick(int count, float value)
-    {
-        value %= 1f;
-        value = Math.Clamp(value, 0f, 1f);
-
-        if (count == 1)
-            return 0;
-
-        value *= count;
-
-        for (var i = 0; i < count; i++)
-        {
-            value -= 1f;
-
-            if (value <= 0f)
-            {
-                return i;
             }
         }
 
@@ -231,14 +209,32 @@ public abstract partial class SharedBiomeSystem : EntitySystem
             return false;
         }
 
-        if (realTile != null)
-        {
-            tile = realTile;
-            return true;
-        }
+        tile = realTile ?? MakeTile(layer!, indices);
+        return true;
+    }
 
-        var tileLayer = (BiomeTileLayer) layer!.Source;
-        return TryGetTile(indices, layer.Noise!, tileLayer.Invert, tileLayer.Threshold, layer.TileDef!, tileLayer.Variants, grid, out tile);
+    protected static Tile NaturalTile(CompiledBiome biome, Vector2i index, float wrapSize)
+    {
+        var real = new NoRealTiles();
+        return CompiledBiome.TryGetTileLayer(biome.Layers, index, ref real, out var layer, out _, wrapSize)
+            ? MakeTile(layer!, index)
+            : Tile.Empty;
+    }
+
+    // The noise sampler maps [-1, 1] to 201 seeds. Reuse their first roll instead of allocating a Random per tile.
+    private static readonly float[] VariantRolls = Enumerable.Range(0, 201)
+        .Select(seed => new System.Random(seed).NextFloat()).ToArray();
+
+    private static Tile MakeTile(CompiledBiomeLayer layer, Vector2i index)
+    {
+        var def = layer.TileDef!;
+        var count = ((BiomeTileLayer) layer.Source).Variants?.Count ?? def.Variants;
+        if (count <= 1)
+            return new Tile(def.TileId);
+
+        var seed = (int) ((layer.Noise!.GetNoise(index.X * 8, index.Y * 8, count) + 1f) * 100);
+        var roll = VariantRolls[Math.Clamp(seed, 0, VariantRolls.Length - 1)];
+        return new Tile(def.TileId, variant: TileSystem.PickWeightedVariant(def, roll));
     }
 
     private bool TryGetCompiledBiomeTile(CompiledBiomeLayer[] layers, Vector2i indices, Entity<MapGridComponent>? grid, [NotNullWhen(true)] out Tile? tile)
@@ -306,34 +302,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     }
 
     /// <summary>
-    /// Gets the underlying biome tile, ignoring any existing tile that may be there.
-    /// </summary>
-    private bool TryGetTile(Vector2i indices, FastNoiseLite noise, bool invert, float threshold, ContentTileDefinition tileDef, List<byte>? variants, Entity<MapGridComponent>? grid, [NotNullWhen(true)] out Tile? tile)
-    {
-        var found = SampleTerrain(noise, indices, GetWrapSize(grid));
-        found = invert ? found * -1 : found;
-
-        if (found < threshold)
-        {
-            tile = null;
-            return false;
-        }
-
-        byte variant = 0;
-        var variantCount = variants?.Count ?? tileDef.Variants;
-
-        // Pick a variant tile if they're available as well
-        if (variantCount > 1)
-        {
-            var variantValue = (noise.GetNoise(indices.X * 8, indices.Y * 8, variantCount) + 1f) * 100;
-            variant = _tile.PickVariant(tileDef, (int)variantValue);
-        }
-
-        tile = new Tile(tileDef.TileId, variant);
-        return true;
-    }
-
-    /// <summary>
     /// Tries to get the relevant entity for this tile.
     /// </summary>
     public bool TryGetEntity(Vector2i indices, BiomeComponent component, Entity<MapGridComponent>? grid,
@@ -361,18 +329,18 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     public bool TryGetEntity(Vector2i indices, List<IBiomeLayer> layers, Tile tileRef, int seed, Entity<MapGridComponent>? grid,
         [NotNullWhen(true)] out string? entity)
     {
-        var compiled = GetCompiledBiome(layers, seed);
+        entity = NaturalEntity(GetCompiledBiome(layers, seed), indices, tileRef, GetWrapSize(grid));
+        return entity != null;
+    }
 
-        if (!CompiledBiome.TryGetEntityLayer(compiled.Layers, indices, tileRef.TypeId, out var layer, GetWrapSize(grid)))
-        {
-            entity = null;
-            return false;
-        }
+    protected static string? NaturalEntity(CompiledBiome biome, Vector2i index, Tile tile, float wrapSize)
+    {
+        if (!CompiledBiome.TryGetEntityLayer(biome.Layers, index, tile.TypeId, out var layer, wrapSize))
+            return null;
 
-        var biomeLayer = (BiomeEntityLayer) layer!.Source;
-        var noiseValue = layer.Noise!.GetNoise(indices.X, indices.Y, layer.Index);
-        entity = Pick(biomeLayer.Entities, (noiseValue + 1f) / 2f);
-        return true;
+        var entities = ((BiomeEntityLayer) layer!.Source).Entities;
+        var noise = layer.Noise!.GetNoise(index.X, index.Y, layer.Index);
+        return Pick(entities, (noise + 1f) / 2f);
     }
 
     [Obsolete("Use the Entity<MapGridComponent>? overload")]
@@ -481,7 +449,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         return TryGetDecals(indices, layers, seed, grid == null ? null : (grid.Owner, grid), out decals);
     }
 
-    private float GetWrapSize(Entity<MapGridComponent>? grid) =>
+    protected float GetWrapSize(Entity<MapGridComponent>? grid) =>
         grid is { } terrain && TryComp<ToroidalMapComponent>(Transform(terrain.Owner).MapUid, out var torus)
             ? torus.Size
             : 0f;

@@ -49,6 +49,8 @@ public sealed class MassFabricatorEyeOverlay : Overlay
     private static void DrawTether(in OverlayDrawArgs args, ShaderInstance shader, Vector2 start, Vector2 end, Color color)
     {
         var viewport = args.Viewport;
+        if (viewport.Eye is not { } eye)
+            return;
         var startPixel = viewport.WorldToLocal(start);
         startPixel.Y = viewport.Size.Y - startPixel.Y;
         var endPixel = viewport.WorldToLocal(end);
@@ -56,7 +58,7 @@ public sealed class MassFabricatorEyeOverlay : Overlay
 
         shader.SetParameter("EYE_POSITION", startPixel);
         shader.SetParameter("BODY_POSITION", endPixel);
-        shader.SetParameter("PIXELS_PER_TILE", viewport.RenderScale * EyeManager.PixelsPerMeter);
+        shader.SetParameter("PIXELS_PER_TILE", eye.Scale * viewport.RenderScale * EyeManager.PixelsPerMeter);
         shader.SetParameter("HOLOGRAM_COLOR", color);
         var padding = new Vector2(1.1f);
         args.WorldHandle.UseShader(shader);

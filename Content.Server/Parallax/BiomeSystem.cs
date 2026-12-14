@@ -1,5 +1,6 @@
 // Mono - Refactored into smaller subsystems
 using System.Numerics;
+using Robust.Shared.Timing;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Decals;
 using Content.Server.Shuttles.Events;
@@ -18,7 +19,6 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Threading;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Parallax;
@@ -27,7 +27,6 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
 {
     [Dependency] private IConfigurationManager _configManager = default!;
     [Dependency] private IConsoleHost _console = default!;
-    [Dependency] private IParallelManager _parallel = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -55,18 +54,14 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
     private float _updateTimer = 0f;
     private const float UpdateInterval = 1f / 10f;
 
-    private float _unloadTimer = 0f;
-    private const float UnloadInterval = 10f;
+    [Dependency] private IGameTiming _biomeTiming = default!;
 
     /// <summary>
     /// Load area for chunks containing tiles, decals etc.
     /// </summary>
     private Box2 _loadArea = new(-DefaultLoadRange, -DefaultLoadRange, DefaultLoadRange, DefaultLoadRange);
 
-    /// <summary>
-    /// Stores the chunks active for this tick temporarily.
-    /// </summary>
-    private readonly Dictionary<BiomeComponent, HashSet<Vector2i>> _activeChunks = new();
+    private readonly Dictionary<BiomeComponent, Dictionary<Vector2i, float>> _activeChunks = new();
 
     private readonly Dictionary<BiomeComponent,
         Dictionary<string, HashSet<Vector2i>>> _markerChunks = new();
@@ -82,10 +77,10 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
         SubscribeLocalEvent<BiomeComponent, MapInitEvent>(OnBiomeMapInit);
         SubscribeLocalEvent<FTLStartedEvent>(OnFTLStarted);
         SubscribeLocalEvent<ShuttleFlattenEvent>(OnShuttleFlatten);
+        SubscribeLocalEvent<BiomeComponent, ComponentStartup>(IndexLoadedEntities);
+        SubscribeLocalEvent<BiomeComponent, ComponentRemove>(OnBiomeRemove);
         SubscribeLocalEvent<EntityTerminatingEvent>(OnEntityTerminating);
         Subs.CVar(_configManager, CVars.NetMaxUpdateRange, SetLoadRange, true);
-        InitializeChunkLoader();
-        InitializeMarkerProcessor();
         InitializePlayerTracker();
         InitializeConfigManager();
         InitializePlanetSetup();
@@ -106,34 +101,28 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
         Preload(targetMapUid, biome, targetArea);
     }
 
+    private static void IndexLoadedEntities(Entity<BiomeComponent> ent, ref ComponentStartup args)
+    {
+        var chunks = new HashSet<Vector2i>(ent.Comp.LoadedChunks);
+        chunks.UnionWith(ent.Comp.LoadedEntities.Keys);
+        chunks.UnionWith(ent.Comp.LoadedDecals.Keys);
+        foreach (var chunk in chunks)
+            ent.Comp.UnloadQueue.Enqueue(chunk);
+        foreach (var (chunk, loaded) in ent.Comp.LoadedEntities)
+            foreach (var uid in loaded.Keys)
+                ent.Comp.EntityChunks[uid] = chunk;
+    }
+
     private void OnEntityTerminating(ref EntityTerminatingEvent ev)
     {
         var uid = ev.Entity.Owner;
-
-        if (!_xformQuery.TryGetComponent(uid, out var xform) ||
-            xform.GridUid is not { } gridUid ||
-            !_biomeQuery.TryGetComponent(gridUid, out var biome) ||
-            !TryComp<MapGridComponent>(gridUid, out var grid))
+        if (_xformQuery.TryGetComponent(uid, out var xform) && xform.GridUid is { } grid &&
+            _biomeQuery.TryGetComponent(grid, out var biome) &&
+            biome.EntityChunks.Remove(uid, out var chunk) &&
+            biome.LoadedEntities.TryGetValue(chunk, out var loaded) && loaded.Remove(uid, out var tile))
         {
-            return;
-        }
-
-        var tile = _mapSystem.LocalToTile(gridUid, grid, xform.Coordinates);
-        var chunk = SharedMapSystem.GetChunkIndices(tile, ChunkSize) * ChunkSize;
-
-        if (biome.LoadedEntities.TryGetValue(chunk, out var loaded) && loaded.Remove(uid))
-        {
+            biome.InitialState.Remove(uid);
             biome.ModifiedTiles.GetOrNew(chunk).Add(tile);
-            return;
-        }
-
-        foreach (var (chunkOrigin, entities) in biome.LoadedEntities)
-        {
-            if (!entities.Remove(uid, out var storedTile))
-                continue;
-
-            biome.ModifiedTiles.GetOrNew(chunkOrigin).Add(storedTile);
-            return;
         }
     }
 
@@ -174,98 +163,50 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
     {
         base.Update(frameTime);
 
-        // Rate limit according to update interval instead of every frame
         _updateTimer += frameTime;
-        if (_updateTimer < UpdateInterval)
-            return;
-        _updateTimer = 0f;
-
-        var biomes = AllEntityQuery<BiomeComponent>();
-
-        while (biomes.MoveNext(out var biome))
+        if (_updateTimer >= UpdateInterval)
         {
-            if (biome.LifeStage < ComponentLifeStage.Running)
-                continue;
-
-            _activeChunks.Add(biome, _tilePool.Get());
-            _markerChunks.GetOrNew(biome);
+            _updateTimer = 0f;
+            RefreshChunkRequests();
         }
 
-        ProcessPlayerChunkRequests();
-
-        // Early exit if no players around chunk
-        if (_handledEntities.Count == 0)
-        {
-            CleanupUpdateCycle();
-            return;
-        }
-
-        var loadBiomes = AllEntityQuery<BiomeComponent, MapGridComponent>();
-
-        _unloadTimer += frameTime;
-        var shouldUnload = _unloadTimer > UnloadInterval;
-
-        while (loadBiomes.MoveNext(out var gridUid, out var biome, out var grid))
-        {
-            // If not MapInit don't run it.
-            if (biome.LifeStage < ComponentLifeStage.Running)
-                continue;
-
-            if (!biome.Enabled)
-                continue;
-
-            // Only process biomes with active chunks
-            if (!_activeChunks.ContainsKey(biome))
-                continue;
-
-            LoadChunks(biome, gridUid, grid, biome.Seed);
-
-            if (shouldUnload)
-                UnloadChunks(biome, gridUid, grid, biome.Seed);
-        }
-
-        if (shouldUnload)
-            _unloadTimer = 0f;
-
-        CleanupUpdateCycle();
+        _generationQueue.Process();
+        ProcessUnloadQueue();
     }
 
-    private void CleanupUpdateCycle()
+    private void RefreshChunkRequests()
     {
         _handledEntities.Clear();
+        foreach (var active in _activeChunks.Values)
+            active.Clear();
 
-        foreach (var tiles in _activeChunks.Values)
+        var biomes = AllEntityQuery<BiomeComponent>();
+        while (biomes.MoveNext(out var biome))
         {
-            _tilePool.Return(tiles);
+            _activeChunks.GetOrNew(biome);
+            _markerChunks.GetOrNew(biome);
         }
+        ProcessPlayerChunkRequests();
 
-        _activeChunks.Clear();
-        _markerChunks.Clear();
-    }
-
-    /// <summary>
-    /// Loads all of the chunks for a particular biome, as well as handle any marker chunks.
-    /// </summary>
-    private void LoadChunks(
-        BiomeComponent component,
-        EntityUid gridUid,
-        MapGridComponent grid,
-        int seed)
-    {
-        LoadPointsOfInterest(component, gridUid, grid);
-        BuildMarkerChunks(component, gridUid, grid, seed);
-
-        var active = _activeChunks[component];
-
-        foreach (var chunk in active)
+        var grids = AllEntityQuery<BiomeComponent, MapGridComponent>();
+        while (grids.MoveNext(out var uid, out var biome, out var grid))
         {
-            LoadChunkMarkers(component, gridUid, grid, chunk, seed);
-
-            if (!component.LoadedChunks.Add(chunk))
+            if (biome.LifeStage != ComponentLifeStage.Running || !biome.Enabled)
                 continue;
 
-            // Load NOW!
-            LoadChunk(component, gridUid, grid, chunk, seed);
+            var active = _activeChunks[biome];
+            if (_unloadWork.TryGetValue(uid, out var unload) && active.ContainsKey(unload.Chunk))
+            {
+                unload.Steps.Dispose();
+                _unloadWork.Remove(uid);
+                biome.UnloadQueue.Enqueue(unload.Chunk);
+            }
+
+            foreach (var chunk in active.Keys)
+                if (biome.LoadedChunks.Contains(chunk) || biome.LoadedEntities.ContainsKey(chunk))
+                    biome.LastActive[chunk] = _biomeTiming.CurTime;
+
+            QueueGeneration(biome, uid, grid);
         }
     }
 }
