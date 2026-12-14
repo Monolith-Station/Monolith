@@ -2,6 +2,7 @@
   id: JobCaelestinusSteward # Mono
   groups:
   - SecurityGuardNeck
+  - CaelestinusBodyCam
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono

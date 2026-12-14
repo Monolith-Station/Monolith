@@ -87,7 +87,7 @@
 - type: loadout
   id: CcClothingNeckWearableCameraCC # WHY IS JUDGES' LOADOUTS LIKE THIS?!
   equipment:
-    neck: ClothingNeckWearableCameraCC
+    misc2: ClothingNeckWearableCameraCC
 
 - type: loadoutGroup
   id: MonoSecurityGuardHud

@@ -117,6 +117,7 @@
   id: JobCCServiceWorker # Mono
   groups:
   - SecurityGuardNeck # Monolith: Misc slot
+  - CaelestinusBodyCam # Monolith
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -289,6 +290,7 @@
   - DocHead
   - DocNeck # Monolith: Misc slot
   - DocMisc # Monolith: Misc slot
+  - CaelestinusBodyCam
   - DocJumpsuit
   - DocGloves
   - MdMedicBackpack
