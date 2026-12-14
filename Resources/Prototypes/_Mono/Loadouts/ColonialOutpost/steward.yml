@@ -23,6 +23,6 @@
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - SecurityGuardFirearm # Mono
+  - CaelestinusFirearm # Mono
   - SecurityGuardPistol # Mono
-  - SecurityGuardAmmo # Mono
+  - CaelestinusAmmo # Mono

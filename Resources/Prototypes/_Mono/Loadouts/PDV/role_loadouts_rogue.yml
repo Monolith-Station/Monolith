@@ -13,10 +13,12 @@
   - ContractorBoxSurvival
   - RakhshanPDA
   - ContractorWallet
+  - ContractorCartridge
   - NFSpeciesSpecific
   - ContractorFun
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
   - ContractorEncryptionKey
   - RogueFirearm
   - RogueSidearm
@@ -42,8 +44,10 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - ContractorFun
+  - ContractorCartridge
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
   - ContractorEncryptionKey
   - RogueFirearmCommander
   - RogueSidearm
@@ -70,8 +74,10 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - ContractorFun
+  - ContractorCartridge
   - PirateCaptainTrinkets
   - PDVBelt
+  - MercenaryEars
   - ContractorEncryptionKey
   - RogueFirearmCommander
   - RogueSidearm
@@ -95,7 +101,10 @@
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorCartridge
+  - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
   - ContractorEncryptionKey
   - RogueFirearm
   - RogueMag
@@ -117,10 +126,12 @@
   - ContractorBoxSurvival
   - PDVDenasvarPDA
   - ContractorWallet
+  - ContractorCartridge
   - NFSpeciesSpecific
   - ContractorFun
   - PirateTrinkets
   - PDVBelt
+  - MercenaryEars
   - ContractorEncryptionKey
   - RogueFirearmCommander
   - RogueSidearm
