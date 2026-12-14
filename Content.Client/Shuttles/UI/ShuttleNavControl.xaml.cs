@@ -1385,17 +1385,19 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             var count = chain.Count;
             var verticies = chain.Vertices;
 
-            var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
+            var worldMatrix = _transform.GetWorldMatrix(uid);
+            // var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
 
             for (int i = 1; i < count; i++)
             {
-                var v1 = Vector2.Add(center, verticies[i - 1]);
-                v1 = Vector2.Transform(v1, xform.WorldMatrix); // transform to the SHIELD's xform world matrix for rotation
+                // var v1 = Vector2.Add(center, verticies[i - 1]);
+                var v1 = Vector2.Transform(verticies[i-1], worldMatrix);
                 v1 = Vector2.Transform(v1, matrix); // get back to local matrix for drawing
                 v1.Y = -v1.Y;
                 v1 = ScalePosition(v1);
-                var v2 = Vector2.Add(center, verticies[i]);
-                v2 = Vector2.Transform(v2, xform.WorldMatrix);
+
+                // var v2 = Vector2.Add(center, verticies[i]);
+                var v2 = Vector2.Transform(verticies[i], worldMatrix);
                 v2 = Vector2.Transform(v2, matrix);
                 v2.Y = -v2.Y;
                 v2 = ScalePosition(v2);
