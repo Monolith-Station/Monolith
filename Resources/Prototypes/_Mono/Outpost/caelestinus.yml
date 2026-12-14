@@ -19,6 +19,8 @@
         description: "The closest thing to civilization in this sector. You almost feel safe."
       - type: DeleteNearbyDrones
         distance: 4000
+      - type: Company
+        companyName: Colonial
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Caelestinus Central'
