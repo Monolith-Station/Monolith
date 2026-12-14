@@ -113,7 +113,7 @@
   parent: [ CrateTradeBaseSecure ]
   id: CrateTradeSecureMieyoT3
   name: mieyo station munitions crate
-  description: Contains a small batch of munitions essential for the defense of a station. A tamper-lock will acidify the crate's contents upon its destruction.
+  description: Contains a small batch of munitions essential for the defense of a station. Mildly explosive.
   components:
   - type: Icon
     sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate_3.rsi
