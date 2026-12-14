@@ -489,7 +489,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         }
 
         if(args.Function == ContentKeyFunctions.RotateShield){
-            // Log.Debug($"SHIFT KEY DOWN CHECK CHECK");
             _isShieldRotateKeyDown = true;
             _lastMousePos = args.RelativePosition;
             TryRotateShield(args.RelativePosition);
@@ -513,18 +512,14 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         if (args.Function == EngineKeyFunctions.UIClick || args.Function == ContentKeyFunctions.RotateShield)
         { // Mono - added shield keybind condition
-        Log.Debug($"KEYBIND: {args.Function}");
             if(args.Function == EngineKeyFunctions.UIClick){
                 _isMouseDown = false;
-
-                var coords = GetMouseEntityCoordinates(args.RelativePosition);
-                OnRadarClick?.Invoke(coords);
+                OnRadarClick?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
             }
 
             if(args.Function == ContentKeyFunctions.RotateShield){
                 _isShieldRotateKeyDown = false;
-                var coords = GetMouseEntityCoordinates(args.RelativePosition);
-                OnRadarShieldRotate?.Invoke(coords);
+                OnRadarShieldRotate?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
             }
         }
         else{
@@ -1371,7 +1366,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             if (EntManager.HasComponent<FTLComponent>(parentXform.Owner))
                 continue;
 
-            var detectionLevel = _consoleEntity == null ? DetectionLevel.Detected : GetGridDetected(parentXform.Owner);
+            var detectionLevel = _consoleEntity == null || xform.GridUid == consoleXform.GridUid ? DetectionLevel.Detected : GetGridDetected(parentXform.Owner);
             if (detectionLevel != DetectionLevel.Detected)
                 continue;
 
