@@ -125,7 +125,7 @@ namespace Content.Client.VendingMachines.UI
                 }
 
                 var itemName = Identity.Name(dummy, _entityManager);
-                var cost = 0; // mono
+                var cost = 0;
                 if (requiresCash) // frontier
                     cost = GetPrice(entry, prototype, priceModifier);
 
