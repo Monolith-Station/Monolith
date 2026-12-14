@@ -956,6 +956,7 @@
   minLimit: 0
   maxLimit: 5
   loadouts:
+  - ContractorEncryptionKeyAllCivilian #Mono
   - ContractorEncryptionKeyTraffic
   - ContractorEncryptionKeyMedical
   - ContractorEncryptionKeyCargo
