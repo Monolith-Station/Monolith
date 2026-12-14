@@ -9,7 +9,8 @@ public sealed partial class ShipSensorsSystem
 {
     private const float ArsFirmPortion = 0.55f;
     private const float ArsMinRcsFraction = 0.35f;
-    private const float ArsOcclusionFloor = 0.05f;
+    private const float ArsOcclusionFloor = 0.02f;
+    private const float ArsOcclusionMinDiag = 12f;
 
     private void UpdateGridSensors(
         EntityUid gridUid,
@@ -250,23 +251,41 @@ public sealed partial class ShipSensorsSystem
 
         foreach (var occUid in mapGrids.Where(occUid => occUid != selfUid && occUid != targetUid))
         {
-            if (!_diagonalCache.TryGetValue(occUid, out var occDiag) || occDiag < 1f)
+            if (!_diagonalCache.TryGetValue(occUid, out var occDiag) || occDiag < ArsOcclusionMinDiag)
                 continue;
             if (!_gridWorldPos.TryGetValue(occUid, out var occPos))
                 continue;
 
+            var embed = (targetPos - occPos).Length();
+            var embedRadius = occDiag * 0.55f;
+            if (embed < embedRadius)
+            {
+                var depth = embed / embedRadius;
+                var size = targetDiag / (targetDiag + occDiag);
+                mul *= MathF.Max(ArsOcclusionFloor, depth * depth * size);
+                if (mul <= ArsOcclusionFloor)
+                    return ArsOcclusionFloor;
+                continue;
+            }
+
             var toOcc = occPos - ourPos;
-            var t = (toOcc.X * (targetPos.X - ourPos.X) + toOcc.Y * (targetPos.Y - ourPos.Y)) * invDistSq;
-            if (t <= 0.05f || t >= 0.95f)
+            var toTgt = targetPos - ourPos;
+            var t = (toOcc.X * toTgt.X + toOcc.Y * toTgt.Y) * invDistSq;
+            if (t is <= 0.02f or >= 0.98f)
                 continue;
 
-            var closest = ourPos + (targetPos - ourPos) * t;
+            var closest = ourPos + toTgt * t;
             var lateral = (occPos - closest).Length();
-            if (lateral > occDiag * 0.5f)
+            var half = occDiag * 0.5f;
+            if (lateral > half)
                 continue;
 
-            mul *= targetDiag / (targetDiag + occDiag);
-            if (mul < ArsOcclusionFloor)
+            var sizeRatio = targetDiag / (targetDiag + occDiag);
+            var center = 1f - lateral / half;
+            center *= center;
+            var atten = sizeRatio * (1f - 0.9f * center);
+            mul *= Math.Clamp(atten, ArsOcclusionFloor, 1f);
+            if (mul <= ArsOcclusionFloor)
                 return ArsOcclusionFloor;
         }
 
