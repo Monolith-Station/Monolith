@@ -444,7 +444,7 @@ public sealed partial class CEZLevelsSystem
         if (tileCount == 0)
             return false;
 
-        var totalIntensity = tileCount * (ent.Comp2.CrashTileIntensity + ent.Comp2.CrashIntensityPerTile);
+        var totalIntensity = tileCount * ent.Comp2.CrashTileIntensity;
         if (_shipShields.TryAbsorbCrash(ent, totalIntensity))
             return true;
 
@@ -461,11 +461,6 @@ public sealed partial class CEZLevelsSystem
                 addLog: false);
         }
 
-        _explosion.QueueExplosion(ent.Owner,
-            ExplosionSystem.DefaultExplosionPrototypeId,
-            ent.Comp2.CrashIntensityPerTile * tileCount,
-            ent.Comp2.CrashCenterSlope,
-            ent.Comp2.CrashCenterMaxIntensity);
         return false;
     }
 
