@@ -10,29 +10,35 @@ public sealed partial class BiomeSystem
 {
     [Dependency] private DungeonSystem _dungeons = default!;
 
-    private void LoadPointsOfInterest(BiomeComponent biome, EntityUid uid, MapGridComponent grid)
+    private IEnumerable<object?> LoadPointsOfInterest(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        Vector2i[] active)
     {
         if (biome.PointOfInterestRooms.Count == 0)
-            return;
+            yield break;
 
         var spacing = biome.PointOfInterestSpacing;
         if (spacing < ChunkSize)
-            return;
+            yield break;
 
-        foreach (var chunk in _activeChunks[biome])
+        foreach (var chunk in active)
         {
+            yield return null;
             var region = SharedMapSystem.GetChunkIndices(chunk, spacing);
-            if (!biome.ProcessedPointOfInterestRegions.Add(region))
+            if (biome.ProcessedPointOfInterestRegions.Contains(region))
                 continue;
 
             var seed = unchecked((biome.Seed * 73856093) ^ (region.X * 19349663) ^ (region.Y * 83492791));
             var random = new Random(seed);
             var room = _proto.Index(biome.PointOfInterestRooms[random.Next(biome.PointOfInterestRooms.Count)]);
             if (room.Size.X + 16 >= spacing || room.Size.Y + 16 >= spacing)
+            {
+                biome.ProcessedPointOfInterestRegions.Add(region);
                 continue;
+            }
 
             for (var attempt = 0; attempt < 8; attempt++)
             {
+                yield return null;
                 var origin = region * spacing + new Vector2i(
                     random.Next(8, spacing - room.Size.X - 8),
                     random.Next(8, spacing - room.Size.Y - 8));
@@ -40,11 +46,13 @@ public sealed partial class BiomeSystem
                 if (!CanPlacePointOfInterest(uid, grid, biome, bounds))
                     continue;
 
+                // Reservation and placement must stay together across snapshots.
                 var tiles = new List<(Vector2i, Tile)>();
                 ReserveTiles(uid, (Box2) bounds, tiles, biome, grid);
                 _dungeons.SpawnRoom(uid, grid, origin, room, random, null);
                 break;
             }
+            biome.ProcessedPointOfInterestRegions.Add(region);
         }
     }
 

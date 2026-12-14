@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Graphics;
 using Content.Shared.Maps;
 using Content.Shared._Mono.Tiles;
 using Robust.Client.GameObjects;
@@ -19,6 +20,7 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TurfSystem _turf = default!;
 
+    private const string TileEffect = "mono-tile-effect";
     private readonly Dictionary<EntityUid, (string Id, ShaderInstance Instance)> _instances = new();
 
     /// <summary>
@@ -32,15 +34,15 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<TileShaderTargetComponent, BeforePostShaderRenderEvent>(OnBeforeRender);
-        SubscribeLocalEvent<TileShaderTargetComponent, EntityTerminatingEvent>(OnTerminating);
+        SubscribeLocalEvent<TileShaderTargetComponent, ComponentShutdown>(OnShutdown);
     }
 
     private void OnBeforeRender(Entity<TileShaderTargetComponent> ent, ref BeforePostShaderRenderEvent args)
     {
-        if (!_instances.TryGetValue(ent.Owner, out var owned) || args.Sprite.PostShader != owned.Instance)
+        if (args.Id != TileEffect)
             return;
 
-        var shader = owned.Instance;
+        var shader = args.Shader;
 
         var xform = Transform(ent.Owner);
 
@@ -59,22 +61,13 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
 
         var shaderId = _turf.GetContentTileDefinition(ownTile).EntityShader;
 
-        // Everything below is in tiles measured from the entity itself, expressed in the viewport's
-        // frame. Nothing here refers to the post-shader render target: it is shared and grown to fit
-        // the largest post-shaded sprite in the frame, placed on an integer pixel, and sized from
-        // sprite bounds that change whenever a layer is added. Anchoring to it moves the waterline
-        // when a neighbour gets outlined, when the sprite gains a typing indicator, and by a pixel or
-        // so every step you take.
         var bounds = _sprite.GetLocalBounds((ent.Owner, args.Sprite));
         var center = bounds.Center;
         var world = _xform.GetWorldPosition(xform);
-
-        // Pixels per world unit, measured off the viewport rather than assumed, so zoom is accounted
-        // for. Only a scale: the frame of reference is the sprite itself, via UV.
-        var pixelsPerUnit = MathF.Abs(
-            args.Viewport.WorldToLocal(world + Vector2.UnitY).Y - args.Viewport.WorldToLocal(world).Y);
-
-        if (pixelsPerUnit <= 0f)
+        var origin = args.Viewport.WorldToLocal(world);
+        var axis = args.Viewport.WorldToLocal(world + Vector2.UnitX) - origin;
+        var pixelsPerUnit = axis.Length();
+        if (!float.IsFinite(pixelsPerUnit) || pixelsPerUnit <= 0f)
             return;
 
         // The tile region. Mostly for shader effects.
@@ -139,37 +132,30 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
                 continue;
             }
 
-            if (owned.Instance != null && sprite.PostShader == owned.Instance)
-                continue;
-
-            // Something else already has a postshader on the entity. Not our problem!
-            if (sprite.PostShader != null && sprite.PostShader != owned.Instance)
+            if (owned.Instance != null && _sprite.TryGetPostShader(sprite, TileEffect, out var entry) &&
+                entry.Shader == owned.Instance)
                 continue;
 
             var instance = owned.Instance ?? _proto.Index<ShaderPrototype>(wanted).InstanceUnique();
             _instances[uid] = (wanted, instance);
-
-            sprite.PostShader = instance;
-
-            sprite.RaiseShaderEvent = true;
+            _sprite.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(TileEffect, instance)
+            {
+                RaiseShaderEvent = true,
+                Before = ContentPostShaderIds.BeforeOutlines,
+            });
         }
     }
 
-    private void OnTerminating(Entity<TileShaderTargetComponent> ent, ref EntityTerminatingEvent args)
+    private void OnShutdown(Entity<TileShaderTargetComponent> ent, ref ComponentShutdown args)
     {
-        if (!_instances.Remove(ent.Owner, out var owned))
-            return;
-
-        owned.Instance.Dispose();
+        if (_instances.TryGetValue(ent.Owner, out var owned))
+            Release(ent.Owner, CompOrNull<SpriteComponent>(ent.Owner), owned.Instance);
     }
 
-    private void Release(EntityUid uid, SpriteComponent sprite, ShaderInstance instance)
+    private void Release(EntityUid uid, SpriteComponent? sprite, ShaderInstance instance)
     {
-        if (sprite.PostShader == instance)
-        {
-            sprite.PostShader = null;
-            sprite.RaiseShaderEvent = false;
-        }
+        if (sprite != null)
+            _sprite.RemovePostShader(sprite, TileEffect);
 
         _instances.Remove(uid);
         instance.Dispose();

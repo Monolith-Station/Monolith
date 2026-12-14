@@ -59,7 +59,6 @@ public sealed partial class CEClientZLevelsSystem : CESharedZLevelsSystem
         if (!TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
-        ent.Comp.DrawDepthDefault = sprite.DrawDepth;
         ent.Comp.SpriteOffsetDefault = sprite.Offset;
     }
 
@@ -90,12 +89,25 @@ internal sealed partial class CEClientZLevelsPreAnimSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
-        var query = EntityQueryEnumerator<CEZPhysicsComponent, SpriteComponent>();
-        while (query.MoveNext(out var uid, out var zPhys, out var sprite))
+        const int liftedDepth = (int) Shared.DrawDepth.DrawDepth.OverMobs;
+        var query = EntityQueryEnumerator<CEZPhysicsComponent, SpriteComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var zPhys, out var sprite, out var xform))
         {
-            var localPosition = zPhys.LocalPosition;
             _sprite.SetOffset((uid, sprite), zPhys.SpriteOffsetDefault);
-            _sprite.SetDrawDepth((uid, sprite), localPosition > 0 ? (int)Shared.DrawDepth.DrawDepth.OverMobs : zPhys.DrawDepthDefault);
+            if (!xform.Anchored && zPhys.LocalPosition > 0f)
+            {
+                if (sprite.DrawDepth != liftedDepth)
+                {
+                    zPhys.DrawDepthBeforeLift = sprite.DrawDepth;
+                    _sprite.SetDrawDepth((uid, sprite), liftedDepth);
+                }
+            }
+            else if (zPhys.DrawDepthBeforeLift is { } depth)
+            {
+                if (sprite.DrawDepth == liftedDepth)
+                    _sprite.SetDrawDepth((uid, sprite), depth);
+                zPhys.DrawDepthBeforeLift = null;
+            }
         }
 
         var syncQuery = EntityQueryEnumerator<StatusEffectsComponent, SpriteComponent, TransformComponent>();
@@ -130,6 +142,9 @@ internal sealed partial class CEClientZLevelsPostAnimSystem : EntitySystem
         var query = EntityQueryEnumerator<CEZPhysicsComponent, SpriteComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var zPhys, out var sprite, out var xform))
         {
+            if (xform.Anchored || zPhys.LocalPosition == 0f)
+                continue;
+
             var rawZ = new Vector2(0, zPhys.LocalPosition * CESharedZLevelsSystem.ZLevelOffset);
             Vector2 zOffset;
             if (sprite.NoRotation)

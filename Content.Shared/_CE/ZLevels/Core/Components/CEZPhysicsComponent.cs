@@ -58,9 +58,7 @@ public sealed partial class CEZPhysicsComponent : Component
     [DataField, AutoNetworkedField]
     public bool Fallable = true;
 
-    /// <summary>Draw depth before applying Z height.</summary>
-    [DataField]
-    public int DrawDepthDefault;
+    public int? DrawDepthBeforeLift;
 
     /// <summary>Sprite offset before applying Z height.</summary>
     [DataField]

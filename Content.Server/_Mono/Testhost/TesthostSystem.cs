@@ -81,6 +81,7 @@ public sealed partial class TesthostSystem : EntitySystem
     public override void Update(float frameTime)
     {
         var now = _timing.RealTime;
+        CheckTickTime(now);
         if (_sampleStart is not { } sampleStart)
         {
             _sampleStart = now;

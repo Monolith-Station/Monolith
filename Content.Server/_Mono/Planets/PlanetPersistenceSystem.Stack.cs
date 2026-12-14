@@ -48,7 +48,7 @@ public sealed partial class PlanetPersistenceSystem
 
     private readonly record struct StackDirective(StackPolicy Policy, EntProtoId? Replacement = null);
 
-    private void SaveStack(ResPath folder, PlanetTypePrototype planet, PlanetMapGenerationComponent generation)
+    private MappingDataNode SnapshotStack(PlanetTypePrototype planet, PlanetMapGenerationComponent generation)
     {
         var network = generation.Owner;
         var transitMaps = GetSavableTransits(planet, generation);
@@ -85,7 +85,7 @@ public sealed partial class PlanetPersistenceSystem
             { "transits", transits },
             { "resets", resets },
         });
-        WriteYaml(StackPath(folder), new YamlDocument(stack.ToYamlNode()));
+        return stack;
     }
 
     private List<EntityUid> GetSavableTransits(PlanetTypePrototype planet, PlanetMapGenerationComponent generation)

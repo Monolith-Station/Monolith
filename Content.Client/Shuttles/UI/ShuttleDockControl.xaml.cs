@@ -121,7 +121,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         var controlBounds = PixelSizeBox;
         GridData.Clear(); // Mono
         _grids.Clear();
-        _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
+        _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids, includeMap: false);
 
         // offset the dotted-line position to the bounds.
         Vector2? viewedDockPos = _viewedState != null ? MidPointVector : null;

@@ -46,17 +46,7 @@ void fragment()
 {
     highp vec2 uv = UV;
 
-    // Position in tiles from the centre of the sprite.
-    //
-    // Measured off UV, not off the viewport-space Pos varying. Pos would be immune to the render
-    // target moving about under us, but it is a position on the SCREEN, so pinning it to the entity
-    // needs the entity's own screen position as a reference — and getting that reference wrong makes
-    // every entity read the waterline off somebody else's position. UV is already relative to the
-    // sprite being drawn, so it cannot confuse one entity for another, whatever else it does.
-    //
-    // TEXTURE_PIXEL_SIZE is one over the target's size, which turns UV into pixels and then tiles,
-    // so at least the units survive the target being resized between sprites.
-    highp vec2 pos = (uv - 0.5) / (TEXTURE_PIXEL_SIZE * PIXELS_PER_TILE);
+    highp vec2 pos = (uv - 0.5) / (TEXTURE_PIXEL_SIZE * max(PIXELS_PER_TILE, 0.001));
 
     // Vertical ripple, used to displace the submerged part sideways.
     highp float ripple =
@@ -84,11 +74,6 @@ void fragment()
     highp float below = step(pos.y, line);
     highp float submerged = below * inside;
 
-    // Below the waterline but past the edge of the liquid: cut it entirely rather than letting it
-    // fall through to normal rendering. What is under water is only visible through the water, so
-    // where the water stops there is nothing to see through and the sprite simply ends.
-    highp float cut = below * (1.0 - inside);
-
     // Ease the refraction in with depth. At full strength right at the boundary the top row of the
     // distorted part is offset while the row above it is not, which reads as a tear along the line.
     highp float depth = clamp((line - pos.y) / max(WAVE_FADE, 0.0001), 0.0, 1.0);
@@ -105,8 +90,8 @@ void fragment()
 
     highp vec4 tex = zTexture(sampleUv) * inBounds;
 
-    tex.rgb = mix(tex.rgb, TINT.rgb, TINT_STRENGTH * submerged);
-    tex.a *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
+    tex.rgb = mix(tex.rgb, TINT.rgb * tex.a, TINT_STRENGTH * submerged);
+    tex *= mix(1.0, SUBMERGED_ALPHA, submerged);
 
     // The meniscus sits on top of the line and never below it, so it covers the seam instead of
     // bleeding down into the distorted part. Only colour is touched, never alpha: tinting a
@@ -116,7 +101,7 @@ void fragment()
         inside * step(line, pos.y)
         * (1.0 - smoothstep(SURFACE_WIDTH * SURFACE_FALLOFF, SURFACE_WIDTH, pos.y - line));
 
-    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb, surface * SURFACE_COLOR.a);
+    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb * tex.a, surface * SURFACE_COLOR.a);
 
     COLOR = tex;
 }

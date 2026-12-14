@@ -69,11 +69,15 @@ public sealed partial class BiomeSystem
 
     private void AddChunksInRange(BiomeComponent biome, Vector2 worldPos)
     {
+        var active = _activeChunks[biome];
         var enumerator = new ChunkIndicesEnumerator(_loadArea.Translated(worldPos), ChunkSize);
-
-        while (enumerator.MoveNext(out var chunkOrigin))
+        while (enumerator.MoveNext(out var indices))
         {
-            _activeChunks[biome].Add(chunkOrigin.Value * ChunkSize);
+            var origin = indices.Value * ChunkSize;
+            var center = (Vector2) origin + new Vector2(ChunkSize / 2f);
+            var distance = Vector2.DistanceSquared(worldPos, center);
+            if (!active.TryGetValue(origin, out var previous) || distance < previous)
+                active[origin] = distance;
         }
     }
 
