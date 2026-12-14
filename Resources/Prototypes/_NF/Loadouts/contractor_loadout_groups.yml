@@ -844,6 +844,7 @@
   - ContractorHoverbikeFlatpack
   - ContractorEmotionalPetCarrier
   - ContractorCrayonMagic
+  - ContractorChessBoard
 
 - type: loadoutGroup
   id: ContractorFace

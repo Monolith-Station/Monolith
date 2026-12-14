@@ -186,3 +186,12 @@
   price: 0 # Mono
   inhand:
     - CrayonMagic
+
+- type: loadout
+  id: ContractorChessBoard
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT3
+  price: 0 # Mono
+  inhand:
+    - ChessBoard
