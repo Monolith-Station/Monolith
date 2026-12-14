@@ -81,6 +81,19 @@
   throwEntitiesOnExplosion: false
   maxCombineDistance: -1 # Preserve the source pod for rider protection.
 
+- type: explosion
+  id: CEGridImpact
+  damagePerIntensity:
+    types:
+      Structural: 20000 # I'm pretty sure getting hit by this would remove realistically anyone from existence.
+      Blunt: 25
+      Heat: 5
+  tileBreakChance: [1]
+  tileBreakIntensity: [0]
+  tileBreakRerollReduction: 0
+  maxCombineDistance: -1
+  intensityPerState: 4
+
 # STOP
 # BEFORE YOU ADD MORE EXPLOSION TYPES CONSIDER IF AN EXISTING ONE IS SUITABLE
 # ADDING NEW ONES IS PROHIBITIVELY EXPENSIVE

@@ -1,98 +1,62 @@
 using System.Numerics;
+using Content.Server._CE.ZLevels.Core.Components;
+using Content.Shared.Explosion;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._CE.ZLevels.Core;
 
 public sealed partial class CEZLevelsSystem
 {
-    private readonly Vector2[] _crushClipA = new Vector2[3 * PhysicsConstants.MaxPolygonVertices];
-    private readonly Vector2[] _crushClipB = new Vector2[3 * PhysicsConstants.MaxPolygonVertices];
+    private static readonly ProtoId<ExplosionPrototype> GridImpact = "CEGridImpact";
 
-    internal float GetCrushOverlap(Entity<MapGridComponent> first, Entity<MapGridComponent> second, out Vector2 epicentre)
+    private float VerticalSpeed(EntityUid? grid) =>
+        TryComp<CEZGridFallerComponent>(grid, out var faller) ? faller.Velocity : 0f;
+
+    internal bool CollectCrushTiles(Entity<MapGridComponent> first, Entity<MapGridComponent> second,
+        Dictionary<EntityUid, HashSet<Vector2i>> impacts)
     {
-        epicentre = default;
-        var firstMatrix = _transform.GetWorldMatrix(first.Owner);
-        var secondMatrix = _transform.GetWorldMatrix(second.Owner);
-        var bounds = secondMatrix.TransformBox(second.Comp.LocalAABB);
-        var total = 0f;
-        var largest = 0f;
-        foreach (var tile in _map.GetTilesIntersecting(first.Owner, first.Comp, bounds))
+        var toFirst = _transform.GetWorldMatrix(second.Owner) * _transform.GetInvWorldMatrix(first.Owner);
+        var toSecond = _transform.GetWorldMatrix(first.Owner) * _transform.GetInvWorldMatrix(second.Owner);
+        var bounds = toFirst.TransformBox(second.Comp.LocalAABB).Intersect(first.Comp.LocalAABB);
+        var overlap = false;
+        foreach (var tile in _map.GetLocalTilesIntersecting(first.Owner, first.Comp, bounds))
         {
-            var firstCount = WriteTileFootprint(tile, first.Comp.TileSize, firstMatrix, _shipGroundFootprint);
-            var hull = _shipGroundFootprint.AsSpan(0, firstCount);
-            foreach (var other in _map.GetTilesIntersecting(second.Owner, second.Comp, GetFootprintBounds(hull)))
+            var count = WriteTileFootprint(tile, first.Comp.TileSize, toSecond, _shipGroundFootprint);
+            var hull = _shipGroundFootprint.AsSpan(0, count);
+            foreach (var other in _map.GetLocalTilesIntersecting(second.Owner, second.Comp, GetFootprintBounds(hull)))
             {
-                var secondCount = WriteTileFootprint(other, second.Comp.TileSize, secondMatrix, _groundFootprint);
-                var area = ClipCrushFootprints(hull, _groundFootprint.AsSpan(0, secondCount), out var centre);
-                total += area;
-                if (area <= largest)
+                var otherCount = WriteTileFootprint(other, second.Comp.TileSize, Matrix3x2.Identity, _groundFootprint);
+                if (!TryGetWallContact(hull, 0f, _groundFootprint.AsSpan(0, otherCount), 0f, out var contact) ||
+                    contact.Depth <= WallPenetrationDeadZone)
                     continue;
 
-                largest = area;
-                epicentre = centre;
+                impacts.GetOrNew(first.Owner).Add(tile.GridIndices);
+                impacts.GetOrNew(second.Owner).Add(other.GridIndices);
+                overlap = true;
             }
         }
 
-        return total;
+        return overlap;
     }
 
-    private float ClipCrushFootprints(ReadOnlySpan<Vector2> hull, ReadOnlySpan<Vector2> clip, out Vector2 centre)
+    private void QueueImpacts(Dictionary<EntityUid, HashSet<Vector2i>> impacts, float relativeSpeed)
     {
-        centre = default;
-        var winding = 0f;
-        for (var i = 1; i < clip.Length - 1; i++)
-            winding += Vector2Helpers.Cross(clip[i] - clip[0], clip[i + 1] - clip[0]);
-
-        if (winding == 0f)
-            return 0f;
-
-        var sign = MathF.Sign(winding);
-        var input = _crushClipA;
-        var output = _crushClipB;
-        hull.CopyTo(input);
-        var count = hull.Length;
-        for (var i = 0; i < clip.Length && count >= 3; i++)
+        const float slope = 8f;
+        const float peak = 12f;
+        var radius = MathF.Min(4f, 1f + MathF.Abs(relativeSpeed) / 0.6f);
+        var intensity = MathF.Max(peak, _explosion.RadiusToIntensity(radius, slope, peak));
+        foreach (var (uid, tiles) in impacts)
         {
-            var start = clip[i];
-            var edge = clip[(i + 1) % clip.Length] - start;
-            var write = 0;
-            var previous = input[count - 1];
-            var previousDistance = sign * Vector2Helpers.Cross(edge, previous - start);
-            for (var j = 0; j < count; j++)
+            if (!TryComp<MapGridComponent>(uid, out var grid))
+                continue;
+
+            foreach (var tile in tiles)
             {
-                var current = input[j];
-                var distance = sign * Vector2Helpers.Cross(edge, current - start);
-                if ((distance < 0f && previousDistance > 0f) || (distance > 0f && previousDistance < 0f))
-                    output[write++] = Vector2.Lerp(previous, current, previousDistance / (previousDistance - distance));
-
-                if (distance >= 0f)
-                    output[write++] = current;
-
-                previous = current;
-                previousDistance = distance;
+                var coords = _map.GridTileToLocal(uid, grid, tile);
+                _explosion.QueueExplosion(coords, GridImpact, intensity, slope, peak, cause: uid, addLog: false);
             }
-
-            (input, output) = (output, input);
-            count = write;
         }
-
-        var origin = input[0];
-        var doubleArea = 0f;
-        var moment = Vector2.Zero;
-        for (var i = 1; i < count - 1; i++)
-        {
-            var a = input[i] - origin;
-            var b = input[i + 1] - origin;
-            var cross = Vector2Helpers.Cross(a, b);
-            doubleArea += cross;
-            moment += (a + b) * cross;
-        }
-
-        if (MathF.Abs(doubleArea) <= 0.000002f)
-            return 0f;
-
-        centre = origin + moment / (3f * doubleArea);
-        return MathF.Abs(doubleArea) * 0.5f;
     }
 }

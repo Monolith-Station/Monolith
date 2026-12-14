@@ -391,6 +391,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // try to combine explosions on the same tile if they are the same type
         foreach (var queued in _queuedExplosions)
         {
+            if (type.MaxCombineDistance < 0)
+                break;
+
             // ignore different types or those on different maps
             if (queued.Proto.ID != type.ID)
                 continue;

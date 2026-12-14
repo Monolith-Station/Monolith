@@ -22,6 +22,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Utility;
 
 namespace Content.Server._CE.ZLevels.Core;
 
@@ -191,16 +192,20 @@ public sealed partial class CEZLevelsSystem
                     continue;
                 }
 
+                var impacts = new Dictionary<EntityUid, HashSet<Vector2i>>();
                 foreach (var gridUid in setA)
-                    _shuttle.Smimsh(gridUid, crushMap: b.Map, explodeGrids: true, ignoredGrids: setA);
+                    _shuttle.Smimsh(gridUid, crushMap: b.Map, impacts: impacts, ignoredGrids: setA);
 
                 foreach (var gridUid in setB)
                 {
                     if (TerminatingOrDeleted(gridUid) || EntityManager.IsQueuedForDeletion(gridUid))
                         continue;
 
-                    _shuttle.Smimsh(gridUid, crushMap: a.Map, explodeGrids: true, ignoredGrids: setB);
+                    // Both hulls are already in the first pass. Flatten loose entities on the other map too.
+                    _shuttle.Smimsh(gridUid, crushMap: a.Map, ignoredGrids: setB);
                 }
+
+                QueueImpacts(impacts, VerticalSpeed(a.Primary) - VerticalSpeed(b.Primary));
             }
         }
 
@@ -383,7 +388,8 @@ public sealed partial class CEZLevelsSystem
         SetTransitAltitude(grid, altitude);
     }
 
-    private void HandleGridTouchdown(EntityUid map, HashSet<EntityUid> grids, float impact, float crashSpeed)
+    private void HandleGridTouchdown(EntityUid map, HashSet<EntityUid> grids, float impact, float crashSpeed,
+        Dictionary<EntityUid, HashSet<Vector2i>> impacts)
     {
         if (impact <= 0f)
             return;
@@ -425,7 +431,7 @@ public sealed partial class CEZLevelsSystem
                 foreach (var uid in grids)
                 {
                     if (TryComp<MapGridComponent>(uid, out var grid) && TryComp<CEZGridFallerComponent>(uid, out var faller))
-                        absorbed |= CrashGrid((uid, grid, faller));
+                        absorbed |= CrashGrid((uid, grid, faller), impacts);
                 }
             }
         }
@@ -434,7 +440,7 @@ public sealed partial class CEZLevelsSystem
         RaiseNetworkEvent(new RadialShakeEvent { Amplitude = amplitude * (absorbed ? 1.5f : 1f) }, filter);
     }
 
-    private bool CrashGrid(Entity<MapGridComponent, CEZGridFallerComponent> ent)
+    private bool CrashGrid(Entity<MapGridComponent, CEZGridFallerComponent> ent, Dictionary<EntityUid, HashSet<Vector2i>> impacts)
     {
         var tileCount = 0;
         var counter = _map.GetAllTilesEnumerator(ent, ent.Comp1);
@@ -448,18 +454,10 @@ public sealed partial class CEZLevelsSystem
         if (_shipShields.TryAbsorbCrash(ent, totalIntensity))
             return true;
 
+        var hits = impacts.GetOrNew(ent.Owner);
         var tiles = _map.GetAllTilesEnumerator(ent, ent.Comp1);
         while (tiles.MoveNext(out var tileRef))
-        {
-            var coords = _map.GridTileToLocal(ent, ent.Comp1, tileRef.Value.GridIndices);
-            _explosion.QueueExplosion(coords,
-                ExplosionSystem.DefaultExplosionPrototypeId,
-                ent.Comp2.CrashTileIntensity,
-                ent.Comp2.CrashTileSlope,
-                ent.Comp2.CrashTileMaxIntensity,
-                cause: ent,
-                addLog: false);
-        }
+            hits.Add(tileRef.Value.GridIndices);
 
         return false;
     }

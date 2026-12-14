@@ -564,8 +564,10 @@ public sealed partial class CEZLevelsSystem
         var grids = CollectGridsOnMap(old);
         MoveGridSetToMap(grids, next, up ? 1 : -1, depth);
 
+        var impacts = new Dictionary<EntityUid, HashSet<Vector2i>>();
         foreach (var uid in grids)
-            _shuttle.Smimsh(uid, crushMap: up ? lower : upper, explodeGrids: true);
+            _shuttle.Smimsh(uid, crushMap: up ? lower : upper, impacts: impacts);
+        QueueImpacts(impacts, VerticalSpeed(old.Comp.PrimaryGrid));
 
         QueueDel(old);
         QueueAllViewerUpdates();
@@ -598,7 +600,8 @@ public sealed partial class CEZLevelsSystem
         }
 
         TryComp<CEZGridFallerComponent>(grid, out var faller);
-        var impact = goingUp ? 0f : faller?.Velocity ?? 0f;
+        var speed = faller?.Velocity ?? 0f;
+        var impacts = new Dictionary<EntityUid, HashSet<Vector2i>>();
         MoveGridSetToMap(grids, destination, goingUp ? 1 : -1, depth);
         foreach (var uid in grids)
         {
@@ -606,13 +609,13 @@ public sealed partial class CEZLevelsSystem
             if (TryComp<CEZGridFallerComponent>(uid, out var memberFaller))
                 memberFaller.Velocity = 0f;
 
-            // Landing on a grid causes an explosion. Don't do that.
-            _shuttle.Smimsh(uid, explodeGrids: true, ignoredGrids: grids);
+            _shuttle.Smimsh(uid, impacts: impacts, ignoredGrids: grids);
         }
 
-        if (faller != null)
-            HandleGridTouchdown(destination, grids, impact, faller.GridCrashVelocity);
+        if (!goingUp && faller != null)
+            HandleGridTouchdown(destination, grids, speed, faller.GridCrashVelocity, impacts);
 
+        QueueImpacts(impacts, speed);
         QueueDel(transitMap);
         QueueAllViewerUpdates();
         return true;
