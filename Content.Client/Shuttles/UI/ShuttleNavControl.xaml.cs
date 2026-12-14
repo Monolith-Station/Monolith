@@ -511,7 +511,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         base.KeyBindUp(args);
 
         if (args.Function == EngineKeyFunctions.UIClick || args.Function == ContentKeyFunctions.RotateShield)
-        { // Mono - added shield keybind condition
+        {
             if(args.Function == EngineKeyFunctions.UIClick){
                 _isMouseDown = false;
                 OnRadarClick?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
