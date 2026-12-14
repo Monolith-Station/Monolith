@@ -43,8 +43,9 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - MercenaryBalaclava # Mono
-  - ContractorFirearm # Mono
-  - ContractorMag # Mono
+  - MercenaryFirearm # Mono
+  - MercenaryPistol # Mono
+  - MercenaryMag # Mono
   - CivGunCaseSpecial # Mono
 
 # Pilot
@@ -134,9 +135,9 @@
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - SecurityGuardFirearm # Mono
+  - CaelestinusFirearm # Mono
   - SecurityGuardPistol # Mono
-  - SecurityGuardAmmo # Mono
+  - CaelestinusAmmo # Mono
 
 - type: roleLoadout
   id: JobNFJanitor

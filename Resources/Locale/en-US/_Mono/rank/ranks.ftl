@@ -95,4 +95,4 @@ cc-judge = Jdg.
 cc-stc = STC
 cc-overseer = Overseer
 md-doc = Director Of Care
-md-medic = ER.
+md-medic = Med.
