@@ -61,10 +61,12 @@ public sealed partial class ShipSensorsSystem
 
         var maxRange = 0f;
         maxRange = MathF.Max(maxRange, _globalMaxDiagonal * maxActiveSens);
-        maxRange = MathF.Max(maxRange, maxPassiveSens * _globalMaxEmissions);
+        maxRange = MathF.Max(maxRange, maxPassiveSens * MathF.Sqrt(MathF.Max(_globalMaxEmissions, 0f) / 1000f) * 10f);
         maxRange = MathF.Max(maxRange, MathF.Sqrt(MathF.Max(0f, _globalMaxThermal)) * maxIrSens);
         if (visualMul > 0f)
             maxRange = MathF.Max(maxRange, MathF.Min(3000f, MathF.Max(500f, _globalMaxDiagonal * visualMul * 12f)));
+        if (maxIrSens > 0f || maxPassiveSens > 0f || visualMul > 0f)
+            maxRange = MathF.Max(maxRange, 500f);
 
         var newContacts = new Dictionary<NetEntity, SensorContact>();
         var locallySensed = new HashSet<NetEntity>();
@@ -224,7 +226,8 @@ public sealed partial class ShipSensorsSystem
         if (dist < 0.001f)
             return MathF.Max(width, height);
 
-        var local = worldRot.RotateVec(delta / dist);
+        var local = (-worldRot).RotateVec(delta / dist);
+
         var proj = width * MathF.Abs(local.Y) + height * MathF.Abs(local.X);
         var minRcs = MathF.Min(width, height) * ArsMinRcsFraction;
         return MathF.Max(proj, minRcs);
