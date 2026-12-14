@@ -83,3 +83,164 @@
   name: Brothers In Arms - Michael Salvatori and Martin O'Donnell
   path:
     path: /Audio/Lobby/brothers_in_arms.ogg
+
+# Vinyls
+
+- type: jukebox
+  name: Nulb - EMULATOR
+  id: Emulator
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/emulator.ogg
+
+- type: jukebox
+  name: Nulb - Eruption
+  id: Eruption
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/eruption.ogg
+
+- type: jukebox
+  name: Nulb - Everpresence
+  id: Everpresence
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/everpresence.ogg
+
+- type: jukebox
+  name: Nulb - Hakonechloa
+  id: Hakonechloa
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/hakonechloa.ogg
+
+- type: jukebox
+  name: Nulb - Hyperacusis
+  id: Hyperacusis
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/hyperacusis.ogg
+
+- type: jukebox
+  name: Nulb - I'm Down
+  id: ImDown
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/imdown.ogg
+
+- type: jukebox
+  name: Nulb - Recalled
+  id: Recalled
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/recalled.ogg
+
+- type: jukebox
+  name: Nulb - Take Your TIME
+  id: TakeYourTime
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/takeyourtime.ogg
+
+- type: jukebox
+  name: Nulb - Ballsfish
+  id: Ballsfish
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/ballsfish.ogg
+
+- type: jukebox
+  name: Nulb - Chronograph
+  id: Chronograph
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/chronograph.ogg
+
+- type: jukebox
+  name: Nulb - Cruelty Engines
+  id: CrueltyEngines
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/crueltyengines.ogg
+
+- type: jukebox
+  name: Nulb - Due Time
+  id: DueTime
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/duetime.ogg
+
+- type: jukebox
+  name: Nulb - Interloc
+  id: Interloc
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/interloc.ogg
+
+- type: jukebox
+  name: Nulb - RE-Recalled
+  id: ReRecalled
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/rerecalled.ogg
+
+- type: jukebox
+  name: Nulb - SEIGE! # not a typo
+  id: Seige
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/seige.ogg
+
+- type: jukebox
+  name: Nulb - Timeout!
+  id: Timeout
+  path:
+    path: /Audio/_Mono/RadioStation/music/nulb/timeout.ogg
+
+# xDyou/Zethine's boombox stuff
+
+- type: jukebox
+  id: milcomplex
+  name: Punk Rock Opera - Military Industrial Complex
+  path:
+    path: /Audio/_Mono/Jukebox/milcomplex.ogg
+
+- type: jukebox
+  id: periscope
+  name: PERISCOPE - Jason Shaw Audionautix
+  path:
+    path: /Audio/_Mono/Jukebox/periscope.ogg
+
+- type: jukebox
+  id: cutitloose
+  name: Last Annual - Cut It Loose
+  path:
+    path: /Audio/_Mono/Jukebox/cut_it_loose.ogg
+
+- type: jukebox
+  id: green_daze
+  name: Green Daze by Jason Shaw
+  path:
+    path: /Audio/_Mono/Jukebox/green_daze.ogg
+
+- type: jukebox
+  id: soma
+  name: Karl Casey - Soma
+  path:
+    path: /Audio/_Mono/Jukebox/soma.ogg
+
+- type: jukebox
+  id: more_human_than_human
+  name: Karl Casey - More Human Than Human
+  path:
+    path: /Audio/_Mono/Jukebox/more_human_than_human.ogg
+
+- type: jukebox
+  id: last_stop
+  name: Karl Casey - Last Stop
+  path:
+    path: /Audio/_Mono/Jukebox/last_stop.ogg
+
+- type: jukebox
+  id: katana
+  name: Karl Casey - Katana
+  path:
+    path: /Audio/_Mono/Jukebox/katana.ogg
+
+- type: jukebox
+  id: dust
+  name: Karl Casey - Dust
+  path:
+    path: /Audio/_Mono/Jukebox/dust.ogg
+
+- type: jukebox
+  id: dimension_shifter
+  name: Karl Casey - Dimension Shifter
+  path:
+    path: /Audio/_Mono/Jukebox/dimension_shifter.ogg
+

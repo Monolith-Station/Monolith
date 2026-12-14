@@ -2,7 +2,7 @@
   parent: [EncryptionKey, RecyclableItemDeviceTiny]
   id: EncryptionKeyTraffic
   name: shortband encryption key
-  description: An encryption key for the shortband channel. Limited to a 750 meters range.
+  description: An encryption key for the shortband channel. Limited to a 1.5 kilometre range.
   components:
   - type: EncryptionKey
     channels:
@@ -19,9 +19,9 @@
 - type: entity
   parent: [ BaseFactionGearTSFT1, EncryptionKey ]
   id: EncryptionKeyNfsd
-  name: TSFMC encryption key
+  name: TSF encryption key
   categories: [ DoNotMap ]
-  description: An encryption key for the TSFMC channel.
+  description: An encryption key used for general communications within the Trans-Solarian Federation.
   components:
   - type: EncryptionKey
     channels:
@@ -40,9 +40,9 @@
 - type: entity
   parent: EncryptionKey
   id: EncryptionKeyDoc
-  name: medical dispatch encryption key
+  name: director of care encryption key
   categories: [ DoNotMap ]
-  description: An encryption key for coordinating medical dispatch.
+  description: An encryption key for coordinating the medics of Caelestinus.
   components:
   - type: EncryptionKey
     channels:

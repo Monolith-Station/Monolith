@@ -66,6 +66,8 @@
     interfaces:
       enum.VendingMachineUiKey.Key:
         type: VendingMachineBoundUserInterface
+      enum.VendingMachineAddEntryUiKey.Key:
+        type: AddEntryBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: WiresPanel
