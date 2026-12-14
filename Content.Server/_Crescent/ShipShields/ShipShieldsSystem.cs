@@ -131,7 +131,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _projectileQuery = GetEntityQuery<ProjectileComponent>();
         _shipWeaponProjectileQuery = GetEntityQuery<ShipWeaponProjectileComponent>();
 
-        SubscribeLocalEvent<ShipShieldComponent, ProjectileReflectAttemptEvent>(OnReflectAttempt); // dont use StartCollideEvent cause projectiles already use that
+        SubscribeLocalEvent<ShipShieldComponent, ProjectileReflectAttemptEvent>(OnReflectAttempt);
         SubscribeLocalEvent<ShipShieldComponent, PreventCollideEvent>(OnPreventCollide);
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
 
@@ -144,20 +144,20 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     {
 
         if (!_shipWeaponProjectileQuery.HasComponent(args.ProjUid) ||
-        args.Component.ProjectileSpent) // check if projectile isnt valid
+        args.Component.ProjectileSpent)
         {
         args.Cancelled = true;
         return;
         }
 
-        if(component.Source is { } source){ //if block taken from OnPreventCollide
+        if(component.Source is { } source){
             var ev = new ShieldDeflectedEvent(args.ProjUid, args.Component);
             RaiseLocalEvent(source, ref ev);
-            args.Cancelled = true; //dont want the projectile to trigger an explosion on the shield
+            args.Cancelled = true;
             return;
         }
 
-        args.Cancelled = true; // just incase both if checks fail
+        args.Cancelled = true;
         return;
     }
     private void OnPreventCollide(EntityUid uid, ShipShieldComponent component, ref PreventCollideEvent args)
