@@ -18,7 +18,7 @@
   parent: [EncryptionKey, RecyclableItemDeviceTiny] # Frontier: added RecyclableItemDeviceTiny
   id: EncryptionKeyCommon
   name: broadband encryption key
-  description: An encryption key for the broadband channel. Limited to a 6000 meters range.
+  description: An encryption key for the broadband channel. # Mono: no it fucking isn't limited to 6km
   components:
   - type: EncryptionKey
     channels:
@@ -90,9 +90,9 @@
 - type: entity
   parent: EncryptionKey
   id: EncryptionKeyCommand
-  name: TSF command encryption key # mono
+  name: TSF military encryption key # mono
   categories: [ DoNotMap ] # Frontier
-  description: An encryption key used by TSF Command.
+  description: An encryption key used by the Trans-Solarian Federation Marine Corps. # Mono
   components:
   - type: EncryptionKey
     channels:
@@ -268,7 +268,7 @@
   parent: EncryptionKey
   id: EncryptionKeyFreelance
   name: vanguard encryption key # mono
-  description: An encryption key used by imperials. # Mono
+  description: An encryption key used by the theocratic insurgents of the Phaethon Dynasty Vanguard. # Mono
   components:
     - type: EncryptionKey
       channels:

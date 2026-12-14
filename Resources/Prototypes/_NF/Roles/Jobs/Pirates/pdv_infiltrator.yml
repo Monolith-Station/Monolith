@@ -26,10 +26,9 @@
   weight: 20
   displayWeight: 20
   assignedCompany: PDV
-  setPreference: true
+  setPreference: false # disabled
   access:
   - PDV
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -61,7 +60,6 @@
 - type: startingGear
   id: PDVInfiltratorGear
   equipment:
-    ears: ClothingHeadsetAltFreelancer
     #belt: ClothingBeltUtility
     pocket1: UndeterminedPDVInfiltratorKit
     pocket2: WeaponPistolHawk4
@@ -69,3 +67,5 @@
     back:
     - RadioHandheldNF
     - RubberStampPDVSpasaka
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
