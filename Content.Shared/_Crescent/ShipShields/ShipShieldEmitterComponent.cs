@@ -96,9 +96,6 @@ public sealed partial class ShipShieldEmitterComponent : Component
     /// Mono
     /// <summary>
     /// Defines the arc of the shield in degrees starting from the frontal point of the ship, 360f is full coverage
-    /// Setting it between 180 < x < 360 causes unintended behaviour, set only to 360 or less than or equal to 180
-    /// THIS WILL HAVE SLIGHTLY DIFFERENT BEHAVIOR IF THE SHIELD CAN ROTATE - if shield is omnidirectional the shield arc will scale differently depending on the ship size
-    /// </summary>
     [DataField]
     public float ShieldArc = 360f;
 

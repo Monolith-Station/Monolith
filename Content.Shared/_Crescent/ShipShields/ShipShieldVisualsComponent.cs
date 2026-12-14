@@ -14,7 +14,6 @@ public sealed partial class ShipShieldVisualsComponent : Component
     /// Mono
     /// <summary>
     /// Defines the arc of the shield in degrees starting from the frontal point of the ship, 360f is full coverage
-    /// Setting it between 180 < x < 360 causes unintended behaviour, set only to 360 or less than or equal to 180
     /// </summary>
     [DataField, AutoNetworkedField]
     public float ShieldArc = 360f;
