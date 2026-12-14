@@ -213,7 +213,6 @@
   suffix: POI ONLY
   components:
   - type: ShipShieldEmitter
-    damageLimit: 150000
     healPerSecond: 650
     damageExp: 1
     baseDraw: 80000
