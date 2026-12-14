@@ -35,6 +35,8 @@ public sealed partial class ShipSensorsSystem : EntitySystem
     private readonly Dictionary<EntityUid, float> _emissionsCache = new();
     private readonly Dictionary<EntityUid, float> _thermalCache = new();
     private readonly Dictionary<EntityUid, float> _diagonalCache = new();
+    private readonly Dictionary<EntityUid, float> _widthCache = new();
+    private readonly Dictionary<EntityUid, float> _heightCache = new();
 
     private readonly Dictionary<EntityUid, Vector2> _gridWorldPos = new();
     private readonly Dictionary<EntityUid, MapId> _gridMapId = new();
@@ -130,12 +132,14 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         if (gridUid == null)
             return;
 
-        args.Sources ??= new List<EntityUid>();
+        args.Sources ??= [];
 
         if (_hardwareByGrid.TryGetValue(gridUid.Value, out var hardware) && hardware.Count > 0)
         {
             foreach (var (sensUid, _, _) in hardware)
+            {
                 args.Sources.Add(sensUid);
+            }
         }
         else
         {
