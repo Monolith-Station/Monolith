@@ -52,6 +52,7 @@ public partial record struct SensorContact
     public SensorContactFlags Flags;
     public TimeSpan LastSeen;
     public string? Designation;
+    public byte LockStrength;
 }
 
 [Flags, Serializable, NetSerializable]

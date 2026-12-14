@@ -35,5 +35,6 @@
   storage:
     back:
     - EncryptionKeyService # Frontier
+    - EncryptionKeyStationFactionAllCivilian # Mono
 #   - ShipVoucherFrontierService # Mono
 # End Frontier
