@@ -174,12 +174,45 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             {
                 // First in the list is the first valid intersected entity with the correct fixtures closest to point A, sorted in IntersectRayWithPredicate
                 // Null if nothing is hit.
-                if (hits.FirstOrNull() is not { } hit)
+                // This cursed hell is required to check PreventCollideEvent raycast collisions
+                (EntityUid? Uid, float Distance) realHit = (null, float.MaxValue);
+                foreach (var hit in hits)
+                {
+
+                    if (!_physQuery.TryComp(hit.HitEntity, out var otherBody) || !_fixQuery.TryComp(hit.HitEntity, out var otherFix))
+                        continue;
+
+                    Fixture? hitFix = null;
+                    foreach (var kv in otherFix.Fixtures)
+                    {
+                        if (kv.Value.Hard)
+                        {
+                            hitFix = kv.Value;
+                            break;
+                        }
+                    }
+                    if (hitFix == null)
+                        continue;
+                    // this is cursed but necessary
+                    var ourEv = new PreventCollideEvent(uid, hit.HitEntity, physicsComp, otherBody, projFix, hitFix);
+                    RaiseLocalEvent(uid, ref ourEv);
+                    if (ourEv.Cancelled)
+                        continue;
+
+                    var otherEv = new PreventCollideEvent(hit.HitEntity, uid, otherBody, physicsComp, hitFix, projFix);
+                    RaiseLocalEvent(hit.HitEntity, ref otherEv);
+                    if (otherEv.Cancelled)
+                        continue;
+
+                    realHit = (hit.HitEntity, hit.Distance);
+                    break;
+                }
+                if (realHit.Uid == null)
                     return false;
 
                 // teleport us so we hit it
-                var hitXform = Transform(hit.HitEntity);
-                var hitMapCoord = lastMap.Offset(rayDirection * hit.Distance);
+                var hitXform = Transform(realHit.Uid.Value);
+                var hitMapCoord = lastMap.Offset(rayDirection * realHit.Distance);
                 var hitPos = _transformSystem.ToCoordinates(hitMapCoord);
                 // if we somehow hit something not directly parented to space or a grid
                 if (hitXform.Coordinates.EntityId != hitXform.GridUid && hitXform.GridUid != null)
