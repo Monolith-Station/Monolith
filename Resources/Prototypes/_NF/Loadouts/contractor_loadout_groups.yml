@@ -427,38 +427,38 @@
   name: loadout-group-contractor-belt
   minLimit: 0
   loadouts:
-  - ContractorClothingBeltPlant
-  - ContractorClothingBeltPlantFilled
-  - ContractorClothingBeltChef
-  - ContractorClothingBeltChefFilled
-  - ContractorClothingBeltStorageWaistbag
-  - ContractorClothingBeltMedical
-  - ContractorClothingBeltMedicalFilled
-  - ContractorClothingBeltMedicalEMT
-  - ContractorClothingBeltMedicalEMTFilled
-  - ContractorClothingBeltUtility
-  - ContractorClothingBeltUtilityFilled
-  - ContractorClothingBeltSalvageWebbing
-  - ContractorClothingBeltSalvageWebbingFilledNF
-  - ContractorClothingBeltDrakeIndustries
-  - ContractorBoxFolderClipboard
-  - ContractorClothingBeltPilot
-  - ContractorClothingBeltPilotFilled
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge # Mono
-  - ContractorClothingBeltChaplainSash
-  - ContractorClothingBeltChaplainSashFilled
-  - ContractorBooksBag
-  - ContractorChemBag
-  - ContractorOreBag
-  - ContractorPlantBag
-  - ContractorConstructionBag
-  - ContractorClothingBeltMartialBlack
-  - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
-  - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
+  # - ContractorBooksBag
+  # - ContractorChemBag
+  # - ContractorOreBag
+  # - ContractorPlantBag
+  # - ContractorConstructionBag
+  # - ContractorClothingBeltMartialBlack
+  # - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
+  # - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
-  - ContractorClothingBeltChampion
+  - ContractorClothingBeltStorageWaistbag
+  - ContractorClothingBeltPlant
+  # - ContractorClothingBeltPlantFilled # Mono
+  - ContractorClothingBeltChef
+  # - ContractorClothingBeltChefFilled # Mono
+  - ContractorClothingBeltMedical
+  # - ContractorClothingBeltMedicalFilled # Mono
+  - ContractorClothingBeltMedicalEMT
+  # - ContractorClothingBeltMedicalEMTFilled # Mono
+  - ContractorClothingBeltUtility
+  # - ContractorClothingBeltUtilityFilled # Mono
+  - ContractorClothingBeltChaplainSash
+  # - ContractorClothingBeltChaplainSashFilled # Mono
+  - ContractorClothingBeltSalvageWebbing
+  # - ContractorClothingBeltSalvageWebbingFilledNF # Mono
+  - ContractorClothingBeltDrakeIndustries
+  # - ContractorBoxFolderClipboard # Mono
+  - ContractorClothingBeltPilot
+  # - ContractorClothingBeltPilotFilled # Mono
+  # - ContractorClothingBeltChampion # Mono
 
 - type: loadoutGroup
   id: ContractorShoes
