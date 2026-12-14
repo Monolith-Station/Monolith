@@ -446,6 +446,7 @@
   - ContractorClothingBeltPilotFilled
   - ContractorClothingBeltBandolier
   - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge # Mono
   - ContractorClothingBeltChaplainSash
   - ContractorClothingBeltChaplainSashFilled
   - ContractorBooksBag
@@ -821,6 +822,7 @@
   name: loadout-group-contractor-fun
   minLimit: 0
   loadouts:
+  - ContractorBoombox # Mono
   - ContractorBriefcaseBrownFilled
   - ContractorToolboxEmergency
   - ContractorToolboxMechanical
@@ -954,6 +956,7 @@
   minLimit: 0
   maxLimit: 5
   loadouts:
+  - ContractorEncryptionKeyAllCivilian #Mono
   - ContractorEncryptionKeyTraffic
   - ContractorEncryptionKeyMedical
   - ContractorEncryptionKeyCargo
