@@ -111,11 +111,12 @@ public sealed partial class ShipSensorsSystem
 
             var seenByArsFirm = false;
             var seenByArsWeak = false;
+            var activeRange = 0f;
             if (activeSens > 0f)
             {
                 var rcs = GetAspectRcs(delta, dist, width, height, otherRot);
                 var occl = GetOcclusionRangeMul(ourPos, otherPos, dist, diagonal, gridUid, otherUid, mapGrids);
-                var activeRange = rcs * activeSens * occl;
+                activeRange = rcs * activeSens * occl;
                 if (activeRange > 0f && dist <= activeRange)
                 {
                     if (dist <= activeRange * ArsFirmPortion)
@@ -171,7 +172,11 @@ public sealed partial class ShipSensorsSystem
                 Level = level,
                 Flags = flags,
                 LastSeen = now,
-                Designation = MetaData(otherUid).EntityName
+                Designation = MetaData(otherUid).EntityName,
+                LockStrength = (byte)Math.Clamp(
+                    (int)MathF.Round((1f - dist / MathF.Max(activeRange, 0.001f)) * 100f),
+                    0,
+                    100),
             };
             locallySensed.Add(netOther);
         }
@@ -205,6 +210,7 @@ public sealed partial class ShipSensorsSystem
                 Flags = SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy,
                 LastSeen = now,
                 Designation = "UNK",
+                LockStrength = 100, // I dont care
             };
             locallySensed.Add(netDecoy);
         }

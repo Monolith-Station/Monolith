@@ -85,6 +85,52 @@ public sealed partial class DetectionSystem : EntitySystem
 
         return Loc.GetString("shuttle-console-signature-unknown", ("mass", massLevelKey));
     }
+
+    public string GetSignatureLabel(EntityUid target, EntityUid observer)
+    {
+        if (!TryGetObserverContact(observer, target, out var contact))
+        {
+            var level = IsGridDetected((target, null), observer);
+            return level == DetectionLevel.PartialDetected
+                ? Loc.GetString("shuttle-console-signature-infrared")
+                : HandleUnknownMassLabel((target, null));
+        }
+
+        var flags = contact.Flags;
+
+        if ((flags & SensorContactFlags.ActiveRadar) != 0 ||
+            (flags & SensorContactFlags.Decoy) != 0)
+        {
+            TryComp(target, out MapGridComponent? grid);
+            var massLabel = HandleUnknownMassLabel((target, grid));
+            return Loc.GetString("shuttle-console-signature-radar-lock",
+                ("label", massLabel),
+                ("strength", (int)contact.LockStrength));
+        }
+
+        if ((flags & SensorContactFlags.Visual) != 0)
+            return HandleUnknownMassLabel((target, null));
+
+        if ((flags & SensorContactFlags.PassiveRadar) != 0)
+            return Loc.GetString("shuttle-console-signature-em");
+
+        return (flags & SensorContactFlags.Infrared) != 0 ? Loc.GetString("shuttle-console-signature-infrared") : HandleUnknownMassLabel((target, null));
+    }
+
+    private bool TryGetObserverContact(EntityUid observer, EntityUid target, out SensorContact contact)
+    {
+        contact = default;
+
+        var xform = Transform(observer);
+        var sensorUid = xform.GridUid ?? observer;
+
+        if (!TryComp<GridSensorsComponent>(sensorUid, out var sensors))
+            return false;
+
+        var netTarget = GetNetEntity(target);
+        return sensors.Contacts.TryGetValue(netTarget, out contact)
+               && contact.Level != DetectionLevel.Undetected;
+    }
 }
 
 public enum DetectionLevel
