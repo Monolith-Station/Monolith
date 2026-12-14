@@ -1,0 +1,17 @@
+- type: entity
+  parent: BaseFlatpack
+  id: CEHellpodHatchFlatpack
+  name: hellpod boarding hatch flatpack
+  description: A flatpack for building a hellpod boarding hatch.
+  components:
+  - type: Flatpack
+    entity: CEHellpodHatch
+
+- type: entity
+  parent: BaseFlatpack
+  id: CEHellpodConsoleFlatpack
+  name: hellpod targeting console flatpack
+  description: A flatpack for building a hellpod targeting console.
+  components:
+  - type: Flatpack
+    entity: CEHellpodConsole

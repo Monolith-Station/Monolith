@@ -16,6 +16,7 @@ public abstract partial class SharedStarSystemMapSystem : EntitySystem
             return null;
 
         var star = new Star(starProto, _protoMan);
+        var projections = ReadShaderProjections();
 
         var planets = new List<Planet>();
         foreach (var entry in proto.Planets)
@@ -23,8 +24,24 @@ public abstract partial class SharedStarSystemMapSystem : EntitySystem
             if (!_protoMan.TryIndex(entry.Planet, out var planetProto))
                 continue;
 
-            var position = new Vector2(MathF.Cos(entry.Angle), MathF.Sin(entry.Angle)) * entry.Distance;
-            planets.Add(new Planet(planetProto, _protoMan, position));
+            var position = new Vector2(entry.Distance, 0f);
+            var parentIndex = planets.Count;
+            planets.Add(new Planet(planetProto, _protoMan, entry.Planet, position,
+                projections.GetValueOrDefault(planetProto.Shader, (0.05f, 5f))));
+
+            foreach (var moon in entry.Moons)
+            {
+                if (!_protoMan.TryIndex(moon.Moon, out var moonProto))
+                    continue;
+
+                planets.Add(new Planet(
+                    moonProto,
+                    _protoMan,
+                    moon.Moon,
+                    new Vector2(moon.Distance, 0f),
+                    projections.GetValueOrDefault(moonProto.Shader, (0.05f, 5f)),
+                    parentIndex));
+            }
         }
 
         AsteroidBelt? belt = null;
@@ -33,4 +50,6 @@ public abstract partial class SharedStarSystemMapSystem : EntitySystem
 
         return new PlanetarySystem(star, planets, belt);
     }
+
+    protected abstract Dictionary<string, (float Parallax, float RadiusScale)> ReadShaderProjections();
 }

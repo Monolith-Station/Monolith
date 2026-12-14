@@ -72,16 +72,4 @@ public sealed partial class CEZGridFallerComponent : Component
 
     [DataField]
     public float CrashTileMaxIntensity = 4f;
-
-    /// <summary>
-    /// The central crash blast scales with hull size.
-    /// </summary>
-    [DataField]
-    public float CrashIntensityPerTile = 5f;
-
-    [DataField]
-    public float CrashCenterSlope = 5f;
-
-    [DataField]
-    public float CrashCenterMaxIntensity = 100f;
 }

@@ -328,6 +328,15 @@ namespace Content.Server.Decals
             return true;
         }
 
+        public bool TryGetDecal(EntityUid grid, uint id, out Decal decal)
+        {
+            decal = default!;
+            return TryComp<DecalGridComponent>(grid, out var component) &&
+                   component.DecalIndex.TryGetValue(id, out var chunk) &&
+                   component.ChunkCollection.ChunkCollection.TryGetValue(chunk, out var data) &&
+                   data.Decals.TryGetValue(id, out decal!);
+        }
+
         public override bool RemoveDecal(EntityUid gridId, uint decalId, DecalGridComponent? component = null)
             => RemoveDecalInternal(gridId, decalId, out _, component);
 

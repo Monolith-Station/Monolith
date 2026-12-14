@@ -46,6 +46,7 @@ public sealed partial class HTNSystem : EntitySystem
         _mapQuery = GetEntityQuery<WorldControllerComponent>(); // Frontier
         _loadedQuery = GetEntityQuery<LoadedChunkComponent>(); // Frontier
         SubscribeLocalEvent<HTNComponent, MobStateChangedEvent>(_npc.OnMobStateChange);
+        SubscribeLocalEvent<HTNComponent, ComponentStartup>(OnHTNStartup);
         SubscribeLocalEvent<HTNComponent, MapInitEvent>(_npc.OnNPCMapInit);
         SubscribeLocalEvent<HTNComponent, PlayerAttachedEvent>(_npc.OnPlayerNPCAttach);
         SubscribeLocalEvent<HTNComponent, PlayerDetachedEvent>(_npc.OnPlayerNPCDetach);
@@ -53,6 +54,11 @@ public sealed partial class HTNSystem : EntitySystem
         SubscribeNetworkEvent<RequestHTNMessage>(OnHTNMessage);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypeLoad);
         OnLoad();
+    }
+
+    private void OnHTNStartup(Entity<HTNComponent> ent, ref ComponentStartup args)
+    {
+        ent.Comp.Blackboard.SetValue(NPCBlackboard.Owner, ent.Owner);
     }
 
     private void OnHTNMessage(RequestHTNMessage msg, EntitySessionEventArgs args)
