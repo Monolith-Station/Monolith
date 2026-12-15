@@ -1,12 +1,12 @@
 - type: pointOfInterest
   id: Yangjiao
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'TSFMC "Yangjiao" Penitentiary'
+  name: 'TSFMC Yangjiao Reformitory'
   minimumDistance: 9000
   maximumDistance: 12500
   spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
   spawnGroup: Required
-  gridPath: /Maps/_Mono/POI/tsf_penitentiary.yml
+  gridPath: /Maps/_Mono/POI/tsf_reformitory.yml
   addComponents:
   - type: IFF
     color: "#047abd"
@@ -21,14 +21,14 @@
 
 - type: gameMap
   id: Yangjiao
-  mapName: 'TSFMC "Yangjiao" Penitentiary'
-  mapPath: /Maps/_Mono/POI/tsf_penitentiary.yml
+  mapName: 'TSFMC Yangjiao Reformitory'
+  mapPath: /Maps/_Mono/POI/tsf_reformitory.yml
   minPlayers: 0
   stations:
     Yangjiao:
       stationProto: RecordsFrontierOutpost
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'TSFMC "Yangjiao" Penitentiary'
+          mapNameTemplate: 'TSFMC Yangjiao Reformitory'
         - type: StationDeadDrop
           maxDeadDrops: 2
