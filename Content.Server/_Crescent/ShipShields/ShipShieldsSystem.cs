@@ -385,7 +385,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         }
         _fixtureSystem.TryCreateFixture(uid, chain, name,
             hard: false,
-            collisionLayer: (int)CollisionGroup.BulletImpassable, // Mono - Only blocks bullets
+            collisionLayer: (int)CollisionGroup.None, // Mono - polygons can handle collision anyway
             body: physics);
 
         return chain;
