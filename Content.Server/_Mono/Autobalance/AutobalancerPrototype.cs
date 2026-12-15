@@ -46,6 +46,12 @@ public sealed partial class AutobalancerDepartmentComparison
     public List<ProtoId<JobPrototype>> ExemptJobs = new();
 
     /// <summary>
+    /// Defines jobs with special weight when considering total population; if not defined here, it is assumed to be worth 1.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<JobPrototype>, int> JobWeights = new();
+
+    /// <summary>
     /// Message to display to the user if they fail this comparison.
     /// </summary>
     [DataField]

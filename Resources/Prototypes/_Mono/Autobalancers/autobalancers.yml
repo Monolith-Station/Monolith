@@ -8,7 +8,11 @@
     - department: Antag # PDV
       exemptJobs:
       - Sheriff # TSFMC Colonel
+      jobWeights:
+        TsfMarsoc: 2
     Antag: # PDV
     - department: Security # TSFMC
       exemptJobs:
       - PirateCaptain # PDV Grand Vizier
+      jobWeights:
+        PDVTarkhan: 2

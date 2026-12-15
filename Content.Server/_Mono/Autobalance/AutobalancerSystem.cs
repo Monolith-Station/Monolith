@@ -24,7 +24,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
     [Dependency] private IServerPreferencesManager _prefsManager = default!;
     [Dependency] private SharedJobSystem _job = default!;
 
-    private Dictionary<ProtoId<DepartmentPrototype>, int> CountAliveByFaction()
+    private Dictionary<ProtoId<DepartmentPrototype>, int> CountAliveByFaction(AutobalancerDepartmentComparison comparison)
     {
         var result = new Dictionary<ProtoId<DepartmentPrototype>, int>();
         var query = EntityQueryEnumerator<MindComponent>();
@@ -40,13 +40,22 @@ public sealed partial class AutobalancerSystem : EntitySystem
             if (!_job.TryGetDepartment(jobProtoId!.Value, out var department))
                 continue;
 
-            if (!result.Keys.Contains(department.ID))
+            if (!result.ContainsKey(department.ID))
                 result[department.ID] = 0;
 
-            result[department.ID]++;
+            result[department.ID] += GetJobWeight(jobProtoId.Value, comparison);
         }
 
         return result;
+    }
+
+    private int GetJobWeight(ProtoId<JobPrototype> jobId, AutobalancerDepartmentComparison comparison)
+    {
+        int jobWeight;
+        if (!comparison.JobWeights.TryGetValue(jobId, out jobWeight))
+            jobWeight = 1;
+
+        return jobWeight;
     }
 
     public ProtoId<JobPrototype>? GetPreferredJob(ICommonSession session)
@@ -95,7 +104,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
                 if (comparison.ExemptJobs.Contains(job))
                     continue;
 
-                var population = isRoundStarted ? CountAliveByFaction() : CountReadyByFaction();
+                var population = isRoundStarted ? CountAliveByFaction(comparison) : CountReadyByFaction(comparison);
                 var ourPop = 0;
                 population.TryGetValue(comparisonList.Key, out ourPop);
                 var comparedPop = 0;
@@ -112,7 +121,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
         return true;
     }
 
-    private Dictionary<ProtoId<DepartmentPrototype>, int> CountReadyByFaction()
+    private Dictionary<ProtoId<DepartmentPrototype>, int> CountReadyByFaction(AutobalancerDepartmentComparison comparison)
     {
         var result = new Dictionary<ProtoId<DepartmentPrototype>, int>();
 
@@ -124,22 +133,22 @@ public sealed partial class AutobalancerSystem : EntitySystem
             if (!_playerManager.TryGetSessionById(userId, out var session))
                 continue;
 
-            var departmentId = GetPreferredDepartment(session);
-            if (departmentId == null)
+            var jobId = GetPreferredJob(session);
+            var departmentId = GetPreferredDepartment(jobId);
+            if (jobId == null || departmentId == null)
                 continue;
 
-            if (!result.Keys.Contains(departmentId))
+            if (!result.ContainsKey(departmentId))
                 result[departmentId] = 0;
 
-            result[departmentId]++;
+            result[departmentId] += GetJobWeight(jobId.Value, comparison);
         }
 
         return result;
     }
 
-    private string? GetPreferredDepartment(ICommonSession session)
+    private string? GetPreferredDepartment(ProtoId<JobPrototype>? preferredJob)
     {
-        var preferredJob = GetPreferredJob(session);
         if (preferredJob != null && _job.TryGetDepartment(preferredJob, out var department))
             return department.ID;
 
