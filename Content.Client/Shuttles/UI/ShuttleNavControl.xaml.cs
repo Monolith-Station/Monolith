@@ -880,10 +880,10 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 // Color.FromHex("#FFC000FF")
                 // Hostile default: Color.Firebrick
                 // Mono
-                var labelName = noLabel ? null : hideLabel ?
-                    detectionLevel == DetectionLevel.PartialDetected ?
-                        Loc.GetString($"shuttle-console-signature-infrared")
-                        : _detection.HandleUnknownMassLabel(grid.Owner)
+                var labelName = noLabel
+                    ? null
+                    : hideLabel
+                    ? _detection.GetSignatureLabel(grid.Owner, _consoleEntity ?? grid.Owner)
                     : _shuttles.GetIFFLabel(grid, self: false, component: iff);
 
                 var shouldDrawOutline = labelName != null; // Mono - replaced shouldDrawIFF
