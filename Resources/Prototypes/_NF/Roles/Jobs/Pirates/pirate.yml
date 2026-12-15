@@ -58,6 +58,5 @@
     back:
     - RadioHandheldNF
     - EncryptionKeyFreelance
-    - EncryptionKeyVanguardCommand
     - EncryptionKeyStationFactionAllCivilian
     - ContractorIDCard
