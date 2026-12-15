@@ -97,12 +97,11 @@ public sealed partial class AutobalancerSystem : EntitySystem
 
                 var population = isRoundStarted ? CountAliveByFaction() : CountReadyByFaction();
                 var ourPop = 0;
-                if (!population.TryGetValue(comparisonList.Key, out ourPop) && comparison.Leeway > 0) // the attempted-to-join faction has 0 pop. come on. let 1 guy join (unless leeway is 0).
-                    continue;
+                population.TryGetValue(comparisonList.Key, out ourPop);
                 var comparedPop = 0;
                 population.TryGetValue(comparisonList.Key, out comparedPop);
 
-                if (ourPop >= comparedPop / comparison.PlayerRatio + comparison.Leeway)
+                if (ourPop >= Math.Floor(comparedPop / comparison.PlayerRatio) + comparison.Leeway)
                 {
                     failureMessage = comparison.ComparisonFailureMessage;
                     return false;
@@ -116,14 +115,11 @@ public sealed partial class AutobalancerSystem : EntitySystem
     private Dictionary<ProtoId<DepartmentPrototype>, int> CountReadyByFaction()
     {
         var result = new Dictionary<ProtoId<DepartmentPrototype>, int>();
-        var total = 0;
 
         foreach (var (userId, status) in _ticker.PlayerGameStatuses)
         {
             if (status != PlayerGameStatus.ReadyToPlay)
                 continue;
-
-            total++;
 
             if (!_playerManager.TryGetSessionById(userId, out var session))
                 continue;
