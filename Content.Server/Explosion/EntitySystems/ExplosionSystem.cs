@@ -153,6 +153,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
     private void OnReset(RoundRestartCleanupEvent ev)
     {
+        _impacts.Clear();
         _explosionQueue.Clear();
         _queuedExplosions.Clear();
         if (_activeExplosion != null)
@@ -428,7 +429,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
     ///     information about the affected tiles for the explosion system to process. It will also trigger the
     ///     camera shake and sound effect.
     /// </summary>
-    private Explosion? SpawnExplosion(QueuedExplosion queued)
+    private Explosion? SpawnExplosion(QueuedExplosion queued, ImpactBatch? batch = null)
     {
         var entPos = queued.Epicenter;
         // Mono
@@ -439,19 +440,21 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         if (!_map.MapExists(pos.MapId))
             return null;
 
-        var results = GetExplosionTiles(pos, queued.Proto.ID, queued.TotalIntensity, queued.Slope, queued.MaxTileIntensity);
-
-        if (results == null)
-            return null;
-
-        var (area, iterationIntensity, spaceData, gridData, spaceMatrix) = results.Value;
-
         // Frontier - Block explosions on safe zone // Mono - make this actually work
         if (TryComp<ProtectedGridComponent>(entPos.EntityId, out var prot) && prot.PreventExplosions)
             return null;
         // Frontier - Block explosions on safe zone
 
-        var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
+        var results = GetExplosionTiles(pos, queued.Proto.ID, queued.TotalIntensity, queued.Slope, queued.MaxTileIntensity);
+        if (results == null)
+            return null;
+
+        var (area, iterationIntensity, spaceData, gridData, spaceMatrix) = results.Value;
+        var visualEnt = EntityUid.Invalid;
+        if (batch == null)
+            visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
+        else
+            AddImpactVisual(batch, pos, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
 
         // camera shake
         CameraShake(iterationIntensity.Count * 4f, pos, queued.TotalIntensity);

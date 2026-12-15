@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._ES.TileFires;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.Components;
 using Content.Shared.CCVar;
@@ -65,6 +66,7 @@ public sealed partial class ExplosionSystem
     private readonly List<(EntityUid, DamageSpecifier)> _toDamage = new();
 
     private List<EntityUid> _anchored = new();
+    private readonly List<(EntityUid, TransformComponent)> _tileEntities = new();
 
     private void OnMapRemoved(MapRemovedEvent ev)
     {
@@ -83,13 +85,20 @@ public sealed partial class ExplosionSystem
     /// </summary>
     public override void Update(float frameTime)
     {
-        if (_activeExplosion == null && _explosionQueue.Count == 0)
-            // nothing to do
+        if (_activeExplosion == null && _explosionQueue.Count == 0 && _impacts.Count == 0)
             return;
 
         Stopwatch.Restart();
-        var x = Stopwatch.Elapsed.TotalMilliseconds;
+        var ordinary = _activeExplosion != null || _explosionQueue.Count > 0;
+        if (_impacts.Count > 0)
+            ProcessImpacts(ordinary ? MaxProcessingTime / 2 : MaxProcessingTime);
 
+        if (ordinary)
+            ProcessExplosions();
+    }
+
+    private void ProcessExplosions()
+    {
         var tilesRemaining = TilesPerTick;
         while (tilesRemaining > 0 && MaxProcessingTime > Stopwatch.Elapsed.TotalMilliseconds)
         {
@@ -132,15 +141,13 @@ public sealed partial class ExplosionSystem
             try
             {
 #endif
-            var processed = _activeExplosion.Process(tilesRemaining);
+            var processed = _activeExplosion.Process(tilesRemaining, MaxProcessingTime);
             tilesRemaining -= processed;
 
             // has the explosion finished processing?
             if (_activeExplosion.FinishedProcessing)
             {
-                var comp = EnsureComp<TimedDespawnComponent>(_activeExplosion.VisualEnt);
-                comp.Lifetime = _cfg.GetCVar(CCVars.ExplosionPersistence);
-                _appearance.SetData(_activeExplosion.VisualEnt, ExplosionAppearanceData.Progress, int.MaxValue);
+                FinishVisual(_activeExplosion.VisualEnt);
                 _activeExplosion = null;
             }
 #if EXCEPTION_TOLERANCE
@@ -158,7 +165,7 @@ public sealed partial class ExplosionSystem
 #endif
         }
 
-        Log.Info($"Processed {TilesPerTick - tilesRemaining} tiles in {Stopwatch.Elapsed.TotalMilliseconds}ms");
+        Log.Debug($"Processed {TilesPerTick - tilesRemaining} tiles in {Stopwatch.Elapsed.TotalMilliseconds}ms");
 
         // we have finished processing our tiles. Is there still an ongoing explosion?
         if (_activeExplosion != null)
@@ -167,12 +174,15 @@ public sealed partial class ExplosionSystem
             return;
         }
 
-        if (_explosionQueue.Count > 0)
-            return;
-
         //wakey wakey
         _nodeGroupSystem.PauseUpdating = false;
         _pathfindingSystem.PauseUpdating = false;
+    }
+
+    private void FinishVisual(EntityUid uid)
+    {
+        EnsureComp<TimedDespawnComponent>(uid).Lifetime = _cfg.GetCVar(CCVars.ExplosionPersistence);
+        _appearance.SetData(uid, ExplosionAppearanceData.Progress, int.MaxValue);
     }
 
     /// <summary>
@@ -209,14 +219,16 @@ public sealed partial class ExplosionSystem
         float? fireStacks,
         float? temperature,
         float currentIntensity,
-        EntityUid? cause)
+        EntityUid? cause,
+        bool impact)
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
 
         // get the entities on a tile. Note that we cannot process them directly, or we get
         // enumerator-changed-while-enumerating errors.
-        List<(EntityUid, TransformComponent)> list = new();
+        var list = _tileEntities;
+        list.Clear();
         var state = (list, processed, EntityManager.TransformQuery);
 
         // get entities:
@@ -233,6 +245,7 @@ public sealed partial class ExplosionSystem
 
         // process anchored entities
         var tileBlocked = false;
+        var alreadyBurning = false;
         _anchored.Clear();
         _map.GetAnchoredEntities(grid, tile, _anchored);
         foreach (var entity in _anchored)
@@ -258,10 +271,12 @@ public sealed partial class ExplosionSystem
             foreach (var entity in _anchored)
             {
                 tileBlocked |= IsBlockingTurf(entity);
+                if (impact && HasComp<ESTileFireComponent>(entity) && !EntityManager.IsQueuedForDeletion(entity))
+                    alreadyBurning = true;
             }
         }
 // ES START
-        if (!tileBlocked)
+        if (!tileBlocked && !alreadyBurning)
         {
             var explosionType = _prototypeManager.Index<ExplosionPrototype>(id);
             if (_robustRandom.Prob(explosionType.FireChance))
@@ -332,7 +347,8 @@ public sealed partial class ExplosionSystem
     {
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
-        var list = new List<(EntityUid, TransformComponent)>();
+        var list = _tileEntities;
+        list.Clear();
         var state = (list, processed, invSpaceMatrix, lookup.Owner, EntityManager.TransformQuery, gridBox, _transformSystem);
 
         // get entities:
@@ -776,25 +792,6 @@ sealed class Explosion
     {
         while (CurrentIteration < _tileSetIntensity.Count)
         {
-            _currentIntensity = _tileSetIntensity[CurrentIteration];
-
-#if DEBUG
-            if (_expectedDamage != null)
-            {
-                // Check that explosion processing hasn't somehow accidentally mutated the damage set.
-                DebugTools.Assert(_expectedDamage.Equals(_currentDamage));
-                _expectedDamage = ExplosionType.DamagePerIntensity * _currentIntensity;
-            }
-#endif
-            var modifier = _currentIntensity
-                           * _damageable.UniversalExplosionDamageModifier
-                           * _damageable.UniversalAllDamageModifier;
-            _currentDamage = ExplosionType.DamagePerIntensity * modifier;
-
-            // only throw if either the explosion is small, or if this is the outer ring of a large explosion.
-            var doThrow = (Area < _system.ThrowLimit || CurrentIteration > _tileSetIntensity.Count - 6) && ExplosionType.ThrowEntitiesOnExplosion; // mono
-            _currentThrowForce = doThrow ? 10 * MathF.Sqrt(_currentIntensity) : 0;
-
             // for each grid/space tile set
             while (_currentDataIndex < _explosionData.Count)
             {
@@ -815,6 +812,24 @@ sealed class Explosion
                 if (_currentLookup.Comp.Deleted || _currentGrid != null && !_entMan.EntityExists(_currentGrid.Value))
                     continue;
 
+                _currentIntensity = _tileSetIntensity[CurrentIteration];
+
+#if DEBUG
+                if (_expectedDamage != null)
+                {
+                    // Check that explosion processing hasn't somehow accidentally mutated the damage set.
+                    DebugTools.Assert(_expectedDamage.Equals(_currentDamage));
+                    _expectedDamage = ExplosionType.DamagePerIntensity * _currentIntensity;
+                }
+#endif
+                var modifier = _currentIntensity
+                               * _damageable.UniversalExplosionDamageModifier
+                               * _damageable.UniversalAllDamageModifier;
+                _currentDamage = ExplosionType.DamagePerIntensity * modifier;
+
+                // only throw if either the explosion is small, or if this is the outer ring of a large explosion.
+                var doThrow = (Area < _system.ThrowLimit || CurrentIteration > _tileSetIntensity.Count - 6) && ExplosionType.ThrowEntitiesOnExplosion; // mono
+                _currentThrowForce = doThrow ? 10 * MathF.Sqrt(_currentIntensity) : 0;
                 return true;
             }
 
@@ -851,17 +866,17 @@ sealed class Explosion
     /// <summary>
     ///     Attempt to process (i.e., damage entities) some number of grid tiles.
     /// </summary>
-    public int Process(int processingTarget)
+    public int Process(int processingTarget, double deadline, ExplosionSystem.ImpactBatch? batch = null)
     {
         // In case the explosion terminated early last tick due to exceeding the allocated processing time, use this
         // time to update the tiles.
-        SetTiles();
+        SetTiles(batch);
 
-        int processed;
-        for (processed = 0; processed < processingTarget; processed++)
+        var processed = 0;
+        while (processed < processingTarget)
         {
             if (processed % ExplosionSystem.TileCheckIteration == 0 &&
-                _system.Stopwatch.Elapsed.TotalMilliseconds > _system.MaxProcessingTime)
+                _system.Stopwatch.Elapsed.TotalMilliseconds >= deadline)
             {
                 break;
             }
@@ -890,7 +905,8 @@ sealed class Explosion
                     ExplosionType.FireStacks,
                     ExplosionType.Temperature,
                     _currentIntensity,
-                    Cause);
+                    Cause,
+                    batch != null);
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -912,16 +928,17 @@ sealed class Explosion
                     Cause);
             }
 
+            processed++;
             if (!MoveNext())
                 break;
         }
 
         // Update damaged/broken tiles on the grid.
-        SetTiles();
+        SetTiles(batch);
         return processed;
     }
 
-    private void SetTiles()
+    private void SetTiles(ExplosionSystem.ImpactBatch? batch)
     {
         // Updating the grid can result in chunk collision regeneration & slow processing by the shuttle system.
         // Therefore, tile breaking may be configure to only happen at the end of an explosion, rather than during every
@@ -933,7 +950,10 @@ sealed class Explosion
         {
             if (list.Count > 0 && _entMan.EntityExists(grid.Owner))
             {
-                _mapSystem.SetTiles(grid.Owner, grid, list);
+                if (batch == null)
+                    _mapSystem.SetTiles(grid.Owner, grid, list);
+                else
+                    batch.AddTiles(grid, list);
             }
         }
         _tileUpdateDict.Clear();
@@ -947,7 +967,7 @@ public sealed class QueuedExplosion
 {
     // Mono - MapCoordinates -> EntityCoordinates
     public EntityCoordinates Epicenter;
-    public ExplosionPrototype Proto = new();
+    public required ExplosionPrototype Proto;
     public float TotalIntensity, Slope, MaxTileIntensity, TileBreakScale;
     public int MaxTileBreak;
     public bool CanCreateVacuum;

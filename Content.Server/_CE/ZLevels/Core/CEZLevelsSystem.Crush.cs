@@ -14,6 +14,9 @@ public sealed partial class CEZLevelsSystem
     private float VerticalSpeed(EntityUid? grid) =>
         TryComp<CEZGridFallerComponent>(grid, out var faller) ? faller.Velocity : 0f;
 
+    /// <summary>
+    /// Did you make absolutely sure there wasn't anything under you when you landed?
+    /// </summary>
     internal bool CollectCrushTiles(Entity<MapGridComponent> first, Entity<MapGridComponent> second,
         Dictionary<EntityUid, HashSet<Vector2i>> impacts)
     {
@@ -41,6 +44,9 @@ public sealed partial class CEZLevelsSystem
         return overlap;
     }
 
+    /// <summary>
+    /// No, Zed, I did not.
+    /// </summary>
     private void QueueImpacts(Dictionary<EntityUid, HashSet<Vector2i>> impacts, float relativeSpeed)
     {
         const float slope = 8f;
@@ -52,11 +58,7 @@ public sealed partial class CEZLevelsSystem
             if (!TryComp<MapGridComponent>(uid, out var grid))
                 continue;
 
-            foreach (var tile in tiles)
-            {
-                var coords = _map.GridTileToLocal(uid, grid, tile);
-                _explosion.QueueExplosion(coords, GridImpact, intensity, slope, peak, cause: uid, addLog: false);
-            }
+            _explosion.QueueGridImpacts((uid, grid), tiles, GridImpact, intensity, slope, peak);
         }
     }
 }

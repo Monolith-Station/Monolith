@@ -53,7 +53,7 @@ public sealed partial class ExplosionSystem
     ///     Take our map of grid edges, where each is defined in their own grid's reference frame, and map those
     ///     edges all onto one grids reference frame.
     /// </summary>
-    public (Dictionary<Vector2i, BlockedSpaceTile>, ushort) TransformGridEdges(
+    public (Dictionary<Vector2i, BlockedSpaceTile>, ushort, Dictionary<Vector2i, NeighborFlag>?) TransformGridEdges(
         MapCoordinates epicentre,
         EntityUid? referenceGrid,
         List<EntityUid> localGrids,
@@ -159,30 +159,9 @@ public sealed partial class ExplosionSystem
             }
         }
 
-        if (referenceGrid == null)
-            return (transformedEdges, tileSize);
-
-        // finally, we also include the blocking tiles from the reference grid.
-
-        if (_gridEdges.TryGetValue(referenceGrid.Value, out var localEdges))
-        {
-            foreach (var (tile, dir) in localEdges)
-            {
-                // grids cannot overlap, so tile should never be an existing entry.
-                // if this ever changes, this needs to do a try-get.
-                var data = new BlockedSpaceTile();
-                transformedEdges[tile] = data;
-
-                data.UnblockedDirections = AtmosDirection.Invalid; // all directions are blocked automatically.
-
-                if ((dir & NeighborFlag.Cardinal) == 0)
-                    data.BlockingGridEdges.Add(new(default, null, (tile + Vector2Helpers.Half) * tileSize, 0, tileSize));
-                else
-                    data.BlockingGridEdges.Add(new(tile, referenceGrid.Value, (tile + Vector2Helpers.Half) * tileSize, 0, tileSize));
-            }
-        }
-
-        return (transformedEdges, tileSize);
+        // Reference edges already use the flood's coordinates. Look them up as the wave reaches them.
+        var localEdges = referenceGrid is { } uid ? _gridEdges.GetValueOrDefault(uid) : null;
+        return (transformedEdges, tileSize, localEdges);
     }
 
     /// <summary>
@@ -307,12 +286,15 @@ public sealed partial class ExplosionSystem
         spaceDirections = NeighborFlag.Invalid;
         for (var i = 0; i < NeighbourVectors.Length; i++)
         {
-            if (!_map.TryGetTileRef(grid, grid.Comp, index + NeighbourVectors[i], out var neighborTile) || neighborTile.Tile.IsEmpty)
+            if (IsSpaceTile(grid, index + NeighbourVectors[i]))
                 spaceDirections |= (NeighborFlag) (1 << i);
         }
 
         return spaceDirections != NeighborFlag.Invalid;
     }
+
+    internal bool IsSpaceTile(Entity<MapGridComponent> grid, Vector2i tile) =>
+        !_map.TryGetTileRef(grid, grid.Comp, tile, out var neighbor) || neighbor.Tile.IsEmpty;
 
     // yeah this is now the third direction flag enum, and the 5th (afaik) direction enum overall.....
     /// <summary>

@@ -442,11 +442,7 @@ public sealed partial class CEZLevelsSystem
 
     private bool CrashGrid(Entity<MapGridComponent, CEZGridFallerComponent> ent, Dictionary<EntityUid, HashSet<Vector2i>> impacts)
     {
-        var tileCount = 0;
-        var counter = _map.GetAllTilesEnumerator(ent, ent.Comp1);
-        while (counter.MoveNext(out _))
-            tileCount++;
-
+        var tileCount = _map.GetFilledTileCount((ent.Owner, ent.Comp1));
         if (tileCount == 0)
             return false;
 
@@ -455,7 +451,7 @@ public sealed partial class CEZLevelsSystem
             return true;
 
         var hits = impacts.GetOrNew(ent.Owner);
-        var tiles = _map.GetAllTilesEnumerator(ent, ent.Comp1);
+        var tiles = _map.GetAllTiles(ent, ent.Comp1);
         while (tiles.MoveNext(out var tileRef))
             hits.Add(tileRef.Value.GridIndices);
 
