@@ -27,7 +27,7 @@ public sealed partial class ScrapCuttingSystem : EntitySystem
         if (args.Cancelled
             || !TryComp<ScrapCuttingComponent>(args.Tool, out var cutter)
             || !TryComp<DamageableComponent>(ent, out var damageable)
-            || !_whitelist.IsWhitelistPass(cutter.Whitelist, ent))
+            || !_whitelist.CheckBoth(ent, cutter.Blacklist, cutter.Whitelist))
             return;
 
         if (EntityManager.IsQueuedForDeletion(ent))

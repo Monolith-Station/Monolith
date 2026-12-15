@@ -20,6 +20,9 @@ public sealed partial class ScrapCuttingComponent : Component
 
     [DataField]
     public EntityWhitelist Whitelist = new();
+
+    [DataField]
+    public EntityWhitelist? Blacklist;
 }
 
 [DataDefinition]
