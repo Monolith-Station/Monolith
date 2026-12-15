@@ -3,16 +3,16 @@
 
 - type: autobalancer
   id: TsfPdvBalanced # 1:1, used for Hyperwar and Crocus.
+  jobWeights:
+    TsfMarsoc: 2
+    PDVTarkhan: 2
   comparisons:
     Security: # TSFMC
     - department: Antag # PDV
       exemptJobs:
       - Sheriff # TSFMC Colonel
-      jobWeights:
-        TsfMarsoc: 2
     Antag: # PDV
     - department: Security # TSFMC
       exemptJobs:
       - PirateCaptain # PDV Grand Vizier
-      jobWeights:
-        PDVTarkhan: 2
+      

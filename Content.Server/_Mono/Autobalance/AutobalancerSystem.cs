@@ -24,7 +24,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
     [Dependency] private IServerPreferencesManager _prefsManager = default!;
     [Dependency] private SharedJobSystem _job = default!;
 
-    private Dictionary<ProtoId<DepartmentPrototype>, int> CountAliveByFaction(AutobalancerDepartmentComparison comparison)
+    private Dictionary<ProtoId<DepartmentPrototype>, int> CountAliveByFaction(AutobalancerPrototype autobalancer)
     {
         var result = new Dictionary<ProtoId<DepartmentPrototype>, int>();
         var query = EntityQueryEnumerator<MindComponent>();
@@ -43,16 +43,16 @@ public sealed partial class AutobalancerSystem : EntitySystem
             if (!result.ContainsKey(department.ID))
                 result[department.ID] = 0;
 
-            result[department.ID] += GetJobWeight(jobProtoId.Value, comparison);
+            result[department.ID] += GetJobWeight(jobProtoId.Value, autobalancer);
         }
 
         return result;
     }
 
-    private int GetJobWeight(ProtoId<JobPrototype> jobId, AutobalancerDepartmentComparison comparison)
+    private int GetJobWeight(ProtoId<JobPrototype> jobId, AutobalancerPrototype autobalancer)
     {
         int jobWeight;
-        if (!comparison.JobWeights.TryGetValue(jobId, out jobWeight))
+        if (!autobalancer.JobWeights.TryGetValue(jobId, out jobWeight))
             jobWeight = 1;
 
         return jobWeight;
@@ -104,7 +104,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
                 if (comparison.ExemptJobs.Contains(job))
                     continue;
 
-                var population = isRoundStarted ? CountAliveByFaction(comparison) : CountReadyByFaction(comparison);
+                var population = isRoundStarted ? CountAliveByFaction(autobalancerProto) : CountReadyByFaction(autobalancerProto);
                 var ourPop = 0;
                 population.TryGetValue(comparisonList.Key, out ourPop);
                 var comparedPop = 0;
@@ -121,7 +121,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
         return true;
     }
 
-    private Dictionary<ProtoId<DepartmentPrototype>, int> CountReadyByFaction(AutobalancerDepartmentComparison comparison)
+    private Dictionary<ProtoId<DepartmentPrototype>, int> CountReadyByFaction(AutobalancerPrototype autobalancer)
     {
         var result = new Dictionary<ProtoId<DepartmentPrototype>, int>();
 
@@ -141,7 +141,7 @@ public sealed partial class AutobalancerSystem : EntitySystem
             if (!result.ContainsKey(departmentId))
                 result[departmentId] = 0;
 
-            result[departmentId] += GetJobWeight(jobId.Value, comparison);
+            result[departmentId] += GetJobWeight(jobId.Value, autobalancer);
         }
 
         return result;
