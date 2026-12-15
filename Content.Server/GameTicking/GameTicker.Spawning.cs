@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
-using Content.Server._Battlefield14.FactionTracking;
 using Content.Server._Mono.Autobalance; // Mono
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
@@ -24,8 +23,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
-using Content.Server._Corvax.Respawn;
-using Content.Shared._Mono.CCVar;
+using Content.Server._Corvax.Respawn; // Frontier
 
 namespace Content.Server.GameTicking
 {

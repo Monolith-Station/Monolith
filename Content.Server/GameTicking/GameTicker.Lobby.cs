@@ -4,8 +4,6 @@ using Content.Server.Station.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using System.Text;
-using Content.Server._Battlefield14.FactionTracking;
-using Content.Shared._Mono.CCVar;
 
 namespace Content.Server.GameTicking
 {
