@@ -22,7 +22,6 @@
   setPreference: true
   access:
   - PDV
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -60,4 +59,5 @@
     - RadioHandheldNF
     - EncryptionKeyFreelance
     - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian
     - ContractorIDCard
