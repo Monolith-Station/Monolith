@@ -239,7 +239,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             shieldVisuals.ShieldColor = emitter.ShieldColor;
             shieldVisuals.ShieldArc = emitter.ShieldArc; // Mono
             shieldVisuals.ShieldDirection = emitter.ShieldDirection; // Mono
-            shieldVisuals.CanRotate = emitter.CanRotate; // Mono - if it can rotate, we make it circular
+            shieldVisuals.CanRotate = emitter.CanRotate; // Mono - if it can rotate, we make it circular so rotation looks smooth
             Dirty(shield, shieldVisuals);
         }
 
@@ -370,7 +370,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             chain.CreateLoop(Vector2.Zero, radius);
         } // Mono end
         // TODO: we can actually make elliptical omni directional shields work but im not smart enough
-        if(!canRotate){ //Mono - don't turn it into an oval if its omni directional so that its a circle
+        if(!canRotate){ //Mono - omnidirectional shields have to be circular for rotation to work
             for (int i = 0; i < chain.Vertices.Length; i++)
             {
                 if (scaleX)

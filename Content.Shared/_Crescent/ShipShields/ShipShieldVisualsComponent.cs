@@ -41,7 +41,7 @@ public sealed partial class ShipShieldVisualsComponent : Component
 
     /// Mono
     /// <summary>
-    /// Represents how fast the shield can rotate (if CanRotate is true), in degrees per second
+    /// Represents how fast the shield can rotate (if CanRotate is true)
     /// </summary>
     [DataField, AutoNetworkedField]
     public float RotationSpeed = 10f;
