@@ -174,25 +174,16 @@ namespace Content.Server.GameTicking
             {
                 return;
             }
-            // Mono/BF14 start
-            if (ready)
+            // Mono start
+            if (ready && CurrentPreset != null && CurrentPreset.Autobalancer != null)
             {
-                var factionTracking = EntityManager.System<FactionTrackingSystem>();
-                var autobalanceEnabled = false;
-                if (CurrentPreset != null)
-                    autobalanceEnabled = CurrentPreset.AutobalancerEnabled && _cfg.GetCVar(MonoCVars.AutobalanceEnabled);
-
-                if (autobalanceEnabled)
+                if (!_autobalance.CanJoinDepartment(_autobalance.GetPreferredJob(player), CurrentPreset.Autobalancer, out var failureMessage))
                 {
-                    var faction = factionTracking.GetPlayerFaction(player);
-                    if (faction != null && factionTracking.IsFactionOverpopulated(faction, this))
-                    {
-                        _chatManager.DispatchServerMessage(player, Loc.GetString("autobalance-team-full"));
-                        return;
-                    }
+                    _chatManager.DispatchServerMessage(player, Loc.GetString(failureMessage));
+                    return;
                 }
             }
-            // Mono/BF14 end
+            // Mono end
             var status = ready ? PlayerGameStatus.ReadyToPlay : PlayerGameStatus.NotReadyToPlay;
             _playerGameStatuses[player.UserId] = ready ? PlayerGameStatus.ReadyToPlay : PlayerGameStatus.NotReadyToPlay;
             RaiseNetworkEvent(GetStatusMsg(player), player.Channel);
