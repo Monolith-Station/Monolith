@@ -24,7 +24,6 @@ public sealed partial class AutobalancerPrototype : IPrototype
 }
 
 [DataDefinition]
-[Serializable, NetSerializable]
 public sealed partial class AutobalancerDepartmentComparison
 {
     /// <summary>
