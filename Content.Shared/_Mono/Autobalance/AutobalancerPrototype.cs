@@ -2,7 +2,7 @@ using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Server._Mono.Autobalance;
+namespace Content.Shared._Mono.Autobalance;
 
 [Prototype]
 public sealed partial class AutobalancerPrototype : IPrototype
@@ -24,6 +24,7 @@ public sealed partial class AutobalancerPrototype : IPrototype
 }
 
 [DataDefinition]
+[Serializable, NetSerializable]
 public sealed partial class AutobalancerDepartmentComparison
 {
     /// <summary>
