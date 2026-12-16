@@ -9,7 +9,7 @@
     damage:
       types:
        Slash: 22
-       Piercing: 3
+       Piercing: 6
     angle: 0
     wideAnimationRotation: -135
     animation: WeaponArcThrust
