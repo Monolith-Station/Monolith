@@ -95,7 +95,7 @@
 - type: entity
   id: StationLaserDrillBorax
   name: borax's automated laser drill
-  parent: LaserDrillBase
+  parent: StationLaserDrill
   suffix: "Plasma, Uranium, Gold, Silver"
   description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, quartz, plasma, bananium, and silver.
   components:
@@ -107,7 +107,7 @@
   id: StationLaserDrillCherno
   name: cherno's automated laser drill
   suffix: "Bananium, Bluespace, Diamond"
-  parent: LaserDrillBase
+  parent: StationLaserDrill
   description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, malachite, uranium, and diamond.
   components:
   - type: ItemMiner
