@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/13/2026 00:51:56
-  entityCount: 1798
+  time: 12/16/2026 13:05:33
+  entityCount: 1796
 maps: []
 grids:
 - 1
@@ -70,249 +70,17 @@ entities:
       bodyStatus: InAir
     - type: GridSplitNode
     - type: DetectionRangeMultiplier
-    - type: RadiationGridResistance
-    - type: NavMap
-    - type: GridAtmosphere
-      version: 2
-      data:
-        uniqueMixes:
-        - volume: 2500
-          moles: {}
-          immutable: True
-        - temperature: 293.15
-          volume: 2500
-          moles:
-            Oxygen: 21.824879
-            Nitrogen: 82.10312
-        - temperature: 293.15
-          volume: 2500
-          moles: {}
-        tiles:
-          -4,0:
-            0: 8195
-          -4,1:
-            0: 64
-          -3,0:
-            0: 2
-          -3,-1:
-            0: 8704
-            1: 238
-          -3,2:
-            0: 2048
-          -2,0:
-            0: 17
-            1: 51336
-          -2,-1:
-            0: 12544
-            1: 34817
-          -2,1:
-            2: 3296
-          -2,2:
-            1: 140
-            0: 3072
-          -1,0:
-            1: 65535
-          -1,1:
-            2: 16
-            1: 17476
-          -1,2:
-            1: 15
-            0: 608
-          -1,-1:
-            1: 65524
-          0,0:
-            1: 4927
-          0,-1:
-            1: 62224
-          0,2:
-            0: 37120
-          0,1:
-            1: 34816
-          1,0:
-            1: 64719
-          1,1:
-            1: 29494
-          1,2:
-            1: 111
-          0,3:
-            0: 8
-          1,-1:
-            1: 63616
-          1,3:
-            0: 1092
-          2,0:
-            1: 65535
-          2,1:
-            1: 60623
-          2,2:
-            1: 60647
-          2,3:
-            1: 319
-          2,-1:
-            1: 65534
-          2,4:
-            0: 33
-          3,0:
-            1: 30583
-          3,1:
-            1: 36855
-          3,2:
-            1: 16264
-          3,-1:
-            1: 29567
-          3,3:
-            0: 34816
-          4,1:
-            1: 32620
-          4,2:
-            1: 3
-          3,4:
-            0: 392
-          4,3:
-            0: 21568
-          -4,-3:
-            1: 62208
-          -4,-2:
-            1: 143
-          -5,-3:
-            1: 49152
-            0: 4096
-          -5,-2:
-            1: 8
-            0: 4369
-          -4,-1:
-            0: 1088
-          -3,-2:
-            1: 53105
-          -3,-4:
-            1: 57344
-          -3,-3:
-            1: 3310
-          -2,-4:
-            1: 4096
-          -2,-3:
-            1: 61747
-          -2,-2:
-            1: 14332
-          -1,-3:
-            1: 65132
-          -1,-2:
-            0: 255
-          0,-4:
-            1: 12288
-          0,-3:
-            1: 48966
-          0,-2:
-            0: 17
-            1: 32768
-          1,-3:
-            1: 61440
-          1,-4:
-            0: 2048
-          1,-2:
-            1: 136
-          2,-2:
-            1: 30513
-          2,-4:
-            0: 8208
-          2,-5:
-            0: 8328
-          3,-4:
-            1: 62271
-          3,-3:
-            1: 62271
-          3,-2:
-            1: 52430
-          3,-5:
-            1: 57902
-          4,-4:
-            1: 13107
-          4,-3:
-            1: 13107
-          4,-2:
-            1: 1
-          4,-1:
-            1: 52723
-          4,4:
-            0: 1
-          4,0:
-            1: 51336
-          5,0:
-            1: 4097
-          5,1:
-            1: 4899
-          5,2:
-            1: 15
-          5,-1:
-            1: 13072
-          5,3:
-            0: 8742
-          6,1:
-            0: 7
-          6,2:
-            1: 61167
-          6,3:
-            1: 238
-          7,2:
-            1: 4369
-          7,3:
-            1: 17
-          6,4:
-            0: 8
-          1,4:
-            0: 8
-          4,-5:
-            1: 4369
-            0: 68
-          5,-5:
-            0: 4096
-          5,-4:
-            0: 16896
-          5,-3:
-            0: 1
-          -7,-2:
-            0: 64
-          -6,-2:
-            0: 34
-          2,-8:
-            0: 68
-            1: 49152
-          2,-7:
-            1: 204
-            0: 16384
-          3,-8:
-            1: 4369
-            0: 16384
-          3,-7:
-            1: 61201
-            0: 12
-          2,-6:
-            0: 2176
-          3,-6:
-            1: 57902
-          4,-7:
-            1: 5102
-            0: 32768
-          4,-6:
-            1: 4369
-            0: 1088
-          4,-8:
-            1: 57890
-            0: 136
-        chunkSize: 4
+    - type: GridSensors
+      datalinkCodes: []
     - type: ThermalSignature
-    - type: GridPathfinding
-    - type: SpreaderGrid
-      spreadQueues:
-        Kudzu: []
-        Puddle: []
-        MetalFoam: []
-        Smoke: []
-        ESTileFire: []
-    - type: ExplosionAirtightGrid
+    - type: ImplicitRoof
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: GasTileOverlay
+    - type: NavMap
+    - type: RadiationGridResistance
     - type: Broadphase
-    - type: Shuttle
-      dampingModifier: 0.25
     - type: DecalGrid
       chunkCollection:
         version: 2
@@ -861,18 +629,250 @@ entities:
             756: -7,5
             757: -6,5
             758: -5,5
+    - type: SpreaderGrid
+      spreadQueues:
+        Smoke: []
+        Kudzu: []
+        MetalFoam: []
+        Puddle: []
+        ESTileFire: []
+    - type: GridPathfinding
+    - type: Shuttle
+      dampingModifier: 0.25
     - type: ChunkContainer
       chunkEntities: []
     - type: OccluderTree
-    - type: ImplicitRoof
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
-    - type: GasTileOverlay
+    - type: ExplosionAirtightGrid
     - type: Fixtures
       fixtures: {}
-    - type: GridSensors
-      datalinkCodes: []
+    - type: GridAtmosphere
+      version: 2
+      data:
+        uniqueMixes:
+        - volume: 2500
+          moles: {}
+          immutable: True
+        - temperature: 293.15
+          volume: 2500
+          moles:
+            Oxygen: 21.824879
+            Nitrogen: 82.10312
+        - temperature: 293.15
+          volume: 2500
+          moles: {}
+        tiles:
+          -4,0:
+            0: 8195
+          -4,1:
+            0: 64
+          -3,0:
+            0: 2
+          -3,-1:
+            0: 8704
+            1: 238
+          -3,2:
+            0: 2048
+          -2,0:
+            0: 17
+            1: 51336
+          -2,-1:
+            0: 12544
+            1: 34817
+          -2,1:
+            2: 3296
+          -2,2:
+            1: 140
+            0: 3072
+          -1,0:
+            1: 65535
+          -1,1:
+            2: 16
+            1: 17476
+          -1,2:
+            1: 15
+            0: 608
+          -1,-1:
+            1: 65524
+          0,0:
+            1: 4927
+          0,-1:
+            1: 62224
+          0,2:
+            0: 37120
+          0,1:
+            1: 34816
+          1,0:
+            1: 64719
+          1,1:
+            1: 29494
+          1,2:
+            1: 111
+          0,3:
+            0: 8
+          1,-1:
+            1: 63616
+          1,3:
+            0: 1092
+          2,0:
+            1: 65535
+          2,1:
+            1: 60623
+          2,2:
+            1: 60647
+          2,3:
+            1: 319
+          2,-1:
+            1: 65534
+          2,4:
+            0: 33
+          3,0:
+            1: 30583
+          3,1:
+            1: 36855
+          3,2:
+            1: 16264
+          3,-1:
+            1: 29567
+          3,3:
+            0: 34816
+          4,1:
+            1: 32620
+          4,2:
+            1: 3
+          3,4:
+            0: 392
+          4,3:
+            0: 21568
+          -4,-3:
+            1: 62208
+          -4,-2:
+            1: 143
+          -5,-3:
+            1: 49152
+            0: 4096
+          -5,-2:
+            1: 8
+            0: 4369
+          -4,-1:
+            0: 1088
+          -3,-2:
+            1: 53105
+          -3,-4:
+            1: 57344
+          -3,-3:
+            1: 3310
+          -2,-4:
+            1: 4096
+          -2,-3:
+            1: 61747
+          -2,-2:
+            1: 14332
+          -1,-3:
+            1: 65132
+          -1,-2:
+            0: 255
+          0,-4:
+            1: 12288
+          0,-3:
+            1: 48966
+          0,-2:
+            0: 17
+            1: 32768
+          1,-3:
+            1: 61440
+          1,-4:
+            0: 2048
+          1,-2:
+            1: 136
+          2,-2:
+            1: 30513
+          2,-4:
+            0: 8208
+          2,-5:
+            0: 8328
+          3,-4:
+            1: 62271
+          3,-3:
+            1: 62271
+          3,-2:
+            1: 52430
+          3,-5:
+            1: 57902
+          4,-4:
+            1: 13107
+          4,-3:
+            1: 13107
+          4,-2:
+            1: 1
+          4,-1:
+            1: 52723
+          4,4:
+            0: 1
+          4,0:
+            1: 51336
+          5,0:
+            1: 4097
+          5,1:
+            1: 4899
+          5,2:
+            1: 15
+          5,-1:
+            1: 13072
+          5,3:
+            0: 8742
+          6,1:
+            0: 7
+          6,2:
+            1: 61167
+          6,3:
+            1: 238
+          7,2:
+            1: 4369
+          7,3:
+            1: 17
+          6,4:
+            0: 8
+          1,4:
+            0: 8
+          4,-5:
+            1: 4369
+            0: 68
+          5,-5:
+            0: 4096
+          5,-4:
+            0: 16896
+          5,-3:
+            0: 1
+          -7,-2:
+            0: 64
+          -6,-2:
+            0: 34
+          2,-8:
+            0: 68
+            1: 49152
+          2,-7:
+            1: 204
+            0: 16384
+          3,-8:
+            1: 4369
+            0: 16384
+          3,-7:
+            1: 61201
+            0: 12
+          2,-6:
+            0: 2176
+          3,-6:
+            1: 57902
+          4,-7:
+            1: 5102
+            0: 32768
+          4,-6:
+            1: 4369
+            0: 1088
+          4,-8:
+            1: 57890
+            0: 136
+        chunkSize: 4
     - type: MapGrid
       chunks:
         -1,0:
@@ -1050,138 +1050,68 @@ entities:
       pos: 20.5,7.5
 - proto: AirlockMining
   entities:
-  - uid: 22
-    components:
-    - type: Transform
-      parent: 1
-      pos: -1.5,6.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        27:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 23
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 4.5,0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        29:
-        - - DoorStatus
-          - DoorBolt
-        28:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 24
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 4.5,-0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        28:
-        - - DoorStatus
-          - DoorBolt
-        29:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 25
+  - uid: 17
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
-      pos: 14.5,-4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        18:
-        - - DoorStatus
-          - DoorBolt
-        17:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 26
+      pos: -1.5,6.5
+  - uid: 23
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 15.5,-4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        18:
-        - - DoorStatus
-          - DoorBolt
-        17:
-        - - DoorStatus
-          - DoorBolt
-- proto: AirlockMiningGlass
-  entities:
-  - uid: 17
+  - uid: 26
     components:
     - type: Transform
       parent: 1
-      pos: 15.5,-6.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        25:
-        - - DoorStatus
-          - DoorBolt
-        26:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 18
-    components:
-    - type: Transform
-      parent: 1
-      pos: 14.5,-6.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        25:
-        - - DoorStatus
-          - DoorBolt
-        26:
-        - - DoorStatus
-          - DoorBolt
-  - uid: 27
-    components:
-    - type: Transform
-      parent: 1
-      pos: -1.5,4.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        22:
-        - - DoorStatus
-          - DoorBolt
+      rot: 3.141592653589793 rad
+      pos: 14.5,-4.5
   - uid: 28
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 2.5,-0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        23:
-        - - DoorStatus
-          - DoorBolt
-        24:
-        - - DoorStatus
-          - DoorBolt
+      rot: -1.5707963267948966 rad
+      pos: 4.5,0.5
   - uid: 29
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
+      rot: -1.5707963267948966 rad
+      pos: 4.5,-0.5
+- proto: AirlockMiningGlass
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-0.5
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
       pos: 2.5,0.5
-    - type: DeviceLinkSource
-      linkedPorts:
-        23:
-        - - DoorStatus
-          - DoorBolt
-        24:
-        - - DoorStatus
-          - DoorBolt
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 15.5,-6.5
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 14.5,-6.5
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -1.5,4.5
 - proto: AirlockShuttle
   entities:
   - uid: 30
@@ -1558,11 +1488,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,0.5
-  - uid: 89
-    components:
-    - type: Transform
-      parent: 1
-      pos: -5.5,-1.5
   - uid: 90
     components:
     - type: Transform
@@ -2582,11 +2507,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -4.5,-0.5
-  - uid: 256
-    components:
-    - type: Transform
-      parent: 1
-      pos: -5.5,-1.5
   - uid: 257
     components:
     - type: Transform
@@ -3657,9 +3577,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.851654,2.5085096
-    - type: ActionsContainer
     - type: HandheldLight
       toggleActionEntity: 3
+    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -3676,9 +3596,9 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.332573,-0.5394206
-    - type: ActionsContainer
     - type: HandheldLight
       toggleActionEntity: 6
+    - type: ActionsContainer
     - type: ContainerContainer
       containers:
         cell_slot: !type:ContainerSlot
@@ -3776,11 +3696,11 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,-8.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: GasMixer
       inletTwoConcentration: 0.79
       inletOneConcentration: 0.21
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
 - proto: GasOutletInjector
   entities:
   - uid: 405
@@ -3831,13 +3751,13 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 21.5,6.5
+    - type: Construction
+      step: 1
+      edge: 0
     - type: AtmosPipeColor
       color: '#990000FF'
     - type: AtmosPipeLayers
       pipeLayer: Secondary
-    - type: Construction
-      step: 1
-      edge: 0
   - uid: 412
     components:
     - type: Transform
@@ -4866,43 +4786,43 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,-19.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 8
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
   - uid: 554
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 13.5,-22.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 9
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
   - uid: 555
     components:
     - type: Transform
       parent: 1
       pos: 26.5,9.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 10
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
   - uid: 556
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 1.5,0.5
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
     - type: DeviceNetwork
       deviceLists:
       - 11
+    - type: AtmosPipeColor
+      color: '#0055CCFF'
 - proto: GasVentScrubber
   entities:
   - uid: 557
@@ -4911,11 +4831,11 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 16.5,-19.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 8
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: AtmosPipeLayers
       pipeLayer: Secondary
   - uid: 558
@@ -4924,11 +4844,11 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 16.5,-22.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 9
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: AtmosPipeLayers
       pipeLayer: Secondary
   - uid: 559
@@ -4936,11 +4856,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 27.5,9.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 10
+    - type: AtmosPipeColor
+      color: '#990000FF'
     - type: AtmosPipeLayers
       pipeLayer: Secondary
   - uid: 560
@@ -4949,11 +4869,11 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 1.5,-0.5
-    - type: AtmosPipeColor
-      color: '#990000FF'
     - type: DeviceNetwork
       deviceLists:
       - 11
+    - type: AtmosPipeColor
+      color: '#990000FF'
 - proto: GeneratorRTG
   entities:
   - uid: 561
@@ -5725,11 +5645,21 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.5,-3.5
+      anchored: True
+    - type: Physics
+      bodyType: Static
+    - type: Anchorable
+      currentDelay: 2
   - uid: 1398
     components:
     - type: Transform
       parent: 1
       pos: 22.5,-1.5
+      anchored: True
+    - type: Physics
+      bodyType: Static
+    - type: Anchorable
+      currentDelay: 2
 - proto: PowerCellMedium
   entities:
   - uid: 4
@@ -8385,6 +8315,16 @@ entities:
       pos: 30.5,6.5
 - proto: WallRockSand
   entities:
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,2.5
+  - uid: 256
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,1.5
   - uid: 1092
     components:
     - type: Transform
@@ -8545,11 +8485,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.5,9.5
-  - uid: 1125
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,1.5
   - uid: 1126
     components:
     - type: Transform
@@ -9515,11 +9450,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,2.5
-  - uid: 1330
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,2.5
   - uid: 1333
     components:
     - type: Transform
