@@ -20,6 +20,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
     private readonly List<EntityUid> _tempSourcesCache = new();
     private readonly List<BlipConfig> _tempPaletteCache = new();
     private readonly Dictionary<BlipConfig, ushort> _paletteIndex = new();
+    private readonly HashSet<EntityUid> _tempVisibleBlipsCache = new();
 
     public override void Initialize()
     {
@@ -58,6 +59,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _tempSourcesCache.Clear();
         _tempPaletteCache.Clear();
         _paletteIndex.Clear();
+        _tempVisibleBlipsCache.Clear();
     }
 
     private void OnBlipShutdown(EntityUid blipUid, RadarBlipComponent component, ComponentShutdown args)
@@ -129,11 +131,15 @@ public sealed partial class RadarBlipSystem : EntitySystem
                             rotation,
                             configIdx,
                             gridConfigIdx));
+            _tempVisibleBlipsCache.Add(blipUid);
         }
 
         var missileQuery = EntityQueryEnumerator<TargetSeekingComponent, RadarBlipComponent, TransformComponent>();
         while (missileQuery.MoveNext(out var missile, out var seeker, out var missileBlip, out var missileBlipXform))
         {
+            if (!_tempVisibleBlipsCache.Contains(missile))
+                continue;
+
             var netMissileUid = GetNetEntity(missile);
             var missileArc = MathHelper.DegreesToRadians(seeker.ScanArc);
             if (seeker.ArcLines)
@@ -145,6 +151,9 @@ public sealed partial class RadarBlipSystem : EntitySystem
         var saclosQuery = EntityQueryEnumerator<TargetGuidedComponent, RadarBlipComponent, TransformComponent>();
         while (saclosQuery.MoveNext(out var missile, out var seeker, out var missileBlip, out var missileBlipXform))
         {
+            if (!_tempVisibleBlipsCache.Contains(missile))
+                continue;
+
             var netMissileUid = GetNetEntity(missile);
             if (seeker.RadarLines)
                 _tempMissileCache.Add(new(netMissileUid,

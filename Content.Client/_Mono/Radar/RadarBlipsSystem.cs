@@ -114,33 +114,53 @@ public sealed partial class RadarBlipsSystem : EntitySystem
         if (_timing.CurTime.TotalSeconds - _lastUpdatedTime.TotalSeconds > BlipStaleSeconds)
             return _cachedMissileData;
 
+        var timestamp = (float)(_timing.CurTime - _lastUpdatedTime).TotalSeconds;
+
         // populate the cached list instead of allocating a new one each frame
         foreach (var missile in _missiles)
         {
-            var tiedBlip = _blips.FirstOrDefault(x => x.Uid == missile.Uid);
-            var coord = tiedBlip.Position;
+            var foundBlip = false;
+            var tiedBlip = default(BlipNetData);
+            foreach (var blip in _blips)
+            {
+                if (blip.Uid != missile.Uid)
+                    continue;
+                tiedBlip = blip;
+                foundBlip = true;
+                break;
+            }
+
+            if (!foundBlip)
+                continue;
+
+            var coord = GetCoordinates(tiedBlip.Position);
+            if (!coord.IsValid(EntityManager))
+                continue;
+
+            var predictedCoords = new EntityCoordinates(coord.EntityId, coord.Position + tiedBlip.Vel * timestamp);
+            var predictedMap = _xform.ToMapCoordinates(predictedCoords);
+            var startPos = predictedMap.Position;
+            var rotation = tiedBlip.Rotation;
+            if (_map.TryFindGridAt(predictedMap, out var grid, out _) && grid != EntityUid.Invalid)
+                rotation += Transform(grid).LocalRotation;
+
             var color = Color.FromHex("#00AACC");
             var colorArcs = Color.FromHex("#FF0040");
-
-            var predictedPosStart = new NetCoordinates(missile.Uid, coord.Position + tiedBlip.Vel * (float)(_timing.CurTime - _lastUpdatedTime).TotalSeconds);
             var posEnd = Vector2.Create(
-                predictedPosStart.X + (missile.Range / 2) * (float)Math.Cos(tiedBlip.Rotation + Math.PI * -0.5),
-                predictedPosStart.Y + (missile.Range / 2) * (float)Math.Sin(tiedBlip.Rotation + Math.PI * -0.5));
-            var predictedPosEnd = new NetCoordinates(missile.Uid, posEnd);
+                startPos.X + (missile.Range / 2) * (float)Math.Cos(rotation + Math.PI * -0.5),
+                startPos.Y + (missile.Range / 2) * (float)Math.Sin(rotation + Math.PI * -0.5));
 
-            _cachedMissileData.Add(new(missile.Uid, predictedPosStart, predictedPosEnd, color));
+            _cachedMissileData.Add(new(missile.Uid, startPos, posEnd, color));
             if (missile.ScanArc > 0)
             {
                 var posEndLeft = Vector2.Create(
-                    predictedPosStart.X + (missile.Range) * (float)Math.Cos(tiedBlip.Rotation + Math.PI * -0.5 - (missile.ScanArc * 0.5)),
-                    predictedPosStart.Y + (missile.Range) * (float)Math.Sin(tiedBlip.Rotation + Math.PI * -0.5 - (missile.ScanArc * 0.5)));
+                    startPos.X + (missile.Range) * (float)Math.Cos(rotation + Math.PI * -0.5 - (missile.ScanArc * 0.5)),
+                    startPos.Y + (missile.Range) * (float)Math.Sin(rotation + Math.PI * -0.5 - (missile.ScanArc * 0.5)));
                 var posEndRight = Vector2.Create(
-                    predictedPosStart.X + (missile.Range) * (float)Math.Cos(tiedBlip.Rotation + Math.PI * -0.5 + (missile.ScanArc * 0.5)),
-                    predictedPosStart.Y + (missile.Range) * (float)Math.Sin(tiedBlip.Rotation + Math.PI * -0.5+ (missile.ScanArc * 0.5)));
-                var predictedPosLeft = new NetCoordinates(missile.Uid, posEndLeft);
-                var predictedPosRight = new NetCoordinates(missile.Uid, posEndRight);
-                _cachedMissileData.Add(new(missile.Uid, predictedPosStart, predictedPosLeft, colorArcs));
-                _cachedMissileData.Add(new(missile.Uid, predictedPosStart, predictedPosRight, colorArcs));
+                    startPos.X + (missile.Range) * (float)Math.Cos(rotation + Math.PI * -0.5 + (missile.ScanArc * 0.5)),
+                    startPos.Y + (missile.Range) * (float)Math.Sin(rotation + Math.PI * -0.5 + (missile.ScanArc * 0.5)));
+                _cachedMissileData.Add(new(missile.Uid, startPos, posEndLeft, colorArcs));
+                _cachedMissileData.Add(new(missile.Uid, startPos, posEndRight, colorArcs));
             }
         }
 
@@ -171,7 +191,7 @@ public record struct BlipData
 public record struct MissileVectorData
 (
     NetEntity NetUid,
-    NetCoordinates PositionStart,
-    NetCoordinates PositionEnd,
+    Vector2 PositionStart,
+    Vector2 PositionEnd,
     Color Color
 );
