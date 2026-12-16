@@ -68,6 +68,9 @@
     solution: capsule
   - type: StaticPrice
     price: 200
+  - type: MachinePart
+    part: MatterBin
+    rating: 2
 
 - type: entity
   id: MatterBinEconomy2
@@ -109,6 +112,9 @@
       Glass: 500
   - type: StaticPrice
     price: 600
+  - type: MachinePart
+    part: MatterBin
+    rating: 4
 
 - type: entity
   name: basic components
@@ -166,6 +172,9 @@
       Glass: 500
   - type: StaticPrice
     price: 2000
+  - type: MachinePart
+    part: MatterBin
+    rating: 5
 
 # end matter bins
 
@@ -278,7 +287,7 @@
       state: "capacitor1"
     - type: MachinePart
       part: Capacitor
-      rating: 1
+      rating: 2
     - type: StaticPrice
       price: 200
 
@@ -297,7 +306,7 @@
       state: "capacitor2"
     - type: MachinePart
       part: Capacitor
-      rating: 3
+      rating: 4
     - type: StaticPrice
       price: 600
 
@@ -315,7 +324,7 @@
       state: "capacitor3"
     - type: MachinePart
       part: Capacitor
-      rating: 4
+      rating: 5
     - type: StaticPrice
       price: 1400
 

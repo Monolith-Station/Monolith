@@ -13,12 +13,12 @@
   - ContractorBoxSurvival
   - RakhshanPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueSidearm
   - RogueMag
@@ -42,11 +42,11 @@
   - AsvaranPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -70,11 +70,11 @@
   - GrandVizierPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateCaptainTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -97,11 +97,11 @@
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueMag
   #- FactionArmorPlates
@@ -122,12 +122,12 @@
   - ContractorBoxSurvival
   - PDVDenasvarPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -142,8 +142,8 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateTrinkets
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueSidearm
   - RoguePistolMag
   #- FactionArmorPlates
@@ -163,11 +163,11 @@
   - MercenaryGlasses
   - MercenaryBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun

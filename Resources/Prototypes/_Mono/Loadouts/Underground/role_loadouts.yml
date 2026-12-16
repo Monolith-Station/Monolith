@@ -16,7 +16,7 @@
   - ContractorBoxSurvival
   - FugitivePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -46,7 +46,7 @@
   - ContractorBoxSurvival
   - GodfatherPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
