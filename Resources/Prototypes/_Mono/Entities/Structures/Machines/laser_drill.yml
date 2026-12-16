@@ -86,7 +86,7 @@
   name: aramid's automated laser drill
   suffix: "Malachite, Iron, Lithium, Coal, Quartz"
   parent: StationLaserDrill
-  description: A large drill that uses the bluespace dimension to dig into far away surfaces for iron, lithium, gold, and bluespace.
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, iron, lithium, gold, and bluespace.
   components:
   - type: ItemMiner
     proto: SpawnLootOresAramid
@@ -97,7 +97,7 @@
   name: borax's automated laser drill
   parent: LaserDrillBase
   suffix: "Plasma, Uranium, Gold, Silver"
-  description: A large drill that uses the bluespace dimension to dig into far away surfaces for quartz, plasma, bananium, and silver.
+  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, quartz, plasma, bananium, and silver.
   components:
   - type: ItemMiner
     proto: SpawnLootOresBorax
@@ -125,6 +125,7 @@
     - SteelOre15
     - LithiumOre15
     - GoldOre15
+    - Coal15
     chance: 0.95
     offset: 0.0
     rarePrototypes:
@@ -142,6 +143,7 @@
     - SpaceQuartz15
     - PlasmaOre15
     - SilverOre15
+    - Coal15
     chance: 0.95
     offset: 0.0
     rarePrototypes:

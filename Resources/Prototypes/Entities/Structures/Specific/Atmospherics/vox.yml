@@ -18,6 +18,7 @@
       BZ: danger  #Funky
       Healium: stationNO #Funky 
       Nitrium: danger #Funky
+      Pluoxium: danger # Mono (marked as danger because this is for voxboxes)
 
 - type: entity
   parent: [AirSensorVoxBase, AirSensor]
