@@ -172,7 +172,7 @@
   recipeUnlocks:
   - BorgModuleAdvancedTreatment
   - BorgModuleDefibrillator
-  - BorgModuleAdvancedParamedic # Frontier
+  - BorgModuleAdvancedHypospray # Frontier
   - EnergyScalpel
   - EnergyCautery
   - AdvancedRetractor

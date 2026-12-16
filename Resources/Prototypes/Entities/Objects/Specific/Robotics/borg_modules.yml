@@ -499,65 +499,61 @@
     - Ointment10Lingering
     - Gauze10Lingering
     - Bloodpack10Lingering
-    - BorgHypoEpi # Mono
-    - Syringe
+    - DefibrillatorOneHandedUnpowered # Mono: Moved from defiblirator module
   - type: DroppableBorgModule #Mono
     moduleId: Treatment
     items:
-    - id: Beaker
+    - id: RollerBedSpawnFolded
       whitelist:
         tags:
-        - GlassBeaker
+        - RollerBedTag
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: treatment-module }
 
-- type: entity
-  id: BorgModuleDefibrillator
-  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
-  name: defibrillator cyborg module
-  components:
-  - type: Sprite
-    layers:
-    - state: medical
-    - state: icon-defib
-  - type: ItemBorgModule
-    moduleId: Defibrillator # Frontier
-    items:
-    - DefibrillatorOneHandedUnpowered
-  - type: BorgModuleIcon
-    icon: { sprite: Interface/Actions/actions_borg.rsi, state: defib-module }
+# Mono: Defiblirator moved to treatment
+#- type: entity
+#  id: BorgModuleDefibrillator
+#  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
+#  name: defibrillator cyborg module
+#  components:
+#  - type: Sprite
+#    layers:
+#    - state: medical
+#    - state: icon-defib
+#  - type: ItemBorgModule
+#    moduleId: Defibrillator # Frontier
+#    items:
+#    - DefibrillatorOneHandedUnpowered
+#  - type: BorgModuleIcon
+#    icon: { sprite: Interface/Actions/actions_borg.rsi, state: defib-module }
 
 - type: entity
-  id: BorgModuleAdvancedTreatment
+  id: BorgModuleAdvancedHypospray
   parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
-  name: advanced treatment cyborg module
+  name: advanced hypospray cyborg module
   components:
   - type: Sprite
     layers:
     - state: medical
     - state: icon-chemist
   - type: ItemBorgModule
-    moduleId: AdvancedTreatment # Frontier
+    moduleId: Hypospray # Mono
     items:
     - HandheldHealthAnalyzerUnpowered
-    # - Beaker # Frontier
-    # - Beaker # Frontier
-    - BorgDropper
     - BorgHypo
-    - BorgHypoEmergency
-  # Frontier: droppable borg items
-  - type: DroppableBorgModule
-    moduleId: AdvancedTreatment
-    items:
-    - id: Beaker
-      whitelist:
-        tags:
-        - GlassBeaker
-    - id: Beaker
-      whitelist:
-        tags:
-        - GlassBeaker
-  # End Frontier: droppable borg items
+    - CyborgDexalinPlusVial
+    - CyborgEpinephrinePlusVial
+    - CyborgBicaridineVial
+    - CyborgBruizineVial
+    - CyborgPuncturaseVial
+    - CyborgLacerinolVial
+    - CyborgDermalineVial
+    - CyborgLeporazineVial
+    - CyborgDiphenhydramineVial
+    - CyborgSalineVial
+    - CyborgTranexamicAcidVial
+    - CyborgArithrazineVial
+    - CyborgDesoxyephedrinePlusVial
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-diagnosis-module }
 

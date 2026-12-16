@@ -13,3 +13,272 @@
           Quantity: 200
   - type: StaticPrice
     vendPrice: 90000
+
+- type: entity
+  name: vial
+  parent: BaseItem
+  id: BaseCyborgVial
+  description: A small vial.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
+    layers:
+    - state: vial-1
+    - state: vial-1-1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    maxFillLevels: 6
+    fillBaseName: vial-1-
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 15
+  - type: ExaminableSolution
+    solution: beaker
+  - type: DrawableSolution
+    solution: beaker
+  - type: SolutionItemStatus
+    solution: beaker
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    shape:
+    - 0,0,0,0
+  - type: Spillable
+    solution: beaker
+
+- type: entity
+  name: inaprovaline vial
+  parent: BaseCyborgVial
+  id: CyborgInaprovalineVial
+  description: A small vial. Locked to inaprovaline synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Inaprovaline
+        Quantity: .5
+
+- type: entity
+  name: bicaridine vial
+  parent: BaseCyborgVial
+  id: CyborgBicaridineVial
+  description: A small vial. Locked to bicaridine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Bicaridine
+        Quantity: .5
+
+- type: entity
+  name: kelotane vial
+  parent: BaseCyborgVial
+  id: CyborgKelotaneVial
+  description: A small vial. Locked to kelotane synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Kelotane
+        Quantity: .5
+
+- type: entity
+  name: dylovene vial
+  parent: BaseCyborgVial
+  id: CyborgDyloveneVial
+  description: A small vial. Locked to dylovene synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Dylovene
+        Quantity: .5
+
+- type: entity
+  name: hyronalin vial
+  parent: BaseCyborgVial
+  id: CyborgHyronalinVial
+  description: A small vial. Locked to hyronalin synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Hyronalin
+        Quantity: .5
+
+- type: entity
+  name: dexalin vial
+  parent: BaseCyborgVial
+  id: CyborgDexalinVial
+  description: A small vial. Locked to dexalin synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Dexalin
+        Quantity: .5
+
+- type: entity
+  name: bruizine vial
+  parent: BaseCyborgVial
+  id: CyborgBruizineVial
+  description: A small vial. Locked to bruizine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Bruizine
+        Quantity: .5
+
+- type: entity
+  name: puncturase vial
+  parent: BaseCyborgVial
+  id: CyborgPuncturaseVial
+  description: A small vial. Locked to puncturase synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Puncturase
+        Quantity: .5
+
+- type: entity
+  name: lacerinol vial
+  parent: BaseCyborgVial
+  id: CyborgLacerinolVial
+  description: A small vial. Locked to lacerinol synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Lacerinol
+        Quantity: .5
+
+- type: entity
+  name: dermaline vial
+  parent: BaseCyborgVial
+  id: CyborgDermalineVial
+  description: A small vial. Locked to dermaline synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Dermaline
+        Quantity: .5
+
+- type: entity
+  name: leporazine vial
+  parent: BaseCyborgVial
+  id: CyborgLeporazineVial
+  description: A small vial. Locked to leporazine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Leporazine
+        Quantity: .5
+
+- type: entity
+  name: diphenhydramine vial
+  parent: BaseCyborgVial
+  id: CyborgDiphenhydramineVial
+  description: A small vial. Locked to diphenhydramine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Diphenhydramine
+        Quantity: .5
+
+- type: entity
+  name: saline vial
+  parent: BaseCyborgVial
+  id: CyborgSalineVial
+  description: A small vial. Locked to saline synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Saline
+        Quantity: .5
+
+- type: entity
+  name: tranexamic acid vial
+  parent: BaseCyborgVial
+  id: CyborgTranexamicAcidVial
+  description: A small vial. Locked to tranexamic acid synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: TranexamicAcid
+        Quantity: .5
+
+- type: entity
+  name: arithrazine vial
+  parent: BaseCyborgVial
+  id: CyborgArithrazineVial
+  description: A small vial. Locked to arithrazine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Arithrazine
+        Quantity: .5
+
+- type: entity
+  name: dexalin plus vial
+  parent: BaseCyborgVial
+  id: CyborgDexalinPlusVial
+  description: A small vial. Locked to dexalin plus synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: DexalinPlus
+        Quantity: .5
+
+- type: entity
+  name: epinephrine vial
+  parent: BaseCyborgVial
+  id: CyborgEpinephrinePlusVial
+  description: A small vial. Locked to epinephrine plus synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Epinephrine
+        Quantity: .5
+
+- type: entity
+  name: desoxyephedrine vial
+  parent: BaseCyborgVial
+  id: CyborgDesoxyephedrinePlusVial
+  description: A small vial. Locked to desoxyephedrine plus synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Desoxyephedrine
+        Quantity: .5

@@ -175,8 +175,8 @@
 
 - type: latheRecipe
   parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleDefibrillator
-  result: BorgModuleDefibrillator
+  id: BorgModuleAdvancedHypospray
+  result: BorgModuleAdvancedHypospray
 
 # Science Modules
 
@@ -277,7 +277,7 @@
     Plastic: 500
     Gold: 300
     Silver: 300
-    
+
 - type: latheRecipe
   id: DexLeftHand
   result: DexLeftHand
