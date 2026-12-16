@@ -173,11 +173,6 @@
   id: BorgModuleAdvancedTreatment
   result: BorgModuleAdvancedTreatment
 
-- type: latheRecipe
-  parent: BaseGoldBorgModuleRecipe
-  id: BorgModuleAdvancedHypospray
-  result: BorgModuleAdvancedHypospray
-
 # Science Modules
 
 - type: latheRecipe

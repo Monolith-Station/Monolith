@@ -171,7 +171,6 @@
   cost: 15000
   recipeUnlocks:
   - BorgModuleAdvancedTreatment
-  - BorgModuleDefibrillator
   - BorgModuleAdvancedHypospray # Frontier
   - EnergyScalpel
   - EnergyCautery

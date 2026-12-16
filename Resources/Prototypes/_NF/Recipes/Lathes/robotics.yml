@@ -1,13 +1,14 @@
 - type: latheRecipe
-  id: BorgModuleAdvancedParamedic
-  result: BorgModuleAdvancedParamedic
+  id: BorgModuleAdvancedHypospray #Mono
+  result: BorgModuleAdvancedHypospray #Mono
   parent: BaseBorgModuleRecipe
   materials:
     Steel: 500
     Glass: 500
     Plastic: 250
-    Gold: 50
-    Bluespace: 60 # SyringeBluespace Bluepsace price
+    Gold: 250 # Mono
+    Diamond: 50 # Mono
+    Bluespace: 150 # Mono 60>150
 
 - type: latheRecipe
   id: BorgModuleAdvancedMining
