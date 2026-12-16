@@ -55,17 +55,7 @@
   id: CyborgInaprovalineVial
   description: A small vial. Locked to inaprovaline synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -79,17 +69,7 @@
   id: CyborgBicaridineVial
   description: A small vial. Locked to bicaridine synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -127,17 +107,7 @@
   id: CyborgDyloveneVial
   description: A small vial. Locked to dylovene synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -154,14 +124,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -178,14 +141,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -199,17 +155,7 @@
   id: CyborgBruizineVial
   description: A small vial. Locked to bruizine synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -223,17 +169,7 @@
   id: CyborgPuncturaseVial
   description: A small vial. Locked to puncturase synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -250,14 +186,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -274,14 +203,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -298,14 +220,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -319,17 +234,7 @@
   id: CyborgDiphenhydramineVial
   description: A small vial. Locked to diphenhydramine synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -343,17 +248,7 @@
   id: CyborgSalineVial
   description: A small vial. Locked to saline synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -367,17 +262,7 @@
   id: CyborgTranexamicAcidVial
   description: A small vial. Locked to tranexamic acid synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -394,14 +279,7 @@
   - type: Sprite
     sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -415,17 +293,7 @@
   id: CyborgDexalinPlusVial
   description: A small vial. Locked to dexalin plus synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -439,17 +307,7 @@
   id: CyborgEpinephrinePlusVial
   description: A small vial. Locked to epinephrine plus synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -463,17 +321,7 @@
   id: CyborgDesoxyephedrinePlusVial
   description: A small vial. Locked to desoxyephedrine plus synthesis.
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
+  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
