@@ -67,7 +67,7 @@
   - BorgModuleTool
   - BorgModuleTreatment
   - BorgModuleSurgery
-  - BorgModuleDefibrillator
+  - BorgModuleHypospray
   addComponents:
   - type: ShowHealthBars
     damageContainers:
@@ -149,7 +149,7 @@
   - BorgModuleTool
   - BorgModuleTreatment
   - BorgModuleSurgery
-  - BorgModuleDefibrillator
+  - BorgModuleHypospray
   addComponents:
   - type: ShowHealthBars
     damageContainers:
