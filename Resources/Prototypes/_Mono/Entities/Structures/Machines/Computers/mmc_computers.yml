@@ -18,7 +18,7 @@
 - type: entity
   parent: ComputerCargoOrders
   id: ComputerCargoOrdersMieyo
-  name: Mieyo cargo request console
+  name: mieyo cargo request console
   description: Used to order supplies and approve requests. This one is also capable of ordering goods crates to be delivered for kiosk tickets.
   components:
   - type: CargoOrderConsole
@@ -29,5 +29,5 @@
 - type: entity
   parent: [ComputerTabletopCargoOrders, ComputerCargoOrdersMieyo]
   id: ComputerTabletopCargoOrdersMieyo
-  name: Mieyo cargo request console
+  name: mieyo cargo request console
   description: Used to order supplies and approve requests. This one is also capable of ordering goods crates to be delivered for kiosk tickets.
