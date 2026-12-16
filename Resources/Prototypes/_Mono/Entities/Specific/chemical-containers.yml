@@ -54,8 +54,8 @@
   parent: BaseCyborgVial
   id: CyborgInaprovalineVial
   description: A small vial. Locked to inaprovaline synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -68,8 +68,8 @@
   parent: BaseCyborgVial
   id: CyborgBicaridineVial
   description: A small vial. Locked to bicaridine synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -82,18 +82,8 @@
   parent: BaseCyborgVial
   id: CyborgKelotaneVial
   description: A small vial. Locked to kelotane synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-    - state: vial-1
-    - state: vial-1-1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Appearance
-  - type: SolutionContainerVisuals
-    maxFillLevels: 6
-    fillBaseName: vial-1-
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -106,8 +96,8 @@
   parent: BaseCyborgVial
   id: CyborgDyloveneVial
   description: A small vial. Locked to dylovene synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -120,11 +110,8 @@
   parent: BaseCyborgVial
   id: CyborgHyronalinVial
   description: A small vial. Locked to hyronalin synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -137,11 +124,8 @@
   parent: BaseCyborgVial
   id: CyborgDexalinVial
   description: A small vial. Locked to dexalin synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -154,8 +138,8 @@
   parent: BaseCyborgVial
   id: CyborgBruizineVial
   description: A small vial. Locked to bruizine synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -168,8 +152,8 @@
   parent: BaseCyborgVial
   id: CyborgPuncturaseVial
   description: A small vial. Locked to puncturase synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -182,11 +166,8 @@
   parent: BaseCyborgVial
   id: CyborgLacerinolVial
   description: A small vial. Locked to lacerinol synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -199,11 +180,8 @@
   parent: BaseCyborgVial
   id: CyborgDermalineVial
   description: A small vial. Locked to dermaline synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -216,11 +194,8 @@
   parent: BaseCyborgVial
   id: CyborgLeporazineVial
   description: A small vial. Locked to leporazine synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
-    layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -233,8 +208,8 @@
   parent: BaseCyborgVial
   id: CyborgDiphenhydramineVial
   description: A small vial. Locked to diphenhydramine synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -247,8 +222,8 @@
   parent: BaseCyborgVial
   id: CyborgSalineVial
   description: A small vial. Locked to saline synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -261,8 +236,8 @@
   parent: BaseCyborgVial
   id: CyborgTranexamicAcidVial
   description: A small vial. Locked to tranexamic acid synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -275,11 +250,9 @@
   parent: BaseCyborgVial
   id: CyborgArithrazineVial
   description: A small vial. Locked to arithrazine synthesis.
+  abstract: true
   components:
-  - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
     layers:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -292,8 +265,8 @@
   parent: BaseCyborgVial
   id: CyborgDexalinPlusVial
   description: A small vial. Locked to dexalin plus synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -306,8 +279,8 @@
   parent: BaseCyborgVial
   id: CyborgEpinephrinePlusVial
   description: A small vial. Locked to epinephrine plus synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
@@ -320,8 +293,8 @@
   parent: BaseCyborgVial
   id: CyborgDesoxyephedrinePlusVial
   description: A small vial. Locked to desoxyephedrine plus synthesis.
+  abstract: true
   components:
-  - abstract: true
   - type: SolutionRegeneration
     solution: beaker
     generated:
