@@ -21,7 +21,7 @@
   description: A small vial.
   components:
   - type: Sprite
-    sprite: _Mono/Objects/Specific/Chemistry/Cyborgvial.rsi
+    sprite: _Mono/Objects/Specific/Chemistry/cyborgvial.rsi
     layers:
     - state: vial-1
     - state: vial-1-1
@@ -43,7 +43,7 @@
     solution: beaker
   - type: Item
     size: Tiny
-    sprite: Objects/Specific/Chemistry/vial.rsi
+    sprite: _Mono/Objects/Specific/Chemistry/cyborgvial.rsi
     shape:
     - 0,0,0,0
   - type: Spillable
