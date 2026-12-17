@@ -1,27 +1,38 @@
+using Robust.Shared.GameStates;
+
 namespace Content.Shared._Mono.Weapons.Ranged.Components;
 
 /// Used for audio entities - don't put this on the gun!
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunHullAudioStreamComponent : Component
 {
-    [DataField]
+    [DataField, AutoNetworkedField]
     public EntityUid Source;
 
     [DataField]
+    public float BaseOcclusion;
+
+    [DataField]
+    public float OcclusionPerMeter;
+
+    [DataField]
+    public float MaxOcclusion;
+
+    [DataField, AutoNetworkedField]
     public float BaseVolume;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float VolumePerMeter;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MinVolume;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float BasePitch;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float PitchPerMeter;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MinPitch;
 }

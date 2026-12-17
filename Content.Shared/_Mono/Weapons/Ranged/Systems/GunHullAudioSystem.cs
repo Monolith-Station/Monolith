@@ -28,6 +28,9 @@ public sealed partial class GunHullAudioSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GunHullAudioComponent, GunShotEvent>(OnGunShot);
+
+        UpdatesOutsidePrediction = true;
+        UpdatesAfter.Add(typeof(SharedAudioSystem)); // We need this because the occlusion value.
     }
 
     public override void Update(float frameTime)
@@ -41,16 +44,7 @@ public sealed partial class GunHullAudioSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        EntityUid? listener = null;
-        foreach (var session in _players.Sessions)
-        {
-            if (session.AttachedEntity is { } ent)
-            {
-                listener = ent;
-                break;
-            }
-        }
-
+        var listener = _players.LocalEntity;
         if (listener == null)
             return;
 
@@ -68,6 +62,12 @@ public sealed partial class GunHullAudioSystem : EntitySystem
             var sourcePos = _xform.GetWorldPosition(stream.Source);
             var dist = Vector2.Distance(listenerPos, sourcePos);
 
+            var occlusion = stream.BaseOcclusion + dist * stream.OcclusionPerMeter;
+            if (occlusion > stream.MaxOcclusion)
+                occlusion = stream.MaxOcclusion;
+            if (occlusion < stream.BaseOcclusion)
+                occlusion = stream.BaseOcclusion;
+
             var volume = stream.BaseVolume + dist * stream.VolumePerMeter;
             if (volume < stream.MinVolume)
                 volume = stream.MinVolume;
@@ -76,22 +76,14 @@ public sealed partial class GunHullAudioSystem : EntitySystem
             if (pitch < stream.MinPitch)
                 pitch = stream.MinPitch;
 
-            var changed = false;
+            var source = (IAudioSource) audio; // Don't listen to the error, he'll whine if you take the IAudioSource away.
 
             if (!MathHelper.CloseTo(audio.Params.Volume, volume))
-            {
                 _audio.SetVolume(audioUid, volume, audio);
-                changed = true;
-            }
 
-            if (!MathHelper.CloseTo(audio.Params.Pitch, pitch))
-            {
-                ((IAudioSource) audio).Pitch = pitch; // It whines if you take it's toy away from it
-                changed = true;
-            }
-
-            if (changed)
-                Dirty(audioUid, audio);
+            if (!MathHelper.CloseTo(source.Pitch, pitch))
+                source.Pitch = pitch;
+            source.Occlusion = occlusion;
         }
     }
 
@@ -170,6 +162,9 @@ public sealed partial class GunHullAudioSystem : EntitySystem
 
         var stream = EnsureComp<GunHullAudioStreamComponent>(audioUid);
         stream.Source = source;
+        stream.BaseOcclusion = hull.Occlusion;
+        stream.OcclusionPerMeter = hull.OcclusionPerMeter;
+        stream.MaxOcclusion = hull.MaxOcclusion;
         stream.BaseVolume = hull.Volume;
         stream.VolumePerMeter = hull.VolumePerMeter;
         stream.MinVolume = hull.MinVolume;
