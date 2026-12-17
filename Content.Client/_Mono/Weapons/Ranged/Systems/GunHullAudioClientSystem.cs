@@ -14,11 +14,11 @@ namespace Content.Client._Mono.Weapons.Ranged.Systems;
 
 public sealed partial class GunHullAudioClientSystem : EntitySystem
 {
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly ISharedPlayerManager _players = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
     public override void Initialize()
     {
@@ -38,7 +38,6 @@ public sealed partial class GunHullAudioClientSystem : EntitySystem
 
     private float GetOcclusion(MapCoordinates listener, Vector2 delta, float distance, EntityUid? ignoredEnt)
     {
-        // PlayEntity parents the audio entity to the gun, so ignoredEnt is the gun.
         if (ignoredEnt is { } gunUid &&
             TryComp<GunHullAudioComponent>(gunUid, out var hull))
         {
@@ -48,8 +47,6 @@ public sealed partial class GunHullAudioClientSystem : EntitySystem
                 hull.MaxOcclusion);
         }
 
-        // Fallback: mirror RobustToolbox's default occlusion raycast so non-hull
-        // audio keeps its normal wall occlusion.
         if (distance <= 0.1f)
             return 0f;
 
