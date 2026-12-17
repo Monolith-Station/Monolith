@@ -1,3 +1,28 @@
+# Medical Modules
+
+- type: entity
+  id: BorgModuleHypospray
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
+  name: hypospray cyborg module
+  components:
+  - type: Sprite
+    layers:
+    - state: medical
+    - state: icon-chemist
+  - type: ItemBorgModule
+    moduleId: Hypospray
+    items:
+    - HandheldHealthAnalyzerUnpowered
+    - BorgHypo
+    - CyborgInaprovalineVial
+    - CyborgBicaridineVial
+    - CyborgKelotaneVial
+    - CyborgDyloveneVial
+    - CyborgHyronalinVial
+    - CyborgDexalinVial
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-diagnosis-module }
+
 # Mercenary Modules
 
 - type: entity
