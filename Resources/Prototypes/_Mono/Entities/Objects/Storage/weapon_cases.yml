@@ -1,0 +1,37 @@
+- type: entity
+  name: ammo case
+  parent: ToolboxBase
+  id: AmmoCaseBorg
+  description: A reinforced casing for storing ammunition.
+  suffix: Borg
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Storage/Cases/ammocaseborg.rsi
+    layers:
+    - map: [ base ]
+      state: icon
+  - type: GenericVisualizer
+    visuals:
+      enum.StorageVisuals.Open:
+        base:
+          True: { state: icon-open }
+          False: { state: icon }
+  - type: Item
+    sprite: _Mono/Objects/Storage/Cases/ammocaseborg.rsi
+    size: Medium
+    shape:
+    - 0,0,5,3
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,7,1
+    quickInsert: true #Mono
+    whitelist:
+      components:
+      - BallisticAmmoProvider
+      - Projectile
+      - CartridgeAmmo
+      tags:
+      - Cartridge
+  - type: Dumpable #Mono start
+ #Mono end

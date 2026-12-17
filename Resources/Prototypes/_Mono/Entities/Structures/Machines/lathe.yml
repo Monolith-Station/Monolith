@@ -50,6 +50,7 @@
     # Viper Group start
     # - MonoViperGroupDynamic
     # Universal shit (stuff like shipgun ammo)
+    - CyborgMercWeaponry
     - UniversalRailgunAmmo
     - UniversalMissileAmmo
     - UniversalShellAmmo

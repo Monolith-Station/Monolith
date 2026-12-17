@@ -174,7 +174,9 @@
   - WeaponLaserCannon
   - WeaponXrayCannon
 #Mono start
-  - WeaponLMGRatel
+  - BorgModuleWeaponSmg
+  - BorgModuleWeaponShotgun
+  - BorgModuleWeaponLaser
   - WeaponSniperRepeater
   - WeaponShotgunBigBuddy
   - WeaponShotgunBigJohnny
