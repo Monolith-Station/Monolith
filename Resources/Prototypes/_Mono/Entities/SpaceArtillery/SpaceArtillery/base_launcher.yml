@@ -75,6 +75,17 @@
     qualities:
     - Applicating
   - type: GravityAffected # gravrefactor
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -12
+    volumePerMeter: -0.35
+    minVolume: -28
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -168,6 +179,17 @@
   - type: Repairable
     qualities:
     - Applicating
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -12
+    volumePerMeter: -0.35
+    minVolume: -28
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryCartridge
@@ -273,6 +295,17 @@
   - type: Repairable
     qualities:
     - Applicating
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -12
+    volumePerMeter: -0.35
+    minVolume: -28
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryMagazine

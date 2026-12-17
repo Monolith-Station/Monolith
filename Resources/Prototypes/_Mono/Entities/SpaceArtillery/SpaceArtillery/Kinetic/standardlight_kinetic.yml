@@ -126,10 +126,19 @@
     minAngle: 0
     maxAngle: 4
     shootThermalSignature: 100000 # ~4.5km if firing continuously
-    soundGunshot:
-      collection: ShipGunGenericTiny
+    soundGunshot: null
+    soundStart:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/tank_minigun_start.ogg
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/tank_minigun_loop.ogg
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/tank_minigun_stop.ogg
+    soundLoopGrace: 0.15
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: false
   - type: SpaceArtillery
     powerChargeRate: 100
     powerUsePassive: 100

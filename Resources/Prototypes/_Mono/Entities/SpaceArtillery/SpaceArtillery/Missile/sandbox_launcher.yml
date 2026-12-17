@@ -64,6 +64,10 @@
   - type: FireControllable
     ignoreLos: true
   - type: BallisticLeadIgnore
+  - type: GunHullAudio
+    volume: 5
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/sandbox_far.ogg
   - type: Fixtures
     fixtures:
       fix1:
