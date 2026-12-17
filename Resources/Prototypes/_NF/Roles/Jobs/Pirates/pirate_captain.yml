@@ -17,7 +17,7 @@
   whitelisted: true
   startingGear: PirateCaptainNFGear
   alwaysUseSpawner: true
-  hideConsoleVisibility: true
+# hideConsoleVisibility: true
   canBeAntag: true
   icon: "JobIconPirateCaptain"
   supervisors: job-supervisors-nobody
@@ -26,10 +26,9 @@
   assignedCompany: PDV
   setPreference: true
   access:
-  - Pirate
+  - PDV
   - GrandVizier
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -48,7 +47,7 @@
     - type: RadioOnCryosleep
       radioChannel: Freelance # freelance = Vanguard
   - !type:AddImplantSpecial
-    implants: [ FreelanceTrackingImplant, RadioImplant ]
+    implants: [ FreelanceTrackingImplant ]
   - !type:AddLanguageSpecial # Monolith - Languages
     languagesSpoken:
     - Freespeak
@@ -61,7 +60,6 @@
 - type: startingGear
   id: PirateCaptainNFGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility # mono
     pocket1: BasePirateUplinkRadioPirateCaptain
     pocket2: EnergySword
@@ -73,3 +71,7 @@
     - PhoneInstrumentHigh
     - WarDeclaratorPdv
     - ClothingBeltSheathVizierFilled
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian
+    - ContractorIDCard

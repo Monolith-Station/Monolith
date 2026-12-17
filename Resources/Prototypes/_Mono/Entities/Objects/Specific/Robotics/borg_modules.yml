@@ -1,3 +1,28 @@
+# Medical Modules
+
+- type: entity
+  id: BorgModuleHypospray
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
+  name: hypospray cyborg module
+  components:
+  - type: Sprite
+    layers:
+    - state: medical
+    - state: icon-chemist
+  - type: ItemBorgModule
+    moduleId: Hypospray
+    items:
+    - HandheldHealthAnalyzerUnpowered
+    - BorgHypo
+    - CyborgInaprovalineVial
+    - CyborgBicaridineVial
+    - CyborgKelotaneVial
+    - CyborgDyloveneVial
+    - CyborgHyronalinVial
+    - CyborgDexalinVial
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-diagnosis-module }
+
 # Mercenary Modules
 
 - type: entity
@@ -16,7 +41,79 @@
     - EnergySword
     - WeaponPistolAnaconda
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-pistol }
+
+- type: entity
+  id: BorgModuleWeaponSmg
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: cyborg smg module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: mercenary
+    - state: icon-mercenary
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - AmmoCaseBorg
+    - Machete
+    - WeaponBorgSubMachineGunVector9x19mm
+  - type: DroppableBorgModule
+    moduleId: Security
+    items:
+    - id: Magazine9x19mmSubMachineGunFMJ
+      whitelist:
+        tags:
+        - Cartridge9x19mmFMJ
+        - Cartridge
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-smg }
+
+- type: entity
+  id: BorgModuleWeaponShotgun
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: cyborg shotgun module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: mercenary
+    - state: icon-mercenary
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - AmmoCaseBorg
+    - Machete
+    - WeaponBorgShotgunKammerer
+  - type: DroppableBorgModule
+    moduleId: Security
+    items:
+    - id: AmmoBox12_gaugeBuckshot
+      whitelist:
+        tags:
+        - ShellShotgun12_gaugeBuckshot
+        - ShellShotgun12_gaugeBox
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-shotgun }
+
+- type: entity
+  id: BorgModuleWeaponLaser
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: cyborg laser module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: mercenary
+    - state: icon-mercenary
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - Machete
+    - WeaponBorgFiredartLaser
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-firedart }
 
 # TSF Modules
 
@@ -168,7 +265,7 @@
     - WeaponPistolAnaconda
     - WeaponRifleAsakimAutopulserADM
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-pistol }
 
 # Xenoborg Modules
 - type: entity

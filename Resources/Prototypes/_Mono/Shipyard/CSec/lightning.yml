@@ -6,7 +6,7 @@
   price: 71000
   category: Small
   group: Sr
-  access: Brig
+  access: Caelestinus
   mapchecker_group_override: Security
   shuttlePath: /SharedMaps/_Mono/Shuttles/CSec/lightning.yml
   guidebookPage: Null
@@ -28,7 +28,7 @@
       stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Lightning CSEC{1}'
+        mapNameTemplate: 'Lightning CST{1}'
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'

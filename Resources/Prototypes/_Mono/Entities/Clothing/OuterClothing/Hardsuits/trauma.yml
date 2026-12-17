@@ -23,10 +23,10 @@
     radius: 2
     energy: 2
     color: blue
-    mask: /Textures/Effects/LightMasks/double_cone.png
+    lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
-    
+
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseSuitSiren ]
   id: ClothingOuterHardsuitTrauma
@@ -56,8 +56,8 @@
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.50
   - type: ClothingSpeedModifier
-    walkModifier: 1.15
-    sprintModifier: 1.15
+    walkModifier: 1
+    sprintModifier: 1
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing
     blockUnequipWhenAttached: false
@@ -99,8 +99,8 @@
   - type: StaminaDamageResistance
     coefficient: 0.55
   - type: ClothingSpeedModifier
-    walkModifier: 1.05
-    sprintModifier: 1.05
+    walkModifier: 1
+    sprintModifier: 1
   - type: HeldSpeedModifier
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing

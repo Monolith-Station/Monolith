@@ -30,7 +30,7 @@
       - Heretic
   startingGear: PDVDenasvarGear
   alwaysUseSpawner: true
-  hideConsoleVisibility: true
+# hideConsoleVisibility: true
   canBeAntag: true
   icon: "JobIconPDVDenasvar"
   supervisors: job-supervisors-pdv-denasvar
@@ -39,9 +39,8 @@
   assignedCompany: PDV
   setPreference: true
   access:
-  - Pirate
+  - PDV
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -71,10 +70,13 @@
 - type: startingGear
   id: PDVDenasvarGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
     #pocket2: AppraisalTool
   storage:
     back:
+    - ContractorIDCard
     - RadioHandheldNF
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian

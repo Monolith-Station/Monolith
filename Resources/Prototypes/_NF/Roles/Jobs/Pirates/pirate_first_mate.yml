@@ -16,7 +16,7 @@
   #whitelisted: true # mono - comment out
   startingGear: PirateFirstMateNFGear
   alwaysUseSpawner: true
-  hideConsoleVisibility: true
+# hideConsoleVisibility: true
   canBeAntag: true
   icon: "JobIconPirateFirstMate"
   supervisors: job-supervisors-captain
@@ -25,9 +25,8 @@
   assignedCompany: PDV
   setPreference: true
   access:
-  - Pirate
+  - PDV
   - PDVCommand
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -44,7 +43,7 @@
     - type: RadioOnCryosleep
       radioChannel: Freelance # freelance = Vanguard
   - !type:AddImplantSpecial
-    implants: [ FreelanceTrackingImplant, RadioImplant ]
+    implants: [ FreelanceTrackingImplant ]
   - !type:AddLanguageSpecial # Monolith - Languages
     languagesSpoken:
     - Freespeak
@@ -57,7 +56,6 @@
 - type: startingGear
   id: PirateFirstMateNFGear
   equipment:
-    ears: ClothingHeadsetAltVanguardCommand
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkAsvaran
     #pocket2: AppraisalTool
@@ -65,3 +63,7 @@
     back:
     - RadioHandheldNF
     - RubberStampPDVAsvaran # mono
+    - EncryptionKeyFreelance
+    - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian
+    - ContractorIDCard

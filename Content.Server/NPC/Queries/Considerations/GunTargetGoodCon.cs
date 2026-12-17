@@ -8,6 +8,6 @@ namespace Content.Server.NPC.Queries.Considerations;
 public sealed partial class GunTargetGoodCon : UtilityConsideration
 {
     [DataField]
-    public float ShootThroughThreshold = 2f;
+    public float ShootThroughThreshold = 6f;
 }
 // TODO: rewrite HTN and make this not evil

@@ -1,0 +1,20 @@
+- type: latheRecipe
+  id: ClothingModsuitSecurityCaelestinus
+  parent: MonoHardsuitT2Recipe
+  result: ClothingModsuitSecurity
+
+- type: latheRecipe
+  id: ClothingOuterHardsuitSecurityCaelestinus
+  parent: MonoHardsuitT2Recipe
+  result: ClothingOuterHardsuitSecurity
+
+- type: latheRecipe
+  id: ClothingOuterHardsuitWardenCaelestinus
+  parent: MonoHardsuitT3TsfRecipe
+  result: ClothingOuterHardsuitWarden
+
+- type: latheRecipe
+  id: ClothingNeckWearableCameraCC
+  parent: ClothingEyesHudSecurity
+  result: ClothingNeckWearableCameraCC
+

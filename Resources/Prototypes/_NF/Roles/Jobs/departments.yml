@@ -25,6 +25,7 @@
   - SecurityGuard
   - DirectorOfCare
   - MdMedic
+  - CaelestinusSteward # Mono
 
 - type: department
   id: Antag

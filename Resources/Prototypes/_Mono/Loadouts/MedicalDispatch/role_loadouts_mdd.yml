@@ -3,6 +3,7 @@
   groups:
   - ContractorHead
   - ContractorNeck
+  - CaelestinusBodyCam
   - MdMedicJumpsuit
   - MdMedicGloves
   - MdMedicBackpack
@@ -10,18 +11,18 @@
   - ContractorShoes
   - ContractorFace
   - ContractorGlasses
-  - ContractorBelt
+  - MercenaryBelt
   - MdMedicEars
   - ContractorBoxSurvival
   - MdMedicPDA
-  - MercenaryFirearm
-  - MercenaryPistol
-  - MercenaryMag
+  - CaelestinusFirearm
+  - SecurityGuardPistol
+  - CaelestinusAmmo
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy

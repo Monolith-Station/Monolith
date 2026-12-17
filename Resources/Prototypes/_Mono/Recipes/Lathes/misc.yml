@@ -76,3 +76,12 @@
   completetime: 2
   materials:
     Plastic: 100
+
+- type: latheRecipe
+  id: Boombox
+  result: Boombox
+  completetime: 5
+  materials:
+    Steel: 500
+    Glass: 100
+    Plastic: 250

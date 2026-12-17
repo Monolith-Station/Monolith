@@ -46,6 +46,8 @@
       - type: VesselInfo
         description: "A mothballed battleship-turned-FOB, and Home of the TSFMC operations."
       - type: DeleteNearbyDrones
+      - type: Company
+        companyName: TSF
       components:
         - type: StationNameSetup
           mapNameTemplate: 'TSFMC Flagship Halcyon'
@@ -67,8 +69,7 @@
             TsfEngineer: [ 2, 2 ]
             TsfBorg: [ 2, 2 ]
           tags:
-          - HeadOfPersonnel
-          - HeadOfSecurity
+          - TsfmcColonel
         - type: StationDeadDropReporting
           messageSet: Nfsd
         - type: StationDeadDropHintExempt

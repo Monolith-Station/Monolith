@@ -18,6 +18,7 @@
   - type: Mech
     equipmentWhitelist:
       tags:
+      - LightMechMount
       - MediumMechMount
       - IFFMechMount
 
@@ -41,6 +42,8 @@
   - type: Mech
     equipmentWhitelist:
       tags:
+      - LightMechMount
+      - MediumMechMount
       - HeavyMechMount
       - IFFMechMount
 
@@ -452,6 +455,7 @@
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
+    range: 2.2
     damage:
       types:
         Blunt: 50
@@ -711,3 +715,17 @@
     scale: 3
     requireNoGrid: true
     shape: square
+
+# Prefill Ripley
+- type: entity
+  id: MechRipleyBatteryClamp
+  parent: MechRipley
+  suffix: Battery+Clamp
+  components:
+  - type: Mech
+    startingEquipment:
+    - MechEquipmentGrabber
+  - type: ContainerFill
+    containers:
+      mech-battery-slot:
+      - PowerCellMedium
