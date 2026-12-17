@@ -50,6 +50,9 @@
   id: ShipRepairTool
 
 - type: Tag
+  id: RollerBedTag
+
+- type: Tag
   id: UnavoidableTrap # For "traps" (step triggers) that TrapAvoider shouldn't dodge, like lava or chasms.
 
 # Steal areas

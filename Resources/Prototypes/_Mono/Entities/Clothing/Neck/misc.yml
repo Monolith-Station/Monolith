@@ -228,6 +228,18 @@
     - type: DeviceNetwork
       receiveFrequencyId: SurveillanceCameraMMC
 
+- type: entity
+  parent: ClothingNeckWearableCamera
+  id: ClothingNeckWearableCameraCC
+  name: Caelestinus wireless camera
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/pir.rsi
+    layers:
+    - state: ccbox
+  - type: DeviceNetwork
+    receiveFrequencyId: SurveillanceCameraCC
+
 # HUD scrambler IFF
 
 - type: entity

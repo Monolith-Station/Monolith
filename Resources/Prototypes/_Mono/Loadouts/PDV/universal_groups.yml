@@ -2,9 +2,10 @@
   id: PDVJumpsuit
   name: loadout-group-contractor-jumpsuit
   minLimit: 1
-  hidden: true
   loadouts:
   - PDVClothingJumpsuit
+  subgroups:
+  - PirateMercenaryJumpsuit # regular civilian clothing, with sensors off.
 
 - type: loadoutGroup
   id: PDVInfantryJumpsuit
@@ -81,6 +82,8 @@
   loadouts:
   - PDVClothingEyesHudSecurity
   - PDVClothingEyesPGlassesSecurity
+  subgroups:
+  - MercenaryGlasses
   fallbacks:
   - PDVClothingEyesHudSecurity
 
@@ -91,6 +94,8 @@
   loadouts:
   - PDVCombatBoots
   - PDVJackboots
+  subgroups:
+  - MercenaryShoes
   fallbacks:
   - PDVCombatBoots
 
@@ -111,6 +116,8 @@
   loadouts:
   - PDVGaiter
   - PDVGasmask
+  subgroups:
+  - MercenaryFace
   fallbacks:
   - PDVGaiter
 
@@ -123,6 +130,8 @@
   - PDVClothingBackpack
   - PDVClothingSatchel
   - PDVClothingDuffel
+  subgroups:
+  - MercenaryBackpack
   fallbacks:
   - PDVClothingBackpack
 
@@ -144,6 +153,8 @@
   minLimit: 0
   loadouts:
   - PDVBeret
+  subgroups:
+  - MercenaryHead
 
 - type: loadoutGroup
   id: PDVInfantryHead
@@ -174,6 +185,8 @@
   - PDVClothingBeltWebbingsBigBlack
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge
+  subgroups:
+  - MercenaryBelt
   fallbacks:
   - PDVClothingBeltWebbingsNormalBlack
 

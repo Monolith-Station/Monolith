@@ -1,6 +1,7 @@
 using Content.Shared.Damage;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
+using Content.Shared._Crescent.ShipShields; // Mono
 
 namespace Content.Shared.Weapons.Hitscan.Systems;
 
@@ -24,6 +25,16 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
 
         foreach (var hitEntity in args.HitEntities) // Mono edit
         {
+
+            if(TryComp<ShipShieldComponent>(hitEntity, out var shield)){ //Mono start - separate shield damage logic
+                if (shield.Source is { } source)
+                {
+                    var ev = new ShieldDeflectedHitscanEvent(dmg);
+                    RaiseLocalEvent(source, ref ev); // raise on emitter, not shield itself cause our damage logic is there
+                    continue;
+                }
+            } // Mono end
+
             var damageDealt = _damage.TryChangeDamage(hitEntity,
                 dmg,
                 origin: args.Gun,

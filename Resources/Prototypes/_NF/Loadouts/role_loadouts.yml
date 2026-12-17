@@ -35,7 +35,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -43,8 +43,9 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - MercenaryBalaclava # Mono
-  - ContractorFirearm # Mono
-  - ContractorMag # Mono
+  - MercenaryFirearm # Mono
+  - MercenaryPistol # Mono
+  - MercenaryMag # Mono
   - CivGunCaseSpecial # Mono
 
 # Pilot
@@ -66,7 +67,7 @@
   - ContractorBoxSurvival
   - PilotPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -100,7 +101,7 @@
   - ContractorBoxSurvival
   - MercenaryPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -113,28 +114,31 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
-  - ContractorNeck
-  - ValetJumpsuit
-  - ContractorBackpack
-  - ValetOuterClothing
-  - ContractorShoes
+  - CaelestinusBodyCam #Mono
+  - MonoSecurityGuardGaiter # Mono
+  - MonoSecurityGuardJumpsuit # Mono
+  - MonoSecurityGuardBack # Mono
+  - MonoSecurityGuardOuterClothing # Mono
+  - MonoSecurityGuardShoes # Mono
+  - SecurityGuardHead # Mono
+  - SecurityGuardGloves # Mono
   - ContractorFace
-  - ContractorGlasses
-  - ContractorBelt
+  - MonoSecurityGuardHud # Mono
+  - MercenaryBelt # Mono
   - ContractorEars
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - MercenaryFirearm # Mono
+  - CaelestinusFirearm # Mono
   - SecurityGuardPistol # Mono
-  - MercenaryMag # Mono
+  - CaelestinusAmmo # Mono
 
 - type: roleLoadout
   id: JobNFJanitor
@@ -150,7 +154,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -173,7 +177,7 @@
   - ContractorEncryptionKey
   - ContractorBoxSurvival
   - MailCarrierWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -199,7 +203,7 @@
   - StcEars
   - ContractorBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
   - ContractorFun
@@ -223,6 +227,7 @@
 #  - ContractorFace
 #  - ContractorGlasses
 #  - ContractorBelt
+  - MercenaryBelt # Mono
   - MonoSecurityGuardHud
   - StationRepEars
   - MonoSecurityGuardShoes
@@ -234,7 +239,7 @@
   - ContractorBoxSurvival
   - StationRepPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
  # - ContractorFun # Mono - no fun allowed
@@ -247,8 +252,9 @@
   groups:
   # Mono Start
   - MonoSecurityGuardOuterClothing
-  - MonoSecurityGuardBelt
+  - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
+  - CaelestinusBodyCam
   - MonoSecurityGuardHud
   - MonoSecurityGuardShoes
   - MonoSecurityGuardJumpsuit
@@ -263,10 +269,10 @@
   - NfsdBoxSurvival
   - SecurityGuardPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -278,6 +284,7 @@
   groups:
   - DocHead
   - DocNeck
+  - CaelestinusBodyCam # Mono
   - DocJumpsuit
   - DocGloves
   - MdMedicBackpack
@@ -285,15 +292,15 @@
   - DocShoes
   - ContractorFace
   - ContractorGlasses
-  - ContractorBelt
+  - MercenaryBelt # Mono
   - DocEars
   - ContractorBoxSurvival
   - DocPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility # Mono
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -322,9 +329,9 @@
   - NfsdBoxSurvival
   - NFDetectivePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -345,9 +352,9 @@
   - NfsdBoxSurvival
   - PalPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #Mono - PDAs start with all apps now
   - ContractorImplanter
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Mono - Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NFSpeciesSpecific # Explicitly civilian variant
