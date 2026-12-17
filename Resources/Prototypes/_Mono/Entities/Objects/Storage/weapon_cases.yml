@@ -22,7 +22,7 @@
     shape:
     - 0,0,5,3
   - type: Storage
-    maxItemSize: Large
+    maxItemSize: Normal
     grid:
     - 0,0,7,1
     quickInsert: true #Mono
