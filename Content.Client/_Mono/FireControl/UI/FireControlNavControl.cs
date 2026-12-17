@@ -68,14 +68,11 @@ public sealed class FireControlNavControl : ShuttleNavControl
 
         base.Draw(handle);
 
-        var coordEntRot = _transform.GetWorldRotation(_coordinates.Value.EntityId);
-
         var worldRot = _rotation.Value;
 
         var mapPos = _transform.ToMapCoordinates(_coordinates.Value).Offset(_rotation.Value.RotateVec(Offset));
         var mapCoord = _transform.ToCoordinates(mapPos);
         var worldToShuttle = Matrix3Helpers.CreateTranslation(-mapCoord.Position) * Matrix3Helpers.CreateRotation(-worldRot);
-        Matrix3x2.Invert(worldToShuttle, out var shuttleToWorld);
         var shuttleToView = Matrix3x2.CreateScale(new Vector2(MinimapScale, -MinimapScale)) * Matrix3x2.CreateTranslation(MidPointVector);
         var worldToView = worldToShuttle * shuttleToView;
         Matrix3x2.Invert(worldToView, out var viewToWorld);
@@ -84,6 +81,9 @@ public sealed class FireControlNavControl : ShuttleNavControl
         _blipColors.Clear();
         foreach (var blip in blips)
             _blipColors[blip.NetUid] = blip.Config.Color;
+
+        var cursorViewPos = InverseScalePosition(_lastMousePos);
+        cursorViewPos = ScalePosition(cursorViewPos);
 
         if (_controllables != null)
         {
@@ -94,9 +94,6 @@ public sealed class FireControlNavControl : ShuttleNavControl
 
                 if (_selectedWeapons.Contains(controllable.NetEntity))
                 {
-                    var cursorViewPos = InverseScalePosition(_lastMousePos);
-                    cursorViewPos = ScalePosition(cursorViewPos);
-
                     var cursorWorldPos = Vector2.Transform(cursorViewPos, viewToWorld);
 
                     var direction = cursorWorldPos - worldPos;
@@ -108,6 +105,14 @@ public sealed class FireControlNavControl : ShuttleNavControl
                         handle.DrawLine(Vector2.Transform(worldPos, worldToView), cursorViewPos, color.WithAlpha(0.3f));
                 }
             }
+        }
+
+        if (_isMouseInside)
+        {
+            const float radius = 5f;
+            var reticle = Color.White.WithAlpha(0.75f);
+
+            handle.DrawCircle(cursorViewPos, radius, reticle, filled: false);
         }
     }
 
