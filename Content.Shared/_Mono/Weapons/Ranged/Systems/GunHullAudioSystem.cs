@@ -101,7 +101,6 @@ public sealed partial class GunHullAudioSystem : EntitySystem
 
     public void ApplyHullStart(EntityUid audioUid, AudioComponent audio, GunHullAudioComponent hull, EntityUid source)
     {
-        audio.Flags |= AudioFlags.NoOcclusion;
         _audio.SetVolume(audioUid, hull.Volume, audio);
 
         var stream = EnsureComp<GunHullAudioStreamComponent>(audioUid);

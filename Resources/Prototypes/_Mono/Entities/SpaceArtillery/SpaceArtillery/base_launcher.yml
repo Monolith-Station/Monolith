@@ -79,16 +79,16 @@
     playOnLoopStart: true
     playOnShot: true
     volume: 3
-    volumePerMeter: -0.35
-    minVolume: -4
+    volumePerMeter: -0.15
+    minVolume: 0.5
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
     maxOcclusion: 50
-    occlusionPerMeter: 0.5
-    occlusion: 3
+    occlusionPerMeter: 0.25
+    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -186,16 +186,16 @@
     playOnLoopStart: true
     playOnShot: true
     volume: 3
-    volumePerMeter: -0.35
-    minVolume: -4
+    volumePerMeter: -0.15
+    minVolume: 0.5
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
     maxOcclusion: 50
-    occlusionPerMeter: 0.5
-    occlusion: 3
+    occlusionPerMeter: 0.25
+    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryCartridge
@@ -305,16 +305,16 @@
     playOnLoopStart: true
     playOnShot: true
     volume: 3
-    volumePerMeter: -0.35
-    minVolume: -4
+    volumePerMeter: -0.15
+    minVolume: 0.5
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
     maxOcclusion: 50
-    occlusionPerMeter: 0.5
-    occlusion: 3
+    occlusionPerMeter: 0.25
+    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryMagazine
