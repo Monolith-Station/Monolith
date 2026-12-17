@@ -15,10 +15,10 @@
 
 - files: ["autopulse_loop.ogg", "autopulse_end.ogg", "autopulse_hull.ogg"]
   license: "Custom"
-  copyright: "Edited from autopulse_laser_fire_01.ogg, added to Monolith by starch"
+  copyright: "Edited from autopulse_laser_fire_01.ogg"
   source: "https://github.com/Monolith-Station/Monolith/pull/1975"
 
 - files: ["ac35_loop.ogg", "ac35_end.ogg", "ac35_hull.ogg", "l85_loop.ogg", "l85_end.ogg", "l85_hull.ogg", "flayer_loop.ogg", "flayer_end.ogg", "flayer_hull.ogg", "missile_loop.ogg", "missile_end.ogg", "missile_hull.ogg"]
   license: "Custom"
-  copyright: "Edited from needler.ogg, vulcan.ogg, sonic_jackhammer.ogg and rpg_1.ogg through rpg_3.ogg, added to Monolith by kasature90 and starch"
+  copyright: "Edited from needler.ogg, vulcan.ogg, sonic_jackhammer.ogg and rpg_1.ogg through rpg_3.ogg"
   source: "https://github.com/Monolith-Station/Monolith/pull/4451"
