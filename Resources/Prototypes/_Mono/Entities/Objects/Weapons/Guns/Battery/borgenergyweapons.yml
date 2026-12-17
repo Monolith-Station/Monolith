@@ -1,7 +1,7 @@
 - type: entity
   id: WeaponBorgFiredartLaser
   name: CH-PS-M "Firedart" Laser
-  description: A mech-mounted laser rifle, retrofitted for use by cyborgs. Modified to shoot in a burst of 3 shots. # Mono
+  description: A mech-mounted laser rifle, retrofitted for use by cyborgs. Modified to shoot in a burst of 2 shots. # Mono
   suffix: Laser
   parent: BaseWeaponBattery
   components:
