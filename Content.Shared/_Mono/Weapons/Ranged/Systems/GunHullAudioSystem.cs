@@ -1,14 +1,11 @@
-using System.Numerics;
 using Content.Shared._Mono.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
-using Robust.Shared.Audio.Sources;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Timing;
 
 namespace Content.Shared._Mono.Weapons.Ranged.Systems;
 
@@ -18,8 +15,6 @@ public sealed partial class GunHullAudioSystem : EntitySystem
     [Dependency] private GunLoopAudioSystem _loopAudio = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedTransformSystem _xform = default!;
-    [Dependency] private IGameTiming _timing = default!;
 
     private const int MaxHullPerTick = 32;
     private int _hullPlays;
@@ -28,63 +23,12 @@ public sealed partial class GunHullAudioSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GunHullAudioComponent, GunShotEvent>(OnGunShot);
-
-        UpdatesOutsidePrediction = true;
-        UpdatesAfter.Add(typeof(SharedAudioSystem)); // We need this because the occlusion value.
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         _hullPlays = 0;
-
-        if (_net.IsServer)
-            return;
-
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
-        var listener = _players.LocalEntity;
-        if (listener == null)
-            return;
-
-        var listenerPos = _xform.GetWorldPosition(listener.Value);
-
-        var query = EntityQueryEnumerator<GunHullAudioStreamComponent, AudioComponent>();
-        while (query.MoveNext(out var audioUid, out var stream, out var audio))
-        {
-            if (Deleted(stream.Source))
-            {
-                RemComp<GunHullAudioStreamComponent>(audioUid);
-                continue;
-            }
-
-            var sourcePos = _xform.GetWorldPosition(stream.Source);
-            var dist = Vector2.Distance(listenerPos, sourcePos);
-
-            var occlusion = stream.BaseOcclusion + dist * stream.OcclusionPerMeter;
-            if (occlusion > stream.MaxOcclusion)
-                occlusion = stream.MaxOcclusion;
-            if (occlusion < stream.BaseOcclusion)
-                occlusion = stream.BaseOcclusion;
-
-            var volume = stream.BaseVolume + dist * stream.VolumePerMeter;
-            if (volume < stream.MinVolume)
-                volume = stream.MinVolume;
-
-            var pitch = stream.BasePitch + dist * stream.PitchPerMeter;
-            if (pitch < stream.MinPitch)
-                pitch = stream.MinPitch;
-
-            var source = (IAudioSource) audio; // Don't listen to the error, he'll whine if you take the IAudioSource away.
-
-            if (!MathHelper.CloseTo(audio.Params.Volume, volume))
-                _audio.SetVolume(audioUid, volume, audio);
-
-            if (!MathHelper.CloseTo(source.Pitch, pitch))
-                source.Pitch = pitch;
-            source.Occlusion = occlusion;
-        }
     }
 
     private void OnGunShot(Entity<GunHullAudioComponent> ent, ref GunShotEvent args)

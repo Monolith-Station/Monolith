@@ -9,13 +9,13 @@ public sealed partial class GunHullAudioStreamComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid Source;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float BaseOcclusion;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float OcclusionPerMeter;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float MaxOcclusion;
 
     [DataField, AutoNetworkedField]

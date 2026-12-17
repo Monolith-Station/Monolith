@@ -78,14 +78,17 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: -12
+    volume: 3
     volumePerMeter: -0.35
-    minVolume: -28
+    minVolume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
+    maxOcclusion: 50
+    occlusionPerMeter: 0.5
+    occlusion: 3
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -182,14 +185,17 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: -12
+    volume: 3
     volumePerMeter: -0.35
-    minVolume: -28
+    minVolume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
+    maxOcclusion: 50
+    occlusionPerMeter: 0.5
+    occlusion: 3
 
 - type: entity
   id: BallisticArtilleryCartridge
@@ -298,14 +304,17 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: -12
+    volume: 3
     volumePerMeter: -0.35
-    minVolume: -28
+    minVolume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
+    maxOcclusion: 50
+    occlusionPerMeter: 0.5
+    occlusion: 3
 
 - type: entity
   id: BallisticArtilleryMagazine
