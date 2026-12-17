@@ -39,9 +39,9 @@
     items:
     - id: Magazine9x19mmSubMachineGunFMJ
       whitelist:
-        components:
-        - BallisticAmmoProvider
-        - CartridgeAmmo
+        tags:
+        - Cartridge9x19mmFMJ
+        - Cartridge
   - type: BorgModuleIcon
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-smg }
 
@@ -66,9 +66,8 @@
     items:
     - id: AmmoBox12_gaugeBuckshot
       whitelist:
-        components:
-        - BallisticAmmoProvider
-        - CartridgeAmmo
+        tags:
+        - ShellShotgun12_gaugeBuckshot
   - type: BorgModuleIcon
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-shotgun }
 
