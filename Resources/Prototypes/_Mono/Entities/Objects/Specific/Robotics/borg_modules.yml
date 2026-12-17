@@ -68,6 +68,7 @@
       whitelist:
         tags:
         - ShellShotgun12_gaugeBuckshot
+        - ShellShotgun12_gaugeBox
   - type: BorgModuleIcon
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-shotgun }
 
