@@ -67,6 +67,7 @@
   id: WeaponTurretCerberus
   name: TPC Cerberus Plasma scattercannon
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier3HP
   suffix: Medium, T3
@@ -129,6 +130,7 @@
   id: WeaponTurretType54
   name: Type-54C plasma autopulser
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier2HP
   suffix: Medium, T2
@@ -187,7 +189,7 @@
     class: Energy
     size: Medium
 
- # M25
+# M25
 
 - type: entity
   id: WeaponTurretM25
@@ -329,6 +331,7 @@
   id: WeaponTurretScylla
   name: TPC Scylla plasma impulse driver
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtillery
   - BallisticArtilleryTier4HP
   suffix: Large, T4
@@ -403,6 +406,7 @@
   id: WeaponTurretDymere
   name: ADEX-9 DYMERE Turbolaser
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtillery
   - BallisticArtilleryTier5HP
   suffix: Station, T5
@@ -547,6 +551,7 @@
   id: WeaponLaserTurretPrometheus
   name: TPC Prometheus Laser Cannon
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier2HP
   suffix: Medium, T2
@@ -615,6 +620,7 @@
 - type: entity
   id: WeaponLaserTurretApollo
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier4HP # This shit is massive lol
   suffix: Large, T3
@@ -686,6 +692,7 @@
 - type: entity
   id: WeaponLaserTurretRetribution # This thing is DISGUSTINGLY powerful. It's basically a Glaive Beam from FTL. It's intended as the spinal mount of Caelestinus' supercapital. If you wish to use it elsewhere, please exercise extreme caution.
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier5HP
   suffix: Supercapital, T5
@@ -777,6 +784,7 @@
   id: WeaponTurretType241
   name: Curio-8640 plasma lance "Malice"
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtillery
   - BallisticArtilleryTier5HP
   suffix: ADS ONLY
@@ -870,6 +878,7 @@
   id: WeaponTurretReaper
   name: Curio-1089 tachyon lance "Reaper"
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier4HP
   suffix: ADS ONLY
@@ -953,6 +962,7 @@
   id: WeaponTurretHarbringer
   name: Curio-129 ion cannon "Harbringer"
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier4HP
   suffix: ADS ONLY
@@ -1037,6 +1047,7 @@
   id: WeaponTurretTartarus
   name: Curio-1810 antimatter particle cannon "Tartarus"
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier4HP
   suffix: ADS ONLY
@@ -1179,6 +1190,7 @@
   id: WeaponTurretScythe
   name: Curio-1008 neutron repeater "Scythe"
   parent:
+  - GunHullAudioHeavy
   - BallisticArtillery
   - BallisticArtilleryTier2HP
   suffix: ADS ONLY
