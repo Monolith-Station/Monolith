@@ -18,7 +18,7 @@
           False: { state: icon }
   - type: Item
     sprite: _Mono/Objects/Storage/Cases/ammocaseborg.rsi
-    size: Medium
+    size: Normal
     shape:
     - 0,0,5,3
   - type: Storage
