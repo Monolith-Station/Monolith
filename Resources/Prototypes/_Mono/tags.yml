@@ -372,6 +372,9 @@
 - type: Tag
   id: ShellShotgun12_gaugeBuckshot
 
+- type: Tag
+  id: ShellShotgun12_gaugeBox
+
 #4 gauge tags
 
 - type: Tag
