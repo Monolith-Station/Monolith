@@ -46,7 +46,7 @@
         excludedFactions:
         - PDV
       - type: DeleteNearbyDrones
-        distance: 5000
+        distance: 1200
       - type: ApplyIFFFlagsToDockedShips
         flags:
         - HideLabelAlways # hide all docked ships
