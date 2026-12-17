@@ -51,6 +51,12 @@ public sealed partial class GunComponent : Component
     public SoundSpecifier? SoundLoop;
 
     /// <summary>
+    /// Mono - shots per second in the loop recording, use zero if you want original playback speed
+    /// </summary>
+    [DataField]
+    public float SoundLoopFireRate;
+
+    /// <summary>
     /// Mono - audio played when firing ends (optional)
     /// </summary>
     [DataField]

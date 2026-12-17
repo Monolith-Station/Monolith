@@ -78,17 +78,12 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: 3
-    volumePerMeter: -0.15
-    minVolume: 0.5
+    volume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
-    maxOcclusion: 50
-    occlusionPerMeter: 0.25
-    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -185,17 +180,12 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: 3
-    volumePerMeter: -0.15
-    minVolume: 0.5
+    volume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
-    maxOcclusion: 50
-    occlusionPerMeter: 0.25
-    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryCartridge
@@ -304,17 +294,12 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: 3
-    volumePerMeter: -0.15
-    minVolume: 0.5
+    volume: -4
     pitchScale: 0.92
     pitchPerMeter: -0.004
     minPitchScale: 0.78
     maxDistance: 48
     rolloffFactor: 0.3
-    maxOcclusion: 50
-    occlusionPerMeter: 0.25
-    occlusion: 1.05
 
 - type: entity
   id: BallisticArtilleryMagazine
@@ -471,17 +456,12 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: 5
-    volumePerMeter: -0.12
-    minVolume: 1
+    volume: -3
     pitchScale: 0.86
     pitchPerMeter: -0.003
     minPitchScale: 0.72
     maxDistance: 64
     rolloffFactor: 0.25
-    maxOcclusion: 3
-    occlusionPerMeter: 0.08
-    occlusion: 0.65
 
 - type: entity
   id: GunHullAudioSuperheavy
@@ -490,14 +470,9 @@
   - type: GunHullAudio
     playOnLoopStart: true
     playOnShot: true
-    volume: 6
-    volumePerMeter: -0.09
-    minVolume: 1.5
+    volume: -2
     pitchScale: 0.78
     pitchPerMeter: -0.0025
     minPitchScale: 0.64
     maxDistance: 80
     rolloffFactor: 0.2
-    maxOcclusion: 2.4
-    occlusionPerMeter: 0.06
-    occlusion: 0.45

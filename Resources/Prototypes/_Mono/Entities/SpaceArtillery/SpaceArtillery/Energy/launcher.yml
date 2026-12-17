@@ -158,10 +158,20 @@
     maxAngle: 5
     projectileSpeed: 320
     shootThermalSignature: 500000 # ~5.6km with continuous fire
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/autopulse_laser_fire_01.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_loop.ogg
+    soundLoopFireRate: 20
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_end.ogg
     soundEmpty:
       path: /Audio/Weapons/click.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: BatterySelfRecharger
     autoRecharge: true
     autoRechargeRate: 1175
@@ -364,10 +374,20 @@
     selectedMode: Burst
     availableModes: Burst
     shootThermalSignature: 500000 # ~5.6km with continuous fire
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/autopulse_laser_fire_01.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_loop.ogg
+    soundLoopFireRate: 20
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_end.ogg
     soundEmpty:
       path: /Audio/Weapons/click.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/autopulse_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: BatterySelfRecharger
     autoRecharge: true
     autoRechargeRate: 30000
@@ -521,10 +541,22 @@
     minAngle: 0
     maxAngle: 0
     shootThermalSignature: 2000000
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/ship_svalinn.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/phalanx_loop.ogg
+    soundLoopFireRate: 15
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/phalanx_end.ogg
+    soundLoopGrace: 0.2
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    playOnLoopStart: true
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/phalanx_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: SpaceArtillery
     powerChargeRate: 200
     powerUsePassive: 300
@@ -651,10 +683,20 @@
     minAngle: 0
     maxAngle: 0
     shootThermalSignature: 5000000
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_loop.ogg
+    soundLoopFireRate: 25
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: ShipGunClass
     shipClass: Heavy
   - type: HitscanBatteryAmmoProvider
@@ -727,14 +769,24 @@
     minAngle: 0
     maxAngle: 0
     shootThermalSignature: 24000000 # ~12km
-    soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_loop.ogg
+    soundLoopFireRate: 25
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
     selectedMode: Burst
     availableModes:
     - Burst
     shotsPerBurst: 750 # the entire magazine
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/perforator_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: ShipGunClass
     shipClass: Superheavy
   - type: HitscanBatteryAmmoProvider
@@ -829,10 +881,20 @@
     selectedMode: Burst
     availableModes: Burst
     shootThermalSignature: 2000000 # ~10km while firing
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/glassing.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/malice_loop.ogg
+    soundLoopFireRate: 13
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/malice_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/malice_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: BatterySelfRecharger
     autoRechargePause: true
     autoRechargePauseTime: 60
@@ -1290,10 +1352,20 @@
     minAngle: 0
     maxAngle: 4
     shootThermalSignature: 2000000
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/sonic_jackhammer.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/flayer_loop.ogg
+    soundLoopFireRate: 25
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/flayer_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/flayer_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: SpaceArtillery
     powerChargeRate: 200
     powerUsePassive: 300

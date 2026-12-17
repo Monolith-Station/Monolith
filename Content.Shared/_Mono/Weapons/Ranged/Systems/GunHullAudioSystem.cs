@@ -2,7 +2,6 @@ using Content.Shared._Mono.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
-using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -62,7 +61,7 @@ public sealed partial class GunHullAudioSystem : EntitySystem
             _hullPlays++;
     }
 
-    public EntityUid? TryPlayHull(EntityUid gunUid, GunHullAudioComponent hull, SoundSpecifier sound, bool loop)
+    public EntityUid? TryPlayHull(EntityUid gunUid, GunHullAudioComponent hull, SoundSpecifier sound, bool loop, float speed = 1f)
     {
         if (Transform(gunUid).GridUid is not { } gridUid)
             return null;
@@ -80,42 +79,22 @@ public sealed partial class GunHullAudioSystem : EntitySystem
         if (filter.Count == 0)
             return null;
 
-        var parameters = BuildHullParams(hull, loop);
+        var parameters = BuildHullParams(hull, loop, speed);
         var played = _audio.PlayEntity(sound, filter, gunUid, !_net.IsClient, parameters);
         if (played == null)
             return null;
 
-        ApplyHullStart(played.Value.Entity, played.Value.Component, hull, gunUid);
+        AddComp<GunHullAudioStreamComponent>(played.Value.Entity);
         return played.Value.Entity;
     }
 
-    public static AudioParams BuildHullParams(GunHullAudioComponent hull, bool loop)
+    public static AudioParams BuildHullParams(GunHullAudioComponent hull, bool loop, float speed = 1f)
     {
         return AudioParams.Default
             .WithVolume(hull.Volume)
             .WithMaxDistance(hull.MaxDistance)
             .WithRolloffFactor(hull.RolloffFactor)
-            .WithPitchScale(hull.PitchScale)
+            .WithPitchScale(hull.PitchScale * speed)
             .WithLoop(loop);
-    }
-
-    public void ApplyHullStart(EntityUid audioUid, AudioComponent audio, GunHullAudioComponent hull, EntityUid source)
-    {
-        _audio.SetVolume(audioUid, hull.Volume, audio);
-
-        var stream = EnsureComp<GunHullAudioStreamComponent>(audioUid);
-        stream.Source = source;
-        stream.BaseOcclusion = hull.Occlusion;
-        stream.OcclusionPerMeter = hull.OcclusionPerMeter;
-        stream.MaxOcclusion = hull.MaxOcclusion;
-        stream.BaseVolume = hull.Volume;
-        stream.VolumePerMeter = hull.VolumePerMeter;
-        stream.MinVolume = hull.MinVolume;
-        stream.BasePitch = hull.PitchScale;
-        stream.PitchPerMeter = hull.PitchPerMeter;
-        stream.MinPitch = hull.MinPitchScale;
-
-        Dirty(audioUid, audio);
-        Dirty(audioUid, stream);
     }
 }

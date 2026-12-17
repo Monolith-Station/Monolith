@@ -1,23 +1,14 @@
 using System.Numerics;
 using Content.Shared._Mono.Weapons.Ranged.Components;
 using Robust.Client.Audio;
-using Robust.Shared;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Sources;
-using Robust.Shared.Configuration;
-using Robust.Shared.Map;
-using Robust.Shared.Physics;
-using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
 
 namespace Content.Client._Mono.Weapons.Ranged.Systems;
 
 public sealed partial class GunHullAudioClientSystem : EntitySystem
 {
     [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
 
     public override void Initialize()
@@ -25,64 +16,33 @@ public sealed partial class GunHullAudioClientSystem : EntitySystem
         base.Initialize();
 
         UpdatesOutsidePrediction = true;
-        UpdatesAfter.Add(typeof(AudioSystem));
-
-        _audio.GetOcclusionOverride += GetOcclusion;
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        _audio.GetOcclusionOverride -= GetOcclusion;
-    }
-
-    private float GetOcclusion(MapCoordinates listener, Vector2 delta, float distance, EntityUid? ignoredEnt)
-    {
-        if (ignoredEnt is { } gunUid &&
-            TryComp<GunHullAudioComponent>(gunUid, out var hull))
-        {
-            return Math.Clamp(
-                hull.Occlusion + distance * hull.OcclusionPerMeter,
-                hull.Occlusion,
-                hull.MaxOcclusion);
-        }
-
-        if (distance <= 0.1f)
-            return 0f;
-
-        var rayLength = MathF.Min(distance, _cfg.GetCVar(CVars.AudioRaycastLength));
-        var ray = new CollisionRay(listener.Position, delta / distance, _audio.OcclusionCollisionMask);
-        return _physics.IntersectRayPenetration(listener.MapId, ray, rayLength, ignoredEnt);
+        UpdatesBefore.Add(typeof(AudioSystem));
     }
 
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
 
-        if (_players.LocalEntity is not { } listener)
-            return;
-
-        var listenerPos = _xform.GetWorldPosition(listener);
-
-        var query = EntityQueryEnumerator<GunHullAudioStreamComponent, AudioComponent>();
-        while (query.MoveNext(out var audioUid, out var stream, out var audio))
+        var listener = _audio.GetListenerCoordinates();
+        var query = EntityQueryEnumerator<AudioComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var audio, out var xform))
         {
-            if (!stream.Source.IsValid() || Deleted(stream.Source))
+            var hullStream = HasComp<GunHullAudioStreamComponent>(uid);
+            if (audio.Started && !hullStream)
                 continue;
 
-            var sourcePos = _xform.GetWorldPosition(stream.Source);
-            var dist = Vector2.Distance(listenerPos, sourcePos);
+            if (xform.MapID != listener.MapId || !TryComp<GunHullAudioComponent>(xform.ParentUid, out var hull))
+                continue;
 
-            var volume = stream.BaseVolume + dist * stream.VolumePerMeter;
-            if (volume < stream.MinVolume)
-                volume = stream.MinVolume;
+            var position = _xform.GetWorldPosition(xform);
+            if (!audio.Started)
+                audio.Position = position;
 
-            var pitch = stream.BasePitch + dist * stream.PitchPerMeter;
-            if (pitch < stream.MinPitch)
-                pitch = stream.MinPitch;
+            if (!hullStream || hull.PitchPerMeter == 0f)
+                continue;
 
-            if (!MathHelper.CloseTo(audio.Params.Volume, volume))
-                _audio.SetVolume(audioUid, volume, audio);
+            var distance = Vector2.Distance(listener.Position, position);
+            var pitch = MathF.Max(hull.MinPitchScale, hull.PitchScale + distance * hull.PitchPerMeter);
 
             // ignore the idiot warning
             var source = (IAudioSource) audio;

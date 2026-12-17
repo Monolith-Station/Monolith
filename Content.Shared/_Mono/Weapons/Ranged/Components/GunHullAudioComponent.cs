@@ -16,21 +16,6 @@ public sealed partial class GunHullAudioComponent : Component
     public float Volume = -12f;
 
     [DataField]
-    public float VolumePerMeter;
-
-    [DataField]
-    public float MinVolume;
-
-    [DataField]
-    public float Occlusion = 1.05f;
-
-    [DataField]
-    public float MaxOcclusion = 1.35f;
-
-    [DataField]
-    public float OcclusionPerMeter = 0.025f;
-
-    [DataField]
     public float PitchScale = 0.9f;
 
     [DataField]
@@ -44,12 +29,6 @@ public sealed partial class GunHullAudioComponent : Component
 
     [DataField]
     public float RolloffFactor = 0.3f;
-
-    /// <summary>
-    /// audio preset name (use the room echo preset names) (null for just occlusion)
-    /// </summary>
-    [DataField]
-    public string? EffectPreset;
 
     /// <summary>
     /// play for looping gunshot audio strats

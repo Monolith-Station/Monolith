@@ -32,10 +32,20 @@
     minAngle: 0
     maxAngle: 6
     shootThermalSignature: 8000000
-    soundGunshot:
-      collection: ShipGunGenericMissile
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_loop.ogg
+    soundLoopFireRate: 15
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: Actions
   - type: SpaceArtillery
     powerChargeRate: 350

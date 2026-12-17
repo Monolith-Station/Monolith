@@ -54,15 +54,22 @@ public sealed partial class GunLoopAudioSystem : EntitySystem
             if (state.Ending)
                 continue;
 
+            var grace = Math.Max(0.01f, gun.SoundLoopGrace);
+            var rate = GetFireRate(gun);
+            if (gun.SoundLoopFireRate > 0f && rate > 0f)
+                grace = Math.Max(grace, 2f / rate + (float) _timing.TickPeriod.TotalSeconds);
+
+            if (now > state.LastShot + TimeSpan.FromSeconds(grace))
+            {
+                toEnd.Add(uid);
+                continue;
+            }
+
             if (state.LoopBeginAt != null && !state.LoopPlaying && now >= state.LoopBeginAt.Value)
             {
                 state.LoopBeginAt = null;
                 StartLoopLayers(uid, gun, state);
             }
-
-            var grace = TimeSpan.FromSeconds(Math.Max(0.01f, gun.SoundLoopGrace));
-            if (now > state.LastShot + grace)
-                toEnd.Add(uid);
         }
 
         foreach (var uid in toEnd)
@@ -123,19 +130,28 @@ public sealed partial class GunLoopAudioSystem : EntitySystem
         RaiseLocalEvent(ent.Owner, ref startEv);
     }
 
+    private static float GetFireRate(GunComponent gun)
+    {
+        return gun.SelectedMode == SelectiveFire.Burst || gun.BurstActivated
+            ? gun.BurstFireRate
+            : gun.FireRateModified;
+    }
+
     private void StartLoopLayers(EntityUid uid, GunComponent gun, LoopState state)
     {
         if (gun.SoundLoop == null)
             return;
 
-        var near = _audio.PlayPvs(gun.SoundLoop, uid, AudioParams.Default.WithLoop(true));
+        var rate = GetFireRate(gun);
+        var speed = gun.SoundLoopFireRate > 0f && rate > 0f ? rate / gun.SoundLoopFireRate : 1f;
+        var near = _audio.PlayPvs(gun.SoundLoop, uid, AudioParams.Default.WithLoop(true).WithPitchScale(speed));
         state.LoopStream = near?.Entity;
         state.LoopPlaying = near != null;
 
         if (TryComp<GunHullAudioComponent>(uid, out var hull) && hull.PlayOnLoopStart)
         {
             var hullSound = hull.Sound ?? gun.SoundLoop;
-            state.HullLoopStream = _hullAudio.TryPlayHull(uid, hull, hullSound, loop: true);
+            state.HullLoopStream = _hullAudio.TryPlayHull(uid, hull, hullSound, loop: true, speed: speed);
         }
     }
 
