@@ -26,6 +26,7 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
 
     private const MachineMaintenanceUiKey Key = MachineMaintenanceUiKey.Key;
     private static readonly AudioParams Feedback = AudioParams.Default.WithVolume(-7f).WithMaxDistance(5f);
+    private static readonly AudioParams RepairAlert = AudioParams.Default.WithVolume(-4f).WithMaxDistance(12f);
 
     public override void Initialize()
     {
@@ -52,6 +53,16 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
         {
             if (!machine.WearOnUse && !machine.Due && HasPower(uid))
                 RecordRuntime(uid, frameTime, machine);
+
+            if (machine.Due && machine.RepairAlertInterval > 0)
+            {
+                machine.RepairAlertElapsed += frameTime;
+                if (machine.RepairAlertElapsed >= machine.RepairAlertInterval)
+                {
+                    machine.RepairAlertElapsed = 0;
+                    _audio.PlayPvs(machine.RepairAlertSound, uid, RepairAlert);
+                }
+            }
 
             if (machine.Operator is { } actor &&
                 (!_ui.TryGetUiState<MachineMaintenanceState>(uid, Key, out var state) ||
@@ -175,6 +186,7 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
             _power.SetPowerDisabled(ent.Owner, false, receiver);
 
         ent.Comp.Runtime = 0;
+        ent.Comp.RepairAlertElapsed = 0;
         ent.Comp.CurrentInterval = null;
         ent.Comp.Sweep = null;
         UpdateUi(ent);

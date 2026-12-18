@@ -25,14 +25,21 @@ public sealed partial class MachineMaintenanceComponent : Component
     public SoundSpecifier WrenchSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
 
     [DataField]
-    public SoundSpecifier MissSound = new SoundPathSpecifier("/Audio/Machines/buzz-two.ogg");
+    public SoundSpecifier MissSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Machines/triple_beep.ogg");
 
     [DataField]
-    public SoundSpecifier CompleteSound = new SoundPathSpecifier("/Audio/Machines/high_tech_confirm.ogg");
+    public SoundSpecifier CompleteSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Machines/twobeep_high.ogg");
 
     [DataField]
-    public SoundSpecifier ShutdownSound = new SoundPathSpecifier("/Audio/Machines/scanbuzz.ogg");
+    public SoundSpecifier ShutdownSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Machines/ekg_alert.ogg");
 
+    [DataField]
+    public SoundSpecifier RepairAlertSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Machines/compbeep1.ogg");
+
+    [DataField]
+    public float RepairAlertInterval = 15f;
+
+    public float RepairAlertElapsed;
     public float Interval => CurrentInterval ?? ServiceInterval;
     public bool Due => Runtime >= Interval;
     public int Condition => Due ? 0 : 100 - (int) (Runtime * 100 / Interval);
