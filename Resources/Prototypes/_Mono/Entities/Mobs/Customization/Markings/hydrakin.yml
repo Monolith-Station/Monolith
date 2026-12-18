@@ -70,6 +70,7 @@
     state: cybird_tail
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: cybird_tail_glow
+  shader: unshaded
 
 - type: marking
   id: HydrakinCybirdFins
@@ -437,6 +438,7 @@
     state: cybird_left_radiator
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: cybird_left_radiator_glow
+  shader: unshaded
 
 - type: marking
   id: HydrakinCybirdRightRadiator
@@ -448,3 +450,4 @@
     state: cybird_right_radiator
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: cybird_right_radiator_glow
+  shader: unshaded

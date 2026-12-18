@@ -460,6 +460,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_hydraseer.rsi
     state: hydra_mantle_maw
+  shader: unshaded
 
 - type: marking
   id: HydrakinHydraUnderbelly
