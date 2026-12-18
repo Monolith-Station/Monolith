@@ -74,7 +74,7 @@
 - type: entity
   id: MissileProjectile50mmHE
   name: ASM-50 50mm Mini Missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerLight ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -186,7 +186,7 @@
 - type: entity
   id: ShipMissileASM150
   name: ASM-150 150mm missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerMedium ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -306,7 +306,7 @@
 - type: entity
   id: ShipMissileASM250HEAT
   name: 250mm HEAT missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -352,7 +352,7 @@
 - type: entity
   id: ShipMissileASM250HV
   name: 250mm HV missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -399,7 +399,7 @@
 - type: entity
   id: ShipMissileASM250
   name: ASM-250 Hybrid EMP Missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavyBlue ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -450,7 +450,7 @@
 - type: entity
   id: ShipMissileSerpent
   name: serpent torpedo
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -512,7 +512,7 @@
 - type: entity
   id: ShipMissileEntropy
   name: electron torpedo
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerSuperheavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile

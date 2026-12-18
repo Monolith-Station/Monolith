@@ -255,7 +255,7 @@ public sealed partial class FireControlWindow : FancyWindow
     {
         _currentState = state;
         NavRadar.UpdateState(state.NavState);
-        SensorsTab.UpdateState(state.Sensors);
+        SensorsTab.UpdateState(state.Sensors, state.NavState.Lock);
 
         var track = state.NavState.Lock?.RadarTrackEnabled ?? false;
         RadarTrackToggle.Pressed = track;

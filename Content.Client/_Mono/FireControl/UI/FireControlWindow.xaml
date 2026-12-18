@@ -32,7 +32,7 @@
                                     Text="GUNNERY" StyleClasses="ButtonSquare"/>
                             <Button Name="SensorsModeButton" ToggleMode="True"
                                     HorizontalExpand="True" VerticalExpand="True"
-                                    Text="SENSORS" StyleClasses="ButtonSquare"/>
+                                    Text="{Loc 'gunnery-sensors-mode'}" StyleClasses="ButtonSquare"/>
                         </BoxContainer>
                     </PanelContainer>
                 </BoxContainer>
