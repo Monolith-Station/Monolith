@@ -88,11 +88,11 @@
           capacity: 240
         - type: TradeCrateDestination
           destinationProto: CargoZ
-        - type: ExtraStationInformation
-          icon: /Textures/_Mono/Interface/Misc/LateJoin/zvezda.png
-          stationSubtext: 'frontier-lobby-zvezda-subtext'
-          stationDescription: 'frontier-lobby-zvezda-description'
-          lobbySortOrder: 5
-        - type: StationJobs
-          availableJobs:
-            Contractor: [ -1, -1 ]
+#        - type: ExtraStationInformation
+#          icon: /Textures/_Mono/Interface/Misc/LateJoin/zvezda.png
+#          stationSubtext: 'frontier-lobby-zvezda-subtext'
+#          stationDescription: 'frontier-lobby-zvezda-description'
+#          lobbySortOrder: 5
+#        - type: StationJobs
+#          availableJobs:
+#            Contractor: [ -1, -1 ]
