@@ -92,9 +92,12 @@ public sealed partial class ShipSensorsSystem
             var passiveSens = maxPassiveSens;
             var irSens = maxIrSens;
             var activeSens = 0f;
+            var locked = maxActiveSens > 0f && _illuminationPairs.Contains((gridUid, otherUid));
             if (hardware.Count != 0)
             {
-                GetSensitivities(hardware, delta.ToWorldAngle(), out passiveSens, out activeSens, out var standbyActive, out irSens);
+                if (locked)
+                    _fcrCandidates.Clear();
+                GetSensitivities(hardware, delta.ToWorldAngle(), out passiveSens, out activeSens, out var standbyActive, out irSens, locked);
                 passiveSens = MathF.Max(passiveSens, standbyActive * 0.5f);
                 if (sensors.GrantBasicSensors)
                 {
@@ -118,6 +121,16 @@ public sealed partial class ShipSensorsSystem
                     activeRange *= GetOcclusionRangeMul(ourPos, otherPos, dist, diagonal, gridUid, otherUid, mapGrids);
                 if (activeRange > 0f && dist <= activeRange)
                 {
+                    if (locked)
+                    {
+                        foreach (var (radar, sensitivity) in _fcrCandidates)
+                        {
+                            if (sensitivity <= 0f || dist * activeSens > activeRange * sensitivity)
+                                continue;
+                            _illuminatingRadars.Add((radar, otherUid));
+                            _liveIllumination.Add((gridUid, otherUid));
+                        }
+                    }
                     if (dist <= activeRange * ArsFirmPortion)
                         seenByArsFirm = true;
                     else
@@ -226,6 +239,38 @@ public sealed partial class ShipSensorsSystem
         }
     }
 
+    private void ApplyIllumination()
+    {
+        foreach (var (source, target) in _liveIllumination)
+        {
+            var net = GetNetEntity(source);
+            var position = _gridWorldPos[source];
+            foreach (var (uid, sensors) in _observers)
+            {
+                if (uid != target && Transform(uid).GridUid != target)
+                    continue;
+
+                if (!sensors.LocallySensed.Contains(net))
+                {
+                    sensors.Contacts[net] = new SensorContact
+                    {
+                        TargetGrid = net,
+                        WorldPosition = position,
+                        Range = Vector2.Distance(_gridWorldPos[uid], position),
+                        Level = DetectionLevel.PartialDetected,
+                        LastSeen = _timing.CurTime,
+                        Designation = _designations[source],
+                    };
+                    sensors.LocallySensed.Add(net);
+                }
+
+                var contact = sensors.Contacts[net];
+                contact.Flags |= SensorContactFlags.PassiveRadar;
+                sensors.Contacts[net] = contact;
+            }
+        }
+    }
+
     private static float GetAspectRcs(Vector2 delta, float dist, float width, float height, Angle worldRot)
     {
         if (dist < 0.001f)
@@ -304,7 +349,8 @@ public sealed partial class ShipSensorsSystem
         out float passive,
         out float active,
         out float standby,
-        out float ir)
+        out float ir,
+        bool collectFcr = false)
     {
         passive = 0f;
         active = 0f;
@@ -325,7 +371,11 @@ public sealed partial class ShipSensorsSystem
                 {
                     var s = sens.Sensitivity * _chaff.GetActiveRadarMultiplier(uid, bearing, sens.ChaffResistance);
                     if (sens.ActiveMode)
+                    {
                         active = MathF.Max(active, s);
+                        if (collectFcr && sens.CanProvideLock)
+                            _fcrCandidates.Add((uid, s));
+                    }
                     else
                         standby = MathF.Max(standby, s);
                     break;

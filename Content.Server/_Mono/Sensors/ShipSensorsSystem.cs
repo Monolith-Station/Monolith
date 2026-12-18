@@ -44,6 +44,9 @@ public sealed partial class ShipSensorsSystem : EntitySystem
     private readonly Dictionary<EntityUid, List<(EntityUid Uid, ShipSensorComponent Sens, TransformComponent Xform)>> _hardwareByGrid = new();
     private readonly Dictionary<MapId, List<EntityUid>> _gridsByMap = new();
     private readonly HashSet<(EntityUid Illuminator, EntityUid Locked)> _illuminationPairs = new();
+    private List<(EntityUid Radar, float Sensitivity)> _fcrCandidates = new();
+    private HashSet<(EntityUid Radar, EntityUid Locked)> _illuminatingRadars = new();
+    private HashSet<(EntityUid Illuminator, EntityUid Locked)> _liveIllumination = new();
 
     private List<(EntityUid Uid, GridSensorsComponent Sensors)> _observers = new();
     private Dictionary<EntityUid, List<EntityUid>> _installed = new();
@@ -228,6 +231,7 @@ public sealed partial class ShipSensorsSystem : EntitySystem
             _observers.Add((uid, sensors));
         }
 
+        ApplyIllumination();
         PropagateDatalinks();
         foreach (var (uid, sensors) in _observers)
         {

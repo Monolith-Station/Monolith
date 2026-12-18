@@ -110,6 +110,8 @@ public sealed partial class ShipSensorsSystem
     private void BuildIlluminationCache()
     {
         _illuminationPairs.Clear();
+        _liveIllumination.Clear();
+        _illuminatingRadars.Clear();
 
         var q = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
         while (q.MoveNext(out _, out var console, out var xform))
@@ -117,7 +119,7 @@ public sealed partial class ShipSensorsSystem
             if (console.LockedTarget is not { } locked || !Exists(locked))
                 continue;
 
-            if (xform.GridUid is not { } illuminatorGrid)
+            if (xform.GridUid is not { } illuminatorGrid || !_designations.ContainsKey(illuminatorGrid))
                 continue;
 
             var lockedGrid = Transform(locked).GridUid ?? locked;

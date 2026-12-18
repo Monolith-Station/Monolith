@@ -181,14 +181,16 @@ public sealed partial class SensorsControl
             Disabled = !fireControl || !contact.HasRadarReturn;
             DefaultCursorShape = Disabled ? CursorShape.Arrow : CursorShape.Hand;
             var status = stale ? "gunnery-emcon-stale" : contact.IsIlluminator ? "gunnery-emcon-illuminator" :
-                contact.IsDatalink ? "gunnery-emcon-linked" : "gunnery-emcon-local";
-            var tooltip = Loc.GetString(Disabled || locked ? status : "gunnery-emcon-lock");
+                contact.IsDatalink ? "gunnery-emcon-linked" : null;
+            var tooltip = status == null ? null : Loc.GetString(status);
             if (contact.Emitters is { Length: > 0 } emitters)
             {
                 foreach (var emitter in emitters)
                 {
-                    if (_prototypes.TryIndex(emitter, out var proto))
-                        tooltip += "\n" + Loc.GetString("gunnery-emcon-emitter", ("name", proto.Name));
+                    if (!_prototypes.TryIndex(emitter, out var proto))
+                        continue;
+                    var line = Loc.GetString("gunnery-emcon-emitter", ("name", proto.Name));
+                    tooltip = tooltip == null ? line : tooltip + "\n" + line;
                 }
             }
             ToolTip = tooltip;

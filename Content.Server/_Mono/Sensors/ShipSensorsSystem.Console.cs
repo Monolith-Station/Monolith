@@ -221,7 +221,8 @@ public sealed partial class ShipSensorsSystem
 
         var flags = c.Flags;
 
-        _emissionsCache.TryGetValue(targetUid, out var arWatts);
+        var receiver = Transform(fromUid).GridUid ?? fromUid;
+        var illuminating = _liveIllumination.Contains((targetUid, receiver));
 
         var bearingDegrees = Bearing(c.WorldPosition - _gridWorldPos.GetValueOrDefault(fromUid));
 
@@ -233,21 +234,21 @@ public sealed partial class ShipSensorsSystem
             sentIr = ir;
         var sentEm = 0f;
         List<EntProtoId>? emitters = null;
-        if ((c.Flags & SensorContactFlags.PassiveRadar) != 0)
+        if ((flags & SensorContactFlags.PassiveRadar) != 0 && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
         {
-            sentEm = arWatts;
-            if (sensors.MinimumWatts.TryGetValue(c.TargetGrid, out var minimum) && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
+            var minimum = sensors.MinimumWatts.GetValueOrDefault(c.TargetGrid, float.PositiveInfinity);
+            foreach (var (uid, sensor, _) in hardware)
             {
-                foreach (var (uid, sensor, _) in hardware)
-                {
-                    if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode ||
-                        SensitivityToRadarWatts(sensor.Sensitivity) < minimum ||
-                        !TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype is not { } proto)
-                        continue;
-                    emitters ??= new();
-                    if (!emitters.Contains(proto.ID))
-                        emitters.Add(proto.ID);
-                }
+                if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
+                    continue;
+                var watts = SensitivityToRadarWatts(sensor.Sensitivity);
+                if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
+                    continue;
+                sentEm = MathF.Max(sentEm, watts);
+                if (!TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype is not { } proto)
+                    continue;
+                emitters ??= new();
+                emitters.Add(proto.ID);
             }
         }
 
@@ -264,17 +265,8 @@ public sealed partial class ShipSensorsSystem
             ActiveRadarWatts = sentEm,
             LastSeen = c.LastSeen,
             IsDatalink = IsDatalinkOnly(flags),
-            IsIlluminator = IsIlluminatingUs(fromUid, c.TargetGrid)
+            IsIlluminator = illuminating
         };
-    }
-
-    private bool IsIlluminatingUs(EntityUid ourGrid, NetEntity contactNet)
-    {
-        if (!TryGetEntity(contactNet, out var other))
-            return false;
-
-        var otherGrid = Transform(other.Value).GridUid ?? other.Value;
-        return _illuminationPairs.Contains((otherGrid, ourGrid));
     }
 
     public bool TrySetEmcon(EntityUid consoleUid, SensorsSetEmconMessage msg)
