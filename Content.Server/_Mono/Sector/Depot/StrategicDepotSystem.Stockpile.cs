@@ -38,7 +38,11 @@ public sealed partial class StrategicDepotSystem
 
             var name = offer.Product.Id;
             if (_protos.TryIndex(offer.Product, out var entProto))
+            {
                 name = entProto.Name;
+                if (entProto.TryGetComponent<StackComponent>(out var stack, EntityManager.ComponentFactory))
+                    name = Loc.GetString("strategic-stockpile-stack", ("name", name), ("count", stack.Count));
+            }
 
             offers.Add(new StrategicStockpileOfferDto
             {
@@ -213,12 +217,14 @@ public sealed partial class StrategicDepotSystem
         UpdateStockpileUi(ent.Owner, args.Actor);
     }
 
-    private static string FormatResources(Dictionary<StrategicResource, int> resources)
+    private string FormatResources(Dictionary<StrategicResource, int> resources)
     {
         return string.Join(", ",
             resources
             .Where(kv => kv.Value > 0)
-            .Select(kv => $"{kv.Value} {kv.Key}"));
+            .Select(kv => Loc.GetString("strategic-io-amount",
+                ("amount", kv.Value),
+                ("resource", Loc.GetString($"strategic-resource-{kv.Key.ToString().ToLowerInvariant()}")))));
     }
 
     private static int PriceOf(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> resources)
@@ -292,21 +298,6 @@ public sealed partial class StrategicDepotSystem
                     continue;
 
                 _byGood[proto.GoodPrototype] = new Dictionary<StrategicResource, int>(proto.Resources);
-            }
-
-            foreach (var offer in _protos.EnumeratePrototypes<StrategicShopOfferPrototype>())
-            {
-                if (offer.ResourceCost.Count == 0)
-                    continue;
-
-                var productId = offer.Product.Id;
-                if (string.IsNullOrWhiteSpace(productId))
-                    continue;
-
-                if (_byGood.ContainsKey(productId))
-                    continue;
-
-                _byGood[productId] = new Dictionary<StrategicResource, int>(offer.ResourceCost);
             }
 
             return _byGood;

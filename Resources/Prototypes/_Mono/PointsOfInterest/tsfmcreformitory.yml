@@ -29,6 +29,44 @@
   stations:
     Yangjiao:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: yangjiao
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 90
+          passiveIncome: 900
+          shopOffers:
+          - StrategicAmmoCrate
+          - StrategicWeaponParts
+          - Strategic9mmAP
+          - Strategic57mmAP
+          - Strategic556AP
+          - Strategic68AP
+          - Strategic762x39AP
+          - Strategic762x51AP
+          - Strategic762x54AP
+          - Strategic12GaugeAP
+          - Strategic23mmFlechette
+          - Strategic150APHE
+          - Strategic150EMP
+          - StrategicCharonAPHE
+          - StrategicCharonEMP
+          - StrategicTorpedoSACLOS
+          - StrategicTorpedoECM
+          - StrategicTorpedoLOSAT
+          - StrategicReceivers
+          - StrategicFireControl
+          - StrategicPrecisionOptics
+          - StrategicGunneryBoard
+          - StrategicHighGCSBoard
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 5
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 2500
       components:
         - type: StationNameSetup
           mapNameTemplate: 'TSFMC Yangjiao Reformitory'

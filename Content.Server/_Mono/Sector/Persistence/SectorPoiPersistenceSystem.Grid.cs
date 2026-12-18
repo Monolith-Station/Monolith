@@ -1,5 +1,9 @@
 using System.IO;
-using System.Text;
+using System.Linq;
+using Content.Server._Mono.Spawning;
+using Content.Server.Atmos.Components;
+using Content.Server.Humanoid.Components;
+using Content.Server.Spawners.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.Sector.Persistence;
@@ -8,10 +12,10 @@ using Content.Shared.Materials;
 using Content.Shared.Research.Components;
 using Content.Shared.Research.Systems;
 using Robust.Shared.Containers;
-using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Utility;
+using Robust.Shared.Map.Events;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Persistence;
 
@@ -24,6 +28,29 @@ public sealed partial class SectorPoiPersistenceSystem
     [Dependency] private SharedResearchSystem _research = default!;
     [Dependency] private SharedMaterialStorageSystem _matStorage = default!;
 
+    [Dependency] private IPrototypeManager _prototypes = default!;
+
+    private bool _readingSnapshot;
+    private HashSet<string>? _oneShotPrototypes;
+
+    private static bool IsOneShot(IComponent component) => component is
+        ConditionalSpawnerComponent or EntityTableSpawnerComponent or RandomDecalSpawnerComponent or
+        RandomHumanoidSpawnerComponent or CountSpawnerComponent or GridSpawnerComponent or
+        SpawnOnDespawnComponent or AtmosFixMarkerComponent;
+
+    private void OnBeforeEntityRead(BeforeEntityReadEvent args)
+    {
+        if (!_readingSnapshot)
+            return;
+
+        _readingSnapshot = false;
+        _oneShotPrototypes ??= _prototypes.EnumeratePrototypes<EntityPrototype>()
+            .Where(proto => proto.Components.Values.Any(entry => IsOneShot(entry.Component)))
+            .Select(proto => proto.ID)
+            .ToHashSet();
+        args.DeletedPrototypes.UnionWith(_oneShotPrototypes);
+    }
+
     private string? TrySerializeGrid(EntityUid gridUid, PersistentPoiComponent poi)
     {
         if (!HasComp<MapGridComponent>(gridUid))
@@ -31,26 +58,27 @@ public sealed partial class SectorPoiPersistenceSystem
 
         try
         {
-            PrepareGridForSave(gridUid);
-
-            var path = new ResPath($"/sector_poi_tmp/{poi.PersistenceKey}.yml");
-            var user = IoCManager.Resolve<IResourceManager>().UserData;
-            user.CreateDir(path.Directory);
-
-            if (!_mapLoader.TrySaveGrid(gridUid, path))
+            var excluded = PrepareGridForSave(gridUid);
+            void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
             {
+                if (excluded.Contains(ent.Owner) || EntityManager.IsQueuedForDeletion(ent.Owner))
+                    serializable = false;
+            }
+
+            using var writer = new StringWriter();
+            _mapLoader.OnIsSerializable += Filter;
+            try
+            {
+                if (_mapLoader.TrySaveGrid(gridUid, writer))
+                    return writer.ToString();
+
                 Log.Error($"Failed to serialize grid for POI '{poi.PersistenceKey}'.");
                 return null;
             }
-
-            if (!user.Exists(path))
-                return null;
-
-            using var stream = user.OpenRead(path);
-            using var reader = new StreamReader(stream, Encoding.UTF8);
-            var yaml = reader.ReadToEnd();
-            user.Delete(path);
-            return string.IsNullOrWhiteSpace(yaml) ? null : yaml;
+            finally
+            {
+                _mapLoader.OnIsSerializable -= Filter;
+            }
         }
         catch (Exception e)
         {
@@ -59,18 +87,18 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private void PrepareGridForSave(EntityUid gridUid)
+    private HashSet<EntityUid> PrepareGridForSave(EntityUid gridUid)
     {
-        var toDelete = new List<EntityUid>();
-        var query = EntityQueryEnumerator<TransformComponent>();
+        var excluded = new HashSet<EntityUid>();
+        var query = AllEntityQuery<TransformComponent>();
         while (query.MoveNext(out var uid, out var xform))
         {
             if (xform.GridUid != gridUid || uid == gridUid)
                 continue;
 
-            if (!xform.Anchored)
+            if (!xform.Anchored || EntityManager.IsQueuedForDeletion(uid) || AllComps(uid).Any(IsOneShot))
             {
-                toDelete.Add(uid);
+                excluded.Add(uid);
                 continue;
             }
 
@@ -79,11 +107,7 @@ public sealed partial class SectorPoiPersistenceSystem
             ResetFromPrototype(uid);
         }
 
-        foreach (var uid in toDelete)
-        {
-            if (Exists(uid))
-                QueueDel(uid);
-        }
+        return excluded;
     }
 
     private void StripContents(EntityUid uid)
@@ -169,21 +193,13 @@ public sealed partial class SectorPoiPersistenceSystem
 
         try
         {
-            var path = new ResPath($"/sector_poi_tmp/{poi.PersistenceKey}_load.yml");
-            var user = IoCManager.Resolve<IResourceManager>().UserData;
-            user.CreateDir(path.Directory);
-            user.WriteAllText(path, yaml);
-
-            if (!_mapLoader.TryLoadGrid(mapId, path, out var loaded))
+            using var reader = new StringReader(yaml);
+            _readingSnapshot = true;
+            if (!_mapLoader.TryLoadGrid(mapId, reader, poi.PersistenceKey, out var loaded))
             {
                 Log.Error($"Failed to load persisted grid for '{poi.PersistenceKey}'.");
-                if (user.Exists(path))
-                    user.Delete(path);
                 return;
             }
-
-            if (user.Exists(path))
-                user.Delete(path);
 
             var newGrid = loaded.Value.Owner;
             _xform.SetWorldPosition(newGrid, worldPos);
@@ -195,6 +211,10 @@ public sealed partial class SectorPoiPersistenceSystem
         catch (Exception e)
         {
             Log.Error($"Grid restore failed for '{poi.PersistenceKey}': {e}");
+        }
+        finally
+        {
+            _readingSnapshot = false;
         }
     }
 }

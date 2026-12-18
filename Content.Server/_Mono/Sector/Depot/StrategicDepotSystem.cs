@@ -1,11 +1,13 @@
+using Content.Server._Mono.Maintenance;
 using Content.Server._NF.Bank;
 using Content.Server.Popups;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.UI;
+using Content.Shared.Audio;
+using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
-using Content.Shared.Power.EntitySystems;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -21,7 +23,9 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     [Dependency] private SharedStackSystem _stacks = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private BankSystem _bank = default!;
-    [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private MachineMaintenanceSystem _maintenance = default!;
+    [Dependency] private SharedAmbientSoundSystem _ambient = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     private Dictionary<string, Dictionary<StrategicResource, int>>? _byGood;
     private TimeSpan _nextUiRefresh;
@@ -30,6 +34,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<StrategicIoMachineComponent, ExaminedEvent>(OnExamined);
         Subs.BuiEvents<StrategicStockpileTerminalComponent>(StrategicStockpileUiKey.Key,
             subs =>
         {
@@ -39,6 +44,18 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         });
 
         _protos.PrototypesReloaded += _ => _byGood = null;
+    }
+
+    private void OnExamined(Entity<StrategicIoMachineComponent> ent, ref ExaminedEvent args)
+    {
+        var machine = ent.Comp;
+        if (machine.Interval <= 0 || machine.Inputs.Count == 0 && machine.Outputs.Count == 0)
+            return;
+
+        args.PushMarkup(Loc.GetString("strategic-io-examine",
+            ("seconds", machine.Interval),
+            ("inputs", machine.Inputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Inputs)),
+            ("outputs", machine.Outputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Outputs))));
     }
 
     public override void Update(float frameTime)
@@ -63,6 +80,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             return;
 
         _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
+        UpdateMachineFeedback();
         RefreshOpenStockpileUis();
     }
 

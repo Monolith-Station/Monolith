@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "rack_1, rack_2, autolathe, machine_1, and machine_2 taken from SS13 Polaris, compressor taken from Shiptest. Unshaded states made/edited by _starch_ (discord).",
+  "copyright": "rack_1, rack_2, autolathe, machine_1, and machine_2 taken from SS13 Polaris, compressor taken from Shiptest. Unshaded states made/edited by _starch_ (discord). Furnace/stacker state taken from TFMC.",
   "size": {
     "x": 32,
     "y": 32
@@ -36,6 +36,34 @@
     },
     {
       "name": "machine_2_unshaded"
+    },
+    {
+      "name": "furnace",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "stacker",
+      "delays": [
+        [
+          1.5,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
     }
   ]
 }

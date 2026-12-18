@@ -1,0 +1,17 @@
+machine-maintenance-title = Machine maintenance
+machine-maintenance-condition = Condition: {$percent}%
+machine-maintenance-stopped = Broken down!
+machine-maintenance-offline = Service required!
+machine-maintenance-runtime = {$minutes} min of operation left
+machine-maintenance-standby = Stand by
+machine-maintenance-active = Ready
+machine-maintenance-checking = Checking...
+machine-maintenance-progress = Steps: {$hits} / {$total}
+machine-maintenance-wrench = Repair
+machine-maintenance-need-wrench = Hold a wrench in your active hand.
+machine-maintenance-idle = No repairs needed
+machine-maintenance-ready = REQUIRES MAINTENANCE
+machine-maintenance-hit = Hit!
+machine-maintenance-early = Too early!
+machine-maintenance-late = Too late!
+machine-maintenance-complete = Maintenance complete!

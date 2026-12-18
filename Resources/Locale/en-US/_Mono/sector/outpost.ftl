@@ -13,6 +13,7 @@ strategic-control-relinquish-started = Releasing control.
 strategic-stockpile-title = Strategic Stockpile
 strategic-stockpile-passive = Passive income: {$amount} cr / {$time}s
 strategic-stockpile-buy = Buy
+strategic-stockpile-stack = {$name} ×{$count}
 strategic-stockpile-bank = Treasury
 strategic-stockpile-deposit-hint = Click with credits to deposit.
 strategic-stockpile-withdraw = Withdraw
@@ -30,6 +31,11 @@ strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
+strategic-io-examine = Per {$seconds}s cycle:
+    Input: {$inputs}
+    Output: {$outputs}
+strategic-io-none = none
+strategic-io-amount = {$amount}u {$resource}
 
 strategic-stockpile-balance-label = Balance:
 strategic-stockpile-passive-label = Income:

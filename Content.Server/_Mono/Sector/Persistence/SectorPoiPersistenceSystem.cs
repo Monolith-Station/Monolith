@@ -11,6 +11,7 @@ using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Persistence;
@@ -31,6 +32,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
+        SubscribeLocalEvent<BeforeEntityReadEvent>(OnBeforeEntityRead);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _oneShotPrototypes = null);
     }
 
     private string ServerId => _cfg.GetCVar(CCVars.ServerId);

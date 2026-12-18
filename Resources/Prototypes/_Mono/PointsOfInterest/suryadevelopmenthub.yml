@@ -8,7 +8,7 @@
 
 - type: pointOfInterest
   id: SuryaDevelopmentHub
-  parent: BasePOI
+  parent: [BasePOI, BaseRepairablePOI]
   name: 'Surya Development Hub'
   minimumDistance: 0
   maximumDistance: 3000
@@ -30,6 +30,37 @@
     SuryaDevelopmentHub:
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
+        - type: PersistentPoi
+          persistenceKey: surya
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 75
+          passiveIncome: 1000
+          shopOffers:
+          - SuryaResearchSmall
+          - SuryaResearch
+          - SuryaBluespaceStorage
+          - SuryaMicroreactors
+          - SuryaConstruction
+          - SuryaShipTech
+          - SuryaShieldTech
+          - SuryaDriveTech
+          - SuryaAdvancedShieldTech
+          - SuryaExperimentalVesselBoard
+          - SuryaSynchronizerBoard
+          - SuryaArtifactCrusherBoard
+          - SuryaDataFarmBoard
+          - StrategicQuantumProcessor
+          - StrategicSuperCapacitor
+          - StrategicSuperMatterBin
+          - StrategicPicoManipulator
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 3
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.008
+        - type: StrategicMaterialStorage
+          maxUnits: 1500
         - type: IFF
           color: "#37946e"
         - type: VesselInfo

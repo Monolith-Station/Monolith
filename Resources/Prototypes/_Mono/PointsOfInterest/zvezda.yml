@@ -39,6 +39,41 @@
     Zvezda:
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
+      - type: PersistentPoi
+        persistenceKey: zvezda
+        persistGrid: true
+      - type: StrategicOutpost
+        claimDuration: 120
+        passiveIncome: 1500
+        shopOffers:
+        - StrategicMedicalSupplies
+        - StrategicSterileParts
+        - StrategicMedicatedSutures
+        - StrategicRegenerativeMesh
+        - StrategicPuncturase
+        - StrategicPyrazine
+        - StrategicCrisisInjector
+        - StrategicPolyInjector
+        - StrategicCombatMedipen
+        - StrategicStimpack
+        - ZvezdaSurgery
+        - ZvezdaMedicalAssemblerBoard
+        - ZvezdaGeneticDatabaseBoard
+        - ZvezdaBodyScannerBoard
+        - ZvezdaMedicalScannerBoard
+        - ZvezdaCloningConsoleBoard
+        - ZvezdaCloningPodBoard
+        - StrategicShield250Board
+        - StrategicShield500Board
+        - StrategicDrive25SBoard
+        - StrategicDrive50Board
+      - type: Drydock
+        deedPrototype: ShuttleDeed
+        maxStoredHulls: 8
+        maxPersonalHulls: 2
+        repairRatePerSecond: 0.02
+      - type: StrategicMaterialStorage
+        maxUnits: 5000
       - type: VesselInfo
         description: "A half-abandoned decaying station. Sometimes you can hear the hull bend."
       - type: VesselMusic

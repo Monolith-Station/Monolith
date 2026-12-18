@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.Maintenance;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 
@@ -73,8 +74,12 @@ public sealed partial class StrategicDepotSystem
             if (machine.Inputs.Count == 0 && machine.Outputs.Count == 0)
                 continue;
 
-            if (machine.RequirePower && !_power.IsPowered(uid))
+            TryComp(uid, out MachineMaintenanceComponent? maintenance);
+            if (maintenance is { Due: true } || (machine.RequirePower && !_maintenance.HasPower(uid)))
+            {
+                machine.NextTick = TimeSpan.Zero;
                 continue;
+            }
 
             if (machine.NextTick <= TimeSpan.Zero)
             {
@@ -90,11 +95,41 @@ public sealed partial class StrategicDepotSystem
             Dirty(uid, machine);
 
             if (TryRunIo(outpost, machine.Inputs, machine.Outputs))
+            {
+                if (maintenance is { WearOnUse: true })
+                    _maintenance.RecordRuntime(uid, machine.Interval, maintenance);
+
                 changed = true;
+            }
         }
 
         if (changed)
             Dirty(grid, outpost);
+    }
+
+    private void UpdateMachineFeedback()
+    {
+        var query = EntityQueryEnumerator<StrategicIoMachineComponent, AppearanceComponent>();
+        while (query.MoveNext(out var uid, out var machine, out var appearance))
+        {
+            var running = machine.NextTick > TimeSpan.Zero && machine.Interval > 0 &&
+                          TryGetOutpostFromMachine(uid, out _, out var outpost) &&
+                          outpost.Control == SectorControl.Controlled && outpost.Owner != null &&
+                          HasInputs(outpost, machine.Inputs);
+            _ambient.SetAmbience(uid, running);
+            _appearance.SetData(uid, StrategicIoVisuals.Running, running, appearance);
+        }
+    }
+
+    private static bool HasInputs(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> inputs)
+    {
+        foreach (var (res, amount) in inputs)
+        {
+            if (amount > 0 && outpost.Pools.GetValueOrDefault(res, 0) < amount)
+                return false;
+        }
+
+        return true;
     }
 
     private static bool TryRunIo(
@@ -102,17 +137,8 @@ public sealed partial class StrategicDepotSystem
         Dictionary<StrategicResource, int> inputs,
         Dictionary<StrategicResource, int> outputs)
     {
-        if (inputs.Count == 0 && outputs.Count == 0)
+        if ((inputs.Count == 0 && outputs.Count == 0) || !HasInputs(outpost, inputs))
             return false;
-
-        foreach (var (res, amount) in inputs)
-        {
-            if (amount <= 0)
-                continue;
-
-            if (outpost.Pools.GetValueOrDefault(res, 0) < amount)
-                return false;
-        }
 
         foreach (var (res, amount) in inputs)
         {
