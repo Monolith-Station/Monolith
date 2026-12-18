@@ -3,7 +3,7 @@
 - type: entity
   id: ShipMediumPlasmaProjectile
   name: plasma projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -40,7 +40,7 @@
 - type: entity
   id: ShipCerberusPlasma
   name: plasma projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMedium ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -87,7 +87,7 @@
 - type: entity
   id: ShipAutopulserPlasmaProjectile
   name: plasma projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -125,7 +125,7 @@
 - type: entity
   id: ShipPlasmaProjectileScylla
   name: plasma projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -161,7 +161,7 @@
 - type: entity
   id: ShipGlassingBeamPlasmaProjectile
   name: plasma projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -232,7 +232,7 @@
 - type: entity
   id: ShipRubiconProjectile
   name: EMP projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMediumBlue ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -265,7 +265,7 @@
 - type: entity
   id: ShipDymereProjectile
   name: Ionized Gas Projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerSuperheavy ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -304,7 +304,7 @@
 - type: entity
   id: ShipNeutronProjectile
   name: neutron projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMedium ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -381,7 +381,7 @@
 - type: entity
   id: ShipAntiMatterProjectile
   name: antimatter projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -607,7 +607,6 @@
 
 - type: entity
   id: TachyonExplosion
-  parent: BaseProjectileHitmarkerSubnuclear
   categories: [ HideSpawnMenu ]
   components:
   - type: TriggerOnSpawn
@@ -621,7 +620,6 @@
 
 - type: entity
   id: SunderExplosion
-  parent: BaseProjectileHitmarkerMedium
   categories: [ HideSpawnMenu ]
   components:
   - type: TriggerOnSpawn
@@ -635,7 +633,6 @@
 
 - type: entity
   id: PrometheusExplosion
-  parent: BaseProjectileHitmarkerMedium
   categories: [ HideSpawnMenu ]
   components:
   - type: TriggerOnSpawn

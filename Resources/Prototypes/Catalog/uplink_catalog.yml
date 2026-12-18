@@ -1661,20 +1661,20 @@
     Telecrystal: 80 # Mono
   categories:
   - UplinkWearables
-
-- type: listing
-  id: UplinkClothingOuterHardsuitJuggernaut
-  name: uplink-clothing-outer-hardsuit-juggernaut-name
-  description: uplink-clothing-outer-hardsuit-juggernaut-desc
-  icon: { sprite: /Textures/Structures/Storage/Crates/syndicate.rsi, state: icon }
-  productEntity: CrateCybersunJuggernautBundle
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 60 # Mono
-  cost:
-    Telecrystal: 100 # Mono
-  categories:
-  - UplinkWearables
+# removed in PR #5150 on the request of super, sorry fugitives :(
+#- type: listing
+#  id: UplinkClothingOuterHardsuitJuggernaut
+#  name: uplink-clothing-outer-hardsuit-juggernaut-name
+#  description: uplink-clothing-outer-hardsuit-juggernaut-desc
+#  icon: { sprite: /Textures/Structures/Storage/Crates/syndicate.rsi, state: icon }
+#  productEntity: CrateCybersunJuggernautBundle
+#  discountCategory: veryRareDiscounts
+#  discountDownTo:
+#    Telecrystal: 60 # Mono
+#  cost:
+#    Telecrystal: 100 # Mono
+#  categories:
+#  - UplinkWearables
 
 - type: listing
   id: UplinkClothingEyesHudSyndicate

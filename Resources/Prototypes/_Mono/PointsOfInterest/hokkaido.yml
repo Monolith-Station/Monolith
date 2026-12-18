@@ -5,8 +5,10 @@
   id: Hokkaido
   parent: [BasePOI, BaseRepairablePOI]
   name: 'MMC Hokkaido'
-  minimumDistance: 2000
-  maximumDistance: 8000
+  minimumDistance: 0
+  maximumDistance: 1200
+  posX: -5000
+  posY: 1400
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/hokkaido.yml
   addComponents:
@@ -31,6 +33,8 @@
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: DeleteNearbyDrones
+        - type: Company
+          companyName: MMC
       components:
         - type: StationNameSetup
           mapNameTemplate: 'MMC Hokkaido'

@@ -1,0 +1,233 @@
+- type: strategicShopOffer
+  id: StrategicMechanicalParts
+  product: MaterialIndustryMechanical
+  cashCost: 5000
+  resourceCost: { Parts: 6 }
+
+- type: strategicShopOffer
+  id: StrategicElectronicParts
+  product: MaterialIndustryElectronics
+  cashCost: 7500
+  resourceCost: { Parts: 6 }
+
+- type: strategicShopOffer
+  id: StrategicAdvancedElectronics
+  product: MaterialIndustryElectronicsAdvanced
+  cashCost: 25000
+  resourceCost: { Parts: 16 }
+
+- type: strategicShopOffer
+  id: StrategicSensors
+  product: MaterialIndustrySensors
+  cashCost: 15000
+  resourceCost: { Parts: 10 }
+
+- type: strategicShopOffer
+  id: StrategicShipParts
+  product: MaterialIndustryShip
+  cashCost: 30000
+  resourceCost: { Parts: 15 }
+
+- type: strategicShopOffer
+  id: StrategicSterileParts
+  product: MaterialIndustrySterile
+  cashCost: 12500
+  resourceCost: { Parts: 6 }
+
+- type: strategicShopOffer
+  id: StrategicReceivers
+  product: MaterialIndustryRecievers
+  cashCost: 15000
+  resourceCost: { Parts: 6, Munitions: 4 }
+
+- type: strategicShopOffer
+  id: StrategicFireControl
+  product: MaterialIndustryFCS
+  cashCost: 35000
+  resourceCost: { Parts: 10, Munitions: 8 }
+
+- type: strategicShopOffer
+  id: StrategicPlateParts
+  product: MaterialIndustryPlates
+  cashCost: 15000
+  resourceCost: { Parts: 5 }
+
+- type: strategicShopOffer
+  id: StrategicComponentBrick
+  product: ComponentBrickEconomy1
+  cashCost: 8000
+  resourceCost: { Parts: 2 }
+
+- type: strategicShopOffer
+  id: StrategicAdvancedBrick
+  product: ComponentBrickEconomy2
+  cashCost: 35000
+  resourceCost: { Parts: 6 }
+
+- type: strategicShopOffer
+  id: StrategicSuperBrick
+  product: ComponentBrickEconomy3
+  cashCost: 150000
+  resourceCost: { Parts: 20 }
+
+- type: strategicShopOffer
+  id: StrategicMicroprocessor
+  product: MicroprocessorEconomy1
+  cashCost: 6000
+  resourceCost: { Parts: 2 }
+
+- type: strategicShopOffer
+  id: StrategicNanoprocessor
+  product: MicroprocessorEconomy2
+  cashCost: 30000
+  resourceCost: { Parts: 5 }
+
+- type: strategicShopOffer
+  id: StrategicQuantumProcessor
+  product: MicroprocessorEconomy3
+  cashCost: 125000
+  resourceCost: { Parts: 15, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: StrategicElectromagnet
+  product: ElectromagnetEconomy1
+  cashCost: 6000
+  resourceCost: { Parts: 2 }
+
+- type: strategicShopOffer
+  id: StrategicCompoundMagnet
+  product: ElectromagnetEconomy2
+  cashCost: 30000
+  resourceCost: { Parts: 5, Fuel: 2 }
+
+- type: strategicShopOffer
+  id: StrategicSuperMagnet
+  product: ElectromagnetEconomy3
+  cashCost: 125000
+  resourceCost: { Parts: 12, Fuel: 8 }
+
+- type: strategicShopOffer
+  id: StrategicRadio
+  product: RadioEconomy1
+  cashCost: 10000
+  resourceCost: { Parts: 3 }
+
+- type: strategicShopOffer
+  id: StrategicTransceiver
+  product: RadioEconomy2
+  cashCost: 50000
+  resourceCost: { Parts: 8, Fuel: 2 }
+
+- type: strategicShopOffer
+  id: StrategicPrecisionOptics
+  product: OpticsEconomy2
+  cashCost: 45000
+  resourceCost: { Parts: 8 }
+
+- type: strategicShopOffer
+  id: StrategicArmorPlate
+  product: ArmorPlateEconomy1
+  cashCost: 6000
+  resourceCost: { Parts: 2 }
+
+- type: strategicShopOffer
+  id: StrategicSuperCapacitor
+  product: SuperCapacitorStockPart
+  cashCost: 90000
+  resourceCost: { Parts: 10, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: StrategicSuperMatterBin
+  product: SuperMatterBinStockPart
+  cashCost: 90000
+  resourceCost: { Parts: 15 }
+
+- type: strategicShopOffer
+  id: StrategicPicoManipulator
+  product: PicoManipulatorStockPart
+  cashCost: 90000
+  resourceCost: { Parts: 15 }
+
+- type: strategicShopOffer
+  id: StrategicArcFurnaceBoard
+  product: IndustrialFurnaceEconomyCompactCircuitboard
+  cashCost: 225000
+  resourceCost: { Parts: 30, Fuel: 15 }
+
+- type: strategicShopOffer
+  id: StrategicAssemblerBoard
+  product: PrecisionAssemblerEconomyCompactCircuitboard
+  cashCost: 275000
+  resourceCost: { Parts: 45, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: StrategicPlatePressBoard
+  product: IndustrialPressEconomyPlatesMachineCircuitboard
+  cashCost: 175000
+  resourceCost: { Parts: 35 }
+
+- type: strategicShopOffer
+  id: StrategicElectronicsPressBoard
+  product: IndustrialPressEconomyElectronicsMachineCircuitboard
+  cashCost: 175000
+  resourceCost: { Parts: 35 }
+
+- type: strategicShopOffer
+  id: StrategicOreMagnetBoard
+  product: OreMagnetMachineCircuitboard
+  cashCost: 125000
+  resourceCost: { Parts: 20, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: LancelotProcessorBoard
+  product: OreProcessorIndustrialMachineCircuitboard
+  cashCost: 550000
+  resourceCost: { Parts: 90, Fuel: 30 }
+
+- type: strategicShopOffer
+  id: LancelotCrystallizerBoard
+  product: CrystallizerMachineCircuitboard
+  cashCost: 600000
+  resourceCost: { Parts: 60, Fuel: 60 }
+
+- type: strategicShopOffer
+  id: LancelotShipDrillBoard
+  product: ShipDrillMachineCircuitboard
+  cashCost: 250000
+  resourceCost: { Parts: 40, Fuel: 15 }
+
+- type: strategicShopOffer
+  id: LancelotDrill
+  product: LaserDrillFlatpack
+  cashCost: 450000
+  resourceCost: { Parts: 50, Fuel: 25 }
+
+- type: strategicShopOffer
+  id: StrategicGasDrill
+  product: GasMiningDrillFlatpack
+  cashCost: 125000
+  resourceCost: { Parts: 20, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: StrategicSalvageRadar
+  product: SalvageRadarFlatpack
+  cashCost: 85000
+  resourceCost: { Parts: 15, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: StrategicScrapProcessor
+  product: ScrapProcessorFlatpack
+  cashCost: 100000
+  resourceCost: { Parts: 20, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: StrategicHellfireFreezer
+  product: GasThermoMachineHellfireFreezerFlatpack
+  cashCost: 150000
+  resourceCost: { Parts: 20, Fuel: 15 }
+
+- type: strategicShopOffer
+  id: StrategicHellfireHeater
+  product: GasThermoMachineHellfireHeaterFlatpack
+  cashCost: 150000
+  resourceCost: { Parts: 20, Fuel: 15 }

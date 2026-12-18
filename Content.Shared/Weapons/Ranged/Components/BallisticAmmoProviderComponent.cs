@@ -82,4 +82,8 @@ public sealed partial class BallisticAmmoProviderComponent : Component
     /// </summary>
     [DataField]
     public bool IgnoreWhitelist = false;
+
+    // Monolith
+    [ViewVariables(VVAccess.ReadWrite), DataField("soundEmpty"), AutoNetworkedField]
+    public SoundSpecifier? SoundEmpty;
 }

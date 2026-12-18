@@ -105,8 +105,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
         // should this door have collision and the like enabled?
         var collidable = door.State == DoorState.Closed
-            || door.State == DoorState.Closing && door.Partial
-            || door.State == DoorState.Opening && !door.Partial;
+            || door.State == DoorState.Closing && door.Partial;
 
         SetCollidable(ent, collidable, door);
         AppearanceSystem.SetData(ent, DoorVisuals.State, door.State);
@@ -218,6 +217,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
         }
 
         door.State = state;
+        if (state == DoorState.Opening && door.Occludes)
+            _occluder.SetEnabled(uid, false);
+
         Dirty(uid, door);
         RaiseLocalEvent(uid, new DoorStateChangedEvent(state));
 
@@ -399,7 +401,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     }
 
     /// <summary>
-    /// Called when the door is partially opened. The door becomes transparent and stops colliding with entities.
+    /// Schedules the final stage of opening.
     /// </summary>
     public void OnPartialOpen(EntityUid uid, DoorComponent? door = null)
     {
@@ -772,6 +774,10 @@ public abstract partial class SharedDoorSystem : EntitySystem
 
             if (Paused(ent))
                 continue;
+
+            // bump callbacks must not destroy contacts during prediction reset.
+            if (door.State == DoorState.Opening)
+                SetCollidable(ent, false, door);
 
             if (door.NextStateChange.Value < time)
                 NextState(ent, time);

@@ -5,6 +5,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using System.Text;
 using Content.Server._Battlefield14.FactionTracking;
+using Content.Shared._Mono.CCVar;
 
 namespace Content.Server.GameTicking
 {
@@ -179,7 +180,8 @@ namespace Content.Server.GameTicking
                 var factionTracking = EntityManager.System<FactionTrackingSystem>();
                 var autobalanceEnabled = false;
                 if (CurrentPreset != null)
-                    autobalanceEnabled = CurrentPreset.AutobalancerEnabled;
+                    autobalanceEnabled = CurrentPreset.AutobalancerEnabled && _cfg.GetCVar(MonoCVars.AutobalanceEnabled);
+
                 if (autobalanceEnabled)
                 {
                     var faction = factionTracking.GetPlayerFaction(player);
