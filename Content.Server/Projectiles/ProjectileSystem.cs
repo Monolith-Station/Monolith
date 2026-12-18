@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.Grid; // Mono
 using Content.Server.Destructible;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -16,6 +17,7 @@ namespace Content.Server.Projectiles;
 public sealed partial class ProjectileSystem : SharedProjectileSystem
 {
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
+    [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
@@ -53,6 +55,8 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             damageRequired = FixedPoint2.Max(damageRequired, FixedPoint2.Zero);
         }
         // var deleted = Deleted(target); // Mono: Unused
+
+        var impactGrid = Transform(target) is { Anchored: true } xform ? xform.GridUid : null; // Mono
 
         // Call base implementation to handle damage application and other effects
         var modifiedDamage = base.ProjectileCollide(projectile, target, collisionCoordinates, predicted);
@@ -113,6 +117,10 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             component.ProjectileSpent = true;
         }
+
+        // Mono
+        if (impactGrid is { } grid && modifiedDamage.AnyPositive())
+            _impactEffects.Projectile(grid, uid, collisionCoordinates, component.Damage, component.RaycastResetVelocity ?? ourBody.LinearVelocity, !component.ProjectileSpent);
 
         // Mono
         if (component.ProjectileSpent)

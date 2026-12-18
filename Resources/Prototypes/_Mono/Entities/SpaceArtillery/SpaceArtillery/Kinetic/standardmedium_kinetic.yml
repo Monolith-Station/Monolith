@@ -193,10 +193,20 @@
     minAngle: 0
     maxAngle: 2
     shootThermalSignature: 200000 # ~4.5km signature if firing continuously
-    soundGunshot:
-      path: /Audio/_Mono/Weapons/Guns/Gunshots/needler.ogg
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/ac35_loop.ogg
+    soundLoopFireRate: 14
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/ac35_end.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/ac35_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: BatterySelfRecharger
     autoRecharge: true
     autoRechargeRate: 125

@@ -71,6 +71,34 @@
   stations:
     Cherno:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: cherno
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 90
+          passiveIncome: 750
+          shopOffers:
+          - DrillsiteCoal
+          - ChernoCopper
+          - ChernoUranium
+          - ChernoDiamond
+          - StrategicFissionFuel
+          - StrategicUraniumRod
+          - StrategicPlutoniumRod
+          - StrategicFissileUranium
+          - StrategicDiamondExchanger
+          - StrategicDiamondChannel
+          - StrategicCentrifugeBoard
+          - StrategicRTG
+          - StrategicRadiationInjector
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 4
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 4000
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Cherno-242C Drillsite'
@@ -106,6 +134,35 @@
   stations:
     Borax:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: borax
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 60
+          passiveIncome: 600
+          shopOffers:
+          - DrillsiteCoal
+          - BoraxQuartz
+          - BoraxPlasma
+          - BoraxSilver
+          - BoraxBananium
+          - StrategicVolatiles
+          - StrategicChemicalSupplies
+          - StrategicPlasmaRod
+          - StrategicPyrazine
+          - StrategicCompoundMagnet
+          - StrategicSuperMagnet
+          - StrategicHellfireFreezer
+          - StrategicHellfireHeater
+          - StrategicArcFurnaceBoard
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 2
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.005
+        - type: StrategicMaterialStorage
+          maxUnits: 2000
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Borax-640B Drillsite'
@@ -141,6 +198,44 @@
   stations:
     Aramid:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: aramid
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 75
+          passiveIncome: 700
+          shopOffers:
+          - DrillsiteCoal
+          - AramidIron
+          - AramidLithium
+          - AramidGold
+          - AramidBluespace
+          - StrategicMetals
+          - StrategicComponents
+          - StrategicShipComponents
+          - StrategicMechanicalParts
+          - StrategicElectronicParts
+          - StrategicAdvancedElectronics
+          - StrategicPlateParts
+          - StrategicShipParts
+          - StrategicComponentBrick
+          - StrategicAdvancedBrick
+          - StrategicSuperBrick
+          - StrategicElectromagnet
+          - StrategicArmorPlate
+          - StrategicMicroprocessor
+          - StrategicNanoprocessor
+          - StrategicPlatePressBoard
+          - StrategicElectronicsPressBoard
+          - StrategicThrusterBoard
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 3
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.0125
+        - type: StrategicMaterialStorage
+          maxUnits: 3500
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Aramid-075A Drillsite'

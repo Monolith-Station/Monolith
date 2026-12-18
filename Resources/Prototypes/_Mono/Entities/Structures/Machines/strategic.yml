@@ -1,0 +1,101 @@
+- type: entity
+  id: ComputerStrategicControlTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  name: strategic control terminal
+  components:
+  - type: StrategicControlTerminal
+  - type: ActivatableUI
+    key: enum.StrategicControlUiKey.Key
+  - type: UserInterface
+    singleUser: true
+    interfaces:
+      enum.StrategicControlUiKey.Key:
+        type: StrategicControlBoundUserInterface
+
+- type: entity
+  id: ComputerStrategicStockpileTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  name: strategic stockpile terminal
+  components:
+  - type: StrategicStockpileTerminal
+  - type: ActivatableUI
+    singleUser: true
+    key: enum.StrategicStockpileUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.StrategicStockpileUiKey.Key:
+        type: StrategicStockpileBoundUserInterface
+
+- type: entity
+  id: ComputerStrategicDrydockTerminal
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  name: strategic drydock terminal
+  components:
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+      DrydockConsole-targetId: !type:ContainerSlot
+  - type: DrydockTerminal
+    targetIdSlot:
+      name: id-card-console-target-id
+      ejectSound: /Audio/Machines/id_swipe.ogg
+      insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+      ejectOnBreak: true
+      swap: true
+      whitelist:
+        components:
+        - IdCard
+        - ShuttleDeed
+        - ShipyardVoucher
+  - type: UserInterface
+    interfaces:
+      enum.DrydockUiKey.Key:
+        type: DrydockBoundUserInterface
+  - type: ActivatableUI
+    singleUser: true
+    key: enum.DrydockUiKey.Key
+
+- type: entity
+  id: ComputerStrategicMaterialStorage
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  name: strategic material storage terminal
+  components:
+  - type: StrategicMaterialStorageTerminal
+  - type: ActivatableUI
+    key: enum.StrategicMaterialStorageUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.StrategicMaterialStorageUiKey.Key:
+        type: StrategicMaterialStorageBoundUserInterface
+
+- type: entity
+  parent: CargoPallet
+  id: StrategicResourcePad
+  name: strategic resource pad
+  description: Designates valid items to sell into a strategic location's reserves.
+  components:
+  - type: StrategicResourcePad
+  - type: Sprite
+    drawdepth: FloorTiles
+    sprite: _Mono/Structures/cargo_pallets.rsi
+  - type: Icon
+    sprite: _Mono/Structures/cargo_pallets.rsi
+    state: cargo_pallet_strat
+  - type: IconSmooth
+    key: cargo_pallet_strat
+    base: cargo_pallet_strat_
+
+- type: entity
+  parent: [BaseStructureDisableToolUse, BaseComputer]
+  id: ComputerStrategicResourcePad
+  name: strategic resource pad console
+  components:
+  - type: StrategicResourcePadConsole
+    padDistance: 8
+  - type: UserInterface
+    interfaces:
+      enum.StrategicResourcePadUiKey.Key:
+        type: StrategicResourcePadBoundUserInterface
+  - type: ActivatableUI
+    key: enum.StrategicResourcePadUiKey.Key

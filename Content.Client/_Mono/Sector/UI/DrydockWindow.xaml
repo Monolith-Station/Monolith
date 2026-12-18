@@ -1,0 +1,72 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc drydock-title}"
+                      SetSize="620 700"
+                      Resizable="False">
+    <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="0 8 0 2">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="7" BorderColor="#252525" BackgroundColor="#3d474d"/>
+        </PanelContainer.PanelOverride>
+        <PanelContainer VerticalExpand="True" HorizontalExpand="True" Margin="4">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#181818"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Vertical" Margin="5 0 5 0">
+                <PanelContainer HorizontalExpand="True" Margin="0 8 0 2">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="5 4 5 4" SeparationOverride="2">
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc drydock-label-outpost}" Name="NameLabel"/>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc drydock-owner-none}" Name="OwnerLabel"/>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc drydock-capacity-value}" Name="CapacityLabel"/>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc drydock-personal-value}" Name="PersonalLabel"/>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Name="PoolsLabel"/>
+                        </BoxContainer>
+                    </BoxContainer>
+                </PanelContainer>
+
+                <PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="0 8 0 2">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#333333" BackgroundColor="#333333"/>
+                    </PanelContainer.PanelOverride>
+                    <PanelContainer Margin="1">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#636363" BackgroundColor="#141414"/>
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Horizontal" Margin="2" SeparationOverride="6">
+                            <Button Name="TargetIdButton" Access="Public" StyleClasses="ButtonSquare"/>
+                            <controls:ConfirmButton Name="DepositButton"
+                                                    Text="{Loc drydock-deposit}"
+                                                    StyleClasses="ButtonSquare"/>
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                                <Label Text="{Loc drydock-deed-label}"/>
+                                <Label Name="DeedLabel"/>
+                            </BoxContainer>
+                            <CheckBox Name="PersonalDepositCheck" Text="{Loc drydock-deposit-personal-toggle}"/>
+                        </BoxContainer>
+                    </PanelContainer>
+                </PanelContainer>
+
+                <Label Text="{Loc drydock-warning}" StyleClasses="LabelSubText" Margin="0 2 0 2" HorizontalAlignment="Center"/>
+                <Label Text="{Loc drydock-stored}" StyleClasses="LabelHeading" Margin="0 6 0 2"/>
+
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="6">
+                    <BoxContainer Name="HullList" Orientation="Vertical" HorizontalExpand="True"/>
+                </ScrollContainer>
+
+                <Label Name="OwnerOnlyLabel" StyleClasses="WindowFooterText" Margin="0 4 0 0"/>
+            </BoxContainer>
+        </PanelContainer>
+    </PanelContainer>
+</controls:FancyWindow>

@@ -27,7 +27,6 @@ public sealed partial class ShipSensorsSystem : EntitySystem
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextUpdate = TimeSpan.Zero;
-    private const int MaxDatalinkCodes = 8;
 
     private EntityQuery<ShipSensorComponent> _sensorQuery;
     private EntityQuery<ApcPowerReceiverComponent> _powerQuery;
@@ -45,10 +44,14 @@ public sealed partial class ShipSensorsSystem : EntitySystem
     private readonly Dictionary<EntityUid, List<(EntityUid Uid, ShipSensorComponent Sens, TransformComponent Xform)>> _hardwareByGrid = new();
     private readonly Dictionary<MapId, List<EntityUid>> _gridsByMap = new();
     private readonly HashSet<(EntityUid Illuminator, EntityUid Locked)> _illuminationPairs = new();
+    private List<(EntityUid Radar, float Sensitivity)> _fcrCandidates = new();
+    private HashSet<(EntityUid Radar, EntityUid Locked)> _illuminatingRadars = new();
+    private HashSet<(EntityUid Illuminator, EntityUid Locked)> _liveIllumination = new();
 
-    private readonly List<EntityUid> _observerGrids = new();
-
-    private readonly Dictionary<string, List<(EntityUid Uid, GridSensorsComponent Comp)>> _datalinkByCode = new();
+    private List<(EntityUid Uid, GridSensorsComponent Sensors)> _observers = new();
+    private Dictionary<EntityUid, List<EntityUid>> _installed = new();
+    private Dictionary<(MapId Map, string Code), List<(EntityUid Uid, GridSensorsComponent Comp)>> _datalinkByCode = new();
+    private Stack<List<(EntityUid Uid, GridSensorsComponent Comp)>> _linkLists = new();
     private readonly Dictionary<NetEntity, SensorContact> _datalinkUnion = new();
 
     private readonly List<(EntityUid Uid, RadarCountermeasureComponent Comp, Vector2 WorldPos, MapId MapId)> _activeDecoys = new();
@@ -141,22 +144,47 @@ public sealed partial class ShipSensorsSystem : EntitySystem
                 args.Sources.Add(sensUid);
             }
         }
-        else
-        {
-            var query = EntityQueryEnumerator<ShipSensorComponent, TransformComponent>();
-            while (query.MoveNext(out var sensUid, out var sens, out var xform))
-            {
-                if (xform.GridUid != gridUid)
-                    continue;
-                if (!sens.Enabled || !IsSensorPowered(sensUid))
-                    continue;
-
-                args.Sources.Add(sensUid);
-            }
-        }
 
         if (args.Sources.Count == 0)
             args.Sources.Add(gridUid.Value);
+    }
+
+    private void TrackLock(EntityUid uid, ShipSensorComponent sensor, EntityUid grid, GridSensorsComponent sensors)
+    {
+        if (sensor.TrackingConsole is not { } console)
+            return;
+
+        if (!sensor.CanAutoTrack || !TryComp<FireControlConsoleComponent>(console, out var control) ||
+            Transform(console).GridUid != grid)
+        {
+            sensor.TrackingConsole = null;
+            return;
+        }
+
+        if (control.LockedTarget is not { } target || !TryComp(target, out TransformComponent? transform) ||
+            !_gridWorldPos.TryGetValue(grid, out var origin) || transform.MapID != _gridMapId[grid])
+            return;
+
+        var targetGrid = transform.GridUid ?? target;
+        var net = GetNetEntity(targetGrid);
+        if (!sensors.LocallySensed.Contains(net) || !sensors.Contacts.TryGetValue(net, out var contact) ||
+            (contact.Flags & (SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy)) == 0)
+            return;
+
+        var delta = (_gridWorldPos.TryGetValue(targetGrid, out var position) ? position : _xform.GetWorldPosition(transform)) - origin;
+        if (delta.LengthSquared() < 0.0001f)
+            return;
+
+        var angle = MathF.Atan2(delta.Y, delta.X) * (180f / MathF.PI);
+        if (sensor.GridRelativeArc)
+            angle -= (float)_gridWorldRot[grid].Degrees;
+
+        var offset = (angle % 360f + 360f) % 360f;
+        if (MathF.Abs(sensor.ArcOffset - offset) < 0.01f)
+            return;
+
+        sensor.ArcOffset = offset;
+        Dirty(uid, sensor);
     }
 
     public override void Update(float frameTime)
@@ -170,22 +198,68 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         BuildIlluminationCache();
         BuildDecoyCache();
 
-        _observerGrids.Clear();
-
-        var gridQuery = EntityQueryEnumerator<GridSensorsComponent, MapGridComponent, TransformComponent, DetectionRangeMultiplierComponent>();
-        while (gridQuery.MoveNext(out var gridUid, out var gridSensors, out _, out var xform, out var rangeMul))
+        _observers.Clear();
+        var query = EntityQueryEnumerator<GridSensorsComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var sensors, out var xform))
         {
-            _hardwareByGrid.TryGetValue(gridUid, out var hardware);
-            hardware ??= _emptyHardware;
+            if (!_gridMapId.ContainsKey(uid))
+            {
+                if (!_ui.IsUiOpen(uid, RadarConsoleUiKey.Key))
+                {
+                    if (sensors.Contacts.Count != 0)
+                    {
+                        sensors.Contacts.Clear();
+                        sensors.PreviousContacts.Clear();
+                        sensors.LocallySensed.Clear();
+                        sensors.MinimumWatts.Clear();
+                        sensors.Returns.Clear();
+                        Dirty(uid, sensors);
+                    }
+                    continue;
+                }
 
-            if (!gridSensors.GrantBasicSensors && hardware.Count == 0)
-                continue;
+                _gridWorldPos[uid] = _xform.GetWorldPosition(xform);
+                _gridMapId[uid] = xform.MapID;
+            }
+            else if (_hardwareByGrid.TryGetValue(uid, out var hardware))
+            {
+                foreach (var (sensorUid, sensor, _) in hardware)
+                    TrackLock(sensorUid, sensor, uid, sensors);
+            }
 
-            UpdateGridSensors(gridUid, gridSensors, xform, rangeMul);
-            _observerGrids.Add(gridUid);
+            UpdateGridSensors(uid, sensors, xform);
+            _observers.Add((uid, sensors));
         }
 
+        ApplyIllumination();
         PropagateDatalinks();
+        foreach (var (uid, sensors) in _observers)
+        {
+            var changed = false;
+            foreach (var net in sensors.PreviousContacts.Keys)
+            {
+                if (!sensors.Contacts.ContainsKey(net))
+                    changed |= sensors.Returns.Remove(net);
+            }
+
+            foreach (var (net, contact) in sensors.Contacts)
+            {
+                if ((contact.Flags & SensorContactFlags.Lost) != 0)
+                {
+                    changed |= sensors.Returns.Remove(net);
+                    continue;
+                }
+
+                var current = new SensorReturn(contact.Level, contact.Flags, contact.LockStrength);
+                if (sensors.Returns.TryGetValue(net, out var previous) && previous == current)
+                    continue;
+                sensors.Returns[net] = current;
+                changed = true;
+            }
+
+            if (changed)
+                Dirty(uid, sensors);
+        }
         RefreshOpenConsoles();
     }
 }
