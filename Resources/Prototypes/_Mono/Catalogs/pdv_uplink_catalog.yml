@@ -1042,6 +1042,21 @@
       - PirateUplink
 
 - type: listing
+  id: UplinkPirateBasicWeaponModule
+  name: uplink-pirate-basic-weapon-module-name
+  description: uplink-pirate-basic-weapon-module-desc
+  productEntity: BorgModulePDVStandardWeapon
+  cost:
+    Doubloon: 15
+  categories:
+  - UplinkPirateWeapons
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
   id: UplinkPirateAtreides
   name: uplink-pirate-atreides-name
   description: uplink-pirate-atreides-desc
@@ -1063,6 +1078,21 @@
   description: uplink-pirate-bulldog-desc
   productEntity: ClothingBackpackDuffelPDVFilledShotgun
   icon: { sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi, state: icon }
+  cost:
+    Doubloon: 45
+  categories:
+  - UplinkPirateWeapons
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
+  id: UplinkPirateBulldogWeaponModule
+  name: uplink-pirate-bulldog-weapon-module-name
+  description: uplink-pirate-bulldog-weapon-module-desc
+  productEntity: BorgModulePDVBulldog
   cost:
     Doubloon: 45
   categories:
@@ -1183,6 +1213,21 @@
       - PirateUplink
 
 - type: listing
+  id: UplinkPirateBurnerWeaponModule
+  name: uplink-pirate-burner-weapon-module-name
+  description: uplink-pirate-burner-weapon-module-desc
+  productEntity: BorgModulePDVBurner
+  cost:
+    Doubloon: 90
+  categories:
+  - UplinkPirateWeapons
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
   id: UplinkPirateAnaconda
   name: uplink-pirate-anaconda-name
   description: uplink-pirate-anaconda-desc
@@ -1267,6 +1312,21 @@
   description: uplink-l6-saw-bundle-desc
   icon: { sprite: /Textures/Objects/Weapons/Guns/LMGs/l6.rsi, state: icon }
   productEntity: ClothingBackpackDuffelPDVFilledLMG
+  cost:
+    Doubloon: 90
+  categories:
+  - UplinkPirateWeapons
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
+  id: UplinkPirateL6CWeaponModule
+  name: uplink-pirate-l6c-weapon-module-name
+  description: uplink-pirate-l6c-weapon-module-desc
+  productEntity: BorgModulePDVAdvancedWeapon
   cost:
     Doubloon: 90
   categories:
