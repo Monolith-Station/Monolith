@@ -6,12 +6,12 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing; // Mono
 
 namespace Content.Client.Explosion;
 
 /// <summary>
-///     This system is responsible for showing the client-side explosion effects (light source & fire-overlay). The
-///     fire overlay code is just a bastardized version of the atmos plasma fire overlay and uses the same texture.
+///     This system is responsible for showing the client-side explosion effects (light source & fire-overlay).
 /// </summary>
 public sealed partial class ExplosionOverlaySystem : EntitySystem
 {
@@ -21,6 +21,8 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IGameTiming _timing = default!; // Mono
+    private ExplosionOverlay _overlay = default!; // Mono
 
     public override void Initialize()
     {
@@ -29,7 +31,8 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
         SubscribeLocalEvent<ExplosionVisualsComponent, EntityTerminatingEvent>(OnCompRemove); // Mono
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
-        _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
+        _overlay = new ExplosionOverlay(_appearance); // Mono
+        _overlayMan.AddOverlay(_overlay); // Mono
     }
 
     private void OnExplosionHandleState(EntityUid uid, ExplosionVisualsComponent component, ref ComponentHandleState args)
@@ -60,10 +63,24 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
 
     private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
     {
-        EnsureComp<ExplosionVisualsTexturesComponent>(uid);
+        // Mono
+        var textures = EnsureComp<ExplosionVisualsTexturesComponent>(uid);
+        textures.FrontStart = _timing.CurTime;
+        textures.Seed = (uid.GetHashCode() & 4095) * 0.071f;
+        var area = 0;
+        foreach (var layer in component.Tiles.Values)
+        {
+            foreach (var ring in layer.Values)
+                area += ring.Count;
+        }
+        if (component.SpaceTiles != null)
+        {
+            foreach (var ring in component.SpaceTiles.Values)
+                area += ring.Count;
+        }
+        textures.Radius = MathF.Max(1f, MathF.Sqrt(area / MathF.PI));
 
-        if (!_protoMan.TryIndex(component.ExplosionType, out ExplosionPrototype? type) ||
-            !TryComp(uid, out ExplosionVisualsTexturesComponent? textures))
+        if (!_protoMan.TryIndex(component.ExplosionType, out ExplosionPrototype? type))
         {
             return;
         }
@@ -97,6 +114,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
-        _overlayMan.RemoveOverlay<ExplosionOverlay>();
+        _overlayMan.RemoveOverlay(_overlay); // Mono
+        _overlay.Dispose(); // Mono
     }
 }

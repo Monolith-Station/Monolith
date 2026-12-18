@@ -1,0 +1,37 @@
+light_mode unshaded;
+
+uniform highp float life;
+uniform highp float strength;
+uniform highp float electrical;
+uniform highp float seed;
+
+highp float chip(highp float n) {
+    return fract(sin(n * 41.37 + seed * 3.13) * 17451.73);
+}
+
+void fragment() {
+    highp vec2 p = UV * 2.0 - 1.0;
+    highp float t = life;
+    highp float tail = 1.0 - t;
+    highp float cut = abs(p.y) * (1.0 + 4.0 * abs(p.x));
+    highp float tracer = (1.0 - smoothstep(0.003, 0.038, cut)) * (1.0 - smoothstep(0.15, 0.94, abs(p.x)));
+    tracer *= (1.0 - smoothstep(0.0, 0.28, t)) * (1.0 - electrical);
+
+    p.y += 0.16 * t * t;
+    highp float r = length(p);
+    highp float a = atan(p.y, p.x + 0.0001);
+    highp float spread = mix(0.68, 2.8, electrical);
+    highp float sector = a * 12.0 / spread;
+    highp float id = floor(sector);
+    highp float speed = chip(id);
+    highp float offset = 0.2 + 0.6 * chip(id + 28.0);
+    highp float width = abs(fract(sector) - offset) * r * spread;
+    highp float front = (0.2 + 0.74 * speed) * (1.0 - tail * tail);
+    highp float streak = (1.0 - smoothstep(0.024, 0.095, width)) * (1.0 - smoothstep(0.02, 0.075, abs(r - front)));
+    streak *= (1.0 - smoothstep(spread * 0.7, spread, abs(a))) * (1.0 - smoothstep(0.45 + 0.4 * speed, 1.0, t));
+    highp float core = (1.0 - smoothstep(0.0, 0.16, r)) * tail * tail;
+    highp vec3 metal = mix(vec3(1.0, 0.25, 0.035), vec3(1.0, 0.86, 0.42), speed);
+    highp vec3 tint = mix(metal, vec3(0.34, 0.73, 1.0), electrical);
+    highp float alpha = clamp(tracer + streak * (0.65 + 0.35 * strength) + core, 0.0, 1.0);
+    COLOR = vec4(mix(tint, vec3(1.0), clamp(tracer + core, 0.0, 1.0)), alpha);
+}

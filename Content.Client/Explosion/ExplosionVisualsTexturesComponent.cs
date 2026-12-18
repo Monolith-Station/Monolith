@@ -23,4 +23,11 @@ public sealed partial class ExplosionVisualsTexturesComponent : Component
     public List<Texture[]> FireFrames = new();
 
     public Color? FireColor;
+
+    // Mono
+    public TimeSpan FrontStart;
+    public TimeSpan? Finished;
+    public float Seed;
+    public float Radius;
+    public Dictionary<EntityUid, System.Numerics.Vector2> FrontOrigins = new();
 }

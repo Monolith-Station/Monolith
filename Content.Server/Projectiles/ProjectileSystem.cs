@@ -77,10 +77,6 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             return null;
         }
 
-        // Mono
-        if (impactGrid is { } grid)
-            _impactEffects.Projectile(grid, uid, collisionCoordinates, component.Damage);
-
         // Server-specific logic: penetration
         if (component.PenetrationThreshold != 0)
         {
@@ -121,6 +117,10 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             component.ProjectileSpent = true;
         }
+
+        // Mono
+        if (impactGrid is { } grid && modifiedDamage.AnyPositive())
+            _impactEffects.Projectile(grid, uid, collisionCoordinates, component.Damage, component.RaycastResetVelocity ?? ourBody.LinearVelocity, !component.ProjectileSpent);
 
         // Mono
         if (component.ProjectileSpent)

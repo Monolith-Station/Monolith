@@ -2,6 +2,7 @@ using Content.Server._Crescent.ShipShields.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Server.Power.Components;
 using Content.Shared.Projectiles;
+using Content.Shared.Coordinates; // Mono
 using Robust.Shared.Physics.Components;
 using Content.Server.Emp;
 using Content.Server.Explosion.EntitySystems;
@@ -41,7 +42,9 @@ public partial class ShipShieldsSystem
 
     private void OnShieldDeflectedHitscan(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanEvent args)
     { // Mono - for hitscan damage
-        component.Damage += (float)args.Damage.GetTotal();
+        var damage = args.Damage.GetTotal().Float(); // Mono
+        component.Damage += damage;
+        _impactEffects.ShieldHit(component, damage, args.Origin, args.Offset); // Mono
     }
 
     private void OnShieldDeflectedHitscanExplosion(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanExplosionEvent args)
@@ -56,6 +59,7 @@ public partial class ShipShieldsSystem
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)
     {
+        var previousDamage = component.Damage; // Mono
         if (TryComp<EmpOnTriggerComponent>(args.Deflected, out var emp))
         {
             component.Damage += Math.Clamp(emp.EnergyConsumption, 0f, MAX_EMP_DAMAGE);
@@ -68,6 +72,7 @@ public partial class ShipShieldsSystem
         }
 
         component.Damage += (float)args.Projectile.Damage.GetTotal();
+        _impactEffects.ShieldHit(component, component.Damage - previousDamage, args.Deflected.ToCoordinates()); // Mono
         args.Projectile.ProjectileSpent = true;
 
         QueueDel(args.Deflected);
@@ -83,7 +88,7 @@ public partial class ShipShieldsSystem
             args.PushMarkup(Loc.GetString("shield-emitter-examine-invalid-grid"));
     }
 
-    private static float CalculateLoadDamage(ShipShieldEmitterComponent emitter)
+    internal static float CalculateLoadDamage(ShipShieldEmitterComponent emitter) // Mono
     {
         return (float)Math.Clamp(Math.Pow(emitter.Damage, emitter.DamageExp) * emitter.PowerModifier, 0f, emitter.MaxDraw);
     }

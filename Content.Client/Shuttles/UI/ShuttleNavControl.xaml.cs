@@ -1335,7 +1335,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
             ChainShape chain = (ChainShape)shieldFixture.Shape;
 
-            var count = chain.Count;
+            var count = chain.Vertices.Length; // Mono
             var verticies = chain.Vertices;
 
             var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
