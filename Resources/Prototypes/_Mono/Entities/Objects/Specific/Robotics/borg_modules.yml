@@ -65,8 +65,9 @@
     - id: Magazine9x19mmSubMachineGunFMJ
       whitelist:
         tags:
+        - Magazine9x19mmFMJBox
         - Cartridge9x19mmFMJ
-        - Cartridge
+        - Magazine9x19mmSubMachineGunFMJ
   - type: BorgModuleIcon
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: mercenary-weapon-module-smg }
 
@@ -146,7 +147,7 @@
     - state: tsf
     - state: icon-tsf
   - type: ItemBorgModule
-    moduleId: Security
+    moduleId: Assault
     items:
     - EnergySwordNfsd
     - UllmanWeaponPulsePistol
@@ -164,7 +165,7 @@
     - state: tsf
     - state: icon-tsf
   - type: ItemBorgModule
-    moduleId: Security
+    moduleId: Assault
     items:
     - WeaponHFKatana
     - WeaponBorgPulseRifle
@@ -192,9 +193,9 @@
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdvstandard-weapon-module }
 
 - type: entity
-  id: BorgModulePDVStandardAssault
+  id: BorgModulePDVC20r
   parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearPDVT2 ]
-  name: PDV basic assault cyborg module
+  name: PDV c-20r assault cyborg module
   components:
   - type: Sprite
     sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
@@ -202,17 +203,83 @@
     - state: pdv
     - state: icon-pdv
   - type: ItemBorgModule
-    moduleId: Security
+    moduleId: Assault
     items:
+    - AmmoCaseBorg
     - Machete
-    - CyborgWeaponMinigun
+    - WeaponBorgSubMachineGunC20r
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine9x19mmSubMachineGunFMJ
+      whitelist:
+        tags:
+        - Magazine9x19mmSubMachineGunFMJ
+        - Magazine9x19mmFMJBox
+        - Cartridge9x19mmFMJ
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdvstandard-weapon-module }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdv-weapon-module-c-20r }
+
+- type: entity
+  id: BorgModulePDVBulldog
+  parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearPDVT2 ]
+  name: PDV bulldog assault cyborg module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: pdv
+    - state: icon-pdv
+  - type: ItemBorgModule
+    moduleId: Assault
+    items:
+    - AmmoCaseBorg
+    - Machete
+    - WeaponBorgShotgunBulldog
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine12_gaugeBuckshot
+      whitelist:
+        tags:
+        - Magazine12_gaugeBuckshot
+        - ShellShotgun12_gaugeBuckshot
+        - ShellShotgun12_gaugeBox
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdv-weapon-module-bulldog }
+
+- type: entity
+  id: BorgModulePDVBurner
+  parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearPDVT3 ]
+  name: PDV burner assault cyborg module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: pdv
+    - state: icon-pdv
+  - type: ItemBorgModule
+    moduleId: Assault
+    items:
+    - AmmoCaseBorg
+    - WeaponVT7
+    - WeaponBorgRifleBurner
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine127x99mm
+      whitelist:
+        tags:
+        - Cartridge127x99mmBox
+        - Magazine127x99mm
+        - Cartridge127x99mm
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdv-weapon-module-burner }
 
 - type: entity
   id: BorgModulePDVAdvancedWeapon
   parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearPDVT3 ]
-  name: PDV advanced weapon cyborg module
+  name: PDV L6 ROW assault cyborg module
   components:
   - type: Sprite
     sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
@@ -220,10 +287,19 @@
     - state: pdv
     - state: icon-pdv
   - type: ItemBorgModule
-    moduleId: Security
+    moduleId: Assault
     items:
+    - AmmoCaseBorg
     - WeaponVT7
     - WeaponLightMachineGunL6C
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine762x39mmBox
+      whitelist:
+        tags:
+        - Magazine762x39mmBox
+        - Cartridge762x39mmFMJ
   - type: BorgModuleIcon
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: pdvadvanced-weapon-module }
 
@@ -246,8 +322,6 @@
     - ShipRepairDeviceRedacted
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: rcd-module }
-
-# Mercenary Modules
 
 - type: entity
   id: BorgModuleRedactedWeapon
@@ -379,7 +453,6 @@
     items:
     - EnergySword
     - WeaponLaserGunXenoborg
-    - JetpackADMFilled
         # Frontier -> GoobStation -> Monolith: droppable borg items
   - type: DroppableBorgModule
     moduleId: Surgery
@@ -426,7 +499,6 @@
     items:
     - EnergySword
     - WeaponLaserCannonXenoborg
-    - JetpackADMFilled
   - type: DroppableBorgModule
     moduleId: Surgery
     items:

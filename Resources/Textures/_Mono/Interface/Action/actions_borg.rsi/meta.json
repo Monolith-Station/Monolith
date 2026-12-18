@@ -29,9 +29,18 @@
             "name":"pdvstandard-weapon-module"
         },
         {
+            "name":"pdv-weapon-module-c-20r"
+        },
+        {
+            "name":"pdv-weapon-module-bulldog"
+        },
+        {
+            "name":"pdv-weapon-module-burner"
+        },
+        {
             "name":"pdvadvanced-weapon-module"
         },
-		{
+	{
             "name":"xenoborg-access-breaker-module"
         },
         {

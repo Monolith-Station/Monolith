@@ -81,13 +81,13 @@
     walkModifier: 0.8 # It doesnt make much sense, but it takes forever to load this thing!
     sprintModifier: 0.8
 
-# Cyborg Shotgun start
+# Cyborg Shotgun start MONO
 
 - type: entity
-  name: PA M-12 Bulldog (12 gauge)
+  name: PA-M M-12 Bulldog (12 gauge)
   parent: [BaseItem]
-  id: WeaponShotgunBulldog
-  description: An automatic magazine-fed shotgun for close-quarters combat. Kicks like a mule on steroids. Uses 12 gauge shotgun shells.
+  id: WeaponBorgShotgunBulldog
+  description: An automatic magazine-fed shotgun for close-quarters combat, modified for use by cyborgs. Uses 12 gauge shotgun shells.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
@@ -98,12 +98,6 @@
       map: ["enum.GunVisualLayers.Mag"]
   - type: Item
     size: Large
-  - type: Clothing
-    sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
-    quickEquip: false
-    slots:
-    - Back
-    - suitStorage
   - type: AmmoCounter
   - type: Gun
     fireRate: 4 # Mono
@@ -139,3 +133,15 @@
   - type: Appearance
   - type: StaticPrice
     price: 500
+  - type: MeleeWeapon
+    attackRate: 0.7
+    damage:
+      types:
+        Blunt: 15
+    angle: 0
+    wideAnimationRotation: 135
+    animation: WeaponArcThrust
+    soundHit:
+      collection: MetalThud
+  - type: AltFireMelee
+    attackType: Light

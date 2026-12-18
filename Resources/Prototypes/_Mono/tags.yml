@@ -454,6 +454,11 @@
 - type: Tag
   id: Magazine35mmGrenade
 
+#12.7x99mm tags
+
+- type: Tag
+  id: Cartridge127x99mmBox
+
 # military power cell tags
 
 - type: Tag
