@@ -18,7 +18,6 @@ namespace Content.Shared.Humanoid.Markings
         Wings, // For IPC wings porting from SimpleStation
         Tail,
         TailExtras, // Starlight - Resomi Extra Tail Customisation
-        TailGlow, // Monolith - Hydrakin glow tail markings
         Overlay
     }
 
@@ -47,7 +46,6 @@ namespace Content.Shared.Humanoid.Markings
                 HumanoidVisualLayers.Wings => MarkingCategories.Wings, //For IPC wings porting from SimpleStation
                 HumanoidVisualLayers.TailExtras => MarkingCategories.TailExtras, // Starlight - Resomi Extra Tail Customisation
                 HumanoidVisualLayers.Tail => MarkingCategories.Tail,
-                HumanoidVisualLayers.TailGlow => MarkingCategories.TailGlow, // Monolith - Hydrakin glow tail markings
                 HumanoidVisualLayers.RArmExtension => MarkingCategories.Arms, // Frontier: species-specific layer
                 HumanoidVisualLayers.LArmExtension => MarkingCategories.Arms, // Frontier: species-specific layer
                 _ => MarkingCategories.Overlay

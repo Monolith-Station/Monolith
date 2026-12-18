@@ -81,8 +81,8 @@
 #Tail-Glow
 - type: marking
   id: HydrakinCybirdTailGlow
-  bodyPart: TailGlow
-  markingCategory: TailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -91,8 +91,8 @@
 
 - type: marking
   id: HydrakinCrestedTailGlow1
-  bodyPart: TailGlow
-  markingCategory: TailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -101,8 +101,8 @@
 
 - type: marking
   id: HydrakinFeathersTailGlow
-  bodyPart: TailGlow
-  markingCategory: TailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -111,8 +111,8 @@
 
 - type: marking
   id: HydrakinNubTailGlow
-  bodyPart: TailGlow
-  markingCategory: TailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
