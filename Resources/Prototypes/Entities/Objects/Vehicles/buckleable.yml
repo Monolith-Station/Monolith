@@ -235,7 +235,7 @@
   - type: Vehicle
     southOver: true
     northOver: true
-    requiredHands: 2
+    requiredHands: 2 # Mono
     northOverride: -0.1
     southOverride: 0.1
   - type: Sprite
