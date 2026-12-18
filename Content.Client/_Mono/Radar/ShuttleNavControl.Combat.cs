@@ -97,19 +97,6 @@ public partial class ShuttleNavControl
                 DrawDashes(handle, Vector2.Transform(echo.Outline[i], transform), Vector2.Transform(echo.Outline[i + 1], transform), color);
         }
 
-        var hits = _blips.HullHits;
-        for (var i = 0; i < hits.Count; i++)
-        {
-            var hit = hits[i];
-            var life = (float) (now - hit.Time).TotalSeconds / 0.85f;
-            if (life is < 0f or >= 1f || !EntManager.TryGetEntity(hit.Grid, out var grid) ||
-                grid != own && !_visibleGridsSet.Contains(grid.Value) || !GridData.TryGetValue(grid.Value, out var data))
-                continue;
-            while (_flashes.Count <= i)
-                _flashes.Add(new Flash());
-            DrawHullHit(handle, hit, data, _transform.GetWorldMatrix(grid.Value) * view, life, _flashes[i]);
-        }
-
         if (_coordinates is not { } coordinates)
             return;
         var origin = _transform.ToMapCoordinates(coordinates).Position;
@@ -117,12 +104,12 @@ public partial class ShuttleNavControl
         while (blasts.MoveNext(out var blast, out var textures))
         {
             var age = (float) (now - textures.FrontStart).TotalSeconds;
-            var life = age / Math.Clamp(0.4f + textures.Radius * 0.025f, 0.44f, 1f);
+            var life = age / Math.Clamp(0.55f + textures.Radius * 0.025f, 0.6f, 1f);
             if (life is < 0f or >= 1f || blast.Epicenter.MapId != map ||
                 Vector2.DistanceSquared(origin, blast.Epicenter.Position) > range * range)
                 continue;
             var center = Vector2.Transform(blast.Epicenter.Position, view);
-            var radius = MathF.Max(4f * UIScale, textures.Radius * MinimapScale);
+            var radius = MathF.Max(7f * UIScale, textures.Radius * MinimapScale);
             if (center.X < -radius || center.X > PixelSize.X + radius || center.Y < -radius || center.Y > PixelSize.Y + radius)
                 continue;
             if (!BlastVisible(blast, own))
@@ -140,6 +127,39 @@ public partial class ShuttleNavControl
                 return grid == own || _visibleGridsSet.Contains(grid) || grid == Maps.GetMapOrInvalid(blast.Epicenter.MapId);
         }
         return blast.SpaceTiles?.ContainsKey(0) == true;
+    }
+
+    private void DrawHullHits(DrawingHandleScreen handle, Matrix3x2 view, EntityUid? own)
+    {
+        var now = _blips.Now;
+        var hits = _blips.HullHits;
+        for (var i = 0; i < hits.Count; i++)
+        {
+            var hit = hits[i];
+            var life = (float) (now - hit.Time).TotalSeconds;
+            if (life is < 0f or >= 1f || !EntManager.TryGetEntity(hit.Grid, out var grid) ||
+                grid != own && !_visibleGridsSet.Contains(grid.Value) || !GridData.TryGetValue(grid.Value, out var data))
+                continue;
+            while (_flashes.Count <= i)
+                _flashes.Add(new Flash());
+            DrawHullHit(handle, hit, data, _transform.GetWorldMatrix(grid.Value) * view, life, _flashes[i]);
+        }
+        FlushBlips(handle);
+    }
+
+    private void AddStroke(DrawingHandleScreen handle, Vector2 start, Vector2 end, float width, Color color)
+    {
+        var delta = end - start;
+        var length = delta.Length();
+        if (length < 0.001f)
+            return;
+        var normal = new Vector2(-delta.Y, delta.X) * (0.5f * width / length);
+        var points = _shapePoints.AsSpan(0, 4);
+        points[0] = start - normal;
+        points[1] = start + normal;
+        points[2] = end + normal;
+        points[3] = end - normal;
+        AddBlip(handle, points, color);
     }
 
     private static void ClipHull(Flash flash, RadarHullHit hit, GridDrawData data, float radius)
@@ -182,12 +202,14 @@ public partial class ShuttleNavControl
     {
         var strength = hit.Strength / 255f;
         var center = Vector2.Transform(hit.Position, transform);
-        var radius = MathF.Max(4f * UIScale / MathF.Max(0.001f, MinimapScale), 2.5f + 5f * strength);
+        var radius = MathF.Max(6f * UIScale / MathF.Max(0.001f, MinimapScale), 3.5f + 6f * strength);
         if (flash.Hit != hit || flash.Build != data.LastBuild || flash.Radius != radius)
             ClipHull(flash, hit, data, radius);
-        var color = Color.Orange.WithAlpha(1f - life * life);
+        var fade = MathF.Max(0f, life * 2f - 1f);
+        var color = Color.InterpolateBetween(new Color(255, 202, 48), Color.DarkOrange, fade).WithAlpha(1f - fade * fade);
+        var width = MathF.Max(2f, (2.25f + strength - fade) * UIScale);
         for (var i = 0; i < flash.Lines.Count; i += 2)
-            handle.DrawLine(Vector2.Transform(flash.Lines[i], transform), Vector2.Transform(flash.Lines[i + 1], transform), color);
+            AddStroke(handle, Vector2.Transform(flash.Lines[i], transform), Vector2.Transform(flash.Lines[i + 1], transform), width, color);
         if (hit.PenetrationAngle is not { } angle)
             return;
         var forward = Vector2.TransformNormal(new Angle(angle * MathF.Tau / 256f).ToVec(), transform);
@@ -199,19 +221,20 @@ public partial class ShuttleNavControl
         handle.DrawLine(center + trace * 0.48f, center + trace * 0.85f - branch, color);
     }
 
-    private static void DrawBlast(DrawingHandleScreen handle, Vector2 center, float radius, float life, Color color)
+    private void DrawBlast(DrawingHandleScreen handle, Vector2 center, float radius, float life, Color color)
     {
         var expand = 1f - (1f - life) * (1f - life);
         var ring = radius * (0.15f + 0.85f * expand);
         var segments = Math.Clamp((int) (radius * 1.5f), 16, 72);
-        var tint = color.WithAlpha(0.95f * (1f - life * life));
+        var tint = color.WithAlpha(1f - life * life);
+        var width = MathF.Max(1f, UIScale * (1.8f - 0.8f * life));
         var last = center + Vector2.UnitX * ring;
         for (var i = 1; i <= segments; i++)
         {
             var dir = new Angle(i * MathF.Tau / segments).ToVec();
             var next = center + dir * ring;
             if (i % 5 != 0)
-                handle.DrawLine(last, next, tint);
+                AddStroke(handle, last, next, width, tint);
             else if (radius > 6f && i % 10 != 0)
                 handle.DrawLine(next, next + dir * ring * (0.34f - 0.25f * life), tint);
             last = next;

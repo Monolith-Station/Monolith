@@ -7,6 +7,8 @@ using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing; // Mono
+using Robust.Shared.Configuration; // Mono
+using Content.Client._Mono.Explosion; // Mono
 
 namespace Content.Client.Explosion;
 
@@ -22,6 +24,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _timing = default!; // Mono
+    [Dependency] private IConfigurationManager _config = default!; // Mono
     private ExplosionOverlay _overlay = default!; // Mono
 
     public override void Initialize()
@@ -66,6 +69,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     {
         // Mono
         var textures = EnsureComp<ExplosionVisualsTexturesComponent>(uid);
+        textures.ClassicGraphics = _config.GetCVar(ExplosionCVars.ClassicGraphics);
         textures.FrontStart = _timing.CurTime;
         var area = 0;
         foreach (var layer in component.Tiles.Values)
@@ -96,7 +100,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
             // Mono
             textures.LightEnergy = MathF.Min(6f, MathF.Sqrt(component.Intensity.Count));
             _lights.SetEnergy(lightEntity, textures.LightEnergy, light);
-            var lightColor = type.FireColor == null ? type.LightColor : Color.InterpolateBetween(type.LightColor, Color.Gray, 0.32f);
+            var lightColor = textures.ClassicGraphics || type.FireColor == null ? type.LightColor : Color.InterpolateBetween(type.LightColor, Color.Gray, 0.32f);
             _lights.SetColor(lightEntity, lightColor, light);
             textures.LightEntity = lightEntity;
         }
@@ -121,7 +125,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         var query = EntityQueryEnumerator<ExplosionVisualsComponent, ExplosionVisualsTexturesComponent>();
         while (query.MoveNext(out var uid, out var visuals, out var textures))
         {
-            if (textures.Cooling >= 1f)
+            if (textures.ClassicGraphics || textures.Cooling >= 1f)
                 continue;
 
             if (textures.Finished == null)
@@ -133,7 +137,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
 
             var duration = MathHelper.Lerp(0.55f, 0.8f, Math.Clamp(textures.Radius / 24f, 0f, 1f));
             textures.Cooling = Math.Clamp((float) (_timing.CurTime - textures.Finished.Value).TotalSeconds / duration, 0f, 1f);
-            var fade = Math.Clamp((textures.Cooling - 0.05f) / 0.38f, 0f, 1f);
+            var fade = Math.Clamp((textures.Cooling - 0.18f) / 0.42f, 0f, 1f); // Mono
             textures.FireStrength = 1f - fade * fade * (3f - 2f * fade);
             if (textures.LightEnergy <= 0f || TerminatingOrDeleted(textures.LightEntity))
                 continue;

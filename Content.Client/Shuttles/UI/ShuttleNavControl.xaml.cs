@@ -770,6 +770,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 }
             }
         }
+        DrawHullHits(handle, worldToView, ourGridId); // Mono
         RadarLockOverlay.Draw(handle, _radarLockState, SelectedWeapons, worldToView, UIScale);
         #endregion
     }

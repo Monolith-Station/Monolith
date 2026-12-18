@@ -78,14 +78,14 @@ void fragment() {
     highp float flame = smoothstep(0.1, 0.49, heat) * smoothstep(0.0, 0.23, fire_strength);
     highp float band = clamp(heat, 0.0, 1.2);
     band = mix(floor(band * 15.0) / 15.0, band, broad);
-    highp vec3 fire = mix(vec3(0.23, 0.012, 0.002), vec3(0.94, 0.085, 0.003), smoothstep(0.16, 0.61, band));
-    fire = mix(fire, vec3(1.0, 0.47, 0.038), smoothstep(0.54, 0.94, band));
+    highp vec3 fire = mix(vec3(0.34, 0.024, 0.002), vec3(1.0, 0.15, 0.005), smoothstep(0.16, 0.61, band));
+    fire = mix(fire, vec3(1.0, 0.58, 0.055), smoothstep(0.54, 0.94, band));
     fire = mix(fire, vec3(1.0, 0.83, 0.39), smoothstep(0.89, 1.2, band));
     highp float peak = max(tint.r, max(tint.g, tint.b));
     highp float custom = smoothstep(0.0, 0.1, peak - min(tint.r, min(tint.g, tint.b)));
     highp vec3 hue = tint.rgb / max(peak, 0.001);
     highp vec3 accent = mix(hue, vec3(0.47), 0.38) + hue.gbr * 0.11;
-    fire = mix(fire, accent * (0.06 + 0.7 * band) + vec3(0.16 * smoothstep(0.79, 1.2, band)), custom);
+    fire = mix(fire, accent * (0.1 + 0.84 * band) + vec3(0.21 * smoothstep(0.72, 1.2, band)), custom);
 
     highp float shade = clamp(facing * (1.0 - 0.34 * seam) + 0.13 * detail, 0.0, 1.0);
     highp vec3 soot = mix(vec3(0.007, 0.005, 0.006), vec3(0.145, 0.112, 0.095), shade * shade);
@@ -112,6 +112,6 @@ void fragment() {
     highp float fleck = (1.0 - smoothstep(0.0, 0.048, abs(behind) + width)) * fire_strength;
     highp float ejecta = max(trail * 0.82, fleck);
     color = mix(mix(vec3(0.03, 0.018, 0.015), ember, fleck), color, smoothstep(0.0, 0.48, alpha));
-    alpha = max(alpha, ejecta) * (1.0 - smoothstep(0.78, 1.0, t)) * (1.0 - 0.28 * large);
+    alpha = max(alpha, ejecta) * (1.0 - smoothstep(0.78, 1.0, t)) * (1.0 - large * (0.28 - 0.13 * flame));
     COLOR = vec4(color, alpha * smoothstep(0.03, 0.64, coverage) * tint.a);
 }

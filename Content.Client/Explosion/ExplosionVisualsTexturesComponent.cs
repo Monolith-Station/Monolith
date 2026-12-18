@@ -25,6 +25,7 @@ public sealed partial class ExplosionVisualsTexturesComponent : Component
     public Color? FireColor;
 
     // Mono
+    public bool ClassicGraphics;
     public TimeSpan FrontStart;
     public TimeSpan? Finished;
     public float Cooling;

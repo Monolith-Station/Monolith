@@ -6,6 +6,7 @@ using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random; // Mono
 using Robust.Shared.Timing;
 
 namespace Content.Client.Explosion;
@@ -15,6 +16,7 @@ namespace Content.Client.Explosion;
 public sealed partial class ExplosionOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!; // Mono
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     private SharedTransformSystem _transformSystem;
@@ -81,6 +83,12 @@ public sealed partial class ExplosionOverlay : Overlay
         ExplosionVisualsComponent visuals, ExplosionVisualsTexturesComponent textures, ref ShaderInstance? shader)
     {
         var visible = inverse.TransformBox(bounds).Enlarged(size * 2);
+        var classic = textures.ClassicGraphics; // Mono
+        if (classic)
+        {
+            handle.SetTransform(world);
+            handle.UseShader(_fireShader);
+        }
         var fireWeight = textures.FireStrength * Math.Clamp((textures.Radius - 4f) / 14f, 0f, 1f);
         _fire.Clear();
         var any = false;
@@ -89,15 +97,22 @@ public sealed partial class ExplosionOverlay : Overlay
             if (!tiles.TryGetValue(i, out var ring))
                 continue;
             Texture[]? frames = null;
-            if (fireWeight > 0 && textures.FireFrames.Count > 0)
+            if ((classic || fireWeight > 0) && textures.FireFrames.Count > 0)
             {
                 var state = Math.Min((int) (visuals.Intensity[i] / textures.IntensityPerState), textures.FireFrames.Count - 1);
                 frames = textures.FireFrames[state];
             }
             foreach (var tile in ring)
             {
-                if (!visible.Contains((tile + Vector2Helpers.Half) * size))
+                var center = (tile + Vector2Helpers.Half) * size;
+                if (!visible.Contains(center))
                     continue;
+                if (classic)
+                {
+                    if (frames is { Length: > 0 })
+                        handle.DrawTextureRect(_random.Pick(frames), Box2.CenteredAround(center, new Vector2(size)), textures.FireColor);
+                    continue;
+                }
                 _front.AddTile(tile);
                 if (frames is { Length: > 0 })
                     _fire.Add((tile, frames));
