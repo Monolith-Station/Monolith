@@ -176,7 +176,7 @@
 - type: marking
   id: HydrakinHalterHead
   bodyPart: Head
-  markingCategory: Head
+  markingCategory: HeadSide
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -231,7 +231,7 @@
 - type: marking
   id: HydrakinStalkerHead
   bodyPart: Head
-  markingCategory: Head
+  markingCategory: HeadSide
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -286,7 +286,7 @@
 - type: marking
   id: HydrakinVagrantHead
   bodyPart: Head
-  markingCategory: Head
+  markingCategory: HeadSide
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
@@ -364,7 +364,7 @@
 - type: marking
   id: HydrakinCybirdHead
   bodyPart: Head
-  markingCategory: Head
+  markingCategory: HeadSide
   speciesRestriction: [Hydrakin]
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
