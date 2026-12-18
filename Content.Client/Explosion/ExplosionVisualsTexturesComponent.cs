@@ -27,7 +27,9 @@ public sealed partial class ExplosionVisualsTexturesComponent : Component
     // Mono
     public TimeSpan FrontStart;
     public TimeSpan? Finished;
-    public float Seed;
+    public float Cooling;
+    public float FireStrength = 1f;
+    public float LightEnergy;
     public float Radius;
     public Dictionary<EntityUid, System.Numerics.Vector2> FrontOrigins = new();
 }

@@ -13,9 +13,15 @@ public sealed class ExplosionFront(IPrototypeManager prototypes) : IDisposable
     private Dictionary<Vector2i, byte> _cells = new();
     private List<DrawVertexUV2DColor> _vertices = new(384);
 
-    public void BeginFrame() => _used = 0;
+    private Matrix3x2 _viewRotation;
 
-    public ShaderInstance BeginBlast(float age, float cooling, float progress, float radius, float seed, Color? tint)
+    public void BeginFrame(Angle rotation)
+    {
+        _used = 0;
+        _viewRotation = Matrix3Helpers.CreateRotation(rotation);
+    }
+
+    public ShaderInstance BeginBlast(float age, float cooling, float progress, float radius, float fireStrength, Color? tint)
     {
         if (_used == _shaders.Count)
             _shaders.Add(prototypes.Index<ShaderPrototype>(ShaderId).InstanceUnique());
@@ -24,7 +30,7 @@ public sealed class ExplosionFront(IPrototypeManager prototypes) : IDisposable
         shader.SetParameter("cooling", cooling);
         shader.SetParameter("progress", progress);
         shader.SetParameter("radius", radius);
-        shader.SetParameter("seed", seed);
+        shader.SetParameter("fire_strength", fireStrength);
         shader.SetParameter("tint", tint ?? Color.White);
         return shader;
     }
@@ -39,7 +45,7 @@ public sealed class ExplosionFront(IPrototypeManager prototypes) : IDisposable
 
     private void Mark(Vector2i cell, byte corner)
     {
-        CollectionsMarshal.GetValueRefOrAddDefault(_cells, cell, out _) |= corner;
+        _cells[cell] = (byte) (_cells.GetValueOrDefault(cell) | corner);
     }
 
     public bool IsInterior(Vector2i tile)
@@ -50,19 +56,22 @@ public sealed class ExplosionFront(IPrototypeManager prototypes) : IDisposable
                _cells.GetValueOrDefault(tile - new Vector2i(0, 1)) == 15;
     }
 
-    public void Draw(DrawingHandleWorld handle, Vector2 origin, float tileSize)
+    public void Draw(DrawingHandleWorld handle, Vector2 origin, float tileSize, Matrix3x2 world)
     {
+        var rotation = world * _viewRotation;
         var dx = Vector2.UnitX * tileSize;
         var dy = Vector2.UnitY * tileSize;
+        var du = Vector2.TransformNormal(dx, rotation);
+        var dv = Vector2.TransformNormal(dy, rotation);
         foreach (var (cell, mask) in _cells)
         {
             var weights = new Color(mask & 1, (mask >> 1) & 1, (mask >> 2) & 1, (mask >> 3) & 1);
             var p = (cell + Vector2Helpers.Half) * tileSize;
-            var uv = p - origin;
+            var uv = Vector2.TransformNormal(p - origin, rotation);
             var a = new DrawVertexUV2DColor(p, uv, weights) { UV2 = Vector2.Zero };
-            var b = new DrawVertexUV2DColor(p + dx, uv + dx, weights) { UV2 = Vector2.UnitX };
-            var c = new DrawVertexUV2DColor(p + dx + dy, uv + dx + dy, weights) { UV2 = Vector2.One };
-            var d = new DrawVertexUV2DColor(p + dy, uv + dy, weights) { UV2 = Vector2.UnitY };
+            var b = new DrawVertexUV2DColor(p + dx, uv + du, weights) { UV2 = Vector2.UnitX };
+            var c = new DrawVertexUV2DColor(p + dx + dy, uv + du + dv, weights) { UV2 = Vector2.One };
+            var d = new DrawVertexUV2DColor(p + dy, uv + dv, weights) { UV2 = Vector2.UnitY };
             _vertices.Add(a);
             _vertices.Add(b);
             _vertices.Add(c);

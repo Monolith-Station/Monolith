@@ -27,6 +27,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesOutsidePrediction = true; // Mono
 
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
         SubscribeLocalEvent<ExplosionVisualsComponent, EntityTerminatingEvent>(OnCompRemove); // Mono
@@ -66,7 +67,6 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         // Mono
         var textures = EnsureComp<ExplosionVisualsTexturesComponent>(uid);
         textures.FrontStart = _timing.CurTime;
-        textures.Seed = (uid.GetHashCode() & 4095) * 0.071f;
         var area = 0;
         foreach (var layer in component.Tiles.Values)
         {
@@ -93,8 +93,11 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
             var light = _lights.EnsureLight(lightEntity);
 
             _lights.SetRadius(lightEntity, component.Intensity.Count, light);
-            _lights.SetEnergy(lightEntity, component.Intensity.Count, light);
-            _lights.SetColor(lightEntity, type.LightColor, light);
+            // Mono
+            textures.LightEnergy = MathF.Min(6f, MathF.Sqrt(component.Intensity.Count));
+            _lights.SetEnergy(lightEntity, textures.LightEnergy, light);
+            var lightColor = type.FireColor == null ? type.LightColor : Color.InterpolateBetween(type.LightColor, Color.Gray, 0.32f);
+            _lights.SetColor(lightEntity, lightColor, light);
             textures.LightEntity = lightEntity;
         }
 
@@ -108,6 +111,39 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
             textures.FireFrames.Add(state.GetFrames(RsiDirection.South));
             if (textures.FireFrames.Count == type.FireStates)
                 break;
+        }
+    }
+
+    // Mono
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var query = EntityQueryEnumerator<ExplosionVisualsComponent, ExplosionVisualsTexturesComponent>();
+        while (query.MoveNext(out var uid, out var visuals, out var textures))
+        {
+            if (textures.Cooling >= 1f)
+                continue;
+
+            if (textures.Finished == null)
+            {
+                if (!_appearance.TryGetData(uid, ExplosionAppearanceData.Progress, out int index) || index < visuals.Intensity.Count - 1)
+                    continue;
+                textures.Finished = _timing.CurTime;
+            }
+
+            var duration = MathHelper.Lerp(0.55f, 0.8f, Math.Clamp(textures.Radius / 24f, 0f, 1f));
+            textures.Cooling = Math.Clamp((float) (_timing.CurTime - textures.Finished.Value).TotalSeconds / duration, 0f, 1f);
+            var fade = Math.Clamp((textures.Cooling - 0.05f) / 0.38f, 0f, 1f);
+            textures.FireStrength = 1f - fade * fade * (3f - 2f * fade);
+            if (textures.LightEnergy <= 0f || TerminatingOrDeleted(textures.LightEntity))
+                continue;
+            if (textures.FireStrength <= 0f)
+            {
+                QueueDel(textures.LightEntity);
+                textures.LightEnergy = 0f;
+                continue;
+            }
+            _lights.SetEnergy(textures.LightEntity, textures.LightEnergy * textures.FireStrength);
         }
     }
 

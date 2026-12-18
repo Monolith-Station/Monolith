@@ -38,7 +38,7 @@ public sealed partial class ExplosionOverlay : Overlay
     protected override void Draw(in OverlayDrawArgs args)
     {
         var handle = args.WorldHandle;
-        _front.BeginFrame();
+        _front.BeginFrame(args.Viewport.Eye?.Rotation ?? Angle.Zero);
         var xforms = _entMan.GetEntityQuery<TransformComponent>();
         var query = _entMan.EntityQueryEnumerator<ExplosionVisualsComponent, ExplosionVisualsTexturesComponent>();
         while (query.MoveNext(out var uid, out var visuals, out var textures))
@@ -47,12 +47,8 @@ public sealed partial class ExplosionOverlay : Overlay
                 !_appearance.TryGetData(uid, ExplosionAppearanceData.Progress, out int index))
                 continue;
 
-            var last = visuals.Intensity.Count - 1;
-            index = Math.Min(index, last);
-            if (index == last)
-                textures.Finished ??= _timing.CurTime;
-            var cooling = (float) (_timing.CurTime - (textures.Finished ?? _timing.CurTime)).TotalSeconds;
-            if (cooling >= 1f)
+            index = Math.Min(index, visuals.Intensity.Count - 1);
+            if (textures.Cooling >= 1f)
                 continue;
 
             ShaderInstance? shader = null;
@@ -66,14 +62,14 @@ public sealed partial class ExplosionOverlay : Overlay
                 if (!textures.FrontOrigins.TryGetValue(gridId, out var origin))
                     textures.FrontOrigins[gridId] = origin = Vector2.Transform(visuals.Epicenter.Position, inverse);
                 DrawLayer(handle, args.WorldBounds, world, inverse, origin, grid.TileSize, tiles, index,
-                    visuals, textures, cooling, ref shader);
+                    visuals, textures, ref shader);
             }
 
             if (visuals.SpaceTiles != null && Matrix3x2.Invert(visuals.SpaceMatrix, out var invSpace))
             {
                 var origin = Vector2.Transform(visuals.Epicenter.Position, invSpace);
                 DrawLayer(handle, args.WorldBounds, visuals.SpaceMatrix, invSpace, origin, visuals.SpaceTileSize,
-                    visuals.SpaceTiles, index, visuals, textures, cooling, ref shader);
+                    visuals.SpaceTiles, index, visuals, textures, ref shader);
             }
         }
         handle.SetTransform(Matrix3x2.Identity);
@@ -82,10 +78,10 @@ public sealed partial class ExplosionOverlay : Overlay
 
     private void DrawLayer(DrawingHandleWorld handle, Box2Rotated bounds, Matrix3x2 world, Matrix3x2 inverse,
         Vector2 origin, ushort size, Dictionary<int, List<Vector2i>> tiles, int index,
-        ExplosionVisualsComponent visuals, ExplosionVisualsTexturesComponent textures, float cooling, ref ShaderInstance? shader)
+        ExplosionVisualsComponent visuals, ExplosionVisualsTexturesComponent textures, ref ShaderInstance? shader)
     {
         var visible = inverse.TransformBox(bounds).Enlarged(size * 2);
-        var fireWeight = Math.Clamp((textures.Radius - 4f) / 14f, 0f, 1f);
+        var fireWeight = textures.FireStrength * Math.Clamp((textures.Radius - 4f) / 14f, 0f, 1f);
         _fire.Clear();
         var any = false;
         for (var i = 0; i <= index; i++)
@@ -113,27 +109,31 @@ public sealed partial class ExplosionOverlay : Overlay
 
         handle.SetTransform(world);
         var age = (float) (_timing.CurTime - textures.FrontStart).TotalSeconds;
+        var progress = (index + 1f) / visuals.Intensity.Count;
         if (_fire.Count > 0)
         {
             handle.UseShader(_fireShader);
             var frame = (int) (age * 18);
-            var opacity = fireWeight * Math.Clamp(age * 10f, 0f, 1f) * Math.Clamp((1f - cooling) * 3f, 0f, 1f);
-            var tint = textures.FireColor ?? Color.White;
+            var opacity = 0.58f * fireWeight * Math.Clamp(age * 16f, 0f, 1f);
+            var tint = textures.FireColor is { } color ? Color.InterpolateBetween(color, Color.Gray, 0.32f) : new Color(235, 139, 65);
+            var coreRadius = textures.Radius * Math.Min(progress, 1f - MathF.Pow(1f - Math.Min(age / 0.2f, 1f), 2f));
             foreach (var (tile, frames) in _fire)
             {
                 if (!_front.IsInterior(tile))
                     continue;
                 var center = (tile + Vector2Helpers.Half) * size;
-                var edge = Math.Clamp((textures.Radius - Vector2.Distance(center, origin)) / 2f, 0f, 1f);
-                var texture = frames[((frame + tile.GetHashCode()) & int.MaxValue) % frames.Length];
+                var edge = Math.Clamp((0.55f * coreRadius - Vector2.Distance(center, origin)) / MathF.Max(2f, coreRadius * 0.28f), 0f, 1f);
+                if (edge <= 0f)
+                    continue;
+                edge *= edge * (3f - 2f * edge);
+                var texture = frames[frame % frames.Length];
                 handle.DrawTextureRect(texture, Box2.CenteredAround(center, new Vector2(size)), tint.WithAlpha(tint.A * opacity * edge));
             }
         }
 
-        var progress = (index + 1f) / visuals.Intensity.Count;
-        shader ??= _front.BeginBlast(age, cooling, progress, textures.Radius, textures.Seed, textures.FireColor);
+        shader ??= _front.BeginBlast(age, textures.Cooling, progress, textures.Radius, textures.FireStrength, textures.FireColor);
         handle.UseShader(shader);
-        _front.Draw(handle, origin, size);
+        _front.Draw(handle, origin, size, world);
     }
 
     protected override void DisposeBehavior()
