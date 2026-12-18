@@ -7,6 +7,7 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: monoeye
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesPenta
@@ -16,6 +17,7 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: penta_eyes
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesStalker
@@ -25,6 +27,7 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: stalker_eyes
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesTwinLine
@@ -34,6 +37,7 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: twin-line_eyes
+  shader: unshaded
 
 # Tails
 - type: marking

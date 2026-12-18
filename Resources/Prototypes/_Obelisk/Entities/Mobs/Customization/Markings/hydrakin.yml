@@ -11,6 +11,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_default
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesOmega
@@ -20,6 +21,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_omega
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesQuad
@@ -29,6 +31,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_quad
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesSaint
@@ -38,6 +41,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_saint
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesHex
@@ -47,6 +51,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_hex
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesRing
@@ -56,6 +61,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_ring
+  shader: unshaded
 
 - type: marking
   id: HydrakinEyesSeer
@@ -65,6 +71,7 @@
   sprites:
   - sprite: _Obelisk/Mobs/Customization/hydrakin_parts.rsi
     state: eyes_seer
+  shader: unshaded
 
 # Tails
 - type: marking
