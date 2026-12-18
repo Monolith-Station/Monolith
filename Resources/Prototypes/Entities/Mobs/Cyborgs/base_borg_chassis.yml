@@ -38,6 +38,9 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.5
     baseSprintSpeed : 4.5
+    baseWeightlessAcceleration: 1.15
+    baseWeightlessFriction: 0.05
+    baseWeightlessModifier: 2.4
   - type: Sprite
     sprite: Mobs/Silicon/chassis.rsi
   - type: RotationVisuals
