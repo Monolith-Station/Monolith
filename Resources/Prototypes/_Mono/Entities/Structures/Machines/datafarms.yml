@@ -42,6 +42,15 @@
     serviceInterval: 1200
     serviceIntervalVariance: 300
     wearOnUse: false
+  - type: ActivatableUI
+    key: enum.MachineMaintenanceUiKey.Key
+    singleUser: true
+    blockSpectators: true
+    verbText: machine-maintenance-title
+  - type: UserInterface
+    interfaces:
+      enum.MachineMaintenanceUiKey.Key:
+        type: MachineMaintenanceBoundUserInterface
 
 - type: entity
   id: BaseDataFarm
@@ -92,6 +101,8 @@
     interfaces:
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
+      enum.MachineMaintenanceUiKey.Key:
+        type: MachineMaintenanceBoundUserInterface
   - type: PointLight
     radius: 1
     energy: 1

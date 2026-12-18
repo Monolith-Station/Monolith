@@ -1,7 +1,10 @@
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.Maintenance;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
+using Content.Shared.UserInterface;
+using Content.Shared.Verbs;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Power.EntitySystems;
@@ -15,6 +18,7 @@ namespace Content.Server._Mono.Maintenance;
 
 public sealed partial class MachineMaintenanceSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedToolSystem _tools = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
@@ -32,11 +36,31 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<MachineMaintenanceComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<MachineMaintenanceComponent, GetVerbsEvent<ActivationVerb>>(OnGetVerbs);
         Subs.BuiEvents<MachineMaintenanceComponent>(Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<BoundUIClosedEvent>(OnClosed);
             subs.Event<MachineMaintenancePressMessage>(OnPress);
+        });
+    }
+
+    private void OnGetVerbs(Entity<MachineMaintenanceComponent> ent, ref GetVerbsEvent<ActivationVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !_blocker.CanComplexInteract(args.User) ||
+            !_ui.HasUi(ent.Owner, Key) ||
+            TryComp<ActivatableUIComponent>(ent, out var primary) && Equals(primary.Key, Key))
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new ActivationVerb
+        {
+            Text = Loc.GetString("machine-maintenance-title"),
+            Act = () =>
+            {
+                if (!_ui.IsUiOpen(ent.Owner, Key))
+                    _ui.TryOpenUi(ent.Owner, Key, user);
+            },
         });
     }
 
