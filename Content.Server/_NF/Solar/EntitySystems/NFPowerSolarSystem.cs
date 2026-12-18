@@ -71,7 +71,7 @@ internal sealed partial class NFPowerSolarSystem : EntitySystem
     private void RandomizeSun()
     {
         // Initialize the sun to something random
-        TowardsSun = MathHelper.TwoPi * _robustRandom.NextDouble();
+        TowardsSun = 2 * MathF.PI * _robustRandom.NextDouble();
         SunAngularVelocity = Angle.FromDegrees(0.125 + (_robustRandom.NextDouble() - 0.5) * 0.1); // 0.075/s - 0.175/s (4800s - ~2000s per orbit)
         if (_robustRandom.Prob(0.5f))
             SunAngularVelocity = -SunAngularVelocity; // retrograde rotation(?)

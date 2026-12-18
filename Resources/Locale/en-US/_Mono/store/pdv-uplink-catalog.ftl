@@ -292,8 +292,8 @@ uplink-pirate-cv53-tacsuit-desc = A tacsuit equipped with an in-built shield gen
 uplink-pirate-cv82-tacsuit-name = CV-82 Combat Tacsuit
 uplink-pirate-cv82-tacsuit-desc = A nimble tacsuit equipped with in-built movement prediction allowing it to speed up its user's movement.
 
-uplink-pirate-juggernaut-hardsuit-name = Juggernaut Hardsuit
-uplink-pirate-juggernaut-hardsuit-desc = A hardsuit of which the blueprint originates from the Sultan Himself, capable of walking off attacks like nothing. The armour is extremely heavy.
+uplink-pirate-juggernaut-hardsuit-name = CV-08 Juggernaut Hardsuit
+uplink-pirate-juggernaut-hardsuit-desc = An exceptionally armored hardsuit reinforced with anomalous material from the Colossus sector. It is extremely heavy and slows you down to a crawl.
 
 uplink-pirate-stealth-hardsuit-name = Stealth Hardsuit
 uplink-pirate-stealth-hardsuit-desc = A hardsuit of which the blueprint originates from the Sultan Himself, trading armour plating for plates capable of camouflaging into the surrounding environment automatically.

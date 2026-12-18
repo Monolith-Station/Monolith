@@ -1,0 +1,47 @@
+<Control xmlns="https://spacestation14.io"
+         xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+         HorizontalExpand="True"
+         VerticalExpand="True">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8">
+        <BoxContainer Orientation="Vertical" MinWidth="240" MaxWidth="280" VerticalExpand="True" SeparationOverride="4">
+            <Label Text="{Loc strategic-ui-outposts}" StyleClasses="LabelHeading"/>
+
+            <Button Name="RefreshButton"
+                    Text="{Loc strategic-ui-refresh}"
+                    StyleClasses="ButtonSquare"
+                    HorizontalExpand="True"/>
+
+            <PanelContainer VerticalExpand="True" HorizontalExpand="True" MinHeight="180">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#050505" BorderThickness="2" BorderColor="#333333"/>
+                </PanelContainer.PanelOverride>
+                <ScrollContainer VerticalExpand="True" HorizontalExpand="True" Margin="2">
+                    <BoxContainer Name="OutpostList" Orientation="Vertical" SeparationOverride="2"/>
+                </ScrollContainer>
+            </PanelContainer>
+
+            <PanelContainer HorizontalExpand="True" MinHeight="220">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#141414" BorderThickness="2" BorderColor="#333333"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer Name="DetailPanel" Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
+                    <Label Name="DetailName" StyleClasses="LabelHeading"/>
+                    <Label Name="DetailOwner"/>
+                    <Label Name="DetailSector"/>
+                    <Label Name="DetailCoords" Margin="0 0 0 4"/>
+                    <Label Text="{Loc strategic-ui-stockpiles}" StyleClasses="LabelSubText"/>
+                    <Label Name="DetailFuel"/>
+                    <Label Name="DetailMunitions"/>
+                    <Label Name="DetailParts"/>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+
+        <PanelContainer HorizontalExpand="True" VerticalExpand="True">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#0c0c0c" BorderThickness="1" BorderColor="#333333"/>
+            </PanelContainer.PanelOverride>
+            <Control Name="MapHost" HorizontalExpand="True" VerticalExpand="True"/>
+        </PanelContainer>
+    </BoxContainer>
+</Control>

@@ -21,7 +21,7 @@ public sealed partial class GridSensorsComponent : Component
     public float BasicInfraredMultiplier = 0.2f;
 
     [DataField]
-    public float BasicPassiveRadarMultiplier = 0.2f;
+    public float BasicPassiveRadarMultiplier = 5f;
 
     /// <summary>
     /// time since last detect that contacts remain for
@@ -35,12 +35,27 @@ public sealed partial class GridSensorsComponent : Component
     [NonSerialized]
     public HashSet<NetEntity> LocallySensed = new();
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public HashSet<string> DatalinkCodes = new();
 
-    [ViewVariables, AutoNetworkedField]
+    [NonSerialized]
+    public Dictionary<NetEntity, SensorContact> PreviousContacts = new();
+
+    [NonSerialized]
+    public Dictionary<NetEntity, float> MinimumWatts = new();
+
+    [NonSerialized]
+    public Robust.Shared.Map.MapId LastMap;
+
+    [ViewVariables]
     public Dictionary<NetEntity, SensorContact> Contacts = new();
+
+    [ViewVariables, AutoNetworkedField]
+    public Dictionary<NetEntity, SensorReturn> Returns = new();
 }
+
+[Serializable, NetSerializable]
+public record struct SensorReturn(DetectionLevel Level, SensorContactFlags Flags, byte LockStrength);
 
 [DataRecord, Serializable, NetSerializable]
 public partial record struct SensorContact
@@ -52,6 +67,7 @@ public partial record struct SensorContact
     public SensorContactFlags Flags;
     public TimeSpan LastSeen;
     public string? Designation;
+    public byte LockStrength;
 }
 
 [Flags, Serializable, NetSerializable]
@@ -64,4 +80,5 @@ public enum SensorContactFlags : byte
     ActiveRadar = 1 << 3,
     Datalink = 1 << 4,
     Decoy = 1 << 5,
+    Lost = 1 << 6,
 }

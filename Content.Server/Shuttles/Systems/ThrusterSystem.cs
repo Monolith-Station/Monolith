@@ -368,6 +368,15 @@ public sealed partial class ThrusterSystem : EntitySystem
         if (EntityManager.TryGetComponent(uid, out AppearanceComponent? appearance))
         {
             _appearance.SetData(uid, ThrusterVisualState.State, true, appearance);
+            if (component.Type == ThrusterType.Linear) // Mono
+            {
+                var baseThrust = MathF.Max(1f, component.BaseThrust);
+                var tuning = Math.Clamp(6f * MathF.Log2(baseThrust / 100f), -10f, 12f);
+                var upgrade = 18f * MathF.Log2(MathF.Max(1f, component.Thrust) / baseThrust);
+                var pitch = component.PitchByThrust ? 100f + tuning + upgrade : 100f;
+                component.BurnPitch = (byte) Math.Clamp(MathF.Round(pitch), 80f, 140f);
+                _appearance.SetData(uid, ThrusterVisualState.BurnPitch, component.BurnPitch, appearance);
+            }
         }
 
         if (_light.TryGetLight(uid, out var pointLightComponent))
@@ -516,6 +525,7 @@ public sealed partial class ThrusterSystem : EntitySystem
 
         var query = EntityQueryEnumerator<ThrusterComponent>();
         var curTime = _timing.CurTime;
+        UpdateBurnAudio(curTime); // Mono
 
         while (query.MoveNext(out var comp))
         {

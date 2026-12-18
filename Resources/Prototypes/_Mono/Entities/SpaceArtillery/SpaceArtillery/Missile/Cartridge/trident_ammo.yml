@@ -3,7 +3,7 @@
 - type: entity
   id: ShipMissileASM220HE
   name: ASM-220 torpedo (HE)
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerSuperheavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile

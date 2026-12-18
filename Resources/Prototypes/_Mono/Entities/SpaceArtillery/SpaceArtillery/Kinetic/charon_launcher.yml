@@ -1,6 +1,8 @@
 - type: entity
   id: WeaponTurretCharonBase
-  parent: BallisticArtilleryTier4HP
+  parent:
+  - GunHullAudioSuperheavy
+  - BallisticArtilleryTier4HP
   name: M381 CHARON mass driver
   suffix: Capital, T4
   abstract: true
