@@ -86,6 +86,7 @@ public sealed partial class ShipSensorsSystem
 
         var state = new SensorsBuiState
         {
+            FireControl = HasComp<FireControlConsoleComponent>(consoleUid),
             DatalinkCodes = sensors.DatalinkCodes.ToList()
         };
 
@@ -100,7 +101,7 @@ public sealed partial class ShipSensorsSystem
                     Name = contact.Designation,
                     Range = contact.Range,
                     BearingDegrees = 0f,
-                    Sources = BuildSourceString(contact.Flags),
+                    Sources = contact.Flags,
                     Rcs = 0f,
                     IrSignature = 0f,
                     ActiveRadarWatts = 0f,
@@ -133,6 +134,8 @@ public sealed partial class ShipSensorsSystem
                 ArcOffset = sens.ArcOffset,
                 ArcConfigurable = sens.ArcConfigurable,
                 GridRelativeArc = sens.GridRelativeArc,
+                CanAutoTrack = sens.CanAutoTrack,
+                AutoTrack = sens.TrackingConsole != null,
                 TransmitWatts = sens.SensorType switch
                 {
                     SensorType.ActiveRadar => SensitivityToRadarWatts(sens.Sensitivity),
@@ -202,22 +205,6 @@ public sealed partial class ShipSensorsSystem
         return !_powerQuery.HasComponent(uid) || _power.IsPowered(uid);
     }
 
-    private static string BuildSourceString(SensorContactFlags flags)
-    {
-        var parts = new List<string>(5);
-        if ((flags & SensorContactFlags.ActiveRadar) != 0 || (flags & SensorContactFlags.Decoy) != 0)
-            parts.Add("ARS");
-        if ((flags & SensorContactFlags.PassiveRadar) != 0)
-            parts.Add("E");
-        if ((flags & SensorContactFlags.Infrared) != 0)
-            parts.Add("IR");
-        if ((flags & SensorContactFlags.Visual) != 0)
-            parts.Add("V");
-        if ((flags & SensorContactFlags.Datalink) != 0)
-            parts.Add("DL");
-        return parts.Count == 0 ? "—" : string.Join('/', parts);
-    }
-
     public static float SensitivityToRadarWatts(float sensitivity)
     {
         return MathF.Max(0f, sensitivity) * 25_000f;
@@ -270,7 +257,7 @@ public sealed partial class ShipSensorsSystem
             Name = designation,
             Range = range,
             BearingDegrees = bearingDegrees,
-            Sources = BuildSourceString(flags),
+            Sources = flags,
             Rcs = sentRcs,
             IrSignature = sentIr,
             ActiveRadarWatts = sentEm,
@@ -301,8 +288,18 @@ public sealed partial class ShipSensorsSystem
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return false;
 
-        sens.Enabled = msg.Enabled;
-        sens.ActiveMode = msg.ActiveMode;
+        if (msg.AutoTrack is { } auto)
+        {
+            if (auto && (!sens.CanAutoTrack || !HasComp<FireControlConsoleComponent>(consoleUid)))
+                return false;
+
+            sens.TrackingConsole = auto ? consoleUid : null;
+        }
+
+        if (msg.Enabled is { } enabled)
+            sens.Enabled = enabled;
+        if (msg.ActiveMode is { } active && sens.SensorType == SensorType.ActiveRadar)
+            sens.ActiveMode = active;
 
         Dirty(sensUid.Value, sens);
         UpdateSensorPowerLoad((sensUid.Value, sens));
@@ -317,7 +314,7 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return false;
 
-        if (!sens.ArcConfigurable)
+        if (!sens.ArcConfigurable || sens.TrackingConsole != null || !float.IsFinite(msg.ArcOffsetDegrees))
             return false;
 
         var consoleGrid = Transform(consoleUid).GridUid;
@@ -342,7 +339,7 @@ public sealed partial class ShipSensorsSystem
             .Select(NormalizeCode)
             .Where(static c => c.Length > 0)
             .Distinct()
-            .Take(MaxDatalinkCodes)
+            .Take(SensorsBuiState.MaxDatalinkCodes)
             .ToHashSet();
 
         Dirty(gridUid.Value, sensors);

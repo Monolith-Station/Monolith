@@ -20,13 +20,12 @@ public sealed partial class RadarConsoleWindow : FancyWindow,
         IFFToggle.OnToggled += OnIFFTogglePressed;
         IFFDetailedToggle.OnToggled += OnIFFDetailedTogglePressed;
         MainTabs.SetTabTitle(0, Loc.GetString("radar-console-window-title"));
-        MainTabs.SetTabTitle(1, "Sensors");
+        MainTabs.SetTabTitle(1, Loc.GetString("gunnery-sensors-tab"));
     }
 
     public void UpdateState(NavInterfaceState scc)
     {
         RadarScreen.UpdateState(scc);
-        SensorsTab.UpdateState(scc.Sensors);
     }
 
     public void SetConsole(EntityUid consoleEntity)

@@ -35,12 +35,12 @@
     <LineEdit Name="ContactSearch" PlaceHolder="{Loc 'gunnery-emcon-search-placeholder'}" Margin="2"/>
 
     <BoxContainer Orientation="Horizontal" Margin="4 2">
-        <Label Text="{Loc 'gunnery-emcon-range'}" MinWidth="80" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
+        <Label Name="RangeHeader" Text="{Loc 'gunnery-emcon-range'}" MinWidth="80" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
         <Label Text="{Loc 'gunnery-emcon-angle'}" MinWidth="80" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
         <Label Text="{Loc 'gunnery-emcon-source'}" MinWidth="130" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
-        <Label Text="{Loc 'gunnery-emcon-cross-section'}" MinWidth="110" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
-        <Label Text="{Loc 'gunnery-emcon-infrared'}" MinWidth="120" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
-        <Label Text="{Loc 'gunnery-emcon-ars'}" MinWidth="110" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
+        <Label Name="RcsHeader" Text="{Loc 'gunnery-emcon-cross-section'}" MinWidth="110" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
+        <Label Name="IrHeader" Text="{Loc 'gunnery-emcon-infrared'}" MinWidth="120" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
+        <Label Name="EmHeader" Text="{Loc 'gunnery-emcon-ars'}" MinWidth="110" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
         <Label Text="{Loc 'gunnery-emcon-track'}" HorizontalExpand="True" StyleClasses="LabelKeyText" HorizontalAlignment="Left"/>
     </BoxContainer>
 
@@ -58,6 +58,7 @@
     </controls:StripeBack>
     <BoxContainer Orientation="Horizontal" Margin="2">
         <LineEdit Name="DatalinkEdit" HorizontalExpand="True" PlaceHolder="{Loc 'gunnery-emcon-datalink-placeholder'}"/>
-        <Button Name="DatalinkApply" Text="Set" MinWidth="64"/>
+        <Label Name="DatalinkStatus" Margin="4 0"/>
+        <Button Name="DatalinkApply" Text="{Loc 'gunnery-emcon-set'}" MinWidth="64"/>
     </BoxContainer>
 </BoxContainer>

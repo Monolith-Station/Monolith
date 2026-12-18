@@ -1,0 +1,104 @@
+using System.Linq;
+using Content.Client._Mono.Sensors.UI;
+using Content.Server._Mono.Sensors;
+using Content.Shared._Mono.FireControl;
+using Content.Shared._Mono.Sensors;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+
+namespace Content.IntegrationTests.Tests._Mono;
+
+[TestFixture]
+public sealed class SensorsControlTest
+{
+    [Test]
+    public async Task RefreshPreservesControlsAndPredictedBearing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var control = new SensorsControl();
+            var hardware = control.FindControl<BoxContainer>("HardwareBox");
+            var contacts = control.FindControl<BoxContainer>("ContactsBox");
+            var state = new SensorsBuiState
+            {
+                Hardware = [new SensorHardwareDto { Entity = new NetEntity(1), SensorType = SensorType.ActiveRadar,
+                    ArcDegrees = 45, ArcConfigurable = true, GridRelativeArc = true, Powered = true }],
+                Contacts = [new SensorContactDto { Target = new NetEntity(2) }],
+            };
+            control.UpdateState(state);
+            var power = hardware.GetChild(0).Children.OfType<Button>().First();
+            var contact = contacts.GetChild(0);
+            var bearing = hardware.GetChild(0).Children.OfType<LineEdit>().Single();
+            var sent = 0;
+            control.OnArc += message =>
+            {
+                Assert.That(message.ArcOffsetDegrees, Is.EqualTo(330f));
+                sent++;
+            };
+            state.GridWorldRotationDegrees = 30f;
+            control.UpdateState(state);
+            bearing.SetText("NaN", true);
+            bearing.ForceSubmitText();
+            Assert.That(bearing.Text, Is.EqualTo("60"));
+            bearing.SetText("450", true);
+            bearing.ForceSubmitText();
+            bearing.ForceSubmitText();
+            control.UpdateState(state);
+            Assert.That(sent, Is.EqualTo(1));
+            Assert.That(bearing.Text, Is.EqualTo("90"));
+            Assert.That(hardware.GetChild(0).Children.OfType<Button>().First(), Is.SameAs(power));
+            Assert.That(contacts.GetChild(0), Is.SameAs(contact));
+            var codes = control.FindControl<LineEdit>("DatalinkEdit");
+            control.OnDatalink += message => Assert.That(message.Codes, Is.EqualTo(new[] { "A", "B" }));
+            codes.SetText("a; A, b", true);
+            codes.ForceSubmitText();
+            var apply = control.FindControl<Button>("DatalinkApply");
+            Assert.That(apply.Disabled, Is.True);
+            state.DatalinkCodes = ["B", "A"];
+            control.UpdateState(state);
+            Assert.That(apply.Disabled, Is.False);
+            control.UpdateState(null);
+            Assert.That(hardware.ChildCount, Is.Zero);
+            Assert.That(contacts.ChildCount, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task IndependentTogglesAndTrackingEligibility()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.EntMan;
+            var sensors = pair.Server.System<ShipSensorsSystem>();
+            var console = entities.SpawnAttachedTo(null, map.GridCoords);
+            entities.AddComponent<FireControlConsoleComponent>(console);
+            var uid = entities.SpawnAttachedTo(null, map.GridCoords);
+            var sensor = entities.AddComponent<ShipSensorComponent>(uid);
+            sensor.SensorType = SensorType.ActiveRadar;
+            var net = entities.GetNetEntity(uid);
+            sensors.TrySetEmcon(console, new SensorsSetEmconMessage { Sensor = net, Enabled = true });
+            sensors.TrySetEmcon(console, new SensorsSetEmconMessage { Sensor = net, ActiveMode = true });
+            Assert.That(sensor.Enabled && sensor.ActiveMode, Is.True);
+            var auto = new SensorsSetEmconMessage { Sensor = net, AutoTrack = true };
+            Assert.That(sensors.TrySetEmcon(console, auto), Is.False);
+            sensor.ArcDegrees = 45;
+            sensor.ArcConfigurable = false;
+            Assert.That(sensors.TrySetEmcon(console, auto), Is.False);
+            sensor.ArcConfigurable = true;
+            sensor.CanProvideLock = false;
+            Assert.That(sensors.TrySetEmcon(console, auto), Is.False);
+            sensor.CanProvideLock = true;
+            Assert.That(sensors.TrySetEmcon(console, auto), Is.True);
+            Assert.That(sensor.TrackingConsole, Is.EqualTo(console));
+            var manual = new SensorsSetArcMessage { Sensor = net, ArcOffsetDegrees = 45 };
+            Assert.That(sensors.TrySetArc(console, manual), Is.False);
+            sensors.TrySetEmcon(console, new SensorsSetEmconMessage { Sensor = net, AutoTrack = false });
+            Assert.That(sensors.TrySetArc(console, manual), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+}

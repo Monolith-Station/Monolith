@@ -11,6 +11,8 @@ public enum SensorsUiKey : byte
 [Serializable, NetSerializable]
 public sealed class SensorsBuiState : BoundUserInterfaceState
 {
+    public const int MaxDatalinkCodes = 8;
+    public bool FireControl;
     public List<SensorContactDto> Contacts = new();
     public List<SensorHardwareDto> Hardware = new();
     public List<ChaffInterferenceArcDto> ChaffArcs = new();
@@ -25,7 +27,7 @@ public sealed class SensorContactDto
     public string? Name;
     public float Range;
     public float BearingDegrees;
-    public string Sources = string.Empty;
+    public SensorContactFlags Sources;
     public float Rcs;
     public float IrSignature;
     public float ActiveRadarWatts;
@@ -49,14 +51,17 @@ public sealed class SensorHardwareDto
     public float TransmitWatts;
     public bool ArcConfigurable;
     public bool GridRelativeArc;
+    public bool CanAutoTrack;
+    public bool AutoTrack;
 }
 
 [Serializable, NetSerializable]
 public sealed class SensorsSetEmconMessage : BoundUserInterfaceMessage
 {
     public NetEntity Sensor;
-    public bool Enabled;
-    public bool ActiveMode;
+    public bool? Enabled;
+    public bool? ActiveMode;
+    public bool? AutoTrack;
 }
 
 [Serializable, NetSerializable]

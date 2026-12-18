@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Mono.Grid;
+using Content.Shared._Mono.Radar;
 
 namespace Content.Server._Mono.Grid;
 
@@ -14,4 +15,5 @@ public sealed partial class GridStructuralStressComponent : Component
     public List<ShieldContact> Contacts = new();
     public TimeSpan SpallWindow;
     public int SpallCount;
+    public List<RadarHullHit> HullHits = new();
 }

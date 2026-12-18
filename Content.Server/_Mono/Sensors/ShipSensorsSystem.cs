@@ -27,7 +27,6 @@ public sealed partial class ShipSensorsSystem : EntitySystem
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextUpdate = TimeSpan.Zero;
-    private const int MaxDatalinkCodes = 8;
 
     private EntityQuery<ShipSensorComponent> _sensorQuery;
     private EntityQuery<ApcPowerReceiverComponent> _powerQuery;
@@ -159,6 +158,44 @@ public sealed partial class ShipSensorsSystem : EntitySystem
             args.Sources.Add(gridUid.Value);
     }
 
+    private void TrackLock(EntityUid uid, ShipSensorComponent sensor, EntityUid grid, GridSensorsComponent sensors)
+    {
+        if (sensor.TrackingConsole is not { } console)
+            return;
+
+        if (!sensor.CanAutoTrack || !TryComp<FireControlConsoleComponent>(console, out var control) ||
+            Transform(console).GridUid != grid)
+        {
+            sensor.TrackingConsole = null;
+            return;
+        }
+
+        if (control.LockedTarget is not { } target || !TryComp(target, out TransformComponent? transform) ||
+            !_gridWorldPos.TryGetValue(grid, out var origin) || transform.MapID != _gridMapId[grid])
+            return;
+
+        var targetGrid = transform.GridUid ?? target;
+        var net = GetNetEntity(targetGrid);
+        if (!sensors.LocallySensed.Contains(net) || !sensors.Contacts.TryGetValue(net, out var contact) ||
+            (contact.Flags & (SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy)) == 0)
+            return;
+
+        var delta = (_gridWorldPos.TryGetValue(targetGrid, out var position) ? position : _xform.GetWorldPosition(transform)) - origin;
+        if (delta.LengthSquared() < 0.0001f)
+            return;
+
+        var angle = MathF.Atan2(delta.Y, delta.X) * (180f / MathF.PI);
+        if (sensor.GridRelativeArc)
+            angle -= (float)_gridWorldRot[grid].Degrees;
+
+        var offset = (angle % 360f + 360f) % 360f;
+        if (MathF.Abs(sensor.ArcOffset - offset) < 0.01f)
+            return;
+
+        sensor.ArcOffset = offset;
+        Dirty(uid, sensor);
+    }
+
     public override void Update(float frameTime)
     {
         if (_timing.CurTime < _nextUpdate)
@@ -180,6 +217,9 @@ public sealed partial class ShipSensorsSystem : EntitySystem
 
             if (!gridSensors.GrantBasicSensors && hardware.Count == 0)
                 continue;
+
+            foreach (var (uid, sensor, _) in hardware)
+                TrackLock(uid, sensor, gridUid, gridSensors);
 
             UpdateGridSensors(gridUid, gridSensors, xform, rangeMul);
             _observerGrids.Add(gridUid);

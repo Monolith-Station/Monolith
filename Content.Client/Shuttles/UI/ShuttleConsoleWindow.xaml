@@ -49,7 +49,7 @@
                     ToggleMode="True"
                     HorizontalExpand="True"
                     VerticalExpand="True"
-                    Text="EMCON"
+                    Text="{Loc 'gunnery-emcon-mode'}"
                     StyleClasses="ButtonSquare"/>
         </BoxContainer>
         </PanelContainer>

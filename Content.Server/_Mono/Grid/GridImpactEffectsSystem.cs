@@ -51,7 +51,10 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
 
         var damage = args.DamageDealt.GetTotal().Float();
         if (damage > 0f)
-            AddStress(grid, _transform.GetMapCoordinates(target), damage / DamageForFullStress);
+        {
+            var stress = AddStress(grid, _transform.GetMapCoordinates(target), damage / DamageForFullStress);
+            RecordHullHit(grid, stress, damage, null);
+        }
     }
 
     public void Projectile(EntityUid grid, EntityUid projectile, MapCoordinates? position, DamageSpecifier damageSpec,
@@ -75,7 +78,11 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             return;
 
         var stress = AddStress(grid, point, hullDamage / DamageForFullStress);
-        if (penetrated && total >= 250f && velocity.LengthSquared() > 0.01f)
+        float? direction = penetrated && velocity.LengthSquared() > 0.01f
+            ? MathF.Atan2(velocity.Y, velocity.X) - (float) _transform.GetWorldRotation(grid).Theta
+            : null;
+        RecordHullHit(grid, stress, hullDamage, direction);
+        if (direction is { } angle && total >= 250f)
         {
             if (_timing.CurTime >= stress.SpallWindow)
             {
@@ -86,7 +93,6 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             if (stress.SpallCount < MaxSpallPerWindow)
             {
                 stress.SpallCount++;
-                var angle = MathF.Atan2(velocity.Y, velocity.X) - (float) _transform.GetWorldRotation(grid).Theta;
                 var strength = MathF.Min(1f, MathF.Sqrt(total / MinProjectileDamage));
                 SendLocalEffect(grid, point, GridImpactKind.Spall, strength, stress.LastImpact, angle);
             }
@@ -94,6 +100,24 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
 
         if (total >= MinProjectileDamage && _timing.CurTime >= _nextImpact)
             Apply(grid, point, total / MinProjectileDamage, stress);
+    }
+
+    private void RecordHullHit(EntityUid grid, GridStructuralStressComponent stress, float damage, float? direction)
+    {
+        var hits = stress.HullHits;
+        var now = _timing.CurTime;
+        var strength = (byte) Math.Clamp(MathF.Sqrt(damage / MinProjectileDamage) * 255f, 1f, 255f);
+        byte? angle = direction is { } radians ? (byte) ((int) MathF.Round(radians * 256f / MathF.Tau) & 255) : null;
+        if (hits.Count > 0 && (now - hits[^1].Time).TotalSeconds < 0.1)
+        {
+            var last = hits[^1];
+            if (last.PenetrationAngle != null && angle == null || last.PenetrationAngle.HasValue == angle.HasValue && last.Strength >= strength)
+                return;
+            hits.RemoveAt(hits.Count - 1);
+        }
+        if (hits.Count >= 8)
+            hits.RemoveAt(0);
+        hits.Add(new(GetNetEntity(grid), stress.LastImpact, now, strength, angle));
     }
 
     public void Explosion(float intensity, Dictionary<EntityUid, ExplosionGridTileFlood> grids)
@@ -135,8 +159,10 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             if (stress.Contacts.Count > 0)
                 SendShieldContacts(grid, stress);
 
+            while (stress.HullHits.Count > 0 && (now - stress.HullHits[0].Time).TotalSeconds > 0.8)
+                stress.HullHits.RemoveAt(0);
             stress.Stress = MathF.Max(0f, stress.Stress - frameTime / RecoverySeconds);
-            if (stress.Stress <= 0f && now >= stress.NextShieldSound && now >= stress.SpallWindow)
+            if (stress.Stress <= 0f && stress.HullHits.Count == 0 && now >= stress.NextShieldSound && now >= stress.SpallWindow)
             {
                 RemCompDeferred<GridStructuralStressComponent>(grid);
                 continue;
