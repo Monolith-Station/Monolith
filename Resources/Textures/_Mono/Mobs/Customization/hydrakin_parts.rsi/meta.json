@@ -128,6 +128,14 @@
             "directions": 4
         },
         {
+            "name": "nubtail",
+            "directions": 4
+        },
+        {
+            "name": "nubtail_paint",
+            "directions": 4
+        },
+        {
             "name": "painted_left_arm_feathers",
             "directions": 4
         },
@@ -225,6 +233,18 @@
         },
         {
             "name": "vagrant_right_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "crested_glow",
+            "directions": 4
+        },
+        {
+            "name": "feathers_glow",
+            "directions": 4
+        },
+        {
+            "name": "nub_glow",
             "directions": 4
         }
     ]

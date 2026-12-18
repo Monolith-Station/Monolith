@@ -68,9 +68,6 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: cybird_tail
-  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
-    state: cybird_tail_glow
-  shader: unshaded
 
 - type: marking
   id: HydrakinCybirdFins
@@ -80,6 +77,47 @@
   sprites:
   - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
     state: cybird_fins
+
+#Tail-Glow
+- type: marking
+  id: HydrakinCybirdTailGlow
+  bodyPart: TailGlow
+  markingCategory: TailGlow
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_tail_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinCrestedTailGlow1
+  bodyPart: TailGlow
+  markingCategory: TailGlow
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: crested_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinFeathersTailGlow
+  bodyPart: TailGlow
+  markingCategory: TailGlow
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: feathers_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinNubTailGlow
+  bodyPart: TailGlow
+  markingCategory: TailGlow
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: nub_glow
+  shader: unshaded
 
 # Ears
 - type: marking

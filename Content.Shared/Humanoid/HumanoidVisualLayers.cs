@@ -9,6 +9,7 @@ namespace Content.Shared.Humanoid
         Special, // for the cat ears
         TailExtras,
         Tail,
+        TailGlow, // Monolith - Hydrakin glow tail markings
         Wings, // For IPC wings porting from SimpleStation
         Hair,
         FacialHair,

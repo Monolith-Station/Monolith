@@ -6,6 +6,10 @@ marking-HydrakinEyesTwinLine = Twin-line Eyes
 marking-HydrakinTailThreeCrested = Three-Crested Tail
 marking-HydrakinTailThreeCrestedPainted = Three-Crested Tail (painted)
 marking-HydrakinCybirdTail = Cybird Tail
+marking-HydrakinCybirdTailGlow = Cybird Tail (Glow feathers add-on)
+marking-HydrakinCrestedTailGlow1 = Three-Crested Tail (Glow add-on)
+marking-HydrakinFeathersTailGlow = Feathered Tail (Glow add-on)
+marking-HydrakinNubTailGlow = Nub Tail (Glow add-on)
 marking-HydrakinCybirdFins = Cybird Fins
 
 marking-HydrakinEarsFlower = Flower Ears
