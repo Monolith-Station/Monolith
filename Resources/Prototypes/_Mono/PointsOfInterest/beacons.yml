@@ -50,9 +50,25 @@
   stations:
     BeaconWilds:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: beaconwilds
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 30
+          passiveIncome: 200
+          shopOffers:
+          - StrategicPicoManipulator
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 1
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 1500
       components:
-      - type: StationNameSetup
-        mapNameTemplate: 'LINEAR-21 Asteroid Cluster'
+        - type: StationNameSetup
+          mapNameTemplate: 'LINEAR-21 Asteroid Cluster'
 
 - type: gameMap
   id: EmptyFrontierBeacon
