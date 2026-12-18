@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Mono.Grid;
 
 namespace Content.Server._Mono.Grid;
 
@@ -8,9 +9,9 @@ public sealed partial class GridStructuralStressComponent : Component
     public float Stress;
     public Vector2 LastImpact;
     public TimeSpan NextResponse;
-    public TimeSpan NextShieldRipple;
     public TimeSpan NextShieldSound;
-    public float ShieldDamage;
+    public EntityUid Shield;
+    public List<ShieldContact> Contacts = new();
     public TimeSpan SpallWindow;
     public int SpallCount;
 }

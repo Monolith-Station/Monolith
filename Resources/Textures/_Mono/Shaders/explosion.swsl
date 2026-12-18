@@ -26,8 +26,9 @@ void fragment() {
     highp float expansion = min(age / mix(0.12, 0.22, large), 1.0);
     highp float wave = min(progress + 0.06, expansion * (2.0 - expansion));
     highp float grow = 0.16 + 0.84 * wave;
-    highp float pixels = clamp(radius * 14.0, 22.0, 128.0);
-    highp vec2 p = (floor(UV * pixels / radius) + 0.5) / pixels;
+    highp float resolution = max(14.0, 22.0 / radius);
+    highp vec2 meters = (floor(UV * resolution) + 0.5) / resolution;
+    highp vec2 p = meters / radius;
     highp float t = cooling;
     highp float lift = smoothstep(0.04, 0.82, t);
     highp vec2 q = (p - vec2(0.035 * lift, 0.18 * lift)) / grow;
@@ -40,6 +41,18 @@ void fragment() {
     highp vec2 fray = sin(flow * 9.1 + ridge * 1.8 + fold * 2.0);
     highp float detail = dot(fold, vec2(0.28, 0.21)) + dot(ridge, vec2(0.19, 0.18)) + dot(fray, vec2(0.085, 0.11));
     q += curl * 0.033 + fold * 0.025 + ridge * 0.019 + fray * 0.012;
+
+    highp float broad = smoothstep(12.0, 42.0, radius);
+    highp vec2 footprint = fwidth(UV);
+    highp float fine = broad * (1.0 - smoothstep(0.12, 0.55, max(footprint.x, footprint.y)));
+    if (fine > 0.0) {
+        highp vec2 wind = meters * 1.8 - vec2(0.0, roll);
+        wind += sin(wind.yx * 0.31 + curl + sin(wind * 0.23)) * 1.7;
+        highp vec2 eddy = sin(wind + curl * 2.0 + ridge + sin(wind.yx * 0.71));
+        highp vec2 filament = sin(wind.yx * 2.8 + eddy * 2.1 + fold);
+        detail += fine * dot(eddy + filament * 0.55, vec2(0.16, 0.12));
+        q += fine * (eddy * 0.42 + filament * 0.15) / radius;
+    }
 
     highp vec4 surface = vec4(-8.0, 8.0, 0.0, 0.0);
     surface = billow(surface, q, vec2(0.0, 0.0), 0.53, 0.84);
@@ -63,7 +76,8 @@ void fragment() {
     heat += burn * (0.25 * seam + 0.13 * ridge.x);
     highp float glow = fire_strength * smoothstep(-0.22, 0.38, heat);
     highp float flame = smoothstep(0.1, 0.49, heat) * smoothstep(0.0, 0.23, fire_strength);
-    highp float band = floor(clamp(heat, 0.0, 1.2) * 15.0) / 15.0;
+    highp float band = clamp(heat, 0.0, 1.2);
+    band = mix(floor(band * 15.0) / 15.0, band, broad);
     highp vec3 fire = mix(vec3(0.23, 0.012, 0.002), vec3(0.94, 0.085, 0.003), smoothstep(0.16, 0.61, band));
     fire = mix(fire, vec3(1.0, 0.47, 0.038), smoothstep(0.54, 0.94, band));
     fire = mix(fire, vec3(1.0, 0.83, 0.39), smoothstep(0.89, 1.2, band));

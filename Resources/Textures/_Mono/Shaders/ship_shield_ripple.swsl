@@ -18,9 +18,12 @@ void fragment() {
     cell.y += 0.5 * mod(floor(cell.x), 2.0);
     highp vec2 seam = abs(fract(cell) - 0.5);
     highp float lattice = smoothstep(0.37, 0.49, max(seam.x, seam.y));
-    highp float contact = (1.0 - smoothstep(0.0, 0.32, length(p))) * (1.0 - smoothstep(0.0, 0.42, life));
-    highp float wave = rim * (pulse + wake * 0.6) + field * wake * (0.13 + lattice * 0.38);
-    highp float alpha = (wave + contact) * (1.0 - life) * (0.48 + 0.52 * strength);
-    highp vec3 tint = mix(field_color.rgb, vec3(1.0), clamp(0.15 + contact + rim * pulse, 0.0, 1.0));
+    highp float distance = length(vec2(depth, p.y));
+    highp float contact = (1.0 - smoothstep(0.04, 0.37, distance)) * (1.0 - smoothstep(0.0, 0.46, life));
+    highp float ring = (1.0 - smoothstep(0.0, 0.035, abs(distance - front * 0.46))) * (1.0 - smoothstep(0.1, 0.57, life));
+    highp float echo = 1.0 - smoothstep(0.0, 0.065, abs(behind - 0.24));
+    highp float wave = rim * (pulse + wake * 0.8 + echo * 0.48) + field * wake * (0.26 + lattice * 0.53);
+    highp float alpha = (wave + contact + ring * 0.81) * (1.0 - smoothstep(0.16, 1.0, life)) * (0.78 + 0.42 * strength);
+    highp vec3 tint = mix(field_color.rgb, vec3(1.0), clamp(0.12 + contact + rim * pulse + 0.33 * ring, 0.0, 1.0));
     COLOR = vec4(tint, clamp(alpha, 0.0, 1.0));
 }

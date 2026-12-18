@@ -26,7 +26,6 @@ public partial class ShipShieldsSystem
     {
         SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedEvent>(OnShieldDeflected);
         SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedHitscanEvent>(OnShieldDeflectedHitscan); // Mono - for hitscans
-        SubscribeLocalEvent<ShipShieldEmitterComponent, ShieldDeflectedHitscanExplosionEvent>(OnShieldDeflectedHitscanExplosion); // Mono - for the explosions hitscans can spawn
         SubscribeLocalEvent<ShipShieldEmitterComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentRemove>(OnRemoved);
     }
@@ -44,25 +43,24 @@ public partial class ShipShieldsSystem
     { // Mono - for hitscan damage
         var damage = args.Damage.GetTotal().Float(); // Mono
         component.Damage += damage;
-        _impactEffects.ShieldHit(component, damage, args.Origin, args.Offset); // Mono
-    }
+        // Mono
+        ExplosiveComponent? explosion = null;
+        if (args.SpawnedEntity is { } spawned && _prototypeManager.TryIndex(spawned, out var proto) &&
+            proto.TryComp<ExplosiveComponent>(out explosion, Factory) && _prototypeManager.TryIndex(explosion.ExplosionType, out var type))
+            component.Damage += explosion.TotalIntensity * (float) type.DamagePerIntensity.GetTotal();
 
-    private void OnShieldDeflectedHitscanExplosion(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanExplosionEvent args)
-    { // Mono - for hitscan explosion damage
-        if(_prototypeManager.TryIndex(args.HitscanEntity, out var proto)
-        && proto.TryComp<ExplosiveComponent>(out var exp, Factory)
-        && _prototypeManager.TryIndex(exp.ExplosionType, out var type))
-        {
-            component.Damage += exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
-        }
+        _impactEffects.ShieldHit(component, damage, args.Origin, args.Offset, explosion);
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)
     {
-        var previousDamage = component.Damage; // Mono
+        var direct = args.Projectile.Damage.GetTotal().Float(); // Mono
+        var damage = direct; // Mono
         if (TryComp<EmpOnTriggerComponent>(args.Deflected, out var emp))
         {
-            component.Damage += Math.Clamp(emp.EnergyConsumption, 0f, MAX_EMP_DAMAGE);
+            var empDamage = Math.Clamp(emp.EnergyConsumption, 0f, MAX_EMP_DAMAGE); // Mono
+            component.Damage += empDamage; // Mono
+            damage += empDamage; // Mono
             _trigger.Trigger(args.Deflected);
         }
 
@@ -71,8 +69,8 @@ public partial class ShipShieldsSystem
             component.Damage += exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
         }
 
-        component.Damage += (float)args.Projectile.Damage.GetTotal();
-        _impactEffects.ShieldHit(component, component.Damage - previousDamage, args.Deflected.ToCoordinates()); // Mono
+        component.Damage += direct; // Mono
+        _impactEffects.ShieldHit(component, damage, args.Deflected.ToCoordinates(), explosion: exp); // Mono
         args.Projectile.ProjectileSpent = true;
 
         QueueDel(args.Deflected);

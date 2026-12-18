@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Grid;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
@@ -20,9 +19,11 @@ public sealed partial class GridImpactOverlay : Overlay
     private List<Effect> _effects = new();
     private const int MaxEffects = 24;
 
-    private record struct Effect(EntityUid Grid, GridImpactEvent Event, TimeSpan Start, float Duration, Color Tint);
+    private record struct Effect(EntityUid Anchor, GridImpactKind Kind, Vector2 Position, float Angle, float Strength,
+        TimeSpan Start, float Duration, Color Tint);
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+    public int ActiveCount => _effects.Count;
 
     public GridImpactOverlay()
     {
@@ -30,29 +31,17 @@ public sealed partial class GridImpactOverlay : Overlay
         _transform = _entities.System<SharedTransformSystem>();
     }
 
-    public void Add(EntityUid grid, GridImpactEvent ev)
+    public void Add(EntityUid anchor, GridImpactKind kind, Vector2 position, float angle, float strength, Color tint)
     {
-        var duration = ev.Kind switch
+        var duration = kind switch
         {
             GridImpactKind.Spall => 0.45f,
-            GridImpactKind.Sparks => 0.7f,
-            _ => 0.65f,
+            GridImpactKind.Sparks => 1.05f,
+            _ => 0.42f + 0.55f * strength,
         };
         if (_effects.Count >= MaxEffects)
             _effects.RemoveAt(0);
-        var tint = Color.White;
-        if (ev.Kind == GridImpactKind.Shield)
-        {
-            var shields = _entities.EntityQueryEnumerator<ShipShieldVisualsComponent, TransformComponent>();
-            while (shields.MoveNext(out var shield, out var xform))
-            {
-                if (xform.GridUid != grid)
-                    continue;
-                tint = shield.ShieldColor;
-                break;
-            }
-        }
-        _effects.Add(new Effect(grid, ev, _timing.CurTime, duration, tint));
+        _effects.Add(new Effect(anchor, kind, position, angle, strength, _timing.CurTime, duration, tint));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -60,29 +49,28 @@ public sealed partial class GridImpactOverlay : Overlay
         for (var i = _effects.Count - 1; i >= 0; i--)
         {
             var effect = _effects[i];
-            if ((_timing.CurTime - effect.Start).TotalSeconds >= effect.Duration || !_entities.EntityExists(effect.Grid))
+            if ((_timing.CurTime - effect.Start).TotalSeconds >= effect.Duration || !_entities.EntityExists(effect.Anchor))
                 _effects.RemoveAt(i);
         }
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (_effects.Count == 0)
+        if (ActiveCount == 0)
             return;
 
         var handle = args.WorldHandle;
         var sparks = 0;
         var ripples = 0;
-        foreach (var effect in _effects)
+        foreach (var ev in _effects)
         {
-            var ev = effect.Event;
-            if (!_entities.TryGetComponent(effect.Grid, out TransformComponent? xform) || xform.MapID != args.MapId)
+            if (!_entities.TryGetComponent(ev.Anchor, out TransformComponent? xform) || xform.MapID != args.MapId)
                 continue;
 
             var (origin, rotation) = _transform.GetWorldPositionRotation(xform);
             var point = origin + rotation.RotateVec(ev.Position);
             var shield = ev.Kind == GridImpactKind.Shield;
-            var extent = shield ? 6f + 6f * ev.Strength : 1.4f + 2.6f * ev.Strength;
+            var extent = shield ? 4f + 16f * ev.Strength : 1.4f + 2.6f * ev.Strength;
             var size = new Vector2(extent * 2f);
             if (!args.WorldAABB.Intersects(Box2.CenteredAround(point, size)))
                 continue;
@@ -90,14 +78,14 @@ public sealed partial class GridImpactOverlay : Overlay
             var shader = shield
                 ? GetShader(_ripples, ripples++, "MonoShieldRipple")
                 : GetShader(_sparks, sparks++, "MonoHullSpall");
-            shader.SetParameter("life", Life(effect));
+            shader.SetParameter("life", Life(ev));
             shader.SetParameter("strength", ev.Strength);
             if (shield)
-                shader.SetParameter("field_color", effect.Tint);
+                shader.SetParameter("field_color", ev.Tint);
             else
             {
                 shader.SetParameter("electrical", ev.Kind == GridImpactKind.Sparks ? 1f : 0f);
-                shader.SetParameter("seed", (float) (effect.Start.TotalSeconds % 100) + ev.Position.X);
+                shader.SetParameter("seed", (float) (ev.Start.TotalSeconds % 100) + ev.Position.X + ev.Position.Y * 0.71f);
             }
 
             handle.SetTransform(Matrix3Helpers.CreateTransform(point, rotation + new Angle(ev.Angle)));

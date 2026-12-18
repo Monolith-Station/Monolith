@@ -14,8 +14,4 @@ public sealed partial class ShipShieldComponent : Component
 
 // Mono - event for handling shield hitscan damage logic
 [ByRefEvent]
-public record struct ShieldDeflectedHitscanEvent(DamageSpecifier Damage, EntityCoordinates Origin, Vector2 Offset); // Mono
-
-// Mono - event for handling shield damage of explosions that hitscans spawn
-[ByRefEvent]
-public record struct ShieldDeflectedHitscanExplosionEvent(EntProtoId HitscanEntity);
+public record struct ShieldDeflectedHitscanEvent(DamageSpecifier Damage, EntityCoordinates Origin, Vector2 Offset, EntProtoId? SpawnedEntity);

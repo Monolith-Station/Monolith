@@ -121,7 +121,7 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
         stress.LastImpact = _transform.ToCoordinates(grid, point).Position;
         stress.Stress = Math.Clamp(stress.Stress + amount, 0f, 1f);
         if (stress.NextResponse == TimeSpan.Zero)
-            stress.NextResponse = _timing.CurTime + TimeSpan.FromSeconds(2);
+            stress.NextResponse = _timing.CurTime + TimeSpan.FromSeconds(0.65f);
         return stress;
     }
 
@@ -132,8 +132,11 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
         var query = EntityQueryEnumerator<GridStructuralStressComponent>();
         while (query.MoveNext(out var grid, out var stress))
         {
+            if (stress.Contacts.Count > 0)
+                SendShieldContacts(grid, stress);
+
             stress.Stress = MathF.Max(0f, stress.Stress - frameTime / RecoverySeconds);
-            if (stress.Stress <= 0f && now >= stress.NextShieldSound && now >= stress.NextShieldRipple + TimeSpan.FromSeconds(ShieldInterval) && now >= stress.SpallWindow)
+            if (stress.Stress <= 0f && now >= stress.NextShieldSound && now >= stress.SpallWindow)
             {
                 RemCompDeferred<GridStructuralStressComponent>(grid);
                 continue;
@@ -143,7 +146,7 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
                 continue;
 
             var level = stress.Stress;
-            stress.NextResponse = now + TimeSpan.FromSeconds(MathHelper.Lerp(11f, 8f, level) + _random.NextFloat());
+            stress.NextResponse = now + TimeSpan.FromSeconds(MathHelper.Lerp(9f, 4f, level) + _random.NextFloat());
             var listeners = Filter.BroadcastGrid(grid);
             if (listeners.Count == 0)
                 continue;
@@ -158,10 +161,10 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             var parameters = AudioParams.Default.WithVolume(volume).WithPitchScale(0.8f);
             _audio.PlayGlobal(new SoundCollectionSpecifier(sound), listeners, true, parameters);
 
-            if (level >= 0.65f)
+            if (level >= 0.3f)
             {
                 var point = _transform.ToMapCoordinates(new EntityCoordinates(grid, stress.LastImpact));
-                Flicker(grid, point, 12f * level, level * 2f, level >= 0.85f);
+                Flicker(grid, point, 7f + 13f * level, 0.65f + level * 1.8f, level);
             }
         }
     }
@@ -170,7 +173,7 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
     {
         var scale = Math.Clamp(MathF.Log2(strength) / 3f, 0f, 1f);
         var radius = MathHelper.Lerp(10f, 36f, scale);
-        var affected = Flicker(grid, position, radius, MathHelper.Lerp(1.5f, 4f, scale), true);
+        var affected = Flicker(grid, position, radius, MathHelper.Lerp(1.5f, 4f, scale), MathF.Max(0.7f, stress.Stress));
         var listeners = Filter.BroadcastGrid(grid);
         if (listeners.Count > 0)
         {
@@ -187,17 +190,18 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
         }
     }
 
-    private bool Flicker(EntityUid grid, MapCoordinates position, float radius, float seconds, bool sparks)
+    private bool Flicker(EntityUid grid, MapCoordinates position, float radius, float seconds, float level)
     {
-        var until = _timing.CurTime + TimeSpan.FromSeconds(seconds);
         var affected = false;
-        var remaining = sparks ? 3 : 0;
+        var count = 1 + (int) (level * 4f);
+        var remaining = count;
         foreach (var (uid, light) in _lookup.GetEntitiesInRange<PoweredLightComponent>(position, radius, LookupFlags.StaticSundries))
         {
             if (!light.CurrentLit || Transform(uid).GridUid != grid || HasComp<BlinkingPoweredLightComponent>(uid))
                 continue;
 
-            AddComp<BlinkingPoweredLightComponent>(uid).StopBlinkingTime = until;
+            AddComp<BlinkingPoweredLightComponent>(uid).StopBlinkingTime =
+                _timing.CurTime + TimeSpan.FromSeconds(seconds * _random.NextFloat(0.65f, 1f));
             affected = true;
             if (remaining == 0)
                 continue;
@@ -205,7 +209,12 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             remaining--;
             var point = _transform.GetMapCoordinates(uid);
             var local = _transform.ToCoordinates(grid, point);
-            SendLocalEffect(grid, point, GridImpactKind.Sparks, 0.75f, local.Position, -MathF.PI / 2);
+            SendLocalEffect(grid, point, GridImpactKind.Sparks, 0.5f + 0.5f * level, local.Position, -MathF.PI / 2);
+        }
+        if (remaining == count)
+        {
+            var local = _transform.ToCoordinates(grid, position);
+            SendLocalEffect(grid, position, GridImpactKind.Sparks, level, local.Position, -MathF.PI / 2);
         }
         return affected;
     }

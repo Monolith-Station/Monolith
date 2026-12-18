@@ -1,67 +1,56 @@
 using System.Numerics;
 using Content.Server._Crescent.ShipShields;
+using Content.Server.Explosion.EntitySystems;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Grid;
+using Content.Shared.Explosion.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Grid;
 
 public sealed partial class GridImpactEffectsSystem
 {
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private ExplosionSystem _explosions = default!;
+
     private const string ShieldSound = "/Audio/_Mono/Effects/Impacts/energyhit.ogg";
 
-    private const float ShieldInterval = 0.5f;
-
-    public void ShieldHit(ShipShieldEmitterComponent emitter, float damage, EntityCoordinates origin, Vector2 offset = default)
+    public void ShieldHit(ShipShieldEmitterComponent emitter, float damage, EntityCoordinates origin,
+        Vector2 offset = default, ExplosiveComponent? explosion = null)
     {
-        if (damage <= 0f || emitter.Shielded is not { } grid || emitter.Shield is not { } shield || TerminatingOrDeleted(grid))
+        if (emitter.Shielded is not { } grid || emitter.Shield is not { } shield || TerminatingOrDeleted(grid) ||
+            _fixtures.GetFixtureOrNull(shield, "shield")?.Shape is not ChainShape chain)
             return;
+
+        var radius = explosion is { TotalIntensity: > 0f, IntensitySlope: > 0f, MaxIntensity: > 0f }
+            ? _explosions.IntensityToRadius(explosion.TotalIntensity, explosion.IntensitySlope, explosion.MaxIntensity)
+            : 0f;
+        var magnitude = MathF.Sqrt(MathF.Max(0f, damage)) + radius * 6f;
+        var strength = magnitude / (magnitude + 35f);
+        var point = _transform.ToMapCoordinates(origin).Offset(offset);
+        var local = _transform.ToCoordinates(shield, point).Position;
+        var radii = new Vector2(chain.Vertices[0].X, chain.Vertices[chain.Count / 4].Y);
+        var angle = MathF.Atan2(local.Y / radii.Y, local.X / radii.X);
+        var vertex = (int) MathF.Round(angle * chain.Count / MathF.Tau);
+        if (vertex < 0)
+            vertex += chain.Count;
 
         var state = EnsureComp<GridStructuralStressComponent>(grid);
+        state.Shield = shield;
+        state.Contacts.Add(new ShieldContact((ushort) vertex, (byte) MathF.Round(strength * 255f)));
+
         var now = _timing.CurTime;
-        if (now < state.NextShieldRipple)
-        {
-            state.ShieldDamage += damage;
-            return;
-        }
-
-        var interval = TimeSpan.FromSeconds(ShieldInterval);
-        if (now <= state.NextShieldRipple + interval)
-            damage += state.ShieldDamage;
-        state.ShieldDamage = 0f;
-        state.NextShieldRipple = now + interval;
-
-        if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !TryComp<ShipShieldVisualsComponent>(shield, out var visuals))
+        if (now < state.NextShieldSound)
             return;
 
-        var point = _transform.ToMapCoordinates(origin).Offset(offset);
         var load = ShipShieldsSystem.CalculateLoadDamage(emitter);
-        var limit = MathF.Max(1f, emitter.DamageLimit);
-        var strain = Math.Clamp(MathF.Max(emitter.Damage / limit, load / MathF.Max(1f, emitter.MaxDraw)), 0f, 1f);
-        var strength = Math.Clamp(MathF.Sqrt(damage / limit * 10f) + strain * 0.45f, 0.12f, 1f);
-
-        var center = Transform(shield).LocalPosition;
-        var radii = (mapGrid.LocalAABB.Size + new Vector2(visuals.Padding)) * 0.5f;
-        if (radii.X <= 0f || radii.Y <= 0f)
-            return;
-
-        var relative = (_transform.ToCoordinates(grid, point).Position - center) / radii;
-        if (relative.LengthSquared() < 0.0001f)
-            return;
-
-        var unit = Vector2.Normalize(relative);
-        var contact = center + unit * radii;
-        var normal = unit / radii;
-        var angle = MathF.Atan2(normal.Y, normal.X);
-        var world = _transform.ToMapCoordinates(new EntityCoordinates(grid, contact));
-        var filter = Filter.Empty().AddInRange(world, 30f);
-        if (filter.Count > 0)
-            RaiseNetworkEvent(new GridImpactEvent(GetNetEntity(grid), GridImpactKind.Shield, strength, contact, angle), filter);
-
-        if (now < state.NextShieldSound || strength < 0.25f)
+        var strain = Math.Clamp(MathF.Max(emitter.Damage / MathF.Max(1f, emitter.DamageLimit), load / MathF.Max(1f, emitter.MaxDraw)), 0f, 1f);
+        var volume = MathF.Min(1f, strength + strain * 0.45f);
+        if (volume < 0.25f)
             return;
 
         state.NextShieldSound = now + TimeSpan.FromSeconds(4f - strain);
@@ -69,7 +58,34 @@ public sealed partial class GridImpactEffectsSystem
         if (listeners.Count == 0)
             return;
 
-        var parameters = AudioParams.Default.WithVolume(-18f + strength * 9f).WithPitchScale(0.9f + strain * 0.4f);
+        var parameters = AudioParams.Default.WithVolume(-18f + volume * 9f).WithPitchScale(0.9f + strain * 0.4f);
         _audio.PlayGlobal(new SoundPathSpecifier(ShieldSound), listeners, true, parameters);
+    }
+
+    private void SendShieldContacts(EntityUid grid, GridStructuralStressComponent state)
+    {
+        var shield = state.Shield;
+        if (!TerminatingOrDeleted(shield) && _fixtures.GetFixtureOrNull(shield, "shield")?.Shape is ChainShape chain)
+        {
+            var center = _transform.GetMapCoordinates(shield);
+            var range = MathF.Max(chain.Vertices[0].X, chain.Vertices[chain.Count / 4].Y) + 40f;
+            var filter = Filter.Empty().AddWhere(session =>
+            {
+                if (session.AttachedEntity is { } viewer && (Transform(viewer).GridUid == grid || InRange(viewer)))
+                    return true;
+                foreach (var eye in session.ViewSubscriptions)
+                {
+                    if (InRange(eye))
+                        return true;
+                }
+                return false;
+            });
+            if (filter.Count > 0)
+                RaiseNetworkEvent(new ShieldContactsEvent(GetNetEntity(shield), state.Contacts.ToArray()), filter);
+
+            bool InRange(EntityUid uid) => TryComp(uid, out TransformComponent? xform) && xform.MapID == center.MapId &&
+                Vector2.DistanceSquared(_transform.GetWorldPosition(xform), center.Position) <= range * range;
+        }
+        state.Contacts.Clear();
     }
 }
