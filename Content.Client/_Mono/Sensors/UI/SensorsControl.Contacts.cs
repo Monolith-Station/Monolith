@@ -4,11 +4,13 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mono.Sensors.UI;
 
 public sealed partial class SensorsControl
 {
+    [Dependency] private IPrototypeManager _prototypes = default!;
     private readonly Dictionary<NetEntity, ContactRow> _contacts = new();
     private readonly Dictionary<SensorContactFlags, string> _sourceNames = new();
     private readonly List<SensorContactDto> _ordered = new();
@@ -110,7 +112,8 @@ public sealed partial class SensorsControl
 
     internal static bool IsStale(SensorContactDto contact, TimeSpan now)
     {
-        return (now - contact.LastSeen).TotalSeconds > (contact.IsDatalink ? 6 : 2);
+        return (contact.Sources & SensorContactFlags.Lost) != 0 ||
+               (now - contact.LastSeen).TotalSeconds > (contact.IsDatalink ? 6 : 2);
     }
 
     private string SourceNames(SensorContactFlags flags)
@@ -143,10 +146,12 @@ public sealed partial class SensorsControl
         private static readonly Color IlluminatorColor = Color.FromHex("#4488FF");
         private readonly Label[] _cells = new Label[7];
         private readonly string _unknown = Loc.GetString("gunnery-emcon-unknown");
+        private IPrototypeManager _prototypes;
         public NetEntity Target { get; }
 
         public ContactRow(SensorsControl owner, NetEntity target)
         {
+            _prototypes = owner._prototypes;
             Target = target;
             HorizontalExpand = true;
             Margin = new Thickness(0, 1);
@@ -177,7 +182,16 @@ public sealed partial class SensorsControl
             DefaultCursorShape = Disabled ? CursorShape.Arrow : CursorShape.Hand;
             var status = stale ? "gunnery-emcon-stale" : contact.IsIlluminator ? "gunnery-emcon-illuminator" :
                 contact.IsDatalink ? "gunnery-emcon-linked" : "gunnery-emcon-local";
-            ToolTip = Loc.GetString(Disabled || locked ? status : "gunnery-emcon-lock");
+            var tooltip = Loc.GetString(Disabled || locked ? status : "gunnery-emcon-lock");
+            if (contact.Emitters is { Length: > 0 } emitters)
+            {
+                foreach (var emitter in emitters)
+                {
+                    if (_prototypes.TryIndex(emitter, out var proto))
+                        tooltip += "\n" + Loc.GetString("gunnery-emcon-emitter", ("name", proto.Name));
+                }
+            }
+            ToolTip = tooltip;
             var color = stale ? Color.Red : locked ? LockedColor : contact.IsIlluminator ? IlluminatorColor : contact.IsDatalink ? DatalinkColor : Color.Lime;
             foreach (var cell in _cells)
                 cell.FontColorOverride = color;

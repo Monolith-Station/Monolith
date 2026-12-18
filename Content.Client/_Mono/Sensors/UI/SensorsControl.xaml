@@ -7,11 +7,11 @@
               VerticalExpand="True"
               Margin="6">
 
-    <controls:StripeBack MinSize="36 36">
+    <controls:StripeBack Name="HardwareHeader" MinSize="36 36" Visible="False">
         <Label Text="{Loc 'gunnery-emcon-sensors'}" HorizontalAlignment="Left" StyleClasses="StatusFieldTitle"/>
     </controls:StripeBack>
 
-    <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+    <BoxContainer Name="HardwarePanel" Orientation="Horizontal" HorizontalExpand="True" Visible="False">
     <PanelContainer VerticalExpand="False" MinHeight="140" HorizontalExpand="True">
         <PanelContainer.PanelOverride>
             <gfx:StyleBoxFlat BackgroundColor="#000000"/>

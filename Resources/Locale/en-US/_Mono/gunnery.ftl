@@ -65,6 +65,7 @@ gunnery-emcon-cross-section = RCS
 gunnery-emcon-infrared = IR
 gunnery-emcon-ars = EM
 gunnery-emcon-ars-value = { POWERWATTS($output) }
+gunnery-emcon-emitter = Radar: { $name }
 gunnery-emcon-jamming = JAM
 gunnery-emcon-track = ID
 

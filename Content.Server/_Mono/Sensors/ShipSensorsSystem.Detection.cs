@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Sensors;
@@ -15,8 +14,7 @@ public sealed partial class ShipSensorsSystem
     private void UpdateGridSensors(
         EntityUid gridUid,
         GridSensorsComponent sensors,
-        TransformComponent xform,
-        DetectionRangeMultiplierComponent rangeMul)
+        TransformComponent xform)
     {
         if (!_gridWorldPos.TryGetValue(gridUid, out var ourPos))
             ourPos = _xform.GetWorldPosition(xform);
@@ -26,7 +24,14 @@ public sealed partial class ShipSensorsSystem
         if (!_hardwareByGrid.TryGetValue(gridUid, out var hardware))
             hardware = _emptyHardware;
 
-        ApplyOmniMultipliers(gridUid, rangeMul, sensors, hardware);
+        (sensors.PreviousContacts, sensors.Contacts) = (sensors.Contacts, sensors.PreviousContacts);
+        var newContacts = sensors.Contacts;
+        newContacts.Clear();
+        var locallySensed = sensors.LocallySensed;
+        locallySensed.Clear();
+        sensors.MinimumWatts.Clear();
+        var changedMap = sensors.LastMap != xform.MapID;
+        sensors.LastMap = xform.MapID;
 
         var maxActiveSens = 0f;
         var maxPassiveSens = 0f;
@@ -69,54 +74,48 @@ public sealed partial class ShipSensorsSystem
         if (maxIrSens > 0f || maxPassiveSens > 0f || visualMul > 0f)
             maxRange = MathF.Max(maxRange, 500f);
 
-        var newContacts = new Dictionary<NetEntity, SensorContact>();
-        var locallySensed = new HashSet<NetEntity>();
-
         if (!_gridsByMap.TryGetValue(xform.MapID, out var mapGrids))
-        {
-            sensors.Contacts = newContacts;
-            sensors.LocallySensed = locallySensed;
-            Dirty(gridUid, sensors);
             return;
-        }
 
-        foreach (var otherUid in mapGrids.Where(otherUid => otherUid != gridUid))
+        var maxRangeSquared = maxRange * maxRange;
+        foreach (var otherUid in mapGrids)
         {
-            if (!_gridWorldPos.TryGetValue(otherUid, out var otherPos))
+            if (otherUid == gridUid || otherUid == xform.GridUid || !_gridWorldPos.TryGetValue(otherUid, out var otherPos))
                 continue;
 
             var delta = otherPos - ourPos;
-            var dist = delta.Length();
-            if (dist <= 0.001f || dist > maxRange)
+            var squared = delta.LengthSquared();
+            if (squared > maxRangeSquared || !_designations.TryGetValue(otherUid, out var designation))
                 continue;
 
-            var bearing = delta.ToWorldAngle();
-            GetSensitivities(hardware, bearing, out var passiveSens, out var activeSens, out var standbyActive, out var irSens);
-
-            passiveSens = MathF.Max(passiveSens, standbyActive * 0.5f);
-            if (sensors.GrantBasicSensors)
+            var dist = MathF.Sqrt(squared);
+            var passiveSens = maxPassiveSens;
+            var irSens = maxIrSens;
+            var activeSens = 0f;
+            if (hardware.Count != 0)
             {
-                passiveSens = MathF.Max(passiveSens, sensors.BasicPassiveRadarMultiplier);
-                irSens = MathF.Max(irSens, sensors.BasicInfraredMultiplier);
+                GetSensitivities(hardware, delta.ToWorldAngle(), out passiveSens, out activeSens, out var standbyActive, out irSens);
+                passiveSens = MathF.Max(passiveSens, standbyActive * 0.5f);
+                if (sensors.GrantBasicSensors)
+                {
+                    passiveSens = MathF.Max(passiveSens, sensors.BasicPassiveRadarMultiplier);
+                    irSens = MathF.Max(irSens, sensors.BasicInfraredMultiplier);
+                }
             }
 
             _emissionsCache.TryGetValue(otherUid, out var emissions);
             _thermalCache.TryGetValue(otherUid, out var thermalSig);
             if (!_diagonalCache.TryGetValue(otherUid, out var diagonal))
                 diagonal = 0f;
-            _widthCache.TryGetValue(otherUid, out var width);
-            _heightCache.TryGetValue(otherUid, out var height);
-            if (!_gridWorldRot.TryGetValue(otherUid, out var otherRot))
-                otherRot = Angle.Zero;
 
             var seenByArsFirm = false;
             var seenByArsWeak = false;
             var activeRange = 0f;
             if (activeSens > 0f)
             {
-                var rcs = GetAspectRcs(delta, dist, width, height, otherRot);
-                var occl = GetOcclusionRangeMul(ourPos, otherPos, dist, diagonal, gridUid, otherUid, mapGrids);
-                activeRange = rcs * activeSens * occl;
+                activeRange = activeSens * GetAspectRcs(delta, dist, _widthCache[otherUid], _heightCache[otherUid], _gridWorldRot[otherUid]);
+                if (dist <= activeRange)
+                    activeRange *= GetOcclusionRangeMul(ourPos, otherPos, dist, diagonal, gridUid, otherUid, mapGrids);
                 if (activeRange > 0f && dist <= activeRange)
                 {
                     if (dist <= activeRange * ArsFirmPortion)
@@ -164,6 +163,8 @@ public sealed partial class ShipSensorsSystem
                 flags |= SensorContactFlags.Infrared;
 
             var netOther = GetNetEntity(otherUid);
+            if (seenByEsm)
+                sensors.MinimumWatts[netOther] = 10f * squared / (passiveSens * passiveSens);
             newContacts[netOther] = new SensorContact
             {
                 TargetGrid = netOther,
@@ -172,7 +173,7 @@ public sealed partial class ShipSensorsSystem
                 Level = level,
                 Flags = flags,
                 LastSeen = now,
-                Designation = MetaData(otherUid).EntityName,
+                Designation = designation,
                 LockStrength = (byte)Math.Clamp(
                     (int)MathF.Round((1f - dist / MathF.Max(activeRange, 0.001f)) * 100f),
                     0,
@@ -215,17 +216,14 @@ public sealed partial class ShipSensorsSystem
             locallySensed.Add(netDecoy);
         }
 
-        foreach (var (key, old) in sensors.Contacts)
+        if (changedMap)
+            return;
+        foreach (var (key, old) in sensors.PreviousContacts)
         {
-            if (newContacts.ContainsKey(key))
+            if (newContacts.ContainsKey(key) || now - old.LastSeen > sensors.ContactStaleTime)
                 continue;
-            if (now - old.LastSeen <= sensors.ContactStaleTime)
-                newContacts[key] = old;
+            newContacts[key] = old with { Flags = old.Flags | SensorContactFlags.Lost };
         }
-
-        sensors.Contacts = newContacts;
-        sensors.LocallySensed = locallySensed;
-        Dirty(gridUid, sensors);
     }
 
     private static float GetAspectRcs(Vector2 delta, float dist, float width, float height, Angle worldRot)
@@ -255,8 +253,10 @@ public sealed partial class ShipSensorsSystem
         var invDistSq = 1f / (dist * dist);
         var mul = 1f;
 
-        foreach (var occUid in mapGrids.Where(occUid => occUid != selfUid && occUid != targetUid))
+        foreach (var occUid in mapGrids)
         {
+            if (occUid == selfUid || occUid == targetUid)
+                continue;
             if (!_diagonalCache.TryGetValue(occUid, out var occDiag) || occDiag < ArsOcclusionMinDiag)
                 continue;
             if (!_gridWorldPos.TryGetValue(occUid, out var occPos))
@@ -296,32 +296,6 @@ public sealed partial class ShipSensorsSystem
         }
 
         return mul;
-    }
-
-    private void ApplyOmniMultipliers(
-        EntityUid gridUid,
-        DetectionRangeMultiplierComponent rangeMul,
-        GridSensorsComponent sensors,
-        List<(EntityUid Uid, ShipSensorComponent Sens, TransformComponent Xform)> hardware)
-    {
-        var visual = sensors.GrantBasicSensors ? sensors.BasicVisualMultiplier : 0f;
-        var infrared = sensors.GrantBasicSensors ? sensors.BasicInfraredMultiplier : 0f;
-
-        foreach (var (_, sens, _) in hardware)
-        {
-            if (sens.SensorType is not SensorType.Infrared)
-                continue;
-            if (sens.ArcDegrees < 360f)
-                continue;
-            infrared = MathF.Max(infrared, sens.Sensitivity);
-        }
-
-        if (Math.Abs(rangeMul.VisualMultiplier - visual) < 1 && Math.Abs(rangeMul.InfraredMultiplier - infrared) < 1)
-            return;
-
-        rangeMul.VisualMultiplier = visual;
-        rangeMul.InfraredMultiplier = infrared;
-        Dirty(gridUid, rangeMul);
     }
 
     private void GetSensitivities(

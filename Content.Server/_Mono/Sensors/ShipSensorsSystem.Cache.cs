@@ -1,14 +1,18 @@
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    private Dictionary<EntityUid, string?> _designations = new();
+
     private void BuildSignatureCaches()
     {
+        _designations.Clear();
         _emissionsCache.Clear();
         _thermalCache.Clear();
         _diagonalCache.Clear();
@@ -24,11 +28,18 @@ public sealed partial class ShipSensorsSystem
             list.Clear();
         }
 
+        foreach (var list in _installed.Values)
+            list.Clear();
+
         var sensQ = EntityQueryEnumerator<ShipSensorComponent, TransformComponent>();
         while (sensQ.MoveNext(out var uid, out var sens, out var xform))
         {
             if (xform.GridUid is not { } grid)
                 continue;
+
+            if (!_installed.TryGetValue(grid, out var installed))
+                _installed[grid] = installed = new();
+            installed.Add(uid);
 
             if (!_hardwareByGrid.TryGetValue(grid, out var list))
             {
@@ -75,6 +86,10 @@ public sealed partial class ShipSensorsSystem
                 _gridsByMap[xform.MapID] = mapList;
             }
             mapList.Add(gridUid);
+            if (!TryComp<IFFComponent>(gridUid, out var iff))
+                _designations[gridUid] = MetaData(gridUid).EntityName;
+            else if ((iff.Flags & IFFFlags.Hide) == 0)
+                _designations[gridUid] = (iff.Flags & (IFFFlags.HideLabel | IFFFlags.HideLabelAlways)) == 0 ? iff.Address : null;
 
             var thermal = 0f;
             if (TryComp<ThermalSignatureComponent>(gridUid, out var heat))
@@ -83,14 +98,8 @@ public sealed partial class ShipSensorsSystem
             if (thermal > globalMaxThermal)
                 globalMaxThermal = thermal;
 
-            if (_emissionsCache.TryAdd(gridUid, 0f))
-            {
-            }
-            else if (_emissionsCache[gridUid] > globalMaxEmissions)
-                globalMaxEmissions = _emissionsCache[gridUid];
-
-            if (!_hardwareByGrid.ContainsKey(gridUid))
-                _hardwareByGrid[gridUid] = [];
+            if (_emissionsCache.TryGetValue(gridUid, out var emissions))
+                globalMaxEmissions = MathF.Max(globalMaxEmissions, emissions);
         }
 
         _globalMaxDiagonal = globalMaxDiagonal;
@@ -105,7 +114,7 @@ public sealed partial class ShipSensorsSystem
         var q = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
         while (q.MoveNext(out _, out var console, out var xform))
         {
-            if (console.LockedTarget is not { } locked)
+            if (console.LockedTarget is not { } locked || !Exists(locked))
                 continue;
 
             if (xform.GridUid is not { } illuminatorGrid)

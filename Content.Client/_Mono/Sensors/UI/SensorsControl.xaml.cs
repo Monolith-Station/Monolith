@@ -44,6 +44,7 @@ public sealed partial class SensorsControl : BoxContainer
 
     public void UpdateState(SensorsBuiState? state, RadarLockStateDto? radarLock = null)
     {
+        HardwareHeader.Visible = HardwarePanel.Visible = state?.Hardware.Count > 0;
         _lockedTarget = radarLock is { LockValid: true } ? radarLock.LockedTarget : null;
         if (state == null)
         {
