@@ -287,20 +287,20 @@ entities:
         - node:
             zIndex: 2
             id: ShiptestFullTileOverlayGreyscale
-            color: '#005434FF'
+            color: '#008854'
           decals:
             398: 6,4
         - node:
             zIndex: 2
             id: ShiptestHalfTileOverlayGreyscale
-            color: '#005434FF'
+            color: '#008854'
           decals:
             396: 4,4
             397: 5,4
         - node:
             zIndex: 2
             id: ShiptestHalfTileOverlayGreyscale90
-            color: '#005434FF'
+            color: '#008854'
           decals:
             399: 6,3
         - node:
@@ -329,7 +329,7 @@ entities:
         - node:
             zIndex: 2
             id: ShiptestSplineEast
-            color: '#005434FF'
+            color: '#008854'
           decals:
             246: 4,-1
             247: 4,0
@@ -337,31 +337,31 @@ entities:
         - node:
             zIndex: 2
             id: ShiptestSplineNorthEastCorner
-            color: '#005434FF'
+            color: '#008854'
           decals:
             252: 4,-2
         - node:
             zIndex: 2
             id: ShiptestSplineNorthWestCorner
-            color: '#005434FF'
+            color: '#008854'
           decals:
             251: 4,-2
         - node:
             zIndex: 2
             id: ShiptestSplineSouthEastCorner
-            color: '#005434FF'
+            color: '#008854'
           decals:
             250: 4,2
         - node:
             zIndex: 2
             id: ShiptestSplineSouthWestCorner
-            color: '#005434FF'
+            color: '#008854'
           decals:
             249: 4,2
         - node:
             zIndex: 2
             id: ShiptestSplineWest
-            color: '#005434FF'
+            color: '#008854'
           decals:
             243: 4,-1
             244: 4,0
@@ -485,7 +485,7 @@ entities:
         - node:
             zIndex: 6
             id: TrimWarnSouth
-            color: '#005434FF'
+            color: '#008854'
           decals:
             391: 4,4
             392: 5,4
@@ -493,7 +493,7 @@ entities:
         - node:
             zIndex: 6
             id: TrimWarnWest
-            color: '#005434FF'
+            color: '#008854'
           decals:
             394: 6,3
         - node:
@@ -628,7 +628,7 @@ entities:
         - node:
             zIndex: 6
             id: TrimlineSouthWestCorner
-            color: '#005434FF'
+            color: '#008854'
           decals:
             393: 6,4
         - node:
