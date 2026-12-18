@@ -1214,26 +1214,27 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
             ChainShape chain = (ChainShape)shieldFixture.Shape;
 
-            var count = chain.Count;
-            var verticies = chain.Vertices;
+            // var count = chain.Count;
+            // var verticies = chain.Vertices;
 
-            var worldMatrix = _transform.GetWorldMatrix(uid);
-            // var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
+            // var worldMatrix = _transform.GetWorldMatrix(uid);
+            // // var center = _transform.WithEntityId(xform.Coordinates, xform.GridUid.Value).Position;
 
-            for (int i = 1; i < count; i++)
-            {
-                // var v1 = Vector2.Add(center, verticies[i - 1]);
-                var v1 = Vector2.Transform(verticies[i-1], worldMatrix);
-                v1 = Vector2.Transform(v1, matrix); // get back to local matrix for drawing
-                v1.Y = -v1.Y;
-                v1 = ScalePosition(v1);
+            // for (int i = 1; i < count; i++)
+            // {
+            //     // var v1 = Vector2.Add(center, verticies[i - 1]);
+            //     var v1 = Vector2.Transform(verticies[i-1], worldMatrix);
+            //     v1 = Vector2.Transform(v1, matrix); // get back to local matrix for drawing
+            //     v1.Y = -v1.Y;
+            //     v1 = ScalePosition(v1);
 
-                // var v2 = Vector2.Add(center, verticies[i]);
-                var v2 = Vector2.Transform(verticies[i], worldMatrix);
-                v2 = Vector2.Transform(v2, matrix);
-                v2.Y = -v2.Y;
-                v2 = ScalePosition(v2);
-                handle.DrawLine(v1, v2, visuals.ShieldColor);
+            //     // var v2 = Vector2.Add(center, verticies[i]);
+            //     var v2 = Vector2.Transform(verticies[i], worldMatrix);
+            //     v2 = Vector2.Transform(v2, matrix);
+            //     v2.Y = -v2.Y;
+            //     v2 = ScalePosition(v2);
+            //     handle.DrawLine(v1, v2, visuals.ShieldColor);
+            // }
             // Mono
             var transform = _transform.GetWorldMatrix(xform) * matrix;
             var extent = MathF.Max(chain.Vertices[0].X, chain.Vertices[chain.Count / 4].Y) * MinimapScale;
