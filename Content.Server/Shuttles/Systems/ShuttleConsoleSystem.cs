@@ -31,6 +31,7 @@ using Content.Server.Station.Components;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors.Events;
 using Content.Shared._Mono.Ships.Components;
+using Content.Shared.Destructible;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 
@@ -79,6 +80,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         SubscribeLocalEvent<ShuttleConsoleComponent, ComponentStartup>(OnConsoleStartup);
         SubscribeLocalEvent<ShuttleConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
+        SubscribeLocalEvent<ShuttleConsoleComponent, DestructionEventArgs>(OnDestruction); // Mono
         SubscribeLocalEvent<ShuttleConsoleComponent, PowerChangedEvent>(OnConsolePowerChange);
         SubscribeLocalEvent<ShuttleConsoleComponent, AnchorStateChangedEvent>(OnConsoleAnchorChange);
         SubscribeLocalEvent<ShuttleConsoleComponent, ActivatableUIOpenAttemptEvent>(OnConsoleUIOpenAttempt);
@@ -181,6 +183,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         RemovePilot(args.Actor);
     }
 
+    private void OnDestruction(EntityUid uid, ShuttleConsoleComponent component, DestructionEventArgs args) // Mono
+    {
+        HandleParking(uid, component);
+    }
+
     private void OnConsoleUIOpenAttempt(
         EntityUid uid,
         ShuttleConsoleComponent component,
@@ -216,6 +223,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
+        HandleParking(uid, component); // Mono
     }
 
     private bool TryPilot(EntityUid user, EntityUid uid)
@@ -770,6 +778,19 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     {
         DockingInterfaceState? dockState = null;
         UpdateState(uid, ref dockState);
+    }
+
+    private void HandleParking(EntityUid uid, ShuttleConsoleComponent component)
+    {
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } grid ||
+            !TryComp<ShuttleComponent>(grid, out var shuttle))
+            return;
+
+        shuttle.DampingModifier = ShuttleSystem.AnchorDampingStrength;
+        shuttle.BodyModifier = ShuttleSystem.AnchorDampingStrength;
+
+        Dirty(uid, component);
     }
     // Mono end
 }
