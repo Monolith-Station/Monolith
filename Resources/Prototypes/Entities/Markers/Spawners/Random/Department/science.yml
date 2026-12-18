@@ -107,7 +107,6 @@
       state: generic
   - type: RandomSpawner
     rarePrototypes:
-    - BorgModuleDefibrillator
     - BorgModuleAdvancedCleaning
     - BorgModuleClowning
     - BorgModuleGardening
