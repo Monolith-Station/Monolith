@@ -27,9 +27,9 @@
     icon: { sprite: _NF/Interface/Actions/actions_borg.rsi, state: adv-drill-module }
 
 - type: entity
-  id: BorgModuleAdvancedParamedic
+  id: BorgModuleAdvancedTreatment # Mono: Renamed to better suit the module usage
   parent: [ BaseBorgModuleMedical, BaseProviderBorgModule ]
-  name: advanced paramedic cyborg module
+  name: advanced treatment cyborg module
   components:
   - type: Sprite
     layers:
@@ -37,13 +37,21 @@
     - state: icon-paramedic
       sprite: _NF/Objects/Specific/Robotics/borgmodule.rsi
   - type: ItemBorgModule
-    moduleId: NFAdvancedParamedic
+    moduleId: NFAdvancedTreatment
     items:
     - HandheldHealthAnalyzerUnpowered
     - Suture10Lingering
     - Mesh10Lingering
     - Gauze10Lingering
     - Bloodpack10Lingering
-    - SyringeBluespace
+    #- SyringeBluespace Mono
+    - DefibrillatorOneHandedUnpowered #Mono: Moved from Defiblirator Module
+  - type: DroppableBorgModule #Mono
+    moduleId: NFAdvancedTreatment
+    items:
+    - id: RollerBedSpawnFolded
+      whitelist:
+        tags:
+        - RollerBedTag
   - type: BorgModuleIcon
     icon: { sprite: _NF/Interface/Actions/actions_borg.rsi, state: adv-paramed-module }

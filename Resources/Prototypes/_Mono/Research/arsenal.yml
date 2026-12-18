@@ -6,6 +6,9 @@
   tier: 2
   cost: 25000
   recipeUnlocks:
+  - BorgModuleWeaponSmg
+  - BorgModuleWeaponShotgun
+  - BorgModuleWeaponLaser
   - WeaponLMGRatel
   - WeaponShotgunBigBuddy
   - WeaponShotgunJack

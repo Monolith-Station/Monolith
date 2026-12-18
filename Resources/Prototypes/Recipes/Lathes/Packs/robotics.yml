@@ -66,9 +66,8 @@
   - BorgModuleAnomaly
   - BorgModuleGardening
   - BorgModuleHarvesting
-  - BorgModuleDefibrillator
   - BorgModuleAdvancedTreatment
-  - BorgModuleAdvancedParamedic # Frontier
+  - BorgModuleAdvancedHypospray # Mono
   - BorgModuleAdvancedMining # Frontier
 
 # Mono/Goob changes start
