@@ -5,8 +5,10 @@
   id: Underground
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Underground Black Market'
-  minimumDistance: 18000
-  maximumDistance: 25000
+  minimumDistance: 0
+  maximumDistance: 5700
+  posX: -3000
+  posY: 18000
   spawnGroup: SyndicateFOB
   gridPath: /Maps/_Mono/POI/underground.yml
   addComponents:

@@ -38,6 +38,10 @@
   - type: ExtensionCableReceiver
   - type: LightningTarget
     priority: 1
+  - type: MachineMaintenance
+    serviceInterval: 1200
+    serviceIntervalVariance: 300
+    wearOnUse: false
 
 - type: entity
   id: BaseDataFarm

@@ -1,0 +1,18 @@
+<PanelContainer xmlns="https://spacestation14.io"
+                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                HorizontalExpand="True"
+                Margin="0 0 0 2">
+    <PanelContainer.PanelOverride>
+        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#101010" BackgroundColor="#242424"/>
+    </PanelContainer.PanelOverride>
+    <Button Name="SelectButton"
+            Access="Public"
+            ToggleMode="True"
+            HorizontalExpand="True"
+            StyleClasses="ButtonSquare">
+        <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="4 2 4 2">
+            <Label Name="NameLabel" Access="Public" HorizontalExpand="True"/>
+            <Label Name="ControlLabel" Access="Public" Align="Right"/>
+        </BoxContainer>
+    </Button>
+</PanelContainer>
