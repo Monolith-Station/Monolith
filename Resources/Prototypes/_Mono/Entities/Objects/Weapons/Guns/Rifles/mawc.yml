@@ -1,7 +1,8 @@
 - type: entity
-  parent: [BaseWeaponMAWC, BaseGunWieldable]
-  id: WeaponRifleMAWCFulcrum
+  parent: BaseWeaponMAWC
+  id: WeaponRifleMAWCFulcrumBorg
   name: M-WC Type-29A "Fulcrum" battle rifle
+  suffix: MAWC, cyborg
   description: A rugged rifle with a slightly unusual design but dependable stopping power.
   components:
   - type: Sprite
@@ -19,11 +20,11 @@
   - type: Gun
     fireRate: 4.5
     projectileSpeed: 65
-    minAngle: 12
-    maxAngle: 24
+    minAngle: 2
+    maxAngle: 5
     burstFireRate: 9
     shotsPerBurst: 3
-    burstCooldown: 0.65
+    burstCooldown: 0.25
     selectedMode: Burst
     availableModes:
     - SemiAuto
@@ -31,9 +32,14 @@
     - FullAuto
     soundGunshot:
       collection: MAWCFulcrum
-  - type: GunWieldBonus
-    minAngle: -10
-    maxAngle: -19
   - type: HeatAmmoProvider
     proto: BulletMAWCFulcrum
+  - type: Wieldable #Instead of parenting from base_wieldable so the borg version doesnt have angle penalty, its force wield anyways
+    unwieldOnUse: false
+
+- type: entity
+  parent: WeaponRifleMAWCFulcrumBorg
+  id: WeaponRifleMAWCFulcrum
+  suffix: MAWC
+  components:
   - type: GunRequiresWield

@@ -45,3 +45,18 @@
     sprite: _NF/Markers/jobs.rsi
     layers:
     - state: green
+
+- type: entity
+  id: SpawnPointMAWCBorg
+  parent: SpawnPointJobBase
+  name: mawc cyborg
+  components:
+  - type: SpawnPoint
+    job_id: MAWCBorg
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+      state: assault
+    - sprite: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+      state: assault_l

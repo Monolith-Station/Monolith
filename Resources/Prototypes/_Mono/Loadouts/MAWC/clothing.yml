@@ -117,17 +117,17 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - MAWCCarpenter
+  - MAWCHarvestman
   - MAWCZero
   fallbacks:
-  - MAWCCarpenter
+  - MAWCHarvestman
 
 - type: loadoutGroup
   id: MAWCOuterClothingAcolyte
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - MAWCWeaver
+  - MAWCPillbug
   - MAWCZero
   - MAWCWidowmaker
   fallbacks:
@@ -150,14 +150,14 @@
     outerClothing: ClothingOuterHardsuitMAWCWidowmaker
 
 - type: loadout
-  id: MAWCWeaver
+  id: MAWCPillbug
   equipment:
-    outerClothing: ClothingOuterHardsuitMAWCWeaver
+    outerClothing: ClothingOuterHardsuitMAWCPillbug
 
 - type: loadout
-  id: MAWCCarpenter
+  id: MAWCHarvestman
   equipment:
-    outerClothing: ClothingOuterHardsuitMAWCCarpenter
+    outerClothing: ClothingOuterHardsuitMAWCHarvestman
 
 - type: loadout
   id: MAWCTermite

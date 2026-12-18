@@ -12,18 +12,47 @@
   - UniversalMaterialResearchT1
   position: 5, -8
 
+- type: technology
+  id: MAWCScrapBag
+  name: research-technology-mawc-scrapbag
+  entityIcon: ScrapBag
+  discipline: MAWC
+  tier: 1
+  cost: 15000
+  recipeUnlocks:
+  - ScrapBag
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 3, -17
+
 ### T2
+- type: technology
+  id: MAWCScrapBagHolding
+  name: research-technology-mawc-scrapbag-holding
+  entityIcon: ScrapBagOfHolding
+  discipline: MAWC
+  tier: 2
+  cost: 45000
+  recipeUnlocks:
+  - ScrapBagOfHolding
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 3, -18
+
 - type: technology
   id: MAWCWeaponsBasic
   name: research-technology-mawc-weapons-basic
   entityIcon: WeaponSubMachineGunMAWCFlanker
   discipline: MAWC
   tier: 2
-  cost: 30000
+  cost: 35000
   recipeUnlocks:
   - WeaponRifleMAWCFulcrumMAWC
   - WeaponSubMachineGunMAWCFlankerMAWC
   - WeaponShotgunMAWCIntruderMAWC
+  - BorgModuleMAWCStandardAssault
+  - BorgModuleMAWCStandardCQC
+  - BorgModuleMAWCStandardAssaultToolkit
   technologyPrerequisites:
   - UniversalMaterialResearchT2
   position: 6, -16
@@ -50,7 +79,7 @@
   tier: 2
   cost: 65000
   recipeUnlocks:
-  - ClothingOuterHardsuitMAWCWeaverMAWC
+  - ClothingOuterHardsuitMAWCPillbugMAWC
   - ClothingOuterHardsuitMAWCWidowmakerMAWC
   technologyPrerequisites:
   - UniversalMaterialResearchT2
@@ -70,6 +99,23 @@
   - UniversalMaterialResearchT2
   position: 7, -15
 
+- type: technology
+  id: MAWCCyborgBasic
+  name: research-technology-mawc-cyborg-basic
+  entityIcon: BorgModuleMAWCToolset
+  discipline: MAWC
+  tier: 2
+  cost: 60000
+  recipeUnlocks:
+  - BorgModuleMAWCStandardAssaultMini
+  - BorgModuleMAWCMedic
+  - BorgModuleMAWCConstruction
+  - BorgModuleMAWCDeconstruction
+  - BorgModuleMAWCToolset
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 6, -15
+
 ### T3
 - type: technology
   id: MAWCWeaponsAdvanced
@@ -77,10 +123,11 @@
   entityIcon: WeaponRifleMAWCStonehenge
   discipline: MAWC
   tier: 3
-  cost: 30000
+  cost: 65000
   recipeUnlocks:
   - WeaponRifleMAWCStonehengeMAWC
   - WeaponMawcTalonMAWC
+  - BorgModuleMAWCStandardSiege
   technologyPrerequisites:
   - MAWCWeaponsBasic
   - UniversalMaterialResearchT3
@@ -113,3 +160,16 @@
   - UniversalMaterialResearchT3
   - AdvancedProcessing
   position: -5, -26
+
+- type: technology
+  id: MAWCBorgShield
+  name: research-technology-mawc-scrap
+  entityIcon: ClothingHeadShieldBorgMAWC
+  discipline: MAWC
+  tier: 3
+  cost: 45000
+  recipeUnlocks:
+  - ClothingHeadShieldBorgMAWC
+  technologyPrerequisites:
+  - MAWCScrap
+  position: -6, -27

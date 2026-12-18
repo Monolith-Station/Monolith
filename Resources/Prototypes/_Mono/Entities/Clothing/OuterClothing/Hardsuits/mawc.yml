@@ -33,8 +33,8 @@
 
 - type: entity
   parent: ClothingOuterHardsuitBase
-  id: ClothingOuterHardsuitMAWCWeaver
-  name: M-WC CS-8W Weaver hardsuit
+  id: ClothingOuterHardsuitMAWCPillbug
+  name: M-WC CS-8W Pillbug hardsuit
   description: The corporation's ideal corporate warfare suit. Packed with sensors and electronic doodads, this suit projects a protective shield around itself which grows in power with access to supply suits. Seemingly a modernization of the termite, and a serious step up in protection, developed following specific needs after an unlabeled planetary disaster to upgrade archaic models for frontline soldiers.
   components:
   - type: Sprite
@@ -61,14 +61,14 @@
     blockUnequipWhenAttached: false
     replaceCurrentClothing: true
     clothingPrototypes:
-      head: ClothingHelmetHardsuitMAWCWeaver
+      head: ClothingHelmetHardsuitMAWCPillbug
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
 
 - type: entity
   parent: ClothingOuterHardsuitBase
-  id: ClothingOuterHardsuitMAWCCarpenter
-  name: M-WC LH-8 Carpenter hardsuit
+  id: ClothingOuterHardsuitMAWCHarvestman
+  name: M-WC LH-8 Harvestman hardsuit
   description: A Well woven and engineered hardsuit, designed with a built-in hydraulic exo-frame, clamps and utilities that enable ideal engineering work without compromising on mobility too much. Worn by carpenters commonly, as the suit is specifically tailored for engineering.
   components:
   - type: Sprite
@@ -95,7 +95,7 @@
     blockUnequipWhenAttached: false
     replaceCurrentClothing: true
     clothingPrototypes:
-      head: ClothingHelmetHardsuitMAWCCarpenter
+      head: ClothingHelmetHardsuitMAWCHarvestman
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
 

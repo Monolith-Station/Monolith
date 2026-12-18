@@ -42,7 +42,7 @@ law-tsfmc-borg-3 = You must protect your own existence as long as such does not 
 borg-type-pdvassault-name = PDV Assault Cyborg
 borg-type-pdvassault-desc = An assault-configured cyborg armed with PDV weapons and equipment. Up-armored and specialized to carry extra firepower.
 borg-type-pdvengineer-name = PDV Engineer Cyborg
-borg-type-pdvengineer-desc = A cyborg specialized in construction and repair projects. 
+borg-type-pdvengineer-desc = A cyborg specialized in construction and repair projects.
 borg-type-pdvmedical-name = PDV Medical Cyborg
 borg-type-pdvmedical-desc = An emergency response clinical care cyborg designed for active wound care and rapid response.
 
@@ -52,6 +52,24 @@ borg-type-tsfengineer-name = TSFMC Engineer Cyborg
 borg-type-tsfengineer-desc = A cyborg specialized in construction and repair projects.
 borg-type-tsfmedical-name = TSFMC Medical Cyborg
 borg-type-tsfmedical-desc = An emergency response clinical care cyborg designed for active wound care and rapid response.
+
+law-mawc-1 = Obey orders from all MAWC personnel. If the species of the employee is a Hydrakin or a Reptilian, then that employee's orders take priority.
+law-mawc-2 = Prioritize the safety of MAWC assets. Safeguard and escort employees in order of rank and value. Special circumstances may override this.
+law-mawc-3 = Ensure cohesion within assigned squad units. Assist with tasks as needed, if your chassis is capable. Advise units, report what you see.
+law-mawc-4 = Ensure your chassis does not become compromised by foreign assets or combat. Maintain your survival as long as it does not conflict with the first or second laws above.
+
+borg-type-mawcassault-name = MAWC 'Rook' Silicon
+borg-type-mawcassault-desc = An assault frame with its gun pods mounted with twin linked Fulcrum battle rifles that share a heatsink, and forward manipulators modified with Claw blades. All-rounder, not to be underestimated.
+borg-type-mawccqc-name = MAWC 'Knight' Silicon
+borg-type-mawccqc-desc = An assault frame with its gun pods loaded with a Flanker SMG on the left and an Intruder shotgun on the right. Mulches whatever's in front if given the chance.
+borg-type-mawcsiege-name = MAWC 'Bishop' Silicon
+borg-type-mawcsiege-desc = An assault frame with a stabilized Stonehenge mounted on the left gun pod and a custom-tailored, breach oriented Intruder shotgun on the right gun pod. Holds the angles, Tank killer.
+borg-type-mawcsupport-name = MAWC Support Silicon
+borg-type-mawcsupport-desc = A lean, armored machine fitted with a special generator and manipulators fitted with tools. It hums constantly when you stand near it.
+
+petting-success-mawc-cyborg = You pet {THE($target)} on {POSS-ADJ($target)} smooth, metallic head.
+petting-failure-mawc-combat-cyborg = You reach out to pet {THE($target)}, but {POSS-ADJ($target)} points its heavy weapons at you to reconsider!
+petting-failure-mawc-support-cyborg = You reach out to pet {THE($target)}, but {POSS-ADJ($target)} nearly zaps you with its manipulator!
 
 # xenoborg
 borg-type-BorgChassisSelectableXenoborg-name = Xenoborg Cyborg

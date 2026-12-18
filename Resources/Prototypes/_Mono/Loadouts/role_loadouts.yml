@@ -7,3 +7,8 @@
   id: JobTsfBorg
   nameDataset: NFNamesBorg
   canCustomizeName: true
+
+- type: roleLoadout
+  id: JobMAWCBorg
+  nameDataset: NFNamesBorg
+  canCustomizeName: true

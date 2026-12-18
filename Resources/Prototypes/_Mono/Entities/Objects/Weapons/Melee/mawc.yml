@@ -78,6 +78,7 @@
   name: M-WC CQS-6 'Talon'
   parent: BaseMeleeWeaponEnergy
   id: WeaponMawcTalon
+  suffix: MAWC
   description: 'A Heavier melee weapon for proper combat usage, the Talon is designed in such a way that it can be followed up in its strikes, made to fight with style. The hardlight blade is fueled with even more power than the Claw, giving it a larger surface and more deadly wounding ability. Comes with the quirk of deflecting stuff! Not really bullets, though.'
   components:
   - type: Sprite
@@ -130,3 +131,15 @@
     multihitWhitelist:
       tags:
       - MAWCTalon
+
+- type: entity
+  parent: WeaponMawcTalon
+  id: WeaponMawcTalonBorg
+  suffix: MAWC, cyborg
+  components:
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 2
+    damage:
+      types:
+        Blunt: 4.5

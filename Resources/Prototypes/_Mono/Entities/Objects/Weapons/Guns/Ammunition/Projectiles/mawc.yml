@@ -141,6 +141,20 @@
     spread: 12
 
 - type: entity
+  id: PelletMAWCIntruderSlug #borg
+  name: hardlight slug
+  parent: BaseBulletMawc
+  categories: [HideSpawnMenu]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 28
+        Heat: 18
+        Structural: 250
+    armorPenetration: 0.2
+
+- type: entity
   id: MAWCSiriusBeam
   parent: BasicHitscan
   categories: [HideSpawnMenu]

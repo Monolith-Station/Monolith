@@ -56,8 +56,8 @@
 
 - type: entity
   parent: [ClothingHeadHardsuitBase , ShowMedicalIcons , ShowSecurityIcons]
-  id: ClothingHelmetHardsuitMAWCWeaver
-  name: M-WC CS-8W Weaver helmet
+  id: ClothingHelmetHardsuitMAWCPillbug
+  name: M-WC CS-8W Pillbug helmet
   description: Advanced IFF sensors are fitted in this helm, with additional armor plating and ergonomics improvements to boot. Designed for fighting dirty, Dont be afraid to brawl now.
   categories: [ HideSpawnMenu ]
   components:
@@ -110,8 +110,8 @@
 
 - type: entity
   parent: ClothingHeadHardsuitBase
-  id: ClothingHelmetHardsuitMAWCCarpenter
-  name: M-WC LH-8 Carpenter helmet
+  id: ClothingHelmetHardsuitMAWCHarvestman
+  name: M-WC LH-8 Harvestman helmet
   description: A refitting of the termite helm, given bulk and added protections tailored towards eye safety. The IFF sensor and hud has been tuned for diagnostics work instead.
   categories: [ HideSpawnMenu ]
   components:

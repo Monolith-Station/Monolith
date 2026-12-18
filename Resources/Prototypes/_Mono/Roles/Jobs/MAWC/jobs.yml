@@ -5,6 +5,7 @@
   color: "#ffc759"
   weight: 0
   roles:
+  - MAWCBorg
   - MAWCInitiate
   - MAWCCarpenter
   - MAWCAcolyte
