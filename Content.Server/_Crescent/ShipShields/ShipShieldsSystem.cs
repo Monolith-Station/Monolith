@@ -15,6 +15,8 @@ using Robust.Shared.Physics.Systems;
 using System.Numerics;
 using Content.Server._Crescent.ShipShields.Components;
 using Content.Server._Mono.Grid; // Mono
+using Robust.Shared.Player; // Mono
+using Robust.Shared.Audio; // Mono
 
 
 namespace Content.Server._Crescent.ShipShields;
@@ -46,7 +48,8 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             if (emitter.Accumulator < EmitterUpdateRate)
                 continue;
 
-            if (CalculateLoadDamage(emitter) >= emitter.MaxDraw)
+            var overloaded = CalculateLoadDamage(emitter) >= emitter.MaxDraw; // Mono
+            if (overloaded)
                 emitter.Recharging = true;
             if (!power.Powered)
                 emitter.Recharging = true;
@@ -78,7 +81,6 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             if (parent == null)
                 continue;
 
-            var filter = _station.GetInOwningStation(uid);
         // Mono start
         var damageCoefficient = Math.Clamp(1 - (emitter.Damage / emitter.DamageLimit), 0, 1); // Mono - HPCoefficient based on damage overload shieldbreak condition
         var loadDamageCoefficient = Math.Clamp(1 - (CalculateLoadDamage(emitter) / emitter.MaxDraw), 0, 1); //HPCoefficient based on power load damage overload shieldbreak condition
@@ -101,19 +103,37 @@ public sealed partial class ShipShieldsSystem : EntitySystem
                 {
                     emitter.Shield = shield;
                     emitter.Shielded = parent.Value;
+                    emitter.StrainWarning = false; // Mono
+                    PlayShieldSound(parent.Value, emitter.PowerUpSound);
                 }
-                _audio.PlayGlobal(emitter.PowerUpSound, filter, true, emitter.PowerUpSound.Params);
             }
             else if ((emitter.Recharging || emitter.OverloadAccumulator > 0) && emitter.Shield is not null || HasComp<ShipShieldDisabledGridComponent>(Transform(uid).GridUid))
             {
-                UnshieldEntity(parent.Value);
+                var wasActive = UnshieldEntity(parent.Value); // Mono
                 emitter.Shield = null;
                 emitter.Shielded = null;
-                if (!HasComp<ShipShieldDisabledGridComponent>(Transform(uid).GridUid))
-                    _audio.PlayGlobal(emitter.PowerDownSound, filter, true, emitter.PowerUpSound.Params);
+                if (wasActive && !HasComp<ShipShieldDisabledGridComponent>(parent.Value))
+                    PlayShieldSound(parent.Value, overloaded || emitter.OverloadAccumulator > 0 ? emitter.OverloadSound : emitter.PowerDownSound);
+            }
+            else if (HPCoefficient > 0.45f) // Mono
+                emitter.StrainWarning = false;
+            else if (!emitter.StrainWarning && emitter.Shield != null && HPCoefficient < 0.2f)
+            {
+                emitter.StrainWarning = true;
+                PlayShieldSound(parent.Value, emitter.StrainSound);
             }
         }
     }
+
+    private void PlayShieldSound(EntityUid grid, SoundSpecifier? sound) // Mono
+    {
+        if (sound == null)
+            return;
+        var listeners = Filter.BroadcastGrid(grid);
+        if (listeners.Count > 0)
+            _audio.PlayGlobal(sound, listeners, true, sound.Params);
+    }
+
     public override void Initialize()
     {
         base.Initialize();

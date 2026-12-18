@@ -3,8 +3,10 @@ using Content.Client._Mono.Sensors.UI;
 using Content.Server._Mono.Sensors;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Input;
 
 namespace Content.IntegrationTests.Tests._Mono;
 
@@ -61,6 +63,49 @@ public sealed class SensorsControlTest
             control.UpdateState(null);
             Assert.That(hardware.ChildCount, Is.Zero);
             Assert.That(contacts.ChildCount, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ContactClickSurvivesResort()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        SensorsControl control = default!;
+        Control row = default!;
+        var target = new NetEntity(2);
+        var contact = new SensorContactDto { Target = target, Range = 10, Sources = SensorContactFlags.ActiveRadar };
+        var state = new SensorsBuiState
+        {
+            FireControl = true,
+            Contacts = [contact, new SensorContactDto { Target = new NetEntity(3), Range = 20 }],
+        };
+        var requests = 0;
+        NetEntity? requested = null;
+        await pair.Client.WaitAssertion(() =>
+        {
+            control = new SensorsControl();
+            control.OnContactLock += entity =>
+            {
+                requested = entity;
+                requests++;
+            };
+            control.UpdateState(state);
+            row = control.FindControl<BoxContainer>("ContactsBox").GetChild(0);
+        });
+        await pair.Client.DoGuiEvent(row, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Down, default, true, default, default));
+        await pair.Client.WaitAssertion(() =>
+        {
+            contact.Range = 30;
+            control.UpdateState(state, new RadarLockStateDto { LockValid = true, LockedTarget = target });
+            Assert.That(control.FindControl<BoxContainer>("ContactsBox").GetChild(1), Is.SameAs(row));
+        });
+        await pair.Client.DoGuiEvent(row, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Up, default, true, default, default));
+        await pair.Client.WaitAssertion(() =>
+        {
+            control.UpdateState(null);
+            Assert.That(requested, Is.EqualTo(target));
+            Assert.That(requests, Is.EqualTo(1));
         });
         await pair.CleanReturnAsync();
     }

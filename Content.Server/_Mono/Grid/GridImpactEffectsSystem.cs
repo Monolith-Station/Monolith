@@ -7,7 +7,7 @@ using Content.Shared.Damage;
 using Content.Shared.Light.Components;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
-using Robust.Shared.Audio;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -25,8 +25,7 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private const string ImpactSound = "ShuttleImpactSound";
-    private const string CreakSound = "MonoCreakingAmbience";
+    [Dependency] private IPrototypeManager _prototypes = default!;
     private const float CooldownSeconds = 7f;
     private const float MinProjectileDamage = 8000f;
     private const float MinExplosionIntensity = 2000f;
@@ -177,15 +176,14 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
             if (listeners.Count == 0)
                 continue;
 
+            var sounds = _prototypes.Index<ShipAudioPrototype>("Default");
             var sound = level switch
             {
-                < 0.35f => "MetalThud",
-                < 0.65f => "MetalScrape",
-                _ => CreakSound,
+                < 0.35f => sounds.LowStress,
+                < 0.65f => sounds.MediumStress,
+                _ => sounds.HighStress,
             };
-            var volume = MathHelper.Lerp(-18f, -5f, level) + (sound == CreakSound ? 9f : 0f);
-            var parameters = AudioParams.Default.WithVolume(volume).WithPitchScale(0.8f);
-            _audio.PlayGlobal(new SoundCollectionSpecifier(sound), listeners, true, parameters);
+            _audio.PlayGlobal(sound, listeners, true, sound.Params.AddVolume(MathHelper.Lerp(-18f, -5f, level)));
 
             if (level >= 0.3f)
             {
@@ -203,9 +201,10 @@ public sealed partial class GridImpactEffectsSystem : EntitySystem
         var listeners = Filter.BroadcastGrid(grid);
         if (listeners.Count > 0)
         {
-            var parameters = AudioParams.Default.WithVolume(MathHelper.Lerp(-6f, 0f, scale));
-            _audio.PlayGlobal(new SoundCollectionSpecifier(ImpactSound), listeners, true, parameters.AddVolume(-5f));
-            _audio.PlayGlobal(new SoundCollectionSpecifier(CreakSound), listeners, true, parameters.AddVolume(7f));
+            var sounds = _prototypes.Index<ShipAudioPrototype>("Default");
+            var volume = MathHelper.Lerp(-6f, 0f, scale);
+            _audio.PlayGlobal(sounds.Impact, listeners, true, sounds.Impact.Params.AddVolume(volume));
+            _audio.PlayGlobal(sounds.Creak, listeners, true, sounds.Creak.Params.AddVolume(volume));
             affected = true;
         }
 

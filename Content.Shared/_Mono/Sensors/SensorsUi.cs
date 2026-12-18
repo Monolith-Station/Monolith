@@ -28,6 +28,7 @@ public sealed class SensorContactDto
     public float Range;
     public float BearingDegrees;
     public SensorContactFlags Sources;
+    public bool HasRadarReturn => (Sources & (SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy)) != 0;
     public float Rcs;
     public float IrSignature;
     public float ActiveRadarWatts;

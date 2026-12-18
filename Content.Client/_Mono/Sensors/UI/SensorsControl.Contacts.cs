@@ -97,7 +97,7 @@ public sealed partial class SensorsControl
                 contact.Name?.Contains(_filter, StringComparison.OrdinalIgnoreCase) == true ||
                 contact.Target.ToString().Contains(_filter, StringComparison.OrdinalIgnoreCase);
             if (row.Visible)
-                row.UpdateContact(contact, sources, IsStale(contact, now), _state.FireControl);
+                row.UpdateContact(contact, sources, IsStale(contact, now), _state.FireControl, contact.Target == _lockedTarget);
         }
 
         while (ContactsBox.ChildCount > _ordered.Count)
@@ -134,15 +134,15 @@ public sealed partial class SensorsControl
         return names;
     }
 
-    private sealed class ContactRow : PanelContainer
+    private sealed class ContactRow : ContainerButton
     {
         private static readonly StyleBoxFlat Hover = new() { BackgroundColor = Color.FromHex("#21384A") };
         private static readonly StyleBoxFlat Normal = new() { BackgroundColor = Color.Transparent };
+        private static readonly Color LockedColor = Color.FromHex("#FF77FF");
         private static readonly Color DatalinkColor = Color.FromHex("#FFAA33");
         private static readonly Color IlluminatorColor = Color.FromHex("#4488FF");
         private readonly Label[] _cells = new Label[7];
         private readonly string _unknown = Loc.GetString("gunnery-emcon-unknown");
-        private bool _canLock;
         public NetEntity Target { get; }
 
         public ContactRow(SensorsControl owner, NetEntity target)
@@ -150,8 +150,8 @@ public sealed partial class SensorsControl
             Target = target;
             HorizontalExpand = true;
             Margin = new Thickness(0, 1);
-            MouseFilter = MouseFilterMode.Stop;
-            PanelOverride = Normal;
+            Mode = ActionMode.Press;
+            StyleBoxOverride = Normal;
             var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, MouseFilter = MouseFilterMode.Ignore };
             AddChild(content);
             ReadOnlySpan<int> widths = [80, 80, 130, 110, 120, 110, 0];
@@ -166,25 +166,19 @@ public sealed partial class SensorsControl
                 };
                 content.AddChild(_cells[i]);
             }
-            OnMouseEntered += _ => PanelOverride = Hover;
-            OnMouseExited += _ => PanelOverride = Normal;
-            OnKeyBindDown += args =>
-            {
-                if (!_canLock || args.Function != EngineKeyFunctions.UIClick)
-                    return;
-                owner.OnContactLock?.Invoke(Target);
-                args.Handle();
-            };
+            OnMouseEntered += _ => StyleBoxOverride = Hover;
+            OnMouseExited += _ => StyleBoxOverride = Normal;
+            OnPressed += _ => owner.OnContactLock?.Invoke(Target);
         }
 
-        public void UpdateContact(SensorContactDto contact, string sources, bool stale, bool fireControl)
+        public void UpdateContact(SensorContactDto contact, string sources, bool stale, bool fireControl, bool locked)
         {
-            _canLock = fireControl && (contact.Sources & (SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy)) != 0;
-            DefaultCursorShape = _canLock ? CursorShape.Hand : CursorShape.Arrow;
+            Disabled = !fireControl || !contact.HasRadarReturn;
+            DefaultCursorShape = Disabled ? CursorShape.Arrow : CursorShape.Hand;
             var status = stale ? "gunnery-emcon-stale" : contact.IsIlluminator ? "gunnery-emcon-illuminator" :
                 contact.IsDatalink ? "gunnery-emcon-linked" : "gunnery-emcon-local";
-            ToolTip = _canLock ? Loc.GetString("gunnery-emcon-lock") : Loc.GetString(status);
-            var color = stale ? Color.Red : contact.IsIlluminator ? IlluminatorColor : contact.IsDatalink ? DatalinkColor : Color.Lime;
+            ToolTip = Loc.GetString(Disabled || locked ? status : "gunnery-emcon-lock");
+            var color = stale ? Color.Red : locked ? LockedColor : contact.IsIlluminator ? IlluminatorColor : contact.IsDatalink ? DatalinkColor : Color.Lime;
             foreach (var cell in _cells)
                 cell.FontColorOverride = color;
             _cells[0].Text = Loc.GetString("gunnery-emcon-distance", ("value", MathF.Round(contact.Range)));

@@ -101,10 +101,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     public List<EntityUid>? Detectors = null;
 
     #region Mono
-    // These 2 handle timing updates
-    protected const float RadarUpdateInterval = 0f;
-    protected float _updateAccumulator = 0f;
-
     // doesn't support absolute panning and angle follow, but why would you need that?
     protected bool _relativePanning = false;
     protected bool _angleFollow = true;
@@ -112,6 +108,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
     private bool _wasPanned = false;
 
+    protected virtual IReadOnlySet<NetEntity>? SelectedWeapons => null;
+    private SensorsBuiState? _lockSensors;
     public bool LockMode;
     public Action<NetEntity>? OnLockTarget;
     public Action? OnClearLock;
@@ -510,15 +508,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     {
         base.FrameUpdate(args);
 
-        _updateAccumulator += args.DeltaSeconds;
-
-        if (_updateAccumulator >= RadarUpdateInterval)
-        {
-            _updateAccumulator = 0; // I'm not subtracting because frame updates can majorly lag in a way normal ones cannot.
-
-            if (_consoleEntity != null)
-                _blips.RequestBlips((EntityUid)_consoleEntity);
-        }
+        if (_consoleEntity is { } console) // Mono
+            _blips.RequestBlips(console);
 
         if (_isMouseDown && _isMouseInside)
         {
@@ -582,6 +573,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         // End Frontier
 
         _docks = state.Docks;
+        _lockSensors = state.Sensors;
         _radarLockState = state.Lock; // Mono
 
         NfUpdateState(state); // Frontier Update State
@@ -710,14 +702,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _planetTerrain.DrawMarkers(handle, xform.MapID, radarViewBox, worldToView, Font, UIScale); // Mono
 
         #region Mono
-        // Draw radar line
-        // First, figure out which angle to draw.
-        var updateRatio = _updateAccumulator / MathF.Max(RadarUpdateInterval, 0.001f); // Mono
-
-        Angle angle = updateRatio * Math.Tau;
-        var origin = ScalePosition(-new Vector2(Offset.X, -Offset.Y));
-        handle.DrawLine(origin, origin + angle.ToVec() * ScaledMinimapRadius * 1.42f, Color.Red.WithAlpha(0.1f));
-
         // Get blips
         var rawBlips = _blips.GetCurrentBlips();
 
@@ -786,7 +770,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 }
             }
         }
-        RadarLockOverlay.Draw(handle, _radarLockState, worldToView, UIScale);
+        RadarLockOverlay.Draw(handle, _radarLockState, SelectedWeapons, worldToView, UIScale);
         #endregion
     }
 
@@ -1225,7 +1209,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
     private void TryLockAtPosition(Vector2 relativePosition)
     {
-        if (_coordinates is not { } cord)
+        if (_coordinates == null || _lockSensors == null)
             return;
 
         var clickCoords = GetMouseEntityCoordinates(relativePosition);
@@ -1237,57 +1221,29 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
 
         var clickWorld = clickMap.Position;
-        var ourGrid = EntManager.GetComponentOrNull<TransformComponent>(cord.EntityId)?.GridUid;
-
-        EntityUid? best = null;
-        var bestDist = float.MaxValue;
-
-        var query = EntManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
-        while (query.MoveNext(out var gridUid, out var grid, out var gridXform))
+        NetEntity? best = null;
+        var maxWorld = 80f / MathF.Max(MinimapScale, 0.001f);
+        var bestDistance = maxWorld * maxWorld;
+        var directHit = false;
+        foreach (var contact in _lockSensors.Contacts)
         {
-            if (gridUid == ourGrid)
-                continue;
-            if (gridXform.MapID != clickMap.MapId)
+            if (!contact.HasRadarReturn || !EntManager.TryGetEntity(contact.Target, out var uid) ||
+                !EntManager.TryGetComponent<TransformComponent>(uid, out var xform) || xform.MapID != clickMap.MapId)
                 continue;
 
-            var inv = _transform.GetInvWorldMatrix(gridUid);
-            var local = Vector2.Transform(clickWorld, inv);
-            var aabb = grid.LocalAABB.Enlarged(2.5f);
+            var inside = EntManager.TryGetComponent<MapGridComponent>(uid, out var grid) &&
+                grid.LocalAABB.Enlarged(2.5f).Contains(Vector2.Transform(clickWorld, _transform.GetInvWorldMatrix(uid.Value)));
+            var distance = Vector2.DistanceSquared(_transform.GetWorldPosition(xform), clickWorld);
+            if (directHit && !inside || directHit == inside && distance >= bestDistance)
+                continue;
 
-            if (aabb.Contains(local))
-            {
-                var centre = _transform.GetWorldPosition(gridUid);
-                var d = (centre - clickWorld).LengthSquared();
-                if (d < bestDist)
-                {
-                    bestDist = d;
-                    best = gridUid;
-                }
-            }
-        }
-
-        if (best == null)
-        {
-            var maxWorld = 80f / MathF.Max(MinimapScale, 0.001f);
-            query = EntManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
-            while (query.MoveNext(out var gridUid, out _, out var gridXform))
-            {
-                if (gridUid == ourGrid)
-                    continue;
-                if (gridXform.MapID != clickMap.MapId)
-                    continue;
-
-                var d = (_transform.GetWorldPosition(gridUid) - clickWorld).Length();
-                if (d < maxWorld && d * d < bestDist)
-                {
-                    bestDist = d * d;
-                    best = gridUid;
-                }
-            }
+            directHit = inside;
+            bestDistance = distance;
+            best = contact.Target;
         }
 
         if (best is { } hit)
-            OnLockTarget?.Invoke(EntManager.GetNetEntity(hit));
+            OnLockTarget?.Invoke(hit);
         else
             OnClearLock?.Invoke();
     }

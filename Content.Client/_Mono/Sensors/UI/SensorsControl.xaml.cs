@@ -20,6 +20,7 @@ public sealed partial class SensorsControl : BoxContainer
     private static readonly TimeSpan PredictionTimeout = TimeSpan.FromSeconds(2);
     private readonly Dictionary<NetEntity, HardwareRow> _hardware = new();
     private SensorsBuiState? _state;
+    private NetEntity? _lockedTarget;
     private List<string>? _submittedCodes;
     private TimeSpan _submitDeadline;
     private bool _editingCodes;
@@ -41,8 +42,9 @@ public sealed partial class SensorsControl : BoxContainer
         UpdateDatalinkStatus();
     }
 
-    public void UpdateState(SensorsBuiState? state)
+    public void UpdateState(SensorsBuiState? state, RadarLockStateDto? radarLock = null)
     {
+        _lockedTarget = radarLock is { LockValid: true } ? radarLock.LockedTarget : null;
         if (state == null)
         {
             _state = null;

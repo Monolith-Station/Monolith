@@ -6,7 +6,6 @@ using Content.Shared.Coordinates; // Mono
 using Robust.Shared.Physics.Components;
 using Content.Server.Emp;
 using Content.Server.Explosion.EntitySystems;
-using Content.Server.Station.Systems;
 using Robust.Shared.Audio.Systems;
 using Content.Shared.Examine;
 using Content.Server.Explosion.Components;
@@ -19,7 +18,6 @@ public partial class ShipShieldsSystem
 {
     private const float MAX_EMP_DAMAGE = 10000f;
     [Dependency] private TriggerSystem _trigger = default!;
-    [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     public void InitializeEmitters()

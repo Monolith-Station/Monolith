@@ -4,7 +4,6 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Grid;
 using Content.Shared.Explosion.Components;
-using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Systems;
@@ -16,8 +15,6 @@ public sealed partial class GridImpactEffectsSystem
 {
     [Dependency] private FixtureSystem _fixtures = default!;
     [Dependency] private ExplosionSystem _explosions = default!;
-
-    private const string ShieldSound = "/Audio/_Mono/Effects/Impacts/energyhit.ogg";
 
     public void ShieldHit(ShipShieldEmitterComponent emitter, float damage, EntityCoordinates origin,
         Vector2 offset = default, ExplosiveComponent? explosion = null)
@@ -58,8 +55,11 @@ public sealed partial class GridImpactEffectsSystem
         if (listeners.Count == 0)
             return;
 
-        var parameters = AudioParams.Default.WithVolume(-18f + volume * 9f).WithPitchScale(0.9f + strain * 0.4f);
-        _audio.PlayGlobal(new SoundPathSpecifier(ShieldSound), listeners, true, parameters);
+        var sound = volume < 0.48f ? emitter.LightImpactSound : volume < 0.78f ? emitter.MediumImpactSound : emitter.HeavyImpactSound;
+        if (sound == null)
+            return;
+        var parameters = sound.Params.AddVolume(volume * 8f).WithPitchScale(sound.Params.Pitch * (1.06f - strength * 0.18f + strain * 0.18f));
+        _audio.PlayGlobal(sound, listeners, true, parameters);
     }
 
     private void SendShieldContacts(EntityUid grid, GridStructuralStressComponent state)

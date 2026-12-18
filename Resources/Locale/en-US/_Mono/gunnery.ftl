@@ -47,6 +47,8 @@ gunnery-emcon-illuminator = ILLUMINATING US
 gunnery-emcon-linked = VIA DATALINK
 gunnery-emcon-local = VIA LOCAL
 gunnery-emcon-lock = LOCK
+gunnery-emcon-no-fcr = NO ACTIVE FCR
+gunnery-emcon-lock-failed = UNABLE TO LOCK TARGET
 gunnery-emcon-search-placeholder = SEARCH TRACK.ID
 
 gunnery-emcon-sensor-info-emitter = {$name} ({$type}) - OUTPUT:{ POWERWATTS($output) }

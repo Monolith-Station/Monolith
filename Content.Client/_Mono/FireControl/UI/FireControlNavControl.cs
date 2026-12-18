@@ -31,6 +31,7 @@ public sealed class FireControlNavControl : ShuttleNavControl
     private EntityUid? _activeConsole;
     private FireControllableEntry[]? _controllables;
     private HashSet<NetEntity> _selectedWeapons = new();
+    protected override IReadOnlySet<NetEntity> SelectedWeapons => _selectedWeapons;
 
     private readonly Dictionary<NetEntity, Color> _blipColors = new();
 
