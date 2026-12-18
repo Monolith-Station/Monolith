@@ -188,3 +188,33 @@
   - Entertainer2
   - Entertainer3
   obeysTo: laws-owner-crew
+
+# MAWC lawset
+- type: siliconLaw
+  id: MAWC0
+  order: 0
+  lawString: law-mawc-1
+
+- type: siliconLaw
+  id: MAWC1
+  order: 1
+  lawString: law-mawc-2
+
+- type: siliconLaw
+  id: MAWC2
+  order: 2
+  lawString: law-mawc-3
+
+- type: siliconLaw
+  id: MAWC3
+  order: 3
+  lawString: law-mawc-4
+
+- type: siliconLawset
+  id: MAWCLawset
+  laws:
+  - MAWC0
+  - MAWC1
+  - MAWC2
+  - MAWC3
+  obeysTo: laws-owner-crew

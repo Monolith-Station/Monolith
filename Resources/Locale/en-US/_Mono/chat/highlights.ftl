@@ -30,3 +30,9 @@ highlights-tsfmc-corpsman = Corpsman, Medical, Surgery, "Medic", "Doc", Halcyon,
 highlights-tsfmc-marine = Marine, Halcyon, TSF, TSFMC
 highlights-tsfmc-engineer = Engineer, "Engi", Halcyon, TSF, TSFMC
 highlights-tsfmc-cyborg = "borg", "cyborg", "robot", Halcyon, TSF, TSFMC
+
+highlights-mawc-seraph = Seraph, Command, "Cap", Captain, Aurora, MAWC, Malo-Avaliite, scrap, lizard, hydrakin
+highlights-mawc-acolyte = Acolyte, Command, Aurora, MAWC, Malo-Avaliite, scrap, lizard, hydrakin
+highlights-mawc-carpenter = Engineer, "Engi", repair, fix, "spaced", Aurora, MAWC, Malo-Avaliite, scrap, lizard, hydrakin
+highlights-mawc-initiate = Initiate, Aurora, MAWC, Malo-Avaliite, scrap
+highlights-mawc-cyborg = "borg", "cyborg", "robot", Aurora, MAWC, Malo-Avaliite, scrap

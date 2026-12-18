@@ -39,3 +39,6 @@ job-name-godfather = Godfather
 
 # MARK: CROCUS
 job-name-crocus-dockworker = Jianghui Dockworker
+
+# mawc
+job-name-mawc-borg = MAWC Silicon

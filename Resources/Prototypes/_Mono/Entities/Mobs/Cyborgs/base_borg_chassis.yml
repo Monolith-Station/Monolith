@@ -293,3 +293,75 @@
   - type: FootstepModifier # it flies instead of walking
     footstepSoundCollection:
       path: /Audio/_Mono/Effects/Footsteps/borgwalk3.ogg
+
+#MAWC
+- type: entity
+  id: BaseBorgChassisMAWC
+  parent: BaseFactionBorgChassis
+  abstract: true
+  components:
+  - type: NpcFactionMember
+    factions:
+    - MAWC
+  - type: Access
+    tags:
+    - MAWC
+    - MAWCInitiate
+    - MAWCCarpenter
+    - MAWCAcolyte
+    - MAWCSeraph
+  - type: AccessReader
+    access: [["MAWC"]]
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - Mawc
+    - MawcCommand
+    - Common
+    - Engineering
+    - Medical
+    - Science
+    - Supply
+    - Traffic
+  - type: ActiveRadio
+    channels:
+    - Mawc
+    - MawcCommand
+    - Common
+    - Engineering
+    - Medical
+    - Science
+    - Supply
+    - Traffic
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - RobotTalk
+    - Freespeak
+    - Hydraspeak
+    - Draconic
+    understands:
+    - TauCetiBasic
+    - RobotTalk
+    - Freespeak
+    - Hydraspeak
+    - Draconic
+  - type: CollectiveMind
+    channels:
+    - Binary
+    defaultChannel: Binary
+  - type: MovementAlwaysTouching
+  - type: Speech
+    speechSounds: MawcHeavy
+    allowedEmotes:
+    - Laugh
+    - Trill
+    - Wurble
+    - Thump
+  - type: Vocal
+    sounds:
+      Unsexed: UnisexHydrakin #Because its more funny this way
+  - type: IonStormTarget
+    chance: 0.1
+  - type: ShowJobIcons
+  - type: SiliconLawProvider
+    laws: MAWCLawset

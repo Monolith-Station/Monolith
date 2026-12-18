@@ -1,8 +1,9 @@
 - type: entity
-  parent: [BaseWeaponMAWC, BaseGunWieldable]
-  id: WeaponShotgunMAWCIntruder
-  name: M-WC Type-6E "Intruder" shotgun
-  description: A respectable and hefty automatic shotgun. Programmed with special hardlight flechette shells, it rips through armor and walls like tissue paper.
+  parent: BaseWeaponMAWC
+  id: WeaponShotgunMAWCIntruderBorg
+  name: M-WC Type-6E "Tresspasser" shotgun
+  suffix: MAWC, cyborg
+  description: A tuned core modification of the standard Intruder modified for cyborg application to fire heavy hardlight slugs that are designed to breach structures efficiently and quickly. Comes with a nasty kick, so its seen most on mechanicals. Woe be the structure who has to suffer the slug.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Battery/intruder.rsi
@@ -19,22 +20,33 @@
   - type: Gun
     fireRate: 3
     projectileSpeed: 50
-    minAngle: 12
-    maxAngle: 24
+    minAngle: 3
+    maxAngle: 8
     selectedMode: FullAuto
     availableModes:
     - SemiAuto
     - FullAuto
     soundGunshot:
       collection: MAWCShotgun
-  - type: GunWieldBonus
-    minAngle: -9
-    maxAngle: -16
   - type: HeatAmmoProvider
-    proto: PelletMAWCIntruderSpread
+    proto: PelletMAWCIntruderSlug
     maxHeat: 12
     heatDissipation: 0.666667
   - type: HeldSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.85
+  - type: Wieldable #Instead of parenting from base_wieldable so the borg version doesnt have angle penalty, its force wield anyways
+    unwieldOnUse: false
+
+- type: entity
+  parent: WeaponShotgunMAWCIntruderBorg
+  id: WeaponShotgunMAWCIntruder
+  name: M-WC Type-6E "Intruder" shotgun
+  description: A respectable and hefty automatic shotgun. Programmed with special hardlight flechette shells, it rips through armor and walls like tissue paper.
+  suffix: MAWC
+  components:
   - type: GunRequiresWield
+  - type: HeatAmmoProvider
+    proto: PelletMAWCIntruderSpread
+    maxHeat: 12
+    heatDissipation: 0.666667

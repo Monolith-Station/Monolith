@@ -1,0 +1,36 @@
+- type: entity
+  name: scrap bag
+  id: ScrapBag
+  parent: OreBag
+  description: A robust bag for construction specialists and engineers alike to carry large amounts of scrap. Magnetises any nearby scrap or raw materials when attached to a belt.
+  components:
+  - type: MagnetPickup
+    magnetEnabled: false
+    magnetCanBeEnabled: false
+    range: 2
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,11,5
+    quickInsert: true
+    areaInsert: true
+    whitelist:
+      tags:
+        - ArtifactFragment
+        - Ore
+        - MAWCScrap
+  - type: Tag
+    tags:
+    - ScrapBag
+
+- type: entity
+  parent: ScrapBag
+  id: ScrapBagOfHolding
+  name: scrap bag of holding
+  description: A robust bag of holding for rich construction specialists and engineers alike to carry large amounts of scrap. Magnetises any nearby scrap or raw materials when attached to a belt.
+  components:
+  - type: MagnetPickup
+    range: 5
+  - type: Storage
+    grid:
+    - 0,0,19,9

@@ -58,3 +58,29 @@
   id: xenoborgstealth_default
   spritePath: _Mono/Mobs/Silicon/XENOBORG/xenoborgchassis.rsi
   dummyPrototype: XenoborgChassisStealth
+
+###MAWC cyborgs
+#Combat
+- type: borgSubtype
+  parentBorgType: mawcassault
+  id: mawcassault_assault
+  spritePath: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+  dummyPrototype: MAWCBorgChassisAssault
+
+- type: borgSubtype
+  parentBorgType: mawccqc
+  id: mawcassault_cqc
+  spritePath: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+  dummyPrototype: MAWCBorgChassisCQC
+
+- type: borgSubtype
+  parentBorgType: mawcsiege
+  id: mawcassault_siege
+  spritePath: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+  dummyPrototype: MAWCBorgChassisSiege
+#Support
+- type: borgSubtype
+  parentBorgType: mawcsupport
+  id: mawcsupport_default
+  spritePath: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+  dummyPrototype: MAWCBorgChassisSupport

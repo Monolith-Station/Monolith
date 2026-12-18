@@ -920,3 +920,16 @@
 
 - type: Tag
   id: MAWCTalon
+
+#MAWC
+- type: Tag
+  id: ScrapBag
+
+- type: Tag
+  id: BorgModuleMAWCSupport
+
+- type: Tag
+  id: BorgModuleMAWCAssault
+
+- type: Tag
+  id: BorgModuleMAWCUniversal

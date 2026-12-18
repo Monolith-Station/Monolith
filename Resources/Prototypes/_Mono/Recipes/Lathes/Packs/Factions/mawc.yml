@@ -48,7 +48,7 @@
   id: MonoMAWCGearStatic
   recipes:
   - ClothingOuterHardsuitMAWCTermiteMAWC
-  - ClothingOuterHardsuitMAWCCarpenterMAWC
+  - ClothingOuterHardsuitMAWCHarvestmanMAWC
   - ClothingOuterHardsuitMAWCZeroMAWC
   - ClothingBeltHolsterMAWC
   - ClothingMaskVisorMAWC
@@ -65,10 +65,26 @@
 - type: latheRecipePack
   id: MonoMAWCGearDynamic
   recipes:
-  - ClothingOuterHardsuitMAWCWeaverMAWC
+  - ClothingOuterHardsuitMAWCPillbugMAWC
+  - ClothingHeadShieldBorgMAWC
   - ClothingOuterHardsuitMAWCWidowmakerMAWC
   - ClothingMaskVisorMAWCAdvanced
   - ClothingMaskVisorMAWCNight
+  - ScrapBag
+  - ScrapBagOfHolding
+
+- type: latheRecipePack
+  id: MonoMAWCCyborgDynamic
+  recipes:
+  - BorgModuleMAWCToolset #Start of support
+  - BorgModuleMAWCDeconstruction
+  - BorgModuleMAWCConstruction
+  - BorgModuleMAWCMedic #End of support
+  - BorgModuleMAWCStandardAssaultMini #Start/End of Universal
+  - BorgModuleMAWCStandardAssaultToolkit #Start of assault
+  - BorgModuleMAWCStandardCQC
+  - BorgModuleMAWCStandardSiege
+  - BorgModuleMAWCStandardAssault #End of assault
 
 - type: latheRecipePack
   id: MonoMAWCVouchersDynamic

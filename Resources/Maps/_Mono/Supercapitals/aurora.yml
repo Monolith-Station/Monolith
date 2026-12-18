@@ -4,8 +4,8 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/13/2026 21:20:42
-  entityCount: 4827
+  time: 12/14/2026 23:00:11
+  entityCount: 4829
 maps: []
 grids:
 - 1
@@ -172,11 +172,11 @@ entities:
     - type: ThermalSignature
     - type: SpreaderGrid
       spreadQueues:
-        MetalFoam: []
-        ESTileFire: []
         Puddle: []
         Smoke: []
+        MetalFoam: []
         Kudzu: []
+        ESTileFire: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -2742,7 +2742,7 @@ entities:
       pos: 8.5,16.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -82703.62
+      secondsUntilStateChange: -82788.33
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -23778,6 +23778,18 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,35.5
+- proto: SpawnPointMAWCBorg
+  entities:
+  - uid: 4828
+    components:
+    - type: Transform
+      parent: 1
+      pos: -5.5,46.5
+  - uid: 4829
+    components:
+    - type: Transform
+      parent: 1
+      pos: -4.5,46.5
 - proto: SpawnPointMAWCCarpenter
   entities:
   - uid: 3438

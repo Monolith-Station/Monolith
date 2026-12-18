@@ -2,7 +2,7 @@
   "version": 1,
   "size": {
   "x": 32,
-  "y": 32 
+  "y": 32
   },
   "license": "CC-BY-SA-3.0",
   "copyright": "Created by Honestly101 (Github) for Monolith., Xenoborg modules sprites by Samuka-C (github)",
@@ -87,6 +87,30 @@
     },
     {
       "name": "xenoborg_stealth"
+    },
+    {
+      "name": "advanced_mawc"
+    },
+    {
+      "name": "basic_mawc"
+    },
+    {
+      "name": "assault_mawc"
+    },
+    {
+      "name": "basicmod_mawc"
+    },
+    {
+      "name": "CQC_mawc"
+    },
+    {
+      "name": "med_mawc"
+    },
+    {
+      "name": "siege_mawc"
+    },
+    {
+      "name": "tool_mawc"
     }
   ]
 }

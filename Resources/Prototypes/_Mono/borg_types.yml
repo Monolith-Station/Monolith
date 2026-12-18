@@ -300,3 +300,112 @@
   spriteToggleLightState: xenoborg_stealth_l
   petSuccessString: petting-success-engineer-cyborg
   petFailureString: petting-failure-engineer-cyborg
+
+#MAWC
+###Combat
+- type: borgType
+  id: mawcassault
+  dummyPrototype: MAWCBorgChassisAssault
+  extraModuleCount: 1
+  moduleWhitelist:
+    tags:
+    - BorgModuleMAWCUniversal
+    - BorgModuleMAWCAssault
+  defaultModules:
+  - BorgModuleMAWCStandardAssaultToolkit
+  - BorgModuleMAWCStandardAssault
+  inventoryTemplateId: borgShort
+  spriteBodyState: assault
+  spriteHasMindState: assault_l
+  spriteNoMindState: assault_l
+  spriteToggleLightState: assault_l
+  petSuccessString: petting-success-mawc-cyborg
+  petFailureString: petting-failure-mawc-combat-cyborg
+  addComponents:
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: ShowJobIcons
+  - type: ShowMindShieldIcons
+  - type: ShowCriminalRecordIcons
+
+- type: borgType
+  id: mawccqc
+  dummyPrototype: MAWCBorgChassisCQC
+  extraModuleCount: 1
+  moduleWhitelist:
+    tags:
+    - BorgModuleMAWCUniversal
+    - BorgModuleMAWCAssault
+  defaultModules:
+  - BorgModuleMAWCStandardAssaultToolkit
+  - BorgModuleMAWCStandardCQC
+  inventoryTemplateId: borgShort
+  spriteBodyState: assault
+  spriteHasMindState: assault_l
+  spriteNoMindState: assault_l
+  spriteToggleLightState: assault_l
+  petSuccessString: petting-success-mawc-cyborg
+  petFailureString: petting-failure-mawc-combat-cyborg
+  addComponents:
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: ShowJobIcons
+  - type: ShowMindShieldIcons
+  - type: ShowCriminalRecordIcons
+
+- type: borgType
+  id: mawcsiege
+  dummyPrototype: MAWCBorgChassisSiege
+  extraModuleCount: 1
+  moduleWhitelist:
+    tags:
+    - BorgModuleMAWCUniversal
+    - BorgModuleMAWCAssault
+  defaultModules:
+  - BorgModuleMAWCStandardAssaultToolkit
+  - BorgModuleMAWCStandardSiege
+  inventoryTemplateId: borgShort
+  spriteBodyState: assault
+  spriteHasMindState: assault_l
+  spriteNoMindState: assault_l
+  spriteToggleLightState: assault_l
+  petSuccessString: petting-success-mawc-cyborg
+  petFailureString: petting-failure-mawc-combat-cyborg
+  addComponents:
+  - type: ShowHealthBars
+    damageContainers:
+    - Biological
+  - type: ShowJobIcons
+  - type: ShowMindShieldIcons
+  - type: ShowCriminalRecordIcons
+
+###Support
+- type: borgType
+  id: mawcsupport
+  dummyPrototype: MAWCBorgChassisSupport
+  extraModuleCount: 1
+  moduleWhitelist:
+    tags:
+    - BorgModuleMAWCUniversal
+    - BorgModuleMAWCSupport
+  defaultModules:
+  - BorgModuleMAWCToolset
+  - BorgModuleMAWCDeconstruction
+  - BorgModuleMAWCStandardAssaultMini
+  addComponents:
+  - type: ShowHealthBars
+    damageContainers:
+    - Inorganic
+    - Silicon
+    - Biological
+  - type: ShowJobIcons
+  - type: ShowHealthIcons
+  inventoryTemplateId: borgShort
+  spriteBodyState: engineer
+  spriteHasMindState: engineer_l
+  spriteNoMindState: engineer_l
+  spriteToggleLightState: engineer_l
+  petSuccessString: petting-success-mawc-cyborg
+  petFailureString: petting-failure-mawc-combat-cyborg

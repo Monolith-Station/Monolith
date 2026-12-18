@@ -505,3 +505,286 @@
     # End Frontier -> GoobStation -> Monolith: droppable borg items
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: surgery-module }
+
+#MAWC
+###Support
+- type: entity
+  id: BorgModuleMAWCSupport
+  parent: BorgModuleXenoborgBase
+  abstract: true
+  components:
+  - type: Tag
+    tags:
+    - BorgModuleMAWCSupport
+
+- type: entity
+  id: BorgModuleMAWCAssault
+  parent: BorgModuleXenoborgBase
+  abstract: true
+  components:
+  - type: Tag
+    tags:
+    - BorgModuleMAWCAssault
+
+- type: entity
+  id: BorgModuleMAWCUniversal
+  parent: BorgModuleXenoborgBase
+  abstract: true
+  components:
+  - type: Tag
+    tags:
+    - BorgModuleMAWCUniversal
+
+- type: entity
+  id: BorgModuleMAWCToolset
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact toolset module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: tool_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - Omnitool #Why dont borgs get this by default? Its the same as normal tools but compact and meant for cyborgs in particular
+    - WelderIndustrial
+    - MaintenanceJack
+    - trayScanner
+    - GeigerCounter
+    - NaniteApplicator
+    - CableApcStackLingering10
+    - CableMVStackLingering10
+    - CableHVStackLingering10
+  - type: DroppableBorgModule
+    moduleId: FireExtinguisher
+    items:
+    - id: FireExtinguisher
+      whitelist:
+        tags:
+        - FireExtinguisher
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCtools }
+
+- type: entity
+  id: BorgModuleMAWCDeconstruction
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact deconstruction module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: tool_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponMAWCSirius
+    - MiningDrill
+    - Shovel
+    - WeaponGrapplingGun
+    - MineralScannerUnpowered
+    - HandheldGPSBasic
+    - AppraisalTool
+    - WeaponTetherGunBorg
+    - WeaponForceGunBorg
+  - type: DroppableBorgModule
+    moduleId: ScrapBagMAWC
+    items:
+    - id: ScrapBag
+      whitelist:
+        tags:
+        - ScrapBag
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCdecon }
+
+- type: entity
+  id: BorgModuleMAWCConstruction
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact construction module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: tool_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - RCDRecharging
+    - RPDRecharging
+    - ShipRepairDeviceRecharging
+    - SheetSteelLingering0
+    - SheetGlassLingering0
+    - SheetPlasticLingering0
+    - SheetPlasteelLingering0
+    - PartRodMetalLingering0
+    - FloorTileItemSteelLingering0
+    - FloorTileItemDarkLingering0
+    - FloorTileItemWhiteLingering0
+  - type: DroppableBorgModule
+    moduleId: Construction
+    items:
+    - id: ConstructionBag
+      whitelist:
+        components:
+        - ConstructionBag
+    - id: APCElectronics
+      whitelist:
+        components:
+          - ComputerBoard
+          - MachineBoard
+          - BaseElectronics
+    - id: CapacitorStockPart
+      whitelist:
+        components:
+          - MachinePart
+    - id: Beaker
+      whitelist:
+        tags:
+        - GlassBeaker
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCconstruct }
+
+- type: entity
+  id: BorgModuleMAWCMedic
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact field-medic module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: med_mawc
+  - type: ItemBorgModule
+    moduleId: Surgery
+    items:
+    - Scalpel #No omnisurg because it has quicker action speed, only for adv
+    - Drill
+    - Hemostat
+    - Retractor
+    - Cautery
+    - SawElectric
+    - BoneGel
+    - HandheldHealthAnalyzerUnpowered
+  - type: DroppableBorgModule
+    moduleId: Surgery
+    items:
+    - id: OrganHumanBrain
+      whitelist:
+        components:
+        - Organ
+        - BodyPart
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCmedical }
+
+###Universal
+- type: entity
+  id: BorgModuleMAWCStandardAssaultMini
+  parent: [ BorgModuleMAWCUniversal, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact self defense module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: assault_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponPistolMAWCGame
+    - WeaponMawcClaw
+    - WeaponGrapplingGun
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCself_defense }
+  - type: DroppableBorgModule
+    moduleId: NFJetpack
+    items:
+    - id: JetpackBlueFilled
+      whitelist:
+        components:
+        - Jetpack
+
+###Combat
+- type: entity
+  id: BorgModuleMAWCStandardAssaultToolkit
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact assault toolkit module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: tool_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponPistolMAWCGame
+    - WeaponMawcClaw
+    - CyborgStunbaton
+    - WeaponGrapplingGun
+    - MaintenanceJack
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCattack_kit }
+  - type: DroppableBorgModule
+    moduleId: NFJetpack
+    items:
+    - id: JetpackBlueFilled
+      whitelist:
+        components:
+        - Jetpack
+
+- type: entity
+  id: BorgModuleMAWCStandardCQC
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact CQC module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: CQC_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponSubMachineGunMAWCFlankerBorg
+    - WeaponShotgunMAWCIntruderBorg
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCcqc }
+
+- type: entity
+  id: BorgModuleMAWCStandardSiege
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact siege module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: advanced_mawc
+    - state: siege_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponRifleMAWCStonehengeBorg
+    - WeaponShotgunMAWCIntruderBorg
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCsentry }
+
+- type: entity
+  id: BorgModuleMAWCStandardAssault
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  name: MAWC compact assault module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: assault_mawc
+  - type: ItemBorgModule
+    moduleId: Security
+    items:
+    - WeaponRifleMAWCFulcrumBorg
+    - WeaponMawcTalonBorg
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCassault }

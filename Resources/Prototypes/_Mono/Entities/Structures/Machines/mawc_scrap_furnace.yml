@@ -25,6 +25,16 @@
     whitelist:
       tags:
       - MAWCScrap
+  - type: AccessReader
+    access: [["MAWC"]]
+  - type: CompanyAccessReader
+    requiredCompanies:
+    - MAWC
+
+- type: entity
+  id: MAWCScrapFurnaceImmovable
+  parent: [MAWCScrapFurnace, BaseStructureDisableToolUse]
+  suffix: IMMOVABLE
 
 - type: entity
   parent: BaseMachineCircuitboard

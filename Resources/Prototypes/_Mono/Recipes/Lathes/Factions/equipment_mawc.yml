@@ -1,3 +1,56 @@
+### Machines
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MAWCScrapFurnaceMachineCircuitboard
+  result: MAWCScrapFurnaceMachineCircuitboard
+
+### Misc clothing
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingBeltHolsterMAWC
+  result: ClothingBeltHolsterMAWC
+  materials:
+    Durathread: 500
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ScrapBag
+  result: ScrapBag
+  materials:
+    MAWCScrap: 125 # 500 steel + 500 cloth via scrap furnace
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ScrapBagOfHolding
+  result: ScrapBagOfHolding
+  materials:
+    MAWCScrap: 2175 # 2000 steel + 750 silver + 1000 plasma + 200 bluespace via scrap furnace
+
+### Visor
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWC
+  result: ClothingMaskVisorMAWC
+  materials:
+    MAWCScrap: 200
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWCAdvanced
+  result: ClothingMaskVisorMAWCAdvanced
+  materials:
+    MAWCScrap: 200
+    Iridite: 50
+
+- type: latheRecipe
+  parent: NFBaseJumpsuitRecipe
+  id: ClothingMaskVisorMAWCNight
+  result: ClothingMaskVisorMAWCNight
+  materials:
+    MAWCScrap: 200
+    Iridite: 50
+
+### Hardsuit
 - type: latheRecipe
   abstract: true
   id: MonoHardsuitT2RecipeMAWC # 175 scrap total, assuming no alternative means are used
@@ -19,9 +72,9 @@
     Iridite: 300 # 75 scrap
 
 - type: latheRecipe
-  parent: BaseGoldCircuitboardRecipe
-  id: MAWCScrapFurnaceMachineCircuitboard
-  result: MAWCScrapFurnaceMachineCircuitboard
+  parent: MonoHardsuitT1Recipe
+  id: ClothingOuterHardsuitMAWCZeroMAWC
+  result: ClothingOuterHardsuitMAWCZero
 
 - type: latheRecipe
   parent: NFBaseJumpsuitRecipe
@@ -60,20 +113,101 @@
 
 - type: latheRecipe
   parent: MonoHardsuitT2Recipe
-  id: ClothingOuterHardsuitMAWCCarpenterMAWC
-  result: ClothingOuterHardsuitMAWCCarpenter
+  id: ClothingOuterHardsuitMAWCHarvestmanMAWC
+  result: ClothingOuterHardsuitMAWCHarvestman
 
 - type: latheRecipe
   parent: MonoHardsuitT2RecipeMAWC
-  id: ClothingOuterHardsuitMAWCWeaverMAWC
-  result: ClothingOuterHardsuitMAWCWeaver
+  id: ClothingOuterHardsuitMAWCPillbugMAWC
+  result: ClothingOuterHardsuitMAWCPillbug
 
 - type: latheRecipe
   parent: MonoHardsuitT3RecipeMAWC
   id: ClothingOuterHardsuitMAWCWidowmakerMAWC
   result: ClothingOuterHardsuitMAWCWidowmaker
 
+### Borg
+- type: latheRecipe #These are all the same as tsf/pdv module costs but converted to scrap
+  abstract: true
+  id: MonoModuleT2RecipeMAWC
+  parent: MonoHardsuitT2Recipe
+  completetime: 5
+  materials:
+    MAWCScrap: 200 # 500 steel + 500 glass + 500 plastic via scrap furnace
+
 - type: latheRecipe
-  parent: MonoHardsuitT1Recipe
-  id: ClothingOuterHardsuitMAWCZeroMAWC
-  result: ClothingOuterHardsuitMAWCZero
+  abstract: true
+  id: MonoModuleT3RecipeMAWC
+  parent: MonoHardsuitT2Recipe
+  completetime: 10
+  materials:
+    MAWCScrap: 3000 # 5000 steel + 5000 glass + 5000 plastic + 200 bluespace via scrap furnace
+
+- type: latheRecipe
+  abstract: true
+  id: MonoModuleCombatT2RecipeMAWC
+  parent: MonoHardsuitT3Recipe
+  completetime: 5
+  materials:
+    MAWCScrap: 200 # 500 steel + 500 glass + 500 plastic via scrap furnace
+
+- type: latheRecipe
+  abstract: true
+  id: MonoModuleCombatT3RecipeMAWC
+  parent: MonoHardsuitT3Recipe
+  completetime: 10
+  materials:
+    MAWCScrap: 3000 # 5000 steel + 5000 glass + 5000 plastic + 200 bluespace via scrap furnace
+
+#Support
+- type: latheRecipe
+  parent: MonoModuleT2RecipeMAWC
+  id: BorgModuleMAWCToolset
+  result: BorgModuleMAWCToolset
+
+- type: latheRecipe
+  parent: MonoModuleT2RecipeMAWC
+  id: BorgModuleMAWCDeconstruction
+  result: BorgModuleMAWCDeconstruction
+
+- type: latheRecipe
+  parent: MonoModuleT2RecipeMAWC
+  id: BorgModuleMAWCConstruction
+  result: BorgModuleMAWCConstruction
+
+- type: latheRecipe
+  parent: MonoModuleT2RecipeMAWC
+  id: BorgModuleMAWCMedic
+  result: BorgModuleMAWCMedic
+
+#Universal
+- type: latheRecipe
+  parent: MonoModuleT2RecipeMAWC
+  id: BorgModuleMAWCStandardAssaultMini
+  result: BorgModuleMAWCStandardAssaultMini
+
+- type: latheRecipe
+  parent: MonoHardsuitT2RecipeMAWC #Not a module, shield upgrade.....
+  id: ClothingHeadShieldBorgMAWC
+  result: ClothingHeadShieldBorgMAWC
+
+#Combat
+- type: latheRecipe
+  parent: MonoModuleCombatT2RecipeMAWC
+  id: BorgModuleMAWCStandardAssaultToolkit
+  result: BorgModuleMAWCStandardAssaultToolkit
+
+- type: latheRecipe
+  parent: MonoModuleCombatT2RecipeMAWC
+  id: BorgModuleMAWCStandardCQC
+  result: BorgModuleMAWCStandardCQC
+
+- type: latheRecipe
+  parent: MonoModuleCombatT2RecipeMAWC
+  id: BorgModuleMAWCStandardAssault
+  result: BorgModuleMAWCStandardAssault
+
+- type: latheRecipe
+  parent: MonoModuleCombatT3RecipeMAWC
+  id: BorgModuleMAWCStandardSiege
+  result: BorgModuleMAWCStandardSiege

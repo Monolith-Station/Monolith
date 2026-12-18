@@ -15,9 +15,9 @@
   - type: WorldGenDistanceCarver
     distanceThresholds:
     # Dead zone
-    - maxDistance: 800
+    - maxDistance: 5000
       prob: 0.0
-    - maxDistance: 1500
+    - maxDistance: 6500
       prob: 0.3
 
 - type: gameMap
@@ -41,9 +41,10 @@
         lobbySortOrder: 2
       - type: StationJobs
         availableJobs:
+          MAWCBorg: [ 2, 2 ]
           MAWCInitiate: [ -1, -1 ]
           MAWCCarpenter: [ -1, -1 ]
-          MAWCAcolyte: [ -1, -1 ]
+          MAWCAcolyte: [ 3, 3 ]
           MAWCSeraph: [ 1, 1 ]
         tags:
         - CentralCommand # As funny as 500 Seraphs would be...

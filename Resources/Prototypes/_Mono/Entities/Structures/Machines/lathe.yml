@@ -370,8 +370,8 @@
 - type: entity
   id: MAWCLathe
   parent: BaseLatheLube
-  name: MAWC fabricator
-  description: A non-standard military grade mass-fabricator that comes with additional in-built machinery to meet the demands of MAWC's advanced equipment production needs.
+  name: MAWC multi-purpose fabricator
+  description: A non-standard military grade mass-fabricator that comes with additional in-built machinery to meet the demands of MAWC's advanced equipment production needs. Unlike other fabricators within the sector, it isnt restricted by its type of techfab when producing standard civilian gear.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/techfab.rsi
@@ -401,10 +401,55 @@
     - RoundstartShipgunAmmo
     - StaticGrenades
     - MonoAttachmentsStatic
+    - MonoRestraintsStatic
+  # Civ static packs
+    - NFSalvageTechfabDeprecatedStatic
+    - NFServiceTechfabDeprecatedStatic
+    - ReportingStatic
+    - NFEngineeringTechfabDeprecatedStatic
+    - AutomationStatic
+    - GasMiningStatic
+    - NFEngineeringTechfabAdvanced
+    - NFSalvageTechfabAdvanced
+    - ChemistryStatic
+    - SurgeryStatic
+    - PartsStatic
     dynamicPacks:
     - MonoMAWCWeaponsDynamic
     - MonoMAWCGearDynamic
     - MonoMAWCVouchersDynamic
+    - MonoMAWCCyborgDynamic
+  # Civ dynamic packs
+    - NFSalvageTechfabDeprecated
+    - NFServiceTechfabDeprecated
+    - NFEngineeringTechfabDeprecated
+    - RCD
+    - AdvancedTools
+    - ScienceEquipment
+    - ScienceExplosives
+    - ScienceClothing
+    - PowerCells
+    - ScienceWeapons
+    - Mining
+    - AtmosTools
+    - Chemistry
+    - Janitor
+    - Instruments
+    - Equipment
+    - FauxTiles
+    - NFMedical
+    - NFEngineering
+    - NFHardsuits
+    - NFService
+    - NFScience
+    - NFPouches
+    - VoidBoots
+    - CarpEquipment
+    - UpgradeKits
+    - UpgradeKits_Goob
+    - SMSurgery
+    - VisionGoggles
+    - Translators
   # Universal shit (stuff like shipgun ammo)
     - UniversalRailgunAmmo
     - UniversalMissileAmmo
@@ -416,6 +461,11 @@
     - ResearchedExplosives
     - SecurityEquipment
     - SmartGun
+  - type: EmagLatheRecipes
+    emagStaticPacks:
+    - NFServiceTechfabDeprecatedEmagStatic
+    - NFMercenaryTechfabDeprecated
+    - NFSalvageTechfabDeprecatedEmag
   - type: MaterialStorage
     whitelist:
       tags:

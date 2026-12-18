@@ -1,0 +1,18 @@
+- type: job
+  id: MAWCBorg
+  name: job-name-mawc-borg
+  description: job-description-mawc-borg
+  playTimeTracker: JobMAWCBorg
+  setPreference: true
+  requirements:
+    - !type:OverallPlaytimeRequirement
+      time: 43200
+  assignedCompany: MAWC
+  canBeAntag: false
+  icon: JobIconBorg
+  hideConsoleVisibility: false
+  supervisors: job-supervisors-hire
+  jobEntity: PlayerBorgMAWC
+  applyTraits: false
+  guides:
+  - MAWC_Entry

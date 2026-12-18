@@ -34,3 +34,6 @@ job-description-godfather = Maintain your hold on the Underground through coerci
 
 # MARK: CROCUS
 job-description-crocus-dockworker = Try to survive being in the crossfire between 2 sides. You've only got your basic work gear.
+
+# mawc
+job-description-mawc-borg = Obey your superiors, defend and collect scrap. Become a kleptomaniac heisting a ship to turn into more scrap.

@@ -81,6 +81,33 @@
         },
         {
             "name":"xenoborg-tool-module"
+        },
+        {
+            "name":"MAWCassault"
+        },
+        {
+            "name":"MAWCattack_kit"
+        },
+        {
+            "name":"MAWCconstruct"
+        },
+        {
+            "name":"MAWCcqc"
+        },
+        {
+            "name":"MAWCdecon"
+        },
+        {
+            "name":"MAWCmedical"
+        },
+        {
+            "name":"MAWCself_defense"
+        },
+        {
+            "name":"MAWCsentry"
+        },
+        {
+            "name":"MAWCtools"
         }
     ]
 }

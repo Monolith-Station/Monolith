@@ -1,0 +1,53 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadShieldBorgMAWC
+  name: M-WC 771 "Ironclad" Hardlight Matrix
+  description: A custom tailored modification of the weaver shield generator, tweaked for cyborg installation and usage. The module is heavy and hums softly, yet it easily slots into any MAWC chassis. Compatibility with non MAWC chassis may be possible, but results will be lackluster outside appropriate conditions.
+  components:
+  - type: Item
+    size: Ginormous
+  - type: PointLight
+    radius: 5
+    color: "#00CCFF"
+  - type: Clothing
+    whitelist:
+      components:
+      - BorgChassis
+  - type: MultiHandedItem
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: PersonalShield
+    shield:
+      requiredSlot: HEAD
+      maxCharge: 91
+      spinupTime: 0.75
+      blockModifier:
+        coefficients:
+          Structural: 0.2
+    visuals:
+      color: "#ffc759"
+      scale: 2
+  - type: ShieldLinkSource
+    linkId: MAWC
+    shieldBonusPerLink: 91
+  - type: ShieldLinkReceiver
+    linkId: MAWC
+  - type: ItemToggle
+    predictable: false
+    soundActivate:
+      path: /Audio/Weapons/ebladeon.ogg
+    soundDeactivate:
+      path: /Audio/Weapons/ebladeoff.ogg
+    soundFailToActivate:
+      path: /Audio/Machines/button.ogg
+      params:
+        variation: 0.250
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Helmets/shield.rsi
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 4
+  - type: Battery
+    maxCharge: 40
+    startingCharge: 40
