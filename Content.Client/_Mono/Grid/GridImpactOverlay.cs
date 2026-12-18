@@ -23,7 +23,6 @@ public sealed partial class GridImpactOverlay : Overlay
         TimeSpan Start, float Duration, Color Tint);
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-    public int ActiveCount => _effects.Count;
 
     public GridImpactOverlay()
     {
@@ -56,7 +55,7 @@ public sealed partial class GridImpactOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ActiveCount == 0)
+        if (_effects.Count == 0)
             return;
 
         var handle = args.WorldHandle;

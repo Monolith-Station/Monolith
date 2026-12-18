@@ -9,7 +9,7 @@ namespace Content.Client.Shuttles.UI;
 
 public partial class BaseShuttleControl
 {
-    public GridDrawData GetGridGeometry(Entity<MapGridComponent> grid)
+    private GridDrawData GetGridGeometry(Entity<MapGridComponent> grid)
     {
         var hull = _radarCache.GetHull(grid);
         if (hull.Dirty.Count != 0)

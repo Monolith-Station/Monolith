@@ -245,7 +245,7 @@ public partial class ShuttleNavControl
         DrawDashes(handle, start, end, seconds < 1.5f ? Color.OrangeRed : Color.Orange.WithAlpha(0.8f));
     }
 
-    public static bool TryApproach(GridDrawData hull, Box2 bounds, Vector2 point, Vector2 velocity, out float seconds)
+    private static bool TryApproach(GridDrawData hull, Box2 bounds, Vector2 point, Vector2 velocity, out float seconds)
     {
         seconds = 4f;
         if (Vector2.Dot(bounds.Center - point, velocity) <= 0f)
