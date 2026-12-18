@@ -1,0 +1,8 @@
+# Borg supremacy
+
+- type: latheRecipePack
+  id: CyborgMercWeaponry
+  recipes:
+  - BorgModuleWeaponSmg
+  - BorgModuleWeaponShotgun
+  - BorgModuleWeaponLaser

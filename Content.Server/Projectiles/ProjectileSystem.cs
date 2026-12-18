@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Server._Mono.Grid; // Mono
 using Content.Server.Destructible;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -8,12 +10,14 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics; // Mono;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Projectiles;
 
 public sealed partial class ProjectileSystem : SharedProjectileSystem
 {
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
+    [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
@@ -51,6 +55,8 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             damageRequired = FixedPoint2.Max(damageRequired, FixedPoint2.Zero);
         }
         // var deleted = Deleted(target); // Mono: Unused
+
+        var impactGrid = Transform(target) is { Anchored: true } xform ? xform.GridUid : null; // Mono
 
         // Call base implementation to handle damage application and other effects
         var modifiedDamage = base.ProjectileCollide(projectile, target, collisionCoordinates, predicted);
@@ -113,6 +119,10 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         }
 
         // Mono
+        if (impactGrid is { } grid && modifiedDamage.AnyPositive())
+            _impactEffects.Projectile(grid, uid, collisionCoordinates, component.Damage, component.RaycastResetVelocity ?? ourBody.LinearVelocity, !component.ProjectileSpent);
+
+        // Mono
         if (component.ProjectileSpent)
         {
             var spEv = new ProjectileSpentEvent();
@@ -170,14 +180,14 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
 
             bool ProcessHits(IEnumerable<RayCastResults> hits)
             {
-                // Process the closest hit
-                // IntersectRay results are not guaranteed to be sorted by distance, so we go through them all.
-                (EntityUid? Uid, float Distance) minHit = (null, float.MaxValue);
+                // First in the list is the first valid intersected entity with the correct fixtures closest to point A, sorted in IntersectRayWithPredicate
+                // Null if nothing is hit.
+                // This cursed hell is required to check PreventCollideEvent raycast collisions
+                (EntityUid? Uid, float Distance) realHit = (null, float.MaxValue);
                 foreach (var hit in hits)
                 {
-                    var hitEnt = hit.HitEntity;
 
-                    if (!_physQuery.TryComp(hitEnt, out var otherBody) || !_fixQuery.TryComp(hitEnt, out var otherFix))
+                    if (!_physQuery.TryComp(hit.HitEntity, out var otherBody) || !_fixQuery.TryComp(hit.HitEntity, out var otherFix))
                         continue;
 
                     Fixture? hitFix = null;
@@ -192,25 +202,25 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
                     if (hitFix == null)
                         continue;
                     // this is cursed but necessary
-                    var ourEv = new PreventCollideEvent(uid, hitEnt, physicsComp, otherBody, projFix, hitFix);
+                    var ourEv = new PreventCollideEvent(uid, hit.HitEntity, physicsComp, otherBody, projFix, hitFix);
                     RaiseLocalEvent(uid, ref ourEv);
                     if (ourEv.Cancelled)
                         continue;
 
-                    var otherEv = new PreventCollideEvent(hitEnt, uid, otherBody, physicsComp, hitFix, projFix);
-                    RaiseLocalEvent(hitEnt, ref otherEv);
+                    var otherEv = new PreventCollideEvent(hit.HitEntity, uid, otherBody, physicsComp, hitFix, projFix);
+                    RaiseLocalEvent(hit.HitEntity, ref otherEv);
                     if (otherEv.Cancelled)
                         continue;
 
-                    if (hit.Distance < minHit.Distance)
-                        minHit = (hitEnt, hit.Distance);
+                    realHit = (hit.HitEntity, hit.Distance);
+                    break;
                 }
-                if (minHit.Uid == null)
+                if (realHit.Uid == null)
                     return false;
 
                 // teleport us so we hit it
-                var hitXform = Transform(minHit.Uid.Value);
-                var hitMapCoord = lastMap.Offset(rayDirection * minHit.Distance);
+                var hitXform = Transform(realHit.Uid.Value);
+                var hitMapCoord = lastMap.Offset(rayDirection * realHit.Distance);
                 var hitPos = _transformSystem.ToCoordinates(hitMapCoord);
                 // if we somehow hit something not directly parented to space or a grid
                 if (hitXform.Coordinates.EntityId != hitXform.GridUid && hitXform.GridUid != null)

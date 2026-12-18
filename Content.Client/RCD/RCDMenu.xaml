@@ -6,13 +6,13 @@
                 VerticalExpand="True"
                 HorizontalExpand="True"
                 MinSize="450 450">
-    
+
     <!-- Note: The min size of the window just determine how close to the edge of the screen the center of the radial menu can be placed -->
     <!-- The radial menu will try to open so that its center is located where the player's cursor is currently -->
 
     <!-- Entry layer (shows main categories) -->
     <ui:RadialContainer Name="Main" VerticalExpand="True" HorizontalExpand="True" InitialRadius="100" ReserveSpaceForHiddenChildren="False">
-        
+
         <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-walls-and-flooring'}" TargetLayer="WallsAndFlooring" Visible="False">
             <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/walls_and_flooring.png"/>
         </ui:RadialMenuTextureButtonWithSector>
@@ -34,7 +34,7 @@
         <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-lighting'}" TargetLayer="Lighting" Visible="False">
             <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/lighting.png"/>
         </ui:RadialMenuTextureButtonWithSector>
-        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-piping'}" TargetLayer="Piping" Visible="False">     <!-- Goob Start --> 
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-piping'}" TargetLayer="Piping" Visible="False">     <!-- Goob Start -->
             <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RPD/fourway.png"/>
         </ui:RadialMenuTextureButtonWithSector>
         <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-atmosphericutility'}" TargetLayer="AtmosphericUtility" Visible="False">
@@ -48,9 +48,45 @@
         </ui:RadialMenuTextureButtonWithSector>    <!-- Goob End -->
 
     </ui:RadialContainer>
-    
+
     <!-- Walls and flooring -->
-    <ui:RadialContainer Name="WallsAndFlooring"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+    <ui:RadialContainer Name="WallsAndFlooring"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100">
+
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-catwalks'}" TargetLayer="Catwalks" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/catwalk.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-flooring'}" TargetLayer="Flooring" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/steel_tile.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+
+    </ui:RadialContainer>
+
+    <!-- Catwalks -->
+    <ui:RadialContainer Name="Catwalks"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+
+    <!-- Flooring -->
+    <ui:RadialContainer Name="Flooring"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100">
+
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-darktile'}" TargetLayer="DarkTile" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/dark_tile.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-steeltile'}" TargetLayer="SteelTile" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/steel_tile.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-whitetile'}" TargetLayer="WhiteTile" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/white_tile.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+
+    </ui:RadialContainer>
+
+    <!-- Dark Tiles -->
+    <ui:RadialContainer Name="DarkTile"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+
+    <!-- Steel Tiles -->
+    <ui:RadialContainer Name="SteelTile"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+
+    <!-- White Tiles -->
+    <ui:RadialContainer Name="WhiteTile"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
 
     <!-- Lattices Mono -->
     <ui:RadialContainer Name="LatticeTiles"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
@@ -62,11 +98,26 @@
     <ui:RadialContainer Name="WindowsAndGrilles"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
 
     <!-- Airlocks -->
-    <ui:RadialContainer Name="Airlocks"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+    <ui:RadialContainer Name="Airlocks"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100">
+
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-solidairlocks'}" TargetLayer="SolidAirlocks" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/airlock/airlock.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+        <ui:RadialMenuTextureButtonWithSector SetSize="64 64" ToolTip="{Loc 'rcd-component-glassairlocks'}" TargetLayer="GlassAirlocks" Visible="True">
+            <TextureRect VerticalAlignment="Center" HorizontalAlignment="Center" TextureScale="2 2" TexturePath="/Textures/Interface/Radial/RCD/airlock/glass_airlock.png"/>
+        </ui:RadialMenuTextureButtonWithSector>
+
+    </ui:RadialContainer>
+
+    <!-- Solid Airlocks -->
+    <ui:RadialContainer Name="SolidAirlocks"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
+
+    <!-- Glass Airlocks -->
+    <ui:RadialContainer Name="GlassAirlocks"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
 
     <!-- Computer and machine frames -->
     <ui:RadialContainer Name="Electrical"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
-       
+
     <!-- Lighting -->
     <ui:RadialContainer Name="Lighting"  VerticalExpand="True" HorizontalExpand="True" InitialRadius="100"/>
 

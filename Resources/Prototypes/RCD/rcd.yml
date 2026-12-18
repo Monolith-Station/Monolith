@@ -35,8 +35,8 @@
 - type: rcd
   id: FloorSteel
   name: rcd-component-floor-steel
-  category: WallsAndFlooring
-  sprite: /Textures/Interface/Radial/RCD/metal_tile.png
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_tile.png
   mode: ConstructTile
   prototype: FloorSteel
   cost: 1
@@ -48,7 +48,7 @@
 
 - type: rcd
   id: Catwalk
-  category: WallsAndFlooring
+  category: Catwalks
   sprite: /Textures/Interface/Radial/RCD/catwalk.png
   mode: ConstructObject
   prototype: Catwalk
@@ -906,26 +906,26 @@
 # Airlocks
 - type: rcd
   id: Airlock
-  category: Airlocks
-  sprite: /Textures/Interface/Radial/RCD/airlock.png
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/airlock.png
   mode: ConstructObject
   prototype: Airlock
   cost: 4
   delay: 4
   collisionMask: FullTileMask
-  rotation: Camera
+  rotation: User
   fx: EffectRCDConstruct4
 
 - type: rcd
   id: AirlockGlass
-  category: Airlocks
-  sprite: /Textures/Interface/Radial/RCD/glass_airlock.png
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_airlock.png
   mode: ConstructObject
   prototype: AirlockGlass
   cost: 4
   delay: 4
   collisionMask: FullTileMask
-  rotation: Camera
+  rotation: User
   fx: EffectRCDConstruct4
 
 - type: rcd
@@ -937,7 +937,7 @@
   cost: 4
   delay: 3
   collisionMask: FullTileMask
-  rotation: Camera
+  rotation: User
   fx: EffectRCDConstruct3
 
 # Lighting

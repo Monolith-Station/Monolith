@@ -262,6 +262,11 @@
   - !type:BuyerJobCondition
       whitelist:
       - Godfather
+      - Fugitive
+  - !type:BuyerWhitelistCondition
+      blacklist:
+        components:
+          - SurplusBundle
 
 - type: listing
   id: UplinkOrganNENvgEyes

@@ -18,7 +18,7 @@
 - type: entity
   parent: DoorRemoteDefault
   id: DoorRemoteCommand
-  name: command door remote
+  name: caelestinus door remote # Mono
   components:
   - type: Sprite
     layers:
@@ -28,8 +28,8 @@
     - state: door_remotescreencolour
       color: "#9f9f00"
   - type: Access
-    groups:
-    - Command
+    groups: # Mono: Command -> CST accesses
+    - Caelestinus
 
 - type: entity
   parent: DoorRemoteDefault

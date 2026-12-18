@@ -124,6 +124,7 @@
   id: WeaponTurretAk820
   name: AK820 100mm autocannon
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryCartridge
   - BallisticArtilleryTier4HP
   suffix: Large, T4
@@ -205,6 +206,7 @@
   id: WeaponTurretAk800
   name: AK800 100mm autocannon
   parent:
+  - GunHullAudioHeavy
   - WeaponTurretAk820
   suffix: Large, T4
   description: A single-barreled variant of the AK820 autocannon, with less GCS strain but lower firerate. Large hard hitting naval gun for steady damage. Fires APHEDS rounds, allowing for enhanced penetration, but not as much explosive power as full-sized APHE rounds. Feeds from an 96 round internal magazine.
@@ -306,6 +308,7 @@
   id: WeaponTurretHades
   name: HADES 203mm cannon
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier5HP
   suffix: Capital/Station, T4
@@ -392,7 +395,9 @@
 
 - type: entity
   id: WeaponTurretR300Base
-  parent: BallisticArtilleryTier5HP
+  parent:
+  - GunHullAudioSuperheavy
+  - BallisticArtilleryTier5HP
   name: R-300 320mm howitzer
   suffix: Capital/Station, T4
   description: A giant, stupid howitzer. A stupid low velocity, a stupid long reload, and a stupidly powerful explosion if you can get it to hit. No AP whatsover.
@@ -502,6 +507,7 @@
   id: WeaponTurretLongbow
   name: L/65 "Longbow" 85mm autocannon
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryMagazine
   - BallisticArtilleryTier5HP
   suffix: Capital/Station, T4
