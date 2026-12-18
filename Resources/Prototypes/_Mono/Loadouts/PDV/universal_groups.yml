@@ -22,6 +22,8 @@
   minLimit: 1
   loadouts:
   - PDVClothingNeckWearableCameraPDV
+  - PDVClothingNeckIFFMercenary
+  - PDVClothingNeckIFFJammer
 
 - type: loadoutGroup
   id: PDVCommanderNeck
