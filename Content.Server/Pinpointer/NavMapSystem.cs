@@ -137,6 +137,21 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
             return;
 
         chunk.LastUpdate = _gameTiming.CurTick;
+        RecordChange(entity, chunk.Origin);
+    }
+
+    private void RecordChange(Entity<NavMapComponent> entity, Vector2i origin)
+    {
+        const int maxChanges = 8192;
+        var changes = entity.Comp.ChunkChanges;
+        if (changes.Count >= maxChanges)
+        {
+            // Older baselines need a full snapshot, including any deletions we discard.
+            entity.Comp.FullStateTick = changes[maxChanges / 2 - 1].Tick;
+            changes.RemoveRange(0, maxChanges / 2);
+        }
+
+        changes.Add((_gameTiming.CurTick, origin));
         Dirty(entity);
     }
 
@@ -239,6 +254,8 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
     private void RefreshGrid(EntityUid uid, NavMapComponent component, MapGridComponent mapGrid)
     {
         // Clear stale data
+        component.ChunkChanges.Clear();
+        component.FullStateTick = _gameTiming.CurTick;
         component.Chunks.Clear();
         component.Beacons.Clear();
 
@@ -322,7 +339,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         }
 
         entity.Comp.Chunks.Remove(chunk.Origin);
-        Dirty(entity);
+        RecordChange(entity, chunk.Origin);
         return true;
     }
 

@@ -1,4 +1,6 @@
 using System.Linq;
+using System.Security.Cryptography;
+using Content.Shared.Examine;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Research.Components;
 
@@ -9,6 +11,7 @@ public sealed partial class ResearchSystem
     private void InitializeServer()
     {
         SubscribeLocalEvent<ResearchServerComponent, ComponentStartup>(OnServerStartup);
+        SubscribeLocalEvent<ResearchServerComponent, ExaminedEvent>(OnServerExamined);
         SubscribeLocalEvent<ResearchServerComponent, ComponentShutdown>(OnServerShutdown);
         SubscribeLocalEvent<ResearchServerComponent, TechnologyDatabaseModifiedEvent>(OnServerDatabaseModified);
     }
@@ -18,7 +21,14 @@ public sealed partial class ResearchSystem
         var unusedId = EntityQuery<ResearchServerComponent>(true)
             .Max(s => s.Id) + 1;
         component.Id = unusedId;
+        component.PairingCode = $"{unusedId}-{RandomNumberGenerator.GetInt32(100000, 1000000)}";
         Dirty(uid, component);
+    }
+
+    private void OnServerExamined(EntityUid uid, ResearchServerComponent component, ExaminedEvent args)
+    {
+        if (args.IsInDetailsRange && IsPlanetary(uid))
+            args.PushMarkup(Loc.GetString("research-pairing-examine", ("code", component.PairingCode)));
     }
 
     private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ComponentShutdown args)

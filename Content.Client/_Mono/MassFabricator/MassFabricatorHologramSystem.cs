@@ -36,6 +36,7 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
         base.Initialize();
         _sprites = EntityManager.System<SpriteSystem>();
         _fabricator = EntityManager.System<MassFabricatorClientSystem>();
+        SubscribeLocalEvent<MassFabricatorHologramComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<MassFabricatorHologramComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<MassFabricatorHologramComponent, BeforePostShaderRenderEvent>(OnShaderRender);
     }
@@ -68,8 +69,14 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
         }
     }
 
-    private void OnState(Entity<MassFabricatorHologramComponent> ent, ref AfterAutoHandleStateEvent args) =>
+    private void OnStartup(Entity<MassFabricatorHologramComponent> ent, ref ComponentStartup args) =>
         ShowPlan(ent.Owner);
+
+    private void OnState(Entity<MassFabricatorHologramComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (ent.Comp.Running)
+            ShowPlan(ent.Owner);
+    }
 
     public void ShowPlan(EntityUid uid)
     {

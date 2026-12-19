@@ -88,23 +88,28 @@ public sealed class TesthostEui : BaseEui
         _tabs.SetTabTitle(0, Loc.GetString("testhost-equipment"));
         _tabs.SetTabTitle(1, Loc.GetString("testhost-utilities"));
 
-        var chips = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            Margin = new Thickness(32, 0, 0, 0),
-            SeparationOverride = 4,
-            Visible = false,
-        };
-        equipment.AddChild(Item(TesthostAction.Fabricator, chips));
-        equipment.AddChild(chips);
-        chips.AddChild(Item(TesthostAction.StairsChip));
-        chips.AddChild(Item(TesthostAction.WindowsChip));
-        chips.AddChild(Item(TesthostAction.TallWallsChip));
-        equipment.AddChild(Item(TesthostAction.HellpodHatch));
-        equipment.AddChild(Item(TesthostAction.HellpodConsole));
-        equipment.AddChild(Item(TesthostAction.Jetpack));
+        Category("testhost-mass-fab", TesthostAction.Fabricator, TesthostAction.StairsChip,
+            TesthostAction.WindowsChip, TesthostAction.TallWallsChip, TesthostAction.WiringChip);
+        Category("testhost-hellpod", TesthostAction.HellpodHatch, TesthostAction.HellpodConsole);
+        Category("testhost-infra", TesthostAction.Rtg, TesthostAction.OreDrill, TesthostAction.OreProcessor,
+            TesthostAction.Autolathe, TesthostAction.Protolathe, TesthostAction.CircuitImprinter,
+            TesthostAction.EngineeringTechFab, TesthostAction.Reclaimer, TesthostAction.Silo);
+        Category("testhost-other", TesthostAction.Jetpack, TesthostAction.VoidJetpack, TesthostAction.Pickaxe,
+            TesthostAction.MiningDrill, TesthostAction.OreScanner, TesthostAction.OreBag,
+            TesthostAction.Multitool, TesthostAction.Toolbox);
 
         _utilities.AddChild(Claim(TesthostAction.Deposit));
+
+        void Category(string title, params TesthostAction[] actions)
+        {
+            var list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+            foreach (var action in actions)
+                list.AddChild(Item(action));
+
+            var body = new CollapsibleBody();
+            body.AddChild(list);
+            equipment.AddChild(new Collapsible(Loc.GetString(title), body));
+        }
 
         ClaimButton Claim(TesthostAction action)
         {
@@ -120,7 +125,7 @@ public sealed class TesthostEui : BaseEui
             return button;
         }
 
-        Control Item(TesthostAction action, Control? children = null)
+        Control Item(TesthostAction action)
         {
             var item = prototypes.Index(TesthostEquipment.Items[action]);
             var panel = new PanelContainer { StyleClasses = { "PanelBackgroundBaseDark" } };
@@ -133,23 +138,7 @@ public sealed class TesthostEui : BaseEui
                 MinSize = new Vector2(52, 48),
                 MouseFilter = Control.MouseFilterMode.Ignore,
             };
-            if (children == null)
-                row.AddChild(icon);
-            else
-            {
-                var toggle = new ContainerButton { ToolTip = Loc.GetString("testhost-chips") };
-                var stack = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, MouseFilter = Control.MouseFilterMode.Ignore };
-                var arrow = new Label { Text = "▼", HorizontalAlignment = Control.HAlignment.Center, MouseFilter = Control.MouseFilterMode.Ignore };
-                stack.AddChild(icon);
-                stack.AddChild(arrow);
-                toggle.AddChild(stack);
-                toggle.OnPressed += _ =>
-                {
-                    children.Visible = !children.Visible;
-                    arrow.Text = children.Visible ? "▲" : "▼";
-                };
-                row.AddChild(toggle);
-            }
+            row.AddChild(icon);
 
             var details = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
             details.AddChild(new Label { Text = item.Name });

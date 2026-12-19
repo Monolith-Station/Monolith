@@ -80,6 +80,10 @@ public sealed class PersistencePanelEui(IAdminManager admins, PlanetPersistenceS
                         ? profiles.RemovePanelItem(user, remove.Slot, target.Preview.Name, remove.Index, target.Items[remove.Index])
                         : Task.FromResult(new PersistenceEntriesUpdated(null, Loc.GetString("persistence-panel-item-changed"))));
                 break;
+            case QueuePlanetSave save:
+                _status = planets.QueueSave(save.PlanetId) ? null : Loc.GetString("persistence-panel-queue-failed");
+                StateDirty();
+                break;
             case SetPlanetSavesEnabled toggle:
                 _status = null;
                 planets.SetSavesEnabled(toggle.PlanetId, toggle.Enabled, Player);

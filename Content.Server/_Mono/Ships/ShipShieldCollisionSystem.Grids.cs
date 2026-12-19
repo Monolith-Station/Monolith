@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Ships;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -11,6 +12,7 @@ namespace Content.Server._Mono.Ships;
 public sealed partial class ShipShieldCollisionSystem
 {
     private readonly Dictionary<EntityUid, GridStart> _gridStarts = new();
+    private readonly List<TileRef> _rimOverlaps = new();
     private const float RimTolerance = 0.000001f;
 
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
@@ -18,6 +20,18 @@ public sealed partial class ShipShieldCollisionSystem
         _gridStarts.Clear();
         if (_shells.Count == 0)
             return;
+
+        // An offset weld must not turn straight thrust or drag into torque.
+        foreach (var shell in _shells.Values)
+        {
+            if (!shell.Welded || !TryComp(shell.Grid, out PhysicsComponent? hull) ||
+                !TryComp(shell.Host, out PhysicsComponent? proxy))
+                continue;
+
+            _physics.SetLocalCenter(shell.Host, proxy, hull.LocalCenter - shell.Pose.Position);
+            _physics.SetLinearDamping(shell.Host, proxy, hull.LinearDamping);
+            _physics.SetAngularDamping(shell.Host, proxy, hull.AngularDamping);
+        }
 
         var grids = EntityQueryEnumerator<MapGridComponent, PhysicsComponent, TransformComponent>();
         while (grids.MoveNext(out var grid, out _, out var body, out var transform))
@@ -47,6 +61,7 @@ public sealed partial class ShipShieldCollisionSystem
 
     private void BlockGrids(Entity<ShipShieldProjectorComponent> shield, Shell shell)
     {
+        Span<Vector2> corners = stackalloc Vector2[PhysicsConstants.MaxPolygonVertices];
         var owner = shell.Grid ?? shield.Owner;
         TryComp(owner, out PhysicsComponent? ownerBody);
         var movesShell = _gridStarts.TryGetValue(owner, out var ownerStart) && Transform(owner).ParentUid == ownerStart.Parent;
@@ -60,7 +75,7 @@ public sealed partial class ShipShieldCollisionSystem
             var xform = Transform(grid);
             var altitude = _levels.GetAbsoluteAltitude(grid);
             var inverseMass = body.InvMass + (ownerBody?.InvMass ?? 0f);
-            if (xform.ParentUid != start.Parent ||
+            if (inverseMass <= 0f || xform.ParentUid != start.Parent ||
                 !_containment.TryGetSlice(shield, xform.MapUid, altitude, out var slice))
                 continue;
 
@@ -79,36 +94,50 @@ public sealed partial class ShipShieldCollisionSystem
             var radius = MathF.Max(slice.X, slice.Y) + host.TurnSize * offset.Length() +
                 travel + hull.TurnSize * farCorner.Length();
             var sweptArea = Box2.CenteredAround(center, new Vector2(radius * 2f));
-            if (!_transform.GetWorldMatrix(xform).TransformBox(bounds).Intersects(sweptArea))
+            var localArea = _transform.GetInvWorldMatrix(xform).TransformBox(sweptArea).Intersect(bounds);
+            if (localArea.IsEmpty())
+                continue;
+
+            // Reject hulls that cannot reach the rim, including ships parked under a large dome.
+            var atStart = ToShell(0f);
+            corners[0] = bounds.BottomLeft;
+            corners[1] = bounds.BottomRight;
+            corners[2] = bounds.TopRight;
+            corners[3] = bounds.TopLeft;
+            SharedShipShieldShellSystem.GetFootprintExtrema(corners[..4], atStart, out var hullNear, out var hullFar);
+            var margin = SpeedBound(farCorner.Length()) + RimTolerance;
+            if (hullFar.Length() < 1f - margin || hullNear.Length() > 1f + margin)
                 continue;
 
             var first = 1f;
             var impact = Vector2.Zero;
             var inside = false;
-            var atStart = ToShell(0f);
             var translating = hull.TurnSize == 0f && host.TurnSize == 0f;
-            var relativeStep = translating ? Vector2.TransformNormal(hull.Travel - host.Travel, atStart) : Vector2.Zero;
+            // Travel is already in map axes; only tile vertices need the hull rotation.
+            var relativeStep = translating ? (-rotation).RotateVec(hull.Travel - host.Travel) / slice : Vector2.Zero;
             var startCenter = Vector2.Transform(body.LocalCenter, atStart);
-            var tiles = _maps.GetTilesIntersecting(grid, gridComp, sweptArea);
-            var vertices = new Vector2[4];
-            foreach (var tile in tiles)
+            _rimOverlaps.Clear();
+            foreach (var tile in _maps.GetLocalTilesIntersecting(grid, gridComp, localArea))
             {
-                SharedShipShieldShellSystem.WriteGridTileVertices(tile.GridIndices, gridComp.TileSize, vertices);
-                var reach = 0f;
-                foreach (var vertex in vertices)
-                    reach = MathF.Max(reach, Vector2.Distance(vertex, body.LocalCenter));
-
-                // Conservative advancement bounds the entire rotating edge, not just its endpoints.
-                var hostReach = slice.X == slice.Y
-                    ? offset.Length()
-                    : Vector2.Distance(hull.Start.Center, host.Start.Center) + travel + reach;
-                var speed = (travel + hull.TurnSize * reach + host.TurnSize * hostReach) / MathF.Min(slice.X, slice.Y);
-                if (speed < 0.00001f)
-                    continue;
-
+                var count = _containment.WriteTileFootprint(tile, gridComp.TileSize, corners);
+                var vertices = corners[..count];
                 SharedShipShieldShellSystem.GetFootprintExtrema(vertices, atStart, out var closest, out var farthest);
                 var near = closest.Length();
                 var far = farthest.Length();
+                if (near < 1f - RimTolerance && far > 1f + RimTolerance)
+                    _rimOverlaps.Add(tile);
+
+                var reach = 0f;
+                if (!translating)
+                {
+                    foreach (var vertex in vertices)
+                        reach = MathF.Max(reach, Vector2.Distance(vertex, body.LocalCenter));
+                }
+
+                var speed = SpeedBound(reach);
+                if (speed < 0.00001f)
+                    continue;
+
                 var fromInside = far <= 1f || near < 1f && startCenter.LengthSquared() < 1f;
                 if (translating && !fromInside && near >= 1f - RimTolerance && Vector2.Dot(closest, relativeStep) >= 0f)
                     continue;
@@ -158,15 +187,10 @@ public sealed partial class ShipShieldCollisionSystem
             // A sweep can't undo an overlap it started with. Separate it like a wall contact.
             var recovery = 0f;
             var atContact = ToShell(first);
-            foreach (var tile in tiles)
+            foreach (var tile in _rimOverlaps)
             {
-                SharedShipShieldShellSystem.WriteGridTileVertices(tile.GridIndices, gridComp.TileSize, vertices);
-                SharedShipShieldShellSystem.GetFootprintExtrema(vertices, atStart, out var startNear, out var startFar);
-                var near = startNear.Length();
-                var far = startFar.Length();
-                if (near >= 1f - RimTolerance || far <= 1f + RimTolerance)
-                    continue;
-
+                var count = _containment.WriteTileFootprint(tile, gridComp.TileSize, corners);
+                var vertices = corners[..count];
                 var wasInside = startCenter.LengthSquared() < 1f;
                 SharedShipShieldShellSystem.GetFootprintExtrema(vertices, atContact, out var closest, out var farthest);
                 var pointOnHull = wasInside ? farthest : closest;
@@ -180,7 +204,7 @@ public sealed partial class ShipShieldCollisionSystem
                 impact = pointOnHull;
             }
 
-            if (impact.LengthSquared() < 0.00001f || inverseMass <= 0f)
+            if (impact.LengthSquared() < 0.00001f)
                 continue;
 
             var gridPose = hull.At(first);
@@ -232,6 +256,14 @@ public sealed partial class ShipShieldCollisionSystem
                 var height = shell.UsesAltitude ? _containment.GetSurfaceHeight(shield, altitude) : 0f;
                 var contact = new ShipShieldSurfaceContactEvent(new Vector3(rim * slice / shell.Radii, height), xform.MapID, pushing, grid);
                 OnSurfaceContact(shield, ref contact);
+            }
+
+            float SpeedBound(float reach)
+            {
+                var hostReach = slice.X == slice.Y
+                    ? offset.Length()
+                    : Vector2.Distance(hull.Start.Center, host.Start.Center) + travel + reach;
+                return (travel + hull.TurnSize * reach + host.TurnSize * hostReach) / MathF.Min(slice.X, slice.Y);
             }
 
             Matrix3x2 ToShell(float fraction)

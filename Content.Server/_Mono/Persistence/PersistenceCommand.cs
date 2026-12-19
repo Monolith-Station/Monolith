@@ -63,7 +63,7 @@ public sealed class PersistenceCommand : ToolshedCommand
 
     [CommandImplementation("planet")]
     public string Planet([CommandArgument(typeof(LoadedPlanetNameParser))] string planetName,
-        PlanetPersistenceAction action, int? minutesOrRoundId = null,
+        PlanetPersistenceAction action, int? roundId = null,
         [CommandArgument] bool confirm = false)
     {
         var planets = GetSys<PlanetPersistenceSystem>();
@@ -76,12 +76,10 @@ public sealed class PersistenceCommand : ToolshedCommand
         var planet = matches[0];
         return action switch
         {
-            PlanetPersistenceAction.Save when minutesOrRoundId is null or > 0 && !confirm =>
-                Loc.GetString(planets.ForceSave(planet.ID, minutesOrRoundId) ? "planet-save-command-ok" : "planet-save-command-failed",
-                    ("planet", planet.Name)),
-            PlanetPersistenceAction.Delete when minutesOrRoundId is >= 0 =>
-                planets.DeleteRound(planet.ID, minutesOrRoundId.Value, confirm),
-            _ => "persistence:planet <planetName> save [nextSaveMinutes] | persistence:planet <planetName> delete <roundId> [true]",
+            PlanetPersistenceAction.Save => Loc.GetString("planet-save-use-panel"),
+            PlanetPersistenceAction.Delete when roundId is >= 0 =>
+                planets.DeleteRound(planet.ID, roundId.Value, confirm),
+            _ => "persistence:planet <planetName> delete <roundId> [true]",
         };
     }
 

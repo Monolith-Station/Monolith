@@ -22,6 +22,9 @@ public sealed partial class NavMapComponent : Component
     [ViewVariables]
     public Dictionary<Vector2i, NavMapChunk> Chunks = new();
 
+    public readonly List<(GameTick Tick, Vector2i Origin)> ChunkChanges = new();
+    public GameTick FullStateTick;
+
     /// <summary>
     /// List of station beacons.
     /// </summary>

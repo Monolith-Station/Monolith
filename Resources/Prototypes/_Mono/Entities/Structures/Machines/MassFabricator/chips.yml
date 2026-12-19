@@ -33,3 +33,11 @@
   components:
   - type: MassFabricatorBlueprintChip
     blueprints: [HZBlueprintTallWalls]
+
+- type: entity
+  id: HZBlueprintChipWiring
+  parent: HZBlueprintChipBase
+  name: H-Z wiring blueprint chip
+  components:
+  - type: MassFabricatorBlueprintChip
+    blueprints: [HZBlueprintWiring, HZBlueprintRisers]

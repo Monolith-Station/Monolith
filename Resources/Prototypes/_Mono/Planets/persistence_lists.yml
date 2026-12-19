@@ -9,6 +9,12 @@
 
     # Hull and access
     - BaseWall
+    - WallArmorAddonSolid
+    - PlasticFlapsBase
+    - BaseSign
+    - BaseMaterialDoor
+    - N14BaseDoor
+    - BaseBarricade
     - BaseWindoor
     - BaseFirelock
     - BlastDoor
@@ -24,6 +30,7 @@
     - WhiteCatwalkMono
     - Stairs
     - StairStage
+    - CEZLevelLadderBase
 
     # Flight and gravity
     - ComputerShuttle
@@ -110,6 +117,9 @@
     - ShieldGeneratorMedium
     - ShieldGenerator
     - ShieldGeneratorTSFCapital
+    - MonoShipShieldGeneratorBase
+    - MonoShipShieldGeneratorBase1x1
+    - MonoShipShieldGeneratorHomesteader
 
     # Safety, signals, and communications
     - FireAlarm
@@ -139,19 +149,20 @@
     - StorageBin
     - DisposalPipeBase
     - DisposalUnitBase
-    - BaseLathe
-    - MachineMaterialSilo
-    - MachineFlatpacker
-    - MaterialReclaimer
 
     # Cargo and storage
     - OreBox
     - Rack
+    - Bookshelf
+    - StructureGunRackMercenary
+    - ShelfWallFreezerDark
     - SmartFridge
     - VendingMachine
     - ClosetSteelBase
     - BaseWallCloset
-    - LockerSteel
+    - LockerBase
+    - SuitStorageBase
+    - NFBaseMagnetBox
     - BaseBigBox
     - BodyBag
     - BooksBag
@@ -184,11 +195,38 @@
     - SeatBase
     - Table
     - TableReinforced
+    - TableWood
+    - TableWoodReinforced
+    - TableFolding
+    - CarpetBase
+    - BaseCurtains
+    - Bonfire
+    - N14TorchWall
     - ShelfBar
     - ShelfChemistry
     - ShelfKitchen
 
     reset:
+    - BaseLathe
+    - Forge
+    - MachineMaterialSilo
+    - MachineFlatpacker
+    - MaterialReclaimer
+    - Shredder
+    - PlayerStationAiVessel
+    - MachineFrame
+    - MachineOreMagnet
+    - KitchenDeepFryer
+    - KitchenSpike
+    - PowerTransmissionLaser
+    - PowerTransmissionConsole
+    - ComputerAnalysisConsole
+    - ComputerResearchAndDevelopment
+    - ResearchAndDevelopmentServer
+    - ComputerTechnologyDiskTerminal
+    - MachineArtifactAnalyzer
+    - ComputerTelevision
+    - BaseSensor
     - Airlock
     - CEPlanetShieldGenerator
     - MAWCShieldGenerator
@@ -199,6 +237,10 @@
     - HydroponicsTrayEmpty
     replace:
       # Factory-filled variants need empty counterparts.
+      BiogeneratorFill: Biogenerator
+      MachineMaterialSiloFilled: MachineMaterialSilo
+      PaperBin: PaperBin
+      hydroponicsSoil: HydroponicsSoilEmpty
       hydroponicsTray: HydroponicsTrayEmpty
       ChemDispenser: ChemDispenserEmpty
       AirCanister: StorageCanister
@@ -220,6 +262,9 @@
       PortableGeneratorDKShuttle: PortableGeneratorDK
       PortableGeneratorDKJrShuttle: PortableGeneratorDKJr
   components:
+  - delete: [StationMember]
+  - mapInit: [Lathe, Machine, Gun]
+
   # General storage
   - reset:
     - ContainerContainer
@@ -254,7 +299,7 @@
   - whitelist: [VendingMachine]
     reset:
     - VendingMachine
-  - whitelist: [ClosetBase, BaseWallCloset, BaseItemCabinet, TelecomServer, SmartFridge]
+  - whitelist: [ClosetBase, BaseWallCloset, SuitStorageBase, NFBaseMagnetBox, BaseItemCabinet, TelecomServer, SmartFridge]
     delete:
     - ContainerFill
     - StorageFill
@@ -262,3 +307,6 @@
 
 - type: planetPersistenceList
   id: DefaultFull
+  components:
+  - delete: [StationMember]
+  - mapInit: [Gun]

@@ -85,7 +85,7 @@ public sealed partial class CEZLevelsSystem
             var levelQuery = EntityQueryEnumerator<CEZGridFallerComponent, MapGridComponent>();
             while (levelQuery.MoveNext(out var uid, out var faller, out var grid))
             {
-                if (_timing.CurTime < faller.GravityTime)
+                if (grid.ChunkCount == 0 || _timing.CurTime < faller.GravityTime)
                     continue;
 
                 var xform = Transform(uid);

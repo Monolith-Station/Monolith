@@ -166,7 +166,7 @@ public sealed partial class AlignMassFabricator : PlacementMode
             return false;
 
         if (!isTile)
-            return system.CanPlacePlanOnTile(coordinates);
+            return pManager.CurrentPermission?.EntityType is { } target && system.CanPlacePlanOnTile(coordinates, target);
 
         return _dragPreview?.Contains(coordinates) ?? system.CanPreviewTile(user, coordinates);
     }

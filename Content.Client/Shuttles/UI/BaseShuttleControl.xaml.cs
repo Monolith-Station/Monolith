@@ -93,8 +93,12 @@ public partial class BaseShuttleControl : MapGridControl
             var center = matrix.Translation;
             var extent = MathF.Max(radii.X, radii.Y) * MinimapScale;
             if (center.X + extent < 0 || center.Y + extent < 0 ||
-                center.X - extent > PixelWidth || center.Y - extent > PixelHeight ||
-                (console is { } viewer && detection.IsGridDetected(grid, viewer) != DetectionLevel.Detected))
+                center.X - extent > PixelWidth || center.Y - extent > PixelHeight)
+                continue;
+
+            if (console is { } viewer && (grid == xform.MapUid
+                    ? !detection.SharesRadarSpace(EntManager.GetComponent<TransformComponent>(viewer).MapUid, map)
+                    : detection.IsGridDetected(grid, viewer) != DetectionLevel.Detected))
                 continue;
 
             const int segments = 48;

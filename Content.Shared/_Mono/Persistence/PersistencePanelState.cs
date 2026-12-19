@@ -13,7 +13,22 @@ public sealed class PersistencePanelState(PlanetPersistenceSummary[] planets, st
 
 [Serializable, NetSerializable]
 public sealed record PlanetPersistenceSummary(string Id, string Name, PlanetPersistenceMode Mode, bool Loaded,
-    PlanetPersistenceFlag[] Flags, bool SavesEnabled, TimeSpan? NextSaveAt, PlanetSaveSummary[] Saves);
+    PlanetPersistenceFlag[] Flags, bool SavesEnabled, PlanetSaveStatus SaveStatus, PlanetSaveSummary[] Saves);
+
+[Serializable, NetSerializable]
+public enum PlanetSaveStatus : byte
+{
+    Unavailable,
+    Ready,
+    Queued,
+    Saving,
+}
+
+[Serializable, NetSerializable]
+public sealed class QueuePlanetSave(string planetId) : EuiMessageBase
+{
+    public readonly string PlanetId = planetId;
+}
 
 [Serializable, NetSerializable]
 public sealed record PlanetSaveSummary(string Id, int Round, int Seed, bool Final, string SavedAt, string Mode);

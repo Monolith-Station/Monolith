@@ -1,4 +1,6 @@
 // Night vision fullscreen shader.
+light_mode unshaded;
+blend_mode none;
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform highp float VIEW_RADIUS;
@@ -13,7 +15,8 @@ void fragment()
 {
     // Bilinear blur in x and y
     // This should probably be implemented in the z-library with a bit more configurability.
-    highp vec4 blurred = zTextureSpec(SCREEN_TEXTURE, UV) * BLUR_WEIGHT[0];
+    highp vec4 source = zTextureSpec(SCREEN_TEXTURE, UV);
+    highp vec4 blurred = source * BLUR_WEIGHT[0];
     for (int i=1; i<3; i++) {
         blurred += zTextureSpec(SCREEN_TEXTURE, (UV + vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
         blurred += zTextureSpec(SCREEN_TEXTURE, (UV - vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
@@ -26,9 +29,6 @@ void fragment()
 
     // Shade it to the phosphor color
     highp vec3 colorized = gray * BASE_COLOR * AMPLIFICATION;
-
-    // Re-expand and add the original alpha back
-    highp vec4 walpha = vec4(vec3(colorized), blurred.a);
 
     // Screen aspect ratio, needed by the circle generation
     highp vec2 aspect = vec2(1.0/SCREEN_PIXEL_SIZE.x, 1.0/SCREEN_PIXEL_SIZE.y);
@@ -52,6 +52,6 @@ void fragment()
         }
     }
 
-    // Mix the mask over top of the rendered view
-    COLOR = mix(walpha, vec4(vec3(0.0), 1.0), circle);
+    // The goggles darken this deck without covering the decks underneath.
+    COLOR = vec4(min(colorized * (1.0 - circle), vec3(source.a)), source.a);
 }

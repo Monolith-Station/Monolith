@@ -3,6 +3,7 @@ using Content.Server.Emp;
 using Content.Server.Physics.Controllers;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Mono.Ships;
+using Content.Shared.Friction;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Robust.Server.GameStates;
@@ -53,7 +54,7 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
         SubscribeLocalEvent<ShipShieldProjectorComponent, ShipShieldHitscanImpactEvent>(OnHitscanImpact);
         SubscribeLocalEvent<PhysicsComponent, StartCollideEvent>(OnContact);
         SubscribeLocalEvent<PhysicsComponent, EndCollideEvent>(OnEndContact);
-        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve, after: new[] { typeof(MoverController) });
+        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve, after: new[] { typeof(MoverController), typeof(TileFrictionController) });
         SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(OnAfterSolve);
     }
 
@@ -194,6 +195,7 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
         if (welded && grid is { } movingGrid)
         {
             _physics.SetBodyType(host, BodyType.Dynamic, manager: fixtures, body: body);
+            _physics.SetBodyStatus(host, body, BodyStatus.InAir);
             var gridBody = Comp<PhysicsComponent>(movingGrid);
             _physics.SetLinearVelocity(host, _physics.GetMapLinearVelocity(movingGrid, gridBody), body: body);
             _physics.SetAngularVelocity(host, gridBody.AngularVelocity, body: body);
@@ -275,9 +277,9 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
         if (local.LengthSquared() < 1f)
             normal = -normal;
 
-        var surface = center + rotation.RotateVec(radial * shell.Radii);
-        var velocity = _physics.GetMapLinearVelocity(source) - _physics.GetMapLinearVelocity(shell.Host) -
-            Vector2Helpers.Cross(_physics.GetMapAngularVelocity(shell.Host), surface - _transform.GetWorldPosition(shell.Host));
+        var (linear, angular) = _physics.GetMapVelocities(emitter);
+        var velocity = _physics.GetMapLinearVelocity(source) - linear -
+            Vector2Helpers.Cross(angular, rotation.RotateVec(radial * shell.Radii));
         return -Vector2.Dot(velocity, normal);
     }
 

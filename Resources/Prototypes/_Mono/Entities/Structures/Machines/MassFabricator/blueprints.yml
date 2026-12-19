@@ -134,3 +134,37 @@
     target: WindowReinforcedDirectional
     materials:
       ReinforcedGlass: 100
+
+- type: massFabricatorBlueprint
+  id: HZBlueprintWiring
+  name: power cables
+  category: Wiring
+  kind: Entity
+  load: 1
+  materials:
+    Steel: 30
+  variants:
+  - name: LV cable
+    target: CableApcExtension
+  - name: MV cable
+    target: CableMV
+  - name: HV cable
+    target: CableHV
+
+- type: massFabricatorBlueprint
+  id: HZBlueprintRisers
+  name: vertical cables
+  category: Wiring
+  subcategory: Vertical cables
+  groupIcon:
+    sprite: Markers/teg_arrow.rsi
+    state: arrow
+  kind: Entity
+  load: 1
+  materials:
+    Steel: 30
+  variants:
+  - name: HV riser (up)
+    target: CableHVRiserUp
+  - name: HV riser (down)
+    target: CableHVRiserDown

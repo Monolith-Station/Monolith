@@ -187,7 +187,7 @@ public abstract partial class MassFabricatorSystem
     private bool CanPrintCell(Entity<MassFabricatorHologramComponent> plan, bool fromWave = false)
     {
         if (plan.Comp.Kind != MassFabricatorBlueprintKind.Tile)
-            return CanPlacePlanOnTile(Transform(plan).Coordinates);
+            return CanPlacePlanOnTile(Transform(plan).Coordinates, plan.Comp.Target, checkPlans: false);
 
         if (plan.Comp.BuildGrid is not { } frame || !TryComp<MapGridComponent>(frame, out var grid) ||
             Transform(plan).ParentUid != frame || plan.Comp.PrintBlocked ||

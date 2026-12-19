@@ -3,6 +3,8 @@
   id: CableHVRiserUp
   suffix: Riser, Up
   components:
+  - type: CableVisualizer
+    riserUp: true
   - type: NodeContainer
     nodes:
       power:
@@ -18,6 +20,8 @@
   id: CableHVRiserDown
   suffix: Riser, Down
   components:
+  - type: CableVisualizer
+    riserUp: false
   - type: NodeContainer
     nodes:
       power:

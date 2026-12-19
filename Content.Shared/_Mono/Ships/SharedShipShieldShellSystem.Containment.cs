@@ -3,6 +3,7 @@ using Content.Shared._CE.Planets.Hellpods;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared.Damage;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -30,6 +31,7 @@ public sealed partial class SharedShipShieldShellSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private INetManager _net = default!;
 
     private readonly List<(EntityUid Shield, EntityUid Body, EntityUid? Map, bool Inside, float Padding, float Limit)> _shellSolveChecks = new();
@@ -347,7 +349,7 @@ public sealed partial class SharedShipShieldShellSystem
             return false;
 
         var gridWorld = gridFootprint ? _transform.GetWorldMatrix(mover) : Matrix3x2.Identity;
-        var vertices = gridFootprint ? new Vector2[4] : null;
+        var vertices = gridFootprint ? new Vector2[PhysicsConstants.MaxPolygonVertices] : null;
         var nearestHit = to;
         var surfaceHit = Vector3.Zero;
         var query = EntityQueryEnumerator<ShipShieldProjectorComponent, TransformComponent>();
@@ -370,8 +372,8 @@ public sealed partial class SharedShipShieldShellSystem
                     new Vector2(2f * MathF.Max(radii.X, radii.Y)));
                 foreach (var tile in _map.GetTilesIntersecting(mover, grid, bounds))
                 {
-                    WriteGridTileVertices(tile.GridIndices, grid.TileSize, vertices!);
-                    GetFootprintExtrema(vertices, toShell, out var closest, out var farthest);
+                    var count = WriteTileFootprint(tile, grid.TileSize, vertices!);
+                    GetFootprintExtrema(vertices.AsSpan(0, count), toShell, out var closest, out var farthest);
                     CheckFootprint(center, radii.Z, closest, farthest);
                 }
             }
@@ -446,6 +448,22 @@ public sealed partial class SharedShipShieldShellSystem
                 surfaceHit = new Vector3(direction > 0f ? lowerPoint : upperPoint, (boundary - center) / radius);
             }
         }
+    }
+
+    public int WriteTileFootprint(TileRef tile, float size, Span<Vector2> buffer)
+    {
+        var shape = ((ContentTileDefinition) _tiles[tile.Tile.TypeId]).Vertices;
+        if (shape.Count < 3 || shape.Count > buffer.Length)
+        {
+            WriteGridTileVertices(tile.GridIndices, size, buffer);
+            return 4;
+        }
+
+        var origin = (Vector2) tile.GridIndices * size;
+        for (var i = 0; i < shape.Count; i++)
+            buffer[i] = origin + shape[i] * size;
+
+        return shape.Count;
     }
 
     public static void WriteGridTileVertices(Vector2i indices, float size, Span<Vector2> vertices)

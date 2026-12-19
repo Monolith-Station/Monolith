@@ -3,6 +3,7 @@ using Content.Server._CE.ZCollapse;
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.Mining;
 using Content.Server.Parallax;
+using Content.Server.Warps;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Content.Shared._Mono.Planets;
@@ -74,8 +75,15 @@ public sealed partial class PlanetMapSystem : EntitySystem
 
             _levels.InitializeZNetwork(network);
             _collapse.InitializePlanetLayers(state);
+            foreach (var map in state.Layers.Values)
+            {
+                if (HasComp<CEZGroundLayerComponent>(map))
+                    EnsureComp<WarpPointComponent>(map).Location = $"{definition.Name} (ground)";
+            }
+
             if (saved is { } loaded)
             {
+                _persistence.ReplayMapInit(planet!, loaded.Entities);
                 foreach (var entity in loaded.Resets)
                 {
                     if (TryComp<MetaDataComponent>(entity, out var meta) && meta.EntityLifeStage == EntityLifeStage.Initialized)

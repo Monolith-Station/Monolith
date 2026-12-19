@@ -28,6 +28,9 @@ public sealed partial class ResearchServerComponent : Component
     [ViewVariables(VVAccess.ReadOnly)]
     public int Id;
 
+    // Server-only, regenerated on startup. Never part of component state.
+    public string PairingCode = string.Empty;
+
     /// <summary>
     /// Entities connected to the server
     /// </summary>

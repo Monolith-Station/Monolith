@@ -19,7 +19,8 @@ public sealed class MassFabricatorPlacementHijack(
     IResourceCache resources,
     SpriteSystem sprites) : PlacementHijack
 {
-    public override bool CanRotate => blueprint.Kind == MassFabricatorBlueprintKind.Entity;
+    public override bool CanRotate => blueprint.Kind == MassFabricatorBlueprintKind.Entity &&
+        system.CanRotatePlan(target);
 
     public bool Matches(ProtoId<MassFabricatorBlueprintPrototype> id, string selectedTarget) =>
         blueprint.ID == id && target == selectedTarget;

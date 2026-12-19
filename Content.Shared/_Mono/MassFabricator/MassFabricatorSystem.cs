@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Linq;
 using Content.Shared.Materials;
+using Content.Shared.SubFloor;
 using Content.Shared.Input;
 using Content.Shared.Examine;
 using Robust.Shared.Configuration;
@@ -46,6 +47,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transforms = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinitions = default!;
     [Dependency] private MassFabricatorVisibilitySystem _visibility = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -179,31 +181,62 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         return StartPrint(ent, blueprint, user);
     }
 
-    private void StartNeighbors(Entity<MassFabricatorHologramComponent> completed, EntityUid grid, Vector2i index)
+    public bool CanRotatePlan(string target) =>
+        !_prototypes.TryIndex<EntityPrototype>(target, out var proto) ||
+        !proto.TryGetComponent<TransformComponent>(out var transform, Factory) || !transform.NoLocalRotation;
+
+    private string? FloodGroup(string target) =>
+        _prototypes.TryIndex<EntityPrototype>(target, out var proto) &&
+        proto.TryGetComponent<MassFabricatorFloodFillComponent>(out var fill, Factory)
+            ? fill.Group ?? target : null;
+
+    private void StartNeighbors(Entity<MassFabricatorHologramComponent> completed, EntityUid grid, Vector2i index,
+        string? group = null)
     {
         var source = completed.Comp;
         var fabricator = Comp<MassFabricatorComponent>(source.Fabricator);
         var neighbors = new Dictionary<Vector2i, Entity<MassFabricatorHologramComponent>>(4);
+        var mapGrid = Comp<MapGridComponent>(grid);
         foreach (var uid in fabricator.Plans)
         {
-            if (TryComp<MassFabricatorHologramComponent>(uid, out var plan) &&
-                plan.BuildGrid == grid && plan.PrintState == MassFabricatorPrintState.Idle &&
-                plan.Blueprint == source.Blueprint && plan.Target == source.Target &&
-                Math.Abs(plan.Cell.X - index.X) + Math.Abs(plan.Cell.Y - index.Y) == 1)
-                neighbors[plan.Cell] = (uid, plan);
+            if (!TryComp<MassFabricatorHologramComponent>(uid, out var plan) ||
+                plan.Kind != source.Kind || plan.PrintState != MassFabricatorPrintState.Idle)
+                continue;
+
+            Vector2i cell;
+            if (group == null)
+            {
+                if (plan.BuildGrid != grid || plan.Blueprint != source.Blueprint || plan.Target != source.Target)
+                    continue;
+                cell = plan.Cell;
+            }
+            else
+            {
+                var transform = Transform(uid);
+                if (transform.ParentUid != grid || FloodGroup(plan.Target) != group)
+                    continue;
+                cell = _maps.CoordinatesToTile(grid, mapGrid, transform.Coordinates);
+            }
+
+            if (Math.Abs(cell.X - index.X) + Math.Abs(cell.Y - index.Y) == 1)
+                neighbors[cell] = (uid, plan);
         }
 
         foreach (var offset in BuildNeighbors)
         {
-            if (!neighbors.TryGetValue(index + offset, out var neighbor))
+            if (!neighbors.TryGetValue(index + offset, out var neighbor) ||
+                !_prototypes.TryIndex(neighbor.Comp.Blueprint, out var blueprint))
                 continue;
 
-            var strength = Math.Max(neighbor.Comp.SupportStrength, source.SupportStrength - 1);
-            if (strength <= 0 || !_prototypes.TryIndex(neighbor.Comp.Blueprint, out var blueprint))
-                continue;
+            if (group == null)
+            {
+                var strength = Math.Max(neighbor.Comp.SupportStrength, source.SupportStrength - 1);
+                if (strength <= 0)
+                    continue;
 
-            SetStrength(neighbor, strength);
-            UpdateStructuralSupport(neighbor, true, true);
+                SetStrength(neighbor, strength);
+                UpdateStructuralSupport(neighbor, true, true);
+            }
             StartPrint(neighbor, blueprint, waveStart: source.PrintEnds);
         }
     }
@@ -335,6 +368,8 @@ public abstract partial class MassFabricatorSystem : EntitySystem
                     {
                         var transform = Transform(plan.Owner);
                         PredictedSpawnAttachedTo(plan.Comp.Target, transform.Coordinates, rotation: transform.LocalRotation);
+                        if (FloodGroup(plan.Comp.Target) is { } flood && TryComp<MapGridComponent>(transform.ParentUid, out var parent))
+                            StartNeighbors(plan, transform.ParentUid, _maps.CoordinatesToTile(parent.Owner, parent, transform.Coordinates), flood);
                     }
                 }
                 continue;
@@ -461,7 +496,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
               blueprint.Kind == MassFabricatorBlueprintKind.Entity && _prototypes.HasIndex<EntityPrototype>(target)) ||
             !CanSeePlanPlacement(user, coordinates) ||
             blueprint.Kind == MassFabricatorBlueprintKind.Tile && !CanPlaceTile(user, coordinates, staged) ||
-            blueprint.Kind == MassFabricatorBlueprintKind.Entity && !CanPlacePlanOnTile(coordinates))
+            blueprint.Kind == MassFabricatorBlueprintKind.Entity && !CanPlacePlanOnTile(coordinates, target))
             return MassFabricatorPlacementResult.Invalid;
 
         return currentLoad + blueprint.Load > maxLoad
@@ -586,7 +621,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
         }
 
         var uid = PredictedSpawnAttachedTo("HZMassFabricatorHologram", coordinates,
-            rotation: blueprint.Kind == MassFabricatorBlueprintKind.Tile ? Angle.Zero : rotation);
+            rotation: blueprint.Kind == MassFabricatorBlueprintKind.Entity && CanRotatePlan(target) ? rotation : Angle.Zero);
         var plan = Comp<MassFabricatorHologramComponent>(uid);
         plan.Blueprint = blueprint.ID;
         plan.Fabricator = gun.Owner;
@@ -695,11 +730,41 @@ public abstract partial class MassFabricatorSystem : EntitySystem
                !OverlapsForeignGrid((grid, mapGrid), cell);
     }
 
-    public bool CanPlacePlanOnTile(EntityCoordinates coordinates)
+    public bool CanPlacePlanOnTile(EntityCoordinates coordinates, string target, bool checkPlans = true)
     {
-        return _transforms.GetGrid(coordinates) is { } grid &&
-               TryComp<MapGridComponent>(grid, out var mapGrid) &&
-               !_maps.GetTileRef(grid, mapGrid, coordinates).Tile.IsEmpty;
+        if (_transforms.GetGrid(coordinates) is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
+            return false;
+
+        var tile = _maps.GetTileRef(grid, mapGrid, coordinates);
+        if (tile.Tile.IsEmpty)
+            return false;
+        if (FloodGroup(target) is not { } group)
+            return true;
+
+        if (HasComp<SubFloorHideComponent>(new EntProtoId(target)) &&
+            _tileDefinitions[tile.Tile.TypeId] is not ContentTileDefinition { IsSubFloor: true, Sturdy: true })
+            return false;
+
+        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, mapGrid, tile.GridIndices);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (TryComp<MassFabricatorFloodFillComponent>(uid, out var fill) && (fill.Group ?? Prototype(uid.Value)?.ID) == group)
+                return false;
+        }
+
+        if (!checkPlans)
+            return true;
+
+        var plans = EntityQueryEnumerator<MassFabricatorHologramComponent, TransformComponent>();
+        while (plans.MoveNext(out var uid, out var plan, out var transform))
+        {
+            if (plan.Kind == MassFabricatorBlueprintKind.Entity && transform.ParentUid == grid &&
+                plan.PrintState != MassFabricatorPrintState.Fading && !EntityManager.IsQueuedForDeletion(uid) &&
+                _maps.CoordinatesToTile(grid, mapGrid, transform.Coordinates) == tile.GridIndices && FloodGroup(plan.Target) == group)
+                return false;
+        }
+
+        return true;
     }
 
     public bool CanSeePlanPlacement(EntityUid user, EntityCoordinates coordinates)

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Materials.UI;
+using Content.Client.Power.Visualizers;
 using Content.Client.Stylesheets;
 using System.Numerics;
 using Content.Client.UserInterface.Controls;
@@ -84,6 +85,11 @@ public sealed partial class MassFabricatorMenu : RadialMenu
                 };
                 if (texture != null)
                     button.AddChild(RadialIcon(texture));
+                if (choice.Blueprint.Kind == MassFabricatorBlueprintKind.Entity &&
+                    _prototypes.TryIndex<EntityPrototype>(choice.Target, out var proto) &&
+                    proto.TryGetComponent<CableVisualizerComponent>(out var cable, _entities.ComponentFactory) &&
+                    cable.RiserUp is { } up)
+                    button.AddChild(new Label { Text = up ? "▲" : "▼", HorizontalAlignment = HAlignment.Right, VerticalAlignment = VAlignment.Center });
                 button.OnButtonUp += _ => Choose(choice.Blueprint.ID, choice.Target, MassFabricatorEraseMode.None);
                 destination.AddChild(button);
             }

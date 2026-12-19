@@ -103,7 +103,7 @@ public abstract partial class CESharedZLevelsSystem
         xform.ParentUid == xform.GridUid || xform.ParentUid == xform.MapUid;
 
     private bool CanBeActive(EntityUid uid, TransformComponent xform) =>
-        IsDirectlyOnGridOrMap(xform) && !xform.Anchored &&
+        !_gridQuery.HasComp(uid) && IsDirectlyOnGridOrMap(xform) && !xform.Anchored &&
         (!_physicsQuery.TryComp(uid, out var physics) || physics.BodyType != BodyType.Static);
 
     /// <summary>

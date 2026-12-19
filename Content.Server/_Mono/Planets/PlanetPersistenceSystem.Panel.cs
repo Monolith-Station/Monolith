@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Content.Shared._Mono.Persistence;
 using Robust.Shared.ContentPack;
@@ -19,13 +18,24 @@ public sealed partial class PlanetPersistenceSystem
     private void OnSurfaceTerminating(Entity<PlanetMapGenerationComponent> ent, ref EntityTerminatingEvent ev) =>
         PanelChanged?.Invoke();
 
-    private TimeSpan? NextSaveAt(string id)
+    private PlanetSaveStatus SaveStatus(string id)
     {
-        var interval = _nextSaveOverrides.GetValueOrDefault(id, _saveInterval);
-        return _persistPlanets && _roundStartedAt != null && !_roundEnded && !_pausedSaves.ContainsKey(id) &&
-               interval > TimeSpan.Zero
-            ? _lastSaves.GetValueOrDefault(id, _roundStartTime) + interval
-            : null;
+        if (_pendingSave?.Planet.ID == id)
+            return PlanetSaveStatus.Saving;
+        if (_queuedSaves.Contains(id))
+            return PlanetSaveStatus.Queued;
+        return _persistPlanets && _roundStartedAt != null && !_roundEnded && !_pausedSaves.Contains(id)
+            ? PlanetSaveStatus.Ready : PlanetSaveStatus.Unavailable;
+    }
+
+    internal bool QueueSave(string id)
+    {
+        if (SaveStatus(id) != PlanetSaveStatus.Ready || !GetLoadedSurfaces().ContainsKey(id))
+            return false;
+
+        _queuedSaves.Add(id);
+        PanelChanged?.Invoke();
+        return true;
     }
 
     internal void SetSavesEnabled(string id, bool enabled, ICommonSession admin)
@@ -33,23 +43,11 @@ public sealed partial class PlanetPersistenceSystem
         if (!_prototypes.TryIndex<PlanetTypePrototype>(id, out var planet) || !CanPersist(planet))
             return;
 
-        var now = _timing.CurTime;
-        if (!enabled)
-        {
-            if (!_pausedSaves.TryAdd(id, now))
-                return;
-        }
-        else
-        {
-            if (!_pausedSaves.Remove(id, out var pausedAt))
-                return;
+        if (enabled ? !_pausedSaves.Remove(id) : !_pausedSaves.Add(id))
+            return;
 
-            if (_roundStartedAt != null)
-            {
-                var lastSave = _lastSaves.GetValueOrDefault(id, _roundStartTime);
-                _lastSaves[id] = lastSave + (now - (lastSave > pausedAt ? lastSave : pausedAt));
-            }
-        }
+        if (!enabled)
+            _queuedSaves.Remove(id);
 
         _chat.SendAdminAnnouncement(Loc.GetString(
             enabled ? "persistence-panel-enabled-admin" : "persistence-panel-disabled-admin",
@@ -77,21 +75,13 @@ public sealed partial class PlanetPersistenceSystem
 
     internal PlanetPersistenceSummary[] GetPanelPlanets()
     {
-        var loaded = new HashSet<string>();
-        var planets = AllEntityQuery<PlanetBodyComponent>();
-        while (planets.MoveNext(out var body))
-        {
-            if (TryComp<PlanetMapGenerationComponent>(body.SurfaceNetwork, out var generation) &&
-                !TerminatingOrDeleted(generation.Owner))
-                loaded.Add(body.Type.Id);
-        }
-
+        var loaded = GetLoadedSurfaces();
         return _prototypes.EnumeratePrototypes<PlanetTypePrototype>()
             .Where(CanPersist)
             .OrderBy(planet => planet.Name)
             .Select(planet => new PlanetPersistenceSummary(planet.ID, planet.Name, planet.Persistence,
-                loaded.Contains(planet.ID), planet.PersistenceFlags.ToArray(), !_pausedSaves.ContainsKey(planet.ID),
-                loaded.Contains(planet.ID) ? NextSaveAt(planet.ID) : null, GetPanelSaves(planet.ID)))
+                loaded.ContainsKey(planet.ID), planet.PersistenceFlags.ToArray(), !_pausedSaves.Contains(planet.ID),
+                SaveStatus(planet.ID), GetPanelSaves(planet.ID)))
             .ToArray();
     }
 

@@ -22,7 +22,6 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
@@ -40,26 +39,21 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ResPath Root = new("/persistence");
     private static readonly SoundSpecifier DefconSound = new SoundPathSpecifier("/Audio/_Mono/Effects/Alerts/psg_breach.ogg");
 
     private readonly Dictionary<string, (int Seed, ResPath? Folder)> _saves = new();
-    private readonly Dictionary<string, TimeSpan> _lastSaves = new();
-    private readonly Dictionary<string, TimeSpan> _nextSaveOverrides = new();
+    private readonly List<string> _queuedSaves = new();
     private readonly HashSet<string> _finalSaves = new();
-    private readonly Dictionary<string, TimeSpan> _pausedSaves = new();
+    private readonly HashSet<string> _pausedSaves = new();
     private ISawmill _sawmill = default!;
     private DateTime? _roundStartedAt;
     private bool _persistPlanets;
-    private TimeSpan _saveInterval;
-    private TimeSpan _roundStartTime;
     private bool _roundEnded;
     private PendingSave? _pendingSave;
 
-    private sealed record PendingSave(Task Write, PlanetTypePrototype Planet, int Seed, ResPath Folder,
-        bool Final, TimeSpan? Interval);
+    private sealed record PendingSave(Task Write, PlanetTypePrototype Planet, int Seed, ResPath Folder, bool Final);
 
     public override void Initialize()
     {
@@ -67,11 +61,8 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
         Subs.CVar(_cfg, MonoCVars.PersistPlanets, enabled =>
         {
             _persistPlanets = enabled;
-            PanelChanged?.Invoke();
-        }, true);
-        Subs.CVar(_cfg, MonoCVars.PlanetPersistInterval, minutes =>
-        {
-            _saveInterval = TimeSpan.FromMinutes(minutes);
+            if (!enabled)
+                _queuedSaves.Clear();
             PanelChanged?.Invoke();
         }, true);
         SubscribeLocalEvent<StarSystemPlanetsLoadedEvent>(_ => PanelChanged?.Invoke());
@@ -112,7 +103,6 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     private void OnRoundStarted(RoundStartedEvent ev)
     {
         _roundStartedAt = DateTime.UtcNow;
-        _roundStartTime = _timing.CurTime;
         PanelChanged?.Invoke();
     }
 
@@ -132,8 +122,7 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
         _roundStartedAt = null;
         _roundEnded = false;
         _saves.Clear();
-        _lastSaves.Clear();
-        _nextSaveOverrides.Clear();
+        _queuedSaves.Clear();
         _finalSaves.Clear();
         PanelChanged?.Invoke();
     }
@@ -141,10 +130,15 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     public override void Update(float frameTime)
     {
         CompleteSave();
-        if (_pendingSave == null && _persistPlanets && !_roundEnded && _roundStartedAt is { } startedAt &&
-            (_nextSaveOverrides.Count > 0 || _saveInterval > TimeSpan.Zero &&
-                _timing.CurTime - _roundStartTime >= _saveInterval))
-            SavePlanets(startedAt, _ticker.RoundId, final: false);
+        if (_pendingSave != null || _queuedSaves.Count == 0 || _roundStartedAt is not { } startedAt)
+            return;
+
+        var id = _queuedSaves[0];
+        _queuedSaves.RemoveAt(0);
+        if (GetLoadedSurfaces().TryGetValue(id, out var surface))
+            SavePlanet(surface.Planet, surface.Generation, startedAt, _ticker.RoundId, final: false);
+
+        PanelChanged?.Invoke();
     }
 
     public override void Shutdown()
@@ -155,9 +149,19 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
 
     private void SaveFinalPlanets()
     {
+        _queuedSaves.Clear();
         CompleteSave(wait: true);
-        if (_persistPlanets && _roundStartedAt is { } startedAt)
-            SavePlanets(startedAt, _ticker.RoundId, final: true);
+        if (!_persistPlanets || _roundStartedAt is not { } startedAt)
+            return;
+
+        foreach (var (planet, generation) in GetLoadedSurfaces().Values)
+        {
+            if (_pausedSaves.Contains(planet.ID) || _finalSaves.Contains(planet.ID))
+                continue;
+
+            SavePlanet(planet, generation, startedAt, _ticker.RoundId, final: true);
+            CompleteSave(wait: true);
+        }
     }
 
     private (int Seed, ResPath? Folder)? LoadSave(string planetId)
@@ -229,46 +233,20 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
         return null;
     }
 
-    private bool SavePlanets(DateTime startedAt, int roundId, bool final, string? onlyPlanet = null, TimeSpan? overrideInterval = null)
+    private Dictionary<string, (PlanetTypePrototype Planet, PlanetMapGenerationComponent Generation)> GetLoadedSurfaces()
     {
-        if (_pendingSave != null)
-            return false;
-
+        var surfaces = new Dictionary<string, (PlanetTypePrototype, PlanetMapGenerationComponent)>();
         var planets = AllEntityQuery<PlanetBodyComponent>();
         while (planets.MoveNext(out var body))
         {
-            var id = body.Type.Id;
-            if (_pausedSaves.ContainsKey(id) || onlyPlanet != null && id != onlyPlanet || final && _finalSaves.Contains(id))
-                continue;
-
-            if (!final && onlyPlanet == null &&
-                (NextSaveAt(id) is not { } due || _timing.CurTime < due))
-                continue;
-
-            if (body.SurfaceNetwork is not { } network || TerminatingOrDeleted(network) ||
-                !TryComp<PlanetMapGenerationComponent>(network, out var generation) ||
-                !_prototypes.TryIndex(body.Type, out var planet) || !CanPersist(planet))
-                continue;
-
-            var saved = SavePlanet(planet, generation, startedAt, roundId, final, overrideInterval);
-            if (final)
-                CompleteSave(wait: true);
-            else
-            {
-                if (!saved && onlyPlanet == null)
-                    _lastSaves[id] = _timing.CurTime;
-                return saved;
-            }
+            if (body.SurfaceNetwork is { } network && !TerminatingOrDeleted(network) &&
+                TryComp<PlanetMapGenerationComponent>(network, out var generation) &&
+                _prototypes.TryIndex(body.Type, out var planet) && CanPersist(planet))
+                surfaces.TryAdd(planet.ID, (planet, generation));
         }
 
-        return false;
+        return surfaces;
     }
-
-    public bool ForceSave(string planetId, int? nextSaveMinutes) =>
-        _persistPlanets && !_roundEnded && _roundStartedAt is { } startedAt &&
-        nextSaveMinutes is null or > 0 &&
-        SavePlanets(startedAt, _ticker.RoundId, final: false, onlyPlanet: planetId,
-            overrideInterval: nextSaveMinutes is { } minutes ? TimeSpan.FromMinutes(minutes) : null);
 
     public string DeleteRound(string planetId, int roundId, bool confirm)
     {
@@ -303,7 +281,7 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     private string? DeleteSave(string planetId, string name, bool confirm, ICommonSession? admin = null)
     {
         var folder = Root / planetId / name;
-        if (_pendingSave?.Planet.ID == planetId)
+        if (_pendingSave?.Planet.ID == planetId || _queuedSaves.Contains(planetId))
             return Loc.GetString("planet-save-delete-busy");
         if (!confirm)
             return Loc.GetString("planet-save-delete-confirm", ("folder", folder.ToString()));
@@ -338,12 +316,12 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
                int.TryParse(folderName.AsSpan(separator + 1), NumberStyles.None, CultureInfo.InvariantCulture, out roundId);
     }
 
-    private bool SavePlanet(PlanetTypePrototype planet, PlanetMapGenerationComponent generation, DateTime startedAt, int roundId, bool final, TimeSpan? interval)
+    private void SavePlanet(PlanetTypePrototype planet, PlanetMapGenerationComponent generation, DateTime startedAt, int roundId, bool final)
     {
         if (!ResPath.IsValidFilename(planet.ID))
         {
             _sawmill.Warning($"Planet ID {planet.ID} is not a valid persistence directory name.");
-            return false;
+            return;
         }
 
         var data = _resources.UserData;
@@ -381,15 +359,12 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
                 write = Task.CompletedTask;
             }
 
-            _pendingSave = new(write, planet, generation.Seed, folder, final, interval);
-            PanelChanged?.Invoke();
-            return true;
+            _pendingSave = new(write, planet, generation.Seed, folder, final);
         }
         catch (Exception e)
         {
             _sawmill.Error($"Could not snapshot planet {planet.ID}: {e}");
             AlertAdmins("planet-save-failed-admin", planet.ID);
-            return false;
         }
     }
 
@@ -403,11 +378,6 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
         {
             save.Write.GetAwaiter().GetResult();
             _saves[save.Planet.ID] = (save.Seed, save.Folder);
-            _lastSaves[save.Planet.ID] = _timing.CurTime;
-            if (save.Interval is { } interval)
-                _nextSaveOverrides[save.Planet.ID] = interval;
-            else
-                _nextSaveOverrides.Remove(save.Planet.ID);
             if (save.Final)
                 _finalSaves.Add(save.Planet.ID);
 
@@ -415,12 +385,11 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
                 ? 1 : Math.Max(1, _cfg.GetCVar(MonoCVars.PlanetMaxSaves));
             PruneSaves(save.Planet.ID, save.Folder, save.Seed, max);
 #if DEBUG
-            AnnounceSave(save.Planet.Name, save.Final ? TimeSpan.Zero : save.Interval ?? _saveInterval);
+            AnnounceSave(save.Planet.Name);
 #endif
         }
         catch (Exception e)
         {
-            _lastSaves[save.Planet.ID] = _timing.CurTime;
             _sawmill.Error($"Could not write planet {save.Planet.ID}: {e}");
             AlertAdmins("planet-save-failed-admin", save.Planet.ID);
         }
@@ -514,16 +483,9 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     }
 
 #if DEBUG
-    private void AnnounceSave(string planetName, TimeSpan interval)
+    private void AnnounceSave(string planetName)
     {
-        var next = interval <= TimeSpan.Zero
-            ? Loc.GetString("planet-save-next-none")
-            : interval.TotalDays >= 1
-                ? Loc.GetString("planet-save-next-days", ("count", interval.Days))
-                : interval.TotalHours >= 1
-                    ? Loc.GetString("planet-save-next-hours", ("count", interval.Hours))
-                    : Loc.GetString("planet-save-next-minutes", ("count", interval.Minutes));
-        var message = Loc.GetString("planet-save-success-admin", ("planet", planetName), ("next", next));
+        var message = Loc.GetString("planet-save-success-admin", ("planet", planetName));
         var wrapped = Loc.GetString("chat-manager-send-admin-announcement-wrap-message",
             ("adminChannelName", Loc.GetString("chat-manager-admin-channel-name")),
             ("message", FormattedMessage.EscapeText(message)));

@@ -9,7 +9,6 @@ using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
-using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Planets;
 
@@ -95,14 +94,6 @@ public sealed partial class PersistencePanelEui : BaseEui
                 : flag.ToString()));
         AddLine(details, Loc.GetString("persistence-panel-flags", ("flags", flags)));
         AddLine(details, Loc.GetString(planet.Loaded ? "persistence-panel-loaded" : "persistence-panel-unloaded"));
-        if (planet.Loaded)
-        {
-            if (planet.NextSaveAt is { } due)
-                details.AddChild(new BackupCountdown(due));
-            else
-                AddLine(details, Loc.GetString(planet.SavesEnabled ? "persistence-panel-next-none" : "persistence-panel-next-paused"));
-        }
-
         var toggle = new CheckBox { Text = Loc.GetString("persistence-panel-enable-saves"), Pressed = planet.SavesEnabled };
         toggle.OnToggled += args =>
         {
@@ -110,6 +101,25 @@ public sealed partial class PersistencePanelEui : BaseEui
             SendMessage(new SetPlanetSavesEnabled(planet.Id, args.Pressed));
         };
         details.AddChild(toggle);
+        if (planet.Loaded)
+        {
+            var saveButton = new Button
+            {
+                Text = Loc.GetString(planet.SaveStatus switch
+                {
+                    PlanetSaveStatus.Queued => "persistence-panel-queued",
+                    PlanetSaveStatus.Saving => "persistence-panel-saving",
+                    _ => "persistence-panel-queue",
+                }),
+                Disabled = planet.SaveStatus != PlanetSaveStatus.Ready,
+            };
+            saveButton.OnPressed += _ =>
+            {
+                saveButton.Disabled = true;
+                SendMessage(new QueuePlanetSave(planet.Id));
+            };
+            details.AddChild(saveButton);
+        }
 
         if (planet.Saves.Length == 0)
         {
@@ -177,22 +187,4 @@ public sealed partial class PersistencePanelEui : BaseEui
     }
 
     private static void AddLine(BoxContainer container, string text) => container.AddChild(new Label { Text = text });
-
-    private sealed class BackupCountdown(TimeSpan due) : Label
-    {
-        private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
-        private long _seconds = -1;
-
-        protected override void FrameUpdate(FrameEventArgs args)
-        {
-            base.FrameUpdate(args);
-            var seconds = Math.Max(0, (long) Math.Ceiling((due - _timing.CurTime).TotalSeconds));
-            if (_seconds == seconds)
-                return;
-
-            _seconds = seconds;
-            Text = Loc.GetString("persistence-panel-next-save", ("minutes", (seconds / 60).ToString("00")),
-                ("seconds", (seconds % 60).ToString("00")));
-        }
-    }
 }

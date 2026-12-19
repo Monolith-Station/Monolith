@@ -3,6 +3,7 @@
   id: MonoShipShieldGeneratorBase
   abstract: true
   components:
+  - type: Anchorable
   - type: Sprite
     sprite: _Mono/Structures/ShuttleComponents/shield.rsi
     state: control
@@ -32,6 +33,7 @@
   id: MonoShipShieldGeneratorBase1x1
   abstract: true
   components:
+  - type: Anchorable
   - type: Sprite
     sprite: _Mono/Structures/ShuttleComponents/shield.rsi
     state: control
@@ -92,3 +94,50 @@
     shield:
       radii: 5, 10, 1.5
       collisionMask: [Grids, Shields]
+
+- type: entity
+  parent: BaseStructure
+  id: MonoShipShieldGeneratorHomesteader
+  name: HZ-100 "Homesteader" shield projector
+  description: A modified and highly compact shield with a much lower power draw. Useful for preventing ship landings, but cannot block entry by people.
+  components:
+  - type: Anchorable
+  - type: ExaminableDamage
+    messages: null
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    state: control
+  - type: ShipShieldProjector
+    shield:
+      radii: 100, 100, 1.5
+      spinupTime: 5
+      collisionMask: [Grids, Shields]
+    visuals:
+      color: "#4285FF"
+    baseDraw: 5000
+    rechargeDraw: 10000
+    maxCapacity: 65000
+    rechargeRate: 500
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input: !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: ActivatableUI
+    key: enum.ShipShieldProjectorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ShipShieldProjectorUiKey.Key:
+        type: ShipShieldProjectorBoundUserInterface
+
+- type: entity
+  parent: BaseFlatpack
+  id: MonoShipShieldGeneratorHomesteaderFlatpack
+  name: HZ-100 "Homesteader" shield projector flatpack
+  description: A flatpack containing a Homesteader shield projector. Unpack with a multitool.
+  components:
+  - type: Flatpack
+    entity: MonoShipShieldGeneratorHomesteader

@@ -7,6 +7,7 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
+using Content.Shared.Station.Components;
 using Content.Shared.Storage;
 using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
@@ -129,15 +130,18 @@ public sealed partial class PlanetPersistenceSystem
     internal EntitySerializer SerializeEntityTree(PlanetTypePrototype planet, EntityUid root, Predicate<EntityUid> omit)
         => BuildEntityTree(planet, [root], FileCategory.Entity, omit).Serializer;
 
+    private PlanetPersistenceListPrototype GetPersistenceList(PlanetTypePrototype planet) =>
+        _prototypes.Index(planet.PersistenceList ?? (planet.Persistence == PlanetPersistenceMode.Full
+            ? PlanetPersistenceListPrototype.DefaultFull
+            : PlanetPersistenceListPrototype.DefaultSemi));
+
     private (EntitySerializer Serializer, SequenceDataNode Resets) BuildEntityTree(
         PlanetTypePrototype planet, IEnumerable<EntityUid> roots, FileCategory category, Predicate<EntityUid>? omit = null)
     {
         var full = planet.Persistence == PlanetPersistenceMode.Full;
         var standalone = category == FileCategory.Entity;
         var keepByDefault = full || standalone;
-        var list = _prototypes.Index(planet.PersistenceList ?? (full
-            ? PlanetPersistenceListPrototype.DefaultFull
-            : PlanetPersistenceListPrototype.DefaultSemi));
+        var list = GetPersistenceList(planet);
         var rules = list.Entities;
         var componentRules = list.Components;
         var filtered = componentRules.SelectMany(block => block.Reset.Concat(block.Delete))
@@ -264,14 +268,11 @@ public sealed partial class PlanetPersistenceSystem
             if (componentPolicies.TryGetValue(id, out var policy))
                 return policy;
 
-            var lineage = proto == null
-                ? new HashSet<EntProtoId>()
-                : _prototypes.EnumerateAllParents<EntityPrototype>(id, includeSelf: true)
-                    .Select(parent => new EntProtoId(parent.id)).ToHashSet();
+            var lineage = GetLineage(proto);
             policy = (new HashSet<string>(), new HashSet<string>());
             foreach (var block in componentRules)
             {
-                if (block.Whitelist is { } whitelist ? !whitelist.Overlaps(lineage) : block.Blacklist.Overlaps(lineage))
+                if (!block.Matches(lineage))
                     continue;
 
                 policy.Filtered.UnionWith(block.Reset.Where(CanFilter));
@@ -372,11 +373,55 @@ public sealed partial class PlanetPersistenceSystem
                 return new(StackPolicy.Reset, replacement);
             if (rules.Reset.Contains(id))
                 return new(StackPolicy.Reset);
-            if (!full && rules.Keep.Contains(id))
+            if (rules.MapInit.Contains(id) || !full && rules.Keep.Contains(id))
                 return new(StackPolicy.Keep);
         }
 
         return new(keepByDefault ? StackPolicy.Keep : StackPolicy.Omit);
+    }
+
+    private HashSet<EntProtoId> GetLineage(EntityPrototype? proto) => proto == null
+        ? new()
+        : _prototypes.EnumerateAllParents<EntityPrototype>(proto.ID, includeSelf: true)
+            .Select(parent => new EntProtoId(parent.id)).ToHashSet();
+
+    internal void ReplayMapInit(PlanetTypePrototype planet, HashSet<EntityUid> entities)
+    {
+        var list = GetPersistenceList(planet);
+        var blocks = list.Components.Where(block => block.MapInit.Count > 0).ToArray();
+        if (list.Entities.MapInit.Count == 0 && blocks.Length == 0)
+            return;
+
+        var init = new MapInitEvent();
+        var plans = new Dictionary<string, (bool Whole, CompIdx[] Components)>();
+        foreach (var uid in entities)
+        {
+            // Fresh resets still get normal RunMapInit after this pass.
+            if (!TryComp<MetaDataComponent>(uid, out var meta) || meta.EntityLifeStage != EntityLifeStage.MapInitialized)
+                continue;
+
+            var id = meta.EntityPrototype?.ID ?? string.Empty;
+            if (!plans.TryGetValue(id, out var plan))
+            {
+                var lineage = GetLineage(meta.EntityPrototype);
+                plan = (list.Entities.MapInit.Overlaps(lineage), blocks.Where(block => block.Matches(lineage))
+                    .SelectMany(block => block.MapInit).Distinct()
+                    .Select(name => _components.GetRegistration(name).Idx).ToArray());
+                plans.Add(id, plan);
+            }
+
+            if (plan.Whole)
+            {
+                RaiseLocalEvent(uid, init);
+                continue;
+            }
+
+            foreach (var idx in plan.Components)
+            {
+                if (EntityManager.TryGetComponent(uid, idx, out var component))
+                    EntityManager.EventBus.RaiseComponentEvent<MapInitEvent>(uid, component, idx, init);
+            }
+        }
     }
 
     private MappingDataNode ResetEntry(EntityUid uid, int id, int parent)
@@ -398,7 +443,7 @@ public sealed partial class PlanetPersistenceSystem
         };
     }
 
-    internal (Entity<CEZMapNetworkComponent>? Network, Dictionary<int, EntityUid> Layers, List<EntityUid> Resets, List<EntityUid> Transits)?
+    internal (Entity<CEZMapNetworkComponent>? Network, Dictionary<int, EntityUid> Layers, List<EntityUid> Resets, List<EntityUid> Transits, HashSet<EntityUid> Entities)?
         LoadStack(PlanetTypePrototype planet, PlanetMapPrototype definition, int seed)
     {
         if (planet.Persistence is not (PlanetPersistenceMode.Semi or PlanetPersistenceMode.Full) ||
@@ -445,6 +490,13 @@ public sealed partial class PlanetPersistenceSystem
                     throw new InvalidOperationException("Map loader rejected the saved stack after omitting missing prototypes.");
             }
 
+            // Older saves can refer to a station from the previous round.
+            foreach (var grid in loaded.Grids)
+            {
+                if (TryComp<StationMemberComponent>(grid, out var member) && !HasComp<StationDataComponent>(member.Station))
+                    RemComp<StationMemberComponent>(grid);
+            }
+
             var transitIds = metadata.TryGet<SequenceDataNode>("transits", out var transitNode)
                 ? transitNode.Cast<ValueDataNode>().Select(node => int.Parse(node.Value, CultureInfo.InvariantCulture)).ToHashSet()
                 : new HashSet<int>();
@@ -480,7 +532,7 @@ public sealed partial class PlanetPersistenceSystem
                     $"DEFCON 5 - Planet {planet.ID} loaded with prototype loss. Check server logs for {path}.");
                 AlertAdmins("planet-prototype-loss-admin", planet.ID);
             }
-            return (network, layers, resets, transits);
+            return (network, layers, resets, transits, loaded.Entities);
         }
         catch (Exception e)
         {

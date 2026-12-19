@@ -26,13 +26,6 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
                 modifiedChunks = delta.ModifiedChunks;
                 beacons = delta.Beacons;
                 regions = delta.Regions;
-
-                foreach (var index in component.Chunks.Keys)
-                {
-                    if (!delta.AllChunks!.Contains(index))
-                        component.Chunks.Remove(index);
-                }
-
                 break;
             }
             case NavMapState state:
@@ -85,9 +78,15 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         // Modify chunks
         foreach (var (origin, chunk) in modifiedChunks)
         {
-            var newChunk = new NavMapChunk(origin);
-            Array.Copy(chunk, newChunk.TileData, chunk.Length);
-            component.Chunks[origin] = newChunk;
+            if (chunk.Length == 0)
+                component.Chunks.Remove(origin);
+            else
+            {
+                if (!component.Chunks.TryGetValue(origin, out var current))
+                    component.Chunks[origin] = current = new NavMapChunk(origin);
+
+                chunk.CopyTo(current.TileData, 0);
+            }
 
             // If the affected chunk intersects one or more regions, re-flood them
             if (!component.ChunkToRegionOwnerTable.TryGetValue(origin, out var affectedOwners))

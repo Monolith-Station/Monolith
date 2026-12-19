@@ -60,6 +60,8 @@
   name: HV power cable
   description: An orange high voltage power cable.
   components:
+  - type: MassFabricatorFloodFill
+    group: CableHV
   - type: Sprite
     sprite: Structures/Power/Cables/hv_cable.rsi
     state: hvcable_0
@@ -118,6 +120,8 @@
   name: MV power cable
   description: A medium voltage power cable.
   components:
+  - type: MassFabricatorFloodFill
+    group: CableMV
   - type: Sprite
     color: Yellow
     sprite: Structures/Power/Cables/mv_cable.rsi
@@ -170,6 +174,8 @@
   name: LV power cable
   description: A cable used to connect machines to an APC. #APCs aren't area defined anymore so need this cable to connect things to the APC. This description should be dynamic in future.
   components:
+  - type: MassFabricatorFloodFill
+    group: CableApcExtension
   - type: Sprite
     color: Green
     sprite: Structures/Power/Cables/lv_cable.rsi
