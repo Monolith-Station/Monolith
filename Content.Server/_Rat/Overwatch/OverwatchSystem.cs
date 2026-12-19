@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis; // Monolith
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Managers;
@@ -33,7 +34,7 @@ namespace Content.Server._Rat.Overwatch;
 /// <summary>
 /// Система для управления Overwatch.
 /// </summary>
-public sealed class OverwatchSystem : EntitySystem
+public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems must be partial
 {
     /// <summary>
     /// Интервал инвалидации кэша в секундах.
@@ -45,11 +46,6 @@ public sealed class OverwatchSystem : EntitySystem
     /// Интервал обновления UI в секундах.
     /// </summary>
     private const float UpdateInterval = 1.0f;
-
-    /// <summary>
-    /// ID слота экипировки для камеры наблюдения.
-    /// </summary>
-    private const string CameraSlotId = "neck";
 
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
@@ -122,6 +118,26 @@ public sealed class OverwatchSystem : EntitySystem
             subs.Event<OverwatchSendMessageAnnouncement>(OnSendAnnouncement);
         });
     }
+
+    // Monolith start
+    private bool TryGetCamera(EntityUid owner, [NotNullWhen(true)] out Entity<SurveillanceCameraComponent>? camera)
+    {
+        camera = null;
+        if (_inventorySystem.TryGetSlots(owner, out var slots))
+        {
+            foreach (var def in slots)
+            {
+                if (camera != null)
+                    break;
+
+                if (_inventorySystem.TryGetSlotEntity(owner, def.Name, out var temp) && TryComp<SurveillanceCameraComponent>(temp, out var comp))
+                    camera = (temp.Value, comp);
+            }
+        }
+
+        return camera != null;
+    }
+    // Monolith end
 
     /// <summary>
     /// Инвалидация кэша при инициализации компонента фракции.
@@ -306,7 +322,7 @@ public sealed class OverwatchSystem : EntitySystem
             Name(member),
             GetJobTitle(member),
             GetMemberStatus(member),
-            HasWearableCamera(member),
+            TryGetCamera(member, out _),
             GetSquadId(member),
             GetSquadName(member) ?? "",
             GetMemberCoordinates(member)
@@ -499,16 +515,10 @@ public sealed class OverwatchSystem : EntitySystem
             return;
 
         var target = GetEntity(args.Target);
-        if (!IsValidCameraTarget(target))
+        if (!TryGetCamera(target, out var camera)) // Monolith
             return;
 
-        if (!_inventorySystem.TryGetSlotEntity(target, CameraSlotId, out var neckItem))
-            return;
-
-        if (!TryComp<SurveillanceCameraComponent>(neckItem.Value, out var cameraComp))
-            return;
-
-        if (!TryComp<ActorComponent>(actor, out var actorComp) || actorComp.PlayerSession == null)
+        if (!TryComp<ActorComponent>(actor, out var comp))
             return;
 
         if (_watchingPairs.TryGetValue(actor, out var currentTarget))
@@ -522,10 +532,10 @@ public sealed class OverwatchSystem : EntitySystem
             }
         }
 
-        if (!cameraComp.Active)
-            _cameraSystem.SetActive(neckItem.Value, true, cameraComp);
+        if (!camera.Value.Comp.Active)
+            _cameraSystem.SetActive(camera.Value, true, camera.Value.Comp);
 
-        _cameraSystem.AddActiveViewer(neckItem.Value, actor, neckItem.Value, cameraComp);
+        _cameraSystem.AddActiveViewer(camera.Value, actor, camera.Value, camera.Value.Comp);
 
         var cameraCompTarget = EnsureComp<RatOverwatchCameraComponent>(target);
         cameraCompTarget.Watching.Add(actor);
@@ -538,7 +548,7 @@ public sealed class OverwatchSystem : EntitySystem
         _watchingPairs[actor] = target;
 
         _eyeSystem.SetTarget(actor, target);
-        _viewSubscriberSystem.AddViewSubscriber(target, actorComp.PlayerSession);
+        _viewSubscriberSystem.AddViewSubscriber(target, comp.PlayerSession);
     }
 
     private void OnStopWatching(Entity<OverwatchConsoleComponent> ent, ref OverwatchStopWatchingMessage args)
@@ -562,21 +572,20 @@ public sealed class OverwatchSystem : EntitySystem
 
         var target = watchingComp.Watching.Value;
 
-        if (_inventorySystem.TryGetSlotEntity(target, CameraSlotId, out var neckItem) &&
-            TryComp<SurveillanceCameraComponent>(neckItem.Value, out var cameraComp))
+        if (TryGetCamera(target, out var camera)) // Monolith
         {
-            _cameraSystem.RemoveActiveViewer(neckItem.Value, watcher, component: cameraComp);
+            _cameraSystem.RemoveActiveViewer(camera.Value, watcher, component: camera.Value.Comp);
         }
 
-        if (TryComp<RatOverwatchCameraComponent>(target, out var cameraCompTarget))
+        if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
         {
-            cameraCompTarget.Watching.Remove(watcher);
-            Dirty(target, cameraCompTarget);
+            rat.Watching.Remove(watcher);
+            Dirty(target, rat);
         }
 
-        if (TryComp<ActorComponent>(watcher, out var actorComp) && actorComp.PlayerSession != null)
+        if (TryComp<ActorComponent>(watcher, out var actor))
         {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actorComp.PlayerSession);
+            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
         }
 
         _eyeSystem.SetTarget(watcher, null);
@@ -595,20 +604,19 @@ public sealed class OverwatchSystem : EntitySystem
 
         var target = ent.Comp.Watching.Value;
 
-        if (_inventorySystem.TryGetSlotEntity(target, CameraSlotId, out var neckItem) &&
-            TryComp<SurveillanceCameraComponent>(neckItem.Value, out var cameraComp))
+        if (TryGetCamera(target, out var camera)) // Monolith
         {
-            _cameraSystem.RemoveActiveViewer(neckItem.Value, ent.Owner, component: cameraComp);
+            _cameraSystem.RemoveActiveViewer(camera.Value, ent.Owner, component: camera.Value.Comp);
         }
 
-        if (TryComp<RatOverwatchCameraComponent>(target, out var cameraCompTarget))
+        if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
         {
-            cameraCompTarget.Watching.Remove(ent.Owner);
+            rat.Watching.Remove(ent.Owner);
         }
 
-        if (TryComp<ActorComponent>(ent.Owner, out var actorComp))
+        if (TryComp<ActorComponent>(ent.Owner, out var actor))
         {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actorComp.PlayerSession);
+            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
         }
 
         _eyeSystem.SetTarget(ent.Owner, null);
@@ -790,17 +798,6 @@ public sealed class OverwatchSystem : EntitySystem
     }
 
     /// <summary>
-    /// Проверяет наличие носимой камеры на участнике.
-    /// </summary>
-    private bool HasWearableCamera(EntityUid member)
-    {
-        if (!_inventorySystem.TryGetSlotEntity(member, CameraSlotId, out var neckItem))
-            return false;
-
-        return HasComp<SurveillanceCameraComponent>(neckItem.Value);
-    }
-
-    /// <summary>
     /// Получает должность сущности.
     /// </summary>
     private string GetJobTitle(EntityUid entity)
@@ -834,14 +831,6 @@ public sealed class OverwatchSystem : EntitySystem
             return squadComp.SquadName;
 
         return "";
-    }
-
-    /// <summary>
-    /// Проверяет возможность использования сущности как цели для камеры.
-    /// </summary>
-    private bool IsValidCameraTarget(EntityUid target)
-    {
-        return HasWearableCamera(target);
     }
 
     /// <summary>

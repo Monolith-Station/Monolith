@@ -251,3 +251,14 @@
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsMieyoLiason ]
+
+# Caelestinus
+
+- type: entity
+  parent: AirlockHeavyEngineering
+  id: AirlockHeavyEngCCLocked
+  suffix: Caelestinus, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]

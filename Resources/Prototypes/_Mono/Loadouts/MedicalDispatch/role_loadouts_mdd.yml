@@ -2,8 +2,8 @@
   id: JobMdMedic
   groups:
   - ContractorHead
-  - ContractorNeck
-  - CaelestinusBodyCam
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MdMedicJumpsuit
   - MdMedicGloves
   - MdMedicBackpack

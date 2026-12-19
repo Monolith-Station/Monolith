@@ -71,6 +71,7 @@
 
 - type: entity
   id: WeaponTurretCharon
+  categories: [ UnitReferencePreset ]
   name: M381 CHARON mass driver
   parent: [WeaponTurretCharonBase, BallisticArtilleryUnanchorable]
   suffix: Station, Recharging Ammo

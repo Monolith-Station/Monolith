@@ -1,6 +1,6 @@
 using EntityCoordinates = Robust.Shared.Map.EntityCoordinates;
 
-namespace Content.Server._Mono.Projectiles.TargetGuided;
+namespace Content.Shared._Mono.Projectiles;
 
 /// <summary>
 /// Component that allows a projectile to follow the cursor position in a gunnery console.
@@ -12,7 +12,7 @@ public sealed partial class TargetGuidedComponent : Component
     /// How quickly the projectile can change direction in degrees per second.
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
-    public Angle? TurnRate = 120f;
+    public Angle? TurnRate = Angle.FromDegrees(120);
 
     /// <summary>
     /// How fast the projectile accelerates in m/s².

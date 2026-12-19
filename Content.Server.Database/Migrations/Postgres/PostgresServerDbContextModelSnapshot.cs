@@ -1093,6 +1093,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("character varying(256)")
                         .HasColumnName("entity_name");
 
+                    b.Property<string>("InventoryLayout") // Mono
+                        .HasColumnType("text")
+                        .HasColumnName("inventory_layout");
+
                     b.Property<int>("ProfileId")
                         .HasColumnType("integer")
                         .HasColumnName("profile_id");

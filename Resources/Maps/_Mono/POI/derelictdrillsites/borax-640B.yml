@@ -4843,8 +4843,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 3
-      configurators:
-      - invalid
   - uid: 704
     components:
     - type: Transform
@@ -5924,8 +5922,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 4
-      configurators:
-      - invalid
     - type: AtmosPipeColor
       color: '#0055CCFF'
 - proto: GasVentScrubber
@@ -5991,8 +5987,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 4
-      configurators:
-      - invalid
     - type: AtmosPipeColor
       color: '#990000FF'
 - proto: GravityGeneratorMini

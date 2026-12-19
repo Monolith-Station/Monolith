@@ -84,7 +84,6 @@ public sealed partial class StrategicDepotSystem
             if (machine.NextTick <= TimeSpan.Zero)
             {
                 machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
-                Dirty(uid, machine);
                 continue;
             }
 
@@ -92,7 +91,6 @@ public sealed partial class StrategicDepotSystem
                 continue;
 
             machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
-            Dirty(uid, machine);
 
             if (TryRunIo(outpost, machine.Inputs, machine.Outputs))
             {
@@ -195,48 +193,6 @@ public sealed partial class StrategicDepotSystem
         outpost.Balance -= cash;
         Dirty(grid, outpost);
         Dirty(grid, storage);
-    }
-
-    private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)
-    {
-        if (outpost.ClaimStart == null)
-            return;
-
-        var elapsed = (float)(_timing.CurTime - outpost.ClaimStart.Value).TotalSeconds;
-        var duration = Math.Max(0.01f, outpost.ClaimDuration);
-
-        if (outpost.Relinquishing)
-        {
-            outpost.ClaimProgress = 1f - Math.Clamp(elapsed / duration, 0f, 1f);
-            if (outpost.ClaimProgress <= 0f)
-            {
-                outpost.ClaimProgress = 0f;
-                outpost.ClaimStart = null;
-                outpost.Relinquishing = false;
-                outpost.Owner = null;
-                outpost.ClaimingCompany = null;
-                outpost.Control = SectorControl.Unclaimed;
-            }
-
-            Dirty(grid, outpost);
-            return;
-        }
-
-        if (outpost.ClaimingCompany == null)
-            return;
-
-        outpost.ClaimProgress = Math.Clamp(elapsed / duration, 0f, 1f);
-        if (outpost.ClaimProgress >= 1f)
-        {
-            outpost.ClaimProgress = 1f;
-            outpost.ClaimStart = null;
-            outpost.Owner = outpost.ClaimingCompany;
-            outpost.ClaimingCompany = null;
-            outpost.Control = SectorControl.Controlled;
-            outpost.Relinquishing = false;
-        }
-
-        Dirty(grid, outpost);
     }
 
     private void TickPassiveIncome(EntityUid grid, StrategicOutpostComponent outpost)

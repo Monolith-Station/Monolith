@@ -90,6 +90,7 @@
 
 - type: entity
   id: WeaponTurretCyrexaHomingCluster
+  categories: [ UnitReferencePreset ]
   parent: WeaponTurretCyrexa
   suffix: Large, T4, Infinite HMNG-CLST
   components:
@@ -105,6 +106,7 @@
 
 - type: entity
   id: WeaponTurretCyrexaHECluster
+  categories: [ UnitReferencePreset ]
   parent: WeaponTurretCyrexa
   suffix: Large, T4, Infinite HE-CLST
   components:
@@ -485,6 +487,7 @@
 
 - type: entity
   id: WeaponTurretR300Infinite
+  categories: [ UnitReferencePreset ]
   parent:
   - WeaponTurretR300Base
   - BallisticArtilleryUnanchorable
