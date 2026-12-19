@@ -253,16 +253,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         PreviewPanel.SetSummaryText(humanoid.Summary);
         PreviewPanel.SetBankBalanceText(humanoid.BankBalanceText); // Frontier
 
-        // Company Display
-        var companyId = humanoid.Company;
-        if (_prototypeManager.TryIndex<CompanyPrototype>(companyId, out var company))
-        {
-            PreviewPanel.SetCompanyText($"[color=white]Company:[/color] [color={company.Color.ToHex()}]{company.Name}[/color]");
-        }
-        else
-        {
-            PreviewPanel.SetCompanyText($"[color=white]Company:[/color] [color=yellow]{companyId}[/color]");
-        }
+        // Mono: Company Display
+        PreviewPanel.SetCompanyText(_prototypeManager.TryIndex<CompanyPrototype>(humanoid.Company, out var company)
+            ? $"[color=white]{Loc.GetString("humanoid-profile-editor-company-label")}[/color] [color={company.Color.ToHex()}]{company.Name}[/color]"
+            : string.Empty);
 
         // MonoCoins Display - Request balance from server and update display
         EnsureMonoCoinsSubscription();

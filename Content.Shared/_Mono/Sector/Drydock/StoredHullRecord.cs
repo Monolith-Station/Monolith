@@ -1,8 +1,17 @@
+using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Sector.Drydock;
+
+[Serializable, NetSerializable]
+public enum DrydockSecurity : byte
+{
+    None,
+    Company,
+    SelfDestruct,
+}
 
 [DataDefinition]
 [Serializable, NetSerializable]
@@ -37,6 +46,12 @@ public sealed partial class StoredHullRecord
 
     [DataField]
     public bool Personal;
+
+    [DataField]
+    public ProtoId<CompanyPrototype>? DepositorCompany;
+
+    [DataField]
+    public DrydockSecurity Security;
 
     [DataField]
     public int RoundsStored;

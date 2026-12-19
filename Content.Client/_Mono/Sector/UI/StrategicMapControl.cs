@@ -15,10 +15,13 @@ public sealed partial class StrategicMapControl : Control
     [Dependency] private IResourceCache _resources = default!;
 
     private Font _font;
+    private SectorTerritories _territories = new();
     private List<SectorMapOutpostDto> _sites = [];
     private List<Color> _colors = [];
     private List<Vector2[]> _regions = [];
     private List<UIBox2> _occupied = [];
+    private List<(int Index, int Split, Vector2 First, Vector2 Second)> _labels = [];
+    private (Vector2i Size, float UiScale, Vector2 Center, float Zoom, int Selected, int Hovered)? _labelView;
     private List<Vector2> _gridLines = [];
     private Vector2[] _vertices = new Vector2[9];
     private Vector2 _center;
@@ -46,14 +49,11 @@ public sealed partial class StrategicMapControl : Control
         if (_sites.Count == 0)
             Fit();
 
-        var rebuild = _sites.Count != state.Outposts.Count;
+        _sites = state.Outposts;
+        _labelView = null;
         _colors.Clear();
-        for (var i = 0; i < state.Outposts.Count; i++)
+        foreach (var site in _sites)
         {
-            var site = state.Outposts[i];
-            if (!rebuild && (site.WorldPos != _sites[i].WorldPos || site.SectorRadius != _sites[i].SectorRadius))
-                rebuild = true;
-
             _colors.Add(site.Control switch
             {
                 SectorControl.Contested => Color.FromHex("#EDAD42"),
@@ -62,77 +62,25 @@ public sealed partial class StrategicMapControl : Control
             });
         }
 
-        _sites = state.Outposts;
-        if (rebuild)
-            BuildRegions();
+        if (!_territories.Update(_sites))
+            return;
+
+        _regions.Clear();
+        for (var i = 0; i < _sites.Count; i++)
+        {
+            var polygon = _territories.GetRegion(i);
+            _regions.Add(polygon);
+            if (_vertices.Length <= polygon.Length)
+                _vertices = new Vector2[polygon.Length + 1];
+        }
     }
 
     public Color SiteColor(int index) => _colors[index];
 
     public void Fit() => _fit = true;
 
-    private void BuildRegions()
-    {
-        _regions.Clear();
-        var polygon = new List<Vector2>(8 + _sites.Count);
-        var clipped = new List<Vector2>(8 + _sites.Count);
-        for (var i = 0; i < _sites.Count; i++)
-        {
-            var site = _sites[i];
-            var r = SectorGrid.Reach(site.SectorRadius);
-            var c = r * SectorGrid.CornerRatio;
-            polygon.Clear();
-            polygon.Add(new Vector2(r, c));
-            polygon.Add(new Vector2(c, r));
-            polygon.Add(new Vector2(-c, r));
-            polygon.Add(new Vector2(-r, c));
-            polygon.Add(new Vector2(-r, -c));
-            polygon.Add(new Vector2(-c, -r));
-            polygon.Add(new Vector2(c, -r));
-            polygon.Add(new Vector2(r, -c));
-
-            for (var j = 0; j < _sites.Count && polygon.Count != 0; j++)
-            {
-                if (i == j)
-                    continue;
-
-                var normal = _sites[j].WorldPos - site.WorldPos;
-                if (normal == Vector2.Zero)
-                {
-                    if (j < i)
-                        polygon.Clear();
-                    continue;
-                }
-
-                var limit = normal.LengthSquared() * 0.5f;
-                if (limit >= 2f * (r * r + c * c))
-                    continue;
-
-                clipped.Clear();
-                var previous = polygon[^1];
-                var previousSide = Vector2.Dot(previous, normal) - limit;
-                foreach (var current in polygon)
-                {
-                    var side = Vector2.Dot(current, normal) - limit;
-                    if ((side <= 0f) != (previousSide <= 0f))
-                        clipped.Add(Vector2.Lerp(previous, current, previousSide / (previousSide - side)));
-                    if (side <= 0f)
-                        clipped.Add(current);
-
-                    previous = current;
-                    previousSide = side;
-                }
-
-                (polygon, clipped) = (clipped, polygon);
-            }
-
-            for (var j = 0; j < polygon.Count; j++)
-                polygon[j] += site.WorldPos;
-            _regions.Add(polygon.ToArray());
-            if (_vertices.Length <= polygon.Count)
-                _vertices = new Vector2[polygon.Count + 1];
-        }
-    }
+    private NetEntity? SiteAt(Vector2 screen) =>
+        _territories.TerritoryAt(ToWorld(screen)) is { } index ? _sites[index].Grid : null;
 
     private void CenterOnContent()
     {
@@ -182,7 +130,6 @@ public sealed partial class StrategicMapControl : Control
         if (selected >= 0)
             DrawRegion(handle, selected, true);
 
-        _occupied.Clear();
         for (var i = 0; i < _sites.Count; i++)
         {
             if (i != hovered && i != selected)
@@ -192,18 +139,9 @@ public sealed partial class StrategicMapControl : Control
         if (selected >= 0 && selected != hovered)
             DrawMarker(handle, selected, true);
         if (hovered >= 0)
-        {
             DrawMarker(handle, hovered, true);
-            DrawLabel(handle, hovered, true);
-        }
-        if (selected >= 0 && selected != hovered)
-            DrawLabel(handle, selected, true);
 
-        for (var i = 0; i < _sites.Count; i++)
-        {
-            if (i != selected && i != hovered)
-                DrawLabel(handle, i, false);
-        }
+        DrawLabels(handle, selected, hovered);
     }
 
     private void DrawGrid(DrawingHandleScreen handle)
@@ -213,9 +151,9 @@ public sealed partial class StrategicMapControl : Control
             step *= 2f;
 
         var origin = ToScreen(Vector2.Zero);
-        var color = Color.White.WithAlpha(0.17f);
-        var dx = new Vector2(2f * UIScale, 0f);
-        var dy = new Vector2(0f, 2f * UIScale);
+        var color = Color.White.WithAlpha(0.11f);
+        var dx = new Vector2(1.5f * UIScale, 0f);
+        var dy = new Vector2(0f, 1.5f * UIScale);
         for (var x = origin.X % step; x < PixelSize.X; x += step)
         {
             _gridLines.Clear();
@@ -260,8 +198,6 @@ public sealed partial class StrategicMapControl : Control
         var center = ToScreen(site.WorldPos);
         var radius = 5f * UIScale;
         var color = _colors[index];
-        var extent = new Vector2((highlight ? 8f : 6f) * UIScale);
-        _occupied.Add(new UIBox2(center - extent, center + extent));
         handle.DrawCircle(center, radius + UIScale, Color.Black);
         if (site.Capturable)
         {
@@ -282,28 +218,133 @@ public sealed partial class StrategicMapControl : Control
             handle.DrawCircle(center, radius + 3f * UIScale, Color.White, false);
     }
 
-    private void DrawLabel(DrawingHandleScreen handle, int index, bool highlight)
+    private void DrawLabels(DrawingHandleScreen handle, int selected, int hovered)
+    {
+        var view = (PixelSize, UIScale, _center, _scale, selected, hovered);
+        if (_labelView != view)
+        {
+            _labelView = view;
+            _labels.Clear();
+            _occupied.Clear();
+            for (var i = 0; i < _sites.Count; i++)
+            {
+                var center = ToScreen(_sites[i].WorldPos);
+                var extent = new Vector2((i == selected || i == hovered ? 8f : 6f) * UIScale);
+                _occupied.Add(new UIBox2(center - extent, center + extent));
+            }
+
+            if (hovered >= 0)
+                PlaceLabel(handle, hovered);
+            if (selected >= 0 && selected != hovered)
+                PlaceLabel(handle, selected);
+            for (var i = 0; i < _sites.Count; i++)
+            {
+                if (i != selected && i != hovered)
+                    PlaceLabel(handle, i);
+            }
+        }
+
+        foreach (var (index, split, first, second) in _labels)
+        {
+            var name = _sites[index].Name.AsSpan();
+            var color = index == selected || index == hovered ? Color.White : Color.LightGray;
+            handle.DrawString(_font, first, name[..split], UIScale, color, TextOutline.Default);
+            if (split < name.Length)
+                handle.DrawString(_font, second, name[(split + 1)..], UIScale, color, TextOutline.Default);
+        }
+    }
+
+    private void PlaceLabel(DrawingHandleScreen handle, int index)
     {
         var site = _sites[index];
         var center = ToScreen(site.WorldPos);
         if (center.X < 0 || center.Y < 0 || center.X > PixelSize.X || center.Y > PixelSize.Y)
             return;
 
-        var padding = new Vector2(3f, 1f) * UIScale;
-        var size = handle.GetDimensions(_font, site.Name, UIScale) + 2f * padding;
-        var x = Math.Clamp(center.X - size.X / 2f, 0f, Math.Max(0f, PixelSize.X - size.X));
-        var gap = 10f * UIScale;
-        var box = UIBox2.FromDimensions(new Vector2(x, center.Y + gap), size);
-        if (box.Bottom > PixelSize.Y || Overlaps(box))
+        var name = site.Name.AsSpan();
+        var first = handle.GetDimensions(_font, name, UIScale);
+        var second = Vector2.Zero;
+        var split = name.Length;
+        if (first.X > MathF.Max(96f * UIScale, 3f * SectorGrid.CellSize * _scale))
         {
-            box = UIBox2.FromDimensions(new Vector2(x, center.Y - gap - size.Y), size);
-            if (box.Top < 0 || Overlaps(box))
-                return;
+            for (var i = 1; i < name.Length - 1; i++)
+            {
+                if (name[i] == ' ' && Math.Abs(2 * i - name.Length) < Math.Abs(2 * split - name.Length))
+                    split = i;
+            }
+
+            if (split < name.Length)
+            {
+                first = handle.GetDimensions(_font, name[..split], UIScale);
+                second = handle.GetDimensions(_font, name[(split + 1)..], UIScale);
+            }
         }
 
-        _occupied.Add(box);
-        handle.DrawRect(box, Color.Black.WithAlpha(0.7f));
-        handle.DrawString(_font, box.TopLeft + padding, site.Name, UIScale, highlight ? Color.White : Color.LightGray);
+        var padding = 2f * UIScale;
+        var size = new Vector2(Math.Max(first.X, second.X), first.Y + second.Y) + new Vector2(2f * padding);
+        var gap = 12f * UIScale;
+        var best = float.NegativeInfinity;
+        UIBox2? placement = null;
+        for (var i = 0; i < 8; i++)
+        {
+            var offset = i switch
+            {
+                0 => new Vector2(-size.X / 2f, gap),
+                1 => new Vector2(-size.X / 2f, -gap - size.Y),
+                2 => new Vector2(gap, -size.Y / 2f),
+                3 => new Vector2(-gap - size.X, -size.Y / 2f),
+                4 => new Vector2(0f, gap),
+                5 => new Vector2(-size.X, gap),
+                6 => new Vector2(0f, -gap - size.Y),
+                _ => new Vector2(-size.X, -gap - size.Y),
+            };
+            var pos = Vector2.Clamp(center + offset, Vector2.Zero, Vector2.Max(Vector2.Zero, PixelSize - size));
+            var box = UIBox2.FromDimensions(pos, size);
+            if (Overlaps(box))
+                continue;
+
+            var clearance = LabelClearance(_regions[index], box);
+            if (clearance <= best)
+                continue;
+
+            best = clearance;
+            placement = box;
+            if (clearance >= 0f)
+                break;
+        }
+
+        if (placement is not { } label)
+            return;
+
+        _occupied.Add(label);
+        var top = label.Top + padding;
+        _labels.Add((index, split,
+            new Vector2(label.Center.X - first.X / 2f, top),
+            new Vector2(label.Center.X - second.X / 2f, top + first.Y)));
+    }
+
+    private float LabelClearance(Vector2[] region, UIBox2 box)
+    {
+        if (region.Length < 3)
+            return float.NegativeInfinity;
+
+        var clearance = float.PositiveInfinity;
+        var previous = ToScreen(region[^1]);
+        foreach (var point in region)
+        {
+            var current = ToScreen(point);
+            var edge = current - previous;
+            previous = current;
+            if (edge == Vector2.Zero)
+                continue;
+
+            var normal = Vector2.Normalize(new Vector2(edge.Y, -edge.X));
+            var distance = Vector2.Dot(normal, box.Center - current);
+            var extent = Vector2.Dot(Vector2.Abs(normal), box.Size) * 0.5f;
+            clearance = Math.Min(clearance, distance - extent + Math.Min(0f, distance));
+        }
+
+        return clearance;
     }
 
     private bool Overlaps(UIBox2 box)
@@ -336,8 +377,8 @@ public sealed partial class StrategicMapControl : Control
             return;
 
         _press = null;
-        if (!_dragging && SectorGrid.TerritoryAt(_sites, ToWorld(args.RelativePixelPosition)) is { } site)
-            OnOutpostClicked?.Invoke(site.Grid);
+        if (!_dragging && SiteAt(args.RelativePixelPosition) is { } grid)
+            OnOutpostClicked?.Invoke(grid);
         args.Handle();
     }
 
@@ -353,7 +394,7 @@ public sealed partial class StrategicMapControl : Control
                 _center = _panStart - delta / new Vector2(_scale, -_scale);
         }
 
-        _hovered = SectorGrid.TerritoryAt(_sites, ToWorld(mouse))?.Grid;
+        _hovered = SiteAt(mouse);
     }
 
     protected override void MouseExited()

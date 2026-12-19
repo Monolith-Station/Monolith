@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Content.Shared._Mono.Sector.Drydock;
 
 namespace Content.Server._Mono.Sector.Persistence;
 
@@ -11,6 +12,9 @@ public sealed class SectorPoiPayload
 
     [JsonPropertyName("resourcePrices")]
     public Dictionary<string, int> ResourcePrices { get; set; } = new();
+
+    [JsonPropertyName("defenses")]
+    public List<string> Defenses { get; set; } = [];
 
     [JsonPropertyName("disabledShopOffers")]
     public List<string> DisabledShopOffers { get; set; } = [];
@@ -62,6 +66,13 @@ public sealed class SectorPoiHullPayload
 
     [JsonPropertyName("personal")]
     public bool Personal { get; set; }
+
+    [JsonPropertyName("depositorCompany")]
+    public string? DepositorCompany { get; set; }
+
+    [JsonPropertyName("security")]
+    [JsonConverter(typeof(JsonStringEnumConverter<DrydockSecurity>))]
+    public DrydockSecurity Security { get; set; }
 
     [JsonPropertyName("roundsStored")]
     public int RoundsStored { get; set; }

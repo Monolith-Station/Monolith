@@ -1,7 +1,6 @@
 using Content.Shared._Mono.Company;
 using Content.Shared.Shuttles.Components;
 using JetBrains.Annotations;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Shuttles.Systems;
 
@@ -28,7 +27,7 @@ public abstract partial class SharedShuttleSystem
         return component.Color;
     }
 
-    public string? GetIFFLabel(EntityUid gridUid, bool self = false, IFFComponent? component = null)
+    public string? GetIFFLabel(EntityUid gridUid, bool self = false, IFFComponent? component = null) // Mono
     {
         var entName = MetaData(gridUid).EntityName;
 
@@ -43,41 +42,17 @@ public abstract partial class SharedShuttleSystem
         }
 
         // Get the company information if available
-        Color? companyColor = Color.White;
-        string? companyName = Loc.GetString("shuttle-console-company-unknown");
-
-        if (TryComp<_Mono.Company.CompanyComponent>(gridUid, out var companyComp) && !string.IsNullOrEmpty(companyComp.CompanyName))
-        {
-            if (IoCManager.Resolve<IPrototypeManager>().TryIndex<CompanyPrototype>(companyComp.CompanyName, out var prototype))
-            {
-                // Don't include "None" companies in the IFF label
-                if (prototype.ID != "None")
-                {
-                    companyName = prototype.Name;
-                    companyColor = prototype.Color;
-                }
-            }
-            else
-            {
-                // For unknown companies, still check if it's not "None"
-                if (companyComp.CompanyName != "None")
-                {
-                    companyName = companyComp.CompanyName;
-                    companyColor = Color.Yellow;
-                }
-            }
-        }
+        // Don't include "None" companies in the IFF label
+        var companyName = TryComp<CompanyComponent>(gridUid, out var companyComp) &&
+                          companyComp.CompanyName.Id is not (null or "None") &&
+                          ProtoMan.TryIndex(companyComp.CompanyName, out var prototype)
+            ? prototype.Name
+            : Loc.GetString("shuttle-console-company-unknown");
 
         var labelText = string.IsNullOrEmpty(entName) ? Loc.GetString("shuttle-console-unknown") : entName;
 
-        // Add company info if available
-        if (companyName != null && companyColor != null)
-        {
-            // Return a formatted label that the client can parse properly
-            return $"{labelText}\n{companyName}";
-        }
-
-        return labelText;
+        // Return a formatted label that the client can parse properly
+        return $"{labelText}\n{companyName}";
     }
 
     /// <summary>

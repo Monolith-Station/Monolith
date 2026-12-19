@@ -7,9 +7,11 @@ using Content.Server.Atmos.Components;
 using Content.Server.Humanoid.Components;
 using Content.Server.Spawners.Components;
 using Content.Server.Spreader;
+using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Station;
@@ -37,6 +39,8 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorPoiPersistenceSystem
 {
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IDependencyCollection _dependencies = default!;
 
     private sealed class SkipRuntimeData<T> : ITypeWriter<T>
@@ -128,13 +132,14 @@ public sealed partial class SectorPoiPersistenceSystem
             return false;
         }
 
+        LoadResult? result = null;
         try
         {
             using var reader = new StringReader(state.Payload.GridYaml);
             if (DataNodeParser.ParseYamlStream(reader).Single().Root is not MappingDataNode data)
                 throw new InvalidDataException("Missing POI grid data.");
 
-            PrepareSnapshot(data);
+            var fallback = PrepareRestore(data, poi);
             var options = new MapLoadOptions
             {
                 MergeMap = map,
@@ -142,32 +147,93 @@ public sealed partial class SectorPoiPersistenceSystem
                 Rotation = rotation,
                 ExpectedCategory = FileCategory.Grid,
             };
-            if (!_mapLoader.TryLoadGeneric(data, key, out var result, options))
+            if (!_mapLoader.TryLoadGeneric(data, key, out result, options))
                 throw new InvalidDataException("Could not deserialize POI grid.");
 
             if (result.Grids.Count != 1)
-            {
-                _mapLoader.Delete(result);
                 throw new InvalidDataException("Expected a single POI grid.");
-            }
 
-            grid = result.Grids.Single();
+            var restored = result.Grids.Single();
+            if (fallback != null)
+                ResetInvalidVariants(restored, fallback);
+
+            grid = restored;
             Log.Info($"Restored persisted grid for POI '{key}'.");
             return true;
         }
         catch (Exception e)
         {
             _skipSave.Add(key);
+            if (result != null)
+                _mapLoader.Delete(result);
+
             Log.Error($"Grid restore failed for '{key}'. Using the base layout and preserving the save: {e}");
             return false;
         }
     }
 
-    private static void PrepareSnapshot(MappingDataNode data)
+    private void ResetInvalidVariants(Entity<MapGridComponent> grid, ITileDefinition fallback)
+    {
+        var replacements = new List<(Vector2i, Tile)>();
+        foreach (var tileRef in _map.GetAllTiles(grid, grid.Comp))
+        {
+            var tile = tileRef.Tile;
+            if (tile.TypeId == fallback.TileId && tile.Variant >= fallback.Variants)
+                replacements.Add((tileRef.GridIndices, new Tile(tile.TypeId, tile.Flags, rotationMirroring: tile.RotationMirroring)));
+        }
+
+        _map.SetTiles(grid, replacements);
+    }
+
+    private ITileDefinition? PrepareRestore(MappingDataNode data, PersistentPoiComponent poi)
+    {
+        ITileDefinition? fallback = null;
+        foreach (var (_, node) in data.Get<MappingDataNode>("tilemap"))
+        {
+            var tile = (ValueDataNode) node;
+            var target = _prototypes.TryIndex<TileAliasPrototype>(tile.Value, out var alias) ? alias.Target : tile.Value;
+            if (_tiles.TryGetDefinition(target, out _))
+                continue;
+
+            if (fallback == null && !_tiles.TryGetDefinition(poi.FallbackTile.Id, out fallback))
+                throw new InvalidDataException($"Missing fallback tile '{poi.FallbackTile}'.");
+
+            Log.Warning($"POI '{poi.PersistenceKey}': replacing missing tile '{tile.Value}' with '{fallback.ID}'.");
+            tile.Value = fallback.ID;
+        }
+
+        var excluded = new HashSet<string>();
+        var groups = data.Get<SequenceDataNode>("entities");
+        for (var i = groups.Count - 1; i >= 0; i--)
+        {
+            var group = (MappingDataNode) groups[i];
+            if (!group.TryGet<ValueDataNode>("proto", out var proto) || string.IsNullOrWhiteSpace(proto.Value) ||
+                ResolveSavedEntity(proto.Value) != null)
+                continue;
+
+            var entities = group.Get<SequenceDataNode>("entities");
+            foreach (MappingDataNode entity in entities)
+                excluded.Add(entity.Get<ValueDataNode>("uid").Value);
+
+            groups.RemoveAt(i);
+            Log.Warning($"POI '{poi.PersistenceKey}': skipping missing prototype '{proto.Value}' (count: {entities.Count}).");
+        }
+
+        PrepareSnapshot(data, excluded, _prototypes);
+        return fallback;
+    }
+
+    private static void PrepareSnapshot(MappingDataNode data, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
     {
         var gridId = ((ValueDataNode) data.Get<SequenceDataNode>("grids").Single()).Value;
         var nullspace = data.Get<SequenceDataNode>("nullspace");
-        var excluded = nullspace.Cast<ValueDataNode>().Select(node => node.Value).ToHashSet();
+        excluded ??= new HashSet<string>();
+        foreach (ValueDataNode node in nullspace)
+            excluded.Add(node.Value);
+
+        if (excluded.Contains(gridId))
+            throw new InvalidDataException("Cannot remove the root POI grid.");
+
         nullspace.Clear();
         foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
         {
@@ -185,17 +251,18 @@ public sealed partial class SectorPoiPersistenceSystem
                 entity.Remove("mapInit");
                 entity.Remove("paused");
                 if (entity.TryGet<SequenceDataNode>("components", out var components))
-                    ResetComponents(components, id == gridId);
+                    ResetComponents(components, id == gridId, excluded, prototypes);
             }
         }
     }
 
-    private static void ResetComponents(SequenceDataNode components, bool grid)
+    private static void ResetComponents(SequenceDataNode components, bool grid, HashSet<string> excluded, IPrototypeManager? prototypes)
     {
         for (var i = components.Count - 1; i >= 0; i--)
         {
             var component = (MappingDataNode) components[i];
-            switch (component.Get<ValueDataNode>("type").Value)
+            var type = component.Get<ValueDataNode>("type").Value;
+            switch (type)
             {
                 case "Transform" when grid:
                     component.Remove("pos");
@@ -203,8 +270,14 @@ public sealed partial class SectorPoiPersistenceSystem
                     break;
                 case "StationMember" or "PersistentPoi" or "StrategicOutpost" or "Drydock" or "StrategicMaterialStorage":
                 case "ShipRepairData" or "SalvageMobRestrictionsGrid" or "Joint" or "ContainerContainer":
-                case "SpreaderGrid" or "ChunkContainer":
+                case "SpreaderGrid" or "ChunkContainer" or "ActiveUserInterface" or "UserInterfaceUser":
                     components.RemoveAt(i);
+                    break;
+                case "UserInterface":
+                    component.Remove("actors");
+                    break;
+                case "ActivatableUI":
+                    component.Remove("currentSingleUser");
                     break;
                 case "Docking":
                     component.Remove("dockedWith");
@@ -225,10 +298,49 @@ public sealed partial class SectorPoiPersistenceSystem
                     break;
                 case "DeviceNetwork" or "DeviceList":
                     component.Remove("configurators");
+                    if (component.TryGet<SequenceDataNode>(type == "DeviceNetwork" ? "deviceLists" : "devices", out var devices))
+                    {
+                        for (var j = devices.Count - 1; j >= 0; j--)
+                        {
+                            var device = devices.Cast<ValueDataNode>(j).Value;
+                            if (device == "invalid" || excluded.Contains(device))
+                                devices.RemoveAt(j);
+                        }
+                    }
                     break;
                 case "DeviceLinkSource":
                     if (component.TryGet<MappingDataNode>("linkedPorts", out var ports))
+                    {
                         ports.Remove("invalid");
+                        foreach (var id in excluded)
+                            ports.Remove(id);
+                    }
+                    break;
+                case "Company" when prototypes != null:
+                    if (component.TryGet<ValueDataNode>("companyName", out var company) && !prototypes.HasIndex<CompanyPrototype>(company.Value))
+                        company.Value = "None";
+                    break;
+                case "CompanyAccessReader" when prototypes != null:
+                    if (component.TryGet<SequenceDataNode>("requiredCompanies", out var companies))
+                    {
+                        for (var j = companies.Count - 1; j >= 0; j--)
+                        {
+                            if (!prototypes.HasIndex<CompanyPrototype>(companies.Cast<ValueDataNode>(j).Value))
+                                companies.RemoveAt(j);
+                        }
+                    }
+                    break;
+                case "DecalGrid" when prototypes != null:
+                    if (component.TryGet<MappingDataNode>("chunkCollection", out var chunks) &&
+                        chunks.TryGet<SequenceDataNode>("nodes", out var decals))
+                    {
+                        for (var j = decals.Count - 1; j >= 0; j--)
+                        {
+                            var decal = decals.Cast<MappingDataNode>(j).Get<MappingDataNode>("node");
+                            if (!prototypes.HasIndex<DecalPrototype>(decal.Get<ValueDataNode>("id").Value))
+                                decals.RemoveAt(j);
+                        }
+                    }
                     break;
                 case "BallisticAmmoProvider":
                     component.Remove("entities");

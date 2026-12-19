@@ -20,8 +20,12 @@ public sealed partial class StrategicOutpostRow : PanelContainer
     public void Update(SectorMapOutpostDto outpost, bool selected, Color color)
     {
         Grid = outpost.Grid;
-        NameLabel.Text = outpost.Name;
-        ToolTip = outpost.Name;
+        if (ToolTip != outpost.Name)
+        {
+            NameLabel.SetMessage(outpost.Name, Color.White);
+            ToolTip = outpost.Name;
+        }
+
         ControlLabel.FontColorOverride = color;
         ControlLabel.Text = !outpost.Capturable ? Loc.GetString("strategic-ui-control-fixed") : outpost.Control switch
         {

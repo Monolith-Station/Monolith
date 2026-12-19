@@ -16,14 +16,15 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
         _window.OnLaunch += id => SendMessage(new DrydockLaunchMessage { HullId = id });
         _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
         _window.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("DrydockConsole-targetId"));
+        _window.OnSecurity += (id, action) => SendMessage(new DrydockSecurityMessage { HullId = id, Action = action });
         _window.OnExpedite += (id, enabled) =>
             SendMessage(new DrydockExpediteMessage { HullId = id, Enabled = enabled });
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
-        if (state is DrydockBoundUserInterfaceState s)
+        base.ReceiveMessage(message);
+        if (message is DrydockUpdateMessage s)
             _window?.UpdateState(s);
     }
 }

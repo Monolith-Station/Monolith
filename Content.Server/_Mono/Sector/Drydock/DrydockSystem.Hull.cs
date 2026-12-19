@@ -105,6 +105,7 @@ public sealed partial class DrydockSystem
             Expedite = false,
             OwnerCkey = ckey,
             Personal = personal,
+            DepositorCompany = personal ? null : company,
             AccruedUpkeepParts = 0,
             PartsBaseline = baseline,
         });
@@ -143,7 +144,7 @@ public sealed partial class DrydockSystem
         var record = drydock.StoredHulls[index];
         if (!CanAccessHull(record, ckey, company, outpost, drydock))
         {
-            reason = "drydock-not-your-hull";
+            reason = record.Security == DrydockSecurity.Company ? "drydock-company-locked" : "drydock-not-your-hull";
             return false;
         }
 
@@ -298,14 +299,8 @@ public sealed partial class DrydockSystem
         var owner = Name(actor).Trim();
 
         var deed = Spawn(drydock.DeedPrototype);
-        _hands.TryPickupAnyHand(actor, deed);
-        var deedComp = EnsureComp<ShuttleDeedComponent>(deed);
-        _shipyard.AssignShuttleDeedProperties(deedComp, shuttle, name, owner, purchasedWithVoucher: false);
-
-        var shuttleDeed = EnsureComp<ShuttleDeedComponent>(shuttle);
-        _shipyard.AssignShuttleDeedProperties(shuttleDeed, shuttle, name, owner, purchasedWithVoucher: false);
-
-        _xform.SetCoordinates(deed, Transform(actor).Coordinates);
+        _shipyard.BindShuttleDeed(shuttle, deed, name, owner, purchasedWithVoucher: false);
+        _hands.PickupOrDrop(actor, deed, dropNear: true);
     }
 
     private bool IsDockedToGrid(EntityUid shuttleUid, EntityUid targetGrid)

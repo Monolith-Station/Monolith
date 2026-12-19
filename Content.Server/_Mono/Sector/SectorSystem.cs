@@ -18,6 +18,7 @@ public sealed partial class SectorSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private List<SectorMapOutpostDto> _sites = new();
+    private SectorTerritories _territories = new();
 
     public bool TryGetOutpostOnGrid(EntityUid grid, out Entity<StrategicOutpostComponent> outpost)
     {
@@ -61,9 +62,11 @@ public sealed partial class SectorSystem : EntitySystem
     {
         _sites.Clear();
         CollectSites(_sites);
-        if (SectorGrid.TerritoryAt(_sites, world) is not { } site)
+        _territories.Update(_sites);
+        if (_territories.TerritoryAt(world) is not { } index)
             return (SectorControl.Unclaimed, null);
 
+        var site = _sites[index];
         return (site.Control, site.Control == SectorControl.Controlled ? site.Owner : null);
     }
 

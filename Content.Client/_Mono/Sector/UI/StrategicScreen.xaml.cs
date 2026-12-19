@@ -114,17 +114,18 @@ public sealed partial class StrategicScreen : Control
         Stockpiles.Visible = selected is { Capturable: true };
         if (selected is not { } site)
         {
-            DetailName.Text = Loc.GetString("strategic-ui-detail-none");
-            DetailOwner.Text = DetailSector.Text = DetailCoords.Text = string.Empty;
+            DetailName.SetMessage(Loc.GetString("strategic-ui-detail-none"));
+            DetailOwner.Clear();
+            DetailSector.Text = DetailCoords.Text = string.Empty;
             return;
         }
 
         var (x, y) = SectorGrid.FromWorld(site.WorldPos);
-        DetailName.Text = site.Name;
-        DetailOwner.Text = Loc.GetString("strategic-ui-owner", ("owner", _prototypes.TryIndex(site.Owner, out CompanyPrototype? company)
+        DetailName.SetMessage(site.Name);
+        var owner = _prototypes.TryIndex(site.Owner, out CompanyPrototype? company)
             ? company.Name
-            : Loc.GetString("strategic-ui-owner-none")));
-        DetailOwner.FontColorOverride = company?.Color;
+            : Loc.GetString("strategic-ui-owner-none");
+        DetailOwner.SetMessage(Loc.GetString("strategic-ui-owner", ("owner", owner)), company?.Color);
         DetailSector.Text = Loc.GetString("strategic-ui-sector", ("x", x), ("y", y));
         DetailCoords.Text = Loc.GetString("strategic-ui-coords",
             ("x", site.WorldPos.X.ToString("F0")), ("y", site.WorldPos.Y.ToString("F0")));

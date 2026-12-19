@@ -2,6 +2,8 @@ using Content.Client.UserInterface;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.UI;
 using Robust.Client.UserInterface;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Player;
 
 namespace Content.Client._Mono.Sector.UI;
 
@@ -13,6 +15,7 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
     private InputCoalescer<float> _ap;
     private InputCoalescer<float> _pp;
     private bool _tradeDirty;
+    private bool _isOwner;
 
     private bool _buy;
     private bool _sell;
@@ -30,6 +33,10 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         _window = this.CreateWindow<StrategicControlWindow>();
         _window.OnClaim += () => SendMessage(new StrategicControlClaimMessage());
         _window.OnRelinquish += () => SendMessage(new StrategicControlRelinquishMessage());
+        _window.OnTransfer += id => SendMessage(new StrategicControlTransferMessage { CompanyId = id });
+        _window.OnInterlock += (id, moves) => SendMessage(new StrategicControlInterlockMessage { ChallengeId = id, Moves = moves });
+        _window.OnInstall += (kind, count) => SendMessage(new StrategicControlInstallMessage { Kind = kind, ExpectedCount = count });
+        _window.OnSound += sound => EntMan.System<SharedAudioSystem>().PlayGlobal(sound, Filter.Local(), false);
 
         _window.FuelPriceChanged += val =>
         {
@@ -92,6 +99,9 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
             return;
 
         _tradeDirty = false;
+        if (!_isOwner)
+            return;
+
         SendMessage(new StrategicControlSetTradeMessage
         {
             BuyEnabled = _buy,
@@ -100,27 +110,24 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         });
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
+        base.ReceiveMessage(message);
 
-        if (state is not StrategicControlBoundUserInterfaceState s)
+        if (message is not StrategicControlUpdateMessage s)
             return;
 
-        if (_prices[StrategicResource.Fuel] == 0
-            && _prices[StrategicResource.Munitions] == 0
-            && _prices[StrategicResource.Parts] == 0
-            && s.ResourcePrices.Count > 0)
+        if (!_isOwner && s.IsOwner)
         {
-            foreach (var (res, price) in s.ResourcePrices)
-            {
-                _prices[res] = price;
-            }
+            _prices[StrategicResource.Fuel] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel);
+            _prices[StrategicResource.Munitions] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions);
+            _prices[StrategicResource.Parts] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Parts);
 
             _buy = s.BuyEnabled;
             _sell = s.SellEnabled;
         }
 
+        _isOwner = s.IsOwner;
         _window?.UpdateState(s);
     }
 }
