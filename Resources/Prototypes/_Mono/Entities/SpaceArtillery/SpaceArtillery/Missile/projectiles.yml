@@ -110,6 +110,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 55
     acceleration: 140
     detectionRange: 1200
     scanArc: 15
@@ -158,6 +159,7 @@
     energy: 0.5
   - type: TargetSeeking
     trackingAlgorithm: AdvancedPredictive
+    turnRate: 720
     acceleration: 840
     detectionRange: 1200
     scanArc: 260
@@ -222,6 +224,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 100
     acceleration: 250
     detectionRange: 1600
     scanArc: 25
@@ -278,6 +281,7 @@
     energy: 0.5
   - type: TargetSeeking
     trackingAlgorithm: AdvancedPredictive
+    turnRate: 540
     acceleration: 600
     detectionRange: 1200
     scanArc: 260
@@ -342,6 +346,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 60
     acceleration: 180
     detectionRange: 2400
     scanArc: 35
@@ -388,6 +393,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 180
     acceleration: 360 # PD skillcheck
     detectionRange: 700
     scanArc: 20
@@ -438,6 +444,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 75
     acceleration: 220
     detectionRange: 2400
     scanArc: 35
@@ -486,6 +493,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 35
     acceleration: 100 # low
     detectionRange: 2000
     scanArc: 20
@@ -547,6 +555,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 360
     acceleration: 570
     detectionRange: 1200
     scanArc: 60

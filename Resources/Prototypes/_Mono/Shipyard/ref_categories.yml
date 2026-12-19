@@ -1,5 +1,12 @@
 # this only works for shared/clientside comps
 
+- type: entityCategory
+  id: HideUnitReference
+
+- type: entityCategory
+  id: UnitReferencePreset
+  inheritable: false
+
 - type: vesselReferenceCategory
   id: NavalGuns
   name: vessel-reference-category-guns

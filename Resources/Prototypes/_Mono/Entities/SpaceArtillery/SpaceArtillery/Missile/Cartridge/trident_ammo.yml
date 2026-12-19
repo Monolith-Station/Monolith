@@ -39,6 +39,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 30
     acceleration: 100
     detectionRange: 3000
     scanArc: 15
@@ -260,6 +261,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 40
     acceleration: 120
     detectionRange: 2000
     scanArc: 10
@@ -379,6 +381,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 30
     acceleration: 100
     detectionRange: 3500
     scanArc: 25

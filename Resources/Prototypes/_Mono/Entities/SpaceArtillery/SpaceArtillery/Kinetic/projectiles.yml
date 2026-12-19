@@ -74,6 +74,7 @@
 
 - type: entity
   id: 30mmBullet
+  name: Draupnir armor-piercing round
   parent: BaseBulletShip
   categories: [ HideSpawnMenu ]
   components:
@@ -94,6 +95,7 @@
 
 - type: entity
   id: 30mmBulletHE
+  name: Draupnir high-explosive round
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -123,6 +125,7 @@
 
 - type: entity
   id: 35mmBulletAP
+  name: AC-35 armor-piercing round
   parent: BaseBulletShip
   categories: [ HideSpawnMenu ]
   components:
@@ -143,6 +146,7 @@
 
 - type: entity
   id: 35mmBulletHE
+  name: AC-35 high-explosive round
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -172,6 +176,7 @@
 
 - type: entity
   id: 57mmBulletHE
+  name: 40x360mm HE shell
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -207,6 +212,7 @@
 
 - type: entity
   id: 57mmBulletSmart
+  name: 40x360mm homing shell
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -240,6 +246,7 @@
     maxTileBreak: 1
     tileBreakScale: 3
   - type: TargetSeeking
+    turnRate: 90
     acceleration: 350
     detectionRange: 1000
     scanArc: 20
@@ -250,6 +257,7 @@
 
 - type: entity
   id: 57mmBulletSACLOS
+  name: 40x360mm SACLOS shell
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -810,6 +818,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 45
     acceleration: 150
     detectionRange: 1000
     scanArc: 20
@@ -1195,7 +1204,7 @@
 
 - type: entity
   id: AdderBullet
-  name: AdderBullet
+  name: Adder canister pellet
   parent: 20mmBulletBase
   categories: [ HideSpawnMenu ]
   components:
@@ -1212,6 +1221,7 @@
 
 - type: entity
   id: AdderSpread
+  name: Adder canister shot
   categories: [ HideSpawnMenu ]
   parent: AdderBullet
   components:
@@ -1264,6 +1274,7 @@
 
 - type: entity
   id: ShipShardProjectile
+  name: Shard mass driver slug
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
@@ -1297,6 +1308,7 @@
 
 - type: entity
   id: ShipFragmentProjectile
+  name: Fragment explosive slug
   parent: ShipShardProjectile
   categories: [ HideSpawnMenu ]
   components:
@@ -1317,6 +1329,7 @@
 
 - type: entity
   id: ShipPinholeProjectile
+  name: Pinhole railgun slug
   parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
