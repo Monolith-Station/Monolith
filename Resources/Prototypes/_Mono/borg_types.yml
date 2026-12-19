@@ -87,7 +87,7 @@
     - BorgModuleSyndicate
     - BorgModuleSyndicateAssault
   defaultModules:
-  - BorgModuleTSFStandardAssault
+  - BorgModuleTSFDrozd
   - BorgModuleTSFStandardWeapon
   - BorgModuleTool
   - BorgModuleGPS

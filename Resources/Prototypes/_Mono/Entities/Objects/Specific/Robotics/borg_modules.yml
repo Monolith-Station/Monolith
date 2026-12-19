@@ -137,9 +137,9 @@
     icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsfstandard-weapon-module }
 
 - type: entity
-  id: BorgModuleTSFStandardAssault
+  id: BorgModuleTSFDrozd
   parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule, BaseFactionGearTSFT2 ]
-  name: TSFMC basic assault cyborg module
+  name: TSFMC drozd assault cyborg module
   components:
   - type: Sprite
     sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
@@ -149,15 +149,25 @@
   - type: ItemBorgModule
     moduleId: Assault
     items:
+    - AmmoCaseBorg
     - EnergySwordNfsd
-    - UllmanWeaponPulsePistol
+    - WeaponBorgSubMachineGunDrozd
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine45_ACPSubMachineGunFMJ
+      whitelist:
+        tags:
+        - Magazine45_ACPSubMachineGunFMJ
+        - Cartridge45_ACPFMJ
+        - Magazine45_ACPFMJBox
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsfstandard-weapon-module }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsf-weapon-module-drozd }
 
 - type: entity
-  id: BorgModuleTSFAdvancedWeapon
-  parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearTSFT3 ]
-  name: TSFMC advanced weapon cyborg module
+  id: BorgModuleTSFCalico
+  parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule, BaseFactionGearTSFT2 ]
+  name: TSFMC calico assault cyborg module
   components:
   - type: Sprite
     sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
@@ -167,10 +177,74 @@
   - type: ItemBorgModule
     moduleId: Assault
     items:
-    - WeaponHFKatana
-    - WeaponBorgPulseRifle
+    - AmmoCaseBorg
+    - EnergySwordNfsd
+    - WeaponBorgDEWCalico
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine700Thz
+      whitelist:
+        tags:
+        - Magazine700Thz
+        - Cartridge700Thz
+        - MagazineBox700Thz
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsfadvanced-weapon-module }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsf-weapon-module-calico }
+
+- type: entity
+  id: BorgModuleTSFICWS
+  parent: [ BaseBorgModuleSyndicate, BaseProviderBorgModule, BaseFactionGearTSFT3 ]
+  name: TSFMC ICWS assault cyborg module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: tsf
+    - state: icon-tsf
+  - type: ItemBorgModule
+    moduleId: Assault
+    items:
+    - AmmoCaseBorg
+    - WeaponHFKatana
+    - WeaponBorgRifleXlr556
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: Magazine556x45mmFMJ
+      whitelist:
+        tags:
+        - Magazine556x45mmFMJ
+        - Cartridge556x45mmFMJ
+        - Magazine556x45mmBox
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsf-weapon-module-icws }
+
+- type: entity
+  id: BorgModuleTSFSmilodon
+  parent: [ BaseBorgModuleSyndicateAssault, BaseProviderBorgModule, BaseFactionGearTSFT3 ]
+  name: TSFMC smilodon weapon cyborg module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: tsf
+    - state: icon-tsf
+  - type: ItemBorgModule
+    moduleId: Assault
+    items:
+    - AmmoCaseBorg
+    - WeaponHFKatana
+    - WeaponBorgDEWSmilodon
+  - type: DroppableBorgModule
+    moduleId: Assault
+    items:
+    - id: LargePowerCell700Thz
+      whitelist:
+        tags:
+        - LargeMilitaryPowerCell
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: tsf-weapon-module-smilodon }
 
 # PDV Modules
 

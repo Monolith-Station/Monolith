@@ -23,7 +23,16 @@
             "name":"tsfstandard-weapon-module"
         },
         {
-            "name":"tsfadvanced-weapon-module"
+            "name":"tsf-weapon-module-drozd"
+        },
+        {
+            "name":"tsf-weapon-module-icws"
+        },
+        {
+            "name":"tsf-weapon-module-calico"
+        },
+        {
+            "name":"tsf-weapon-module-smilodon"
         },
         {
             "name":"pdvstandard-weapon-module"

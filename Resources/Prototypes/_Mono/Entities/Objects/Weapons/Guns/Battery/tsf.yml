@@ -184,3 +184,159 @@
     - description: Continued fire increases accuracy.
       color: "#4f94ad"
       requireDetailRange: true
+
+# Cyborg Energy weapons
+
+- type: entity
+  name: "QBH-20-C Calico-M energy rifle"
+  parent: [BaseWeaponSubMachineGun, BaseC2ContrabandUnredeemable]
+  id: WeaponBorgDEWCalico
+  description: A cartridge-fed directed energy weapon used by Trans-Solarian Federation soldiers. Modified for use by Cyborgs.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Rifles/calico.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Gun
+    minAngle: 0
+    maxAngle: 4
+    angleIncrease: 27
+    angleDecay: 2
+    fireRate: 3.5
+    selectedMode: FullAuto
+    damageModifier: 1.2
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/emitter.ogg
+  - type: ChamberMagazineAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/batrifle_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine700Thz
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/hpistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine700Thz
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge700Thz
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge700Thz
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: MagazineVisuals
+    magState: mag
+    steps: 3
+    zeroVisible: true
+  - type: Appearance
+  - type: Item
+    size: Huge
+    sprite: _Mono/Objects/Weapons/Guns/Rifles/calico_inhands_32x.rsi
+  - type: EyeCursorOffset
+    maxOffset: 3
+    pvsIncrease: 1
+
+- type: entity
+  name: "QJH-50-C Smilodon-M automatic energy weapon"
+  parent: [BaseWeaponSubMachineGun, BaseC2ContrabandUnredeemable]
+  id: WeaponBorgDEWSmilodon
+  description: Installed onto a Cyborg, the Smilodon carries the philosophy of its predecessor into the world of LMGs - Capable of using battery boxes *and* chemical magazines while also having secondary storage for on-the-go marines, the Smilodon's only failures are the downsides of laser-based weapons and its bulky frame. Continued firing calibrates spread.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/LMGs/smilodon.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: mag2-0
+      map: ["enum.ItemCabinetVisuals.Layer"]
+  - type: Gun
+    damageModifier: 1.1
+    minAngle: 1
+    maxAngle: 22
+    angleIncrease: -1.5
+    angleDecay: -3
+    fireRate: 6
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+  - type: ChamberMagazineAmmoProvider
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/batrifle_cock.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: LargePowerCell400Thz
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/hpistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - LargeMilitaryPowerCell
+          - Magazine700Thz
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      ItemCabinet:
+        name: Secondary Magazine
+        startingItem: LargePowerCell700Thz
+        ejectOnInteract: false
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/hpistol_magout.ogg
+        priority: 3
+        whitelist:
+          tags:
+          - LargeMilitaryPowerCell
+          - Magazine700Thz
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge700Thz
+  - type: ItemCabinet
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      ItemCabinet: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: Item
+    size: Huge
+    sprite: _Mono/Objects/Weapons/Guns/Rifles/calico_inhands_32x.rsi
+  - type: EyeCursorOffset
+    maxOffset: 3
+    pvsIncrease: 1
+  - type: GenericVisualizer
+    visuals:
+      enum.ItemCabinetVisuals.ContainsItem:
+        enum.ItemCabinetVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ExtendDescription
+    descriptionList:
+    - description: Continued fire increases accuracy.
+      color: "#4f94ad"
+      requireDetailRange: true
