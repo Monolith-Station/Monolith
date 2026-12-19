@@ -1,11 +1,8 @@
-using System.Linq;
-using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Drydock;
 
@@ -97,7 +94,6 @@ public sealed partial class DrydockSystem
         }
 
         hull.CustomName = name;
-        Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
     }
 
@@ -137,7 +133,6 @@ public sealed partial class DrydockSystem
             var ratio = hull.PartsSpent / oldFull;
             hull.PartsSpent = ratio * newFull;
         }
-        Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
     }
 
@@ -157,25 +152,14 @@ public sealed partial class DrydockSystem
         return Math.Max(0, (int)Math.Ceiling(full - spent));
     }
 
-    private void UpdateUi(EntityUid terminal, EntityUid? actor = null)
+    private void UpdateUi(EntityUid terminal, EntityUid actor)
     {
         if (!TryResolveDrydock(terminal, out var drydockUid, out var drydock))
             return;
 
-        if (!TryComp(Transform(drydockUid).GridUid ?? drydockUid, out StrategicOutpostComponent? outpost))
+        var canUse = CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out var reason);
+        if (outpost == null || !TryComp(terminal, out DrydockTerminalComponent? term))
             return;
-
-        string? ckey = null;
-        ProtoId<CompanyPrototype>? company = null;
-        var canUse = false;
-        var accessHint = string.Empty;
-
-        if (actor != null)
-        {
-            canUse = CanUseDrydock(drydockUid, drydock, actor.Value, out _, out ckey, out company, out var reason);
-            if (!canUse && reason != null)
-                accessHint = Loc.GetString(reason);
-        }
 
         var isOwner = canUse
                       && outpost.Owner is { } owner
@@ -196,8 +180,7 @@ public sealed partial class DrydockSystem
         var canCompanyDeposit = false;
         var canPersonalDeposit = false;
 
-        if (TryComp(terminal, out DrydockTerminalComponent? term)
-            && TryGetSlotDeed(term, out _, out var deed)
+        if (TryGetSlotDeed(term, out _, out var deed)
             && deed.ShuttleUid is { Valid: true })
         {
             heldName = string.IsNullOrWhiteSpace(deed.ShuttleName)
@@ -215,8 +198,14 @@ public sealed partial class DrydockSystem
         }
 
         var hulls = new List<DrydockHullEntry>();
-        foreach (var record in drydock.StoredHulls.Where(record => actor == null || CanAccessHull(record, ckey, company, outpost, drydock)))
+        var showBreachCost = false;
+        foreach (var record in drydock.StoredHulls)
         {
+            if (!canUse || !CanViewHull(record, ckey, company, outpost, drydock))
+                continue;
+
+            var actions = SecurityActions(record, outpost, company, term);
+            showBreachCost |= actions == DrydockSecurityAction.Break;
             _prototypes.TryIndex(record.Vessel, out var vessel);
             var size = vessel?.Category ?? VesselSize.Small;
             drydock.LaunchFuelCostBySize.TryGetValue(size, out var fuelCost);
@@ -228,7 +217,7 @@ public sealed partial class DrydockSystem
             if (record.Personal)
                 launchCash = ComputePersonalLaunchCash(drydock, outpost, record, fuelCost, munitionsCost);
 
-            var canManage = canUse && CanAccessHull(record, ckey, company, outpost, drydock);
+            var canManage = HasHullKey(record, company);
             var canLaunch = canManage
                             && (record.RepairProgress >= 1f || drydock.AllowPartialLaunch);
             if (!record.Personal)
@@ -255,12 +244,15 @@ public sealed partial class DrydockSystem
                 VesselId = record.Vessel.Id,
                 VesselName = vessel?.Name ?? record.Vessel.Id,
                 Size = size,
-                Durability = record.Durability,
                 RepairProgress = record.RepairProgress,
                 Expedite = record.Expedite && !record.Personal,
                 Personal = record.Personal,
+                Security = record.Security,
+                SecurityActions = actions,
+                DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
                 CanManage = canManage,
+                CanRefit = canManage && record.Hardpoints.Count != 0,
                 LaunchFuelCost = fuelCost,
                 LaunchMunitionsCost = munitionsCost,
                 PartsRemaining = partsRemaining,
@@ -271,18 +263,13 @@ public sealed partial class DrydockSystem
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
         var hasDeed = term is { TargetIdSlot.ContainerSlot.ContainedEntity: not null };
-        string? ownerName = null;
-        if (outpost.Owner is { } ownId && _prototypes.TryIndex(ownId, out var companyProto))
-            ownerName = companyProto.Name;
 
-        _ui.SetUiState(terminal,
+        _ui.ServerSendUiMessage(terminal,
             DrydockUiKey.Key,
-            new DrydockBoundUserInterfaceState
+            new DrydockUpdateMessage
             {
                 OutpostName = MetaData(grid).EntityName,
-                OwnerName = ownerName,
                 Owner = outpost.Owner,
-                IsOwner = isOwner,
                 CanUse = canUse,
                 StoredCount = companyCount,
                 MaxStored = drydock.MaxStoredHulls,
@@ -296,8 +283,12 @@ public sealed partial class DrydockSystem
                 HeldDeedName = heldName,
                 Hulls = hulls,
                 IsTargetIdPresent = hasDeed,
-                AccessHint = accessHint,
-            });
+                AccessHint = reason == null ? string.Empty : Loc.GetString(reason),
+                CompanyLockCost = term.CompanyLockCost,
+                SelfDestructCost = term.SelfDestructCost,
+                BreakLockCost = term.BreakLockCost,
+                BreakLockMaterials = showBreachCost ? term.BreakLockMaterials : null,
+            }, actor);
     }
 
     private void RefreshOpenUis()

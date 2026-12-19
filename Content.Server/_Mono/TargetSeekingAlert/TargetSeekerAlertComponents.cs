@@ -1,4 +1,4 @@
-using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 using Robust.Shared.Audio;
 
 namespace Content.Server._Mono.TargetSeekingAlert;

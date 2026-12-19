@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Popups;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Prototypes;
@@ -40,6 +41,7 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
                 subs.Event<BoundUIOpenedEvent>(OnOpened);
                 subs.Event<StrategicResourcePadAppraiseMessage>(OnAppraise);
                 subs.Event<StrategicResourcePadSellMessage>(OnSell);
+                subs.Event<StrategicGunTransferMessage>(OnGunTransfer);
             });
 
         _protos.PrototypesReloaded += _ => _byGood = null;
@@ -128,6 +130,7 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
         }
 
         TryAppraise(ent, grid, outpost, out var toSell, out var resources, out var payout);
+        UpdateGunStock(ent, grid);
 
         _ui.SetUiState(ent.Owner,
             StrategicResourcePadUiKey.Key,
@@ -154,19 +157,10 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
         resources = new Dictionary<StrategicResource, int>();
         payout = 0;
 
-        var pads = GetPads(console, grid);
-        if (pads.Count == 0)
-            return false;
-
-        foreach (var pad in pads)
+        ScanPads(console, grid);
+        foreach (var ent in _setEnts)
         {
-            _setEnts.Clear();
-            _lookup.GetEntitiesIntersecting(pad, _setEnts, LookupFlags.Dynamic | LookupFlags.Sundries);
-
-            foreach (var ent in _setEnts)
-            {
-                CollectSellable(ent, toSell, resources);
-            }
+            CollectSellable(ent, toSell, resources);
         }
 
         payout = 0;
@@ -219,7 +213,7 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
 
     private void CollectSellable(EntityUid uid, HashSet<EntityUid> toSell, Dictionary<StrategicResource, int> resources)
     {
-        if (toSell.Contains(uid))
+        if (toSell.Contains(uid) || EntityManager.IsQueuedForDeletion(uid) || HasComp<HardpointAnchorableOnlyComponent>(uid))
             return;
 
         if (!TryComp(uid, out TransformComponent? xform) || xform.Anchored)

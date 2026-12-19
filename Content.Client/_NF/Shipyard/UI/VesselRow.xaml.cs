@@ -39,7 +39,6 @@ public sealed partial class VesselRow : PanelContainer
         if (Vessel == null)
             return;
 
-        var window = new VesselReferenceWindow();
-        window.OpenToVessel(Vessel.ID);
+        UserInterfaceManager.GetUIController<VesselReferenceUIController>().Open(Vessel.ID);
     }
 }

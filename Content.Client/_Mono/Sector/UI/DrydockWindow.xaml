@@ -61,7 +61,8 @@
                 <Label Text="{Loc drydock-warning}" StyleClasses="LabelSubText" Margin="0 2 0 2" HorizontalAlignment="Center"/>
                 <Label Text="{Loc drydock-stored}" StyleClasses="LabelHeading" Margin="0 6 0 2"/>
 
-                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="6">
+                <RichTextLabel Name="BreachMaterials" Visible="False" Modulate="#edb96a" Margin="0 0 0 4"/>
+                <ScrollContainer HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="6" HScrollEnabled="False">
                     <BoxContainer Name="HullList" Orientation="Vertical" HorizontalExpand="True"/>
                 </ScrollContainer>
 

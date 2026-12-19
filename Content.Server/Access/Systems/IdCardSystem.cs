@@ -39,16 +39,10 @@ public sealed partial class IdCardSystem : SharedIdCardSystem
             return;
 
         // Show only company information if available
-        if (!string.IsNullOrWhiteSpace(component.CompanyName) && component.CompanyName != "None")
+        if (component.CompanyName.Id is not (null or "None") && // Mono
+            _prototypeManager.TryIndex<CompanyPrototype>(component.CompanyName, out var companyProto))
         {
-            if (_prototypeManager.TryIndex<CompanyPrototype>(component.CompanyName, out var companyProto))
-            {
-                args.PushMarkup($"[color={companyProto.Color.ToHex()}]{companyProto.Name}[/color]");
-            }
-            else
-            {
-                args.PushMarkup(component.CompanyName);
-            }
+            args.PushMarkup($"[color={companyProto.Color.ToHex()}]{companyProto.Name}[/color]");
         }
     }
 
