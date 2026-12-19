@@ -14,7 +14,7 @@
     CheapLighter: 4
     Lighter: 2
     FlippoLighter: 2
-    NFAshtray: 4
+    Ashtray: 4 # Mono
     SmokingPipe: 4 # Frontier
     TobaccoPouchBrownFilled: 2 # Frontier
     TobaccoPouchBlueFilled: 2 # Frontier
