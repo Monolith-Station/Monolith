@@ -106,3 +106,27 @@
       board: [ DoorElectronicsMieyoLiason ]
   - type: Wires
     layoutId: AirlockSecurity
+
+# Caelestinus
+
+- type: entity
+  parent: AirlockCaelestinus
+  id: AirlockCaelestinusLocked
+  suffix: Caelestinus, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]
+  - type: Wires
+    layoutId: AirlockService
+    
+- type: entity
+  parent: AirlockCaelestinusGlass
+  id: AirlockCaelestinusGlassLocked
+  suffix: Caelestinus, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]
+  - type: Wires
+    layoutId: AirlockService
