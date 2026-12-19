@@ -507,10 +507,10 @@
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: surgery-module }
 
 #MAWC
-###Support
 - type: entity
   id: BorgModuleMAWCSupport
   parent: BorgModuleXenoborgBase
+  description: This module fits in all MAWC support silicons. A compressed tool module designed to fit snugly inside special borg manipulator limbs, due to their abnormal design they do not fit in any other silicons.
   abstract: true
   components:
   - type: Tag
@@ -520,6 +520,7 @@
 - type: entity
   id: BorgModuleMAWCAssault
   parent: BorgModuleXenoborgBase
+  description: This module fits in all MAWC combat silicons. A compressed tool module designed to fit snugly inside special borg manipulator limbs, due to their abnormal design they do not fit in any other silicons.
   abstract: true
   components:
   - type: Tag
@@ -529,15 +530,17 @@
 - type: entity
   id: BorgModuleMAWCUniversal
   parent: BorgModuleXenoborgBase
+  description: This module fits in all MAWC silicons. A compressed tool module designed to fit snugly inside special borg manipulator limbs, due to their abnormal design they do not fit in any other silicons.
   abstract: true
   components:
   - type: Tag
     tags:
     - BorgModuleMAWCUniversal
 
+###Support
 - type: entity
   id: BorgModuleMAWCToolset
-  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact toolset module
   components:
   - type: Sprite
@@ -569,7 +572,7 @@
 
 - type: entity
   id: BorgModuleMAWCDeconstruction
-  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact deconstruction module
   components:
   - type: Sprite
@@ -601,7 +604,7 @@
 
 - type: entity
   id: BorgModuleMAWCConstruction
-  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact construction module
   components:
   - type: Sprite
@@ -649,8 +652,31 @@
 
 - type: entity
   id: BorgModuleMAWCMedic
-  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact field-medic module
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
+    layers:
+    - state: basic_mawc
+    - state: med_mawc
+  - type: ItemBorgModule
+    moduleId: Surgery
+    items:
+    - HandheldHealthAnalyzerUnpowered
+    - Brutepack10Lingering
+    - Ointment10Lingering
+    - Gauze10Lingering
+    - Bloodpack10Lingering
+    - Syringe
+    - DefibrillatorOneHandedUnpowered
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCmedical }
+
+- type: entity
+  id: BorgModuleMAWCMedicSurg
+  parent: [ BorgModuleMAWCSupport, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
+  name: MAWC compact surgery module
   components:
   - type: Sprite
     sprite: _Mono/Objects/Specific/Robotics/borgmodule.rsi
@@ -677,12 +703,12 @@
         - Organ
         - BodyPart
   - type: BorgModuleIcon
-    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCmedical }
+    icon: { sprite: _Mono/Interface/Action/actions_borg.rsi, state: MAWCsurg }
 
 ###Universal
 - type: entity
   id: BorgModuleMAWCStandardAssaultMini
-  parent: [ BorgModuleMAWCUniversal, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCUniversal, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact self defense module
   components:
   - type: Sprite
@@ -709,7 +735,7 @@
 ###Combat
 - type: entity
   id: BorgModuleMAWCStandardAssaultToolkit
-  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact assault toolkit module
   components:
   - type: Sprite
@@ -737,7 +763,7 @@
 
 - type: entity
   id: BorgModuleMAWCStandardCQC
-  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact CQC module
   components:
   - type: Sprite
@@ -755,7 +781,7 @@
 
 - type: entity
   id: BorgModuleMAWCStandardSiege
-  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact siege module
   components:
   - type: Sprite
@@ -773,7 +799,7 @@
 
 - type: entity
   id: BorgModuleMAWCStandardAssault
-  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT2 ]
+  parent: [ BorgModuleMAWCAssault, BaseProviderBorgModule, BaseFactionGearOtherFactionT0 ]
   name: MAWC compact assault module
   components:
   - type: Sprite

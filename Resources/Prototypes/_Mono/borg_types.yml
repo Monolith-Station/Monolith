@@ -383,8 +383,8 @@
 
 ###Support
 - type: borgType
-  id: mawcsupport
-  dummyPrototype: MAWCBorgChassisSupport
+  id: mawcengi
+  dummyPrototype: MAWCBorgChassisEngi
   extraModuleCount: 1
   moduleWhitelist:
     tags:
@@ -408,4 +408,32 @@
   spriteNoMindState: engineer_l
   spriteToggleLightState: engineer_l
   petSuccessString: petting-success-mawc-cyborg
-  petFailureString: petting-failure-mawc-combat-cyborg
+  petFailureString: petting-failure-mawc-support-cyborg
+
+- type: borgType
+  id: mawcmedi
+  dummyPrototype: MAWCBorgChassisMedi
+  extraModuleCount: 1
+  moduleWhitelist:
+    tags:
+    - BorgModuleMAWCUniversal
+    - BorgModuleMAWCSupport
+  defaultModules:
+  - BorgModuleMAWCMedic
+  - BorgModuleMAWCMedicSurg
+  - BorgModuleMAWCStandardAssaultMini
+  addComponents:
+  - type: ShowHealthBars
+    damageContainers:
+    - Inorganic
+    - Silicon
+    - Biological
+  - type: ShowJobIcons
+  - type: ShowHealthIcons
+  inventoryTemplateId: borgShort
+  spriteBodyState: medical
+  spriteHasMindState: medical_l
+  spriteNoMindState: medical_l
+  spriteToggleLightState: medical_l
+  petSuccessString: petting-success-mawc-cyborg
+  petFailureString: petting-failure-mawc-support-cyborg

@@ -79,7 +79,8 @@
   - BorgModuleMAWCToolset #Start of support
   - BorgModuleMAWCDeconstruction
   - BorgModuleMAWCConstruction
-  - BorgModuleMAWCMedic #End of support
+  - BorgModuleMAWCMedic
+  - BorgModuleMAWCMedicSurg #End of support
   - BorgModuleMAWCStandardAssaultMini #Start/End of Universal
   - BorgModuleMAWCStandardAssaultToolkit #Start of assault
   - BorgModuleMAWCStandardCQC

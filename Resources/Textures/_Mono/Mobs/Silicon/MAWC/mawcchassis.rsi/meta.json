@@ -30,6 +30,14 @@
     {
       "name": "engineer_l",
       "directions": 4
+    },
+    {
+      "name": "medical",
+      "directions": 4
+    },
+    {
+      "name": "medical_l",
+      "directions": 4
     }
   ]
 }
