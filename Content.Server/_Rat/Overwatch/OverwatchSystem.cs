@@ -120,7 +120,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
     }
 
     // Monolith start
-    private bool TryGetCamera(EntityUid owner, [NotNullWhen(true)] out EntityUid? camera)
+    private bool TryGetCamera(EntityUid owner, [NotNullWhen(true)] out Entity<SurveillanceCameraComponent>? camera)
     {
         camera = null;
         if (_inventorySystem.TryGetSlots(owner, out var slots))
@@ -130,8 +130,8 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
                 if (camera != null)
                     break;
 
-                if (_inventorySystem.TryGetSlotEntity(owner, def.Name, out var temp) && HasComp<SurveillanceCameraComponent>(temp))
-                    camera = temp;
+                if (_inventorySystem.TryGetSlotEntity(owner, def.Name, out var temp) && TryComp<SurveillanceCameraComponent>(temp, out var comp))
+                    camera = (temp.Value, comp);
             }
         }
 
@@ -518,8 +518,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         if (!TryGetCamera(target, out var camera)) // Monolith
             return;
 
-        var cameraComp = Comp<SurveillanceCameraComponent>(camera.Value); // Monolith
-        if (!TryComp<ActorComponent>(actor, out var actorComp) || actorComp.PlayerSession == null)
+        if (!TryComp<ActorComponent>(actor, out var comp))
             return;
 
         if (_watchingPairs.TryGetValue(actor, out var currentTarget))
@@ -533,10 +532,10 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
             }
         }
 
-        if (!cameraComp.Active)
-            _cameraSystem.SetActive(camera.Value, true, cameraComp);
+        if (!camera.Value.Comp.Active)
+            _cameraSystem.SetActive(camera.Value, true, camera.Value.Comp);
 
-        _cameraSystem.AddActiveViewer(camera.Value, actor, camera.Value, cameraComp);
+        _cameraSystem.AddActiveViewer(camera.Value, actor, camera.Value, camera.Value.Comp);
 
         var cameraCompTarget = EnsureComp<RatOverwatchCameraComponent>(target);
         cameraCompTarget.Watching.Add(actor);
@@ -549,7 +548,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         _watchingPairs[actor] = target;
 
         _eyeSystem.SetTarget(actor, target);
-        _viewSubscriberSystem.AddViewSubscriber(target, actorComp.PlayerSession);
+        _viewSubscriberSystem.AddViewSubscriber(target, comp.PlayerSession);
     }
 
     private void OnStopWatching(Entity<OverwatchConsoleComponent> ent, ref OverwatchStopWatchingMessage args)
@@ -573,20 +572,20 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
 
         var target = watchingComp.Watching.Value;
 
-        if (TryGetCamera(target, out var camera) && TryComp<SurveillanceCameraComponent>(camera.Value, out var cameraComp)) // Monolith
+        if (TryGetCamera(target, out var camera)) // Monolith
         {
-            _cameraSystem.RemoveActiveViewer(camera.Value, watcher, component: cameraComp);
+            _cameraSystem.RemoveActiveViewer(camera.Value, watcher, component: camera.Value.Comp);
         }
 
-        if (TryComp<RatOverwatchCameraComponent>(target, out var cameraCompTarget))
+        if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
         {
-            cameraCompTarget.Watching.Remove(watcher);
-            Dirty(target, cameraCompTarget);
+            rat.Watching.Remove(watcher);
+            Dirty(target, rat);
         }
 
-        if (TryComp<ActorComponent>(watcher, out var actorComp) && actorComp.PlayerSession != null)
+        if (TryComp<ActorComponent>(watcher, out var actor))
         {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actorComp.PlayerSession);
+            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
         }
 
         _eyeSystem.SetTarget(watcher, null);
@@ -605,19 +604,19 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
 
         var target = ent.Comp.Watching.Value;
 
-        if (TryGetCamera(target, out var camera) && TryComp<SurveillanceCameraComponent>(camera, out var cameraComp)) // Monolith
+        if (TryGetCamera(target, out var camera)) // Monolith
         {
-            _cameraSystem.RemoveActiveViewer(camera.Value, ent.Owner, component: cameraComp);
+            _cameraSystem.RemoveActiveViewer(camera.Value, ent.Owner, component: camera.Value.Comp);
         }
 
-        if (TryComp<RatOverwatchCameraComponent>(target, out var cameraCompTarget))
+        if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
         {
-            cameraCompTarget.Watching.Remove(ent.Owner);
+            rat.Watching.Remove(ent.Owner);
         }
 
-        if (TryComp<ActorComponent>(ent.Owner, out var actorComp))
+        if (TryComp<ActorComponent>(ent.Owner, out var actor))
         {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actorComp.PlayerSession);
+            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
         }
 
         _eyeSystem.SetTarget(ent.Owner, null);
