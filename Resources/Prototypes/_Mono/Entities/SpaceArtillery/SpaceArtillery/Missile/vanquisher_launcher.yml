@@ -92,6 +92,7 @@
 
 - type: entity
   id: WeaponTurretVanquisherInfinite
+  categories: [ UnitReferencePreset ]
   parent: WeaponTurretVanquisher
   suffix: Large, T4, Infinite
   components:

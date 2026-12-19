@@ -45,8 +45,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         {
             if (VesselId.Length == 0)
                 return;
-            var window = new VesselReferenceWindow();
-            window.OpenToVessel(VesselId);
+            UserInterfaceManager.GetUIController<VesselReferenceUIController>().Open(VesselId);
         };
 
         ExpediteButton.OnToggled += args =>

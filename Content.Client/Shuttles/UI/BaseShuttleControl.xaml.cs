@@ -35,11 +35,7 @@ public partial class BaseShuttleControl : MapGridControl
     public readonly Dictionary<EntityUid, GridDrawData> GridData = new();
 
     // Per-draw caching
-    private readonly Dictionary<Vector2i, ContentTileDefinition> _gridTileList = new(); // Mono
-    // Mono - tile mapped to vector lying along each of 4 directions, if any
-    private Dictionary<ContentTileDefinition, (Vector2 Start, Vector2 End)?[]> _gridDirEdges = new(); // Mono
-    // stores inward directions of borders
-    private readonly List<(Vector2 Start, Vector2 End)> _edges = new();
+    private RadarTileGeometry _geometry = new(); // Mono
     private readonly HashSet<Entity<GridEdgeMarkerComponent>> _edgeMarkers = new();
 
     private EntityQuery<TransformComponent> _xformQuery; // Mono
@@ -420,18 +416,41 @@ public partial class BaseShuttleControl : MapGridControl
             var rator = Maps.GetLocalTilesIntersecting(grid.Owner, grid.Comp, area);
             var gridData = hull.Patches.GetOrNew(patch);
             gridData.Vertices.Clear();
-            _gridTileList.Clear();
+            _geometry.Clear();
 
             // Okay so there's 2 steps to this
             // 1. Is that get we get a set of all tiles. This is used to decompose into triangle-strips
             // 2. Is that we get a list of all tiles. This is used for edge data to decompose into line-strips.
             while (rator.MoveNext(out var tileRef))
             {
-                var index = tileRef.GridIndices;
-                var def = (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId];
-                _gridTileList[index] = def;
-                if (_gridDirEdges.ContainsKey(def))
-                    continue;
+                _geometry.Add(tileRef.GridIndices, (ContentTileDefinition)_tileDef[tileRef.Tile.TypeId]);
+            }
+
+            _geometry.BuildFill(gridData, min, max, tileSize);
+            _geometry.BuildEdges(gridData, tileSize, new Box2i(min, max));
+            if (gridData.EdgeIndex == 0)
+                hull.Patches.Remove(patch);
+        }
+        hull.Dirty.Clear();
+        CombinePatches(grid, hull);
+    }
+
+    // Mono
+    internal sealed class RadarTileGeometry
+    {
+        private Dictionary<Vector2i, ContentTileDefinition> _gridTileList = new();
+        // Mono - tile mapped to vector lying along each of 4 directions, if any
+        private Dictionary<ContentTileDefinition, (Vector2 Start, Vector2 End)?[]> _gridDirEdges = new();
+        // stores inward directions of borders
+        private List<(Vector2 Start, Vector2 End)> _edges = new();
+
+        public void Clear() => _gridTileList.Clear();
+
+        public void Add(Vector2i index, ContentTileDefinition def)
+        {
+            _gridTileList[index] = def;
+            if (!_gridDirEdges.ContainsKey(def))
+            {
                 var sides = new (Vector2 Start, Vector2 End)?[4];
                 _gridDirEdges.Add(def, sides);
                 var prev = def.Vertices[^1];
@@ -459,22 +478,27 @@ public partial class BaseShuttleControl : MapGridControl
                     }
                 }
             }
+        }
 
-            BuildPatchFill(grid, gridData, min, max); // Mono
+        public void BuildFill(GridDrawData gridData, Vector2i min, Vector2i max, float tileSize)
+        {
+            BuildPatchFill(_gridTileList, gridData, min, max, tileSize);
+        }
+
+        public void BuildEdges(GridDrawData gridData, float tileSize, Box2i? patch = null)
+        {
             gridData.EdgeIndex = gridData.Vertices.Count;
             if (gridData.EdgeIndex == 0)
-            {
-                hull.Patches.Remove(patch);
-                continue;
-            }
+                return;
             _edges.Clear();
 
             foreach (var (index, def) in _gridTileList)
             {
                 // Mono - drawing logic rewritten
-                if (index.X < min.X || index.Y < min.Y || index.X >= max.X || index.Y >= max.Y)
+                if (patch is { } bounds && (index.X < bounds.Left || index.Y < bounds.Bottom ||
+                    index.X >= bounds.Right || index.Y >= bounds.Top))
                     continue;
-                var bl = Maps.TileToVector(grid, index);
+                var bl = (Vector2) index * tileSize;
 
                 // start from drawing the end->start line
                 var prev = def.Vertices[^1];
@@ -614,10 +638,7 @@ public partial class BaseShuttleControl : MapGridControl
                 gridData.Vertices.Add(edge.Start);
                 gridData.Vertices.Add(edge.End);
             }
-
         }
-        hull.Dirty.Clear(); // Mono
-        CombinePatches(grid, hull); // Mono
     }
 
     private static int GetDirIndex(Vector2i dir)

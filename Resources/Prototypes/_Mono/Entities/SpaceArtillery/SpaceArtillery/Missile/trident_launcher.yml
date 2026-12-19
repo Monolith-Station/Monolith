@@ -54,6 +54,7 @@
 
 - type: entity
   id: WeaponTurretASM220Station
+  categories: [ UnitReferencePreset ]
   suffix: Supercap/Station, Infinite HE, I'll kill you if you put this on a normal capital.
   parent:
   - GunHullAudioHeavy
