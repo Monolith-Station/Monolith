@@ -51,7 +51,7 @@
   price: 0 # Mono
   storage:
     back:
-    - NFAshtray
+    - Ashtray
 
 #T2
 - type: loadout
