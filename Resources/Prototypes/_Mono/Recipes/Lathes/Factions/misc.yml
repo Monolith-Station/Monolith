@@ -160,7 +160,7 @@
     Plastitanium: 2500
     Silver: 250
 
-- type: latheRecipe 
+- type: latheRecipe
   parent: BaseWeaponRecipeLong
   id: SmilodonBorgCombatModuleTSF
   result: BorgModuleTSFSmilodon

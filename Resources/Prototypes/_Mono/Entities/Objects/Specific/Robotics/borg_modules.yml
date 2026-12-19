@@ -206,7 +206,7 @@
     moduleId: Assault
     items:
     - AmmoCaseBorg
-    - WeaponHFKatana
+    - NavyOfficerSabre
     - WeaponBorgRifleXlr556
   - type: DroppableBorgModule
     moduleId: Assault
@@ -234,7 +234,7 @@
     moduleId: Assault
     items:
     - AmmoCaseBorg
-    - WeaponHFKatana
+    - NavyOfficerSabre
     - WeaponBorgDEWSmilodon
   - type: DroppableBorgModule
     moduleId: Assault
