@@ -6,4 +6,5 @@
   components:
   - type: Physics
     ignoreGravity: true
+    fixedRotation: false
   - type: Fixtures

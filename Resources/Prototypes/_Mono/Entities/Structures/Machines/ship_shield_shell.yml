@@ -28,6 +28,49 @@
     access: [["Engineering"]]
 
 - type: entity
+  parent: BaseStructure
+  id: MonoShipShieldGeneratorBase1x1
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    state: control
+  - type: ShipShieldProjector
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: ActivatableUI
+    key: enum.ShipShieldProjectorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ShipShieldProjectorUiKey.Key:
+        type: ShipShieldProjectorBoundUserInterface
+  - type: Lock
+    unlockOnClick: false
+  - type: AccessReader
+    access: [["Engineering"]]
+
+- type: entity
+  parent: MonoShipShieldGeneratorBase1x1
+  id: MonoShipShieldGeneratorRadius1x1
+  name: HZ-150 "Radius" shield projector (FAKE)
+  suffix: 25x25, circular
+  description: goida
+  components:
+  - type: ShipShieldProjector
+    shield:
+      radii: 25, 25, 1.5
+    baseDraw: 20
+    rechargeDraw: 40
+    maxCapacity: 2000000000
+
+- type: entity
   parent: MonoShipShieldGeneratorBase
   id: MonoShipShieldGeneratorRadius
   name: HZ-150 "Radius" shield projector

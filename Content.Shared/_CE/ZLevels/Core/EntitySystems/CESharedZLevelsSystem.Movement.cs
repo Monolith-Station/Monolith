@@ -22,6 +22,7 @@ public abstract partial class CESharedZLevelsSystem
         SubscribeLocalEvent<CEZPhysicsComponent, CEZLevelMapMoveEvent>(OnZLevelMapMove);
         SubscribeLocalEvent<CEZPhysicsComponent, MoveEvent>(OnMoveEvent);
         SubscribeLocalEvent<CEZMapComponent, TileChangedEvent>(OnTileChanged);
+        SubscribeLocalEvent<CEZLevelHighGroundComponent, EntityTerminatingEvent>(OnHighGroundRemoved);
     }
 
     [PublicAPI]
@@ -96,6 +97,26 @@ public abstract partial class CESharedZLevelsSystem
         return 0f;
     }
 
+    private void OnHighGroundRemoved(Entity<CEZLevelHighGroundComponent> ent, ref EntityTerminatingEvent args)
+    {
+        var xform = Transform(ent);
+        if (!xform.Anchored || !_zMapQuery.TryComp(xform.MapUid, out var level) ||
+            !_gridQuery.TryComp(xform.GridUid, out var grid) || TerminatingOrDeleted(xform.GridUid.Value))
+            return;
+
+        // Stairs support both their own tile and the opening one level above.
+        var position = _transform.GetWorldPosition(xform);
+        RefreshAt(xform.MapID);
+        if (TryMapUp((xform.MapUid.Value, level), out var above) && _mapQuery.TryComp(above, out var map))
+            RefreshAt(map.MapId);
+
+        void RefreshAt(MapId mapId)
+        {
+            foreach (var body in _lookup.GetEntitiesInRange<CEZPhysicsComponent>(new MapCoordinates(position, mapId), grid.TileSize, LookupFlags.Uncontained))
+                QueueGroundRefresh(body.Owner);
+        }
+    }
+
     private void OnTileChanged(Entity<CEZMapComponent> ent, ref TileChangedEvent args)
     {
         if (!TryComp<MapGridComponent>(args.Entity, out var grid))
@@ -147,6 +168,16 @@ public abstract partial class CESharedZLevelsSystem
     {
         SyncCurrentZLevel(ent, args.CurrentZLevel);
         RequestCacheMovement(ent);
+
+        // The ship carries the transit height. Passengers have no independent Z simulation here.
+        var xform = Transform(ent);
+        if (!ent.Comp.ProjectileFlight && xform.GridUid is { } grid && xform.ParentUid == grid &&
+            HasComp<CEZTransitMapComponent>(xform.MapUid))
+        {
+            ResetZState(ent);
+            if (_physicsQuery.TryComp(ent, out var body))
+                UpdateGroundStatus((ent.Owner, ent.Comp, body));
+        }
     }
 
     /// <summary>
@@ -187,7 +218,7 @@ public abstract partial class CESharedZLevelsSystem
             var query = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, gridTile);
             while (query.MoveNext(out var uid))
             {
-                if (!_zHighGroundQuery.TryComp(uid, out var heightComp))
+                if (!_zHighGroundQuery.TryComp(uid, out var heightComp) || EntityManager.IsQueuedForDeletion(uid.Value))
                     continue;
 
                 var dir = Transform(uid.Value).LocalRotation.GetCardinalDir();

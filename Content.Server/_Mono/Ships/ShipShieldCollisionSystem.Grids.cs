@@ -71,6 +71,7 @@ public sealed partial class ShipShieldCollisionSystem
             var hull = new GridMotion(start.Pose, ReadPose(xform, body));
             var offset = (-ownerEnd.Rotation).RotateVec(center - ownerEnd.Center);
             var angle = rotation - ownerEnd.Rotation;
+            var freeTurn = slice.X == slice.Y && offset.LengthSquared() <= PhysicsConstants.LinearSlop * PhysicsConstants.LinearSlop;
             var travel = (hull.Travel - host.Travel).Length();
             var bounds = gridComp.LocalAABB;
             var farCorner = Vector2.Max(Vector2.Abs(bounds.BottomLeft - body.LocalCenter),
@@ -98,7 +99,9 @@ public sealed partial class ShipShieldCollisionSystem
                     reach = MathF.Max(reach, Vector2.Distance(vertex, body.LocalCenter));
 
                 // Conservative advancement bounds the entire rotating edge, not just its endpoints.
-                var hostReach = Vector2.Distance(hull.Start.Center, host.Start.Center) + travel + reach;
+                var hostReach = slice.X == slice.Y
+                    ? offset.Length()
+                    : Vector2.Distance(hull.Start.Center, host.Start.Center) + travel + reach;
                 var speed = (travel + hull.TurnSize * reach + host.TurnSize * hostReach) / MathF.Min(slice.X, slice.Y);
                 if (speed < 0.00001f)
                     continue;
@@ -189,7 +192,7 @@ public sealed partial class ShipShieldCollisionSystem
             var gridArm = point - gridPose.Center;
             var ownerArm = point - ownerPose.Center;
             var gridLever = Vector2Helpers.Cross(gridArm, normal);
-            var ownerLever = Vector2Helpers.Cross(ownerArm, normal);
+            var ownerLever = freeTurn ? 0f : Vector2Helpers.Cross(ownerArm, normal);
             var linearClosing = -Vector2.Dot(_physics.GetMapLinearVelocity(grid, body) -
                 _physics.GetMapLinearVelocity(owner, ownerBody), normal);
             var gridTurn = body.AngularVelocity * gridLever;
@@ -209,18 +212,18 @@ public sealed partial class ShipShieldCollisionSystem
             if (ownerBody != null && ownerTurn > 0f)
                 _physics.SetAngularVelocity(owner, 0f, body: ownerBody);
 
-            // Keep shared translation after contact; rewinding it pins two touching ships in place.
-            var carry = movesShell && ownerBody!.InvMass > 0f && body.InvMass > 0f
-                ? (hull.Travel * ownerBody.InvMass + host.Travel * body.InvMass) * ((1f - first) / inverseMass)
-                : Vector2.Zero;
-            var displacement = shellRotation.RotateVec(rim * slice) * (inside ? -recovery : recovery);
+            // Only undo travel into the rim. Keep shared motion and sliding along the hull.
+            var blocked = MathF.Max(0f, Vector2.Dot(host.Travel - hull.Travel, normal)) * (1f - first);
+            var displacement = normal * blocked + shellRotation.RotateVec(rim * slice) * (inside ? -recovery : recovery);
             var ownerShift = movesShell ? displacement * (ownerBody!.InvMass / inverseMass) : Vector2.Zero;
             var gridShift = displacement - ownerShift;
-            if (gridShift != Vector2.Zero || first < 1f && (carry != Vector2.Zero || hull.Travel != Vector2.Zero || hull.TurnSize > 0f))
-                RestorePose(grid, xform, body, gridPose with { Center = gridPose.Center + carry + gridShift });
-            if (movesShell && (ownerShift != Vector2.Zero || first < 1f &&
-                (carry != Vector2.Zero || host.Travel != Vector2.Zero || host.TurnSize > 0f)))
-                RestorePose(owner, Transform(owner), ownerBody!, ownerPose with { Center = ownerPose.Center + carry - ownerShift });
+            if (body.InvMass > 0f && (gridShift != Vector2.Zero || first < 1f && hull.TurnSize > 0f))
+                RestorePose(grid, xform, body, gridPose with { Center = hull.At(1f).Center + gridShift });
+            if (movesShell && ownerBody!.InvMass > 0f && (ownerShift != Vector2.Zero || !freeTurn && first < 1f && host.TurnSize > 0f))
+            {
+                var pose = freeTurn ? ownerEnd : ownerPose;
+                RestorePose(owner, Transform(owner), ownerBody, pose with { Center = ownerEnd.Center - ownerShift });
+            }
 
             var drive = start.Thrust - ownerStart.Thrust;
             var pushing = Vector2.Dot(drive, normal) + start.TurnDrive * gridLever - ownerStart.TurnDrive * ownerLever < -0.01f;
@@ -260,9 +263,10 @@ public sealed partial class ShipShieldCollisionSystem
                 continue;
 
             // The proxy is a separate body. Rewind it too so the weld has no error to correct.
-            var (position, rotation) = _transform.GetWorldPositionRotation(emitter);
-            _transform.SetWorldPositionRotation(shell.Host, position, rotation);
-            var arm = position + rotation.RotateVec(proxy.LocalCenter) - pose.Center;
+            var position = _transform.GetWorldPosition(emitter);
+            // World setters reparent to the grid under the emitter, doubling the weld's motion.
+            _transform.SetLocalPositionRotation(shell.Host, position, pose.Rotation);
+            var arm = position + pose.Rotation.RotateVec(proxy.LocalCenter) - pose.Center;
             _physics.SetLinearVelocity(shell.Host, _physics.GetMapLinearVelocity(uid, body) +
                 Vector2Helpers.Cross(body.AngularVelocity, arm), body: proxy);
             _physics.SetAngularVelocity(shell.Host, body.AngularVelocity, body: proxy);

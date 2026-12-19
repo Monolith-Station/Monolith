@@ -467,6 +467,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
                           Matrix3x2.CreateTranslation(MidPointVector);
         var altitude = EntManager.System<CESharedZLevelsSystem>().GetAbsoluteAltitude(viewedMapUid);
         DrawProjectedShields(handle, viewedMapUid, altitude, worldToView, _console, _shuttleEntity);
+        DrawPowerBeams(handle, viewedMapUid, worldToView);
 
         foreach (var (color, sendStrings) in _strings)
         {

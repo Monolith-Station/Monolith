@@ -153,7 +153,8 @@ public abstract partial class CESharedZLevelsSystem
         {
             if (TryMoveDown(entity))
             {
-                zPhysicsComponent.LocalPosition += 1;
+                if (_zMapQuery.HasComp(xform.MapUid))
+                    zPhysicsComponent.LocalPosition += 1;
                 if (!sticksToGround && zPhysicsComponent.Fallable)
                 {
                     var fallEv = new CEZLevelFallMapEvent();
@@ -196,19 +197,23 @@ public abstract partial class CESharedZLevelsSystem
         if (float.Abs(oldHeight - zPhysicsComponent.LocalPosition) > 0.001f)
             DirtyField(entity, zPhysicsComponent, nameof(CEZPhysicsComponent.LocalPosition));
 
-        if (zPhysicsComponent.VelocityGravity && !HasComp<MapGridComponent>(entity))
-        {
-            distanceToGround =zPhysicsComponent.LocalPosition - zPhysicsComponent.CachedGroundHeight;
-            var targetStatus = distanceToGround > AirborneHeightThreshold ? BodyStatus.InAir : BodyStatus.OnGround;
-            if (entity.Comp2.BodyStatus != targetStatus)
-            {
-                _physicsSystem.SetBodyStatus(entity, entity.Comp2, targetStatus);
-                var statusEv = new CEZBodyStatusChangedEvent(targetStatus);
-                RaiseLocalEvent(entity, ref statusEv);
-            }
-        }
-
+        UpdateGroundStatus(entity);
         SleepUpdate((entity, entity.Comp1), frameTime);
+    }
+
+    private void UpdateGroundStatus(Entity<CEZPhysicsComponent, PhysicsComponent> entity)
+    {
+        if (!entity.Comp1.VelocityGravity || HasComp<MapGridComponent>(entity))
+            return;
+
+        var height = entity.Comp1.LocalPosition - entity.Comp1.CachedGroundHeight;
+        var status = height > AirborneHeightThreshold ? BodyStatus.InAir : BodyStatus.OnGround;
+        if (entity.Comp2.BodyStatus == status)
+            return;
+
+        _physicsSystem.SetBodyStatus(entity, entity.Comp2, status);
+        var ev = new CEZBodyStatusChangedEvent(status);
+        RaiseLocalEvent(entity, ref ev);
     }
 
     private void SleepUpdate(Entity<CEZPhysicsComponent> entity, float frameTime)

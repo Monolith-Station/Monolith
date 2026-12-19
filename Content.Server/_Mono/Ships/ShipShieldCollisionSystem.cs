@@ -149,7 +149,7 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
             var hostTransform = Transform(host);
             hostTransform.GridTraversal = false;
             _transform.SetCoordinates(host, new EntityCoordinates(xform.MapUid.Value, position));
-            _transform.SetWorldRotation(host, rotation);
+            _transform.SetWorldRotation(host, welded ? _transform.GetWorldRotation(grid.Value) : rotation);
             _pvs.AddGlobalOverride(host);
         }
 
@@ -163,16 +163,18 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
         var shell = new Shell(host, grid, xform.MapID, pose, radii, welded, false);
         _shells.Add(uid, shell);
 
+        // Keep welded body angles identical across the ±π wrap. Rotate the fixture instead.
+        var orientation = welded ? pose.Rotation : Angle.Zero;
         var inner = radii - new Vector2(0.12f);
         var vertices = new Vector2[4];
         for (var i = 0; i < Sides; i++)
         {
             var a = new Angle(i * MathF.Tau / Sides).ToVec();
             var b = new Angle((i + 1) % Sides * MathF.Tau / Sides).ToVec();
-            vertices[0] = a * radii;
-            vertices[1] = b * radii;
-            vertices[2] = b * inner;
-            vertices[3] = a * inner;
+            vertices[0] = orientation.RotateVec(a * radii);
+            vertices[1] = orientation.RotateVec(b * radii);
+            vertices[2] = orientation.RotateVec(b * inner);
+            vertices[3] = orientation.RotateVec(a * inner);
             var shape = new PolygonShape();
             if (!shape.Set(vertices, vertices.Length))
                 continue;
@@ -197,7 +199,6 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
             _physics.SetAngularVelocity(host, gridBody.AngularVelocity, body: body);
             var joint = _joints.CreateWeldJoint(movingGrid, host);
             joint.LocalAnchorA = pose.Position;
-            joint.ReferenceAngle = (float) pose.Rotation.Theta;
             joint.CollideConnected = false;
         }
 
@@ -397,7 +398,16 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
         shell.LastPassiveContact = _timing.CurTime;
     }
 
-    private void SetPressure(Entity<ShipShieldProjectorComponent> shield, Shell shell, Vector3 point, MapId map, EntityUid? source)
+    public void BeamPressure(Entity<ShipShieldProjectorComponent> shield, Vector2 point, MapId map,
+        float altitude, EntityUid beam, float damage, float fraction)
+    {
+        if (_shells.TryGetValue(shield.Owner, out var shell))
+            SetPressure(shield, shell, _containment.GetImpactOrigin(shield, point, altitude), map, beam,
+                SharedShipShieldShellSystem.GetImpactPower(damage / fraction) * MathF.Sqrt(fraction));
+    }
+
+    private void SetPressure(Entity<ShipShieldProjectorComponent> shield, Shell shell, Vector3 point, MapId map,
+        EntityUid? source, float power = ShipShieldProjectorComponent.ContactImpactPower)
     {
         var now = _timing.CurTime;
         var key = source ?? EntityUid.Invalid;
@@ -405,7 +415,7 @@ public sealed partial class ShipShieldCollisionSystem : EntitySystem
             return;
 
         shell.PressureBursts[key] = now;
-        SetImpact(shield, point, map, source: source);
+        SetImpact(shield, point, map, power, source);
     }
 
     private sealed class Shell(EntityUid host, EntityUid? grid, MapId map, (Vector2 Position, Angle Rotation) pose,

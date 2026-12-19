@@ -59,8 +59,7 @@ internal sealed class CEShieldStartupOverlay(
             ? spec.BurstRadius * (time / timeline.Burst)
             : spec.BurstRadius + (spec.EndRadius - spec.BurstRadius) * growth;
         var moteRange = Math.Max(0.01f, spec.MoteRange);
-        var motesVisible = timeline.DrainEnd > timeline.End && time >= timeline.Burst && time < timeline.DrainEnd;
-        var extent = motesVisible ? radius + moteRange + 0.12f : radius + 0.1f;
+        var extent = timeline.MotesVisible(time) ? radius + moteRange + 0.12f : radius + 0.1f;
         if (shockwave > 0f && shockwave < 1f)
             extent = Math.Max(extent, spec.ShockwaveRadius + 0.15f);
 
@@ -79,20 +78,7 @@ internal sealed class CEShieldStartupOverlay(
         shader.SetParameter("ENERGY_COLOR", new Vector3(spec.EnergyColor.R, spec.EnergyColor.G, spec.EnergyColor.B));
         shader.SetParameter("WAVE_PHASE", shockwave);
         shader.SetParameter("WAVE_RADIUS", spec.ShockwaveRadius);
-        shader.SetParameter("MOTE_TIME", time);
-        shader.SetParameter("MOTE_SPEEDS", new Vector2(
-            CEShieldStartupTimeline.ClampMoteSpeed(spec.MoteStartSpeed),
-            CEShieldStartupTimeline.ClampMoteSpeed(spec.MoteEndSpeed)));
-        shader.SetParameter("MOTE_SPEED_CURVE", (float) spec.MoteSpeedCurve);
-        shader.SetParameter("MOTE_SPEED_VARIANCE", Math.Max(0f, spec.MoteSpeedVariance));
-        shader.SetParameter("MOTE_COUNTS", motesVisible
-            ? new Vector2(Math.Clamp(spec.MoteStartCount, 0, 256), Math.Clamp(spec.MoteEndCount, 0, 256))
-            : Vector2.Zero);
-        shader.SetParameter("MOTE_COUNT_CURVE", (float) spec.MoteCountCurve);
-        shader.SetParameter("MOTE_COUNT_ROUGHNESS", Math.Clamp(spec.MoteCountRoughness, 0f, 1f));
-        shader.SetParameter("MOTE_START", timeline.Burst);
-        shader.SetParameter("MOTE_END", timeline.End);
-        shader.SetParameter("MOTE_RANGE", moteRange);
+        spec.ApplyMotes(shader, timeline, time);
         args.WorldHandle.UseShader(shader);
         args.WorldHandle.DrawRect(bounds, Color.White);
     }

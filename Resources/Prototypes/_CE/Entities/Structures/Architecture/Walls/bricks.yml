@@ -9,7 +9,7 @@
   - type: Icon
     sprite: _CE/Structures/Architecture/Walls/bricks_stone.rsi
   - type: IconSmooth
-    key: walls
+    key: tallWalls
     base: stonebricks
   - type: CETallWall
   - type: CEGridStabilitySupport
@@ -24,7 +24,6 @@
   - type: Icon
     sprite: _CE/Structures/Architecture/Walls/bricks_brown.rsi
   - type: IconSmooth
-    key: walls
     base: bricksA
 
 - type: entity

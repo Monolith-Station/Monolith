@@ -330,7 +330,7 @@ public sealed partial class ScalingViewport
         }
 
         var first = true;
-        void PrepareBeams(int splitDepth, IClydeViewport target)
+        void PrepareBeams(int splitDepth, IClydeViewport target, bool sourceOnly = false)
         {
             if (!_entityManager.TryGetComponent<CEZMapComponent>(riderTransit?.LowerMap ?? playerMap, out var observerLevel)
                 || !_overlayManager.TryGetOverlay<CEShieldBeamOverlayDispatcher>(out var beams))
@@ -361,7 +361,7 @@ public sealed partial class ScalingViewport
             }
 
             beams.PreparePass(target, ProjectBeamPoint, BeamCloudCoverage,
-                _fallbackEye!.Scale.Y * viewport.RenderScale.Y * EyeManager.PixelsPerMeter, splitDepth);
+                _fallbackEye!.Scale.Y * viewport.RenderScale.Y * EyeManager.PixelsPerMeter, splitDepth, sourceOnly);
         }
 
         var beamTopDepth = _zPasses
@@ -423,10 +423,15 @@ public sealed partial class ScalingViewport
                 zEye.DrawFov = _fallbackEye.DrawFov && allowFov;
                 zEye.DrawParallax = riderDeck == null && !isTransit && depth == lowestDepth && cloudDeck == null;
 
-                if (isTransit && depth > 0f)
+                if (isTransit && (depth > 0f || mapUid == aboveMap))
                 {
+                    var scratch = GetTransitViewport(viewport);
+                    scratch.Eye = zEye;
+                    // Fade the approaching deck's own emitters with it, not beams already drawn below.
+                    if (mapUid == aboveMap && _entityManager.TryGetComponent<CEZMapComponent>(mapUid, out var upperLevel))
+                        PrepareBeams(upperLevel.Depth, scratch, sourceOnly: true);
                     var effectDepth = depth - (_entityManager.HasComponent<CEZTransitMapComponent>(mapUid) ? overheadViewDepth : 0f);
-                    RenderTransitOverhead(renderHandle, viewport, mapUid, zEye, effectDepth, shipShields);
+                    RenderTransitOverhead(renderHandle, viewport, mapUid, scratch, effectDepth, shipShields);
                     continue;
                 }
 
@@ -690,7 +695,7 @@ public sealed partial class ScalingViewport
                 && level.Depth <= beamOrigin.Depth ? 1f : 0f;
 
             beams.RenderPass(renderHandle, viewport, ProjectBeamPoint, BeamCloudCoverage,
-                _fallbackEye.Scale.Y * backdropScale * viewport.RenderScale.Y * EyeManager.PixelsPerMeter);
+                _fallbackEye.Scale.Y * backdropScale * viewport.RenderScale.Y * EyeManager.PixelsPerMeter, beamOrigin.Depth);
         }
         Eye = _fallbackEye;
         viewport.Eye = Eye;
@@ -699,17 +704,11 @@ public sealed partial class ScalingViewport
     private void RenderTransitOverhead(IRenderHandle renderHandle,
         IClydeViewport viewport,
         EntityUid transitMap,
-        ZEye zEye,
+        IClydeViewport scratch,
         float depth,
         ShipShieldShellOverlay? shipShields)
     {
-        var scratch = GetTransitViewport(viewport);
-
         _transitBlitShader ??= _prototypeManager.Index<ShaderPrototype>("CEZBlurBlit").InstanceUnique();
-
-        zEye.DrawParallax = false;
-
-        scratch.Eye = zEye;
         // "Why aren't you using Color.Transparent" because it's LIES it is entirely white
         scratch.ClearColor = new Color(0f, 0f, 0f, 0f);
         scratch.Render();

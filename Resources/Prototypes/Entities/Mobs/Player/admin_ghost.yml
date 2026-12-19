@@ -14,7 +14,6 @@
     - BypassDropChecks
     - NoConsoleSound
     - PreventAccessLogging
-    - AllowBiomeLoading
   - type: Input
     context: "aghost"
   - type: Ghost

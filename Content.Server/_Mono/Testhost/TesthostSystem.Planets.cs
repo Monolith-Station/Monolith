@@ -5,11 +5,9 @@ using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._Mono.Testhost;
 using Content.Shared.Chasm;
-using Content.Shared.Ghost;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Physics;
-using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -23,7 +21,6 @@ public sealed partial class TesthostSystem
     [Dependency] private readonly SharedMapSystem _maps = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly CEZLevelsSystem _zLevels = default!;
 
     private TesthostPlanet[] GetPlanets()
@@ -77,9 +74,6 @@ public sealed partial class TesthostSystem
 
         if (!TryGetLanding(surface, out var landing))
             return Loc.GetString("testhost-no-landing");
-
-        if (HasComp<GhostComponent>(entity))
-            _tags.AddTag(entity, "AllowBiomeLoading");
 
         _buckle.Unbuckle(entity, null);
         _containers.TryRemoveFromContainer(entity, force: true);

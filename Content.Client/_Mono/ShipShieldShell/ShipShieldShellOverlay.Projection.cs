@@ -77,6 +77,11 @@ internal sealed partial class ShipShieldShellOverlay
                 continue;
             }
 
+            // An empty deck would blur the rim separately from the cap above it.
+            if (emitterVisible && otherAltitude > centerAltitude && otherAltitude < centerAltitude + radii.Z &&
+                pass.VisualAltitude >= centerAltitude + radii.Z && !HasShellOccluder(other, shellBounds))
+                continue;
+
             emitterVisible |= other == emitterMap;
             if (other == map)
             {
@@ -101,6 +106,24 @@ internal sealed partial class ShipShieldShellOverlay
         return bottom < top;
 
         int Priority(EntityUid map) => map == emitterMap ? 2 : map == pass.ObserverMap ? 1 : 0;
+    }
+
+    private bool HasShellOccluder(EntityUid map, Box2 bounds)
+    {
+        if (entities.HasComponent<CEZTransitMapComponent>(map) || entities.HasComponent<CEZCloudLayerComponent>(map))
+            return true;
+
+        if (entities.TryGetComponent(map, out MapGridComponent? terrain) && terrain.ChunkCount > 0 &&
+            _maps.GetTilesIntersecting(map, terrain, bounds).MoveNext(out _))
+            return true;
+
+        var found = false;
+        _maps.FindGridsIntersecting(map, bounds, ref found, static (EntityUid _, MapGridComponent _, ref bool hit) =>
+        {
+            hit = true;
+            return false;
+        }, approx: true, includeMap: false);
+        return found;
     }
 
     private void ClipAgainstTerrain(EntityUid network, Vector2 center, Angle rotation, Vector3 radii,

@@ -235,7 +235,7 @@ public sealed partial class CEZLevelsSystem
         _shuttle.GetAllDockedShuttles(grid, movedGrids);
         movedGrids.Add(grid);
         movedGrids.RemoveWhere(uid => TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
-            Transform(uid).MapUid != sourceMap);
+            HasComp<MapComponent>(uid) || Transform(uid).MapUid != sourceMap);
 
         return movedGrids;
     }
@@ -247,7 +247,8 @@ public sealed partial class CEZLevelsSystem
         var children = Transform(mapUid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (_mapGridQuery.HasComp(child) && !TerminatingOrDeleted(child) && !EntityManager.IsQueuedForDeletion(child))
+            if (_mapGridQuery.HasComp(child) && !HasComp<MapComponent>(child) &&
+                !TerminatingOrDeleted(child) && !EntityManager.IsQueuedForDeletion(child))
                 grids.Add(child);
         }
 
@@ -339,7 +340,7 @@ public sealed partial class CEZLevelsSystem
     {
         var xform = Transform(grid);
 
-        if (xform.MapUid is not { } currentMap)
+        if (HasComp<MapComponent>(grid) || xform.MapUid is not { } currentMap)
             return false;
 
         if (HasComp<CEZTransitMapComponent>(currentMap))

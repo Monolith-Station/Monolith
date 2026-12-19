@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.GridEdgeMarker; // Mono
+using Content.Shared._Mono.PowerTransmission;
 using Content.Shared._Mono.Ships;
 using Content.Shared.Maps; // Mono
 using Content.Shared.Shuttles.Components;
@@ -41,6 +42,9 @@ public partial class BaseShuttleControl : MapGridControl
     private readonly HashSet<Entity<GridEdgeMarkerComponent>> _edgeMarkers = new();
 
     private EntityQuery<TransformComponent> _xformQuery; // Mono
+
+    private readonly BeamPath _beamPath = new();
+    private readonly DrawVertexUV2DColor[] _beamStrip = new DrawVertexUV2DColor[8];
 
     public BaseShuttleControl() : this(32f, 32f, 32f)
     {
@@ -101,6 +105,56 @@ public partial class BaseShuttleControl : MapGridControl
                 var next = Vector2.Transform(new Vector2(cos * radii.X, sin * radii.Y), matrix);
                 handle.DrawLine(previous, next, shield.Visuals.Color);
                 previous = next;
+            }
+        }
+    }
+
+    protected void DrawPowerBeams(DrawingHandleScreen handle, EntityUid map, Matrix3x2 worldToView)
+    {
+        var beams = EntManager.EntityQueryEnumerator<PowerTransmissionBeamComponent, TransformComponent>();
+        while (beams.MoveNext(out var beam, out var xform))
+        {
+            if (xform.MapUid != map || beam.CutAt != null)
+                continue;
+
+            var start = beam.FlowWatts < 0f ? beam.End : beam.Start;
+            var delta = beam.FlowWatts < 0f ? beam.Start - beam.End : beam.End - beam.Start;
+            var length = delta.Length();
+            if (length < 0.001f)
+                continue;
+
+            var origin = Vector2.Transform(start, worldToView);
+            var axis = Vector2.TransformNormal(delta / length, worldToView);
+            var normal = Vector2.TransformNormal(new Vector2(delta.Y, -delta.X) / length, worldToView);
+            var side = Vector2.Normalize(normal);
+            var color = beam.FlowWatts == 0f ? Color.LightBlue.WithAlpha(0.35f) : Color.LightBlue;
+            _beamPath.Reset(length, beam.Manual);
+            if (beam.Manual || beam.FlowWatts != 0f)
+            {
+                foreach (var mask in beam.ShieldMasks)
+                    _beamPath.Clip(mask);
+            }
+
+            foreach (var strip in _beamPath.Sections)
+            {
+                if (strip.End - strip.Start < 0.001f)
+                    continue;
+
+                var a = origin + axis * strip.Start + normal * strip.Offset;
+                var b = origin + axis * strip.End + normal * strip.Offset;
+                var half = Math.Max(0.5f, strip.Radius * MinimapScale);
+                var inner = side * (half - 0.5f);
+                var outer = side * (half + 0.5f);
+                var clear = color.WithAlpha(0f);
+                _beamStrip[0] = new(a - outer, clear);
+                _beamStrip[1] = new(b - outer, clear);
+                _beamStrip[2] = new(a - inner, color);
+                _beamStrip[3] = new(b - inner, color);
+                _beamStrip[4] = new(a + inner, color);
+                _beamStrip[5] = new(b + inner, color);
+                _beamStrip[6] = new(a + outer, clear);
+                _beamStrip[7] = new(b + outer, clear);
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, Texture.White, _beamStrip);
             }
         }
     }

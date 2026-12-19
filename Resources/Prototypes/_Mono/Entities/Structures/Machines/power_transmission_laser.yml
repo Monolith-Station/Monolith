@@ -1,0 +1,88 @@
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: PowerTransmissionLaserMachineCircuitboard
+  name: power transmission laser machine board
+  components:
+  - type: MachineBoard
+    prototype: PowerTransmissionLaser
+    requirements:
+      Capacitor: 5
+      Manipulator: 10
+
+- type: entity
+  parent: [BaseStructure, ConstructibleMachine]
+  id: PowerTransmissionLaser
+  name: power transmission laser
+  description: There is no reason to need a laser this big.
+  components:
+  - type: PowerTransmissionLaser
+  - type: Machine
+    board: PowerTransmissionLaserMachineCircuitboard
+  - type: WiresPanel
+  - type: ExaminableDamage
+    messages: null
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power: !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: PowerSupplier
+    voltage: High
+    supplyRate: 0
+    supplyRampTolerance: 2000000000000
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/power_transmission_laser.rsi
+    layers:
+    - state: base
+      map: ["ptlBase"]
+    - state: recess
+      offset: 0, 1.140625
+    - state: housing
+      map: ["ptlHousing"]
+      offset: 0, 1.140625
+  - type: Fixtures
+    fixtures:
+      base:
+        shape: !type:PhysShapeCircle
+          radius: 1.92
+        density: 120
+        mask: [MachineMask]
+        layer: [MidImpassable, LowImpassable, HighImpassable]
+      head:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.8,1.04,0.8,3.578125"
+        density: 30
+        mask: [MachineMask]
+        layer: [MidImpassable, HighImpassable]
+
+- type: entity
+  id: PowerTransmissionBeam
+  name: power transmission beam
+  description: WHY ARE YOU EVEN LOOKING AT THIS?!?!?!???!!??
+  categories: [HideSpawnMenu, DoNotMap]
+  save: false
+  components:
+  - type: Transform
+    gridTraversal: false
+  - type: PowerTransmissionBeam
+  - type: CEPvsOverride
+
+- type: entity
+  parent: BaseComputer
+  id: PowerTransmissionConsole
+  name: power transmission console
+  description: Handles tethering lasers between grids.
+  components:
+  - type: PowerTransmissionConsole
+  - type: ActivatableUI
+    key: enum.PowerTransmissionUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.PowerTransmissionUiKey.Key:
+        type: PowerTransmissionBoundUserInterface

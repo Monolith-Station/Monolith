@@ -1,0 +1,45 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'ptl-title'}" MinSize="620 380" SetSize="670 420">
+    <BoxContainer SeparationOverride="14" Margin="8">
+        <BoxContainer Orientation="Vertical" MinWidth="196" SeparationOverride="6">
+            <Label Text="{Loc 'ptl-local'}" StyleClasses="LabelHeading" />
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="Stations" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4" />
+            </ScrollContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
+            <BoxContainer SeparationOverride="8">
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                    <Label Text="{Loc 'ptl-source'}" />
+                    <LineEdit Name="SourceCode" PlaceHolder="PTL-…" />
+                </BoxContainer>
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                    <Label Text="{Loc 'ptl-target'}" />
+                    <LineEdit Name="TargetCode" PlaceHolder="PTL-…" />
+                </BoxContainer>
+            </BoxContainer>
+            <Label Name="Readout" />
+            <Label Name="Status" />
+            <BoxContainer SeparationOverride="6">
+                <Button Name="Link" HorizontalExpand="True" Disabled="True" Text="{Loc 'ptl-link'}" />
+                <Button Name="Beam" HorizontalExpand="True" Disabled="True" Text="{Loc 'ptl-start'}" />
+            </BoxContainer>
+            <BoxContainer Name="Stats" Orientation="Vertical" SeparationOverride="3" Margin="0 8 0 0" Visible="False">
+                <Label Name="Flow" StyleClasses="LabelHeading" />
+                <Label Name="Limit" />
+                <Label Name="Loss" />
+                <Label Name="BeamDamage" />
+            </BoxContainer>
+            <Control VerticalExpand="True" />
+            <BoxContainer Name="ManualControls" SeparationOverride="6" Visible="False">
+                <LineEdit Name="PowerInput" PlaceHolder="{Loc 'ptl-power-mw'}" HorizontalExpand="True" />
+                <Button Name="Fire" Text="{Loc 'ptl-fire'}" />
+            </BoxContainer>
+            <BoxContainer SeparationOverride="6">
+                <LineEdit Name="Bearing" PlaceHolder="{Loc 'ptl-bearing'}" HorizontalExpand="True" />
+                <Button Name="Turn" Text="{Loc 'ptl-turn'}" />
+                <Button Name="Stop" Text="{Loc 'ptl-stop'}" />
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>

@@ -76,7 +76,15 @@
     threshold: -1
     radarColor: "#974988"
     entities:
-    - FloorLiquidPlasmaEntity
+    - MarzannaLiquidPlasma
+
+- type: entity
+  id: MarzannaLiquidPlasma
+  parent: FloorLiquidPlasmaEntity
+  categories: [HideSpawnMenu]
+  components:
+  - type: IconSmooth
+    mode: NoSprite
 
 - type: biomeTemplate
   id: MarzannaLand

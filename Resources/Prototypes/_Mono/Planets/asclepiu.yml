@@ -134,7 +134,7 @@
   - !type:BiomeMetaLayer
     template: AsclepiuOcean
   - !type:BiomeMetaLayer
-    template: AsclepiuBeach
+    template: AsclepiuLand
     threshold: 0.19
     originBiasRadius: 960
     originBiasStrength: 1.55
@@ -146,6 +146,12 @@
       octaves: 7
       lacunarity: 2.17
       gain: 0.56
+
+- type: biomeTemplate
+  id: AsclepiuLand
+  layers:
+  - !type:BiomeMetaLayer
+    template: AsclepiuBeach
   - !type:BiomeMetaLayer
     template: AsclepiuGrasslands
     threshold: 0.215

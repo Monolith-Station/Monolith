@@ -95,10 +95,17 @@ public sealed partial class SharedShipShieldShellSystem : EntitySystem
             return;
         }
 
-        // Character motion is resolved by the shared sweep, not the server's collider body.
+        // Character motion and grid hulls have their own sweeps. Don't resolve the hull again through its walls.
         if (args.OtherBody.BodyType == BodyType.KinematicController || HasComp<MapGridComponent>(args.OtherEntity) ||
-            !BlocksBody(shield.Shield, args.OtherEntity) ||
-            collider.Comp.Grid is { } grid && Transform(args.OtherEntity) is { Anchored: true } other && other.GridUid == grid)
+            !BlocksBody(shield.Shield, args.OtherEntity))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        var other = Transform(args.OtherEntity);
+        if (other.Anchored && other.GridUid is { } grid &&
+            (grid == collider.Comp.Grid || grid != other.MapUid && shield.Shield.Blocks(ShipShieldCollision.Grids)))
             args.Cancelled = true;
     }
 

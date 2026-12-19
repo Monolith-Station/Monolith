@@ -19,6 +19,7 @@ public abstract class CEShieldBeamOverlay : IDisposable
     protected virtual float TipLength => 4f;
     protected virtual float TipFadeLength => 1.25f;
     public float Phase;
+    public bool Visible;
     public readonly List<(int Depth, Vector2 Position, float Coverage)> Clouds = new();
     private readonly Vector2[] _vertices = new Vector2[4];
     private readonly List<ShaderInstance> _shaders = new();
@@ -26,6 +27,7 @@ public abstract class CEShieldBeamOverlay : IDisposable
 
     public void BeginPass()
     {
+        Visible = false;
         Points.Clear();
         Clouds.Clear();
         _nextShader = 0;
@@ -35,7 +37,7 @@ public abstract class CEShieldBeamOverlay : IDisposable
     public void Render(DrawingHandleBase handle, float pixelsPerMeter, float time,
         int? fromDepth = null, int? toDepth = null, bool tip = true)
     {
-        if (Points.Count == 0)
+        if (!Visible || Points.Count == 0)
             return;
 
         Points.Sort((a, b) => a.Depth.CompareTo(b.Depth));
@@ -305,7 +307,7 @@ public sealed class CEShieldBeamOverlayDispatcher : Overlay
 
     public void PreparePass(IClydeViewport viewport,
         Func<EntityUid, Vector2, (int Depth, Vector2 Position, Vector2 Up)?> project,
-        Func<EntityUid, float> cloudCoverage, float pixelsPerMeter, int splitDepth)
+        Func<EntityUid, float> cloudCoverage, float pixelsPerMeter, int splitDepth, bool sourceOnly)
     {
         Vector2 ToWorld(Vector2 point) => viewport.LocalToWorld(point).Position;
         Populate((map, position) =>
@@ -314,7 +316,7 @@ public sealed class CEShieldBeamOverlayDispatcher : Overlay
                 return null;
             var world = ToWorld(point.Position);
             return (point.Depth, world, ToWorld(point.Position + point.Up) - world);
-        }, cloudCoverage);
+        }, cloudCoverage, splitDepth, sourceOnly);
         _preparedViewport = viewport;
         _preparedSplitDepth = splitDepth;
         _preparedScale = Vector2.Distance(ToWorld(Vector2.Zero), ToWorld(new Vector2(pixelsPerMeter, 0f)));
@@ -322,15 +324,15 @@ public sealed class CEShieldBeamOverlayDispatcher : Overlay
 
     public void RenderPass(IRenderHandle render, IClydeViewport viewport,
         Func<EntityUid, Vector2, (int Depth, Vector2 Position, Vector2 Up)?> project,
-        Func<EntityUid, float> cloudCoverage, float pixelsPerMeter)
+        Func<EntityUid, float> cloudCoverage, float pixelsPerMeter, int originDepth)
     {
-        Populate(project, cloudCoverage);
+        Populate(project, cloudCoverage, originDepth, false);
         var handle = render.DrawingHandleScreen;
         handle.RenderInRenderTarget(viewport.RenderTarget, () => Render(handle, pixelsPerMeter), null);
     }
 
     private void Populate(Func<EntityUid, Vector2, (int Depth, Vector2 Position, Vector2 Up)?> project,
-        Func<EntityUid, float> cloudCoverage)
+        Func<EntityUid, float> cloudCoverage, int visibleDepth, bool sourceOnly)
     {
         foreach (var instance in _instances.Values)
             instance.BeginPass();
@@ -351,6 +353,9 @@ public sealed class CEShieldBeamOverlayDispatcher : Overlay
                 instance.Phase = (beam.Generator.GetHashCode() & 1023) * 0.1f;
                 _instances.Add(beam.Generator, instance);
             }
+            // Other decks shape the column, but only a control on the rendered deck can show it.
+            if (point.Depth == visibleDepth && (!sourceOnly || beam.Source))
+                instance.Visible = true;
             instance.Points.Add((point.Depth, point.Position, point.Up));
             if (_entities.HasComponent<CEZCloudLayerComponent>(pointMap))
                 instance.Clouds.Add((point.Depth, point.Position, cloudCoverage(pointMap)));

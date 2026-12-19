@@ -79,7 +79,7 @@ public sealed partial class CEZLevelsSystem
             if (pilot.Console is not { } console || TerminatingOrDeleted(console))
                 continue;
 
-            if (Transform(console).GridUid is not { } grid)
+            if (Transform(console).GridUid is not { } grid || HasComp<MapComponent>(grid))
                 continue;
 
             var vertical = 0f;

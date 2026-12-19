@@ -43,6 +43,5 @@ void fragment() {
     if (SHATTER_ANIMATION > 1.0) {
         mask *= shipShieldFracture(lattice, radius, SHATTER_ANIMATION).x;
     }
-    highp float edge = shieldWaveEdge(lattice, ripple);
-    COLOR = vec4(vec3(1.0), shieldWaveAlpha(edge, fwidth(edge), energy, peak) * mask);
+    COLOR = vec4(vec3(1.0), shieldWaveAlpha(hex.x, fwidth(hex.x), energy, peak) * mask);
 }

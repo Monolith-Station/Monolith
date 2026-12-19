@@ -720,6 +720,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         {
             var altitude = EntManager.System<CESharedZLevelsSystem>().GetAbsoluteAltitude(xform.Owner);
             DrawProjectedShields(handle, shieldMap, altitude, worldToView, _consoleEntity, xform.GridUid);
+            DrawPowerBeams(handle, shieldMap, worldToView);
         }
 
         // Frontier Corvax: north line drawing

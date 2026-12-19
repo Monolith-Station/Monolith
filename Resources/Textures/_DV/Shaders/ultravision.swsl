@@ -1,3 +1,6 @@
+light_mode unshaded;
+blend_mode none;
+
 uniform sampler2D SCREEN_TEXTURE;
 
 void fragment() {
@@ -10,5 +13,5 @@ void fragment() {
     );
     highp vec3 result = color.rgb * m;
 
-    COLOR = vec4(result, 1);
+    COLOR = vec4(result, color.a);
 }
