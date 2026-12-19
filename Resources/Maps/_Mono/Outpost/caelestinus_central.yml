@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/19/2026 13:37:17
-  entityCount: 10731
+  time: 12/19/2026 14:43:06
+  entityCount: 10734
 maps:
 - 1
 grids:
@@ -24617,6 +24617,11 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 25.5,31.5
+  - uid: 10347
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,31.5
   - uid: 10411
     components:
     - type: Transform
@@ -24788,11 +24793,6 @@ entities:
       parent: 2
       pos: -71.5,29.5
   - uid: 10730
-    components:
-    - type: Transform
-      parent: 2
-      pos: 24.5,31.5
-  - uid: 10731
     components:
     - type: Transform
       parent: 2
@@ -49500,12 +49500,12 @@ entities:
     - type: Transform
       parent: 2
       pos: -29.5,1.5
-  - uid: 6310
+  - uid: 6311
     components:
     - type: Transform
       parent: 2
       pos: -29.5,4.5
-  - uid: 10155
+  - uid: 10201
     components:
     - type: Transform
       parent: 2
@@ -58277,30 +58277,57 @@ entities:
     - type: Transform
       parent: 2
       pos: -3.5,24.5
-- proto: SensorRadarTsfSanDian
+- proto: SensorInfraredCiv
   entities:
-  - uid: 7665
+  - uid: 6310
+    components:
+    - type: Transform
+      parent: 2
+      pos: 27.5,-1.5
+  - uid: 10734
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -30.5,-29.5
+- proto: SensorInfraredTSF
+  entities:
+  - uid: 6312
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -69.5,15.5
+- proto: SensorRadarTsfRenHai
+  entities:
+  - uid: 10731
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: 28.5,31.5
-  - uid: 10201
+  - uid: 10732
     components:
     - type: Transform
       parent: 2
-      pos: 27.5,-1.5
+      rot: -1.5707963267948966 rad
+      pos: -70.5,-5.5
+- proto: SensorRadarTsfSanDian
+  entities:
   - uid: 10202
     components:
     - type: Transform
       parent: 2
       rot: 3.141592653589793 rad
       pos: -21.5,58.5
-  - uid: 10347
+- proto: SensorRadarTsfXiaoDou
+  entities:
+  - uid: 10733
     components:
     - type: Transform
       parent: 2
-      pos: -46.5,-22.5
+      rot: 1.5707963267948966 rad
+      pos: -1.5,-29.5
 - proto: ServiceTechFab
   entities:
   - uid: 7651
@@ -65024,37 +65051,37 @@ entities:
     - type: Transform
       parent: 2
       pos: 28.5,4.5
-  - uid: 8834
-    components:
-    - type: Transform
-      parent: 2
-      pos: 21.5,11.5
   - uid: 8835
     components:
     - type: Transform
       parent: 2
-      pos: 21.5,12.5
+      pos: 21.5,11.5
   - uid: 8837
     components:
     - type: Transform
       parent: 2
-      pos: 22.5,6.5
+      pos: 21.5,12.5
   - uid: 8839
     components:
     - type: Transform
       parent: 2
-      pos: 21.5,5.5
+      pos: 22.5,6.5
   - uid: 8842
     components:
     - type: Transform
       parent: 2
-      pos: 22.5,5.5
+      pos: 21.5,5.5
   - uid: 8845
     components:
     - type: Transform
       parent: 2
-      pos: 22.5,4.5
+      pos: 22.5,5.5
   - uid: 8854
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,4.5
+  - uid: 8891
     components:
     - type: Transform
       parent: 2
@@ -65768,21 +65795,11 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -11.5,38.5
-  - uid: 6311
-    components:
-    - type: Transform
-      parent: 2
-      pos: -16.5,21.5
-  - uid: 6312
-    components:
-    - type: Transform
-      parent: 2
-      pos: -20.5,21.5
   - uid: 6313
     components:
     - type: Transform
       parent: 2
-      pos: -17.5,21.5
+      pos: -16.5,21.5
   - uid: 6383
     components:
     - type: Transform
@@ -65885,6 +65902,11 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -49.5,21.5
+  - uid: 7665
+    components:
+    - type: Transform
+      parent: 2
+      pos: -20.5,21.5
   - uid: 7969
     components:
     - type: Transform
@@ -67187,7 +67209,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -19.5,21.5
+      pos: -17.5,21.5
   - uid: 8591
     components:
     - type: Transform
@@ -67298,7 +67320,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -18.5,21.5
+      pos: -19.5,21.5
   - uid: 8639
     components:
     - type: Transform
@@ -67800,6 +67822,11 @@ entities:
     components:
     - type: Transform
       parent: 2
+      pos: -18.5,21.5
+  - uid: 8834
+    components:
+    - type: Transform
+      parent: 2
       pos: -18.5,22.5
   - uid: 8838
     components:
@@ -67879,11 +67906,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -5.5,6.5
-  - uid: 8891
-    components:
-    - type: Transform
-      parent: 2
-      pos: -20.5,22.5
   - uid: 8893
     components:
     - type: Transform
@@ -68327,7 +68349,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -17.5,14.5
+      pos: -20.5,22.5
   - uid: 9050
     components:
     - type: Transform
@@ -68449,12 +68471,12 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -7.5,13.5
+      pos: -17.5,14.5
   - uid: 9201
     components:
     - type: Transform
       parent: 2
-      pos: -6.5,13.5
+      pos: -7.5,13.5
   - uid: 9203
     components:
     - type: Transform
@@ -68464,7 +68486,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -6.5,16.5
+      pos: -6.5,13.5
   - uid: 9205
     components:
     - type: Transform
@@ -68495,7 +68517,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -21.5,14.5
+      pos: -6.5,16.5
   - uid: 9261
     components:
     - type: Transform
@@ -68510,7 +68532,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -14.5,14.5
+      pos: -21.5,14.5
   - uid: 9267
     components:
     - type: Transform
@@ -68525,7 +68547,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -20.5,14.5
+      pos: -14.5,14.5
   - uid: 9284
     components:
     - type: Transform
@@ -70475,6 +70497,11 @@ entities:
       parent: 2
       pos: -58.5,-9.5
   - uid: 10142
+    components:
+    - type: Transform
+      parent: 2
+      pos: -20.5,14.5
+  - uid: 10155
     components:
     - type: Transform
       parent: 2
