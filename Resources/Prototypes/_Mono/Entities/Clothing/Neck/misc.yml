@@ -2,19 +2,19 @@
   abstract: true
   parent: ClothingNeckBase
   id: ClothingNeckStorageBase
-  components:
-  - type: Storage
-    grid: # 2x 1x2
-    - 0,0,0,1
-    - 2,0,2,1
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-        ents: []
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
+  # components: # bikeshedded
+  # - type: Storage
+  #   grid: # 2x 1x2
+  #   - 0,0,0,1
+  #   - 2,0,2,1
+  # - type: ContainerContainer
+  #   containers:
+  #     storagebase: !type:Container
+  #       ents: []
+  # - type: UserInterface
+  #   interfaces:
+  #     enum.StorageUiKey.Key:
+  #       type: StorageBoundUserInterface
 
 # Nova Sharks
 
