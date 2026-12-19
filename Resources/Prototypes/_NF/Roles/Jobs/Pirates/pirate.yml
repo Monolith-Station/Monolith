@@ -22,7 +22,6 @@
   setPreference: true
   access:
   - PDV
-  - Mercenary
   accessGroups:
   - GeneralAccess
   guides:
@@ -52,10 +51,13 @@
 - type: startingGear
   id: PirateNFGear
   equipment:
-    ears: ClothingHeadsetAltFreelancer
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
+    misc2: ClothingNeckWearableCameraPDV # Mono
     #pocket2: AppraisalTool
   storage:
     back:
     - RadioHandheldNF
+    - EncryptionKeyFreelance
+    - EncryptionKeyStationFactionAllCivilian
+    - ContractorIDCard

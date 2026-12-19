@@ -45,6 +45,9 @@
     - Head
     - HeadTop
     - HeadSide
+  - type: ClothingSpeedModifier
+    walkModifier: 1.15
+    sprintModifier: 1.15
 
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ShowMedicalIcons, ClothingHeadSuitWithLightBase ]
@@ -104,3 +107,6 @@
     - Head
     - HeadTop
     - HeadSide
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05

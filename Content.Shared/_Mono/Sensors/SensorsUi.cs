@@ -1,3 +1,4 @@
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Sensors;
@@ -11,6 +12,8 @@ public enum SensorsUiKey : byte
 [Serializable, NetSerializable]
 public sealed class SensorsBuiState : BoundUserInterfaceState
 {
+    public const int MaxDatalinkCodes = 8;
+    public bool FireControl;
     public List<SensorContactDto> Contacts = new();
     public List<SensorHardwareDto> Hardware = new();
     public List<ChaffInterferenceArcDto> ChaffArcs = new();
@@ -25,10 +28,13 @@ public sealed class SensorContactDto
     public string? Name;
     public float Range;
     public float BearingDegrees;
-    public string Sources = string.Empty;
+    public SensorContactFlags Sources;
+    public bool HasRadarReturn => (Sources & SensorContactFlags.Lost) == 0 &&
+        (Sources & (SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy)) != 0;
     public float Rcs;
     public float IrSignature;
     public float ActiveRadarWatts;
+    public EntProtoId[]? Emitters;
     public TimeSpan LastSeen;
     public bool IsDatalink;
     public bool IsIlluminator;
@@ -49,14 +55,17 @@ public sealed class SensorHardwareDto
     public float TransmitWatts;
     public bool ArcConfigurable;
     public bool GridRelativeArc;
+    public bool CanAutoTrack;
+    public bool AutoTrack;
 }
 
 [Serializable, NetSerializable]
 public sealed class SensorsSetEmconMessage : BoundUserInterfaceMessage
 {
     public NetEntity Sensor;
-    public bool Enabled;
-    public bool ActiveMode;
+    public bool? Enabled;
+    public bool? ActiveMode;
+    public bool? AutoTrack;
 }
 
 [Serializable, NetSerializable]

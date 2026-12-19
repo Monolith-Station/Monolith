@@ -243,6 +243,8 @@
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
       params:
         volume: 5
+    missileTone:
+      path: /Audio/_Mono/Effects/Alerts/kpv63_lock.ogg
   - type: TargetSeekerAlert # Mono
     targetGainSound:
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg

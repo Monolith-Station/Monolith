@@ -82,10 +82,27 @@ public sealed partial class ShipShieldEmitterComponent : Component
     /// On power up, players for all on vessel, pitched down.
     /// </summary>
     [DataField]
-    public SoundSpecifier PowerUpSound = new SoundPathSpecifier("/Audio/Effects/teleport_arrival.ogg");
+    public SoundSpecifier? PowerUpSound; // Mono
 
     [DataField]
-    public SoundSpecifier PowerDownSound = new SoundPathSpecifier("/Audio/Effects/teleport_departure.ogg");
+    public SoundSpecifier? PowerDownSound; // Mono
+
+    [DataField] // Mono
+    public SoundSpecifier? OverloadSound;
+
+    [DataField] // Mono
+    public SoundSpecifier? StrainSound;
+
+    [DataField] // Mono
+    public SoundSpecifier? LightImpactSound;
+
+    [DataField] // Mono
+    public SoundSpecifier? MediumImpactSound;
+
+    [DataField] // Mono
+    public SoundSpecifier? HeavyImpactSound;
+
+    public bool StrainWarning; // Mono
 
     /// <summary>
     /// While shield is active, multiplies impact energy to both grids from grid collisions by this much.

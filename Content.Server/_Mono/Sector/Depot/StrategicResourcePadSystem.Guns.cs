@@ -1,0 +1,142 @@
+using System.Linq;
+using Content.Server._Mono.Sector.Drydock;
+using Content.Shared._Crescent.Hardpoints;
+using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.Sector.UI;
+using Content.Shared.Actions;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Sector.Depot;
+
+public sealed partial class StrategicResourcePadSystem
+{
+    [Dependency] private DrydockSystem _drydock = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+
+    private Dictionary<EntityUid, string> _padGuns = new();
+
+    private void ScanPads(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
+    {
+        _setEnts.Clear();
+        _padGuns.Clear();
+        foreach (var pad in GetPads(console, grid))
+            _lookup.GetEntitiesIntersecting(pad, _setEnts, LookupFlags.Dynamic | LookupFlags.Sundries);
+
+        foreach (var uid in _setEnts)
+        {
+            if (!TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) || gun.anchoredTo != null ||
+                EntityManager.IsQueuedForDeletion(uid) || TerminatingOrDeleted(uid) ||
+                Transform(uid) is not { Anchored: false } xform || xform.ParentUid != grid || !IsUnloaded(uid, xform) ||
+                MetaData(uid).EntityPrototype is not { } proto || !StoredHardpoint.CanStore(proto, Factory))
+                continue;
+
+            _padGuns[uid] = proto.ID;
+        }
+    }
+
+    private bool IsUnloaded(EntityUid uid, TransformComponent xform)
+    {
+        if (TryComp<BallisticAmmoProviderComponent>(uid, out var ammo) && ammo.Count > 0)
+            return false;
+
+        return xform.ChildCount == 0 || TryComp<ContainerManagerComponent>(uid, out var manager) &&
+            manager.Containers.TryGetValue(ActionsContainerComponent.ContainerId, out var actions) &&
+            actions.ContainedEntities.Count == xform.ChildCount;
+    }
+
+    private void UpdateGunStock(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
+    {
+        if (!TryComp<DrydockComponent>(grid, out var dock))
+            return;
+
+        foreach (var actor in _ui.GetActors(console.Owner, StrategicResourcePadUiKey.Key))
+        {
+            var (company, personal) = _drydock.GetGunStocks(grid, dock, actor);
+            _ui.ServerSendUiMessage(console.Owner, StrategicResourcePadUiKey.Key, new StrategicGunStockMessage
+            {
+                OnPad = _padGuns.Count,
+                MaxCompany = dock.MaxCompanyGuns,
+                MaxPersonal = dock.MaxPersonalGuns,
+                Company = company == null ? null : new(company),
+                Personal = personal == null ? null : new(personal),
+            }, actor);
+        }
+    }
+
+    private void OnGunTransfer(Entity<StrategicResourcePadConsoleComponent> ent, ref StrategicGunTransferMessage args)
+    {
+        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out _) ||
+            !TryComp<DrydockComponent>(grid, out var dock))
+            return;
+
+        var stocks = _drydock.GetGunStocks(grid, dock, args.Actor);
+        if ((args.Personal ? stocks.Personal : stocks.Company) is not { } stock)
+        {
+            _popup.PopupEntity(Loc.GetString("drydock-not-owner"), ent.Owner, args.Actor);
+            return;
+        }
+
+        var limit = args.Personal ? dock.MaxPersonalGuns : dock.MaxCompanyGuns;
+        var error = args.Withdraw is { } id
+            ? WithdrawGun(ent, grid, stock, id)
+            : StoreGuns(ent, grid, stock, limit);
+        if (error != null)
+            _popup.PopupEntity(Loc.GetString(error), ent.Owner, args.Actor);
+        else
+            _audio.PlayPvs(ApproveSound, ent.Owner);
+        UpdateUi(ent);
+    }
+
+    private string? StoreGuns(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid, Dictionary<string, int> stock, int limit)
+    {
+        ScanPads(console, grid);
+        if (_padGuns.Count == 0)
+            return "strategic-guns-none";
+        if (_padGuns.Count > limit - stock.Values.Sum())
+            return "strategic-guns-full";
+
+        foreach (var (gun, id) in _padGuns)
+        {
+            if (!TryQueueDel(gun))
+                continue;
+
+            _drydock.ReleaseGunSnapshot(gun);
+            stock[id] = stock.GetValueOrDefault(id) + 1;
+        }
+        return null;
+    }
+
+    private string? WithdrawGun(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid, Dictionary<string, int> stock, string id)
+    {
+        if (!stock.ContainsKey(id) || !_protos.TryIndex<EntityPrototype>(id, out var proto) || !StoredHardpoint.CanStore(proto, Factory))
+            return "strategic-guns-missing";
+
+        foreach (var pad in GetPads(console, grid))
+        {
+            _setEnts.Clear();
+            _lookup.GetEntitiesIntersecting(pad, _setEnts, LookupFlags.Uncontained);
+            if (_setEnts.Any(uid => HasComp<HardpointAnchorableOnlyComponent>(uid) || HasComp<HardpointComponent>(uid) || HasComp<MobStateComponent>(uid)))
+                continue;
+
+            if (!DrydockSystem.TakeGun(stock, id))
+                return "strategic-guns-missing";
+
+            var gun = SpawnAttachedTo(id, Transform(pad).Coordinates);
+            _transform.Unanchor(gun);
+            if (_slots.TryGetSlot(gun, "gun_magazine", out var slot) && slot.Item is { } magazine)
+                Del(magazine);
+            if (TryComp<BallisticAmmoProviderComponent>(gun, out var ballistic))
+                _gun.SetBallisticUnspawned((gun, ballistic), 0);
+            return null;
+        }
+        return "strategic-guns-pad-blocked";
+    }
+}

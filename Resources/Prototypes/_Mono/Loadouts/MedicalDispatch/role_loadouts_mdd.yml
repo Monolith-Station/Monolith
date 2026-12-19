@@ -2,7 +2,8 @@
   id: JobMdMedic
   groups:
   - ContractorHead
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MdMedicJumpsuit
   - MdMedicGloves
   - MdMedicBackpack
@@ -10,18 +11,18 @@
   - ContractorShoes
   - ContractorFace
   - ContractorGlasses
-  - ContractorBelt
+  - MercenaryBelt
   - MdMedicEars
   - ContractorBoxSurvival
   - MdMedicPDA
-  - SecurityGuardFirearm
+  - CaelestinusFirearm
   - SecurityGuardPistol
-  - SecurityGuardAmmo
+  - CaelestinusAmmo
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy

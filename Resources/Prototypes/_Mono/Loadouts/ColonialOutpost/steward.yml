@@ -1,6 +1,8 @@
 - type: roleLoadout # exact same as Minuteman (CCServiceWorker)
   id: JobCaelestinusSteward # Mono
   groups:
+  - SecurityGuardNeck
+  - CaelestinusBodyCam
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -22,6 +24,6 @@
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-  - SecurityGuardFirearm # Mono
+  - CaelestinusFirearm # Mono
   - SecurityGuardPistol # Mono
-  - SecurityGuardAmmo # Mono
+  - CaelestinusAmmo # Mono

@@ -11,8 +11,10 @@
   id: Zvezda
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Zvezda Orbital Habitation'
-  minimumDistance: 4000
-  maximumDistance: 10000
+  minimumDistance: 0
+  maximumDistance: 1000
+  posX: 1000
+  posY: 7000
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/Dungeons/zvezda.yml
   addComponents:
@@ -37,6 +39,41 @@
     Zvezda:
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
+      - type: PersistentPoi
+        persistenceKey: zvezda
+        persistGrid: true
+      - type: StrategicOutpost
+        claimDuration: 120
+        passiveIncome: 1500
+        shopOffers:
+        - StrategicMedicalSupplies
+        - StrategicSterileParts
+        - StrategicMedicatedSutures
+        - StrategicRegenerativeMesh
+        - StrategicPuncturase
+        - StrategicPyrazine
+        - StrategicCrisisInjector
+        - StrategicPolyInjector
+        - StrategicCombatMedipen
+        - StrategicStimpack
+        - ZvezdaSurgery
+        - ZvezdaMedicalAssemblerBoard
+        - ZvezdaGeneticDatabaseBoard
+        - ZvezdaBodyScannerBoard
+        - ZvezdaMedicalScannerBoard
+        - ZvezdaCloningConsoleBoard
+        - ZvezdaCloningPodBoard
+        - StrategicShield250Board
+        - StrategicShield500Board
+        - StrategicDrive25SBoard
+        - StrategicDrive50Board
+      - type: Drydock
+        deedPrototype: ShuttleDeed
+        maxStoredHulls: 8
+        maxPersonalHulls: 2
+        repairRatePerSecond: 0.02
+      - type: StrategicMaterialStorage
+        maxUnits: 5000
       - type: VesselInfo
         description: "A half-abandoned decaying station. Sometimes you can hear the hull bend."
       - type: VesselMusic
@@ -51,13 +88,11 @@
           capacity: 240
         - type: TradeCrateDestination
           destinationProto: CargoZ
-        - type: ExtraStationInformation
-          icon:
-            sprite: _NF/Structures/Storage/Crates/secure_ammo.rsi
-            state: icon
-          stationSubtext: 'frontier-lobby-zvezda-subtext'
-          stationDescription: 'frontier-lobby-zvezda-description'
-          lobbySortOrder: 5
-        - type: StationJobs
-          availableJobs:
-            Contractor: [ -1, -1 ]
+#        - type: ExtraStationInformation
+#          icon: /Textures/_Mono/Interface/Misc/LateJoin/zvezda.png
+#          stationSubtext: 'frontier-lobby-zvezda-subtext'
+#          stationDescription: 'frontier-lobby-zvezda-description'
+#          lobbySortOrder: 5
+#        - type: StationJobs
+#          availableJobs:
+#            Contractor: [ -1, -1 ]
