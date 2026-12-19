@@ -292,9 +292,11 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         if(shieldVisuals.ShieldArc <= 180 || shieldVisuals.ShieldArc == 360){ //for single polygon shields
             roughPoly.Add(Vector2.Zero); //add the centrepoint of the ship because otherwise collision is a bit fucked for thin arcs, slightly reduces poly count for circle shields but i think its fine
+            // Log.Debug($"[3] MAXVERTINDEX: {chain.Vertices.Length}");
             for(var i = 0; i < PhysicsConstants.MaxPolygonVertices - 1; i++){ //since we can only have X points in our polygon we have to spread them out evenly across our vertex chain for the hitbox
-                var vertIndex = (int) MathF.Round(i * (chain.Count - 1) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
+                var vertIndex = (int) MathF.Round(i * (chain.Count) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
                 roughPoly.Add(chain.Vertices[vertIndex]);
+                // Log.Debug($"[1] VERTINDEX: {vertIndex}");
             }
             // Mono end
 
@@ -306,11 +308,11 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             var vertIndex = 0;
             // Log.Debug($"[3] MAXVERTINDEX: {chain.Vertices.Length}");
             for(var i = 0; i < PhysicsConstants.MaxPolygonVertices - 1; i++){ //POLYGON ONE
-                vertIndex = (int) MathF.Round(i * ((chain.Count / 2) - 1) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
+                vertIndex = (int) MathF.Round(i * ((chain.Count / 2)) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
                 roughPoly.Add(chain.Vertices[vertIndex]);
                 // Log.Debug($"[1] VERTINDEX: {vertIndex}");
 
-                vertIndex = (int) MathF.Round((i + (PhysicsConstants.MaxPolygonVertices - 2)) * ((chain.Count / 2) - 1) / (float) (PhysicsConstants.MaxPolygonVertices - 2));
+                vertIndex = (int) MathF.Round((i + (PhysicsConstants.MaxPolygonVertices - 2)) * (chain.Count / 2) / (float) (PhysicsConstants.MaxPolygonVertices - 2));
                 // Log.Debug($"[2] VERTINDEX: {vertIndex}");
                 secondRoughPoly.Add(chain.Vertices[vertIndex]);
             }
