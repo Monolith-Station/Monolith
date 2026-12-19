@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/19/2026 14:43:06
+  time: 12/19/2026 14:58:30
   entityCount: 10734
 maps:
 - 1
@@ -58284,20 +58284,18 @@ entities:
     - type: Transform
       parent: 2
       pos: 27.5,-1.5
-  - uid: 10734
-    components:
-    - type: Transform
-      parent: 2
-      rot: -1.5707963267948966 rad
-      pos: -30.5,-29.5
-- proto: SensorInfraredTSF
-  entities:
   - uid: 6312
     components:
     - type: Transform
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -69.5,15.5
+  - uid: 10734
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: -30.5,-29.5
 - proto: SensorRadarTsfRenHai
   entities:
   - uid: 10731
@@ -58312,6 +58310,12 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -70.5,-5.5
+  - uid: 10733
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -1.5,-29.5
 - proto: SensorRadarTsfSanDian
   entities:
   - uid: 10202
@@ -58320,14 +58324,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -21.5,58.5
-- proto: SensorRadarTsfXiaoDou
-  entities:
-  - uid: 10733
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -1.5,-29.5
 - proto: ServiceTechFab
   entities:
   - uid: 7651
