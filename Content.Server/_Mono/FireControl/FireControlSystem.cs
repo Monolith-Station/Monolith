@@ -431,6 +431,25 @@ public sealed partial class FireControlSystem : EntitySystem
         }
     }
 
+    public void RotateShield(EntityUid shield, NetCoordinates coordinates, float rotationSpeed, ShipShieldEmitterComponent emitterComp)
+    {
+        var coords = GetCoordinates(coordinates);
+        var shieldXForm = Transform(shield);
+        var shieldCoords = _xform.GetMapCoordinates(shieldXForm);
+        var shieldPos = shieldCoords.Position;
+        var targetCoords = coords.ToMap(EntityManager, _xform);
+        var targetPos = targetCoords.Position;
+
+        var direction = targetPos - shieldPos;
+        var distance = direction.Length();
+
+        direction = Vector2.Normalize(direction);
+
+        var goalAngle = new Angle(MathHelper.RadiansToDegrees(Angle.FromWorldVec(direction) + MathF.PI)); //add 180 degrees cause its reversed by default
+        emitterComp.ShieldDirection = ((float) goalAngle); //emitter shield update method will handle actual rotation
+        // _rotateToFace.TryRotateTo(shield, goalAngle, 0f, Angle.FromDegrees(1), rotationSpeed, shieldXForm);
+    }
+
     /// <summary>
     /// Checks all controllables on a grid and unregisters any that don't belong.
     /// </summary>

@@ -14,6 +14,7 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using System.Numerics;
 using Content.Server._Crescent.ShipShields.Components;
+using Content.Shared.Interaction; // Mono
 using Content.Server._Mono.Grid; // Mono
 using Robust.Shared.Player; // Mono
 using Robust.Shared.Audio; // Mono
@@ -32,6 +33,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     [Dependency] private FixtureSystem _fixtureSystem = default!;
     [Dependency] private PhysicsSystem _physicsSystem = default!;
     [Dependency] private PvsOverrideSystem _pvsSys = default!;
+    [Dependency] private RotateToFaceSystem _rotateToFace = default!; // Mono
     [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
@@ -43,6 +45,15 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         var query = EntityQueryEnumerator<ShipShieldEmitterComponent, ApcPowerReceiverComponent>();
         while (query.MoveNext(out var uid, out var emitter, out var power))
         {
+
+            // Mono start - omnidirectional shield rotation logic
+            if(emitter.CanRotate && emitter.Shield != null && emitter.Shielded != null){
+                var shield = emitter.Shield.Value;
+                var shieldXForm = Transform(shield);
+                _rotateToFace.TryRotateTo(shield, MathHelper.DegreesToRadians(emitter.ShieldDirection), frameTime, Angle.FromDegrees(1), emitter.RotationSpeed, shieldXForm);
+            }
+            //Mono end
+
             emitter.Accumulator += frameTime;
 
             if (emitter.Accumulator < EmitterUpdateRate)
@@ -140,6 +151,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _projectileQuery = GetEntityQuery<ProjectileComponent>();
         _shipWeaponProjectileQuery = GetEntityQuery<ShipWeaponProjectileComponent>();
 
+        SubscribeLocalEvent<ShipShieldComponent, ProjectileReflectAttemptEvent>(OnReflectAttempt);
         SubscribeLocalEvent<ShipShieldComponent, PreventCollideEvent>(OnPreventCollide);
         SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
 
@@ -147,6 +159,27 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         InitializeEmitters();
     }
 
+    // Mono - to make sure we check for POLYGON collision and not bounding box collision because RT optimization sucks
+    private void OnReflectAttempt(EntityUid uid, ShipShieldComponent component, ref ProjectileReflectAttemptEvent args)
+    {
+
+        if (!_shipWeaponProjectileQuery.HasComponent(args.ProjUid) ||
+        args.Component.ProjectileSpent)
+        {
+        args.Cancelled = true;
+        return;
+        }
+
+        if(component.Source is { } source){
+            var ev = new ShieldDeflectedEvent(args.ProjUid, args.Component);
+            RaiseLocalEvent(source, ref ev);
+            args.Cancelled = true;
+            return;
+        }
+
+        args.Cancelled = true;
+        return;
+    }
     private void OnPreventCollide(EntityUid uid, ShipShieldComponent component, ref PreventCollideEvent args)
     {
         // only handle ship weapons for now. engine update introduced physics regressions. Let's polish everything else and circle back yeah?
@@ -176,11 +209,13 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // why shoot the projectile again when you can just 180 its physics, tho?
         //_gun.ShootProjectile(args.OtherEntity, deflectionVector, _physicsSystem.GetMapLinearVelocity(uid), uid, null, velocity.Length());
 
-        if (component.Source is { } source)
-        {
-            var ev = new ShieldDeflectedEvent(args.OtherEntity, projectile);
-            RaiseLocalEvent(source, ref ev);
-        }
+
+        // Mono - handle collision in OnReflectAttempt instead because FUCK preventCollide collision logic
+        // if (component.Source is { } source)
+        // {
+        //     var ev = new ShieldDeflectedEvent(args.OtherEntity, projectile);
+        //     RaiseLocalEvent(source, ref ev);
+        // }
     }
 
     private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args) // Mono
@@ -217,10 +252,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         shieldComp.Source = source;
 
         // Copy shield color from the generator to the shield visuals
+        // AND shield arc + shield Direction -- Mono
         var shieldVisuals = EnsureComp<ShipShieldVisualsComponent>(shield);
         if (source != null && TryComp<ShipShieldEmitterComponent>(source.Value, out var emitter))
         {
             shieldVisuals.ShieldColor = emitter.ShieldColor;
+            shieldVisuals.ShieldArc = emitter.ShieldArc; // Mono
+            shieldVisuals.ShieldDirection = emitter.ShieldDirection; // Mono
+            shieldVisuals.CanRotate = emitter.CanRotate; // Mono - if it can rotate, we make it circular so rotation looks smooth
             Dirty(shield, shieldVisuals);
         }
 
@@ -228,21 +267,64 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _transformSystem.SetCoordinates(shield, gridCenter);
         _transformSystem.SetWorldRotation(shield, _transformSystem.GetWorldRotation(entity));
 
-        var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, mapGrid, shieldVisuals.Padding);
+        var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, mapGrid, shieldVisuals.Padding, shieldVisuals.ShieldDirection, shieldVisuals.ShieldArc, shieldVisuals.CanRotate);
 
         List<Vector2> roughPoly = new();
+        var internalPoly = new PolygonShape();
+        var secondaryInternalPoly = new PolygonShape();
+        List<Vector2> secondRoughPoly = new();
+        var offsetZero = Vector2.Zero; //the shield center vertex we will offset by height/width of the grid towards the direction of the shield front to make for fairer hitboxes
+        float midPoint = MathF.PI / 2f - MathHelper.DegreesToRadians(shieldVisuals.ShieldDirection); //taken from createArc
 
-        var interval = chain.Count / PhysicsConstants.MaxPolygonVertices;
 
-        int i = 0;
+        offsetZero = new Vector2(MathF.Cos(midPoint), MathF.Sin(midPoint));
+        if(mapGrid.LocalAABB.Height < mapGrid.LocalAABB.Width){ //oval shield scale X
+            // Log.Debug($"OFFSET X: {offsetZero.X}");
+            offsetZero *= ((mapGrid.LocalAABB.Width - 3) / 2); //kind of shitcode to offset it but we need shield to be a bit thick to register projectiles
+            // Log.Debug($"MULT OFFSET X: {offsetZero.X}");
 
-        while (i < PhysicsConstants.MaxPolygonVertices)
-        {
-            roughPoly.Add(chain.Vertices[i * interval]);
-            i++;
+        }
+        else{ //oval shield scale Y
+            // Log.Debug($"OFFSET Y: {offsetZero.Y}");
+            offsetZero *= ((mapGrid.LocalAABB.Height - 3) / 2); //kind of shitcode to offset it but we need shield to be a bit thick to register projectiles
+            // Log.Debug($"MULT OFFSET Y: {offsetZero.X}");
         }
 
-        var internalPoly = new PolygonShape();
+        if(shieldVisuals.ShieldArc <= 180 || shieldVisuals.ShieldArc == 360){ //for single polygon shields
+            roughPoly.Add(Vector2.Zero); //add the centrepoint of the ship because otherwise collision is a bit fucked for thin arcs, slightly reduces poly count for circle shields but i think its fine
+            // Log.Debug($"[3] MAXVERTINDEX: {chain.Vertices.Length}");
+            for(var i = 0; i < PhysicsConstants.MaxPolygonVertices - 1; i++){ //since we can only have X points in our polygon we have to spread them out evenly across our vertex chain for the hitbox
+                var vertIndex = (int) MathF.Round(i * (chain.Count) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
+                roughPoly.Add(chain.Vertices[vertIndex]);
+                // Log.Debug($"[1] VERTINDEX: {vertIndex}");
+            }
+            // Mono end
+
+            internalPoly.Set(roughPoly);
+        }
+        else{ //for >180 degree shield arcs we use TWO polygons so we make sure the shield arc doesnt lie about its hitbox
+            roughPoly.Add(offsetZero); //offset centrepoint to make hitboxes more consistent
+            secondRoughPoly.Add(offsetZero); //offset centrepoint to make hitboxes more consistent
+            var vertIndex = 0;
+            // Log.Debug($"[3] MAXVERTINDEX: {chain.Vertices.Length}");
+            for(var i = 0; i < PhysicsConstants.MaxPolygonVertices - 1; i++){ //POLYGON ONE
+                vertIndex = (int) MathF.Round(i * ((chain.Count / 2)) / (float) (PhysicsConstants.MaxPolygonVertices - 2)); //this makes sure we will ALWAYS get the last vertex, and the first one at index 0 as well
+                roughPoly.Add(chain.Vertices[vertIndex]);
+                // Log.Debug($"[1] VERTINDEX: {vertIndex}");
+
+                vertIndex = (int) MathF.Round((i + (PhysicsConstants.MaxPolygonVertices - 2)) * (chain.Count / 2) / (float) (PhysicsConstants.MaxPolygonVertices - 2));
+                // Log.Debug($"[2] VERTINDEX: {vertIndex}");
+                secondRoughPoly.Add(chain.Vertices[vertIndex]);
+            }
+            secondaryInternalPoly.Set(secondRoughPoly);
+
+            _fixtureSystem.TryCreateFixture(shield, secondaryInternalPoly, "secondaryInternalShield",
+            hard: true,
+            collisionLayer: (int)CollisionGroup.BulletImpassable + (int)CollisionGroup.LaserImpassable, // Mono - Only try to block bullets AND LASERS
+            body: shieldPhysics);
+
+            }
+
         internalPoly.Set(roughPoly);
 
         _fixtureSystem.TryCreateFixture(shield, internalPoly, "internalShield",
@@ -272,7 +354,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         return true;
     }
 
-    private ChainShape GenerateOvalFixture(EntityUid uid, string name, PhysicsComponent physics, MapGridComponent mapGrid, float padding)
+    private ChainShape GenerateOvalFixture(EntityUid uid, string name, PhysicsComponent physics, MapGridComponent mapGrid, float padding, float shieldDir, float shieldArc, bool canRotate)
     {
         float radius;
         float scale;
@@ -294,24 +376,38 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         }
 
         var chain = new ChainShape();
-
-        chain.CreateLoop(Vector2.Zero, radius);
-
-        for (int i = 0; i < chain.Vertices.Length; i++)
-        {
-            if (scaleX)
+        // Mono start, made a separate case for arc shields
+        if(shieldArc < 360f){ //Mono, use arc drawing function for noncircles, and circle func for circles
+            CreateArc(chain, radius, shieldDir, shieldArc);
+                if(scaleX){ // because we gave it "ghost vertices" when drawing it so we have to scale those as well
+                chain.NextVertex.X *= scale;
+                chain.PrevVertex.X *= scale;
+                }
+                else{
+                chain.NextVertex.Y *= scale;
+                chain.PrevVertex.Y *= scale;
+                }
+        }
+        else{
+            chain.CreateLoop(Vector2.Zero, radius);
+        } // Mono end
+        // TODO: we can actually make elliptical omni directional shields work but im not smart enough
+        if(!canRotate){ //Mono - omnidirectional shields have to be circular for rotation to work
+            for (int i = 0; i < chain.Vertices.Length; i++)
             {
-                chain.Vertices[i].X *= scale;
-            }
-            else
-            {
-                chain.Vertices[i].Y *= scale;
+                if (scaleX)
+                {
+                    chain.Vertices[i].X *= scale;
+                }
+                else
+                {
+                    chain.Vertices[i].Y *= scale;
+                }
             }
         }
-
         _fixtureSystem.TryCreateFixture(uid, chain, name,
             hard: false,
-            collisionLayer: (int)CollisionGroup.BulletImpassable, // Mono - Only blocks bullets
+            collisionLayer: (int)CollisionGroup.None, // Mono - polygons can handle collision anyway
             body: physics);
 
         return chain;
@@ -322,4 +418,34 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     {
 
     }
+    /// Mono
+    /// <summary>
+    /// Function to draw an arc, based heavily on the createLoop function from RT, had to make a new one
+    /// to add functionality for arcs for directional shields
+    /// </summary>
+    private static void CreateArc(ChainShape chain, float radius, float direction, float arcWidth, float count = 16f)
+    {
+
+        int divisions = Math.Max(4,(int)(radius * count * arcWidth / 360f)); //the number of chains we create to make the proper arc
+        arcWidth = MathHelper.DegreesToRadians(arcWidth); //convert here because we need it in radians for the startPos calculation
+        float stepWidth = arcWidth / divisions; // the width we give per chain we generate
+
+        float midPoint = MathF.PI / 2f - MathHelper.DegreesToRadians(direction);
+        float startPoint = midPoint - arcWidth / 2;
+
+        Span<Vector2> vertices = stackalloc Vector2[divisions + 1]; //because we start from 0 degrees so we end it at n+1 to account for the offset
+
+        for (int i = 0; i <= divisions; i++)
+        {
+            float startAngle = startPoint + stepWidth * i;
+            var startPos = new Vector2(MathF.Cos(startAngle) * radius, MathF.Sin(startAngle) * radius);
+            vertices[i] = startPos;
+        }
+
+        var v1 = new Vector2(MathF.Cos(startPoint - stepWidth) * radius, MathF.Sin(startPoint - stepWidth) * radius); // "beginning" vertex that is 1 step before the first one in vertices
+        var v2 = new Vector2(MathF.Cos(startPoint + arcWidth + stepWidth) * radius, MathF.Sin(startPoint + arcWidth + stepWidth) * radius); // "end" vertex that is 1 step after the last one in vertices
+        chain.CreateChain(vertices, v1, v2);
+    }
+
+
 }
