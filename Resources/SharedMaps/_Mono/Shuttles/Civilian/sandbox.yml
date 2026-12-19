@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 277.0.0
+  engineVersion: 277.0.6
   forkId: ""
   forkVersion: ""
-  time: 09/29/2026 02:04:21
-  entityCount: 206
+  time: 11/26/2026 04:44:32
+  entityCount: 209
 maps: []
 grids:
 - 1
@@ -61,10 +61,11 @@ entities:
     - type: ThermalSignature
     - type: SpreaderGrid
       spreadQueues:
-        Kudzu: []
-        Puddle: []
-        MetalFoam: []
+        ESTileFire: []
         Smoke: []
+        Puddle: []
+        Kudzu: []
+        MetalFoam: []
     - type: Shuttle
       dampingModifier: 0.25
     - type: ImplicitRoof
@@ -144,6 +145,9 @@ entities:
     - type: ExplosionAirtightGrid
     - type: ShipGridLock
       locked: False
+    - type: GridSensors
+      datalinkCodes: []
+    - type: DetectionRangeMultiplier
 - proto: AirAlarm
   entities:
   - uid: 179
@@ -747,6 +751,13 @@ entities:
     - type: Transform
       pos: 2.5,1.5
       parent: 1
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 209
+    components:
+    - type: Transform
+      pos: 0.5,5.5
+      parent: 1
 - proto: FaxMachineShip
   entities:
   - uid: 167
@@ -1095,6 +1106,14 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
+- proto: SensorRadarCiv
+  entities:
+  - uid: 207
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -4.5,5.5
+      parent: 1
 - proto: SpawnPointLatejoin
   entities:
   - uid: 192
@@ -1108,6 +1127,14 @@ entities:
     components:
     - type: Transform
       pos: 2.5,5.5
+      parent: 1
+- proto: SuitStorageWallmountEVAEngineer
+  entities:
+  - uid: 208
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -3.5,5.5
       parent: 1
 - proto: TableFolding
   entities:

@@ -104,9 +104,9 @@ public sealed partial class VehicleComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public bool AutoAnimate = true;
 
-    [DataField("useHand")]
+    [DataField("requiredHands")] // Mono
     [ViewVariables(VVAccess.ReadWrite)]
-    public bool UseHand = true;
+    public int RequiredHands = 1;
 
     [DataField("hideRider")]
     [ViewVariables(VVAccess.ReadWrite)]

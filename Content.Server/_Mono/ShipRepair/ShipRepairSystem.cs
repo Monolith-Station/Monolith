@@ -8,7 +8,6 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 {
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

@@ -117,3 +117,6 @@ ComputerEliteRadar: ComputerRadar
 EliteRadarCircuitboard: RadarConsoleCircuitboard
 ComputerStationRadar: ComputerRadar
 StationRadarCircuitboard: RadarConsoleCircuitboard
+
+# 2026/12/17 Defrontierize bad mixel lower effort art
+NFAshtray: Ashtray

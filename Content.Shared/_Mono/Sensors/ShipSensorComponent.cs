@@ -33,6 +33,11 @@ public sealed partial class ShipSensorComponent : Component
     [DataField, AutoNetworkedField]
     public bool ArcConfigurable = true;
 
+    public bool CanAutoTrack => SensorType == SensorType.ActiveRadar && CanProvideLock && ArcConfigurable && ArcDegrees is > 0f and < 360f;
+
+    [ViewVariables]
+    public EntityUid? TrackingConsole;
+
     /// <summary>
     /// If our arcs are stabilized or not.
     /// If it's true, they rotate with the ship.

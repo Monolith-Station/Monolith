@@ -2,9 +2,10 @@
   id: PDVJumpsuit
   name: loadout-group-contractor-jumpsuit
   minLimit: 1
-  hidden: true
   loadouts:
   - PDVClothingJumpsuit
+  subgroups:
+  - PirateMercenaryJumpsuit # regular civilian clothing, with sensors off.
 
 - type: loadoutGroup
   id: PDVInfantryJumpsuit
@@ -15,23 +16,22 @@
   - PDVClothingJumpsuitInfantryCrocus
 
 - type: loadoutGroup
-  id: PDVNeck
-  name: loadout-group-contractor-neck
-  hidden: false
+  id: PDVCommanderMisc
+  name: loadout-group-contractor-misc
   minLimit: 1
   loadouts:
-  - PDVClothingNeckWearableCameraPDV
-
-- type: loadoutGroup
-  id: PDVCommanderNeck
-  name: loadout-group-contractor-neck
-  minLimit: 1
-  loadouts:
-  - PDVClothingNeckWearableCameraPDV
   - PDVClothingNeckCloakCommander
   - PDVClothingNeckCloakVizier
   - PDVClothingNeckMantleVizier
   - PDVClothingNeckCloakPdvPurple
+
+- type: loadoutGroup
+  id: PDVNeck
+  name: loadout-group-contractor-neck
+  minLimit: 0
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
 
 - type: loadoutGroup
   id: PDVOuterClothing
@@ -79,6 +79,8 @@
   loadouts:
   - PDVClothingEyesHudSecurity
   - PDVClothingEyesPGlassesSecurity
+  subgroups:
+  - MercenaryGlasses
   fallbacks:
   - PDVClothingEyesHudSecurity
 
@@ -89,6 +91,8 @@
   loadouts:
   - PDVCombatBoots
   - PDVJackboots
+  subgroups:
+  - MercenaryShoes
   fallbacks:
   - PDVCombatBoots
 
@@ -109,6 +113,8 @@
   loadouts:
   - PDVGaiter
   - PDVGasmask
+  subgroups:
+  - MercenaryFace
   fallbacks:
   - PDVGaiter
 
@@ -121,6 +127,8 @@
   - PDVClothingBackpack
   - PDVClothingSatchel
   - PDVClothingDuffel
+  subgroups:
+  - MercenaryBackpack
   fallbacks:
   - PDVClothingBackpack
 
@@ -142,6 +150,8 @@
   minLimit: 0
   loadouts:
   - PDVBeret
+  subgroups:
+  - MercenaryHead
 
 - type: loadoutGroup
   id: PDVInfantryHead
@@ -172,6 +182,8 @@
   - PDVClothingBeltWebbingsBigBlack
   - ContractorClothingBeltHolster
   - ContractorClothingBeltHolsterLarge
+  subgroups:
+  - MercenaryBelt
   fallbacks:
   - PDVClothingBeltWebbingsNormalBlack
 

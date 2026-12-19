@@ -54,8 +54,10 @@
 
 - type: entity
   id: WeaponTurretASM220Station
+  categories: [ UnitReferencePreset ]
   suffix: Supercap/Station, Infinite HE, I'll kill you if you put this on a normal capital.
   parent:
+  - GunHullAudioHeavy
   - WeaponTurretASM220
   description: A heavy built-in torpedo rack for cruisers which relies on manual loading, usually done at harbor. Despite this, it has the largest missiles in the sector. This one is connected to a system for autoloading the VLS from a capital or stations reserves.
   components:

@@ -1,0 +1,42 @@
+- type: shipAudio
+  id: Default
+  interiorVolume: -3
+  smallBurn:
+    path: /Audio/_Mono/Effects/Machines/engine_rocket_01.ogg
+    params:
+      volume: 3
+      referenceDistance: 7
+      maxDistance: 40
+  mediumBurn:
+    path: /Audio/_Mono/Effects/Machines/engine_rocket_02.ogg
+    params:
+      volume: 4
+      referenceDistance: 8
+      maxDistance: 44
+  largeBurn:
+    path: /Audio/_Mono/Effects/Machines/engine_rocket_03.ogg
+    params:
+      volume: 5
+      referenceDistance: 10
+      maxDistance: 48
+  impact:
+    collection: ShuttleImpactSound
+    params:
+      volume: -5
+  creak:
+    collection: MonoCreakingAmbience
+    params:
+      volume: 7
+  lowStress:
+    collection: MetalThud
+    params:
+      pitch: 0.8
+  mediumStress:
+    collection: MetalScrape
+    params:
+      pitch: 0.8
+  highStress:
+    collection: MonoCreakingAmbience
+    params:
+      pitch: 0.8
+      volume: 9

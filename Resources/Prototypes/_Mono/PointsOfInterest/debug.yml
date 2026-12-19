@@ -1,0 +1,86 @@
+- type: pointOfInterest
+  id: DebugPersistencePOI
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'persistent strategic poi test'
+  spawnGamePreset: [ Sandbox ]
+  minimumDistance: 0
+  maximumDistance: 100
+  posX: 1000
+  posY: 1000
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/beaconstation_debug.yml
+  addComponents:
+  - type: IFF
+    color: "#ccaa55"
+  - type: SolarPoweredGrid
+    doNotCull: true
+
+- type: gameMap
+  id: DebugPersistencePOI
+  mapName: 'persistent strategic poi test'
+  mapPath: /Maps/_Mono/POI/beaconstation_debug.yml
+  minPlayers: 0
+  stations:
+    DebugPersistencePOI:
+      stationProto: StandardFrontierStation
+      gridComponents:
+      - type: PersistentPoi
+        persistenceKey: "debug"
+        persistGrid: true
+      - type: StrategicOutpost
+        passiveIncome: 5
+        passiveIncomeInterval: 1
+        claimDuration: 10
+        buyEnabled: true
+        sellEnabled: true
+        ioInterval: 5
+        ioOutputs:
+          Parts: 1
+          Fuel: 1
+          Munitions: 1
+        shopOffers:
+        - DebugOffer1
+        - DebugOffer2
+        - DebugOffer3
+        - DebugOffer4
+      - type: Drydock
+        deedPrototype: ShuttleDeed
+        repairRatePerSecond: 0.05
+        maxStoredHulls: 8
+        launchFuelCostBySize:
+          Micro: 1
+          Small: 2
+          Medium: 3
+          Large: 4
+        launchMunitionsCostBySize:
+          Micro: 1
+          Small: 2
+          Medium: 3
+          Large: 4
+        allowPersonalStorage: true
+        authorizedCompanies: [ ]
+        personalRequireMatchingCompany: false
+        maxPersonalHulls: 2
+        hullUpkeepPartsPerHour: 1
+        hullCrossRoundPartsExtra: 15
+        hullUpkeepIntervalSeconds: 3600
+        allowPartialLaunch: true
+        partialLaunchTiers:
+        - minProgress: 0
+          maxProgress: 0.3
+          modifier: ShipyardDamageHeavy
+        - minProgress: 0.3
+          maxProgress: 0.7
+          modifier: ShipyardDamageMedium
+        - minProgress: 0.8
+          maxProgress: 0.95
+          modifier: ShipyardDamageLight
+        - minProgress: 0.95
+          maxProgress: 1
+          modifier: CosmeticRust
+      - type: StrategicMaterialStorage
+        maxUnits: 200000
+        upkeepIntervalSeconds: 60
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'debug poi'
