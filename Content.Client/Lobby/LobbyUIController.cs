@@ -407,6 +407,23 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     public void GiveDummyJobClothesLoadout(EntityUid dummy, JobPrototype? jobProto, HumanoidCharacterProfile profile)
     {
         var job = jobProto ?? GetPreferredJob(profile);
+        // Mono
+        if (job.SetPreference && job.JobEntity == null &&
+            profile.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out var packed) && packed.InventoryLayout.Count > 0)
+        {
+            var collection = IoCManager.Instance!;
+            var inventory = LoadoutInventory.ForProfile(job, packed, profile, collection);
+            var offers = packed.InventoryLayout.Any(p => p.Purchased && !p.InGrid)
+                ? LoadoutShopPrototype.GetOffers(job, packed, profile, _playerManager.LocalSession, collection) : null;
+            inventory.Arrange(packed.InventoryLayout, offers);
+            foreach (var (slot, item) in inventory.Equipped)
+            {
+                var equipment = EntityManager.Spawn(item.Prototype.ID, MapCoordinates.Nullspace);
+                if (!_inventory.TryEquip(dummy, equipment, slot, silent: true, force: true))
+                    EntityManager.DeleteEntity(equipment);
+            }
+            return;
+        }
         GiveDummyJobClothes(dummy, profile, job);
 
         if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
@@ -557,13 +574,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         {
             DebugTools.Assert(job != null);
 
-            GiveDummyJobClothes(dummyEnt, humanoid, job);
-
-            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
-            {
-                var loadout = humanoid.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, humanoid.Species, EntityManager, _prototypeManager);
-                GiveDummyLoadout(dummyEnt, loadout);
-            }
+            GiveDummyJobClothesLoadout(dummyEnt, job, humanoid); // Mono
         }
 
         return dummyEnt;

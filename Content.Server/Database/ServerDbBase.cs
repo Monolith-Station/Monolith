@@ -232,6 +232,7 @@ namespace Content.Server.Database
                 var loadout = new RoleLoadout(role.RoleName)
                 {
                     EntityName = role.EntityName,
+                    InventoryLayout = role.InventoryLayout == null ? [] : JsonSerializer.Deserialize<List<LoadoutPlacement>>(role.InventoryLayout) ?? [], // Mono
                 };
 
                 foreach (var group in role.Groups)
@@ -369,6 +370,7 @@ namespace Content.Server.Database
                 {
                     RoleName = role,
                     EntityName = loadouts.EntityName ?? string.Empty,
+                    InventoryLayout = loadouts.InventoryLayout.Count == 0 ? null : JsonSerializer.Serialize(loadouts.InventoryLayout), // Mono
                 };
 
                 foreach (var (group, groupLoadouts) in loadouts.SelectedLoadouts)

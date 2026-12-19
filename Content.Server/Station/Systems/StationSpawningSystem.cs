@@ -206,6 +206,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 hasBalance = true;
             }
 
+            // Mono
+            var inventory = prototype is { SetPreference: true } && loadout.Role == jobLoadout &&
+                            loadout.InventoryLayout.Count is > 0 and <= LoadoutInventory.MaxPlacements &&
+                            InventorySystem.TryGetSlots(entity.Value, out var slots)
+                ? new LoadoutInventory(_dependencyCollection, slots) : null;
+
             // Order loadout selections by the order they appear on the prototype.
             foreach (var group in loadout.SelectedLoadouts.OrderBy(x => roleProto!.Groups.FindIndex(e => e == x.Key)))
             {
@@ -226,7 +232,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     if (loadoutProto.Price <= bankBalance && (loadoutProto.Price <= 0 || hasBalance))
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -261,7 +267,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                             continue;
                         }
 
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(fallback);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -281,7 +287,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             // and deduct loadout costs from a bank account if we have one.
             if (prototype?.StartingGear is not null)
             {
-                EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
+                if (inventory != null && _prototypeManager.TryIndex(prototype.StartingGear, out var jobGear)) // Mono
+                    inventory.AddGear(jobGear);
+                else
+                    EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
 
                 // Add support for IPC encryption keys from job starting gear headsets
                 if (HasComp<EncryptionKeyHolderComponent>(entity.Value) &&
@@ -293,10 +302,24 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
             var bankComp = EnsureComp<BankAccountComponent>(entity.Value);
 
-            if (hasBalance)
+            // Mono
+            List<EntityUid>? purchases = null;
+            if (inventory != null)
+            {
+                var offers = hasBalance && loadout.InventoryLayout.Any(p => p.Purchased)
+                    ? LoadoutShopPrototype.GetOffers(prototype!, loadout, profile, session, _dependencyCollection) : null;
+                inventory.Arrange(loadout.InventoryLayout, offers);
+                purchases = EquipInventory(entity.Value, inventory, initialBankBalance, ref bankBalance);
+            }
+
+            if (hasBalance && initialBankBalance > bankBalance)
             {
                 // also spend long-term currency on this
-                _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
+                if (!_bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out _, true) && purchases != null)
+                {
+                    foreach (var purchase in purchases)
+                        Del(purchase);
+                }
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }
