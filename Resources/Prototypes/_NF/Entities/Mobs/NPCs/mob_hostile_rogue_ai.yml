@@ -75,7 +75,7 @@
       Alive: BorgHealth
       Critical: BorgCrit
       Dead: BorgDead
-    showOverlays: false
+    showOverlays: true
     allowRevives: true
   - type: SlowOnDamage
     speedModifierThresholds:

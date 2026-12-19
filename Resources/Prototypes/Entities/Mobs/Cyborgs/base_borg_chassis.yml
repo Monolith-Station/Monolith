@@ -56,7 +56,7 @@
       Alive: BorgHealth
       Critical: BorgCrit
       Dead: BorgDead
-    showOverlays: false
+    showOverlays: true # Mono
     allowRevives: true
   - type: HealthExaminable
     examinableTypes:
