@@ -17,11 +17,17 @@ public sealed partial class StrategicOutpostRow : PanelContainer
         SelectButton.OnPressed += _ => OnSelected?.Invoke(Grid);
     }
 
-    public void Update(SectorMapOutpostDto outpost, bool selected)
+    public void Update(SectorMapOutpostDto outpost, bool selected, Color color)
     {
         Grid = outpost.Grid;
-        NameLabel.Text = outpost.Name;
-        ControlLabel.Text = outpost.Control switch
+        if (ToolTip != outpost.Name)
+        {
+            NameLabel.SetMessage(outpost.Name, Color.White);
+            ToolTip = outpost.Name;
+        }
+
+        ControlLabel.FontColorOverride = color;
+        ControlLabel.Text = !outpost.Capturable ? Loc.GetString("strategic-ui-control-fixed") : outpost.Control switch
         {
             SectorControl.Controlled => Loc.GetString("strategic-ui-control-controlled"),
             SectorControl.Contested => Loc.GetString("strategic-ui-control-contested"),

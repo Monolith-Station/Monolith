@@ -36,6 +36,9 @@ public sealed partial class StrategicOutpostComponent : Component
     [DataField, AutoNetworkedField]
     public bool Relinquishing;
 
+    public StrategicCapture? Capture;
+    public List<StrategicInterlock> Defenses = [];
+
     [DataField, AutoNetworkedField]
     public bool BuyEnabled = true;
 
@@ -87,4 +90,15 @@ public sealed partial class StrategicOutpostComponent : Component
     // Always runs
     [DataField, AutoNetworkedField]
     public Dictionary<StrategicResource, int> PoolUpkeep = new();
+}
+
+public sealed class StrategicCapture
+{
+    public required EntityUid Operator;
+    public required EntityUid Terminal;
+    public required TimeSpan Duration;
+    public int Cleared;
+    public StrategicChallenge? Challenge;
+    public bool ChallengeSent;
+    public TimeSpan Deadline;
 }

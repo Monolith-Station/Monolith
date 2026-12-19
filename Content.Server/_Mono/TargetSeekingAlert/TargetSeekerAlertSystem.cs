@@ -1,4 +1,5 @@
 using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Power;
 using Robust.Server.Audio;

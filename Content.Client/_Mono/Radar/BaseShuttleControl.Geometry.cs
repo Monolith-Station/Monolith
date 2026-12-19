@@ -22,12 +22,16 @@ public partial class BaseShuttleControl
     {
         var mesh = GetGridGeometry(grid);
         GridData[grid.Owner] = mesh;
+        if (drawFill)
+            color = Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f);
+        DrawGridMesh(handle, gridToView, mesh, color, drawFill);
+    }
+
+    internal static void DrawGridMesh(DrawingHandleScreen handle, Matrix3x2 gridToView, GridDrawData mesh, Color color, bool drawFill)
+    {
         var vertices = CollectionsMarshal.AsSpan(mesh.Vertices);
         var data = drawFill ? vertices[..mesh.EdgeIndex] : vertices[mesh.EdgeIndex..];
         var topology = drawFill ? DrawPrimitiveTopology.TriangleList : DrawPrimitiveTopology.LineList;
-        if (drawFill)
-            color = Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f);
-
         var previous = handle.GetTransform();
         handle.SetTransform(gridToView * previous);
         const int batch = 3072;
@@ -36,24 +40,24 @@ public partial class BaseShuttleControl
         handle.SetTransform(previous);
     }
 
-    private void BuildPatchFill(Entity<MapGridComponent> grid, GridDrawData mesh, Vector2i min, Vector2i max)
+    private static void BuildPatchFill(Dictionary<Vector2i, ContentTileDefinition> tiles, GridDrawData mesh,
+        Vector2i min, Vector2i max, float tileSize)
     {
         var vertices = mesh.Vertices;
-        var tileSize = grid.Comp.TileSize;
         for (var y = min.Y; y < max.Y; y++)
         {
             for (var x = min.X; x < max.X; x++)
             {
                 var index = new Vector2i(x, y);
-                if (!_gridTileList.TryGetValue(index, out var def))
+                if (!tiles.TryGetValue(index, out var def))
                     continue;
 
-                var bl = Maps.TileToVector(grid, index);
+                var bl = (Vector2) index * tileSize;
                 if (FullTile(def))
                 {
-                    while (x + 1 < max.X && _gridTileList.TryGetValue(new Vector2i(x + 1, y), out var next) && FullTile(next))
+                    while (x + 1 < max.X && tiles.TryGetValue(new Vector2i(x + 1, y), out var next) && FullTile(next))
                         x++;
-                    var tr = Maps.TileToVector(grid, new Vector2i(x + 1, y + 1));
+                    var tr = new Vector2(x + 1, y + 1) * tileSize;
                     vertices.Add(bl);
                     vertices.Add(new Vector2(bl.X, tr.Y));
                     vertices.Add(tr);

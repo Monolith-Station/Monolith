@@ -23,7 +23,4 @@ public static class SectorGrid
 
     public static Vector2 CellCenter(int x, int y) =>
         new((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
-
-    public static int Chebyshev(int ax, int ay, int bx, int by) =>
-        Math.Max(Math.Abs(ax - bx), Math.Abs(ay - by));
 }

@@ -1,0 +1,50 @@
+- type: entity
+  abstract: true
+  parent: ClothingNeckBase
+  id: ClothingMiscBase
+  components:
+  - type: Clothing
+    slots:
+    - misc
+
+# Clothing
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingNeckFormalTSF
+  name: TSFMC formal coat
+  description: A TSFMC officer's formal wear for special occasions.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/tsfcoat.rsi
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingNeckFormalTSFColonel
+  name: TSFMC colonel's formal coat
+  description: A TSFMC high ranking officer's formal wear for special occasions.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/tsfcolonelcoat.rsi
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckFormalTSFCaptain
+  name: TSFMC captain's formal coat
+  description: A TSFMC officer's formal wear for special occasions.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/tsfsilvercoat.rsi
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingNeckViperGroupMantle
+  name: viper group mantle
+  description: A mantle bearing the colours and mark of a viper.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/viper_group_mantle.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Neck/Misc/viper_group_mantle.rsi
+  - type: Item
+    size: Normal

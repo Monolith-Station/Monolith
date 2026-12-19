@@ -2,6 +2,7 @@
 
 - type: entity
   id: WeaponTurretTarnyx
+  categories: [ UnitReferencePreset ]
   name: ADBX-31 TARNYX 90mm EMP Cannon
   parent:
   - GunHullAudioHeavy

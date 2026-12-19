@@ -16,6 +16,15 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
         _window = this.CreateWindow<StrategicResourcePadWindow>();
         _window.OnAppraise += () => SendMessage(new StrategicResourcePadAppraiseMessage());
         _window.OnSell += () => SendMessage(new StrategicResourcePadSellMessage());
+        _window.OnGunTransfer += (personal, withdraw) =>
+            SendMessage(new StrategicGunTransferMessage { Personal = personal, Withdraw = withdraw });
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is StrategicGunStockMessage stock)
+            _window?.UpdateGuns(stock);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

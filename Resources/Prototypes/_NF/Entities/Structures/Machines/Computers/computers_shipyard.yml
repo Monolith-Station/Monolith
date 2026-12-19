@@ -2,7 +2,7 @@
   name: shipyard console
   parent: [BaseStructureDisableToolUse, BaseStructureIndestructible, BaseComputer]
   id: ComputerShipyardBase
-  description: Used to purchase and sell shuttles
+  description: Used to buy, sell and repair shuttles.
   abstract: true
   components:
   - type: Sprite
@@ -17,6 +17,8 @@
     - map: ["computerLayerKeys"]
       state: telesci_key
   - type: ShipyardConsole
+    repairTilePrice: 10
+    repairChargePrice: 10
     targetIdSlot:
       name: id-card-console-target-id
       ejectSound: /Audio/Machines/id_swipe.ogg

@@ -1,6 +1,7 @@
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -12,6 +13,16 @@ public enum DrydockUiKey : byte
     Key,
 }
 
+[Flags, Serializable, NetSerializable]
+public enum DrydockSecurityAction : byte
+{
+    None = 0,
+    Lock = 1,
+    Arm = 2,
+    Remove = 4,
+    Break = 8,
+}
+
 [Serializable, NetSerializable]
 public sealed class DrydockHullEntry
 {
@@ -20,12 +31,15 @@ public sealed class DrydockHullEntry
     public string VesselId = string.Empty;
     public string VesselName = string.Empty;
     public VesselSize Size;
-    public float Durability;
     public float RepairProgress;
     public bool CanLaunch;
     public bool CanManage;
+    public bool CanRefit;
     public bool Expedite;
     public bool Personal;
+    public DrydockSecurity Security;
+    public DrydockSecurityAction SecurityActions;
+    public ProtoId<CompanyPrototype>? DepositorCompany;
     public int LaunchFuelCost;
     public int LaunchMunitionsCost;
     public int PartsRemaining;
@@ -34,12 +48,10 @@ public sealed class DrydockHullEntry
 }
 
 [Serializable, NetSerializable]
-public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
+public sealed class DrydockUpdateMessage : BoundUserInterfaceMessage
 {
     public string OutpostName = string.Empty;
-    public string? OwnerName;
     public ProtoId<CompanyPrototype>? Owner;
-    public bool IsOwner;
     public bool CanUse;
     public int StoredCount;
     public int MaxStored;
@@ -54,6 +66,34 @@ public sealed class DrydockBoundUserInterfaceState : BoundUserInterfaceState
     public List<DrydockHullEntry> Hulls = new();
     public bool IsTargetIdPresent;
     public string AccessHint = string.Empty;
+    public int CompanyLockCost;
+    public int SelfDestructCost;
+    public int BreakLockCost;
+    public Dictionary<ProtoId<StackPrototype>, int>? BreakLockMaterials;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockLoadoutMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public List<StoredHardpoint> Hardpoints = [];
+    public Dictionary<string, int> Stock = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockRefitMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public int? Slot;
+    public string? PreviousGun;
+    public string? Gun;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockSecurityMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public DrydockSecurityAction Action;
 }
 
 [Serializable, NetSerializable]

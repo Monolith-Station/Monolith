@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._Mono.Grid;
+using Content.Server._Mono.Sector.Depot;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Popups;
@@ -19,9 +20,9 @@ namespace Content.Server._Mono.Sector.Drydock;
 public sealed partial class DrydockSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private StrategicDepotSystem _depot = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private MetaDataSystem _meta = default!;
-    [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private StationSystem _station = default!;
@@ -50,6 +51,8 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockLaunchMessage>(OnLaunch);
             subs.Event<DrydockRenameMessage>(OnRename);
             subs.Event<DrydockExpediteMessage>(OnExpedite);
+            subs.Event<DrydockSecurityMessage>(OnSecurity);
+            subs.Event<DrydockRefitMessage>(OnRefit);
         });
     }
 
