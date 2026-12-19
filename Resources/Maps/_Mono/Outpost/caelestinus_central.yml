@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/19/2026 13:28:14
+  time: 12/19/2026 13:30:23
   entityCount: 10731
 maps:
 - 1
@@ -49428,33 +49428,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -22.5,36.5
-- proto: PlasturaniumWindowRadProof
-  entities:
-  - uid: 6309
-    components:
-    - type: Transform
-      parent: 2
-      pos: -29.5,2.5
-  - uid: 6310
-    components:
-    - type: Transform
-      parent: 2
-      pos: -29.5,3.5
-  - uid: 6311
-    components:
-    - type: Transform
-      parent: 2
-      pos: -29.5,4.5
-  - uid: 6312
-    components:
-    - type: Transform
-      parent: 2
-      pos: -29.5,0.5
-  - uid: 6313
-    components:
-    - type: Transform
-      parent: 2
-      pos: -29.5,1.5
 - proto: PlasturaniumWindowRadProofOutpost
   entities:
   - uid: 5475
@@ -49512,6 +49485,31 @@ entities:
     - type: Transform
       parent: 2
       pos: -39.5,2.5
+  - uid: 6309
+    components:
+    - type: Transform
+      parent: 2
+      pos: -29.5,3.5
+  - uid: 6310
+    components:
+    - type: Transform
+      parent: 2
+      pos: -29.5,2.5
+  - uid: 6311
+    components:
+    - type: Transform
+      parent: 2
+      pos: -29.5,1.5
+  - uid: 6312
+    components:
+    - type: Transform
+      parent: 2
+      pos: -29.5,4.5
+  - uid: 6313
+    components:
+    - type: Transform
+      parent: 2
+      pos: -29.5,0.5
 - proto: PortableGeneratorJrPacman
   entities:
   - uid: 6317
