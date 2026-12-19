@@ -107,7 +107,6 @@
   tier: 1
   cost: 10000
   recipeUnlocks:
-  - BasicBorgCombatModulePDV
   - BorgIFFPDV
   technologyPrerequisites:
   - UniversalMaterialResearchT1
@@ -127,16 +126,3 @@
   technologyPrerequisites:
   - UniversalMaterialResearchT2
   position: -3, -21
-
-- type: technology
-  id: PDVAdvancedBorgModule
-  name: research-technology-pdv-advanced-module
-  entityIcon: BorgModulePDVAdvancedWeapon
-  discipline: RogueGear
-  tier: 3
-  cost: 65000
-  recipeUnlocks:
-  - AdvancedBorgCombatModulePDV
-  technologyPrerequisites:
-  - PDVBasicBorgModule
-  position: -4, -12

@@ -198,6 +198,9 @@ uplink-pirate-wspr-desc = A counter to the TSFMC's Annie. Uses the same 7.62x39m
 uplink-pirate-burner-name = Burner Heavy Rifle
 uplink-pirate-burner-desc = A destructive 12.7x99mm rifle. Supports HE ammo. Horribly destructive.
 
+uplink-pirate-burner-weapon-module-name = Burner Heavy Rifle Assault Cyborg weapon module
+uplink-pirate-burner-weapon-module-desc =  A destructive 12.7x99mm rifle compacted into a Cyborg module.
+
 uplink-pirate-basilisk-name = Basilisk DEW
 uplink-pirate-basilisk-desc = A reverse-engineered radiation rifle. Immune to EMP and its beams are not visible to the naked eye.
 

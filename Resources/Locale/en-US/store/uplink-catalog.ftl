@@ -237,14 +237,23 @@ uplink-sniper-bundle-desc = An inconspicuous briefcase that contains a Hristov, 
 uplink-c20r-bundle-name = C-20r Bundle
 uplink-c20r-bundle-desc = Old faithful: The classic C-20r Submachine Gun, bundled with three magazines.
 
+uplink-pirate-basic-weapon-module-name = Standard Cyborg weapon module
+uplink-pirate-basic-weapon-module-desc = Contains Anaconda handcannon and machete for use by cyborgs.
+
 uplink-buldog-bundle-name = Bulldog Bundle
 uplink-buldog-bundle-desc = Lean and mean: Contains the popular Bulldog Shotgun and four 12g buckshot drums.
+
+uplink-pirate-bulldog-weapon-module-name = Bulldog Assault Cyborg weapon module
+uplink-pirate-bulldog-weapon-module-desc = Lean and mean: Contains a Cyborg mounted Bulldog Shotgun.
 
 uplink-grenade-launcher-bundle-name = China-Lake Bundle
 uplink-grenade-launcher-bundle-desc = An old China-Lake grenade launcher bundled with 11 rounds of varying destructive capability.
 
 uplink-l6-saw-bundle-name = L6 Saw Bundle
 uplink-l6-saw-bundle-desc = More dakka: The iconic L6 light machine gun, bundled with 2 box magazines.
+
+uplink-pirate-l6c-weapon-module-name = L6C Row Assault Cyborg weapon module
+uplink-pirate-l6c-weapon-module-desc = The iconic L6C light machine gun, now mounted onto Cyborgs!
 
 uplink-zombie-bundle-name = Zombie Bundle
 uplink-zombie-bundle-desc = An all-in-one kit for unleashing the undead upon a station. Outclassed in every way by letoferol.

@@ -11,6 +11,9 @@
         - Cartridge127x99mm
     proto: Cartridge127x99mm
     capacity: 30
+  - type: Tag
+    tags:
+      - Cartridge127x99mmBox
   - type: Item
     size: Small
   - type: ContainerContainer

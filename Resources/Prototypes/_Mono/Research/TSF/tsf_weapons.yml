@@ -28,6 +28,7 @@
   #- WeaponRifleRiversongTSF
   #- WeaponRifleDragonfangTSF
   - WeaponDEWCalico
+  - CalicoBorgCombatModuleTSF
   - Magazine700Thz
   - AmmoBox700Thz
   - AmmoBox68x52mmCaselessBig
@@ -48,6 +49,7 @@
   recipeUnlocks:
   #- WeaponAMRShenzhenTSF
   - WeaponDEWSmilodon
+  - SmilodonBorgCombatModuleTSF
   - LargePowerCell400Thz # For smilodon
   - LargePowerCell700Thz # For smilodon
   #- AmmoBoxShenzhenBig
@@ -65,6 +67,7 @@
   cost: 15000
   recipeUnlocks:
   - WeaponRifleXlr556Tsf
+  - ICWSBorgCombatModuleTSF
   - Magazine35mmGrenade #anubis SAPHE
   - LargePowerCellPlasma68x52mm
   - AmmoBox68x52mmCaselessPlasma

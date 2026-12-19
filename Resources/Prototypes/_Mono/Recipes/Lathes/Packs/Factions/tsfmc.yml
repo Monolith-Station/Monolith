@@ -55,7 +55,9 @@
   - PortableRecharger
   - MotionDetectorTSF
   - BasicBorgCombatModuleTSF
-  - AdvancedBorgCombatModuleTSF
+  - CalicoBorgCombatModuleTSF
+  - ICWSBorgCombatModuleTSF
+  - SmilodonBorgCombatModuleTSF
   - AutosurgeonSandevistanTSF
 #  - AutosurgeonShuntTSF
 

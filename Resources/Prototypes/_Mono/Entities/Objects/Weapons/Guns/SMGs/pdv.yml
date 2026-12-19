@@ -209,3 +209,43 @@
   - type: Appearance
   - type: StaticPrice # Mono
     price: 625
+
+# Borg SMG start
+
+- type: entity
+  name: CS-M C-20r submachine gun (9x19mm)
+  parent: BaseWeaponSubMachineGun
+  id: WeaponBorgSubMachineGunC20r
+  description: A Corporate-Era SMG, once used by Nuclear Operatives, it now finds purchase among the Phaethon Dynasty. Modified for use by Cyborgs.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
+  - type: Gun
+    minAngle: 2
+    maxAngle: 27
+    angleIncrease: 1
+    angleDecay: 20
+    shotsPerBurst: 5
+    damageModifier: 1
+    availableModes:
+    - Burst
+    - FullAuto
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/c-20r.ogg
+  - type: ChamberMagazineAmmoProvider
+    autoEject: true
+  - type: MagazineVisuals
+    magState: mag
+    steps: 6
+    zeroVisible: true
+  - type: Appearance
+  - type: StaticPrice # Mono
+    price: 625

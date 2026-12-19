@@ -8,9 +8,8 @@
     - BorgModuleSyndicate
     - BorgModuleSyndicateAssault
   defaultModules:
-  - BorgModulePDVStandardAssault
+  - BorgModulePDVC20r
   - BorgModulePDVStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleTool
   - BorgModuleGPS
   inventoryTemplateId: borgShort
@@ -32,7 +31,6 @@
     - BorgModuleEngineering
   defaultModules:
   - BorgModulePDVStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleGPS
   - BorgModuleTool
   - BorgModuleConstruction
@@ -62,7 +60,6 @@
     - BorgModuleMedical
   defaultModules:
   - BorgModulePDVStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleGPS
   - BorgModuleTool
   - BorgModuleTreatment
@@ -90,9 +87,8 @@
     - BorgModuleSyndicate
     - BorgModuleSyndicateAssault
   defaultModules:
-  - BorgModuleTSFStandardAssault
+  - BorgModuleTSFDrozd
   - BorgModuleTSFStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleTool
   - BorgModuleGPS
   inventoryTemplateId: borgShort
@@ -114,7 +110,6 @@
     - BorgModuleEngineering
   defaultModules:
   - BorgModuleTSFStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleGPS
   - BorgModuleTool
   - BorgModuleConstruction
@@ -144,7 +139,6 @@
     - BorgModuleMedical
   defaultModules:
   - BorgModuleTSFStandardWeapon
-  - BorgModuleJetpack
   - BorgModuleGPS
   - BorgModuleTool
   - BorgModuleTreatment

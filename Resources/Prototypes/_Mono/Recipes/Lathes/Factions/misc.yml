@@ -122,63 +122,57 @@
     Plasma: 600
     Uranium: 200
 
-
 - type: latheRecipe
-  parent: BaseToolRecipe
-  id: BasicBorgCombatModulePDV
-  result: BorgModulePDVStandardWeapon
-  categories:
-  - Tools
-  - FactionEquipment
-  completetime: 3
-  materials:
-    Steel: 500
-    Glass: 500
-    Plastic: 500
-
-
-- type: latheRecipe
-  parent: BaseToolRecipe
+  parent: BaseWeaponRecipeLong
   id: BasicBorgCombatModuleTSF
   result: BorgModuleTSFStandardWeapon
   categories:
-  - Tools
-  - FactionEquipment
-  completetime: 3
+  - Robotics
+  - Energy
   materials:
     Steel: 500
     Glass: 500
     Plastic: 500
 
 - type: latheRecipe
-  parent: BaseToolRecipe
-  id: AdvancedBorgCombatModulePDV
-  result: BorgModulePDVAdvancedWeapon
+  parent: BaseWeaponRecipeLong
+  id: CalicoBorgCombatModuleTSF
+  result: BorgModuleTSFCalico
   categories:
-  - Tools
-  - FactionEquipment
-  completetime: 3
+  - Robotics
+  - Energy
   materials:
-    Steel: 5000
-    Glass: 5000
-    Plastic: 5000
-    Bluespace: 200
-
+    Steel: 500
+    Plasteel: 1500
+    Silver: 250
+    Plasma: 250
 
 - type: latheRecipe
-  parent: BaseToolRecipe
-  id: AdvancedBorgCombatModuleTSF
-  result: BorgModuleTSFAdvancedWeapon
+  parent: BaseWeaponRecipeLong
+  id: ICWSBorgCombatModuleTSF
+  result: BorgModuleTSFICWS
   categories:
-  - Tools
-  - FactionEquipment
-  completetime: 3
+  - Robotics
+  - Ballistic
   materials:
-    Steel: 5000
-    Glass: 5000
-    Plastic: 5000
-    Bluespace: 200
+    Steel: 500
+    Plasteel: 1500
+    Plastitanium: 2500
+    Silver: 250
 
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: SmilodonBorgCombatModuleTSF
+  result: BorgModuleTSFSmilodon
+  categories:
+  - Robotics
+  - Energy
+  materials:
+    Steel: 500
+    Plasteel: 2500
+    Silver: 500
+    Gold: 500
+    Plasma: 1000
 
 - type: latheRecipe
   parent: BaseToolRecipe

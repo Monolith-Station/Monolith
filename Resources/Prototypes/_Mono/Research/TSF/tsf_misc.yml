@@ -130,19 +130,6 @@
   position: 4, -11
 
 - type: technology
-  id: TSFAdvancedBorgModule
-  name: research-technology-tsfmc-advanced-module
-  entityIcon: BorgModuleTSFAdvancedWeapon
-  discipline: TsfmcGear
-  tier: 3
-  cost: 65000
-  recipeUnlocks:
-  - AdvancedBorgCombatModuleTSF
-  technologyPrerequisites:
-  - TSFBasicBorgModule
-  position: 4, -12
-
-- type: technology
   id: TSFAdvancedBionics
   name: research-technology-tsfmc-sandevistan
   entityIcon: OrganHeartTSFSandevistan

@@ -239,7 +239,6 @@
       tags:
       - BorgModuleGeneric
       - BorgModuleEngineering
-      - BorgModuleSyndicate
       - BorgModuleSyndicateAssault
     hasMindState: derelict_e
     noMindState: derelict_e_r
@@ -308,7 +307,6 @@
       - BorgModuleOperative
       - BorgModuleRedactedWeapon
       - BorgModuleEsword
-      - BorgModuleJetpackADM
       - BorgModuleAdvancedTool
       - BorgModuleConstruction
       - BorgModuleCable

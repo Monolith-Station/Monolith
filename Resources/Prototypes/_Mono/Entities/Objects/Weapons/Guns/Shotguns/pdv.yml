@@ -80,3 +80,68 @@
   - type: SpeedModifiedOnWield
     walkModifier: 0.8 # It doesnt make much sense, but it takes forever to load this thing!
     sprintModifier: 0.8
+
+# Cyborg Shotgun start MONO
+
+- type: entity
+  name: PA-M M-12 Bulldog (12 gauge)
+  parent: [BaseItem]
+  id: WeaponBorgShotgunBulldog
+  description: An automatic magazine-fed shotgun for close-quarters combat, modified for use by cyborgs. Uses 12 gauge shotgun shells.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    size: Large
+  - type: AmmoCounter
+  - type: Gun
+    fireRate: 4 # Mono
+    damageModifier: 1.1 # Mono - More powerful than enforcer yes, but this is a T2
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/empty.ogg
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine12_gaugeBuckshot
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine12_gaugeBuckshot
+        whitelistFailPopup: gun-magazine-whitelist-fail
+        insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: MagazineAmmoProvider
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: StaticPrice
+    price: 500
+  - type: MeleeWeapon
+    attackRate: 0.7
+    damage:
+      types:
+        Blunt: 15
+    angle: 0
+    wideAnimationRotation: 135
+    animation: WeaponArcThrust
+    soundHit:
+      collection: MetalThud
+  - type: AltFireMelee
+    attackType: Light

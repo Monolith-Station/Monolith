@@ -32,6 +32,7 @@
       - Projectile
       - CartridgeAmmo
       tags:
+      - LargeMilitaryPowerCell
       - Cartridge
   - type: Dumpable #Mono start
  #Mono end

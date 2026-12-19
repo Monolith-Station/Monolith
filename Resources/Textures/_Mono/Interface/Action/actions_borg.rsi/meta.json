@@ -23,15 +23,33 @@
             "name":"tsfstandard-weapon-module"
         },
         {
-            "name":"tsfadvanced-weapon-module"
+            "name":"tsf-weapon-module-drozd"
+        },
+        {
+            "name":"tsf-weapon-module-icws"
+        },
+        {
+            "name":"tsf-weapon-module-calico"
+        },
+        {
+            "name":"tsf-weapon-module-smilodon"
         },
         {
             "name":"pdvstandard-weapon-module"
         },
         {
+            "name":"pdv-weapon-module-c-20r"
+        },
+        {
+            "name":"pdv-weapon-module-bulldog"
+        },
+        {
+            "name":"pdv-weapon-module-burner"
+        },
+        {
             "name":"pdvadvanced-weapon-module"
         },
-		{
+	{
             "name":"xenoborg-access-breaker-module"
         },
         {
