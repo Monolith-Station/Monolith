@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Server._Mono.Grid;
-using Content.Server._Mono.Projectiles.TargetGuided;
-using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Radar;
 using Content.Shared.GameTicking;
