@@ -440,24 +440,24 @@
   # - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
   - ContractorClothingBeltStorageWaistbag
-  - ContractorClothingBeltPlant
-  # - ContractorClothingBeltPlantFilled # Mono
-  - ContractorClothingBeltChef
-  # - ContractorClothingBeltChefFilled # Mono
-  - ContractorClothingBeltMedical
-  # - ContractorClothingBeltMedicalFilled # Mono
-  - ContractorClothingBeltMedicalEMT
-  # - ContractorClothingBeltMedicalEMTFilled # Mono
-  - ContractorClothingBeltUtility
-  # - ContractorClothingBeltUtilityFilled # Mono
-  - ContractorClothingBeltChaplainSash
-  # - ContractorClothingBeltChaplainSashFilled # Mono
-  - ContractorClothingBeltSalvageWebbing
-  # - ContractorClothingBeltSalvageWebbingFilledNF # Mono
+  # - ContractorClothingBeltPlant # Mono
+  - ContractorClothingBeltPlantFilled
+  # - ContractorClothingBeltChef # Mono
+  - ContractorClothingBeltChefFilled # Mono
+  # - ContractorClothingBeltMedical # Mono
+  - ContractorClothingBeltMedicalFilled
+  # - ContractorClothingBeltMedicalEMT # Mono
+  - ContractorClothingBeltMedicalEMTFilled
+  # - ContractorClothingBeltUtility # Mono
+  - ContractorClothingBeltUtilityFilled
+  # - ContractorClothingBeltChaplainSash # Mono
+  - ContractorClothingBeltChaplainSashFilled
+  # - ContractorClothingBeltSalvageWebbing # Mono
+  - ContractorClothingBeltSalvageWebbingFilledNF
   - ContractorClothingBeltDrakeIndustries
   # - ContractorBoxFolderClipboard # Mono
-  - ContractorClothingBeltPilot
-  # - ContractorClothingBeltPilotFilled # Mono
+  # - ContractorClothingBeltPilot # Mono
+  - ContractorClothingBeltPilotFilled
   # - ContractorClothingBeltChampion # Mono
 
 - type: loadoutGroup
