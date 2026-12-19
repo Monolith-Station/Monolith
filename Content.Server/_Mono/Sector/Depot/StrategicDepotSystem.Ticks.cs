@@ -84,7 +84,6 @@ public sealed partial class StrategicDepotSystem
             if (machine.NextTick <= TimeSpan.Zero)
             {
                 machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
-                Dirty(uid, machine);
                 continue;
             }
 
@@ -92,7 +91,6 @@ public sealed partial class StrategicDepotSystem
                 continue;
 
             machine.NextTick = _timing.CurTime + TimeSpan.FromSeconds(machine.Interval);
-            Dirty(uid, machine);
 
             if (TryRunIo(outpost, machine.Inputs, machine.Outputs))
             {

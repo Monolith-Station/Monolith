@@ -45,6 +45,12 @@ public sealed class SectorPoiHullPayload
     [JsonPropertyName("customName")]
     public string CustomName { get; set; } = string.Empty;
 
+    [JsonPropertyName("repairProgress")]
+    public float RepairProgress { get; set; } = 1f;
+
+    [JsonPropertyName("durability")]
+    public float Durability { get; set; } = 1f;
+
     [JsonPropertyName("partsCostFull")]
     public int PartsCostFull { get; set; }
 

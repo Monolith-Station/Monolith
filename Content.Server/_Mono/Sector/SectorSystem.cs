@@ -1,7 +1,11 @@
 using System.Numerics;
+using Content.Server.GameTicking;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Ships.Components;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
@@ -10,6 +14,10 @@ namespace Content.Server._Mono.Sector;
 public sealed partial class SectorSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+
+    private List<SectorMapOutpostDto> _sites = new();
 
     public bool TryGetOutpostOnGrid(EntityUid grid, out Entity<StrategicOutpostComponent> outpost)
     {
@@ -51,66 +59,57 @@ public sealed partial class SectorSystem : EntitySystem
 
     public (SectorControl Control, ProtoId<CompanyPrototype>? Owner) GetSectorControl(Vector2 world)
     {
-        var (sx, sy) = SectorGrid.FromWorld(world);
-        ProtoId<CompanyPrototype>? owner = null;
-        var controlled = false;
-        var contested = false;
+        _sites.Clear();
+        CollectSites(_sites);
+        if (SectorGrid.TerritoryAt(_sites, world) is not { } site)
+            return (SectorControl.Unclaimed, null);
 
-        var query = EntityQueryEnumerator<StrategicOutpostComponent, TransformComponent, MapGridComponent>();
-        while (query.MoveNext(out var uid, out var outpost, out var xform, out _))
-        {
-            if (outpost.Control != SectorControl.Controlled || outpost.Owner == null)
-                continue;
-
-            var center = _xform.GetWorldPosition(uid);
-            var (ox, oy) = SectorGrid.FromWorld(center);
-            if (SectorGrid.Chebyshev(sx, sy, ox, oy) > outpost.SectorRadius)
-                continue;
-
-            if (!controlled)
-            {
-                controlled = true;
-                owner = outpost.Owner;
-            }
-            else if (owner != outpost.Owner)
-            {
-                contested = true;
-            }
-        }
-
-        if (contested)
-            return (SectorControl.Contested, null);
-
-        if (controlled)
-            return (SectorControl.Controlled, owner);
-
-        return (SectorControl.Unclaimed, null);
+        return (site.Control, site.Control == SectorControl.Controlled ? site.Owner : null);
     }
 
     public SectorMapStateMessage BuildMapState()
     {
         var msg = new SectorMapStateMessage();
-        var query = EntityQueryEnumerator<StrategicOutpostComponent, TransformComponent, MetaDataComponent>();
-        while (query.MoveNext(out var uid, out var outpost, out var xform, out var meta))
-        {
-            var world = _xform.GetWorldPosition(uid);
-            var (sx, sy) = SectorGrid.FromWorld(world);
-
-            msg.Outposts.Add(new SectorMapOutpostDto
-            {
-                Grid = GetNetEntity(uid),
-                Name = meta.EntityName,
-                SectorX = sx,
-                SectorY = sy,
-                SectorRadius = outpost.SectorRadius,
-                Control = outpost.Control,
-                Owner = outpost.Owner,
-                Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
-                WorldPos = world,
-            });
-        }
-
+        CollectSites(msg.Outposts);
         return msg;
+    }
+
+    private void CollectSites(List<SectorMapOutpostDto> sites)
+    {
+        const IFFFlags excluded = IFFFlags.Hide | IFFFlags.HideLabel | IFFFlags.HideLabelAlways | IFFFlags.IsPlayerShuttle;
+        var query = EntityQueryEnumerator<StationMemberComponent, MapGridComponent, IFFComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out _, out var iff, out var xform))
+        {
+            if (xform.MapID != _ticker.DefaultMap || (iff.Flags & excluded) != 0 || HasComp<VesselComponent>(uid) ||
+                EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
+            var site = new SectorMapOutpostDto();
+            if (TryComp(uid, out StrategicOutpostComponent? outpost))
+            {
+                site.Capturable = true;
+                site.SectorRadius = outpost.SectorRadius;
+                site.Control = outpost.Control;
+                site.Owner = outpost.Owner;
+                site.Fuel = outpost.Pools.GetValueOrDefault(StrategicResource.Fuel);
+                site.Munitions = outpost.Pools.GetValueOrDefault(StrategicResource.Munitions);
+                site.Parts = outpost.Pools.GetValueOrDefault(StrategicResource.Parts);
+            }
+            else if (TryComp(uid, out CompanyComponent? company) && company.CompanyName != "None" &&
+                     _prototypes.HasIndex(company.CompanyName))
+            {
+                site.SectorRadius = company.SectorRadius;
+                site.Control = SectorControl.Controlled;
+                site.Owner = company.CompanyName;
+            }
+            else
+                continue;
+
+            site.Grid = GetNetEntity(uid);
+            site.Name = Name(uid);
+            site.WorldPos = _xform.GetWorldPosition(xform);
+            sites.Add(site);
+        }
     }
 
     public override void Initialize()

@@ -24,6 +24,28 @@ public static class SectorGrid
     public static Vector2 CellCenter(int x, int y) =>
         new((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
 
-    public static int Chebyshev(int ax, int ay, int bx, int by) =>
-        Math.Max(Math.Abs(ax - bx), Math.Abs(ay - by));
+    public const float CornerRatio = 0.41421356f;
+
+    public static float Reach(int radius) => (Math.Max(0, radius) + 0.5f) * CellSize;
+
+    public static SectorMapOutpostDto? TerritoryAt(List<SectorMapOutpostDto> sites, Vector2 world)
+    {
+        var nearest = float.PositiveInfinity;
+        SectorMapOutpostDto? result = null;
+        foreach (var site in sites)
+        {
+            var delta = Vector2.Abs(site.WorldPos - world);
+            var distance = delta.LengthSquared();
+            if (distance >= nearest)
+                continue;
+
+            nearest = distance;
+            var reach = Reach(site.SectorRadius);
+            result = MathF.Max(delta.X, delta.Y) <= reach && delta.X + delta.Y <= (1f + CornerRatio) * reach
+                ? site
+                : null;
+        }
+
+        return result;
+    }
 }

@@ -97,7 +97,6 @@ public sealed partial class DrydockSystem
         }
 
         hull.CustomName = name;
-        Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
     }
 
@@ -137,7 +136,6 @@ public sealed partial class DrydockSystem
             var ratio = hull.PartsSpent / oldFull;
             hull.PartsSpent = ratio * newFull;
         }
-        Dirty(drydockUid, drydock);
         UpdateUi(ent.Owner, args.Actor);
     }
 

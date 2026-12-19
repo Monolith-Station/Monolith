@@ -1,5 +1,7 @@
 strategic-ui-outposts = Locations
 strategic-ui-refresh = Refresh
+strategic-ui-fit = Fit map
+strategic-ui-control-fixed = Fixed
 strategic-ui-stockpiles = Stockpiles
 strategic-ui-owner =  {$owner}
 strategic-ui-owner-none = None

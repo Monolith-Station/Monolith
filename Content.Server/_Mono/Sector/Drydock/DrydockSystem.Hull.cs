@@ -108,7 +108,6 @@ public sealed partial class DrydockSystem
             AccruedUpkeepParts = 0,
             PartsBaseline = baseline,
         });
-        Dirty(drydockUid, drydock);
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
@@ -222,7 +221,6 @@ public sealed partial class DrydockSystem
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
 
         drydock.StoredHulls.RemoveAt(index);
-        Dirty(drydockUid, drydock);
 
         launchedShuttle = shuttle;
         return true;

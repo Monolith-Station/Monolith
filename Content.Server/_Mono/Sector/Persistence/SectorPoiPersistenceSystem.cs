@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Server.GameTicking;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -9,9 +10,8 @@ using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.CCVar;
-using Content.Shared.GameTicking;
+using Robust.Shared.Asynchronous;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Persistence;
@@ -20,118 +20,113 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ITaskManager _tasks = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+
+    private Task _saves = Task.CompletedTask;
+    private Task<Dictionary<string, SectorPersistentPoi>?>? _loading;
+    private Dictionary<string, SectorPoiPayload> _payloads = new();
+    private HashSet<string> _skipSave = new();
+    private bool _inRound;
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNameCaseInsensitive = true,
-        WriteIndented = false,
+        RespectNullableAnnotations = true,
     };
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
-        SubscribeLocalEvent<BeforeEntityReadEvent>(OnBeforeEntityRead);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(_ => _oneShotPrototypes = null);
+        SubscribeLocalEvent<LoadingMapsEvent>(_ =>
+        {
+            _skipSave.Clear();
+            _payloads.Clear();
+            _loading = LoadAsync(ServerId);
+        });
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
     }
 
     private string ServerId => _cfg.GetCVar(CCVars.ServerId);
 
-    private void OnMapInit(Entity<PersistentPoiComponent> ent, ref MapInitEvent args)
+    private async Task<Dictionary<string, SectorPersistentPoi>?> LoadAsync(string serverId)
     {
-        if (string.IsNullOrWhiteSpace(ent.Comp.PersistenceKey))
-            return;
-
-        var key = ent.Comp.PersistenceKey;
-        var serverId = ServerId;
-
-        _ = LoadAsync(ent.Owner, serverId, key);
-    }
-
-    private async Task LoadAsync(EntityUid uid, string serverId, string key)
-    {
-        SectorPersistentPoi? row;
         try
         {
-            row = await _db.GetSectorPersistentPoiAsync(serverId, key);
+            await _saves;
+            var rows = await _db.GetSectorPersistentPoisAsync(serverId);
+            return rows.ToDictionary(row => row.PersistenceKey);
         }
         catch (Exception e)
         {
-            Log.Error($"Sector POI load failed for {key}: {e}");
-            return;
+            Log.Error($"Failed to read POIs for '{serverId}'. Existing saves will be preserved: {e}");
+            return null;
         }
-
-        if (row == null)
-            return;
-
-        await RunOnMainThread(() => ApplyRow(uid, row));
     }
 
-    private void ApplyRow(EntityUid uid, SectorPersistentPoi row)
+    private (SectorPersistentPoi Row, SectorPoiPayload Payload)? GetState(string key)
     {
-        if (!Exists(uid) || !TryComp(uid, out StrategicOutpostComponent? outpost))
+        if (string.IsNullOrWhiteSpace(key) || _loading == null)
+            return null;
+
+        if (!_loading.IsCompleted)
+            _tasks.BlockWaitOnTask(_loading);
+
+        if (_loading.GetAwaiter().GetResult() is not { } rows)
+        {
+            _skipSave.Add(key);
+            return null;
+        }
+
+        if (!rows.TryGetValue(key, out var row))
+            return null;
+
+        if (_payloads.TryGetValue(key, out var payload))
+            return (row, payload);
+
+        try
+        {
+            if (row.DataVersion != SectorPoiPayload.CurrentVersion)
+                throw new JsonException($"Unsupported POI version {row.DataVersion}.");
+
+            payload = JsonSerializer.Deserialize<SectorPoiPayload>(row.Payload, JsonOpts)
+                ?? throw new JsonException("Missing POI payload.");
+            if (payload.Hulls.Any(hull => hull == null))
+                throw new JsonException("Missing stored hull data.");
+
+            _payloads.Add(key, payload);
+            return (row, payload);
+        }
+        catch (JsonException e)
+        {
+            rows.Remove(key);
+            _skipSave.Add(key);
+            Log.Error($"Cannot read POI '{key}'. Preserving its save: {e}");
+            return null;
+        }
+    }
+
+    private void OnMapInit(Entity<PersistentPoiComponent> ent, ref MapInitEvent args)
+    {
+        if (!TryComp(ent, out StrategicOutpostComponent? outpost) || GetState(ent.Comp.PersistenceKey) is not { } state)
             return;
 
+        var (row, payload) = state;
         outpost.Balance = row.Balance;
         outpost.BuyEnabled = row.BuyEnabled;
         outpost.SellEnabled = row.SellEnabled;
-        outpost.Control = (SectorControl)row.Control;
-
-        if (string.IsNullOrWhiteSpace(row.OwnerCompany) || row.OwnerCompany == "None")
-            outpost.Owner = null;
-        else
-            outpost.Owner = new ProtoId<CompanyPrototype>(row.OwnerCompany);
-
+        outpost.Owner = row.OwnerCompany is { } owner && owner != "None" && _prototypes.HasIndex<CompanyPrototype>(owner)
+            ? new ProtoId<CompanyPrototype>(owner)
+            : (ProtoId<CompanyPrototype>?) null;
+        outpost.Control = outpost.Owner == null ? SectorControl.Unclaimed : SectorControl.Controlled;
         outpost.ClaimStart = null;
-        outpost.ClaimProgress = 0f;
+        outpost.ClaimProgress = outpost.Owner == null ? 0f : 1f;
         outpost.ClaimingCompany = null;
         outpost.Relinquishing = false;
 
-        SectorPoiPayload? payload = null;
-        try
-        {
-            if (row.DataVersion == SectorPoiPayload.CurrentVersion)
-                payload = JsonSerializer.Deserialize<SectorPoiPayload>(row.Payload, JsonOpts);
-        }
-        catch (Exception e)
-        {
-            Log.Error($"Sector POI payload parse failed for {row.PersistenceKey}: {e}");
-        }
-
-        if (payload != null)
-        {
-
-            if (TryComp(uid, out PersistentPoiComponent? poiComp) &&
-                poiComp.PersistGrid &&
-                !string.IsNullOrWhiteSpace(payload.GridYaml))
-            {
-                TryApplyGridYaml(uid, poiComp, payload.GridYaml!, payload.LayoutVersion);
-
-                var key = poiComp.PersistenceKey;
-                EntityUid? replacement = null;
-                var q = EntityQueryEnumerator<PersistentPoiComponent>();
-                while (q.MoveNext(out var other, out var otherPoi))
-                {
-                    if (otherPoi.PersistenceKey == key && Exists(other))
-                    {
-                        replacement = other;
-                        break;
-                    }
-                }
-
-                if (replacement != null && replacement != uid)
-                    ApplyEconomyOnly(replacement.Value, outpost, payload);
-                else
-                    ApplyEconomyOnly(uid, outpost, payload);
-            }
-            else
-            {
-                ApplyEconomyOnly(uid, outpost, payload);
-            }
-        }
-
-        Dirty(uid, outpost);
+        ApplyEconomyOnly(ent, outpost, payload);
+        Dirty(ent, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
     }
 
@@ -163,60 +158,106 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Id = string.IsNullOrWhiteSpace(h.Id) ? Guid.NewGuid().ToString("N") : h.Id,
                     Vessel = new ProtoId<VesselPrototype>(h.Vessel),
                     CustomName = h.CustomName,
-                    Durability = 1f,
-                    RepairProgress = 1f,
+                    Durability = h.Durability,
+                    RepairProgress = h.RepairProgress,
                     PartsCostFull = h.PartsCostFull,
-                    PartsSpent = 0f,
+                    PartsSpent = h.PartsSpent,
                     Expedite = false,
                     OwnerCkey = h.OwnerCkey,
                     Personal = h.Personal,
                     RoundsStored = h.RoundsStored + 1,
                     StoredFromPreviousRound = true,
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
-                    PartsBaseline = 0,
+                    PartsBaseline = h.PartsBaseline,
                 });
             }
-
-            Dirty(uid, drydock);
         }
     }
 
-    private void OnRoundEnded(RoundEndedEvent args)
+    private void OnRunLevelChanged(GameRunLevelChangedEvent args)
+    {
+        if (args.Old == GameRunLevel.InRound)
+            SaveAll();
+
+        _inRound = args.New == GameRunLevel.InRound;
+        if (_inRound)
+        {
+            _loading = null;
+            _payloads.Clear();
+        }
+    }
+
+    public void Flush()
+    {
+        if (_inRound)
+            SaveAll();
+
+        if (!_saves.IsCompleted)
+            _tasks.BlockWaitOnTask(_saves);
+    }
+
+    private void SaveAll()
     {
         var serverId = ServerId;
-        var query = EntityQueryEnumerator<PersistentPoiComponent>();
-        while (query.MoveNext(out var uid, out var poi))
+        var unique = new Dictionary<string, Entity<PersistentPoiComponent, StrategicOutpostComponent>>();
+        var query = AllEntityQuery<PersistentPoiComponent, StrategicOutpostComponent>();
+        while (query.MoveNext(out var uid, out var poi, out var outpost))
         {
-            if (string.IsNullOrWhiteSpace(poi.PersistenceKey))
-                continue;
-
-            if (!TryComp(uid, out StrategicOutpostComponent? outpost))
-                continue;
-
-            var row = BuildRow(serverId, poi.PersistenceKey, uid, outpost);
             var key = poi.PersistenceKey;
-            _ = SaveAsync(row, key);
+            if (string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) || TerminatingOrDeleted(uid) ||
+                EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
+            if (!unique.TryAdd(key, (uid, poi, outpost)))
+            {
+                unique.Remove(key);
+                _skipSave.Add(key);
+                Log.Error($"Duplicate POI key '{key}' on {ToPrettyString(uid)}. Preserving previous save.");
+            }
         }
+
+        _saves = Task.WhenAll(unique.Values.Select(site => SaveAsync(serverId, site)));
     }
 
-    private async Task SaveAsync(SectorPersistentPoi row, string key)
+    private async Task SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site)
     {
+        var (uid, poi, outpost) = site;
+        var key = poi.PersistenceKey;
         try
         {
+            var row = new SectorPersistentPoi
+            {
+                ServerId = serverId,
+                PersistenceKey = key,
+                OwnerCompany = outpost.Owner?.Id,
+                Balance = outpost.Balance,
+                BuyEnabled = outpost.BuyEnabled,
+                SellEnabled = outpost.SellEnabled,
+                Control = (int)outpost.Control,
+                DataVersion = SectorPoiPayload.CurrentVersion,
+                UpdatedAt = DateTime.UtcNow,
+            };
+            var payload = BuildPayload(uid, outpost);
+            var snapshot = poi.PersistGrid ? CaptureGrid(uid) : null;
+            payload.LayoutVersion = poi.PersistGrid ? poi.LayoutVersion : null;
+            row.Payload = await Task.Run(() =>
+            {
+                if (snapshot != null)
+                    payload.GridYaml = WriteGrid(snapshot);
+
+                return JsonSerializer.Serialize(payload, JsonOpts);
+            });
+
             await _db.UpsertSectorPersistentPoiAsync(row);
             Log.Info($"Saved persistent POI state for key '{key}'.");
         }
         catch (Exception e)
         {
-            Log.Error($"Sector POI save failed for {key}: {e}");
+            Log.Error($"Sector POI save failed for '{key}'. Preserving previous save: {e}");
         }
     }
 
-    private SectorPersistentPoi BuildRow(
-        string serverId,
-        string key,
-        EntityUid uid,
-        StrategicOutpostComponent outpost)
+    private SectorPoiPayload BuildPayload(EntityUid uid, StrategicOutpostComponent outpost)
     {
         var payload = new SectorPoiPayload
         {
@@ -239,6 +280,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Id = h.Id,
                     Vessel = h.Vessel.Id,
                     CustomName = h.CustomName,
+                    Durability = h.Durability,
+                    RepairProgress = h.RepairProgress,
                     PartsCostFull = h.PartsCostFull,
                     PartsSpent = h.PartsSpent,
                     OwnerCkey = h.OwnerCkey,
@@ -249,25 +292,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 });
             }
         }
-        if (TryComp(uid, out PersistentPoiComponent? poi) && poi.PersistGrid)
-        {
-            payload.LayoutVersion = poi.LayoutVersion;
-            payload.GridYaml = TrySerializeGrid(uid, poi);
-        }
 
-        return new SectorPersistentPoi
-        {
-            ServerId = serverId,
-            PersistenceKey = key,
-            OwnerCompany = outpost.Owner?.Id,
-            Balance = outpost.Balance,
-            BuyEnabled = outpost.BuyEnabled,
-            SellEnabled = outpost.SellEnabled,
-            Control = (int)outpost.Control,
-            DataVersion = SectorPoiPayload.CurrentVersion,
-            Payload = JsonSerializer.Serialize(payload, JsonOpts),
-            UpdatedAt = DateTime.UtcNow,
-        };
+        return payload;
     }
 
     private static Dictionary<StrategicResource, int> ParseResourceDict(Dictionary<string, int> src)
@@ -317,11 +343,5 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         }
 
         return set;
-    }
-
-    private async Task RunOnMainThread(Action action)
-    {
-        await Task.Yield();
-        action();
     }
 }
