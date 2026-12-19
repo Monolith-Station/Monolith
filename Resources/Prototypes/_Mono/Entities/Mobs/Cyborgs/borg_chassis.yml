@@ -300,7 +300,8 @@
     - mawcassault
     - mawccqc
     - mawcsiege
-    - mawcsupport
+    - mawcengi
+    - mawcmedi
     inherentRadioChannels:
     - Mawc
     - MawcCommand
@@ -311,10 +312,30 @@
     - Supply
     - Traffic
 
+- type: entity
+  id: BorgChassisSelectableMAWCAssault
+  parent: BorgChassisSelectableMAWC
+  components:
+  - type: ExtendDescription
+    descriptionList:
+    - description: Due to this silicons alien design it cannot fit any standard-issue modules, only accepting special MAWC upgrades meant for combat models.
+      color: "#4f94ad"
+      requireDetailRange: true
+
+- type: entity
+  id: BorgChassisSelectableMAWCSupport
+  parent: BorgChassisSelectableMAWC
+  components:
+  - type: ExtendDescription
+    descriptionList:
+    - description: Due to this silicons alien design it cannot fit any standard-issue modules, only accepting special MAWC upgrades meant for support models.
+      color: "#4f94ad"
+      requireDetailRange: true
+
 ###Combat
 - type: entity
   id: MAWCBorgChassisAssault
-  parent: BorgChassisSelectableMAWC
+  parent: BorgChassisSelectableMAWCAssault
   name: MAWC 'Rook' Silicon
   components:
   - type: BorgSwitchableType
@@ -332,7 +353,7 @@
 
 - type: entity
   id: MAWCBorgChassisCQC
-  parent: BorgChassisSelectableMAWC
+  parent: BorgChassisSelectableMAWCAssault
   name: MAWC 'Knight' Silicon
   components:
   - type: BorgSwitchableType
@@ -350,7 +371,7 @@
 
 - type: entity
   id: MAWCBorgChassisSiege
-  parent: BorgChassisSelectableMAWC
+  parent: BorgChassisSelectableMAWCAssault
   name: MAWC 'Bishop' Silicon
   components:
   - type: BorgSwitchableType
@@ -368,11 +389,21 @@
 
 ###Support
 - type: entity
-  id: MAWCBorgChassisSupport
-  parent: BorgChassisSelectableMAWC
-  name: MAWC Support Silicon
+  id: MAWCBorgChassisEngi
+  parent: BorgChassisSelectableMAWCSupport
+  name: MAWC "Forester" Silicon
   components:
   - type: BorgSwitchableType
-    selectedBorgType: mawcsupport
+    selectedBorgType: mawcengi
   - type: BorgSwitchableSubtype
-    borgSubtype: mawcsupport_default
+    borgSubtype: mawcsupport_engi
+
+- type: entity
+  id: MAWCBorgChassisMedi
+  parent: BorgChassisSelectableMAWCSupport
+  name: MAWC "Mercy" Silicon
+  components:
+  - type: BorgSwitchableType
+    selectedBorgType: mawcmedi
+  - type: BorgSwitchableSubtype
+    borgSubtype: mawcsupport_medi

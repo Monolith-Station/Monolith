@@ -117,6 +117,9 @@
         },
         {
             "name":"MAWCtools"
+        },
+        {
+            "name":"MAWCsurg"
         }
     ]
 }

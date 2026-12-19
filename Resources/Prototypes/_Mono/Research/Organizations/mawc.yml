@@ -109,6 +109,7 @@
   recipeUnlocks:
   - BorgModuleMAWCStandardAssaultMini
   - BorgModuleMAWCMedic
+  - BorgModuleMAWCMedicSurg
   - BorgModuleMAWCConstruction
   - BorgModuleMAWCDeconstruction
   - BorgModuleMAWCToolset
