@@ -104,6 +104,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var gridIndices = _map.LocalToTile(gridUid, grid, childXform.Coordinates);
             var chunk = GetCreateChunk(repairData, gridIndices);
 
+            childEnt.Comp.SnapshotGrid = gridUid;
             chunk.Entities[chunk.NextUid++] = new ShipRepairEntitySpecifier
             {
                 ProtoIndex = paletteIndex,
@@ -114,6 +115,16 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         }
 
         Dirty(gridUid, repairData);
+    }
+
+    public EntityUid ReinstateEntity(Entity<ShipRepairDataComponent> grid, ShipRepairEntitySpecifier spec)
+    {
+        var spawned = SpawnAttachedTo(grid.Comp.EntityPalette[spec.ProtoIndex],
+            new EntityCoordinates(grid, spec.LocalPosition), rotation: spec.Rotation);
+        spec.OriginalEntity = GetNetEntity(spawned);
+        if (TryComp<ShipRepairableComponent>(spawned, out var repairable))
+            repairable.SnapshotGrid = grid;
+        return spawned;
     }
 
     public bool TryRepairTileTile(Entity<ShipRepairDataComponent> grid, Vector2i indices)

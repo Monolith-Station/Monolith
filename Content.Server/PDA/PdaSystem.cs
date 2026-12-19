@@ -244,18 +244,11 @@ namespace Content.Server.PDA
             // Get company information from ID card
             string? companyName = null;
             Color companyColor = Color.White;
-            if (id?.CompanyName != null && !string.IsNullOrWhiteSpace(id.CompanyName) && id.CompanyName != "None")
+            if (id?.CompanyName.Id is not (null or "None") && // Mono
+                _prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
             {
-                if (_prototypeManager.TryIndex<CompanyPrototype>(id.CompanyName, out var companyProto))
-                {
-                    companyName = companyProto.Name; // Use the display name, not the ID
-                    companyColor = companyProto.Color;
-                }
-                else
-                {
-                    // Fallback to ID if prototype not found
-                    companyName = id.CompanyName;
-                }
+                companyName = companyProto.Name; // Use the display name, not the ID
+                companyColor = companyProto.Color;
             }
 
             var state = new PdaUpdateState(

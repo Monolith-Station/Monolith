@@ -465,47 +465,36 @@ namespace Content.Server.Database
 
         #endregion
 
-        #region Strategic
+        #region Strategic // Mono
 
-        public async Task<SectorPersistentPoi?> GetSectorPersistentPoiAsync(
-            string serverId,
-            string persistenceKey,
-            CancellationToken cancel = default)
+        public async Task<List<SectorPersistentPoi>> GetSectorPersistentPoisAsync(string serverId, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
             return await db.DbContext.SectorPersistentPoi
                 .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    p => p.ServerId == serverId && p.PersistenceKey == persistenceKey,
-                    cancel);
+                .Where(p => p.ServerId == serverId)
+                .ToListAsync(cancel);
         }
 
         public async Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
 
-            var existing = await db.DbContext.SectorPersistentPoi
-                .SingleOrDefaultAsync(
-                    p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey,
-                    cancel);
+            var updated = await db.DbContext.SectorPersistentPoi
+                .Where(p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.OwnerCompany, row.OwnerCompany)
+                    .SetProperty(p => p.Balance, row.Balance)
+                    .SetProperty(p => p.BuyEnabled, row.BuyEnabled)
+                    .SetProperty(p => p.SellEnabled, row.SellEnabled)
+                    .SetProperty(p => p.Control, row.Control)
+                    .SetProperty(p => p.DataVersion, row.DataVersion)
+                    .SetProperty(p => p.Payload, row.Payload)
+                    .SetProperty(p => p.UpdatedAt, row.UpdatedAt), cancel);
+            if (updated != 0)
+                return;
 
-            if (existing == null)
-            {
-                row.UpdatedAt = DateTime.UtcNow;
-                db.DbContext.SectorPersistentPoi.Add(row);
-            }
-            else
-            {
-                existing.OwnerCompany = row.OwnerCompany;
-                existing.Balance = row.Balance;
-                existing.BuyEnabled = row.BuyEnabled;
-                existing.SellEnabled = row.SellEnabled;
-                existing.Control = row.Control;
-                existing.DataVersion = row.DataVersion;
-                existing.Payload = row.Payload;
-                existing.UpdatedAt = DateTime.UtcNow;
-            }
-
+            db.DbContext.SectorPersistentPoi.Add(row);
             await db.DbContext.SaveChangesAsync(cancel);
         }
 

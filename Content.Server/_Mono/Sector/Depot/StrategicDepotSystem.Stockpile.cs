@@ -20,7 +20,7 @@ public sealed partial class StrategicDepotSystem
             if (outpost.DisabledShopOffers.Contains(offerId))
                 continue;
 
-            if (!_protos.TryIndex(offerId, out var offer))
+            if (!_protos.TryIndex(offerId, out var offer) || !_protos.TryIndex(offer.Product, out var entProto))
                 continue;
 
             var canPools = true;
@@ -36,13 +36,9 @@ public sealed partial class StrategicDepotSystem
                 }
             }
 
-            var name = offer.Product.Id;
-            if (_protos.TryIndex(offer.Product, out var entProto))
-            {
-                name = entProto.Name;
-                if (entProto.TryGetComponent<StackComponent>(out var stack, EntityManager.ComponentFactory))
-                    name = Loc.GetString("strategic-stockpile-stack", ("name", name), ("count", stack.Count));
-            }
+            var name = entProto.Name;
+            if (entProto.TryComp<StackComponent>(out var stack, Factory))
+                name = Loc.GetString("strategic-stockpile-stack", ("name", name), ("count", stack.Count));
 
             offers.Add(new StrategicStockpileOfferDto
             {
@@ -165,7 +161,7 @@ public sealed partial class StrategicDepotSystem
         if (outpost.DisabledShopOffers.Contains(offerProtoId))
             return;
 
-        if (!_protos.TryIndex(offerProtoId, out var offer))
+        if (!_protos.TryIndex(offerProtoId, out var offer) || !_protos.HasIndex(offer.Product))
             return;
 
         var amount = Math.Max(1, args.Amount);

@@ -1,3 +1,6 @@
+using Content.Shared.Maps;
+using Robust.Shared.Prototypes;
+
 namespace Content.Shared._Mono.Sector.Persistence;
 
 /// <summary>
@@ -18,4 +21,10 @@ public sealed partial class PersistentPoiComponent : Component
 
     [DataField]
     public string LayoutVersion = "1";
+
+    /// <summary>
+    /// Migration to use if a tile fails to load
+    /// </summary>
+    [DataField]
+    public ProtoId<ContentTileDefinition> FallbackTile = "Plating";
 }

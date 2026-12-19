@@ -4,10 +4,11 @@
   name: strategic control terminal
   components:
   - type: StrategicControlTerminal
+    claimTimeMultiplier: 2
+    hostileTimeMultiplier: 3
   - type: ActivatableUI
     key: enum.StrategicControlUiKey.Key
   - type: UserInterface
-    singleUser: true
     interfaces:
       enum.StrategicControlUiKey.Key:
         type: StrategicControlBoundUserInterface
@@ -37,6 +38,13 @@
       board: !type:Container
       DrydockConsole-targetId: !type:ContainerSlot
   - type: DrydockTerminal
+    companyLockCost: 150000
+    selfDestructCost: 5000
+    breakLockCost: 500000
+    breakLockMaterials:
+      Plasteel: 300
+      Silver: 150
+      Gold: 100
     targetIdSlot:
       name: id-card-console-target-id
       ejectSound: /Audio/Machines/id_swipe.ogg

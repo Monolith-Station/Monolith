@@ -76,6 +76,7 @@
           persistenceKey: cherno
           persistGrid: true
         - type: StrategicOutpost
+          sectorRadius: 1
           claimDuration: 90
           passiveIncome: 750
           shopOffers:
@@ -139,6 +140,7 @@
           persistenceKey: borax
           persistGrid: true
         - type: StrategicOutpost
+          sectorRadius: 1
           claimDuration: 60
           passiveIncome: 600
           shopOffers:
@@ -203,6 +205,7 @@
           persistenceKey: aramid
           persistGrid: true
         - type: StrategicOutpost
+          sectorRadius: 1
           claimDuration: 75
           passiveIncome: 700
           shopOffers:

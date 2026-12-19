@@ -55,6 +55,7 @@
           persistenceKey: beaconwilds
           persistGrid: true
         - type: StrategicOutpost
+          sectorRadius: 1
           claimDuration: 30
           passiveIncome: 200
           shopOffers:

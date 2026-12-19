@@ -3,36 +3,38 @@
          HorizontalExpand="True"
          VerticalExpand="True">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="8">
-        <BoxContainer Orientation="Vertical" MinWidth="240" MaxWidth="280" VerticalExpand="True" SeparationOverride="4">
+        <BoxContainer Orientation="Vertical" SetWidth="280" VerticalExpand="True" SeparationOverride="4">
             <Label Text="{Loc strategic-ui-outposts}" StyleClasses="LabelHeading"/>
 
-            <Button Name="RefreshButton"
-                    Text="{Loc strategic-ui-refresh}"
-                    StyleClasses="ButtonSquare"
-                    HorizontalExpand="True"/>
+            <BoxContainer Orientation="Horizontal" SeparationOverride="2">
+                <Button Name="RefreshButton" Text="{Loc strategic-ui-refresh}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                <Button Name="FitButton" Text="{Loc strategic-ui-fit}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+            </BoxContainer>
 
             <PanelContainer VerticalExpand="True" HorizontalExpand="True" MinHeight="180">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#050505" BorderThickness="2" BorderColor="#333333"/>
                 </PanelContainer.PanelOverride>
-                <ScrollContainer VerticalExpand="True" HorizontalExpand="True" Margin="2">
+                <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False" Margin="2">
                     <BoxContainer Name="OutpostList" Orientation="Vertical" SeparationOverride="2"/>
                 </ScrollContainer>
             </PanelContainer>
 
-            <PanelContainer HorizontalExpand="True" MinHeight="220">
+            <PanelContainer HorizontalExpand="True">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#141414" BorderThickness="2" BorderColor="#333333"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Name="DetailPanel" Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
-                    <Label Name="DetailName" StyleClasses="LabelHeading"/>
-                    <Label Name="DetailOwner"/>
+                    <RichTextLabel Name="DetailName" StyleClasses="LabelKeyText"/>
+                    <RichTextLabel Name="DetailOwner"/>
                     <Label Name="DetailSector"/>
                     <Label Name="DetailCoords" Margin="0 0 0 4"/>
-                    <Label Text="{Loc strategic-ui-stockpiles}" StyleClasses="LabelSubText"/>
-                    <Label Name="DetailFuel"/>
-                    <Label Name="DetailMunitions"/>
-                    <Label Name="DetailParts"/>
+                    <BoxContainer Name="Stockpiles" Orientation="Vertical" SeparationOverride="2">
+                        <Label Text="{Loc strategic-ui-stockpiles}" StyleClasses="LabelSubText"/>
+                        <Label Name="DetailFuel"/>
+                        <Label Name="DetailMunitions"/>
+                        <Label Name="DetailParts"/>
+                    </BoxContainer>
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>
