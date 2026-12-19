@@ -34,6 +34,7 @@ public sealed class DrydockHullEntry
     public float RepairProgress;
     public bool CanLaunch;
     public bool CanManage;
+    public bool CanRefit;
     public bool Expedite;
     public bool Personal;
     public DrydockSecurity Security;
@@ -69,6 +70,23 @@ public sealed class DrydockUpdateMessage : BoundUserInterfaceMessage
     public int SelfDestructCost;
     public int BreakLockCost;
     public Dictionary<ProtoId<StackPrototype>, int>? BreakLockMaterials;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockLoadoutMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public List<StoredHardpoint> Hardpoints = [];
+    public Dictionary<string, int> Stock = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockRefitMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public int? Slot;
+    public string? PreviousGun;
+    public string? Gun;
 }
 
 [Serializable, NetSerializable]

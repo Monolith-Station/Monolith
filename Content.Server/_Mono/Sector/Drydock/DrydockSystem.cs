@@ -52,6 +52,7 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockRenameMessage>(OnRename);
             subs.Event<DrydockExpediteMessage>(OnExpedite);
             subs.Event<DrydockSecurityMessage>(OnSecurity);
+            subs.Event<DrydockRefitMessage>(OnRefit);
         });
     }
 

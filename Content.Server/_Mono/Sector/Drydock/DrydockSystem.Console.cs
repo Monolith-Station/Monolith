@@ -252,6 +252,7 @@ public sealed partial class DrydockSystem
                 DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
                 CanManage = canManage,
+                CanRefit = canManage && record.Hardpoints.Count != 0,
                 LaunchFuelCost = fuelCost,
                 LaunchMunitionsCost = munitionsCost,
                 PartsRemaining = partsRemaining,

@@ -28,6 +28,12 @@ public sealed class SectorPoiPayload
     [JsonPropertyName("materials")]
     public Dictionary<string, int> Materials { get; set; } = new();
 
+    [JsonPropertyName("companyGuns")]
+    public Dictionary<string, int> CompanyGuns { get; set; } = new();
+
+    [JsonPropertyName("personalGuns")]
+    public Dictionary<string, Dictionary<string, int>> PersonalGuns { get; set; } = new();
+
     [JsonPropertyName("hulls")]
     public List<SectorPoiHullPayload> Hulls { get; set; } = [];
 
@@ -79,6 +85,9 @@ public sealed class SectorPoiHullPayload
 
     [JsonPropertyName("accruedUpkeepParts")]
     public int AccruedUpkeepParts { get; set; }
+
+    [JsonPropertyName("hardpoints")]
+    public List<StoredHardpoint>? Hardpoints { get; set; }
 
     [JsonPropertyName("partsBaseline")]
     public int PartsBaseline { get; set; }

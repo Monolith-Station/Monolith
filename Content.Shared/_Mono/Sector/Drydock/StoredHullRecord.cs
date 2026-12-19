@@ -70,4 +70,7 @@ public sealed partial class StoredHullRecord
 
     [DataField]
     public int PartsBaseline;
+
+    [DataField]
+    public List<StoredHardpoint> Hardpoints = [];
 }

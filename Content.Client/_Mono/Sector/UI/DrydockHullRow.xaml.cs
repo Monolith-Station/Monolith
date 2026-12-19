@@ -15,18 +15,22 @@ public sealed partial class DrydockHullRow : PanelContainer
     public string VesselId { get; private set; } = string.Empty;
     public string Designation { get; private set; } = string.Empty;
 
+    public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string>? OnLaunch;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
 
+    private DrydockHullEntry _hull = default!;
     private bool _suppressExpedite;
     private (DrydockSecurity, DrydockSecurityAction, string?, int, int, int)? _securityState;
 
     public DrydockHullRow()
     {
         RobustXamlLoader.Load(this);
+        RefitButton.OnPressed += _ => OnRefit?.Invoke(_hull);
 
+        SecurityToggle.OnToggled += args => SecurityPurchases.Visible = args.Pressed;
         LockButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Lock);
         ArmButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Arm);
         RemoveButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Remove);
@@ -67,6 +71,7 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     public void Update(DrydockHullEntry hull, DrydockUpdateMessage state, string? depositorName)
     {
+        _hull = hull;
         HullId = hull.Id;
         VesselId = hull.VesselId;
         SplitName(hull.Name, out var name, out var designation);
@@ -103,6 +108,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         }
 
         LaunchButton.Disabled = !hull.CanLaunch;
+        RefitButton.Visible = hull.CanRefit;
         UnitRefButton.ToolTip = hull.VesselId;
 
         _suppressExpedite = true;
@@ -130,6 +136,8 @@ public sealed partial class DrydockHullRow : PanelContainer
         SecurityLabel.ToolTip = depositorName;
         LockButton.Visible = (hull.SecurityActions & DrydockSecurityAction.Lock) != 0;
         ArmButton.Visible = (hull.SecurityActions & DrydockSecurityAction.Arm) != 0;
+        SecurityToggle.Visible = LockButton.Visible || ArmButton.Visible;
+        SecurityToggle.Pressed = SecurityPurchases.Visible = false;
         RemoveButton.Visible = hull.SecurityActions == DrydockSecurityAction.Remove;
         BreakButton.Visible = hull.SecurityActions == DrydockSecurityAction.Break;
         if (LockButton.Visible)

@@ -13,6 +13,7 @@ public sealed partial class DrydockWindow : FancyWindow
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     public event Action<bool>? OnDeposit;
+    public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string>? OnLaunch;
     public event Action<string, string>? OnRename;
@@ -112,6 +113,7 @@ public sealed partial class DrydockWindow : FancyWindow
             {
                 row = new DrydockHullRow();
                 row.OnLaunch += id => OnLaunch?.Invoke(id);
+                row.OnRefit += entry => OnRefit?.Invoke(entry);
                 row.OnSecurity += (id, action) => OnSecurity?.Invoke(id, action);
                 row.OnRename += (id, name) => OnRename?.Invoke(id, name);
                 row.OnExpedite += (id, enabled) => OnExpedite?.Invoke(id, enabled);

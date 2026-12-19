@@ -279,6 +279,9 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "ActivatableUI":
                     component.Remove("currentSingleUser");
                     break;
+                case "PowerCharge":
+                    component.Remove("active");
+                    break;
                 case "Docking":
                     component.Remove("dockedWith");
                     component.Remove("dockJointId");

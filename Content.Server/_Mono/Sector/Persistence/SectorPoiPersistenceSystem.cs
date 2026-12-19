@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Content.Server._Mono.Sector.Depot;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -171,11 +172,18 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (TryComp(uid, out DrydockComponent? drydock))
         {
             drydock.AuthorizedCompanies = ParseCompanies(payload.DrydockAuthorizedCompanies);
+            drydock.CompanyGuns = RestoreGuns(payload.CompanyGuns);
+            drydock.PersonalGuns.Clear();
+            foreach (var (owner, guns) in payload.PersonalGuns)
+            {
+                if (!string.IsNullOrWhiteSpace(owner) && guns != null)
+                    drydock.PersonalGuns[owner] = RestoreGuns(guns);
+            }
             drydock.StoredHulls.Clear();
 
             foreach (var h in payload.Hulls)
             {
-                if (string.IsNullOrWhiteSpace(h.Vessel) || !_prototypes.HasIndex<VesselPrototype>(h.Vessel))
+                if (string.IsNullOrWhiteSpace(h.Vessel) || !_prototypes.TryIndex<VesselPrototype>(h.Vessel, out var vessel))
                 {
                     Log.Warning($"Skipping stored hull '{h.Id}' at {ToPrettyString(uid)}: missing vessel '{h.Vessel}'.");
                     continue;
@@ -198,11 +206,49 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Security = depositor == null ? DrydockSecurity.None : h.Security,
                     RoundsStored = h.RoundsStored + 1,
                     StoredFromPreviousRound = true,
+                    Hardpoints = h.Hardpoints == null ? LegacyHardpoints(vessel) : RestoreHardpoints(h.Hardpoints),
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = h.PartsBaseline,
                 });
             }
         }
+    }
+
+    private string? ResolveGun(string? id)
+    {
+        return !string.IsNullOrWhiteSpace(id) && ResolveSavedEntity(id) is { } proto && StoredHardpoint.CanStore(proto, Factory)
+            ? proto.ID
+            : null;
+    }
+
+    private Dictionary<string, int> RestoreGuns(Dictionary<string, int> guns)
+    {
+        var stock = new Dictionary<string, int>();
+        foreach (var (id, count) in guns)
+        {
+            if (count > 0 && ResolveGun(id) is { } gun)
+                stock[gun] = stock.GetValueOrDefault(gun) + count;
+        }
+        return stock;
+    }
+
+    private List<StoredHardpoint> RestoreHardpoints(List<StoredHardpoint> saved)
+    {
+        var slots = new List<StoredHardpoint>(saved.Count);
+        var seen = new HashSet<Vector2i>();
+        foreach (var slot in saved)
+        {
+            if (string.IsNullOrWhiteSpace(slot.Mount) || !seen.Add(new Vector2i(slot.X, slot.Y)))
+                continue;
+
+            var mount = ResolveSavedEntity(slot.Mount);
+            slots.Add(slot with
+            {
+                Mount = mount != null && mount.HasComp<HardpointComponent>(Factory) ? mount.ID : slot.Mount,
+                Gun = ResolveGun(slot.Gun),
+            });
+        }
+        return slots;
     }
 
     private void OnRunLevelChanged(GameRunLevelChangedEvent args)
@@ -214,6 +260,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (_inRound)
         {
             _loading = null;
+            _legacyHardpoints.Clear();
             _payloads.Clear();
             _migrations = null;
         }
@@ -306,6 +353,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (TryComp(uid, out DrydockComponent? drydock))
         {
             payload.DrydockAuthorizedCompanies = drydock.AuthorizedCompanies.Select(p => p.Id).ToList();
+            payload.CompanyGuns = new(drydock.CompanyGuns);
+            foreach (var (owner, guns) in drydock.PersonalGuns)
+            {
+                if (guns.Count > 0)
+                    payload.PersonalGuns[owner] = new(guns);
+            }
             foreach (var h in drydock.StoredHulls)
             {
                 payload.Hulls.Add(new SectorPoiHullPayload
@@ -322,6 +375,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     DepositorCompany = h.DepositorCompany?.Id,
                     Security = h.Security,
                     RoundsStored = h.RoundsStored,
+                    Hardpoints = new(h.Hardpoints),
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = h.PartsBaseline,
                 });
