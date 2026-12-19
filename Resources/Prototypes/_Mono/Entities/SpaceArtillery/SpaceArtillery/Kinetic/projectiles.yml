@@ -246,7 +246,7 @@
     maxTileBreak: 1
     tileBreakScale: 3
   - type: TargetSeeking
-    turnRate: 90
+    turnRate: 360
     acceleration: 350
     detectionRange: 1000
     scanArc: 20
@@ -818,7 +818,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
-    turnRate: 45
+    turnRate: 180
     acceleration: 150
     detectionRange: 1000
     scanArc: 20
