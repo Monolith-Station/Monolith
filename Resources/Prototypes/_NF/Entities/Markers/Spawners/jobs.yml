@@ -189,14 +189,6 @@
     job_id: NFDetective
 
 - type: entity
-  id: SpawnPointPublicAffairsLiaison
-  parent: SpawnPointLawyer
-  name: public affairs liaison
-  components:
-  - type: SpawnPoint
-    job_id: PublicAffairsLiaison
-
-- type: entity
   id: NFSpawnPointJanitor
   parent: SpawnPointJanitor
   suffix: Frontier
