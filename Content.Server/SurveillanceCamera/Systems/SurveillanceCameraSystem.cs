@@ -285,6 +285,12 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         UpdateVisuals(camera, component);
     }
 
+    // Mono
+    public bool IsActive(EntityUid camera)
+    {
+        return TryComp<SurveillanceCameraComponent>(camera, out var component) && component.Active;
+    }
+
     public void AddActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ActorComponent? actor = null)
     {
         if (!Resolve(camera, ref component)
