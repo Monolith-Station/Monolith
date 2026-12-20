@@ -4370,7 +4370,7 @@ entities:
     - type: Transform
       pos: -7.5,-68.5
       parent: 1
-- proto: BedsheetNfsdSheriff
+- proto: BedsheetBrown
   entities:
   - uid: 450
     components:
