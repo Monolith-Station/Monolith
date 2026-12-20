@@ -6622,7 +6622,7 @@ entities:
     - type: Transform
       pos: -8.384234,6.551012
       parent: 1
-- proto: BoxFolderMedicalDoctor
+- proto: BoxFolderBlue
   entities:
   - uid: 468
     components:
@@ -24073,7 +24073,7 @@ entities:
     - type: Transform
       pos: -19.5,40.5
       parent: 1
-- proto: NFAshtray
+- proto: Ashtray
   entities:
   - uid: 2995
     components:

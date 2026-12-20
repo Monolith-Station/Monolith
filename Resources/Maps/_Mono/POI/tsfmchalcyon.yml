@@ -11854,7 +11854,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 18.5,-3.5
-- proto: BedsheetNfsdBrigmedic
+- proto: BedsheetBrown
   entities:
   - uid: 1216
     components:
@@ -11866,7 +11866,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 21.5,-15.5
-- proto: BedsheetNfsdSheriff
   entities:
   - uid: 1218
     components:
