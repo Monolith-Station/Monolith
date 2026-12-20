@@ -1,4 +1,8 @@
 ﻿using Content.Shared.Mind;
+// Mono Start
+using Content.Server._Mono.Administration.Toolshed;
+using Content.Shared.Database;
+// Mono End
 using Robust.Shared.Player;
 using Robust.Shared.Toolshed;
 using Robust.Shared.Toolshed.Errors;
@@ -7,10 +11,10 @@ using Robust.Shared.Toolshed.Syntax;
 namespace Content.Server.Mind.Toolshed;
 
 /// <summary>
-///     Contains various mind-manipulation commands like getting minds, controlling mobs, etc.
+///     Mono - Contains various mind-manipulation commands like getting minds, controlling mobs, etc.
 /// </summary>
 [ToolshedCommand]
-public sealed class MindCommand : ToolshedCommand
+public sealed partial class MindCommand : AuditedToolshedCommand
 {
     private SharedMindSystem? _mind;
 
@@ -32,15 +36,25 @@ public sealed class MindCommand : ToolshedCommand
     public EntityUid Control(IInvocationContext ctx, [PipedArgument] EntityUid target, ICommonSession player)
     {
         _mind ??= GetSys<SharedMindSystem>();
-
-
+        using var audit = new Audit(AdminLogs, ctx, "mind:control", LogType.Mind, LogImpact.High);
         if (!_mind.TryGetMind(player, out var mindId, out var mind))
         {
+            LogMind(audit, Capture(player), target, false, "rejected: no current mind");
             ctx.ReportError(new SessionHasNoEntityError(player));
             return target;
         }
 
-        _mind.TransferTo(mindId, target, mind: mind);
+        var before = Capture(mindId, mind, player);
+        var success = false;
+        try
+        {
+            _mind.TransferTo(mindId, target, mind: mind);
+            success = mind.OwnedEntity == target;
+        }
+        finally
+        {
+            LogMind(audit, before, target, success, success ? "transfer succeeded" : "transfer failed", mindId);
+        }
         return target;
     }
 }
