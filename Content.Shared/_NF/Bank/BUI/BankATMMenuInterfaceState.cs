@@ -3,7 +3,10 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._NF.Bank.BUI;
 
 [NetSerializable, Serializable]
-public sealed class BankATMMenuInterfaceState : BoundUserInterfaceState
+public sealed class BankATMStateRequest : BoundUserInterfaceMessage;
+
+[NetSerializable, Serializable]
+public sealed class BankATMMenuInterfaceState : BoundUserInterfaceMessage
 {
     /// <summary>
     /// bank balance of the character using the atm
@@ -21,7 +24,7 @@ public sealed class BankATMMenuInterfaceState : BoundUserInterfaceState
     public bool Enabled;
 
     /// <summary>
-    /// how much cash is inserted
+    /// Deposit after ATM fees, or a negative value for invalid cash.
     /// </summary>
     public int Deposit;
 

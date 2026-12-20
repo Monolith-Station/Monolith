@@ -14,9 +14,10 @@ public sealed class BankATMWithdrawOnlyMenuBoundUserInterface : BoundUserInterfa
         base.Open();
 
         _menu = new WithdrawBankATMMenu();
-        _menu.WithdrawRequest += OnWithdraw;
+        _menu.Withdrawal.Requested += OnWithdraw;
         _menu.OnClose += Close;
         _menu.OpenCentered();
+        SendMessage(new BankATMStateRequest());
     }
 
     protected override void Dispose(bool disposing)
@@ -28,22 +29,16 @@ public sealed class BankATMWithdrawOnlyMenuBoundUserInterface : BoundUserInterfa
         }
     }
 
-    private void OnWithdraw()
+    private void OnWithdraw(int amount)
     {
-        if (_menu?.Amount is not int amount)
-            return;
-
         SendMessage(new BankWithdrawMessage(amount));
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
-
-        if (state is not BankATMMenuInterfaceState bankState)
+        if (message is not BankATMMenuInterfaceState bankState)
             return;
 
-        _menu?.SetEnabled(bankState.Enabled);
-        _menu?.SetBalance(bankState.Balance);
+        _menu?.SetBalance(bankState.Enabled ? bankState.Balance : 0);
     }
 }

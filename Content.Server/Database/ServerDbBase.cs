@@ -27,7 +27,8 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Database
 {
-    public abstract class ServerDbBase
+    // Mono
+    public abstract partial class ServerDbBase
     {
         private readonly ISawmill _opsLog;
 
@@ -297,7 +298,7 @@ namespace Content.Server.Database
 
         private static Profile ConvertProfiles(HumanoidCharacterProfile humanoid, int slot, Profile? profile = null)
         {
-            profile ??= new Profile();
+            profile ??= new Profile { BankBalance = humanoid.BankBalance }; // Mono
             var appearance = (HumanoidCharacterAppearance) humanoid.CharacterAppearance;
             List<string> markingStrings = new();
             foreach (var marking in appearance.Markings)
@@ -313,7 +314,6 @@ namespace Content.Server.Database
             profile.Age = humanoid.Age;
             profile.Sex = humanoid.Sex.ToString();
             profile.Gender = humanoid.Gender.ToString();
-            profile.BankBalance = humanoid.BankBalance;
             profile.HairName = appearance.HairStyleId;
             profile.HairColor = appearance.HairColor.ToHex();
             profile.FacialHairName = appearance.FacialHairStyleId;
@@ -447,19 +447,17 @@ namespace Content.Server.Database
             }
         }
 
+        // Mono
         public async Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-
-            var prefs = await db.DbContext.Preference
-                .SingleOrDefaultAsync(p => p.UserId == userId.UserId, cancel);
-
-            if (prefs != null)
+            var account = db.DbContext.Preference.Where(p => p.UserId == userId.UserId);
+            while (await account.Select(p => (long?) p.MonoCoins).SingleOrDefaultAsync(cancel) is { } before)
             {
-                prefs.MonoCoins += amount;
-                prefs.MonoCoins = Math.Max(0l, prefs.MonoCoins); // Ensure balance is never negative
-                await db.DbContext.SaveChangesAsync(cancel);
-                return prefs.MonoCoins;
+                var after = Math.Max(0L, checked(before + amount)); // Ensure balance is never negative
+                if (await account.Where(p => p.MonoCoins == before)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.MonoCoins, after), cancel) == 1)
+                    return after;
             }
 
             return 0;
@@ -2218,6 +2216,37 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
         }
 
+        // Mono Start
+        public async Task<List<SafetyDepositBoxSummary>> GetPlayerSafetyDepositBoxSummaries(
+            Guid ownerUserId,
+            int? beforeId,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            return await db.DbContext.WayfarerSafetyDepositBox
+                .AsNoTracking()
+                .Where(b => b.OwnerUserId == ownerUserId && (beforeId == null || b.Id < beforeId))
+                .OrderByDescending(b => b.Id)
+                .Take(SafetyDepositBoxSummary.PageSize + 1)
+                .Select(SafetyDepositBoxSummary.Projection)
+                .ToListAsync(cancel);
+        }
+
+        public async Task<SafetyDepositBoxSummary?> GetSafetyDepositBoxSummary(
+            Guid boxId,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            return await db.DbContext.WayfarerSafetyDepositBox
+                .AsNoTracking()
+                .Where(b => b.BoxId == boxId)
+                .Select(SafetyDepositBoxSummary.Projection)
+                .FirstOrDefaultAsync(cancel);
+        }
+        // Mono End
+
         public async Task DepositSafetyDepositBoxItems(
             Guid boxId,
             List<string> entityDataList,
@@ -2293,6 +2322,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             await db.DbContext.SaveChangesAsync(cancel);
         }
 
+        // Mono
         public async Task<int> DeleteStaleSafetyDepositBoxes(
             int daysStale,
             CancellationToken cancel = default)
@@ -2302,18 +2332,11 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             var cutoffDate = DateTime.UtcNow.AddDays(-daysStale);
 
             // Find boxes that have been withdrawn and have no items for longer than the cutoff period
-            var staleBoxes = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(b => b.Items)
+            return await db.DbContext.WayfarerSafetyDepositBox
                 .Where(b => b.LastWithdrawn != null &&
                             b.LastWithdrawn < cutoffDate &&
-                            b.Items.Count == 0)
-                .ToListAsync(cancel);
-
-            var count = staleBoxes.Count;
-            db.DbContext.WayfarerSafetyDepositBox.RemoveRange(staleBoxes);
-            await db.DbContext.SaveChangesAsync(cancel);
-
-            return count;
+                            !b.Items.Any())
+                .ExecuteDeleteAsync(cancel);
         }
 
         public async Task DeleteSafetyDepositBox(

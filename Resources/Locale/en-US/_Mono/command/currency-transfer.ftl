@@ -1,0 +1,13 @@
+cmd-currency-transfer-desc = Transfer savings to another online player.
+cmd-currency-transfer-help = Usage: {$command} <player> <amount>
+cmd-currency-transfer-invalid = Amount must be a valid integer.
+cmd-currency-transfer-positive = Amount must be positive.
+cmd-currency-transfer-player-only = This command can only be used by players.
+cmd-currency-transfer-not-found = Player '{$player}' not found or not online.
+cmd-currency-transfer-self = You cannot transfer currency to yourself.
+cmd-currency-transfer-insufficient = Insufficient currency. You have ${$balance}, cannot transfer ${$amount}.
+cmd-currency-transfer-rejected = Transfer rejected! No savings were sent.
+cmd-currency-transfer-error = Couldn't confirm the transfer. Check your balance before you try again!
+cmd-currency-transfer-sent = Successfully transferred ${$amount} to {$player}. New balance: ${$balance}
+cmd-currency-transfer-received = Received ${$amount} from {$player}. New balance: ${$balance}
+cmd-currency-transfer-amount = Amount

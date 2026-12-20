@@ -27,7 +27,8 @@ using Content.Server._Mono.Company; // Mono
 
 namespace Content.Server.Database
 {
-    public interface IServerDbManager
+    // Mono
+    public partial interface IServerDbManager
     {
         void Init();
 
@@ -398,6 +399,10 @@ namespace Content.Server.Database
         Task<WayfarerSafetyDepositBox> PurchaseSafetyDepositBox(Guid ownerUserId, int characterIndex, string ownerName, string boxSize, CancellationToken cancel = default);
         Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(Guid ownerUserId, int characterIndex, CancellationToken cancel = default);
         Task<WayfarerSafetyDepositBox?> GetSafetyDepositBox(Guid boxId, CancellationToken cancel = default);
+        // Mono Start
+        Task<List<SafetyDepositBoxSummary>> GetPlayerSafetyDepositBoxSummaries(Guid ownerUserId, int? beforeId, CancellationToken cancel = default);
+        Task<SafetyDepositBoxSummary?> GetSafetyDepositBoxSummary(Guid boxId, CancellationToken cancel = default);
+        // Mono End
         Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default);
         Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default);
         Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default);
@@ -1229,6 +1234,20 @@ namespace Content.Server.Database
             DbReadOpsMetric.Inc();
             return RunDbCommand(() => _db.GetSafetyDepositBox(boxId, cancel));
         }
+
+        // Mono Start
+        public Task<List<SafetyDepositBoxSummary>> GetPlayerSafetyDepositBoxSummaries(Guid ownerUserId, int? beforeId, CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetPlayerSafetyDepositBoxSummaries(ownerUserId, beforeId, cancel));
+        }
+
+        public Task<SafetyDepositBoxSummary?> GetSafetyDepositBoxSummary(Guid boxId, CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetSafetyDepositBoxSummary(boxId, cancel));
+        }
+        // Mono End
 
         public Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default)
         {
