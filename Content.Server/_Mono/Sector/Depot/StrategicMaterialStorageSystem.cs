@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Server.Popups;
 using Content.Server.Stack;
-using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.UI;
@@ -106,7 +105,7 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
         if (!TryComp(grid, out StrategicMaterialStorageComponent? storage))
             return;
 
-        if (!TryGetActorCompany(args.Actor, out var company)
+        if (!_depot.TryGetActorCompany(args.Actor, out var company)
             || outpost.Owner is not { } owner
             || owner.Id != company.Id)
         {
@@ -176,7 +175,7 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
             return;
 
         var isOwner = actor != null
-                      && TryGetActorCompany(actor.Value, out var company)
+                      && _depot.TryGetActorCompany(actor.Value, out var company)
                       && outpost.Owner is { } owner
                       && owner.Id == company.Id;
 
@@ -288,18 +287,5 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
 
         Dirty(grid, outpost);
         Dirty(grid, storage);
-    }
-
-    private bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)
-    {
-        company = default;
-        if (!TryComp(actor, out CompanyComponent? comp))
-            return false;
-
-        if (comp.CompanyName.Id is "None" or null or "")
-            return false;
-
-        company = comp.CompanyName;
-        return true;
     }
 }

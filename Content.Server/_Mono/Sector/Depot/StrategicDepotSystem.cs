@@ -4,6 +4,7 @@ using Content.Server.Popups;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Audio;
 using Content.Shared.Examine;
@@ -43,7 +44,47 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             subs.Event<StrategicStockpileWithdrawMessage>(OnWithdraw);
         });
 
-        _protos.PrototypesReloaded += _ => _byGood = null;
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
+    }
+
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        _byGood = null;
+        if (args.Removed == null || !args.Removed.TryGetValue(typeof(CompanyPrototype), out var removed))
+            return;
+
+        var query = AllEntityQuery<StrategicOutpostComponent>();
+        while (query.MoveNext(out var uid, out var outpost))
+        {
+            var dirty = outpost.DrydockExtraCompanies.RemoveAll(company => removed.Contains(company.Id)) > 0;
+            if (TryComp(uid, out DrydockComponent? drydock))
+            {
+                drydock.AuthorizedCompanies.RemoveAll(company => removed.Contains(company.Id));
+                foreach (var hull in drydock.StoredHulls)
+                {
+                    if (hull.DepositorCompany is not { } depositor || !removed.Contains(depositor.Id))
+                        continue;
+
+                    hull.DepositorCompany = null;
+                    hull.Security = DrydockSecurity.None;
+                }
+            }
+
+            if (outpost.Owner is { } owner && removed.Contains(owner.Id))
+            {
+                ResetClaim(outpost, null);
+                dirty = true;
+            }
+
+            if (outpost.ClaimingCompany is { } claimant && removed.Contains(claimant.Id))
+            {
+                ResetClaim(outpost, outpost.Owner);
+                dirty = true;
+            }
+
+            if (dirty)
+                Dirty(uid, outpost);
+        }
     }
 
     private void OnExamined(Entity<StrategicIoMachineComponent> ent, ref ExaminedEvent args)
@@ -65,7 +106,8 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         var query = EntityQueryEnumerator<StrategicOutpostComponent>();
         while (query.MoveNext(out var grid, out var outpost))
         {
-            TickClaim(grid, outpost);
+            if (outpost.ClaimStart != null && _timing.CurTime >= _nextUiRefresh)
+                TickClaim(grid, outpost);
             TickPassiveIncome(grid, outpost);
             TickIo(grid, outpost);
         }
@@ -101,34 +143,24 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         return true;
     }
 
-    public void StartClaim(EntityUid grid, StrategicOutpostComponent outpost, ProtoId<CompanyPrototype> company)
+    public static void ResetClaim(StrategicOutpostComponent outpost, ProtoId<CompanyPrototype>? owner)
     {
-        outpost.Relinquishing = false;
-        outpost.ClaimingCompany = company;
-        outpost.ClaimStart = _timing.CurTime;
-        outpost.ClaimProgress = 0f;
-        if (outpost.Owner != company)
-            outpost.Control = SectorControl.Contested;
-        Dirty(grid, outpost);
-    }
-
-    public void StartRelinquish(EntityUid grid, StrategicOutpostComponent outpost)
-    {
-        outpost.Relinquishing = true;
+        if (owner == null)
+            outpost.Defenses.Clear();
+        outpost.Owner = owner;
+        outpost.Control = owner == null ? SectorControl.Unclaimed : SectorControl.Controlled;
+        outpost.ClaimStart = null;
+        outpost.Capture = null;
+        outpost.ClaimProgress = owner == null ? 0f : 1f;
         outpost.ClaimingCompany = null;
-        outpost.ClaimStart = _timing.CurTime;
-        outpost.ClaimProgress = 1f;
-        Dirty(grid, outpost);
+        outpost.Relinquishing = false;
     }
 
-    private bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)
+    public bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)
     {
         company = default;
-
-        if (!TryComp(actor, out CompanyComponent? comp))
-            return false;
-
-        if (comp.CompanyName == "None" || string.IsNullOrWhiteSpace(comp.CompanyName.Id))
+        if (!TryComp(actor, out CompanyComponent? comp) || comp.CompanyName.Id is null or "None" ||
+            !_protos.HasIndex(comp.CompanyName))
             return false;
 
         company = comp.CompanyName;

@@ -15,6 +15,7 @@
   - ContractorWallet
 #  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
@@ -42,6 +43,7 @@
   - AsvaranPDA
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
 #  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
@@ -58,6 +60,8 @@
   id: JobPirateCaptain
   groups:
   - PDVCommanderHead
+  - PDVNeck
+  - PDVCommanderMisc
   - PDVJumpsuit
   - PDVGloves
   - PDVOuterClothingVizier
@@ -65,11 +69,11 @@
   - PDVBackpack
   - PDVShoesVizier
   - PDVFace
-  - PDVCommanderNeck
   - ContractorBoxSurvival
   - GrandVizierPDA
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
 #  - ContractorCartridge #PDAs start with all apps now
   - PirateCaptainTrinkets
   - PDVBelt
@@ -85,6 +89,7 @@
   id: JobPDVInfiltrator
   groups:
   - PDVHead
+  - PDVNeck
   - PDVJumpsuit
   - PDVGloves
   - PDVOuterClothing
@@ -92,7 +97,6 @@
   - PDVBackpack
   - PDVShoes
   - PDVFace
-  - PDVNeck
   - ContractorBoxSurvival
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
@@ -124,6 +128,7 @@
   - ContractorWallet
 #  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
@@ -141,6 +146,7 @@
   - ContractorBoxSurvival
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
   - PirateTrinkets
 #  - ContractorCartridge #PDAs start with all apps now
 #  - ContractorEncryptionKey #Added universal key to headset
@@ -154,6 +160,7 @@
   groups:
   - MercenaryHead
   - ContractorNeck
+  - ContractorMisc
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack

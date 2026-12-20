@@ -147,6 +147,7 @@
 
 - type: entity
   id: WeaponTurretDravonFlak
+  categories: [ UnitReferencePreset ]
   parent: WeaponTurretDravon
   suffix: Medium, T2, Flak
   components:

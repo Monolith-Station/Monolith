@@ -1,7 +1,7 @@
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server._Mono.Projectiles.TargetSeeking;
+namespace Content.Shared._Mono.Projectiles;
 
 /// <summary>
 /// Component that allows a projectile to seek and track targets autonomously.
@@ -25,7 +25,7 @@ public sealed partial class TargetSeekingComponent : Component
     /// How quickly the projectile can change direction in degrees per second.
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
-    public Angle? TurnRate = 60f;
+    public Angle? TurnRate = Angle.FromDegrees(60);
 
     /// <summary>
     /// The current target entity being tracked.

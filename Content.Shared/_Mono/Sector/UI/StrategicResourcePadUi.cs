@@ -26,6 +26,23 @@ public sealed class StrategicResourcePadAppraiseMessage : BoundUserInterfaceMess
 }
 
 [Serializable, NetSerializable]
+public sealed class StrategicGunStockMessage : BoundUserInterfaceMessage
+{
+    public int OnPad;
+    public int MaxCompany;
+    public int MaxPersonal;
+    public Dictionary<string, int>? Company;
+    public Dictionary<string, int>? Personal;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicGunTransferMessage : BoundUserInterfaceMessage
+{
+    public bool Personal;
+    public string? Withdraw;
+}
+
+[Serializable, NetSerializable]
 public sealed class StrategicResourcePadSellMessage : BoundUserInterfaceMessage
 {
 }
