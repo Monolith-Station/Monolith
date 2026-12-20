@@ -19,11 +19,12 @@ public struct SectorMapOutpostDto
 {
     public NetEntity Grid;
     public string Name;
-    public int SectorX;
-    public int SectorY;
     public int SectorRadius;
+    public bool Capturable;
     public SectorControl Control;
     public ProtoId<CompanyPrototype>? Owner;
-    public Dictionary<StrategicResource, int> Pools;
+    public int Fuel;
+    public int Munitions;
+    public int Parts;
     public Vector2 WorldPos;
 }

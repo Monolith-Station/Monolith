@@ -47,7 +47,6 @@ using Content.Server.StationEvents.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Grid;
 using Content.Shared.Forensics.Components;
-using Content.Shared.Shuttles.Components;
 using Robust.Shared.Player;
 using Robust.Server.Player;
 using Content.Shared._Mono.Ships.Components;
@@ -302,30 +301,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             _accessSystem.TrySetTags(targetId, newAccess, newCap);
         }
 
-        var deedID = EnsureComp<ShuttleDeedComponent>(targetId);
-
         var shuttleOwner = Name(player).Trim();
-        AssignShuttleDeedProperties(deedID, shuttleUid, name, shuttleOwner, voucherUsed, voucherUsed ? targetId.ToString() : null);
-        deedID.DeedHolder = targetId;
-
-        var deedShuttle = EnsureComp<ShuttleDeedComponent>(shuttleUid);
-        AssignShuttleDeedProperties(deedShuttle, shuttleUid, name, shuttleOwner, voucherUsed, voucherUsed ? targetId.ToString() : null);
-
-        // Lock all shuttle consoles on the ship to this deed
-        var shuttleConsoleQuery = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
-        while (shuttleConsoleQuery.MoveNext(out var consoleUid, out _, out var transform))
-        {
-            // Only process consoles on the purchased ship
-            if (transform.GridUid != shuttleUid)
-                continue;
-
-            // Add lock component and set the shuttle ID
-            var lockComp = EnsureComp<ShuttleConsoleLockComponent>(consoleUid);
-            _shuttleConsoleLock.SetShuttleId(consoleUid, shuttleUid.ToString(), lockComp);
-
-            // Log for debugging
-            Log.Debug("Locked shuttle console {0} to shuttle {1} for deed holder {2}", consoleUid, shuttleUid, targetId);
-        }
+        var deedShuttle = BindShuttleDeed(shuttleUid, targetId, name, shuttleOwner, voucherUsed);
 
         // Register ship ownership for auto-deletion when owner is offline too long
         // We need to get the player's session from their entity
@@ -387,9 +364,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         _records.Synchronize(station);
 
         EntityManager.AddComponents(shuttleUid, vessel.AddComponents);
-
-        // Add ship access control
-        AddShipAccessToEntities(shuttleUid);
 
         // Ensure cleanup on ship sale
         EnsureComp<LinkedLifecycleGridParentComponent>(shuttleUid);
@@ -998,6 +972,26 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     }
 
     #region Deed Assignment
+    public ShuttleDeedComponent BindShuttleDeed(
+        EntityUid shuttleUid,
+        EntityUid targetId,
+        string name,
+        string shuttleOwner,
+        bool purchasedWithVoucher)
+    {
+        var voucherUid = purchasedWithVoucher ? targetId.ToString() : null;
+        var deed = EnsureComp<ShuttleDeedComponent>(targetId);
+        AssignShuttleDeedProperties(deed, shuttleUid, name, shuttleOwner, purchasedWithVoucher, voucherUid);
+        deed.DeedHolder = targetId;
+
+        var shuttleDeed = EnsureComp<ShuttleDeedComponent>(shuttleUid);
+        AssignShuttleDeedProperties(shuttleDeed, shuttleUid, name, shuttleOwner, purchasedWithVoucher, voucherUid);
+
+        // Add ship access control
+        AddShipAccessToEntities(shuttleUid, targetId);
+        return shuttleDeed;
+    }
+
     public void AssignShuttleDeedProperties(
         ShuttleDeedComponent deed,
         EntityUid? shuttleUid,

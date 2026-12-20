@@ -1035,6 +1035,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("entity_name");
 
+                    b.Property<string>("InventoryLayout") // Mono
+                        .HasColumnType("TEXT")
+                        .HasColumnName("inventory_layout");
+
                     b.Property<int>("ProfileId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("profile_id");

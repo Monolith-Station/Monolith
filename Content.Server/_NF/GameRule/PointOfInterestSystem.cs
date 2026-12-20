@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.Trade;
 using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
@@ -29,6 +30,7 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private StationSystem _station = default!;
+    [Dependency] private SectorPoiPersistenceSystem _persistence = default!;
 
     private List<Vector2> _stationCoords = new();
 
@@ -254,7 +256,10 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     private bool TrySpawnPoiGrid(MapId mapUid, PointOfInterestPrototype proto, Vector2 offset, out EntityUid? gridUid, string? overrideName = null)
     {
         gridUid = null;
-        if (!_map.TryLoadGrid(mapUid, proto.GridPath, out var loadedGrid, offset: offset, rot: _random.NextAngle()))
+        var station = _proto.TryIndex<GameMapPrototype>(proto.ID, out var stationProto) ? stationProto.Stations[proto.ID] : null;
+        var rotation = _random.NextAngle();
+        if (!_persistence.TryLoadGrid(mapUid, station, offset, rotation, out var loadedGrid) &&
+            !_map.TryLoadGrid(mapUid, proto.GridPath, out loadedGrid, offset: offset, rot: rotation))
             return false;
         gridUid = loadedGrid.Value;
         List<EntityUid> gridList = [loadedGrid.Value];
@@ -262,8 +267,8 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         string stationName = string.IsNullOrEmpty(overrideName) ? proto.Name : overrideName;
 
         EntityUid? stationUid = null;
-        if (_proto.TryIndex<GameMapPrototype>(proto.ID, out var stationProto))
-            stationUid = _station.InitializeNewStation(stationProto.Stations[proto.ID], gridList, stationName);
+        if (station != null)
+            stationUid = _station.InitializeNewStation(station, gridList, stationName);
 
         var meta = EnsureComp<MetaDataComponent>(loadedGrid.Value);
         _meta.SetEntityName(loadedGrid.Value, stationName, meta);

@@ -44,7 +44,7 @@ public sealed partial class VesselReferenceWindow
         _category = null;
         VesselsTab.Pressed = true;
         SetVesselMode(true);
-        DisplaySpecs(LayoutView.Selected?.Prototype);
+        DisplaySpecs(LayoutView.Selected >= 0 ? _equipment[LayoutView.Selected].Item.Prototype : null);
     }
 
     private void SetVesselMode(bool vessels)

@@ -13,9 +13,9 @@ public sealed partial class VesselReferenceWindow : FancyWindow
 {
     [Dependency] private ILocalizationManager _loc = default!;
 
-    private VesselReferenceCatalog _catalog = new();
+    private VesselReferenceCatalog _catalog;
     private VesselReferenceEntry? _selected;
-    private Dictionary<ReferenceEquipment, Button> _buttons = new();
+    private List<(ReferenceEquipment Item, Button Button)> _equipment = new();
     private bool _loading;
     private bool _pending;
 
@@ -23,6 +23,7 @@ public sealed partial class VesselReferenceWindow : FancyWindow
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        _catalog = UserInterfaceManager.GetUIController<VesselReferenceUIController>().Catalog;
         BuildTabs();
         SearchBar.OnTextChanged += _ => RefreshTree();
         VesselTree.OnSelectedItemChanged += OnTreeSelected;
@@ -102,8 +103,8 @@ public sealed partial class VesselReferenceWindow : FancyWindow
         StatsBox.RemoveAllChildren();
         EquipmentBox.RemoveAllChildren();
         CardBox.RemoveAllChildren();
-        LayoutView.SetLoadout(null);
-        _buttons.Clear();
+        LayoutView.SetLayout(null, []);
+        _equipment.Clear();
         Row(StatsBox, "shipyard", entry.Shipyard);
         Row(StatsBox, "class", entry.Classes);
         Row(StatsBox, "size", entry.Size);
@@ -142,29 +143,24 @@ public sealed partial class VesselReferenceWindow : FancyWindow
         }
     }
 
-    private void OnLayoutPicked(ReferenceEquipment item)
+    private void OnLayoutPicked(int index)
     {
-        ShowCard(item);
-        var button = _buttons[item];
-        var top = button.GlobalPosition.Y - EquipmentScroll.GlobalPosition.Y;
-        var overflow = top + button.Height - EquipmentScroll.Height;
-        if (top < 0)
-            EquipmentScroll.VScroll += top;
-        else if (overflow > 0)
-            EquipmentScroll.VScroll += overflow;
+        ShowCard(index);
+        VesselLayout.RevealRow(EquipmentScroll, _equipment[index].Button);
     }
 
     private void PopulateEquipment(VesselLoadout? loadout)
     {
         EquipmentBox.RemoveAllChildren();
-        LayoutView.SetLoadout(loadout);
         if (loadout == null || loadout.Groups.Count == 0)
         {
+            LayoutView.SetLayout(loadout?.Layout, []);
             var key = loadout == null ? "vessel-reference-unavailable" : "vessel-reference-equipment-none";
             EquipmentBox.AddChild(new Label { Text = _loc.GetString(key) });
             return;
         }
 
+        var markers = new List<VesselMarker>();
         foreach (var group in loadout.Groups)
         {
             EquipmentBox.AddChild(new Label
@@ -176,12 +172,16 @@ public sealed partial class VesselReferenceWindow : FancyWindow
             foreach (var item in group.Items)
             {
                 var button = EquipmentButton(_loc.GetString("vessel-reference-item", ("count", item.Count), ("name", item.Prototype.Name)));
-                button.OnPressed += _ => ShowCard(item);
-                _buttons[item] = button;
+                var index = _equipment.Count;
+                button.OnPressed += _ => ShowCard(index);
+                _equipment.Add((item, button));
                 EquipmentBox.AddChild(button);
+                foreach (var point in item.Positions)
+                    markers.Add(new VesselMarker(point, index, item.Prototype.Name));
             }
         }
-        ShowCard(loadout.Groups[0].Items[0]);
+        LayoutView.SetLayout(loadout.Layout, markers);
+        ShowCard(0);
     }
 
     private void Row(BoxContainer target, string key, string value) =>

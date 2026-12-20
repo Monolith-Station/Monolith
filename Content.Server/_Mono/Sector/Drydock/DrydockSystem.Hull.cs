@@ -73,14 +73,14 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        if (!HasComp<ShuttleComponent>(shuttleUid))
+        if (!HasComp<ShuttleComponent>(shuttleUid) || TerminatingOrDeleted(shuttleUid) || EntityManager.IsQueuedForDeletion(shuttleUid))
         {
             reason = "drydock-not-shuttle";
             return false;
         }
 
         var outpostGrid = Transform(drydockUid).GridUid ?? drydockUid;
-        if (!IsDockedToGrid(shuttleUid, outpostGrid))
+        if (!_docking.AreGridsDocked(shuttleUid, outpostGrid))
         {
             reason = "drydock-not-docked";
             return false;
@@ -105,10 +105,11 @@ public sealed partial class DrydockSystem
             Expedite = false,
             OwnerCkey = ckey,
             Personal = personal,
+            DepositorCompany = personal ? null : company,
             AccruedUpkeepParts = 0,
             PartsBaseline = baseline,
+            Hardpoints = CaptureHardpoints(shuttleUid),
         });
-        Dirty(drydockUid, drydock);
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
@@ -144,7 +145,7 @@ public sealed partial class DrydockSystem
         var record = drydock.StoredHulls[index];
         if (!CanAccessHull(record, ckey, company, outpost, drydock))
         {
-            reason = "drydock-not-your-hull";
+            reason = record.Security == DrydockSecurity.Company ? "drydock-company-locked" : "drydock-not-your-hull";
             return false;
         }
 
@@ -183,6 +184,12 @@ public sealed partial class DrydockSystem
         var failure = "drydock-spawn-failed";
         bool PrepareLaunch(EntityUid grid)
         {
+            if (!ApplyHardpoints(grid, record))
+            {
+                failure = "drydock-loadout-changed";
+                return false;
+            }
+
             if (fee > 0 && (long) outpost.Balance + fee > int.MaxValue)
             {
                 failure = "drydock-insufficient-funds";
@@ -228,7 +235,6 @@ public sealed partial class DrydockSystem
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
 
         drydock.StoredHulls.RemoveAt(index);
-        Dirty(drydockUid, drydock);
 
         launchedShuttle = shuttle;
         return true;
@@ -306,31 +312,8 @@ public sealed partial class DrydockSystem
         var owner = Name(actor).Trim();
 
         var deed = Spawn(drydock.DeedPrototype);
-        _hands.TryPickupAnyHand(actor, deed);
-        var deedComp = EnsureComp<ShuttleDeedComponent>(deed);
-        _shipyard.AssignShuttleDeedProperties(deedComp, shuttle, name, owner, purchasedWithVoucher: false);
-
-        var shuttleDeed = EnsureComp<ShuttleDeedComponent>(shuttle);
-        _shipyard.AssignShuttleDeedProperties(shuttleDeed, shuttle, name, owner, purchasedWithVoucher: false);
-
-        _xform.SetCoordinates(deed, Transform(actor).Coordinates);
-    }
-
-    private bool IsDockedToGrid(EntityUid shuttleUid, EntityUid targetGrid)
-    {
-        var shuttleDocks = _docking.GetDocks(shuttleUid);
-        var gridDocks = _docking.GetDocks(targetGrid);
-
-        foreach (var shuttleDock in shuttleDocks)
-        {
-            foreach (var gridDock in gridDocks)
-            {
-                if (shuttleDock.Comp.DockedWith == gridDock.Owner)
-                    return true;
-            }
-        }
-
-        return false;
+        _shipyard.BindShuttleDeed(shuttle, deed, name, owner, purchasedWithVoucher: false);
+        _hands.PickupOrDrop(actor, deed, dropNear: true);
     }
 
     private bool TryGetLaunchCost(DrydockComponent drydock, VesselSize size, out int fuel, out int munitions)

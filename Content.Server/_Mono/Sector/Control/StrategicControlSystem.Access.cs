@@ -1,6 +1,8 @@
 using System.Linq;
+using Content.Server._Mono.Sector.Depot;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.UI;
 using Robust.Shared.Prototypes;
 
@@ -8,19 +10,6 @@ namespace Content.Server._Mono.Sector.Control;
 
 public sealed partial class StrategicControlSystem
 {
-    private bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)
-    {
-        company = default;
-        if (!TryComp<CompanyComponent>(actor, out var comp))
-            return false;
-
-        if (string.IsNullOrEmpty(comp.CompanyName) || comp.CompanyName.Id is "None" or "")
-            return false;
-
-        company = comp.CompanyName;
-        return true;
-    }
-
     private bool TryRequireOwner(
         EntityUid terminal,
         EntityUid actor,
@@ -33,7 +22,7 @@ public sealed partial class StrategicControlSystem
         if (!_depot.TryGetOutpostFromMachine(terminal, out grid, out outpost))
             return false;
 
-        if (!TryGetActorCompany(actor, out var company))
+        if (!_depot.TryGetActorCompany(actor, out var company))
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-no-company"), terminal, actor);
             return false;
@@ -43,7 +32,39 @@ public sealed partial class StrategicControlSystem
             return true;
         _popup.PopupEntity(Loc.GetString("strategic-control-not-owner"), terminal, actor);
         return false;
+    }
 
+    private bool TryRequireIdleOwner(EntityUid terminal, EntityUid actor, out EntityUid grid, out StrategicOutpostComponent outpost)
+    {
+        if (!TryRequireOwner(terminal, actor, out grid, out outpost) || !_depot.CanOperateControl(terminal, actor, grid))
+            return false;
+
+        if (outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null)
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("strategic-control-busy"), terminal, actor);
+        return false;
+    }
+
+    private void OnTransfer(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlTransferMessage args)
+    {
+        if (!TryRequireIdleOwner(ent.Owner, args.Actor, out var grid, out var outpost))
+            return;
+
+        var id = args.CompanyId;
+        if (string.IsNullOrWhiteSpace(id) || id == "None" || id == outpost.Owner?.Id ||
+            !_protos.TryIndex<CompanyPrototype>(id, out var recipient))
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-invalid"), ent.Owner, args.Actor);
+            return;
+        }
+
+        Log.Info($"{ToPrettyString(args.Actor)} transferred {ToPrettyString(grid)} from {outpost.Owner} to {id}.");
+        outpost.DrydockExtraCompanies.RemoveAll(company => company.Id == id);
+        StrategicDepotSystem.ResetClaim(outpost, new ProtoId<CompanyPrototype>(id));
+        Dirty(grid, outpost);
+        _popup.PopupEntity(Loc.GetString("strategic-control-transferred", ("company", recipient.Name)), ent.Owner, args.Actor);
+        UpdateUi(ent.Owner, args.Actor);
     }
 
     private void OnAddDrydockCompany(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlAddDrydockCompanyMessage args)
@@ -64,7 +85,7 @@ public sealed partial class StrategicControlSystem
 
         if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown", ("company", id)), ent.Owner, args.Actor);
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown"), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
             return;
         }
@@ -105,7 +126,7 @@ public sealed partial class StrategicControlSystem
         var removed = outpost.DrydockExtraCompanies.RemoveAll(c => c.Id == id);
         if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
         {
-            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown", ("company", id)), ent.Owner, args.Actor);
+            _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown"), ent.Owner, args.Actor);
             UpdateUi(ent.Owner, args.Actor);
             return;
         }

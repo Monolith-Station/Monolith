@@ -189,6 +189,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
         var budget = 0;
         var slot = -1;
+        var allowPurchases = false;
         var groups = loadout?.SelectedLoadouts.OrderBy(x => roleProto!.Groups.FindIndex(e => e == x.Key)).ToArray();
         // Note: since this is stored per character, we don't have a cached
         //       reference for randomly generated characters.
@@ -215,7 +216,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 roundStart.Equip = (canFinish, finish) => EquipPaidLoadoutAsync(session, prefs, profile, cost, canFinish,
                     paid =>
                     {
-                        FinishSpawn(mob, job, profile, station, session, prototype, loadout, groups, paid, slot);
+                        FinishSpawn(mob, job, profile, station, session, prototype, loadout, groups, paid, slot, paid > 0);
                         finish();
                     });
                 return mob;
@@ -223,16 +224,17 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
             if (cost > 0 && _bank.TryBankWithdraw(session, prefs, profile, cost, out _, true))
                 budget = cost;
+            allowPurchases = cost == 0 || budget == cost;
         }
 
-        FinishSpawn(entity, job, profile, station, session, prototype, loadout, groups, budget, slot);
+        FinishSpawn(entity, job, profile, station, session, prototype, loadout, groups, budget, slot, allowPurchases);
         return entity.Value;
     }
 
     // Mono
     private void FinishSpawn(EntityUid? entity, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile,
         EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
-        KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot)
+        KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases)
     {
         if (entity == null)
             return;
@@ -241,6 +243,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         {
             /// Frontier: overwriting EquipRoleLoadout
             //EquipRoleLoadout(entity.Value, loadout, roleProto!);
+            // Mono
+            var inventory = prototype is { SetPreference: true } && loadout.Role == LoadoutSystem.GetJobPrototype(prototype.ID) &&
+                            loadout.InventoryLayout.Count is > 0 and <= LoadoutInventory.MaxPlacements &&
+                            InventorySystem.TryGetSlots(entity.Value, out var slots)
+                ? new LoadoutInventory(_dependencyCollection, slots) : null;
+
             // Order loadout selections by the order they appear on the prototype.
             foreach (var group in groups)
             {
@@ -261,7 +269,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     if (loadoutProto.Price <= bankBalance)
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -296,7 +304,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                             continue;
                         }
 
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(fallback);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -316,7 +324,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             // and deduct loadout costs from a bank account if we have one.
             if (prototype?.StartingGear is not null)
             {
-                EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
+                if (inventory != null && _prototypeManager.TryIndex(prototype.StartingGear, out var jobGear)) // Mono
+                    inventory.AddGear(jobGear);
+                else
+                    EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
 
                 // Add support for IPC encryption keys from job starting gear headsets
                 if (HasComp<EncryptionKeyHolderComponent>(entity.Value) &&
@@ -327,6 +338,27 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             }
 
             EnsureComp<BankAccountComponent>(entity.Value);
+
+            if (inventory != null)
+            {
+                var currentPrefs = allowPurchases && session != null && slot >= 0 && loadout.InventoryLayout.Any(p => p.Purchased)
+                    ? _preferences.GetPreferencesOrNull(session.UserId) : null;
+                var charged = currentPrefs?.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile;
+                var offers = charged == null ? null
+                    : LoadoutShopPrototype.GetOffers(prototype!, loadout, charged, session, _dependencyCollection);
+                inventory.Arrange(loadout.InventoryLayout, offers);
+                var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
+                var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
+                var remaining = available;
+                var purchases = EquipInventory(entity.Value, inventory, available, ref remaining);
+                var extra = available - remaining;
+                // also spend long-term currency on this
+                if (extra > 0 && !_bank.TryBankWithdraw(session!, currentPrefs!, charged!, (int) extra, out _, true) && purchases != null)
+                {
+                    foreach (var purchase in purchases)
+                        Del(purchase);
+                }
+            }
             /// End Frontier: overwriting EquipRoleLoadout
         }
 

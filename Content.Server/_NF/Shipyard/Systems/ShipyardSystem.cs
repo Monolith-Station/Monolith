@@ -22,6 +22,7 @@ using Content.Shared._Mono.Shipyard;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Utility;
 using Content.Shared.Doors.Components;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._NF.Shipyard.Systems;
@@ -79,6 +80,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         SubscribeLocalEvent<ShipyardConsoleComponent, ComponentStartup>(OnShipyardStartup);
         SubscribeLocalEvent<ShipyardConsoleComponent, BoundUIOpenedEvent>(OnConsoleUIOpened);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleSellMessage>(OnSellMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardRepairMessage>(OnRepairMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsolePurchaseMessage>(OnPurchaseMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleUnassignDeedMessage>(OnUnassignDeedMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleRenameMessage>(OnRenameMessage);
@@ -455,7 +457,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <summary>
     /// Mono: Adds ShipAccessReaderComponent to all doors and lockers on a ship grid.
     /// </summary>
-    private void AddShipAccessToEntities(EntityUid gridUid)
+    private void AddShipAccessToEntities(EntityUid gridUid, EntityUid targetId)
     {
         // Get the grid bounds to find all entities on the grid
         if (!TryComp<MapGridComponent>(gridUid, out var grid))
@@ -465,8 +467,20 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         var gridEntities = new HashSet<EntityUid>();
         _lookup.GetLocalEntitiesIntersecting(gridUid, gridBounds, gridEntities);
 
+        var shuttleId = gridUid.ToString();
         foreach (var entity in gridEntities)
         {
+            // Lock all shuttle consoles on the ship to this deed
+            if (HasComp<ShuttleConsoleComponent>(entity))
+            {
+                // Add lock component and set the shuttle ID
+                var lockComp = EnsureComp<ShuttleConsoleLockComponent>(entity);
+                _shuttleConsoleLock.SetShuttleId(entity, shuttleId, lockComp);
+
+                // Log for debugging
+                Log.Debug("Locked shuttle console {0} to shuttle {1} for deed holder {2}", entity, gridUid, targetId);
+            }
+
             // Add ship access to doors
             if (EntityManager.HasComponent<DoorComponent>(entity))
             {
