@@ -51,7 +51,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: vent_off
@@ -109,7 +109,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: vent_passive
@@ -157,7 +157,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: scrub_off
@@ -209,10 +209,10 @@
         Quinary: GasOutletInjectorAlt4
     - type: Sprite
       drawdepth: FloorObjects
-      sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi # Mono
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi # Mono
       layers:
         - state: pipeUnaryConnectors
-          sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+          sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: injector
           map: [ "enum.SubfloorLayers.FirstLayer" ]
@@ -263,11 +263,11 @@
       spriteLayersRsiPaths:
         enum.PipeVisualLayers.Pipe:
           # Mono
-          Primary: _Mono/Structures/Piping/Atmospherics/thermomachine.rsi
-          Secondary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt1.rsi
-          Tertiary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt2.rsi
-          Quaternary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt3.rsi
-          Quinary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt4.rsi
+          Primary: _Carpmosia/Structures/Piping/Atmospherics/thermomachine.rsi
+          Secondary: _Carpmosia/Structures/Piping/Atmospherics/thermomachine_alt1.rsi
+          Tertiary: _Carpmosia/Structures/Piping/Atmospherics/thermomachine_alt2.rsi
+          Quaternary: _Carpmosia/Structures/Piping/Atmospherics/thermomachine_alt3.rsi
+          Quinary: _Carpmosia/Structures/Piping/Atmospherics/thermomachine_alt4.rsi
     - type: AtmosDevice
     - type: UserInterface
       interfaces:
@@ -465,11 +465,11 @@
     spriteLayersRsiPaths:
       enum.PipeVisualLayers.Pipe:
         # Mono
-        Primary: _Mono/Structures/Piping/Atmospherics/condenser.rsi
-        Secondary: _Mono/Structures/Piping/Atmospherics/condenser_alt1.rsi
-        Tertiary: _Mono/Structures/Piping/Atmospherics/condenser_alt2.rsi
-        Quaternary: _Mono/Structures/Piping/Atmospherics/condenser_alt3.rsi
-        Quinary: _Mono/Structures/Piping/Atmospherics/condenser_alt4.rsi
+        Primary: _Carpmosia/Structures/Piping/Atmospherics/condenser.rsi
+        Secondary: _Carpmosia/Structures/Piping/Atmospherics/condenser_alt1.rsi
+        Tertiary: _Carpmosia/Structures/Piping/Atmospherics/condenser_alt2.rsi
+        Quaternary: _Carpmosia/Structures/Piping/Atmospherics/condenser_alt3.rsi
+        Quinary: _Carpmosia/Structures/Piping/Atmospherics/condenser_alt4.rsi
   - type: AtmosDevice
   - type: PipeRestrictOverlap
   - type: ApcPowerReceiver

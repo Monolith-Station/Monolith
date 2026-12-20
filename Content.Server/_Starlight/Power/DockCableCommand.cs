@@ -1,10 +1,12 @@
+// Mono
 using Content.Server.Administration;
 using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Power.Nodes;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
-namespace Content.Server._Mono.Shuttles;
+namespace Content.Server.Power.Commands;
 
 [AdminCommand(AdminFlags.Debug)]
 public sealed partial class DockCableCommand : LocalizedCommands
@@ -39,7 +41,7 @@ public sealed partial class DockCableCommand : LocalizedCommands
                 return;
         }
 
-        var docks = _entities.System<DockNetworkSystem>();
+        var docks = _entities.System<DockCableSystem>();
         var groups = _entities.System<NodeGroupSystem>();
         var count = 0;
         foreach (var port in docks.Ports)

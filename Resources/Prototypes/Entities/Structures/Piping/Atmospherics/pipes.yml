@@ -51,7 +51,7 @@
       - !type:DoActsBehavior
         acts: ["Breakage"]
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
     drawdepth: ThinPipe
     visible: false
   - type: Appearance
@@ -99,11 +99,11 @@
     spriteLayersRsiPaths:
       enum.PipeVisualLayers.Pipe:
         # Mono
-        Primary: _Mono/Structures/Piping/Atmospherics/pipe.rsi
-        Secondary: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-        Tertiary: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-        Quaternary: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
-        Quinary: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+        Primary: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+        Secondary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+        Tertiary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
+        Quaternary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
+        Quinary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
 
 #Note: The PipeDirection of the PipeNode should be the south-facing version, because the entity starts at an angle of 0 (south)
 
@@ -340,7 +340,7 @@
   description: It used to hold gas.
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
     drawdepth: ThinPipe
     state: pipeBroken
     layers:
@@ -375,7 +375,7 @@
     mode: SnapgridCenter
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi
     layers:
     - state: pipeManifold
       map: [ "enum.PipeVisualLayers.Pipe" ]
@@ -383,11 +383,11 @@
     pipeLayersLocked: true
   - type: PipeAppearance
     sprite:
-    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector }
-    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt1 }
-    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt2 }
-    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt3 }
-    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt4 }
+    - { sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector }
+    - { sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt1 }
+    - { sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt2 }
+    - { sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt3 }
+    - { sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt4 }
   - type: Construction
     graph: GasPipe
     node: manifold
@@ -396,7 +396,7 @@
     shape:
     - 0,0,1,0
     storedSprite:
-      sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi
       state: storageManifold
   - type: NodeContainer
     nodes:

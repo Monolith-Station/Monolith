@@ -21,7 +21,7 @@
             - tag: Pipe
               name: pipe
               icon:
-                sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi
+                sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
                 state: pipeStraight
               doAfter: 2
             - tag: RemoteSignaller

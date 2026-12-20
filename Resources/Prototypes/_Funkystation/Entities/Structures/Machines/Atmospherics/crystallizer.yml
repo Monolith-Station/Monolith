@@ -12,7 +12,7 @@
     noRot: true
     offset: 0, 0.5
     layers:
-      - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+      - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
         state: pipeTJunction
         offset: 0, -0.5
         map: [ "enum.PipeVisualLayers.Pipe" ]

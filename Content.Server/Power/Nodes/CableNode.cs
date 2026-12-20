@@ -1,5 +1,5 @@
-using Content.Server._Mono.Shuttles; // Mono
 using Content.Server.NodeContainer.Nodes;
+using Content.Server.Power.EntitySystems; // Mono
 using Content.Shared.NodeContainer;
 using Robust.Shared.Map.Components;
 
@@ -22,7 +22,7 @@ namespace Content.Server.Power.Nodes
             var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Comp.Coordinates);
 
             // Mono
-            var docks = entMan.System<DockNetworkSystem>();
+            var docks = entMan.System<DockCableSystem>();
             if (docks.TryGetPort(gridEnt.Owner, gridIndex, out var port))
             {
                 foreach (var node in docks.GetConnections(port, this))

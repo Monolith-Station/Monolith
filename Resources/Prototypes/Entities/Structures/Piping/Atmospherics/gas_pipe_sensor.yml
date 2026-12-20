@@ -7,10 +7,10 @@
     mode: AlignAtmosPipeLayers
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
     drawdepth: BelowFloor
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
       map: [ "enum.PipeVisualLayers.Pipe" ]
       state: pipeStraight
     - map: ["base"]
@@ -20,11 +20,11 @@
       shader: unshaded
   - type: AtmosPipeLayers
     spriteRsiPaths:
-      Primary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
-      Secondary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt1.rsi
-      Tertiary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt2.rsi
-      Quaternary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
-      Quinary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
+      Primary: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
+      Secondary: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt1.rsi
+      Tertiary: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt2.rsi
+      Quaternary: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
+      Quinary: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
     alternativePrototypes:
       Primary: GasPipeSensor
       Secondary: GasPipeSensorAlt1

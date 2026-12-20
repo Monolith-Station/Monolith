@@ -1,3 +1,5 @@
+# Mono
+
 - type: construction
   id: GasPipeSensorAlt3
   hide: true
@@ -9,12 +11,12 @@
   objectType: Structure
   canRotate: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
     state: base
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
     state: base
   alternativePrototypes: [GasPipeSensor, GasPipeSensorAlt1, GasPipeSensorAlt2, GasPipeSensorAlt3, GasPipeSensorAlt4]
 
@@ -29,12 +31,12 @@
   objectType: Structure
   canRotate: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
     state: base
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
     state: base
   alternativePrototypes: [GasPipeSensor, GasPipeSensorAlt1, GasPipeSensorAlt2, GasPipeSensorAlt3, GasPipeSensorAlt4]
 
@@ -48,7 +50,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
   alternativePrototypes: [GasPipeHalf, GasPipeHalfAlt1, GasPipeHalfAlt2, GasPipeHalfAlt3, GasPipeHalfAlt4]
 
@@ -62,7 +64,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
   alternativePrototypes: [GasPipeHalf, GasPipeHalfAlt1, GasPipeHalfAlt2, GasPipeHalfAlt3, GasPipeHalfAlt4]
 
@@ -76,7 +78,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
   alternativePrototypes: [GasPipeStraight, GasPipeStraightAlt1, GasPipeStraightAlt2, GasPipeStraightAlt3, GasPipeStraightAlt4]
 
@@ -90,7 +92,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
   alternativePrototypes: [GasPipeStraight, GasPipeStraightAlt1, GasPipeStraightAlt2, GasPipeStraightAlt3, GasPipeStraightAlt4]
 
@@ -104,7 +106,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeBend
   alternativePrototypes: [GasPipeBend, GasPipeBendAlt1, GasPipeBendAlt2, GasPipeBendAlt3, GasPipeBendAlt4]
 
@@ -118,7 +120,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeBend
   alternativePrototypes: [GasPipeBend, GasPipeBendAlt1, GasPipeBendAlt2, GasPipeBendAlt3, GasPipeBendAlt4]
 
@@ -132,7 +134,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTJunction
   alternativePrototypes: [GasPipeTJunction, GasPipeTJunctionAlt1, GasPipeTJunctionAlt2, GasPipeTJunctionAlt3, GasPipeTJunctionAlt4]
 
@@ -146,7 +148,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTJunction
   alternativePrototypes: [GasPipeTJunction, GasPipeTJunctionAlt1, GasPipeTJunctionAlt2, GasPipeTJunctionAlt3, GasPipeTJunctionAlt4]
 
@@ -160,7 +162,7 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeFourway
   alternativePrototypes: [GasPipeFourway, GasPipeFourwayAlt1, GasPipeFourwayAlt2, GasPipeFourwayAlt3, GasPipeFourwayAlt4]
 
@@ -174,51 +176,9 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: true
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeFourway
   alternativePrototypes: [GasPipeFourway, GasPipeFourwayAlt1, GasPipeFourwayAlt2, GasPipeFourwayAlt3, GasPipeFourwayAlt4]
-
-- type: construction
-  id: GasVentPumpAlt1
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: ventpumpAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasVentPump, GasVentPumpAlt1, GasVentPumpAlt2, GasVentPumpAlt3, GasVentPumpAlt4]
-
-- type: construction
-  id: GasVentPumpAlt2
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: ventpumpAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasVentPump, GasVentPumpAlt1, GasVentPumpAlt2, GasVentPumpAlt3, GasVentPumpAlt4]
 
 - type: construction
   id: GasVentPumpAlt3
@@ -233,7 +193,7 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
@@ -254,55 +214,13 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVentPump, GasVentPumpAlt1, GasVentPumpAlt2, GasVentPumpAlt3, GasVentPumpAlt4]
-
-- type: construction
-  id: GasPassiveVentAlt1
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: passiveventAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_passive
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_passive
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasPassiveVent, GasPassiveVentAlt1, GasPassiveVentAlt2, GasPassiveVentAlt3, GasPassiveVentAlt4]
-
-- type: construction
-  id: GasPassiveVentAlt2
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: passiveventAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_passive
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_passive
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasPassiveVent, GasPassiveVentAlt1, GasPassiveVentAlt2, GasPassiveVentAlt3, GasPassiveVentAlt4]
 
 - type: construction
   id: GasPassiveVentAlt3
@@ -317,7 +235,7 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
@@ -338,55 +256,13 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPassiveVent, GasPassiveVentAlt1, GasPassiveVentAlt2, GasPassiveVentAlt3, GasPassiveVentAlt4]
-
-- type: construction
-  id: GasVentScrubberAlt1
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: ventscrubberAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
-    state: scrub_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
-    state: scrub_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasVentScrubber, GasVentScrubberAlt1, GasVentScrubberAlt2, GasVentScrubberAlt3, GasVentScrubberAlt4]
-
-- type: construction
-  id: GasVentScrubberAlt2
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: ventscrubberAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
-    state: scrub_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeHalf
-  - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
-    state: scrub_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasVentScrubber, GasVentScrubberAlt1, GasVentScrubberAlt2, GasVentScrubberAlt3, GasVentScrubberAlt4]
 
 - type: construction
   id: GasVentScrubberAlt3
@@ -401,7 +277,7 @@
     sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
@@ -422,55 +298,13 @@
     sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
   - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVentScrubber, GasVentScrubberAlt1, GasVentScrubberAlt2, GasVentScrubberAlt3, GasVentScrubberAlt4]
-
-- type: construction
-  id: GasOutletInjectorAlt1
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: outletinjectorAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
-    state: injector
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeHalf
-  - sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
-    state: injector
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasOutletInjector, GasOutletInjectorAlt1, GasOutletInjectorAlt2, GasOutletInjectorAlt3, GasOutletInjectorAlt4]
-
-- type: construction
-  id: GasOutletInjectorAlt2
-  hide: true
-  graph: GasUnary
-  startNode: start
-  targetNode: outletinjectorAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
-    state: injector
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeHalf
-  - sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
-    state: injector
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasOutletInjector, GasOutletInjectorAlt1, GasOutletInjectorAlt2, GasOutletInjectorAlt3, GasOutletInjectorAlt4]
 
 - type: construction
   id: GasOutletInjectorAlt3
@@ -482,12 +316,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
-  - sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   conditions:
   - !type:NoUnstackableInTile
@@ -503,12 +337,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
-  - sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   conditions:
   - !type:NoUnstackableInTile
@@ -524,12 +358,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPressure
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPressure
   conditions:
   - !type:NoUnstackableInTile
@@ -545,12 +379,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPressure
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPressure
   conditions:
   - !type:NoUnstackableInTile
@@ -566,12 +400,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpVolume
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpVolume
   conditions:
   - !type:NoUnstackableInTile
@@ -587,12 +421,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpVolume
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpVolume
   conditions:
   - !type:NoUnstackableInTile
@@ -608,12 +442,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPassiveGate
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPassiveGate
   conditions:
   - !type:NoUnstackableInTile
@@ -629,12 +463,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPassiveGate
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPassiveGate
   conditions:
   - !type:NoUnstackableInTile
@@ -650,12 +484,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPressureRegulator
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpPressureRegulator
   conditions:
   - !type:NoUnstackableInTile
@@ -671,12 +505,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPressureRegulator
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpPressureRegulator
   conditions:
   - !type:NoUnstackableInTile
@@ -692,12 +526,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpManualValve
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpManualValve
   conditions:
     - !type:NoUnstackableInTile
@@ -713,12 +547,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpManualValve
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpManualValve
   conditions:
     - !type:NoUnstackableInTile
@@ -734,12 +568,12 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpSignalValve
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
     state: pumpSignalValve
   conditions:
   - !type:NoUnstackableInTile
@@ -755,58 +589,16 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpSignalValve
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
-  - sprite: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
     state: pumpSignalValve
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [SignalControlledValve, SignalControlledValveAlt1, SignalControlledValveAlt2, SignalControlledValveAlt3, SignalControlledValveAlt4]
-
-- type: construction
-  id: GasPortAlt1
-  hide: true
-  graph: GasBinary
-  startNode: start
-  targetNode: portAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
-    state: gasCanisterPort
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeHalf
-  - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
-    state: gasCanisterPort
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
-
-- type: construction
-  id: GasPortAlt2
-  hide: true
-  graph: GasBinary
-  startNode: start
-  targetNode: portAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
-    state: gasCanisterPort
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeHalf
-  - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
-    state: gasCanisterPort
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
 
 - type: construction
   id: GasPortAlt3
@@ -821,7 +613,7 @@
     sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeHalf
   - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
@@ -842,55 +634,13 @@
     sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeHalf
   - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
-
-- type: construction
-  id: GasDualPortVentPumpAlt1
-  hide: true
-  graph: GasBinary
-  startNode: start
-  targetNode: dualportventpumpAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeStraight
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasDualPortVentPump, GasDualPortVentPumpAlt1, GasDualPortVentPumpAlt2, GasDualPortVentPumpAlt3, GasDualPortVentPumpAlt4]
-
-- type: construction
-  id: GasDualPortVentPumpAlt2
-  hide: true
-  graph: GasBinary
-  startNode: start
-  targetNode: dualportventpumpAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeStraight
-  - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
-    state: vent_off
-  conditions:
-  - !type:NoUnstackableInTile
-  alternativePrototypes: [GasDualPortVentPump, GasDualPortVentPumpAlt1, GasDualPortVentPumpAlt2, GasDualPortVentPumpAlt3, GasDualPortVentPumpAlt4]
 
 - type: construction
   id: GasDualPortVentPumpAlt3
@@ -905,7 +655,7 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeStraight
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
@@ -926,57 +676,13 @@
     sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeStraight
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasDualPortVentPump, GasDualPortVentPumpAlt1, GasDualPortVentPumpAlt2, GasDualPortVentPumpAlt3, GasDualPortVentPumpAlt4]
-
-- type: construction
-  id: GasFilterAlt1
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: filterAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilter
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilter
-  mirror: GasFilterFlippedAlt1
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasFilter, GasFilterAlt1, GasFilterAlt2, GasFilterAlt3, GasFilterAlt4]
-
-- type: construction
-  id: GasFilterAlt2
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: filterAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilter
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilter
-  mirror: GasFilterFlippedAlt2
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasFilter, GasFilterAlt1, GasFilterAlt2, GasFilterAlt3, GasFilterAlt4]
 
 - type: construction
   id: GasFilterAlt3
@@ -991,7 +697,7 @@
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilter
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilter
@@ -1013,7 +719,7 @@
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilter
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilter
@@ -1021,50 +727,6 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasFilter, GasFilterAlt1, GasFilterAlt2, GasFilterAlt3, GasFilterAlt4]
-
-- type: construction
-  id: GasFilterFlippedAlt1
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: filterflippedAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilterF
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilterF
-  mirror: GasFilterAlt1
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasFilterFlipped, GasFilterFlippedAlt1, GasFilterFlippedAlt2, GasFilterFlippedAlt3, GasFilterFlippedAlt4]
-
-- type: construction
-  id: GasFilterFlippedAlt2
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: filterflippedAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilterF
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
-    state: gasFilterF
-  mirror: GasFilterAlt2
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasFilterFlipped, GasFilterFlippedAlt1, GasFilterFlippedAlt2, GasFilterFlippedAlt3, GasFilterFlippedAlt4]
 
 - type: construction
   id: GasFilterFlippedAlt3
@@ -1079,7 +741,7 @@
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilterF
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilterF
@@ -1101,7 +763,7 @@
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilterF
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     state: gasFilterF
@@ -1109,50 +771,6 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasFilterFlipped, GasFilterFlippedAlt1, GasFilterFlippedAlt2, GasFilterFlippedAlt3, GasFilterFlippedAlt4]
-
-- type: construction
-  id: GasMixerAlt1
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: mixerAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixer
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixer
-  mirror: GasMixerFlippedAlt1
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasMixer, GasMixerAlt1, GasMixerAlt2, GasMixerAlt3, GasMixerAlt4]
-
-- type: construction
-  id: GasMixerAlt2
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: mixerAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixer
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixer
-  mirror: GasMixerFlippedAlt2
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasMixer, GasMixerAlt1, GasMixerAlt2, GasMixerAlt3, GasMixerAlt4]
 
 - type: construction
   id: GasMixerAlt3
@@ -1167,7 +785,7 @@
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixer
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixer
@@ -1189,7 +807,7 @@
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixer
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixer
@@ -1197,50 +815,6 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasMixer, GasMixerAlt1, GasMixerAlt2, GasMixerAlt3, GasMixerAlt4]
-
-- type: construction
-  id: GasMixerFlippedAlt1
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: mixerflippedAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixerF
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixerF
-  mirror: GasMixerAlt1
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasMixerFlipped, GasMixerFlippedAlt1, GasMixerFlippedAlt2, GasMixerFlippedAlt3, GasMixerFlippedAlt4]
-
-- type: construction
-  id: GasMixerFlippedAlt2
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: mixerflippedAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixerF
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
-    state: gasMixerF
-  mirror: GasMixerAlt2
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [GasMixerFlipped, GasMixerFlippedAlt1, GasMixerFlippedAlt2, GasMixerFlippedAlt3, GasMixerFlippedAlt4]
 
 - type: construction
   id: GasMixerFlippedAlt3
@@ -1255,7 +829,7 @@
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixerF
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixerF
@@ -1277,7 +851,7 @@
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixerF
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     state: gasMixerF
@@ -1285,48 +859,6 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasMixerFlipped, GasMixerFlippedAlt1, GasMixerFlippedAlt2, GasMixerFlippedAlt3, GasMixerFlippedAlt4]
-
-- type: construction
-  id: PressureControlledValveAlt1
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: pneumaticvalveAlt1
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
-    state: off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
-    state: off
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [PressureControlledValve, PressureControlledValveAlt1, PressureControlledValveAlt2, PressureControlledValveAlt3, PressureControlledValveAlt4]
-
-- type: construction
-  id: PressureControlledValveAlt2
-  hide: true
-  graph: GasTrinary
-  startNode: start
-  targetNode: pneumaticvalveAlt2
-  category: construction-category-utilities
-  placementMode: AlignAtmosPipeLayers
-  canBuildInImpassable: false
-  icon:
-    sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
-    state: off
-  layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-    state: pipeTrinaryConnectors
-  - sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
-    state: off
-  conditions:
-    - !type:NoUnstackableInTile
-  alternativePrototypes: [PressureControlledValve, PressureControlledValveAlt1, PressureControlledValveAlt2, PressureControlledValveAlt3, PressureControlledValveAlt4]
 
 - type: construction
   id: PressureControlledValveAlt3
@@ -1341,7 +873,7 @@
     sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
     state: off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
     state: off
@@ -1362,7 +894,7 @@
     sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
     state: off
   layers:
-  - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
     state: pipeTrinaryConnectors
   - sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
     state: off

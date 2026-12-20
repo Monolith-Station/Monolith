@@ -49,9 +49,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressure
@@ -65,9 +65,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressure
@@ -82,9 +82,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpVolume
@@ -96,9 +96,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpVolume

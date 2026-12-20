@@ -21,11 +21,11 @@
         pipeDirection: South
   - type: AtmosPipeLayers
     spriteRsiPaths:
-      Primary: _Mono/Structures/Piping/Atmospherics/pump.rsi
-      Secondary: _Mono/Structures/Piping/Atmospherics/pump_alt1.rsi
-      Tertiary: _Mono/Structures/Piping/Atmospherics/pump_alt2.rsi
-      Quaternary: _Mono/Structures/Piping/Atmospherics/pump_alt3.rsi
-      Quinary: _Mono/Structures/Piping/Atmospherics/pump_alt4.rsi
+      Primary: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi
+      Secondary: _Carpmosia/Structures/Piping/Atmospherics/pump_alt1.rsi
+      Tertiary: _Carpmosia/Structures/Piping/Atmospherics/pump_alt2.rsi
+      Quaternary: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
+      Quinary: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
 
 - type: entity
   parent: GasBinaryBase
@@ -49,9 +49,9 @@
     - enum.SubfloorLayers.FirstLayer
   - type: Sprite
     drawdepth: FloorObjects #imp
-    sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressure
@@ -117,9 +117,9 @@
       - enum.SubfloorLayers.FirstLayer
     - type: Sprite
       drawdepth: FloorObjects #imp
-      sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeStraight
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: pumpVolume
@@ -184,9 +184,9 @@
     visibleLayers:
     - enum.SubfloorLayers.FirstLayer
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressureRegulator
@@ -244,9 +244,9 @@
       visibleLayers:
       - enum.SubfloorLayers.FirstLayer
     - type: Sprite
-      sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeStraight
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: pumpPassiveGate
@@ -289,10 +289,10 @@
       visibleLayers:
       - enum.SubfloorLayers.FirstLayer
     - type: Sprite
-      sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
       drawdepth: FloorObjects #imp
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeStraight
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: pumpManualValve
@@ -354,9 +354,9 @@
     - enum.SubfloorLayers.FirstLayer
   - type: Sprite
     drawdepth: FloorObjects #imp
-    sprite: _Mono/Structures/Piping/Atmospherics/pump.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpSignalValve
@@ -432,7 +432,7 @@
       drawdepth: FloorObjects #imp
       sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: gasCanisterPort
@@ -478,7 +478,7 @@
       drawdepth: FloorObjects
       sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeBinaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: vent_off
@@ -546,7 +546,7 @@
   - type: Sprite
     sprite: Structures/Machines/gasrecycler.rsi
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeBinaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: running
@@ -556,11 +556,11 @@
     spriteLayersRsiPaths:
       enum.PipeVisualLayers.Pipe:
         # Mono
-        Primary: _Mono/Structures/Piping/Atmospherics/pipe.rsi
-        Secondary: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
-        Tertiary: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
-        Quaternary: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
-        Quinary: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
+        Primary: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+        Secondary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+        Tertiary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
+        Quaternary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
+        Quinary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -620,9 +620,9 @@
   - type: Transform
     noRot: false
   - type: Sprite
-    sprite: _Mono/Structures/Piping/Atmospherics/heatexchanger.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi # Mono
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: heStraight
@@ -668,7 +668,7 @@
       - enum.SubfloorLayers.FirstLayer
     - type: Sprite
       layers:
-      - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+      - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
         state: pipeBend
         map: [ "enum.PipeVisualLayers.Pipe" ]
       - state: heBend

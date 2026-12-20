@@ -43,7 +43,7 @@
       drawdepth: FloorObjects #imp
       sprite: Structures/Piping/Atmospherics/gasfilter.rsi
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeTrinaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: gasFilter
@@ -118,7 +118,7 @@
     drawdepth: FloorObjects #imp
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeTrinaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: gasFilterF
@@ -174,7 +174,7 @@
       drawdepth: FloorObjects #imp
       sprite: Structures/Piping/Atmospherics/gasmixer.rsi
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeTrinaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: gasMixer
@@ -231,7 +231,7 @@
     drawdepth: FloorObjects #imp
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
       state: pipeTrinaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: gasMixerF
@@ -305,7 +305,7 @@
       drawdepth: FloorObjects #imp
       sprite: Structures/Piping/Atmospherics/pneumaticvalve.rsi
       layers:
-        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
+        - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeTrinaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: off

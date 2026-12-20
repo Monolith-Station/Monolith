@@ -14,7 +14,7 @@ namespace Content.Server.Power.EntitySystems
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private NodeContainerSystem _nodeContainer = default!;
         [Dependency] private SharedMapSystem _map = default!;
-        [Dependency] private _Mono.Shuttles.DockNetworkSystem _docks = default!; // Mono
+        [Dependency] private DockCableSystem _docks = default!; // Mono
 
         public override void Initialize()
         {

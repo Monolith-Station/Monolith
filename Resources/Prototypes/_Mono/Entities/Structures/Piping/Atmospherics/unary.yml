@@ -6,7 +6,7 @@
   components:
   - type: Sprite
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
       state: pipeUnaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: scrub_off
@@ -21,43 +21,13 @@
   components:
   - type: Sprite
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
       state: pipeUnaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: scrub_off
       map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
   - type: Construction
     node: ventscrubberAlt2
-
-- type: entity
-  parent: [GasPipeLayerAlt3, GasVentScrubber]
-  id: GasVentScrubberAlt3
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
-      state: pipeUnaryConnectors
-      map: [ "enum.PipeVisualLayers.Pipe" ]
-    - state: scrub_off
-      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
-  - type: Construction
-    node: ventscrubberAlt3
-
-- type: entity
-  parent: [GasPipeLayerAlt4, GasVentScrubber]
-  id: GasVentScrubberAlt4
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
-      state: pipeUnaryConnectors
-      map: [ "enum.PipeVisualLayers.Pipe" ]
-    - state: scrub_off
-      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
-  - type: Construction
-    node: ventscrubberAlt4
 
 # Vent Pumps
 
@@ -68,7 +38,7 @@
   components:
   - type: Sprite
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
       state: pipeUnaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: vent_off
@@ -83,40 +53,10 @@
   components:
   - type: Sprite
     layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
       state: pipeUnaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: vent_off
       map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
   - type: Construction
     node: ventpumpAlt2
-
-- type: entity
-  parent: [GasPipeLayerAlt3, GasVentPump]
-  id: GasVentPumpAlt3
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
-      state: pipeUnaryConnectors
-      map: [ "enum.PipeVisualLayers.Pipe" ]
-    - state: vent_off
-      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
-  - type: Construction
-    node: ventpumpAlt3
-
-- type: entity
-  parent: [GasPipeLayerAlt4, GasVentPump]
-  id: GasVentPumpAlt4
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    layers:
-    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
-      state: pipeUnaryConnectors
-      map: [ "enum.PipeVisualLayers.Pipe" ]
-    - state: vent_off
-      map: [ "enabled", "enum.SubfloorLayers.FirstLayer" ]
-  - type: Construction
-    node: ventpumpAlt4
