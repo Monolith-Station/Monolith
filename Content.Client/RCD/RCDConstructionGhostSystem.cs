@@ -49,7 +49,9 @@ public sealed partial class RCDConstructionGhostSystem : EntitySystem
         }
 
         // Update the direction the RCD prototype based on the placer direction
-        if (_placementDirection != _placementManager.Direction)
+        // Mono
+        if (_placementDirection != _placementManager.Direction ||
+            heldEntity != placerEntity && rcd.ConstructionDirection != _placementManager.Direction)
         {
             _placementDirection = _placementManager.Direction;
             RaiseNetworkEvent(new RCDConstructionGhostRotationEvent(GetNetEntity(heldEntity.Value), _placementDirection));
