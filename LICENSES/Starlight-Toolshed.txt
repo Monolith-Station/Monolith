@@ -1,0 +1,65 @@
+Monolith Toolshed adaptations
+
+Source: Starlight, https://github.com/ss14Starlight/space-station-14
+Mo Toolshed and follow-ups by neomoth and Starlight contributors:
+#3186 44e7916a1df379f175115835e25d739729688eec
+#3572 95260747a4f4481428b14a667202fc5639892ee2
+#3567 c270db89728c93c5ea02987690eef38438151d35
+#3585 5afb5f06531, #3589 ded7cfbfb84, #3591 b01ebb7337d,
+#3592 52d19ee45a0, #3624 4611352ef69, #3648 41bcb20d863,
+#4111 1e49b72b883.
+
+Earlier command dependencies by neomoth: container:get from #2650
+(3314641709a) and job:set from #3155 (617b5ab18c8).
+
+The original #3186 includes work from the Starlight Fork License period
+(84205e38 through 01eff0f7). Its PR also names that license. Both upstream
+notices are retained here without assuming retroactive MIT relicensing.
+See upstream README.md, LICENSE-Starlight.TXT and LICENSE.TXT at #3572.
+
+Kill sign artwork in Resources/Textures/_Mono/Objects/Misc is separately
+licensed CC-BY-NC-SA-3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
+Source at 1e49b72b88315a6bc53a7dc6fc63791a759f72d7:
+Resources/Textures/Objects/Misc/killsign.rsi by moonheart08 and ScarKy0
+(#41845, 40ae49bb850), additional sign states only;
+Resources/Textures/_Starlight/Objects/Misc/killsign.rsi by neomoth
+(#3280, #3446, #4111). See each RSI's meta.json.
+
+Modified MIT License, henceforth referred to as the Starlight License
+
+Copyright (c) 2024 Starlight
+
+Permission is hereby granted, free of charge,
+to any person obtaining a copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+- The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+- Any use of the Software in accordance with the rights granted above must attribute the Starlight project as its source, hosted on the following GitHub repository: https://github.com/ss14Starlight/space-station-14
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+MIT License
+
+Copyright (c) 2017-2026 Space Wizards Federation
+Copyright (c) 2024-2026 Starlight
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
