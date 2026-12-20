@@ -128,33 +128,80 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <param name="stationUid">The ID of the station to dock the shuttle to</param>
     /// <param name="shuttlePath">The path to the shuttle file to load. Must be a grid file!</param>
     /// <param name="shuttleEntityUid">The EntityUid of the shuttle that was purchased</param>
-    public bool TryPurchaseShuttle(EntityUid stationUid, ResPath shuttlePath, [NotNullWhen(true)] out EntityUid? shuttleEntityUid)
+    public bool TryPurchaseShuttle(EntityUid stationUid, ResPath shuttlePath, [NotNullWhen(true)] out EntityUid? shuttleEntityUid,
+        Func<EntityUid, bool>? prepare = null)
     {
-        if (!TryComp<StationDataComponent>(stationUid, out var stationData)
-            || !TryAddShuttle(shuttlePath, out var shuttleGrid)
-            || !TryComp<ShuttleComponent>(shuttleGrid, out var shuttleComponent))
+        shuttleEntityUid = null;
+        using var pending = new PendingShuttle(this);
+        if (!TryPrepareShuttle(stationUid, shuttlePath, pending, prepare))
+            return false;
+
+        shuttleEntityUid = LaunchShuttle(stationUid, shuttlePath, pending);
+        return true;
+    }
+
+    private sealed class PendingShuttle(ShipyardSystem system) : IDisposable
+    {
+        public EntityUid? Grid;
+        public EntityUid Target;
+        public ShuttleComponent Shuttle = default!;
+
+        public void Dispose()
         {
-            shuttleEntityUid = null;
+            if (Grid is not { } grid)
+                return;
+
+            Grid = null;
+            system.QueueDel(grid);
+        }
+    }
+
+    private bool TryPrepareShuttle(EntityUid stationUid, ResPath shuttlePath, PendingShuttle pending,
+        Func<EntityUid, bool>? prepare)
+    {
+        if (!TryComp<StationDataComponent>(stationUid, out var stationData) || stationData.Grids.Count == 0 ||
+            !TryAddShuttle(shuttlePath, out var shuttleGrid))
+            return false;
+
+        pending.Grid = shuttleGrid;
+        if (!TryComp<ShuttleComponent>(shuttleGrid, out var shuttleComponent))
+            return false;
+
+        var targetGrid = _station.GetLargestGrid((stationUid, stationData));
+        if (!IsLaunchGrid(shuttleGrid.Value) || targetGrid is { } target && !IsLaunchGrid(target))
+        {
             return false;
         }
+
+        if (targetGrid == null //how are we even here with no station grid
+            || prepare != null && !prepare(shuttleGrid.Value))
+        {
+            return false;
+        }
+        pending.Shuttle = shuttleComponent;
+        pending.Target = targetGrid.Value;
+        return true;
+    }
+
+    private bool IsLaunchGrid(EntityUid grid)
+    {
+        return !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
+               TryComp(grid, out TransformComponent? xform) && xform.MapUid is { Valid: true };
+    }
+
+    private EntityUid LaunchShuttle(EntityUid stationUid, ResPath shuttlePath, PendingShuttle pending)
+    {
+        var shuttleGrid = pending.Grid;
+        DebugTools.AssertNotNull(shuttleGrid);
+        pending.Grid = null;
 
         var price = _pricing.AppraiseGrid(shuttleGrid.Value, null);
-        var targetGrid = _station.GetLargestGrid((stationUid, stationData));
-
-        if (targetGrid == null) //how are we even here with no station grid
-        {
-            QueueDel(shuttleGrid);
-            shuttleEntityUid = null;
-            return false;
-        }
-
         _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(stationUid)} for {price:f2}");
         var ev = new ShipBoughtEvent();
         RaiseLocalEvent(shuttleGrid.Value, ev);
         //can do TryFTLDock later instead if we need to keep the shipyard map paused
-        _shuttle.TryFTLDock(shuttleGrid.Value, shuttleComponent, targetGrid.Value);
-        shuttleEntityUid = shuttleGrid;
-        return true;
+        _shuttle.TryFTLDock(shuttleGrid.Value, pending.Shuttle, pending.Target);
+        return shuttleGrid.Value;
     }
 
     /// <summary>
@@ -181,16 +228,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return true;
     }
 
-    /// <summary>
-    /// Checks a shuttle to make sure that it is docked to the given station, and that there are no lifeforms aboard. Then it teleports tagged items on top of the console, appraises the grid, outputs to the server log, and deletes the grid
-    /// </summary>
-    /// <param name="stationUid">The ID of the station that the shuttle is docked to</param>
-    /// <param name="shuttleUid">The grid ID of the shuttle to be appraised and sold</param>
-    /// <param name="consoleUid">The ID of the console being used to sell the ship</param>
-    public ShipyardSaleResult TrySellShuttle(EntityUid stationUid, EntityUid shuttleUid, EntityUid consoleUid, out int bill)
+    private ShipyardSaleResult CheckShuttleSale(EntityUid stationUid, EntityUid shuttleUid)
     {
         ShipyardSaleResult result = new ShipyardSaleResult();
-        bill = 0;
 
         if (!TryComp<StationDataComponent>(stationUid, out var stationGrid)
             || !HasComp<ShuttleComponent>(shuttleUid)
@@ -246,6 +286,12 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return result;
         }
 
+        result.Error = ShipyardSaleError.Success;
+        return result;
+    }
+
+    private void CompleteShuttleSale(EntityUid shuttleUid, EntityUid consoleUid, int bill)
+    {
         //just yeet and delete for now. Might want to split it into another function later to send back to the shipyard map first to pause for something
         //also superman 3 moment
         if (_station.GetOwningStation(shuttleUid) is { Valid: true } shuttleStationUid)
@@ -258,16 +304,11 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             CleanGrid(shuttleUid, consoleUid);
         }
 
-        bill = (int)_pricing.AppraiseGrid(shuttleUid, LacksPreserveOnSaleComp);
-
         QueueDel(shuttleUid);
         _sawmill.Info($"Sold shuttle {shuttleUid} for {bill}");
 
         // Update all record UI (skip records, no new records)
         _shuttleRecordsSystem.RefreshStateForAll(true);
-
-        result.Error = ShipyardSaleError.Success;
-        return result;
     }
 
     private void CleanGrid(EntityUid grid, EntityUid destination)

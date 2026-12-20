@@ -75,7 +75,7 @@ namespace Content.Server.Preferences.Managers
 
             if (ShouldStorePrefs(message.MsgChannel.AuthType))
             {
-                await _db.SaveSelectedCharacterIndexAsync(message.MsgChannel.UserId, message.SelectedCharacterIndex);
+                await SaveInOrder(userId, prefsData, () => _db.SaveSelectedCharacterIndexAsync(userId, index)); // Mono
             }
         }
 
@@ -119,16 +119,21 @@ namespace Content.Server.Preferences.Managers
                         .WithPersistentData([], [], []); // Mono
             }
 
-            var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
+            // Mono
+            if (authoritative && profile is HumanoidCharacterProfile next &&
+                curPrefs.Characters.GetValueOrDefault(slot) is HumanoidCharacterProfile current &&
+                current.BankBalance != next.BankBalance)
+                profile = next.WithBankBalance(current.BankBalance);
 
+            var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
             {
                 [slot] = profile
             };
 
-            prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor);
+            prefsData.Prefs = new PlayerPreferences(profiles, curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor); // Mono
 
             if (ShouldStorePrefs(session.Channel.AuthType))
-                await _db.SaveCharacterSlotAsync(userId, profile, slot);
+                await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, profile, slot)); // Mono
         }
 
         private async void HandleDeleteCharacterMessage(MsgDeleteCharacter message)
@@ -166,19 +171,26 @@ namespace Content.Server.Preferences.Managers
             }
 
             var arr = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
-            arr.Remove(slot);
+            // Mono Start
+            if (!arr.Remove(slot))
+                return;
+
+            if (_bankAdjustments.TryGetValue(userId, out var adjustment) && adjustment.Slot == slot)
+                adjustment.Slot = null;
+            // Mono End
 
             prefsData.Prefs = new PlayerPreferences(arr, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor);
 
             if (ShouldStorePrefs(message.MsgChannel.AuthType))
             {
+                // Mono
                 if (nextSlot != null)
                 {
-                    await _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value);
+                    await SaveInOrder(userId, prefsData, () => _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value));
                 }
                 else
                 {
-                    await _db.SaveCharacterSlotAsync(userId, null, slot);
+                    await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, null, slot));
                 }
             }
         }
@@ -209,6 +221,7 @@ namespace Content.Server.Preferences.Managers
 
                 async Task LoadPrefs()
                 {
+                    await WaitForProfileWrites(session.UserId, cancel); // Mono
                     var prefs = await GetOrCreatePreferencesAsync(session.UserId, cancel);
                     prefsData.Prefs = prefs;
                 }
@@ -226,17 +239,24 @@ namespace Content.Server.Preferences.Managers
 
             prefsData.PrefsLoaded = true;
 
-            var msg = new MsgPreferencesAndSettings();
-            msg.Preferences = prefsData.Prefs;
-            msg.Settings = new GameSettings
-            {
-                MaxCharacterSlots = MaxCharacterSlots
-            };
-            _netManager.ServerSendMessage(msg, session.Channel);
+            SendPreferences(session); // Mono
 
             // Frontier: notify other entities that your player data is loaded.
             if (session.AttachedEntity != null)
                 _entityManager.EventBus.RaiseLocalEvent(session.AttachedEntity.Value, new PreferencesLoadedEvent(session, prefsData.Prefs));
+        }
+
+        // Mono
+        public void SendPreferences(ICommonSession session)
+        {
+            if (!_cachedPlayerPrefs.TryGetValue(session.UserId, out var data) || !data.PrefsLoaded || data.Prefs == null)
+                return;
+
+            _netManager.ServerSendMessage(new MsgPreferencesAndSettings
+            {
+                Preferences = data.Prefs,
+                Settings = new GameSettings { MaxCharacterSlots = MaxCharacterSlots },
+            }, session.Channel);
         }
 
         public void OnClientDisconnected(ICommonSession session)
@@ -246,12 +266,12 @@ namespace Content.Server.Preferences.Managers
 
         public bool HavePreferencesLoaded(ICommonSession session)
         {
-            return _cachedPlayerPrefs.ContainsKey(session.UserId);
+            return _cachedPlayerPrefs.TryGetValue(session.UserId, out var data) && data.PrefsLoaded; // Mono
         }
 
 
         /// <summary>
-        /// Tries to get the preferences from the cache
+        /// Mono - Tries to get the preferences from the cache
         /// </summary>
         /// <param name="userId">User Id to get preferences for</param>
         /// <param name="playerPreferences">The user preferences if true, otherwise null</param>
@@ -259,14 +279,8 @@ namespace Content.Server.Preferences.Managers
         public bool TryGetCachedPreferences(NetUserId userId,
             [NotNullWhen(true)] out PlayerPreferences? playerPreferences)
         {
-            if (_cachedPlayerPrefs.TryGetValue(userId, out var prefs))
-            {
-                playerPreferences = prefs.Prefs;
-                return prefs.Prefs != null;
-            }
-
-            playerPreferences = null;
-            return false;
+            playerPreferences = GetPreferencesOrNull(userId);
+            return playerPreferences != null;
         }
 
         /// <summary>
@@ -291,7 +305,8 @@ namespace Content.Server.Preferences.Managers
             if (userId == null)
                 return null;
 
-            if (_cachedPlayerPrefs.TryGetValue(userId.Value, out var pref))
+            // Mono
+            if (_cachedPlayerPrefs.TryGetValue(userId.Value, out var pref) && pref.PrefsLoaded)
                 return pref.Prefs;
             return null;
         }
@@ -320,23 +335,21 @@ namespace Content.Server.Preferences.Managers
 
             async Task LoadPrefs()
             {
+                // Mono Start
+                await WaitForProfileWrites(session.UserId, cancel);
+                var previous = prefsData.Prefs;
+                // Mono End
                 var prefs = await _db.GetPlayerPreferencesAsync(session.UserId, cancel);
 
-                if (prefs != null)
+                // Mono
+                if (prefs != null && ReferenceEquals(previous, prefsData.Prefs) &&
+                    _cachedPlayerPrefs.GetValueOrDefault(session.UserId) == prefsData &&
+                    !IsBankAdjustmentPending(session.UserId))
                 {
                     prefsData.Prefs = prefs;
                     prefsData.PrefsLoaded = true;
 
-                    var msg = new MsgPreferencesAndSettings
-                    {
-                        Preferences = prefs,
-                        Settings = new GameSettings
-                        {
-                            MaxCharacterSlots = MaxCharacterSlots
-                        }
-                    };
-
-                    _netManager.ServerSendMessage(msg, session.Channel);
+                    SendPreferences(session);
                 }
             }
         }
@@ -356,8 +369,9 @@ namespace Content.Server.Preferences.Managers
         public IEnumerable<KeyValuePair<NetUserId, ICharacterProfile>> GetSelectedProfilesForPlayers(
             List<NetUserId> usernames)
         {
+            // Mono
             return usernames
-                .Select(p => (_cachedPlayerPrefs[p].Prefs, p))
+                .Select(p => (Prefs: GetPreferencesOrNull(p), p))
                 .Where(p => p.Prefs != null)
                 .Select(p => new KeyValuePair<NetUserId, ICharacterProfile>(p.p, p.Prefs!.SelectedCharacter));
         }
