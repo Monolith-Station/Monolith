@@ -339,9 +339,9 @@
     - type: RevolverAmmoProvider
       whitelist:
         tags:
-        - CartridgeMagnum
-        - SpeedLoaderMagnum
-      proto: CartridgeMagnum
+        - Cartridge357_magnumFMJ
+        - SpeedLoader357_magnumFMJ
+      proto: Cartridge357_magnumFMJ
       capacity: 7
       chambers: [ True, True, True, True, True, True, True ]
       ammoSlots: [ null, null, null, null, null, null, null ]
