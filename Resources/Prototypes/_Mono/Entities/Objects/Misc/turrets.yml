@@ -21,10 +21,6 @@
   - type: NpcFactionMember
     factions:
     - TSFMCTurret
-  - type: Construction
-    deconstructionTarget: null
-    graph: WeaponTurretLaserTSFMCPackedGraph
-    node: WeaponTurretLaserTSFMCPacked
 
 - type: entity
   id: WeaponTurretLaserSilicon
@@ -245,19 +241,33 @@
   suffix: TSFMC, Packed
   components:
   - type: SpawnAfterInteract
-    prototype: WeaponTurretLaserTSFMC
+    prototype: WeaponTurretLaserTSFMCDeployable
   - type: Sprite
     sprite: _NF/Objects/Weapons/Guns/Turrets/laser.rsi
     state: packed
   - type: Item
     sprite: _NF/Objects/Weapons/Guns/Turrets/laser.rsi
 
+- type: entity
+  parent: WeaponTurretLaserTSFMC
+  id: WeaponTurretLaserTSFMCDeployable
+  name: deployable laser turret
+  suffix: TSFMC
+  components:
+  - type: NpcFactionMember
+    factions:
+    - TSFMCTurret
+  - type: Construction
+    deconstructionTarget: null
+    graph: WeaponTurretLaserTSFMCPackedGraph
+    node: WeaponTurretLaserTSFMCPacked
+
 - type: constructionGraph # deconstruction graph
   id: WeaponTurretLaserTSFMCPackedGraph
   start: WeaponTurretLaserTSFMCPacked
   graph:
   - node: WeaponTurretLaserTSFMCPacked
-    entity: WeaponTurretLaserTSFMC
+    entity: WeaponTurretLaserTSFMCDeployable
     edges:
     - to: WeaponTurretLaserTSFMCPacked
       completed:
