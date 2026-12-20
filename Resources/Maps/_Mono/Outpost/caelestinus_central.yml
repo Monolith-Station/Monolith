@@ -4,7 +4,7 @@ meta:
   engineVersion: 298.0.2
   forkId: ""
   forkVersion: ""
-  time: 12/20/2026 13:04:26
+  time: 12/20/2026 13:34:22
   entityCount: 10739
 maps:
 - 1
@@ -138,8 +138,6 @@ entities:
       fixedRotation: False
       bodyType: Dynamic
       bodyStatus: InAir
-    - type: GridRaider
-      protectedEntities: []
     - type: StationTransit
     - type: ShipGridLock
       locked: False
@@ -7074,11 +7072,11 @@ entities:
         path: /Audio/Effects/alert.ogg
     - type: SpreaderGrid
       spreadQueues:
-        Smoke: []
-        Puddle: []
         Kudzu: []
+        Puddle: []
         MetalFoam: []
         ESTileFire: []
+        Smoke: []
     - type: ImplicitRoof
     - type: Broadphase
     - type: GridSensors
