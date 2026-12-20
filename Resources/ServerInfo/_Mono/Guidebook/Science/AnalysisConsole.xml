@@ -1,0 +1,14 @@
+<Document>
+  # Analysis Console
+  <Box>
+    <GuideEntityEmbed Entity="MachineArtifactAnalyzer" Caption="Analyzer"/>
+    <GuideEntityEmbed Entity="ComputerAnalysisConsole" Caption="Analysis console"/>
+  </Box>
+  Link the console to one analyzer with a network configurator. Place an artifact on the pad to see its graph immediately. Select a node to check its ID, class, durability, triggers and effect.
+
+  Lines lead from prerequisites below to dependent nodes above. Gray nodes are locked. Purple nodes are active. Green nodes have been unlocked but are no longer active.
+
+  Each full tier above basic manipulators lets the console preview triggers with one more locked prerequisite. This does not bypass the prerequisites. Each capacitor tier above basic cuts the occupied analyzer's power draw by 25% from the previous tier.
+
+  Choose a research server with [bold]Server[/bold], then use [bold]Extract points[/bold]. Each distinct prerequisite increases the node's value by 80%, up to four prerequisites. Completing the graph grants a 25% bonus, including on earlier extractions. Extracting points does not reduce sale value.
+</Document>

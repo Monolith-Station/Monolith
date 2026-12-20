@@ -1,28 +1,48 @@
-- type: artifactEffect
+- type: entity
   id: EffectT4PartsSpawn
-  targetDepth: 3
-  effectHint: artifact-effect-hint-creation
+  parent: BaseXenoArtifactSpawnEffect
+  description: Creates advanced machine parts
   components:
-  - type: SpawnArtifact
-    maxSpawns: 10
-    spawns:
-    - id: QuadraticCapacitorStockPart
-      prob: 0.5
-      maxAmount: 3
-    - id: FemtoManipulatorStockPart
-      prob: 0.5
-      maxAmount: 3
-    - id: BluespaceMatterBinStockPart
-      prob: 0.5
-      maxAmount: 3
+  - type: XenoArtifactNode
+    maxDurability: 10
+    maxDurabilityCanDecreaseBy: { min: 0, max: 0 }
+  - type: XAEApplyComponents
+    applyIfAlreadyHave: true
+    refreshOnReactivate: true
+    components:
+    - type: EntityTableSpawner
+      deleteSpawnerAfterSpawn: false
+      table: !type:AllSelector
+        children:
+        - id: QuadraticCapacitorStockPart
+          prob: 0.5
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: FemtoManipulatorStockPart
+          prob: 0.5
+          amount: !type:RangeNumberSelector
+            range: 1, 3
+        - id: BluespaceMatterBinStockPart
+          prob: 0.5
+          amount: !type:RangeNumberSelector
+            range: 1, 3
 
-- type: artifactEffect
+- type: entity
   id: EffectBluespaceCrystalSpawn
-  targetDepth: 3
-  effectHint: artifact-effect-hint-creation
+  parent: BaseXenoArtifactSpawnEffect
+  description: Creates bluespace crystals
   components:
-  - type: SpawnArtifact
-    maxSpawns: 5
-    spawns:
-    - id: MaterialBluespace1
-      maxAmount: 3
+  - type: XenoArtifactNode
+    maxDurability: 5
+    maxDurabilityCanDecreaseBy: { min: 0, max: 0 }
+  - type: XAEApplyComponents
+    applyIfAlreadyHave: true
+    refreshOnReactivate: true
+    components:
+    - type: EntityTableSpawner
+      deleteSpawnerAfterSpawn: false
+      table: !type:AllSelector
+        children:
+        - id: MaterialBluespace1
+          amount: !type:RangeNumberSelector
+            range: 1, 3
