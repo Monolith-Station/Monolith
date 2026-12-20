@@ -351,7 +351,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
             chunk = new AtmosPipeChunk(chunkOrigin);
 
         // Remove all stale values for the tile
-        // Mono
+        // Mono Start
         var mask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
         foreach (var (index, atmosPipeData) in chunk.AtmosPipeData)
         {
@@ -361,6 +361,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
             else if (remaining != atmosPipeData)
                 chunk.AtmosPipeData[index] = remaining;
         }
+        // Mono End
 
         // Rebuild the tile's pipe data
         foreach (var ent in _sharedMapSystem.GetAnchoredEntities(gridUid, grid, coords))

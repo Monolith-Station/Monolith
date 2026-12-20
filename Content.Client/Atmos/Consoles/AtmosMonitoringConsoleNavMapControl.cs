@@ -18,7 +18,7 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
     public int? FocusNetId = null;
 
     private const int ChunkSize = 4;
-    private const float ScaleModifier = 1 / PipeLayerPlacement.Spacing; // Mono
+    private const float ScaleModifier = PipeLayerPlacement.PixelsPerTile; // Mono
     private const float LineThickness = 0.05f;
 
     private readonly Color _basePipeNetColor = Color.LightGray;

@@ -923,7 +923,8 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
         foreach (var ent in nodeList)
         {
             var xform = Transform(ent);
-            if (xform.GridUid != gridUid) // Mono
+            // Mono
+            if (xform.GridUid != gridUid)
                 continue;
 
             var tile = _sharedMapSystem.GetTileRef(gridUid, grid, xform.Coordinates);

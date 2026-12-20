@@ -5,7 +5,8 @@ namespace Content.Shared._Mono.Atmos;
 
 public static class PipeLayerPlacement
 {
-    public const float Spacing = 1f / 8;
+    public const int PixelsPerTile = 32;
+    public const float Spacing = 5f / PixelsPerTile;
 
     public static float Offset(AtmosPipeLayer layer) => layer switch
     {

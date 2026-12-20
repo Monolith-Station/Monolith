@@ -14,9 +14,10 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
-    // Mono
+    // Mono Start
     private PipeConnectionLayer[] _directions = Enum.GetValues<PipeConnectionLayer>();
     private string[,] _keys = new string[PipeDirectionHelpers.PipeDirections, (int)AtmosPipeLayer.Quinary + 1];
+    // Mono End
 
     public override void Initialize()
     {
@@ -79,7 +80,8 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
         if (!_appearance.TryGetData<Color>(uid, PipeColorVisuals.Color, out var color, args.Component))
             color = Color.White;
 
-        for (var slot = 0; slot < count; slot++) // Mono
+        // Mono
+        for (var slot = 0; slot < count; slot++)
         {
             var i = first + slot;
             // Extract the cardinal pipe orientations for the current pipe layer

@@ -11,9 +11,10 @@
   parent: [AirSensorFreezerBase, AirSensor]
   id: AirSensorFreezer
 
+# Mono Start
 - type: entity
   parent: [AirSensorFreezerBase, GasVentPump]
-  id: GasVentPumpFreezer # Mono
+  id: GasVentPumpFreezer
   placement:
     mode: AlignAtmosPipeLayers
   components:
@@ -27,7 +28,7 @@
 
 - type: entity
   parent: [AirSensorFreezerBase, GasVentScrubber]
-  id: GasVentScrubberFreezer # Mono
+  id: GasVentScrubberFreezer
   placement:
     mode: AlignAtmosPipeLayers
   components:
@@ -38,6 +39,7 @@
       Tertiary: GasVentScrubberFreezerAlt2
       Quaternary: GasVentScrubberFreezerAlt3
       Quinary: GasVentScrubberFreezerAlt4
+# Mono End
 
 # air alarm proto with auto: false to prevent the automatic switching of modes overriding the default values
 - type: entity

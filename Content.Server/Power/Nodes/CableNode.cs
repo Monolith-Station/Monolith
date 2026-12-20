@@ -21,13 +21,14 @@ namespace Content.Server.Power.Nodes
             var mapSystem = entMan.System<SharedMapSystem>();
             var gridIndex = mapSystem.TileIndicesFor(gridEnt, xform.Comp.Coordinates);
 
-            // Mono
+            // Mono Start
             var docks = entMan.System<DockCableSystem>();
             if (docks.TryGetPort(gridEnt.Owner, gridIndex, out var port))
             {
                 foreach (var node in docks.GetConnections(port, this))
                     yield return node;
             }
+            // Mono End
 
             // While we go over adjacent nodes, we build a list of blocked directions due to
             // incoming or outgoing wire terminals.

@@ -203,8 +203,9 @@
           offset: -1, -2
 
 # Pipes the turbine uses to connect to the pipe network
+# Mono
 - type: entity
-  id: TurbineGasPipe # Mono
+  id: TurbineGasPipe
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform

@@ -22,17 +22,19 @@
         amount: 2
         doAfter: 1
 
-    - to: pressurepumpAlt3 # Mono
+    # Mono Start
+    - to: pressurepumpAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: pressurepumpAlt4 # Mono
+    - to: pressurepumpAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: volumepump
       steps:
@@ -52,17 +54,19 @@
         amount: 2
         doAfter: 1
 
-    - to: volumepumpAlt3 # Mono
+    # Mono Start
+    - to: volumepumpAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: volumepumpAlt4 # Mono
+    - to: volumepumpAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: passivegate
       steps:
@@ -82,17 +86,19 @@
         amount: 2
         doAfter: 1
 
-    - to: passivegateAlt3 # Mono
+    # Mono Start
+    - to: passivegateAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: passivegateAlt4 # Mono
+    - to: passivegateAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: valve
       steps:
@@ -112,17 +118,19 @@
         amount: 2
         doAfter: 1
 
-    - to: valveAlt3 # Mono
+    # Mono Start
+    - to: valveAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: valveAlt4 # Mono
+    - to: valveAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: signalvalve
       steps:
@@ -142,17 +150,19 @@
         amount: 2
         doAfter: 1
 
-    - to: signalvalveAlt3 # Mono
+    # Mono Start
+    - to: signalvalveAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: signalvalveAlt4 # Mono
+    - to: signalvalveAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: pressureregulator
       steps:
@@ -172,17 +182,19 @@
         amount: 2
         doAfter: 1
 
-    - to: pressureregulatorAlt3 # Mono
+    # Mono Start
+    - to: pressureregulatorAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: pressureregulatorAlt4 # Mono
+    - to: pressureregulatorAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: port
       steps:
@@ -190,29 +202,31 @@
         amount: 2
         doAfter: 1
 
-    - to: portAlt1 # Mono
+    # Mono Start
+    - to: portAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: portAlt2 # Mono
+    - to: portAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: portAlt3 # Mono
+    - to: portAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: portAlt4 # Mono
+    - to: portAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: dualportventpump
       steps:
@@ -220,29 +234,31 @@
         amount: 2
         doAfter: 1
 
-    - to: dualportventpumpAlt1 # Mono
+    # Mono Start
+    - to: dualportventpumpAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: dualportventpumpAlt2 # Mono
+    - to: dualportventpumpAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: dualportventpumpAlt3 # Mono
+    - to: dualportventpumpAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: dualportventpumpAlt4 # Mono
+    - to: dualportventpumpAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: radiator
       steps:
@@ -318,7 +334,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: pressurepumpAlt3 # Mono
+  # Mono Start
+  - node: pressurepumpAlt3
     entity: GasPressurePumpAlt3
     edges:
     - to: start
@@ -334,7 +351,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: pressurepumpAlt4 # Mono
+  - node: pressurepumpAlt4
     entity: GasPressurePumpAlt4
     edges:
     - to: start
@@ -349,6 +366,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: volumepump
     entity: GasVolumePump
@@ -398,7 +416,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: volumepumpAlt3 # Mono
+  # Mono Start
+  - node: volumepumpAlt3
     entity: GasVolumePumpAlt3
     edges:
     - to: start
@@ -414,7 +433,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: volumepumpAlt4 # Mono
+  - node: volumepumpAlt4
     entity: GasVolumePumpAlt4
     edges:
     - to: start
@@ -429,6 +448,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: passivegate
     entity: GasPassiveGate
@@ -478,7 +498,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passivegateAlt3 # Mono
+  # Mono Start
+  - node: passivegateAlt3
     entity: GasPassiveGateAlt3
     edges:
     - to: start
@@ -494,7 +515,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passivegateAlt4 # Mono
+  - node: passivegateAlt4
     entity: GasPassiveGateAlt4
     edges:
     - to: start
@@ -509,6 +530,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: valve
     entity: GasValve
@@ -558,7 +580,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: valveAlt3 # Mono
+  # Mono Start
+  - node: valveAlt3
     entity: GasValveAlt3
     edges:
     - to: start
@@ -574,7 +597,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: valveAlt4 # Mono
+  - node: valveAlt4
     entity: GasValveAlt4
     edges:
     - to: start
@@ -589,6 +612,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: signalvalve
     entity: SignalControlledValve
@@ -638,7 +662,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: signalvalveAlt3 # Mono
+  # Mono Start
+  - node: signalvalveAlt3
     entity: SignalControlledValveAlt3
     edges:
     - to: start
@@ -654,7 +679,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: signalvalveAlt4 # Mono
+  - node: signalvalveAlt4
     entity: SignalControlledValveAlt4
     edges:
     - to: start
@@ -669,6 +694,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: pressureregulator
     entity: GasPressureRegulator
@@ -718,7 +744,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: pressureregulatorAlt3 # Mono
+  # Mono Start
+  - node: pressureregulatorAlt3
     entity: GasPressureRegulatorAlt3
     edges:
     - to: start
@@ -734,7 +761,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: pressureregulatorAlt4 # Mono
+  - node: pressureregulatorAlt4
     entity: GasPressureRegulatorAlt4
     edges:
     - to: start
@@ -749,6 +776,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: port
     entity: GasPort
@@ -766,7 +794,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: portAlt1 # Mono
+  # Mono Start
+  - node: portAlt1
     entity: GasPortAlt1
     edges:
     - to: start
@@ -782,7 +811,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: portAlt2 # Mono
+  - node: portAlt2
     entity: GasPortAlt2
     edges:
     - to: start
@@ -798,7 +827,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: portAlt3 # Mono
+  - node: portAlt3
     entity: GasPortAlt3
     edges:
     - to: start
@@ -814,7 +843,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: portAlt4 # Mono
+  - node: portAlt4
     entity: GasPortAlt4
     edges:
     - to: start
@@ -829,6 +858,7 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: dualportventpump
     entity: GasDualPortVentPump
@@ -848,7 +878,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: dualportventpumpAlt1 # Mono
+  # Mono Start
+  - node: dualportventpumpAlt1
     entity: GasDualPortVentPumpAlt1
     edges:
     - to: start
@@ -866,7 +897,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: dualportventpumpAlt2 # Mono
+  - node: dualportventpumpAlt2
     entity: GasDualPortVentPumpAlt2
     edges:
     - to: start
@@ -884,7 +915,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: dualportventpumpAlt3 # Mono
+  - node: dualportventpumpAlt3
     entity: GasDualPortVentPumpAlt3
     edges:
     - to: start
@@ -902,7 +933,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: dualportventpumpAlt4 # Mono
+  - node: dualportventpumpAlt4
     entity: GasDualPortVentPumpAlt4
     edges:
     - to: start
@@ -919,6 +950,7 @@
         doAfter: 1
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: radiator
     entity: HeatExchanger

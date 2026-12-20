@@ -368,7 +368,8 @@
   objectType: Structure
   canRotate: true
 
-- type: construction # Mono
+# Mono Start
+- type: construction
   name: gas pipe sensor
   id: GasPipeSensor
   graph: GasPipeSensor
@@ -389,7 +390,7 @@
     state: base
   alternativePrototypes: [GasPipeSensor, GasPipeSensorAlt1, GasPipeSensorAlt2, GasPipeSensorAlt3, GasPipeSensorAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeSensorAlt1
   hide: true
   graph: GasPipeSensor
@@ -409,7 +410,7 @@
     state: base
   alternativePrototypes: [GasPipeSensor, GasPipeSensorAlt1, GasPipeSensorAlt2, GasPipeSensorAlt3, GasPipeSensorAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeSensorAlt2
   hide: true
   graph: GasPipeSensor
@@ -428,9 +429,11 @@
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor_alt2.rsi
     state: base
   alternativePrototypes: [GasPipeSensor, GasPipeSensorAlt1, GasPipeSensorAlt2, GasPipeSensorAlt3, GasPipeSensorAlt4]
+# Mono End
 
 # ATMOS PIPES
-- type: construction # Mono
+# Mono Start
+- type: construction
   name: gas pipe half
   id: GasPipeHalf
   description: Half of a gas pipe. No skateboards.
@@ -445,7 +448,7 @@
     state: pipeHalf
   alternativePrototypes: [GasPipeHalf, GasPipeHalfAlt1, GasPipeHalfAlt2, GasPipeHalfAlt3, GasPipeHalfAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeHalfAlt1
   hide: true
   graph: GasPipe
@@ -459,7 +462,7 @@
     state: pipeHalf
   alternativePrototypes: [GasPipeHalf, GasPipeHalfAlt1, GasPipeHalfAlt2, GasPipeHalfAlt3, GasPipeHalfAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeHalfAlt2
   hide: true
   graph: GasPipe
@@ -473,7 +476,7 @@
     state: pipeHalf
   alternativePrototypes: [GasPipeHalf, GasPipeHalfAlt1, GasPipeHalfAlt2, GasPipeHalfAlt3, GasPipeHalfAlt4]
 
-- type: construction # Mono
+- type: construction
   name: gas pipe straight
   id: GasPipeStraight
   description: A straight pipe segment.
@@ -488,7 +491,7 @@
     state: pipeStraight
   alternativePrototypes: [GasPipeStraight, GasPipeStraightAlt1, GasPipeStraightAlt2, GasPipeStraightAlt3, GasPipeStraightAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeStraightAlt1
   hide: true
   graph: GasPipe
@@ -502,7 +505,7 @@
     state: pipeStraight
   alternativePrototypes: [GasPipeStraight, GasPipeStraightAlt1, GasPipeStraightAlt2, GasPipeStraightAlt3, GasPipeStraightAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeStraightAlt2
   hide: true
   graph: GasPipe
@@ -516,7 +519,7 @@
     state: pipeStraight
   alternativePrototypes: [GasPipeStraight, GasPipeStraightAlt1, GasPipeStraightAlt2, GasPipeStraightAlt3, GasPipeStraightAlt4]
 
-- type: construction # Mono
+- type: construction
   name: gas pipe bend
   id: GasPipeBend
   description: A pipe segment bent at a 90 degree angle.
@@ -531,7 +534,7 @@
     state: pipeBend
   alternativePrototypes: [GasPipeBend, GasPipeBendAlt1, GasPipeBendAlt2, GasPipeBendAlt3, GasPipeBendAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeBendAlt1
   hide: true
   graph: GasPipe
@@ -545,7 +548,7 @@
     state: pipeBend
   alternativePrototypes: [GasPipeBend, GasPipeBendAlt1, GasPipeBendAlt2, GasPipeBendAlt3, GasPipeBendAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeBendAlt2
   hide: true
   graph: GasPipe
@@ -559,7 +562,7 @@
     state: pipeBend
   alternativePrototypes: [GasPipeBend, GasPipeBendAlt1, GasPipeBendAlt2, GasPipeBendAlt3, GasPipeBendAlt4]
 
-- type: construction # Mono
+- type: construction
   name: gas pipe T junction
   id: GasPipeTJunction
   description: A pipe segment with a T junction.
@@ -574,7 +577,7 @@
     state: pipeTJunction
   alternativePrototypes: [GasPipeTJunction, GasPipeTJunctionAlt1, GasPipeTJunctionAlt2, GasPipeTJunctionAlt3, GasPipeTJunctionAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeTJunctionAlt1
   hide: true
   graph: GasPipe
@@ -588,7 +591,7 @@
     state: pipeTJunction
   alternativePrototypes: [GasPipeTJunction, GasPipeTJunctionAlt1, GasPipeTJunctionAlt2, GasPipeTJunctionAlt3, GasPipeTJunctionAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeTJunctionAlt2
   hide: true
   graph: GasPipe
@@ -602,7 +605,7 @@
     state: pipeTJunction
   alternativePrototypes: [GasPipeTJunction, GasPipeTJunctionAlt1, GasPipeTJunctionAlt2, GasPipeTJunctionAlt3, GasPipeTJunctionAlt4]
 
-- type: construction # Mono
+- type: construction
   name: gas pipe fourway
   id: GasPipeFourway
   description: A pipe segment with a fourway junction.
@@ -617,7 +620,7 @@
     state: pipeFourway
   alternativePrototypes: [GasPipeFourway, GasPipeFourwayAlt1, GasPipeFourwayAlt2, GasPipeFourwayAlt3, GasPipeFourwayAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeFourwayAlt1
   hide: true
   graph: GasPipe
@@ -631,7 +634,7 @@
     state: pipeFourway
   alternativePrototypes: [GasPipeFourway, GasPipeFourwayAlt1, GasPipeFourwayAlt2, GasPipeFourwayAlt3, GasPipeFourwayAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPipeFourwayAlt2
   hide: true
   graph: GasPipe
@@ -656,13 +659,15 @@
   placementMode: SnapgridCenter
   canBuildInImpassable: true
   icon:
-    sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/manifold.rsi
     state: pipeManifold
-  conditions: # Mono
+  conditions:
   - !type:NoUnstackableInTile
+# Mono End
 
 # ATMOS UNARY
-- type: construction # Mono
+# Mono Start
+- type: construction
   name: air vent
   description: Pumps gas into the room.
   id: GasVentPump
@@ -677,14 +682,14 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVentPump, GasVentPumpAlt1, GasVentPumpAlt2, GasVentPumpAlt3, GasVentPumpAlt4]
 
-- type: construction # Mono
+- type: construction
   name: passive vent
   description: Unpowered vent that equalises gases on both sides.
   id: GasPassiveVent
@@ -699,14 +704,14 @@
     state: vent_passive
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPassiveVent, GasPassiveVentAlt1, GasPassiveVentAlt2, GasPassiveVentAlt3, GasPassiveVentAlt4]
 
-- type: construction # Mono
+- type: construction
   name: air scrubber
   description: Sucks gas into connected pipes.
   id: GasVentScrubber
@@ -721,14 +726,14 @@
     state: scrub_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVentScrubber, GasVentScrubberAlt1, GasVentScrubberAlt2, GasVentScrubberAlt3, GasVentScrubberAlt4]
 
-- type: construction # Mono
+- type: construction
   name: air injector
   description: Injects air into the atmosphere.
   id: GasOutletInjector
@@ -743,15 +748,17 @@
     state: injector
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasOutletInjector, GasOutletInjectorAlt1, GasOutletInjectorAlt2, GasOutletInjectorAlt3, GasOutletInjectorAlt4]
+# Mono End
 
 # ATMOS BINARY
-- type: construction # Mono
+# Mono Start
+- type: construction
   name: gas pump
   id: GasPressurePump
   description: A pump that moves gas by pressure.
@@ -773,7 +780,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressurePump, GasPressurePumpAlt1, GasPressurePumpAlt2, GasPressurePumpAlt3, GasPressurePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPressurePumpAlt1
   hide: true
   graph: GasBinary
@@ -794,7 +801,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressurePump, GasPressurePumpAlt1, GasPressurePumpAlt2, GasPressurePumpAlt3, GasPressurePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPressurePumpAlt2
   hide: true
   graph: GasBinary
@@ -815,7 +822,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressurePump, GasPressurePumpAlt1, GasPressurePumpAlt2, GasPressurePumpAlt3, GasPressurePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   name: volumetric gas pump
   description: A pump that moves gas by volume.
   id: GasVolumePump
@@ -837,7 +844,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVolumePump, GasVolumePumpAlt1, GasVolumePumpAlt2, GasVolumePumpAlt3, GasVolumePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasVolumePumpAlt1
   hide: true
   graph: GasBinary
@@ -858,7 +865,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVolumePump, GasVolumePumpAlt1, GasVolumePumpAlt2, GasVolumePumpAlt3, GasVolumePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasVolumePumpAlt2
   hide: true
   graph: GasBinary
@@ -879,7 +886,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasVolumePump, GasVolumePumpAlt1, GasVolumePumpAlt2, GasVolumePumpAlt3, GasVolumePumpAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPassiveGate
   name: passive gate
   description: A one-way air valve that does not require power.
@@ -901,7 +908,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPassiveGate, GasPassiveGateAlt1, GasPassiveGateAlt2, GasPassiveGateAlt3, GasPassiveGateAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPassiveGateAlt1
   hide: true
   graph: GasBinary
@@ -922,7 +929,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPassiveGate, GasPassiveGateAlt1, GasPassiveGateAlt2, GasPassiveGateAlt3, GasPassiveGateAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPassiveGateAlt2
   hide: true
   graph: GasBinary
@@ -943,7 +950,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPassiveGate, GasPassiveGateAlt1, GasPassiveGateAlt2, GasPassiveGateAlt3, GasPassiveGateAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPressureRegulator
   name: gas pressure regulator
   description: A air valve used for regulating pressure.
@@ -965,7 +972,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressureRegulator, GasPressureRegulatorAlt1, GasPressureRegulatorAlt2, GasPressureRegulatorAlt3, GasPressureRegulatorAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPressureRegulatorAlt1
   hide: true
   graph: GasBinary
@@ -986,7 +993,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressureRegulator, GasPressureRegulatorAlt1, GasPressureRegulatorAlt2, GasPressureRegulatorAlt3, GasPressureRegulatorAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPressureRegulatorAlt2
   hide: true
   graph: GasBinary
@@ -996,18 +1003,18 @@
   placementMode: AlignAtmosPipeLayers
   canBuildInImpassable: false
   icon:
-    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt1.rsi
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt2.rsi
     state: pumpPressureRegulator
   layers:
-  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
     state: pipeStraight
-  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt1.rsi
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt2.rsi
     state: pumpPressureRegulator
   conditions:
   - !type:NoUnstackableInTile
   alternativePrototypes: [GasPressureRegulator, GasPressureRegulatorAlt1, GasPressureRegulatorAlt2, GasPressureRegulatorAlt3, GasPressureRegulatorAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasValve
   name: manual valve
   description: A pipe with a valve that can be used to disable the flow of gas through it.
@@ -1029,7 +1036,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasValve, GasValveAlt1, GasValveAlt2, GasValveAlt3, GasValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasValveAlt1
   hide: true
   graph: GasBinary
@@ -1050,7 +1057,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasValve, GasValveAlt1, GasValveAlt2, GasValveAlt3, GasValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasValveAlt2
   hide: true
   graph: GasBinary
@@ -1071,7 +1078,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasValve, GasValveAlt1, GasValveAlt2, GasValveAlt3, GasValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: SignalControlledValve
   name: signal valve
   description: Valve controlled by signal inputs.
@@ -1093,7 +1100,7 @@
   - !type:NoUnstackableInTile
   alternativePrototypes: [SignalControlledValve, SignalControlledValveAlt1, SignalControlledValveAlt2, SignalControlledValveAlt3, SignalControlledValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: SignalControlledValveAlt1
   hide: true
   graph: GasBinary
@@ -1114,7 +1121,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [SignalControlledValve, SignalControlledValveAlt1, SignalControlledValveAlt2, SignalControlledValveAlt3, SignalControlledValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: SignalControlledValveAlt2
   hide: true
   graph: GasBinary
@@ -1135,7 +1142,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [SignalControlledValve, SignalControlledValveAlt1, SignalControlledValveAlt2, SignalControlledValveAlt3, SignalControlledValveAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasPort
   name: connector port
   description: For connecting portable devices related to atmospherics control.
@@ -1150,14 +1157,14 @@
     state: gasCanisterPort
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasPort, GasPortAlt1, GasPortAlt2, GasPortAlt3, GasPortAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasDualPortVentPump
   name: dual-port air vent
   description: Has a valve and a pump attached to it. There are two ports, one is an input for releasing air, the other is an output when siphoning.
@@ -1172,7 +1179,7 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
-    state: pipeStraight
+    state: pipeBinaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
@@ -1190,9 +1197,14 @@
   placementMode: SnapgridCenter
   canBuildInImpassable: false
   icon:
-    sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi
     state: heStraight
-  conditions: # Mono
+  layers:
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+    state: pipeStraight
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi
+    state: heStraight
+  conditions:
   - !type:NoUnstackableInTile
 
 - type: construction
@@ -1206,13 +1218,20 @@
   placementMode: SnapgridCenter
   canBuildInImpassable: false
   icon:
-    sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi # Mono
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi
     state: heBend
-  conditions: # Mono
+  layers:
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+    state: pipeBend
+  - sprite: _Carpmosia/Structures/Piping/Atmospherics/heatexchanger.rsi
+    state: heBend
+  conditions:
   - !type:NoUnstackableInTile
+# Mono End
 
 # ATMOS TRINARY
-- type: construction # Mono
+# Mono Start
+- type: construction
   id: GasFilter
   name: gas filter
   description: Very useful for filtering gases.
@@ -1235,7 +1254,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasFilter, GasFilterAlt1, GasFilterAlt2, GasFilterAlt3, GasFilterAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasFilterFlipped
   hide: true
   name: gas filter
@@ -1259,7 +1278,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasFilterFlipped, GasFilterFlippedAlt1, GasFilterFlippedAlt2, GasFilterFlippedAlt3, GasFilterFlippedAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasMixer
   name: gas mixer
   description: Very useful for mixing gases.
@@ -1282,7 +1301,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasMixer, GasMixerAlt1, GasMixerAlt2, GasMixerAlt3, GasMixerAlt4]
 
-- type: construction # Mono
+- type: construction
   id: GasMixerFlipped
   hide: true
   name: gas mixer
@@ -1306,7 +1325,7 @@
     - !type:NoUnstackableInTile
   alternativePrototypes: [GasMixerFlipped, GasMixerFlippedAlt1, GasMixerFlippedAlt2, GasMixerFlippedAlt3, GasMixerFlippedAlt4]
 
-- type: construction # Mono
+- type: construction
   id: PressureControlledValve
   name: pneumatic valve
   description: A bidirectional valve controlled by pressure. Opens if the output pipe is lower than the pressure of the control pipe by 101.325 kPa.
@@ -1327,6 +1346,7 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [PressureControlledValve, PressureControlledValveAlt1, PressureControlledValveAlt2, PressureControlledValveAlt3, PressureControlledValveAlt4]
+# Mono End
 
 # INTERCOM
 - type: construction

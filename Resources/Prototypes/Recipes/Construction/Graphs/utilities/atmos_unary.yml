@@ -10,29 +10,31 @@
         amount: 2
         doAfter: 1
 
-    - to: ventpumpAlt1 # Mono
+    # Mono Start
+    - to: ventpumpAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventpumpAlt2 # Mono
+    - to: ventpumpAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventpumpAlt3 # Mono
+    - to: ventpumpAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventpumpAlt4 # Mono
+    - to: ventpumpAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: passivevent
       steps:
@@ -40,29 +42,31 @@
         amount: 2
         doAfter: 1
 
-    - to: passiveventAlt1 # Mono
+    # Mono Start
+    - to: passiveventAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: passiveventAlt2 # Mono
+    - to: passiveventAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: passiveventAlt3 # Mono
+    - to: passiveventAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: passiveventAlt4 # Mono
+    - to: passiveventAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: ventscrubber
       steps:
@@ -70,29 +74,31 @@
         amount: 2
         doAfter: 1
 
-    - to: ventscrubberAlt1 # Mono
+    # Mono Start
+    - to: ventscrubberAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventscrubberAlt2 # Mono
+    - to: ventscrubberAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventscrubberAlt3 # Mono
+    - to: ventscrubberAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: ventscrubberAlt4 # Mono
+    - to: ventscrubberAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
     - to: outletinjector
       steps:
@@ -100,29 +106,31 @@
         amount: 2
         doAfter: 1
 
-    - to: outletinjectorAlt1 # Mono
+    # Mono Start
+    - to: outletinjectorAlt1
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: outletinjectorAlt2 # Mono
+    - to: outletinjectorAlt2
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: outletinjectorAlt3 # Mono
+    - to: outletinjectorAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: outletinjectorAlt4 # Mono
+    - to: outletinjectorAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
   - node: ventpump
     entity: GasVentPump
@@ -142,7 +150,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventpumpAlt1 # Mono
+  # Mono Start
+  - node: ventpumpAlt1
     entity: GasVentPumpAlt1
     edges:
     - to: start
@@ -160,7 +169,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventpumpAlt2 # Mono
+  - node: ventpumpAlt2
     entity: GasVentPumpAlt2
     edges:
     - to: start
@@ -178,7 +187,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventpumpAlt3 # Mono
+  - node: ventpumpAlt3
     entity: GasVentPumpAlt3
     edges:
     - to: start
@@ -196,7 +205,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventpumpAlt4 # Mono
+  - node: ventpumpAlt4
     entity: GasVentPumpAlt4
     edges:
     - to: start
@@ -213,6 +222,7 @@
         doAfter: 1
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: passivevent
     entity: GasPassiveVent
@@ -232,7 +242,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passiveventAlt1 # Mono
+  # Mono Start
+  - node: passiveventAlt1
     entity: GasPassiveVentAlt1
     edges:
     - to: start
@@ -250,7 +261,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passiveventAlt2 # Mono
+  - node: passiveventAlt2
     entity: GasPassiveVentAlt2
     edges:
     - to: start
@@ -268,7 +279,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passiveventAlt3 # Mono
+  - node: passiveventAlt3
     entity: GasPassiveVentAlt3
     edges:
     - to: start
@@ -286,7 +297,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: passiveventAlt4 # Mono
+  - node: passiveventAlt4
     entity: GasPassiveVentAlt4
     edges:
     - to: start
@@ -303,6 +314,7 @@
         doAfter: 1
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: ventscrubber
     entity: GasVentScrubber
@@ -322,7 +334,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventscrubberAlt1 # Mono
+  # Mono Start
+  - node: ventscrubberAlt1
     entity: GasVentScrubberAlt1
     edges:
     - to: start
@@ -340,7 +353,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventscrubberAlt2 # Mono
+  - node: ventscrubberAlt2
     entity: GasVentScrubberAlt2
     edges:
     - to: start
@@ -358,7 +371,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventscrubberAlt3 # Mono
+  - node: ventscrubberAlt3
     entity: GasVentScrubberAlt3
     edges:
     - to: start
@@ -376,7 +389,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: ventscrubberAlt4 # Mono
+  - node: ventscrubberAlt4
     entity: GasVentScrubberAlt4
     edges:
     - to: start
@@ -393,6 +406,7 @@
         doAfter: 1
       - tool: Welding
         doAfter: 1
+  # Mono End
 
   - node: outletinjector
     entity: GasOutletInjector
@@ -410,7 +424,8 @@
       - tool: Welding
         doAfter: 1
 
-  - node: outletinjectorAlt1 # Mono
+  # Mono Start
+  - node: outletinjectorAlt1
     entity: GasOutletInjectorAlt1
     edges:
     - to: start
@@ -426,7 +441,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: outletinjectorAlt2 # Mono
+  - node: outletinjectorAlt2
     entity: GasOutletInjectorAlt2
     edges:
     - to: start
@@ -442,7 +457,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: outletinjectorAlt3 # Mono
+  - node: outletinjectorAlt3
     entity: GasOutletInjectorAlt3
     edges:
     - to: start
@@ -458,7 +473,7 @@
       - tool: Welding
         doAfter: 1
 
-  - node: outletinjectorAlt4 # Mono
+  - node: outletinjectorAlt4
     entity: GasOutletInjectorAlt4
     edges:
     - to: start
@@ -473,3 +488,4 @@
       steps:
       - tool: Welding
         doAfter: 1
+  # Mono End

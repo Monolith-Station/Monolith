@@ -96,9 +96,10 @@
   - type: Flippable
     mirrorEntity: GasFilterFlipped
 
+# Mono
 - type: entity
   parent: GasFilter
-  id: GasFilterFlipped # Mono
+  id: GasFilterFlipped
   name: gas filter
   suffix: Flipped
   placement:
@@ -118,7 +119,7 @@
     drawdepth: FloorObjects #imp
     sprite: Structures/Piping/Atmospherics/gasfilter.rsi
     layers:
-    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
       state: pipeTrinaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: gasFilterF
@@ -156,10 +157,12 @@
   id: GasMixer
   name: gas mixer
   description: Very useful for mixing gases.
-  placement: # Mono
+  # Mono
+  placement:
     mode: AlignAtmosPipeLayers
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: GasMixer
         Secondary: GasMixerAlt1
@@ -212,9 +215,10 @@
       guides:
       - MixingAndFiltering
 
+# Mono
 - type: entity
   parent: GasMixer
-  id: GasMixerFlipped # Mono
+  id: GasMixerFlipped
   name: gas mixer
   suffix: Flipped
   placement:
@@ -231,7 +235,7 @@
     drawdepth: FloorObjects #imp
     sprite: Structures/Piping/Atmospherics/gasmixer.rsi
     layers:
-    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
       state: pipeTrinaryConnectors
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: gasMixerF
@@ -268,10 +272,12 @@
   id: PressureControlledValve
   name: pneumatic valve
   description: A bidirectional valve controlled by pressure. Opens if the output pipe is lower than the pressure of the control pipe by 101.325 kPa.
-  placement: # Mono
+  # Mono
+  placement:
     mode: AlignAtmosPipeLayers
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: PressureControlledValve
         Secondary: PressureControlledValveAlt1

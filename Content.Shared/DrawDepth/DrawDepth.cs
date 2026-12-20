@@ -7,18 +7,19 @@ namespace Content.Shared.DrawDepth
     public enum DrawDepth
     {
         /// <summary>
-        ///     This is for sub-floors, the floors you see after prying off a tile.
+        /// Mono -     This is for sub-floors, the floors you see after prying off a tile.
         /// </summary>
-        LowFloors = DrawDepthTag.Default - 22, // Mono
+        LowFloors = DrawDepthTag.Default - 22,
 
         // various entity types that require different
         // draw depths, as to avoid hiding
         #region SubfloorEntities
-        // Mono
+        // Mono Start
         ThickPipe = DrawDepthTag.Default - 21,
         ThickWire = DrawDepthTag.Default - 20,
         ThinPipeAlt4 = DrawDepthTag.Default - 19,
         ThinPipeAlt3 = DrawDepthTag.Default - 18,
+        // Mono End
         ThinPipeAlt2 = DrawDepthTag.Default - 17,
         ThinPipeAlt1 = DrawDepthTag.Default - 16,
         ThinPipe = DrawDepthTag.Default - 15,

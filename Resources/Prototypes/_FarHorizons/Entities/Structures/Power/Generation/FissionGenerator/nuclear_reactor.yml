@@ -439,8 +439,9 @@
           offset: 1, 2
 
 # Pipes the reactor uses to connect to the pipe network
+# Mono
 - type: entity
-  id: ReactorGasPipe # Mono
+  id: ReactorGasPipe
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform

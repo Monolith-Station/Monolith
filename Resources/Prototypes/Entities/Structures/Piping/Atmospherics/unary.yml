@@ -25,10 +25,12 @@
   id: GasVentPump
   name: air vent
   description: Has a valve and a pump attached to it.
-  placement: # Mono
+  # Mono
+  placement:
     mode: AlignAtmosPipeLayers
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: GasVentPump
         Secondary: GasVentPumpAlt1
@@ -91,10 +93,12 @@
   id: GasPassiveVent
   name: passive vent
   description: It's an open vent.
-  placement: # Mono
+  # Mono
+  placement:
     mode: AlignAtmosPipeLayers
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: GasPassiveVent
         Secondary: GasPassiveVentAlt1
@@ -131,10 +135,12 @@
   id: GasVentScrubber
   name: air scrubber
   description: Has a valve and pump attached to it.
-  placement: # Mono
+  # Mono
+  placement:
     mode: AlignAtmosPipeLayers
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: GasVentScrubber
         Secondary: GasVentScrubberAlt1
@@ -200,7 +206,8 @@
   placement:
     mode: AlignAtmosPipeLayers # Mono
   components:
-    - type: AtmosPipeLayers # Mono
+    # Mono Start
+    - type: AtmosPipeLayers
       alternativePrototypes:
         Primary: GasOutletInjector
         Secondary: GasOutletInjectorAlt1
@@ -209,10 +216,10 @@
         Quinary: GasOutletInjectorAlt4
     - type: Sprite
       drawdepth: FloorObjects
-      sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi # Mono
+      sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
       layers:
         - state: pipeUnaryConnectors
-          sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
+          sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: injector
           map: [ "enum.SubfloorLayers.FirstLayer" ]
@@ -220,6 +227,7 @@
           shader: unshaded
           map: [ "enum.LightLayers.Unshaded" ]
           color: "#990000"
+    # Mono End
     - type: Appearance
     - type: GenericVisualizer
       visuals:

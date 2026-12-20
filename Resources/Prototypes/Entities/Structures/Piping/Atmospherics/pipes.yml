@@ -129,13 +129,16 @@
       Primary: GasPipeHalf
       Secondary: GasPipeHalfAlt1
       Tertiary: GasPipeHalfAlt2
-      Quaternary: GasPipeHalfAlt3 # Mono
-      Quinary: GasPipeHalfAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeHalfAlt3
+      Quinary: GasPipeHalfAlt4
+      # Mono End
   - type: Construction
     graph: GasPipe
     node: half
   - type: Item
     size: Small
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
     storedSprite:
       sprite: Structures/Piping/Atmospherics/pipe.rsi
       state: storageHalf
@@ -166,12 +169,15 @@
       Primary: GasPipeStraight
       Secondary: GasPipeStraightAlt1
       Tertiary: GasPipeStraightAlt2
-      Quaternary: GasPipeStraightAlt3 # Mono
-      Quinary: GasPipeStraightAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeStraightAlt3
+      Quinary: GasPipeStraightAlt4
+      # Mono End
   - type: Construction
     graph: GasPipe
     node: straight
   - type: Item
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
     storedSprite:
       sprite: Structures/Piping/Atmospherics/pipe.rsi
       state: storageStraight
@@ -211,8 +217,10 @@
       Primary: GasPipeBend
       Secondary: GasPipeBendAlt1
       Tertiary: GasPipeBendAlt2
-      Quaternary: GasPipeBendAlt3 # Mono
-      Quinary: GasPipeBendAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeBendAlt3
+      Quinary: GasPipeBendAlt4
+      # Mono End
   - type: Construction
     graph: GasPipe
     node: bend
@@ -221,6 +229,7 @@
     - 0,0,1,0
     - 1,1,1,1
     heldPrefix: Bend
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
     storedSprite:
       sprite: Structures/Piping/Atmospherics/pipe.rsi
       state: storageBend
@@ -263,13 +272,16 @@
       Primary: GasPipeTJunction
       Secondary: GasPipeTJunctionAlt1
       Tertiary: GasPipeTJunctionAlt2
-      Quaternary: GasPipeTJunctionAlt3 # Mono
-      Quinary: GasPipeTJunctionAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeTJunctionAlt3
+      Quinary: GasPipeTJunctionAlt4
+      # Mono End
   - type: Construction
     graph: GasPipe
     node: tjunction
   - type: Item
     heldPrefix: TJunction
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
     storedSprite:
       sprite: Structures/Piping/Atmospherics/pipe.rsi
       state: storageTJunction
@@ -310,13 +322,16 @@
       Primary: GasPipeFourway
       Secondary: GasPipeFourwayAlt1
       Tertiary: GasPipeFourwayAlt2
-      Quaternary: GasPipeFourwayAlt3 # Mono
-      Quinary: GasPipeFourwayAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeFourwayAlt3
+      Quinary: GasPipeFourwayAlt4
+      # Mono End
   - type: Construction
     graph: GasPipe
     node: fourway
   - type: Item
     heldPrefix: Fourway
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
     storedSprite:
       sprite: Structures/Piping/Atmospherics/pipe.rsi
       state: storageFourway
@@ -353,6 +368,7 @@
     node: broken
   - type: Item
     size: Small
+    sprite: Structures/Piping/Atmospherics/pipe.rsi # Mono
   - type: Destructible
     thresholds: # override parent to avoid recursive destruction
     - trigger:
@@ -366,9 +382,10 @@
     - Pipes
     - PipeNetworks
 
+# Mono
 - type: entity
   parent: GasPipeSansLayers
-  id: GasPipeManifold # Mono
+  id: GasPipeManifold
   name: gas pipe manifold
   description: Allows gas pipes of different configurations to be connected together.
   placement:

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "State based Copyright",
+  "copyright": "State based Copyright. Monolith adapted the 5px ports from /tg/station contributors (!pipes_bitmask.dmi) and adjusted light clipping. See LICENSES/Starlight-atmos-docking.txt.",
   "size": {
     "x": 32,
     "y": 32

@@ -4,7 +4,7 @@
         "x": 32,
         "y": 32
     },
-    "copyright": "Base sprites taken from tgstation at https://github.com/tgstation/tgstation/commit/662c08272acd7be79531550919f56f846726eabb and edited by chromiumboy (github). Modifed by Atakku (github) for 5 layer piping.",
+    "copyright": "Base sprites taken from tgstation at https://github.com/tgstation/tgstation/commit/662c08272acd7be79531550919f56f846726eabb and edited by chromiumboy (github). Modifed by Atakku (github) for 5 layer piping. Monolith adapted the 5px center and connectors from /tg/station contributors (manifold.dmi and layer_manifold_underlays.dmi). See LICENSES/Starlight-atmos-docking.txt.",
     "license": "CC-BY-SA-3.0",
     "states": [
         {

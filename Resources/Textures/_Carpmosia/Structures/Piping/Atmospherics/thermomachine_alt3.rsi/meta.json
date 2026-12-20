@@ -4,7 +4,7 @@
         "x": 32,
         "y": 32
     },
-    "copyright": "Base sprites taken from tgstation, splitted to display on two layers (machinebody/panel) by Menshin, for SS14, edited by chromiumboy. Modified by Atakku (github) for 5 layer piping.",
+    "copyright": "Base sprites taken from tgstation, splitted to display on two layers (machinebody/panel) by Menshin, for SS14, edited by chromiumboy. Modified by Atakku (github) for 5 layer piping. Monolith adapted the SS14 thermomachine ports and the 5px elbow from /tg/station contributors (!pipes_bitmask.dmi). See LICENSES/Starlight-atmos-docking.txt.",
     "license": "CC-BY-SA-3.0",
     "states": [
         {

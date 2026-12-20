@@ -285,7 +285,8 @@ namespace Content.Server.Construction
             }
 
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
-            if (!_pipeOverlap.CanPlacePipe(newEntityProto, coords, angle)) // Mono
+            // Mono
+            if (!_pipeOverlap.CanPlacePipe(newEntityProto, coords, angle))
             {
                 _popup.PopupEntity(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), user, user);
                 FailCleanup();

@@ -22,17 +22,19 @@
         amount: 2
         doAfter: 1
 
-    - to: sensorAlt3 # Mono
+    # Mono Start
+    - to: sensorAlt3
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
-    - to: sensorAlt4 # Mono
+    - to: sensorAlt4
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
+    # Mono End
 
   - node: sensor
     entity: GasPipeSensor
@@ -88,7 +90,8 @@
           - tool: Welding
             doAfter: 1
 
-  - node: sensorAlt3 # Mono
+  # Mono Start
+  - node: sensorAlt3
     entity: GasPipeSensorAlt3
     actions:
       - !type:SetAnchor
@@ -106,7 +109,7 @@
           - tool: Welding
             doAfter: 1
 
-  - node: sensorAlt4 # Mono
+  - node: sensorAlt4
     entity: GasPipeSensorAlt4
     actions:
       - !type:SetAnchor
@@ -123,3 +126,4 @@
         steps:
           - tool: Welding
             doAfter: 1
+  # Mono End

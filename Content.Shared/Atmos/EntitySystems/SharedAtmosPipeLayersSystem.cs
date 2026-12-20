@@ -168,14 +168,13 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
     }
 
     /// <summary>
-    /// Cycles through the available pipe layers.
+    /// Mono - Cycles through the available pipe layers.
     /// </summary>
     /// <param name="ent">The pipe entity</param>
     /// <param name="user">The player entity who adjusting the pipe layer</param>
     /// <param name="used">The tool used to adjust the pipe layer</param>
     public void SetNextPipeLayer(Entity<AtmosPipeLayersComponent> ent, EntityUid? user = null, EntityUid? used = null)
     {
-        // Mono
         var next = ent.Comp.NumberOfPipeLayers == 5 ? ent.Comp.CurrentPipeLayer switch
         {
             AtmosPipeLayer.Primary => AtmosPipeLayer.Secondary,
@@ -266,7 +265,8 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
         return false;
     }
 
-    public string GetPipeLayerName(AtmosPipeLayer layer) // Mono
+    // Mono
+    public string GetPipeLayerName(AtmosPipeLayer layer)
     {
         return Loc.GetString("atmos-pipe-layers-component-layer-" + layer.ToString().ToLowerInvariant());
     }

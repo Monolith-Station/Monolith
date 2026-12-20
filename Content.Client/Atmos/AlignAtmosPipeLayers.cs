@@ -146,10 +146,10 @@ public sealed partial class AlignAtmosPipeLayers : SnapgridCenter
         if (!_protoManager.TryIndex<EntityPrototype>(pManager.CurrentPermission.EntityType, out var currentProto))
             return;
 
-        if (!currentProto.TryComp<AtmosPipeLayersComponent>(out var atmosPipeLayers, _entityManager.ComponentFactory)) // Mono
+        // Mono Start
+        if (!currentProto.TryComp<AtmosPipeLayersComponent>(out var atmosPipeLayers, _entityManager.ComponentFactory))
             return;
 
-        // Mono
         if (!_pipeLayersSystem.TryGetAlternativePrototype(atmosPipeLayers, layer, out var newProtoId) ||
             currentProto.ID == newProtoId.Id || !_protoManager.TryIndex(newProtoId, out var newProto))
             return;
@@ -159,6 +159,7 @@ public sealed partial class AlignAtmosPipeLayers : SnapgridCenter
 
         // Update the appearance of the ghost sprite
         PipePlacementPreview.SetSprite(pManager, _entityManager, newProto);
+        // Mono End
     }
 
     private void RefreshGrid(ScreenCoordinates mouseScreen)

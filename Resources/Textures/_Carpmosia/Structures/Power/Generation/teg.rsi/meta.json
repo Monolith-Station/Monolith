@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from https://github.com/Baystation12/Baystation12/blob/fc2196fa74492570e5abb847085afca0e53f4ea8/icons/obj/power.dmi. Modified to split light layers. Modifed by Atakku (github) for 5 layer piping.",
+  "copyright": "Taken from https://github.com/Baystation12/Baystation12/blob/fc2196fa74492570e5abb847085afca0e53f4ea8/icons/obj/power.dmi. Modified to split light layers. Modifed by Atakku (github) for 5 layer piping. Monolith adapted the 5px ports from /tg/station contributors (!pipes_bitmask.dmi). See LICENSES/Starlight-atmos-docking.txt.",
   "size": {
     "x": 32,
     "y": 32

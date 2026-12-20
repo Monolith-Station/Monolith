@@ -1,4 +1,3 @@
-// Mono
 using Content.Server.Administration;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.Power.EntitySystems;
@@ -8,6 +7,7 @@ using Robust.Shared.Console;
 
 namespace Content.Server.Power.Commands;
 
+// Mono
 [AdminCommand(AdminFlags.Debug)]
 public sealed partial class DockCableCommand : LocalizedCommands
 {

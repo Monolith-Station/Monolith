@@ -1,4 +1,4 @@
-# Mono
+# Mono Start
 
 - type: construction
   id: GasPipeSensorAlt3
@@ -194,7 +194,7 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
@@ -215,7 +215,7 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
@@ -236,7 +236,7 @@
     state: vent_passive
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   conditions:
@@ -257,7 +257,7 @@
     state: vent_passive
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_passive
   conditions:
@@ -278,7 +278,7 @@
     state: scrub_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   conditions:
@@ -299,7 +299,7 @@
     state: scrub_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
     state: scrub_off
   conditions:
@@ -320,7 +320,7 @@
     state: injector
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   conditions:
@@ -341,7 +341,7 @@
     state: injector
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/outletinjector.rsi
     state: injector
   conditions:
@@ -614,7 +614,7 @@
     state: gasCanisterPort
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   conditions:
@@ -635,7 +635,7 @@
     state: gasCanisterPort
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeHalf
+    state: pipeUnaryConnectors
   - sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
     state: gasCanisterPort
   conditions:
@@ -656,7 +656,7 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
-    state: pipeStraight
+    state: pipeBinaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
@@ -677,7 +677,7 @@
     state: vent_off
   layers:
   - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
-    state: pipeStraight
+    state: pipeBinaryConnectors
   - sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
     state: vent_off
   conditions:
@@ -901,3 +901,4 @@
   conditions:
     - !type:NoUnstackableInTile
   alternativePrototypes: [PressureControlledValve, PressureControlledValveAlt1, PressureControlledValveAlt2, PressureControlledValveAlt3, PressureControlledValveAlt4]
+# Mono End

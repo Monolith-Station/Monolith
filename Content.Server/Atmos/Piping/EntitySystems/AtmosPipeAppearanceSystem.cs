@@ -35,7 +35,7 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
         if (!TryComp<MapGridComponent>(xform.GridUid, out var grid))
             return;
 
-        // Mono
+        // Mono Start
         var numberOfPipeLayers = GetNumberOfPipeLayers(uid, out _);
         var tile = _map.TileIndicesFor(xform.GridUid.Value, grid, xform.Coordinates);
         var netConnectedDirections = 0;
@@ -69,6 +69,7 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
 
             netConnectedDirections |= (int)directions << (PipeDirectionHelpers.PipeDirections * (int)pipe.CurrentPipeLayer);
         }
+        // Mono End
 
         _appearance.SetData(uid, PipeVisuals.VisualState, netConnectedDirections, appearance);
     }

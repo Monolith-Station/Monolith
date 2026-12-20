@@ -1,6 +1,7 @@
+# Mono
 - type: entity
   parent: [RecyclableItemSteelSmall, AirSensorBase, GasBinaryBase] # Frontier: add RecyclableItemSteelSmall
-  id: GasPipeSensor # Mono
+  id: GasPipeSensor
   name: gas pipe sensor
   description: Reports on the status of the gas in the attached pipe network.
   placement:
@@ -75,8 +76,10 @@
       Primary: GasPipeSensorDistribution
       Secondary: GasPipeSensorDistributionAlt1
       Tertiary: GasPipeSensorDistributionAlt2
-      Quaternary: GasPipeSensorDistributionAlt3 # Mono
-      Quinary: GasPipeSensorDistributionAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeSensorDistributionAlt3
+      Quinary: GasPipeSensorDistributionAlt4
+      # Mono End
 
 - type: entity
   parent: GasPipeSensor
@@ -90,8 +93,10 @@
       Primary: GasPipeSensorWaste
       Secondary: GasPipeSensorWasteAlt1
       Tertiary: GasPipeSensorWasteAlt2
-      Quaternary: GasPipeSensorWasteAlt3 # Mono
-      Quinary: GasPipeSensorWasteAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeSensorWasteAlt3
+      Quinary: GasPipeSensorWasteAlt4
+      # Mono End
 
 - type: entity
   parent: GasPipeSensor
@@ -105,8 +110,10 @@
       Primary: GasPipeSensorMixedAir
       Secondary: GasPipeSensorMixedAirAlt1
       Tertiary: GasPipeSensorMixedAirAlt2
-      Quaternary: GasPipeSensorMixedAirAlt3 # Mono
-      Quinary: GasPipeSensorMixedAirAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeSensorMixedAirAlt3
+      Quinary: GasPipeSensorMixedAirAlt4
+      # Mono End
 
 - type: entity
   parent: GasPipeSensor
@@ -120,8 +127,10 @@
       Primary: GasPipeSensorTEGHot
       Secondary: GasPipeSensorTEGHotAlt1
       Tertiary: GasPipeSensorTEGHotAlt2
-      Quaternary: GasPipeSensorTEGHotAlt3 # Mono
-      Quinary: GasPipeSensorTEGHotAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeSensorTEGHotAlt3
+      Quinary: GasPipeSensorTEGHotAlt4
+      # Mono End
 
 - type: entity
   parent: GasPipeSensor
@@ -135,5 +144,7 @@
       Primary: GasPipeSensorTEGCold
       Secondary: GasPipeSensorTEGColdAlt1
       Tertiary: GasPipeSensorTEGColdAlt2
-      Quaternary: GasPipeSensorTEGColdAlt3 # Mono
-      Quinary: GasPipeSensorTEGColdAlt4 # Mono
+      # Mono Start
+      Quaternary: GasPipeSensorTEGColdAlt3
+      Quinary: GasPipeSensorTEGColdAlt4
+      # Mono End

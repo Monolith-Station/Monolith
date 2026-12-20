@@ -1,4 +1,3 @@
-// Mono
 using Content.Server._Mono.Shuttles;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
@@ -13,6 +12,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Server.Power.EntitySystems;
 
+// Mono
 public sealed partial class DockCableSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _map = default!;
