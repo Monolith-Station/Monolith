@@ -159,7 +159,9 @@
   id: WeaponTurretHydra
   name: Hydra 130mm battery
   suffix: Large, T4
-  parent: BallisticArtillery
+  parent:
+  - GunHullAudioSuperheavy
+  - BallisticArtillery
   description: A main cannonade of syndicate origin, the hydra is a monstrous tri-barreled battery of 130-millimeter pain, designed to shatter corpations' toughest vessels. Loads with a similar mechanism as the anaconda handgun.
   components:
   - type: StaticPrice
@@ -246,7 +248,7 @@
   - type: ShipGunType
     shipType: Ballistic
   - type: ShipGunClass
-    shipClass: SuperHeavy
+    shipClass: Superheavy
   - type: ShipRepairable
     repairTime: 40
     repairCost: 250
@@ -259,6 +261,7 @@
   name: LEVIATHAN 380mm howitzer
   suffix: Capital, T5
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier5HP
   description: A heavy artillery gun of syndicate origin, the leviathan is tyrannic testiment of Syndicate ingenuity, designed to send a message. Able to crack NanoTrasen battleships, and small fighters in a single shell. Loads with a similar mechanism as the anaconda handgun.
@@ -332,4 +335,3 @@
   - type: HardpointAnchorableOnly
     class: Ballistic
     size: Superheavy
-

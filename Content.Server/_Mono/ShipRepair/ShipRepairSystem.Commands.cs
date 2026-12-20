@@ -75,10 +75,7 @@ public sealed partial class ShipRepairSystem
                         continue; // it's already real and in-place so just move on
                 }
 
-                var protoId = data.EntityPalette[spec.ProtoIndex];
-                var spawned = Spawn(protoId, coords);
-                _transform.SetLocalRotation(spawned, spec.Rotation);
-                spec.OriginalEntity = GetNetEntity(spawned);
+                ReinstateEntity((uid, data), spec);
             }
         }
 

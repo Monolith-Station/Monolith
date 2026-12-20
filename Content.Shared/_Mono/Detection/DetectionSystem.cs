@@ -1,7 +1,5 @@
 using System.Numerics;
-using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Sensors;
-using Robust.Shared.Configuration;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 
@@ -12,7 +10,6 @@ namespace Content.Shared._Mono.Detection;
 /// </summary>
 public sealed partial class DetectionSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
 
     private const float MediumMass = 300;
@@ -23,13 +20,6 @@ public sealed partial class DetectionSystem : EntitySystem
     private const float VisualRangeFloor = 500f;
     private const float VisualMaxRange = 3000f;
     private const float DefaultPortableVisualMul = 2f;
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        Subs.CVar(_cfg, MonoCVars.ThermalDetectionMultiplier, _ => { }, true);
-        Subs.CVar(_cfg, MonoCVars.VisualDetectionMultiplier, _ => { }, true);
-    }
 
     public DetectionLevel IsGridDetected(Entity<MapGridComponent?> grid, EntityUid byUid)
     {
@@ -43,24 +33,21 @@ public sealed partial class DetectionSystem : EntitySystem
         if (byXform.GridUid == grid.Owner)
             return DetectionLevel.Detected;
 
+        if (byXform.MapID != Transform(grid.Owner).MapID)
+            return DetectionLevel.Undetected;
+
+        if (TryComp<DetectionRangeMultiplierComponent>(byUid, out var observerMul) && observerMul.AlwaysDetect)
+            return DetectionLevel.Detected;
+
         if (TryGetSensorSource(byUid, byXform, out var sensorUid, out var gs))
         {
             if (TryComp<DetectionRangeMultiplierComponent>(sensorUid, out var rangeMul)
                 && rangeMul.AlwaysDetect)
                 return DetectionLevel.Detected;
 
-            if (gs != null)
-            {
-                var netTarget = GetNetEntity(grid.Owner);
-                if (gs.Contacts.TryGetValue(netTarget, out var contact)
-                    && contact.Level != DetectionLevel.Undetected)
-                    return contact.Level;
-            }
+            return gs != null && gs.Returns.TryGetValue(GetNetEntity(grid.Owner), out var contact)
+                ? contact.Level : DetectionLevel.Undetected;
         }
-
-        if (TryComp<DetectionRangeMultiplierComponent>(byUid, out var observerMul)
-            && observerMul.AlwaysDetect)
-            return DetectionLevel.Detected;
 
         return GetPortableVisualLevel(grid, byUid);
     }
@@ -134,7 +121,7 @@ public sealed partial class DetectionSystem : EntitySystem
         return (flags & SensorContactFlags.Infrared) != 0 ? Loc.GetString("shuttle-console-signature-infrared") : HandleUnknownMassLabel((target, null));
     }
 
-    private bool TryGetObserverContact(EntityUid observer, EntityUid target, out SensorContact contact)
+    private bool TryGetObserverContact(EntityUid observer, EntityUid target, out SensorReturn contact)
     {
         contact = default;
 
@@ -143,7 +130,7 @@ public sealed partial class DetectionSystem : EntitySystem
             return false;
 
         var netTarget = GetNetEntity(target);
-        return sensors.Contacts.TryGetValue(netTarget, out contact)
+        return sensors.Returns.TryGetValue(netTarget, out contact)
                && contact.Level != DetectionLevel.Undetected;
     }
 
@@ -154,7 +141,8 @@ public sealed partial class DetectionSystem : EntitySystem
         out GridSensorsComponent? sensors)
     {
         sensorUid = observer;
-        sensors = null;
+        if (TryComp(observer, out sensors))
+            return true;
 
         if (!xform.Anchored)
             return false;

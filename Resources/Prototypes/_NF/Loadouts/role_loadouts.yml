@@ -21,7 +21,8 @@
   id: JobContractor
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -83,7 +84,8 @@
   id: JobMercenary
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorMisc # Monolith: Misc slot
+  - ContractorNeck # Monolith: Misc slot
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -114,7 +116,8 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
-  - CaelestinusBodyCam #Mono
+  - SecurityGuardNeck # Monolith: Misc slot
+  - CaelestinusBodyCam # Monolith
   - MonoSecurityGuardGaiter # Mono
   - MonoSecurityGuardJumpsuit # Mono
   - MonoSecurityGuardBack # Mono
@@ -166,7 +169,8 @@
 - type: roleLoadout
   id: JobMailCarrier
   groups:
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MailCarrierJumpsuit
   - ContractorGloves
   - MailCarrierBackpack
@@ -191,7 +195,7 @@
   id: JobStationTrafficController
   groups:
   - StcHead
-  - ContractorNeck
+  - ContractorMisc # Monolith: Misc slot
   - StcJumpsuit
   - ContractorGloves
   - ContractorBackpack
@@ -251,6 +255,7 @@
   id: JobSecurityGuard
   groups:
   # Mono Start
+  - SecurityGuardNeck # Monolith: Misc slot
   - MonoSecurityGuardOuterClothing
   - MercenaryBelt # Mono
   - MonoSecurityGuardGaiter
@@ -283,8 +288,9 @@
   id: JobDirectorOfCare
   groups:
   - DocHead
-  - DocNeck
-  - CaelestinusBodyCam # Mono
+  - DocNeck # Monolith: Misc slot
+  - DocMisc # Monolith: Misc slot
+  - CaelestinusBodyCam
   - DocJumpsuit
   - DocGloves
   - MdMedicBackpack

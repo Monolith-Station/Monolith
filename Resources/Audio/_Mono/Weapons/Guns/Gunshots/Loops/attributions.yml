@@ -1,0 +1,24 @@
+- files: ["phalanx_loop.ogg", "phalanx_end.ogg", "phalanx_hull.ogg"]
+  license: "CC0-1.0"
+  copyright: "Created by MIXnikita for Space Station 14, edited from ship_svalinn.ogg"
+  source: "https://github.com/MIXnikita"
+
+- files: ["perforator_loop.ogg", "perforator_end.ogg", "perforator_hull.ogg"]
+  license: "CC0-1.0"
+  copyright: "Created by MIXnikita for Space Station 14, edited from ship_perforator.ogg"
+  source: "https://github.com/MIXnikita"
+
+- files: ["malice_loop.ogg", "malice_end.ogg", "malice_hull.ogg"]
+  license: "Custom"
+  copyright: "Edited from glassing.ogg. Halo © Microsoft Corporation. This audio file was created under Microsoft's Game Content Usage Rules using assets from Halo:Reach, and it is not endorsed by or affiliated with Microsoft. More info here: https://www.xbox.com/en-us/developers/rules. Pulled from Halo:Reach, made by Bungie"
+  source: "https://www.youtube.com/watch?v=dyK97Dkg5IM"
+
+- files: ["autopulse_loop.ogg", "autopulse_end.ogg", "autopulse_hull.ogg"]
+  license: "Custom"
+  copyright: "Edited from autopulse_laser_fire_01.ogg"
+  source: "https://github.com/Monolith-Station/Monolith/pull/1975"
+
+- files: ["ac35_loop.ogg", "ac35_end.ogg", "ac35_hull.ogg", "l85_loop.ogg", "l85_end.ogg", "l85_hull.ogg", "flayer_loop.ogg", "flayer_end.ogg", "flayer_hull.ogg", "missile_loop.ogg", "missile_end.ogg", "missile_hull.ogg"]
+  license: "Custom"
+  copyright: "Edited from needler.ogg, vulcan.ogg, sonic_jackhammer.ogg and rpg_1.ogg through rpg_3.ogg"
+  source: "https://github.com/Monolith-Station/Monolith/pull/4451"
