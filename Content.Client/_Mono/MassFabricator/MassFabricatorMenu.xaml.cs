@@ -122,7 +122,10 @@ public sealed partial class MassFabricatorMenu : RadialMenu
             if (icon != null)
                 return sprites.Frame0(icon);
 
-            return kind == MassFabricatorBlueprintKind.Entity && _prototypes.TryIndex<EntityPrototype>(target, out var entity)
+            if (kind == MassFabricatorBlueprintKind.Tile)
+                return _entities.System<MassFabricatorClientSystem>().TilePreview(target);
+
+            return _prototypes.TryIndex<EntityPrototype>(target, out var entity)
                 ? sprites.GetPrototypeIcon(entity).Default
                 : null;
         }

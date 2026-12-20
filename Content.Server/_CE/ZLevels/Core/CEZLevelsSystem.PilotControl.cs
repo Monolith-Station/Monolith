@@ -8,6 +8,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.Gravity;
+using Content.Shared.Popups;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map;
@@ -74,7 +75,7 @@ public sealed partial class CEZLevelsSystem
         _pilotVerticalInput.Clear();
 
         var query = EntityQueryEnumerator<PilotComponent>();
-        while (query.MoveNext(out _, out var pilot))
+        while (query.MoveNext(out var user, out var pilot))
         {
             if (pilot.Console is not { } console || TerminatingOrDeleted(console))
                 continue;
@@ -88,12 +89,32 @@ public sealed partial class CEZLevelsSystem
             if ((pilot.HeldButtons & ShuttleButtons.DescendZ) != 0x0)
                 vertical -= 1f;
 
-            if (vertical == 0f)
+            if (vertical <= 0f)
+                pilot.AscentBlocked = false;
+            if (vertical == 0f || pilot.AscentBlocked)
                 continue;
+
+            if (vertical > 0f && Transform(grid).MapUid is { } map && !CanAscend(grid, map))
+            {
+                if (HasComp<CEZMapComponent>(map) && HasGroundContact(grid))
+                {
+                    pilot.AscentBlocked = true;
+                    _popup.PopupEntity(Loc.GetString("gravity-generator-ascent-warning"), user, user, PopupType.MediumCaution);
+                }
+                continue;
+            }
 
             _pilotVerticalInput[grid] =
                 Math.Clamp(_pilotVerticalInput.GetValueOrDefault(grid) + vertical, -1f, 1f);
         }
+    }
+
+    private bool CanAscend(EntityUid grid, EntityUid map)
+    {
+        if (HasComp<CEZMapComponent>(map))
+            return TryMapUp(map, out _) ? HasPooledGravgenSupport(CollectGridSet(grid)) : CanLaunchToOrbit(grid);
+
+        return !HasComp<CEZTransitMapComponent>(map) || HasPooledGravgenSupport(CollectGridsOnMap(map));
     }
 
     private float GetTransitVerticalInput(EntityUid transitMap)
@@ -161,17 +182,13 @@ public sealed partial class CEZLevelsSystem
             {
                 var ev = new CEZOpenSkyExitAttemptEvent(mapUid.Value, true);
                 RaiseLocalEvent(gridUid, ref ev);
-                if (ev.Handled)
-                    continue;
+                continue;
             }
 
             // Launch from terrain requires spool-up.
             var grounded = HasGroundContact(gridUid);
 
             if (down && (grounded || !TryMapDown(mapUid.Value, out _)))
-                continue;
-
-            if (!down && !TryMapUp(mapUid.Value, out _))
                 continue;
 
             var faller = EnsureComp<CEZGridFallerComponent>(gridUid);

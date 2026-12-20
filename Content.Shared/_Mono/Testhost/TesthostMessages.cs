@@ -35,6 +35,7 @@ public enum TesthostAction : byte
     OreScanner,
     Multitool,
     Toolbox,
+    FlooringChip,
 }
 
 public static class TesthostEquipment
@@ -49,6 +50,7 @@ public static class TesthostEquipment
         [TesthostAction.HellpodConsole] = "CEHellpodConsoleFlatpack",
         [TesthostAction.Jetpack] = "JetpackMiniFilled",
         [TesthostAction.WiringChip] = "HZBlueprintChipWiring",
+        [TesthostAction.FlooringChip] = "HZBlueprintChipOutpostFlooring",
         [TesthostAction.OreProcessor] = "OreProcessorFlatpack",
         [TesthostAction.Autolathe] = "AutolatheFlatpack",
         [TesthostAction.Protolathe] = "ProtolatheFlatpack",

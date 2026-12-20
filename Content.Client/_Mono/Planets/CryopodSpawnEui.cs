@@ -17,7 +17,7 @@ public sealed class CryopodSpawnEui : BaseEui
 
     public CryopodSpawnEui()
     {
-        _window.Title = Loc.GetString("cryopod-respawn-confirm-title");
+        _window.Title = Loc.GetString("cryopod-forfeit-title");
         _window.Contents.AddChild(_content);
         _window.OnClose += () => SendMessage(new CloseEuiMessage());
     }
@@ -33,16 +33,16 @@ public sealed class CryopodSpawnEui : BaseEui
         _content.RemoveAllChildren();
         foreach (var option in cryo.Options)
         {
-            var button = new Button { Text = Loc.GetString("cryopod-respawn-option-job", ("planet", option.Planet), ("job", option.Job)) };
+            var button = new Button { Text = Loc.GetString("cryopod-reservation-wake-job", ("planet", option.Planet), ("job", option.Job)) };
             button.OnPressed += _ => SendMessage(new CryopodSpawnChoice(option.Id));
             _content.AddChild(button);
         }
 
         var warning = new RichTextLabel { MaxWidth = 440 };
-        warning.SetMarkup(Loc.GetString("cryopod-respawn-forfeit", ("planet", FormattedMessage.EscapeText(cryo.Planets))));
+        warning.SetMarkup(Loc.GetString("cryopod-forfeit-warning", ("planet", FormattedMessage.EscapeText(cryo.Planets))));
         _content.AddChild(warning);
 
-        var confirm = new Button { Text = Loc.GetString("cryopod-respawn-continue-normal") };
+        var confirm = new Button { Text = Loc.GetString("cryopod-forfeit-confirm") };
         confirm.OnPressed += _ => SendMessage(new CryopodSpawnChoice(null));
         _content.AddChild(confirm);
 

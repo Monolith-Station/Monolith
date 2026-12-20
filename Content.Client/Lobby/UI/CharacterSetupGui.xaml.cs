@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Client._Mono.Planets;
+using Content.Shared._Mono.Persistence;
 using Content.Client.Info;
 using Content.Client.Info.PlaytimeStats;
 using Content.Client.Resources;
@@ -28,6 +31,9 @@ namespace Content.Client.Lobby.UI
 
         private readonly Button _createNewCharacterButton;
 
+        private readonly CryopodSpawnClientSystem _cryopods;
+        private CryopodSpawnOption[] _reservations = [];
+
         public event Action<int>? SelectCharacter;
         public event Action<int>? DeleteCharacter;
 
@@ -35,6 +41,7 @@ namespace Content.Client.Lobby.UI
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
+            _cryopods = _entManager.System<CryopodSpawnClientSystem>();
 
             var panelTex = _resourceCache.GetTexture("/Textures/Interface/Nano/button.svg.96dpi.png");
             var back = new StyleBoxTexture
@@ -66,6 +73,25 @@ namespace Content.Client.Lobby.UI
             _cfg.OnValueChanged(CCVars.SeeOwnNotes, p => AdminRemarksButton.Visible = p, true);
         }
 
+        protected override void EnteredTree()
+        {
+            base.EnteredTree();
+            _cryopods.OptionsReceived += UpdateIndicators;
+        }
+
+        protected override void ExitedTree()
+        {
+            _cryopods.OptionsReceived -= UpdateIndicators;
+            base.ExitedTree();
+        }
+
+        private void UpdateIndicators(CryopodSpawnOption[] options)
+        {
+            _reservations = options;
+            foreach (var picker in Characters.Children.OfType<CharacterPickerButton>())
+                _cryopods.SetIndicator(options, picker.CryoIndicator, picker.Slot);
+        }
+
         /// <summary>
         /// Disposes and reloads all character picker buttons from the preferences data.
         /// </summary>
@@ -95,8 +121,9 @@ namespace Content.Client.Lobby.UI
                     _protomanager,
                     characterButtonsGroup,
                     character,
-                    slot == selectedSlot);
+                    slot == selectedSlot) { Slot = slot };
 
+                _cryopods.SetIndicator(_reservations, characterPickerButton.CryoIndicator, slot);
                 Characters.AddChild(characterPickerButton);
 
                 characterPickerButton.OnPressed += args =>

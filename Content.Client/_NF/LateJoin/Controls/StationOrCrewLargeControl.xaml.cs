@@ -49,29 +49,37 @@ public sealed partial class StationOrCrewLargeControl : PickerControl
         {
             var card = new Button
             {
+                Disabled = !option.CanWake,
+                ToolTip = option.CanWake ? option.Job : null,
                 MinHeight = 100,
-                Margin = new Thickness(4, 4, 4, 0),
+                Margin = new Thickness(4),
                 StyleIdentifier = "mainMenu",
                 StyleClasses = { "ButtonSquare" },
-                ToolTip = option.Job,
             };
-            var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(0, 4) };
-            var header = new BoxContainer { SeparationOverride = 6 };
+            var content = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Vertical,
+                VerticalExpand = true,
+                Margin = new Thickness(0, 4),
+            };
+            var header = new BoxContainer { HorizontalExpand = true, MinHeight = 30 };
             header.AddChild(new Label
             {
-                Text = $"{Loc.GetString("cryopod-respawn-section")}: {Loc.GetString("cryopod-respawn-option", ("planet", option.Planet))}",
+                Text = Loc.GetString("cryopod-reservation-wake", ("planet", option.Planet)),
+                FontColorOverride = option.CanWake ? null : Color.Gray,
                 HorizontalExpand = true,
                 StyleClasses = { "FancyWindowTitle" },
             });
             header.AddChild(new TextureRect
             {
+                Visible = option.CanWake,
                 TexturePath = "/Textures/_NF/Interface/Misc/arrow-right.png",
                 SetSize = new Vector2(30, 30),
                 Stretch = TextureRect.StretchMode.KeepAspectCentered,
             });
             content.AddChild(header);
-            content.AddChild(new HSeparator { Color = Color.FromHex("#BABABA"), StyleClasses = { "LowDivider" } });
-            cryopods.AddReservationNotice(content, option);
+            content.AddChild(new HSeparator { Margin = new Thickness(0, 0, 36, 0), StyleClasses = { "LowDivider" } });
+            cryopods.AddReservationNotice(content, option, showGear: option.CanWake);
             card.AddChild(content);
             card.OnPressed += _ => wake(option.Id);
             CryopodOptions.AddChild(card);

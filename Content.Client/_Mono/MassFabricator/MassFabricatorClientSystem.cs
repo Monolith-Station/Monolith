@@ -54,6 +54,15 @@ public sealed partial class MassFabricatorClientSystem : MassFabricatorSystem
     [Dependency] private MassFabricatorRejectionSystem _rejections = default!;
     private readonly Queue<EntityEventArgs> _queuedRequests = new();
 
+    internal Texture? TilePreview(string target)
+    {
+        if (!_prototypes.TryIndex<ContentTileDefinition>(target, out var tile) || tile.Sprite is not { } path)
+            return null;
+
+        var sheet = _resources.GetResource<TextureResource>(path).Texture;
+        return tile.Variants == 1 ? sheet : new AtlasTexture(sheet, new UIBox2(0, 0, sheet.Height, sheet.Height));
+    }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -350,7 +359,7 @@ public sealed partial class MassFabricatorClientSystem : MassFabricatorSystem
             TileType = tile && _prototypes.TryIndex<ContentTileDefinition>(target, out var definition) ? definition.TileId : 0,
             UseEditorContext = false,
         };
-        _placement.BeginPlacing(info, new MassFabricatorPlacementHijack(this, blueprint, target, _prototypes, _resources, EntityManager.System<SpriteSystem>()));
+        _placement.BeginPlacing(info, new MassFabricatorPlacementHijack(this, blueprint, target, _prototypes, EntityManager.System<SpriteSystem>()));
     }
 
     public MassFabricatorComponent? ActiveFabricator =>

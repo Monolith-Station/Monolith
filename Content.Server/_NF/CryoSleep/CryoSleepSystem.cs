@@ -251,7 +251,7 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
 
         if (success && session != null)
         {
-            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value, cryopod, this, _respawn.CanSave(toInsert.Value, cryopod)), session);
+            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value, cryopod, this, _respawn.SaveWarning(toInsert.Value, cryopod)), session);
         }
 
         if (success)

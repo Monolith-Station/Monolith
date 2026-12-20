@@ -1,4 +1,3 @@
-using Content.Client.Message;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -58,6 +57,5 @@ public sealed class AcceptCryoWindow : DefaultWindow
                 },
             }
         });
-        RespawnWarning.SetMarkup(Loc.GetString("accept-cryo-window-respawn-warning"));
     }
 }

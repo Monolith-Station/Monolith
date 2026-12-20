@@ -1,4 +1,7 @@
 using Content.Client.Shuttles.UI;
+using Content.Client.Message;
+using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.CustomControls;
 using Content.Shared._Mono.Sensors;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Events;
@@ -18,6 +21,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
 {
     [ViewVariables]
     private ShuttleConsoleWindow? _window;
+    private DefaultWindow? _liftWarning;
 
     public ShuttleConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -56,6 +60,40 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
     private void OnPlanetDescentRequest(NetEntity planet)
     {
         SendPredictedMessage(new PlanetDescentRequestMessage { Planet = planet });
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is not PlanetDescentWarningMessage warning)
+            return;
+
+        _liftWarning?.Close();
+        var dialog = _liftWarning = new DefaultWindow { Title = Loc.GetString("gravity-generator-descent-title") };
+        var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        dialog.Contents.AddChild(content);
+        content.AddChild(new RichTextLabel { SetWidth = 400 }.SetMarkup(Loc.GetString("gravity-generator-descent-warning")));
+        content.AddChild(new Label
+        {
+            Text = Loc.GetString("gravity-generator-descent-question"),
+            HorizontalAlignment = Control.HAlignment.Center,
+            Margin = new Thickness(0, 20, 0, 0),
+        });
+
+        var buttons = new BoxContainer { Align = BoxContainer.AlignMode.Center };
+        content.AddChild(buttons);
+        var cancel = new Button { Text = Loc.GetString("quick-dialog-ui-cancel") };
+        cancel.OnPressed += _ => dialog.Close();
+        buttons.AddChild(cancel);
+        var confirm = new Button { Text = Loc.GetString("gravity-generator-descent-confirm"), StyleClasses = { "Caution" } };
+        confirm.OnPressed += _ =>
+        {
+            dialog.Close();
+            SendPredictedMessage(new PlanetDescentRequestMessage { Planet = warning.Planet, Confirmed = true });
+        };
+        buttons.AddChild(confirm);
+
+        dialog.OpenCentered();
     }
 
     private void OnUndockAllRequest(List<NetEntity> dockEntities)
@@ -114,6 +152,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface : BoundUserInterfac
 
         if (disposing)
         {
+            _liftWarning?.Close();
             _window?.Dispose();
         }
     }

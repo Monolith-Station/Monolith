@@ -26,6 +26,7 @@ namespace Content.Server._FarHorizons.StarSystem;
 public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
 {
     [Dependency] private CEZLevelsSystem _zLevels = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private DockingSystem _docking = default!;
@@ -78,6 +79,16 @@ public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
         BeginPredictedDescent(ent, args);
     }
 
+    protected override bool CheckDescentLift(EntityUid grid, EntityUid console, PlanetDescentRequestMessage args)
+    {
+        if (_zLevels.CanLaunchToOrbit(grid))
+            return true;
+
+        _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key,
+            new PlanetDescentWarningMessage { Planet = args.Planet }, args.Actor);
+        return false;
+    }
+
     private bool CanDescend(EntityUid grid, EntityUid planetUid, PlanetBodyComponent planet, EntityUid surface)
         => GetDescentAvailability(grid, planetUid, planet, surface, true) == DescentAvailability.Available;
 
@@ -115,7 +126,7 @@ public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
         }
 
         args.Handled = true;
-        if (HasComp<PlanetTransitFailureComponent>(ent))
+        if (HasComp<PlanetTransitFailureComponent>(ent) || !_zLevels.CanLaunchToOrbit(ent))
             return;
 
         var now = _timing.CurTime;
@@ -196,6 +207,13 @@ public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
         var query = EntityQueryEnumerator<PlanetTransitComponent, MapGridComponent>();
         while (query.MoveNext(out var uid, out var transit, out var grid))
         {
+            if (transit.Direction == PlanetTransitDirection.Ascent &&
+                transit.Phase == PlanetTransitPhase.Charging && !_zLevels.CanLaunchToOrbit(uid))
+            {
+                RemComp<PlanetTransitComponent>(uid);
+                continue;
+            }
+
             if (now < transit.PhaseEnd)
                 continue;
 
@@ -367,6 +385,7 @@ public sealed partial class PlanetTransitSystem : SharedPlanetTransitSystem
                 !TryComp<PlanetTransitComponent>(uid, out var transit) ||
                 transit.Direction != PlanetTransitDirection.Ascent ||
                 transit.Phase != PlanetTransitPhase.Priming ||
+                !_zLevels.CanLaunchToOrbit(uid) ||
                 !TryComp<PlanetBodyComponent>(pending.Planet, out _) ||
                 Transform(uid).MapUid is not { } currentMap ||
                 currentMap != pending.TopMap && !HasComp<CEZTransitMapComponent>(currentMap))

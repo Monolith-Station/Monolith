@@ -19,6 +19,8 @@
       Healium: stationNO #Funky 
       Nitrium: danger #Funky
       Pluoxium: danger # Mono (marked as danger because this is for voxboxes)
+      Smoke: ESStationSmoke
+      LetoferolVapor: danger
 
 - type: entity
   parent: [AirSensorVoxBase, AirSensor]

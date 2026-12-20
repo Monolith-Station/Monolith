@@ -1,11 +1,8 @@
 using System.Linq;
 using Content.Shared._Mono.MassFabricator;
-using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Placement;
-using Robust.Client.ResourceManagement;
-using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -16,7 +13,6 @@ public sealed class MassFabricatorPlacementHijack(
     MassFabricatorBlueprintPrototype blueprint,
     string target,
     IPrototypeManager prototypes,
-    IResourceCache resources,
     SpriteSystem sprites) : PlacementHijack
 {
     public override bool CanRotate => blueprint.Kind == MassFabricatorBlueprintKind.Entity &&
@@ -37,9 +33,9 @@ public sealed class MassFabricatorPlacementHijack(
         if (!CanRotate)
             manager.Direction = Direction.South;
         if (blueprint.Kind == MassFabricatorBlueprintKind.Tile &&
-            prototypes.TryIndex<ContentTileDefinition>(target, out var tile) && tile.Sprite is { } path)
+            system.TilePreview(target) is { } texture)
         {
-            manager.CurrentTextures = new List<IDirectionalTextureProvider> { resources.GetResource<TextureResource>(path).Texture };
+            manager.CurrentTextures = new List<IDirectionalTextureProvider> { texture };
         }
         else if (blueprint.Kind == MassFabricatorBlueprintKind.Entity &&
                  prototypes.TryIndex<EntityPrototype>(target, out var proto))

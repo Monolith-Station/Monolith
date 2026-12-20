@@ -7,6 +7,7 @@ using Content.Server.Preferences.Managers;
 using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Content.Shared._Mono.CCVar;
+using Content.Shared.Chat;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
 using Robust.Shared.Configuration;
@@ -63,17 +64,28 @@ public sealed partial class CryopodRespawnSystem : EntitySystem
             TrackBody(ev.Mob, user, slot);
     }
 
-    public bool CanSave(EntityUid body, EntityUid pod) =>
-        _profiles.ContainsKey(body) && _cfg.GetCVar(MonoCVars.PersistPlanets) && FindPlanet(pod) != null;
+    public string? SaveWarning(EntityUid body, EntityUid pod)
+    {
+        if (!_cfg.GetCVar(MonoCVars.PersistPlanets) || FindPlanet(pod) is not { } planet)
+            return null;
+        if (!SupportsRespawns(planet))
+            return Loc.GetString("cryopod-entry-unsupported");
+        if (!_profiles.ContainsKey(body))
+            return Loc.GetString("cryopod-entry-untracked");
+        return Loc.GetString(_planetPersistence.SavesPaused(planet.ID)
+            ? "cryopod-entry-paused" : "cryopod-entry-eligible");
+    }
 
     private void OnCryoEnter(EntityUid body, TransformComponent transform, CryosleepEnterEvent ev)
     {
-        if (!_cfg.GetCVar(MonoCVars.PersistPlanets) || FindPlanet(ev.Cryopod) is not { } planet)
+        if (!_cfg.GetCVar(MonoCVars.PersistPlanets) || FindRespawnPlanet(ev.Cryopod) is not { } planet)
             return;
 
         if (ev.User is not { } user || !_profiles.TryGetValue(body, out var profile))
         {
             Log.Warning($"Could not save a cryopod reservation for {ToPrettyString(body)} on {planet.ID}: no player or character slot was tracked.");
+            if (ev.User is { } id)
+                NotifySave(id, "cryopod-save-failed", alert: true);
             return;
         }
 
@@ -92,6 +104,21 @@ public sealed partial class CryopodRespawnSystem : EntitySystem
 
         RemoveReservations(user, profile);
         EnsureComp<CryopodRespawnComponent>(ev.Cryopod).Reservations.Add(reservation);
+        if (planet.Persistence == PlanetPersistenceMode.Full && snapshot.Length == 0)
+            NotifySave(user, "cryopod-save-gear-reset", alert: true);
+        else if (!_planetPersistence.SavesPaused(planet.ID))
+            NotifySave(user, "cryopod-save-registered");
+    }
+
+    internal void NotifySave(NetUserId user, string key, bool alert = false)
+    {
+        if (!_players.TryGetSessionById(user, out var session) || !session.Channel.IsConnected)
+            return;
+
+        var text = Loc.GetString(key);
+        _chat.ChatMessageToOne(ChatChannel.Server, text, text, default, false, session.Channel);
+        if (alert)
+            _planetPersistence.PlayDefcon(session);
     }
 
     private void OnCryoWakeUp(EntityUid body, TransformComponent transform, CryosleepWakeUpEvent ev)
@@ -102,13 +129,16 @@ public sealed partial class CryopodRespawnSystem : EntitySystem
 
     private void OnPodTerminating(Entity<CryopodRespawnComponent> pod, ref EntityTerminatingEvent ev)
     {
-        if (_ticker.RunLevel != GameRunLevel.InRound || FindPlanet(pod, terminating: true) is not { } planet)
+        if (_ticker.RunLevel != GameRunLevel.InRound || FindRespawnPlanet(pod, terminating: true) is not { } planet)
             return;
 
         foreach (var user in pod.Comp.Reservations.Select(record => record.User).Distinct())
         {
-            if (_players.TryGetSessionById(new NetUserId(user), out var session) && session.Channel.IsConnected)
-                _chat.DispatchServerMessage(session, Loc.GetString("cryopod-respawn-lost", ("planet", planet.Name)));
+            if (!_players.TryGetSessionById(new NetUserId(user), out var session) || !session.Channel.IsConnected)
+                continue;
+
+            _chat.DispatchServerMessage(session, Loc.GetString("cryopod-reservation-lost", ("planet", planet.Name)));
+            EntityManager.System<CryopodSpawnSystem>().SendOptions(session);
         }
     }
 
@@ -143,13 +173,20 @@ public sealed partial class CryopodRespawnSystem : EntitySystem
             foreach (var reservation in spawn.Reservations)
             {
                 if (reservation.User == user.UserId && (profile == null || reservation.Slot == profile) &&
-                    FindPlanet(pod) is { } planet)
+                    FindRespawnPlanet(pod) is { } planet)
                     choices.Add(new(pod, planet, reservation, cryo.BodyContainer.ContainedEntity == null));
             }
         }
 
         return choices;
     }
+
+    private static bool SupportsRespawns(PlanetTypePrototype planet) =>
+        planet.Persistence is PlanetPersistenceMode.Semi or PlanetPersistenceMode.Full &&
+        planet.PersistenceFlags.Contains(PlanetPersistenceFlag.AllowRespawns);
+
+    private PlanetTypePrototype? FindRespawnPlanet(EntityUid pod, bool terminating = false) =>
+        FindPlanet(pod, terminating) is { } planet && SupportsRespawns(planet) ? planet : null;
 
     private PlanetTypePrototype? FindPlanet(EntityUid pod, bool terminating = false)
     {
@@ -161,9 +198,7 @@ public sealed partial class CryopodRespawnSystem : EntitySystem
         while (planets.MoveNext(out var body))
         {
             if (TryComp<PlanetMapGenerationComponent>(body.SurfaceNetwork, out var state) &&
-                state.Layers.ContainsValue(map) && _prototypes.TryIndex(body.Type, out var planet) &&
-                planet.Persistence is PlanetPersistenceMode.Semi or PlanetPersistenceMode.Full &&
-                planet.PersistenceFlags.Contains(PlanetPersistenceFlag.AllowRespawns))
+                state.Layers.ContainsValue(map) && _prototypes.TryIndex(body.Type, out var planet))
                 return planet;
         }
 

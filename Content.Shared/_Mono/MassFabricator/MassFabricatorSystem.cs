@@ -47,6 +47,7 @@ public abstract partial class MassFabricatorSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transforms = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private TileSystem _tiles = default!;
     [Dependency] private ITileDefinitionManager _tileDefinitions = default!;
     [Dependency] private MassFabricatorVisibilitySystem _visibility = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -387,7 +388,10 @@ public abstract partial class MassFabricatorSystem : EntitySystem
                     continue;
 
                 var tile = _prototypes.Index<ContentTileDefinition>(plan.Comp.Target);
-                changes.Add((plan.Comp.Cell, new Tile(tile.TileId)));
+                var cell = plan.Comp.Cell;
+                changes.Add((cell, tile.Variants == 1
+                    ? new Tile(tile.TileId)
+                    : _tiles.GetVariantTile(tile, unchecked(cell.X * 73856093 ^ cell.Y * 19349663))));
                 completed.Add(plan);
             }
 

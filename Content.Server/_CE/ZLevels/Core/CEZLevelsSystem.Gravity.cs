@@ -22,6 +22,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server._CE.ZLevels.Core;
@@ -49,6 +50,36 @@ public sealed partial class CEZLevelsSystem
     private readonly TimeSpan _gravityCheckTimer = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextGravityCheckTime;
 
+    private GameTick? _gravgenTick;
+
+    private void RefreshGravgenCapacity()
+    {
+        if (_gravgenTick == _timing.CurTick)
+            return;
+
+        _gravgenTick = _timing.CurTick;
+        _gravgenCapacity.Clear();
+        var gravgenQuery = EntityQueryEnumerator<GravityGeneratorComponent, TransformComponent>();
+        while (gravgenQuery.MoveNext(out _, out var gravgen, out var gravgenXform))
+        {
+            if (!gravgen.GravityActive || !gravgenXform.ParentUid.IsValid())
+                continue;
+
+            if (TryComp<CEZGravgenStunnedComponent>(gravgenXform.ParentUid, out var stunned))
+            {
+                if (_timing.CurTime < stunned.End)
+                    continue;
+
+                RemCompDeferred<CEZGravgenStunnedComponent>(gravgenXform.ParentUid);
+            }
+
+            // Unrated (<= 0) = unlimited; infinity absorbs any finite additions.
+            var rated = gravgen.MaxHandledMass <= 0f ? float.PositiveInfinity : gravgen.MaxHandledMass;
+            _gravgenCapacity[gravgenXform.ParentUid] =
+                _gravgenCapacity.GetValueOrDefault(gravgenXform.ParentUid) + rated;
+        }
+    }
+
     private void UpdateGridGravity(float frameTime)
     {
         CollectPilotVerticalInputs();
@@ -60,28 +91,7 @@ public sealed partial class CEZLevelsSystem
 
             _gravityQueue.Clear();
 
-            _gravgenCapacity.Clear();
             _rigidSupportCache.Clear();
-            var gravgenQuery = EntityQueryEnumerator<GravityGeneratorComponent, TransformComponent>();
-            while (gravgenQuery.MoveNext(out _, out var gravgen, out var gravgenXform))
-            {
-                if (!gravgen.GravityActive || !gravgenXform.ParentUid.IsValid())
-                    continue;
-
-                if (TryComp<CEZGravgenStunnedComponent>(gravgenXform.ParentUid, out var stunned))
-                {
-                    if (_timing.CurTime < stunned.End)
-                        continue;
-
-                    RemCompDeferred<CEZGravgenStunnedComponent>(gravgenXform.ParentUid);
-                }
-
-                // Unrated (<= 0) = unlimited; infinity absorbs any finite additions.
-                var rated = gravgen.MaxHandledMass <= 0f ? float.PositiveInfinity : gravgen.MaxHandledMass;
-                _gravgenCapacity[gravgenXform.ParentUid] =
-                    _gravgenCapacity.GetValueOrDefault(gravgenXform.ParentUid) + rated;
-            }
-
             var levelQuery = EntityQueryEnumerator<CEZGridFallerComponent, MapGridComponent>();
             while (levelQuery.MoveNext(out var uid, out var faller, out var grid))
             {
@@ -458,27 +468,21 @@ public sealed partial class CEZLevelsSystem
         return false;
     }
 
-    private bool HasPooledGravgenSupport(IEnumerable<EntityUid> grids)
+    public (float Mass, float Capacity) GetShipLift(EntityUid grid)
     {
-        var capacity = 0f;
-        var mass = 0f;
+        RefreshGravgenCapacity();
+        return (_physQuery.TryComp(grid, out var body) ? body.FixturesMass : 0f, _gravgenCapacity.GetValueOrDefault(grid));
+    }
 
-        foreach (var grid in grids)
-        {
-            if (_gravgenCapacity.TryGetValue(grid, out var gridCapacity))
-            {
-                if (float.IsPositiveInfinity(gridCapacity))
-                    return true;
+    public bool CanLaunchToOrbit(EntityUid grid)
+    {
+        var (mass, capacity) = GetShipLift(grid);
+        return capacity > 0f && mass <= capacity;
+    }
 
-                capacity += gridCapacity;
-            }
-
-            if (_physQuery.TryComp(grid, out var body))
-                mass += body.FixturesMass;
-        }
-
-        // capacity > 0 means at least one active generator exists; a set with no lift
-        // hardware is never "supported" even when it happens to be massless.
+    private bool HasPooledGravgenSupport(HashSet<EntityUid> grids)
+    {
+        GetGravgenLoad(grids, out var mass, out var capacity);
         return capacity > 0f && mass <= capacity;
     }
 
@@ -516,35 +520,23 @@ public sealed partial class CEZLevelsSystem
         return false;
     }
 
-    public bool TryGetGravgenLoad(EntityUid gridUid, out float gridMass, out float capacity)
+    public bool TryGetClusterLift(EntityUid grid, out float mass, out float capacity)
     {
-        gridMass = 0f;
-        capacity = 0f;
+        var grids = CollectTransitSet(grid);
+        GetGravgenLoad(grids, out mass, out capacity);
+        return grids.Count > 1;
+    }
 
-        if (!HasComp<MapGridComponent>(gridUid))
-            return false;
-
-        var grids = CollectTransitSet(gridUid);
-
-        var query = EntityQueryEnumerator<GravityGeneratorComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var gravgen, out var xform))
+    private void GetGravgenLoad(HashSet<EntityUid> grids, out float mass, out float capacity)
+    {
+        RefreshGravgenCapacity();
+        mass = capacity = 0f;
+        foreach (var grid in grids)
         {
-            if (!gravgen.GravityActive)
-                continue;
-
-            if (!grids.Contains(xform.ParentUid))
-                continue;
-
-            capacity += gravgen.MaxHandledMass < 0f ? float.PositiveInfinity : gravgen.MaxHandledMass;
+            capacity += _gravgenCapacity.GetValueOrDefault(grid);
+            if (_physQuery.TryComp(grid, out var body))
+                mass += body.FixturesMass;
         }
-
-        foreach (var member in grids)
-        {
-            if (_physQuery.TryComp(member, out var body))
-                gridMass += body.FixturesMass;
-        }
-
-        return true;
     }
 
     // Non-empty terrain supports hulls, even if transparent.

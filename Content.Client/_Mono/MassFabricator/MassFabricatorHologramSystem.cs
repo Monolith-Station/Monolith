@@ -1,15 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._Mono.MassFabricator;
-using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Content.Client.IconSmoothing;
 using Content.Client.Clickable;
 using Content.Client.Graphics;
 using Content.Client.DoAfter;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
-using Robust.Shared.ContentPack;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
@@ -23,7 +20,6 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
     private const float IdleOpacity = 0.42f;
 
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IResourceCache _resources = default!;
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DoAfterSystem _doAfter = default!;
@@ -115,11 +111,10 @@ public sealed partial class MassFabricatorHologramSystem : EntitySystem
             ApplyShader(uid, sprite);
         }
         else if (plan.Kind == MassFabricatorBlueprintKind.Tile &&
-                 _prototypes.TryIndex<ContentTileDefinition>(target, out var tile) && tile.Sprite is { } path)
+                 _fabricator.TilePreview(target) is { } texture)
         {
             var sprite = AddComp<SpriteComponent>(uid);
             _sprites.SetDrawDepth((uid, sprite), (int) Content.Shared.DrawDepth.DrawDepth.FloorTiles);
-            var texture = _resources.GetResource<TextureResource>(path).Texture;
             _sprites.AddTextureLayer((uid, sprite), texture);
             ApplyShader(uid, sprite);
         }

@@ -47,6 +47,8 @@ public sealed partial class PlanetPersistenceSystem : EntitySystem
     private readonly List<string> _queuedSaves = new();
     private readonly HashSet<string> _finalSaves = new();
     private readonly HashSet<string> _pausedSaves = new();
+    internal bool SavesPaused(string planet) => _pausedSaves.Contains(planet);
+    internal void PlayDefcon(ICommonSession player) => _audio.PlayGlobal(DefconSound, player);
     private ISawmill _sawmill = default!;
     private DateTime? _roundStartedAt;
     private bool _persistPlanets;

@@ -4,7 +4,10 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Mono.Persistence;
 
 [Serializable, NetSerializable]
-public sealed record CryopodSpawnOption(Guid Id, string Planet, string Job, int Slot, bool KeepsGear, bool CanWake);
+public sealed record CryopodSpawnOption(Guid Id, string Planet, string Job, int Slot, bool KeepsGear, string? BlockedReason)
+{
+    public bool CanWake => BlockedReason == null;
+}
 
 [Serializable, NetSerializable]
 public sealed class CryopodSpawnOptionsRequest : EntityEventArgs;

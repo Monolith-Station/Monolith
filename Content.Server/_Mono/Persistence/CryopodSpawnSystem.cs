@@ -48,7 +48,10 @@ public sealed partial class CryopodSpawnSystem : EntitySystem
         SubscribeLocalEvent<PlayerReadyRequestEvent>(OnReadyRequest);
         SubscribeLocalEvent<RoundStartSpawnSelectionEvent>(OnRoundStartSpawns);
         SubscribeLocalEvent<PlayerLateJoinRequestEvent>(OnLateJoinRequest);
-        SubscribeLocalEvent<StarSystemPlanetsLoadedEvent>(OnPlanetsLoaded);
+        SubscribeLocalEvent<StarSystemPlanetsLoadedEvent>(_ => RefreshLobbyOptions());
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(_ => RefreshLobbyOptions());
+        SubscribeLocalEvent<CryopodRespawnComponent, EntInsertedIntoContainerMessage>(OnPodChanged);
+        SubscribeLocalEvent<CryopodRespawnComponent, EntRemovedFromContainerMessage>(OnPodChanged);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _cryoReady.Clear();
@@ -60,62 +63,81 @@ public sealed partial class CryopodSpawnSystem : EntitySystem
         !_ticker.DummyTicker && player.Channel.IsConnected && _userDb.IsLoadComplete(player) &&
         _ticker.PlayerGameStatuses.TryGetValue(player.UserId, out var status) && status != PlayerGameStatus.JoinedGame;
 
-    private CryopodSpawnOption[] GetCryopodOptions(ICommonSession player, List<CryopodRespawnSystem.ReservationChoice> choices)
-    {
-        if (_cryoSleep.HasCryosleepingBody(player.UserId))
-            return [];
-
-        return choices.Where(choice => choice.Available).Select(choice => ToOption(choice, true)).ToArray();
-    }
-
-    private CryopodSpawnOption ToOption(CryopodRespawnSystem.ReservationChoice choice, bool canWake)
+    private CryopodSpawnOption ToOption(ICommonSession player, CryopodRespawnSystem.ReservationChoice choice)
     {
         var job = _prototypes.TryIndex<JobPrototype>(choice.Reservation.Job ?? string.Empty, out var prototype)
             ? prototype.LocalizedName
             : "???";
         return new CryopodSpawnOption(choice.Reservation.Id, choice.Planet.Name, job, choice.Reservation.Slot,
-            choice.Planet.Persistence == PlanetPersistenceMode.Full && !string.IsNullOrEmpty(choice.Reservation.Body), canWake);
+            choice.Planet.Persistence == PlanetPersistenceMode.Full && !string.IsNullOrEmpty(choice.Reservation.Body), BlockedReason(player, choice));
     }
 
     private void OnCryopodOptions(CryopodSpawnOptionsRequest request, EntitySessionEventArgs args) =>
         SendOptions(args.SenderSession);
 
-    private void OnPlanetsLoaded(StarSystemPlanetsLoadedEvent ev)
+    private void OnPodChanged<T>(Entity<CryopodRespawnComponent> pod, ref T args)
     {
-        foreach (var player in _players.Sessions)
-            SendOptions(player);
+        if (_ticker.RunLevel != GameRunLevel.InRound)
+            return;
+
+        foreach (var user in pod.Comp.Reservations.Select(record => record.User).Distinct())
+        {
+            if (_players.TryGetSessionById(new NetUserId(user), out var session) && CanChooseCryopod(session))
+                SendOptions(session);
+        }
     }
 
-    private void SendOptions(ICommonSession player)
+    private void RefreshLobbyOptions()
+    {
+        foreach (var player in _players.Sessions)
+        {
+            if (CanChooseCryopod(player))
+                SendOptions(player);
+        }
+    }
+
+    internal void SendOptions(ICommonSession player)
     {
         if (!player.Channel.IsConnected || !_userDb.IsLoadComplete(player))
             return;
 
-        var selectedSlot = _cryoRespawns.SelectedSlot(player);
-        var canWake = CanChooseCryopod(player) && _ticker.RunLevel == GameRunLevel.InRound &&
-            !_ticker.DisallowLateJoin && !_cryoSleep.HasCryosleepingBody(player.UserId);
         var options = _cryoRespawns.FindReservations(player.UserId)
-            .Select(choice => ToOption(choice, canWake && choice.Available && choice.Reservation.Slot == selectedSlot))
+            .Select(choice => ToOption(player, choice))
             .ToArray();
         RaiseNetworkEvent(new CryopodSpawnOptions(options), player);
+    }
+
+    private string? BlockedReason(ICommonSession player, CryopodRespawnSystem.ReservationChoice choice)
+    {
+        if (_cryoRespawns.GetProfile(player.UserId, choice.Reservation.Slot) == null ||
+            _cryoSleep.HasCryosleepingBody(player.UserId))
+            return Loc.GetString("cryopod-blocked-unavailable");
+        if (_ticker.RunLevel == GameRunLevel.PostRound)
+            return Loc.GetString("cryopod-blocked-round-over");
+        if (_ticker.RunLevel == GameRunLevel.InRound && _ticker.DisallowLateJoin)
+            return Loc.GetString("cryopod-blocked-late-join");
+        if (!choice.Available)
+            return Loc.GetString("cryopod-blocked-occupied");
+        return null;
     }
 
     private void OnCryopodRequest(CryopodSpawnRequest request, EntitySessionEventArgs args)
     {
         var player = args.SenderSession;
-        if (CanChooseCryopod(player) && _ticker.RunLevel == GameRunLevel.InRound && !_ticker.DisallowLateJoin &&
-            !TryWakeFromReservation(player, _cryoRespawns.SelectedSlot(player), request.Id))
+        if (!CanChooseCryopod(player) || _ticker.RunLevel != GameRunLevel.InRound)
+            return;
+
+        if (!TryWakeFromReservation(player, _cryoRespawns.SelectedSlot(player), request.Id))
+        {
             CryopodUnavailable(player);
+            SendOptions(player);
+        }
     }
 
     private bool TryWakeFromReservation(ICommonSession player, int slot, Guid id)
     {
-        if (_cryoSleep.HasCryosleepingBody(player.UserId))
-            return false;
-
-        var choice = _cryoRespawns.FindReservations(player.UserId, slot)
-            .Find(entry => entry.Available && entry.Reservation.Id == id);
-        if (choice == null || !TryComp<CryoSleepComponent>(choice.Pod, out var pod))
+        var choice = _cryoRespawns.FindReservations(player.UserId, slot).Find(c => c.Reservation.Id == id);
+        if (choice == null || BlockedReason(player, choice) != null || !TryComp<CryoSleepComponent>(choice.Pod, out var pod))
             return false;
 
         _prototypes.TryIndex<JobPrototype>(choice.Reservation.Job ?? string.Empty, out var job);
@@ -134,7 +156,7 @@ public sealed partial class CryopodSpawnSystem : EntitySystem
         }
 
         if (restoredBody == null && full)
-            _chat.DispatchServerMessage(player, Loc.GetString("cryopod-respawn-gear-reset"));
+            _cryoRespawns.NotifySave(player.UserId, "cryopod-save-gear-reset", alert: true);
 
         var mind = _mind.CreateMind(player.UserId, MetaData(body).EntityName);
         _mind.SetUserId(mind, player.UserId);
@@ -150,7 +172,7 @@ public sealed partial class CryopodSpawnSystem : EntitySystem
     }
 
     private void CryopodUnavailable(ICommonSession player) =>
-        _chat.DispatchServerMessage(player, Loc.GetString("cryopod-respawn-unavailable"));
+        _chat.DispatchServerMessage(player, Loc.GetString("cryopod-blocked-unavailable"));
 
     private void OnReadyRequest(PlayerReadyRequestEvent request)
     {
@@ -167,7 +189,7 @@ public sealed partial class CryopodSpawnSystem : EntitySystem
             return;
 
         request.Deferred = true;
-        var options = GetCryopodOptions(player, choices);
+        var options = choices.Select(c => ToOption(player, c)).Where(o => o.CanWake).ToArray();
         var forfeits = choices.Select(choice => choice.Reservation.Id).ToHashSet();
         var prompt = new CryopodSpawnEui(CreateCryopodState(options, choices), id =>
         {

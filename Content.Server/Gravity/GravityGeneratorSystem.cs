@@ -31,44 +31,36 @@ public sealed partial class GravityGeneratorSystem : EntitySystem
         if (ent.Comp.MaxHandledMass == 0f)
             return;
 
+        using var group = args.PushGroup(nameof(GravityGeneratorComponent));
         if (ent.Comp.MaxHandledMass > 0f)
         {
             // raw physics mass ("kilograms"). Yes, a tile is 0.5 of these.
             // Players can do the math themselves. Fuck you guys.
             args.PushMarkup(Loc.GetString("gravity-generator-examine-max-mass",
-                ("mass", ent.Comp.MaxHandledMass)));
+                ("mass", MathF.Floor(ent.Comp.MaxHandledMass))));
         }
 
         // will it lift
-        if (!TryGetLoad(ent, out var mass, out var capacity))
+        if (!ent.Comp.GravityActive || Transform(ent).GridUid is not { } grid)
             return;
 
-        if (float.IsPositiveInfinity(capacity))
-        {
-            args.PushMarkup(Loc.GetString("gravity-generator-examine-load-unlimited"));
-            return;
-        }
+        var (mass, capacity) = _zLevels.GetShipLift(grid);
+        var docked = _zLevels.TryGetClusterLift(grid, out var totalMass, out var totalCapacity);
+        if (docked)
+            args.PushMarkup(LoadText("gravity-generator-examine-load-docked", totalMass, totalCapacity));
 
-        var percent = mass / capacity * 100f;
-        args.PushMarkup(Loc.GetString("gravity-generator-examine-load",
-            ("percent", MathF.Round(percent)),
-            ("color", LoadColor(percent))));
+        args.PushMarkup(LoadText("gravity-generator-examine-load", mass, capacity));
+        if (mass >= 2f * capacity || totalMass >= 2f * totalCapacity)
+            args.PushMarkup(Loc.GetString("gravity-generator-examine-duned", ("docked", docked)));
+        else
+            args.PushMarkup(Loc.GetString(mass > capacity || totalMass > totalCapacity
+                ? "gravity-generator-examine-overloaded" : "gravity-generator-examine-fine"));
     }
 
-    /// <summary>
-    /// pzn: pooled load for the grid this gravgen sits on. An idle generator still
-    /// counts its own rating, so you can read what it *would* carry once spun up.
-    /// </summary>
-    private bool TryGetLoad(Entity<GravityGeneratorComponent> ent, out float mass, out float capacity)
+    private string LoadText(string key, float mass, float capacity)
     {
-        var gridUid = Transform(ent).ParentUid;
-        if (!_zLevels.TryGetGravgenLoad(gridUid, out mass, out capacity))
-            return false;
-
-        if (!ent.Comp.GravityActive)
-            capacity += ent.Comp.MaxHandledMass < 0f ? float.PositiveInfinity : ent.Comp.MaxHandledMass;
-
-        return capacity > 0f;
+        var fraction = $"{MathF.Ceiling(mass):0} / {MathF.Floor(capacity):0}";
+        return Loc.GetString(key, ("fraction", fraction), ("color", LoadColor(capacity > 0f ? mass / capacity * 100f : 100f)));
     }
 
     private static string LoadColor(float percent)

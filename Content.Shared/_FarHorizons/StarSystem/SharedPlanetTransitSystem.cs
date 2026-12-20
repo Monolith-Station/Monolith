@@ -46,6 +46,9 @@ public abstract partial class SharedPlanetTransitSystem : EntitySystem
             return;
         }
 
+        if (!args.Confirmed && !CheckDescentLift(grid, console, args))
+            return;
+
         var transit = AddComp<PlanetTransitComponent>(grid);
         transit.Planet = planetUid;
         transit.Direction = PlanetTransitDirection.Descent;
@@ -59,6 +62,9 @@ public abstract partial class SharedPlanetTransitSystem : EntitySystem
         EnsureComp<PreventPilotComponent>(grid);
         PredictedDescentStarted(grid, transit, pilotLockAdded);
     }
+
+    // Only the server knows the lift of generators outside the pilot's PVS.
+    protected virtual bool CheckDescentLift(EntityUid grid, EntityUid console, PlanetDescentRequestMessage args) => false;
 
     protected DescentAvailability GetDescentAvailability(EntityUid grid,
         EntityUid planetUid,

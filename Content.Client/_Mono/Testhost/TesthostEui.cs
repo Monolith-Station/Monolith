@@ -89,7 +89,7 @@ public sealed class TesthostEui : BaseEui
         _tabs.SetTabTitle(1, Loc.GetString("testhost-utilities"));
 
         Category("testhost-mass-fab", TesthostAction.Fabricator, TesthostAction.StairsChip,
-            TesthostAction.WindowsChip, TesthostAction.TallWallsChip, TesthostAction.WiringChip);
+            TesthostAction.WindowsChip, TesthostAction.TallWallsChip, TesthostAction.WiringChip, TesthostAction.FlooringChip);
         Category("testhost-hellpod", TesthostAction.HellpodHatch, TesthostAction.HellpodConsole);
         Category("testhost-infra", TesthostAction.Rtg, TesthostAction.OreDrill, TesthostAction.OreProcessor,
             TesthostAction.Autolathe, TesthostAction.Protolathe, TesthostAction.CircuitImprinter,

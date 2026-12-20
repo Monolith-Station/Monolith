@@ -99,4 +99,11 @@ public enum PlanetTransitPhase : byte
 public sealed class PlanetDescentRequestMessage : BoundUserInterfaceMessage
 {
     public NetEntity Planet;
+    public bool Confirmed;
+}
+
+[Serializable, NetSerializable]
+public sealed class PlanetDescentWarningMessage : BoundUserInterfaceMessage
+{
+    public NetEntity Planet;
 }

@@ -29,6 +29,7 @@
         Healium: stationNO #
         Nitrium: danger  #Funky/Goob
         Pluoxium: ignore #Funky/Goob
+        LetoferolVapor: danger
         # ES START
         Smoke: ESStationSmoke
         # ES END

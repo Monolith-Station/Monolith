@@ -3,6 +3,7 @@ using Content.Client._NF.LateJoin.Controls;
 using Content.Client._NF.LateJoin.Interfaces;
 using Content.Client._Mono.Planets;
 using Content.Client.GameTicking.Managers;
+using Content.Client.Lobby;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.GameTicking;
 using Content.Shared._Mono.Persistence;
@@ -17,6 +18,7 @@ namespace Content.Client._NF.LateJoin.Windows;
 public sealed partial class PickerWindow : FancyWindow
 {
     [Dependency] private IEntitySystemManager _entitySystem = default!;
+    [Dependency] private IClientPreferencesManager _preferences = default!;
     [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private IConsoleHost _consoleHost = default!;
     private readonly ClientGameTicker _gameTicker;
@@ -88,7 +90,8 @@ public sealed partial class PickerWindow : FancyWindow
 
     private void UpdateCryopods(CryopodSpawnOption[] options)
     {
-        _cryoOptions = options.Where(option => option.CanWake).ToArray();
+        var slot = _preferences.Preferences?.SelectedCharacterIndex;
+        _cryoOptions = options.Where(option => option.Slot == slot).ToArray();
         if (_currentTab?.Control is StationOrCrewLargeControl home)
             home.SetCryopodOptions(_cryoOptions, WakeFromCryopod);
     }

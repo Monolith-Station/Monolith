@@ -1,0 +1,69 @@
+- type: massFabricatorBlueprint
+  id: HZBlueprintConcrete
+  name: concrete
+  category: Tiling
+  subcategory: Concrete
+  kind: Tile
+  load: 1
+  materials:
+    Steel: 100
+  variants:
+  - name: concrete tile
+    target: FloorConcrete
+  - name: concrete slab
+    target: FloorConcreteMono
+  - name: smooth concrete
+    target: FloorConcreteSmooth
+
+- type: massFabricatorBlueprint
+  id: HZBlueprintGrayConcrete
+  name: gray concrete
+  category: Tiling
+  subcategory: Gray Concrete
+  kind: Tile
+  load: 1
+  materials:
+    Steel: 100
+  variants:
+  - name: gray concrete tile
+    target: FloorGrayConcrete
+  - name: gray concrete slab
+    target: FloorGrayConcreteMono
+  - name: smooth gray concrete
+    target: FloorGrayConcreteSmooth
+
+- type: massFabricatorBlueprint
+  id: HZBlueprintOldConcrete
+  name: old concrete
+  category: Tiling
+  subcategory: Old Concrete
+  kind: Tile
+  load: 1
+  materials:
+    Steel: 100
+  variants:
+  - name: old concrete tile
+    target: FloorOldConcrete
+  - name: old concrete slab
+    target: FloorOldConcreteMono
+  - name: smooth old concrete
+    target: FloorOldConcreteSmooth
+
+- type: massFabricatorBlueprint
+  id: HZBlueprintRoadAsphalt
+  name: asphalt
+  category: Tiling
+  kind: Tile
+  load: 1
+  materials:
+    Steel: 100
+  target: FloorAsphalt
+
+- type: entity
+  id: HZBlueprintChipOutpostFlooring
+  parent: HZBlueprintChipBase
+  name: H-Z outpost flooring blueprint chip
+  description: Adds concrete tiles, slabs, smooth concrete and asphalt to a Mass Fabricator.
+  components:
+  - type: MassFabricatorBlueprintChip
+    blueprints: [HZBlueprintConcrete, HZBlueprintGrayConcrete, HZBlueprintOldConcrete, HZBlueprintRoadAsphalt]

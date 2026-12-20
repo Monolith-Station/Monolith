@@ -33,6 +33,7 @@ namespace Content.Shared.Shuttles.Components
 
         [ViewVariables]
         public ShuttleButtons HeldButtons = ShuttleButtons.None;
+        public bool AscentBlocked;
 
         [DataField]
         public ProtoId<AlertPrototype> PilotingAlert = "PilotingShuttle";

@@ -22,7 +22,7 @@ public sealed class AcceptCryoChoiceMessage : EuiMessageBase
 }
 
 [Serializable, NetSerializable]
-public sealed class CryoSleepEuiState(bool savesRespawn) : EuiStateBase
+public sealed class CryoSleepEuiState(string? saveWarning) : EuiStateBase
 {
-    public readonly bool SavesRespawn = savesRespawn;
+    public readonly string? SaveWarning = saveWarning;
 }
