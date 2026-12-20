@@ -721,6 +721,7 @@
     refreshOnReactivate: true
     components:
     - type: GravityWell
+      pulsesRemaining: 20 # Mono
       maxRange: 3
       baseRadialAcceleration: 1
       baseTangentialAcceleration: 3
@@ -735,6 +736,7 @@
     refreshOnReactivate: true
     components:
     - type: GravityWell
+      pulsesRemaining: 20 # Mono
       maxRange: 3
       baseRadialAcceleration: -1
       baseTangentialAcceleration: -3
