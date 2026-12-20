@@ -288,3 +288,39 @@ BoxFolderPalBrown: null
 BedsheetNfsd: null
 BedsheetNfsdBrigmedic: null
 BedsheetNfsdSheriff: null
+
+BoxFolderMedicalDoctor: null
+PaperWrittenMedicalFormPatientInfo: null
+PaperWrittenMedicalFormPrescription: null
+PaperWrittenMedicalFormHealthInsurance: null
+PaperWrittenMedicalFormServiceInvoice: null
+PaperWrittenMedicalFormReceiptInvoice: null
+PaperWrittenMedicalFormRelease: null
+
+BoxFolderNfsdForms: null
+BoxFolderNfsdFormsBrown: null
+PaperWrittenNfsdWarrant: null
+PaperWrittenNfsdReport: null
+PaperWrittenNfsdArrestWarrant: null
+PaperWrittenNfsdArrestReport: null
+PaperWrittenNfsdDutyLog: null
+PaperWrittenNfsdContrabandTurnover: null
+PaperWrittenNfsdContrabandAmnesty: null
+PaperWrittenNfsdContrabandPermit: null
+PaperWrittenNfsdAuthorization: null
+
+BoxFolderSr: null
+PaperWrittenFrontierEmployment: null
+PaperWrittenFrontierEmployeePayHistory: null
+PaperWrittenFrontierFundRequisition: null
+PaperWrittenFrontierAuthorization: null
+PaperWrittenFrontierShuttleTitleChange: null
+PaperWrittenFrontierShuttleDerelict: null
+PaperWrittenFrontierContrabandAmnesty: null
+PaperWrittenFrontierContrabandTurnover: null
+PaperWrittenFrontierContrabandPermit: 
+
+PaperWrittenPirateScribbles: null
+PaperWrittenFrontierFridge: null
+PaperWrittenGriftyScript: null
+PaperWrittenGriftyWindow: null
