@@ -55,12 +55,20 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
         }
     }
 
+    // Mono
     private void OnHandleState(Entity<AlertsComponent> alerts, ref ComponentHandleState args)
     {
         if (args.Current is not AlertComponentState cast)
             return;
 
-        alerts.Comp.Alerts = cast.Alerts;
+        var current = new Dictionary<AlertKey, AlertState>(cast.Alerts);
+        foreach (var (key, state) in alerts.Comp.Alerts)
+        {
+            if (TryGet(state.Type, out var prototype) && prototype.ClientHandled)
+                current[key] = state;
+        }
+
+        alerts.Comp.Alerts = current;
 
         UpdateHud(alerts);
     }

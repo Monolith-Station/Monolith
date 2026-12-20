@@ -134,6 +134,7 @@
 
 - type: alert
   id: Walking
+  clientHandled: true # Mono
   icons:
   - sprite: /Textures/Interface/Alerts/walking.rsi
     state: walking
