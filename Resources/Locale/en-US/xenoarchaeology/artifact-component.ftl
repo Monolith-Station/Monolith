@@ -4,8 +4,8 @@ cmd-unlocknode-desc = Unlocks a node on a given artifact
 cmd-unlocknode-help = unlocknode <artifact uid> <node uid>
 cmd-unlocknode-artifact-hint = Artifact UID
 cmd-unlocknode-node-hint = Node UID
-cmd-parse-failure-unlocknode-invalid-entity = Specify an artifact and a node belonging to it.
-cmd-unlocknode-blocked = The artifact's suppressed or on a protected grid.
+cmd-parse-failure-unlocknode-invalid-entity = Enter the artifact's UID, then the UID of one of its nodes.
+cmd-unlocknode-blocked = The grid is protected from artifact triggers!
 
 ### Verbs
 artifact-verb-activate = Activate artifact

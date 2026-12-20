@@ -43,7 +43,7 @@ public sealed partial class UnlockNodeCommand : LocalizedEntityCommands
         if (!wasLocked)
             shell.WriteLine(Loc.GetString("cmd-unlocknode-already-unlocked"));
         else if (component.Locked)
-            shell.WriteError(Loc.GetString("cmd-unlocknode-blocked"));
+            shell.WriteError(Loc.GetString(graph.Suppressed ? "cmd-unlocknode-contained" : "cmd-unlocknode-blocked"));
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)

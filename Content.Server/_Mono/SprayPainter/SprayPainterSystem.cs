@@ -140,7 +140,7 @@ public sealed partial class SprayPainterSystem
 
         if (closest == null)
         {
-            _popups.PopupEntity(Loc.GetString("mono-spray-decal-empty"), ent, user);
+            _popups.PopupEntity(Loc.GetString("mono-spray-decal-no-sample"), ent, user);
             return;
         }
 

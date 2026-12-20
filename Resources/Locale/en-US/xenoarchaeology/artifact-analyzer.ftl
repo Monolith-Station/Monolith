@@ -3,7 +3,7 @@ analysis-console-menu-title = Broad-Spectrum Mark 3 Analysis Console
 analysis-console-server-list-button = Server
 analysis-console-extract-button = Extract points
 
-analysis-console-info-no-scanner = Check analyzer power and the network link.
+analysis-console-info-no-scanner = No signal! Check the analyzer's power and network link.
 analysis-console-info-no-artifact = No artifact present! Place one on the pad to view node information.
 
 analysis-console-no-node = Select node to view

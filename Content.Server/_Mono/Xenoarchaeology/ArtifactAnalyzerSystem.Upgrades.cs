@@ -74,6 +74,6 @@ public sealed partial class ArtifactAnalyzerSystem
     private void OnUpgradeExamine(Entity<ArtifactAnalyzerComponent> ent, ref UpgradeExamineEvent args)
     {
         args.AddPercentageUpgrade("mono-artifact-analyzer-power", ent.Comp.LoadMultiplier);
-        args.AddNumberUpgrade("mono-artifact-analyzer-preview", ent.Comp.PreviewPrerequisites);
+        args.AddUpgrade(Loc.GetString("mono-artifact-analyzer-preview", ("count", ent.Comp.PreviewPrerequisites)));
     }
 }

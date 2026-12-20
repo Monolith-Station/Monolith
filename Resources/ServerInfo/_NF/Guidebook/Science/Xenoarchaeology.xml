@@ -5,7 +5,7 @@
     <GuideEntityEmbed Entity="ComplexXenoArtifact" Caption=""/>
     <GuideEntityEmbed Entity="SimpleXenoArtifactItem" Caption=""/>
   </Box>
-  Place an artifact on a powered analyzer and open the linked [textlink="analysis console" link="AnalysisConsole"]. The graph shows which nodes you can investigate. Start with a node that has no prerequisites.
+  Place an artifact on a powered analyzer and open the linked [textlink="analysis console" link="AnalysisConsole"]. Start with any node that has no lines leading down from it.
 
   [textlink="Unlocking a node" link="XenoarchaeologyUnlockingNodes"] activates its effect. Keep a safe distance and prepare for hazards before testing a trigger! A containment crate can suppress activations for transport or sale.
   <Box>

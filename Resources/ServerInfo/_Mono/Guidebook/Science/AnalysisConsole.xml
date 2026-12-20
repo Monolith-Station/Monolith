@@ -4,11 +4,19 @@
     <GuideEntityEmbed Entity="MachineArtifactAnalyzer" Caption="Analyzer"/>
     <GuideEntityEmbed Entity="ComputerAnalysisConsole" Caption="Analysis console"/>
   </Box>
-  Link the console to one analyzer with a network configurator. Place an artifact on the pad to see its graph immediately. Select a node to check its ID, class, durability, triggers and effect.
+  1. Use a network configurator to link the console to a single analyzer.
 
-  Follow the lines down from a node to find its prerequisites. Gray nodes are locked, purple nodes are active and green nodes are unlocked but no longer active.
+  2. Place an artifact on the pad, then click a node on the graph to see its class, durability, triggers and effect.
 
-  The analyzer uses the average tier of its manipulators. Each full tier above basic lets you preview a node's triggers with one more prerequisite still locked. You can't skip those prerequisites. With an artifact on the pad, each capacitor tier above basic cuts power draw by 25% compared to the previous tier.
+  3. Follow the lines down from a gray (locked) node to see which nodes to unlock first. Purple nodes are active, while green ones are unlocked but no longer active.
 
-  Use [bold]Server[/bold] to pick a research server, then hit [bold]Extract points[/bold]. Each distinct prerequisite raises a node's value by 80%, up to four prerequisites. Unlock every node for a 25% bonus. Your next extraction includes the bonus on points you've already collected. Extracting points won't lower the artifact's sale value.
+  4. Once you've unlocked a node, pick a research server with [bold]Server[/bold] and press [bold]Extract points[/bold]. This won't lower the artifact's sale value.
+
+  ## Research points
+  Each node is worth 80% more for every distinct prerequisite, up to four. Unlocking the whole graph gives you a 25% bonus, including on points you've already collected, so remember to extract again when you're done.
+
+  ## Upgrades
+  The analyzer uses the average tier of its manipulators. Each full tier above basic lets you see a node's triggers with one more required node still locked, but you can't skip that node.
+
+  While there's an artifact on the pad, each capacitor tier draws 25% less power than the one before it.
 </Document>

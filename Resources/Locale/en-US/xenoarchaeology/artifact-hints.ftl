@@ -75,7 +75,7 @@ xenoarch-trigger-examine-wrenching = There's a loose bit spinning around.
 xenoarch-trigger-examine-prying = There's a panel coming up from the surface.
 xenoarch-trigger-examine-screwing = There's a raised section with a small inset on it.
 xenoarch-trigger-examine-pulsing = An exposed diode pokes out of the artifact's surface.
-xenoarch-trigger-examine-timer = A number counts down among the scratches: [italic]{$time}s[/italic]
+xenoarch-trigger-examine-timer = You can just make out a countdown under all those scratches. [italic]{$time}s[/italic] left!
 
 ### Effects hints
 xenoarch-effect-puddle = Releases a puddle of {$reagent}
