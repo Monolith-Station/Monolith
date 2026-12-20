@@ -51,8 +51,7 @@ namespace Content.Server.Power.Nodes
                         if (terminalDir.GetOpposite() == dir)
                         {
                             // Target tile has a terminal towards us, block the direction.
-                            terminalDirs |= 1 << (int) dir;
-                            break;
+                            terminalDirs |= 1 << (int) dir; // Mono
                         }
                     }
                 }
