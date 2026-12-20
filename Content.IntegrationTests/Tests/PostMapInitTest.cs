@@ -48,9 +48,7 @@ namespace Content.IntegrationTests.Tests
             // Frontier: no upstream maps, define our own.
             // "/Maps/centcomm.yml",
             AdminTestArenaSystem.ArenaMapPath,
-            "/Maps/_NF/Shuttles/Admin/fishbowl.yml",
-            "/Maps/_NF/Shuttles/Bus/publicts.yml",
-            "/Maps/_NF/Shuttles/Admin/fishbowl.yml"
+            "/SharedMaps/_Mono/Shuttles/Bus/busdart.yml"
             // End Frontier
         };
 
@@ -91,10 +89,7 @@ namespace Content.IntegrationTests.Tests
             // "/Maps/Shuttles/ShuttleEvent/honki.yml", // Contains golden honker, clown's rubber stamp
             // "/Maps/Shuttles/ShuttleEvent/instigator.yml", // Contains EXP-320g "Friendship"
             // "/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml", // Contains syndicate rubber stamp
-            "/Maps/_NF/Outpost/frontier.yml", // Contains janitorial bomb suit closet
-            "/Maps/_NF/POI/tinnia.yml", // Contains syndicate rubber stamp
-            "/Maps/_NF/POI/lpbravo.yml", // Contains syndicate rubber stamp
-            "/Maps/_NF/Shuttles/Admin/fishbowl.yml", // Contains CentComm folder
+
             "/Maps/_Mono/Admin/minicentcomm.yml", // Admeme centcomm
             // End Frontier
         };
