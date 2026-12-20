@@ -1,16 +1,16 @@
 - type: entity
   parent: [RecyclableItemSteelSmall, AirSensorBase, GasBinaryBase] # Frontier: add RecyclableItemSteelSmall
-  id: GasPipeSensor
+  id: GasPipeSensor # Mono
   name: gas pipe sensor
   description: Reports on the status of the gas in the attached pipe network.
   placement:
     mode: AlignAtmosPipeLayers
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
     drawdepth: BelowFloor
     layers:
-    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+    - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi
       map: [ "enum.PipeVisualLayers.Pipe" ]
       state: pipeStraight
     - map: ["base"]
@@ -20,13 +20,17 @@
       shader: unshaded
   - type: AtmosPipeLayers
     spriteRsiPaths:
-      Primary: Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
-      Secondary: Structures/Piping/Atmospherics/gas_pipe_sensor_alt1.rsi
-      Tertiary: Structures/Piping/Atmospherics/gas_pipe_sensor_alt2.rsi
+      Primary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi
+      Secondary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt1.rsi
+      Tertiary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt2.rsi
+      Quaternary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt3.rsi
+      Quinary: _Mono/Structures/Piping/Atmospherics/gas_pipe_sensor_alt4.rsi
     alternativePrototypes:
       Primary: GasPipeSensor
       Secondary: GasPipeSensorAlt1
       Tertiary: GasPipeSensorAlt2
+      Quaternary: GasPipeSensorAlt3
+      Quinary: GasPipeSensorAlt4
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -71,6 +75,8 @@
       Primary: GasPipeSensorDistribution
       Secondary: GasPipeSensorDistributionAlt1
       Tertiary: GasPipeSensorDistributionAlt2
+      Quaternary: GasPipeSensorDistributionAlt3 # Mono
+      Quinary: GasPipeSensorDistributionAlt4 # Mono
 
 - type: entity
   parent: GasPipeSensor
@@ -84,6 +90,8 @@
       Primary: GasPipeSensorWaste
       Secondary: GasPipeSensorWasteAlt1
       Tertiary: GasPipeSensorWasteAlt2
+      Quaternary: GasPipeSensorWasteAlt3 # Mono
+      Quinary: GasPipeSensorWasteAlt4 # Mono
 
 - type: entity
   parent: GasPipeSensor
@@ -97,6 +105,8 @@
       Primary: GasPipeSensorMixedAir
       Secondary: GasPipeSensorMixedAirAlt1
       Tertiary: GasPipeSensorMixedAirAlt2
+      Quaternary: GasPipeSensorMixedAirAlt3 # Mono
+      Quinary: GasPipeSensorMixedAirAlt4 # Mono
 
 - type: entity
   parent: GasPipeSensor
@@ -110,6 +120,8 @@
       Primary: GasPipeSensorTEGHot
       Secondary: GasPipeSensorTEGHotAlt1
       Tertiary: GasPipeSensorTEGHotAlt2
+      Quaternary: GasPipeSensorTEGHotAlt3 # Mono
+      Quinary: GasPipeSensorTEGHotAlt4 # Mono
 
 - type: entity
   parent: GasPipeSensor
@@ -123,3 +135,5 @@
       Primary: GasPipeSensorTEGCold
       Secondary: GasPipeSensorTEGColdAlt1
       Tertiary: GasPipeSensorTEGColdAlt2
+      Quaternary: GasPipeSensorTEGColdAlt3 # Mono
+      Quinary: GasPipeSensorTEGColdAlt4 # Mono

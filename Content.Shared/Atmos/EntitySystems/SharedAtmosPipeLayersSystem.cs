@@ -98,7 +98,7 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
 
                 var v = new Verb
                 {
-                    Priority = 1,
+                    Priority = ent.Comp.NumberOfPipeLayers - i, // Mono
                     Category = VerbCategory.Adjust,
                     Text = label,
                     Disabled = index == (int)ent.Comp.CurrentPipeLayer,
@@ -168,15 +168,23 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
     }
 
     /// <summary>
-    /// Increments an entity's pipe layer by 1, wrapping around to 0 if the max pipe layer is reached
+    /// Cycles through the available pipe layers.
     /// </summary>
     /// <param name="ent">The pipe entity</param>
     /// <param name="user">The player entity who adjusting the pipe layer</param>
     /// <param name="used">The tool used to adjust the pipe layer</param>
     public void SetNextPipeLayer(Entity<AtmosPipeLayersComponent> ent, EntityUid? user = null, EntityUid? used = null)
     {
-        var newLayer = ((int)ent.Comp.CurrentPipeLayer + 1) % ent.Comp.NumberOfPipeLayers;
-        SetPipeLayer(ent, (AtmosPipeLayer)newLayer, user, used);
+        // Mono
+        var next = ent.Comp.NumberOfPipeLayers == 5 ? ent.Comp.CurrentPipeLayer switch
+        {
+            AtmosPipeLayer.Primary => AtmosPipeLayer.Secondary,
+            AtmosPipeLayer.Secondary => AtmosPipeLayer.Quaternary,
+            AtmosPipeLayer.Quaternary => AtmosPipeLayer.Quinary,
+            AtmosPipeLayer.Quinary => AtmosPipeLayer.Tertiary,
+            _ => AtmosPipeLayer.Primary,
+        } : (AtmosPipeLayer)(((int)ent.Comp.CurrentPipeLayer + 1) % ent.Comp.NumberOfPipeLayers);
+        SetPipeLayer(ent, next, user, used);
     }
 
     /// <summary>
@@ -258,8 +266,8 @@ public abstract partial class SharedAtmosPipeLayersSystem : EntitySystem
         return false;
     }
 
-    private string GetPipeLayerName(AtmosPipeLayer layer)
+    public string GetPipeLayerName(AtmosPipeLayer layer) // Mono
     {
-        return Loc.GetString("atmos-pipe-layers-component-layer-" + layer.ToString().ToLower());
+        return Loc.GetString("atmos-pipe-layers-component-layer-" + layer.ToString().ToLowerInvariant());
     }
 }

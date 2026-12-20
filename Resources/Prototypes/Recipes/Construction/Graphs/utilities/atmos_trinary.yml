@@ -11,7 +11,55 @@
         amount: 2
         doAfter: 1
 
+    - to: filterAlt1 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterAlt2 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
     - to: filterflipped
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterflippedAlt1 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterflippedAlt2 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterflippedAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: filterflippedAlt4 # Mono
       steps:
       - material: Steel
         amount: 2
@@ -31,13 +79,85 @@
         amount: 2
         doAfter: 1
 
+    - to: mixerAlt1 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerAlt2 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
     - to: mixerflipped
       steps:
       - material: Steel
         amount: 2
         doAfter: 1
 
+    - to: mixerflippedAlt1 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerflippedAlt2 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerflippedAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: mixerflippedAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
     - to: pneumaticvalve
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: pneumaticvalveAlt1 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: pneumaticvalveAlt2 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: pneumaticvalveAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: pneumaticvalveAlt4 # Mono
       steps:
       - material: Steel
         amount: 2
@@ -60,8 +180,136 @@
       - tool: Welding
         doAfter: 1
 
+  - node: filterAlt1 # Mono
+    entity: GasFilterAlt1
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterAlt2 # Mono
+    entity: GasFilterAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterAlt3 # Mono
+    entity: GasFilterAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterAlt4 # Mono
+    entity: GasFilterAlt4
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
   - node: filterflipped
     entity: GasFilterFlipped
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterflippedAlt1 # Mono
+    entity: GasFilterFlippedAlt1
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterflippedAlt2 # Mono
+    entity: GasFilterFlippedAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterflippedAlt3 # Mono
+    entity: GasFilterFlippedAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: filterflippedAlt4 # Mono
+    entity: GasFilterFlippedAlt4
     edges:
     - to: start
       conditions:
@@ -110,6 +358,70 @@
       - tool: Welding
         doAfter: 1
 
+  - node: mixerAlt1 # Mono
+    entity: GasMixerAlt1
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerAlt2 # Mono
+    entity: GasMixerAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerAlt3 # Mono
+    entity: GasMixerAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerAlt4 # Mono
+    entity: GasMixerAlt4
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
   - node: mixerflipped
     entity: GasMixerFlipped
     edges:
@@ -126,8 +438,136 @@
       - tool: Welding
         doAfter: 1
 
+  - node: mixerflippedAlt1 # Mono
+    entity: GasMixerFlippedAlt1
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerflippedAlt2 # Mono
+    entity: GasMixerFlippedAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerflippedAlt3 # Mono
+    entity: GasMixerFlippedAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: mixerflippedAlt4 # Mono
+    entity: GasMixerFlippedAlt4
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
   - node: pneumaticvalve
     entity: PressureControlledValve
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: pneumaticvalveAlt1 # Mono
+    entity: PressureControlledValveAlt1
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: pneumaticvalveAlt2 # Mono
+    entity: PressureControlledValveAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: pneumaticvalveAlt3 # Mono
+    entity: PressureControlledValveAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: pneumaticvalveAlt4 # Mono
+    entity: PressureControlledValveAlt4
     edges:
     - to: start
       conditions:

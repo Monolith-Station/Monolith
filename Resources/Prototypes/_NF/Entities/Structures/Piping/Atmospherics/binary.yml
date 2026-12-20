@@ -12,6 +12,8 @@
       Primary: GasPressurePumpOn
       Secondary: GasPressurePumpAlt1On
       Tertiary: GasPressurePumpAlt2On
+      Quaternary: GasPressurePumpAlt3On
+      Quinary: GasPressurePumpAlt4On
 
 - type: entity
   parent: GasPressurePumpOn
@@ -37,6 +39,8 @@
       Primary: GasVolumePumpOn
       Secondary: GasVolumePumpAlt1On
       Tertiary: GasVolumePumpAlt2On
+      Quaternary: GasVolumePumpAlt3On
+      Quinary: GasVolumePumpAlt4On
     
 #Mono: Pressure ALT
 - type: entity
@@ -45,9 +49,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pump_alt1.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
     layers:
-    - sprite: Structures/Piping/Atmospherics/pipe_alt1.rsi
+    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressure
@@ -61,9 +65,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pump_alt2.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
     layers:
-    - sprite: Structures/Piping/Atmospherics/pipe_alt2.rsi
+    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpPressure
@@ -78,9 +82,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pump_alt1.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt1.rsi # Mono
     layers:
-    - sprite: Structures/Piping/Atmospherics/pipe_alt1.rsi
+    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpVolume
@@ -92,9 +96,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pump_alt2.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pump_alt2.rsi # Mono
     layers:
-    - sprite: Structures/Piping/Atmospherics/pipe_alt2.rsi
+    - sprite: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi # Mono
       state: pipeStraight
       map: [ "enum.PipeVisualLayers.Pipe" ]
     - state: pumpVolume

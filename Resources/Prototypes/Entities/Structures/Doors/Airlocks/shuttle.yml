@@ -6,6 +6,8 @@
   description: Necessary for connecting two space craft together.
   components:
   - type: Docking
+  - type: DockNetwork # Mono
+    networks: [HVPower]
   - type: DockingSignalControl
   - type: DeviceLinkSource
     ports:

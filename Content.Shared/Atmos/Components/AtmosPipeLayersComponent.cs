@@ -21,7 +21,7 @@ public sealed partial class AtmosPipeLayersComponent : Component
     /// in <see cref="AtmosPipeLayer"/>.
     /// </summary>
     [DataField]
-    public byte NumberOfPipeLayers = 3;
+    public byte NumberOfPipeLayers = (byte)AtmosPipeLayer.Quinary + 1; // Mono
 
     /// <summary>
     /// Determines which layer the pipe is currently assigned.
@@ -119,4 +119,6 @@ public enum AtmosPipeLayer
     Primary,
     Secondary,
     Tertiary,
+    Quaternary, // Mono
+    Quinary, // Mono
 }

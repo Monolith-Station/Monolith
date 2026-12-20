@@ -1,0 +1,52 @@
+Monolith: atmospheric pipe layers and dock utilities
+
+Adapted from Starlight, https://github.com/ss14Starlight/space-station-14
+- #1727 (a9573484f430000df31a925123572faf75989da6), CrazyPhantom779
+- #2997 (b8f04030f36c5a8edb25bd840abda6bc0e8766c9), CrazyPhantom779 and Atakku
+- Network monitor fixes #4255 and #4273, CawsForConcern (MIT)
+
+Five-layer piping is derived from Carpmosia (MIT), https://github.com/carpmosia/carpmosia
+PRs #44, #68, #70, #87, #126, #208 and #250, including Atakku's original
+five-layer work (e176b1a5e0). The original RSI metadata in the imported
+_Mono/Structures/Piping/Atmospherics and _Mono/Structures/Power/Generation
+sprites retains the individual authors, sources and asset licenses:
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+Modified MIT License, henceforth referred to as the Starlight License
+
+Copyright (c) 2024 Starlight
+
+Permission is hereby granted, free of charge,
+to any person obtaining a copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+- The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+- Any use of the Software in accordance with the rights granted above must attribute the Starlight project as its source, hosted on the following GitHub repository: https://github.com/ss14Starlight/space-station-14
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+MIT License
+
+Copyright (c) 2017-2026 Space Wizards Federation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -9,7 +9,7 @@
             - tag: Pipe
               name: pipe
               icon:
-                sprite: Structures/Piping/Atmospherics/pipe.rsi
+                sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
                 state: pipeStraight
               doAfter: 2
             - material: Bananium

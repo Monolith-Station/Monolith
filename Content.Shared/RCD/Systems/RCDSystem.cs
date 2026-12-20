@@ -1,4 +1,5 @@
 using Content.Shared.Access.Components;
+using Content.Shared.Atmos.Components; // Mono
 using Content.Shared.Administration.Logs;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
@@ -73,6 +74,7 @@ public partial class RCDSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializePipes(); // Mono
         SubscribeLocalEvent<RCDComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RCDComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<RCDComponent, AfterInteractEvent>(OnAfterInteract);
@@ -122,6 +124,9 @@ public partial class RCDSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
+
+        if (component.IsRpd) // Mono
+            args.PushMarkup(Loc.GetString("rpd-pipe-layer-examine", ("layer", LayerLabel(component.PipeLayer))));
 
         // Update cached prototype if required
         UpdateCachedPrototype(uid, component);
@@ -227,7 +232,10 @@ public partial class RCDSystem : EntitySystem
         _transform.SetParent(effect, gridData.GridUid);
         _transform.SetLocalPositionNoLerp(effect, gridData.Position + new Vector2(0.5f, 0.5f));
         // </Mono>
-        var ev = new RCDDoAfterEvent(GetNetCoordinates(mapGridData.Value.Location), component.ConstructionDirection, component.ProtoId, cost, EntityManager.GetNetEntity(effect));
+        var ev = new RCDDoAfterEvent(GetNetCoordinates(gridData.Location), component.ConstructionDirection, component.ProtoId, cost, GetNetEntity(effect)) // Mono
+        {
+            PipeLayer = GetPipeLayer(component, gridData), // Mono
+        };
 
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay*component.DelayMultiplier, ev, uid, target: args.Target, used: uid) // Mono - add delay multiplier.
         {
@@ -290,8 +298,18 @@ public partial class RCDSystem : EntitySystem
         if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User))
             return;
 
+        // Mono
+        EntProtoId? pipe = null;
+        if (_net.IsServer && TryGetPipePrototype(component, args.PipeLayer, out var prototype, includeFixed: true))
+        {
+            if (!CanPlacePipe(args, mapGridData.Value, prototype))
+                return;
+
+            pipe = prototype;
+        }
+
         // Finalize the operation
-        FinalizeRCDOperation(uid, component, mapGridData.Value, args.Direction, args.Target, args.User);
+        FinalizeRCDOperation(uid, component, mapGridData.Value, args.Direction, args.Target, args.User, pipe);
 
         // Play audio and consume charges
         _audio.PlayPredicted(component.SuccessSound, uid, args.User);
@@ -538,7 +556,7 @@ public partial class RCDSystem : EntitySystem
 
     #region Entity construction/deconstruction
 
-    private void FinalizeRCDOperation(EntityUid uid, RCDComponent component, MapGridData mapGridData, Direction direction, EntityUid? target, EntityUid user)
+    private void FinalizeRCDOperation(EntityUid uid, RCDComponent component, MapGridData mapGridData, Direction direction, EntityUid? target, EntityUid user, EntProtoId? pipe) // Mono
     {
         if (!_net.IsServer)
             return;
@@ -554,7 +572,11 @@ public partial class RCDSystem : EntitySystem
                 break;
 
             case RcdMode.ConstructObject:
-                var ent = Spawn(component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position));
+                // Mono
+                var coordinates = _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position);
+                var ent = pipe is { } pipeId
+                    ? SpawnAttachedTo(pipeId, coordinates, rotation: direction.ToAngle())
+                    : Spawn(component.CachedPrototype.Prototype, coordinates);
 
                 switch (component.CachedPrototype.Rotation)
                 {
@@ -661,6 +683,9 @@ public sealed partial class RCDDoAfterEvent : DoAfterEvent
 
     [DataField]
     public Direction Direction { get; private set; } = default!;
+
+    [DataField] // Mono
+    public AtmosPipeLayer PipeLayer;
 
     [DataField]
     public ProtoId<RCDPrototype> StartingProtoId { get; private set; } = default!;

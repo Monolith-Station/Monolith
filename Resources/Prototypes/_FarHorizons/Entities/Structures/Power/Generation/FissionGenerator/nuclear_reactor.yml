@@ -440,7 +440,7 @@
 
 # Pipes the reactor uses to connect to the pipe network
 - type: entity
-  id: ReactorGasPipe
+  id: ReactorGasPipe # Mono
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform
@@ -453,22 +453,12 @@
         pipeDirection: South
         volume: 1000
         pipeLayer: 0
-      pipe1:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        volume: 1000
-        pipeLayer: 1
-      pipe2:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        volume: 1000
-        pipeLayer: 2
+      pipe1: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 1, volume: 500 }
+      pipe2: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 2, volume: 500 }
+      pipe3: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 3, volume: 500 }
+      pipe4: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 4, volume: 500 }
   - type: GasPipeManifold
-    inlets:
-    - pipe1
-    - pipe2
+    inlets: [pipe1, pipe2, pipe3, pipe4]
     outlets:
     - pipe
   - type: PipeRestrictOverlap

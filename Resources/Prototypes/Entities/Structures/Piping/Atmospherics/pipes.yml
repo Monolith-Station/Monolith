@@ -51,7 +51,7 @@
       - !type:DoActsBehavior
         acts: ["Breakage"]
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pipe.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
     drawdepth: ThinPipe
     visible: false
   - type: Appearance
@@ -98,9 +98,12 @@
   - type: AtmosPipeLayers
     spriteLayersRsiPaths:
       enum.PipeVisualLayers.Pipe:
-        Primary: Structures/Piping/Atmospherics/pipe.rsi
-        Secondary: Structures/Piping/Atmospherics/pipe_alt1.rsi
-        Tertiary: Structures/Piping/Atmospherics/pipe_alt2.rsi
+        # Mono
+        Primary: _Mono/Structures/Piping/Atmospherics/pipe.rsi
+        Secondary: _Mono/Structures/Piping/Atmospherics/pipe_alt1.rsi
+        Tertiary: _Mono/Structures/Piping/Atmospherics/pipe_alt2.rsi
+        Quaternary: _Mono/Structures/Piping/Atmospherics/pipe_alt3.rsi
+        Quinary: _Mono/Structures/Piping/Atmospherics/pipe_alt4.rsi
 
 #Note: The PipeDirection of the PipeNode should be the south-facing version, because the entity starts at an angle of 0 (south)
 
@@ -126,6 +129,8 @@
       Primary: GasPipeHalf
       Secondary: GasPipeHalfAlt1
       Tertiary: GasPipeHalfAlt2
+      Quaternary: GasPipeHalfAlt3 # Mono
+      Quinary: GasPipeHalfAlt4 # Mono
   - type: Construction
     graph: GasPipe
     node: half
@@ -161,6 +166,8 @@
       Primary: GasPipeStraight
       Secondary: GasPipeStraightAlt1
       Tertiary: GasPipeStraightAlt2
+      Quaternary: GasPipeStraightAlt3 # Mono
+      Quinary: GasPipeStraightAlt4 # Mono
   - type: Construction
     graph: GasPipe
     node: straight
@@ -204,6 +211,8 @@
       Primary: GasPipeBend
       Secondary: GasPipeBendAlt1
       Tertiary: GasPipeBendAlt2
+      Quaternary: GasPipeBendAlt3 # Mono
+      Quinary: GasPipeBendAlt4 # Mono
   - type: Construction
     graph: GasPipe
     node: bend
@@ -254,6 +263,8 @@
       Primary: GasPipeTJunction
       Secondary: GasPipeTJunctionAlt1
       Tertiary: GasPipeTJunctionAlt2
+      Quaternary: GasPipeTJunctionAlt3 # Mono
+      Quinary: GasPipeTJunctionAlt4 # Mono
   - type: Construction
     graph: GasPipe
     node: tjunction
@@ -299,6 +310,8 @@
       Primary: GasPipeFourway
       Secondary: GasPipeFourwayAlt1
       Tertiary: GasPipeFourwayAlt2
+      Quaternary: GasPipeFourwayAlt3 # Mono
+      Quinary: GasPipeFourwayAlt4 # Mono
   - type: Construction
     graph: GasPipe
     node: fourway
@@ -327,7 +340,7 @@
   description: It used to hold gas.
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/pipe.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
     drawdepth: ThinPipe
     state: pipeBroken
     layers:
@@ -355,14 +368,14 @@
 
 - type: entity
   parent: GasPipeSansLayers
-  id: GasPipeManifold
+  id: GasPipeManifold # Mono
   name: gas pipe manifold
   description: Allows gas pipes of different configurations to be connected together.
   placement:
     mode: SnapgridCenter
   components:
   - type: Sprite
-    sprite: Structures/Piping/Atmospherics/manifold.rsi
+    sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi
     layers:
     - state: pipeManifold
       map: [ "enum.PipeVisualLayers.Pipe" ]
@@ -370,9 +383,11 @@
     pipeLayersLocked: true
   - type: PipeAppearance
     sprite:
-    - { sprite: Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector }
-    - { sprite: Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt1 }
-    - { sprite: Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt2 }
+    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector }
+    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt1 }
+    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt2 }
+    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt3 }
+    - { sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi, state: pipeConnector_alt4 }
   - type: Construction
     graph: GasPipe
     node: manifold
@@ -381,40 +396,20 @@
     shape:
     - 0,0,1,0
     storedSprite:
-      sprite: Structures/Piping/Atmospherics/manifold.rsi
+      sprite: _Mono/Structures/Piping/Atmospherics/manifold.rsi
       state: storageManifold
   - type: NodeContainer
     nodes:
-      south0:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        pipeLayer: 0
-      south1:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        pipeLayer: 1
-      south2:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        pipeLayer: 2
-      north0:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: North
-        pipeLayer: 0
-      north1:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: North
-        pipeLayer: 1
-      north2:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: North
-        pipeLayer: 2
+      south0: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 0, volume: 120 }
+      south1: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 1, volume: 120 }
+      south2: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 2, volume: 120 }
+      south3: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 3, volume: 120 }
+      south4: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 4, volume: 120 }
+      north0: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: North, pipeLayer: 0, volume: 120 }
+      north1: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: North, pipeLayer: 1, volume: 120 }
+      north2: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: North, pipeLayer: 2, volume: 120 }
+      north3: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: North, pipeLayer: 3, volume: 120 }
+      north4: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: North, pipeLayer: 4, volume: 120 }
   - type: GasPipeManifold
   - type: AtmosMonitoringConsoleDevice
     navMapBlip: GasPipeManifold

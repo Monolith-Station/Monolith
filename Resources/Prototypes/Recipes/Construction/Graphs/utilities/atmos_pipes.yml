@@ -22,6 +22,18 @@
         amount: 1
         doAfter: 1
 
+    - to: halfAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: halfAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
     - to: straight
       steps:
       - material: Steel
@@ -35,6 +47,18 @@
         doAfter: 1
 
     - to: straightAlt2
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: straightAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: straightAlt4 # Mono
       steps:
       - material: Steel
         amount: 1
@@ -58,6 +82,18 @@
         amount: 1
         doAfter: 1
 
+    - to: bendAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: bendAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
     - to: tjunction
       steps:
       - material: Steel
@@ -76,6 +112,18 @@
         amount: 1
         doAfter: 1
 
+    - to: tjunctionAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: tjunctionAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
     - to: fourway
       steps:
       - material: Steel
@@ -89,6 +137,18 @@
         doAfter: 1
 
     - to: fourwayAlt2
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: fourwayAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 1
+        doAfter: 1
+
+    - to: fourwayAlt4 # Mono
       steps:
       - material: Steel
         amount: 1
@@ -134,6 +194,38 @@
 
   - node: halfAlt2
     entity: GasPipeHalfAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: halfAlt3 # Mono
+    entity: GasPipeHalfAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: halfAlt4 # Mono
+    entity: GasPipeHalfAlt4
     edges:
     - to: start
       conditions:
@@ -196,6 +288,38 @@
       - tool: Welding
         doAfter: 1
 
+  - node: straightAlt3 # Mono
+    entity: GasPipeStraightAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: straightAlt4 # Mono
+    entity: GasPipeStraightAlt4
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
   - node: bend
     entity: GasPipeBend
     edges:
@@ -230,6 +354,38 @@
 
   - node: bendAlt2
     entity: GasPipeBendAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: bendAlt3 # Mono
+    entity: GasPipeBendAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: bendAlt4 # Mono
+    entity: GasPipeBendAlt4
     edges:
     - to: start
       conditions:
@@ -292,6 +448,38 @@
       - tool: Welding
         doAfter: 1
 
+  - node: tjunctionAlt3 # Mono
+    entity: GasPipeTJunctionAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: tjunctionAlt4 # Mono
+    entity: GasPipeTJunctionAlt4
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
   - node: fourway
     entity: GasPipeFourway
     edges:
@@ -326,6 +514,38 @@
 
   - node: fourwayAlt2
     entity: GasPipeFourwayAlt2
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: fourwayAlt3 # Mono
+    entity: GasPipeFourwayAlt3
+    edges:
+    - to: start
+      conditions:
+      - !type:EntityAnchored
+        anchored: false
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 1
+      - !type:DeleteEntity
+      steps:
+      - tool: Welding
+        doAfter: 1
+
+  - node: fourwayAlt4 # Mono
+    entity: GasPipeFourwayAlt4
     edges:
     - to: start
       conditions:

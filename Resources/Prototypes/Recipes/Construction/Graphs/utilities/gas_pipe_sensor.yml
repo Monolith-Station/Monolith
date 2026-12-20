@@ -22,6 +22,18 @@
         amount: 2
         doAfter: 1
 
+    - to: sensorAlt3 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
+    - to: sensorAlt4 # Mono
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 1
+
   - node: sensor
     entity: GasPipeSensor
     actions:
@@ -60,6 +72,42 @@
 
   - node: sensorAlt2
     entity: GasPipeSensorAlt2
+    actions:
+      - !type:SetAnchor
+    edges:
+      - to: start
+        completed:
+          - !type:SpawnPrototype
+            prototype: SheetSteel1
+            amount: 2
+          - !type:DeleteEntity
+        conditions:
+          - !type:EntityAnchored
+            anchored: false
+        steps:
+          - tool: Welding
+            doAfter: 1
+
+  - node: sensorAlt3 # Mono
+    entity: GasPipeSensorAlt3
+    actions:
+      - !type:SetAnchor
+    edges:
+      - to: start
+        completed:
+          - !type:SpawnPrototype
+            prototype: SheetSteel1
+            amount: 2
+          - !type:DeleteEntity
+        conditions:
+          - !type:EntityAnchored
+            anchored: false
+        steps:
+          - tool: Welding
+            doAfter: 1
+
+  - node: sensorAlt4 # Mono
+    entity: GasPipeSensorAlt4
     actions:
       - !type:SetAnchor
     edges:

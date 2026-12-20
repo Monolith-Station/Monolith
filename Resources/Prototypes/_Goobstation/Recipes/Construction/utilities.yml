@@ -27,6 +27,8 @@
   icon:
     sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
     state: heInlineStraight
+  conditions: # Mono
+  - !type:NoUnstackableInTile
 
 - type: construction
   id: HeatExchangerInlineBend
@@ -41,3 +43,5 @@
   icon:
     sprite: _Goobstation/Structures/Piping/inlineradiator.rsi
     state: heInlineBend
+  conditions: # Mono
+  - !type:NoUnstackableInTile

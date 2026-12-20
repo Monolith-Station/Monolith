@@ -8,7 +8,7 @@
       steps:
       - tag: Pipe
         icon:
-          sprite: Structures/Piping/Atmospherics/pipe.rsi
+          sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi
           state: pipeStraight
         name: pipe
       - material: Steel

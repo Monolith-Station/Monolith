@@ -117,8 +117,15 @@
       noRot: false
 
     # visuals
+    - type: AtmosPipeLayers # Mono
+      spriteRsiPaths:
+        Primary: _Mono/Structures/Power/Generation/teg.rsi
+        Secondary: _Mono/Structures/Power/Generation/teg_alt1.rsi
+        Tertiary: _Mono/Structures/Power/Generation/teg_alt2.rsi
+        Quaternary: _Mono/Structures/Power/Generation/teg_alt3.rsi
+        Quinary: _Mono/Structures/Power/Generation/teg_alt4.rsi
     - type: Sprite
-      sprite: Structures/Power/Generation/teg.rsi
+      sprite: _Mono/Structures/Power/Generation/teg.rsi # Mono
       layers:
         - state: circ-0
           map: [ "enum.TegVisualLayers.CirculatorBase" ]

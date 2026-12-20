@@ -25,9 +25,16 @@
   id: GasVentPump
   name: air vent
   description: Has a valve and a pump attached to it.
-  placement:
-    mode: SnapgridCenter
+  placement: # Mono
+    mode: AlignAtmosPipeLayers
   components:
+    - type: AtmosPipeLayers # Mono
+      alternativePrototypes:
+        Primary: GasVentPump
+        Secondary: GasVentPumpAlt1
+        Tertiary: GasVentPumpAlt2
+        Quaternary: GasVentPumpAlt3
+        Quinary: GasVentPumpAlt4
     - type: ApcPowerReceiver
     - type: ExtensionCableReceiver
     - type: DeviceNetwork
@@ -44,7 +51,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: Structures/Piping/Atmospherics/pipe.rsi
+        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: vent_off
@@ -84,9 +91,16 @@
   id: GasPassiveVent
   name: passive vent
   description: It's an open vent.
-  placement:
-    mode: SnapgridCenter
+  placement: # Mono
+    mode: AlignAtmosPipeLayers
   components:
+    - type: AtmosPipeLayers # Mono
+      alternativePrototypes:
+        Primary: GasPassiveVent
+        Secondary: GasPassiveVentAlt1
+        Tertiary: GasPassiveVentAlt2
+        Quaternary: GasPassiveVentAlt3
+        Quinary: GasPassiveVentAlt4
     - type: SubFloorHide
       visibleLayers:
       - enum.SubfloorLayers.FirstLayer
@@ -95,7 +109,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/vent.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: Structures/Piping/Atmospherics/pipe.rsi
+        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: vent_passive
@@ -117,9 +131,16 @@
   id: GasVentScrubber
   name: air scrubber
   description: Has a valve and pump attached to it.
-  placement:
-    mode: SnapgridCenter
+  placement: # Mono
+    mode: AlignAtmosPipeLayers
   components:
+    - type: AtmosPipeLayers # Mono
+      alternativePrototypes:
+        Primary: GasVentScrubber
+        Secondary: GasVentScrubberAlt1
+        Tertiary: GasVentScrubberAlt2
+        Quaternary: GasVentScrubberAlt3
+        Quinary: GasVentScrubberAlt4
     - type: ApcPowerReceiver
     - type: ExtensionCableReceiver
     - type: DeviceNetwork
@@ -136,7 +157,7 @@
       sprite: _NF/Structures/Piping/Atmospherics/scrubber.rsi # Frontier
       noRot: true # Frontier
       layers:
-        - sprite: Structures/Piping/Atmospherics/pipe.rsi
+        - sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeUnaryConnectors
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: scrub_off
@@ -177,14 +198,21 @@
   name: air injector
   description: Has a valve and pump attached to it.
   placement:
-    mode: SnapgridCenter
+    mode: AlignAtmosPipeLayers # Mono
   components:
+    - type: AtmosPipeLayers # Mono
+      alternativePrototypes:
+        Primary: GasOutletInjector
+        Secondary: GasOutletInjectorAlt1
+        Tertiary: GasOutletInjectorAlt2
+        Quaternary: GasOutletInjectorAlt3
+        Quinary: GasOutletInjectorAlt4
     - type: Sprite
       drawdepth: FloorObjects
-      sprite: Structures/Piping/Atmospherics/outletinjector.rsi
+      sprite: _Mono/Structures/Piping/Atmospherics/outletinjector.rsi # Mono
       layers:
         - state: pipeUnaryConnectors
-          sprite: Structures/Piping/Atmospherics/pipe.rsi
+          sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
           map: [ "enum.PipeVisualLayers.Pipe" ]
         - state: injector
           map: [ "enum.SubfloorLayers.FirstLayer" ]
@@ -234,9 +262,12 @@
     - type: AtmosPipeLayers
       spriteLayersRsiPaths:
         enum.PipeVisualLayers.Pipe:
-          Primary: Structures/Piping/Atmospherics/thermomachine.rsi
-          Secondary: Structures/Piping/Atmospherics/thermomachine_alt1.rsi
-          Tertiary: Structures/Piping/Atmospherics/thermomachine_alt2.rsi
+          # Mono
+          Primary: _Mono/Structures/Piping/Atmospherics/thermomachine.rsi
+          Secondary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt1.rsi
+          Tertiary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt2.rsi
+          Quaternary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt3.rsi
+          Quinary: _Mono/Structures/Piping/Atmospherics/thermomachine_alt4.rsi
     - type: AtmosDevice
     - type: UserInterface
       interfaces:
@@ -433,9 +464,12 @@
   - type: AtmosPipeLayers
     spriteLayersRsiPaths:
       enum.PipeVisualLayers.Pipe:
-        Primary: Structures/Piping/Atmospherics/condenser.rsi
-        Secondary: Structures/Piping/Atmospherics/condenser_alt1.rsi
-        Tertiary: Structures/Piping/Atmospherics/condenser_alt2.rsi
+        # Mono
+        Primary: _Mono/Structures/Piping/Atmospherics/condenser.rsi
+        Secondary: _Mono/Structures/Piping/Atmospherics/condenser_alt1.rsi
+        Tertiary: _Mono/Structures/Piping/Atmospherics/condenser_alt2.rsi
+        Quaternary: _Mono/Structures/Piping/Atmospherics/condenser_alt3.rsi
+        Quinary: _Mono/Structures/Piping/Atmospherics/condenser_alt4.rsi
   - type: AtmosDevice
   - type: PipeRestrictOverlap
   - type: ApcPowerReceiver

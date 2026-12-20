@@ -8,7 +8,7 @@
       steps:
       - tag: Pipe
         icon:
-          sprite: Structures/Piping/Atmospherics/pipe.rsi
+          sprite: _Mono/Structures/Piping/Atmospherics/pipe.rsi # Mono
           state: pipeStraight
         name: pipe
       - tag: ModularReceiver
