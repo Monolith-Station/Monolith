@@ -1,7 +1,6 @@
 // Copyright Rane (elijahrane@gmail.com) 2025
 // All rights reserved. Relicensed under AGPL with permission
 
-using System.Linq;
 using Content.Client._Mono.Sensors.UI;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mono.FireControl;
@@ -20,34 +19,42 @@ public sealed partial class FireControlWindow : FancyWindow
 
     public FireControlNavControl Radar => NavRadar;
     public SensorsControl Sensors => SensorsTab;
+    internal IReadOnlyCollection<NetEntity> SelectedWeapons => _selectedWeapons;
     public Action? OnServerRefresh;
-    public Action? OnWeaponSelectionChanged;
     public Action<NetEntity>? OnLockTarget;
     public Action? OnClearLock;
     public event Action<SensorsSetLockMessage>? OnLock;
     public event Action<SensorsSetRadarTrackMessage>? OnRadarTrack;
     public bool LockModeActive;
 
-    public readonly Dictionary<NetEntity, Button> WeaponsList = new();
-
-    // Dictionary to store weapon name to entity mapping for easier filtering
-    private readonly Dictionary<string, NetEntity> _weaponNameToEntity = new();
+    private Dictionary<NetEntity, WeaponButton> _weaponButtons = new();
+    private HashSet<NetEntity> _selectedWeapons = new();
+    private HashSet<NetEntity> _removedWeapons = new();
 
     // Dictionary to store weapon entity to type mapping
     private readonly Dictionary<NetEntity, ShipGunType> _weaponTypes = new();
 
-    private FireControlConsoleBoundInterfaceState? _currentState;
+    private FireControllableEntry[] _weapons = [];
 
     public FireControlWindow()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        var height = UserInterfaceManager.WindowRoot.Height;
+        if (height > 0 && height < MinHeight)
+            MinHeight = SetHeight = height;
+
+        NavRadar.UpdateSelectedWeapons(_selectedWeapons);
         RefreshButton.OnPressed += _ => OnServerRefresh?.Invoke();
-        SelectAllButton.OnPressed += SelectAllWeapons;
-        UnselectAllButton.OnPressed += UnselectAllWeapons;
-        SelectBallisticButton.OnPressed += SelectBallisticWeapons;
-        SelectEnergyButton.OnPressed += SelectEnergyWeapons;
-        SelectMissileButton.OnPressed += SelectMissileWeapons;
+        SelectAllButton.OnPressed += _ => SelectWeapons();
+        UnselectAllButton.OnPressed += _ =>
+        {
+            _selectedWeapons.Clear();
+            UpdateSelection();
+        };
+        SelectBallisticButton.OnPressed += _ => SelectWeapons(ShipGunType.Ballistic);
+        SelectEnergyButton.OnPressed += _ => SelectWeapons(ShipGunType.Energy);
+        SelectMissileButton.OnPressed += _ => SelectWeapons(ShipGunType.Missile);
         GunneryModeButton.OnPressed += _ => SwitchMode(GunneryMode.Gunnery);
         SensorsModeButton.OnPressed += _ => SwitchMode(GunneryMode.Sensors);
         RadarTrackToggle.OnToggled += args =>
@@ -82,102 +89,20 @@ public sealed partial class FireControlWindow : FancyWindow
 
         GunneryContainer.Visible = mode == GunneryMode.Gunnery;
         SensorsTab.Visible      = mode == GunneryMode.Sensors;
+        if (mode == GunneryMode.Sensors)
+            CancelGroupEdit();
     }
 
-    private void SelectAllWeapons(BaseButton.ButtonEventArgs args)
+    private void SelectWeapons(ShipGunType? type = null)
     {
-        foreach (var button in WeaponsList.Values)
+        _selectedWeapons.Clear();
+        foreach (var weapon in _weaponButtons.Keys)
         {
-            button.Pressed = true;
+            if (type == null || _weaponTypes.TryGetValue(weapon, out var weaponType) && weaponType == type)
+                _selectedWeapons.Add(weapon);
         }
 
-        OnWeaponSelectionChanged?.Invoke();
-
-        UpdateAllWeaponButtonTexts();
-    }
-
-    private void UnselectAllWeapons(BaseButton.ButtonEventArgs args)
-    {
-        foreach (var button in WeaponsList.Values)
-        {
-            button.Pressed = false;
-        }
-
-        OnWeaponSelectionChanged?.Invoke();
-
-        UpdateAllWeaponButtonTexts();
-    }
-
-    private void SelectBallisticWeapons(BaseButton.ButtonEventArgs args)
-    {
-        // First unselect all weapons
-        foreach (var button in WeaponsList.Values)
-        {
-            button.Pressed = false;
-        }
-
-        // Then select only ballistic weapons
-        foreach (var kvp in WeaponsList)
-        {
-            var weaponEntity = kvp.Key;
-            var button = kvp.Value;
-
-            if (_weaponTypes.TryGetValue(weaponEntity, out var type) && type == ShipGunType.Ballistic)
-            {
-                button.Pressed = true;
-            }
-        }
-
-        OnWeaponSelectionChanged?.Invoke();
-        UpdateAllWeaponButtonTexts();
-    }
-
-    private void SelectEnergyWeapons(BaseButton.ButtonEventArgs args)
-    {
-        // First unselect all weapons
-        foreach (var button in WeaponsList.Values)
-        {
-            button.Pressed = false;
-        }
-
-        // Then select only energy weapons
-        foreach (var kvp in WeaponsList)
-        {
-            var weaponEntity = kvp.Key;
-            var button = kvp.Value;
-
-            if (_weaponTypes.TryGetValue(weaponEntity, out var type) && type == ShipGunType.Energy)
-            {
-                button.Pressed = true;
-            }
-        }
-
-        OnWeaponSelectionChanged?.Invoke();
-        UpdateAllWeaponButtonTexts();
-    }
-
-    private void SelectMissileWeapons(BaseButton.ButtonEventArgs args)
-    {
-        // First unselect all weapons
-        foreach (var button in WeaponsList.Values)
-        {
-            button.Pressed = false;
-        }
-
-        // Then select only missile weapons
-        foreach (var kvp in WeaponsList)
-        {
-            var weaponEntity = kvp.Key;
-            var button = kvp.Value;
-
-            if (_weaponTypes.TryGetValue(weaponEntity, out var type) && type == ShipGunType.Missile)
-            {
-                button.Pressed = true;
-            }
-        }
-
-        OnWeaponSelectionChanged?.Invoke();
-        UpdateAllWeaponButtonTexts();
+        UpdateSelection();
     }
 
     private void OnIFFTogglePressed(BaseButton.ButtonEventArgs args)
@@ -210,50 +135,55 @@ public sealed partial class FireControlWindow : FancyWindow
             nav.LockMode = args.Button.Pressed;
     }
 
-    /// <summary>
-    /// Updates the text of a weapon button based on its selection state and manual reload status.
-    /// </summary>
-    private void UpdateWeaponButtonText(Button button, FireControllableEntry controllable)
+    private sealed class WeaponButton : ContainerButton
     {
-        if (button.Pressed && controllable.HasManualReload && controllable.AmmoCount.HasValue)
-        {
-            button.Text = Loc.GetString("gunnery-gun-select-ammo", ("name", controllable.Name), ("ammo", controllable.AmmoCount.Value));
+        private RichTextLabel _label = new() { HorizontalAlignment = HAlignment.Center, MouseFilter = MouseFilterMode.Ignore };
+        private string? _weaponName;
+        private int? _ammo;
 
-            if (controllable.AmmoCount.Value == 0)
-            {
-                button.ModulateSelfOverride = Color.Red;
-            }
-            else
-            {
-                button.ModulateSelfOverride = null;
-            }
-        }
-        else
+        public WeaponButton()
         {
-            button.Text = Loc.GetString("gunnery-gun-select", ("name", controllable.Name));
-            button.ModulateSelfOverride = null;
+            ToggleMode = true;
+            HorizontalExpand = true;
+            Margin = new Thickness(4, 1);
+            AddStyleClass(StyleClassButton);
+            AddChild(_label);
+        }
+
+        /// <summary>
+        /// Updates the text of a weapon button based on its selection state and manual reload status.
+        /// </summary>
+        public void UpdateWeapon(FireControllableEntry weapon, bool selected)
+        {
+            Pressed = selected;
+            var ammo = selected && weapon.HasManualReload ? weapon.AmmoCount : null;
+            if (_weaponName == weapon.Name && _ammo == ammo)
+                return;
+
+            _weaponName = weapon.Name;
+            _ammo = ammo;
+            ModulateSelfOverride = ammo == 0 ? Color.Red : null;
+            var text = ammo.HasValue
+                ? Loc.GetString("gunnery-gun-select-ammo", ("name", weapon.Name), ("ammo", ammo.Value))
+                : Loc.GetString("gunnery-gun-select", ("name", weapon.Name));
+            _label.SetMessage(text, Color.White);
         }
     }
 
     /// <summary>
     /// Updates all weapon button texts based on current selection state.
     /// </summary>
-    private void UpdateAllWeaponButtonTexts()
+    private void UpdateSelection(int? group = null)
     {
-        foreach (var (netEntity, button) in WeaponsList)
-        {
-            var controllable = _currentState?.FireControllables?.FirstOrDefault(c => c.NetEntity == netEntity);
+        foreach (var weapon in _weapons)
+            _weaponButtons[weapon.NetEntity].UpdateWeapon(weapon, _selectedWeapons.Contains(weapon.NetEntity));
 
-            if (controllable.HasValue)
-            {
-                UpdateWeaponButtonText(button, controllable.Value);
-            }
-        }
+        _activeGroup = group;
+        CancelGroupEdit();
     }
 
     public void UpdateStatus(FireControlConsoleBoundInterfaceState state)
     {
-        _currentState = state;
         NavRadar.UpdateState(state.NavState);
         SensorsTab.UpdateState(state.Sensors, state.NavState.Lock);
 
@@ -275,8 +205,6 @@ public sealed partial class FireControlWindow : FancyWindow
         }
 
         UpdateWeaponsList(state);
-
-        UpdateAllWeaponButtonTexts();
 
         // Update the category buttons state based on whether weapons of that type are available
         bool hasBallisticWeapons = false;
@@ -305,72 +233,69 @@ public sealed partial class FireControlWindow : FancyWindow
 
     private void UpdateWeaponsList(FireControlConsoleBoundInterfaceState state)
     {
-        if (state.FireControllables == null)
-        {
-            WeaponsList.Clear();
-            ControllablesBox.DisposeAllChildren();
-            _weaponNameToEntity.Clear();
-            _weaponTypes.Clear();
-            return;
-        }
+        _weapons = state.FireControllables ?? [];
+        _removedWeapons.Clear();
+        foreach (var weapon in _weaponButtons.Keys)
+            _removedWeapons.Add(weapon);
 
-        var toRemove = new HashSet<NetEntity>(WeaponsList.Keys);
-        _weaponNameToEntity.Clear();
         _weaponTypes.Clear();
+        var changed = false;
 
-        foreach (var controllable in state.FireControllables)
+        foreach (var controllable in _weapons)
         {
-            // Store the weapon name and entity for filtering
-            _weaponNameToEntity[controllable.Name] = controllable.NetEntity;
+            var weapon = controllable.NetEntity;
 
             // Store the weapon type if available
-            var entity = _entityManager.GetEntity(controllable.NetEntity);
+            var entity = _entityManager.GetEntity(weapon);
             if (_entityManager.TryGetComponent<ShipGunTypeComponent>(entity, out var typeComp))
-            {
-                _weaponTypes[controllable.NetEntity] = typeComp.Type;
-            }
+                _weaponTypes[weapon] = typeComp.Type;
 
-            if (WeaponsList.TryGetValue(controllable.NetEntity, out var existingButton))
+            _removedWeapons.Remove(weapon);
+            if (!_weaponButtons.TryGetValue(weapon, out var button))
             {
-                toRemove.Remove(controllable.NetEntity);
-                UpdateWeaponButtonText(existingButton, controllable);
-            }
-            else
-            {
-                var button = new Button
-                {
-                    ToggleMode = true,
-                    Text = controllable.Name,
-                    StyleClasses = { "ButtonSquare OpenRight" },
-                    HorizontalExpand = true,
-                    Margin = new Thickness(4, 1)
-                };
-
-                button.OnToggled += _ =>
-                {
-                    OnWeaponSelectionChanged?.Invoke();
-                    UpdateAllWeaponButtonTexts();
-                };
-
+                button = CreateWeaponButton(weapon);
                 ControllablesBox.AddChild(button);
-                WeaponsList.Add(controllable.NetEntity, button);
+                _weaponButtons.Add(weapon, button);
+                if (_activeGroup is { } slot && _groups[slot]?.Contains(weapon) == true)
+                    _activeGroup = null;
 
-                UpdateWeaponButtonText(button, controllable);
+                changed = true;
             }
+
+            button.UpdateWeapon(controllable, _selectedWeapons.Contains(weapon));
         }
 
-        foreach (var entity in toRemove)
+        foreach (var weapon in _removedWeapons)
         {
-            if (WeaponsList.TryGetValue(entity, out var button))
-            {
+            if (_weaponButtons.Remove(weapon, out var button))
                 ControllablesBox.RemoveChild(button);
-                WeaponsList.Remove(entity);
-            }
+
+            if (_selectedWeapons.Remove(weapon))
+                _activeGroup = null;
         }
 
-        SelectAllButton.Disabled = WeaponsList.Count == 0;
-        UnselectAllButton.Disabled = WeaponsList.Count == 0;
+        if (changed || _removedWeapons.Count > 0)
+            CancelGroupEdit();
+
+        SelectAllButton.Disabled = _weaponButtons.Count == 0;
+        UnselectAllButton.Disabled = _weaponButtons.Count == 0;
     }
+
+    private WeaponButton CreateWeaponButton(NetEntity weapon)
+    {
+        var button = new WeaponButton();
+        button.OnToggled += args =>
+        {
+            if (args.Pressed)
+                _selectedWeapons.Add(weapon);
+            else
+                _selectedWeapons.Remove(weapon);
+
+            UpdateSelection();
+        };
+        return button;
+    }
+
     public void RequestLock(NetEntity target)
     {
         OnLock?.Invoke(new SensorsSetLockMessage { Target = target });

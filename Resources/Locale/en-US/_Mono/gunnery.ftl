@@ -3,6 +3,22 @@ gunnery-window-disconnected = DISCONNECTED
 gunnery-window-connected = CONNECTED
 gunnery-select-all = Select All
 gunnery-unselect-all = Unselect All
+gunnery-select-ballistics = Ballistics
+gunnery-select-energy = Energy
+gunnery-select-missiles = Missiles
+gunnery-groups = Weapon groups
+gunnery-group-save = Save
+gunnery-group-save-prompt = Save to group:
+gunnery-group-save-tooltip = Pick a slot to save the selected guns.
+    Shortcut: Ctrl+# w/ selected weapons
+gunnery-group-clear = Clear
+gunnery-group-clear-prompt = Clear group:
+gunnery-group-clear-tooltip = Pick a group to clear. This won't deselect any guns.
+gunnery-group-empty = Empty group
+gunnery-group-offline = No guns connected
+gunnery-group-tooltip = Hotkey: {$key}
+    {$weapons}
+gunnery-group-weapon = {$count}x {$name}
 gunnery-sarh = TOGGLE SARH
 gunnery-lock = LOCK MODE
 gunnery-guns = Guns
