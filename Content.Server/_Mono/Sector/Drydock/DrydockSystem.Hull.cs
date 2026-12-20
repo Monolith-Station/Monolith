@@ -73,14 +73,14 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        if (!HasComp<ShuttleComponent>(shuttleUid))
+        if (!HasComp<ShuttleComponent>(shuttleUid) || TerminatingOrDeleted(shuttleUid) || EntityManager.IsQueuedForDeletion(shuttleUid))
         {
             reason = "drydock-not-shuttle";
             return false;
         }
 
         var outpostGrid = Transform(drydockUid).GridUid ?? drydockUid;
-        if (!IsDockedToGrid(shuttleUid, outpostGrid))
+        if (!_docking.AreGridsDocked(shuttleUid, outpostGrid))
         {
             reason = "drydock-not-docked";
             return false;
@@ -105,10 +105,11 @@ public sealed partial class DrydockSystem
             Expedite = false,
             OwnerCkey = ckey,
             Personal = personal,
+            DepositorCompany = personal ? null : company,
             AccruedUpkeepParts = 0,
             PartsBaseline = baseline,
+            Hardpoints = CaptureHardpoints(shuttleUid),
         });
-        Dirty(drydockUid, drydock);
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
@@ -144,7 +145,7 @@ public sealed partial class DrydockSystem
         var record = drydock.StoredHulls[index];
         if (!CanAccessHull(record, ckey, company, outpost, drydock))
         {
-            reason = "drydock-not-your-hull";
+            reason = record.Security == DrydockSecurity.Company ? "drydock-company-locked" : "drydock-not-your-hull";
             return false;
         }
 
@@ -166,45 +167,57 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        var chargedCash = 0;
-        if (record.Personal)
+        var fee = record.Personal ? ComputePersonalLaunchCash(drydock, outpost, record, fuelCost, munitionsCost) : 0;
+        if (fee > 0 && (!_bank.TryGetBalance(actor, out var balance) || balance < fee))
         {
-            chargedCash = ComputePersonalLaunchCash(drydock, outpost, record, fuelCost, munitionsCost);
-            if (chargedCash > 0 && !_bank.TryBankWithdraw(actor, chargedCash))
-            {
-                reason = "drydock-insufficient-funds";
-                return false;
-            }
-
-            if (chargedCash > 0)
-            {
-                outpost.Balance += chargedCash;
-                Dirty(outpostUid, outpost);
-            }
+            reason = "drydock-insufficient-funds";
+            return false;
         }
-        else if (!TryDeductResources(outpostUid, outpost, fuelCost, munitionsCost))
+
+        if (!record.Personal && (outpost.Pools.GetValueOrDefault(StrategicResource.Fuel) < fuelCost ||
+                                outpost.Pools.GetValueOrDefault(StrategicResource.Munitions) < munitionsCost))
         {
             reason = "drydock-insufficient-resources";
             return false;
         }
 
-        if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned))
+        var failure = "drydock-spawn-failed";
+        bool PrepareLaunch(EntityUid grid)
         {
-            if (record.Personal)
+            if (!ApplyHardpoints(grid, record))
             {
-                if (chargedCash > 0)
-                {
-                    _bank.TryBankDeposit(actor, chargedCash);
-                    outpost.Balance = Math.Max(0, outpost.Balance - chargedCash);
-                    Dirty(outpostUid, outpost);
-                }
-            }
-            else
-            {
-                RefundResources(outpostUid, outpost, fuelCost, munitionsCost);
+                failure = "drydock-loadout-changed";
+                return false;
             }
 
-            reason = "drydock-spawn-failed";
+            if (fee > 0 && (long) outpost.Balance + fee > int.MaxValue)
+            {
+                failure = "drydock-insufficient-funds";
+                return false;
+            }
+
+            if (!record.Personal)
+            {
+                failure = "drydock-insufficient-resources";
+                return TryDeductResources(outpostUid, outpost, fuelCost, munitionsCost);
+            }
+
+            if (fee <= 0)
+                return true;
+            if (!_bank.TryBankWithdraw(actor, fee))
+            {
+                failure = "drydock-insufficient-funds";
+                return false;
+            }
+
+            outpost.Balance += fee;
+            Dirty(outpostUid, outpost);
+            return true;
+        }
+
+        if (!_shipyard.TryPurchaseShuttle(dockStation, vessel.ShuttlePath, out var spawned, PrepareLaunch))
+        {
+            reason = failure;
             return false;
         }
 
@@ -222,7 +235,6 @@ public sealed partial class DrydockSystem
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
 
         drydock.StoredHulls.RemoveAt(index);
-        Dirty(drydockUid, drydock);
 
         launchedShuttle = shuttle;
         return true;
@@ -300,31 +312,8 @@ public sealed partial class DrydockSystem
         var owner = Name(actor).Trim();
 
         var deed = Spawn(drydock.DeedPrototype);
-        _hands.TryPickupAnyHand(actor, deed);
-        var deedComp = EnsureComp<ShuttleDeedComponent>(deed);
-        _shipyard.AssignShuttleDeedProperties(deedComp, shuttle, name, owner, purchasedWithVoucher: false);
-
-        var shuttleDeed = EnsureComp<ShuttleDeedComponent>(shuttle);
-        _shipyard.AssignShuttleDeedProperties(shuttleDeed, shuttle, name, owner, purchasedWithVoucher: false);
-
-        _xform.SetCoordinates(deed, Transform(actor).Coordinates);
-    }
-
-    private bool IsDockedToGrid(EntityUid shuttleUid, EntityUid targetGrid)
-    {
-        var shuttleDocks = _docking.GetDocks(shuttleUid);
-        var gridDocks = _docking.GetDocks(targetGrid);
-
-        foreach (var shuttleDock in shuttleDocks)
-        {
-            foreach (var gridDock in gridDocks)
-            {
-                if (shuttleDock.Comp.DockedWith == gridDock.Owner)
-                    return true;
-            }
-        }
-
-        return false;
+        _shipyard.BindShuttleDeed(shuttle, deed, name, owner, purchasedWithVoucher: false);
+        _hands.PickupOrDrop(actor, deed, dropNear: true);
     }
 
     private bool TryGetLaunchCost(DrydockComponent drydock, VesselSize size, out int fuel, out int munitions)
@@ -346,13 +335,6 @@ public sealed partial class DrydockSystem
         outpost.Pools[StrategicResource.Munitions] = munitionsPool - munitions;
         Dirty(outpostUid, outpost);
         return true;
-    }
-
-    private void RefundResources(EntityUid outpostUid, StrategicOutpostComponent outpost, int fuel, int munitions)
-    {
-        outpost.Pools[StrategicResource.Fuel] = outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) + fuel;
-        outpost.Pools[StrategicResource.Munitions] = outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) + munitions;
-        Dirty(outpostUid, outpost);
     }
 
     private static int CountCompanyHulls(DrydockComponent drydock)

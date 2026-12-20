@@ -1,0 +1,59 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:slots="clr-namespace:Content.Client._Mono.SlotMachine"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      Title="{Loc 'slot-machine-title'}" SetSize="480 456" Resizable="False">
+    <PanelContainer Margin="4 6 4 4">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="4" BorderColor="#59382A" BackgroundColor="#2B1D1B"/>
+        </PanelContainer.PanelOverride>
+        <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="5">
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#805332" BackgroundColor="#100E0D"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer Margin="8 2" SeparationOverride="6">
+                    <Label Text="{Loc 'slot-machine-credit'}" FontColorOverride="#CCAA7C"
+                           MouseFilter="Pass" ToolTip="{Loc 'slot-machine-cash-tooltip'}"/>
+                    <Label Name="Balance" FontColorOverride="#FFD466" HorizontalExpand="True"/>
+                    <Label Text="{Loc 'slot-machine-paid'}" FontColorOverride="#CCAA7C"/>
+                    <Label Name="Paid" FontColorOverride="#FFD466" MinWidth="112" Align="Right"/>
+                </BoxContainer>
+            </PanelContainer>
+            <PanelContainer VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#AB7133" BackgroundColor="#170E0B"/>
+                </PanelContainer.PanelOverride>
+                <slots:SlotMachineReels Name="Reels" Margin="3" MinHeight="90" RectClipContent="True"/>
+            </PanelContainer>
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#502326" BackgroundColor="#250B0D"/>
+                </PanelContainer.PanelOverride>
+                <controls:StripeBack MinHeight="44">
+                    <Label Name="Status" Text="{Loc 'slot-machine-title'}" Align="Center"
+                           StyleClasses="LabelBig" FontColorOverride="#FFD466"/>
+                </controls:StripeBack>
+            </PanelContainer>
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#49352C" BackgroundColor="#151210"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" Margin="5 2" SeparationOverride="2">
+                    <BoxContainer>
+                        <Label Name="Pair" FontColorOverride="#F3CE97" HorizontalExpand="True"/>
+                        <Label Text="{Loc 'slot-machine-triples'}" FontColorOverride="#F3CE97"/>
+                    </BoxContainer>
+                    <BoxContainer Name="Paytable" SeparationOverride="2"/>
+                </BoxContainer>
+            </PanelContainer>
+            <BoxContainer Name="Bets" MinHeight="40" SeparationOverride="4">
+                <Label Text="{Loc 'slot-machine-bet'}" FontColorOverride="#F3CE97" Margin="3 0 5 0"/>
+            </BoxContainer>
+            <BoxContainer MinHeight="46" SeparationOverride="4">
+                <Button Name="Cash" StyleClasses="ButtonSquare" SetWidth="144" Disabled="True"/>
+                <Button Name="Spin" StyleClasses="ButtonSquare Caution" HorizontalExpand="True" Disabled="True"/>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>

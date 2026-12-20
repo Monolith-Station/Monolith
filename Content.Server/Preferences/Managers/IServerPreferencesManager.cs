@@ -13,6 +13,8 @@ namespace Content.Server.Preferences.Managers
 
         Task LoadData(ICommonSession session, CancellationToken cancel);
         void FinishLoad(ICommonSession session);
+        // Mono
+        void SendPreferences(ICommonSession session);
         void OnClientDisconnected(ICommonSession session);
 
         bool TryGetCachedPreferences(NetUserId userId, [NotNullWhen(true)] out PlayerPreferences? playerPreferences);
@@ -23,5 +25,9 @@ namespace Content.Server.Preferences.Managers
         Task RefreshPreferencesAsync(ICommonSession session, CancellationToken cancel);
         Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile,
             bool authoritative = true); // Mono
+        // Mono Start
+        IBankAccountReservation? TryLockBankAccount(NetUserId userId, int slot);
+        bool UpdateCachedBankBalance(NetUserId userId, int slot, int balance);
+        // Mono End
     }
 }

@@ -2,17 +2,22 @@ using System.Numerics;
 using Content.Client.Shuttles.UI;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 
 namespace Content.Client._Mono.Shipyard.UI;
 
+internal record struct VesselMarker(Vector2 Position, int Index, string Name, bool Empty = false);
+
 public sealed class VesselLayout : Control
 {
-    private VesselLoadout? _loadout;
+    private GridDrawData? _layout;
+    private List<VesselMarker> _markers = [];
     private Vector2 _center;
     private Vector2 _extent;
-    internal ReferenceEquipment? Selected;
-    internal event Action<ReferenceEquipment>? Picked;
+    private int _hovered = -1;
+    internal int Selected = -1;
+    internal event Action<int>? Picked;
 
     public VesselLayout()
     {
@@ -20,14 +25,24 @@ public sealed class VesselLayout : Control
         RectClipContent = true;
     }
 
-    internal void SetLoadout(VesselLoadout? loadout)
+    internal static void RevealRow(ScrollContainer scroll, Control row)
     {
-        Selected = null;
-        _loadout = loadout;
-        _extent = Vector2.Zero;
-        if (loadout == null)
-            return;
+        var top = row.GlobalPosition.Y - scroll.GlobalPosition.Y;
+        var overflow = top + row.Height - scroll.Height;
+        if (top < 0)
+            scroll.VScroll += top;
+        else if (overflow > 0)
+            scroll.VScroll += overflow;
+    }
 
+    internal void SetLayout(GridDrawData? layout, List<VesselMarker> markers, int selected = -1)
+    {
+        _layout = layout;
+        _markers = markers;
+        _hovered = -1;
+        ToolTip = null;
+        Selected = selected;
+        _extent = Vector2.Zero;
         var min = new Vector2(float.MaxValue);
         var max = new Vector2(float.MinValue);
         void Include(Vector2 point)
@@ -36,12 +51,13 @@ public sealed class VesselLayout : Control
             max = Vector2.Max(max, point);
         }
 
-        foreach (var point in loadout.Layout.Vertices)
-            Include(point);
-        foreach (var group in loadout.Groups)
-        foreach (var item in group.Items)
-        foreach (var point in item.Positions)
-            Include(point);
+        if (layout != null)
+        {
+            foreach (var point in layout.Vertices)
+                Include(point);
+        }
+        foreach (var marker in markers)
+            Include(marker.Position);
 
         if (min.X > max.X)
             return;
@@ -61,52 +77,81 @@ public sealed class VesselLayout : Control
     {
         base.Draw(handle);
         handle.DrawRect(new UIBox2(Vector2.Zero, PixelSize), new Color(17, 17, 17));
-        if (_loadout == null || _extent == Vector2.Zero)
+        if (_extent == Vector2.Zero)
             return;
 
         var transform = GridToScreen();
-        BaseShuttleControl.DrawGridMesh(handle, transform, _loadout.Layout, new Color(43, 51, 43), true);
-        BaseShuttleControl.DrawGridMesh(handle, transform, _loadout.Layout, new Color(208, 168, 77), false);
-        foreach (var group in _loadout.Groups)
-        foreach (var item in group.Items)
-        foreach (var point in item.Positions)
-            handle.DrawCircle(Vector2.Transform(point, transform), 3 * UIScale, new Color(169, 224, 151));
-
-        if (Selected == null)
-            return;
-
-        foreach (var point in Selected.Positions)
+        if (_layout != null)
         {
-            var pos = Vector2.Transform(point, transform);
-            handle.DrawCircle(pos, 4 * UIScale, Color.Gold);
+            BaseShuttleControl.DrawGridMesh(handle, transform, _layout, new Color(43, 51, 43), true);
+            BaseShuttleControl.DrawGridMesh(handle, transform, _layout, new Color(208, 168, 77), false);
+        }
+
+        foreach (var marker in _markers)
+        {
+            if (marker.Index == Selected)
+                continue;
+            var pos = Vector2.Transform(marker.Position, transform);
+            var color = marker.Index == _hovered ? Color.White : new Color(169, 224, 151);
+            handle.DrawCircle(pos, (marker.Empty ? 4 : 3) * UIScale, color, !marker.Empty);
+        }
+
+        if (Selected < 0)
+            return;
+        foreach (var marker in _markers)
+        {
+            if (marker.Index != Selected)
+                continue;
+            var pos = Vector2.Transform(marker.Position, transform);
+            handle.DrawCircle(pos, 4 * UIScale, Color.Gold, !marker.Empty);
             handle.DrawCircle(pos, 7 * UIScale, Color.Gold, false);
         }
+    }
+
+    private VesselMarker? MarkerAt(Vector2 mouse)
+    {
+        if (_extent == Vector2.Zero)
+            return null;
+
+        var transform = GridToScreen();
+        VesselMarker? closest = null;
+        var distance = 100 * UIScale * UIScale;
+        foreach (var marker in _markers)
+        {
+            var d = Vector2.DistanceSquared(Vector2.Transform(marker.Position, transform), mouse);
+            if (d >= distance)
+                continue;
+            closest = marker;
+            distance = d;
+        }
+        return closest;
+    }
+
+    protected override void MouseMove(GUIMouseMoveEventArgs args)
+    {
+        base.MouseMove(args);
+        var marker = MarkerAt(args.RelativePixelPosition);
+        var hovered = marker?.Index ?? -1;
+        if (_hovered == hovered)
+            return;
+        _hovered = hovered;
+        ToolTip = marker?.Name;
+    }
+
+    protected override void MouseExited()
+    {
+        base.MouseExited();
+        _hovered = -1;
+        ToolTip = null;
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
-        if (args.Handled || args.Function != EngineKeyFunctions.UIClick || _loadout == null || _extent == Vector2.Zero)
+        if (args.Handled || args.Function != EngineKeyFunctions.UIClick || MarkerAt(args.RelativePixelPosition) is not { } marker)
             return;
 
-        var transform = GridToScreen();
-        ReferenceEquipment? closest = null;
-        var distance = 10 * UIScale;
-        foreach (var group in _loadout.Groups)
-        foreach (var item in group.Items)
-        foreach (var point in item.Positions)
-        {
-            var d = Vector2.Distance(Vector2.Transform(point, transform), args.RelativePosition * UIScale);
-            if (d >= distance)
-                continue;
-            closest = item;
-            distance = d;
-        }
-
-        if (closest != null)
-        {
-            Picked?.Invoke(closest);
-            args.Handle();
-        }
+        Picked?.Invoke(marker.Index);
+        args.Handle();
     }
 }

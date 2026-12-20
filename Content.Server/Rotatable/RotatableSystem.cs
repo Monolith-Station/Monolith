@@ -1,3 +1,7 @@
+// Mono Start
+using Content.Server.Atmos.EntitySystems;
+using Content.Shared.Atmos.Components;
+// Mono End
 using Content.Server.Popups;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Input;
@@ -113,6 +117,10 @@ namespace Content.Server.Rotatable
             var newTransform = EntityManager.GetComponent<TransformComponent>(entity);
             newTransform.LocalRotation = oldTransform.LocalRotation;
             EntityManager.System<SharedTransformSystem>().Unanchor(entity, newTransform);
+            // Mono
+            if (TryComp<AtmosPipeLayersComponent>(uid, out var oldLayers) && TryComp<AtmosPipeLayersComponent>(entity, out var layers))
+                EntityManager.System<AtmosPipeLayersSystem>().SetPipeLayer((entity, layers), oldLayers.CurrentPipeLayer);
+
             EntityManager.DeleteEntity(uid);
         }
 

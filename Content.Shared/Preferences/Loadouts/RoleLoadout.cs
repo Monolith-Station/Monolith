@@ -49,6 +49,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         }
 
         weh.EntityName = EntityName;
+        weh.InventoryLayout = [..InventoryLayout]; // Mono
 
         return weh;
     }
@@ -64,6 +65,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         if (!protoManager.TryIndex(Role, out var roleProto))
         {
             EntityName = null;
+            InventoryLayout.Clear(); // Mono
             SelectedLoadouts.Clear();
             return;
         }
@@ -229,6 +231,8 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         {
             SelectedLoadouts.Remove(value);
         }
+
+        ValidateInventory(profile, session, collection); // Mono
     }
 
     private void Apply(LoadoutPrototype loadoutProto)
@@ -247,8 +251,11 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         if (profile == null)
             return;
 
-        if (force)
+        if (force) // Mono
+        {
             SelectedLoadouts.Clear();
+            InventoryLayout.Clear();
+        }
 
         var collection = IoCManager.Instance!;
         var roleProto = protoManager.Index(Role);
@@ -461,6 +468,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         if (!Role.Equals(other.Role) ||
             SelectedLoadouts.Count != other.SelectedLoadouts.Count ||
             Points != other.Points ||
+            !InventoryLayout.SequenceEqual(other.InventoryLayout) || // Mono
             EntityName != other.EntityName)
         {
             return false;

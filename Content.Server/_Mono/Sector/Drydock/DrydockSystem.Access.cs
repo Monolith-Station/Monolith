@@ -38,7 +38,7 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        if (TryGetActorCompany(actor, out var comp))
+        if (_depot.TryGetActorCompany(actor, out var comp))
         {
             company = comp;
         }
@@ -107,6 +107,21 @@ public sealed partial class DrydockSystem
         StrategicOutpostComponent outpost,
         DrydockComponent drydock)
     {
+        return CanViewHull(hull, ckey, company, outpost, drydock) && HasHullKey(hull, company);
+    }
+
+    private static bool HasHullKey(StoredHullRecord hull, ProtoId<CompanyPrototype>? company)
+    {
+        return hull.Security != DrydockSecurity.Company || company != null && company == hull.DepositorCompany;
+    }
+
+    private static bool CanViewHull(
+        StoredHullRecord hull,
+        string? ckey,
+        ProtoId<CompanyPrototype>? company,
+        StrategicOutpostComponent outpost,
+        DrydockComponent drydock)
+    {
         if (hull.Personal)
         {
             return ckey != null
@@ -130,22 +145,5 @@ public sealed partial class DrydockSystem
 
         ckey = actorComp.PlayerSession.Name;
         return !string.IsNullOrWhiteSpace(ckey);
-    }
-
-    private bool TryGetActorCompany(EntityUid actor, out ProtoId<CompanyPrototype> company)
-    {
-        company = default;
-        if (!TryComp(actor, out CompanyComponent? comp))
-        {
-            return false;
-        }
-
-        if (comp.CompanyName.Id is "None" or null or "")
-        {
-            return false;
-        }
-
-        company = comp.CompanyName;
-        return true;
     }
 }

@@ -249,13 +249,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                         return;
                 }
 
-                var protoId = repairData.EntityPalette[spec.ProtoIndex];
-                var coords = new EntityCoordinates(targetGrid, spec.LocalPosition);
-
-                var spawned = Spawn(protoId, coords);
-                _transform.SetLocalRotation(spawned, spec.Rotation);
-
-                spec.OriginalEntity = GetNetEntity(spawned);
+                ReinstateEntity((targetGrid, repairData), spec);
 
                 var dirtMsg = new RepairEntityMessage(GetNetEntity(targetGrid), args.TargetGridIndices, id, spec);
                 RaiseNetworkEvent(dirtMsg);

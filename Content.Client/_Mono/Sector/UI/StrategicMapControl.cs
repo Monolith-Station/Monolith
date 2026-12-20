@@ -1,8 +1,8 @@
 using System.Numerics;
 using Content.Shared._Mono.Company;
-using Content.Shared._Mono.Sector;
 using Content.Shared._Mono.Sector.Datums;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
@@ -11,292 +11,409 @@ namespace Content.Client._Mono.Sector.UI;
 
 public sealed partial class StrategicMapControl : Control
 {
-    private const float BaseCellPx = 28f;
-    private const float MinZoom = 0.35f;
-    private const float MaxZoom = 3.5f;
-    private const float ZoomStep = 1.15f;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IResourceCache _resources = default!;
 
-    [Dependency] private IPrototypeManager _protos = default!;
+    private Font _font;
+    private SectorTerritories _territories = new();
+    private List<SectorMapOutpostDto> _sites = [];
+    private List<Color> _colors = [];
+    private List<Vector2[]> _regions = [];
+    private List<UIBox2> _occupied = [];
+    private List<(int Index, int Split, Vector2 First, Vector2 Second)> _labels = [];
+    private (Vector2i Size, float UiScale, Vector2 Center, float Zoom, int Selected, int Hovered)? _labelView;
+    private List<Vector2> _gridLines = [];
+    private Vector2[] _vertices = new Vector2[9];
+    private Vector2 _center;
+    private float _scale = 1f;
+    private bool _fit = true;
+    private Vector2? _press;
+    private Vector2 _panStart;
+    private bool _dragging;
+    private NetEntity? _hovered;
 
-    private SectorMapStateMessage? _state;
-    private NetEntity? _selected;
-
-    private float _zoom = 1f;
-    private Vector2 _pan;
-    private bool _panning;
-    private Vector2 _panStartMouse;
-    private Vector2 _panStartOffset;
-
-    private readonly Dictionary<NetEntity, Vector2> _markerScreen = new();
-
-    private float CellPx => BaseCellPx * _zoom;
-
+    public NetEntity? Selected { get; set; }
     public event Action<NetEntity>? OnOutpostClicked;
 
     public StrategicMapControl()
     {
         IoCManager.InjectDependencies(this);
+        _font = new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 10);
         MouseFilter = MouseFilterMode.Stop;
         MinHeight = 400;
         RectClipContent = true;
     }
 
-    public void SetState(SectorMapStateMessage? state, NetEntity? selected)
+    public void SetState(SectorMapStateMessage state)
     {
-        var hadNothing = _state == null || _state.Outposts.Count == 0;
-        _state = state;
-        _selected = selected;
+        if (_sites.Count == 0)
+            Fit();
 
-        if (hadNothing && state != null && state.Outposts.Count > 0)
-            CenterOnContent();
+        _sites = state.Outposts;
+        _labelView = null;
+        _colors.Clear();
+        foreach (var site in _sites)
+        {
+            _colors.Add(site.Control switch
+            {
+                SectorControl.Contested => Color.FromHex("#EDAD42"),
+                SectorControl.Controlled when _prototypes.TryIndex(site.Owner, out CompanyPrototype? company) => company.Color,
+                _ => Color.FromHex("#9DA7A3"),
+            });
+        }
+
+        if (!_territories.Update(_sites))
+            return;
+
+        _regions.Clear();
+        for (var i = 0; i < _sites.Count; i++)
+        {
+            var polygon = _territories.GetRegion(i);
+            _regions.Add(polygon);
+            if (_vertices.Length <= polygon.Length)
+                _vertices = new Vector2[polygon.Length + 1];
+        }
     }
+
+    public Color SiteColor(int index) => _colors[index];
+
+    public void Fit() => _fit = true;
+
+    private NetEntity? SiteAt(Vector2 screen) =>
+        _territories.TerritoryAt(ToWorld(screen)) is { } index ? _sites[index].Grid : null;
 
     private void CenterOnContent()
     {
-        if (_state == null || _state.Outposts.Count == 0)
-            return;
-
-        var min = new Vector2(float.MaxValue, float.MaxValue);
-        var max = new Vector2(float.MinValue, float.MinValue);
-
-        foreach (var o in _state.Outposts)
+        var min = new Vector2(float.MaxValue);
+        var max = new Vector2(float.MinValue);
+        foreach (var region in _regions)
         {
-            var c = SectorGrid.FromWorld(o.WorldPos);
-            var r = o.SectorRadius;
-            min = Vector2.Min(min, new Vector2(c.X - r, c.Y - r));
-            max = Vector2.Max(max, new Vector2(c.X + r + 1, c.Y + r + 1));
+            foreach (var point in region)
+            {
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
         }
 
-        var centerCells = (min + max) * 0.5f;
-        var size = PixelSize;
-        _pan = new Vector2(size.X * 0.5f, size.Y * 0.5f) - new Vector2(centerCells.X, centerCells.Y) * CellPx;
+        _center = (min + max) * 0.5f;
+        var scale = (Vector2) PixelSize / (max - min);
+        _scale = Math.Min(scale.X, scale.Y) * 0.9f;
+        _fit = false;
     }
 
-    private Color ColorForOutpost(SectorMapOutpostDto o)
-    {
-        if (o.Owner != null && _protos.TryIndex(o.Owner, out CompanyPrototype? company))
-            return company.Color;
+    private Vector2 ToScreen(Vector2 world) => PixelSize / 2f + (world - _center) * new Vector2(_scale, -_scale);
 
-        return o.Control switch
-        {
-            SectorControl.Contested => Color.FromHex("#c9a227"),
-            SectorControl.Controlled => Color.FromHex("#3d9e4a"),
-            _ => Color.FromHex("#6a6a6a"),
-        };
-    }
+    private Vector2 ToWorld(Vector2 screen) => _center + (screen - PixelSize / 2f) / new Vector2(_scale, -_scale);
 
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
-
-        var size = PixelSize;
-        var cellPx = CellPx;
-        _markerScreen.Clear();
-
-        var minCellX = (int)MathF.Floor(-_pan.X / cellPx) - 2;
-        var minCellY = (int)MathF.Floor(-_pan.Y / cellPx) - 2;
-        var maxCellX = (int)MathF.Ceiling((size.X - _pan.X) / cellPx) + 2;
-        var maxCellY = (int)MathF.Ceiling((size.Y - _pan.Y) / cellPx) + 2;
-
-        var sumLin = new Dictionary<(int, int), Vector3>();
-        var count = new Dictionary<(int, int), int>();
-
-        if (_state != null)
-        {
-            foreach (var o in _state.Outposts)
-            {
-                var center = SectorGrid.FromWorld(o.WorldPos);
-                var r = o.SectorRadius;
-                var c = ColorForOutpost(o);
-
-                for (var x = center.X - r; x <= center.X + r; x++)
-                {
-                    for (var y = center.Y - r; y <= center.Y + r; y++)
-                    {
-                        if (Math.Max(Math.Abs(x - center.X), Math.Abs(y - center.Y)) > r)
-                            continue;
-
-                        var lin = new Vector3(c.R * c.R, c.G * c.G, c.B * c.B);
-                        var key = (x, y);
-                        sumLin[key] = sumLin.GetValueOrDefault(key) + lin;
-                        count[key] = count.GetValueOrDefault(key) + 1;
-                    }
-                }
-            }
-        }
-
-        foreach (var (key, n) in count)
-        {
-            var (x, y) = key;
-            if (x < minCellX || x > maxCellX || y < minCellY || y > maxCellY)
-                continue;
-
-            var mean = sumLin[key] / n;
-            var color = new Color(MathF.Sqrt(mean.X), MathF.Sqrt(mean.Y), MathF.Sqrt(mean.Z), 0.30f);
-            var origin = CellOriginScreen(x, y, size, cellPx);
-            handle.DrawRect(new UIBox2(origin, origin + new Vector2(cellPx, cellPx)), color);
-        }
-
-        if (_state != null && _selected != null)
-        {
-            foreach (var o in _state.Outposts)
-            {
-                if (o.Grid != _selected)
-                    continue;
-
-                var center = SectorGrid.FromWorld(o.WorldPos);
-                var r = o.SectorRadius;
-                var fill = Color.FromHex("#5eb1ff").WithAlpha(0.12f);
-                var edge = Color.FromHex("#5eb1ff").WithAlpha(0.9f);
-
-                for (var x = center.X - r; x <= center.X + r; x++)
-                {
-                    for (var y = center.Y - r; y <= center.Y + r; y++)
-                    {
-                        if (Math.Max(Math.Abs(x - center.X), Math.Abs(y - center.Y)) > r)
-                            continue;
-
-                        var origin = CellOriginScreen(x, y, size, cellPx);
-                        var box = new UIBox2(origin, origin + new Vector2(cellPx, cellPx));
-                        handle.DrawRect(box, fill);
-                        handle.DrawRect(box, edge, filled: false);
-                    }
-                }
-                break;
-            }
-        }
-
-        var crossColor = Color.White.WithAlpha(0.4f);
-        var arm = cellPx * 0.18f;
-
-        for (var x = minCellX; x <= maxCellX + 1; x++)
-        {
-            for (var y = minCellY; y <= maxCellY + 1; y++)
-            {
-                var corner = CellCornerScreen(x, y, size, cellPx);
-                handle.DrawLine(corner - new Vector2(arm, 0), corner + new Vector2(arm, 0), crossColor);
-                handle.DrawLine(corner - new Vector2(0, arm), corner + new Vector2(0, arm), crossColor);
-            }
-        }
-
-        if (_state == null)
+        if (_sites.Count == 0 || PixelSize.X <= 0 || PixelSize.Y <= 0)
             return;
 
-        foreach (var o in _state.Outposts)
+        if (_fit)
+            CenterOnContent();
+
+        DrawGrid(handle);
+        var selected = -1;
+        var hovered = -1;
+        for (var i = 0; i < _sites.Count; i++)
         {
-            var screen = WorldToScreenFlipped(o.WorldPos, size, cellPx);
-            _markerScreen[o.Grid] = screen;
+            if (_sites[i].Grid == Selected)
+                selected = i;
+            else
+                DrawRegion(handle, i, false);
+            if (_sites[i].Grid == _hovered)
+                hovered = i;
+        }
 
-            var color = _selected == o.Grid
-                ? Color.FromHex("#5eb1ff")
-                : ColorForOutpost(o);
+        if (selected >= 0)
+            DrawRegion(handle, selected, true);
 
-            handle.DrawCircle(screen, Math.Max(4f, 6f * _zoom), color);
+        for (var i = 0; i < _sites.Count; i++)
+        {
+            if (i != hovered && i != selected)
+                DrawMarker(handle, i, false);
+        }
+
+        if (selected >= 0 && selected != hovered)
+            DrawMarker(handle, selected, true);
+        if (hovered >= 0)
+            DrawMarker(handle, hovered, true);
+
+        DrawLabels(handle, selected, hovered);
+    }
+
+    private void DrawGrid(DrawingHandleScreen handle)
+    {
+        var step = SectorGrid.CellSize * _scale;
+        while (step < 26f * UIScale)
+            step *= 2f;
+
+        var origin = ToScreen(Vector2.Zero);
+        var color = Color.White.WithAlpha(0.11f);
+        var dx = new Vector2(1.5f * UIScale, 0f);
+        var dy = new Vector2(0f, 1.5f * UIScale);
+        for (var x = origin.X % step; x < PixelSize.X; x += step)
+        {
+            _gridLines.Clear();
+            for (var y = origin.Y % step; y < PixelSize.Y; y += step)
+            {
+                var point = new Vector2(x, y);
+                _gridLines.Add(point - dx);
+                _gridLines.Add(point + dx);
+                _gridLines.Add(point - dy);
+                _gridLines.Add(point + dy);
+            }
+
+            if (_gridLines.Count > 0)
+                handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _gridLines, color);
         }
     }
 
-    private Vector2 CellCornerScreen(int cellX, int cellY, Vector2 size, float cellPx)
+    private void DrawRegion(DrawingHandleScreen handle, int index, bool selected)
     {
-        return new Vector2(
-            cellX * cellPx + _pan.X,
-            size.Y - (cellY * cellPx + _pan.Y));
+        var polygon = _regions[index];
+        if (polygon.Length < 3)
+            return;
+
+        var vertices = _vertices.AsSpan(0, polygon.Length + 1);
+        for (var i = 0; i < polygon.Length; i++)
+            vertices[i] = ToScreen(polygon[i]);
+        vertices[^1] = vertices[0];
+
+        var site = _sites[index];
+        var color = _colors[index];
+        var alpha = site.Control == SectorControl.Unclaimed ? 0.09f : 0.24f;
+        if (selected || site.Grid == _hovered)
+            alpha += 0.12f;
+
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, vertices[..^1], color.WithAlpha(alpha));
+        handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip, vertices, selected ? Color.White : color.WithAlpha(0.75f));
     }
 
-    private Vector2 CellOriginScreen(int cellX, int cellY, Vector2 size, float cellPx)
+    private void DrawMarker(DrawingHandleScreen handle, int index, bool highlight)
     {
-        return new Vector2(
-            cellX * cellPx + _pan.X,
-            size.Y - ((cellY + 1) * cellPx + _pan.Y));
+        var site = _sites[index];
+        var center = ToScreen(site.WorldPos);
+        var radius = 5f * UIScale;
+        var color = _colors[index];
+        handle.DrawCircle(center, radius + UIScale, Color.Black);
+        if (site.Capturable)
+        {
+            handle.DrawCircle(center, radius, color, site.Control != SectorControl.Unclaimed);
+        }
+        else
+        {
+            var x = new Vector2(radius, 0f);
+            var y = new Vector2(0f, radius);
+            _vertices[0] = center - y;
+            _vertices[1] = center + x;
+            _vertices[2] = center + y;
+            _vertices[3] = center - x;
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, _vertices.AsSpan(0, 4), color);
+        }
+
+        if (highlight)
+            handle.DrawCircle(center, radius + 3f * UIScale, Color.White, false);
     }
 
-    private Vector2 WorldToScreenFlipped(Vector2 world, Vector2 size, float cellPx)
+    private void DrawLabels(DrawingHandleScreen handle, int selected, int hovered)
     {
-        var cellFrac = world / SectorGrid.CellSize;
-        return new Vector2(
-            cellFrac.X * cellPx + _pan.X,
-            size.Y - (cellFrac.Y * cellPx + _pan.Y));
+        var view = (PixelSize, UIScale, _center, _scale, selected, hovered);
+        if (_labelView != view)
+        {
+            _labelView = view;
+            _labels.Clear();
+            _occupied.Clear();
+            for (var i = 0; i < _sites.Count; i++)
+            {
+                var center = ToScreen(_sites[i].WorldPos);
+                var extent = new Vector2((i == selected || i == hovered ? 8f : 6f) * UIScale);
+                _occupied.Add(new UIBox2(center - extent, center + extent));
+            }
+
+            if (hovered >= 0)
+                PlaceLabel(handle, hovered);
+            if (selected >= 0 && selected != hovered)
+                PlaceLabel(handle, selected);
+            for (var i = 0; i < _sites.Count; i++)
+            {
+                if (i != selected && i != hovered)
+                    PlaceLabel(handle, i);
+            }
+        }
+
+        foreach (var (index, split, first, second) in _labels)
+        {
+            var name = _sites[index].Name.AsSpan();
+            var color = index == selected || index == hovered ? Color.White : Color.LightGray;
+            handle.DrawString(_font, first, name[..split], UIScale, color, TextOutline.Default);
+            if (split < name.Length)
+                handle.DrawString(_font, second, name[(split + 1)..], UIScale, color, TextOutline.Default);
+        }
+    }
+
+    private void PlaceLabel(DrawingHandleScreen handle, int index)
+    {
+        var site = _sites[index];
+        var center = ToScreen(site.WorldPos);
+        if (center.X < 0 || center.Y < 0 || center.X > PixelSize.X || center.Y > PixelSize.Y)
+            return;
+
+        var name = site.Name.AsSpan();
+        var first = handle.GetDimensions(_font, name, UIScale);
+        var second = Vector2.Zero;
+        var split = name.Length;
+        if (first.X > MathF.Max(96f * UIScale, 3f * SectorGrid.CellSize * _scale))
+        {
+            for (var i = 1; i < name.Length - 1; i++)
+            {
+                if (name[i] == ' ' && Math.Abs(2 * i - name.Length) < Math.Abs(2 * split - name.Length))
+                    split = i;
+            }
+
+            if (split < name.Length)
+            {
+                first = handle.GetDimensions(_font, name[..split], UIScale);
+                second = handle.GetDimensions(_font, name[(split + 1)..], UIScale);
+            }
+        }
+
+        var padding = 2f * UIScale;
+        var size = new Vector2(Math.Max(first.X, second.X), first.Y + second.Y) + new Vector2(2f * padding);
+        var gap = 12f * UIScale;
+        var best = float.NegativeInfinity;
+        UIBox2? placement = null;
+        for (var i = 0; i < 8; i++)
+        {
+            var offset = i switch
+            {
+                0 => new Vector2(-size.X / 2f, gap),
+                1 => new Vector2(-size.X / 2f, -gap - size.Y),
+                2 => new Vector2(gap, -size.Y / 2f),
+                3 => new Vector2(-gap - size.X, -size.Y / 2f),
+                4 => new Vector2(0f, gap),
+                5 => new Vector2(-size.X, gap),
+                6 => new Vector2(0f, -gap - size.Y),
+                _ => new Vector2(-size.X, -gap - size.Y),
+            };
+            var pos = Vector2.Clamp(center + offset, Vector2.Zero, Vector2.Max(Vector2.Zero, PixelSize - size));
+            var box = UIBox2.FromDimensions(pos, size);
+            if (Overlaps(box))
+                continue;
+
+            var clearance = LabelClearance(_regions[index], box);
+            if (clearance <= best)
+                continue;
+
+            best = clearance;
+            placement = box;
+            if (clearance >= 0f)
+                break;
+        }
+
+        if (placement is not { } label)
+            return;
+
+        _occupied.Add(label);
+        var top = label.Top + padding;
+        _labels.Add((index, split,
+            new Vector2(label.Center.X - first.X / 2f, top),
+            new Vector2(label.Center.X - second.X / 2f, top + first.Y)));
+    }
+
+    private float LabelClearance(Vector2[] region, UIBox2 box)
+    {
+        if (region.Length < 3)
+            return float.NegativeInfinity;
+
+        var clearance = float.PositiveInfinity;
+        var previous = ToScreen(region[^1]);
+        foreach (var point in region)
+        {
+            var current = ToScreen(point);
+            var edge = current - previous;
+            previous = current;
+            if (edge == Vector2.Zero)
+                continue;
+
+            var normal = Vector2.Normalize(new Vector2(edge.Y, -edge.X));
+            var distance = Vector2.Dot(normal, box.Center - current);
+            var extent = Vector2.Dot(Vector2.Abs(normal), box.Size) * 0.5f;
+            clearance = Math.Min(clearance, distance - extent + Math.Min(0f, distance));
+        }
+
+        return clearance;
+    }
+
+    private bool Overlaps(UIBox2 box)
+    {
+        foreach (var other in _occupied)
+        {
+            if (box.Intersects(other))
+                return true;
+        }
+
+        return false;
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
-        if (args.Handled)
+        if (args.Handled || args.Function != EngineKeyFunctions.UIClick)
             return;
 
-        if (args.Function == EngineKeyFunctions.UIClick)
-        {
-            var local = args.RelativePosition;
-            NetEntity? best = null;
-            var bestDist = 12f * _zoom;
-
-            foreach (var (grid, pos) in _markerScreen)
-            {
-                var d = (local - pos).Length();
-                if (d < bestDist)
-                {
-                    bestDist = d;
-                    best = grid;
-                }
-            }
-
-            if (best != null)
-            {
-                OnOutpostClicked?.Invoke(best.Value);
-                args.Handle();
-                return;
-            }
-
-            _panning = true;
-            _panStartMouse = local;
-            _panStartOffset = _pan;
-            args.Handle();
-        }
+        _press = args.RelativePixelPosition;
+        _panStart = _center;
+        _dragging = false;
+        args.Handle();
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
-        if (args.Function == EngineKeyFunctions.UIClick)
-            _panning = false;
+        if (args.Function != EngineKeyFunctions.UIClick || _press == null)
+            return;
+
+        _press = null;
+        if (!_dragging && SiteAt(args.RelativePixelPosition) is { } grid)
+            OnOutpostClicked?.Invoke(grid);
+        args.Handle();
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        if (!_panning)
-            return;
+        var mouse = args.RelativePixelPosition;
+        if (_press is { } start)
+        {
+            var delta = mouse - start;
+            _dragging |= delta.LengthSquared() > 9f * UIScale * UIScale;
+            if (_dragging)
+                _center = _panStart - delta / new Vector2(_scale, -_scale);
+        }
 
-        var delta = args.RelativePosition - _panStartMouse;
-        _pan = _panStartOffset + new Vector2(delta.X, -delta.Y);
+        _hovered = SiteAt(mouse);
+    }
+
+    protected override void MouseExited()
+    {
+        base.MouseExited();
+        _hovered = null;
     }
 
     protected override void MouseWheel(GUIMouseWheelEventArgs args)
     {
         base.MouseWheel(args);
-
-        var oldZoom = _zoom;
-        if (args.Delta.Y > 0)
-            _zoom = Math.Clamp(_zoom * ZoomStep, MinZoom, MaxZoom);
-        else if (args.Delta.Y < 0)
-            _zoom = Math.Clamp(_zoom / ZoomStep, MinZoom, MaxZoom);
-        else
+        if (_sites.Count == 0 || _press != null || args.Delta.Y == 0)
             return;
 
-        if (MathHelper.CloseToPercent(oldZoom, _zoom))
-            return;
-
-        var mouse = args.RelativePosition;
-        var size = PixelSize;
-
-        var sectorBefore = new Vector2(
-            (mouse.X - _pan.X) / (BaseCellPx * oldZoom),
-            (size.Y - mouse.Y - _pan.Y) / (BaseCellPx * oldZoom));
-
-        var newCellPx = BaseCellPx * _zoom;
-        _pan = new Vector2(
-            mouse.X - sectorBefore.X * newCellPx,
-            size.Y - mouse.Y - sectorBefore.Y * newCellPx);
-
+        var mouse = args.RelativePixelPosition;
+        var before = ToWorld(mouse);
+        var unit = UIScale / SectorGrid.CellSize;
+        _scale = Math.Clamp(_scale * (args.Delta.Y > 0 ? 1.15f : 1f / 1.15f), 5f * unit, 240f * unit);
+        _center += before - ToWorld(mouse);
         args.Handle();
     }
 }

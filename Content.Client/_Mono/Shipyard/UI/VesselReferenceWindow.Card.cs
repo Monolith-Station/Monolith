@@ -20,12 +20,13 @@ public sealed partial class VesselReferenceWindow
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
-    private void ShowCard(ReferenceEquipment item)
+    private void ShowCard(int index)
     {
-        if (LayoutView.Selected is { } previous)
-            _buttons[previous].Pressed = false;
-        LayoutView.Selected = item;
-        _buttons[item].Pressed = true;
+        if (LayoutView.Selected >= 0)
+            _equipment[LayoutView.Selected].Button.Pressed = false;
+        LayoutView.Selected = index;
+        var (item, button) = _equipment[index];
+        button.Pressed = true;
         if (_category == null)
             DisplaySpecs(item.Prototype);
     }
