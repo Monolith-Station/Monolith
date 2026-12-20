@@ -11483,7 +11483,6 @@ entities:
     - type: Transform
       pos: 21.5,-15.5
       parent: 1
-  entities:
   - uid: 1233
     components:
     - type: Transform
