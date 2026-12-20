@@ -4,6 +4,11 @@
 #  result: ShieldControlComputerCircuitboard
 
 - type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SlotMachineComputerCircuitboard
+  result: SlotMachineComputerCircuitboard
+
+- type: latheRecipe
   parent: BaseGoldCircuitboardRecipe
   id: GunneryControlComputerCircuitboard
   result: GunneryControlComputerCircuitboard
