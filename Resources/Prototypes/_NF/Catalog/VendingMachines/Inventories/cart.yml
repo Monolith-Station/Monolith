@@ -14,7 +14,6 @@
     BoxPaperCaptainsThoughts: 4
     BoxEnvelope: 4
     BoxFolderClipboard: 3
-    BoxFolderSr: 3
     BoxFolderBlue: 3
     BoxFolderRed: 3
     BoxFolderYellow: 3
@@ -49,8 +48,6 @@
     BoxPaperOffice: 4
     BoxPaperCaptainsThoughts: 4
     BoxEnvelope: 4
-    BoxFolderNfsdForms: 3
-    BoxFolderNfsdFormsBrown: 3
     BoxFolderGreen: 3
     BoxFolderRed: 3
     HandLabeler: 4294967295 #Infinite

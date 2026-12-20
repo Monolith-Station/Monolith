@@ -1000,7 +1000,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - ContractorBoxFolderMedicalDoctor
   - ContractorBrbSign
   - ContractorHandLabeler
   - ContractorStampsApprovedDenied

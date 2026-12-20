@@ -21,7 +21,6 @@ job-name-security-guard = CST Judge
 job-name-sheriff = TSFMC Colonel
 job-name-stc = Station Traffic Controller
 job-name-sr = CST Overseer
-job-name-pal = Public Affairs Liaison
 job-name-doc = CST Director of Care
 
 # Job titles

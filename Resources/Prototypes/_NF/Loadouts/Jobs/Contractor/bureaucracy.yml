@@ -1,12 +1,5 @@
 #T0
 - type: loadout
-  id: ContractorBoxFolderMedicalDoctor
-  price: 500
-  storage:
-    back:
-    - BoxFolderMedicalDoctor
-
-- type: loadout
   id: ContractorBrbSign
   price: 500
   storage:

@@ -44,5 +44,5 @@
   storage:
     back:
     - RubberStampDoctor
-    - BoxFolderMedicalDoctor
+    - BoxFolderBlue
     - EncryptionKeyService
