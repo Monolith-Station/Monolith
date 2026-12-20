@@ -14,6 +14,8 @@ namespace Content.Shared.Decals
         [DataField("angle")] public  Angle Angle = Angle.Zero;
         [DataField("zIndex")] public  int ZIndex;
         [DataField("cleanable")] public  bool Cleanable;
+        // Mono
+        [NonSerialized] public bool AnchorAtCenter;
 
         public Decal() {}
 

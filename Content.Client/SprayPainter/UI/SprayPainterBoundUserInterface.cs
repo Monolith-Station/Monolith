@@ -14,6 +14,7 @@ public sealed class SprayPainterBoundUserInterface : BoundUserInterface
     {
     }
 
+    // Mono
     protected override void Open()
     {
         base.Open();
@@ -22,11 +23,20 @@ public sealed class SprayPainterBoundUserInterface : BoundUserInterface
 
         _window.OnSpritePicked = OnSpritePicked;
         _window.OnColorPicked = OnColorPicked;
+        _window.Decals.Changed += message => SendMessage(message);
+        _window.Finishes.Changed += message => SendMessage(message);
 
         if (EntMan.TryGetComponent(Owner, out SprayPainterComponent? comp))
         {
-            _window.Populate(EntMan.System<SprayPainterSystem>().Entries, comp.Index, comp.PickedColor, comp.ColorPalette);
+            Refresh(comp);
+            _window.RestoreTab(comp);
         }
+    }
+
+    // Mono
+    public void Refresh(SprayPainterComponent painter, bool reload = false)
+    {
+        _window?.Populate(EntMan.System<SprayPainterSystem>().Entries, painter, reload);
     }
 
     private void OnSpritePicked(ItemList.ItemListSelectedEventArgs args)
