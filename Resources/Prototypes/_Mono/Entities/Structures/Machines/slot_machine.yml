@@ -1,0 +1,93 @@
+- type: entity
+  id: SlotMachine
+  parent: BaseComputer
+  name: slot machine
+  description: A Lucky Sevens cabinet with three reels and a cash slot. Insert credits, pick a bet and spin. Cash out before walking away.
+  components:
+  - type: Computer
+    board: SlotMachineComputerCircuitboard
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/slot_machine.rsi
+    layers:
+    - state: cabinet
+      map: ["computerLayerBody"]
+    - state: idle
+      map: ["computerLayerScreen"]
+      visible: false
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      visible: false
+  - type: Icon
+    sprite: _Mono/Structures/Machines/slot_machine.rsi
+    state: icon
+  - type: GenericVisualizer
+    visuals:
+      enum.ComputerVisuals.Powered:
+        computerLayerScreen:
+          True: { visible: true, shader: unshaded }
+          False: { visible: false }
+      enum.SlotMachineVisuals.Spinning:
+        computerLayerScreen:
+          True: { state: spinning }
+          False: { state: idle }
+  - type: PointLight
+    color: "#FFAD51"
+    energy: 1.2
+  - type: ActivatableUI
+    key: enum.SlotMachineUiKey.Key
+    singleUser: true
+    blockSpectators: true
+  - type: ActivatableUIRequiresAnchor
+  - type: UserInterface
+    interfaces:
+      enum.SlotMachineUiKey.Key:
+        type: SlotMachineBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ItemSlots
+    slots:
+      cash_slot:
+        swap: false
+        ejectOnBreak: true
+        whitelist:
+          tags:
+          - SpaceCash
+        insertSound:
+          path: /Audio/Machines/id_insert.ogg
+        ejectSound:
+          path: /Audio/Machines/tray_eject.ogg
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+      cash_slot: !type:ContainerSlot
+  - type: SlotMachine
+    currency: Credit
+    bets: [1000, 10000, 100000, 1000000]
+    pairMultiplier: 2
+    symbols:
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: cherry }
+      multiplier: 3
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: blue_cherry }
+      multiplier: 4
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: apple }
+      multiplier: 5
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: bell }
+      multiplier: 8
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: diamond }
+      multiplier: 12
+    - icon: { sprite: _Mono/Structures/Machines/slot_machine.rsi, state: seven }
+      multiplier: 50
+    spinTime: 2.4
+    stopInterval: 0.5
+    spinSound:
+      path: /Audio/Items/ratchet.ogg
+      params: { volume: -5, maxDistance: 6, pitch: 0.85 }
+    loseSound:
+      path: /Audio/Machines/button.ogg
+      params: { volume: -5, maxDistance: 5, pitch: 0.7 }
+    winSound:
+      path: /Audio/Machines/ding.ogg
+      params: { volume: -5, maxDistance: 7 }
+    jackpotSound:
+      path: /Audio/Effects/Arcade/win.ogg
+      params: { volume: -3, maxDistance: 12 }
