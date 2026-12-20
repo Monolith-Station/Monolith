@@ -253,6 +253,7 @@
   id: WeaponTurretLaserTSFMCDeployable
   name: deployable laser turret
   suffix: TSFMC
+  categories: [ HideSpawnMenu ]
   components:
   - type: NpcFactionMember
     factions:
