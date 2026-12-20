@@ -27,6 +27,7 @@ public sealed partial class CloseRecentWindowUIController : UIController
         // (Does not need to be unlistened since UIControllers live forever)
         _uiManager.OnKeyBindDown += OnKeyBindDown;
         _uiManager.WindowRoot.OnChildAdded += OnRootChildAdded;
+        _uiManager.WindowRoot.OnChildRemoved += OnRootChildRemoved; // Mono
 
         _inputManager.SetInputCommand(EngineKeyFunctions.WindowCloseRecent,
             InputCmdHandler.FromDelegate(session => CloseMostRecentWindow()));
@@ -111,6 +112,13 @@ public sealed partial class CloseRecentWindowUIController : UIController
 
         // Go up the hierarchy until we find a window (or don't)
         return GetWindowForControl(control.Parent);
+    }
+
+    // Mono
+    private void OnRootChildRemoved(Control control)
+    {
+        if (control is BaseWindow window)
+            recentlyInteractedWindows.Remove(window);
     }
 
     private void OnRootChildAdded(Control control)
