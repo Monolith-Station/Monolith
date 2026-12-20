@@ -9,13 +9,14 @@ Mo Toolshed and follow-ups by neomoth and Starlight contributors:
 #3592 52d19ee45a0, #3624 4611352ef69, #3648 41bcb20d863,
 #4111 1e49b72b883.
 
-Earlier command dependencies by neomoth: container:get from #2650
-(3314641709a) and job:set from #3155 (617b5ab18c8).
+MIT: neomoth relicensed the earlier command dependencies, container:get
+from #2650 (3314641709a) and job:set from #3155 (617b5ab18c8):
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976362614
 
-The original #3186 includes work from the Starlight Fork License period
-(84205e38 through 01eff0f7). Its PR also names that license. Both upstream
-notices are retained here without assuming retroactive MIT relicensing.
-See upstream README.md, LICENSE-Starlight.TXT and LICENSE.TXT at #3572.
+The grant does not list #3186. That PR expressly names the Starlight
+Fork License and includes work from before the MIT transition. The
+Starlight notice below is retained for that work, including the code
+restored in #3572. Later contributions are covered by the MIT notice.
 
 Kill sign artwork in Resources/Textures/_Mono/Objects/Misc is separately
 licensed CC-BY-NC-SA-3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
