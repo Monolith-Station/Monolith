@@ -35,6 +35,11 @@ using System.Numerics;
 using Content.Shared._ES.Sparks;
 // ES END
 
+// Mono Start
+using Content.Shared._Mono.Plumbing;
+using Content.Shared.Construction.Components;
+// Mono End
+
 namespace Content.Shared.RCD.Systems;
 
 [Virtual]
@@ -80,6 +85,7 @@ public partial class RCDSystem : EntitySystem
         SubscribeLocalEvent<RCDComponent, DoAfterAttemptEvent<RCDDoAfterEvent>>(OnDoAfterAttempt);
         SubscribeLocalEvent<RCDComponent, RCDSystemMessage>(OnRCDSystemMessage);
         SubscribeNetworkEvent<RCDConstructionGhostRotationEvent>(OnRCDconstructionGhostRotationEvent);
+        SubscribeLocalEvent<PlumbingConnectorComponent, AnchorAttemptEvent>(OnPlumbingAnchor); // Mono
     }
 
     #region Event handling
@@ -126,20 +132,19 @@ public partial class RCDSystem : EntitySystem
         // Update cached prototype if required
         UpdateCachedPrototype(uid, component);
 
-        var msg = Loc.GetString("rcd-component-examine-mode-details", ("mode", Loc.GetString(component.CachedPrototype.SetName)));
-
-        if (component.CachedPrototype.Mode == RcdMode.ConstructTile || component.CachedPrototype.Mode == RcdMode.ConstructObject)
+        // Mono Start
+        var mode = component.CachedPrototype;
+        if (mode.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject)
         {
-            var name = Loc.GetString(component.CachedPrototype.SetName);
-
-            if (component.CachedPrototype.Prototype != null &&
-                _protoManager.TryIndex(component.CachedPrototype.Prototype, out var proto))
-                name = proto.Name;
-
-            msg = Loc.GetString("rcd-component-examine-build-details", ("name", name));
+            var name = mode.Prototype != null && _protoManager.TryIndex(mode.Prototype, out var proto)
+                ? proto.Name
+                : Loc.GetString(mode.SetName);
+            args.PushMarkup(Loc.GetString("rcd-component-examine-build-details", ("name", name)));
+            return;
         }
 
-        args.PushMarkup(msg);
+        args.PushMarkup(Loc.GetString("rcd-component-examine-mode-details", ("mode", Loc.GetString(mode.SetName))));
+        // Mono End
     }
     private void OnAfterInteract(EntityUid uid, RCDComponent component, AfterInteractEvent args)
     {
@@ -232,6 +237,7 @@ public partial class RCDSystem : EntitySystem
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay*component.DelayMultiplier, ev, uid, target: args.Target, used: uid) // Mono - add delay multiplier.
         {
             BreakOnDamage = true,
+            NeedHand = HasComp<RpldComponent>(uid), // Mono
             BreakOnHandChange = true,
             BreakOnMove = true,
             AttemptFrequency = AttemptFrequency.EveryTick,
@@ -267,7 +273,8 @@ public partial class RCDSystem : EntitySystem
             return;
         }
 
-        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Event.Target, args.Event.User))
+        // Mono
+        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Event.Target, args.Event.User, direction: args.Event.Direction))
             args.Cancel();
     }
 
@@ -287,7 +294,8 @@ public partial class RCDSystem : EntitySystem
             return;
 
         // Ensure the RCD operation is still valid
-        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User))
+        // Mono
+        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User, direction: args.Direction))
             return;
 
         // Finalize the operation
@@ -322,7 +330,8 @@ public partial class RCDSystem : EntitySystem
 
     #region Entity construction/deconstruction rule checks
 
-    public bool IsRCDOperationStillValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid? target, EntityUid user, bool popMsgs = true)
+    // Mono
+    public bool IsRCDOperationStillValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid? target, EntityUid user, bool popMsgs = true, Direction? direction = null)
     {
         // Update cached prototype if required
         UpdateCachedPrototype(uid, component);
@@ -358,15 +367,16 @@ public partial class RCDSystem : EntitySystem
         // Return whether the operation location is valid
         switch (component.CachedPrototype.Mode)
         {
-            case RcdMode.ConstructTile: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs);
-            case RcdMode.ConstructObject: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs);
+            case RcdMode.ConstructTile:
+            case RcdMode.ConstructObject: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs, direction ?? component.ConstructionDirection);
             case RcdMode.Deconstruct: return IsDeconstructionStillValid(uid, component, mapGridData, target, user, popMsgs);
         }
 
         return false;
     }
 
-    private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid user, bool popMsgs = true)
+    // Mono
+    private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid user, bool popMsgs, Direction direction)
     {
         // Check rule: Must build on empty tile
         if (component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.MustBuildOnEmptyTile) && !mapGridData.Tile.Tile.IsEmpty)
@@ -421,6 +431,12 @@ public partial class RCDSystem : EntitySystem
         }
 
         // Entity specific rules
+        if (!ValidPlumbingPlacement(uid, component, mapGridData, direction))
+        {
+            if (popMsgs)
+                _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+            return false;
+        }
 
         // Check rule: The tile is unoccupied
         var isWindow = component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.IsWindow);
@@ -472,7 +488,8 @@ public partial class RCDSystem : EntitySystem
         // Attempt to deconstruct a floor tile
         if (target == null)
         {
-            if (component.IsRpd)
+            // Mono
+            if (component.IsRpd || HasComp<RpldComponent>(uid))
             {
                 if (popMsgs)
                     _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
@@ -529,6 +546,8 @@ public partial class RCDSystem : EntitySystem
 
                 return false;
             }
+
+            return ValidPlumbingDeconstruction(uid, target.Value, user, deconstructible.Cost, popMsgs); // Mono
         }
 
         return true;

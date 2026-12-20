@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Gameplay;
+using Content.Shared._Mono.Plumbing; // Mono
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.RCD.Components;
@@ -66,8 +67,21 @@ public sealed partial class AlignRCDConstruction : PlacementMode
         }
     }
 
+    // Mono
     public override bool IsValidPosition(EntityCoordinates position)
     {
+        var valid = CheckPosition(position, out var tool, out var grid);
+        if (tool != null || _previewConnections != null)
+            UpdatePlumbingPreview(tool, valid ? grid : null);
+
+        return valid;
+    }
+
+    // Mono
+    private bool CheckPosition(EntityCoordinates position, out RpldComponent? tool, out MapGridData? mapGridData)
+    {
+        tool = null;
+        mapGridData = null;
         var player = _playerManager.LocalSession?.AttachedEntity;
 
         // If the destination is out of interaction range, set the placer alpha to zero
@@ -96,7 +110,8 @@ public sealed partial class AlignRCDConstruction : PlacementMode
             return false;
 
         // Retrieve the map grid data for the position
-        if (!_rcdSystem.TryGetMapGridData(position, out var mapGridData))
+        _entityManager.TryGetComponent(heldEntity, out tool);
+        if (!_rcdSystem.TryGetMapGridData(position, out mapGridData))
             return false;
 
         // Determine if the user is hovering over a target
@@ -108,9 +123,6 @@ public sealed partial class AlignRCDConstruction : PlacementMode
         var target = screen.GetClickedEntity(_transformSystem.ToMapCoordinates(_unalignedMouseCoords));
 
         // Determine if the RCD operation is valid or not
-        if (!_rcdSystem.IsRCDOperationStillValid(heldEntity.Value, rcd, mapGridData.Value, target, player.Value, false))
-            return false;
-
-        return true;
+        return _rcdSystem.IsRCDOperationStillValid(heldEntity.Value, rcd, mapGridData.Value, target, player.Value, false, pManager.Direction);
     }
 }

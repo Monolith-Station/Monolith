@@ -176,8 +176,6 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     PartsBaseline = 0,
                 });
             }
-
-            Dirty(uid, drydock);
         }
     }
 
