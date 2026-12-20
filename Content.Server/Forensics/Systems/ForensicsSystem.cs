@@ -183,7 +183,8 @@ namespace Content.Server.Forensics
             args.Handled = TryStartCleaning(cleanForensicsEntity, args.User, args.Target.Value);
         }
 
-        private void OnUtilityVerb(Entity<CleansForensicsComponent> entity, ref GetVerbsEvent<UtilityVerb> args) // Mono
+        // Mono
+        private void OnUtilityVerb(Entity<CleansForensicsComponent> entity, ref GetVerbsEvent<UtilityVerb> args)
         {
             if (!args.CanInteract || !args.CanAccess)
                 return;
@@ -254,7 +255,8 @@ namespace Content.Server.Forensics
 
         }
 
-        private void OnCleanForensicsDoAfter(EntityUid uid, CleansForensicsComponent component, CleanForensicsDoAfterEvent args) // Mono
+        // Mono
+        private void OnCleanForensicsDoAfter(EntityUid uid, CleansForensicsComponent component, CleanForensicsDoAfterEvent args)
         {
             if (args.Handled || args.Cancelled || args.Target is not { } target)
                 return;
