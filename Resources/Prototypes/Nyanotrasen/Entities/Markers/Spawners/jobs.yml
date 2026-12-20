@@ -29,7 +29,7 @@
       - state: prisoner
 
 - type: entity
-  id: SpawnPointCCServiceWorker
+  id: SpawnPointCCServiceWorker # Valet >> CCServiceWorker
   parent: SpawnPointJobBase
   name: valet
   components:

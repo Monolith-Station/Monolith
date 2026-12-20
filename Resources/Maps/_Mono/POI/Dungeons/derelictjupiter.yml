@@ -16015,7 +16015,7 @@ entities:
     - type: Transform
       pos: 16.633894,40.455532
       parent: 1
-- proto: NFAshtray
+- proto: Ashtray
   entities:
   - uid: 4202
     components:

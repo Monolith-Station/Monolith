@@ -15549,7 +15549,7 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
-- proto: NFAshtray
+- proto: Ashtray
   entities:
   - uid: 2211
     components:

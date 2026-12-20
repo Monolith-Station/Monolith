@@ -44,7 +44,7 @@
     - CigarCase
 
 - type: loadout
-  id: ContractorNFAshtray
+  id: ContractorAshtray
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT1

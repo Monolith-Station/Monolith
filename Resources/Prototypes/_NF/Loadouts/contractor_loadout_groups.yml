@@ -881,7 +881,7 @@
   - ContractorCigPackBlack
   - ContractorCigPackGreen
   - ContractorCigarCase
-  - ContractorNFAshtray
+  - ContractorAshtray
   #- ContractorTapeRecorder # Mono - Moved to ContractorUtility.
   - ContractorSmokingPipeFilledTobacco
   - ContractorTobaccoPouchBrownFilled

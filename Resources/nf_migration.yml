@@ -310,6 +310,10 @@ PaperWrittenNfsdContrabandPermit: null
 PaperWrittenNfsdAuthorization: null
 
 BoxFolderSr: null
+PaperWrittenFrontierFridge: null
+PaperWrittenPirateScribbles: null
+PaperWrittenGriftyScript: null
+PaperWrittenGriftyWindow: null
 PaperWrittenFrontierEmployment: null
 PaperWrittenFrontierEmployeePayHistory: null
 PaperWrittenFrontierFundRequisition: null
@@ -320,9 +324,5 @@ PaperWrittenFrontierContrabandAmnesty: null
 PaperWrittenFrontierContrabandTurnover: null
 PaperWrittenFrontierContrabandPermit: 
 
-PaperWrittenPirateScribbles: null
-PaperWrittenFrontierFridge: null
-PaperWrittenGriftyScript: null
-PaperWrittenGriftyWindow: null
-
 SpawnPointPublicAffairsLiaison: null
+SpawnPointValet: SpawnPointCCServiceWorker
