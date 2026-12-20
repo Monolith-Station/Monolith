@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Content.Server._Mono.Sector.Depot;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server.Station.Events;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
@@ -30,6 +31,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private Task _saves = Task.CompletedTask;
     private Task<Dictionary<string, SectorPersistentPoi>?>? _loading;
+    private Dictionary<string, EntityUid> _restoredGrids = new();
     private Dictionary<string, SectorPoiPayload> _payloads = new();
     private HashSet<string> _skipSave = new();
     private BeforeEntityReadEvent? _migrations;
@@ -45,11 +47,13 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {
             _skipSave.Clear();
             _payloads.Clear();
             _migrations = null;
+            _restoredGrids.Clear();
             _loading = LoadAsync(ServerId);
         });
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
@@ -74,7 +78,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private (SectorPersistentPoi Row, SectorPoiPayload Payload)? GetState(string key)
     {
-        if (string.IsNullOrWhiteSpace(key) || _loading == null)
+        if (string.IsNullOrWhiteSpace(key) || _loading == null || _skipSave.Contains(key))
             return null;
 
         if (!_loading.IsCompleted)
@@ -99,8 +103,9 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
             payload = JsonSerializer.Deserialize<SectorPoiPayload>(row.Payload, JsonOpts)
                 ?? throw new JsonException("Missing POI payload.");
-            if (payload.Hulls.Any(hull => hull == null))
-                throw new JsonException("Missing stored hull data.");
+            if (payload.Hulls.Any(hull => hull == null || string.IsNullOrWhiteSpace(hull.Vessel) ||
+                    hull.RepairProgress is < 0 or > 1 || !Enum.IsDefined(hull.Security)))
+                throw new JsonException("Missing or invalid stored hull data.");
 
             _payloads.Add(key, payload);
             return (row, payload);
@@ -114,12 +119,39 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         }
     }
 
-    private void OnMapInit(Entity<PersistentPoiComponent> ent, ref MapInitEvent args)
+    private void OnStationPostInit(ref StationPostInitEvent args)
     {
-        if (!TryComp(ent, out StrategicOutpostComponent? outpost) || GetState(ent.Comp.PersistenceKey) is not { } state)
+        foreach (var grid in args.Station.Comp.Grids)
+        {
+            if (TryComp<PersistentPoiComponent>(grid, out var poi) && LifeStage(grid) == EntityLifeStage.MapInitialized)
+                ApplyState((grid, poi));
+        }
+    }
+
+    private void OnMapInit(Entity<PersistentPoiComponent> ent, ref MapInitEvent args) => ApplyState(ent);
+
+    private void ApplyState(Entity<PersistentPoiComponent> ent)
+    {
+        var key = ent.Comp.PersistenceKey;
+        if (_loading == null || ent.Comp.ReadyToSave || string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) ||
+            !TryComp(ent, out StrategicOutpostComponent? outpost))
             return;
 
+        if (GetState(key) is not { } state)
+        {
+            ent.Comp.ReadyToSave = !_skipSave.Contains(key);
+            return;
+        }
+
         var (row, payload) = state;
+        var expectsGrid = ent.Comp.PersistGrid && !string.IsNullOrWhiteSpace(payload.GridYaml) &&
+            (string.IsNullOrWhiteSpace(payload.LayoutVersion) || payload.LayoutVersion == ent.Comp.LayoutVersion);
+        if (expectsGrid && _restoredGrids.GetValueOrDefault(key) != ent.Owner || !HasRequiredStorage(ent, payload))
+        {
+            Log.Error($"Missing POI grid or storage for '{key}'. Preserving previous save.");
+            return;
+        }
+
         outpost.Balance = row.Balance;
         outpost.BuyEnabled = row.BuyEnabled;
         outpost.SellEnabled = row.SellEnabled;
@@ -139,8 +171,18 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
         }
         ApplyEconomyOnly(ent, outpost, payload);
+        ent.Comp.ReadyToSave = true;
         Dirty(ent, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
+    }
+
+    private bool HasRequiredStorage(EntityUid uid, SectorPoiPayload payload)
+    {
+        if (payload.Materials.Count != 0 && !HasComp<StrategicMaterialStorageComponent>(uid))
+            return false;
+
+        return HasComp<DrydockComponent>(uid) || (payload.Hulls.Count == 0 && payload.CompanyGuns.Count == 0 &&
+            payload.PersonalGuns.Count == 0 && payload.DrydockAuthorizedCompanies.Count == 0);
     }
 
     private void ApplyEconomyOnly(EntityUid uid, StrategicOutpostComponent outpost, SectorPoiPayload payload)
@@ -208,7 +250,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     StoredFromPreviousRound = true,
                     Hardpoints = h.Hardpoints == null ? LegacyHardpoints(vessel) : RestoreHardpoints(h.Hardpoints),
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
-                    PartsBaseline = h.PartsBaseline,
+                    PartsBaseline = Math.Clamp(h.PartsBaseline, 0, Math.Max(0, h.PartsCostFull)),
                 });
             }
         }
@@ -260,6 +302,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (_inRound)
         {
             _loading = null;
+            _restoredGrids.Clear();
             _legacyHardpoints.Clear();
             _payloads.Clear();
             _migrations = null;
@@ -295,10 +338,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
         }
 
-        _saves = Task.WhenAll(unique.Values.Select(site => SaveAsync(serverId, site)));
+        var saves = new List<Task> { _saves };
+        foreach (var site in unique.Values)
+        {
+            if (site.Comp1.ReadyToSave)
+                saves.Add(SaveAsync(serverId, site, _saves));
+        }
+        _saves = Task.WhenAll(saves);
     }
 
-    private async Task SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site)
+    private async Task SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site, Task previous)
     {
         var (uid, poi, outpost) = site;
         var key = poi.PersistenceKey;
@@ -322,11 +371,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             row.Payload = await Task.Run(() =>
             {
                 if (snapshot != null)
+                {
                     payload.GridYaml = WriteGrid(snapshot);
+                    if (string.IsNullOrWhiteSpace(payload.GridYaml))
+                        throw new InvalidOperationException("Empty POI grid snapshot.");
+                }
 
                 return JsonSerializer.Serialize(payload, JsonOpts);
             });
 
+            await previous;
             await _db.UpsertSectorPersistentPoiAsync(row);
             Log.Info($"Saved persistent POI state for key '{key}'.");
         }
@@ -361,15 +415,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
             foreach (var h in drydock.StoredHulls)
             {
+                var completeOvernight = !h.StoredFromPreviousRound;
                 payload.Hulls.Add(new SectorPoiHullPayload
                 {
                     Id = h.Id,
                     Vessel = h.Vessel.Id,
                     CustomName = h.CustomName,
-                    Durability = h.Durability,
-                    RepairProgress = h.RepairProgress,
+                    Durability = completeOvernight ? 1f : h.Durability,
+                    RepairProgress = completeOvernight ? 1f : h.RepairProgress,
                     PartsCostFull = h.PartsCostFull,
-                    PartsSpent = h.PartsSpent,
+                    PartsSpent = completeOvernight ? h.PartsCostFull : Drydock.DrydockSystem.NormalPartsCredit(drydock, h),
                     OwnerCkey = h.OwnerCkey,
                     Personal = h.Personal,
                     DepositorCompany = h.DepositorCompany?.Id,

@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server.Atmos.Components;
 using Content.Server.NodeContainer;
 using Content.Server.NodeContainer.Nodes;
@@ -97,30 +96,31 @@ public sealed partial class PipeRestrictOverlapSystem : EntitySystem
         return false;
     }
 
+    // Mono
     public bool PipeNodesOverlap(Entity<NodeContainerComponent, TransformComponent> ent, Entity<NodeContainerComponent, TransformComponent> other)
     {
-        var entDirsAndLayers = GetAllDirectionsAndLayers(ent).ToList();
-        var otherDirsAndLayers = GetAllDirectionsAndLayers(other).ToList();
+        return PipeNodesOverlap(ent.Comp1, ent.Comp2.LocalRotation, null, other);
+    }
 
-        foreach (var (dir, layer) in entDirsAndLayers)
+    // Mono
+    public static bool PipeNodesOverlap(NodeContainerComponent nodes, Angle rotation, AtmosPipeLayer? layer,
+        Entity<NodeContainerComponent, TransformComponent> other)
+    {
+        foreach (var node in nodes.Nodes.Values)
         {
-            foreach (var (otherDir, otherLayer) in otherDirsAndLayers)
+            if (node is not PipeNode pipe)
+                continue;
+
+            // we need to rotate the pipe manually like this because the rotation doesn't update for pipes that are unanchored.
+            var direction = pipe.OriginalPipeDirection.RotatePipeDirection(rotation);
+            foreach (var otherNode in other.Comp1.Nodes.Values)
             {
-                if ((dir & otherDir) != 0 && layer == otherLayer)
+                if (otherNode is PipeNode existing && (layer ?? pipe.CurrentPipeLayer) == existing.CurrentPipeLayer &&
+                    (direction & existing.OriginalPipeDirection.RotatePipeDirection(other.Comp2.LocalRotation)) != 0)
                     return true;
             }
         }
 
         return false;
-
-        IEnumerable<(PipeDirection, AtmosPipeLayer)> GetAllDirectionsAndLayers(Entity<NodeContainerComponent, TransformComponent> pipe)
-        {
-            foreach (var node in pipe.Comp1.Nodes.Values)
-            {
-                // we need to rotate the pipe manually like this because the rotation doesn't update for pipes that are unanchored.
-                if (node is PipeNode pipeNode)
-                    yield return (pipeNode.OriginalPipeDirection.RotatePipeDirection(pipe.Comp2.LocalRotation), pipeNode.CurrentPipeLayer);
-            }
-        }
     }
 }

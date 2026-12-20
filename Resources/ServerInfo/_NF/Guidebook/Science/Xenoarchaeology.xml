@@ -1,17 +1,17 @@
 <Document>
   # Xenoarchaeology
-  Research alien artifacts to earn research points, increase their sale value and discover useful or dangerous effects.
+  Study alien artifacts to earn research points and raise their sale value. Some effects you'll discover are useful. Others are dangerous!
   <Box>
     <GuideEntityEmbed Entity="ComplexXenoArtifact" Caption=""/>
     <GuideEntityEmbed Entity="SimpleXenoArtifactItem" Caption=""/>
   </Box>
   Place an artifact on a powered analyzer and open the linked [textlink="analysis console" link="AnalysisConsole"]. The graph shows which nodes you can investigate. Start with a node that has no prerequisites.
 
-  [textlink="Unlocking a node" link="XenoarchaeologyUnlockingNodes"] activates its effect. Keep a safe distance and prepare for hazards before testing a trigger. A containment crate suppresses activation during transport.
+  [textlink="Unlocking a node" link="XenoarchaeologyUnlockingNodes"] activates its effect. Keep a safe distance and prepare for hazards before testing a trigger! A containment crate can suppress activations for transport or sale.
   <Box>
     <GuideEntityEmbed Entity="CrateArtifactContainer" Caption="Containment crate"/>
     <GuideEntityEmbed Entity="MachineArtifactCrusher" Caption="Crusher"/>
     <GuideEntityEmbed Entity="ArtifactFragment" Caption="Fragment"/>
   </Box>
-  Miners can recover fragments from asteroids and expeditions. Assemble four fragments into a handheld artifact through the crafting menu, or grind them for Artifexium. Crushing an artifact destroys its graph, so extract any remaining points first.
+  Miners can recover fragments from asteroids and other rock. You can assemble four fragments into a handheld artifact through the crafting menu, or grind them for Artifexium. Crushing an artifact destroys its graph obviously, so extract any remaining points first.
 </Document>

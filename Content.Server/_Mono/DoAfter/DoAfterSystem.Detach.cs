@@ -1,3 +1,4 @@
+using Content.Shared._Mono.ShipRepair;
 using Content.Shared.DoAfter;
 using Content.Shared.SprayPainter;
 using Content.Shared.Tools.Systems;
@@ -24,7 +25,7 @@ public sealed partial class DoAfterSystem
             if (action.Cancelled || action.Completed)
                 continue;
 
-            if (action.Args.Event is SprayPaintObjectDoAfterEvent
+            if (action.Args.Event is ShipRepairDoAfterEvent or SprayPaintObjectDoAfterEvent
                 or SprayPainterDoorDoAfterEvent or SprayPainterPipeDoAfterEvent
                 or SharedToolSystem.ToolDoAfterEvent { WrappedEvent: XATToolUseDoAfterEvent })
                 Cancel(ent, id, actions);

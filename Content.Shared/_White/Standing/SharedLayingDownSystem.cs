@@ -68,7 +68,7 @@ public abstract partial class SharedLayingDownSystem : EntitySystem
         while (query.MoveNext(out var uid, out _, out var laying, out var standing))
         {
             if (laying.StandBlockedUntil > _timing.CurTime || HasComp<KnockedDownComponent>(uid) || HasComp<StunnedComponent>(uid)
-                || HasComp<PilotComponent>(uid))
+                || HasComp<PilotComponent>(uid) || !_blocker.CanMove(uid))
                 continue;
 
             RemComp<PendingStandComponent>(uid);
@@ -170,10 +170,17 @@ public abstract partial class SharedLayingDownSystem : EntitySystem
 
         standing.StandUpDoAfter = null;
         Dirty(ent, standing);
-        if (args.Handled || args.Cancelled || !CanFinishStanding(ent, standing))
+        if (args.Handled || args.Cancelled)
             return;
 
-        args.Handled = _standing.Stand(ent, standing);
+        if (!_blocker.CanMove(ent))
+        {
+            RequestAutoStand(ent);
+            return;
+        }
+
+        if (CanFinishStanding(ent, standing))
+            args.Handled = _standing.Stand(ent, standing);
     }
 
     private void OnShutdown(Entity<LayingDownComponent> ent, ref ComponentShutdown args)

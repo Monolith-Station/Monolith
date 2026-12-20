@@ -24,6 +24,10 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentStartup>(OnComponentStartup);
+        // Mono Start
+        SubscribeLocalEvent<UserInterfaceUserComponent, PlayerAttachedEvent>(OnViewerAttached);
+        SubscribeLocalEvent<UserInterfaceUserComponent, PlayerDetachedEvent>(OnViewerDetached);
+        // Mono End
         Subs.BuiEvents<SurveillanceCameraMonitorComponent>(SurveillanceCameraMonitorUiKey.Key, subs =>
         {
             subs.Event<SurveillanceCameraRefreshCamerasMessage>(OnRefreshCamerasMessage);
@@ -217,12 +221,31 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         RemComp<ActiveSurveillanceCameraMonitorComponent>(uid);
     }
 
-    // Mono
+    // Mono Start
+    private void OnViewerAttached(Entity<UserInterfaceUserComponent> ent, ref PlayerAttachedEvent args)
+    {
+        foreach (var (uid, keys) in ent.Comp.OpenInterfaces)
+        {
+            if (keys.Contains(SurveillanceCameraMonitorUiKey.Key) && TryComp<SurveillanceCameraMonitorComponent>(uid, out var monitor))
+                AddViewer(uid, ent.Owner, monitor);
+        }
+    }
+
+    private void OnViewerDetached(Entity<UserInterfaceUserComponent> ent, ref PlayerDetachedEvent args)
+    {
+        foreach (var (uid, keys) in ent.Comp.OpenInterfaces)
+        {
+            if (keys.Contains(SurveillanceCameraMonitorUiKey.Key) && TryComp<SurveillanceCameraMonitorComponent>(uid, out var monitor))
+                RemoveViewer(uid, ent.Owner, monitor, args.Player);
+        }
+    }
+
     private void OnBoundUiOpen(EntityUid uid, SurveillanceCameraMonitorComponent component, BoundUIOpenedEvent args)
     {
         if (HasComp<ActorComponent>(args.Actor))
             AddViewer(uid, args.Actor, component);
     }
+    // Mono End
 
     // This is to ensure that there's no delay in ensuring that a camera is deactivated.
     private void OnSurveillanceCameraDeactivate(EntityUid uid, SurveillanceCameraMonitorComponent monitor, SurveillanceCameraDeactivateEvent args)
@@ -282,7 +305,17 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             return;
         }
 
+        // Mono Start
+        DisconnectFromSubnet(uid, monitor.ActiveSubnet, monitor);
         monitor.KnownSubnets.Clear();
+        if (!string.IsNullOrEmpty(monitor.ActiveSubnet))
+        {
+            monitor.ActiveSubnet = string.Empty;
+            monitor.KnownCameras.Clear();
+            monitor.NextCameraAddress = null;
+            DisconnectCamera(uid, true, monitor);
+        }
+        // Mono End
         PingCameraNetwork(uid, monitor);
     }
 
@@ -371,19 +404,11 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
     }
 
     // Removes a viewer from the camera and the monitor.
-    private void RemoveViewer(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent? monitor = null)
+    // Mono
+    private void RemoveViewer(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent monitor, ICommonSession? session = null)
     {
-        if (!Resolve(uid, ref monitor))
-        {
-            return;
-        }
-
-        monitor.Viewers.Remove(player);
-
-        if (monitor.ActiveCamera != null)
-        {
-            _surveillanceCameras.RemoveActiveViewer(monitor.ActiveCamera.Value, player);
-        }
+        if (monitor.Viewers.Remove(player) && monitor.ActiveCamera is { } camera)
+            _surveillanceCameras.RemoveActiveViewer(camera, player, uid, session: session);
     }
 
     // Sets the camera. If the camera is not null, this will return.

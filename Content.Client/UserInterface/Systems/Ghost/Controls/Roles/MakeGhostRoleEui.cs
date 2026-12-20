@@ -78,9 +78,18 @@ public sealed partial class MakeGhostRoleEui : BaseEui
         _window.Close();
     }
 
+    // Mono
+    public override void Closed()
+    {
+        _window.OnClose -= OnClose;
+        _window.OnMake -= OnMake;
+        _window.Close();
+        base.Closed();
+    }
+
+    // Mono
     private void OnClose()
     {
-        base.Closed();
         SendMessage(new CloseEuiMessage());
     }
 }

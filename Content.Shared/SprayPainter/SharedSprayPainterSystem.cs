@@ -10,6 +10,7 @@ using Content.Shared.SprayPainter.Prototypes;
 using Content.Shared.Verbs; // Mono
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown.Value; // Mono
 using System.Linq;
 
 namespace Content.Shared.SprayPainter;
@@ -128,8 +129,23 @@ public abstract partial class SharedSprayPainterSystem : EntitySystem
     // Mono
     private bool IsSameStyle(EntityUid target, PaintableAirlockComponent airlock, string sprite, string? department)
     {
-        return airlock.Department?.Id == department && Appearance.TryGetData<string>(target, DoorVisuals.BaseRSI, out var current)
-            && current == sprite;
+        if (airlock.Department?.Id != department)
+            return false;
+
+        if (Appearance.TryGetData<string>(target, DoorVisuals.BaseRSI, out var current))
+            return current == sprite;
+
+        if (MetaData(target).EntityPrototype is not { } proto)
+            return false;
+
+        foreach (var source in Proto.EnumerateParents(proto, includeSelf: true))
+        {
+            if (Proto.GetPrototypeData(source).TryGetValue("Sprite", out var data) &&
+                data.TryGet<ValueDataNode>("sprite", out var path))
+                return path.Value == sprite;
+        }
+
+        return false;
     }
 
     // Mono

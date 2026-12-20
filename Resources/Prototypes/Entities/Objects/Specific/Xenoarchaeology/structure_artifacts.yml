@@ -6,6 +6,8 @@
   abstract: true
   noSpawn: true
   components:
+  - type: ExaminableDamage # Mono
+    messages: null
   # Visual
   - type: Sprite
     drawdepth: SmallObjects

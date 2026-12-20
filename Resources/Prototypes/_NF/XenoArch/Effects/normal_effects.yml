@@ -1,7 +1,7 @@
 - type: entity
   id: EffectT4PartsSpawn
   parent: BaseXenoArtifactSpawnEffect
-  description: Creates advanced machine parts
+  description: Creates advanced components
   components:
   - type: XenoArtifactNode
     maxDurability: 10

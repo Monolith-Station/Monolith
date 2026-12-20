@@ -21,7 +21,8 @@
   delay: 2
   cost: 2
   defaultStyle: CratePlastic
-  additionalTargets: [CratePlasticBiodegradable]
+  styleAliases:
+    CratePlasticBiodegradable: CratePlastic
   styles:
     CratePlastic: mono-spray-basic
     CrateHydroponics: mono-spray-door-hydroponics
@@ -34,7 +35,8 @@
   delay: 2
   cost: 2
   defaultStyle: CrateSecure
-  additionalTargets: [CrateBaseSecure]
+  styleAliases:
+    CrateBaseSecure: CrateSecure
   styles:
     CrateSecure: mono-spray-basic
     CrateChemistrySecure: mono-spray-door-chemistry
@@ -95,7 +97,9 @@
   delay: 2
   cost: 2
   defaultStyle: ClosetSteelBase
-  additionalTargets: [ClosetMaintenance, WardrobeBlack, WardrobeMixed, WardrobeBlue]
+  additionalTargets: [WardrobeBlack, WardrobeMixed, WardrobeBlue]
+  styleAliases:
+    ClosetMaintenance: ClosetSteelBase
   styles:
     ClosetSteelBase: mono-spray-basic
     ClosetL3: mono-spray-bio
@@ -209,8 +213,6 @@
     LockerWallEVAColorPilot: mono-spray-pilot
     LockerWallEVAColorMercenary: mono-spray-door-mercenary
     LockerWallEVAColorPrivateSec: mono-spray-private-security
-    LockerWallEVAColorLvhi: mono-spray-lvhi
-    LockerWallEVAColorFsb: mono-spray-fsb
     LockerWallEVAColorDME: mono-spray-dme
 
 - type: sprayPaintGroup

@@ -27,6 +27,9 @@ public sealed partial class SprayPaintGroupPrototype : IPrototype
 
     [DataField]
     public List<EntProtoId> AdditionalTargets = new();
+
+    [DataField]
+    public Dictionary<EntProtoId, EntProtoId> StyleAliases = new();
 }
 
 [Serializable, NetSerializable]

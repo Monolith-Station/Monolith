@@ -2167,7 +2167,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         #region Wayfarer Safety Deposit Box
 
-        public async Task<WayfarerSafetyDepositBox> PurchaseSafetyDepositBox(
+        // Mono
+        public async Task<WayfarerSafetyDepositBox> ReserveSafetyDepositBox(
             Guid ownerUserId,
             int characterIndex,
             string ownerName,
@@ -2176,6 +2177,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         {
             await using var db = await GetDb(cancel);
 
+            var reserved = DateTime.UtcNow;
             var box = new WayfarerSafetyDepositBox
             {
                 BoxId = Guid.NewGuid(),
@@ -2183,7 +2185,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 CharacterIndex = characterIndex,
                 OwnerName = ownerName,
                 ProtoId = protoId,
-                PurchaseDate = DateTime.UtcNow
+                PurchaseDate = reserved,
+                LastWithdrawn = reserved,
             };
 
             db.DbContext.WayfarerSafetyDepositBox.Add(box);
@@ -2192,6 +2195,34 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             return box;
         }
 
+        // Mono
+        private static IQueryable<WayfarerSafetyDepositBox> PendingSafetyDepositBox(ServerDbContext db, WayfarerSafetyDepositBox reservation)
+        {
+            return db.WayfarerSafetyDepositBox.Where(b => b.Id == reservation.Id && b.BoxId == reservation.BoxId &&
+                b.OwnerUserId == reservation.OwnerUserId && b.CharacterIndex == reservation.CharacterIndex &&
+                b.ProtoId == reservation.ProtoId && b.LastWithdrawnRoundId == null &&
+                b.LastWithdrawn == b.PurchaseDate && !b.Items.Any());
+        }
+
+        // Mono
+        public async Task<bool> CompleteSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, int? issueRound, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            DateTime? withdrawn = issueRound.HasValue ? DateTime.UtcNow : null;
+            return await PendingSafetyDepositBox(db.DbContext, reservation)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.LastWithdrawn, withdrawn)
+                    .SetProperty(b => b.LastWithdrawnRoundId, issueRound), cancel) == 1;
+        }
+
+        // Mono
+        public async Task<bool> CancelSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            return await PendingSafetyDepositBox(db.DbContext, reservation).ExecuteDeleteAsync(cancel) == 1;
+        }
+
+        // Mono
         public async Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(
             Guid ownerUserId,
             int characterIndex,
@@ -2201,7 +2232,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
             return await db.DbContext.WayfarerSafetyDepositBox
                 .Include(b => b.Items)
-                .Where(b => b.OwnerUserId == ownerUserId && b.CharacterIndex == characterIndex)
+                .Where(b => b.OwnerUserId == ownerUserId && b.CharacterIndex == characterIndex &&
+                            (b.LastWithdrawn == null || b.LastWithdrawnRoundId != null || b.LastWithdrawn != b.PurchaseDate))
                 .ToListAsync(cancel);
         }
 
@@ -2247,79 +2279,79 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
         }
         // Mono End
 
-        public async Task DepositSafetyDepositBoxItems(
-            Guid boxId,
-            List<string> entityDataList,
-            CancellationToken cancel = default)
+        // Mono
+        public async Task<bool> DepositSafetyDepositBoxItems(
+            Guid boxId, Guid owner, int characterIndex, string prototype, int roundId,
+            List<string> entityDataList, string? nickname, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var boxes = context.WayfarerSafetyDepositBox.Where(b => b.BoxId == boxId && b.OwnerUserId == owner &&
+                b.CharacterIndex == characterIndex && b.ProtoId == prototype);
+            var changed = await boxes.Where(b => b.LastWithdrawn != null && b.LastWithdrawnRoundId == roundId && !b.Items.Any())
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(b => b.LastWithdrawn, (DateTime?) null)
+                    .SetProperty(b => b.LastWithdrawnRoundId, (int?) null)
+                    .SetProperty(b => b.Nickname, b => nickname ?? b.Nickname), cancel);
+            if (changed != 1)
+                return false;
 
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(b => b.Items)
-                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
-
-            if (box == null)
-                return;
-
-            // Clear existing items
-            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(box.Items);
-
-            // Add new items
-            foreach (var entityData in entityDataList)
+            var id = await boxes.Select(b => b.Id).SingleAsync(cancel);
+            var now = DateTime.UtcNow;
+            foreach (var data in entityDataList)
             {
-                box.Items.Add(new WayfarerSafetyDepositBoxItem
+                context.WayfarerSafetyDepositBoxItem.Add(new WayfarerSafetyDepositBoxItem
                 {
-                    BoxId = box.Id,
-                    EntityData = entityData,
-                    DepositDate = DateTime.UtcNow
+                    BoxId = id,
+                    EntityData = data,
+                    DepositDate = now,
                 });
             }
 
-            // Clear LastWithdrawn since the box is now safely stored
-            box.LastWithdrawn = null;
-            box.LastWithdrawnRoundId = null;
-
-            await db.DbContext.SaveChangesAsync(cancel);
+            await context.SaveChangesAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return true;
         }
 
-        public async Task UpdateSafetyDepositBoxNickname(
-            Guid boxId,
-            string? nickname,
-            CancellationToken cancel = default)
+        // Mono
+        public async Task<bool> TryWithdrawSafetyDepositBox(
+            WayfarerSafetyDepositBox snapshot, int roundId, Guid? replacementId, CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var boxes = context.WayfarerSafetyDepositBox.Where(b => b.Id == snapshot.Id && b.BoxId == snapshot.BoxId &&
+                b.OwnerUserId == snapshot.OwnerUserId && b.CharacterIndex == snapshot.CharacterIndex && b.ProtoId == snapshot.ProtoId);
+            if (replacementId != null)
+            {
+                boxes = boxes.Where(b => b.LastWithdrawn != null && b.LastWithdrawnRoundId != null &&
+                    b.LastWithdrawnRoundId != roundId && !b.Items.Any());
+            }
+            else
+            {
+                boxes = boxes.Where(b => b.LastWithdrawn == null);
+            }
 
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
+            var now = DateTime.UtcNow;
+            var id = replacementId ?? snapshot.BoxId;
+            var changed = await boxes.ExecuteUpdateAsync(setters => setters
+                .SetProperty(b => b.BoxId, id)
+                .SetProperty(b => b.LastWithdrawn, now)
+                .SetProperty(b => b.LastWithdrawnRoundId, roundId), cancel);
+            if (changed != 1)
+                return false;
 
-            if (box == null)
-                return;
+            var items = context.WayfarerSafetyDepositBoxItem.Where(i => i.BoxId == snapshot.Id);
+            var ids = snapshot.Items.Select(item => item.Id).ToHashSet();
+            if (!ids.SetEquals(await items.Select(i => i.Id).ToListAsync(cancel)))
+                return false;
 
-            box.Nickname = nickname;
-            await db.DbContext.SaveChangesAsync(cancel);
-        }
+            if (ids.Count != 0 && await items.ExecuteDeleteAsync(cancel) != ids.Count)
+                return false;
 
-        public async Task ClearSafetyDepositBoxItems(
-            Guid boxId,
-            int roundId,
-            CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(b => b.Items)
-                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
-
-            if (box == null)
-                return;
-
-            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(box.Items);
-
-            // Set LastWithdrawn to indicate the box is now in the world
-            box.LastWithdrawn = DateTime.UtcNow;
-            box.LastWithdrawnRoundId = roundId;
-
-            await db.DbContext.SaveChangesAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return true;
         }
 
         // Mono
@@ -2337,23 +2369,6 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                             b.LastWithdrawn < cutoffDate &&
                             !b.Items.Any())
                 .ExecuteDeleteAsync(cancel);
-        }
-
-        public async Task DeleteSafetyDepositBox(
-            Guid boxId,
-            CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-
-            var box = await db.DbContext.WayfarerSafetyDepositBox
-                .Include(b => b.Items)
-                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
-
-            if (box == null)
-                return;
-
-            db.DbContext.WayfarerSafetyDepositBox.Remove(box);
-            await db.DbContext.SaveChangesAsync(cancel);
         }
 
         #endregion

@@ -13,8 +13,8 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
     {
         base.Open();
         _window = this.CreateWindow<DrydockWindow>();
-        _window.OnDeposit += personal => SendMessage(new DrydockDepositMessage { Personal = personal });
-        _window.OnLaunch += id => SendMessage(new DrydockLaunchMessage { HullId = id });
+        _window.OnDeposit += (personal, target) => SendMessage(new DrydockDepositMessage { Personal = personal, Target = target });
+        _window.OnLaunch += (id, cost) => SendMessage(new DrydockLaunchMessage { HullId = id, QuotedCash = cost });
         _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
         _window.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("DrydockConsole-targetId"));
         _window.OnSecurity += (id, action) => SendMessage(new DrydockSecurityMessage { HullId = id, Action = action });

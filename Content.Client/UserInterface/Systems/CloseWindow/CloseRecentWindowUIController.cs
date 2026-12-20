@@ -114,12 +114,18 @@ public sealed partial class CloseRecentWindowUIController : UIController
         return GetWindowForControl(control.Parent);
     }
 
-    // Mono
+    // Mono Start
     private void OnRootChildRemoved(Control control)
     {
         if (control is BaseWindow window)
-            recentlyInteractedWindows.Remove(window);
+            RemoveWindow(window);
     }
+
+    public void RemoveWindow(BaseWindow window)
+    {
+        recentlyInteractedWindows.Remove(window);
+    }
+    // Mono End
 
     private void OnRootChildAdded(Control control)
     {

@@ -170,12 +170,14 @@ public abstract partial class SharedStunSystem : EntitySystem
     }
 
     // Mono Start
+    private bool HasKnockdownGravity(EntityUid uid) => !_gravity.IsWeightless(uid) || _gravity.EntityGridOrMapHaveGravity(uid);
+
     private void OnKnockInit(EntityUid uid, KnockedDownComponent component, ComponentInit args)
     {
         if (_timing.ApplyingState)
             return;
 
-        if (_gravity.EntityGridOrMapHaveGravity(uid) && _standingState.Down(uid))
+        if (HasKnockdownGravity(uid) && _standingState.Down(uid))
             _layingDown.RequestAutoStand(uid);
 
         if (!HasComp<LayingDownComponent>(uid))
@@ -278,7 +280,7 @@ public abstract partial class SharedStunSystem : EntitySystem
     {
         if (time <= TimeSpan.Zero || !Resolve(uid, ref status, false) ||
             !TryComp<StandingStateComponent>(uid, out var standing) ||
-            _gravity.IsWeightless(uid) && !_gravity.EntityGridOrMapHaveGravity(uid))
+            !HasKnockdownGravity(uid))
             return false;
 
         var wasStanding = standing.Standing;

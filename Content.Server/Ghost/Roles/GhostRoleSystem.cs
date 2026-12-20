@@ -139,13 +139,14 @@ public sealed partial class GhostRoleSystem : EntitySystem
         eui.StateDirty();
     }
 
+    // Mono
     public void OpenMakeGhostRoleEui(ICommonSession session, EntityUid uid)
     {
-        if (session.AttachedEntity == null)
+        if (session.AttachedEntity == null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
             return;
 
-        if (_openMakeGhostRoleUis.ContainsKey(session))
-            CloseEui(session);
+        if (_openMakeGhostRoleUis.TryGetValue(session, out var previous))
+            previous.Close();
 
         var eui = _openMakeGhostRoleUis[session] = new MakeGhostRoleEui(EntityManager, GetNetEntity(uid));
         _euiManager.OpenEui(eui, session);
@@ -162,12 +163,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
         eui?.Close();
     }
 
-    public void CloseMakeGhostRoleEui(ICommonSession session)
+    // Mono
+    internal void OnMakeGhostRoleClosed(MakeGhostRoleEui eui)
     {
-        if (_openMakeGhostRoleUis.Remove(session, out var eui))
-        {
-            eui.Close();
-        }
+        if (_openMakeGhostRoleUis.GetValueOrDefault(eui.Player) == eui)
+            _openMakeGhostRoleUis.Remove(eui.Player);
     }
 
     public void UpdateAllEui()

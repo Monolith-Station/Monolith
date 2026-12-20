@@ -103,8 +103,9 @@ public sealed partial class SurveillanceCameraMonitorWindow : DefaultWindow
         }
 
         // That way, we have *a* subnet selected if this is ever opened.
-        if (string.IsNullOrEmpty(activeSubnet))
+        if (!subnets.Contains(activeSubnet))
         {
+            SubnetList.Clear();
             SubnetOpened!(subnets.First());
             return;
         }

@@ -7,6 +7,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Item;
 using Content.Shared._DV.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems; // Mono
 using Robust.Shared.Prototypes;
 using System.Linq;
 
@@ -18,6 +19,8 @@ public sealed partial class EnergyGunSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    // Mono
+    [Dependency] private SharedGunSystem _gun = default!;
 
     public override void Initialize()
     {
@@ -122,8 +125,7 @@ public sealed partial class EnergyGunSystem : EntitySystem
             if (!_prototypeManager.TryIndex<EntityPrototype>(fireMode.Prototype, out var prototype))
                 return;
 
-            projectileBatteryAmmoProvider.Prototype = fireMode.Prototype;
-            projectileBatteryAmmoProvider.FireCost = fireMode.FireCost;
+            _gun.SetBatteryFireMode((uid, projectileBatteryAmmoProvider), fireMode.Prototype, fireMode.FireCost); // Mono
 
             if (user != null)
             {

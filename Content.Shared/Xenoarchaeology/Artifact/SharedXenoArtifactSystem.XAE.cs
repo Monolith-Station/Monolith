@@ -3,6 +3,7 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Tiles; // Mono
 using Content.Shared.Timing;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Robust.Shared.Map;
@@ -13,6 +14,11 @@ public abstract partial class SharedXenoArtifactSystem
 {
     [Dependency] private UseDelaySystem _useDelay = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    // Mono Start
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    // Mono End
 
     private void InitializeXAE()
     {
@@ -29,12 +35,29 @@ public abstract partial class SharedXenoArtifactSystem
         args.Handled = TryActivateXenoArtifact(ent, args.User, args.User, Transform(args.User).Coordinates);
     }
 
+    // Mono
     private void OnAfterInteract(Entity<XenoArtifactComponent> ent, ref AfterInteractEvent args)
     {
         if (args.Handled || !args.CanReach)
             return;
 
-        args.Handled = TryActivateXenoArtifact(ent, args.User, args.Target, args.ClickLocation);
+        var destination = args.ClickLocation;
+        if (args.Target is { } target)
+        {
+            if (TerminatingOrDeleted(target) || !_interaction.InRangeAndAccessible(args.User, target))
+                return;
+
+            destination = Transform(target).Coordinates;
+        }
+        else if (!destination.IsValid(EntityManager) || !_interaction.InRangeUnobstructed(args.User, destination))
+            return;
+
+        if (TryComp<ProtectedGridComponent>(_transform.GetGrid(destination), out var grid) && grid.PreventArtifactTriggers ||
+            _map.TryFindGridAt(_transform.ToMapCoordinates(destination), out var gridUid, out _) &&
+            TryComp<ProtectedGridComponent>(gridUid, out grid) && grid.PreventArtifactTriggers)
+            return;
+
+        args.Handled = TryActivateXenoArtifact(ent, args.User, args.Target, destination);
     }
 
     private void OnActivateInWorld(Entity<XenoArtifactComponent> ent, ref ActivateInWorldEvent args)

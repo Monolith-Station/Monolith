@@ -10,6 +10,9 @@ using Content.Shared.SprayPainter;
 using Content.Shared.SprayPainter.Components;
 using Content.Shared.Storage.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Sequence;
+using Robust.Shared.Serialization.Markdown.Value;
 
 namespace Content.Server.SprayPainter;
 
@@ -18,7 +21,7 @@ public sealed partial class SprayPainterSystem
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private LockSystem _locks = default!;
 
-    private Dictionary<string, SprayPaintGroupPrototype> _groupsByTarget = new();
+    private Dictionary<string, (SprayPaintGroupPrototype Group, string BaseStyle)> _groupsByTarget = new();
 
     protected override void CacheStyles()
     {
@@ -27,9 +30,11 @@ public sealed partial class SprayPainterSystem
         foreach (var group in Proto.EnumeratePrototypes<SprayPaintGroupPrototype>())
         {
             foreach (var target in group.Styles.Keys)
-                _groupsByTarget.Add(target.Id, group);
+                _groupsByTarget.Add(target.Id, (group, target.Id));
             foreach (var target in group.AdditionalTargets)
-                _groupsByTarget.Add(target.Id, group);
+                _groupsByTarget.Add(target.Id, (group, target.Id));
+            foreach (var (target, style) in group.StyleAliases)
+                _groupsByTarget.Add(target.Id, (group, style.Id));
         }
     }
 
@@ -42,13 +47,39 @@ public sealed partial class SprayPainterSystem
             return null;
 
         if (_groupsByTarget.TryGetValue(proto.ID, out var group))
-            return (group, proto.ID);
+            return group;
 
-        if (proto.Parents is [var parent] && proto.TryComp<StorageFillComponent>(out _, Factory)
-            && _groupsByTarget.TryGetValue(parent, out group))
-            return (group, parent);
+        if (proto.Parents is not [var parent, ..] || !_groupsByTarget.TryGetValue(parent, out group))
+            return null;
 
-        return null;
+        if (proto.Parents.Length == 1 && proto.TryComp<StorageFillComponent>(out _, Factory))
+            return group;
+
+        var data = Proto.GetPrototypeData(proto);
+        if (proto.Parents is [_, var fill])
+        {
+            if (!IsStorageFillTemplate(fill))
+                return null;
+        }
+        else if (proto.Parents.Length != 1 || !data.TryGetValue("EntityTableContainerFill", out var table) ||
+                 !table.TryGet<MappingDataNode>("containers", out var containers) || !containers.ContainsKey("entity_storage"))
+            return null;
+
+        var original = Proto.GetPrototypeData(Proto.Index<EntityPrototype>(parent));
+        if (data.TryGetValue("Sprite", out var sprite) && !Equals(sprite, original.GetValueOrDefault("Sprite")) ||
+            data.TryGetValue("EntityStorageVisuals", out var visuals) && !Equals(visuals, original.GetValueOrDefault("EntityStorageVisuals")) ||
+            !Equals(data.GetValueOrDefault("Fixtures"), original.GetValueOrDefault("Fixtures")))
+            return null;
+
+        return group;
+    }
+
+    private bool IsStorageFillTemplate(string id)
+    {
+        return !Proto.HasIndex<EntityPrototype>(id) && Proto.TryGetMapping<EntityPrototype>(id, out var mapping) &&
+               mapping.TryGet<SequenceDataNode>("components", out var components) && components.Count == 1 &&
+               components[0] is MappingDataNode component && component.TryGet<ValueDataNode>("type", out var type) &&
+               type.Value == "StorageFill";
     }
 
     private bool CanPaintObject(EntityUid user, EntityUid target, string baseStyle, EntProtoId style)

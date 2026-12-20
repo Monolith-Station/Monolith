@@ -104,9 +104,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Adds verbs for console interaction (unlock/lock, guest access, reset guest access)
+    /// Mono - Adds verbs for console interaction (unlock/lock, guest access, reset guest access)
     /// </summary>
-    // Mono
     private void AddUnlockVerb(EntityUid uid,
         ShuttleConsoleLockComponent component,
         GetVerbsEvent<AlternativeVerb> args)
@@ -365,13 +364,14 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         return true;
     }
 
-    private bool HasBoundVoucher(EntityUid voucher, EntityUid grid) // Mono
+    // Mono Start
+    private bool HasBoundVoucher(EntityUid voucher, EntityUid grid)
     {
         return TryComp<ShuttleDeedComponent>(voucher, out var deed) &&
                deed.DeedHolder == voucher && deed.ShuttleUid == grid;
     }
 
-    private bool MatchesVoucherLock(EntityUid voucher, EntityUid? grid, string shuttleId) // Mono
+    private bool MatchesVoucherLock(EntityUid voucher, EntityUid? grid, string shuttleId)
     {
         if (grid is { } uid && uid.ToString() == shuttleId && HasBoundVoucher(voucher, uid))
             return true;
@@ -380,6 +380,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         return TryComp<ShuttleDeedComponent>(grid, out var deed) && deed.PurchasedWithVoucher &&
                deed.ShuttleUid?.ToString() == shuttleId && deed.PurchaseVoucherUid == voucher.ToString();
     }
+    // Mono End
 
     /// <summary>
     /// Tries to unlock the console with the given voucher
@@ -420,7 +421,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             return true;
         }
 
-        if (!MatchesVoucherLock(voucher, gridUid, shuttleId)) // Mono
+        // Mono
+        if (!MatchesVoucherLock(voucher, gridUid, shuttleId))
         {
             Log.Debug("No matching voucher deed found for shuttle console {0}", console);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg"), voucher);
@@ -473,7 +475,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         if (string.IsNullOrEmpty(shuttleId))
             return false;
 
-        if (!MatchesVoucherLock(voucher, gridUid, shuttleId)) // Mono
+        // Mono
+        if (!MatchesVoucherLock(voucher, gridUid, shuttleId))
         {
             Log.Debug("No matching voucher deed found for shuttle console {0}", console);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg"), voucher);
@@ -831,9 +834,8 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Checks if a user has deed access to the ship this console is on.
+    /// Mono - Checks if a user has deed access to the ship this console is on.
     /// </summary>
-    // Mono
     private bool HasDeedAccess(
         EntityUid console,
         EntityUid user,
@@ -874,9 +876,9 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Resets guest access for the ship.
+    /// Mono - Resets guest access for the ship.
     /// </summary>
-    private void TryResetGuestAccess(EntityUid console, EntityUid user) // Mono
+    private void TryResetGuestAccess(EntityUid console, EntityUid user)
     {
         // Get the grid the console is on
         var consoleTransform = Transform(console);
@@ -973,9 +975,9 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Attempts to toggle ship access for the grid
+    /// Mono - Attempts to toggle ship access for the grid
     /// </summary>
-    private void TryToggleShipAccess(EntityUid consoleUid, EntityUid user, bool enable) // Mono
+    private void TryToggleShipAccess(EntityUid consoleUid, EntityUid user, bool enable)
     {
         // Only allow deed holders to toggle ship access
         if (!HasDeedAccess(consoleUid, user))

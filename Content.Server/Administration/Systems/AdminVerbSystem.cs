@@ -603,8 +603,7 @@ namespace Content.Server.Administration.Systems
                 Verb verb = new();
                 verb.Text = Loc.GetString("make-ghost-role-verb-get-data-text");
                 verb.Category = VerbCategory.Debug;
-                // TODO VERB ICON add ghost icon
-                // Where is the national park service icon for haunted forests?
+                verb.Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/Mobs/Ghosts/ghost_human.rsi"), "icon"); // Mono
                 verb.Act = () => _ghostRoleSystem.OpenMakeGhostRoleEui(player, args.Target);
                 verb.Impact = LogImpact.Medium;
                 args.Verbs.Add(verb);

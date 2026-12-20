@@ -180,6 +180,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         {
             var ev = new ShieldDeflectedEvent(args.OtherEntity, projectile);
             RaiseLocalEvent(source, ref ev);
+            args.Cancelled |= projectile.ProjectileSpent; // Mono
         }
     }
 

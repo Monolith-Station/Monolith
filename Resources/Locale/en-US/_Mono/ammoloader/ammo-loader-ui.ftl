@@ -8,6 +8,10 @@ ammo-loader-flushed = Ammo flushed!
 ammo-loader-no-artillery = No ship artillery linked to this loader.
 ammo-loader-transfer-failed = Failed to transfer ammunition to any linked ship artillery.
 ammo-loader-insert-fail = Loader is full.
+ammo-loader-turret-locked = You can't change this turret's ammo!
+ammo-loader-incompatible-ammo = That ammo won't fit this turret!
+ammo-loader-load-failed = Couldn't load the turret!
+ammo-loader-unload-failed = Couldn't unload the turret!
 
 # Artillery Flush Verbs
 ammo-loader-flush-to-artillery-with-ammo-and-id = Flush to { $artillery } ({ $ammo }/{ $capacity }) [{ $id }]

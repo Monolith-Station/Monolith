@@ -18,6 +18,8 @@ public sealed partial class SprayPainterSystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
 
+    private HashSet<EntityUid> _pendingRefresh = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -45,8 +47,20 @@ public sealed partial class SprayPainterSystem
 
     private void OnPainterState(Entity<SprayPainterComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        if (_ui.TryGetOpenUi<SprayPainterBoundUserInterface>(ent.Owner, SprayPainterUiKey.Key, out var ui))
-            ui.Refresh(ent.Comp);
+        if (_ui.IsUiOpen(ent.Owner, SprayPainterUiKey.Key))
+            _pendingRefresh.Add(ent.Owner);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        foreach (var uid in _pendingRefresh)
+        {
+            if (_ui.TryGetOpenUi<SprayPainterBoundUserInterface>(uid, SprayPainterUiKey.Key, out var ui)
+                && TryComp<SprayPainterComponent>(uid, out var painter))
+                ui.Refresh(painter);
+        }
+        _pendingRefresh.Clear();
     }
 
     private sealed class PainterStatus : Label

@@ -1,4 +1,5 @@
 using Content.Shared.Alert;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -39,8 +40,15 @@ public abstract partial class SharedLayingDownSystem
         SubscribeLocalEvent<LayingDownComponent, HandCountChangedEvent>(OnHandsChanged);
         SubscribeLocalEvent<LayingDownComponent, DamageChangedEvent>(OnDamaged, before: new[] { typeof(SharedDoAfterSystem) });
         SubscribeLocalEvent<LayingDownComponent, StatusEffectEndedEvent>(OnStatusEnded);
+        SubscribeLocalEvent<LayingDownComponent, BuckleAttemptEvent>(OnBuckleAttempt);
         SubscribeLocalEvent<LayingDownComponent, KnockedDownAlertEvent>(OnKnockedDownAlert);
         SubscribeAllEvent<ForceStandUpEvent>(OnForceStandUp);
+    }
+
+    private void OnBuckleAttempt(Entity<LayingDownComponent> ent, ref BuckleAttemptEvent args)
+    {
+        if (args.User == ent.Owner && ent.Comp.StandBlockedUntil > _timing.CurTime && _standing.IsDown(ent))
+            args.Cancelled = true;
     }
 
     private void OnDowned(Entity<LayingDownComponent> ent, ref DownedEvent args)

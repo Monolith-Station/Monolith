@@ -3,12 +3,12 @@
   <Box>
     <GuideEntityEmbed Entity="NodeScanner" Caption="Node scanner"/>
   </Box>
-  Unlock the nodes leading to your target first. Then perform all triggers listed for the target, including those of its predecessors, in any order. Triggers can include tool use, temperature, pressure, gas exposure and chemical reactions.
+  Unlock the nodes leading to your target first, perform all triggers listed for the target, including those of its predecessors, in any order. Triggers can include tool use, temperature, pressure, gas exposure, and chemical reactions.
 
   The first trigger starts a 6s window. Each new compatible trigger adds 5s. An unrelated trigger can spoil the attempt. The artifact rests for 5s after the window closes. Use a node scanner on the artifact to track its state and the IDs it has registered.
 
-  An unlocked node stays active until you unlock one of its successors. Using the artifact manually activates all active nodes with durability left and uses one charge from each. Repeating an effect does not generate more research points.
+  An unlocked node stays active until you unlock one of its successors, using the artifact manually activates all active nodes with durability left and uses one charge from each. Repeating an effect does not generate more research points!
 
   <GuideReagentEmbed Reagent="Artifexium"/>
-  Applying at least 5u of Artifexium substitutes for one missing trigger. If several nodes qualify, one is chosen at random. Each application risks destroying the artifact and releasing a hostile creature.
+  Applying at least 5u of Artifexium substitutes for one missing trigger. If several nodes qualify, one is chosen at random. Each application risks destroying the artifact and potential other side effects!
 </Document>

@@ -1,5 +1,9 @@
 using System.Linq;
 using Content.Shared.Alert;
+// Mono Start
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
+// Mono End
 using JetBrains.Annotations;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -28,6 +32,7 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
         SubscribeLocalEvent<AlertsComponent, LocalPlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<AlertsComponent, LocalPlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<AlertsComponent, ComponentHandleState>(OnHandleState);
+        SubscribeLocalEvent<RelayInputMoverComponent, ComponentStartup>(OnRelayStarted); // Mono
     }
 
     protected override void HandledAlert()
@@ -89,11 +94,26 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
             SyncAlerts?.Invoke(this, entity.Comp.Alerts);
     }
 
+    // Mono Start
+    private void OnRelayStarted(Entity<RelayInputMoverComponent> ent, ref ComponentStartup args)
+    {
+        if (_playerManager.LocalEntity == ent.Owner && TryComp<AlertsComponent>(ent, out var alerts) && ResetWalking(alerts))
+            UpdateHud((ent.Owner, alerts));
+    }
+
+    private bool ResetWalking(AlertsComponent component)
+    {
+        return TryGet(SharedMoverController.WalkingAlert, out var alert) && alert.ClientHandled &&
+               component.Alerts.Remove(alert.AlertKey);
+    }
+    // Mono End
+
     private void OnPlayerAttached(EntityUid uid, AlertsComponent component, LocalPlayerAttachedEvent args)
     {
         if (_playerManager.LocalEntity != uid)
             return;
 
+        ResetWalking(component); // Mono
         SyncAlerts?.Invoke(this, component.Alerts);
     }
 
@@ -109,6 +129,7 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
 
     private void OnPlayerDetached(EntityUid uid, AlertsComponent component, LocalPlayerDetachedEvent args)
     {
+        ResetWalking(component); // Mono
         ClearAlerts?.Invoke(this, EventArgs.Empty);
     }
 
