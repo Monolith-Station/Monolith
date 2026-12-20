@@ -10,23 +10,16 @@ public sealed partial class ArtifactAnalyzerSystem
 {
     private void InitializeUpgrades()
     {
-        SubscribeLocalEvent<ArtifactAnalyzerComponent, ComponentInit>(OnAnalyzerInit);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, MapInitEvent>(OnAnalyzerMapInit);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, RefreshPartsEvent>(OnRefreshParts);
         SubscribeLocalEvent<ArtifactAnalyzerComponent, UpgradeExamineEvent>(OnUpgradeExamine);
     }
 
-    private void OnAnalyzerInit(Entity<ArtifactAnalyzerComponent> ent, ref ComponentInit args)
-    {
-        if (!TryComp<ApcPowerReceiverComponent>(ent, out var receiver))
-            return;
-
-        ent.Comp.BaseLoad = receiver.Load;
-        UpdateLoad(ent);
-    }
-
     private void OnAnalyzerMapInit(Entity<ArtifactAnalyzerComponent> ent, ref MapInitEvent args)
     {
+        if (TryComp<ApcPowerReceiverComponent>(ent, out var receiver))
+            ent.Comp.BaseLoad = receiver.Load;
+
         if (!TryComp<ItemPlacerComponent>(ent, out var placer))
             return;
 
@@ -40,12 +33,13 @@ public sealed partial class ArtifactAnalyzerSystem
             break;
         }
 
-        if (ent.Comp.CurrentArtifact == artifact)
-            return;
+        if (ent.Comp.CurrentArtifact != artifact)
+        {
+            ent.Comp.CurrentArtifact = artifact;
+            Dirty(ent);
+        }
 
-        ent.Comp.CurrentArtifact = artifact;
         UpdateLoad(ent);
-        Dirty(ent);
     }
 
     protected override void UpdateLoad(Entity<ArtifactAnalyzerComponent> ent)
