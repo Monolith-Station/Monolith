@@ -1,3 +1,4 @@
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Body.Components;
 using Content.Server.DoAfter;
 using Content.Server.Fluids.EntitySystems;
@@ -25,6 +26,7 @@ namespace Content.Server.Forensics
     {
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private InventorySystem _inventory = default!;
+        [Dependency] private ClothingStainSystem _clothingStains = default!; // Mono
         [Dependency] private DoAfterSystem _doAfterSystem = default!;
         [Dependency] private PopupSystem _popupSystem = default!;
         [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
@@ -40,7 +42,7 @@ namespace Content.Server.Forensics
             SubscribeLocalEvent<ForensicsComponent, MeleeHitEvent>(OnMeleeHit);
             SubscribeLocalEvent<ForensicsComponent, GotRehydratedEvent>(OnRehydrated);
             SubscribeLocalEvent<CleansForensicsComponent, AfterInteractEvent>(OnAfterInteract, after: new[] { typeof(AbsorbentSystem) });
-            SubscribeLocalEvent<ForensicsComponent, CleanForensicsDoAfterEvent>(OnCleanForensicsDoAfter);
+            SubscribeLocalEvent<CleansForensicsComponent, CleanForensicsDoAfterEvent>(OnCleanForensicsDoAfter); // Mono
             SubscribeLocalEvent<DnaComponent, TransferDnaEvent>(OnTransferDnaEvent);
             SubscribeLocalEvent<DnaSubstanceTraceComponent, SolutionContainerChangedEvent>(OnSolutionChanged);
             SubscribeLocalEvent<CleansForensicsComponent, GetVerbsEvent<UtilityVerb>>(OnUtilityVerb);
@@ -181,6 +183,7 @@ namespace Content.Server.Forensics
             args.Handled = TryStartCleaning(cleanForensicsEntity, args.User, args.Target.Value);
         }
 
+        // Mono
         private void OnUtilityVerb(Entity<CleansForensicsComponent> entity, ref GetVerbsEvent<UtilityVerb> args)
         {
             if (!args.CanInteract || !args.CanAccess)
@@ -189,13 +192,14 @@ namespace Content.Server.Forensics
             // These need to be set outside for the anonymous method!
             var user = args.User;
             var target = args.Target;
+            var hasStain = _clothingStains.CanClean(target, entity.Comp);
 
             var verb = new UtilityVerb()
             {
                 Act = () => TryStartCleaning(entity, user, target),
                 Icon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/bubbles.svg.192dpi.png")),
-                Text = Loc.GetString(Loc.GetString("forensics-verb-text")),
-                Message = Loc.GetString(Loc.GetString("forensics-verb-message")),
+                Text = Loc.GetString(hasStain ? "clothing-stain-clean-verb" : "forensics-verb-text"),
+                Message = Loc.GetString(hasStain ? "clothing-stain-clean-message" : "forensics-verb-message"),
                 // This is important because if its true using the cleaning device will count as touching the object.
                 DoContactInteraction = false
             };
@@ -209,10 +213,12 @@ namespace Content.Server.Forensics
         /// <param name="cleanForensicsEntity">The entity that is being used to clean the target.</param>
         /// <param name="user">The user that is using the cleanForensicsEntity.</param>
         /// <param name="target">The target of the forensics clean.</param>
-        /// <returns>True if the target can be cleaned and has some sort of DNA or fingerprints / fibers and false otherwise.</returns>
-        public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target)
+        /// <returns>True if the target has cleanable evidence or a clothing stain.</returns>
+        public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target) // Mono
         {
-            if (!TryComp<ForensicsComponent>(target, out var forensicsComp))
+            var hasStain = _clothingStains.CanClean(target, cleanForensicsEntity.Comp);
+            var forensicsComp = hasStain ? EnsureComp<ForensicsComponent>(target) : CompOrNull<ForensicsComponent>(target);
+            if (forensicsComp == null)
             {
                 _popupSystem.PopupEntity(Loc.GetString("forensics-cleaning-cannot-clean", ("target", target)), user, user, PopupType.MediumCaution);
                 return false;
@@ -221,7 +227,7 @@ namespace Content.Server.Forensics
             var totalPrintsAndFibers = forensicsComp.Fingerprints.Count + forensicsComp.Fibers.Count;
             var hasRemovableDNA = forensicsComp.DNAs.Count > 0 && forensicsComp.CanDnaBeCleaned;
 
-            if (hasRemovableDNA || totalPrintsAndFibers > 0)
+            if (hasRemovableDNA || totalPrintsAndFibers > 0 || hasStain)
             {
                 var cleanDelay = cleanForensicsEntity.Comp.CleanDelay;
                 var doAfterArgs = new DoAfterArgs(EntityManager, user, cleanDelay, new CleanForensicsDoAfterEvent(), cleanForensicsEntity, target: target, used: cleanForensicsEntity)
@@ -233,9 +239,11 @@ namespace Content.Server.Forensics
                     DistanceThreshold = forensicsComp.CleanDistance,
                 };
 
-                _doAfterSystem.TryStartDoAfter(doAfterArgs);
+                if (!_doAfterSystem.TryStartDoAfter(doAfterArgs))
+                    return true;
 
-                _popupSystem.PopupEntity(Loc.GetString("forensics-cleaning", ("target", target)), user, user);
+                var message = hasStain ? "clothing-stain-cleaning" : "forensics-cleaning";
+                _popupSystem.PopupEntity(Loc.GetString(message, ("target", target)), user, user);
 
                 return true;
             }
@@ -247,12 +255,15 @@ namespace Content.Server.Forensics
 
         }
 
-        private void OnCleanForensicsDoAfter(EntityUid uid, ForensicsComponent component, CleanForensicsDoAfterEvent args)
+        // Mono
+        private void OnCleanForensicsDoAfter(EntityUid uid, CleansForensicsComponent component, CleanForensicsDoAfterEvent args)
         {
-            if (args.Handled || args.Cancelled || args.Args.Target == null)
+            if (args.Handled || args.Cancelled || args.Target is not { } target)
                 return;
 
-            if (!TryComp<ForensicsComponent>(args.Target, out var targetComp))
+            _clothingStains.Clean(target, component);
+
+            if (!TryComp<ForensicsComponent>(target, out var targetComp))
                 return;
 
             targetComp.Fibers = new();

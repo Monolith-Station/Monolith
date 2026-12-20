@@ -72,7 +72,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     }
 
     /// <summary>
-    /// Attempts to spawn a player character onto the given station.
+    /// Mono - Attempts to spawn a player character onto the given station.
     /// </summary>
     /// <param name="station">Station to spawn onto.</param>
     /// <param name="job">The job to assign, if any.</param>
@@ -85,14 +85,15 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     /// <remarks>
     /// This only spawns the character, and does none of the mind-related setup you'd need for it to be playable.
     /// </remarks>
-    public EntityUid? SpawnPlayerCharacterOnStation(EntityUid? station, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile, StationSpawningComponent? stationSpawning = null, SpawnPointType spawnPointType = SpawnPointType.Unset, ICommonSession? session = null) // Frontier: add session
+    public EntityUid? SpawnPlayerCharacterOnStation(EntityUid? station, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile, StationSpawningComponent? stationSpawning = null, SpawnPointType spawnPointType = SpawnPointType.Unset, ICommonSession? session = null, // Frontier: add session
+        RoundStartLoadout? roundStart = null)
     {
         if (station != null && !Resolve(station.Value, ref stationSpawning))
             throw new ArgumentException("Tried to use a non-station entity as a station!", nameof(station));
 
         // Delta-V: Set desired spawn point type.
         // Frontier: add session
-        var ev = new PlayerSpawningEvent(job, profile, station, spawnPointType, session);
+        var ev = new PlayerSpawningEvent(job, profile, station, spawnPointType, session) { RoundStart = roundStart };
 
         RaiseLocalEvent(ev);
         DebugTools.Assert(ev.SpawnResult is { Valid: true } or null);
@@ -104,7 +105,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     #region Player spawning helpers
 
     /// <summary>
-    /// Spawns in a player's mob according to their job and character information at the given coordinates.
+    /// Mono - Spawns in a player's mob according to their job and character information at the given coordinates.
     /// Used by systems that need to handle spawning players.
     /// </summary>
     /// <param name="coordinates">Coordinates to spawn the character at.</param>
@@ -120,7 +121,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         HumanoidCharacterProfile? profile,
         EntityUid? station,
         EntityUid? entity = null,
-        ICommonSession? session = null) // Frontier
+        ICommonSession? session = null, // Frontier
+        RoundStartLoadout? roundStart = null)
     {
         _prototypeManager.TryIndex(job ?? string.Empty, out var prototype);
         RoleLoadout? loadout = null;
@@ -185,29 +187,70 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             profile = HumanoidCharacterProfile.RandomWithSpecies(speciesId);
         }
 
+        var budget = 0;
+        var slot = -1;
+        var allowPurchases = false;
+        var groups = loadout?.SelectedLoadouts.OrderBy(x => roleProto!.Groups.FindIndex(e => e == x.Key)).ToArray();
+        // Note: since this is stored per character, we don't have a cached
+        //       reference for randomly generated characters.
+        if (groups != null && session != null && profile != null &&
+            _preferences.TryGetCachedPreferences(session.UserId, out var prefs) && prefs.TryIndexOfCharacter(profile, out slot))
+        {
+            var savings = Math.Clamp(_coins.GetMonoCoinsBalance(session.UserId) ?? 0L, 0L, int.MaxValue);
+            var available = (int) Math.Min(int.MaxValue, profile.BankBalance + savings);
+            var cost = 0;
+            foreach (var group in groups)
+            {
+                foreach (var item in group.Value)
+                {
+                    if (_prototypeManager.TryIndex(item.Prototype, out var selection) &&
+                        selection.Price > 0 && selection.Price <= available - cost)
+                        cost += selection.Price;
+                }
+            }
 
+            if (cost > 0 && roundStart != null)
+            {
+                var mob = entity.Value;
+                roundStart.Mob = mob;
+                roundStart.Equip = (canFinish, finish) => EquipPaidLoadoutAsync(session, prefs, profile, cost, canFinish,
+                    paid =>
+                    {
+                        FinishSpawn(mob, job, profile, station, session, prototype, loadout, groups, paid, slot, paid > 0);
+                        finish();
+                    });
+                return mob;
+            }
 
-        if (loadout != null)
+            if (cost > 0 && _bank.TryBankWithdraw(session, prefs, profile, cost, out _, true))
+                budget = cost;
+            allowPurchases = cost == 0 || budget == cost;
+        }
+
+        FinishSpawn(entity, job, profile, station, session, prototype, loadout, groups, budget, slot, allowPurchases);
+        return entity.Value;
+    }
+
+    // Mono
+    private void FinishSpawn(EntityUid? entity, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile,
+        EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
+        KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases)
+    {
+        if (entity == null)
+            return;
+
+        if (loadout != null && groups != null)
         {
             /// Frontier: overwriting EquipRoleLoadout
             //EquipRoleLoadout(entity.Value, loadout, roleProto!);
-            long initialBankBalance = profile!.BankBalance; //Frontier
-            initialBankBalance += session == null ? 0l : _coins.GetMonoCoinsBalance(session.UserId) ?? 0l;
-            var bankBalance = initialBankBalance; //Frontier
-            bool hasBalance = false; // Frontier
-
-            // Note: since this is stored per character, we don't have a cached
-            //       reference for randomly generated characters.
-            PlayerPreferences? prefs = null;
-            if (session != null &&
-                _preferences.TryGetCachedPreferences(session.UserId, out prefs) &&
-                prefs.IndexOfCharacter(profile) != -1)
-            {
-                hasBalance = true;
-            }
+            // Mono
+            var inventory = prototype is { SetPreference: true } && loadout.Role == LoadoutSystem.GetJobPrototype(prototype.ID) &&
+                            loadout.InventoryLayout.Count is > 0 and <= LoadoutInventory.MaxPlacements &&
+                            InventorySystem.TryGetSlots(entity.Value, out var slots)
+                ? new LoadoutInventory(_dependencyCollection, slots) : null;
 
             // Order loadout selections by the order they appear on the prototype.
-            foreach (var group in loadout.SelectedLoadouts.OrderBy(x => roleProto!.Groups.FindIndex(e => e == x.Key)))
+            foreach (var group in groups)
             {
                 List<ProtoId<LoadoutPrototype>> equippedItems = new(); //Frontier - track purchased items (list: few items)
                 foreach (var items in group.Value)
@@ -223,10 +266,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     //Frontier - we handle bank stuff so we are wrapping each item spawn inside our own cached check.
                     //If the user's preferences haven't been loaded, only give them free items or fallbacks.
                     //This way, we will spawn every item we can afford in the order that they were originally sorted.
-                    if (loadoutProto.Price <= bankBalance && (loadoutProto.Price <= 0 || hasBalance))
+                    if (loadoutProto.Price <= bankBalance)
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -261,7 +304,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                             continue;
                         }
 
-                        EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
+                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
                         equippedItems.Add(fallback);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -281,7 +324,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             // and deduct loadout costs from a bank account if we have one.
             if (prototype?.StartingGear is not null)
             {
-                EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
+                if (inventory != null && _prototypeManager.TryIndex(prototype.StartingGear, out var jobGear)) // Mono
+                    inventory.AddGear(jobGear);
+                else
+                    EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
 
                 // Add support for IPC encryption keys from job starting gear headsets
                 if (HasComp<EncryptionKeyHolderComponent>(entity.Value) &&
@@ -291,19 +337,37 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 }
             }
 
-            var bankComp = EnsureComp<BankAccountComponent>(entity.Value);
+            EnsureComp<BankAccountComponent>(entity.Value);
 
-            if (hasBalance)
+            if (inventory != null)
             {
+                var currentPrefs = allowPurchases && session != null && slot >= 0 && loadout.InventoryLayout.Any(p => p.Purchased)
+                    ? _preferences.GetPreferencesOrNull(session.UserId) : null;
+                var charged = currentPrefs?.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile;
+                var offers = charged == null ? null
+                    : LoadoutShopPrototype.GetOffers(prototype!, loadout, charged, session, _dependencyCollection);
+                inventory.Arrange(loadout.InventoryLayout, offers);
+                var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
+                var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
+                var remaining = available;
+                var purchases = EquipInventory(entity.Value, inventory, available, ref remaining);
+                var extra = available - remaining;
                 // also spend long-term currency on this
-                _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
+                if (extra > 0 && !_bank.TryBankWithdraw(session!, currentPrefs!, charged!, (int) extra, out _, true) && purchases != null)
+                {
+                    foreach (var purchase in purchases)
+                        Del(purchase);
+                }
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }
 
         // Mono start
-        if (profile != null)
-            _persistence.LoadPersistentData(entity.Value, profile, session);
+        var persistentProfile = slot >= 0 && session != null
+            ? _preferences.GetPreferencesOrNull(session.UserId)?.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile
+            : profile;
+        if (persistentProfile != null)
+            _persistence.LoadPersistentData(entity.Value, persistentProfile, session);
         // Mono end
 
         var gearEquippedEv = new StartingGearEquippedEvent(entity.Value);
@@ -333,7 +397,6 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
         DoJobSpecials(job, entity.Value);
         _identity.QueueIdentityUpdate(entity.Value);
-        return entity.Value;
     }
 
     private void DoJobSpecials(ProtoId<JobPrototype>? job, EntityUid entity)
@@ -402,6 +465,8 @@ public sealed class PlayerSpawningEvent : EntityEventArgs
     /// The entity spawned, if any. You should set this if you succeed at spawning the character, and leave it alone if it's not null.
     /// </summary>
     public EntityUid? SpawnResult;
+    // Mono
+    internal RoundStartLoadout? RoundStart;
     /// <summary>
     /// The job to use, if any.
     /// </summary>

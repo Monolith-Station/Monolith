@@ -1,6 +1,10 @@
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+// Mono Start
+using System.Threading.Tasks;
+using Content.Server.Station.Systems;
+// Mono End
 using Content.Server._Battlefield14.FactionTracking;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
@@ -60,12 +64,15 @@ namespace Content.Server.GameTicking
             return spawnableStations;
         }
 
-        private void SpawnPlayers(List<ICommonSession> readyPlayers,
+        // Mono
+        private async Task SpawnPlayers(List<ICommonSession> readyPlayers,
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
-            bool force)
+            bool force, int generation)
         {
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
+            if (generation != _roundStartGeneration)
+                return;
 
             var playerNetIds = readyPlayers.Select(o => o.UserId).ToHashSet();
 
@@ -112,19 +119,30 @@ namespace Content.Server.GameTicking
             _stationJobs.CalcExtendedAccess(stationJobCounts);
 
             // Spawn everybody in!
+            var pending = new List<Task>();
             foreach (var (player, (job, station)) in assignedJobs)
             {
+                if (generation != _roundStartGeneration)
+                    break;
                 if (job == null)
                     continue;
 
-                SpawnPlayer(_playerManager.GetSessionById(player), profiles[player], station, job, false);
+                SpawnPlayer(_playerManager.GetSessionById(player), profiles[player], station, job, false, pending: pending);
             }
 
+            if (pending.Count > 0)
+                await Task.WhenAll(pending);
+            if (generation != _roundStartGeneration)
+                return;
+
             RefreshLateJoinAllowed();
+            if (generation != _roundStartGeneration)
+                return;
 
             // Allow rules to add roles to players who have been spawned in. (For example, on-station traitors)
             RaiseLocalEvent(new RulePlayerJobsAssignedEvent(
-                assignedJobs.Keys.Select(x => _playerManager.GetSessionById(x)).ToArray(),
+                readyPlayers.Where(p => assignedJobs.ContainsKey(p.UserId) &&
+                    _playerManager.TryGetSessionById(p.UserId, out var current) && current == p).ToArray(),
                 profiles,
                 force));
         }
@@ -152,12 +170,14 @@ namespace Content.Server.GameTicking
             SpawnPlayer(player, character, station, jobId, lateJoin, silent);
         }
 
+        // Mono
         private void SpawnPlayer(ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
             string? jobId = null,
             bool lateJoin = true,
-            bool silent = false)
+            bool silent = false,
+            List<Task>? pending = null)
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
@@ -238,15 +258,40 @@ namespace Content.Server.GameTicking
                 spawnPointType = SpawnPointType.Job;
             }
 
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, spawnPointType: spawnPointType, session: player); // Frontier: add session
+            var generation = _roundStartGeneration;
+            var loadout = pending == null ? null : new RoundStartLoadout();
+            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character,
+                spawnPointType: spawnPointType, session: player, roundStart: loadout);
             DebugTools.AssertNotNull(mobMaybe);
             var mob = mobMaybe!.Value;
 
+            if (pending != null && loadout?.Mob == mob && loadout.Equip is { } equip)
+            {
+                bool CanFinish() => generation == _roundStartGeneration &&
+                    !TerminatingOrDeleted(mob) && !EntityManager.IsQueuedForDeletion(mob) &&
+                    !TerminatingOrDeleted(newMind.Owner) && !EntityManager.IsQueuedForDeletion(newMind.Owner) &&
+                    newMind.Comp.UserId == player.UserId && newMind.Comp.OwnedEntity == null &&
+                    (!station.IsValid() || !TerminatingOrDeleted(station) && !EntityManager.IsQueuedForDeletion(station));
+
+                pending.Add(equip(CanFinish, () =>
+                    FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob)));
+                return;
+            }
+
+            FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob);
+        }
+
+        // Mono
+        private void FinishPlayerSpawn(ICommonSession player, HumanoidCharacterProfile character, EntityUid station,
+            string jobId, JobPrototype jobPrototype, bool lateJoin, bool silent, Entity<MindComponent> newMind, EntityUid mob)
+        {
             _mind.TransferTo(newMind, mob);
 
             _roles.MindAddJobRole(newMind, silent: silent, jobPrototype:jobId);
             var jobName = _jobs.MindTryGetJobName(newMind);
-            _admin.UpdatePlayerList(player);
+            var connected = _playerManager.TryGetSessionById(player.UserId, out var current) && current == player;
+            if (connected)
+                _admin.UpdatePlayerList(player);
 
             if (lateJoin && !silent)
             {
@@ -295,13 +340,13 @@ namespace Content.Server.GameTicking
             }
 
             // Make sure they're aware of extended access.
-            if (Comp<StationJobsComponent>(station).ExtendedAccess
+            if (connected && Comp<StationJobsComponent>(station).ExtendedAccess
                 && (jobPrototype.ExtendedAccess.Count > 0 || jobPrototype.ExtendedAccessGroups.Count > 0))
             {
                 _chatManager.DispatchServerMessage(player, Loc.GetString("job-greet-crew-shortages"));
             }
 
-            if (!silent && TryComp(station, out MetaDataComponent? metaData))
+            if (connected && !silent && TryComp(station, out MetaDataComponent? metaData))
             {
                 _chatManager.DispatchServerMessage(player,
                     Loc.GetString("job-greet-station-name", ("stationName", metaData.EntityName)));

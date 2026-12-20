@@ -94,6 +94,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         SubscribeLocalEvent<EvaporationComponent, MapInitEvent>(OnEvaporationMapInit);
 
         InitializeTransfers();
+        InitializeClothingStains(); // Mono
     }
 
     // Mono - logic substantially modified
@@ -580,6 +581,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             }
 
             targets.Add(owner);
+            _clothingStains.OnSplash(owner, splitSolution); // Mono
             _reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
             _popups.PopupEntity(
                 Loc.GetString("spill-land-spilled-on-other", ("spillable", uid),

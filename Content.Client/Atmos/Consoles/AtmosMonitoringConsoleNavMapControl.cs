@@ -1,4 +1,5 @@
 using Content.Client.Pinpointer.UI;
+using Content.Shared._Mono.Atmos; // Mono
 using Content.Shared.Atmos.Components;
 using Content.Shared.Pinpointer;
 using Robust.Client.Graphics;
@@ -17,9 +18,7 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
     public int? FocusNetId = null;
 
     private const int ChunkSize = 4;
-    private const float ScaleModifier = 4f;
-
-    private readonly float[] _layerFraction = { 0.5f, 0.75f, 0.25f };
+    private const float ScaleModifier = PipeLayerPlacement.PixelsPerTile; // Mono
     private const float LineThickness = 0.05f;
 
     private readonly Color _basePipeNetColor = Color.LightGray;
@@ -195,7 +194,7 @@ public sealed partial class AtmosMonitoringConsoleNavMapControl : NavMapControl
                     _vertLinesReversed[color] = vertLinesReversed;
                 }
 
-                var layerFraction = _layerFraction[(int)layer];
+                var layerFraction = 0.5f + PipeLayerPlacement.Offset(layer); // Mono
                 var origin = new Vector2(grid.TileSize * layerFraction, -grid.TileSize * layerFraction);
 
                 // Loop over the chunk

@@ -190,6 +190,12 @@ public sealed partial class DrydockSystem
                 return false;
             }
 
+            if (fee > 0 && (long) outpost.Balance + fee > int.MaxValue)
+            {
+                failure = "drydock-insufficient-funds";
+                return false;
+            }
+
             if (!record.Personal)
             {
                 failure = "drydock-insufficient-resources";
