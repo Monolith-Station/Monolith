@@ -23,32 +23,29 @@ public sealed class StrategicControlShopOfferDto
 }
 
 [Serializable, NetSerializable]
-public sealed class StrategicControlCompanyDto
-{
-    public string Id = string.Empty;
-    public string Name = string.Empty;
-}
-
-[Serializable, NetSerializable]
-public sealed class StrategicControlBoundUserInterfaceState : BoundUserInterfaceState
+public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
 {
     public string OutpostName = string.Empty;
-    public string? OwnerName;
+    public ProtoId<CompanyPrototype>? Claimant;
     public ProtoId<CompanyPrototype>? Owner;
     public SectorControl Control;
     public float ClaimProgress;
     public bool Relinquishing;
+    public bool CanClaim;
+    public bool IsOperator;
+    public int CaptureSeconds;
+    public StrategicInterlock[] Defenses = [];
+    public int BankBalance;
+    public int Cleared;
+    public StrategicChallenge? Challenge;
+    public int InterlockSeconds;
     public bool BuyEnabled;
     public bool SellEnabled;
     public Dictionary<StrategicResource, int> ResourcePrices = new();
     public Dictionary<StrategicResource, int> Pools = new();
     public Vector2 WorldPos;
-    public int SectorX;
-    public int SectorY;
-    public int SectorRadius;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
-    public List<StrategicControlCompanyDto> DrydockExtraCompanies = [];
-    public List<StrategicControlCompanyDto> AvailableCompanies = [];
+    public ProtoId<CompanyPrototype>[] DrydockExtraCompanies = [];
     public bool IsOwner;
 }
 
@@ -57,6 +54,26 @@ public sealed class StrategicControlClaimMessage : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlRelinquishMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlTransferMessage : BoundUserInterfaceMessage
+{
+    public string CompanyId = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlInterlockMessage : BoundUserInterfaceMessage
+{
+    public int ChallengeId;
+    public byte[] Moves = [];
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlInstallMessage : BoundUserInterfaceMessage
+{
+    public StrategicInterlock Kind;
+    public int ExpectedCount;
+}
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlSetTradeMessage : BoundUserInterfaceMessage

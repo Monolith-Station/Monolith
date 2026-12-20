@@ -10,125 +10,147 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI.Loadouts;
 
+// Mono
 [GenerateTypedNameReferences]
 public sealed partial class LoadoutGroupContainer : BoxContainer
 {
-    private readonly LoadoutGroupPrototype _groupProto;
+    private IPrototypeManager _prototypes;
+    private LoadoutSystem _system;
+    private Func<EntProtoId, EntityUid> _getPreview;
+    private HumanoidCharacterProfile _profile;
+    private RoleLoadout _loadout;
+    private RoleLoadoutPrototype _role;
+    private ICommonSession _session;
+    private IDependencyCollection _collection;
+    private List<LoadoutGroupPrototype> _groups = new();
+    private Dictionary<string, int> _slotGroups = new();
 
-    public event Action<ProtoId<LoadoutPrototype>>? OnLoadoutPressed;
-    public event Action<ProtoId<LoadoutPrototype>>? OnLoadoutUnpressed;
+    public bool HasGroups => _groups.Count != 0;
+    public event Action? OnSelectionChanged;
 
-    public LoadoutGroupContainer(HumanoidCharacterProfile profile, RoleLoadout loadout, LoadoutGroupPrototype groupProto, ICommonSession session, IDependencyCollection collection)
+    public LoadoutGroupContainer(HumanoidCharacterProfile profile, RoleLoadout loadout, RoleLoadoutPrototype role,
+        ICommonSession session, IDependencyCollection collection, Func<EntProtoId, EntityUid> getPreview)
     {
         RobustXamlLoader.Load(this);
-        _groupProto = groupProto;
+        _prototypes = collection.Resolve<IPrototypeManager>();
+        _system = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
+        _getPreview = getPreview;
+        _profile = profile;
+        _loadout = loadout;
+        _role = role;
+        _session = session;
+        _collection = collection;
 
-        RefreshLoadouts(profile, loadout, session, collection);
+        foreach (var id in role.Groups)
+        {
+            if (!_prototypes.TryIndex(id, out var group) || group.Hidden)
+                continue;
+            Category.AddItem(Loc.GetString(group.Name), _groups.Count);
+            _groups.Add(group);
+        }
+        if (HasGroups)
+            SelectGroup(0);
+        Category.OnItemSelected += args => SelectGroup(args.Id);
+        Filter.OnTextChanged += _ =>
+        {
+            ApplyFilter();
+            OptionsScroll.VScroll = 0;
+        };
+    }
+
+    private IEnumerable<ProtoId<LoadoutPrototype>> Options(LoadoutGroupPrototype group)
+    {
+        foreach (var option in group.Loadouts)
+            yield return option;
+
+        // Frontier: loadoutGroup subgroups
+        foreach (var id in group.Subgroups)
+        {
+            if (!_prototypes.TryIndex(id, out var subgroup))
+                continue;
+            foreach (var option in subgroup.Loadouts)
+                yield return option;
+        }
+        // End Frontier
+    }
+
+    public bool TrySelectSlot(string slot)
+    {
+        if (!_slotGroups.TryGetValue(slot, out var index))
+        {
+            index = _groups.FindIndex(group => Options(group).Any(id =>
+                _prototypes.TryIndex(id, out var option) &&
+                (option.Equipment.ContainsKey(slot) || _prototypes.TryIndex(option.StartingGear, out var gear) && gear.Equipment.ContainsKey(slot)) &&
+                !_loadout.IsHidden(_profile, _session, id, _collection)));
+            _slotGroups.Add(slot, index);
+        }
+        if (index < 0)
+            return false;
+        SelectGroup(index);
+        return true;
+    }
+
+    private void SelectGroup(int index)
+    {
+        Category.Select(index);
+        Filter.Text = string.Empty;
+        OptionsScroll.VScroll = 0;
+        RefreshLoadouts();
     }
 
     /// <summary>
     /// Updates button availabilities and buttons.
     /// </summary>
-    public void RefreshLoadouts(HumanoidCharacterProfile profile, RoleLoadout loadout, ICommonSession session, IDependencyCollection collection)
+    private void RefreshLoadouts()
     {
-        var protoMan = collection.Resolve<IPrototypeManager>();
-        var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
-        RestrictionsContainer.DisposeAllChildren();
+        if (!HasGroups)
+            return;
+        var group = _groups[Category.SelectedId];
+        var selected = _loadout.SelectedLoadouts[group.ID];
+        Limits.Text = Loc.GetString("loadout-inventory-limits", ("count", selected.Count), ("min", group.MinLimit), ("max", group.MaxLimit));
+        Points.Visible = _role.Points != null && _loadout.Points != null;
+        if (_role.Points is { } max && _loadout.Points is { } points)
+            Points.Text = Loc.GetString("loadouts-points-limit", ("count", points), ("max", max));
 
-        if (_groupProto.MinLimit > 0)
+        LoadoutsContainer.RemoveAllChildren();
+        foreach (var id in Options(group).Distinct())
         {
-            RestrictionsContainer.AddChild(new Label()
-            {
-                Text = Loc.GetString("loadouts-min-limit", ("count", _groupProto.MinLimit)),
-                Margin = new Thickness(5, 0, 5, 5),
-            });
-        }
-
-        if (_groupProto.MaxLimit > 0)
-        {
-            RestrictionsContainer.AddChild(new Label()
-            {
-                Text = Loc.GetString("loadouts-max-limit", ("count", _groupProto.MaxLimit)),
-                Margin = new Thickness(5, 0, 5, 5),
-            });
-        }
-
-        if (protoMan.TryIndex(loadout.Role, out var roleProto) && roleProto.Points != null && loadout.Points != null)
-        {
-            RestrictionsContainer.AddChild(new Label()
-            {
-                Text = Loc.GetString("loadouts-points-limit", ("count", loadout.Points.Value), ("max", roleProto.Points.Value)),
-                Margin = new Thickness(5, 0, 5, 5),
-            });
-        }
-
-        LoadoutsContainer.DisposeAllChildren();
-        // Didn't use options because this is more robust in future.
-
-        var selected = loadout.SelectedLoadouts[_groupProto.ID];
-
-        foreach (var loadoutProto in _groupProto.Loadouts)
-        {
-            if (!protoMan.TryIndex(loadoutProto, out var loadProto))
+            if (!_prototypes.TryIndex(id, out var option) || _loadout.IsHidden(_profile, _session, id, _collection))
                 continue;
 
-            // Frontier: hide loadout effects
-            if (loadout.IsHidden(profile, session, loadoutProto, collection))
-                continue;
-            // End Frontier: hide loadout effects
-
-            var matchingLoadout = selected.FirstOrDefault(e => e.Prototype == loadoutProto);
-            var pressed = matchingLoadout != null;
-
-            var enabled = loadout.IsValid(profile, session, loadoutProto, collection, out var reason);
-            var loadoutContainer = new LoadoutContainer(loadoutProto, !enabled, reason);
-            loadoutContainer.Select.Pressed = pressed;
-            loadoutContainer.Text = string.IsNullOrEmpty(loadProto.Name) ? loadoutSystem.GetName(loadProto) : loadProto.Name; // Frontier: allow overriding loadout names
-
-            loadoutContainer.Select.OnPressed += args =>
+            var pressed = selected.Any(item => item.Prototype == id);
+            var enabled = _loadout.IsValid(_profile, _session, id, _collection, out var reason);
+            var name = string.IsNullOrEmpty(option.Name) ? _system.GetName(option) : option.Name; // Frontier: allow overriding loadout names
+            var preview = option.PreviewEntity ?? option.DummyEntity ?? _system.GetFirstOrNull(option);
+            _prototypes.TryIndex(preview, out var entity);
+            var description = string.IsNullOrEmpty(option.Description) ? entity?.Description : option.Description;
+            EntityUid? icon = entity == null ? null : _getPreview(entity.ID);
+            var row = new LoadoutContainer(name, description, icon, option.Price, pressed, enabled, reason);
+            row.OnPressed += args =>
             {
-                if (args.Button.Pressed)
-                    OnLoadoutPressed?.Invoke(loadoutProto);
-                else
-                    OnLoadoutUnpressed?.Invoke(loadoutProto);
-            };
-
-            LoadoutsContainer.AddChild(loadoutContainer);
-        }
-
-        // Frontier: loadoutGroup subgroups
-        foreach (var subgroupProto in _groupProto.Subgroups)
-        {
-            if (!protoMan.TryIndex(subgroupProto, out var loadoutGroupProto))
-                continue;
-
-            foreach (var loadoutProto in loadoutGroupProto.Loadouts)
-            {
-                if (!protoMan.TryIndex(loadoutProto, out var loadProto))
-                    continue;
-
-                if (loadout.IsHidden(profile, session, loadoutProto, collection))
-                    continue;
-
-                var matchingLoadout = selected.FirstOrDefault(e => e.Prototype == loadoutProto);
-                var pressed = matchingLoadout != null;
-
-                var enabled = loadout.IsValid(profile, session, loadoutProto, collection, out var reason);
-                var loadoutContainer = new LoadoutContainer(loadoutProto, !enabled, reason);
-                loadoutContainer.Select.Pressed = pressed;
-                loadoutContainer.Text = string.IsNullOrEmpty(loadProto.Name) ? loadoutSystem.GetName(loadProto) : loadProto.Name; // Frontier: allow overriding loadout names
-
-                loadoutContainer.Select.OnPressed += args =>
+                var changed = args.Button.Pressed
+                    ? _loadout.AddLoadout(group.ID, id, _prototypes)
+                    : selected.Count > group.MinLimit && _loadout.RemoveLoadout(group.ID, id, _prototypes);
+                if (!changed)
                 {
-                    if (args.Button.Pressed)
-                        OnLoadoutPressed?.Invoke(loadoutProto);
-                    else
-                        OnLoadoutUnpressed?.Invoke(loadoutProto);
-                };
-
-                LoadoutsContainer.AddChild(loadoutContainer);
-            }
+                    args.Button.Pressed = pressed;
+                    return;
+                }
+                RefreshLoadouts();
+                OnSelectionChanged?.Invoke();
+            };
+            LoadoutsContainer.AddChild(row);
         }
-        // End Frontier
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var text = Filter.Text.Trim();
+        foreach (var child in LoadoutsContainer.Children)
+        {
+            if (child is LoadoutContainer row)
+                child.Visible = row.ItemName.Contains(text, StringComparison.OrdinalIgnoreCase);
+        }
     }
 }

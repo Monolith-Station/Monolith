@@ -1,3 +1,4 @@
+using Content.Client._Mono.MonoCoins;
 using Content.Client._NF.Bank.UI;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Events;
@@ -6,6 +7,7 @@ namespace Content.Client.Cargo.BUI;
 
 public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
 {
+    [Dependency] private MonoCoinsManager _coins = default!;
     private BankATMMenu? _menu;
 
     public BankATMMenuBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey) {}
@@ -15,26 +17,28 @@ public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
         base.Open();
 
         _menu = new BankATMMenu();
-        _menu.WithdrawRequest += OnWithdraw;
+        _menu.Withdrawal.Requested += OnWithdraw;
         _menu.DepositRequest += OnDeposit;
         _menu.OnClose += Close;
+        _coins.BalanceUpdated += _menu.SetSavings;
+        _menu.SetDeposit(0);
         _menu.OpenCentered();
+        SendMessage(new BankATMStateRequest());
     }
 
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing)
+        if (disposing && _menu != null)
         {
-            _menu?.Dispose();
+            _coins.BalanceUpdated -= _menu.SetSavings;
+            _menu.Dispose();
+            _menu = null;
         }
     }
 
-    private void OnWithdraw()
+    private void OnWithdraw(int amount)
     {
-        if (_menu?.Amount is not int amount)
-            return;
-
         SendMessage(new BankWithdrawMessage(amount));
     }
 
@@ -43,15 +47,12 @@ public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
         SendMessage(new BankDepositMessage());
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
-
-        if (state is not BankATMMenuInterfaceState bankState)
+        if (message is not BankATMMenuInterfaceState bankState)
             return;
 
-        _menu?.SetEnabled(bankState.Enabled);
-        _menu?.SetBalance(bankState.Balance, bankState.Savings);
+        _menu?.SetBalance(bankState.Balance, bankState.Savings, bankState.Enabled);
         _menu?.SetDeposit(bankState.Deposit);
     }
 }

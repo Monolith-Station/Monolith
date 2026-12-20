@@ -1,10 +1,10 @@
-<BoxContainer xmlns="https://spacestation14.io"
-         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-         Orientation="Vertical">
-    <PanelContainer StyleClasses="AngleRect" HorizontalExpand="True">
-        <BoxContainer Name="LoadoutsContainer" Orientation="Vertical"/>
-    </PanelContainer>
-    <!-- Buffer space so we have 10 margin between controls but also 10 to the borders -->
-    <Label Text="{Loc 'loadout-restrictions'}" Margin="5 0 5 5"/>
-    <BoxContainer Name="RestrictionsContainer" Orientation="Vertical" HorizontalExpand="True" />
+<!-- Mono -->
+<BoxContainer xmlns="https://spacestation14.io" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+    <OptionButton Name="Category" Filterable="True" HorizontalExpand="True"/>
+    <LineEdit Name="Filter" PlaceHolder="{Loc loadout-inventory-filter}"/>
+    <Label Name="Limits" Margin="3 1" FontColorOverride="#c0c0c0"/>
+    <Label Name="Points" Margin="3 1" Visible="False"/>
+    <ScrollContainer Name="OptionsScroll" VerticalExpand="True" HScrollEnabled="False">
+        <BoxContainer Name="LoadoutsContainer" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2"/>
+    </ScrollContainer>
 </BoxContainer>

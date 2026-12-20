@@ -6,6 +6,8 @@ namespace Content.Client._Mono.Shipyard.UI;
 public sealed class VesselReferenceUIController : UIController, IOnStateExited<GameplayState>
 {
     private VesselReferenceWindow? _window;
+    private VesselReferenceCatalog? _catalog;
+    internal VesselReferenceCatalog Catalog => _catalog ??= new VesselReferenceCatalog();
 
     public void Open(string? vesselId = null)
     {
@@ -29,5 +31,6 @@ public sealed class VesselReferenceUIController : UIController, IOnStateExited<G
     {
         _window?.Close();
         _window = null;
+        _catalog = null;
     }
 }

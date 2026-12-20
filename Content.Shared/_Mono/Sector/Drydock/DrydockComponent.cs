@@ -83,4 +83,13 @@ public sealed partial class DrydockComponent : Component
 
     [DataField]
     public List<StoredHullRecord> StoredHulls = [];
+
+    [DataField]
+    public int MaxCompanyGuns = 100;
+
+    [DataField]
+    public int MaxPersonalGuns = 20;
+
+    public Dictionary<string, int> CompanyGuns = new();
+    public Dictionary<string, Dictionary<string, int>> PersonalGuns = new(StringComparer.OrdinalIgnoreCase);
 }

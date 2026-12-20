@@ -130,6 +130,11 @@
             <Button Name="RenameButton"
                     Text="Rename"
                     Disabled="True" />
+            <Button Name="QuoteButton" Text="{Loc shipyard-repair-quote}" StyleClasses="ButtonSquare" HorizontalExpand="True" HorizontalAlignment="Right"/>
+        </BoxContainer>
+        <BoxContainer Name="RepairQuoteRow" Orientation="Horizontal" Visible="False" Margin="2 0 2 0">
+            <Label Name="RepairDetails" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
+            <Button Name="RepairButton" StyleClasses="ButtonSquare"/>
         </BoxContainer>
 
         <!-- Footer -->

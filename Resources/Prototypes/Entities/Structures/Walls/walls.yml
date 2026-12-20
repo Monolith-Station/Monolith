@@ -510,6 +510,11 @@
     price: 50 # Mono
   - type: ArmorThickness
     canBePierced: false
+  - type: Occluder # Mono: Opaque corners
+    polygon:
+    - "-0.5,-0.5"
+    - "0.5,0.5"
+    - "0.5,-0.5"
 
 - type: entity
   parent: BaseWallTierTwo # Mono

@@ -49,21 +49,26 @@ public sealed partial class DrydockSystem
 
         var hours = drydock.HullUpkeepIntervalSeconds / 3600f;
         var perHull = (int)Math.Ceiling(drydock.HullUpkeepPartsPerHour * hours);
-        if (perHull <= 0)
-            return;
-
         var companyParts = 0;
+
         foreach (var hull in drydock.StoredHulls)
         {
             if (hull.Personal)
-                hull.AccruedUpkeepParts += perHull;
-            else
-                companyParts += perHull;
+            {
+                if (perHull > 0)
+                    hull.AccruedUpkeepParts += perHull;
+
+                continue;
+            }
+
+            companyParts += perHull;
         }
 
-        if (companyParts > 0 && outpost.Pools.TryGetValue(StrategicResource.Parts, out var avail) && avail > 0)
+        var avail = outpost.Pools.GetValueOrDefault(StrategicResource.Parts, 0);
+        var spend = Math.Min(avail, companyParts);
+        if (spend > 0)
         {
-            outpost.Pools[StrategicResource.Parts] = Math.Max(0, avail - companyParts);
+            outpost.Pools[StrategicResource.Parts] = avail - spend;
             Dirty(drydockUid, outpost);
         }
     }
@@ -80,7 +85,7 @@ private void TickRepairs(
     if (drydock.RepairRatePerSecond <= 0f)
         return;
 
-    var partsChanged = false;
+    var spentParts = false;
 
     foreach (var hull in drydock.StoredHulls)
     {
@@ -144,10 +149,10 @@ private void TickRepairs(
                 var allowedSpent = allowedProgress * full;
 
                 outpost.Pools[StrategicResource.Parts] = Math.Max(0, have - (int)Math.Ceiling(take));
-                partsChanged = true;
                 hull.PartsSpent = allowedSpent;
                 hull.RepairProgress = allowedProgress;
                 hull.Durability = allowedProgress;
+                spentParts = true;
             }
         }
         else
@@ -167,7 +172,7 @@ private void TickRepairs(
         }
     }
 
-    if (partsChanged)
+    if (spentParts)
         Dirty(drydockUid, outpost);
 }
 

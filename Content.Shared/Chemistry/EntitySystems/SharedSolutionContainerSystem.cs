@@ -92,11 +92,11 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
 
     /// <summary>
-    /// Attempts to resolve a solution associated with an entity.
+    /// Mono - Attempts to resolve a solution associated with an entity.
     /// </summary>
     /// <param name="container">The entity that holdes the container the solution entity is in.</param>
     /// <param name="name">The name of the solution entities container.</param>
-    /// <param name="entity">A reference to a solution entity to load the associated solution entity into. Will be unchanged if not null.</param>
+    /// <param name="entity">A reference to a solution entity to load the associated solution entity into.</param>
     /// <param name="solution">Returns the solution state of the solution entity.</param>
     /// <returns>Whether the solution was successfully resolved.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -116,7 +116,8 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool ResolveSolution(Entity<SolutionContainerManagerComponent?> container, string? name, [NotNullWhen(true)] ref Entity<SolutionComponent>? entity)
     {
-        if (entity is not null)
+        // Mono
+        if (entity is { Comp.Deleted: false })
         {
             DebugTools.Assert(TryGetSolution(container, name, out var debugEnt)
                               && debugEnt.Value.Owner == entity.Value.Owner);
