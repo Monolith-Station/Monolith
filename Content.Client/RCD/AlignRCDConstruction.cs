@@ -50,6 +50,7 @@ public sealed partial class AlignRCDConstruction : PlacementMode
             return;
 
         CurrentTile = _mapSystem.GetTileRef(gridId.Value, mapGrid, MouseCoords);
+        UpdatePipePreview(gridId.Value, mapGrid); // Mono
 
         float tileSize = mapGrid.TileSize;
         GridDistancing = tileSize;
