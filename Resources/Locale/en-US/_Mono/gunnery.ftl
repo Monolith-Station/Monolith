@@ -13,7 +13,7 @@ gunnery-group-save-tooltip = Pick a slot to save the selected guns.
     Shortcut: Ctrl+# w/ selected weapons
 gunnery-group-clear = Clear
 gunnery-group-clear-prompt = Clear group:
-gunnery-group-clear-tooltip = Pick a group to clear without deselecting its guns.
+gunnery-group-clear-tooltip = Pick a group to clear. This won't deselect any guns.
 gunnery-group-empty = Empty group
 gunnery-group-offline = No guns connected
 gunnery-group-tooltip = Hotkey: {$key}
