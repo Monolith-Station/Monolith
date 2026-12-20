@@ -1,6 +1,6 @@
 Monolith: atmospheric pipe layers and dock utilities
 
-Adapted from Starlight, https://github.com/ss14Starlight/space-station-14
+Code adapted from Starlight (MIT), https://github.com/ss14Starlight/space-station-14
 - #1727 (a9573484f430000df31a925123572faf75989da6), CrazyPhantom779
 - Layered construction #1946 (449f0505940), Road-Train, and Vox/freezer variants #3020 (db4c7c2ae31), CrazyPhantom779
 - RPD #2632 (d931a52c528), CrazyPhantom779, based on Space Wizards #32675
@@ -16,25 +16,21 @@ sprites retains the individual authors, sources and asset licenses:
 CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 
-Modified MIT License, henceforth referred to as the Starlight License
-
-Copyright (c) 2024 Starlight
-
-Permission is hereby granted, free of charge,
-to any person obtaining a copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-- The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-- Any use of the Software in accordance with the rights granted above must attribute the Starlight project as its source, hosted on the following GitHub repository: https://github.com/ss14Starlight/space-station-14
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Starlight MIT grants for the earlier code:
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976580063
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3977038900
 
 MIT License
 
 Copyright (c) 2017-2026 Space Wizards Federation
+Copyright (c) 2024-2026 Starlight
+
+Funkystation #13, RPD and pipe placement (MIT):
+Copyright (c) 2023-2025 metalgearsloth, 2023-2024 chromiumboy, 2023 DrSmugleaf,
+2023 deltanedas, 2024 August Eymann, 2024-2025 Pieter-Jan Briers, Tayrtahn and
+TemporalOroboros, 2024 Plykiya, Jake Huxell, nikthechampiongr and Nemanja,
+2025 JesterX666, slarticodefast, Nemanja, gus and J, 2026 Steve, taydeo,
+CrazyPhantom779, Vasilis The Pikachu and Velken.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
