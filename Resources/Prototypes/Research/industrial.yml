@@ -220,6 +220,7 @@
   # Mono edit start
   - RCD
   - RPD
+  - RPLD
   - RCDAmmo
   - ShipRepairDevice
   - ShipRepairDeviceAmmo

@@ -51,24 +51,7 @@ public sealed partial class DrydockSystem
 
     public void ReleaseGunSnapshot(EntityUid gun, EntityUid? depositingHull = null)
     {
-        if (!TryComp<ShipRepairableComponent>(gun, out var repairable) ||
-            repairable.SnapshotGrid is not { } grid || grid == depositingHull ||
-            !TryComp<ShipRepairDataComponent>(grid, out var data))
-            return;
-
-        var net = GetNetEntity(gun);
-        foreach (var chunk in data.Chunks.Values)
-        {
-            foreach (var (id, spec) in chunk.Entities)
-            {
-                if (spec.OriginalEntity != net)
-                    continue;
-
-                chunk.Entities.Remove(id);
-                Dirty(grid, data);
-                return;
-            }
-        }
+        _repair.ReleaseStoredEntity(gun, depositingHull);
     }
 
     private void OnRefit(Entity<DrydockTerminalComponent> ent, ref DrydockRefitMessage args)
@@ -211,9 +194,13 @@ public sealed partial class DrydockSystem
     {
         var grid = Comp<MapGridComponent>(shuttle);
         var changed = false;
+        var visited = new HashSet<Vector2i>();
         foreach (var slot in hull.Hardpoints)
         {
             var tile = new Vector2i(slot.X, slot.Y);
+            if (!visited.Add(tile))
+                return false;
+
             EntityUid? mount = null;
             foreach (var uid in _map.GetAnchoredEntities(shuttle, grid, tile))
             {
@@ -231,9 +218,10 @@ public sealed partial class DrydockSystem
                 continue;
             }
 
-            var old = MountedGun(shuttle, grid, tile);
-            if (old != null && MetaData(old.Value).EntityPrototype is { } original)
+            if (MountedGun(shuttle, grid, tile) is { } old)
             {
+                if (MetaData(old).EntityPrototype is not { } original)
+                    return false;
                 if (original.ID == slot.Gun)
                     continue;
                 if (!StoredHardpoint.CanStore(original, Factory))
@@ -242,8 +230,8 @@ public sealed partial class DrydockSystem
                         return false;
                     continue;
                 }
-                _transform.Unanchor(old.Value);
-                Del(old.Value);
+                _transform.Unanchor(old);
+                Del(old);
                 changed = true;
             }
 

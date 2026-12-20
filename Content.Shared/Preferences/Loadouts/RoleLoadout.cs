@@ -23,8 +23,9 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
     public Dictionary<ProtoId<LoadoutGroupPrototype>, List<Loadout>> SelectedLoadouts = new();
 
     /// <summary>
-    /// Loadout specific name.
+    /// Mono - Loadout specific name.
     /// </summary>
+    [DataField]
     public string? EntityName;
 
     /*

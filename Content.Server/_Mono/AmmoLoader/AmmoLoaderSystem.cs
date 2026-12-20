@@ -284,7 +284,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
             return false;
         }
 
-        if (!TryUnloadTurretAmmoToLoader(loader, artillery, user))
+        if (!TryUnloadTurretAmmoToLoader(loader, artillery, user, allowPartial: true))
         {
             if (user != null)
                 _popup.PopupEntity(Loc.GetString("ammo-loader-unload-failed"), loader, user.Value);
@@ -338,7 +338,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
     private bool TryUnloadTurretAmmoToLoader(
         Entity<AmmoLoaderComponent> loader,
         EntityUid artillery,
-        EntityUid? user)
+        EntityUid? user,
+        bool allowPartial = false)
     {
         if (!_gun.TryGetGun(artillery, out var gunUid))
             return false;
@@ -370,28 +371,37 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         if (!TryComp<BallisticAmmoProviderComponent>(gunUid, out var artilleryAmmo))
             return false;
         var shots = artilleryAmmo.InfiniteUnspawned ? artilleryAmmo.Container.ContainedEntities.Count : artilleryAmmo.Count;
-        if (shots <= 0) return false;
+        var space = loader.Comp.MaxCapacity - AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, loader.Comp);
+        if (shots <= 0 || space <= 0 || !allowPartial && shots > space)
+            return false;
+
+        shots = Math.Min(shots, space);
         var taken = new List<(EntityUid? Entity, IShootable Shootable)>(shots);
         var takeEv = new TakeAmmoEvent(shots, taken, Transform(gunUid).Coordinates, user);
         RaiseLocalEvent(gunUid, takeEv);
 
-        var unloaded = false;
-        foreach (var (ent, _) in taken)
+        var unloaded = 0;
+        for (; unloaded < taken.Count; unloaded++)
         {
-            if (ent == null)
-                continue;
-
-            if (!TryInsertIntoLoader(loader, ent.Value, user))
-            {
-                _containers.Insert(ent.Value, artilleryAmmo.Container);
-                _gun.AddBallisticAmmo((gunUid, artilleryAmmo), ent.Value);
-                return unloaded;
-            }
-
-            unloaded = true;
+            if (taken[unloaded].Entity is not { } round || !TryInsertIntoLoader(loader, round, user))
+                break;
         }
 
-        return unloaded;
+        for (var i = taken.Count - 1; i >= unloaded; i--)
+        {
+            if (taken[i].Entity is not { } round || artilleryAmmo.Container.ContainedEntities.Contains(round))
+                continue;
+
+            if (_containers.Insert(round, artilleryAmmo.Container))
+                _gun.AddBallisticAmmo((gunUid, artilleryAmmo), round, restore: true);
+            else
+                PlaceOutsideLoader(loader, round, user);
+        }
+
+        if (unloaded < taken.Count)
+            _gun.UpdateBallisticAppearance(gunUid, artilleryAmmo);
+
+        return unloaded > 0 && (allowPartial || unloaded == shots);
     }
 
     private bool TryInsertIntoLoader(Entity<AmmoLoaderComponent> loader, EntityUid item, EntityUid? user)

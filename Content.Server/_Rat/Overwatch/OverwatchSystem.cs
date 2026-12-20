@@ -89,6 +89,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         SubscribeLocalEvent<OverwatchConsoleComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<RatOverwatchWatchingComponent, MoveInputEvent>(OnWatchingMoveInput);
         SubscribeLocalEvent<RatOverwatchWatchingComponent, ComponentShutdown>(OnWatchingShutdown);
+        SubscribeLocalEvent<RatOverwatchWatchingComponent, PlayerDetachedEvent>(OnWatcherDetached); // Mono
         SubscribeLocalEvent<RatOverwatchCameraComponent, ComponentShutdown>(OnCameraShutdown);
         SubscribeLocalEvent<RatOverwatchCameraComponent, EntityTerminatingEvent>(OnWatchedEntityTerminating);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn); // Обновление UI при спавне игрока для отображения новых членов фракции
@@ -535,7 +536,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         if (!camera.Value.Comp.Active)
             _cameraSystem.SetActive(camera.Value, true, camera.Value.Comp);
 
-        _cameraSystem.AddActiveViewer(camera.Value, actor, camera.Value, camera.Value.Comp);
+        _cameraSystem.AddActiveViewer(camera.Value, actor, component: camera.Value.Comp); // Mono
 
         var cameraCompTarget = EnsureComp<RatOverwatchCameraComponent>(target);
         cameraCompTarget.Watching.Add(actor);
@@ -544,6 +545,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         var watchingCompActor = EnsureComp<RatOverwatchWatchingComponent>(actor);
         watchingCompActor.Watching = target;
         watchingCompActor.Console = ent.Owner;
+        watchingCompActor.Camera = camera.Value.Owner; // Mono
 
         _watchingPairs[actor] = target;
 
@@ -562,20 +564,27 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
         }
     }
 
+    // Mono
+    private void OnWatcherDetached(Entity<RatOverwatchWatchingComponent> ent, ref PlayerDetachedEvent args)
+    {
+        StopWatching(ent, ent.Comp, args.Player);
+    }
+
     /// <summary>
-    /// Останавливает наблюдение игрока за целью.
+    /// Mono - Останавливает наблюдение игрока за целью.
     /// </summary>
-    private void StopWatching(EntityUid watcher, RatOverwatchWatchingComponent watchingComp)
+    private void StopWatching(EntityUid watcher, RatOverwatchWatchingComponent watchingComp, ICommonSession? session = null)
     {
         if (!watchingComp.Watching.HasValue)
             return;
 
         var target = watchingComp.Watching.Value;
 
-        if (TryGetCamera(target, out var camera)) // Monolith
-        {
-            _cameraSystem.RemoveActiveViewer(camera.Value, watcher, component: camera.Value.Comp);
-        }
+        if (session == null && TryComp<ActorComponent>(watcher, out var actor))
+            session = actor.PlayerSession;
+
+        if (watchingComp.Camera is { } camera && TryComp<SurveillanceCameraComponent>(camera, out var component))
+            _cameraSystem.RemoveActiveViewer(camera, watcher, component: component, session: session);
 
         if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
         {
@@ -583,45 +592,22 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
             Dirty(target, rat);
         }
 
-        if (TryComp<ActorComponent>(watcher, out var actor))
-        {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
-        }
+        if (session != null)
+            _viewSubscriberSystem.RemoveViewSubscriber(target, session);
 
         _eyeSystem.SetTarget(watcher, null);
         _watchingPairs.Remove(watcher);
         watchingComp.Watching = null;
         watchingComp.Console = null;
+        watchingComp.Camera = null;
     }
 
     /// <summary>
-    /// Обработчик удаления компонента наблюдения.
+    /// Mono - Обработчик удаления компонента наблюдения.
     /// </summary>
     private void OnWatchingShutdown(Entity<RatOverwatchWatchingComponent> ent, ref ComponentShutdown args)
     {
-        if (!ent.Comp.Watching.HasValue)
-            return;
-
-        var target = ent.Comp.Watching.Value;
-
-        if (TryGetCamera(target, out var camera)) // Monolith
-        {
-            _cameraSystem.RemoveActiveViewer(camera.Value, ent.Owner, component: camera.Value.Comp);
-        }
-
-        if (TryComp<RatOverwatchCameraComponent>(target, out var rat))
-        {
-            rat.Watching.Remove(ent.Owner);
-        }
-
-        if (TryComp<ActorComponent>(ent.Owner, out var actor))
-        {
-            _viewSubscriberSystem.RemoveViewSubscriber(target, actor.PlayerSession);
-        }
-
-        _eyeSystem.SetTarget(ent.Owner, null);
-        _watchingPairs.Remove(ent.Owner);
-        ent.Comp.Console = null;
+        StopWatching(ent, ent.Comp);
     }
 
     /// <summary>

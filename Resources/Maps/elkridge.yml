@@ -81535,12 +81535,12 @@ entities:
       parent: 2
 - proto: MediumXenoArtifact
   entities:
+  # Mono: WizDen #33370
   - uid: 5291
     components:
     - type: Transform
       pos: -28.5,12.5
       parent: 2
-    - type: BiasedArtifact
 - proto: MedkitAdvancedFilled
   entities:
   - uid: 4057

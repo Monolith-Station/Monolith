@@ -220,7 +220,7 @@
 - type: entity
   id: ActionArtifactActivate
   name: Activate Artifact
-  description: Immediately activates your current artifact node.
+  description: Triggers your active nodes. Limited spawns still consume charges. # Mono
   components:
   - type: InstantAction
     icon:

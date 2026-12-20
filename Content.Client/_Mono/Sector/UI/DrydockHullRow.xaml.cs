@@ -16,7 +16,7 @@ public sealed partial class DrydockHullRow : PanelContainer
     public string Designation { get; private set; } = string.Empty;
 
     public event Action<DrydockHullEntry>? OnRefit;
-    public event Action<string>? OnLaunch;
+    public event Action<string, int>? OnLaunch;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
@@ -50,7 +50,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         {
             if (HullId.Length == 0)
                 return;
-            OnLaunch?.Invoke(HullId);
+            OnLaunch?.Invoke(HullId, _hull.LaunchCashCost);
         };
 
         UnitRefButton.OnPressed += _ =>
@@ -71,6 +71,8 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     public void Update(DrydockHullEntry hull, DrydockUpdateMessage state, string? depositorName)
     {
+        if (!hull.CanLaunch || _hull != null && hull.LaunchCashCost > _hull.LaunchCashCost)
+            LaunchButton.CancelConfirmation();
         _hull = hull;
         HullId = hull.Id;
         VesselId = hull.VesselId;
@@ -107,7 +109,8 @@ public sealed partial class DrydockHullRow : PanelContainer
                 ("parts", hull.PartsRemaining));
         }
 
-        LaunchButton.Disabled = !hull.CanLaunch;
+        if (!LaunchButton.IsConfirming)
+            LaunchButton.Disabled = !hull.CanLaunch;
         RefitButton.Visible = hull.CanRefit;
         UnitRefButton.ToolTip = hull.VesselId;
 
@@ -126,6 +129,10 @@ public sealed partial class DrydockHullRow : PanelContainer
         if (_securityState == security)
             return;
 
+        LockButton.CancelConfirmation();
+        ArmButton.CancelConfirmation();
+        RemoveButton.CancelConfirmation();
+        BreakButton.CancelConfirmation();
         _securityState = security;
         SecurityLabel.SetMessage(hull.Security switch
         {

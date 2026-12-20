@@ -158,6 +158,7 @@ public sealed partial class SectorPoiPersistenceSystem
                 ResetInvalidVariants(restored, fallback);
 
             grid = restored;
+            _restoredGrids[key] = restored.Owner;
             Log.Info($"Restored persisted grid for POI '{key}'.");
             return true;
         }
