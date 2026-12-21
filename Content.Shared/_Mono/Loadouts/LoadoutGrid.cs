@@ -20,6 +20,8 @@ public sealed class PackedItem
     public UplinkOffer? Offer { get; init; }
     public bool Optional { get; init; }
     public bool Removed { get; internal set; }
+    public bool RemovedWithParent { get; internal set; }
+    public bool StartsInHand => !Purchased && OriginalGrid == null && OriginalSlot == null;
     public LoadoutGrid? Contents { get; internal set; }
     public bool Locked { get; internal set; }
     public LoadoutPlacement? Position { get; internal set; }
