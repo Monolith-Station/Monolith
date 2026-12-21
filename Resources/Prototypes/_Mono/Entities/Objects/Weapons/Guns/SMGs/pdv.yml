@@ -216,7 +216,7 @@
   name: CS-M C-20r submachine gun (9x19mm)
   parent: BaseWeaponSubMachineGun
   id: WeaponBorgSubMachineGunC20r
-  description: A Corporate-Era SMG, once used by Nuclear Operatives, it now finds purchase among the Phaethon Dynasty. Modified for use by Cyborgs.
+  description: The Phaethon Dynasty Vanguard's signature submachine gun, though whether it has stood the test of time has yet to be seen. Modified for use by Cyborgs.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
