@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Content.Server._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Drydock;
 
 namespace Content.Server._Mono.Sector.Persistence;
@@ -33,6 +34,10 @@ public sealed class SectorPoiPayload
 
     [JsonPropertyName("personalGuns")]
     public Dictionary<string, Dictionary<string, int>> PersonalGuns { get; set; } = new();
+
+    [JsonInclude, JsonPropertyName("loadingStockV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LoadingConverter<LoadingStock>))]
+    internal LoadingStock? LoadingStockV1 { get; set; }
 
     [JsonPropertyName("hulls")]
     public List<SectorPoiHullPayload> Hulls { get; set; } = [];
@@ -85,6 +90,10 @@ public sealed class SectorPoiHullPayload
 
     [JsonPropertyName("accruedUpkeepParts")]
     public int AccruedUpkeepParts { get; set; }
+
+    [JsonInclude, JsonPropertyName("loadingV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LoadingConverter<HullLoading>))]
+    internal HullLoading? LoadingV1 { get; set; }
 
     [JsonPropertyName("hardpoints")]
     public List<StoredHardpoint>? Hardpoints { get; set; }

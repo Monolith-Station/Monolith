@@ -108,6 +108,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     hull.RepairProgress is < 0 or > 1 || !Enum.IsDefined(hull.Security)))
                 throw new JsonException("Missing or invalid stored hull data.");
 
+            ValidateLoading(payload);
             _payloads.Add(key, payload);
             return (row, payload);
         }
@@ -183,7 +184,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             return false;
 
         return HasComp<DrydockComponent>(uid) || (payload.Hulls.Count == 0 && payload.CompanyGuns.Count == 0 &&
-            payload.PersonalGuns.Count == 0 && payload.DrydockAuthorizedCompanies.Count == 0);
+            payload.PersonalGuns.Count == 0 && payload.DrydockAuthorizedCompanies.Count == 0 && payload.LoadingStockV1 == null);
     }
 
     private void ApplyEconomyOnly(EntityUid uid, StrategicOutpostComponent outpost, SectorPoiPayload payload)
@@ -222,6 +223,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 if (!string.IsNullOrWhiteSpace(owner) && guns != null)
                     drydock.PersonalGuns[owner] = RestoreGuns(guns);
             }
+            RestoreLoadingStock(drydock, payload.LoadingStockV1);
             drydock.StoredHulls.Clear();
 
             foreach (var h in payload.Hulls)
@@ -253,6 +255,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = Math.Clamp(h.PartsBaseline, 0, Math.Max(0, h.PartsCostFull)),
                 });
+                if (h.LoadingV1 != null)
+                    _loadingDock.SetLoading(drydock.StoredHulls[^1], h.LoadingV1);
             }
         }
     }
@@ -409,6 +413,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         {
             payload.DrydockAuthorizedCompanies = drydock.AuthorizedCompanies.Select(p => p.Id).ToList();
             payload.CompanyGuns = new(drydock.CompanyGuns);
+            payload.LoadingStockV1 = CaptureLoadingStock(drydock);
             foreach (var (owner, guns) in drydock.PersonalGuns)
             {
                 if (guns.Count > 0)
@@ -432,12 +437,14 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Security = h.Security,
                     RoundsStored = h.RoundsStored,
                     Hardpoints = new(h.Hardpoints),
+                    LoadingV1 = _loadingDock.GetLoading(h),
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = h.PartsBaseline,
                 });
             }
         }
 
+        ValidateLoading(payload);
         return payload;
     }
 
