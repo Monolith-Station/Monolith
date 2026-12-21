@@ -22,7 +22,13 @@ public sealed partial class StrategicResourcePadSystem
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
 
+    private sealed record PadView(Guid Revision, LoadingRack? Company, LoadingRack? Personal, HashSet<EntityUid> Ready);
+    private Dictionary<(EntityUid, EntityUid), PadView> _gunViews = new();
     private Dictionary<EntityUid, string> _padGuns = new();
+
+    private void OnPadClosed(Entity<StrategicResourcePadConsoleComponent> ent, ref BoundUIClosedEvent args)
+        => _gunViews.Remove((ent.Owner, args.Actor));
+
     private int _gunsOnPad;
     private int _anchoredGuns;
 
@@ -84,8 +90,12 @@ public sealed partial class StrategicResourcePadSystem
         foreach (var actor in _ui.GetActors(console.Owner, StrategicResourcePadUiKey.Key))
         {
             var (company, personal) = dock == null ? default : _drydock.GetGunStocks(grid, dock, actor);
+            var view = new PadView(Guid.NewGuid(), company == null ? null : _drydock.GetRack(company),
+                personal == null ? null : _drydock.GetRack(personal), new(_padGuns.Keys));
+            _gunViews[(console.Owner, actor)] = view;
             _ui.ServerSendUiMessage(console.Owner, StrategicResourcePadUiKey.Key, new StrategicGunStockMessage
             {
+                Revision = view.Revision,
                 OnPad = _gunsOnPad,
                 Ready = _padGuns.Count,
                 Anchored = _anchoredGuns,
@@ -111,10 +121,16 @@ public sealed partial class StrategicResourcePadSystem
             return;
         }
 
+        if (!_gunViews.Remove((ent.Owner, args.Actor), out var view) || view.Revision != args.Revision ||
+            !ReferenceEquals(args.Personal ? view.Personal : view.Company, _drydock.GetRack(stock)))
+        {
+            UpdateUi(ent);
+            return;
+        }
         var limit = args.Personal ? dock.MaxPersonalGuns : dock.MaxCompanyGuns;
         var error = args.Withdraw is { } id
             ? WithdrawGun(ent, grid, stock, id)
-            : StoreGuns(ent, grid, stock, limit);
+            : StoreGuns(ent, grid, stock, limit, view.Ready);
         if (error != null)
             _popup.PopupEntity(Loc.GetString(error), ent.Owner, args.Actor);
         else
@@ -122,23 +138,15 @@ public sealed partial class StrategicResourcePadSystem
         UpdateUi(ent);
     }
 
-    private string? StoreGuns(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid, Dictionary<string, int> stock, int limit)
+    private string? StoreGuns(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid, Dictionary<string, int> stock, int limit, HashSet<EntityUid> ready)
     {
         ScanPads(console, grid);
-        if (_padGuns.Count == 0)
+        if (_padGuns.Count == 0 || !ready.SetEquals(_padGuns.Keys))
             return "strategic-guns-none";
         if (_padGuns.Count > limit - stock.Values.Sum())
             return "strategic-guns-full";
 
-        foreach (var (gun, id) in _padGuns)
-        {
-            if (!TryQueueDel(gun))
-                continue;
-
-            _drydock.ReleaseGunSnapshot(gun);
-            stock[id] = stock.GetValueOrDefault(id) + 1;
-        }
-        return null;
+        return _drydock.TryStorePadGuns(stock, _padGuns) ? null : "drydock-storage-unavailable";
     }
 
     private string? WithdrawGun(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid, Dictionary<string, int> stock, string id)
@@ -153,8 +161,8 @@ public sealed partial class StrategicResourcePadSystem
             if (_setEnts.Any(uid => HasComp<HardpointAnchorableOnlyComponent>(uid) || HasComp<HardpointComponent>(uid) || HasComp<MobStateComponent>(uid)))
                 continue;
 
-            if (!DrydockSystem.TakeGun(stock, id))
-                return "strategic-guns-missing";
+            if (_drydock.GetRack(stock) is { } rack)
+                return _drydock.TryWithdrawPadGun(stock, rack, id, Transform(pad).Coordinates) ? null : "strategic-guns-missing";
 
             var gun = SpawnAttachedTo(id, Transform(pad).Coordinates);
             _transform.Unanchor(gun);
@@ -162,6 +170,11 @@ public sealed partial class StrategicResourcePadSystem
                 Del(magazine);
             if (TryComp<BallisticAmmoProviderComponent>(gun, out var ballistic))
                 _gun.SetBallisticUnspawned((gun, ballistic), 0);
+            if (!IsUnloaded(gun, Transform(gun)) || !DrydockSystem.TakeGun(stock, id))
+            {
+                Del(gun);
+                return "strategic-guns-missing";
+            }
             return null;
         }
         return "strategic-guns-pad-blocked";

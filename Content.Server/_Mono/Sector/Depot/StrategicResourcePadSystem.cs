@@ -45,6 +45,7 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
             subs =>
             {
                 subs.Event<BoundUIOpenedEvent>(OnOpened);
+                subs.Event<BoundUIClosedEvent>(OnPadClosed);
                 subs.Event<StrategicResourcePadAppraiseMessage>(OnAppraise);
                 subs.Event<StrategicResourcePadSellMessage>(OnSell);
                 subs.Event<StrategicGunTransferMessage>(OnGunTransfer);

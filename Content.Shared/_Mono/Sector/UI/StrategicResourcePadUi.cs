@@ -39,6 +39,7 @@ public sealed class StrategicResourcePadAppraiseMessage : BoundUserInterfaceMess
 [Serializable, NetSerializable]
 public sealed class StrategicGunStockMessage : BoundUserInterfaceMessage
 {
+    public Guid Revision;
     public int OnPad;
     public int Ready;
     public int Anchored;
@@ -51,6 +52,7 @@ public sealed class StrategicGunStockMessage : BoundUserInterfaceMessage
 [Serializable, NetSerializable]
 public sealed class StrategicGunTransferMessage : BoundUserInterfaceMessage
 {
+    public Guid Revision;
     public bool Personal;
     public string? Withdraw;
 }
