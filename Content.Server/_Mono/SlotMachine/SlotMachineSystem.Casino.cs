@@ -135,6 +135,7 @@ public sealed partial class SlotMachineSystem
         ent.Comp.Cabinets.Clear();
         ent.Comp.NextRefresh = TimeSpan.Zero;
         ent.Comp.Page = 0;
+        _ui.SetUiState(ent.Owner, CasinoKey, new CasinoConsoleOpenState());
     }
 
     private void OnCasinoClosed(Entity<CasinoConsoleComponent> ent, ref BoundUIClosedEvent args)
@@ -142,6 +143,7 @@ public sealed partial class SlotMachineSystem
         if (ent.Comp.Operator != args.Actor)
             return;
 
+        _ui.SetUiState(ent.Owner, CasinoKey, null);
         ent.Comp.Operator = null;
         ent.Comp.Session = null;
         ent.Comp.Site = null;

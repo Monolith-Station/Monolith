@@ -12,7 +12,13 @@ public sealed class CasinoConsoleBoundUserInterface(EntityUid owner, Enum uiKey)
         base.Open();
         _window = this.CreateWindow<CasinoConsoleWindow>();
         _window.OnRequest += SendMessage;
-        SendMessage(new CasinoRefreshMessage(Guid.Empty, 0));
+    }
+
+    protected override void UpdateState(BoundUserInterfaceState state)
+    {
+        base.UpdateState(state);
+        if (state is CasinoConsoleOpenState)
+            SendMessage(new CasinoRefreshMessage(Guid.Empty, 0));
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)

@@ -15,6 +15,9 @@ public record struct CasinoCabinet(string? Address, byte Mask, bool Busy, bool M
 public record struct CasinoPolicy(bool Separate, int Target, int HourlyIn, int HourlyOut);
 
 [Serializable, NetSerializable]
+public sealed class CasinoConsoleOpenState : BoundUserInterfaceState;
+
+[Serializable, NetSerializable]
 public sealed class CasinoPageMessage : BoundUserInterfaceMessage
 {
     public const int PageSize = 6;
