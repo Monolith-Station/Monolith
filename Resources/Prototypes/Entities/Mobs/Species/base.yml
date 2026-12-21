@@ -249,6 +249,10 @@
   components:
   - type: ClothingStainSource # Mono
     slots: [outerClothing, jumpsuit]
+    # Mono Start
+    gearSlots: [belt, head]
+    stainLifetime: 7200
+    # Mono End
     fullBloodVolume: 120
     footwearSlot: shoes
     proneSlots: [gloves]
