@@ -163,27 +163,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         InitializeEmitters();
     }
 
-    // Mono - to make sure we check for POLYGON collision and not bounding box collision because RT optimization sucks
-    private void OnReflectAttempt(EntityUid uid, ShipShieldComponent component, ref ProjectileReflectAttemptEvent args)
-    {
-
-        if (!_shipWeaponProjectileQuery.HasComponent(args.ProjUid) ||
-        args.Component.ProjectileSpent)
-        {
-        args.Cancelled = true;
-        return;
-        }
-
-        if(component.Source is { } source){
-            var ev = new ShieldDeflectedEvent(args.ProjUid, args.Component);
-            RaiseLocalEvent(source, ref ev);
-            args.Cancelled = true;
-            return;
-        }
-
-        args.Cancelled = true;
-        return;
-    }
+    // Mono Start
     private void OnPreventCollide(EntityUid uid, ShipShieldComponent component, ref PreventCollideEvent args)
     {
         // only handle ship weapons for now. engine update introduced physics regressions. Let's polish everything else and circle back yeah?
@@ -213,16 +193,29 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // why shoot the projectile again when you can just 180 its physics, tho?
         //_gun.ShootProjectile(args.OtherEntity, deflectionVector, _physicsSystem.GetMapLinearVelocity(uid), uid, null, velocity.Length());
 
-
         // Mono - handle collision in OnReflectAttempt instead because FUCK preventCollide collision logic
-        // if (component.Source is { } source)
-        // {
-        //     var ev = new ShieldDeflectedEvent(args.OtherEntity, projectile);
-        //     RaiseLocalEvent(source, ref ev);
-        // }
     }
 
-    // Mono Start
+    // Mono - to make sure we check for POLYGON collision and not bounding box collision because RT optimization sucks
+    private void OnReflectAttempt(EntityUid uid, ShipShieldComponent component, ref ProjectileReflectAttemptEvent args)
+    {
+        var projectile = args.Component;
+        if (!_shipWeaponProjectileQuery.HasComponent(args.ProjUid) || projectile.ProjectileSpent)
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (component.Source is { } source)
+        {
+            var ev = new ShieldDeflectedEvent(args.ProjUid, projectile);
+            RaiseLocalEvent(source, ref ev);
+            args.Cancelled |= projectile.ProjectileSpent; // Mono
+        }
+        else
+            args.Cancelled = true;
+    }
+
     private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args)
     {
         RemoveEmitterShield(uid, emitter);
