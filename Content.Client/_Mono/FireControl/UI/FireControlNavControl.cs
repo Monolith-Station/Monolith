@@ -50,7 +50,7 @@ public sealed class FireControlNavControl : ShuttleNavControl
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        if (_isMouseInside && !_isMouseDown && !_isShieldRotateKeyDown && !LockMode)
+        if (_isMouseInside && !_isMouseDown)
             // Continuously update the cursor position for guided missiles
             TryUpdateCursorPosition(_lastMousePos);
     }

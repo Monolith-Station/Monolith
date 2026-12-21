@@ -516,6 +516,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         if (args.Function == ContentKeyFunctions.RotateShield)
         {
+            if (_isShieldRotateKeyDown && _isMouseInside)
+                TryRotateShield(args.RelativePosition);
             _isShieldRotateKeyDown = false;
             return;
         }
