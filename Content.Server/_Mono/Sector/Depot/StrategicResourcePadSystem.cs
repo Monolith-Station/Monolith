@@ -17,6 +17,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Depot;
@@ -49,9 +50,18 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
                 subs.Event<StrategicResourcePadAppraiseMessage>(OnAppraise);
                 subs.Event<StrategicResourcePadSellMessage>(OnSell);
                 subs.Event<StrategicGunTransferMessage>(OnGunTransfer);
+                subs.Event<StrategicSupplyTransferMessage>(OnSupplyTransfer);
+                subs.Event<StrategicCompanySuppliesRequest>(OnCompanySupplies);
+                subs.Event<StrategicCompanySuppliesClosed>(OnCompanySuppliesClosed);
             });
 
-        _protos.PrototypesReloaded += _ => _byGood = null;
+        _protos.PrototypesReloaded += _ =>
+        {
+            _byGood = null;
+            foreach (var (console, actor) in _gunViews.Keys)
+                RevokeStock(console, actor);
+            _gunViews.Clear();
+        };
     }
 
     private void OnOpened(Entity<StrategicResourcePadConsoleComponent> ent, ref BoundUIOpenedEvent args)
@@ -170,6 +180,11 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
     {
         if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost))
         {
+            foreach (var actor in _ui.GetActors(ent.Owner, StrategicResourcePadUiKey.Key))
+            {
+                _gunViews.Remove((ent.Owner, actor));
+                RevokeStock(ent.Owner, actor);
+            }
             _ui.SetUiState(ent.Owner, StrategicResourcePadUiKey.Key, new StrategicResourcePadBoundUserInterfaceState());
             return;
         }
@@ -271,23 +286,23 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
         return toSell.Count > 0;
     }
 
-    private List<EntityUid> GetPads(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
+    private List<(EntityUid Pad, EntityCoordinates Position)> GetPads(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
     {
-        var result = new List<EntityUid>();
+        var result = new List<(EntityUid, EntityCoordinates)>();
         var consoleCoords = Transform(console).Coordinates;
         var max = console.Comp.PadDistance;
 
         var query = EntityQueryEnumerator<StrategicResourcePadComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.GridUid != grid || !xform.Anchored)
+            if (xform.ParentUid != grid || !xform.Anchored || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
 
             var dist = (xform.Coordinates.Position - consoleCoords.Position).Length();
             if (dist > max)
                 continue;
 
-            result.Add(uid);
+            result.Add((uid, xform.Coordinates));
         }
 
         return result;
@@ -320,6 +335,8 @@ public sealed partial class StrategicResourcePadSystem : EntitySystem
             return;
 
         var protoId = MetaData(uid).EntityPrototype?.ID;
+        if (protoId != null && _drydock.SupplyOffer(protoId, out _))
+            return;
         if (protoId != null && ByGood.TryGetValue(protoId, out var contrib) && contrib.Resources.Count > 0)
         {
             if (xform.ChildCount > 0)
