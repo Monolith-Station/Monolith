@@ -9,6 +9,11 @@
   result: SlotMachineComputerCircuitboard
 
 - type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: CasinoConsoleComputerCircuitboard
+  result: CasinoConsoleComputerCircuitboard
+
+- type: latheRecipe
   parent: BaseGoldCircuitboardRecipe
   id: GunneryControlComputerCircuitboard
   result: GunneryControlComputerCircuitboard

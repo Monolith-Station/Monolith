@@ -49,20 +49,20 @@
 - type: strategicShopOffer
   id: DrillsiteCoal
   product: Coal15
-  cashCost: 100
+  cashCost: 75
   resourceCost: { Parts: 1 }
 
 - type: strategicShopOffer
   id: ChernoCopper
   product: CopperOre15
-  cashCost: 250
-  resourceCost: { Parts: 2 }
+  cashCost: 230
+  resourceCost: { Parts: 1 }
 
 - type: strategicShopOffer
   id: ChernoUranium
   product: UraniumOre15
-  cashCost: 500
-  resourceCost: { Fuel: 4 }
+  cashCost: 460
+  resourceCost: { Fuel: 2 }
 
 - type: strategicShopOffer
   id: ChernoDiamond
@@ -85,14 +85,14 @@
 - type: strategicShopOffer
   id: BoraxSilver
   product: SilverOre15
-  cashCost: 400
-  resourceCost: { Parts: 3 }
+  cashCost: 345
+  resourceCost: { Parts: 1 }
 
 - type: strategicShopOffer
   id: BoraxBananium
   product: BananiumOre1
-  cashCost: 1000
-  resourceCost: { Parts: 4, Fuel: 4 }
+  cashCost: 100
+  resourceCost: { Parts: 2, Fuel: 2 }
 
 - type: strategicShopOffer
   id: AramidIron
@@ -109,8 +109,8 @@
 - type: strategicShopOffer
   id: AramidGold
   product: GoldOre15
-  cashCost: 500
-  resourceCost: { Parts: 4 }
+  cashCost: 460
+  resourceCost: { Parts: 2 }
 
 - type: strategicShopOffer
   id: AramidBluespace

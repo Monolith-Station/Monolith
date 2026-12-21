@@ -26810,7 +26810,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -3.5,7.5
-- proto: DatafarmResearchFaction
+- proto: DatafarmResearchFactionBase
   entities:
   - uid: 3957
     components:
