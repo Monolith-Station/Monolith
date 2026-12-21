@@ -473,34 +473,40 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _wasPanned = true;
     }
 
+    // Mono Start
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
 
-        if (args.Function != EngineKeyFunctions.UIClick && args.Function != ContentKeyFunctions.RotateShield)
-            return;
+        if (args.Function == ContentKeyFunctions.RotateShield)
+        {
+            if (OnRadarShieldRotate == null || _isShieldRotateKeyDown)
+                return;
 
-        if(args.Function == EngineKeyFunctions.UIClick){
-            _isMouseDown = true;
-            _lastMousePos = args.RelativePosition;
-            TryFireAtPosition(args.RelativePosition);
-        }
-
-        if(args.Function == ContentKeyFunctions.RotateShield){
             _isShieldRotateKeyDown = true;
             _isMouseDown = false;
             _lastMousePos = args.RelativePosition;
+            _lastFireTime = (float)IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
             TryRotateShield(args.RelativePosition);
+            return;
         }
+
+        if (args.Function != EngineKeyFunctions.UIClick)
+            return;
+
+        _lastMousePos = args.RelativePosition;
         if (LockMode)
         {
             args.Handle();
             _isMouseDown = false;
-            _lastMousePos = args.RelativePosition;
             return;
         }
 
-        _lastMousePos = args.RelativePosition;
+        if (_isShieldRotateKeyDown || _isMouseDown)
+            return;
+
+        _isMouseDown = true;
+        _lastFireTime = (float)IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
         TryFireAtPosition(args.RelativePosition);
     }
 
@@ -508,28 +514,25 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     {
         base.KeyBindUp(args);
 
-        if (args.Function == EngineKeyFunctions.UIClick || args.Function == ContentKeyFunctions.RotateShield)
+        if (args.Function == ContentKeyFunctions.RotateShield)
         {
-            if(args.Function == EngineKeyFunctions.UIClick){
-                _isMouseDown = false;
-                OnRadarClick?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
-                if (LockMode)
-                {
-                    args.Handle();
-                    TryLockAtPosition(args.RelativePosition);
-                    return;
-                }
-            }
-
-            if(args.Function == ContentKeyFunctions.RotateShield){
-                _isShieldRotateKeyDown = false;
-                OnRadarShieldRotate?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
-            }
+            _isShieldRotateKeyDown = false;
+            return;
         }
 
+        if (args.Function != EngineKeyFunctions.UIClick)
+            return;
 
-        var coords = GetMouseEntityCoordinates(args.RelativePosition);
-        OnRadarClick?.Invoke(coords);
+        _isMouseDown = false;
+        if (LockMode)
+        {
+            args.Handle();
+            TryLockAtPosition(args.RelativePosition);
+            return;
+        }
+
+        if (!_isShieldRotateKeyDown)
+            OnRadarClick?.Invoke(GetMouseEntityCoordinates(args.RelativePosition));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -539,28 +542,21 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         if (_consoleEntity is { } console) // Mono
             _blips.RequestBlips(console);
 
-        if ((_isMouseDown || _isShieldRotateKeyDown) && _isMouseInside)
-        {
-            var mousePos = UserInterfaceManager.MousePositionScaled;
-            var relativePos = mousePos.Position - GlobalPosition;
-            if(_isMouseDown){
+        if (!_isMouseInside || (!_isShieldRotateKeyDown && (!_isMouseDown || LockMode)))
+            return;
 
-                var currentTime = IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
-                if (currentTime - _lastFireTime >= FireRateLimit)
-                {
-                    if (relativePos != _lastMousePos)
-                    {
-                        _lastMousePos = relativePos;
-                    }
-                    TryFireAtPosition(relativePos);
-                    _lastFireTime = (float)currentTime;
-                }
-            }
-            if(_isShieldRotateKeyDown){
-                TryRotateShield(relativePos);
-            }
-        }
+        var currentTime = IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
+        if (currentTime - _lastFireTime < FireRateLimit)
+            return;
+
+        _lastFireTime = (float)currentTime;
+        _lastMousePos = UserInterfaceManager.MousePositionScaled.Position - GlobalPosition;
+        if (_isShieldRotateKeyDown)
+            TryRotateShield(_lastMousePos);
+        else
+            TryFireAtPosition(_lastMousePos);
     }
+    // Mono End
 
     private void TryFireAtPosition(Vector2 relativePosition)
     {
