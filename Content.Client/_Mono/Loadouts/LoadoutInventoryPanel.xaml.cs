@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client.Lobby.UI.Loadouts;
 using Content.Shared._NF.Bank;
 using Content.Shared.Hands.Components;
+using Content.Shared.Input;
 using Content.Shared.Item;
 using Robust.Client.Input;
 using Content.Shared.Preferences;
@@ -132,8 +133,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
 
     private void OnPlacementKey(KeyEventArgs key, KeyEventType type)
     {
-        if (key.Handled || type != KeyEventType.Down || _selected == null || !VisibleInTree ||
-            key.Key is not (Keyboard.Key.MouseRight or Keyboard.Key.MouseMiddle))
+        if (key.Handled || type != KeyEventType.Down || !VisibleInTree || !CanRotate ||
+            key.Key > Keyboard.Key.MouseButton9 && UserInterfaceManager.KeyboardFocused != null)
             return;
         if (_pressed == null)
         {
@@ -143,11 +144,32 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             if (control == null)
                 return;
         }
-        key.Handle();
-        if (key.Key == Keyboard.Key.MouseRight)
-            Select(null);
-        else
+        foreach (var binding in _input.GetKeyBindings(ContentKeyFunctions.RotateStoredItem))
+        {
+            if (binding.BaseKey != key.Key)
+                continue;
+            bool Has(Keyboard.Key mod) => binding.Mod1 == mod || binding.Mod2 == mod || binding.Mod3 == mod;
+            if (key.Shift && key.Key != Keyboard.Key.Shift && !Has(Keyboard.Key.Shift) ||
+                key.Control && key.Key != Keyboard.Key.Control && !Has(Keyboard.Key.Control) ||
+                key.Alt && key.Key != Keyboard.Key.Alt && !Has(Keyboard.Key.Alt) ||
+                key.System && key.Key is not (Keyboard.Key.LSystem or Keyboard.Key.RSystem) && !Has(Keyboard.Key.LSystem) && !Has(Keyboard.Key.RSystem) ||
+                !Held(binding.Mod1) || !Held(binding.Mod2) || !Held(binding.Mod3))
+                continue;
+
+            key.Handle();
             Turn();
+            return;
+        }
+
+        bool Held(Keyboard.Key mod) => mod switch
+        {
+            Keyboard.Key.Unknown => true,
+            Keyboard.Key.Shift => key.Shift,
+            Keyboard.Key.Control => key.Control,
+            Keyboard.Key.Alt => key.Alt,
+            Keyboard.Key.LSystem or Keyboard.Key.RSystem => key.System,
+            _ => _input.IsKeyDown(mod),
+        };
     }
 
     private void Turn()
@@ -507,8 +529,6 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         {
             if (_selected == null && target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
-            else
-                Select(null);
             args.Handle();
             return;
         }
