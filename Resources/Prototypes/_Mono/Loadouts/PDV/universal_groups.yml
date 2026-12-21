@@ -38,6 +38,10 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
   - PDVClothingOuterArmorCV32
   - PDVClothingOuterArmorCV53
   - PDVClothingOuterArmorBPVestLight
