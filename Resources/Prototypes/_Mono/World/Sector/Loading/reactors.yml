@@ -6,7 +6,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 3
   cashCost: 40000
@@ -20,7 +20,8 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
+  stockVariants: [SteelReactorControlRod]
   unit: part
   unitsPerPack: 2
   cashCost: 20000
@@ -34,7 +35,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 4
   cashCost: 10000
@@ -48,7 +49,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 4
   cashCost: 10000
@@ -62,7 +63,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 1
   shopOffer: StrategicUraniumRod
@@ -76,7 +77,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 1
   shopOffer: StrategicPlutoniumRod
@@ -90,7 +91,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 1
   shopOffer: StrategicDiamondChannel
@@ -104,7 +105,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 1
   shopOffer: StrategicDiamondExchanger
@@ -118,7 +119,7 @@
     NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
     NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
   kind: Reactor
-  sources: [Purchase]
+  sources: [Purchase, Stock]
   unit: part
   unitsPerPack: 1
   shopOffer: StrategicPlasmaRod

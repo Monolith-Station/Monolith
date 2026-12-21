@@ -120,6 +120,16 @@
   loadingFee: 0
 
 - type: drydockLoadingOffer
+  id: DrydockVanquisher
+  product: VanquisherMagazine
+  targets: [WeaponTurretVanquisher]
+  kind: Gun
+  sources: [Stock]
+  unit: magazine
+  unitsPerPack: 1
+  loadingFee: 0
+
+- type: drydockLoadingOffer
   id: DrydockVanyk
   product: VanykMagazine
   targets: [WeaponTurretVanyk]

@@ -12,6 +12,9 @@ public sealed partial class DrydockLoadingListPrototype : IPrototype
 
     [DataField(required: true)]
     public List<ProtoId<DrydockLoadingOfferPrototype>> Offers = [];
+
+    [DataField]
+    public HashSet<EntProtoId> CanisterTanks = [];
 }
 
 [Prototype]
@@ -31,6 +34,9 @@ public sealed partial class DrydockLoadingOfferPrototype : IPrototype
 
     [DataField(required: true)]
     public HashSet<LoadSource> Sources = [];
+
+    [DataField]
+    public HashSet<EntProtoId> StockVariants = [];
 
     [DataField(required: true)]
     public string Unit = default!;

@@ -1,5 +1,40 @@
 - type: drydockLoadingList
   id: DrydockStandard
+  canisterTanks:
+  - AirTank
+  - AirTankFilled
+  - DoubleEmergencyAirTank
+  - DoubleEmergencyAirTankFilled
+  - OxygenTank
+  - OxygenTankFilled
+  - EmergencyOxygenTank
+  - EmergencyOxygenTankFilled
+  - ExtendedEmergencyOxygenTank
+  - ExtendedEmergencyOxygenTankFilled
+  - DoubleEmergencyOxygenTank
+  - DoubleEmergencyOxygenTankFilled
+  - EmergencyFunnyOxygenTank
+  - EmergencyFunnyOxygenTankFilled
+  - NitrogenTank
+  - NitrogenTankFilled
+  - EmergencyNitrogenTank
+  - EmergencyNitrogenTankFilled
+  - ExtendedEmergencyNitrogenTank
+  - ExtendedEmergencyNitrogenTankFilled
+  - DoubleEmergencyNitrogenTank
+  - DoubleEmergencyNitrogenTankFilled
+  - PlasmaTank
+  - PlasmaTankFilled
+  - NitrousOxideTank
+  - NitrousOxideTankFilled
+  - WaterVaporTank
+  - WaterVaporTankFilled
+  - EmergencyWaterVaporTank
+  - EmergencyWaterVaporTankFilled
+  - ExtendedEmergencyWaterVaporTank
+  - ExtendedEmergencyWaterVaporTankFilled
+  - DoubleEmergencyWaterVaporTank
+  - DoubleEmergencyWaterVaporTankFilled
   offers:
   - DrydockDravonHE
   - DrydockDravonAP
@@ -10,6 +45,7 @@
   - DrydockAC35HE
   - DrydockCharon
   - DrydockR300HE
+  - DrydockVanquisher
   - DrydockVanyk
   - DrydockVesperaHE
   - DrydockPaladinHE
