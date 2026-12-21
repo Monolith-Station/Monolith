@@ -4,16 +4,16 @@
                       Title="{Loc 'casino-title'}" SetSize="488 470" Resizable="False">
     <PanelContainer Margin="4 6 4 4">
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#805332" BackgroundColor="#2B1D1B"/>
+            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#35434d" BackgroundColor="#191919"/>
         </PanelContainer.PanelOverride>
-        <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="5">
+        <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
             <BoxContainer SeparationOverride="4">
                 <Button Name="CabinetTab" Text="{Loc 'casino-cabinets'}" ToggleMode="True" StyleClasses="ButtonSquare"/>
                 <Button Name="FundsTab" Text="{Loc 'casino-funds'}" ToggleMode="True" StyleClasses="ButtonSquare"/>
                 <Control HorizontalExpand="True"/>
                 <BoxContainer Name="Pages" Visible="False" SeparationOverride="4">
                     <Button Name="Previous" Text="{Loc 'casino-previous'}" StyleClasses="ButtonSquare"/>
-                    <Label Name="PageNumber" FontColorOverride="#F3CE97"/>
+                    <Label Name="PageNumber" StyleClasses="LabelKeyText"/>
                     <Button Name="Next" Text="{Loc 'casino-next'}" StyleClasses="ButtonSquare"/>
                 </BoxContainer>
                 <Button Name="Reload" Text="{Loc 'casino-refresh'}" StyleClasses="ButtonSquare"/>
@@ -21,35 +21,35 @@
             <BoxContainer Name="CabinetPanel" VerticalExpand="True" Orientation="Vertical" SeparationOverride="5">
                 <PanelContainer VerticalExpand="True">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#59382A" BackgroundColor="#100E0D"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111"/>
                     </PanelContainer.PanelOverride>
                     <BoxContainer Name="Rows" Orientation="Vertical" Margin="4" SeparationOverride="2"/>
                 </PanelContainer>
-                <Label Name="Status" FontColorOverride="#F3CE97"/>
+                <Label Name="Status" Visible="False" StyleClasses="LabelKeyText"/>
                 <BoxContainer Name="Editor" Orientation="Vertical" Visible="False" SeparationOverride="5">
                     <CheckBox Name="Manage" Text="{Loc 'casino-manage'}"/>
                     <BoxContainer Name="Wagers" SeparationOverride="5"/>
                     <BoxContainer SeparationOverride="5">
                         <Button Name="EnableAll" Text="{Loc 'casino-enable-all'}" StyleClasses="ButtonSquare"/>
-                        <Button Name="Apply" Text="{Loc 'casino-apply'}" StyleClasses="ButtonSquare Caution" HorizontalExpand="True"/>
+                        <Button Name="Apply" Text="{Loc 'casino-apply'}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
                     </BoxContainer>
                 </BoxContainer>
             </BoxContainer>
             <BoxContainer Name="FundsPanel" Orientation="Vertical" Visible="False" SeparationOverride="8">
                 <PanelContainer>
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#59382A" BackgroundColor="#100E0D"/>
+                        <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#262626" BackgroundColor="#111111"/>
                     </PanelContainer.PanelOverride>
                     <BoxContainer Orientation="Vertical" Margin="8 4">
                         <BoxContainer>
-                            <Label Text="{Loc 'casino-treasury'}" HorizontalExpand="True" FontColorOverride="#F3CE97"/>
-                            <Label Name="Treasury" FontColorOverride="#FFD466"/>
+                            <Label Text="{Loc 'casino-treasury'}" HorizontalExpand="True" StyleClasses="LabelKeyText"/>
+                            <Label Name="Treasury" StyleClasses="LabelBig"/>
                         </BoxContainer>
                         <BoxContainer>
-                            <Label Text="{Loc 'casino-house'}" HorizontalExpand="True" FontColorOverride="#F3CE97"/>
-                            <Label Name="House" FontColorOverride="#FFD466"/>
+                            <Label Text="{Loc 'casino-house'}" HorizontalExpand="True" StyleClasses="LabelKeyText"/>
+                            <Label Name="House" StyleClasses="LabelBig"/>
                         </BoxContainer>
-                        <Label Name="Source" FontColorOverride="#F3CE97"/>
+                        <Label Name="Source" StyleClasses="LabelKeyText"/>
                     </BoxContainer>
                 </PanelContainer>
                 <BoxContainer SeparationOverride="5">
@@ -72,9 +72,9 @@
                         <Label Text="{Loc 'casino-hourly-out'}" HorizontalExpand="True"/>
                         <LineEdit Name="HourlyOut" SetWidth="132"/>
                     </BoxContainer>
-                    <Label Text="{Loc 'casino-zero'}" FontColorOverride="#F3CE97"/>
+                    <Label Text="{Loc 'casino-zero'}" StyleClasses="LabelKeyText"/>
                 </BoxContainer>
-                <Button Name="SavePolicy" Text="{Loc 'casino-save-policy'}" StyleClasses="ButtonSquare Caution"/>
+                <Button Name="SavePolicy" Text="{Loc 'casino-save-policy'}" StyleClasses="ButtonSquare"/>
             </BoxContainer>
         </BoxContainer>
     </PanelContainer>
