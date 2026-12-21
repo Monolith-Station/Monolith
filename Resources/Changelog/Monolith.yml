@@ -28076,3 +28076,12 @@ Entries:
   id: 3005
   time: '2026-12-21T08:33:46.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5215
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed Draupnir sometimes just, not firing.
+    - type: Fix
+      message: Fixed bank ATMs showing you as having no account.
+  id: 3006
+  time: '2026-12-21T08:46:01.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5269
