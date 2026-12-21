@@ -20,7 +20,7 @@ public sealed partial class ServerPreferencesManager
     private Task? PendingWrite(NetUserId userId) =>
         _profileWrites.GetValueOrDefault(userId) ?? _bankAdjustments.GetValueOrDefault(userId)?.Completion.Task;
 
-    private async Task WaitForProfileWrites(NetUserId userId, CancellationToken cancel)
+    public async Task WaitForProfileWrites(NetUserId userId, CancellationToken cancel)
     {
         while (PendingWrite(userId) is { } pending)
             await pending.WaitAsync(cancel);
