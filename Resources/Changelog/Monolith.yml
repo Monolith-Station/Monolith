@@ -28065,3 +28065,14 @@ Entries:
   id: 3004
   time: '2026-12-21T08:32:28.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5262
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Adds radars to the Mite, Tick.
+    - type: Tweak
+      message: Helios' liberation vend is now a PMC variant.
+    - type: Fix
+      message: Fixed a poorly rotated window in Helios - briefing.
+  id: 3005
+  time: '2026-12-21T08:33:46.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5215
