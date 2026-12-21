@@ -156,7 +156,7 @@ namespace Content.Shared.Damage
         /// </remarks>
         public void DamageChanged(EntityUid uid, DamageableComponent component, DamageSpecifier? damageDelta = null,
             bool interruptsDoAfters = true, EntityUid? origin = null, bool? canSever = null, float armorPenetration = 0f, // Shitmed Change
-            Vector2? impactDirection = null)
+            Vector2? impactDirection = null, EntityUid? spreadSource = null)
         {
             component.Damage.GetDamagePerGroup(_prototypeManager, component.DamagePerGroup);
             component.TotalDamage = component.Damage.GetTotal();
@@ -170,6 +170,7 @@ namespace Content.Shared.Damage
             RaiseLocalEvent(uid, new DamageChangedEvent(component, damageDelta, interruptsDoAfters, origin, canSever ?? true) // Shitmed Change
             {
                 ImpactDirection = impactDirection,
+                SpreadSource = spreadSource,
             });
         }
 
@@ -199,7 +200,7 @@ namespace Content.Shared.Damage
             bool? canSever = true, bool? canEvade = false, float? partMultiplier = 1.00f, TargetBodyPart? targetPart = null, EntityUid? tool = null,
             // Mono: arg to ID indirect damage sources
             DamageOriginFlag? originFlag = null,
-            Vector2? impactDirection = null)
+            Vector2? impactDirection = null, EntityUid? spreadSource = null)
         {
             if (!uid.HasValue || !_damageableQuery.Resolve(uid.Value, ref damageable, false))
             {
@@ -272,7 +273,8 @@ namespace Content.Shared.Damage
             }
 
             if (delta.DamageDict.Count > 0)
-                DamageChanged(uid.Value, damageable, delta, interruptsDoAfters, origin, canSever, impactDirection: impactDirection); // Shitmed Change
+                DamageChanged(uid.Value, damageable, delta, interruptsDoAfters, origin, canSever, // Shitmed Change
+                    impactDirection: impactDirection, spreadSource: spreadSource);
 
             return delta;
         }
@@ -569,8 +571,10 @@ namespace Content.Shared.Damage
         /// </summary>
         public readonly bool CanSever;
 
-        // Mono
+        // Mono Start
         public Vector2? ImpactDirection { get; init; }
+        public EntityUid? SpreadSource { get; init; }
+        // Mono End
 
         public DamageChangedEvent(DamageableComponent damageable, DamageSpecifier? damageDelta, bool interruptsDoAfters, EntityUid? origin, bool canSever = true) // Shitmed Change
         {
