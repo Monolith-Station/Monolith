@@ -257,6 +257,9 @@ public sealed class LoadoutInventory
                 AutoPack(item, back);
         }
 
+        if (offers != null)
+            ReplayPurchases(layout, offers);
+
         if (_expandedSupplies)
         {
             foreach (var item in Items)
@@ -265,9 +268,6 @@ public sealed class LoadoutInventory
                     PackOverflow(item);
             }
         }
-
-        if (offers != null)
-            ReplayPurchases(layout, offers);
 
         foreach (var item in Items)
         {

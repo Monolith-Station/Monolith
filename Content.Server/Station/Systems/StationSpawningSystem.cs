@@ -201,27 +201,61 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         {
             var savings = Math.Clamp(_coins.GetMonoCoinsBalance(session.UserId) ?? 0L, 0L, int.MaxValue);
             var available = (int) Math.Min(int.MaxValue, profile.BankBalance + savings);
-            var cost = 0;
-            foreach (var group in groups)
+            int GearCost()
             {
-                foreach (var item in group.Value)
+                var total = 0;
+                foreach (var group in groups)
                 {
-                    if (_prototypeManager.TryIndex(item.Prototype, out var selection) &&
-                        selection.Price > 0 && selection.Price <= available - cost)
-                        cost += selection.Price;
+                    foreach (var item in group.Value)
+                    {
+                        if (_prototypeManager.TryIndex(item.Prototype, out var selection) &&
+                            selection.Price > 0 && selection.Price <= available - total)
+                            total += selection.Price;
+                    }
                 }
+                return total;
             }
 
-            if (cost > 0 && roundStart != null)
+            var cost = GearCost();
+            if (roundStart != null && loadout != null && (cost > 0 || loadout.InventoryLayout.Any(p => p.Purchased && !p.Uplink)))
             {
                 var mob = entity.Value;
+                var started = false;
                 roundStart.Mob = mob;
-                roundStart.Equip = (canFinish, finish) => EquipPaidLoadoutAsync(session, prefs, profile, cost, canFinish,
-                    paid =>
+                roundStart.Equip = async (canFinish, finish) =>
+                {
+                    if (started || !canFinish())
+                        return;
+                    started = true;
+                    var pending = new List<(PackedItem Item, Func<EntityUid?> Place)>();
+                    bool Valid()
                     {
-                        FinishSpawn(mob, job, profile, station, session, prototype, loadout, groups, paid, slot, paid > 0);
-                        finish();
-                    });
+                        if (!canFinish() || TerminatingOrDeleted(mob) || EntityManager.IsQueuedForDeletion(mob) ||
+                            GearCost() != cost || !_prototypeManager.TryIndex(job ?? string.Empty, out JobPrototype? live) || live != prototype)
+                            return false;
+                        var check = loadout.Clone();
+                        check.EnsureValid(profile, session, _dependencyCollection);
+                        if (!check.Equals(loadout))
+                            return false;
+                        if (pending.Count == 0)
+                            return true;
+
+                        var offers = LoadoutShopPrototype.GetOffers(live, check, profile, session, _dependencyCollection);
+                        return pending.All(p => offers.Prices.GetValueOrDefault(p.Item.Prototype.ID) == p.Item.Price);
+                    }
+
+                    var paid = cost == 0 || await _bank.TryPayLoadoutAsync(session, prefs, profile, cost, Valid);
+                    if (!canFinish())
+                        return;
+                    EquipSpawn(mob, profile, session, prototype, loadout, groups, paid ? cost : 0, slot, paid, pending);
+                    if (pending.Count > 0 && _preferences.GetPreferencesOrNull(session.UserId) is { } current &&
+                        current.SelectedCharacterIndex == slot && current.SelectedCharacter is HumanoidCharacterProfile charged)
+                        await PayInventoryAsync(session, current, charged, pending, Valid);
+                    if (!canFinish())
+                        return;
+                    FinishSpawn(mob, job, profile, station, session, prototype, loadout, slot);
+                    finish();
+                };
                 return mob;
             }
 
@@ -230,14 +264,16 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             allowPurchases = cost == 0 || budget == cost;
         }
 
-        FinishSpawn(entity, job, profile, station, session, prototype, loadout, groups, budget, slot, allowPurchases);
+        EquipSpawn(entity, profile, session, prototype, loadout, groups, budget, slot, allowPurchases);
+        FinishSpawn(entity, job, profile, station, session, prototype, loadout, slot);
         return entity.Value;
     }
 
     // Mono
-    private void FinishSpawn(EntityUid? entity, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile,
-        EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
-        KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases)
+    private void EquipSpawn(EntityUid? entity, HumanoidCharacterProfile? profile,
+        ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
+        KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases,
+        List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
     {
         if (entity == null)
             return;
@@ -355,7 +391,9 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
                 var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
                 var remaining = available;
-                var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining);
+                var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining, pending);
+                if (pending != null)
+                    return;
                 var extra = available - remaining;
                 // also spend long-term currency on this
                 if (extra > 0 && !_bank.TryBankWithdraw(session!, currentPrefs!, charged!, (int) extra, out _, true) && purchases != null)
@@ -366,6 +404,14 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }
+    }
+
+    // Mono
+    private void FinishSpawn(EntityUid? entity, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile,
+        EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout, int slot)
+    {
+        if (entity == null)
+            return;
 
         // Mono start
         var persistentProfile = slot >= 0 && session != null

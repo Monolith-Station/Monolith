@@ -171,6 +171,9 @@ namespace Content.Server.GameTicking
         }
 
         // Mono
+        private HashSet<NetUserId> _pendingLoadouts = new();
+
+        // Mono
         private void SpawnPlayer(ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
@@ -180,7 +183,7 @@ namespace Content.Server.GameTicking
             List<Task>? pending = null)
         {
             // Can't spawn players with a dummy ticker!
-            if (DummyTicker)
+            if (DummyTicker || _pendingLoadouts.Contains(player.UserId))
                 return;
 
             if (station == EntityUid.Invalid)
@@ -259,26 +262,68 @@ namespace Content.Server.GameTicking
             }
 
             var generation = _roundStartGeneration;
-            var loadout = pending == null ? null : new RoundStartLoadout();
+            var loadout = new RoundStartLoadout();
             var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character,
                 spawnPointType: spawnPointType, session: player, roundStart: loadout);
             DebugTools.AssertNotNull(mobMaybe);
             var mob = mobMaybe!.Value;
 
-            if (pending != null && loadout?.Mob == mob && loadout.Equip is { } equip)
+            if (loadout.Mob == mob && loadout.Equip is { } equip)
             {
                 bool CanFinish() => generation == _roundStartGeneration &&
                     !TerminatingOrDeleted(mob) && !EntityManager.IsQueuedForDeletion(mob) &&
                     !TerminatingOrDeleted(newMind.Owner) && !EntityManager.IsQueuedForDeletion(newMind.Owner) &&
                     newMind.Comp.UserId == player.UserId && newMind.Comp.OwnedEntity == null &&
+                    _mind.GetMind(mob) == null && _mind.GetMind(player.UserId) == newMind.Owner &&
                     (!station.IsValid() || !TerminatingOrDeleted(station) && !EntityManager.IsQueuedForDeletion(station));
 
-                pending.Add(equip(CanFinish, () =>
-                    FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob)));
+                async Task EquipPlayer()
+                {
+                    _pendingLoadouts.Add(player.UserId);
+                    var reserved = false;
+                    var finished = false;
+                    try
+                    {
+                        if (pending == null && station.IsValid() &&
+                            _stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) && slots > 0)
+                            reserved = _stationJobs.TryAdjustJobSlot(station, jobPrototype, -1);
+
+                        await equip(CanFinish, () => finished = true);
+                    }
+                    finally
+                    {
+                        _pendingLoadouts.Remove(player.UserId);
+                        if (reserved && generation == _roundStartGeneration && !TerminatingOrDeleted(station))
+                            _stationJobs.TryAdjustJobSlot(station, jobPrototype, 1);
+                        if (!finished && !TerminatingOrDeleted(mob) && _mind.GetMind(mob) == null)
+                            QueueDel(mob);
+                    }
+
+                    if (finished && CanFinish())
+                        FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob);
+                }
+
+                if (pending != null)
+                    pending.Add(EquipPlayer());
+                else
+                    FinishLateJoin(EquipPlayer());
                 return;
             }
 
             FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob);
+        }
+
+        // Mono
+        private async void FinishLateJoin(Task equip)
+        {
+            try
+            {
+                await equip;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Late join equipment failed: {ex}");
+            }
         }
 
         // Mono

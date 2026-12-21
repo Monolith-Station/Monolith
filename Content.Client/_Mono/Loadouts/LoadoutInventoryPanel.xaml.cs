@@ -392,8 +392,14 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             cell.Cell = pos;
             cell.SetSize = new(size, size);
             cell.Style.BorderColor = item?.Purchased == true ? Color.White : Color.FromHex("#888888");
-            cell.Style.BorderThickness = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
-            int Edge(int cx, int cy) => grid.Storage.Grid.Contains(new Vector2i(cx, cy)) ? 1 : 2;
+            cell.Style.BorderThickness = cell.Border = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
+            int Edge(int cx, int cy)
+            {
+                var neighbor = new Vector2i(cx, cy);
+                if (item != null && grid.Occupied.GetValueOrDefault(neighbor) == item)
+                    return 0;
+                return grid.Storage.Grid.Contains(neighbor) ? 1 : 2;
+            }
             _cells.Add((grid.Key, pos), cell);
             cells.AddChild(cell);
         }
@@ -637,8 +643,26 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             foreach (var offset in _selected.Cells(_rotation))
             {
                 var cell = new Vector2i(destination.X, destination.Y) + offset;
-                if (_cells.TryGetValue((target.Grid.Key, cell), out var preview))
-                    _highlight.Add(preview);
+                if (!_cells.TryGetValue((target.Grid.Key, cell), out var preview))
+                    continue;
+                preview.Preview = fits;
+                _highlight.Add(preview);
+            }
+            if (fits)
+            {
+                foreach (var preview in _highlight)
+                {
+                    var (x, y) = preview.Cell;
+                    preview.Style.BorderThickness = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
+                    int Edge(int cx, int cy)
+                    {
+                        if (!_cells.TryGetValue((target.Grid.Key, new Vector2i(cx, cy)), out var neighbor))
+                            return 2;
+                        if (neighbor.Preview)
+                            return 0;
+                        return preview.Item != null && preview.Item == neighbor.Item ? 2 : 1;
+                    }
+                }
             }
         }
         else
@@ -681,6 +705,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         public int CellSize;
         public Vector2i Cell;
         public bool Offer;
+        public bool Preview;
+        public Thickness Border;
         public StyleBoxFlat Style;
         private Color _background;
 
@@ -694,6 +720,11 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
 
         public void Paint(PackedItem? selected)
         {
+            if (Preview)
+            {
+                Preview = false;
+                Style.BorderThickness = Border;
+            }
             ToolTip = selected != null && Grid != null ? null : Detail;
             Style.BackgroundColor = selected != null && Item == selected ? Selected : _background;
         }

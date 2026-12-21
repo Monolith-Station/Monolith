@@ -33,7 +33,8 @@ public abstract partial class SharedStationSpawningSystem
         }
     }
 
-    protected List<EntityUid>? EquipInventory(EntityUid wearer, JobPrototype job, LoadoutInventory inventory, long initialBalance, ref long balance)
+    protected List<EntityUid>? EquipInventory(EntityUid wearer, JobPrototype job, LoadoutInventory inventory, long initialBalance, ref long balance,
+        List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
     {
         var coords = Transform(wearer).Coordinates;
         var entities = new Dictionary<PackedItem, EntityUid>();
@@ -134,15 +135,14 @@ public abstract partial class SharedStationSpawningSystem
             }
             else if (item.Price <= 0 || item.Price > balance || initialBalance - balance > int.MaxValue - item.Price)
                 continue;
-            var uid = SpawnAtPosition(item.Prototype.ID, coords);
-            var placed = position.InGrid ? InsertAt(item, uid) : inventory.Hands.ContainsKey(position.Slot)
-                ? Pickup(position.Slot, uid)
-                : InventorySystem.TryEquip(wearer, uid, position.Slot, silent: true);
-            if (!placed || !_xformSystem.ContainsEntity(wearer, uid))
+            if (listing == null && pending != null)
             {
-                Del(uid);
+                pending.Add((item, () => PlacePurchase(item, position)));
+                balance -= item.Price;
                 continue;
             }
+            if (PlacePurchase(item, position) is not { } uid)
+                continue;
             if (listing != null)
             {
                 var currency = uplink!.Currency.ID;
@@ -156,6 +156,23 @@ public abstract partial class SharedStationSpawningSystem
             balance -= item.Price;
         }
         return purchases;
+
+        EntityUid? PlacePurchase(PackedItem item, LoadoutPlacement position)
+        {
+            if (position.InGrid && (!inventory.Grids.TryGetValue(position.Slot, out var grid) ||
+                                    !entities.TryGetValue(grid.Owner, out var owner) || TerminatingOrDeleted(owner) ||
+                                    EntityManager.IsQueuedForDeletion(owner) || !_xformSystem.ContainsEntity(wearer, owner)))
+                return null;
+
+            var uid = SpawnAtPosition(item.Prototype.ID, Transform(wearer).Coordinates);
+            var placed = position.InGrid ? InsertAt(item, uid) : inventory.Hands.ContainsKey(position.Slot)
+                ? Pickup(position.Slot, uid)
+                : InventorySystem.TryEquip(wearer, uid, position.Slot, silent: true);
+            if (placed && _xformSystem.ContainsEntity(wearer, uid))
+                return uid;
+            Del(uid);
+            return null;
+        }
 
         bool Pickup(string slot, EntityUid uid) =>
             _handsSystem.TryPickup(wearer, uid, slot[LoadoutInventory.HandPrefix.Length..], checkActionBlocker: false, animate: false);

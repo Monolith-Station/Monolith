@@ -26,6 +26,7 @@ namespace Content.Server.Preferences.Managers
         Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile,
             bool authoritative = true); // Mono
         // Mono Start
+        Task WaitForProfileWrites(NetUserId userId, CancellationToken cancel);
         IBankAccountReservation? TryLockBankAccount(NetUserId userId, int slot);
         bool UpdateCachedBankBalance(NetUserId userId, int slot, int balance);
         // Mono End
