@@ -2,6 +2,7 @@ using Content.Server._Mono.FireControl;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.ShipRepair.Components;
 using Robust.Shared.Map;
@@ -23,11 +24,16 @@ public sealed partial class DrydockSystem
             : default;
     }
 
+    private static bool CompanyStockAvailable(StrategicOutpostComponent outpost)
+        => outpost.Owner != null && outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null &&
+           !outpost.Relinquishing && outpost.ClaimingCompany == null && outpost.Capture == null;
+
     private static (Dictionary<string, int>? Company, Dictionary<string, int>? Personal) GunStocks(
         DrydockComponent dock, StrategicOutpostComponent outpost, string ckey, ProtoId<CompanyPrototype>? company)
     {
         var owner = company != null && company == outpost.Owner;
-        var shared = owner || IsAuthorizedCompany(dock, outpost, company) ? dock.CompanyGuns : null;
+        var shared = CompanyStockAvailable(outpost) && (owner || IsAuthorizedCompany(dock, outpost, company))
+            ? dock.CompanyGuns : null;
         if (!dock.AllowPersonalStorage || dock.PersonalRequireMatchingCompany && !owner)
             return (shared, null);
 
@@ -114,7 +120,7 @@ public sealed partial class DrydockSystem
         var updated = new HullLoading(new(load.Arms), load.Engineering);
         updated.Arms[armIndex] = new ArmState(key, replacement != null, replacement);
         var slots = new List<StoredHardpoint>(hull.Hardpoints) { [index] = slot with { Gun = request.Gun } };
-        var updatedRack = new LoadingRack(guns, rack.Ammo);
+        var updatedRack = rack with { Guns = guns };
         if (!ValidLoading(updated, slots) || !ValidRack(updatedRack, counts))
             return false;
 

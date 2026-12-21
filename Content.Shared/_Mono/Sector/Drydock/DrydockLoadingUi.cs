@@ -20,7 +20,19 @@ public sealed record LoadCost(int Cash, int Fee, Dictionary<StrategicResource, i
 public sealed record LoadTarget(string Id, string Kind, string Host, int X, int Y, int Width, int Height,
     string? Installed, int Quantity, int Capacity, bool Infinite, bool Editable,
     string Group = "", int GridX = 0, int GridY = 0, string? Chamber = null, bool ChamberSpent = false,
-    int Spent = 0, bool Mixed = false, float? FuelAmount = null, float? FuelCapacity = null);
+    int Spent = 0, bool Mixed = false, float? FuelAmount = null, float? FuelCapacity = null,
+    bool Removable = false, string? Detail = null, string? Hover = null);
+
+[Serializable, NetSerializable]
+public sealed record DrydockSupplyEntry(string Token, string Detail, string? Hover);
+
+[Serializable, NetSerializable]
+public sealed class DrydockUnloadMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public Guid Revision;
+    public string TargetId = string.Empty;
+}
 
 [Serializable, NetSerializable]
 public sealed record LoadChoice(string TargetId, string OfferId, string Product, LoadSource Source, string? StockId,

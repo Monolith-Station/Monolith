@@ -82,7 +82,7 @@ public sealed partial class SectorPoiPersistenceSystem
         LoadingRack? Snapshot(Dictionary<string, int> counts)
         {
             var rack = _loadingDock.GetRack(counts);
-            return rack == null || rack.Guns.Count == 0 && rack.Ammo.Count == 0 ? null : rack;
+            return rack == null || rack.Guns.Count == 0 && rack.SupplyCount == 0 ? null : rack;
         }
 
         var company = Snapshot(dock.CompanyGuns);

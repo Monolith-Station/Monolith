@@ -12,11 +12,31 @@ internal sealed record HullLoading(List<ArmState> Arms, List<MachineState> Engin
     [JsonIgnore] public Guid Revision { get; } = Guid.NewGuid();
 }
 
-internal sealed record LoadingRack(List<LoadItem> Guns, List<LoadItem> Ammo);
+internal sealed record LoadingRack(List<LoadItem> Guns, List<LoadItem> Ammo,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<StoredSupply>? Supplies = null)
+{
+    [JsonIgnore] public int SupplyCount => Ammo.Count + (Supplies?.Count ?? 0);
+
+    public LoadingRack Draft() => new(new(Guns), new(Ammo), Supplies == null ? new() : new(Supplies));
+}
+
+internal sealed record FuelStack(string Proto, int Count);
+internal sealed record FuelTank(string Proto, float Temperature, Dictionary<string, int> Reagents);
+internal sealed record StoredSupply(JarState? Jar = null, PartState? Part = null, CanisterState? Canister = null,
+    FuelStack? Stack = null, FuelTank? Solution = null)
+{
+    [JsonIgnore] public string Proto => Jar?.Proto ?? Part?.Proto ?? Canister?.Proto ?? Stack?.Proto ?? Solution?.Proto ?? string.Empty;
+}
+
+internal sealed record SupplyEntry(LoadItem? Ammo, StoredSupply? Supply)
+{
+    public string Proto => Ammo?.Proto ?? Supply!.Proto;
+}
 
 internal sealed record LoadingStock(LoadingRack? Company, Dictionary<string, LoadingRack> Personal);
 internal sealed record LoadPlan(HullLoading Hull, LoadingRack Rack, List<LoadCost> Costs);
-internal sealed record ResolvedLoad(LoadTarget Target, LoadRequest Request, string Product, int UnitsPerPack, LoadItem? StockItem);
+internal sealed record ResolvedLoad(LoadTarget Target, LoadRequest Request, string Product, int UnitsPerPack, LoadItem? StockItem,
+    StoredSupply? Supply = null);
 
 internal sealed record LoadItem
 {
@@ -63,7 +83,8 @@ internal sealed record CellState(int X, int Y, PartState? Part);
 internal sealed record JarState(string Proto, int Amount);
 internal sealed record GasState(float Volume, float Temperature, Dictionary<string, float> Moles);
 internal sealed record TankState(string Proto, GasState Gas);
-internal sealed record CanisterState(string Proto, GasState Gas, float Pressure, bool Open, TankState? Tank);
+internal sealed record CanisterState(string Proto, GasState Gas, float Pressure, bool Open, TankState? Tank,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Locked = null);
 internal sealed record PartState(string Proto, string Material, float Temperature, float MeltHealth, bool Melted,
     float Insertion, float NeutronCrossSection, Dictionary<string, float> Properties, GasState? Gas);
 
@@ -83,5 +104,6 @@ public sealed partial class DrydockSystem
         return counts.Count == 0 ? _racks.GetValue(counts, _ => new LoadingRack([], [])) : null;
     }
 
-    internal void SetRack(Dictionary<string, int> counts, LoadingRack rack) => _racks.AddOrUpdate(counts, rack);
+    internal void SetRack(Dictionary<string, int> counts, LoadingRack rack)
+        => _racks.AddOrUpdate(counts, rack.Supplies is { Count: 0 } ? rack with { Supplies = null } : rack);
 }

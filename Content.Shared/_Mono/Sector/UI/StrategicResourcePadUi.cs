@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Drydock;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Sector.UI;
@@ -47,6 +48,48 @@ public sealed class StrategicGunStockMessage : BoundUserInterfaceMessage
     public int MaxPersonal;
     public Dictionary<string, int>? Company;
     public Dictionary<string, int>? Personal;
+    public List<DrydockSupplyEntry>? CompanyGuns;
+    public List<DrydockSupplyEntry>? PersonalGuns;
+    public List<DrydockSupplyEntry> Incoming = [];
+    public int? CompanySupplyCount;
+    public List<DrydockSupplyEntry>? PersonalSupplies;
+    public int AmmoOnGuns;
+    public string? GunBlocker;
+    public string? SupplyBlocker;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicCompanySuppliesRequest : BoundUserInterfaceMessage
+{
+    public Guid Revision;
+    public Guid Request;
+    public bool Withdraw;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicCompanySuppliesClosed : BoundUserInterfaceMessage
+{
+    public Guid Ticket;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicCompanySuppliesView : BoundUserInterfaceMessage
+{
+    public Guid Revision;
+    public Guid Request;
+    public Guid Ticket;
+    public bool Withdraw;
+    public List<DrydockSupplyEntry> Entries = [];
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicSupplyTransferMessage : BoundUserInterfaceMessage
+{
+    public Guid Revision;
+    public bool Personal;
+    public bool Withdraw;
+    public Guid Ticket;
+    public string Token = string.Empty;
 }
 
 [Serializable, NetSerializable]
