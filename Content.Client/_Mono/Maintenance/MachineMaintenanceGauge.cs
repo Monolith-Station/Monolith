@@ -45,6 +45,9 @@ public sealed class MaintenanceGauge : Control
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
 
     public MaintenanceSweep? Sweep;
+    public MaintenanceSweep? StoppedSweep;
+    public float Stop;
+    public TimeSpan HoldUntil;
 
     protected override void Draw(DrawingHandleScreen handle)
     {
@@ -62,7 +65,9 @@ public sealed class MaintenanceGauge : Control
         }
 
         handle.DrawRect(new UIBox2(margin, center - 1, Width - margin, center + 1), Tick);
-        if (Sweep is not { } sweep)
+        var now = _timing.CurTime;
+        var stopped = now < HoldUntil && StoppedSweep != null;
+        if ((stopped ? StoppedSweep : Sweep) is not { } sweep)
             return;
 
         var left = margin + span * (sweep.Target - sweep.HalfWidth);
@@ -70,18 +75,11 @@ public sealed class MaintenanceGauge : Control
         handle.DrawRect(new UIBox2(left, 10, right, Height - 10), Zone);
         handle.DrawRect(new UIBox2(left, 8, right, Height - 8), Green, false);
         handle.DrawRect(new UIBox2(left, center - 2, right, center + 2), Green);
-        var now = _timing.CurTime;
-        var marker = margin + span * sweep.Cursor(now, out var movingLeft);
-        var active = now >= sweep.Start;
-        var color = active ? Color.White : Trail;
-        var tail = Math.Clamp(marker + (movingLeft ? 24 : -24), margin, Width - margin);
-        handle.DrawRect(new UIBox2(Math.Min(marker, tail), center - 2, Math.Max(marker, tail), center + 2), Trail);
-        handle.DrawRect(new UIBox2(marker - 2, 8, marker + 2, Height - 8), color);
-        for (var i = 0; i < 7; i++)
-        {
-            var width = 8 - i;
-            handle.DrawRect(new UIBox2(marker - width, 2 + i, marker + width, 3 + i), color);
-            handle.DrawRect(new UIBox2(marker - width, Height - 3 - i, marker + width, Height - 2 - i), color);
-        }
+        var marker = margin + span * (stopped ? Stop : sweep.Cursor(now, out _));
+        var color = stopped ? Amber : now >= sweep.Start ? Color.White : Trail;
+        handle.DrawRect(new UIBox2(marker - 3, 6, marker + 3, Height - 6), Track);
+        handle.DrawRect(new UIBox2(marker - 1, 3, marker + 1, Height - 3), color);
+        handle.DrawRect(new UIBox2(marker - 7, 3, marker + 7, 7), color);
+        handle.DrawRect(new UIBox2(marker - 7, Height - 7, marker + 7, Height - 3), color);
     }
 }

@@ -134,6 +134,12 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
 
     private void OnOpened(Entity<MachineMaintenanceComponent> ent, ref BoundUIOpenedEvent args)
     {
+        if (ent.Comp.Operator is { } current && current != args.Actor && _ui.IsUiOpen(ent.Owner, Key, current))
+        {
+            _ui.CloseUi(ent.Owner, Key, args.Actor);
+            return;
+        }
+
         ent.Comp.Operator = args.Actor;
         RefreshPanel(ent);
     }
@@ -157,11 +163,14 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
 
     private void OnClosed(Entity<MachineMaintenanceComponent> ent, ref BoundUIClosedEvent args)
     {
+        if (ent.Comp.Operator != args.Actor)
+            return;
+
         ent.Comp.Operator = null;
         ent.Comp.Sweep = null;
     }
 
-    private void NextSweep(Entity<MachineMaintenanceComponent> ent, int hits, int required, MaintenanceResult result)
+    private void NextSweep(Entity<MachineMaintenanceComponent> ent, int hits, int required, MaintenanceResult result, float? stop = null)
     {
         var delay = result == MaintenanceResult.Hit ? 0.45 : 0.8;
         var reverse = _random.Prob(0.5f);
@@ -174,10 +183,10 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
             hits,
             required,
             result);
-        UpdateUi(ent);
+        UpdateUi(ent, stop);
     }
 
-    private void UpdateUi(Entity<MachineMaintenanceComponent> ent)
+    private void UpdateUi(Entity<MachineMaintenanceComponent> ent, float? stop = null)
     {
         _ui.SetUiState(ent.Owner, Key, new MachineMaintenanceState
         {
@@ -185,6 +194,7 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
             MinutesLeft = ent.Comp.MinutesLeft,
             HasWrench = ent.Comp.Operator is { } actor && HasWrench(actor),
             Sweep = ent.Comp.Sweep,
+            Stop = stop,
         });
     }
 
@@ -202,7 +212,7 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
         {
             var sound = hit ? ent.Comp.WrenchSound : ent.Comp.MissSound;
             _audio.PlayPvs(sound, ent.Owner, Feedback);
-            NextSweep(ent, hits, sweep.Required, result);
+            NextSweep(ent, hits, sweep.Required, result, sweep.Cursor(_timing.CurTime, out _));
             return;
         }
 

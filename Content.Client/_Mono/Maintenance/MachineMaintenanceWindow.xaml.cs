@@ -18,12 +18,15 @@ public sealed partial class MachineMaintenanceWindow : FancyWindow
     public MachineMaintenanceWindow()
     {
         RobustXamlLoader.Load(this);
-        Tighten.OnPressed += _ =>
+        Tighten.OnPressed += args =>
         {
             if (Tighten.Disabled || Gauge.Sweep is not { } sweep)
                 return;
 
             _retryAt = _timing.CurTime + TimeSpan.FromSeconds(0.7);
+            Gauge.StoppedSweep = sweep;
+            Gauge.Stop = sweep.Cursor(_timing.CurTime, out _);
+            Gauge.HoldUntil = _retryAt;
             UpdateButton();
             OnPress?.Invoke(sweep.Start);
         };
@@ -47,18 +50,25 @@ public sealed partial class MachineMaintenanceWindow : FancyWindow
         ConditionMeter.SetLevel(state.Condition, 100, 20, color);
 
         if (Gauge.Sweep?.Start != state.Sweep?.Start)
+        {
             _retryAt = TimeSpan.Zero;
+            Gauge.StoppedSweep = state.Stop.HasValue ? Gauge.Sweep : null;
+            Gauge.Stop = state.Stop ?? 0;
+            Gauge.HoldUntil = state.Sweep?.Start ?? TimeSpan.Zero;
+        }
         Gauge.Sweep = state.Sweep;
         _hasWrench = state.HasWrench;
         UpdateButton();
         if (state.Sweep is not { } sweep)
         {
+            Progress.Text = string.Empty;
             StepMeter.SetLevel(0, 1, 1, MaintenanceGauge.Green);
             Feedback.Text = Loc.GetString("machine-maintenance-idle");
             Feedback.FontColorOverride = Color.LightGray;
             return;
         }
 
+        Progress.Text = Loc.GetString("machine-maintenance-progress", ("hits", sweep.Hits), ("total", sweep.Required));
         StepMeter.SetLevel(sweep.Hits, sweep.Required, sweep.Required, MaintenanceGauge.Green);
         Feedback.Text = Loc.GetString(sweep.Result switch
         {

@@ -24,8 +24,11 @@
                     <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#212121" BackgroundColor="#111111"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
-                    <local:MaintenanceMeter Name="StepMeter" SetHeight="5"/>
-                    <local:MaintenanceGauge Name="Gauge" SetHeight="68"/>
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                        <Label Name="Progress" StyleClasses="LabelSubText"/>
+                        <local:MaintenanceMeter Name="StepMeter" SetHeight="8" HorizontalExpand="True" VerticalAlignment="Center"/>
+                    </BoxContainer>
+                    <local:MaintenanceGauge Name="Gauge" SetHeight="54"/>
                     <BoxContainer Orientation="Horizontal">
                         <Label Name="Feedback" HorizontalExpand="True"/>
                         <Label Name="Phase" StyleClasses="LabelSubText"/>

@@ -33,7 +33,8 @@ public readonly record struct MaintenanceSweep(
     {
         var phase = (float) (Math.Max(0, (time - Start).TotalSeconds) / Duration % 2);
         movingLeft = Reverse ^ (phase >= 1);
-        var position = 1f - Math.Abs(1f - phase);
+        var travel = 1f - Math.Abs(1f - phase);
+        var position = travel + 0.22f * travel * (1f - travel) * (2f * travel - 1f);
         return Reverse ? 1f - position : position;
     }
 
@@ -54,6 +55,7 @@ public sealed class MachineMaintenanceState : BoundUserInterfaceState
     public int MinutesLeft;
     public bool HasWrench;
     public MaintenanceSweep? Sweep;
+    public float? Stop;
 }
 
 [Serializable, NetSerializable]
