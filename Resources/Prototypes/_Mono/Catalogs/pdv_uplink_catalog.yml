@@ -1243,13 +1243,7 @@
     whitelist:
       tags:
       - PirateUplink
-
-- type: listing
-  id: UplinkPirateAnaconda
-  name: uplink-pirate-anaconda-name
-  description: uplink-pirate-anaconda-desc
-  productEntity: WeaponPistolAnaconda
-  icon: { sprite: _Goobstation/Objects/Weapons/Guns/Pistols/anaconda.rsi, state: icon }
+  
   id: UplinkPirateHawk
   name: uplink-pirate-hawk-name
   description: uplink-pirate-hawk-desc
