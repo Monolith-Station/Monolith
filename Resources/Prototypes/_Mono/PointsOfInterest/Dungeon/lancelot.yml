@@ -20,7 +20,6 @@
   addComponents:
   - type: IFF
     color: "#ccaa55"
-    flags: [HideLabel]
     readOnly: true
   - type: SolarPoweredGrid
     trackOnInit: true
