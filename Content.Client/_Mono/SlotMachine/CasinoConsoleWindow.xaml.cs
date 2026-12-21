@@ -111,18 +111,20 @@ public sealed partial class CasinoConsoleWindow : FancyWindow
         Previous.Disabled = page.Page == 0;
         Next.Disabled = page.Page + 1 >= page.Pages;
         PageNumber.Text = Loc.GetString("casino-page", ("page", page.Page + 1), ("pages", page.Pages));
-        Status.Text = Loc.GetString(page.Cabinets.Length == 0 ? "casino-empty" : "casino-select");
+        SetStatus(page.Cabinets.Length == 0 ? "casino-empty" : null);
 
         var group = new ButtonGroup();
         for (var i = 0; i < page.Cabinets.Length; i++)
         {
             var index = i;
             var cabinet = page.Cabinets[i];
+            var number = page.Page * CasinoPageMessage.PageSize + i + 1;
             var row = new BoxContainer { SeparationOverride = 6 };
             var button = new Button
             {
-                Text = Loc.GetString("casino-cabinet", ("number", page.Page * CasinoPageMessage.PageSize + i + 1),
-                    ("x", cabinet.X), ("y", cabinet.Y)),
+                Text = string.IsNullOrWhiteSpace(cabinet.Address)
+                    ? Loc.GetString("casino-cabinet-no-address", ("number", number))
+                    : Loc.GetString("casino-cabinet", ("number", number), ("address", cabinet.Address)),
                 ToggleMode = true,
                 Group = group,
                 HorizontalExpand = true,
@@ -179,8 +181,13 @@ public sealed partial class CasinoConsoleWindow : FancyWindow
         Wagers.Visible = EnableAll.Visible = Manage.Pressed;
         Apply.Disabled = Manage.Pressed ? mask == 0 || cabinet.Active && mask == cabinet.Mask : !cabinet.Active;
         EnableAll.Disabled = mask == (1 << _checks.Count) - 1;
-        var status = Manage.Pressed ? mask == 0 ? "casino-required" : "casino-choose" :
-            cabinet.Active ? "casino-release" : "casino-opt-in";
-        Status.Text = Loc.GetString(status);
+        SetStatus(Manage.Pressed ? mask == 0 ? "casino-required" : null :
+            cabinet.Active ? "casino-release" : "casino-opt-in");
+    }
+
+    private void SetStatus(string? key)
+    {
+        Status.Visible = key != null;
+        Status.Text = key == null ? string.Empty : Loc.GetString(key);
     }
 }

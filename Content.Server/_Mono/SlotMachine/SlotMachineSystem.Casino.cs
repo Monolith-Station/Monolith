@@ -9,6 +9,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Database;
+using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Interaction;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
@@ -49,6 +50,8 @@ public sealed partial class SlotMachineSystem
 
     private void OnCabinetAnchor(Entity<SlotMachineComponent> ent, ref AnchorStateChangedEvent args)
     {
+        CloseReserve(ent.Owner);
+        _prying.Remove(ent.Owner);
         ent.Comp.CasinoRevision++;
         ent.Comp.CasinoView = null;
         if (!args.Anchored && ent.Comp.CasinoOutpost != null)
@@ -179,6 +182,7 @@ public sealed partial class SlotMachineSystem
     private bool CabinetInUse(EntityUid uid)
     {
         return HasComp<SpinningSlotMachineComponent>(uid) || _ui.IsUiOpen(uid, Key) ||
+               _operators.ContainsKey(uid) || ConstructionBusy(uid) ||
                !TryComp<ActivatableUIComponent>(uid, out var active) || active.CurrentSingleUser != null ||
                !_slots.TryGetSlot(uid, SlotMachineComponent.CashSlot, out var slot) || slot.Item != null;
     }
@@ -229,10 +233,11 @@ public sealed partial class SlotMachineSystem
         {
             var (uid, machine, tile) = machines[start + i];
             var mask = BetMask(bets, machine);
-            var busy = CabinetInUse(uid);
+            var busy = CabinetInUse(uid) || Funded(uid);
             console.Cabinets.Add((uid, machine.CasinoRevision, tile, mask, busy));
             var active = machine.CasinoOutpost == console.Outpost && machine.CasinoCompany == console.Company;
-            rows[i] = new CasinoCabinet(tile.X, tile.Y, mask, busy, machine.Managed, active);
+            var address = CompOrNull<DeviceNetworkComponent>(uid)?.Address;
+            rows[i] = new CasinoCabinet(address, mask, busy, machine.Managed, active);
         }
 
         console.HouseRevision = house.Revision;
@@ -278,7 +283,7 @@ public sealed partial class SlotMachineSystem
         if (row.Busy || !TryComp<SlotMachineComponent>(uid, out var machine) ||
             machine.CasinoRevision != row.Revision || !TryComp<TransformComponent>(uid, out var transform) ||
             !OnCasinoGrid(console, uid, transform) || _map.LocalToTile(console.Grid, grid, transform.Coordinates) != row.Tile ||
-            row.Mask != BetMask(bets, machine) || CabinetInUse(uid) ||
+            row.Mask != BetMask(bets, machine) || CabinetInUse(uid) || Funded(uid) ||
             (machine.CasinoOutpost == console.Outpost && machine.CasinoCompany == console.Company
                 ? args.Managed && row.Mask == args.Mask
                 : !args.Managed))

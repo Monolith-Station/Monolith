@@ -9,7 +9,7 @@ public enum CasinoConsoleUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public record struct CasinoCabinet(int X, int Y, byte Mask, bool Busy, bool Managed, bool Active);
+public record struct CasinoCabinet(string? Address, byte Mask, bool Busy, bool Managed, bool Active);
 
 [Serializable, NetSerializable]
 public record struct CasinoPolicy(bool Separate, int Target, int HourlyIn, int HourlyOut);
