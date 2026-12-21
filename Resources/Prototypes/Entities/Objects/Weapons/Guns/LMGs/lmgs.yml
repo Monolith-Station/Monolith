@@ -133,7 +133,7 @@
   name: PA L6C ROW (7.62x39mm)
   id: WeaponLightMachineGunL6C
   parent: BaseItem
-  description: A Modified L6 SAW for use by cyborgs. it serves as a remnant of humanity's greed and ambition during The Fracture, now installed onto Cyborgs.
+  description: A Modified L6 SAW for use by cyborgs. The pride and joy of the Phaethon Dynasty Vanguard, designed to emancipate crowds of heretics from their blasphemous lives, now installed onto Cyborgs.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/LMGs/l6.rsi
