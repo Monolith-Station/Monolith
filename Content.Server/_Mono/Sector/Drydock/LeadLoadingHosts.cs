@@ -1,11 +1,15 @@
+using System.Buffers.Binary;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Storage.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.AmmoLoader;
 using Content.Shared._NF.Shipyard.Prototypes;
-using Robust.Shared.Prototypes;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
@@ -17,21 +21,30 @@ public sealed partial class DrydockSystem
 {
     [Dependency] private MapLoaderSystem _loadingMaps = default!;
     [Dependency] private ISerializationManager _loadingSerializer = default!;
+    [Dependency] private ITileDefinitionManager _loadingTiles = default!;
 
-    private Dictionary<VesselPrototype, HashSet<(string, int, int)>> _loadingHosts = new();
+    private Dictionary<VesselPrototype, (HashSet<(string, int, int)> Hosts, HashSet<Vector2i> Tiles)> _loadingHosts = new();
 
     private bool CanRestoreHosts(VesselPrototype vessel, HullLoading load)
     {
         if (!_loadingHosts.TryGetValue(vessel, out var mapped))
         {
-            mapped = [];
+            mapped = ([], []);
             var duplicates = new HashSet<(string, int, int)>();
             try
             {
                 if (!_loadingMaps.TryReadFile(vessel.ShuttlePath, out var map) ||
                     !map.TryGet<SequenceDataNode>("grids", out var grids) || grids.Count != 1 || grids[0] is not ValueDataNode grid)
                     return false;
-                foreach (MappingDataNode group in map.Get<SequenceDataNode>("entities"))
+                var groups = map.Get<SequenceDataNode>("entities");
+                var root = groups.Cast<MappingDataNode>()
+                    .SelectMany(group => group.Get<SequenceDataNode>("entities").Cast<MappingDataNode>())
+                    .First(entity => entity.Get<ValueDataNode>("uid").Value == grid.Value);
+                var gridData = root.Get<SequenceDataNode>("components").OfType<MappingDataNode>()
+                    .Single(component => component.Get<ValueDataNode>("type").Value == "MapGrid");
+                if (!ReadLoadingTiles(map, gridData, mapped.Tiles))
+                    return false;
+                foreach (MappingDataNode group in groups)
                 {
                     if (!group.TryGet<ValueDataNode>("proto", out var id) || string.IsNullOrWhiteSpace(id.Value) ||
                         !EngineeringPrototype(id.Value, out var proto) || !IsLoadingHost(proto))
@@ -44,7 +57,7 @@ public sealed partial class DrydockSystem
                             continue;
                         var pos = transform.TryGet<ValueDataNode>("pos", out var node) ? _loadingSerializer.Read<Vector2>(node) : Vector2.Zero;
                         var key = (proto.ID, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y));
-                        if (!mapped.Add(key))
+                        if (!mapped.Hosts.Add(key))
                             duplicates.Add(key);
                     }
                 }
@@ -54,19 +67,65 @@ public sealed partial class DrydockSystem
                 Log.Warning($"Couldn't check drydock hosts for {vessel.ID}: {e.Message}");
                 return false;
             }
-            mapped.ExceptWith(duplicates);
+            mapped.Hosts.ExceptWith(duplicates);
             _loadingHosts.Add(vessel, mapped);
         }
         foreach (var (key, present, _) in load.Arms)
         {
-            if (present && !key.Path.StartsWith("loose/", StringComparison.Ordinal) && !mapped.Contains((key.Host, key.X, key.Y)))
+            if (!present)
+                continue;
+            if (key.Kind == "spare" && !mapped.Tiles.Contains(new Vector2i(key.X, key.Y)))
+                return false;
+            if (!key.Path.StartsWith("loose/", StringComparison.Ordinal) && !mapped.Hosts.Contains((key.Host, key.X, key.Y)))
                 return false;
         }
         foreach (var machine in load.Engineering)
         {
             var key = machine.Key;
-            if (machine.Present && !mapped.Contains((key.Host, key.X, key.Y)))
+            if (machine.Present && !mapped.Hosts.Contains((key.Host, key.X, key.Y)))
                 return false;
+        }
+        return true;
+    }
+
+    private bool ReadLoadingTiles(MappingDataNode map, MappingDataNode grid, HashSet<Vector2i> tiles)
+    {
+        var occupied = new Dictionary<int, bool>();
+        foreach (var (key, node) in map.Get<MappingDataNode>("tilemap"))
+        {
+            var name = ((ValueDataNode) node).Value;
+            var target = _prototypes.TryIndex<TileAliasPrototype>(name, out var alias) ? alias.Target : name;
+            if (_loadingTiles.TryGetDefinition(target, out var definition))
+                occupied.Add(int.Parse(key, CultureInfo.InvariantCulture), definition.TileId != Tile.Empty.TypeId);
+        }
+
+        var size = grid.TryGet<ValueDataNode>("chunkSize", out var chunkSize)
+            ? chunkSize.AsInt()
+            : MapGridComponent.DefaultChunkSize;
+        foreach (var (index, node) in grid.Get<MappingDataNode>("chunks"))
+        {
+            var chunk = (MappingDataNode) node;
+            var side = chunk.TryGet<ValueDataNode>("size", out var length) ? length.AsInt() : MapGridComponent.DefaultChunkSize;
+            if (size <= 0 || side != size)
+                return false;
+            var origin = _loadingSerializer.Read<Vector2i>(new ValueDataNode(index)) * size;
+            var version = chunk.TryGet<ValueDataNode>("version", out var format) ? format.AsInt() : 1;
+            var stride = version < 6 ? 4 : version == 6 ? 6 : 7;
+            var bytes = Convert.FromBase64String(chunk.Get<ValueDataNode>("tiles").Value);
+            if (version > 7 || bytes.Length != (long) size * size * stride)
+                return false;
+            for (var offset = 0; offset < bytes.Length; offset += stride)
+            {
+                var data = bytes.AsSpan(offset);
+                var id = version < 6
+                    ? BinaryPrimitives.ReadUInt16LittleEndian(data)
+                    : BinaryPrimitives.ReadInt32LittleEndian(data);
+                if (occupied[id])
+                {
+                    var cell = offset / stride;
+                    tiles.Add(origin + new Vector2i(cell % size, cell / size));
+                }
+            }
         }
         return true;
     }
