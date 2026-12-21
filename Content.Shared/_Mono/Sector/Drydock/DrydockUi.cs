@@ -61,6 +61,7 @@ public sealed class DrydockUpdateMessage : BoundUserInterfaceMessage
     public bool CanCompanyDeposit;
     public bool CanPersonalDeposit;
     public Dictionary<StrategicResource, int> Pools = new();
+    public DrydockDepositTarget? DepositTarget;
     public string? HeldDeedName;
     public bool CanDeposit;
     public List<DrydockHullEntry> Hulls = new();
@@ -97,15 +98,20 @@ public sealed class DrydockSecurityMessage : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
+public record struct DrydockDepositTarget(NetEntity Deed, NetEntity Shuttle);
+
+[Serializable, NetSerializable]
 public sealed class DrydockDepositMessage : BoundUserInterfaceMessage
 {
     public bool Personal;
+    public DrydockDepositTarget Target;
 }
 
 [Serializable, NetSerializable]
 public sealed class DrydockLaunchMessage : BoundUserInterfaceMessage
 {
     public string HullId = string.Empty;
+    public int QuotedCash;
 }
 
 [Serializable, NetSerializable]

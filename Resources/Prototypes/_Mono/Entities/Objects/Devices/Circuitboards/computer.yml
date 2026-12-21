@@ -11,6 +11,15 @@
 
 - type: entity
   parent: BaseComputerCircuitboard
+  id: SlotMachineComputerCircuitboard
+  name: slot machine board
+  description: A computer board for a Lucky Sevens slot machine.
+  components:
+  - type: ComputerBoard
+    prototype: SlotMachine
+
+- type: entity
+  parent: BaseComputerCircuitboard
   id: GunneryControlComputerCircuitboard
   name: gunnery control computer board
   description: A computer printed circuit board for a gunnery control computer.

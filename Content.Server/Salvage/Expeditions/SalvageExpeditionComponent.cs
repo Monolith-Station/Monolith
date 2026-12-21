@@ -15,6 +15,8 @@ public sealed partial class SalvageExpeditionComponent : SharedSalvageExpedition
 {
     public SalvageMissionParams MissionParams = default!;
 
+    public EntityUid? OutboundShuttle; // Mono
+
     /// <summary>
     /// Where the dungeon is located for initial announcement.
     /// </summary>

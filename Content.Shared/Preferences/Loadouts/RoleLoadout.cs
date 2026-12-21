@@ -23,8 +23,9 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
     public Dictionary<ProtoId<LoadoutGroupPrototype>, List<Loadout>> SelectedLoadouts = new();
 
     /// <summary>
-    /// Loadout specific name.
+    /// Mono - Loadout specific name.
     /// </summary>
+    [DataField]
     public string? EntityName;
 
     /*
@@ -54,7 +55,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
     }
 
     /// <summary>
-    /// Ensures all prototypes exist and effects can be applied.
+    /// Mono - Ensures all prototypes exist and effects can be applied.
     /// </summary>
     public void EnsureValid(HumanoidCharacterProfile profile, ICommonSession? session, IDependencyCollection collection) // Frontier: nullable session
     {
@@ -121,7 +122,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
                 continue;
             }
 
-            var loadouts = groupLoadouts[..Math.Min(groupLoadouts.Count, groupProto.MaxLimit)];
+            var loadouts = groupLoadouts.DistinctBy(item => item.Prototype).Take(groupProto.MaxLimit).ToList();
 
             // Validate first
             for (var i = loadouts.Count - 1; i >= 0; i--)
@@ -183,7 +184,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
                         if (loadouts.Count >= groupProto.MinLimit)
                             break;
 
-                        if (!protoManager.TryIndex(protoId, out var loadoutProto))
+                        if (loadouts.Any(item => item.Prototype == protoId) || !protoManager.TryIndex(protoId, out var loadoutProto))
                             continue;
 
                         var defaultLoadout = new Loadout()
@@ -206,7 +207,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
                     if (loadouts.Count >= groupProto.MinLimit)
                         break;
 
-                    if (!protoManager.TryIndex(protoId, out var loadoutProto))
+                    if (loadouts.Any(item => item.Prototype == protoId) || !protoManager.TryIndex(protoId, out var loadoutProto))
                         continue;
 
                     var defaultLoadout = new Loadout()

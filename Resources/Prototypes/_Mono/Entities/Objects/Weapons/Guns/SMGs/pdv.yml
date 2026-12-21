@@ -1,8 +1,8 @@
 - type: entity
   name: SKR-WS MLA-73 (6.35x40mm caseless)
-  parent: [BaseWeaponSubMachineGun, BaseGunWieldable]
+  parent: [BaseWeaponSubMachineGun, BaseGunWieldable, BaseFactionGearPDVT2]
   id: WeaponSubMachineGunMla73
-  description: A reliable and precise PDW design, commonly issued to pilots and AFV crewmen. This one has been modified with an integral suppressor. Legends around this weapons say it's a Corporate-Era schematic that's been built by the Phaethon Dynasty. Can take 9x19mm smg magazines in a pinch. An Erebus railmount is present on the top and bottom of the handguard for optics and grips.
+  description: A reliable and precise PDW design, integrally silenced and commonly used by assassins within the Phaethon Dynasty Vanguard. Can take 9x19mm SMG magazines in a pinch. An Erebus railmount is present on the top and bottom of the handguard for optics and grips.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/SMGs/mla73.rsi
@@ -124,9 +124,9 @@
 
 - type: entity
   name: MA PDW-58 Atreides (5.7x28mm)
-  parent: BaseWeaponSubMachineGun
+  parent: [ BaseWeaponSubMachineGun, BaseFactionGearPDVT2 ]
   id: WeaponSubMachineGunAtreides
-  description: Midnight Arms Co. Streamlined SMG that's commonly found use among uprisings and criminals. Uses 5.7x28mm ammo.
+  description: An infamous one-handed Phaethon Dynasty submachine gun. Rends apart the armour the heretics try to hide their forfeit lives behind. Uses 5.7x28mm ammo.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/SMGs/atreides.rsi
@@ -169,9 +169,9 @@
 
 - type: entity
   name: CS C-20r submachine gun (9x19mm)
-  parent: BaseWeaponSubMachineGun
+  parent: [ BaseWeaponSubMachineGun, BaseFactionGearPDVT1 ]
   id: WeaponSubMachineGunC20r
-  description: A Corporate-Era SMG, once used by Nuclear Operatives, it now finds purchase among the Phaethon Dynasty. Uses 9x19mm ammo.
+  description: The Phaethon Dynasty Vanguard's signature submachine gun, though whether it has stood the test of time has yet to be seen. Uses 9x19mm ammo.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/SMGs/c20r.rsi

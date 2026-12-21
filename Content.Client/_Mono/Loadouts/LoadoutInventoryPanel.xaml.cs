@@ -2,7 +2,10 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Loadouts;
 using Content.Shared._NF.Bank;
+using Content.Shared.Hands.Components;
+using Content.Shared.Input;
 using Content.Shared.Item;
+using Robust.Client.Input;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
@@ -32,12 +35,17 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private RoleLoadout _loadout;
     private ICommonSession _session;
     private IDependencyCollection _collection;
+    private LoadoutUplinkSystem _uplinks;
+    private int _revision;
     private LoadoutOffers? _offers;
     private LoadoutInventory _inventory = default!;
     private PackedItem? _selected;
     private int _rotation;
     private Vector2i _offset;
     private Target? _pressed;
+    private Target? _hovered;
+    private GridIcon? _ghost;
+    private IInputManager _input;
     private Dictionary<(string, Vector2i), Target> _cells = new();
     private List<Target> _targets = new();
     private List<Target> _highlight = new();
@@ -47,7 +55,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private static Color Empty => Color.FromHex("#212121");
     private static Color Selected => Color.FromHex("#646464");
 
-    private bool CanRotate => _selected?.Position is { InGrid: true };
+    private bool CanRotate => _selected?.Item != null && _inventory.Grids.Values.Any(grid => !grid.Owner.Removed);
     public long Cost => _inventory?.Cost ?? 0;
     public event Action<bool>? OnChanged;
 
@@ -56,35 +64,36 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     {
         RobustXamlLoader.Load(this);
         _gear = gear;
+        _input = collection.Resolve<IInputManager>();
         _getPreview = getPreview;
         GearPane.AddChild(gear);
         GearButton.Group = SupplyButton.Group = new ButtonGroup(false);
         GearButton.OnPressed += _ => ShowCatalog(true);
         SupplyButton.OnPressed += _ => ShowCatalog(false);
         _sprites = collection.Resolve<IEntityManager>().System<SpriteSystem>();
+        _uplinks = collection.Resolve<IEntityManager>().System<LoadoutUplinkSystem>();
         _localization = collection.Resolve<ILocalizationManager>();
         _job = job;
         _profile = profile;
         _loadout = loadout;
         _session = session;
         _collection = collection;
-        Rotate.OnPressed += _ =>
-        {
-            if (!CanRotate)
-                return;
-            _rotation = (_rotation + 1) % 4;
-            _offset = Vector2i.Zero;
-            UpdateSelection();
-        };
+        Rotate.OnPressed += _ => Turn();
         Cancel.OnPressed += _ => Select(null);
         Remove.OnPressed += _ =>
         {
-            if (_selected is not { Purchased: true } item)
+            if (_selected is not { } item || !_inventory.CanRemove(item))
                 return;
-            var equipped = item.Position is { InGrid: false };
-            _inventory.RemovePurchase(item);
-            Commit(equipped);
+            if (item.Contents == null)
+            {
+                RemoveSelected(false);
+                return;
+            }
+            Rotate.Visible = Remove.Visible = false;
+            KeepContents.Visible = DiscardContents.Visible = true;
         };
+        KeepContents.OnPressed += _ => RemoveSelected(false);
+        DiscardContents.OnPressed += _ => RemoveSelected(true);
         Reset.OnPressed += _ =>
         {
             _loadout.InventoryLayout.Clear();
@@ -92,6 +101,92 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             OnChanged?.Invoke(true);
         };
         Search.OnTextChanged += _ => FilterOffers();
+    }
+
+    private void RemoveSelected(bool contents)
+    {
+        if (_selected is not { } item)
+            return;
+        var equipped = item.Position is { InGrid: false } || item.Contents != null;
+        if (_inventory.TryRemove(item, contents))
+            Commit(equipped, !item.Purchased);
+        else
+            Status.Text = Loc.GetString("loadout-inventory-no-space");
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _input.FirstChanceOnKeyEvent += OnPlacementKey;
+        _uplinks.RestrictionsChanged += OnRestrictionsChanged;
+        if (_revision != _uplinks.Revision)
+            OnRestrictionsChanged();
+    }
+
+    protected override void ExitedTree()
+    {
+        _uplinks.RestrictionsChanged -= OnRestrictionsChanged;
+        _input.FirstChanceOnKeyEvent -= OnPlacementKey;
+        _pressed = null;
+        base.ExitedTree();
+    }
+
+    private void OnPlacementKey(KeyEventArgs key, KeyEventType type)
+    {
+        if (key.Handled || type != KeyEventType.Down || !VisibleInTree || !CanRotate ||
+            key.Key > Keyboard.Key.MouseButton9 && UserInterfaceManager.KeyboardFocused != null)
+            return;
+        if (_pressed == null)
+        {
+            var control = UserInterfaceManager.MouseGetControl(_input.MouseScreenPosition);
+            while (control != null && control != this)
+                control = control.Parent;
+            if (control == null)
+                return;
+        }
+        foreach (var binding in _input.GetKeyBindings(ContentKeyFunctions.RotateStoredItem))
+        {
+            if (binding.BaseKey != key.Key)
+                continue;
+            bool Has(Keyboard.Key mod) => binding.Mod1 == mod || binding.Mod2 == mod || binding.Mod3 == mod;
+            if (key.Shift && key.Key != Keyboard.Key.Shift && !Has(Keyboard.Key.Shift) ||
+                key.Control && key.Key != Keyboard.Key.Control && !Has(Keyboard.Key.Control) ||
+                key.Alt && key.Key != Keyboard.Key.Alt && !Has(Keyboard.Key.Alt) ||
+                key.System && key.Key is not (Keyboard.Key.LSystem or Keyboard.Key.RSystem) && !Has(Keyboard.Key.LSystem) && !Has(Keyboard.Key.RSystem) ||
+                !Held(binding.Mod1) || !Held(binding.Mod2) || !Held(binding.Mod3))
+                continue;
+
+            key.Handle();
+            Turn();
+            return;
+        }
+
+        bool Held(Keyboard.Key mod) => mod switch
+        {
+            Keyboard.Key.Unknown => true,
+            Keyboard.Key.Shift => key.Shift,
+            Keyboard.Key.Control => key.Control,
+            Keyboard.Key.Alt => key.Alt,
+            Keyboard.Key.LSystem or Keyboard.Key.RSystem => key.System,
+            _ => _input.IsKeyDown(mod),
+        };
+    }
+
+    private void Turn()
+    {
+        if (!CanRotate)
+            return;
+        var cells = _selected!.Cells(_rotation);
+        if (cells.Count > 0)
+        {
+            var rotated = new Vector2i(cells.Max(c => c.Y) - _offset.Y, _offset.X);
+            var next = _selected.Cells((_rotation + 1) % 4);
+            _offset = next.Contains(rotated) ? rotated : next.FirstOrDefault();
+        }
+        _rotation = (_rotation + 1) % 4;
+        UpdateSelection();
+        if (_hovered != null)
+            Highlight(_hovered);
     }
 
     private void ShowCatalog(bool gear)
@@ -105,64 +200,166 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         if (!gear && Catalog.Visible && Offers.ChildCount == 0 && _offers != null)
         {
             var prototypes = _collection.Resolve<IPrototypeManager>();
+            if (_offers.Uplink is { } uplink)
+            {
+                foreach (var offer in uplink.Offers.Values.OrderBy(o => prototypes.Index(o.Product).Name))
+                {
+                    var price = Loc.GetString("store-ui-price-display", ("amount", offer.Price),
+                        ("currency", Loc.GetString(uplink.Currency.DisplayName, ("amount", offer.Price))));
+                    Row(Offers, _inventory.CreatePurchase(offer), price, 94).Offer = true;
+                }
+            }
             foreach (var (id, price) in _offers.Prices.OrderBy(p => prototypes.Index(p.Key).Name))
             {
                 var item = _inventory.CreatePurchase(id, price);
                 Row(Offers, item, BankSystemExtensions.ToSpesoString(price), 59).Offer = true;
             }
         }
+        if (!gear)
+            FilterOffers();
         Select(null);
+    }
+
+    private void OnRestrictionsChanged()
+    {
+        if (_offers == null)
+            return;
+
+        var selected = _selected;
+        var rotation = _rotation;
+        var offset = _offset;
+        LoadInventory();
+        Rebuild();
+        if (selected == null)
+            return;
+
+        if (selected.Offer is { } offer && selected.Position == null)
+        {
+            if (_inventory.Uplink == null || !_inventory.Uplink.Offers.TryGetValue(offer.Key, out var current) ||
+                !_inventory.CanBuy(current))
+                return;
+            _selected = _inventory.CreatePurchase(current);
+        }
+        else if (selected.Purchased && selected.Position == null)
+            _selected = selected;
+        else
+            _selected = _inventory.Items.FirstOrDefault(item => item.Index == selected.Index &&
+                item.Prototype.ID == selected.Prototype.ID && item.Position == selected.Position && !item.Removed);
+
+        if (_selected == null)
+            return;
+        _rotation = rotation;
+        _offset = offset;
+        UpdateSelection();
+    }
+
+    private void LoadInventory()
+    {
+        _revision = _uplinks.Revision;
+        _gear.RefreshSlotChoices();
+        Offers.RemoveAllChildren();
+        _offers = LoadoutShopPrototype.GetOffers(_job, _loadout, _profile, _session, _collection);
+        _inventory = LoadoutInventory.ForProfile(_job, _loadout, _profile, _collection);
+        _inventory.Arrange(_loadout.InventoryLayout, _offers);
     }
 
     public void Refresh()
     {
-        _offers ??= LoadoutShopPrototype.GetOffers(_job, _loadout, _profile, _session, _collection);
-        _inventory = LoadoutInventory.ForProfile(_job, _loadout, _profile, _collection);
-        _inventory.Arrange(_loadout.InventoryLayout, _offers);
+        LoadInventory();
         if (_loadout.InventoryLayout.Count > 0)
             _loadout.InventoryLayout = _inventory.Save();
         Rebuild();
     }
 
-    private void Commit(bool equipped)
+    private void Commit(bool equipped, bool checkPresets = false)
     {
-        _loadout.InventoryLayout = _inventory.Save();
+        var layout = _inventory.Save();
+        if (checkPresets)
+        {
+            var replay = LoadoutInventory.ForProfile(_job, _loadout, _profile, _collection);
+            replay.Arrange(layout, _offers);
+            if (!layout.SequenceEqual(replay.Save()))
+            {
+                LoadInventory();
+                Rebuild();
+                Status.Text = Loc.GetString("loadout-inventory-no-space");
+                return;
+            }
+        }
+        _loadout.InventoryLayout = layout;
         Rebuild();
         OnChanged?.Invoke(equipped);
     }
 
     private void Rebuild()
     {
+        _hovered = null;
+        _ghost = null;
         _targets.Clear();
         _cells.Clear();
         _highlight.Clear();
         Slots.RemoveAllChildren();
         Grids.RemoveAllChildren();
-        foreach (var slot in _inventory.Slots.Values)
+        var number = 0;
+        foreach (var (hand, location) in _inventory.Hands)
         {
-            _inventory.Equipped.TryGetValue(slot.Name, out var item);
-            var target = Row(Slots, item, SlotName(slot.Name));
-            target.Slot = slot.Name;
+            number++;
+            var label = location switch
+            {
+                HandLocation.Left => Loc.GetString("loadout-inventory-left-hand"),
+                HandLocation.Right => Loc.GetString("loadout-inventory-right-hand"),
+                _ => Loc.GetString("loadout-inventory-extra-hand", ("number", number)),
+            };
+            Row(Slots, _inventory.Held.GetValueOrDefault(hand), label, slot: hand);
         }
+        foreach (var slot in _inventory.Slots.Keys)
+            Row(Slots, _inventory.Equipped.GetValueOrDefault(slot), SlotName(slot), slot: slot);
         foreach (var item in _inventory.Items)
         {
-            if (item.Position == null)
-                Row(Slots, item, Loc.GetString(item.OriginalGrid == null && item.OriginalSlot == null
-                    ? "loadout-inventory-hand" : "loadout-inventory-loose"));
+            if (!item.Removed && item.Position == null)
+                Row(Slots, item, Loc.GetString("loadout-inventory-loose"));
+            if (!item.Removed || item.RemovedWithParent)
+                continue;
+            var name = item.Prototype.Name;
+            if (_inventory.Items.Any(other => other != item && !other.Purchased && other.Prototype == item.Prototype))
+                name = Loc.GetString("loadout-inventory-copy", ("name", name), ("number", item.Index + 1));
+            var restore = new Button
+            {
+                Text = Loc.GetString("loadout-inventory-restore", ("name", name)),
+                ToolTip = item.Prototype.Description,
+                StyleClasses = { "ButtonSquare" },
+            };
+            restore.OnPressed += _ =>
+            {
+                if (_inventory.TryRestore(item))
+                    Commit(true, true);
+                else
+                    Status.Text = Loc.GetString("loadout-inventory-no-space");
+            };
+            Slots.AddChild(restore);
         }
 
         foreach (var grid in _inventory.Grids.Values.OrderBy(g => g.Owner.OriginalSlot == null))
-            AddGrid(grid);
+            if (!grid.Owner.Removed)
+                AddGrid(grid);
         if (Grids.ChildCount == 0)
             Grids.AddChild(new Label { Text = Loc.GetString("loadout-inventory-no-grid") });
 
-        var supplies = _offers != null && _offers.Prices.Count > 0 && (_inventory.Grids.Count != 0 || _inventory.Slots.Count != 0);
+        var supplies = _offers != null && (_offers.Prices.Count > 0 || _offers.Uplink?.Offers.Count > 0) && (_inventory.Grids.Count != 0 || _inventory.Slots.Count != 0 || _inventory.Hands.Count != 0);
         Catalog.Visible = _gear.HasGroups || supplies;
         CatalogTabs.Visible = _gear.HasGroups && supplies;
         if (supplies)
         {
             Counter.Text = Loc.GetString("loadout-inventory-shop", ("count", _inventory.PurchaseCount), ("max", _offers!.Limit));
             Subtotal.Text = Loc.GetString("loadout-inventory-subtotal", ("cost", BankSystemExtensions.ToSpesoString(Cost)));
+            UplinkBalance.Visible = _offers.Uplink?.Offers.Count > 0;
+            if (_offers.Uplink is { } uplink)
+            {
+                var remaining = uplink.Budget - _inventory.UplinkSpent;
+                UplinkBalance.Text = Loc.GetString("store-ui-balance-display",
+                    ("amount", remaining == (int) remaining ? BankSystemExtensions.ToIndependentString((int) remaining) : remaining.ToString()),
+                    ("currency", Loc.GetString(uplink.Currency.DisplayName, ("amount", 1))));
+            }
         }
         Reset.Visible = _loadout.InventoryLayout.Count > 0;
         ShowCatalog(_gear.HasGroups && (!supplies || !SupplyButton.Pressed));
@@ -174,7 +371,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         foreach (var child in Offers.Children)
         {
             if (child is Target { Item: { } item })
-                child.Visible = item.Prototype.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                child.Visible = (item.Offer == null || _inventory.CanBuy(item.Offer)) &&
+                    item.Prototype.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -211,29 +409,34 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             var color = item == null ? Empty : Color.FromHex(indices[item] % 2 == 0 ? "#404040" : "#484848");
             var cell = MakeTarget(item, color);
             cell.Grid = grid;
+            cell.Surface = surface;
+            cell.CellSize = size;
             cell.Cell = pos;
             cell.SetSize = new(size, size);
-            cell.Style.BorderColor = item == null ? Color.FromHex("#181818") : item.Purchased ? Color.White : Color.FromHex("#808080");
-            cell.Style.BorderThickness = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
-            int Edge(int cx, int cy) => item != null && grid.Occupied.GetValueOrDefault((cx, cy)) == item ? 0 : 1;
+            cell.Style.BorderColor = item?.Purchased == true ? Color.White : Color.FromHex("#888888");
+            cell.Style.BorderThickness = cell.Border = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
+            int Edge(int cx, int cy)
+            {
+                var neighbor = new Vector2i(cx, cy);
+                if (item != null && grid.Occupied.GetValueOrDefault(neighbor) == item)
+                    return 0;
+                return grid.Storage.Grid.Contains(neighbor) ? 1 : 2;
+            }
             _cells.Add((grid.Key, pos), cell);
             cells.AddChild(cell);
         }
-        var legend = new GridContainer { Columns = 2, HSeparationOverride = 2, VSeparationOverride = 1, HorizontalAlignment = HAlignment.Center };
         foreach (var item in indices.Keys)
-        {
             AddGridIcon(surface, grid, item, size);
-            Row(legend, item).SetWidth = 140;
-        }
-        Grids.AddChild(legend);
     }
 
-    private void AddGridIcon(LayoutContainer surface, LoadoutGrid grid, PackedItem item, int cellSize)
+    private void AddGridIcon(LayoutContainer surface, LoadoutGrid grid, PackedItem item, int cellSize, LoadoutPlacement? preview = null)
     {
-        if (item.Position is not { InGrid: true } position || item.Item == null)
+        if ((preview ?? item.Position) is not { InGrid: true } position || item.Item == null)
             return;
 
         var cells = item.Cells(position.Rotation);
+        if (cells.Count == 0)
+            return;
         var bounds = new Box2i(cells[0], cells[0]);
         foreach (var cell in cells)
             bounds = bounds.Union(cell);
@@ -250,15 +453,21 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         LayoutContainer.SetAnchorTop(icon, origin.Y / rows);
         LayoutContainer.SetAnchorRight(icon, (origin.X + bounds.Width + 1) / columns);
         LayoutContainer.SetAnchorBottom(icon, (origin.Y + bounds.Height + 1) / rows);
+        if (preview != null)
+        {
+            _ghost = icon;
+            icon.Modulate = Color.White.WithAlpha(0.6f);
+        }
         surface.AddChild(icon);
     }
 
     private string SlotName(string slot) => _localization.TryGetString($"loadout-inventory-slot-{slot}", out var name)
         ? name : Loc.GetString("loadout-inventory-other");
 
-    private Target Row(Control parent, PackedItem? item, string? prefix = null, int width = 68)
+    private Target Row(Control parent, PackedItem? item, string? prefix = null, int width = 68, string? slot = null)
     {
         var target = MakeTarget(item, item == null ? Empty : Tile);
+        target.Slot = slot;
         target.HorizontalExpand = true;
         var row = new BoxContainer { Margin = new Thickness(4, 1), SeparationOverride = 3, MouseFilter = MouseFilterMode.Ignore };
         if (prefix != null)
@@ -266,12 +475,16 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             row.AddChild(new Label { Text = prefix, SetWidth = width, StyleClasses = { "LabelSmall" }, MouseFilter = MouseFilterMode.Ignore,
                 FontColorOverride = item?.Purchased == true ? Color.White : Muted });
         }
+        if (slot != null)
+        {
+            row.AddChild(new Label { Text = _gear.HasChoices(slot) ? Loc.GetString("loadout-inventory-choices") : string.Empty,
+                SetWidth = 50, StyleClasses = { "LabelSmall" }, MouseFilter = MouseFilterMode.Ignore });
+        }
         if (item != null)
         {
-            var legend = parent is GridContainer;
             var icon = new SpriteView
             {
-                SetSize = legend ? new(22, 22) : new(26, 26),
+                SetSize = new(26, 26),
                 Stretch = SpriteView.StretchMode.Fill,
                 VerticalAlignment = VAlignment.Center,
                 MouseFilter = MouseFilterMode.Ignore,
@@ -279,10 +492,13 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             icon.SetEntity(_getPreview(item.Prototype.ID));
             row.AddChild(icon);
             var name = new RichTextLabel { HorizontalExpand = true, MouseFilter = MouseFilterMode.Ignore };
-            if (legend)
-                name.AddStyleClass("LabelSubText");
             name.SetMessage(item.Prototype.Name, item.Locked ? Muted : Color.White);
             row.AddChild(name);
+        }
+        else
+        {
+            row.AddChild(new Label { Text = Loc.GetString("loadout-inventory-empty"), HorizontalExpand = true,
+                FontColorOverride = Muted, MouseFilter = MouseFilterMode.Ignore });
         }
         target.AddChild(row);
         parent.AddChild(target);
@@ -293,12 +509,16 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     {
         var target = new Target(item, background) { MouseFilter = MouseFilterMode.Stop };
         if (item != null)
-            target.ToolTip = Loc.GetString(item.Locked ? "loadout-inventory-fixed" : "loadout-inventory-detail",
+            target.ToolTip = target.Detail = Loc.GetString(item.Locked ? "loadout-inventory-fixed" : "loadout-inventory-detail",
                 ("name", item.Prototype.Name), ("description", item.Prototype.Description));
         target.OnKeyBindDown += args => Press(target, args);
         target.OnKeyBindUp += Release;
-        target.OnMouseEntered += _ => Highlight(target);
-        target.OnMouseExited += _ => ClearHighlight();
+        target.OnMouseEntered += _ => Highlight(_hovered = target);
+        target.OnMouseExited += _ =>
+        {
+            _hovered = null;
+            ClearHighlight();
+        };
         _targets.Add(target);
         return target;
     }
@@ -307,10 +527,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     {
         if (args.Function == EngineKeyFunctions.UIRightClick)
         {
-            if (_selected == null && target.Slot != null && _gear.TrySelectSlot(target.Slot))
+            if (_selected == null && target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
-            else
-                Select(null);
             args.Handle();
             return;
         }
@@ -329,15 +547,20 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         }
         if (target.Item == null || target.Item.Locked)
         {
-            if (target.Slot != null && _gear.TrySelectSlot(target.Slot))
+            if (target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
             return;
         }
-        var selected = target.Offer ? _inventory.CreatePurchase(target.Item.Prototype.ID, target.Item.Price) : target.Item;
+        var selected = target.Item;
+        if (target.Offer)
+            selected = selected.Offer is { } offer ? _inventory.CreatePurchase(offer) : _inventory.CreatePurchase(selected.Prototype.ID, selected.Price);
         Select(selected);
         _pressed = target;
         if (target.Grid != null && selected.Position is { } pos)
+        {
             _offset = target.Cell - new Vector2i(pos.X, pos.Y);
+            Highlight(target);
+        }
     }
 
     private void Release(GUIBoundKeyEventArgs args)
@@ -347,8 +570,12 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         args.Handle();
         var source = _pressed;
         _pressed = null;
-        if (UserInterfaceManager.MouseGetControl(args.PointerLocation) is Target target && source != target &&
-            (target.Grid != null || target.Slot != null))
+        if (UserInterfaceManager.MouseGetControl(args.PointerLocation) is not Target target)
+            return;
+        if (source == target && source.Slot != null && !_inventory.Hands.ContainsKey(source.Slot) &&
+            _gear.TrySelectSlot(source.Slot, GearPane.Visible))
+            ShowCatalog(true);
+        else if (source != target && (target.Grid != null || target.Slot != null))
             Drop(target);
     }
 
@@ -382,8 +609,9 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private void UpdateSelection()
     {
         ClearHighlight();
+        KeepContents.Visible = DiscardContents.Visible = false;
         Rotate.Visible = CanRotate;
-        Remove.Visible = _selected is { Purchased: true, Position: not null };
+        Remove.Visible = _selected != null && _inventory.CanRemove(_selected);
         Cancel.Visible = _selected != null;
         Status.Text = _selected == null ? Loc.GetString("loadout-inventory-hint") : CanRotate
             ? Loc.GetString("loadout-inventory-selected", ("name", _selected.Prototype.Name), ("degrees", _rotation * 90))
@@ -395,6 +623,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
 
     private void ClearHighlight()
     {
+        _ghost?.Orphan();
+        _ghost = null;
         foreach (var target in _highlight)
             target.Paint(_selected);
         if (_selected == null && _highlight.Count != 0)
@@ -428,11 +658,31 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         var color = fits ? Color.FromHex("#707070") : Color.FromHex("#7d3934");
         if (target.Grid != null)
         {
+            if (fits)
+                AddGridIcon(target.Surface!, target.Grid, _selected, target.CellSize, destination);
             foreach (var offset in _selected.Cells(_rotation))
             {
                 var cell = new Vector2i(destination.X, destination.Y) + offset;
-                if (_cells.TryGetValue((target.Grid.Key, cell), out var preview))
-                    _highlight.Add(preview);
+                if (!_cells.TryGetValue((target.Grid.Key, cell), out var preview))
+                    continue;
+                preview.Preview = fits;
+                _highlight.Add(preview);
+            }
+            if (fits)
+            {
+                foreach (var preview in _highlight)
+                {
+                    var (x, y) = preview.Cell;
+                    preview.Style.BorderThickness = new Thickness(Edge(x - 1, y), Edge(x, y - 1), Edge(x + 1, y), Edge(x, y + 1));
+                    int Edge(int cx, int cy)
+                    {
+                        if (!_cells.TryGetValue((target.Grid.Key, new Vector2i(cx, cy)), out var neighbor))
+                            return 2;
+                        if (neighbor.Preview)
+                            return 0;
+                        return preview.Item != null && preview.Item == neighbor.Item ? 2 : 1;
+                    }
+                }
             }
         }
         else
@@ -468,10 +718,15 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private sealed class Target : PanelContainer
     {
         public PackedItem? Item;
+        public string? Detail;
         public string? Slot;
         public LoadoutGrid? Grid;
+        public LayoutContainer? Surface;
+        public int CellSize;
         public Vector2i Cell;
         public bool Offer;
+        public bool Preview;
+        public Thickness Border;
         public StyleBoxFlat Style;
         private Color _background;
 
@@ -483,6 +738,15 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             PanelOverride = Style;
         }
 
-        public void Paint(PackedItem? selected) => Style.BackgroundColor = selected != null && Item == selected ? Selected : _background;
+        public void Paint(PackedItem? selected)
+        {
+            if (Preview)
+            {
+                Preview = false;
+                Style.BorderThickness = Border;
+            }
+            ToolTip = selected != null && Grid != null ? null : Detail;
+            Style.BackgroundColor = selected != null && Item == selected ? Selected : _background;
+        }
     }
 }

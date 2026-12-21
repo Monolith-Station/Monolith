@@ -490,7 +490,7 @@ public sealed partial class FireControlSystem : EntitySystem
             return false;
 
         // Check if the weapon is ready to fire
-        if (!CanFire(weapon, comp, noServer))
+        if (!_gunQuery.TryComp(weapon, out var gun) || !CanFire(weapon, comp, gun, noServer))
             return false;
 
         // Get weapon and target positions
@@ -524,20 +524,14 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        // Try to get a gun component and fire the weapon
-        if (_gunQuery.TryComp(weapon, out var gun))
-        {
-            _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
-            return true;
-        }
-
-        return false;
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        return true;
     }
 
     /// <summary>
     /// Checks if a weapon is ready to fire.
     /// </summary>
-    private bool CanFire(EntityUid weapon, FireControllableComponent comp, bool noServer = false)
+    private bool CanFire(EntityUid weapon, FireControllableComponent comp, GunComponent gun, bool noServer)
     {
         // Check if weapon is powered
         if (!_power.IsPowered(weapon))
@@ -547,11 +541,10 @@ public sealed partial class FireControlSystem : EntitySystem
         if (comp.ControllingServer == null && !noServer)
             return false;
 
-        // Check for other conditions like cooldowns if needed
-        if (comp.NextFire > _timing.CurTime)
-            return false;
-
-        return true;
+        var remaining = comp.NextFire - _timing.CurTime;
+        return remaining <= TimeSpan.Zero ||
+               !noServer && remaining <= TimeSpan.FromSeconds(comp.FireCooldown / 2) + _timing.TickPeriod &&
+               _gun.CanRefreshTimedFire(weapon, gun);
     }
 
     /// <summary>

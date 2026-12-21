@@ -192,6 +192,9 @@ uplink-pirate-desword-desc = A two-handed variant of the Energy Sword.
 uplink-pirate-anaconda-name = Anaconda
 uplink-pirate-anaconda-desc = A handheld, compact, self-recharging ballistic firearm.
 
+uplink-pirate-hawk-name = HAWK-4 I.S
+uplink-pirate-hawk-desc = The Sultanate's innovation on the Anaconda. The assassin's sidearm of choice, cleaving through armour and delivering heavy punishment with each pull of the trigger.
+
 uplink-pirate-wspr-name = WSPR
 uplink-pirate-wspr-desc = A counter to the TSFMC's Annie. Uses the same 7.62x39mm ammo.
 
@@ -309,8 +312,8 @@ uplink-pirate-cv82-tacsuit-desc = A nimble tacsuit equipped with in-built moveme
 uplink-pirate-juggernaut-hardsuit-name = CV-08 Juggernaut Hardsuit
 uplink-pirate-juggernaut-hardsuit-desc = An exceptionally armored hardsuit reinforced with anomalous material from the Colossus sector. It is extremely heavy and slows you down to a crawl.
 
-uplink-pirate-stealth-hardsuit-name = Stealth Hardsuit
-uplink-pirate-stealth-hardsuit-desc = A hardsuit of which the blueprint originates from the Sultan Himself, trading armour plating for plates capable of camouflaging into the surrounding environment automatically.
+uplink-pirate-stealth-hardsuit-name = CV-71 Stealth Hardsuit
+uplink-pirate-stealth-hardsuit-desc = A hardsuit trading armour plating for plates capable of camouflaging into the surrounding environment automatically.
 
 
 uplink-pirate-viper-group-standard-hardsuit-name = Viper Group JACKAL Hardsuit

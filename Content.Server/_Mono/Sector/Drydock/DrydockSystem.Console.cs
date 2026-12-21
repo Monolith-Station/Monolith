@@ -26,6 +26,15 @@ public sealed partial class DrydockSystem
             return;
         }
 
+        if (TerminatingOrDeleted(shuttle) || EntityManager.IsQueuedForDeletion(shuttle) || EntityManager.IsQueuedForDeletion(deedUid)
+            || args.Target != new DrydockDepositTarget(GetNetEntity(deedUid), GetNetEntity(shuttle)))
+        {
+            _popup.PopupEntity(Loc.GetString("drydock-deed-changed"), ent.Owner, args.Actor);
+            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
+            UpdateUi(ent.Owner, args.Actor);
+            return;
+        }
+
         if (!TryDepositHull(drydockUid, drydock, shuttle, args.Actor, args.Personal, out var reason))
         {
             _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
@@ -52,7 +61,7 @@ public sealed partial class DrydockSystem
             return;
         }
 
-        if (!TryLaunchHull(drydockUid, drydock, args.HullId, args.Actor, station.Value, out var reason, out _))
+        if (!TryLaunchHull(drydockUid, drydock, args.HullId, args.Actor, station.Value, args.QuotedCash, out var reason, out _))
         {
             _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
             PlayDenySound(args.Actor, ent.Owner, ent.Comp);
@@ -130,8 +139,8 @@ public sealed partial class DrydockSystem
         var newFull = EffectivePartsCostFull(drydock, hull);
         if (oldFull > 0 && newFull != oldFull)
         {
-            var ratio = hull.PartsSpent / oldFull;
-            hull.PartsSpent = ratio * newFull;
+            var credit = Math.Max(0f, hull.PartsSpent - hull.RepairProgress * oldFull);
+            hull.PartsSpent = hull.RepairProgress * newFull + credit;
         }
         UpdateUi(ent.Owner, args.Actor);
     }
@@ -145,8 +154,20 @@ public sealed partial class DrydockSystem
         return (int)Math.Ceiling(full * drydock.ExpeditePartsMultiplier);
     }
 
+    internal static float NormalPartsCredit(DrydockComponent drydock, StoredHullRecord hull)
+    {
+        if (!hull.Expedite)
+            return hull.PartsSpent;
+
+        var credit = Math.Max(0f, hull.PartsSpent - hull.RepairProgress * EffectivePartsCostFull(drydock, hull));
+        return hull.RepairProgress * hull.PartsCostFull + credit;
+    }
+
     private static int PartsRemaining(DrydockComponent drydock, StoredHullRecord hull)
     {
+        if (hull.RepairProgress >= 1f)
+            return 0;
+
         var full = EffectivePartsCostFull(drydock, hull);
         var spent = Math.Clamp(hull.PartsSpent, 0f, full);
         return Math.Max(0, (int)Math.Ceiling(full - spent));
@@ -176,13 +197,16 @@ public sealed partial class DrydockSystem
                                 && (!drydock.PersonalRequireMatchingCompany
                                     || (outpost.Owner is { } req && company is { } pc && pc.Id == req.Id));
 
+        DrydockDepositTarget? target = null;
         string? heldName = null;
         var canCompanyDeposit = false;
         var canPersonalDeposit = false;
 
-        if (TryGetSlotDeed(term, out _, out var deed)
-            && deed.ShuttleUid is { Valid: true })
+        if (TryGetSlotDeed(term, out var deedUid, out var deed)
+            && deed.ShuttleUid is { Valid: true } shuttle && !TerminatingOrDeleted(shuttle)
+            && !EntityManager.IsQueuedForDeletion(shuttle) && !EntityManager.IsQueuedForDeletion(deedUid))
         {
+            target = new DrydockDepositTarget(GetNetEntity(deedUid), GetNetEntity(shuttle));
             heldName = string.IsNullOrWhiteSpace(deed.ShuttleName)
                 ? Loc.GetString("drydock-unnamed")
                 : deed.ShuttleName;
@@ -280,6 +304,7 @@ public sealed partial class DrydockSystem
                 CanPersonalDeposit = canPersonalDeposit,
                 CanDeposit = canCompanyDeposit || canPersonalDeposit,
                 Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
+                DepositTarget = target,
                 HeldDeedName = heldName,
                 Hulls = hulls,
                 IsTargetIdPresent = hasDeed,

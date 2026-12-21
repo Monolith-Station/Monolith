@@ -14,31 +14,27 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 
     public List<SprayPainterEntry> Entries { get; private set; } = new();
 
+    // Mono
     protected override void CacheStyles()
     {
         base.CacheStyles();
 
         Entries.Clear();
+        var groups = Groups.OrderByDescending(group => group.IconPriority).ToArray();
         foreach (var style in Styles)
         {
-            var name = style.Name;
-            string? iconPath = Groups
-              .FindAll(x => x.StylePaths.ContainsKey(name))?
-              .MaxBy(x => x.IconPriority)?.StylePaths[name];
-            if (iconPath == null)
+            Texture? preview = null;
+            foreach (var group in groups)
             {
-                Entries.Add(new SprayPainterEntry(name, null));
-                continue;
-            }
+                if (!group.StylePaths.TryGetValue(style.Name, out var path)
+                    || !_resourceCache.TryGetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / new ResPath(path), out var resource)
+                    || !resource.RSI.TryGetState("closed", out var icon))
+                    continue;
 
-            RSIResource doorRsi = _resourceCache.GetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / new ResPath(iconPath));
-            if (!doorRsi.RSI.TryGetState("closed", out var icon))
-            {
-                Entries.Add(new SprayPainterEntry(name, null));
-                continue;
+                preview = icon.Frame0;
+                break;
             }
-
-            Entries.Add(new SprayPainterEntry(name, icon.Frame0));
+            Entries.Add(new SprayPainterEntry(style.Name, preview));
         }
     }
 }

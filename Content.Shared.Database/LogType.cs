@@ -481,6 +481,7 @@ public enum LogType
     /// Damaging grid collision has occurred.
     /// </summary>
     ShuttleImpact = 102,
+    ArtifactNode = 101, // Mono
 
     // <Mono>
     ShipgunFired = 150,
