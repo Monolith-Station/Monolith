@@ -94,7 +94,7 @@ public sealed partial class SlotMachineWindow : FancyWindow
         _bet = bet;
         _bets[bet].Pressed = true;
         Spin.Text = Loc.GetString("slot-machine-spin", ("bet", BankSystemExtensions.ToSpesoString(bet)));
-        Spin.Disabled = Reels.Remaining > TimeSpan.Zero || _state.Balance < bet;
+        Spin.Disabled = Reels.Remaining > TimeSpan.Zero || _bets[bet].Disabled;
     }
 
     public void UpdateState(SlotMachineState state)
@@ -134,18 +134,25 @@ public sealed partial class SlotMachineWindow : FancyWindow
         Balance.Text = BankSystemExtensions.ToSpesoString(credits);
         Paid.Text = BankSystemExtensions.ToSpesoString(spinning ? 0 : _state.Payout);
         Cash.Text = Loc.GetString(spinning || credits > 0 ? "slot-machine-cash-out" : "slot-machine-cash-in");
-        Cash.Disabled = spinning;
-        Spin.Disabled = spinning || credits < _bet;
-        foreach (var (bet, button) in _bets)
-            button.Disabled = spinning || credits < bet;
+        Cash.Disabled = spinning || _state.Setup && credits == 0;
+        for (var i = 0; i < _state.Bets.Length; i++)
+        {
+            var bet = _state.Bets[i];
+            _bets[bet].Disabled = spinning || credits < bet || (_state.Available & (1 << i)) == 0;
+        }
+        Spin.Disabled = _bets[_bet].Disabled;
 
         if (spinning)
             Status.Text = Loc.GetString("slot-machine-spinning");
+        else if (_state.Setup)
+            Status.Text = Loc.GetString(credits > 0 ? "casino-reserve-cash-out" : "casino-reserve-offline");
         else if (_state.Payout > 0)
             Status.Text = Loc.GetString(_state.Jackpot ? "slot-machine-jackpot" : "slot-machine-win",
                 ("multiplier", _state.Payout / _state.Bet));
         else if (_state.Bet > 0)
             Status.Text = Loc.GetString("slot-machine-miss");
+        else if (_state.Available == 0 && credits >= _state.Bets.Min())
+            Status.Text = Loc.GetString("casino-reserve-no-bets");
         else
             Status.Text = Loc.GetString(credits > 0 ? "slot-machine-ready" : "slot-machine-empty");
     }
