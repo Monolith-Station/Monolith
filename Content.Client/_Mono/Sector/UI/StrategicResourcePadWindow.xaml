@@ -32,13 +32,27 @@
                     <CheckBox Name="Personal" Text="{Loc strategic-guns-personal}"/>
                 </BoxContainer>
                 <BoxContainer Orientation="Horizontal">
-                    <Label Name="ReadyLabel" HorizontalExpand="True" ToolTip="{Loc strategic-guns-hint}"/>
+                    <Label Name="ReadyLabel" HorizontalExpand="True" MouseFilter="Pass" ToolTip="{Loc strategic-guns-hint}"/>
                     <controls:ConfirmButton Name="StoreButton" Text="{Loc strategic-guns-store}" StyleClasses="ButtonSquare"/>
                 </BoxContainer>
-                <Label Name="GunHint" Visible="False" StyleClasses="LabelSubText"/>
+                <Label Name="AnchoredHint" Visible="False" StyleClasses="Danger" Text="{Loc strategic-guns-unanchor}"/>
+                <Label Name="GunHint" Visible="False" StyleClasses="Danger" ClipText="True" MouseFilter="Pass"/>
+                <Label Name="GunFull" Visible="False" StyleClasses="Danger" Text="{Loc strategic-guns-full}"/>
                 <BoxContainer Name="IssueRow" Orientation="Horizontal">
-                    <OptionButton Name="GunSelect" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
-                    <Button Name="WithdrawButton" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare"/>
+                    <OptionButton Name="GunSelect" HorizontalExpand="True" MaxWidth="310" RectClipContent="True" StyleClasses="ButtonSquare"/>
+                    <controls:ConfirmButton Name="WithdrawButton" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+                <BoxContainer Name="SupplyPanel" Orientation="Vertical" Visible="False" SeparationOverride="2">
+                    <Label Name="SupplyTitle" StyleClasses="LabelHeading"/>
+                    <Label Name="BlockedSupplies" StyleClasses="Danger" Visible="False" ClipText="True" MouseFilter="Pass"/>
+                    <Label Name="SupplyFull" StyleClasses="Danger" Visible="False" Text="{Loc drydock-supply-full}"/>
+                    <BoxContainer Name="CompanyActions" Visible="False" SeparationOverride="4">
+                        <Button Name="DepositSupplies" Text="{Loc strategic-supplies-deposit}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                        <Button Name="WithdrawSupplies" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                    </BoxContainer>
+                    <ScrollContainer Name="SupplyScroll" HScrollEnabled="False" SetHeight="110">
+                        <BoxContainer Name="SupplyRows" Orientation="Vertical" SeparationOverride="2"/>
+                    </ScrollContainer>
                 </BoxContainer>
             </BoxContainer>
         </PanelContainer>
