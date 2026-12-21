@@ -1,0 +1,9 @@
+uniform highp float diameter;
+uniform highp vec4 pigment;
+
+void fragment() {
+    highp vec2 pixel = floor(UV2 * diameter + 0.0001) + 0.5;
+    highp vec2 source = clamp(floor(pixel * 32.0 / diameter), vec2(0.0), vec2(31.0)) + 0.5;
+    COLOR = zTexture(UV + (source - UV2 * 32.0) * TEXTURE_PIXEL_SIZE);
+    MODULATE.rgb = pigment.rgb;
+}

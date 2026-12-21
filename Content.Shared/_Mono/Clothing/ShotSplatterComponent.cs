@@ -1,0 +1,102 @@
+using System.Numerics;
+using Content.Shared.Damage.Prototypes;
+using Robust.Shared.GameStates;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
+
+namespace Content.Shared._Mono.Clothing;
+
+[Serializable, NetSerializable]
+public record struct WallSplatter(TimeSpan Expires, Color Tint, byte Diameter, byte Variant, byte Slot);
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+public sealed partial class ShotSplatterComponent : Component
+{
+    [AutoNetworkedField]
+    public Direction Direction;
+
+    [AutoNetworkedField]
+    public byte Variant;
+
+    [AutoNetworkedField]
+    public byte Diameter;
+
+    [AutoNetworkedField]
+    public Color Tint;
+
+    [AutoNetworkedField]
+    public WallSplatter[] WallMarks = [];
+
+    public TimeSpan? Runoff => WallMarks.Length == 0 ? null : WallMarks[^1].Expires;
+
+    public TimeSpan NextRefresh;
+
+    public bool IsFacing(SharedTransformSystem transform, TransformComponent wall, MapCoordinates observer)
+    {
+        return wall.GridUid is { } grid && wall.MapID == observer.MapId &&
+               Vector2.Dot(observer.Position - transform.GetWorldPosition(wall), transform.GetWorldRotation(grid).RotateVec(Direction.ToVec())) < 0;
+    }
+}
+
+[Prototype]
+public sealed partial class ShotSplatterPrototype : IPrototype
+{
+    [IdDataField]
+    public string ID { get; private set; } = default!;
+
+    [DataField(required: true)]
+    public SpriteSpecifier.Rsi[] Sprites = default!;
+
+    [DataField(required: true)]
+    public int FloorOffsetPixels;
+
+    [DataField(required: true)]
+    public Vector2i[] WallOffsets = default!;
+
+    [DataField(required: true)]
+    public int MinDiameter;
+
+    [DataField(required: true)]
+    public int FloorDiameter;
+
+    [DataField(required: true)]
+    public int WallDiameter;
+
+    [DataField(required: true)]
+    public ProtoId<DamageTypePrototype>[] ImpactTypes = default!;
+
+    [DataField(required: true)]
+    public float FullDamage;
+
+    [DataField(required: true)]
+    public float WallChanceExponent;
+
+    [DataField(required: true)]
+    public float WallRange;
+
+    [DataField(required: true)]
+    public float WallFraction;
+
+    [DataField(required: true)]
+    public TimeSpan RefreshInterval;
+
+    [DataField(required: true)]
+    public TimeSpan DryFloorLifetime;
+
+    [DataField(required: true)]
+    public int MaxDryFloors;
+
+    [DataField(required: true)]
+    public TimeSpan RunoffDelay;
+
+    [DataField(required: true)]
+    public int MaxActiveWalls;
+
+    [DataField(required: true)]
+    public int MaxWallVolume;
+
+    [DataField(required: true)]
+    public int RunoffRetryBudget;
+}
