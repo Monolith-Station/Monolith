@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chemistry.TileReactions;
 using Content.Server.DoAfter;
@@ -15,6 +16,7 @@ using Content.Shared.Database;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
+using Content.Shared._Mono.Clothing; // Mono
 using Content.Shared.Fluids.Components;
 using Content.Shared.Friction;
 using Content.Shared.IdentityManagement;
@@ -441,10 +443,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
     }
 
+    // Mono
     private void OnAnchorChanged(Entity<PuddleComponent> entity, ref AnchorStateChangedEvent args)
     {
-        if (!args.Anchored)
-            QueueDel(entity);
+        if (args.Anchored || args.Reanchoring &&
+            (HasComp<ShotSplatterComponent>(entity) || HasComp<RunoffPuddleComponent>(entity)))
+            return;
+
+        QueueDel(entity);
     }
 
     /// <summary>
