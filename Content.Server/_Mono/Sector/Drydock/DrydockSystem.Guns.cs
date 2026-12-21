@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server._Mono.FireControl;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
@@ -56,15 +55,7 @@ public sealed partial class DrydockSystem
 
     private void OnRefit(Entity<DrydockTerminalComponent> ent, ref DrydockRefitMessage args)
     {
-        if (!TryResolveDrydock(ent.Owner, out var grid, out var dock) ||
-            !CanUseDrydock(grid, dock, args.Actor, out var outpost, out var ckey, out var company, out _))
-            return;
-
-        var id = args.HullId;
-        var hull = dock.StoredHulls.Find(h => h.Id == id);
-        var stocks = GunStocks(dock, outpost, ckey, company);
-        if (hull == null || !CanAccessHull(hull, ckey, company, outpost, dock) ||
-            (hull.Personal ? stocks.Personal : stocks.Company) is not { } stock)
+        if (ResolveLoading(ent.Owner, args.Actor, args.HullId) is not { } context)
         {
             _popup.PopupEntity(Loc.GetString("drydock-not-your-hull"), ent.Owner, args.Actor);
             return;
@@ -72,8 +63,9 @@ public sealed partial class DrydockSystem
 
         if (args.Slot is { } index)
         {
-            var limit = hull.Personal ? dock.MaxPersonalGuns : dock.MaxCompanyGuns;
-            if (TryRefit(hull, stock, limit, index, args.PreviousGun, args.Gun))
+            var key = (ent.Owner, args.Actor);
+            if (_loadingViews.Remove(key, out var view) && CurrentLoading(view, context, args.Revision) &&
+                TryRefit(context, view, index, args))
                 PlayConfirmSound(args.Actor, ent.Owner, ent.Comp);
             else
             {
@@ -82,42 +74,62 @@ public sealed partial class DrydockSystem
             }
         }
 
-        _ui.ServerSendUiMessage(ent.Owner, DrydockUiKey.Key, new DrydockLoadoutMessage
-        {
-            HullId = id,
-            Hardpoints = new(hull.Hardpoints),
-            Stock = new(stock),
-        }, args.Actor);
+        SendLoadout(ent.Owner, args.Actor, args.HullId);
     }
 
-    private bool TryRefit(StoredHullRecord hull, Dictionary<string, int> stock, int limit, int index, string? previous, string? gun)
+    private bool TryRefit(LoadingContext context, LoadingView view, int index, DrydockRefitMessage request)
     {
-        if ((uint) index >= hull.Hardpoints.Count)
+        var (dock, _, hull, load, stock, rack) = context;
+        if ((uint) index >= hull.Hardpoints.Count || rack == null || !ValidRack(rack, stock))
             return false;
 
         var slot = hull.Hardpoints[index];
-        if (slot.Gun != previous || previous == gun)
+        var key = new LoadKey("gun", slot.X, slot.Y, slot.Mount, "mount");
+        var armIndex = load.Arms.FindIndex(arm => arm.Key == key);
+        if (armIndex < 0 || slot.Gun != request.PreviousGun || load.Arms[armIndex].Item?.Proto != slot.Gun)
             return false;
 
-        if (gun != null)
+        var guns = new List<LoadItem>(rack.Guns);
+        var counts = new Dictionary<string, int>(stock);
+        LoadItem? replacement = null;
+        if (request.Gun is { } gun)
         {
-            if (!stock.ContainsKey(gun) || !_prototypes.TryIndex<EntityPrototype>(gun, out var weapon) ||
-                !_prototypes.TryIndex<EntityPrototype>(slot.Mount, out var mount) ||
-                !mount.TryComp<HardpointComponent>(out var hardpoint, Factory) ||
-                !StoredHardpoint.Fits(hardpoint, weapon, Factory) || !TakeGun(stock, gun))
+            if (request.StockId == null || !view.Guns.TryGetValue(request.StockId, out var selected) ||
+                (uint) selected >= guns.Count || guns[selected].Proto != gun || !TakeGun(counts, gun))
                 return false;
+            replacement = guns[selected];
+            guns.RemoveAt(selected);
         }
-        else if (stock.Values.Sum() >= limit)
+        else if (request.StockId != null || slot.Gun == null)
             return false;
 
-        if (previous != null)
-            stock[previous] = stock.GetValueOrDefault(previous) + 1;
-        hull.Hardpoints[index] = slot with { Gun = gun };
+        if (load.Arms[armIndex].Item is { } previous)
+        {
+            guns.Add(previous);
+            counts[previous.Proto] = counts.GetValueOrDefault(previous.Proto) + 1;
+        }
+        if (guns.Count > (hull.Personal ? dock.MaxPersonalGuns : dock.MaxCompanyGuns))
+            return false;
+
+        var updated = new HullLoading(new(load.Arms), load.Engineering);
+        updated.Arms[armIndex] = new ArmState(key, replacement != null, replacement);
+        var slots = new List<StoredHardpoint>(hull.Hardpoints) { [index] = slot with { Gun = request.Gun } };
+        var updatedRack = new LoadingRack(guns, rack.Ammo);
+        if (!ValidLoading(updated, slots) || !ValidRack(updatedRack, counts))
+            return false;
+
+        hull.Hardpoints = slots;
+        SetLoading(hull, updated);
+        stock.Clear();
+        foreach (var (id, count) in counts)
+            stock.Add(id, count);
+        SetRack(stock, updatedRack);
         return true;
     }
 
-    private List<StoredHardpoint> CaptureHardpoints(EntityUid shuttle)
+    private List<StoredHardpoint> CaptureHardpoints(EntityUid shuttle, out List<EntityUid> transferred)
     {
+        transferred = [];
         var slots = new List<StoredHardpoint>();
         if (!TryComp<MapGridComponent>(shuttle, out var grid))
             return slots;
@@ -172,7 +184,7 @@ public sealed partial class DrydockSystem
                 if (MetaData(gun).EntityPrototype is not { } proto || !StoredHardpoint.CanStore(proto, Factory))
                     continue;
                 gunId = proto.ID;
-                ReleaseGunSnapshot(gun, shuttle);
+                transferred.Add(gun);
             }
             slots.Add(new StoredHardpoint { X = tile.X, Y = tile.Y, Mount = mount, Gun = gunId });
         }

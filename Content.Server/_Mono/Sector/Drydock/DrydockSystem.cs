@@ -8,6 +8,8 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.ShipRepair;
+using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Server.GameObjects;
@@ -35,11 +37,14 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
 
+    private HashSet<EntityUid> _busyDocks = [];
     private TimeSpan _nextUiRefresh;
 
     public override void Initialize()
     {
         base.Initialize();
+        _prototypes.PrototypesReloaded += _ => _loadingHosts.Clear();
+        SubscribeLocalEvent<ShipRepairableComponent, ShipRepairStoreQueryEvent>(OnRepairSnapshot);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentInit>(OnTerminalInit);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentRemove>(OnTerminalRemove);
 
@@ -53,6 +58,9 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockExpediteMessage>(OnExpedite);
             subs.Event<DrydockSecurityMessage>(OnSecurity);
             subs.Event<DrydockRefitMessage>(OnRefit);
+            subs.Event<BoundUIClosedEvent>(OnLoadingClosed);
+            subs.Event<DrydockQuoteRequest>(OnQuote);
+            subs.Event<DrydockConfirmMessage>(OnConfirmLoading);
         });
     }
 

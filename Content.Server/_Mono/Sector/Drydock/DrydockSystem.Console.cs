@@ -15,7 +15,7 @@ public sealed partial class DrydockSystem
 
     private void OnDeposit(Entity<DrydockTerminalComponent> ent, ref DrydockDepositMessage args)
     {
-        if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
+        if (!_ui.IsUiOpen(ent.Owner, DrydockUiKey.Key, args.Actor) || !TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
             return;
 
         if (!TryGetSlotDeed(ent.Comp, out var deedUid, out var deed)
@@ -50,7 +50,7 @@ public sealed partial class DrydockSystem
 
     private void OnLaunch(Entity<DrydockTerminalComponent> ent, ref DrydockLaunchMessage args)
     {
-        if (!TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
+        if (!_ui.IsUiOpen(ent.Owner, DrydockUiKey.Key, args.Actor) || !TryResolveDrydock(ent.Owner, out var drydockUid, out var drydock))
             return;
 
         var station = _station.GetOwningStation(ent.Owner);
@@ -61,11 +61,20 @@ public sealed partial class DrydockSystem
             return;
         }
 
-        if (!TryLaunchHull(drydockUid, drydock, args.HullId, args.Actor, station.Value, args.QuotedCash, out var reason, out _))
-        {
-            _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
-            PlayDenySound(args.Actor, ent.Owner, ent.Comp);
+        if (!_busyDocks.Add(drydockUid))
             return;
+        try
+        {
+            if (!TryLaunchHull(drydockUid, drydock, args.HullId, args.Actor, station.Value, args.QuotedCash, args.Revision, out var reason, out _))
+            {
+                _popup.PopupEntity(Loc.GetString(reason), ent.Owner, args.Actor);
+                PlayDenySound(args.Actor, ent.Owner, ent.Comp);
+                return;
+            }
+        }
+        finally
+        {
+            _busyDocks.Remove(drydockUid);
         }
 
         _popup.PopupEntity(Loc.GetString("drydock-launched"), ent.Owner, args.Actor);
@@ -232,27 +241,21 @@ public sealed partial class DrydockSystem
             showBreachCost |= actions == DrydockSecurityAction.Break;
             _prototypes.TryIndex(record.Vessel, out var vessel);
             var size = vessel?.Category ?? VesselSize.Small;
-            drydock.LaunchFuelCostBySize.TryGetValue(size, out var fuelCost);
-            drydock.LaunchMunitionsCostBySize.TryGetValue(size, out var munitionsCost);
+            var load = GetLoading(record);
 
             var partsRemaining = PartsRemaining(drydock, record);
 
             var launchCash = 0;
             if (record.Personal)
-                launchCash = ComputePersonalLaunchCash(drydock, outpost, record, fuelCost, munitionsCost);
+                launchCash = ComputePersonalLaunchCash(drydock, outpost, record);
 
             var canManage = HasHullKey(record, company);
-            var canLaunch = canManage
-                            && (record.RepairProgress >= 1f || drydock.AllowPartialLaunch);
-            if (!record.Personal)
-            {
-                canLaunch = canLaunch
-                            && outpost.Pools.GetValueOrDefault(StrategicResource.Fuel, 0) >= fuelCost
-                            && outpost.Pools.GetValueOrDefault(StrategicResource.Munitions, 0) >= munitionsCost;
-            }
+            var canLaunch = canManage && load != null && (record.RepairProgress >= 1f || drydock.AllowPartialLaunch);
 
             string status;
-            if (record.RepairProgress >= 1f)
+            if (load == null)
+                status = Loc.GetString("drydock-storage-unavailable");
+            else if (record.RepairProgress >= 1f)
                 status = Loc.GetString("drydock-status-ready");
             else if (drydock.AllowPartialLaunch)
                 status = Loc.GetString("drydock-status-repairing-partial", ("percent", (int)(record.RepairProgress * 100)));
@@ -276,9 +279,8 @@ public sealed partial class DrydockSystem
                 DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
                 CanManage = canManage,
-                CanRefit = canManage && record.Hardpoints.Count != 0,
-                LaunchFuelCost = fuelCost,
-                LaunchMunitionsCost = munitionsCost,
+                CanRefit = canManage && load != null && (record.Hardpoints.Count != 0 || load.Engineering.Count != 0 || load.Arms.Count != 0),
+                Revision = load?.Revision ?? Guid.Empty,
                 PartsRemaining = partsRemaining,
                 LaunchCashCost = launchCash,
                 Status = status,
