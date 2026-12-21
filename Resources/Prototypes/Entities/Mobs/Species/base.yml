@@ -251,7 +251,7 @@
     slots: [outerClothing, jumpsuit]
     # Mono Start
     gearSlots: [belt, head]
-    stainLifetime: 7200
+    stainLifetime: 3600
     # Mono End
     fullBloodVolume: 120
     footwearSlot: shoes
