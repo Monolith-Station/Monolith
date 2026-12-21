@@ -1,6 +1,7 @@
 using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -16,6 +17,16 @@ public sealed partial class SlotMachineComponent : Component
 
     [DataField(required: true)]
     public int[] Bets = [];
+
+    [DataField]
+    public string? CasinoOutpost;
+
+    [DataField]
+    public string? CasinoCompany;
+
+    public bool Managed => CasinoOutpost != null || CasinoCompany != null;
+    public uint CasinoRevision;
+    public (EntityCoordinates Position, uint ControlRevision, ulong PolicyRevision)? CasinoView;
 
     /// <summary>Each symbol is equally likely on each of the three independent reels.</summary>
     [DataField(required: true)]
