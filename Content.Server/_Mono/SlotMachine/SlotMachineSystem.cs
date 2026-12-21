@@ -32,6 +32,7 @@ public sealed partial class SlotMachineSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeCasino();
         Subs.BuiEvents<SlotMachineComponent>(Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnOpened);
@@ -79,26 +80,68 @@ public sealed partial class SlotMachineSystem : EntitySystem
 
     private void OnOpened(Entity<SlotMachineComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (!HasComp<SpinningSlotMachineComponent>(ent))
-            _ui.SetUiState(ent.Owner, Key, new SlotMachineState(GetCash(ent)?.Count ?? 0));
+        if (ent.Comp.Managed && (!TryComp<ActivatableUIComponent>(ent.Owner, out var active) ||
+            active.CurrentSingleUser != args.Actor))
+        {
+            _ui.CloseUi(ent.Owner, Key, args.Actor);
+            return;
+        }
+
+        if (HasComp<SpinningSlotMachineComponent>(ent))
+            return;
+
+        ent.Comp.CasinoRevision++;
+        SendSlotState(ent);
     }
 
     private void OnCashChanged(EntityUid uid, SlotMachineComponent component, ContainerModifiedMessage args)
     {
-        if (args.Container.ID != SlotMachineComponent.CashSlot || HasComp<SpinningSlotMachineComponent>(uid) ||
-            !_ui.IsUiOpen(uid, Key))
+        if (args.Container.ID != SlotMachineComponent.CashSlot)
             return;
 
-        _ui.SetUiState(uid, Key, new SlotMachineState(GetCash((uid, component))?.Count ?? 0));
+        if (component.Managed && args is EntInsertedIntoContainerMessage)
+            _ui.CloseUi(args.Entity, StackCustomSplitUiKey.Key);
+
+        component.CasinoRevision++;
+        if (HasComp<SpinningSlotMachineComponent>(uid) || !_ui.IsUiOpen(uid, Key))
+            return;
+
+        SendSlotState((uid, component));
+    }
+
+    private void SendSlotState(Entity<SlotMachineComponent> ent)
+    {
+        var machine = ent.Comp;
+        machine.CasinoView = null;
+        if (machine.Managed && _depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost) &&
+            TryComp<CasinoHouseComponent>(grid, out var house))
+        {
+            SyncCasinoOwner(grid, outpost, house);
+            machine.CasinoView = (Transform(ent).Coordinates, outpost.ControlRevision, house.PolicyRevision);
+        }
+
+        _ui.SetUiState(ent.Owner, Key, new SlotMachineState(GetCash(ent)?.Count ?? 0, machine.Bets, machine.CasinoRevision));
     }
 
     private void OnSpin(Entity<SlotMachineComponent> ent, ref SlotMachineSpinMessage args)
     {
         var machine = ent.Comp;
         var bet = args.Bet;
-        if (Busy(ent, args.Actor) || !this.IsPowered(ent, EntityManager) || !Transform(ent).Anchored ||
-            bet <= 0 || !machine.Bets.Contains(bet) || machine.Symbols.Length == 0 || machine.SpinTime <= TimeSpan.Zero)
+        if (!_ui.IsUiOpen(ent.Owner, Key, args.Actor) || Busy(ent, args.Actor) ||
+            !this.IsPowered(ent, EntityManager) || !Transform(ent).Anchored ||
+            machine.Symbols.Length == 0 || machine.SpinTime <= TimeSpan.Zero)
             return;
+
+        if (args.Revision != machine.CasinoRevision || bet <= 0 || !machine.Bets.Contains(bet))
+        {
+            if (machine.Managed)
+            {
+                _admin.Add(LogType.Action, LogImpact.Low,
+                    $"Rejected stale or invalid managed bet of {bet} by {ToPrettyString(args.Actor):actor} at {ToPrettyString(ent)}.");
+                _popup.PopupEntity(Loc.GetString("casino-spin-unavailable"), ent.Owner, args.Actor);
+            }
+            return;
+        }
 
         var cash = GetCash(ent);
         if (cash == null || cash.Count < bet)
@@ -111,10 +154,20 @@ public sealed partial class SlotMachineSystem : EntitySystem
         foreach (var symbol in machine.Symbols)
             maxMultiplier = Math.Max(maxMultiplier, symbol.Multiplier);
 
-        var remaining = cash.Count - bet;
-        if (remaining + (long) bet * maxMultiplier > _stacks.GetMaxCount(cash))
+        var remaining = checked((long) cash.Count - bet);
+        var peak = checked((long) bet * Math.Max(0, maxMultiplier));
+        if (checked(remaining + peak) > _stacks.GetMaxCount(cash))
         {
             _popup.PopupEntity(Loc.GetString("slot-machine-overflow"), ent, args.Actor);
+            return;
+        }
+
+        CasinoBacking? backing = null;
+        if (machine.Managed && !TryBackSpin(ent, args, cash, peak, out backing, out var error))
+        {
+            _admin.Add(LogType.Action, LogImpact.Low,
+                $"Rejected managed bet of {bet} by {ToPrettyString(args.Actor):actor} at {ToPrettyString(ent)}: {error}");
+            _popup.PopupEntity(Loc.GetString(error), ent.Owner, args.Actor);
             return;
         }
 
@@ -124,19 +177,26 @@ public sealed partial class SlotMachineSystem : EntitySystem
         var triple = left == middle && middle == right;
         var multiplier = triple ? machine.Symbols[middle].Multiplier :
             left == middle || middle == right ? machine.PairMultiplier : 0;
-        var payout = bet * Math.Max(0, multiplier);
+        var payout = checked((int) ((long) bet * Math.Max(0, multiplier)));
         var jackpot = triple && multiplier == maxMultiplier;
 
         var spin = AddComp<SpinningSlotMachineComponent>(ent);
         spin.EndsAt = _timing.CurTime + machine.SpinTime;
         spin.ResultSound = jackpot ? machine.JackpotSound : payout > 0 ? machine.WinSound : machine.LoseSound;
-        _stacks.SetCount(cash.Owner, remaining + payout, cash);
-        _admin.Add(LogType.Action, LogImpact.Low,
-            $"{ToPrettyString(args.Actor):actor} bet {bet} at {ToPrettyString(ent)} and received {payout}");
+        machine.CasinoRevision++;
+        var credits = checked((int) (remaining + payout));
+        var funds = backing is { } account ? SettleCasinoSpin(account, bet, payout) : 0;
+        _stacks.SetCount(cash.Owner, credits, cash);
+        if (backing is { } source)
+            _admin.Add(LogType.Action, LogImpact.Low,
+                $"{ToPrettyString(args.Actor):actor} bet {bet} at {ToPrettyString(ent)} and received {payout} on {ToPrettyString(source.Grid)}. Separate: {source.Separate}, balance {source.Balance} to {funds}.");
+        else
+            _admin.Add(LogType.Action, LogImpact.Low,
+                $"{ToPrettyString(args.Actor):actor} bet {bet} at {ToPrettyString(ent)} and received {payout}");
 
         _appearance.SetData(ent.Owner, SlotMachineVisuals.Spinning, true);
         _audio.PlayPvs(machine.SpinSound, ent.Owner);
-        _ui.SetUiState(ent.Owner, Key, new SlotMachineState(remaining + payout)
+        _ui.SetUiState(ent.Owner, Key, new SlotMachineState(credits, machine.Bets, machine.CasinoRevision)
         {
             Bet = bet,
             Payout = payout,
@@ -148,6 +208,7 @@ public sealed partial class SlotMachineSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        TickCasinoHouses();
         var query = EntityQueryEnumerator<SpinningSlotMachineComponent>();
         while (query.MoveNext(out var uid, out var spin))
         {

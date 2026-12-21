@@ -15,15 +15,18 @@ public enum SlotMachineVisuals : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class SlotMachineSpinMessage(int bet) : BoundUserInterfaceMessage
+public sealed class SlotMachineSpinMessage(int bet, uint revision) : BoundUserInterfaceMessage
 {
     public int Bet = bet;
+    public uint Revision = revision;
 }
 
 [Serializable, NetSerializable]
-public sealed class SlotMachineState(int balance) : BoundUserInterfaceState
+public sealed class SlotMachineState(int balance, int[] bets, uint revision) : BoundUserInterfaceState
 {
+    public uint Revision = revision;
     public int Balance = balance;
+    public int[] Bets = bets;
     public int Bet;
     public int Payout;
     public bool Jackpot;

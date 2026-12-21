@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mono.SlotMachine;
@@ -16,16 +17,16 @@ public sealed partial class SlotMachineWindow : FancyWindow
 {
     private IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
     private Dictionary<int, Button> _bets = new();
-    private SlotMachineState _state = new(0);
+    private SlotMachineState _state = new(0, [], 0);
     private int _bet;
 
-    public event Action<int>? OnSpin;
+    public event Action<int, uint>? OnSpin;
     public event Action<bool>? OnCash;
 
     public SlotMachineWindow()
     {
         RobustXamlLoader.Load(this);
-        Spin.OnPressed += _ => OnSpin?.Invoke(_bet);
+        Spin.OnPressed += _ => OnSpin?.Invoke(_bet, _state.Revision);
         Cash.OnPressed += _ => OnCash?.Invoke(_state.Balance > 0);
     }
 
@@ -60,8 +61,17 @@ public sealed partial class SlotMachineWindow : FancyWindow
             Paytable.AddChild(column);
         }
 
+        Spin.Disabled = true;
+    }
+
+    private void SetBets(int[] bets)
+    {
+        foreach (var old in _bets.Values)
+            Bets.RemoveChild(old);
+        _bets.Clear();
+
         var group = new ButtonGroup(false);
-        foreach (var bet in machine.Bets)
+        foreach (var bet in bets)
         {
             var button = new Button
             {
@@ -76,7 +86,7 @@ public sealed partial class SlotMachineWindow : FancyWindow
             Bets.AddChild(button);
         }
 
-        SelectBet(machine.Bets[0]);
+        SelectBet(bets[0]);
     }
 
     private void SelectBet(int bet)
@@ -89,6 +99,12 @@ public sealed partial class SlotMachineWindow : FancyWindow
 
     public void UpdateState(SlotMachineState state)
     {
+        if (state.Bets.Length == 0)
+            return;
+
+        if (!_state.Bets.SequenceEqual(state.Bets))
+            SetBets(state.Bets);
+
         _state = state;
         if (state.Reels.Length == 3)
         {
