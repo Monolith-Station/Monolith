@@ -31,5 +31,5 @@ comms-console-announcement-title-station-ai = Station AI
 comms-console-announcement-title-wizard = Wizard
 
 # Mono
-comms-console-announcement-title-rogue = Phaethon Dynasty Imperial Vanguard
+comms-console-announcement-title-rogue = Phaethon Dynasty Vanguard
 comms-console-announcement-title-mieyo = Mieyo Manufacturing Concern
