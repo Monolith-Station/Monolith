@@ -52,6 +52,7 @@
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Name="Offers" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2"/>
                     </ScrollContainer>
+                    <Label Name="UplinkBalance" Align="Right" Margin="3 1" Visible="False"/>
                     <Label Name="Subtotal" Align="Right" Margin="3 1"/>
                 </BoxContainer>
             </BoxContainer>

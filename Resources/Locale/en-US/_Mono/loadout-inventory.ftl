@@ -25,6 +25,7 @@ loadout-inventory-capacity = {$used}/{$max}
 loadout-inventory-shop = items ({$count}/{$max})
 loadout-inventory-search = Search items
 loadout-inventory-subtotal = items: {$cost}
+loadout-inventory-pack = {$amount}x {$name}
 loadout-inventory-limit = Remove some items before buying more!
 loadout-inventory-billing = No refunds!
 loadout-inventory-detail = {$name}
