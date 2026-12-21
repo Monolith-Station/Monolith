@@ -28135,3 +28135,19 @@ Entries:
   id: 3009
   time: '2026-12-21T13:31:39.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5198
+- author: Mrrpip
+  changes:
+    - type: Fix
+      message: >-
+        After an inspection by the space UN, Camelot's reactor has been brought
+        up to code. It can now vent gasses and is resistant to irradiating the
+        outside of the control area.
+    - type: Tweak
+      message: >-
+        Tweaked Jupiter's nuclear reactor to be able to vent gasses and inject
+        CO2.
+    - type: Tweak
+      message: Jupiter's DK now comes with fuel.
+  id: 3010
+  time: '2026-12-21T14:41:24.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5264
