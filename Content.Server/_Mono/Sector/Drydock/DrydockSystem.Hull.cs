@@ -111,8 +111,8 @@ public sealed partial class DrydockSystem
             partsFull = 50;
         var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
-        if (!TryCaptureArmaments(shuttleUid, out var arms, out var spares, out _) ||
-            !TryCaptureEngineering(shuttleUid, out var machines, out _))
+        if (!TryCaptureArmaments(shuttleUid, out var arms, out var capturedRoots, out _) ||
+            !TryCaptureEngineering(shuttleUid, capturedRoots, out var machines, out _))
         {
             reason = "drydock-capture-failed";
             return false;
@@ -141,13 +141,13 @@ public sealed partial class DrydockSystem
             return false;
         }
 
-        foreach (var spare in spares)
-            Del(spare);
+        foreach (var gun in transferred)
+            ReleaseGunSnapshot(gun, shuttleUid);
+        foreach (var root in capturedRoots)
+            Del(root);
 
         SetLoading(record, load);
         drydock.StoredHulls.Add(record);
-        foreach (var gun in transferred)
-            ReleaseGunSnapshot(gun, shuttleUid);
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);

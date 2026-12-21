@@ -109,17 +109,17 @@ public sealed partial class DrydockSystem
         return new LoadKey("gun", tile.X, tile.Y, host, mounted ? "mount" : "fixed");
     }
 
-    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out HashSet<EntityUid> spares, out string error)
+    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
     {
         error = ArmError;
         arms = new();
-        spares = new();
+        capturedRoots = new();
         if (!TryComp<MapGridComponent>(grid, out var map) || !TryScanArms(grid, map, out var scan))
             return false;
 
         foreach (var (tile, uid) in scan.Guns)
         {
-            if (!TryCaptureGun(uid, out var gun, out _))
+            if (!capturedRoots.Add(uid) || !TryCaptureGun(uid, out var gun, out _))
                 return false;
             arms.Add(new ArmState(ArmGunKey(scan, tile, uid), true, gun));
         }
@@ -161,7 +161,7 @@ public sealed partial class DrydockSystem
         var ordinals = new Dictionary<LoadKey, int>();
         foreach (var (holder, uid) in scan.Spares)
         {
-            if (!spares.Add(uid) || scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
+            if (!capturedRoots.Add(uid) || scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
                 !ValidArmItem(spare, MetaData(uid).EntityPrototype!))
                 return false;
             var index = ordinals.GetValueOrDefault(holder);

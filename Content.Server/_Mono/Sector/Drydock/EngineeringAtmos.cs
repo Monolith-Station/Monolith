@@ -66,13 +66,13 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool CaptureEngineeringPort(Entity<MapGridComponent> grid, MachineState state)
+    private bool CaptureEngineeringPort(Entity<MapGridComponent> grid, MachineState state, HashSet<EntityUid> capturedRoots)
     {
         if (!TryEngineeringCanister(grid, state.Key, out var uid))
             return false;
         if (uid == null)
             return true;
-        if (!CaptureSupplyCanister(uid.Value, out var saved))
+        if (!CaptureSupplyCanister(uid.Value, out var saved) || !capturedRoots.Add(uid.Value))
             return false;
         state.Canister = saved;
         return true;
