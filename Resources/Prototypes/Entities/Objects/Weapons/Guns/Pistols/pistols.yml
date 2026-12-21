@@ -276,7 +276,7 @@
   name: CS PT-72 cobra (6.35x40mm)
   parent: BaseWeaponPistol
   id: WeaponPistolCobra
-  description: A rugged, robust spec-ops handgun with an inbuilt silencer. Uses 6.35x40mm Caseless ammo. A common sight among Phaethon imperials, they are the most commonly seen sidearm among boarding crews or agents.
+  description: A rugged, robust spec-ops handgun with an inbuilt silencer. Uses 6.35x40mm Caseless ammo. Once a common sight among insurgents, however its poor strength has led to it becoming mostly obsolete in the modern age.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Pistols/cobra.rsi
