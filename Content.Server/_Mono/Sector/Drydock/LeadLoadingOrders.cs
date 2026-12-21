@@ -16,40 +16,59 @@ public sealed partial class DrydockSystem
         var available = 1;
         if (target.Kind == "Gun")
         {
-            var draft = Draft(view.Context);
-            if (!TryPlanArmaments(draft, load, out _))
+            var key = view.Targets[target.Id].Key;
+            if (view.Context.Load.Arms.Find(a => a.Key == key) is not { } arm)
+                return;
+            var preview = new LoadPlan(new HullLoading([arm], []),
+                new LoadingRack([], load.StockItem is { } ammo ? [ammo] : []), []);
+            if (!TryPlanArmaments(preview, load, out _))
                 return;
             if (source == LoadSource.Purchase && offer.Unit is "round" or "missile")
                 available = target.Capacity - target.Quantity;
         }
+        else if (load.Supply is { } item)
+        {
+            if (item.Part?.Melted == true || item.Solution is { Reagents.Count: 0 })
+                return;
+            if (item.Stack != null || item.Solution != null)
+            {
+                var key = view.Targets[target.Id].Key;
+                if (view.Context.Load.Engineering.Find(m => m.Key == key) is not { } original)
+                    return;
+                var machine = original.CopyForPlanning();
+                var preview = new LoadPlan(new HullLoading([], [machine]), new LoadingRack([], [], [item]), []);
+                if (!PlanStockSupply(preview, load, key, machine))
+                    return;
+            }
+        }
         else if (target.Kind is "Material" or "Reagent")
             available = target.Capacity - target.Quantity;
         if (available > 0)
-            view.Choices.Add(new LoadChoice(target.Id, offer.ID, load.Product, source, stockId, available, offer.Unit, price));
+            view.Choices.Add(new LoadChoice(ChoiceTarget(target, source), offer.ID, load.Product, source, stockId, available, offer.Unit, price));
     }
+
+    private static string ChoiceTarget(LoadTarget target, LoadSource source)
+        => source == LoadSource.Stock && target.Kind == "Reactor" ? target.Group : target.Id;
 
     private bool ResolveLine(LoadingView view, LoadRequest request, out ResolvedLoad load, out LoadCost cost)
     {
         load = default!;
         cost = default!;
         if (string.IsNullOrEmpty(request.TargetId) || request.TargetId.Length > 24 || request.OfferId is not { Length: > 0 and <= 128 } ||
-            request.StockId is { Length: > 24 } || !view.Targets.TryGetValue(request.TargetId, out var entry) ||
-            !TryResolveLoadingOffer(view.Context.Outpost, entry.Target, request, out load, out _))
+            request.StockId is { Length: > 24 } || !view.Targets.TryGetValue(request.TargetId, out var entry))
             return false;
-        if (request.StockId is { } token)
-        {
-            if (view.Context.Rack is not { } rack || !view.Ammo.TryGetValue(token, out var index) || (uint) index >= rack.Ammo.Count)
-                return false;
-            load = load with { StockItem = rack.Ammo[index] };
-        }
-        return TryPriceLoading(load, out cost, out _);
+        SupplyEntry? selected = null;
+        if (request.StockId is { } token && !view.Stock.TryGetValue(token, out selected))
+            return false;
+        return TryResolveLoadingOffer(view.Context.Outpost, entry.Target, request, selected, out load, out _) &&
+               TryPriceLoading(load, out cost, out _);
     }
 
     private static LoadPlan Draft(LoadingContext context)
     {
         var rack = context.Rack;
         var hull = new HullLoading(new(context.Load.Arms), new(context.Load.Engineering));
-        return new LoadPlan(hull, rack == null ? new LoadingRack([], []) : new LoadingRack(new(rack.Guns), new(rack.Ammo)), []);
+        return new LoadPlan(hull, rack?.Draft() ?? new LoadingRack([], []), []);
     }
 
     private bool PlanOrder(LoadingView view, List<LoadRequest> requests, out LoadPlan plan)
@@ -67,7 +86,8 @@ public sealed partial class DrydockSystem
                 request.StockId != null && !selected.Add(request.StockId) ||
                 !ResolveLine(view, request, out var load, out var cost))
                 return false;
-            var choice = view.Choices.Find(c => c.TargetId == request.TargetId && c.OfferId == request.OfferId &&
+            var targetId = ChoiceTarget(load.Target, request.Source);
+            var choice = view.Choices.Find(c => c.TargetId == targetId && c.OfferId == request.OfferId &&
                 c.Source == request.Source && c.StockId == request.StockId);
             if (choice == null || choice.Product != load.Product || request.Quantity > choice.Available ||
                 (long) choice.Cost.Cash * request.Quantity != cost.Cash || choice.Cost.Fee != cost.Fee ||
@@ -93,7 +113,12 @@ public sealed partial class DrydockSystem
                         return false;
                     plan.Hull.Engineering[index] = plan.Hull.Engineering[index].CopyForPlanning();
                 }
-                if (!TryPlanEngineeringAt(plan, load, key, out _))
+                if (request.Source == LoadSource.Stock)
+                {
+                    if (plan.Hull.Engineering.Find(m => m.Key == host) is not { } machine || !PlanStockSupply(plan, load, key, machine))
+                        return false;
+                }
+                else if (!TryPlanEngineeringAt(plan, load, key, out _))
                     return false;
             }
             plan.Costs.Add(cost);
@@ -104,11 +129,9 @@ public sealed partial class DrydockSystem
 
     private bool StockExchange(LoadingView view, List<LoadRequest> requests, LoadPlan plan)
     {
-        if (requests.Count != 1 || requests[0] is not { Source: LoadSource.Stock, Quantity: 1 } request ||
-            plan.Costs[0] is not { Cash: 0, Fee: 0, Resources.Count: 0 } || view.Context.Rack == null)
-            return false;
-        var target = view.Targets[request.TargetId].Target;
-        return target.Host is "WeaponTurretDravon" or "WeaponTurretDravonFlak";
+        return view.Context.Rack is { } rack && plan.Rack.SupplyCount <= rack.SupplyCount &&
+               requests.All(r => r is { Source: LoadSource.Stock, Quantity: 1, StockId: not null }) &&
+               plan.Costs.All(c => c is { Cash: 0, Fee: 0, Resources.Count: 0 });
     }
 
     private void OnQuote(Entity<DrydockTerminalComponent> ent, ref DrydockQuoteRequest args)
@@ -150,12 +173,10 @@ public sealed partial class DrydockSystem
             return;
         if (view.Quote is { } quote && args.Quote == quote.Id && quote.Expires >= _timing.CurTime &&
             ResolveLoading(ent.Owner, args.Actor, args.HullId) is { } context && CurrentLoading(view, context, args.Revision) &&
-            PlanOrder(view, quote.Lines, out var plan) && StockExchange(view, quote.Lines, plan))
+            PlanOrder(view, quote.Lines, out var plan) && StockExchange(view, quote.Lines, plan) && CommitStock(ent.Owner, context, plan))
         {
-            SetLoading(context.Hull, plan.Hull);
-            SetRack(context.Stock, plan.Rack);
             PlayConfirmSound(args.Actor, ent.Owner, ent.Comp);
-            Log.Info($"{ToPrettyString(args.Actor)} loaded {quote.Lines[0].OfferId} from stock at {ToPrettyString(ent.Owner)}.");
+            Log.Info($"{ToPrettyString(args.Actor)} loaded {quote.Lines.Count} supplies from stock at {ToPrettyString(ent.Owner)}.");
         }
         else
         {

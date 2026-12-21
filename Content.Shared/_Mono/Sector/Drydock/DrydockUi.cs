@@ -79,6 +79,7 @@ public sealed class DrydockLoadoutMessage : BoundUserInterfaceMessage
     public List<StoredHardpoint> Hardpoints = [];
     public Guid Revision;
     public List<LoadTarget> Targets = [];
+    public List<DrydockSupplyEntry> Supplies = [];
     public List<LoadChoice> Choices = [];
 }
 

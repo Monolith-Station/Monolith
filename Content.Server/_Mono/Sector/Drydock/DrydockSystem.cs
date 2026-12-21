@@ -43,7 +43,12 @@ public sealed partial class DrydockSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        _prototypes.PrototypesReloaded += _ => _loadingHosts.Clear();
+        _prototypes.PrototypesReloaded += _ =>
+        {
+            _loadingHosts.Clear();
+            _supplyCatalog = null;
+            _loadingViews.Clear();
+        };
         SubscribeLocalEvent<ShipRepairableComponent, ShipRepairStoreQueryEvent>(OnRepairSnapshot);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentInit>(OnTerminalInit);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentRemove>(OnTerminalRemove);
@@ -58,6 +63,7 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<DrydockExpediteMessage>(OnExpedite);
             subs.Event<DrydockSecurityMessage>(OnSecurity);
             subs.Event<DrydockRefitMessage>(OnRefit);
+            subs.Event<DrydockUnloadMessage>(OnUnload);
             subs.Event<BoundUIClosedEvent>(OnLoadingClosed);
             subs.Event<DrydockQuoteRequest>(OnQuote);
             subs.Event<DrydockConfirmMessage>(OnConfirmLoading);

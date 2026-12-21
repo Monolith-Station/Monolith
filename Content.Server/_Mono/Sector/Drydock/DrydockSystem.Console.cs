@@ -230,6 +230,8 @@ public sealed partial class DrydockSystem
             }
         }
 
+        var canRefit = canUse && drydock.StoredHulls.Count > 0 && CanOperateStock(terminal, actor, drydockUid);
+        var companyStock = (isOwner || isAuth) && CompanyStockAvailable(outpost);
         var hulls = new List<DrydockHullEntry>();
         var showBreachCost = false;
         foreach (var record in drydock.StoredHulls)
@@ -279,7 +281,8 @@ public sealed partial class DrydockSystem
                 DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
                 CanManage = canManage,
-                CanRefit = canManage && load != null && (record.Hardpoints.Count != 0 || load.Engineering.Count != 0 || load.Arms.Count != 0),
+                CanRefit = canRefit && canManage && (record.Personal ? canPersonalAccess : companyStock) && load != null &&
+                           (record.Hardpoints.Count != 0 || load.Engineering.Count != 0 || load.Arms.Count != 0),
                 Revision = load?.Revision ?? Guid.Empty,
                 PartsRemaining = partsRemaining,
                 LaunchCashCost = launchCash,

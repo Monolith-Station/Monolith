@@ -19,7 +19,8 @@ public sealed partial class DrydockSystem
 
             foreach (var id in list.Offers)
             {
-                if (seen.Add(id) && _prototypes.TryIndex(id, out var offer) && LoadingOfferEnabled(outpost, offer))
+                if (seen.Add(id) && _prototypes.TryIndex(id, out var offer) &&
+                    (LoadingOfferEnabled(outpost, offer) || StockEnabled(outpost, offer)))
                     yield return offer;
             }
         }
@@ -36,29 +37,34 @@ public sealed partial class DrydockSystem
                _prototypes.TryIndex(shop, out var linked) && linked.Product == offer.Product;
     }
 
+    private static bool StockEnabled(StrategicOutpostComponent outpost, DrydockLoadingOfferPrototype offer)
+        => offer.Sources.Contains(LoadSource.Stock) && !outpost.DisabledLoadingOffers.Contains(offer.ID) &&
+           (offer.ShopOffer is not { } shop || !outpost.DisabledShopOffers.Contains(shop));
+
     private bool TryResolveLoadingOffer(StrategicOutpostComponent outpost, LoadTarget target, LoadRequest request,
-        out ResolvedLoad load, out string error)
+        SupplyEntry? selected, out ResolvedLoad load, out string error)
     {
         load = default!;
         error = "drydock-loading-unavailable";
         if (!target.Editable || target.Id != request.TargetId || request.Quantity <= 0 ||
             string.IsNullOrWhiteSpace(request.OfferId) ||
             !_prototypes.TryIndex<DrydockLoadingOfferPrototype>(request.OfferId, out var offer) ||
-            !LoadingOfferEnabled(outpost, offer) || offer.Kind != target.Kind || !offer.Targets.Contains(target.Host) ||
-            !offer.Sources.Contains(request.Source) || offer.UnitsPerPack <= 0 || offer.LoadingFee < 0 ||
-            !_prototypes.TryIndex(offer.Product, out var product) || product.Abstract)
+            offer.Kind != target.Kind || !offer.Targets.Contains(target.Host) || !offer.Sources.Contains(request.Source) ||
+            offer.UnitsPerPack <= 0 || offer.LoadingFee < 0 || !EngineeringPrototype(selected?.Proto ?? offer.Product.Id, out var product))
             return false;
 
         switch (request.Source)
         {
-            case LoadSource.Purchase when outpost.BuyEnabled && request.StockId == null:
-            case LoadSource.Stock when offer.Kind == "Gun" && request.Quantity == 1 && !string.IsNullOrWhiteSpace(request.StockId):
+            case LoadSource.Purchase when outpost.BuyEnabled && request.StockId == null && selected == null && LoadingOfferEnabled(outpost, offer):
+            case LoadSource.Stock when selected != null && request.Quantity == 1 && !string.IsNullOrWhiteSpace(request.StockId) &&
+                StockEnabled(outpost, offer) && SupplyOffer(selected.Proto, out var allowed) && ReferenceEquals(allowed, offer) &&
+                (selected.Ammo != null ? SupplyAmmo(selected.Ammo, offer) : ValidSupply(selected.Supply)):
                 break;
             default:
                 return false;
         }
 
-        if (!FitsLoadingTarget(target, product, request.Quantity) ||
+        if ((selected?.Supply == null && !FitsLoadingTarget(target, product, request.Quantity)) ||
             request.Source == LoadSource.Purchase && product.TryComp<BallisticAmmoProviderComponent>(out var magazine, Factory) &&
             magazine.InfiniteUnspawned && (offer.UnitsPerPack != 1 || offer.CashCost <= 0 || offer.ResourceCost.Count != 0))
             return false;
@@ -68,7 +74,7 @@ public sealed partial class DrydockSystem
             if (!_prototypes.TryIndex(listId, out var list) || !list.Offers.Contains(offer.ID))
                 continue;
 
-            load = new ResolvedLoad(target, request, product.ID, offer.UnitsPerPack, null);
+            load = new ResolvedLoad(target, request, product.ID, offer.UnitsPerPack, selected?.Ammo, selected?.Supply);
             error = string.Empty;
             return true;
         }
@@ -110,14 +116,15 @@ public sealed partial class DrydockSystem
         error = "drydock-loading-unavailable";
         var request = load.Request;
         if (!_prototypes.TryIndex<DrydockLoadingOfferPrototype>(request.OfferId, out var offer) ||
-            offer.Product.Id != load.Product || offer.UnitsPerPack != load.UnitsPerPack ||
+            offer.UnitsPerPack != load.UnitsPerPack ||
             offer.UnitsPerPack <= 0 || offer.LoadingFee < 0 || request.Quantity <= 0 ||
             !offer.Sources.Contains(request.Source))
             return false;
 
         if (request.Source == LoadSource.Stock)
         {
-            if (request.Quantity != 1 || load.StockItem is not { } item || item.Proto != load.Product || item.Spent)
+            if (request.Quantity != 1 || (load.StockItem?.Proto ?? load.Supply?.Proto) != load.Product || load.StockItem?.Spent == true ||
+                !SupplyOffer(load.Product, out var allowed) || !ReferenceEquals(allowed, offer))
                 return false;
 
             cost = new LoadCost(0, offer.LoadingFee, []);
@@ -125,7 +132,7 @@ public sealed partial class DrydockSystem
             return true;
         }
 
-        if (request.Source != LoadSource.Purchase || load.StockItem != null)
+        if (request.Source != LoadSource.Purchase || load.StockItem != null || load.Supply != null || offer.Product.Id != load.Product)
             return false;
 
         var cash = offer.CashCost;

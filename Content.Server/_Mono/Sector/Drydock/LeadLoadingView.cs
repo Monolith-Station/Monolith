@@ -8,6 +8,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Materials;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sector.Drydock;
@@ -15,7 +16,12 @@ namespace Content.Server._Mono.Sector.Drydock;
 public sealed partial class DrydockSystem
 {
     private sealed record LoadingContext(DrydockComponent Dock, StrategicOutpostComponent Outpost, StoredHullRecord Hull,
-        HullLoading Load, Dictionary<string, int> Stock, LoadingRack? Rack);
+        HullLoading Load, Dictionary<string, int> Stock, LoadingRack? Rack)
+    {
+        public required ICommonSession Session;
+        public string? ActorCompany;
+        public uint AccessRevision = Outpost.StockAccessRevision;
+    }
 
     private sealed class LoadingView(LoadingContext context)
     {
@@ -25,7 +31,7 @@ public sealed partial class DrydockSystem
         public string? Owner = context.Outpost.Owner?.Id;
         public DrydockSecurity Security = context.Hull.Security;
         public Dictionary<string, int> Guns = [];
-        public Dictionary<string, int> Ammo = [];
+        public Dictionary<string, SupplyEntry> Stock = [];
         public Dictionary<string, (LoadTarget Target, LoadKey Key)> Targets = [];
         public List<LoadChoice> Choices = [];
     }
@@ -38,7 +44,7 @@ public sealed partial class DrydockSystem
     private LoadingContext? ResolveLoading(EntityUid terminal, EntityUid actor, string id)
     {
         if (string.IsNullOrWhiteSpace(id) || !_ui.IsUiOpen(terminal, DrydockUiKey.Key, actor) ||
-            !TryResolveDrydock(terminal, out var grid, out var dock) || _busyDocks.Contains(grid) ||
+            !TryResolveDrydock(terminal, out var grid, out var dock) || _busyDocks.Contains(grid) || !CanOperateStock(terminal, actor, grid) ||
             !CanUseDrydock(grid, dock, actor, out var outpost, out var key, out var company, out _) ||
             dock.StoredHulls.Find(h => h.Id == id) is not { } hull || !CanAccessHull(hull, key, company, outpost, dock) ||
             GetLoading(hull) is not { } load)
@@ -46,11 +52,17 @@ public sealed partial class DrydockSystem
         var stocks = GunStocks(dock, outpost, key, company);
         if ((hull.Personal ? stocks.Personal : stocks.Company) is not { } stock)
             return null;
-        return new LoadingContext(dock, outpost, hull, load, stock, GetRack(stock));
+        return new LoadingContext(dock, outpost, hull, load, stock, GetRack(stock))
+        {
+            Session = Comp<ActorComponent>(actor).PlayerSession,
+            ActorCompany = company?.Id,
+        };
     }
 
     private static bool CurrentLoading(LoadingView view, LoadingContext context, Guid revision)
         => revision == view.Revision && ReferenceEquals(context.Dock, view.Context.Dock) &&
+           ReferenceEquals(context.Outpost, view.Context.Outpost) && context.AccessRevision == view.Context.AccessRevision &&
+           ReferenceEquals(context.Session, view.Context.Session) && context.ActorCompany == view.Context.ActorCompany &&
            ReferenceEquals(context.Hull, view.Context.Hull) && ReferenceEquals(context.Load, view.Context.Load) &&
            ReferenceEquals(context.Stock, view.Context.Stock) && ReferenceEquals(context.Rack, view.Context.Rack) &&
            view.Owner == context.Outpost.Owner?.Id && view.Security == context.Hull.Security;
@@ -67,16 +79,22 @@ public sealed partial class DrydockSystem
             Hardpoints = new(context.Hull.Hardpoints),
             Choices = view.Choices,
         };
+        var stockGroups = new HashSet<string>();
         if (context.Rack is { } rack)
         {
             for (var i = 0; i < rack.Guns.Count; i++)
             {
                 var token = $"g{i}";
                 view.Guns.Add(token, i);
-                message.Targets.Add(GunTarget(token, "Stock", rack.Guns[i], 0, 0));
+                var label = GunLabel(rack.Guns[i], token, i + 1);
+                message.Targets.Add(GunTarget(token, "Stock", rack.Guns[i], 0, 0) with { Detail = label.Detail, Hover = label.Hover });
             }
-            for (var i = 0; i < rack.Ammo.Count; i++)
-                view.Ammo.Add($"a{i}", i);
+            foreach (var entry in StockEntries(rack))
+            {
+                var token = $"s{view.Stock.Count}";
+                view.Stock.Add(token, entry);
+                message.Supplies.Add(DescribeSupply(token, entry, view.Stock.Count));
+            }
         }
         var offers = GetLoadingOffers(context.Outpost).ToArray();
         foreach (var arm in context.Load.Arms)
@@ -97,12 +115,20 @@ public sealed partial class DrydockSystem
                 Add(MachineTarget(NextId(), machine), key, machine);
                 continue;
             }
+            if (machine.Staged is { } staged)
+            {
+                Add(new LoadTarget(NextId(), "Stage", key.Host, key.X, key.Y, 0, 0, staged.Proto, 1, 1, false, false,
+                    Removable: !machine.Melted, Detail: SupplyDetail(new SupplyEntry(null, new StoredSupply(Part: staged)))),
+                    key with { Path = "stage" }, machine);
+            }
             var group = NextId();
             foreach (var cell in machine.Cells)
             {
                 Add(new LoadTarget(NextId(), "Reactor", key.Host, cell.X, cell.Y, machine.Width, machine.Height,
                     cell.Part?.Proto, cell.Part == null ? 0 : 1, 1, false, !machine.Melted && cell.Part == null,
-                    group, key.X, key.Y), EngineeringCellKey(key, cell.X, cell.Y), machine);
+                    group, key.X, key.Y, Removable: !machine.Melted && cell.Part is { Melted: false },
+                    Detail: cell.Part == null ? null : SupplyDetail(new SupplyEntry(null, new StoredSupply(Part: cell.Part)))),
+                    EngineeringCellKey(key, cell.X, cell.Y), machine);
             }
         }
         _loadingViews[(terminal, actor)] = view;
@@ -113,9 +139,11 @@ public sealed partial class DrydockSystem
         void Add(LoadTarget target, LoadKey key, MachineState? machine)
         {
             message.Targets.Add(target);
+            if (target.Editable || target.Removable)
+                view.Targets.Add(target.Id, (target, key));
             if (!target.Editable)
                 return;
-            view.Targets.Add(target.Id, (target, key));
+            var includeStock = target.Kind != "Reactor" || stockGroups.Add(target.Group);
             foreach (var offer in offers)
             {
                 if (offer.Kind != target.Kind || !offer.Targets.Contains(target.Host) ||
@@ -123,13 +151,12 @@ public sealed partial class DrydockSystem
                     continue;
                 if (offer.Sources.Contains(LoadSource.Purchase))
                     AddChoice(view, target, offer, null);
-                if (offer.Sources.Contains(LoadSource.Stock) && context.Rack != null)
+                if (!includeStock || !offer.Sources.Contains(LoadSource.Stock))
+                    continue;
+                foreach (var (token, item) in view.Stock)
                 {
-                    foreach (var (token, i) in view.Ammo)
-                    {
-                        if (context.Rack.Ammo[i].Proto == offer.Product.Id)
-                            AddChoice(view, target, offer, token);
-                    }
+                    if (item.Proto == offer.Product.Id || offer.StockVariants.Contains(item.Proto))
+                        AddChoice(view, target, offer, token);
                 }
             }
         }
@@ -157,7 +184,8 @@ public sealed partial class DrydockSystem
         return new LoadTarget(id, kind, gun.Proto, x, y, 0, 0, installed, quantity, capacity, contents.Infinite, editable,
             Chamber: gun.Chamber?.Proto, ChamberSpent: gun.Chamber?.Spent == true,
             Spent: contents.Spent ? 1 : contents.Rounds.Sum(r => r.Spent ? r.Count : 0),
-            Mixed: contents.Rounds.Exists(r => r.Proto != first));
+            Mixed: contents.Rounds.Exists(r => r.Proto != first), Removable: kind == "Gun" && RemovableAmmo(gun, out _) != null,
+            Hover: kind == "Gun" ? AmmoDetails(contents) : null);
     }
 
     private LoadTarget MachineTarget(string id, MachineState machine)
@@ -204,6 +232,8 @@ public sealed partial class DrydockSystem
         }
         return new LoadTarget(id, EngineeringTargetKind(key.Kind), key.Host, key.X, key.Y, 0, 0,
             installed, quantity, capacity, false, editable, Mixed: machine.Reagents.Count > 1 || machine.Materials.Count > 1,
-            FuelAmount: fuelAmount, FuelCapacity: fuelCapacity);
+            FuelAmount: fuelAmount, FuelCapacity: fuelCapacity, Removable: installed != null,
+            Detail: machine.Canister == null ? null : CanisterSummary(machine.Canister),
+            Hover: machine.Canister == null ? null : SupplyDetail(new SupplyEntry(null, new StoredSupply(Canister: machine.Canister))));
     }
 }
