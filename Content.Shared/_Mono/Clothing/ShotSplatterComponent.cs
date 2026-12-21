@@ -9,7 +9,10 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Mono.Clothing;
 
 [Serializable, NetSerializable]
-public record struct WallSplatter(TimeSpan Expires, Color Tint, byte Diameter, byte Variant, byte Slot);
+public record struct WallSplatter(TimeSpan Expires, Color Tint, byte Diameter, byte Variant, byte Slot, Direction Face)
+{
+    public bool IsFacing(Vector2 observer) => Vector2.Dot(observer, Face.ToVec()) < 0;
+}
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class ShotSplatterComponent : Component
@@ -33,10 +36,12 @@ public sealed partial class ShotSplatterComponent : Component
 
     public TimeSpan NextRefresh;
 
-    public bool IsFacing(SharedTransformSystem transform, TransformComponent wall, MapCoordinates observer)
+    public static Vector2 GetObserverOffset(SharedTransformSystem transform, TransformComponent wall, MapCoordinates observer)
     {
-        return wall.GridUid is { } grid && wall.MapID == observer.MapId &&
-               Vector2.Dot(observer.Position - transform.GetWorldPosition(wall), transform.GetWorldRotation(grid).RotateVec(Direction.ToVec())) < 0;
+        if (wall.GridUid is not { } grid || wall.MapID != observer.MapId)
+            return Vector2.Zero;
+
+        return (-transform.GetWorldRotation(grid)).RotateVec(observer.Position - transform.GetWorldPosition(wall));
     }
 }
 

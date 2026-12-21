@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Server.Forensics;
 using Content.Shared._Mono.Clothing;
 using Content.Shared.Chemistry.Components;
@@ -23,6 +24,7 @@ public sealed partial class ClothingStainSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ShotSplatterSystem _splatter = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -191,14 +193,24 @@ public sealed partial class ClothingStainSystem : EntitySystem
         return true;
     }
 
-    private bool CanReachMark(EntityUid user, EntityUid target, ShotSplatterComponent mark)
+    private bool CanReachMark(EntityUid user, EntityUid target, ShotSplatterComponent mark, out Vector2 observer)
     {
-        return mark.Runoff == null || mark.IsFacing(_transform, Transform(target), _transform.GetMapCoordinates(user));
+        observer = Vector2.Zero;
+        if (mark.WallMarks.Length == 0)
+            return true;
+
+        observer = ShotSplatterComponent.GetObserverOffset(_transform, Transform(target), _transform.GetMapCoordinates(user));
+        foreach (var layer in mark.WallMarks)
+        {
+            if (layer.Expires > _timing.CurTime && layer.IsFacing(observer))
+                return true;
+        }
+        return false;
     }
 
     public bool CanClean(EntityUid user, EntityUid target, CleansForensicsComponent cleaner)
     {
-        return cleaner.StainRemoval > 0 && (TryComp<ShotSplatterComponent>(target, out var mark) && CanReachMark(user, target, mark) ||
+        return cleaner.StainRemoval > 0 && (TryComp<ShotSplatterComponent>(target, out var mark) && CanReachMark(user, target, mark, out _) ||
                TryComp<AppearanceComponent>(target, out var appearance) &&
                _appearance.TryGetData(target, ClothingStainVisuals.Stain, out ClothingStain _, appearance));
     }
@@ -208,16 +220,16 @@ public sealed partial class ClothingStainSystem : EntitySystem
         if (cleaner.StainRemoval == 0)
             return;
 
-        if (TryComp<ShotSplatterComponent>(target, out var mark) && CanReachMark(user, target, mark))
+        if (TryComp<ShotSplatterComponent>(target, out var mark) && CanReachMark(user, target, mark, out var observer))
         {
             if (TryComp<WallRunoffComponent>(target, out var runoff))
+                _splatter.CleanWall(target, runoff, mark, observer);
+            else
             {
-                runoff.Liquid = null;
-                RemComp<WallRunoffComponent>(target);
+                RemComp(target, mark);
+                if (HasComp<DrySplatterComponent>(target))
+                    QueueDel(target);
             }
-            RemComp(target, mark);
-            if (HasComp<DrySplatterComponent>(target))
-                QueueDel(target);
         }
 
         if (!TryComp<AppearanceComponent>(target, out var appearance) ||

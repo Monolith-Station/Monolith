@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Server.Fluids.Components;
 using Content.Server.Fluids.EntitySystems;
@@ -14,7 +13,8 @@ using Content.Shared.Physics;
 using Content.Shared.Tag;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
+using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -22,18 +22,37 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Clothing;
 
-public record struct ShotBleed(WallRunoffComponent? Wall, FixedPoint2 Volume);
+public record struct ShotBleed(WallFaceRunoff? Wall, FixedPoint2 Volume);
 
 public record struct FloorImpact(Entity<MapGridComponent> Grid, Vector2i Tile, Direction Direction, Color Tint, float Fraction);
+
+public sealed class WallFaceRunoff(WallRunoffComponent owner, Direction face, EntityUid grid, Vector2i tile)
+{
+    public WallRunoffComponent Owner = owner;
+    public Direction Face = face;
+    public EntityUid Grid = grid;
+    public Vector2i Tile = tile;
+    public Solution? Liquid;
+    public bool Deleted => Owner.Deleted || !Owner.Faces.Contains(this);
+}
 
 [RegisterComponent]
 public sealed partial class WallRunoffComponent : Component
 {
-    public EntityUid Grid;
-    public Vector2i Tile;
-    public Solution? Liquid;
+    public List<WallFaceRunoff> Faces = new();
     public List<WallSplatter> Marks = new();
     public bool Pending;
+
+    public FixedPoint2 Volume
+    {
+        get
+        {
+            var total = FixedPoint2.Zero;
+            foreach (var face in Faces)
+                total += face.Liquid?.Volume ?? FixedPoint2.Zero;
+            return total;
+        }
+    }
 }
 
 [RegisterComponent]
@@ -55,12 +74,22 @@ public sealed partial class ShotSplatterSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
+
+    private EdgeShape _path = new();
+
+    private struct WallPath : IFixtureQueryCallback<(EntityUid Victim, EntityUid Wall)>
+    {
+        public bool Invoke(ref (EntityUid Victim, EntityUid Wall) ends, in FixtureProxy fixture)
+        {
+            return fixture.Entity == ends.Victim || fixture.Entity == ends.Wall;
+        }
+    }
 
     private sealed class SpreadImpact(EntityUid wall, Direction face, TimeSpan expires, float roll)
     {
@@ -69,7 +98,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         public TimeSpan Expires = expires;
         public float Roll = roll;
         public float Damage;
-        public WallRunoffComponent? Runoff;
+        public WallFaceRunoff? Runoff;
         public WallSplatter Layer;
     }
 
@@ -137,6 +166,11 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         }
 
         var origin = _transform.GetMapCoordinates(xform);
+        var pathTransform = new Robust.Shared.Physics.Transform(origin.Position, rotation);
+        var query = new FixtureQueryArgs(new QueryFilter
+        {
+            MaskBits = (int) (CollisionGroup.Opaque | CollisionGroup.Impassable | CollisionGroup.HighImpassable),
+        }, IgnoreShapeSkin: true);
         var position = _map.LocalToGrid(grid, mapGrid, xform.Coordinates);
         var bounds = Box2.CenteredAround(position, new Vector2(2 * style.WallRange));
         var best = float.NegativeInfinity;
@@ -169,9 +203,9 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             if (target.Tile.IsEmpty || _turf.IsSpace(target))
                 continue;
 
-            var ray = new CollisionRay(origin.Position, rotation.RotateVec(unit), (int) (CollisionGroup.Opaque | CollisionGroup.Impassable));
-            if (_physics.IntersectRayWithPredicate(origin.MapId, ray, (uid, wall),
-                    static (hit, ends) => hit == ends.uid || hit == ends.wall, distance).Any())
+            var ends = (uid, wall);
+            _path.SetTwoSided(Vector2.Zero, offset);
+            if (!_lookup.ForEachFixtureIntersecting(origin.MapId, _path, pathTransform, ref ends, new WallPath(), query))
                 continue;
 
             selected = wall;
@@ -209,15 +243,15 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             if (previous.Deleted || previous.Grid != grid || previous.Tile != floor)
                 return default;
 
-            var index = previous.Marks.IndexOf(spread.Layer);
+            var index = previous.Owner.Marks.IndexOf(spread.Layer);
             if (index < 0)
                 return default;
 
             if (size > spread.Layer.Diameter)
             {
                 spread.Layer.Diameter = size;
-                previous.Marks[index] = spread.Layer;
-                previous.Pending = true;
+                previous.Owner.Marks[index] = spread.Layer;
+                previous.Owner.Pending = true;
             }
             return new ShotBleed(previous, bleed);
         }
@@ -229,14 +263,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             (spread?.Roll ?? _random.NextFloat()) >= MathF.Pow(wallDamage / certainDamage, style.WallChanceExponent))
             return default;
 
-        if (TryComp<WallRunoffComponent>(selected, out var runoff) && (runoff.Grid != grid || runoff.Tile != floor))
-        {
-            RemComp<ShotSplatterComponent>(selected);
-            RemComp<WallRunoffComponent>(selected);
-            runoff = null;
-        }
-
-        if (runoff == null)
+        if (!TryComp<WallRunoffComponent>(selected, out var runoff))
         {
             if (Count<WallRunoffComponent>() >= style.MaxActiveWalls &&
                 ((wallFraction < 1 && wallDistance > style.NearbyWallRange) || !RetireWall()))
@@ -245,29 +272,65 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             runoff = AddComp<WallRunoffComponent>(selected);
         }
 
-        runoff.Grid = grid;
-        runoff.Tile = floor;
-        MarkWall(selected, runoff, style, face, tint, size, wallFraction >= 1, spread);
-        return new ShotBleed(runoff, bleed);
+        Expire(runoff, grid);
+        WallFaceRunoff? receiving = null;
+        foreach (var existing in runoff.Faces)
+        {
+            if (existing.Face == face)
+            {
+                receiving = existing;
+                break;
+            }
+        }
+
+        if (receiving != null && receiving.Tile != floor)
+        {
+            RemoveFace(runoff, receiving);
+            receiving = null;
+        }
+
+        if (receiving == null)
+        {
+            receiving = new WallFaceRunoff(runoff, face, grid, floor);
+            runoff.Faces.Add(receiving);
+        }
+
+        MarkWall(selected, receiving, style, tint, size, wallFraction >= 1, spread);
+        return new ShotBleed(receiving, bleed);
     }
 
-    private void MarkWall(EntityUid uid, WallRunoffComponent runoff, ShotSplatterPrototype style,
-        Direction face, Color tint, byte size, bool fullSize, SpreadImpact? spread)
+    private void MarkWall(EntityUid uid, WallFaceRunoff receiving, ShotSplatterPrototype style,
+        Color tint, byte size, bool fullSize, SpreadImpact? spread)
     {
         var mark = EnsureComp<ShotSplatterComponent>(uid);
+        var runoff = receiving.Owner;
         var marks = runoff.Marks;
         var variants = Math.Min(style.Sprites.Length, byte.MaxValue + 1);
         var capacity = Math.Min(style.WallOffsets.Length, variants);
         var slot = marks.Count == 0 ? 0 : (marks[^1].Slot + 1) % capacity;
         var variant = marks.Count == 0 ? _random.Next(variants) : (marks[^1].Variant + 1) % variants;
-        while (marks.Count > 0 && (marks.Count >= capacity || marks[0].Expires <= _timing.CurTime))
+        var evicted = marks.Count >= capacity;
+        while (marks.Count >= capacity)
             marks.RemoveAt(0);
 
-        marks.Add(new WallSplatter(_timing.CurTime + style.RunoffDelay, tint, size, (byte) variant, (byte) slot));
-        mark.Direction = face;
+        for (var i = 0; i < marks.Count; i++)
+        {
+            if (marks[i].Slot != slot && marks[i].Variant != variant)
+                continue;
+
+            if (marks[i].Slot == slot)
+                slot = (slot + 1) % capacity;
+            if (marks[i].Variant == variant)
+                variant = (variant + 1) % variants;
+            i = -1;
+        }
+
+        marks.Add(new WallSplatter(_timing.CurTime + style.RunoffDelay, tint, size, (byte) variant, (byte) slot, receiving.Face));
+        if (evicted)
+            DrainUnused(runoff);
         if (spread != null)
         {
-            spread.Runoff = runoff;
+            spread.Runoff = receiving;
             spread.Layer = marks[^1];
         }
 
@@ -299,7 +362,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         var walls = EntityQueryEnumerator<WallRunoffComponent>();
         while (walls.MoveNext(out var uid, out var runoff))
         {
-            var wet = runoff.Liquid != null;
+            var wet = runoff.Volume > 0;
             var end = runoff.Marks[^1].Expires;
             if (wet && !hasLiquid || wet == hasLiquid && end >= deadline)
                 continue;
@@ -474,8 +537,9 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         if (_transform.GetGrid(coordinates) is { } grid && TryComp<MapGridComponent>(grid, out var mapGrid))
             Spill(grid, _map.GetTileRef(grid, mapGrid, coordinates).GridIndices, spill, borrowed: true);
 
-        if (wall.Liquid is { } liquid && liquid.Volume > style.MaxWallVolume)
-            Spill(wall.Grid, wall.Tile, liquid.SplitSolution(liquid.Volume - style.MaxWallVolume));
+        var excess = wall.Owner.Volume - style.MaxWallVolume;
+        if (excess > 0)
+            Spill(wall.Grid, wall.Tile, wall.Liquid.SplitSolution(excess));
 
         return true;
     }
@@ -540,7 +604,8 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         var query = EntityQueryEnumerator<WallRunoffComponent, ShotSplatterComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var runoff, out var mark, out var xform))
         {
-            if (runoff.Marks[^1].Expires > _timing.CurTime && xform.Anchored && xform.GridUid == runoff.Grid)
+            Expire(runoff, xform.GridUid);
+            if (runoff.Marks.Count > 0 && xform.Anchored)
             {
                 if (runoff.Pending && mark.NextRefresh <= _timing.CurTime)
                     PublishWall(uid, runoff, mark, style);
@@ -581,16 +646,19 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         var query = AllEntityQuery<WallRunoffComponent>();
         while (query.MoveNext(out _, out var runoff))
         {
-            if (runoff.Grid != args.OldGrid)
-                continue;
+            foreach (var face in runoff.Faces)
+            {
+                if (face.Grid != args.OldGrid)
+                    continue;
 
-            var center = _map.GridTileToLocal(args.OldGrid, original, runoff.Tile);
-            var tile = _map.GetTileRef(args.Grid, split, center);
-            if (tile.Tile.IsEmpty)
-                continue;
+                var center = _map.GridTileToLocal(args.OldGrid, original, face.Tile);
+                var tile = _map.GetTileRef(args.Grid, split, center);
+                if (tile.Tile.IsEmpty)
+                    continue;
 
-            runoff.Grid = args.Grid;
-            runoff.Tile = tile.GridIndices;
+                face.Grid = args.Grid;
+                face.Tile = tile.GridIndices;
+            }
         }
     }
 
@@ -614,12 +682,84 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         }
     }
 
-    private void OnShutdown(Entity<WallRunoffComponent> ent, ref ComponentShutdown args)
+    private void Expire(WallRunoffComponent runoff, EntityUid? grid)
     {
-        Drain(ent.Comp);
+        for (var i = runoff.Faces.Count - 1; i >= 0; i--)
+        {
+            var face = runoff.Faces[i];
+            if (face.Grid != grid)
+                RemoveFace(runoff, face);
+        }
+
+        var marks = runoff.Marks;
+        if (marks.Count == 0 || marks[0].Expires > _timing.CurTime)
+            return;
+
+        while (marks.Count > 0 && marks[0].Expires <= _timing.CurTime)
+            marks.RemoveAt(0);
+        DrainUnused(runoff);
     }
 
-    private void Drain(WallRunoffComponent runoff)
+    private void RemoveFace(WallRunoffComponent runoff, WallFaceRunoff face)
+    {
+        for (var i = runoff.Marks.Count - 1; i >= 0; i--)
+        {
+            if (runoff.Marks[i].Face == face.Face)
+                runoff.Marks.RemoveAt(i);
+        }
+        runoff.Pending = true;
+        runoff.Faces.Remove(face);
+        Drain(face);
+    }
+
+    private void DrainUnused(WallRunoffComponent runoff, bool cleaned = false)
+    {
+        for (var i = runoff.Faces.Count - 1; i >= 0; i--)
+        {
+            var face = runoff.Faces[i];
+            var used = false;
+            foreach (var layer in runoff.Marks)
+            {
+                if (layer.Face == face.Face)
+                {
+                    used = true;
+                    break;
+                }
+            }
+            if (used)
+                continue;
+
+            runoff.Faces.RemoveAt(i);
+            if (!cleaned)
+                Drain(face);
+        }
+    }
+
+    public void CleanWall(EntityUid uid, WallRunoffComponent runoff, ShotSplatterComponent mark, Vector2 observer)
+    {
+        Expire(runoff, Transform(uid).GridUid);
+        for (var i = runoff.Marks.Count - 1; i >= 0; i--)
+        {
+            if (runoff.Marks[i].IsFacing(observer))
+                runoff.Marks.RemoveAt(i);
+        }
+        DrainUnused(runoff, cleaned: true);
+        if (runoff.Marks.Count > 0)
+            PublishWall(uid, runoff, mark, _prototypes.Index<ShotSplatterPrototype>("Default"));
+        else
+        {
+            RemComp<ShotSplatterComponent>(uid);
+            RemComp<WallRunoffComponent>(uid);
+        }
+    }
+
+    private void OnShutdown(Entity<WallRunoffComponent> ent, ref ComponentShutdown args)
+    {
+        foreach (var face in ent.Comp.Faces)
+            Drain(face);
+    }
+
+    private void Drain(WallFaceRunoff runoff)
     {
         if (runoff.Liquid is not { } liquid)
             return;

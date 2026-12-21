@@ -53,20 +53,20 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             return;
 
         var rotation = -Transform(ent).LocalRotation;
-        var direction = ent.Comp.Direction.ToVec();
         if (marks.Length == 0)
         {
-            var offset = direction * style.FloorOffsetPixels;
+            var offset = ent.Comp.Direction.ToVec() * style.FloorOffsetPixels;
             var index = SetLayer((ent, sprite), style, 0, ent.Comp.Variant, ent.Comp.Diameter, ent.Comp.Tint, offset, rotation);
             _sprites.LayerSetColor((ent, sprite), index, ent.Comp.Tint);
             _sprites.LayerSetVisible((ent, sprite), index, true);
             return;
         }
 
-        var tangent = new Vector2(-direction.Y, direction.X);
         for (var i = 0; i < marks.Length; i++)
         {
             var mark = marks[i];
+            var direction = mark.Face.ToVec();
+            var tangent = new Vector2(-direction.Y, direction.X);
             var offset = style.WallOffsets[mark.Slot];
             SetLayer((ent, sprite), style, i, mark.Variant, mark.Diameter, mark.Tint,
                 tangent * offset.Y - direction * offset.X, rotation, wall: true);
@@ -150,14 +150,16 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         }
 
         var active = mark.Runoff > _timing.CurTime && (MetaData(uid).Flags & MetaDataFlags.Detached) == 0;
-        var visible = active && mark.IsFacing(_transform, Transform(uid), _eye.CurrentEye.Position);
+        var observer = active
+            ? ShotSplatterComponent.GetObserverOffset(_transform, Transform(uid), _eye.CurrentEye.Position)
+            : Vector2.Zero;
         for (var i = 0; i < mark.WallMarks.Length; i++)
         {
             if (!_sprites.LayerMapTryGet((uid, sprite), _layers[i], out var layer, false))
                 continue;
 
             var stain = mark.WallMarks[i];
-            var show = visible && stain.Expires > _timing.CurTime;
+            var show = stain.Expires > _timing.CurTime && stain.IsFacing(observer);
             _sprites.LayerSetVisible((uid, sprite), layer, show);
             if (!show)
                 continue;
