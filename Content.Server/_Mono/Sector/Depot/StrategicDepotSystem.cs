@@ -9,6 +9,7 @@ using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Audio;
 using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -36,6 +37,8 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<StrategicIoMachineComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<StrategicStockpileTerminalComponent, InteractUsingEvent>(OnStockpileInteractUsing);
+        SubscribeLocalEvent<StrategicControlTerminalComponent, InteractUsingEvent>(OnControlInteractUsing);
         Subs.BuiEvents<StrategicStockpileTerminalComponent>(StrategicStockpileUiKey.Key,
             subs =>
         {
