@@ -44,13 +44,15 @@ public sealed partial class StrategicResourcePadSystem
     {
         if (!_ui.IsUiOpen(ent.Owner, StrategicResourcePadUiKey.Key, args.Actor))
             return;
-        if (args.Request == Guid.Empty || !_gunViews.TryGetValue((ent.Owner, args.Actor), out var view) ||
-            args.Revision != view.Revision || view.Company is not { } rack || !CurrentPadView(ent.Owner, args.Actor, view))
+        if (!_gunViews.TryGetValue((ent.Owner, args.Actor), out var view) || !CurrentPadView(ent.Owner, args.Actor, view))
         {
             _gunViews.Remove((ent.Owner, args.Actor));
             RevokeStock(ent.Owner, args.Actor);
             return;
         }
+        if (args.Revision != view.Revision || args.Request == Guid.Empty || view.Company is not { } rack)
+            return;
+
         view.Ticket = Guid.NewGuid();
         view.Withdraw = args.Withdraw;
         _ui.ServerSendUiMessage(ent.Owner, StrategicResourcePadUiKey.Key, new StrategicCompanySuppliesView
