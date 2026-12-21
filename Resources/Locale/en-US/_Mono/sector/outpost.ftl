@@ -54,8 +54,22 @@ strategic-control-scuttled = { $count ->
    *[other] {$count} stored hulls self-destructed on capture!
 }
 strategic-control-trade = Stockpile Trade
-strategic-control-buy-enabled = Allow buying
-strategic-control-sell-enabled = Allow selling
+strategic-control-buy-enabled = Buy from outpost
+strategic-control-sell-enabled = Sell to outpost
+strategic-control-price = Cost per unit ($)
+strategic-stockpile-deposit = Click with cash inhand to deposit.
+strategic-control-use-stockpile = Click the stockpile terminal with cash inhand to deposit.
+strategic-stockpile-deposit-failed = Can't deposit that cash here!
+strategic-stockpile-treasury-full = The treasury can't hold that much cash!
+strategic-control-rename = Rename
+strategic-control-confirm = Pay ${$fee} from treasury
+strategic-control-name-hint = Enter new name
+strategic-control-name-length = Must be between 2 and 24 characters long!
+strategic-control-name-invalid = Use only A-Z, a-z, 0-9, spaces and hyphens.
+strategic-control-name-separator = Use single spaces or hyphens between words.
+strategic-control-name-unchanged = It already has that name!
+strategic-control-name-stale = The name or fee changed. Check the quote again.
+strategic-control-renamed = Renamed to {$name} for ${$fee}.
 strategic-control-pools = Fuel: {$fuel}u, Munitions: {$munitions}u, Parts: {$parts}u
 strategic-control-no-company = You are not assigned to a company.
 strategic-control-not-owner = You do not control this outpost.
