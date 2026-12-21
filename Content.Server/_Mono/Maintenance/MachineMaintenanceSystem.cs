@@ -224,11 +224,13 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
 
         _operators[actor] = ent.Owner;
         ent.Comp.Service = service;
+        service.OpenRevision = ++_revision;
+        _ui.SetUiState(ent.Owner, Key, new MachineMaintenanceOpenState(service.OpenRevision));
     }
 
     private void OnReady(Entity<MachineMaintenanceComponent> ent, ref MachineMaintenanceReadyMessage args)
     {
-        if (ent.Comp.Service is { } service && service.Actor == args.Actor)
+        if (ent.Comp.Service is { } service && service.Actor == args.Actor && service.OpenRevision == args.Revision)
             service.WindowOpen = true;
     }
 
@@ -255,6 +257,8 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
         if (_operators.TryGetValue(service.Actor, out var machine) && machine == ent.Owner)
             _operators.Remove(service.Actor);
         ent.Comp.Service = null;
+        if (!TerminatingOrDeleted(ent.Owner))
+            _ui.SetUiState(ent.Owner, Key, null);
     }
 
     private void UpdateService(Entity<MachineMaintenanceComponent> ent, MaintenanceService service, float seconds)

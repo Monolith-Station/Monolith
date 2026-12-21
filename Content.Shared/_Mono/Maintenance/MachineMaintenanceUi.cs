@@ -44,7 +44,16 @@ public readonly record struct MaintenanceSweep(
 }
 
 [Serializable, NetSerializable]
-public sealed class MachineMaintenanceReadyMessage : BoundUserInterfaceMessage;
+public sealed class MachineMaintenanceOpenState(uint revision) : BoundUserInterfaceState
+{
+    public uint Revision = revision;
+}
+
+[Serializable, NetSerializable]
+public sealed class MachineMaintenanceReadyMessage(uint revision) : BoundUserInterfaceMessage
+{
+    public uint Revision = revision;
+}
 
 [Serializable, NetSerializable]
 public sealed class MachineMaintenanceState : BoundUserInterfaceMessage
