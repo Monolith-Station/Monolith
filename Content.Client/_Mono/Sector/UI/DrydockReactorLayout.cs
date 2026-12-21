@@ -1,8 +1,11 @@
 using System.IO;
 using System.Linq;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Sector.Drydock;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Mono.Sector.UI;
@@ -10,10 +13,11 @@ namespace Content.Client._Mono.Sector.UI;
 public sealed partial class DrydockLoadingPanel
 {
     [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private IComponentFactory _factory = default!;
 
     private Dictionary<string, List<LoadTarget>> _cores = [];
     private Dictionary<(int X, int Y), LoadChoice> _plan = [];
-    private Dictionary<(int X, int Y), Button> _buttons = [];
+    private Dictionary<(int X, int Y), CoreCell> _cells = [];
     private List<LoadTarget>? _shownCore;
 
     private void InitReactor()
@@ -42,14 +46,13 @@ public sealed partial class DrydockLoadingPanel
             if (_target == null)
                 return;
             _plan.Remove((_target.X, _target.Y));
-            RefreshPlan();
-            CancelQuote();
+            SelectTarget(_target, true);
         };
         ClearPlan.OnPressed += _ =>
         {
             _plan.Clear();
-            RefreshPlan();
-            CancelQuote();
+            if (_target != null)
+                SelectTarget(_target, true);
         };
     }
 
@@ -63,30 +66,65 @@ public sealed partial class DrydockLoadingPanel
             cells.Select(c => (c.X, c.Y)).Distinct().Count() == cells.Count;
     }
 
+    private static int CellNumber(LoadTarget cell) => cell.X * cell.Height + cell.Y + 1;
+
+    private string PartIcon(string? product)
+    {
+        if (product != null && _prototypes.TryIndex<EntityPrototype>(product, out var proto) &&
+            proto.TryComp<ReactorPartComponent>(out var part, _factory) &&
+            part.IconStateInserted is "fuel" or "control" or "gas" or "heat")
+            return part.IconStateInserted;
+
+        return "base";
+    }
+
+    private sealed class CoreCell : PanelContainer
+    {
+        private StyleBoxFlat _background = new();
+        private TextureRect _icon = new() { SetSize = new(32, 32) };
+        private Button _button = new() { StyleBoxOverride = new StyleBoxFlat(Color.Transparent), TooltipDelay = 0.5f };
+        private string? _product;
+
+        public CoreCell(DrydockLoadingPanel panel, LoadTarget cell)
+        {
+            Margin = new(2);
+            PanelOverride = _background;
+            AddChild(_button);
+            _button.AddChild(_icon);
+            _button.OnPressed += _ => panel.SelectTarget(cell);
+        }
+
+        public void Refresh(DrydockLoadingPanel panel, LoadTarget cell, LoadChoice? planned, string tooltip)
+        {
+            _button.ToolTip = tooltip;
+            _background.BackgroundColor = panel._target == cell ? Color.Yellow :
+                planned != null ? Color.FromHex("#edb96a") : Color.Gray;
+            var product = planned?.Product ?? cell.Installed;
+            if (_product == product && _icon.Texture != null)
+                return;
+
+            _product = product;
+            _icon.TexturePath = "/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/reactor_part_inserted/" +
+                panel.PartIcon(product) + ".png";
+        }
+    }
+
     private void DrawCore(LoadTarget target)
     {
         var cells = _cores[target.Group];
-        if (_shownCore != cells)
+        if (_shownCore == cells)
+            return;
+
+        _shownCore = cells;
+        CoreGrid.RemoveAllChildren();
+        _cells.Clear();
+        CoreGrid.Columns = target.Width;
+        foreach (var cell in cells.OrderBy(CellNumber))
         {
-            _shownCore = cells;
-            CoreGrid.RemoveAllChildren();
-            _buttons.Clear();
-            CoreGrid.Columns = target.Width;
-            var group = new ButtonGroup(false);
-            foreach (var cell in cells.OrderBy(c => c.Y).ThenBy(c => c.X))
-            {
-                var button = new Button
-                {
-                    SetSize = new(40, 30),
-                    Group = group,
-                    StyleClasses = { "ButtonSquare" },
-                };
-                button.OnPressed += _ => SelectTarget(cell);
-                _buttons.Add((cell.X, cell.Y), button);
-                CoreGrid.AddChild(button);
-            }
+            var control = new CoreCell(this, cell);
+            _cells.Add((cell.X, cell.Y), control);
+            CoreGrid.AddChild(control);
         }
-        _buttons[(target.X, target.Y)].Pressed = true;
     }
 
     private void RefreshPlan()
@@ -101,23 +139,23 @@ public sealed partial class DrydockLoadingPanel
         Undo.Visible = _plan.ContainsKey((_target.X, _target.Y));
         ClearPlan.Visible = _plan.Count > 0;
         SavePreset.Disabled = _plan.Count == 0;
-        PlanRows.RemoveAllChildren();
+        var count = 0;
         foreach (var cell in _shownCore)
         {
-            var button = _buttons[(cell.X, cell.Y)];
-            var staged = _plan.TryGetValue((cell.X, cell.Y), out var choice);
-            var number = cell.Y * cell.Width + cell.X + 1;
-            button.Text = number.ToString();
-            button.Modulate = staged ? Color.FromHex("#edb96a") : cell.Installed != null ? Color.White : Color.LightGray;
-            if (choice == null)
+            var control = _cells[(cell.X, cell.Y)];
+            if (!_plan.TryGetValue((cell.X, cell.Y), out var choice))
             {
-                button.ToolTip = Contents(cell);
+                control.Refresh(this, cell, null, Contents(cell));
                 continue;
             }
-            var text = Loc.GetString("drydock-plan-entry", ("number", number), ("product", ProductText(choice)));
-            button.ToolTip = text;
-            PlanRows.AddChild(new Label { Text = text, ToolTip = text, ClipText = true });
+            var text = Loc.GetString("drydock-plan-entry", ("number", CellNumber(cell)), ("product", ProductText(choice)));
+            control.Refresh(this, cell, choice, text);
+            if (count == PlanRows.ChildCount)
+                PlanRows.AddChild(new DrydockName());
+            var row = (DrydockName) PlanRows.GetChild(count++);
+            row.Text = row.ToolTip = text;
         }
+        DrydockName.Trim(PlanRows, count);
     }
 
     private ResPath PresetPath => new($"/drydock-layout-{Preset.SelectedId}.txt");
@@ -179,6 +217,7 @@ public sealed partial class DrydockLoadingPanel
 
         var draft = new Dictionary<(int X, int Y), LoadChoice>();
         var seen = new HashSet<(int X, int Y)>();
+        var reserved = new HashSet<string>();
         foreach (var line in lines.Skip(1))
         {
             var fields = line.Split(' ');
@@ -192,19 +231,20 @@ public sealed partial class DrydockLoadingPanel
             if (cell.Installed == fields[2])
                 continue;
 
-            var offers = _choices.GetValueOrDefault(cell.Id)?
-                .Where(c => c.Product == fields[2] && c.Source == LoadSource.Purchase).ToList();
-            if (!cell.Editable || offers is not { Count: 1 })
+            var choice = OffersFor(cell).FirstOrDefault(c => c.Product == fields[2] &&
+                (c.StockId == null || !reserved.Contains(c.StockId)));
+            if (choice == null)
             {
                 Notify(Loc.GetString("drydock-preset-unavailable"));
                 return;
             }
-            draft.Add((x, y), offers[0]);
+            if (choice.StockId != null)
+                reserved.Add(choice.StockId);
+            draft.Add((x, y), choice);
         }
 
         _plan = draft;
-        RefreshPlan();
-        CancelQuote();
+        SelectTarget(_target, true);
         if (draft.Count == 0)
             Notify(Loc.GetString("drydock-preset-installed"));
         else

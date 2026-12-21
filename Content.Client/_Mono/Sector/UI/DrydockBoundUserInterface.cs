@@ -32,6 +32,7 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
             _refit.OnRefit += message => SendMessage(message);
             _refit.Supplies.OnQuote += message => SendMessage(message);
             _refit.Supplies.OnConfirm += message => SendMessage(message);
+            _refit.Supplies.OnUnload += message => SendMessage(message);
         }
 
         _refit.OpenHull(hull);

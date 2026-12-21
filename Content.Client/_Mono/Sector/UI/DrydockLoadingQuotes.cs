@@ -51,6 +51,9 @@ public sealed partial class DrydockLoadingPanel
         _acceptResponse = false;
         _quote = Guid.Empty;
         ConfirmLoad.CancelConfirmation();
+        RemoveSupply.CancelConfirmation();
+        RemoveSupply.Disabled = _pending != null || _plan.Count > 0;
+        RemoveSupply.ToolTip = _plan.Count > 0 ? Loc.GetString("drydock-unload-plan") : null;
         ConfirmLoad.Visible = Total.Visible = false;
         QuoteButton.Visible = HasTargets && (ReactorControls.Visible || _choice != null);
         QuoteButton.Disabled = !CanQuote();
@@ -72,7 +75,8 @@ public sealed partial class DrydockLoadingPanel
             : new List<LoadRequest> { Request(_choice!, Quantity) };
         _pending = (_loadout.HullId, _loadout.Revision);
         _acceptResponse = true;
-        ApplyPreset.Disabled = QuoteButton.Disabled = true;
+        RemoveSupply.CancelConfirmation();
+        RemoveSupply.Disabled = ApplyPreset.Disabled = QuoteButton.Disabled = true;
         Notify(Loc.GetString("drydock-checking"));
         OnQuote?.Invoke(new DrydockQuoteRequest
         {
@@ -88,6 +92,7 @@ public sealed partial class DrydockLoadingPanel
             return;
 
         _pending = null;
+        RemoveSupply.Disabled = _plan.Count > 0;
         ApplyPreset.Disabled = false;
         QuoteButton.Disabled = !CanQuote();
         if (!_acceptResponse || _loadout == null || _loadout.HullId != message.HullId || _loadout.Revision != message.Revision)
@@ -108,8 +113,7 @@ public sealed partial class DrydockLoadingPanel
 
         _quote = message.Quote;
         var count = ReactorControls.Visible ? _plan.Count : Quantity;
-        Notify(Loc.GetString(ReactorControls.Visible ? "drydock-plan-payer" : "drydock-payer",
-            ("payer", message.Payer), ("count", count)));
+        Notify(Loc.GetString("drydock-stock-order", ("stock", message.Payer), ("count", count)));
         Total.Text = Loc.GetString("drydock-total", ("price", Cost(message.Costs)));
         QuoteButton.Visible = false;
         Total.Visible = ConfirmLoad.Visible = true;

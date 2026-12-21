@@ -20,10 +20,7 @@
                 <ui:DrydockLoadingPanel Name="Loading" Visible="False" VerticalExpand="True"/>
                 <BoxContainer Name="MountView" Orientation="Horizontal" VerticalExpand="True" SeparationOverride="8">
                 <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4">
-                    <BoxContainer>
-                        <Label Name="VesselLabel" StyleClasses="LabelHeading" ClipText="True" HorizontalExpand="True"/>
-                        <Button Name="AmmoButton" Text="{Loc drydock-ammo}" Visible="False" StyleClasses="ButtonSquare"/>
-                    </BoxContainer>
+                    <ui:DrydockName Name="VesselLabel"/>
                     <ref:VesselLayout Name="LayoutView" VerticalExpand="True"/>
                     <Label Name="LayoutHint" StyleClasses="LabelSubText" HorizontalAlignment="Center"/>
                     <PanelContainer Name="Selection" Visible="False">
@@ -32,8 +29,8 @@
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Horizontal" Margin="6 4" SeparationOverride="4">
                             <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                                <Label Name="MountLabel" Modulate="#edb96a" ClipText="True"/>
-                                <Label Name="MountedLabel" ClipText="True"/>
+                                <ui:DrydockName Name="MountLabel" Modulate="#edb96a"/>
+                                <ui:DrydockName Name="MountedLabel"/>
                             </BoxContainer>
                             <Button Name="UnloadButton" Text="{Loc drydock-unfit}" StyleClasses="ButtonSquare" VerticalAlignment="Center"/>
                         </BoxContainer>

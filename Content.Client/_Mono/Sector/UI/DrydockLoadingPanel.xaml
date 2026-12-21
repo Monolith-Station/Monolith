@@ -1,6 +1,7 @@
 <BoxContainer xmlns="https://spacestation14.io"
               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
               xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+              xmlns:ui="clr-namespace:Content.Client._Mono.Sector.UI"
               Orientation="Vertical" SeparationOverride="4">
     <BoxContainer VerticalExpand="True" SeparationOverride="8">
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3">
@@ -14,8 +15,9 @@
                 </ScrollContainer>
             </PanelContainer>
             <BoxContainer Name="ReactorControls" Visible="False" Orientation="Vertical" SeparationOverride="2">
-                <Label Text="{Loc drydock-reactor-layout}" StyleClasses="LabelSubText"/>
-                <GridContainer Name="CoreGrid" HorizontalAlignment="Center" Columns="7"/>
+                <PanelContainer StyleClasses="Inset" HorizontalAlignment="Center">
+                    <GridContainer Name="CoreGrid" Columns="7" Margin="2"/>
+                </PanelContainer>
                 <BoxContainer SeparationOverride="2">
                     <OptionButton Name="Preset" HorizontalExpand="True"/>
                     <controls:ConfirmButton Name="SavePreset" Text="{Loc drydock-preset-save}" StyleClasses="ButtonSquare"/>
@@ -24,8 +26,11 @@
             </BoxContainer>
         </BoxContainer>
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3">
-            <Label Name="CurrentTarget" StyleClasses="LabelHeading" ClipText="True"/>
-            <Label Name="Installed" Modulate="#edb96a" ClipText="True"/>
+            <ui:DrydockName Name="CurrentTarget"/>
+            <BoxContainer SeparationOverride="4">
+                <ui:DrydockName Name="Installed" Modulate="#edb96a" HorizontalExpand="True" VerticalAlignment="Center"/>
+                <controls:ConfirmButton Name="RemoveSupply" StyleClasses="ButtonSquare" Visible="False"/>
+            </BoxContainer>
             <PanelContainer VerticalExpand="True">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
@@ -36,10 +41,10 @@
                 <Label Name="NoOffers" Text="{Loc drydock-no-offers}" Margin="8" VerticalAlignment="Top" StyleClasses="LabelSubText"/>
             </PanelContainer>
             <BoxContainer Name="Order" Orientation="Vertical" SeparationOverride="3">
-                <Label Name="Product" ClipText="True"/>
-                <Label Name="Price" ClipText="True"/>
+                <ui:DrydockName Name="Product"/>
+                <Label Name="Price" ClipText="True" MouseFilter="Pass"/>
                 <BoxContainer>
-                    <Label Name="Availability" HorizontalExpand="True" ClipText="True" VerticalAlignment="Center"/>
+                    <Label Name="Availability" HorizontalExpand="True" ClipText="True" MouseFilter="Pass" VerticalAlignment="Center"/>
                     <BoxContainer Name="AmountRow">
                         <Label Text="{Loc drydock-quantity}" VerticalAlignment="Center"/>
                         <LineEdit Name="Amount" SetWidth="78" Text="1"/>
@@ -63,7 +68,7 @@
         </PanelContainer.PanelOverride>
         <BoxContainer Margin="6 4" SeparationOverride="4">
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
-                <Label Name="Status" ClipText="True"/>
+                <Label Name="Status" ClipText="True" MouseFilter="Pass"/>
                 <Label Name="Total" Modulate="#edb96a" Visible="False"/>
             </BoxContainer>
             <Button Name="QuoteButton" Text="{Loc drydock-quote}" StyleClasses="ButtonSquare" VerticalAlignment="Center"/>
