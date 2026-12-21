@@ -28114,3 +28114,24 @@ Entries:
   id: 3008
   time: '2026-12-21T13:04:06.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5270
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        The HAWK-4 I.S. has been re-added to the PDV, this time through their
+        uplink. Costing 45 DC, this weapon has become notorious as the
+        assassin's sidearm as choice due to its integrated silencer and
+        heavy-hitting rounds which cleave through armour. It is not at all a
+        sustainable primary, however.
+    - type: Tweak
+      message: >-
+        Anaconda has been moved from special guns to regular guns. It is now in
+        the Sidearm category for $9,000 and is also researchable as a T1
+        mercenary weapon.
+    - type: Fix
+      message: >-
+        PDV now properly have access to all civilian loadout options instead of
+        specifically Frontier mercenary options.
+  id: 3009
+  time: '2026-12-21T13:31:39.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5198
