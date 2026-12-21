@@ -28058,3 +28058,10 @@ Entries:
   id: 3003
   time: '2026-12-21T08:31:12.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5265
+- author: Mrrpip
+  changes:
+    - type: Fix
+      message: Fixed the ADS weapon vault not spawning with hardpoints.
+  id: 3004
+  time: '2026-12-21T08:32:28.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5262
