@@ -17,6 +17,7 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string, int, Guid>? OnLaunch;
+    public event Action<string, Guid>? OnDestroyShip;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
@@ -53,6 +54,12 @@ public sealed partial class DrydockHullRow : PanelContainer
             OnLaunch?.Invoke(HullId, _hull.LaunchCashCost, _hull.Revision);
         };
 
+        DestroyButton.OnPressed += _ =>
+        {
+            if (DestroyRow.Visible && _hull.DestroyTicket is { } ticket)
+                OnDestroyShip?.Invoke(HullId, ticket);
+        };
+
         UnitRefButton.OnPressed += _ =>
         {
             if (VesselId.Length == 0)
@@ -69,8 +76,14 @@ public sealed partial class DrydockHullRow : PanelContainer
         };
     }
 
+    public void CancelDestroy() => DestroyButton.CancelConfirmation();
+
     public void Update(DrydockHullEntry hull, DrydockUpdateMessage state, string? depositorName)
     {
+        DestroyRow.Visible = state.CanUse && hull.Legacy && hull.Security == DrydockSecurity.None && hull.DestroyTicket != null;
+        if (!DestroyRow.Visible || _hull == null || hull.DestroyTicket != _hull.DestroyTicket || HullId != hull.Id ||
+            hull.Personal != _hull.Personal || hull.Name != _hull.Name || hull.VesselId != _hull.VesselId)
+            CancelDestroy();
         if (!hull.CanLaunch || _hull != null && (hull.LaunchCashCost != _hull.LaunchCashCost || hull.Revision != _hull.Revision))
             LaunchButton.CancelConfirmation();
         _hull = hull;
@@ -97,6 +110,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         StatusLabel.Text = Loc.GetString("drydock-hull-status",
             ("status", hull.Status));
 
+        CostLabel.Visible = !hull.Legacy;
         if (hull.Personal)
         {
             CostLabel.Text = Loc.GetString("drydock-hull-cost-personal", ("cash", hull.LaunchCashCost));
@@ -106,13 +120,14 @@ public sealed partial class DrydockHullRow : PanelContainer
             CostLabel.Text = Loc.GetString("drydock-hull-cost", ("parts", hull.PartsRemaining));
         }
 
+        LaunchButton.Visible = !hull.Legacy;
         if (!LaunchButton.IsConfirming)
             LaunchButton.Disabled = !hull.CanLaunch;
         RefitButton.Visible = hull.CanRefit;
         UnitRefButton.ToolTip = hull.VesselId;
 
         _suppressExpedite = true;
-        ExpediteButton.Visible = !hull.Personal;
+        ExpediteButton.Visible = !hull.Personal && !hull.Legacy;
         ExpediteButton.Disabled = !hull.CanManage || hull.RepairProgress >= 1f;
         ExpediteButton.Pressed = hull is { Expedite: true, RepairProgress: < 1f };
         _suppressExpedite = false;

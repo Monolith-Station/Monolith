@@ -16,6 +16,7 @@ public sealed partial class DrydockWindow : FancyWindow
     public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string, int, Guid>? OnLaunch;
+    public event Action<string, Guid>? OnDestroyShip;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
 
@@ -40,6 +41,8 @@ public sealed partial class DrydockWindow : FancyWindow
             if (_suppressPersonal)
                 return;
             DepositButton.CancelConfirmation();
+            foreach (var row in _rows.Values)
+                row.CancelDestroy();
             _wantPersonal = args.Pressed;
         };
     }
@@ -125,6 +128,7 @@ public sealed partial class DrydockWindow : FancyWindow
             {
                 row = new DrydockHullRow();
                 row.OnLaunch += (id, cost, revision) => OnLaunch?.Invoke(id, cost, revision);
+                row.OnDestroyShip += (id, ticket) => OnDestroyShip?.Invoke(id, ticket);
                 row.OnRefit += entry => OnRefit?.Invoke(entry);
                 row.OnSecurity += (id, action) => OnSecurity?.Invoke(id, action);
                 row.OnRename += (id, name) => OnRename?.Invoke(id, name);
@@ -141,6 +145,7 @@ public sealed partial class DrydockWindow : FancyWindow
             if (_seen.Contains(id))
                 continue;
 
+            row.CancelDestroy();
             HullList.RemoveChild(row);
             _rows.Remove(id);
         }

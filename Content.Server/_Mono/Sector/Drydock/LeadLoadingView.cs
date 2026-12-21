@@ -39,7 +39,10 @@ public sealed partial class DrydockSystem
     private Dictionary<(EntityUid, EntityUid), LoadingView> _loadingViews = [];
 
     private void OnLoadingClosed(Entity<DrydockTerminalComponent> ent, ref BoundUIClosedEvent args)
-        => _loadingViews.Remove((ent.Owner, args.Actor));
+    {
+        _loadingViews.Remove((ent.Owner, args.Actor));
+        _legacyViews.Remove(ent.Owner);
+    }
 
     private LoadingContext? ResolveLoading(EntityUid terminal, EntityUid actor, string id)
     {

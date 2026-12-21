@@ -48,10 +48,12 @@ public sealed partial class DrydockSystem : EntitySystem
             _loadingHosts.Clear();
             _supplyCatalog = null;
             _loadingViews.Clear();
+            _legacyViews.Clear();
         };
         SubscribeLocalEvent<ShipRepairableComponent, ShipRepairStoreQueryEvent>(OnRepairSnapshot);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentInit>(OnTerminalInit);
         SubscribeLocalEvent<DrydockTerminalComponent, ComponentRemove>(OnTerminalRemove);
+        SubscribeLocalEvent<DrydockTerminalComponent, AnchorStateChangedEvent>(OnTerminalAnchor);
 
         Subs.BuiEvents<DrydockTerminalComponent>(DrydockUiKey.Key,
             subs =>
@@ -59,6 +61,7 @@ public sealed partial class DrydockSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<DrydockDepositMessage>(OnDeposit);
             subs.Event<DrydockLaunchMessage>(OnLaunch);
+            subs.Event<DrydockDestroyMessage>(OnDestroyShip);
             subs.Event<DrydockRenameMessage>(OnRename);
             subs.Event<DrydockExpediteMessage>(OnExpedite);
             subs.Event<DrydockSecurityMessage>(OnSecurity);
@@ -77,6 +80,7 @@ public sealed partial class DrydockSystem : EntitySystem
 
     private void OnTerminalRemove(Entity<DrydockTerminalComponent> ent, ref ComponentRemove args)
     {
+        _legacyViews.Remove(ent.Owner);
         _slots.RemoveItemSlot(ent.Owner, ent.Comp.TargetIdSlot);
     }
 

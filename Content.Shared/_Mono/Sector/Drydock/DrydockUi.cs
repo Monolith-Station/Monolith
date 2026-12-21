@@ -34,6 +34,8 @@ public sealed class DrydockHullEntry
     public float RepairProgress;
     public bool CanLaunch;
     public Guid Revision;
+    public bool Legacy;
+    public Guid? DestroyTicket;
     public bool CanManage;
     public bool CanRefit;
     public bool Expedite;
@@ -117,6 +119,13 @@ public sealed class DrydockLaunchMessage : BoundUserInterfaceMessage
     public string HullId = string.Empty;
     public int QuotedCash;
     public Guid Revision;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockDestroyMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public Guid Ticket;
 }
 
 [Serializable, NetSerializable]

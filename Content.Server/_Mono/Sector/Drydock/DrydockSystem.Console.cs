@@ -111,6 +111,8 @@ public sealed partial class DrydockSystem
             return;
         }
 
+        if (hull.CustomName != name)
+            InvalidateLegacyHull(hull);
         hull.CustomName = name;
         UpdateUi(ent.Owner, args.Actor);
     }
@@ -144,6 +146,8 @@ public sealed partial class DrydockSystem
         }
 
         var oldFull = EffectivePartsCostFull(drydock, hull);
+        if (hull.Expedite != args.Enabled)
+            InvalidateLegacyHull(hull);
         hull.Expedite = args.Enabled;
         var newFull = EffectivePartsCostFull(drydock, hull);
         if (oldFull > 0 && newFull != oldFull)
@@ -184,12 +188,19 @@ public sealed partial class DrydockSystem
 
     private void UpdateUi(EntityUid terminal, EntityUid actor)
     {
+        _legacyViews.Remove(terminal, out var previous);
         if (!TryResolveDrydock(terminal, out var drydockUid, out var drydock))
+        {
+            ClearLegacyUi(terminal, previous);
             return;
+        }
 
         var canUse = CanUseDrydock(drydockUid, drydock, actor, out var outpost, out var ckey, out var company, out var reason);
         if (outpost == null || !TryComp(terminal, out DrydockTerminalComponent? term))
+        {
+            ClearLegacyUi(terminal, previous);
             return;
+        }
 
         var isOwner = canUse
                       && outpost.Owner is { } owner
@@ -230,7 +241,9 @@ public sealed partial class DrydockSystem
             }
         }
 
-        var canRefit = canUse && drydock.StoredHulls.Count > 0 && CanOperateStock(terminal, actor, drydockUid);
+        var canOperate = canUse && drydock.StoredHulls.Count > 0 && CanOperateStock(terminal, actor, drydockUid);
+        LegacyAccess? access = null;
+        LegacyView? legacyView = null;
         var companyStock = (isOwner || isAuth) && CompanyStockAvailable(outpost);
         var hulls = new List<DrydockHullEntry>();
         var showBreachCost = false;
@@ -244,6 +257,21 @@ public sealed partial class DrydockSystem
             _prototypes.TryIndex(record.Vessel, out var vessel);
             var size = vessel?.Category ?? VesselSize.Small;
             var load = GetLoading(record);
+            var legacy = IsLegacyHull(record, load);
+            if (legacy && canOperate && ckey != null && !_busyDocks.Contains(drydockUid))
+                access ??= GetLegacyAccess(terminal, term, actor, drydockUid, drydock, outpost, ckey, company);
+
+            Guid? destroyTicket = null;
+            if (legacy && access is { } current && GetLegacyTarget(current, record) is { } targetHull)
+            {
+                legacyView ??= new LegacyView(current);
+                var ticket = previous != null && previous.Access == current &&
+                             previous.Offers.TryGetValue(record.Id, out var prior) && prior.Target == targetHull
+                    ? prior.Ticket
+                    : Guid.NewGuid();
+                legacyView.Offers.Add(record.Id, (targetHull, ticket));
+                destroyTicket = ticket;
+            }
 
             var partsRemaining = PartsRemaining(drydock, record);
 
@@ -256,7 +284,7 @@ public sealed partial class DrydockSystem
 
             string status;
             if (load == null)
-                status = Loc.GetString("drydock-storage-unavailable");
+                status = Loc.GetString(legacy ? "drydock-legacy" : "drydock-storage-unavailable");
             else if (record.RepairProgress >= 1f)
                 status = Loc.GetString("drydock-status-ready");
             else if (drydock.AllowPartialLaunch)
@@ -280,8 +308,10 @@ public sealed partial class DrydockSystem
                 SecurityActions = actions,
                 DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
+                Legacy = legacy,
+                DestroyTicket = destroyTicket,
                 CanManage = canManage,
-                CanRefit = canRefit && canManage && (record.Personal ? canPersonalAccess : companyStock) && load != null &&
+                CanRefit = canOperate && canManage && (record.Personal ? canPersonalAccess : companyStock) && load != null &&
                            (record.Hardpoints.Count != 0 || load.Engineering.Count != 0 || load.Arms.Count != 0),
                 Revision = load?.Revision ?? Guid.Empty,
                 PartsRemaining = partsRemaining,
@@ -289,6 +319,9 @@ public sealed partial class DrydockSystem
                 Status = status,
             });
         }
+
+        if (legacyView != null)
+            _legacyViews.Add(terminal, legacyView);
 
         var grid = Transform(drydockUid).GridUid ?? drydockUid;
         var hasDeed = term is { TargetIdSlot.ContainerSlot.ContainedEntity: not null };
