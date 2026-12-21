@@ -28105,3 +28105,12 @@ Entries:
   id: 3007
   time: '2026-12-21T12:34:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5271
+- author: DoubleHypercube
+  changes:
+    - type: Add
+      message: PDV and USSP get armoured coats, perfect for drip or disguise.
+    - type: Tweak
+      message: USSP officer coat now has polyvalent bulletproof vest stats.
+  id: 3008
+  time: '2026-12-21T13:04:06.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5270
