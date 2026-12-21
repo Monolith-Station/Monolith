@@ -20,6 +20,8 @@
   abstract: true
   components:
   - type: Contraband
+    hideCarryStatus: false
+    severity: Class3Pirate
     allowedDepartments: [ Antag ]
 
 - type: entity
@@ -28,7 +30,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear1
     turnInValues:
       FederationMilitaryCredit: 10
 
@@ -38,7 +39,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear2
     turnInValues:
       FederationMilitaryCredit: 30
 
@@ -48,7 +48,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear3
     turnInValues:
       FederationMilitaryCredit: 45
 

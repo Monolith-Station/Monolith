@@ -151,7 +151,7 @@
   id: ComputerShipyardBlackMarket
   parent: [BaseStructureDisableToolUse, BaseStructureDestructible, ComputerShipyardBase]
   name: PDV shipyard console # Mono
-  description: Used to buy PDV vessels. # Mono
+  description: Used to throw subtlety to the wind and purchase vessels unique to the PDV. # Mono
   components:
   - type: ActivatableUI
     key: enum.ShipyardConsoleUiKey.BlackMarket
