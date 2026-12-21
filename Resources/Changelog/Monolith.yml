@@ -28049,3 +28049,12 @@ Entries:
   id: 3002
   time: '2026-12-02T08:07:42.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5150
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Uplink currency injections (primarily from selling crates) are now
+        properly summarised again.
+  id: 3003
+  time: '2026-12-21T08:31:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5265
