@@ -14,10 +14,21 @@ public sealed class StrategicResourcePadBoundUserInterfaceState : BoundUserInter
 {
     public bool SellEnabled;
     public bool CanSell;
+    public int DonationUnits;
     public int EntityCount;
     public int Payout;
     public int Balance;
     public Dictionary<StrategicResource, int>? Resources;
+
+    public static string FormatDonation(int count, int units)
+    {
+        if (count == 0)
+            return Loc.GetString("strategic-pad-donation-materials", ("units", units));
+        if (units == 0)
+            return Loc.GetString("strategic-pad-donation-items", ("count", count));
+
+        return Loc.GetString("strategic-pad-donation", ("count", count), ("units", units));
+    }
 }
 
 [Serializable, NetSerializable]
@@ -29,6 +40,8 @@ public sealed class StrategicResourcePadAppraiseMessage : BoundUserInterfaceMess
 public sealed class StrategicGunStockMessage : BoundUserInterfaceMessage
 {
     public int OnPad;
+    public int Ready;
+    public int Anchored;
     public int MaxCompany;
     public int MaxPersonal;
     public Dictionary<string, int>? Company;
@@ -45,4 +58,5 @@ public sealed class StrategicGunTransferMessage : BoundUserInterfaceMessage
 [Serializable, NetSerializable]
 public sealed class StrategicResourcePadSellMessage : BoundUserInterfaceMessage
 {
+    public bool Donate;
 }

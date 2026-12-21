@@ -9,6 +9,7 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -22,23 +23,34 @@ public sealed partial class StrategicResourcePadSystem
     [Dependency] private ItemSlotsSystem _slots = default!;
 
     private Dictionary<EntityUid, string> _padGuns = new();
+    private int _gunsOnPad;
+    private int _anchoredGuns;
 
     private void ScanPads(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
     {
         _setEnts.Clear();
         _padGuns.Clear();
+        _gunsOnPad = 0;
+        _anchoredGuns = 0;
         foreach (var pad in GetPads(console, grid))
-            _lookup.GetEntitiesIntersecting(pad, _setEnts, LookupFlags.Dynamic | LookupFlags.Sundries);
+            _lookup.GetEntitiesIntersecting(pad, _setEnts, LookupFlags.Uncontained);
 
         foreach (var uid in _setEnts)
         {
-            if (!TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) || gun.anchoredTo != null ||
+            if (!TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) ||
                 EntityManager.IsQueuedForDeletion(uid) || TerminatingOrDeleted(uid) ||
-                Transform(uid) is not { Anchored: false } xform || xform.ParentUid != grid || !IsUnloaded(uid, xform) ||
                 MetaData(uid).EntityPrototype is not { } proto || !StoredHardpoint.CanStore(proto, Factory))
                 continue;
 
-            _padGuns[uid] = proto.ID;
+            var xform = Transform(uid);
+            if (xform.ParentUid != grid)
+                continue;
+
+            _gunsOnPad++;
+            if (xform.Anchored || gun.anchoredTo != null)
+                _anchoredGuns++;
+            else if (IsUnloaded(uid, xform))
+                _padGuns[uid] = proto.ID;
         }
     }
 
@@ -47,24 +59,38 @@ public sealed partial class StrategicResourcePadSystem
         if (TryComp<BallisticAmmoProviderComponent>(uid, out var ammo) && ammo.Count > 0)
             return false;
 
-        return xform.ChildCount == 0 || TryComp<ContainerManagerComponent>(uid, out var manager) &&
-            manager.Containers.TryGetValue(ActionsContainerComponent.ContainerId, out var actions) &&
-            actions.ContainedEntities.Count == xform.ChildCount;
+        if (xform.ChildCount == 0)
+            return true;
+
+        BaseContainer? actions = null;
+        if (TryComp<ContainerManagerComponent>(uid, out var manager))
+            manager.Containers.TryGetValue(ActionsContainerComponent.ContainerId, out actions);
+
+        var children = xform.ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (actions?.Contains(child) == true)
+                continue;
+            if (!HasComp<AudioComponent>(child) || Transform(child).ChildCount != 0 ||
+                (MetaData(child).Flags & MetaDataFlags.InContainer) != 0)
+                return false;
+        }
+        return true;
     }
 
     private void UpdateGunStock(Entity<StrategicResourcePadConsoleComponent> console, EntityUid grid)
     {
-        if (!TryComp<DrydockComponent>(grid, out var dock))
-            return;
-
+        TryComp<DrydockComponent>(grid, out var dock);
         foreach (var actor in _ui.GetActors(console.Owner, StrategicResourcePadUiKey.Key))
         {
-            var (company, personal) = _drydock.GetGunStocks(grid, dock, actor);
+            var (company, personal) = dock == null ? default : _drydock.GetGunStocks(grid, dock, actor);
             _ui.ServerSendUiMessage(console.Owner, StrategicResourcePadUiKey.Key, new StrategicGunStockMessage
             {
-                OnPad = _padGuns.Count,
-                MaxCompany = dock.MaxCompanyGuns,
-                MaxPersonal = dock.MaxPersonalGuns,
+                OnPad = _gunsOnPad,
+                Ready = _padGuns.Count,
+                Anchored = _anchoredGuns,
+                MaxCompany = dock?.MaxCompanyGuns ?? 0,
+                MaxPersonal = dock?.MaxPersonalGuns ?? 0,
                 Company = company == null ? null : new(company),
                 Personal = personal == null ? null : new(personal),
             }, actor);
@@ -73,7 +99,8 @@ public sealed partial class StrategicResourcePadSystem
 
     private void OnGunTransfer(Entity<StrategicResourcePadConsoleComponent> ent, ref StrategicGunTransferMessage args)
     {
-        if (!_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out _) ||
+        if (!_ui.IsUiOpen(ent.Owner, StrategicResourcePadUiKey.Key, args.Actor) ||
+            !_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out _) ||
             !TryComp<DrydockComponent>(grid, out var dock))
             return;
 

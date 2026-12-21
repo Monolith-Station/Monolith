@@ -17,14 +17,15 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
     private StrategicGunStockMessage? _guns;
     public event Action<bool, string?>? OnGunTransfer;
     public event Action? OnAppraise;
-    public event Action? OnSell;
+    public event Action<bool>? OnSell;
 
     public StrategicResourcePadWindow()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
         AppraiseButton.OnPressed += _ => OnAppraise?.Invoke();
-        SellButton.OnPressed += _ => OnSell?.Invoke();
+        SellButton.OnPressed += _ => OnSell?.Invoke(false);
+        DonateButton.OnPressed += _ => OnSell?.Invoke(true);
         Personal.OnToggled += _ => ShowStock();
         GunSelect.OnItemSelected += args => GunSelect.SelectId(args.Id);
         StoreButton.OnPressed += _ => OnGunTransfer?.Invoke(Personal.Pressed, null);
@@ -38,8 +39,18 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
     public void UpdateGuns(StrategicGunStockMessage guns)
     {
         _guns = guns;
-        GunPanel.Visible = guns.Personal != null || guns.Company != null;
-        SetSize = GunPanel.Visible ? new Vector2(460, 338) : new Vector2(320, 210);
+        var canStore = guns.Personal != null || guns.Company != null;
+        GunPanel.Visible = canStore || guns.OnPad > 0;
+        SetSize = GunPanel.Visible ? new Vector2(460, 378) : new Vector2(360, 250);
+        ReadyLabel.Text = Loc.GetString("strategic-guns-ready", ("count", guns.OnPad), ("ready", guns.Ready));
+        GunHint.Visible = guns.OnPad > guns.Ready;
+        if (GunHint.Visible)
+        {
+            GunHint.Text = Loc.GetString(guns.Anchored == 0 ? "strategic-guns-unload"
+                : guns.Anchored == guns.OnPad - guns.Ready ? "strategic-guns-unanchor"
+                : "strategic-guns-unanchor-unload");
+        }
+        StoreButton.Visible = canStore;
         Personal.Visible = guns.Personal != null && guns.Company != null;
         if (!Personal.Visible)
             Personal.Pressed = guns.Personal != null;
@@ -48,15 +59,20 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
 
     private void ShowStock()
     {
-        if (_guns == null || (Personal.Pressed ? _guns.Personal : _guns.Company) is not { } stock)
+        if (_guns == null)
             return;
+        if ((Personal.Pressed ? _guns.Personal : _guns.Company) is not { } stock)
+        {
+            StockLabel.Text = Loc.GetString("strategic-guns-unavailable");
+            IssueRow.Visible = false;
+            return;
+        }
 
         var max = Personal.Pressed ? _guns.MaxPersonal : _guns.MaxCompany;
         var used = stock.Values.Sum();
         StockLabel.Text = Loc.GetString(Personal.Pressed ? "strategic-guns-personal-stock" : "strategic-guns-company-stock",
             ("count", used), ("max", max));
-        ReadyLabel.Text = Loc.GetString("strategic-guns-ready", ("count", _guns.OnPad));
-        StoreButton.Disabled = _guns.OnPad == 0 || _guns.OnPad > max - used;
+        StoreButton.Disabled = _guns.Ready == 0 || _guns.Ready > max - used;
         var selected = GunSelect.ItemCount > 0 ? GunSelect.SelectedMetadata as string : null;
         GunSelect.Clear();
         foreach (var (id, count) in stock.OrderBy(pair => pair.Key))
@@ -82,7 +98,15 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
             ("fuel", state.Resources?.GetValueOrDefault(StrategicResource.Fuel) ?? 0),
             ("ammo", state.Resources?.GetValueOrDefault(StrategicResource.Munitions) ?? 0),
             ("parts", state.Resources?.GetValueOrDefault(StrategicResource.Parts) ?? 0));
-        PayoutLabel.Text = Loc.GetString("strategic-pad-payout", ("payout", state.Payout));
+        PayoutLabel.Text = state.Payout < 0
+            ? Loc.GetString("strategic-stockpile-insufficient-funds")
+            : Loc.GetString("strategic-pad-payout", ("payout", state.Payout));
         SellButton.Disabled = !state.CanSell;
+        var empty = state.EntityCount == 0 && state.DonationUnits == 0;
+        DonateButton.Disabled = !state.SellEnabled || empty;
+        DonateButton.Text = empty
+            ? Loc.GetString("strategic-pad-donate-empty")
+            : Loc.GetString("strategic-pad-donate", ("donation",
+                StrategicResourcePadBoundUserInterfaceState.FormatDonation(state.EntityCount, state.DonationUnits)));
     }
 }

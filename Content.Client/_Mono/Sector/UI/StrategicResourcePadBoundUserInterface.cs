@@ -15,7 +15,7 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
         base.Open();
         _window = this.CreateWindow<StrategicResourcePadWindow>();
         _window.OnAppraise += () => SendMessage(new StrategicResourcePadAppraiseMessage());
-        _window.OnSell += () => SendMessage(new StrategicResourcePadSellMessage());
+        _window.OnSell += donate => SendMessage(new StrategicResourcePadSellMessage { Donate = donate });
         _window.OnGunTransfer += (personal, withdraw) =>
             SendMessage(new StrategicGunTransferMessage { Personal = personal, Withdraw = withdraw });
     }
