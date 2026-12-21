@@ -50,6 +50,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {
+            _spawnedKeys.Clear();
             _skipSave.Clear();
             _payloads.Clear();
             _migrations = null;

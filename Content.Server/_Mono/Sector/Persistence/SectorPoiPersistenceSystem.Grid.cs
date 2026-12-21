@@ -74,6 +74,9 @@ public sealed partial class SectorPoiPersistenceSystem
 
     private MappingDataNode CaptureGrid(EntityUid grid)
     {
+        if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
+            throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
+
         void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
         {
             if (!serializable || ent.Owner == grid)
@@ -115,6 +118,41 @@ public sealed partial class SectorPoiPersistenceSystem
         return writer.ToString();
     }
 
+    private HashSet<string> _spawnedKeys = new();
+
+    public bool CanSpawn(StationConfig? station)
+    {
+        if (station == null || !station.gridComponents.TryGetComponent(Factory, out PersistentPoiComponent? poi) ||
+            string.IsNullOrWhiteSpace(poi.PersistenceKey) || !_spawnedKeys.Contains(poi.PersistenceKey))
+            return true;
+
+        Log.Error($"Skipping duplicate POI spawn for '{poi.PersistenceKey}'.");
+        return false;
+    }
+
+    public void RecordSpawn(StationConfig? station)
+    {
+        if (station != null && station.gridComponents.TryGetComponent(Factory, out PersistentPoiComponent? poi))
+            _spawnedKeys.Add(poi.PersistenceKey);
+    }
+
+    private static bool IsEmptyLayout(MappingDataNode data)
+    {
+        if (!data.TryGet<SequenceDataNode>("entities", out var groups) || groups.Count != 1 ||
+            groups[0] is not MappingDataNode group || !group.TryGet<SequenceDataNode>("entities", out var entries) ||
+            entries.Count != 1 || entries[0] is not MappingDataNode root ||
+            !root.TryGet<SequenceDataNode>("components", out var components))
+            return false;
+
+        foreach (var node in components)
+        {
+            if (node is MappingDataNode component && component.TryGet<ValueDataNode>("type", out var type) &&
+                type.Value == "MapGrid" && component.TryGet<MappingDataNode>("chunks", out var chunks))
+                return chunks.Count == 0;
+        }
+        return false;
+    }
+
     public bool TryLoadGrid(MapId map, StationConfig? station, Vector2 offset, Angle rotation,
         [NotNullWhen(true)] out Entity<MapGridComponent>? grid)
     {
@@ -139,6 +177,7 @@ public sealed partial class SectorPoiPersistenceSystem
             if (DataNodeParser.ParseYamlStream(reader).Single().Root is not MappingDataNode data)
                 throw new InvalidDataException("Missing POI grid data.");
 
+            var emptyCandidate = IsEmptyLayout(data);
             var fallback = PrepareRestore(data, poi);
             var options = new MapLoadOptions
             {
@@ -154,6 +193,17 @@ public sealed partial class SectorPoiPersistenceSystem
                 throw new InvalidDataException("Expected a single POI grid.");
 
             var restored = result.Grids.Single();
+            if (emptyCandidate && result.Entities.Count == 1 && Transform(restored).ChildCount == 0 &&
+                !_map.GetAllTiles(restored, restored.Comp).MoveNext())
+            {
+                _mapLoader.Delete(result);
+                state.Payload.GridYaml = null;
+                Log.Warning($"POI '{key}' had no tiles or contents. Restoring its economy on the base layout.");
+                return false;
+            }
+
+            if (!_map.GetAllTiles(restored, restored.Comp).MoveNext())
+                throw new InvalidDataException("No tiles loaded from a nonempty or ambiguous snapshot.");
             if (fallback != null)
                 ResetInvalidVariants(restored, fallback);
 
