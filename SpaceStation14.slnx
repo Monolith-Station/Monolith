@@ -66,6 +66,7 @@
     <File Path="RobustToolbox/MSBuild/MacOSAppBundle.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Analyzers.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.CompNetworkGenerator.targets" />
+    <File Path="RobustToolbox/MSBuild/Robust.EntitySystemSubscriptionsGenerator.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Configurations.props" />
     <File Path="RobustToolbox/MSBuild/Robust.DefineConstants.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Engine.props" />
