@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.2
   forkId: ""
   forkVersion: ""
-  time: 12/21/2026 15:04:42
-  entityCount: 10810
+  time: 12/21/2026 15:18:29
+  entityCount: 10811
 maps:
 - 1
 grids:
@@ -27193,6 +27193,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -52.5,18.5
+  - uid: 10811
+    components:
+    - type: Transform
+      parent: 2
+      pos: -17.5,34.5
 - proto: CrateEngineeringSolar
   entities:
   - uid: 3293
@@ -27312,11 +27317,11 @@ entities:
       pos: -68.5,26.5
 - proto: CrateMaterialsBasicFilled
   entities:
-  - uid: 10810
+  - uid: 10809
     components:
     - type: Transform
       parent: 2
-      pos: -13.014453,39.703476
+      pos: -18.5,34.5
 - proto: CrateMedicalSecure
   entities:
   - uid: 3306
@@ -60130,7 +60135,7 @@ entities:
       startingCharge: 0
 - proto: SpawnDroneNeedle
   entities:
-  - uid: 10809
+  - uid: 10810
     components:
     - type: Transform
       parent: 2
