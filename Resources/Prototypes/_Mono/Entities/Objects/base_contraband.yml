@@ -22,7 +22,7 @@
   - type: Contraband
     hideCarryStatus: false
     severity: Class3Pirate
-    allowedDepartments: [ Antag ]
+  # allowedDepartments: [ Antag ] # being PDV shouldn't make you "in the clear" to carry it
 
 - type: entity
   parent: BaseFactionGearPDVT0
