@@ -1,6 +1,6 @@
 - type: entity
-  parent: ClothingOuterStorageBase
-  id: ClothingOuterCoatNfsdBomber # for armour
+  parent: ClothingOuterCoatNfsdBomber # For armour
+  id: ClothingOuterCoatUSSP
   name: USSP officer coat
   description: A comfy coat used by the officers of the USSP.
   components:
