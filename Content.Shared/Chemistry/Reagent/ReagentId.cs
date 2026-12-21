@@ -1,6 +1,6 @@
 using Content.Shared.FixedPoint;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 using System.Linq;
 
 namespace Content.Shared.Chemistry.Reagent;
@@ -14,8 +14,8 @@ namespace Content.Shared.Chemistry.Reagent;
 public partial struct ReagentId : IEquatable<ReagentId>
 {
     // TODO rename data field.
-    [DataField("ReagentId", customTypeSerializer: typeof(PrototypeIdSerializer<ReagentPrototype>), required: true)]
-    public string Prototype { get; private set; }
+    [DataField("ReagentId", required: true)]
+    public ProtoId<ReagentPrototype> Prototype { get; private set; }
 
     /// <summary>
     /// Any additional data that is unique to this reagent type. E.g., for blood this could be DNA data.
@@ -40,21 +40,19 @@ public partial struct ReagentId : IEquatable<ReagentId>
         return (Data != null) ? Data : new List<ReagentData>();
     }
 
+    // Mono
     public bool Equals(ReagentId other)
     {
         if (Prototype != other.Prototype)
             return false;
 
-        if (Data == null)
-            return other.Data == null;
+        if (ReferenceEquals(Data, other.Data))
+            return true;
 
-        if (other.Data == null)
+        if (Data == null || other.Data == null || Data.Count != other.Data.Count)
             return false;
 
-        if (Data.Except(other.Data).Any() || other.Data.Except(Data).Any() || Data.Count != other.Data.Count)
-            return false;
-
-        return true;
+        return Data.Count == 0 || !Data.Except(other.Data).Any() && !other.Data.Except(Data).Any();
     }
 
     public bool Equals(string prototype, List<ReagentData>? otherData = null)
@@ -73,9 +71,10 @@ public partial struct ReagentId : IEquatable<ReagentId>
         return obj is ReagentId other && Equals(other);
     }
 
+    // Mono
     public override int GetHashCode()
     {
-        return HashCode.Combine(Prototype, Data);
+        return HashCode.Combine(Prototype, Data?.Count);
     }
 
     public string ToString(FixedPoint2 quantity)

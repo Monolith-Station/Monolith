@@ -30,9 +30,7 @@ namespace Content.Server._NF.StationEvents.Events;
 public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErrorRuleComponent>
 {
     NanotrasenNameGenerator _nameGenerator = new();
-    [Dependency] private IMapManager _mapManager = default!;
     [Dependency] private MapSystem _map = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
@@ -161,9 +159,9 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
             return false;
         }
 
-        _mapSystem.CreateMap(out var mapId);
+        _map.CreateMap(out var mapId);
 
-        var spawnedGrid = _mapManager.CreateGridEntity(mapId);
+        var spawnedGrid = _map.CreateGridEntity(mapId);
 
         _transform.SetMapCoordinates(spawnedGrid, new MapCoordinates(Vector2.Zero, mapId));
         _dungeon.GenerateDungeon(dungeonProto, dungeonProto.ID, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords); // Frontier: add dungeonProto.ID
@@ -217,26 +215,15 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     {
         base.Ended(uid, component, gameRule, args);
 
-        if (component.GridsUid == null)
-            return;
-
         foreach (var componentGridUid in component.GridsUid)
         {
-            if (!EntityManager.TryGetComponent<TransformComponent>(componentGridUid, out var gridTransform))
-            {
-                Log.Error("bluespace error objective was missing transform component");
-                return;
-            }
-
-            if (gridTransform.GridUid is not EntityUid gridUid)
-            {
-                Log.Error("bluespace error has no associated grid?");
-                return;
-            }
+            if (!TryComp<TransformComponent>(componentGridUid, out var gridTransform) ||
+                gridTransform.GridUid is not { } gridUid)
+                continue;
 
             // don't delete it if claimed
-            if (TryComp<ClaimableGridComponent>(componentGridUid, out var claimable) && claimable.Claimed)
-                return;
+            if (TryComp<ClaimableGridComponent>(gridUid, out var claimable) && claimable.Claimed)
+                continue;
 
             if (component.DeleteGridsOnEnd)
             {

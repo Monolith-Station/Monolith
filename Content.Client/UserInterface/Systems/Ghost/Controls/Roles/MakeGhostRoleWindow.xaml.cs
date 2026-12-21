@@ -120,10 +120,17 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
             }
         }
 
+        // Mono
         public void SetEntity(IEntityManager entManager, NetEntity entity)
         {
+            if (!entManager.TryGetEntity(entity, out var uid) || !entManager.TryGetComponent<MetaDataComponent>(uid, out var meta))
+            {
+                Close();
+                return;
+            }
+
             Entity = entity;
-            RoleName.Text = entManager.GetComponent<MetaDataComponent>(entManager.GetEntity(entity)).EntityName;
+            RoleName.Text = meta.EntityName;
             RoleEntity.Text = $"{entity}";
         }
 

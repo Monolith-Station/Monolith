@@ -203,6 +203,7 @@
           offset: -1, -2
 
 # Pipes the turbine uses to connect to the pipe network
+# Mono
 - type: entity
   id: TurbineGasPipe
   categories: [ HideSpawnMenu ]
@@ -218,22 +219,12 @@
         pipeDirection: South
         volume: 1000
         pipeLayer: 0
-      pipe1:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        volume: 1000
-        pipeLayer: 1
-      pipe2:
-        !type:PipeNode
-        nodeGroupID: Pipe
-        pipeDirection: South
-        volume: 1000
-        pipeLayer: 2
+      pipe1: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 1, volume: 500 }
+      pipe2: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 2, volume: 500 }
+      pipe3: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 3, volume: 500 }
+      pipe4: !type:PipeNode { nodeGroupID: Pipe, pipeDirection: South, pipeLayer: 4, volume: 500 }
   - type: GasPipeManifold
-    inlets:
-    - pipe1
-    - pipe2
+    inlets: [pipe1, pipe2, pipe3, pipe4]
     outlets:
     - pipe
   - type: PipeRestrictOverlap

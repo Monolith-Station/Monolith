@@ -9,9 +9,12 @@ namespace Content.Client.Eye;
 public sealed partial class LerpingEyeComponent : Component
 {
     /// <summary>
-    ///     False if this eye was automatically added when a player was attached to this entity.
+    ///     Mono - False if this eye was automatically added when a player was attached to this entity.
     /// </summary>
-    public bool ManuallyAdded = false;
+    public bool ManuallyAdded => ManualUsers > 0;
+
+    // Mono
+    public int ManualUsers;
 
     [ViewVariables]
     public Angle LastRotation;

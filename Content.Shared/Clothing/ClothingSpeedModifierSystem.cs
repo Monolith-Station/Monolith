@@ -4,6 +4,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Standing; // Mono
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -17,6 +18,8 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
+    // Mono
+    [Dependency] private StandingStateSystem _standing = default!;
 
     public override void Initialize()
     {
@@ -55,60 +58,38 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
         }
     }
 
-    private void OnRefreshMoveSpeed(EntityUid uid, ClothingSpeedModifierComponent component, InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
+    // Mono
+    private bool TryGetModifiers(Entity<ClothingSpeedModifierComponent> item, EntityUid wearer, out ModifyClothingSlowdownEvent ev)
     {
+        ev = new ModifyClothingSlowdownEvent(item.Comp.WalkModifier, item.Comp.SprintModifier);
+        if (!_toggle.IsActivated(item.Owner) || item.Comp.Standing is { } standing && standing == _standing.IsDown(wearer))
+            return false;
+
         // DeltaV Start - Introduce ClothingSlowResistance to Species
-        if (!_toggle.IsActivated(uid))
-            return;
-
-        if (_container.TryGetContainingContainer((uid, null), out var container))
-        {
-            var ev = new ModifyClothingSlowdownEvent(component.WalkModifier, component.SprintModifier);
-            RaiseLocalEvent(container.Owner, ref ev);
-
-            args.Args.ModifySpeed(ev.WalkModifier, ev.RunModifier);
-        }
-        else
-        {
-            args.Args.ModifySpeed(component.WalkModifier, component.SprintModifier);
-        }
+        RaiseLocalEvent(wearer, ref ev);
         // DeltaV End - Introduce ClothingSlowResistance to Species
+        return true;
+    }
+
+    // Mono
+    private void OnRefreshMoveSpeed(Entity<ClothingSpeedModifierComponent> ent, ref InventoryRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
+    {
+        if (TryGetModifiers(ent, args.Owner, out var ev))
+            args.Args.ModifySpeed(ev.WalkModifier, ev.RunModifier);
     }
 
     // Mono
     private void OnRefreshFriction(Entity<ClothingSpeedModifierComponent> ent, ref InventoryRelayedEvent<RefreshFrictionModifiersEvent> args)
     {
-        if (!_toggle.IsActivated(ent.Owner))
-            return;
-
-        if (_container.TryGetContainingContainer(ent.Owner, out var container))
-        {
-            var ev = new ModifyClothingSlowdownEvent(ent.Comp.WalkModifier, ent.Comp.SprintModifier);
-            RaiseLocalEvent(container.Owner, ref ev);
+        if (TryGetModifiers(ent, args.Owner, out var ev))
             args.Args.ModifyAcceleration(ev.RunModifier);
-        }
-        else
-        {
-            args.Args.ModifyAcceleration(ent.Comp.SprintModifier);
-        }
     }
 
     // Mono
     private void OnRefreshWeightless(Entity<ClothingSpeedModifierComponent> ent, ref InventoryRelayedEvent<RefreshWeightlessModifiersEvent> args)
     {
-        if (!_toggle.IsActivated(ent.Owner))
-            return;
-
-        if (_container.TryGetContainingContainer(ent.Owner, out var container))
-        {
-            var ev = new ModifyClothingSlowdownEvent(ent.Comp.WalkModifier, ent.Comp.SprintModifier);
-            RaiseLocalEvent(container.Owner, ref ev);
+        if (TryGetModifiers(ent, args.Owner, out var ev))
             args.Args.ModifyAcceleration(ev.RunModifier);
-        }
-        else
-        {
-            args.Args.ModifyAcceleration(ent.Comp.SprintModifier);
-        }
     }
 
     private void OnClothingVerbExamine(EntityUid uid, ClothingSpeedModifierComponent component, GetVerbsEvent<ExamineVerb> args)

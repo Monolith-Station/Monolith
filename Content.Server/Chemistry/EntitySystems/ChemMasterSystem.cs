@@ -1,3 +1,7 @@
+// Mono Start
+using Content.Server._Mono.Plumbing;
+using Content.Shared._Mono.Plumbing;
+// Mono End
 using Content.Server.Chemistry.Components;
 using Content.Server.Labels;
 using Content.Server.Popups;
@@ -39,9 +43,10 @@ namespace Content.Server.Chemistry.EntitySystems
         [Dependency] private StorageSystem _storageSystem = default!;
         [Dependency] private LabelSystem _labelSystem = default!;
         [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+        // Mono
+        [Dependency] private PlumbingSystem _plumbing = default!;
 
-        [ValidatePrototypeId<EntityPrototype>]
-        private const string PillPrototypeId = "Pill";
+        private static readonly EntProtoId PillPrototypeId = "Pill";
 
         public override void Initialize()
         {
@@ -52,6 +57,10 @@ namespace Content.Server.Chemistry.EntitySystems
             SubscribeLocalEvent<ChemMasterComponent, EntInsertedIntoContainerMessage>(SubscribeUpdateUiState);
             SubscribeLocalEvent<ChemMasterComponent, EntRemovedFromContainerMessage>(SubscribeUpdateUiState);
             SubscribeLocalEvent<ChemMasterComponent, BoundUIOpenedEvent>(SubscribeUpdateUiState);
+            // Mono Start
+            SubscribeLocalEvent<ChemMasterComponent, PlumbingBeakerChangedEvent>(SubscribeUpdateUiState);
+            Subs.BuiEvents<ChemMasterComponent>(ChemMasterUiKey.Key, subs => subs.Event<PlumbingToggleValveMessage>(OnToggleValve));
+            // Mono End
 
             SubscribeLocalEvent<ChemMasterComponent, ChemMasterSetModeMessage>(OnSetModeMessage);
             SubscribeLocalEvent<ChemMasterComponent, ChemMasterSortingTypeCycleMessage>(OnCycleSortingTypeMessage);
@@ -62,18 +71,32 @@ namespace Content.Server.Chemistry.EntitySystems
             SubscribeLocalEvent<ChemMasterComponent, ChemMasterOutputDrawSourceMessage>(OnSetDrawSourceMessage);
         }
 
+        // Mono
+        private void OnToggleValve(Entity<ChemMasterComponent> ent, ref PlumbingToggleValveMessage message)
+        {
+            if (!TryComp<PlumbingOutletComponent>(ent, out var outlet) || outlet.ContainerSlotId != SharedChemMaster.InputSlotName)
+                return;
+
+            outlet.Enabled = !outlet.Enabled;
+            UpdateUiState(ent);
+            ClickSound(ent);
+        }
+
         private void SubscribeUpdateUiState<T>(Entity<ChemMasterComponent> ent, ref T ev)
         {
             UpdateUiState(ent);
         }
 
-        private void UpdateUiState(Entity<ChemMasterComponent> ent, bool updateLabel = false)
+        // Mono
+        private void UpdateUiState(Entity<ChemMasterComponent> ent)
         {
             var (owner, chemMaster) = ent;
             if (!_solutionContainerSystem.TryGetSolution(owner, SharedChemMaster.BufferSolutionName, out _, out var bufferSolution))
                 return;
             var inputContainer = _itemSlotsSystem.GetItemOrNull(owner, SharedChemMaster.InputSlotName);
             _appearanceSystem.SetData(owner, ChemMasterVisualState.BeakerInserted, inputContainer.HasValue); // Frontier
+            if (!_userInterfaceSystem.IsUiOpen(owner, ChemMasterUiKey.Key))
+                return;
             var outputContainer = _itemSlotsSystem.GetItemOrNull(owner, SharedChemMaster.OutputSlotName);
 
             var bufferReagents = bufferSolution.Contents;
@@ -81,7 +104,11 @@ namespace Content.Server.Chemistry.EntitySystems
 
             var state = new ChemMasterBoundUserInterfaceState(
                 chemMaster.Mode, chemMaster.SortingType, BuildInputContainerInfo(inputContainer), BuildOutputContainerInfo(outputContainer),
-                bufferReagents, bufferCurrentVolume, chemMaster.PillType, chemMaster.PillDosageLimit, updateLabel, chemMaster.DrawSource);
+                bufferReagents, bufferCurrentVolume, chemMaster.PillType, chemMaster.PillDosageLimit, chemMaster.DrawSource)
+            {
+                ValveOpen = CompOrNull<PlumbingOutletComponent>(owner)?.Enabled,
+                BufferCapacity = bufferSolution.MaxVolume,
+            };
 
             _userInterfaceSystem.SetUiState(owner, ChemMasterUiKey.Key, state);
         }
@@ -151,30 +178,32 @@ namespace Content.Server.Chemistry.EntitySystems
         }
 
 
+        // Mono
         private void TransferReagents(Entity<ChemMasterComponent> chemMaster, ReagentId id, FixedPoint2 amount, bool fromBuffer)
         {
             var container = _itemSlotsSystem.GetItemOrNull(chemMaster, SharedChemMaster.InputSlotName);
             if (container is null ||
                 !_solutionContainerSystem.TryGetFitsInDispenser(container.Value, out var containerSoln, out var containerSolution) ||
-                !_solutionContainerSystem.TryGetSolution(chemMaster.Owner, SharedChemMaster.BufferSolutionName, out _, out var bufferSolution))
+                !_solutionContainerSystem.TryGetSolution(chemMaster.Owner, SharedChemMaster.BufferSolutionName, out var buffer, out var bufferSolution))
             {
                 return;
             }
 
-            if (fromBuffer) // Buffer to container
+            var source = fromBuffer ? bufferSolution : containerSolution;
+            var destination = fromBuffer ? containerSolution : bufferSolution;
+            foreach (var entry in source.Contents)
             {
-                amount = FixedPoint2.Min(amount, containerSolution.AvailableVolume);
-                amount = bufferSolution.RemoveReagent(id, amount, preserveOrder: true);
-                _solutionContainerSystem.TryAddReagent(containerSoln.Value, id, amount, out var _);
-            }
-            else // Container to buffer
-            {
-                amount = FixedPoint2.Min(amount, containerSolution.GetReagentQuantity(id));
-                _solutionContainerSystem.RemoveReagent(containerSoln.Value, id, amount);
-                bufferSolution.AddReagent(id, amount);
-            }
+                if (entry.Reagent != id)
+                    continue;
 
-            UpdateUiState(chemMaster, updateLabel: true);
+                if (_plumbing.MoveExact(source, destination, entry.Reagent, amount, preserveOrder: fromBuffer) > 0)
+                {
+                    _solutionContainerSystem.UpdateChemicals(containerSoln.Value);
+                    _solutionContainerSystem.UpdateChemicals(buffer.Value);
+                    UpdateUiState(chemMaster);
+                }
+                return;
+            }
         }
 
         private void DiscardReagents(Entity<ChemMasterComponent> chemMaster, ReagentId id, FixedPoint2 amount, bool fromBuffer)
@@ -198,51 +227,61 @@ namespace Content.Server.Chemistry.EntitySystems
                     return;
             }
 
-            UpdateUiState(chemMaster, updateLabel: fromBuffer);
+            UpdateUiState(chemMaster); // Mono
         }
 
+        // Mono
         private void OnCreatePillsMessage(Entity<ChemMasterComponent> chemMaster, ref ChemMasterCreatePillsMessage message)
         {
             var user = message.Actor;
             var maybeContainer = _itemSlotsSystem.GetItemOrNull(chemMaster, SharedChemMaster.OutputSlotName);
-            if (maybeContainer is not { Valid: true } container
+            if (maybeContainer is not { Valid: true } container || EntityManager.IsQueuedForDeletion(container)
                 || !TryComp(container, out StorageComponent? storage))
             {
                 return; // output can't fit pills
             }
 
             // Ensure the number is valid.
-            if (message.Number == 0 || !_storageSystem.HasSpace((container, storage)))
+            if (message.Number == 0)
                 return;
+
+            var remaining = storage.Grid.GetArea() - _storageSystem.GetCumulativeItemAreas((container, storage));
+            if (message.Number > remaining)
+            {
+                _popupSystem.PopupCursor(Loc.GetString("comp-storage-insufficient-capacity"), user);
+                return;
+            }
 
             // Ensure the amount is valid.
             if (message.Dosage == 0 || message.Dosage > chemMaster.Comp.PillDosageLimit)
                 return;
 
             // Ensure label length is within the character limit.
-            if (message.Label.Length > SharedChemMaster.LabelMaxLength)
+            if (message.Label?.Length > SharedChemMaster.LabelMaxLength)
                 return;
 
-            var needed = message.Dosage * message.Number;
-            if (!WithdrawFromSource(chemMaster, needed, user, out var withdrawal))
+            var total = (long) message.Dosage * message.Number;
+            if (total > FixedPoint2.MaxValue.Int())
                 return;
 
-            _labelSystem.Label(container, message.Label);
+            var needed = FixedPoint2.New((int) total);
+            if (!TryGetDrawSource(chemMaster, needed, user, out var source))
+                return;
 
-            for (var i = 0; i < message.Number; i++)
+            var dosage = FixedPoint2.New((int) message.Dosage);
+            var pills = new (EntityUid Item, Entity<SolutionComponent> Solution)[message.Number];
+            if (!TryReservePills((container, storage), user, dosage, pills))
             {
-                var item = Spawn(PillPrototypeId, Transform(container).Coordinates);
-                _storageSystem.Insert(container, item, out _, user: user, storage);
-                _labelSystem.Label(item, message.Label);
+                _popupSystem.PopupCursor(Loc.GetString("comp-storage-invalid-container"), user);
+                return;
+            }
 
-                _solutionContainerSystem.EnsureSolutionEntity(item,
-                    SharedChemMaster.PillSolutionName,
-                    out var itemSolution,
-                    message.Dosage);
-                if (!itemSolution.HasValue)
-                    return;
-
-                _solutionContainerSystem.TryAddSolution(itemSolution.Value, withdrawal.SplitSolution(message.Dosage));
+            var withdrawal = _solutionContainerSystem.SplitSolution(source.Value, needed);
+            foreach (var (item, itemSolution) in pills)
+            {
+                _solutionContainerSystem.ForceAddSolution(itemSolution, withdrawal.SplitSolution(dosage));
+                var label = message.Label ?? SharedChemMaster.GenerateLabel(itemSolution.Comp.Solution.Contents, ProtoMan);
+                _labelSystem.Label(item, label);
 
                 var pill = EnsureComp<PillComponent>(item);
                 pill.PillType = chemMaster.Comp.PillType;
@@ -250,13 +289,15 @@ namespace Content.Server.Chemistry.EntitySystems
 
                 // Log pill creation by a user
                 _adminLogger.Add(LogType.Action, LogImpact.Low,
-                    $"{ToPrettyString(user):user} printed {ToPrettyString(item):pill} {SharedSolutionContainerSystem.ToPrettyString(itemSolution.Value.Comp.Solution)}");
+                    $"{ToPrettyString(user):user} printed {ToPrettyString(item):pill} {SharedSolutionContainerSystem.ToPrettyString(itemSolution.Comp.Solution)}");
             }
 
+            _labelSystem.Label(container, message.Label ?? GetCanisterLabel(storage));
             UpdateUiState(chemMaster);
             ClickSound(chemMaster);
         }
 
+        // Mono
         private void OnOutputToBottleMessage(Entity<ChemMasterComponent> chemMaster, ref ChemMasterOutputToBottleMessage message)
         {
             var user = message.Actor;
@@ -272,14 +313,15 @@ namespace Content.Server.Chemistry.EntitySystems
                 return;
 
             // Ensure label length is within the character limit.
-            if (message.Label.Length > SharedChemMaster.LabelMaxLength)
+            if (message.Label?.Length > SharedChemMaster.LabelMaxLength)
                 return;
 
-            if (!WithdrawFromSource(chemMaster, message.Dosage, user, out var withdrawal))
+            if (!TryGetDrawSource(chemMaster, message.Dosage, user, out var source))
                 return;
 
-            _labelSystem.Label(container, message.Label);
+            var withdrawal = _solutionContainerSystem.SplitSolution(source.Value, message.Dosage);
             _solutionContainerSystem.TryAddSolution(soln.Value, withdrawal);
+            _labelSystem.Label(container, message.Label ?? SharedChemMaster.GenerateLabel(solution.Contents, ProtoMan));
 
             // Log bottle creation by a user
             _adminLogger.Add(LogType.Action, LogImpact.Low,
@@ -289,21 +331,20 @@ namespace Content.Server.Chemistry.EntitySystems
             ClickSound(chemMaster);
         }
 
-        private bool WithdrawFromSource(
+        // Mono
+        private bool TryGetDrawSource(
             Entity<ChemMasterComponent> chemMaster,
             FixedPoint2 neededVolume,
             EntityUid? user,
-            [NotNullWhen(returnValue: true)] out Solution? outputSolution)
+            [NotNullWhen(true)] out Entity<SolutionComponent>? source)
         {
-            outputSolution = null;
-
+            source = null;
             Solution? solution;
-            Entity<SolutionComponent>? soln = null;
 
             switch (chemMaster.Comp.DrawSource)
             {
                 case ChemMasterDrawSource.Internal:
-                    if (!_solutionContainerSystem.TryGetSolution(chemMaster.Owner, SharedChemMaster.BufferSolutionName, out _, out solution))
+                    if (!_solutionContainerSystem.TryGetSolution(chemMaster.Owner, SharedChemMaster.BufferSolutionName, out source, out solution))
                         return false;
 					
                     if (solution.Volume == 0)
@@ -331,7 +372,7 @@ namespace Content.Server.Chemistry.EntitySystems
                         return false;
                     }
 
-                    if (!_solutionContainerSystem.TryGetFitsInDispenser(container, out soln, out solution))
+                    if (!_solutionContainerSystem.TryGetFitsInDispenser(container, out source, out solution))
                         return false;
 
                     if (solution.Volume == 0)
@@ -354,11 +395,6 @@ namespace Content.Server.Chemistry.EntitySystems
                 default:
                     return false;
             }
-
-            outputSolution = solution.SplitSolution(neededVolume);
-
-            if (soln.HasValue)
-                _solutionContainerSystem.UpdateChemicals(soln.Value);
 
             return true;
         }

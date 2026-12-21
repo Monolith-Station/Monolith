@@ -24,6 +24,7 @@ public sealed partial class CrawlUnderObjectsSystem : SharedCrawlUnderObjectsSys
         base.Initialize();
 
         SubscribeLocalEvent<CrawlUnderObjectsComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<CrawlUnderObjectsComponent, ComponentShutdown>(OnShutdown); // Mono
         SubscribeLocalEvent<CrawlUnderObjectsComponent, ToggleCrawlingStateEvent>(OnAbilityToggle);
         SubscribeLocalEvent<CrawlUnderObjectsComponent, AttemptClimbEvent>(OnAttemptClimb);
         SubscribeLocalEvent<CrawlUnderObjectsComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovespeed);
@@ -47,6 +48,7 @@ public sealed partial class CrawlUnderObjectsSystem : SharedCrawlUnderObjectsSys
         _actionsSystem.AddAction(uid, ref component.ToggleHideAction, component.ActionProto);
     }
 
+    // Mono
     private bool EnableSneakMode(EntityUid uid, CrawlUnderObjectsComponent component)
     {
         if (component.Enabled
@@ -56,12 +58,14 @@ public sealed partial class CrawlUnderObjectsSystem : SharedCrawlUnderObjectsSys
 
         component.Enabled = true;
         Dirty(uid, component);
-        RaiseLocalEvent(uid, new CrawlingUpdatedEvent(component.Enabled));
 
         if (TryComp(uid, out FixturesComponent? fixtureComponent))
         {
             foreach (var (key, fixture) in fixtureComponent.Fixtures)
             {
+                if (!fixture.Hard)
+                    continue;
+
                 var newMask = (fixture.CollisionMask
                     & (int)~CollisionGroup.HighImpassable
                     & (int)~CollisionGroup.MidImpassable)
@@ -77,28 +81,39 @@ public sealed partial class CrawlUnderObjectsSystem : SharedCrawlUnderObjectsSys
                     manager: fixtureComponent);
             }
         }
+        RaiseLocalEvent(uid, new CrawlingUpdatedEvent(component.Enabled));
         return true;
     }
 
-    private bool DisableSneakMode(EntityUid uid, CrawlUnderObjectsComponent component)
+    // Mono
+    private void OnShutdown(Entity<CrawlUnderObjectsComponent> ent, ref ComponentShutdown args)
     {
-        if (!component.Enabled
-            || IsOnCollidingTile(uid)
-            || (TryComp<ClimbingComponent>(uid, out var climbing)
-                && climbing.IsClimbing == true))
+        if (args.LifeStage >= EntityLifeStage.Terminating || !ent.Comp.Enabled)
+            return;
+
+        DisableSneakMode(ent, ent.Comp, force: true);
+        _appearance.SetData(ent, SneakMode.Enabled, false);
+        _movespeed.RefreshMovementSpeedModifiers(ent);
+    }
+
+    // Mono
+    private bool DisableSneakMode(EntityUid uid, CrawlUnderObjectsComponent component, bool force = false)
+    {
+        if (!component.Enabled || !force && (IsOnCollidingTile(uid) ||
+            TryComp<ClimbingComponent>(uid, out var climbing) && climbing.IsClimbing))
             return false;
 
         component.Enabled = false;
         Dirty(uid, component);
-        RaiseLocalEvent(uid, new CrawlingUpdatedEvent(component.Enabled));
 
         // Restore normal collision masks
         if (TryComp(uid, out FixturesComponent? fixtureComponent))
             foreach (var (key, originalMask) in component.ChangedFixtures)
-                if (fixtureComponent.Fixtures.TryGetValue(key, out var fixture))
+                if (fixtureComponent.Fixtures.TryGetValue(key, out var fixture) && fixture.Hard)
                     _physics.SetCollisionMask(uid, key, fixture, originalMask, fixtureComponent);
 
         component.ChangedFixtures.Clear();
+        RaiseLocalEvent(uid, new CrawlingUpdatedEvent(component.Enabled));
         return true;
     }
 

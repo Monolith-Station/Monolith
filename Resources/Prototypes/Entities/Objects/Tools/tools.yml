@@ -321,7 +321,7 @@
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-    - behavior: Screwing
+    - behavior: [Screwing]
       sprite:
         sprite: Objects/Tools/drill.rsi
         state: drill_screw
@@ -329,7 +329,7 @@
         path: /Audio/Items/drill_use.ogg
       changeSound:
         path: /Audio/Items/change_drill.ogg
-    - behavior: Anchoring
+    - behavior: [Anchoring]
       sprite:
         sprite: Objects/Tools/drill.rsi
         state: drill_bolt
@@ -379,12 +379,21 @@
     - CableTerminal
     - Deconstruct
     # mono start
+    - CatwalkMono
+    - DarkCatwalkMono
+    - WhiteCatwalkMono
+    - ReinforcedWindowDiagonal
+    - WindowDiagonal
+    - GrilleDiagonal
+    - WallSolidDiagonal
     - WallReinforced
+    - WallReinforcedDiagonal
     - AirlockShuttle
     - AirlockGlassShuttle
     - SMES
     - Substation
     - BaseAPC
+    - AirAlarm
     - MachineFrame
     - Plating # Not mono, taken in for prettiness
     - PlatingCornerNE
@@ -440,6 +449,65 @@
     - LatticeHalfTiltSENUpper
     - LatticeHalfTiltSWEUpper
     - LatticeHalfTiltNWSUpper
+    - FloorSteelMini
+    - FloorSteelPavement
+    - FloorSteelDiagonal
+    - FloorSteelMono
+    - FloorSteelPavementVertical
+    - FloorSteelHerringbone
+    - FloorSteelDiagonalMini
+    - FloorPlastic
+    - FloorWhite
+    - FloorWhiteMini
+    - FloorWhitePavement
+    - FloorWhiteDiagonal
+    - FloorWhiteMono
+    - FloorWhitePavementVertical
+    - FloorWhiteHerringbone
+    - FloorWhiteDiagonalMini
+    - FloorWhitePlastic
+    - FloorDark
+    - FloorDarkMini
+    - FloorDarkPavement
+    - FloorDarkDiagonal
+    - FloorDarkMono
+    - FloorDarkPavementVertical
+    - FloorDarkHerringbone
+    - FloorDarkDiagonalMini
+    - FloorDarkPlastic
+    - FloorTechMaint
+    - FloorTechMaintDark
+    - FloorTechMaint2
+    - FirelockGlass
+    - AirlockFreezer
+    - AirlockEngineering
+    - AirlockAtmospherics
+    - AirlockCargo
+    - AirlockSalvage
+    - AirlockMining
+    - AirlockHydroponics
+    - AirlockMedical
+    - AirlockVirology
+    - AirlockChemistry
+    - AirlockScience
+    - AirlockCommand
+    - AirlockSecurity
+    - AirlockMaint
+    - AirlockExternal
+    - AirlockEngineeringGlass
+    - AirlockAtmosphericsGlass
+    - AirlockCargoGlass
+    - AirlockSalvageGlass
+    - AirlockMiningGlass
+    - AirlockHydroponicsGlass
+    - AirlockMedicalGlass
+    - AirlockVirologyGlass
+    - AirlockChemistryGlass
+    - AirlockScienceGlass
+    - AirlockCommandGlass
+    - AirlockSecurityGlass
+    - AirlockMaintGlass
+    - AirlockExternalGlass
     delayMultiplier: 0.65 # Mono
   - type: LimitedCharges
     maxCharges: 125 # mono 30 -> 125
@@ -560,7 +628,7 @@
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-    - behavior: Screwing
+    - behavior: [Screwing]
       sprite:
         sprite: Objects/Tools/omnitool.rsi
         state: omnitool-screwing
@@ -568,7 +636,7 @@
         path: /Audio/Items/drill_use.ogg
       changeSound:
         path: /Audio/Items/change_drill.ogg
-    - behavior: Prying
+    - behavior: [Prying]
       sprite:
         sprite: Objects/Tools/omnitool.rsi
         state: omnitool-prying
@@ -576,7 +644,7 @@
         path: /Audio/Items/jaws_pry.ogg
       changeSound:
         path: /Audio/Items/change_drill.ogg
-    - behavior: Anchoring
+    - behavior: [Anchoring]
       sprite:
         sprite: Objects/Tools/omnitool.rsi
         state: omnitool-wrenching
@@ -584,7 +652,7 @@
         path: /Audio/Items/ratchet.ogg
       changeSound:
         path: /Audio/Items/change_drill.ogg
-    - behavior: Cutting
+    - behavior: [Cutting]
       sprite:
         sprite: Objects/Tools/omnitool.rsi
         state: omnitool-snipping
@@ -592,7 +660,7 @@
         path: /Audio/Items/jaws_cut.ogg
       changeSound:
         path: /Audio/Items/change_drill.ogg
-    - behavior: Pulsing
+    - behavior: [Pulsing]
       sprite:
         sprite: Objects/Tools/omnitool.rsi
         state: omnitool-pulsing

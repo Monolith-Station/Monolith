@@ -6,6 +6,7 @@ using Content.Server.Radio;
 using Content.Server.Station.Components;
 using Content.Server.SurveillanceCamera;
 using Content.Shared.Emp;
+using Content.Shared.Projectiles; // Mono
 using Content.Shared.Examine;
 using Content.Shared.Tiles; // Frontier
 using Robust.Server.GameObjects;
@@ -82,8 +83,15 @@ public sealed partial class EmpSystem : SharedEmpSystem
     }
     // End Frontier
 
+    // Mono
     private void HandleEmpTrigger(EntityUid uid, EmpOnTriggerComponent comp, TriggerEvent args)
     {
+        if (comp.ProjectileDischarged)
+            return;
+
+        if (TryComp<ProjectileComponent>(uid, out var projectile) && projectile.DeleteOnCollide && projectile.PenetrationThreshold == 0)
+            comp.ProjectileDischarged = true;
+
         EmpPulse(_transform.GetMapCoordinates(uid), comp.Range, comp.EnergyConsumption, TimeSpan.FromSeconds(comp.DisableDuration));
         args.Handled = true;
     }

@@ -623,10 +623,7 @@ public sealed partial class CargoSystem
         // Faction currency injections
         if (currencyInjections != null)
         {
-            foreach (var injection in currencyInjections)
-            {
-                _currencyInjection.InjectCurrency(injection);
-            }
+            _currencyInjection.InjectCurrency(currencyInjections);
         }
         // Mono End
         var stackPrototype = _protoMan.Index<StackPrototype>(component.CashType);

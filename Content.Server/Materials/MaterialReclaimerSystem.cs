@@ -198,18 +198,21 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
 
         var xform = Transform(uid);
 
-        SpawnMaterialsFromComposition(uid, item, completion * component.Efficiency, xform: xform);
+        // Mono Start
+        var count = _stack.GetCount(item);
+        SpawnMaterialsFromComposition(uid, item, completion * component.Efficiency * count, xform: xform);
+        // Mono End
 
         if (CanGib(uid, item, component))
         {
             _adminLogger.Add(LogType.Gib, LogImpact.Extreme, $"{ToPrettyString(item):victim} was gibbed by {ToPrettyString(uid):entity} ");
-            SpawnChemicalsFromComposition(uid, item, completion, false, component, xform);
+            SpawnChemicalsFromComposition(uid, item, completion, count, false, component, xform); // Mono
             _body.GibBody(item, true);
             _appearance.SetData(uid, RecyclerVisuals.Bloody, true);
         }
         else
         {
-            SpawnChemicalsFromComposition(uid, item, completion, true, component, xform);
+            SpawnChemicalsFromComposition(uid, item, completion, count, true, component, xform); // Mono
         }
 
         QueueDel(item);
@@ -249,9 +252,11 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
         }
     }
 
+    // Mono
     private void SpawnChemicalsFromComposition(EntityUid reclaimer,
         EntityUid item,
         float efficiency,
+        int count,
         bool sound = true,
         MaterialReclaimerComponent? reclaimerComponent = null,
         TransformComponent? xform = null,
@@ -269,7 +274,7 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             foreach (var (key, value) in composition.ChemicalComposition)
             {
                 // TODO use ReagentQuantity
-                totalChemicals.AddReagent(key, value * efficiency, false);
+                totalChemicals.AddReagent(key, value * count * efficiency, false);
             }
         }
 
@@ -279,12 +284,14 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
         if (reclaimerComponent.UseOldSolutionLogic &&
             TryComp<SolutionContainerManagerComponent>(item, out var solutionContainer))
         {
+            _solutionContainer.TryGetExtractableSolution((item, null, solutionContainer), out var extractable, out _);
             foreach (var (_, soln) in _solutionContainer.EnumerateSolutions((item, solutionContainer)))
             {
+                var units = soln.Owner == extractable?.Owner ? count : 1;
                 var solution = soln.Comp.Solution;
                 foreach (var quantity in solution.Contents)
                 {
-                    totalChemicals.AddReagent(quantity.Reagent.Prototype, quantity.Quantity * efficiency, false);
+                    totalChemicals.AddReagent(quantity.Reagent.Prototype, quantity.Quantity * units * efficiency, false);
                 }
             }
         }
@@ -302,6 +309,11 @@ public sealed partial class MaterialReclaimerSystem : SharedMaterialReclaimerSys
             // Are we an industrial reagent grinder? Use extractable solution.
             if (_solutionContainer.TryGetExtractableSolution(item, out _, out var extractableSolution))
             {
+                if (count != 1)
+                {
+                    extractableSolution = new Solution(extractableSolution);
+                    extractableSolution.ScaleSolution(count);
+                }
                 totalChemicals.AddSolution(extractableSolution, _prototype);
             }
         }

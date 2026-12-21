@@ -1,4 +1,4 @@
-using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 using Robust.Shared.Audio;
 
 namespace Content.Server._Mono.TargetSeekingAlert;
@@ -14,6 +14,8 @@ public sealed partial class TargetSeekerAlertComponent : Component
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public SoundSpecifier? TargetGainSound = null;
+
+    public TimeSpan NextTargetTone;
 
     /// <summary>
     ///     List specifying information of the sound this alerter plays when the seeker closest to the entity
@@ -46,8 +48,8 @@ public partial record struct TargetSeekerAlertSetting()
     [DataField]
     public float MaximumDistance;
 
-    [DataField]
-    public SoundSpecifier Sound = new SoundPathSpecifier("/Audio/_Mono/Effects/target_seeker_beep.ogg");
+    [DataField(required: true)]
+    public SoundSpecifier Sound = default!;
 }
 
 /// <summary>

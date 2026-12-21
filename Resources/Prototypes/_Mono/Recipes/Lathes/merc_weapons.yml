@@ -26,6 +26,20 @@
     Wood: 300
 
 - type: latheRecipe
+  id: WeaponPistolAnaconda
+  parent: BaseWeaponRecipeLong
+  result: WeaponPistolAnaconda
+  categories:
+  - Sidearms
+  - Ballistic
+  - Weapons
+  materials:
+    Steel: 1800
+    Plasteel: 1000
+    Plastic: 900
+    Glass: 300
+
+- type: latheRecipe
   id: WeaponRiflePrometheus
   parent: BaseWeaponRecipeLong
   result: WeaponRiflePrometheus
