@@ -23,7 +23,8 @@ public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
         _coins.BalanceUpdated += _menu.SetSavings;
         _menu.SetDeposit(0);
         _menu.OpenCentered();
-        SendMessage(new BankATMStateRequest());
+        if (PlayerManager.LocalEntity is { } actor && UiSystem.IsUiOpen(Owner, UiKey, actor))
+            SendPredictedMessage(new BankATMStateRequest());
     }
 
     protected override void Dispose(bool disposing)
