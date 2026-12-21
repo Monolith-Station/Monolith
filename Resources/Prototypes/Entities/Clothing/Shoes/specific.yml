@@ -119,6 +119,10 @@
   - type: SpeedModifierContactCapClothing
     maxContactSprintSlowdown: 0.7
     maxContactWalkSlowdown: 0.7
+  # Mono - Goobstation
+  - type: ClothingGrantComponent
+    component:
+    - type: NoFootprints
 
 - type: entity
   parent: [ClothingShoesBaseButcherable ]

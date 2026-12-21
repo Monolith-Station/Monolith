@@ -15,6 +15,12 @@ strategic-ui-pool-munitions = Munitions: {$amount}
 strategic-ui-pool-parts = Parts: {$amount}
 strategic-ui-detail-none = NO SELECTION
 
+strategic-round-changes = [color=gold]Recent outpost changes[/color]
+strategic-round-claim = {$company} claimed {$point}.
+strategic-round-release = {$company} gave up {$point}.
+strategic-round-transfer = {$previous} handed {$point} over to {$current}.
+strategic-round-capture = {$current} captured {$point} from {$previous}.
+
 strategic-control-shop = Offer Control
 strategic-control-shop-invalid = That shop offer is invalid.
 strategic-control-shop-not-listed = That offer is not available at this outpost.

@@ -33,6 +33,9 @@ public sealed class DrydockHullEntry
     public VesselSize Size;
     public float RepairProgress;
     public bool CanLaunch;
+    public Guid Revision;
+    public bool Legacy;
+    public Guid? DestroyTicket;
     public bool CanManage;
     public bool CanRefit;
     public bool Expedite;
@@ -40,8 +43,6 @@ public sealed class DrydockHullEntry
     public DrydockSecurity Security;
     public DrydockSecurityAction SecurityActions;
     public ProtoId<CompanyPrototype>? DepositorCompany;
-    public int LaunchFuelCost;
-    public int LaunchMunitionsCost;
     public int PartsRemaining;
     public int LaunchCashCost;
     public string Status = string.Empty;
@@ -78,13 +79,18 @@ public sealed class DrydockLoadoutMessage : BoundUserInterfaceMessage
 {
     public string HullId = string.Empty;
     public List<StoredHardpoint> Hardpoints = [];
-    public Dictionary<string, int> Stock = new();
+    public Guid Revision;
+    public List<LoadTarget> Targets = [];
+    public List<DrydockSupplyEntry> Supplies = [];
+    public List<LoadChoice> Choices = [];
 }
 
 [Serializable, NetSerializable]
 public sealed class DrydockRefitMessage : BoundUserInterfaceMessage
 {
     public string HullId = string.Empty;
+    public Guid Revision;
+    public string? StockId;
     public int? Slot;
     public string? PreviousGun;
     public string? Gun;
@@ -112,6 +118,14 @@ public sealed class DrydockLaunchMessage : BoundUserInterfaceMessage
 {
     public string HullId = string.Empty;
     public int QuotedCash;
+    public Guid Revision;
+}
+
+[Serializable, NetSerializable]
+public sealed class DrydockDestroyMessage : BoundUserInterfaceMessage
+{
+    public string HullId = string.Empty;
+    public Guid Ticket;
 }
 
 [Serializable, NetSerializable]
