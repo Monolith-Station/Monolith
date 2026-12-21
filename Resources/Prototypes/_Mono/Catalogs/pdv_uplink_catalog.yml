@@ -1243,20 +1243,6 @@
     whitelist:
       tags:
       - PirateUplink
-  
-  id: UplinkPirateHawk
-  name: uplink-pirate-hawk-name
-  description: uplink-pirate-hawk-desc
-  productEntity: WeaponPistolHawk4
-  cost:
-    Doubloon: 45
-  categories:
-  - UplinkPirateWeapons
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
 
 - type: listing
   id: UplinkPirateWspr
