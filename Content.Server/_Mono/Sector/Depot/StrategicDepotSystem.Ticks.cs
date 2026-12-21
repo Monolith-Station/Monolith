@@ -210,7 +210,7 @@ public sealed partial class StrategicDepotSystem
             return;
         }
 
-        if (_timing.CurTime < outpost.NextPassiveIncome)
+        if (_timing.CurTime < outpost.NextPassiveIncome || outpost.Balance > int.MaxValue - outpost.PassiveIncome)
             return;
 
         outpost.Balance += outpost.PassiveIncome;

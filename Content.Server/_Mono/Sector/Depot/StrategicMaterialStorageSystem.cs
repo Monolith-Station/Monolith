@@ -38,7 +38,7 @@ public sealed partial class StrategicMaterialStorageSystem : EntitySystem
 
     private void OnInteractUsing(EntityUid uid, StrategicMaterialStorageTerminalComponent component, InteractUsingEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || EntityManager.IsQueuedForDeletion(args.Used))
             return;
 
         if (!TryComp<StackComponent>(args.Used, out var stack))

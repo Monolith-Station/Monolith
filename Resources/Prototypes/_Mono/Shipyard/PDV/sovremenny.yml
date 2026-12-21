@@ -2,7 +2,7 @@
   id: Sovremenny
   parent: BaseVesselIFFDisabled
   name: HSS Sovremenny
-  description: Sovremennys carry 8x tri-barreled 130mm cannons and nothing else out-of-the-box, but have the GCS & hardpoints for upgrades to add PD and AShMs. They suffer from poor manueverability and their high cost.
+  description: Sovremennys carry 8x tri-barreled 130mm cannons and nothing else out-of-the-box, but have the GCS & hardpoints for upgrades to add PD and AShMs. Also equipped with a strong yet low-arc omnidirectional shield emitter. They suffer from poor manueverability and their high cost.
   limit: 1
   hyperwarLimit: 2
   hyperwarTimelock: 3600

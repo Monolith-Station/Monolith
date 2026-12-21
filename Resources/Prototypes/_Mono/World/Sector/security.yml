@@ -1,6 +1,7 @@
 - type: strategicSecurity
   id: Outpost
   slots: 4
+  renameCostPerRadius: 500000
   defenses:
     Route:
       cost: 4000000

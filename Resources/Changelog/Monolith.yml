@@ -28168,3 +28168,55 @@ Entries:
   id: 3011
   time: '2026-12-21T17:23:06.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5273
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can run your own casino with a strategic POI now.
+    - type: Add
+      message: You can rename your strategic POIs now for a big fee.
+    - type: Add
+      message: >-
+        Gigaredid the refit menu for drydock on strategic POIs, you can change
+        reactor layouts now, you can change ammo loads on guns, canisters on
+        connector ports, and fuel up generators via that. Nukes the flat
+        ammo/fuel cost for launching.
+    - type: Add
+      message: POI captures are now listed in round end summary.
+    - type: Tweak
+      message: >-
+        Redid the POI maintenance minigame to be more familiar and also suck
+        less. Also, the machines break down every hour now instead of every 20
+        minutes.
+    - type: Tweak
+      message: >-
+        Unfortunately, independent slot machines now are no longer infinite
+        money machines. You need to actually deposit stuff into them for the
+        payouts.
+    - type: Fix
+      message: >-
+        Fixed several issues with outposts, the notable ones are kinda just
+        stuff like IREs breaking after reloads, and not being able to deposit
+        cash into the POI.
+  id: 3012
+  time: '2026-12-21T19:09:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5275
+- author: pizzay30tyd
+  changes:
+    - type: Add
+      message: >-
+        Added the DS-50 "Lid" Frontal Directional Shield Emitter and the DS-150
+        "Buckler" Omnidirectional Shield Emitter. Shift is the default keybind
+        to rotate omnidirectional shields (via gunnery console).
+    - type: Tweak
+      message: The TSF Fracture is now equipped with a DS-50 "Lid" Shield Emitter
+    - type: Tweak
+      message: The PDV Kresta is now equipped with a DS-50 "Lid" Shield Emitter
+    - type: Tweak
+      message: The TSF Hangzhou is now equipped with a DS-150 "Buckler" Shield Emitter
+    - type: Tweak
+      message: >-
+        The PDV Sovremenny is now equipped with a DS-150 "Buckler" Shield
+        Emitter
+  id: 3013
+  time: '2026-12-21T19:19:24.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5212

@@ -53,6 +53,14 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
                 SendFireMessage(netCoords);
         };
 
+        _window.Radar.OnRadarShieldRotate += (coords) =>
+        {
+            var netCoords = EntMan.GetNetCoordinates(coords);
+            if(_window != null && _window.Radar.IsShieldRotateKeyDown()){
+                SendMessage(new FireControlConsoleShieldRotateMessage(netCoords));
+            }
+        };
+
         _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
     }
 
