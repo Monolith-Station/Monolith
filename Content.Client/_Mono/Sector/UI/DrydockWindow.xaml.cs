@@ -15,7 +15,7 @@ public sealed partial class DrydockWindow : FancyWindow
     public event Action<bool, DrydockDepositTarget>? OnDeposit;
     public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
-    public event Action<string, int>? OnLaunch;
+    public event Action<string, int, Guid>? OnLaunch;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
 
@@ -124,7 +124,7 @@ public sealed partial class DrydockWindow : FancyWindow
             if (!_rows.TryGetValue(hull.Id, out var row))
             {
                 row = new DrydockHullRow();
-                row.OnLaunch += (id, cost) => OnLaunch?.Invoke(id, cost);
+                row.OnLaunch += (id, cost, revision) => OnLaunch?.Invoke(id, cost, revision);
                 row.OnRefit += entry => OnRefit?.Invoke(entry);
                 row.OnSecurity += (id, action) => OnSecurity?.Invoke(id, action);
                 row.OnRename += (id, name) => OnRename?.Invoke(id, name);

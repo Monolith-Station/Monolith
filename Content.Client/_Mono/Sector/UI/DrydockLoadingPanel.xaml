@@ -1,0 +1,73 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+              xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+              Orientation="Vertical" SeparationOverride="4">
+    <BoxContainer VerticalExpand="True" SeparationOverride="8">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3">
+            <Label Text="{Loc drydock-equipment}" StyleClasses="LabelHeading"/>
+            <PanelContainer VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                </PanelContainer.PanelOverride>
+                <ScrollContainer Name="TargetScroll" HScrollEnabled="False" Margin="4">
+                    <BoxContainer Name="TargetRows" Orientation="Vertical" SeparationOverride="2"/>
+                </ScrollContainer>
+            </PanelContainer>
+            <BoxContainer Name="ReactorControls" Visible="False" Orientation="Vertical" SeparationOverride="2">
+                <Label Text="{Loc drydock-reactor-layout}" StyleClasses="LabelSubText"/>
+                <GridContainer Name="CoreGrid" HorizontalAlignment="Center" Columns="7"/>
+                <BoxContainer SeparationOverride="2">
+                    <OptionButton Name="Preset" HorizontalExpand="True"/>
+                    <controls:ConfirmButton Name="SavePreset" Text="{Loc drydock-preset-save}" StyleClasses="ButtonSquare"/>
+                    <Button Name="ApplyPreset" Text="{Loc drydock-preset-apply}" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3">
+            <Label Name="CurrentTarget" StyleClasses="LabelHeading" ClipText="True"/>
+            <Label Name="Installed" Modulate="#edb96a" ClipText="True"/>
+            <PanelContainer VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+                </PanelContainer.PanelOverride>
+                <ScrollContainer Name="OfferScroll" HScrollEnabled="False" Margin="4">
+                    <BoxContainer Name="OfferRows" Orientation="Vertical" SeparationOverride="2"/>
+                </ScrollContainer>
+                <Label Name="NoOffers" Text="{Loc drydock-no-offers}" Margin="8" VerticalAlignment="Top" StyleClasses="LabelSubText"/>
+            </PanelContainer>
+            <BoxContainer Name="Order" Orientation="Vertical" SeparationOverride="3">
+                <Label Name="Product" ClipText="True"/>
+                <Label Name="Price" ClipText="True"/>
+                <BoxContainer>
+                    <Label Name="Availability" HorizontalExpand="True" ClipText="True" VerticalAlignment="Center"/>
+                    <BoxContainer Name="AmountRow">
+                        <Label Text="{Loc drydock-quantity}" VerticalAlignment="Center"/>
+                        <LineEdit Name="Amount" SetWidth="78" Text="1"/>
+                        <Label Name="Units" VerticalAlignment="Center"/>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+            <BoxContainer Name="PlanControls" Visible="False" SeparationOverride="2">
+                <Button Name="Stage" Text="{Loc drydock-plan-add}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                <Button Name="Undo" Text="{Loc drydock-plan-undo}" StyleClasses="ButtonSquare"/>
+                <Button Name="ClearPlan" Text="{Loc drydock-plan-clear}" StyleClasses="ButtonSquare"/>
+            </BoxContainer>
+            <ScrollContainer Name="PlanScroll" HScrollEnabled="False" Visible="False" VerticalExpand="True">
+                <BoxContainer Name="PlanRows" Orientation="Vertical" SeparationOverride="2"/>
+            </ScrollContainer>
+        </BoxContainer>
+    </BoxContainer>
+    <PanelContainer>
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#111111"/>
+        </PanelContainer.PanelOverride>
+        <BoxContainer Margin="6 4" SeparationOverride="4">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
+                <Label Name="Status" ClipText="True"/>
+                <Label Name="Total" Modulate="#edb96a" Visible="False"/>
+            </BoxContainer>
+            <Button Name="QuoteButton" Text="{Loc drydock-quote}" StyleClasses="ButtonSquare" VerticalAlignment="Center"/>
+            <controls:ConfirmButton Name="ConfirmLoad" Text="{Loc drydock-confirm-load}" StyleClasses="ButtonSquare" Visible="False" VerticalAlignment="Center"/>
+        </BoxContainer>
+    </PanelContainer>
+</BoxContainer>

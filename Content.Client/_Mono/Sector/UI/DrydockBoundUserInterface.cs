@@ -14,7 +14,8 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
         base.Open();
         _window = this.CreateWindow<DrydockWindow>();
         _window.OnDeposit += (personal, target) => SendMessage(new DrydockDepositMessage { Personal = personal, Target = target });
-        _window.OnLaunch += (id, cost) => SendMessage(new DrydockLaunchMessage { HullId = id, QuotedCash = cost });
+        _window.OnLaunch += (id, cost, revision) =>
+            SendMessage(new DrydockLaunchMessage { HullId = id, QuotedCash = cost, Revision = revision });
         _window.OnRename += (id, name) => SendMessage(new DrydockRenameMessage { HullId = id, Name = name });
         _window.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("DrydockConsole-targetId"));
         _window.OnSecurity += (id, action) => SendMessage(new DrydockSecurityMessage { HullId = id, Action = action });
@@ -29,6 +30,8 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
         {
             _refit = this.CreateDisposableControl<DrydockRefitWindow>();
             _refit.OnRefit += message => SendMessage(message);
+            _refit.Supplies.OnQuote += message => SendMessage(message);
+            _refit.Supplies.OnConfirm += message => SendMessage(message);
         }
 
         _refit.OpenHull(hull);
@@ -46,5 +49,7 @@ public sealed class DrydockBoundUserInterface(EntityUid owner, Enum uiKey) : Bou
         }
         else if (message is DrydockLoadoutMessage loadout)
             _refit?.UpdateLoadout(loadout);
+        else if (message is DrydockQuoteMessage quote)
+            _refit?.Supplies.ReceiveQuote(quote);
     }
 }

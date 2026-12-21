@@ -16,7 +16,7 @@ public sealed partial class DrydockHullRow : PanelContainer
     public string Designation { get; private set; } = string.Empty;
 
     public event Action<DrydockHullEntry>? OnRefit;
-    public event Action<string, int>? OnLaunch;
+    public event Action<string, int, Guid>? OnLaunch;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
@@ -50,7 +50,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         {
             if (HullId.Length == 0)
                 return;
-            OnLaunch?.Invoke(HullId, _hull.LaunchCashCost);
+            OnLaunch?.Invoke(HullId, _hull.LaunchCashCost, _hull.Revision);
         };
 
         UnitRefButton.OnPressed += _ =>
@@ -71,7 +71,7 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     public void Update(DrydockHullEntry hull, DrydockUpdateMessage state, string? depositorName)
     {
-        if (!hull.CanLaunch || _hull != null && hull.LaunchCashCost > _hull.LaunchCashCost)
+        if (!hull.CanLaunch || _hull != null && (hull.LaunchCashCost != _hull.LaunchCashCost || hull.Revision != _hull.Revision))
             LaunchButton.CancelConfirmation();
         _hull = hull;
         HullId = hull.Id;
@@ -103,10 +103,7 @@ public sealed partial class DrydockHullRow : PanelContainer
         }
         else
         {
-            CostLabel.Text = Loc.GetString("drydock-hull-cost",
-                ("fuel", hull.LaunchFuelCost),
-                ("munitions", hull.LaunchMunitionsCost),
-                ("parts", hull.PartsRemaining));
+            CostLabel.Text = Loc.GetString("drydock-hull-cost", ("parts", hull.PartsRemaining));
         }
 
         if (!LaunchButton.IsConfirming)
