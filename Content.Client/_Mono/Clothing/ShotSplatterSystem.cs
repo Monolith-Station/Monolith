@@ -69,7 +69,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             var mark = marks[i];
             var offset = style.WallOffsets[mark.Slot];
             SetLayer((ent, sprite), style, i, mark.Variant, mark.Diameter, mark.Tint,
-                tangent * offset.Y - direction * offset.X, rotation);
+                tangent * offset.Y - direction * offset.X, rotation, wall: true);
         }
 
         RemoveLayers((ent, sprite), marks.Length);
@@ -78,7 +78,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
     }
 
     private int SetLayer(Entity<SpriteComponent> ent, ShotSplatterPrototype style, int slot, byte variant,
-        byte diameter, Color tint, Vector2 offset, Angle rotation)
+        byte diameter, Color tint, Vector2 offset, Angle rotation, bool wall = false)
     {
         if (_layers.Count <= slot)
             _layers.Add(Layer + slot);
@@ -97,7 +97,9 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         shader.SetParameter("diameter", (float) diameter);
         var scale = diameter / (float) EyeManager.PixelsPerMeter;
         _sprites.LayerSetScale((ent.Owner, ent.Comp), index, new Vector2(scale));
-        offset = new Vector2(MathF.Round(offset.X), MathF.Round(offset.Y)) / EyeManager.PixelsPerMeter;
+        offset = new Vector2(MathF.Round(offset.X), MathF.Round(offset.Y));
+        shader.SetParameter("wallClip", wall ? new Vector3(offset, EyeManager.PixelsPerMeter / 2f) : Vector3.Zero);
+        offset /= EyeManager.PixelsPerMeter;
         _sprites.LayerSetRotation((ent.Owner, ent.Comp), index, rotation);
         _sprites.LayerSetOffset((ent.Owner, ent.Comp), index, rotation.RotateVec(offset));
         return index;
