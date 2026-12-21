@@ -1,0 +1,56 @@
+- type: shotSplatter
+  id: Default
+  floorOffsetPixels: 6
+  wallOffsets:
+  - 2,0
+  - -2,2
+  - -2,-2
+  - 2,2
+  - 2,-2
+  minDiameter: 8
+  floorDiameter: 40
+  wallDiameter: 28
+  impactTypes: [Blunt, Slash, Piercing]
+  fullDamage: 60
+  wallChanceExponent: 2
+  wallRange: 2.5
+  wallFraction: 0.4
+  refreshInterval: 1
+  dryFloorLifetime: 18
+  maxDryFloors: 256
+  runoffDelay: 180
+  maxActiveWalls: 128
+  maxWallVolume: 1000
+  runoffRetryBudget: 8
+  sprites:
+  - sprite: Fluids/splatter.rsi
+    state: splatter-0
+  - sprite: Fluids/splatter.rsi
+    state: splatter-1
+  - sprite: Fluids/splatter.rsi
+    state: splatter-2
+  - sprite: Fluids/splatter.rsi
+    state: splatter-3
+  - sprite: Fluids/splatter.rsi
+    state: splatter-4
+  - sprite: Fluids/splatter.rsi
+    state: splatter-5
+
+- type: shader
+  id: MonoImpactSplatter
+  kind: source
+  path: /Textures/_Mono/Shaders/impact_splatter.swsl
+
+- type: entity
+  id: ImpactFloorSplatter
+  name: splatter
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Sprite
+    drawdepth: Puddles
+  - type: Clickable
+  - type: RequiresGrid
+  - type: DrySplatter

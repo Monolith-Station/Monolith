@@ -42,7 +42,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
     [Dependency] private ForensicsSystem _forensicsSystem = default!;
-    [Dependency] private ClothingStainSystem _clothingStains = default!; // Mono
+    // Mono Start
+    [Dependency] private ClothingStainSystem _clothingStains = default!;
+    [Dependency] private ShotSplatterSystem _splatter = default!;
+    // Mono End
 
     public override void Initialize()
     {
@@ -134,7 +137,11 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (bloodstream.BleedAmount > 0)
             {
                 // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
-                TryModifyBloodLevel(uid, (-bloodstream.BleedAmount), bloodstream);
+                // Mono Start
+                var shot = bloodstream.NextShotBleed;
+                bloodstream.NextShotBleed = default;
+                TryModifyBloodLevel(uid, -bloodstream.BleedAmount, bloodstream, shot);
+                // Mono End
                 // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
                 TryModifyBleedAmount(uid, -bloodstream.BleedReductionAmount, bloodstream);
             }
@@ -237,11 +244,30 @@ public sealed partial class BloodstreamSystem : EntitySystem
         ///     Higher damage weapons have a higher chance to crit!
         /// </summary>
         var prob = Math.Clamp(totalFloat / 25, 0, 1);
-        if (totalFloat > 0 && _robustRandom.Prob(prob))
+        // Mono Start
+        var critical = totalFloat > 0 && _robustRandom.Prob(prob);
+        var shot = default(ShotBleed);
+        FloorImpact? floor = null;
+        if (totalFloat > 0 && ent.Comp.BleedAmount > 0 && args.ImpactDirection is { } direction &&
+            _solutionContainerSystem.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var blood))
         {
-            TryModifyBloodLevel(ent, (-total) / 5, ent);
+            shot = _splatter.Impact(ent, direction, args.DamageDelta, total, blood, out floor);
+        }
+
+        if (critical)
+        {
+            TryModifyBloodLevel(ent, (-total) / 5, ent, shot);
             _audio.PlayPvs(ent.Comp.InstantBloodSound, ent);
         }
+        else if (shot.Volume > 0 && ent.Comp.BleedAmount > oldBleedAmount)
+        {
+            var previous = ent.Comp.NextShotBleed;
+            shot.Volume = FixedPoint2.New(ent.Comp.BleedAmount - oldBleedAmount);
+            if (previous.Wall == shot.Wall)
+                shot.Volume += previous.Volume;
+            ent.Comp.NextShotBleed = shot;
+        }
+        // Mono End
 
         // Heat damage will cauterize, causing the bleed rate to be reduced.
         else if (totalFloat <= ent.Comp.BloodHealedSoundThreshold && oldBleedAmount > 0)
@@ -254,6 +280,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
             _popupSystem.PopupEntity(Loc.GetString("bloodstream-component-wounds-cauterized"), ent,
                 ent, PopupType.Medium);
         }
+
+        // Mono
+        if (floor is { } impact)
+            _splatter.MarkFloor(impact);
     }
     /// <summary>
     ///     Shows text on health examine, based on bleed rate and blood level.
@@ -360,9 +390,15 @@ public sealed partial class BloodstreamSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Attempts to modify the blood level of this entity directly.
+    ///     Mono - Attempts to modify the blood level of this entity directly.
     /// </summary>
     public bool TryModifyBloodLevel(EntityUid uid, FixedPoint2 amount, BloodstreamComponent? component = null)
+    {
+        return TryModifyBloodLevel(uid, amount, component, default);
+    }
+
+    // Mono
+    private bool TryModifyBloodLevel(EntityUid uid, FixedPoint2 amount, BloodstreamComponent? component, ShotBleed shot)
     {
         if (!Resolve(uid, ref component, logMissing: false)
             || !_solutionContainerSystem.ResolveSolution(uid, component.BloodSolutionName, ref component.BloodSolution))
@@ -377,15 +413,30 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // since we also wanna handle moving it to the temporary solution
         // and then spilling it if necessary.
         var newSol = _solutionContainerSystem.SplitSolution(component.BloodSolution.Value, -amount);
+        _clothingStains.OnBloodSpill(uid, newSol); // Mono
 
         if (!_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
             return true;
+
+        // Mono Start
+        if (shot.Wall is { Deleted: false } && newSol.Volume > 0)
+        {
+            shot.Volume = FixedPoint2.Min(newSol.Volume, shot.Volume);
+            if (component.BufferedShotBleed.Wall == shot.Wall)
+                shot.Volume += component.BufferedShotBleed.Volume;
+            component.BufferedShotBleed = shot;
+        }
+        // Mono End
 
         tempSolution.AddSolution(newSol, _prototypeManager);
 
         if (tempSolution.Volume > component.BleedPuddleThreshold)
         {
-            _clothingStains.OnBloodSpill(uid, component.BloodReagent, tempSolution.Volume); // Mono
+            // Mono Start
+            var buffered = component.BufferedShotBleed;
+            component.BufferedShotBleed = default;
+            var bloodVolume = tempSolution.Volume;
+            // Mono End
 
             // Pass some of the chemstream into the spilled blood.
             if (_solutionContainerSystem.ResolveSolution(uid, component.ChemicalSolutionName, ref component.ChemicalSolution))
@@ -394,7 +445,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
                 tempSolution.AddSolution(temp, _prototypeManager);
             }
 
-            _puddleSystem.TrySpillAt(uid, tempSolution, out var puddleUid, sound: false);
+            // Mono Start
+            if (buffered.Volume <= 0 || !_splatter.TrySpillImpact(uid, buffered, bloodVolume, tempSolution))
+                _puddleSystem.TrySpillAt(uid, tempSolution, out _, sound: false);
+            // Mono End
 
             tempSolution.RemoveAllSolution();
         }
@@ -415,8 +469,13 @@ public sealed partial class BloodstreamSystem : EntitySystem
         component.BleedAmount += amount;
         component.BleedAmount = Math.Clamp(component.BleedAmount, 0, component.MaxBleedAmount);
 
+        // Mono Start
         if (component.BleedAmount == 0)
+        {
+            component.NextShotBleed = default;
             _alertsSystem.ClearAlert(uid, component.BleedingAlert);
+        }
+        // Mono End
         else
         {
             var severity = (short) Math.Clamp(Math.Round(component.BleedAmount, MidpointRounding.ToZero), 0, 10);
@@ -452,6 +511,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
         {
+            component.BufferedShotBleed = default; // Mono
             tempSol.MaxVolume += tempSolution.MaxVolume;
             tempSol.AddSolution(tempSolution, _prototypeManager);
             _solutionContainerSystem.RemoveAllSolution(component.TemporarySolution.Value);
