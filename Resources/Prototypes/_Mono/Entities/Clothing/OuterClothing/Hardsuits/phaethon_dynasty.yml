@@ -288,9 +288,9 @@
     modifier: 0.5
 
 - type: entity
-  parent: ClothingOuterHardsuitJuggernaut
+  parent: [ BaseFactionGearPDVT3, ClothingOuterHardsuitJuggernaut ]
   id: ClothingOuterHardsuitJuggernautPDV
-  name: CV-08 juggernaut hardsuit
+  name: PDV CV-08 juggernaut hardsuit
   description: "A heavy armored hardsuit excessively clad in durable anomalous materials, made by the Phaeton Dynasty. A rugged exoskeleton keeps its weight from crushing the wearer."
   components: 
    - type: Sprite

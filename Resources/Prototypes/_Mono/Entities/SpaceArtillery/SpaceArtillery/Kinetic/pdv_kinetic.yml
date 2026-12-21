@@ -10,7 +10,7 @@
   parent:
   - BallisticArtillery
   - BallisticArtilleryTier1HP
-  description: A large, twin-barrelled scatter cannon, firing bursts of canister shot to shred any incoming missiles or potential boarders. Uses a self loading mechanism similar to the anaconda handgun.
+  description: A small scattercannon, firing walls of lead to stop boarders or missiles dead in their tracks.
   components:
   - type: StaticPrice
     price: 250
@@ -79,7 +79,7 @@
   parent:
   - BallisticArtillery
   - BallisticArtilleryTier3HP
-  description: A heavy 57mm autocannon of syndicate design, created during the corporate war. Made for shattering opponent destroyers. Uses a self loading mechanism similar to the anaconda handgun.
+  description: A heavy autocannon designed by the Phaethon Dynasty, firing five 57mm shells in quick succession.
   components:
   - type: StaticPrice
     price: 2000
@@ -162,7 +162,7 @@
   parent:
   - GunHullAudioSuperheavy
   - BallisticArtillery
-  description: A main cannonade of syndicate origin, the hydra is a monstrous tri-barreled battery of 130-millimeter pain, designed to shatter corpations' toughest vessels. Loads with a similar mechanism as the anaconda handgun.
+  description: A Pizkian battery, firing powerful 130x820mm shells in bursts of three.
   components:
   - type: StaticPrice
     price: 20000
@@ -264,7 +264,7 @@
   - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier5HP
-  description: A heavy artillery gun of syndicate origin, the leviathan is tyrannic testiment of Syndicate ingenuity, designed to send a message. Able to crack NanoTrasen battleships, and small fighters in a single shell. Loads with a similar mechanism as the anaconda handgun.
+  description: A formidable howitzer, and a testament to the lengths the Pizkians will go to in the name of the Sultan.
   components:
   - type: StaticPrice
     price: 35000
