@@ -881,7 +881,7 @@
   - ContractorCigPackBlack
   - ContractorCigPackGreen
   - ContractorCigarCase
-  - ContractorNFAshtray
+  - ContractorAshtray
   #- ContractorTapeRecorder # Mono - Moved to ContractorUtility.
   - ContractorSmokingPipeFilledTobacco
   - ContractorTobaccoPouchBrownFilled
@@ -1000,7 +1000,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - ContractorBoxFolderMedicalDoctor
   - ContractorBrbSign
   - ContractorHandLabeler
   - ContractorStampsApprovedDenied

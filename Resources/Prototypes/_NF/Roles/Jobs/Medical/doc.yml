@@ -56,7 +56,7 @@
   storage:
     back:
     - RubberStampDoc
-    - BoxFolderMedicalDoctor
+    - BoxFolderBlue
     - StationAdministrationConsoleFlatpack
     - PhoneInstrumentHigh
     - CCHandheldOverwatchConsole # tracks caelestinus members

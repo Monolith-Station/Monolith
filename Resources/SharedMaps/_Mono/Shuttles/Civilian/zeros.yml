@@ -7917,7 +7917,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -2.667378,-19.505236
       parent: 1
-- proto: NFAshtray
+- proto: Ashtray
   entities:
   - uid: 901
     components:

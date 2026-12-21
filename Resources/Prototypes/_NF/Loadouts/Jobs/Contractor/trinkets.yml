@@ -44,14 +44,14 @@
     - CigarCase
 
 - type: loadout
-  id: ContractorNFAshtray
+  id: ContractorAshtray
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT1
   price: 0 # Mono
   storage:
     back:
-    - NFAshtray
+    - Ashtray
 
 #T2
 - type: loadout

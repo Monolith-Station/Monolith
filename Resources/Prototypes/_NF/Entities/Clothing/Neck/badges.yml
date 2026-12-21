@@ -107,20 +107,3 @@
     tags:
     - PetWearable
     
-- type: entity
-  parent: ClothingMiscBase # Mono - Why is this not parented to ClothingNeckNfsdBadge?
-  id: ClothingNeckPublicAffairsLiaisonBadge
-  name: public affairs liaison badge
-  description: A badge for grade 4 paperwork wizards affiliated with the TSFMC.
-  components:
-  - type: Sprite
-    sprite: _NF/Clothing/Neck/Misc/palbadge.rsi
-    scale: 0.5, 0.5
-  - type: Clothing
-    sprite: _NF/Clothing/Neck/Misc/palbadge.rsi
-  - type: TypingIndicatorClothing
-    proto: pal
-  - type: Tag
-    tags:
-    - PetWearable
-    

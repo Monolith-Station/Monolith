@@ -342,29 +342,6 @@
   - ContractorTrinkets
   - NfsdSpeciesSpecific
 
-- type: roleLoadout
-  id: JobPublicAffairsLiaison
-  groups:
-  - ContractorHead
-  - PalNeck
-  - PalJumpsuit
-  - PalGloves
-  - NfsdBackpackBrown
-  - NfsdShoesBrown
-  - ContractorFace
-  - NfsdGlasses
-  - ContractorBelt
-  - NfsdEarsBrown
-  - NfsdBoxSurvival
-  - PalPDA
-  - ContractorWallet
-#  - ContractorCartridge #Mono - PDAs start with all apps now
-  - ContractorImplanter
-#  - ContractorEncryptionKey #Mono - Added universal key to headset
-  - ContractorFun
-  - ContractorTrinkets
-  - NFSpeciesSpecific # Explicitly civilian variant
-
 # moved pirates to mono for rogues
 
 # Prisoner

@@ -58970,7 +58970,7 @@ entities:
         moles:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
-- proto: NFAshtray
+- proto: Ashtray
   entities:
   - uid: 8170
     components:

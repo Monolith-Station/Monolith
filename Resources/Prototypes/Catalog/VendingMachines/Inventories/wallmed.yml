@@ -7,7 +7,7 @@
     Gauze: 6 # Frontier
     EpinephrineChemistryBottle: 6 # Frontier: 3<6
     Syringe: 6 # Frontier: 3<6
-    BoxFolderMedicalDoctor: 1 #Frontier
+    BoxFolderBlue: 1 #Frontier
     MedTekCartridge: 1 # Frontier
   contrabandInventory:
     PowerCellSmall: 2
