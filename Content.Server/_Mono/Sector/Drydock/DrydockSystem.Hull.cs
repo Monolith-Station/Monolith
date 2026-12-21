@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server._Mono.SlotMachine;
 using Content.Server._NF.Shipyard.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Sector.Components;
@@ -92,6 +93,12 @@ public sealed partial class DrydockSystem
             return false;
         }
 
+        if (EntityManager.System<SlotMachineSystem>().HasCabinetFunds(shuttleUid))
+        {
+            reason = "casino-reserve-aboard";
+            return false;
+        }
+
         if (EstimateDurability(shuttleUid) is not { } progress)
         {
             reason = "drydock-no-repair-data";
@@ -104,7 +111,7 @@ public sealed partial class DrydockSystem
             partsFull = 50;
         var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
-        if (!TryCaptureArmaments(shuttleUid, out var arms, out _) ||
+        if (!TryCaptureArmaments(shuttleUid, out var arms, out var spares, out _) ||
             !TryCaptureEngineering(shuttleUid, out var machines, out _))
         {
             reason = "drydock-capture-failed";
@@ -133,6 +140,9 @@ public sealed partial class DrydockSystem
             reason = "drydock-capture-failed";
             return false;
         }
+
+        foreach (var spare in spares)
+            Del(spare);
 
         SetLoading(record, load);
         drydock.StoredHulls.Add(record);

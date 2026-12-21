@@ -109,10 +109,11 @@ public sealed partial class DrydockSystem
         return new LoadKey("gun", tile.X, tile.Y, host, mounted ? "mount" : "fixed");
     }
 
-    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out string error)
+    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out HashSet<EntityUid> spares, out string error)
     {
         error = ArmError;
         arms = new();
+        spares = new();
         if (!TryComp<MapGridComponent>(grid, out var map) || !TryScanArms(grid, map, out var scan))
             return false;
 
@@ -160,7 +161,7 @@ public sealed partial class DrydockSystem
         var ordinals = new Dictionary<LoadKey, int>();
         foreach (var (holder, uid) in scan.Spares)
         {
-            if (scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
+            if (!spares.Add(uid) || scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
                 !ValidArmItem(spare, MetaData(uid).EntityPrototype!))
                 return false;
             var index = ordinals.GetValueOrDefault(holder);
