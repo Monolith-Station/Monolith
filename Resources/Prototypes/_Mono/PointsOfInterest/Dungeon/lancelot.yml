@@ -41,6 +41,7 @@
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 850
+          loadingLists: [DrydockStandard]
           shopOffers:
           - StrategicFusionFuel
           - StrategicEquipment
