@@ -1,5 +1,7 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Content.Server._Mono.Sector.Drydock;
+using Content.Server._Mono.SlotMachine;
 using Content.Shared._Mono.Sector.Drydock;
 
 namespace Content.Server._Mono.Sector.Persistence;
@@ -38,6 +40,21 @@ public sealed class SectorPoiPayload
     [JsonInclude, JsonPropertyName("loadingStockV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonConverter(typeof(LoadingConverter<LoadingStock>))]
     internal LoadingStock? LoadingStockV1 { get; set; }
+
+    private CasinoHouseSnapshot? _casinoV1;
+
+    [JsonPropertyName("casinoV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LoadingConverter<CasinoHouseSnapshot>))]
+    public CasinoHouseSnapshot? CasinoV1
+    {
+        get => _casinoV1;
+        init
+        {
+            if (_casinoV1 != null)
+                throw new JsonException("Duplicate POI casino balance.");
+            _casinoV1 = value;
+        }
+    }
 
     [JsonPropertyName("hulls")]
     public List<SectorPoiHullPayload> Hulls { get; set; } = [];

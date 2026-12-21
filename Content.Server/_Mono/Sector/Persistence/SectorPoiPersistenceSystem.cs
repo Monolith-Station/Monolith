@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Content.Server._Mono.Sector.Depot;
+using Content.Server._Mono.SlotMachine;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Station.Events;
@@ -25,6 +26,7 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private SlotMachineSystem _slots = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _tasks = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -109,6 +111,9 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 throw new JsonException("Missing or invalid stored hull data.");
 
             ValidateLoading(payload);
+            SlotMachineSystem.ValidateCasino(payload.CasinoV1);
+            if (payload.CasinoV1 is { } casino && (row.Balance < 0 || casino.Owner != row.OwnerCompany))
+                throw new JsonException("Invalid POI casino treasury or owner.");
             _payloads.Add(key, payload);
             return (row, payload);
         }
@@ -138,6 +143,13 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         if (_loading == null || ent.Comp.ReadyToSave || string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) ||
             !TryComp(ent, out StrategicOutpostComponent? outpost))
             return;
+
+        if (HasComp<CasinoHouseComponent>(ent))
+        {
+            _skipSave.Add(key);
+            Log.Error($"Unexpected casino balance before POI restore for '{key}'. Preserving previous save.");
+            return;
+        }
 
         if (GetState(key) is not { } state)
         {
@@ -173,6 +185,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
         }
         ApplyEconomyOnly(ent, outpost, payload);
+        _slots.RestoreCasino(ent, payload.CasinoV1);
         ent.Comp.ReadyToSave = true;
         Dirty(ent, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
@@ -399,6 +412,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         var payload = new SectorPoiPayload
         {
+            CasinoV1 = _slots.CaptureCasino(uid),
             Pools = ResourceDictToString(outpost.Pools),
             Defenses = outpost.Defenses.Select(kind => kind.ToString()).ToList(),
             ResourcePrices = ResourceDictToString(outpost.ResourcePrices),
