@@ -213,6 +213,20 @@ uplink-pirate-blueprint-launcher-rocket-desc = A blueprint for RPG-7 and the amm
 uplink-pirate-grenade-launcher-bundle-name = China Lake Bundle
 uplink-pirate-grenade-launcher-bundle-desc = PLOOP!
 
+# MARK: Cyborg Weapons
+
+uplink-pirate-basic-weapon-module-name = Standard Cyborg weapon module
+uplink-pirate-basic-weapon-module-desc = Contains Anaconda handcannon and machete for use by cyborgs.
+
+uplink-pirate-bulldog-weapon-module-name = Bulldog Assault Cyborg weapon module
+uplink-pirate-bulldog-weapon-module-desc = Lean and mean: Contains a Cyborg mounted Bulldog Shotgun.
+
+uplink-pirate-burner-weapon-module-name = Burner Heavy Rifle Assault Cyborg weapon module
+uplink-pirate-burner-weapon-module-desc =  A destructive 12.7x99mm rifle compacted into a Cyborg module.
+
+uplink-pirate-l6c-weapon-module-name = L6C Row Assault Cyborg weapon module
+uplink-pirate-l6c-weapon-module-desc = The iconic L6C light machine gun, now mounted onto Cyborgs!
+
 # MARK: Ammo
 
 uplink-pirate-box-magazine-pistol-name = Box of pistol 9x19mm magazines
