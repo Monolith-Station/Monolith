@@ -251,7 +251,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
         if (totalFloat > 0 && ent.Comp.BleedAmount > 0 && args.ImpactDirection is { } direction &&
             _solutionContainerSystem.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var blood))
         {
-            shot = _splatter.Impact(ent, direction, args.DamageDelta, total, blood, out floor);
+            shot = _splatter.Impact(ent, direction, args.DamageDelta, total, blood, out floor, args.SpreadSource);
         }
 
         if (critical)

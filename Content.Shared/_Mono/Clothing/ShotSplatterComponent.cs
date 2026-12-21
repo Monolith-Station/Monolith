@@ -65,6 +65,24 @@ public sealed partial class ShotSplatterPrototype : IPrototype
     public int WallDiameter;
 
     [DataField(required: true)]
+    public int WallMinDiameter;
+
+    [DataField(required: true)]
+    public float WallFullDamage;
+
+    [DataField(required: true)]
+    public float NearbyWallChanceDamage;
+
+    [DataField(required: true)]
+    public float NearbyWallRange;
+
+    [DataField(required: true)]
+    public TimeSpan SpreadWindow;
+
+    [DataField(required: true)]
+    public int MaxPendingSpreads;
+
+    [DataField(required: true)]
     public ProtoId<DamageTypePrototype>[] ImpactTypes = default!;
 
     [DataField(required: true)]

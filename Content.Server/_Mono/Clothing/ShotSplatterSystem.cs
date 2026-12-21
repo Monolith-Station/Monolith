@@ -62,6 +62,18 @@ public sealed partial class ShotSplatterSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
 
+    private sealed class SpreadImpact(EntityUid wall, Direction face, TimeSpan expires, float roll)
+    {
+        public EntityUid Wall = wall;
+        public Direction Face = face;
+        public TimeSpan Expires = expires;
+        public float Roll = roll;
+        public float Damage;
+        public WallRunoffComponent? Runoff;
+        public WallSplatter Layer;
+    }
+
+    private Dictionary<(EntityUid Source, EntityUid Target), SpreadImpact> _spreads = new();
     private Dictionary<EntityUid, (Color Tint, byte Size, Direction Direction)> _pending = new();
     private Dictionary<(EntityUid Grid, Vector2i Tile), Solution> _excess = new();
     private Queue<(EntityUid Grid, Vector2i Tile)> _retries = new();
@@ -79,7 +91,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
     }
 
     public ShotBleed Impact(EntityUid uid, Vector2 direction, DamageSpecifier delta, FixedPoint2 bleed,
-        Solution blood, out FloorImpact? floorImpact)
+        Solution blood, out FloorImpact? floorImpact, EntityUid? spreadSource = null)
     {
         floorImpact = null;
         if (!TryComp<ClothingStainSourceComponent>(uid, out var source) ||
@@ -113,19 +125,28 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         if (!tile.Tile.IsEmpty && !_turf.IsSpace(tile))
             floorImpact = new FloorImpact((grid, mapGrid), tile.GridIndices, local.GetDir(), tint, fraction);
 
-        if (style.WallOffsets.Length == 0 || fraction < 1 && !_random.Prob(MathF.Pow(fraction, style.WallChanceExponent)))
+        if (style.WallOffsets.Length == 0 || style.WallFullDamage <= 0 || style.WallRange <= 0)
             return default;
+
+        SpreadImpact? spread = null;
+        if (spreadSource is { } sourceId && _spreads.TryGetValue((sourceId, uid), out spread) &&
+            spread.Expires <= _timing.CurTime)
+        {
+            _spreads.Remove((sourceId, uid));
+            spread = null;
+        }
 
         var origin = _transform.GetMapCoordinates(xform);
         var position = _map.LocalToGrid(grid, mapGrid, xform.Coordinates);
         var bounds = Box2.CenteredAround(position, new Vector2(2 * style.WallRange));
         var best = float.NegativeInfinity;
+        var wallDistance = 0f;
         var selected = EntityUid.Invalid;
         var face = Direction.Invalid;
         var floor = tile.GridIndices;
         foreach (var wall in _map.GetLocalAnchoredEntities(grid, mapGrid, bounds))
         {
-            if (!_tags.HasTag(wall, "Wall") || EntityManager.IsQueuedForDeletion(wall))
+            if ((spread != null && wall != spread.Wall) || !_tags.HasTag(wall, "Wall") || EntityManager.IsQueuedForDeletion(wall))
                 continue;
 
             var wallXform = Transform(wall);
@@ -140,6 +161,9 @@ public sealed partial class ShotSplatterSystem : EntitySystem
                 continue;
 
             var side = unit.ToWorldAngle().GetCardinalDir();
+            if (spread != null && spread.Face != side)
+                continue;
+
             var adjacent = _map.GetTileRef(grid, mapGrid, wallXform.Coordinates).GridIndices - side.ToIntVec();
             var target = _map.GetTileRef(grid, mapGrid, adjacent);
             if (target.Tile.IsEmpty || _turf.IsSpace(target))
@@ -151,12 +175,58 @@ public sealed partial class ShotSplatterSystem : EntitySystem
                 continue;
 
             selected = wall;
+            wallDistance = distance;
             face = side;
             floor = adjacent;
             best = score;
+            if (spread != null)
+                break;
         }
 
         if (!selected.IsValid())
+            return default;
+
+        var wallDamage = damage.Float();
+        if (spreadSource is { } group)
+        {
+            if (spread == null)
+            {
+                if (_spreads.Count >= style.MaxPendingSpreads)
+                    return default;
+
+                spread = new SpreadImpact(selected, face, _timing.CurTime + style.SpreadWindow, _random.NextFloat());
+                _spreads.Add((group, uid), spread);
+            }
+
+            spread.Damage += wallDamage;
+            wallDamage = spread.Damage;
+        }
+
+        var wallFraction = Math.Min(1f, wallDamage / style.WallFullDamage);
+        var size = Diameter(style.WallMinDiameter, style.WallDiameter, wallFraction);
+        if (spread?.Runoff is { } previous)
+        {
+            if (previous.Deleted || previous.Grid != grid || previous.Tile != floor)
+                return default;
+
+            var index = previous.Marks.IndexOf(spread.Layer);
+            if (index < 0)
+                return default;
+
+            if (size > spread.Layer.Diameter)
+            {
+                spread.Layer.Diameter = size;
+                previous.Marks[index] = spread.Layer;
+                previous.Pending = true;
+            }
+            return new ShotBleed(previous, bleed);
+        }
+
+        var distanceFactor = wallDistance <= style.NearbyWallRange ? 0f :
+            (wallDistance - style.NearbyWallRange) / (style.WallRange - style.NearbyWallRange);
+        var certainDamage = MathHelper.Lerp(style.NearbyWallChanceDamage, style.WallFullDamage, distanceFactor);
+        if (wallDamage < certainDamage &&
+            (spread?.Roll ?? _random.NextFloat()) >= MathF.Pow(wallDamage / certainDamage, style.WallChanceExponent))
             return default;
 
         if (TryComp<WallRunoffComponent>(selected, out var runoff) && (runoff.Grid != grid || runoff.Tile != floor))
@@ -168,7 +238,8 @@ public sealed partial class ShotSplatterSystem : EntitySystem
 
         if (runoff == null)
         {
-            if (Count<WallRunoffComponent>() >= style.MaxActiveWalls && (fraction < 1 || !RetireWall()))
+            if (Count<WallRunoffComponent>() >= style.MaxActiveWalls &&
+                ((wallFraction < 1 && wallDistance > style.NearbyWallRange) || !RetireWall()))
                 return default;
 
             runoff = AddComp<WallRunoffComponent>(selected);
@@ -176,12 +247,12 @@ public sealed partial class ShotSplatterSystem : EntitySystem
 
         runoff.Grid = grid;
         runoff.Tile = floor;
-        MarkWall(selected, runoff, style, face, tint, fraction);
+        MarkWall(selected, runoff, style, face, tint, size, wallFraction >= 1, spread);
         return new ShotBleed(runoff, bleed);
     }
 
     private void MarkWall(EntityUid uid, WallRunoffComponent runoff, ShotSplatterPrototype style,
-        Direction face, Color tint, float fraction)
+        Direction face, Color tint, byte size, bool fullSize, SpreadImpact? spread)
     {
         var mark = EnsureComp<ShotSplatterComponent>(uid);
         var marks = runoff.Marks;
@@ -192,17 +263,24 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         while (marks.Count > 0 && (marks.Count >= capacity || marks[0].Expires <= _timing.CurTime))
             marks.RemoveAt(0);
 
-        var size = Diameter(style, style.WallDiameter, fraction);
         marks.Add(new WallSplatter(_timing.CurTime + style.RunoffDelay, tint, size, (byte) variant, (byte) slot));
         mark.Direction = face;
+        if (spread != null)
+        {
+            spread.Runoff = runoff;
+            spread.Layer = marks[^1];
+        }
+
         if (mark.WallMarks.Length > 0 && _timing.CurTime < mark.NextRefresh &&
-            (fraction < 1 || mark.WallMarks[^1].Diameter >= size))
+            (!fullSize || mark.WallMarks[^1].Diameter >= size))
         {
             runoff.Pending = true;
             return;
         }
 
         PublishWall(uid, runoff, mark, style);
+        if (spread != null && !fullSize && spread.Expires < mark.NextRefresh)
+            mark.NextRefresh = spread.Expires;
     }
 
     private void PublishWall(EntityUid uid, WallRunoffComponent runoff, ShotSplatterComponent mark, ShotSplatterPrototype style)
@@ -326,15 +404,15 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         }
     }
 
-    private static byte Diameter(ShotSplatterPrototype style, int maximum, float fraction)
+    private static byte Diameter(int minimum, int maximum, float fraction)
     {
-        var pixels = style.MinDiameter + fraction * (maximum - style.MinDiameter);
+        var pixels = minimum + fraction * (maximum - minimum);
         return (byte) Math.Clamp(2 * (int) MathF.Round(pixels / 2), 2, 254);
     }
 
     private void MarkFloor(EntityUid uid, ShotSplatterPrototype style, Direction direction, Color tint, float fraction)
     {
-        var size = Diameter(style, style.FloorDiameter, fraction);
+        var size = Diameter(style.MinDiameter, style.FloorDiameter, fraction);
         var mark = EnsureComp<ShotSplatterComponent>(uid);
         if (mark.Diameter > 0)
         {
@@ -433,6 +511,11 @@ public sealed partial class ShotSplatterSystem : EntitySystem
             return;
 
         _nextUpdate = _timing.CurTime + TimeSpan.FromMilliseconds(250);
+        foreach (var (key, spread) in _spreads)
+        {
+            if (spread.Expires <= _timing.CurTime)
+                _spreads.Remove(key);
+        }
         FlushPigments();
         var floors = EntityQueryEnumerator<DrySplatterComponent, TransformComponent>();
         while (floors.MoveNext(out var floorUid, out var floor, out var transform))

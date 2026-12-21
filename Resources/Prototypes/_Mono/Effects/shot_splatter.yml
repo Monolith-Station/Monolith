@@ -9,10 +9,16 @@
   - 2,-2
   minDiameter: 8
   floorDiameter: 40
-  wallDiameter: 28
+  wallMinDiameter: 16
+  wallDiameter: 40
   impactTypes: [Blunt, Slash, Piercing]
   fullDamage: 60
-  wallChanceExponent: 2
+  wallFullDamage: 44
+  nearbyWallChanceDamage: 28
+  nearbyWallRange: 1.5
+  wallChanceExponent: 0.75
+  spreadWindow: 0.25
+  maxPendingSpreads: 256
   wallRange: 2.5
   wallFraction: 0.4
   refreshInterval: 1
