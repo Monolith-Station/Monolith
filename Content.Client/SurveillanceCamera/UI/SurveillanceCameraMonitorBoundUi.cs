@@ -15,6 +15,7 @@ public sealed class SurveillanceCameraMonitorBoundUserInterface : BoundUserInter
 
     [ViewVariables]
     private EntityUid? _currentCamera;
+    private SurveillanceCameraMonitorUiState? _pendingCamera; // Mono
 
     public SurveillanceCameraMonitorBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -66,6 +67,7 @@ public sealed class SurveillanceCameraMonitorBoundUserInterface : BoundUserInter
         SendMessage(new SurveillanceCameraDisconnectMessage());
     }
 
+    // Mono
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         if (_window == null || state is not SurveillanceCameraMonitorUiState cast)
@@ -73,46 +75,57 @@ public sealed class SurveillanceCameraMonitorBoundUserInterface : BoundUserInter
             return;
         }
 
-        var active = EntMan.GetEntity(cast.ActiveCamera);
+        _pendingCamera = cast.ActiveCamera == null ? null : cast;
+        _window.RetryCamera = null;
+        if (TryApplyCamera())
+            return;
 
-        if (active == null)
+        if (_currentCamera is { } previous)
         {
-            _window.UpdateState(null, cast.Subnets, cast.ActiveAddress, cast.ActiveSubnet, cast.Cameras);
-
-            if (_currentCamera != null)
-            {
-                _surveillanceCameraMonitorSystem.RemoveTimer(Owner);
-                _eyeLerpingSystem.RemoveEye(_currentCamera.Value);
-                _currentCamera = null;
-            }
+            _surveillanceCameraMonitorSystem.RemoveTimer(Owner);
+            _eyeLerpingSystem.RemoveEye(previous);
+            _currentCamera = null;
         }
-        else
+
+        _window.UpdateState(null, cast.Subnets, cast.ActiveAddress, cast.ActiveSubnet, cast.Cameras);
+        if (_pendingCamera != null)
+            _window.RetryCamera = TryApplyCamera;
+    }
+
+    // Mono
+    private bool TryApplyCamera()
+    {
+        if (_window == null || _pendingCamera is not { } state || state.ActiveCamera is not { } camera ||
+            !EntMan.TryGetEntity(camera, out var active) || active == null ||
+            !EntMan.TryGetComponent<EyeComponent>(active, out var eye) || eye.Eye == null)
+            return false;
+
+        if (_currentCamera != active)
         {
-            if (_currentCamera == null)
-            {
-                _eyeLerpingSystem.AddEye(active.Value);
-                _currentCamera = active;
-            }
-            else if (_currentCamera != active)
-            {
-                _eyeLerpingSystem.RemoveEye(_currentCamera.Value);
-                _eyeLerpingSystem.AddEye(active.Value);
-                _currentCamera = active;
-            }
-
-            if (EntMan.TryGetComponent<EyeComponent>(active, out var eye))
-            {
-                _window.UpdateState(eye.Eye, cast.Subnets, cast.ActiveAddress, cast.ActiveSubnet, cast.Cameras);
-            }
+            if (_currentCamera is { } previous)
+                _eyeLerpingSystem.RemoveEye(previous);
+            _eyeLerpingSystem.AddEye(active.Value, eye);
+            _currentCamera = active;
         }
+
+        _pendingCamera = null;
+        _window.RetryCamera = null;
+        _window.UpdateState(eye.Eye, state.Subnets, state.ActiveAddress, state.ActiveSubnet, state.Cameras);
+        return true;
     }
 
     protected override void Dispose(bool disposing)
     {
+        // Mono Start
+        _pendingCamera = null;
+        if (_window != null)
+            _window.RetryCamera = null;
+        // Mono End
         base.Dispose(disposing);
 
         if (_currentCamera != null)
         {
+            _surveillanceCameraMonitorSystem.RemoveTimer(Owner); // Mono
             _eyeLerpingSystem.RemoveEye(_currentCamera.Value);
             _currentCamera = null;
         }

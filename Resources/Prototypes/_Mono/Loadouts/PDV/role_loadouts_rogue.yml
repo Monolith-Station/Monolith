@@ -13,12 +13,13 @@
   - ContractorBoxSurvival
   - RakhshanPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueSidearm
   - RogueMag
@@ -42,11 +43,12 @@
   - AsvaranPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+  - ContractorFun
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -58,6 +60,8 @@
   id: JobPirateCaptain
   groups:
   - PDVCommanderHead
+  - PDVNeck
+  - PDVCommanderMisc
   - PDVJumpsuit
   - PDVGloves
   - PDVOuterClothingVizier
@@ -65,16 +69,16 @@
   - PDVBackpack
   - PDVShoesVizier
   - PDVFace
-  - PDVCommanderNeck
   - ContractorBoxSurvival
   - GrandVizierPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+  - ContractorFun
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateCaptainTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -85,6 +89,7 @@
   id: JobPDVInfiltrator
   groups:
   - PDVHead
+  - PDVNeck
   - PDVJumpsuit
   - PDVGloves
   - PDVOuterClothing
@@ -92,16 +97,15 @@
   - PDVBackpack
   - PDVShoes
   - PDVFace
-  - PDVNeck
   - ContractorBoxSurvival
   - PDVInfiltratorPDA
   - NFSpeciesSpecific
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearm
   - RogueMag
   #- FactionArmorPlates
@@ -122,12 +126,13 @@
   - ContractorBoxSurvival
   - PDVDenasvarPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - NFSpeciesSpecific
+  - ContractorFun
   - PirateTrinkets
   - PDVBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueFirearmCommander
   - RogueSidearm
   - RogueCommandMag
@@ -141,9 +146,10 @@
   - ContractorBoxSurvival
   - NFSpeciesSpecific
   - ContractorWallet
+  - ContractorFun
   - PirateTrinkets
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - RogueSidearm
   - RoguePistolMag
   #- FactionArmorPlates
@@ -154,6 +160,7 @@
   groups:
   - MercenaryHead
   - ContractorNeck
+  - ContractorMisc
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -163,11 +170,11 @@
   - MercenaryGlasses
   - MercenaryBelt
   - MercenaryEars
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun

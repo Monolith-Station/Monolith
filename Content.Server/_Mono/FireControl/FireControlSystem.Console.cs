@@ -283,15 +283,19 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsLock(EntityUid uid, FireControlConsoleComponent component, SensorsSetLockMessage args)
     {
-        if (args.Target is not { } net || !TryGetEntity(net, out var target))
+        if (args.Target is not { } net)
         {
             component.LockedTarget = null;
-            RaiseLocalEvent(uid, new SensorsConsoleRefreshEvent());
+            UpdateUi(uid, component);
             return;
         }
 
-        if (!_radarLock.CanLock(uid, target.Value))
+        if (!TryGetEntity(net, out var target) || !_radarLock.CanLock(uid, target.Value))
+        {
+            var hasFcr = Transform(uid).GridUid is { } gridUid && _radarLock.HasLockCapableRadar(gridUid);
+            _popup.PopupEntity(Loc.GetString(hasFcr ? "gunnery-emcon-lock-failed" : "gunnery-emcon-no-fcr"), uid, args.Actor);
             return;
+        }
 
         var previous = component.LockedTarget;
         component.LockedTarget = target;

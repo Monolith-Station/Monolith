@@ -67,6 +67,7 @@
     solution: soap
   - type: BadFood
   - type: CleansForensics
+    stainRemoval: 255 # Mono
   - type: Residue
     residueAdjective: residue-slippery
     residueColor: residue-green

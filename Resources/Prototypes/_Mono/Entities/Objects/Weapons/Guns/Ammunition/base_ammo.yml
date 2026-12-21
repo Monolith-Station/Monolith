@@ -29,6 +29,9 @@
       sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi
     - type: BallisticAmmoProvider
       mayTransfer: true
+    - type: Tag
+      tags:
+        - ShellShotgun12_gaugeBox
       whitelist:
         tags:
         - ShellShotgun12_gaugeBuckshot

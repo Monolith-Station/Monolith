@@ -110,8 +110,11 @@ public sealed partial class GunSystem : SharedGunSystem
             : _transform.ToCoordinates(fromMap);
 
         // get gun's fromEnt-relative velocity
-        var gunVelocity = Vector2.Zero;
-        gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
+        // Mono Start
+        var gunVelocity = Physics.GetMapLinearVelocity(gunUid);
+        if (grid != null && _physQuery.TryComp(gridUid, out var gridBody))
+            gunVelocity -= Physics.GetLinearVelocity(gridUid, fromEnt.Position, gridBody);
+        // Mono End
 
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);

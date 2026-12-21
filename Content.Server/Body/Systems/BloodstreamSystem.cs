@@ -1,3 +1,4 @@
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Body.Components;
 using Content.Server.EntityEffects.Effects;
 using Content.Server.Fluids.EntitySystems;
@@ -41,6 +42,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
     [Dependency] private ForensicsSystem _forensicsSystem = default!;
+    [Dependency] private ClothingStainSystem _clothingStains = default!; // Mono
 
     public override void Initialize()
     {
@@ -383,6 +385,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (tempSolution.Volume > component.BleedPuddleThreshold)
         {
+            _clothingStains.OnBloodSpill(uid, component.BloodReagent, tempSolution.Volume); // Mono
+
             // Pass some of the chemstream into the spilled blood.
             if (_solutionContainerSystem.ResolveSolution(uid, component.ChemicalSolutionName, ref component.ChemicalSolution))
             {

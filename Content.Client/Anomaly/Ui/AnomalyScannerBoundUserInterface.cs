@@ -1,6 +1,7 @@
 using Content.Shared.Anomaly;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
+using Robust.Client.UserInterface; // Mono
 
 namespace Content.Client.Anomaly.Ui;
 
@@ -18,8 +19,7 @@ public sealed class AnomalyScannerBoundUserInterface : BoundUserInterface
     {
         base.Open();
 
-        _menu = new AnomalyScannerMenu();
-        _menu.OpenCentered();
+        _menu = this.CreateWindow<AnomalyScannerMenu>(); // Mono
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -35,14 +35,6 @@ public sealed class AnomalyScannerBoundUserInterface : BoundUserInterface
         _menu.LastMessage = msg.Message;
         _menu.NextPulseTime = msg.NextPulseTime;
         _menu.UpdateMenu();
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing)
-            return;
-        _menu?.Dispose();
     }
 }
 

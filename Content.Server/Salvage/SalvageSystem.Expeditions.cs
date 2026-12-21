@@ -58,6 +58,7 @@ public sealed partial class SalvageSystem
         // SubscribeLocalEvent<SalvageExpeditionDataComponent, EntityUnpausedEvent>(OnDataUnpaused); // Frontier
 
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentShutdown>(OnExpeditionShutdown);
+        SubscribeLocalEvent<FTLComponent, ComponentRemove>(OnOutboundFtlRemoved); // Mono
         // SubscribeLocalEvent<SalvageExpeditionComponent, EntityUnpausedEvent>(OnExpeditionUnpaused); // Frontier
         SubscribeLocalEvent<SalvageExpeditionComponent, ComponentGetState>(OnExpeditionGetState);
 
@@ -117,9 +118,28 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
+    // Mono
+    private void OnOutboundFtlRemoved(Entity<FTLComponent> ent, ref ComponentRemove args)
+    {
+        var map = ent.Comp.TargetCoordinates.EntityId;
+        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.OutboundShuttle != ent.Owner
+            || expedition.Stage != ExpeditionStage.Added || !TerminatingOrDeleted(ent) && Transform(ent).MapUid == map)
+            return;
+
+        QueueDel(map);
+    }
+
     private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
+
+        // Mono
+        if (component.OutboundShuttle != null && component.Stage == ExpeditionStage.Added)
+        {
+            if (!TerminatingOrDeleted(component.Station))
+                RaiseLocalEvent(component.Station, new ExpeditionSpawnCompleteEvent(component.Station, false, component.MissionParams.Index));
+            return;
+        }
 
         foreach (var (job, cancelToken) in _salvageJobs.ToArray())
         {
@@ -181,10 +201,10 @@ public sealed partial class SalvageSystem
         }
     }
 
+    // Mono
     private void FinishExpedition(SalvageExpeditionDataComponent component, EntityUid uid, SalvageExpeditionComponent expedition, EntityUid? shuttle)
     {
         component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-        Announce(uid, Loc.GetString("salvage-expedition-mission-completed"));
         // Finish mission cleanup.
         switch (expedition.MissionParams.MissionType)
         {
@@ -216,7 +236,7 @@ public sealed partial class SalvageSystem
         {
             Log.Debug($"Completed mission {expedition.MissionParams.MissionType} with seed {expedition.MissionParams.Seed}");
             component.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-            Announce(uid, Loc.GetString("salvage-expedition-mission-completed"));
+            Announce(uid, Loc.GetString("salvage-expedition-completed"));
             GiveRewards(expedition);
         }
         else
@@ -370,6 +390,7 @@ public sealed partial class SalvageSystem
         if (component.ActiveMission == ev.MissionIndex && !ev.Success)
         {
             component.ActiveMission = 0;
+            component.CanFinish = false; // Mono
             component.Cooldown = false;
             UpdateConsoles(uid, component);
         }

@@ -28049,3 +28049,68 @@ Entries:
   id: 3002
   time: '2026-12-02T08:07:42.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5150
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Uplink currency injections (primarily from selling crates) are now
+        properly summarised again.
+  id: 3003
+  time: '2026-12-21T08:31:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5265
+- author: Mrrpip
+  changes:
+    - type: Fix
+      message: Fixed the ADS weapon vault not spawning with hardpoints.
+  id: 3004
+  time: '2026-12-21T08:32:28.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5262
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Adds radars to the Mite, Tick.
+    - type: Tweak
+      message: Helios' liberation vend is now a PMC variant.
+    - type: Fix
+      message: Fixed a poorly rotated window in Helios - briefing.
+  id: 3005
+  time: '2026-12-21T08:33:46.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5215
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed Draupnir sometimes just, not firing.
+    - type: Fix
+      message: Fixed bank ATMs showing you as having no account.
+  id: 3006
+  time: '2026-12-21T08:46:01.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5269
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Improved new loadout system a bit. You can actually rotate what your
+        placing now with the same bind as ingame inventories, you can remove
+        preset loadout items (such as survival boxes) while keeping the contents
+        (or just remove the whole box, I don't care), roles with uplinks can now
+        actually bring shit from their uplinks in loadout w/o needing to buy it
+        when you spawn in, you can now put items in hand slots, and slot list on
+        the left shows what has actual choices to put in.
+    - type: Fix
+      message: Fixed a bug where you wouldn't spawn with loadout items that cost money.
+    - type: Fix
+      message: >-
+        Fixed a variety of bugs with stuff related to money failing to get
+        player balance.
+  id: 3007
+  time: '2026-12-21T12:34:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5271
+- author: DoubleHypercube
+  changes:
+    - type: Add
+      message: PDV and USSP get armoured coats, perfect for drip or disguise.
+    - type: Tweak
+      message: USSP officer coat now has polyvalent bulletproof vest stats.
+  id: 3008
+  time: '2026-12-21T13:04:06.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5270

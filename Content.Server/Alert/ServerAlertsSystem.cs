@@ -14,6 +14,6 @@ internal sealed class ServerAlertsSystem : AlertsSystem
 
     private void OnGetState(Entity<AlertsComponent> alerts, ref ComponentGetState args)
     {
-        args.State = new AlertComponentState(alerts.Comp.Alerts);
+        args.State = new AlertComponentState(new(alerts.Comp.Alerts)); // Mono
     }
 }

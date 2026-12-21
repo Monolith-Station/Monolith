@@ -111,7 +111,9 @@ public sealed partial class ScrubberControl : BoxContainer
         _pumpDirection.Select((int) _data.PumpDirection);
 
         _data.VolumeRate = data.VolumeRate;
-        _volumeRate.Value = _data.VolumeRate;
+        // Mono
+        if (!_volumeRate.HasKeyboardFocus())
+            _volumeRate.Value = _data.VolumeRate;
 
         _data.WideNet = data.WideNet;
         _wideNet.Pressed = _data.WideNet;

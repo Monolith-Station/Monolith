@@ -14,6 +14,7 @@
   id: BorgModulesStatic
   recipes:
   - BorgModuleCable
+  - BorgModuleArtistry # Mono
   - BorgModuleFireExtinguisher
   - BorgModuleRadiationDetection
   - BorgModuleTool
@@ -66,10 +67,9 @@
   - BorgModuleAnomaly
   - BorgModuleGardening
   - BorgModuleHarvesting
-  - BorgModuleDefibrillator
   - BorgModuleAdvancedTreatment
   - BorgModuleJetpack # Frontier
-  - BorgModuleAdvancedParamedic # Frontier
+  - BorgModuleAdvancedHypospray # Mono
   - BorgModuleAdvancedMining # Frontier
 
 # Mono/Goob changes start

@@ -14,6 +14,7 @@ public sealed partial class SensorInfo : BoxContainer
     public Action<string, AtmosMonitorThresholdType, AtmosAlarmThreshold, Gas?>? OnThresholdUpdate;
     public event Action<AtmosSensorData>? SensorDataCopied;
     private string _address;
+    private AtmosSensorData _data; // Mono
 
     private ThresholdControl _pressureThreshold;
     private ThresholdControl _temperatureThreshold;
@@ -26,6 +27,7 @@ public sealed partial class SensorInfo : BoxContainer
         RobustXamlLoader.Load(this);
 
         _address = address;
+        _data = data; // Mono
 
         SensorAddress.Title = $"{address} : {data.AlarmState}";
 
@@ -84,12 +86,13 @@ public sealed partial class SensorInfo : BoxContainer
 
         _copySettings.OnPressed += _ =>
         {
-            SensorDataCopied?.Invoke(data);
+            SensorDataCopied?.Invoke(_data); // Mono
         };
     }
 
     public void ChangeData(AtmosSensorData data)
     {
+        _data = data; // Mono
         SensorAddress.Title = $"{_address} : {data.AlarmState}";
 
         AlarmStateLabel.SetMarkup(Loc.GetString("air-alarm-ui-window-alarm-state-indicator",

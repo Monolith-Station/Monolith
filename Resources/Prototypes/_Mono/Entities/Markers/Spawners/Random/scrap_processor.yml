@@ -342,6 +342,7 @@
     - id: CarpCallerMachineCircuitboard
     - id: HolopadMachineCircuitboard
     - id: BlockGameArcadeComputerCircuitboard
+    - id: SlotMachineComputerCircuitboard
     - id: ComputerMassMediaCircuitboard
     - id: IntercomElectronics
     #Reduced drop chance (Currently 50%)

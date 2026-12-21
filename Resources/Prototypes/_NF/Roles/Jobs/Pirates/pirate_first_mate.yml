@@ -58,6 +58,7 @@
   equipment:
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkAsvaran
+    misc2: ClothingNeckWearableCameraPDV # Mono
     #pocket2: AppraisalTool
   storage:
     back:
@@ -65,4 +66,5 @@
     - RubberStampPDVAsvaran # mono
     - EncryptionKeyFreelance
     - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian
     - ContractorIDCard

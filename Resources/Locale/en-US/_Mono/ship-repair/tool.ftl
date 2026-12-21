@@ -4,3 +4,9 @@ ship-repair-tool-no-data = no repair data for grid
 ship-repair-tool-fail-whitelist = unable to repair grid
 
 repair-ghost-name = repair ghost ({$proto})
+
+cmd-repairgrid-desc = Restore missing tiles and structures from the grid's last snapshot.
+cmd-repairgrid-help = repairgrid <grid ID>
+cmd-snapshotgrid-desc = Save the grid's current layout for repairs. This overwrites the last snapshot.
+cmd-snapshotgrid-help = snapshotgrid <grid ID>
+ship-repair-command-invalid-grid = Enter the ID of a single grid.

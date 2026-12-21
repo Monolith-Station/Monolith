@@ -1,0 +1,17 @@
+<controls:FancyWindow
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    SetSize="450, 200">
+    <BoxContainer HorizontalAlignment="Center">
+        <Label Text="{Loc 'vending-machine-add-entry-label'}" HorizontalAlignment="Center" VerticalAlignment="Top"></Label>
+    </BoxContainer>
+    <BoxContainer  HorizontalAlignment="Center">
+        <LineEdit Name="CashInput"  Access="Public" HorizontalAlignment="Center" VerticalAlignment="Center" SetSize="150, 25"></LineEdit>
+    </BoxContainer>
+    <BoxContainer  HorizontalAlignment="Center">
+        <Button Name="Confirm" Access="Public" Text="{Loc 'vending-machine-add-entry-confirm'}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0, 0, 0, 30"></Button>
+    </BoxContainer>
+    <BoxContainer  HorizontalAlignment="Center">
+        <Label Name="InvalidInput" Access="Public" FontColorOverride="#FF2525" HorizontalAlignment="Center" VerticalAlignment="Bottom"></Label>
+    </BoxContainer>
+</controls:FancyWindow>

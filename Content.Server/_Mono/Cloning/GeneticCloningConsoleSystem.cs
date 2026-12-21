@@ -38,7 +38,7 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
         if (!_powerReceiverSystem.IsPowered(uid))
             return;
 
-        TryClone(uid, args.Id, args.Actor);
+        TryClone(uid, args.Database, args.Id, args.Actor);
         UpdateUserInterface(uid);
     }
 
@@ -47,7 +47,7 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
         if (!_powerReceiverSystem.IsPowered(uid))
             return;
 
-        if (_database.TryGetDatabase(uid, out var db) &&
+        if (_database.TryGetDatabase(uid, out var db) && GetNetEntity(db.Value.Owner) == args.Database &&
             _database.TryGetRecord(db.Value, args.Id, out var record) &&
             _database.Remove(db.Value, record))
         {
@@ -84,7 +84,7 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
         }
     }
 
-    public void TryClone(EntityUid uid, int recordId, EntityUid actor, CloningConsoleComponent? consoleComponent = null)
+    private void TryClone(EntityUid uid, NetEntity database, int recordId, EntityUid actor, CloningConsoleComponent? consoleComponent = null)
     {
         if (!Resolve(uid, ref consoleComponent, false))
             return;
@@ -95,7 +95,8 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
         if (!Transform(podUid).Anchored || !consoleComponent.CloningPodInRange)
             return;
 
-        if (!_database.TryGetDatabase(uid, out var db) || !_database.TryGetRecord(db.Value, recordId, out var record))
+        if (!_database.TryGetDatabase(uid, out var db) || GetNetEntity(db.Value.Owner) != database ||
+            !_database.TryGetRecord(db.Value, recordId, out var record))
             return;
 
         if (_database.GetStatus(record) != GeneticRecordStatus.Cloneable)
@@ -164,6 +165,7 @@ public sealed partial class GeneticCloningConsoleSystem : EntitySystem
             clonerStatus,
             clonerConnected,
             clonerInRange,
+            GetNetEntity(db?.Owner),
             databaseName,
             records);
     }

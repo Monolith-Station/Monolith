@@ -42,9 +42,9 @@
     - map: [ "balaclava" ]
     - map: [ "mask" ]
     - map: [ "head" ]
+    - map: [ "misc" ] # Mono
+    - map: [ "misc2" ] # Mono
     - map: [ "neck" ]
-    - map: [ "neck2" ]
-    - map: [ "neck3" ]
     - map: [ "helmetcover" ]
     - map: [ "helmetattachment" ]
     - map: [ "pocket1" ]
@@ -247,6 +247,26 @@
   id: BaseMobSpeciesOrganic
   abstract: true
   components:
+  - type: ClothingStainSource # Mono
+    slots: [outerClothing, jumpsuit]
+    fullBloodVolume: 120
+    footwearSlot: shoes
+    proneSlots: [gloves]
+    stepAmount: 192
+    proneAmount: 160
+    splashAmount: 192
+    fullExposureVolume: 2
+    reagentStrengths:
+      Water: 0
+      Holywater: 0
+      Ice: 0
+      SodaWater: 0
+      Saline: 0
+      Ethanol: 0
+      Vodka: 0
+      Bleach: 0
+      SpaceCleaner: 0
+      SoapReagent: 0
   - type: Barotrauma
     damage:
       types:
@@ -368,6 +388,8 @@
     - map: [ "belt" ]
     - map: [ "id" ]
     - map: [ "back" ]
+    - map: [ "misc" ] # Mono
+    - map: [ "misc2" ] # Mono
     - map: [ "neck" ]
     - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
     - map: [ "enum.HumanoidVisualLayers.Hair" ]
