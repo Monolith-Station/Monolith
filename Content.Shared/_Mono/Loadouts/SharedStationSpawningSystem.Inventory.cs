@@ -1,5 +1,8 @@
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Storage;
+using Content.Shared.Store;
+using Content.Shared.Store.Components;
+using Content.Shared.Roles;
 using Robust.Shared.Containers;
 
 namespace Content.Shared.Station;
@@ -8,24 +11,31 @@ public abstract partial class SharedStationSpawningSystem
 {
     [Dependency] private SharedContainerSystem _containers = default!;
 
-    protected void EquipOrPack(EntityUid wearer, LoadoutPrototype gear, LoadoutInventory? inventory)
+    protected void EquipOrPack(EntityUid wearer, LoadoutPrototype gear, LoadoutInventory? inventory, bool optional = false)
     {
         if (inventory == null)
         {
             EquipStartingGear(wearer, gear, raiseEvent: false);
             return;
         }
-        inventory.AddGear(gear);
+        inventory.AddGear(gear, optional);
         EntityManager.AddComponents(wearer, gear.Components);
     }
 
-    protected List<EntityUid>? EquipInventory(EntityUid wearer, LoadoutInventory inventory, long initialBalance, ref long balance)
+    protected List<EntityUid>? EquipInventory(EntityUid wearer, JobPrototype job, LoadoutInventory inventory, long initialBalance, ref long balance)
     {
         var coords = Transform(wearer).Coordinates;
         var entities = new Dictionary<PackedItem, EntityUid>();
+        foreach (var grid in inventory.Grids.Values)
+        {
+            if (!grid.Edited && !grid.Owner.Removed)
+                continue;
+            for (var owner = grid.Owner.Parent; owner != null; owner = owner.Parent)
+                owner.Contents!.Edited = true;
+        }
         foreach (var item in inventory.Items)
         {
-            if (item.Purchased)
+            if (item.Purchased || item.Removed && item.Contents == null && item.Parent == null)
                 continue;
             if (item.Parent == null)
             {
@@ -43,6 +53,16 @@ public abstract partial class SharedStationSpawningSystem
                 entities.Add(item, child);
                 break;
             }
+        }
+
+        for (var n = inventory.Items.Count - 1; n >= 0; n--)
+        {
+            var item = inventory.Items[n];
+            if (!item.Removed || !entities.TryGetValue(item, out var uid) ||
+                _storageQuery.TryComp(uid, out var storage) && storage.Container.ContainedEntities.Count != 0)
+                continue;
+            entities.Remove(item);
+            Del(uid);
         }
 
         var remaining = new List<PackedItem>();
@@ -70,17 +90,39 @@ public abstract partial class SharedStationSpawningSystem
                 _handsSystem.TryPickupAnyHand(wearer, uid, checkActionBlocker: false, handsComp: hands);
         }
 
+        var uplink = inventory.Uplink;
+        var device = inventory.JobRadio is { } radio ? entities.GetValueOrDefault(radio) : EntityUid.Invalid;
+
         List<EntityUid>? purchases = null;
         foreach (var item in inventory.Items)
         {
-            if (!item.Purchased || item.Price <= 0 || item.Price > balance || initialBalance - balance > int.MaxValue - item.Price ||
-                item.Position is not { } position)
+            if (!item.Purchased || item.Position is not { } position)
+                continue;
+            ListingDataWithCostModifiers? listing = null;
+            StoreComponent? store = null;
+            if (item.Offer is { } offer)
+            {
+                if (uplink == null || !TryComp(device, out store) || MetaData(device).EntityPrototype != uplink.Radio ||
+                    !_xformSystem.ContainsEntity(wearer, device) ||
+                    (listing = uplink.Validate(job, device, store, offer, EntityManager.System<SharedLoadoutUplinkSystem>())) == null)
+                    continue;
+            }
+            else if (item.Price <= 0 || item.Price > balance || initialBalance - balance > int.MaxValue - item.Price)
                 continue;
             var uid = SpawnAtPosition(item.Prototype.ID, coords);
             var placed = position.InGrid ? InsertAt(item, uid) : InventorySystem.TryEquip(wearer, uid, position.Slot, silent: true);
             if (!placed || !_xformSystem.ContainsEntity(wearer, uid))
             {
                 Del(uid);
+                continue;
+            }
+            if (listing != null)
+            {
+                var currency = uplink!.Currency.ID;
+                var price = item.Offer!.Price;
+                store!.Balance[currency] -= price;
+                store.BalanceSpent[currency] = store.BalanceSpent.GetValueOrDefault(currency) + price;
+                listing.PurchaseAmount++;
                 continue;
             }
             (purchases ??= new()).Add(uid);

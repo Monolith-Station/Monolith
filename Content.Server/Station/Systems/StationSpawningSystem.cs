@@ -134,13 +134,15 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         {
             profile?.Loadouts.TryGetValue(jobLoadout, out loadout);
 
+            loadout = loadout?.Role == jobLoadout ? loadout.Clone() : null;
             // Set to default if not present
             if (loadout == null)
             {
                 loadout = new RoleLoadout(jobLoadout);
-                loadout.SetDefault(profile, _actors.GetSession(entity), _prototypeManager);
-                loadout.EnsureValid(profile!, session, _dependencyCollection); // Frontier - profile must not be null, but if it was, TryGetValue above should fail
+                loadout.SetDefault(profile, session, _prototypeManager);
             }
+            if (profile != null && (prototype?.JobEntity != null || !_randomizeCharacters))
+                loadout.EnsureValid(profile, session, _dependencyCollection);
         }
 
         // If we're not spawning a humanoid, we're gonna exit early without doing all the humanoid stuff.
@@ -185,6 +187,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         if (_randomizeCharacters)
         {
             profile = HumanoidCharacterProfile.RandomWithSpecies(speciesId);
+            loadout?.EnsureValid(profile, session, _dependencyCollection);
         }
 
         var budget = 0;
@@ -245,7 +248,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             //EquipRoleLoadout(entity.Value, loadout, roleProto!);
             // Mono
             var inventory = prototype is { SetPreference: true } && loadout.Role == LoadoutSystem.GetJobPrototype(prototype.ID) &&
-                            loadout.InventoryLayout.Count is > 0 and <= LoadoutInventory.MaxPlacements &&
+                            (loadout.InventoryLayout.Count is > 0 and <= LoadoutInventory.MaxPlacements ||
+                             loadout.HasSupplyBoxes(_prototypeManager)) &&
                             InventorySystem.TryGetSlots(entity.Value, out var slots)
                 ? new LoadoutInventory(_dependencyCollection, slots) : null;
 
@@ -269,7 +273,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     if (loadoutProto.Price <= bankBalance)
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
-                        EquipOrPack(entity.Value, loadoutProto, inventory); // Mono
+                        EquipOrPack(entity.Value, loadoutProto, inventory, _prototypeManager.Index(group.Key).MinLimit == 0);
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -299,7 +303,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                         }
 
                         // Validate effects against the current character.
-                        if (!loadout.IsValid(profile!, _actors.GetSession(entity!), fallback, _dependencyCollection, out var _))
+                        if (loadoutProto.Price > 0 || !loadout.IsValid(profile!, session, fallback, _dependencyCollection, out _))
                         {
                             continue;
                         }
@@ -325,7 +329,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (prototype?.StartingGear is not null)
             {
                 if (inventory != null && _prototypeManager.TryIndex(prototype.StartingGear, out var jobGear)) // Mono
-                    inventory.AddGear(jobGear);
+                    inventory.AddJobGear(jobGear);
                 else
                     EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
 
@@ -350,7 +354,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
                 var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
                 var remaining = available;
-                var purchases = EquipInventory(entity.Value, inventory, available, ref remaining);
+                var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining);
                 var extra = available - remaining;
                 // also spend long-term currency on this
                 if (extra > 0 && !_bank.TryBankWithdraw(session!, currentPrefs!, charged!, (int) extra, out _, true) && purchases != null)
