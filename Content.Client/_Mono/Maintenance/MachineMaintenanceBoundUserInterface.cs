@@ -13,13 +13,14 @@ public sealed class MachineMaintenanceBoundUserInterface(EntityUid owner, Enum u
     {
         base.Open();
         _window = this.CreateWindow<MachineMaintenanceWindow>();
-        _window.OnPress += start => SendMessage(new MachineMaintenancePressMessage { Start = start });
+        _window.OnPress += SendMessage;
+        SendMessage(new MachineMaintenanceReadyMessage());
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
-        if (state is MachineMaintenanceState maintenance)
+        base.ReceiveMessage(message);
+        if (message is MachineMaintenanceState maintenance)
             _window?.UpdateState(maintenance);
     }
 }

@@ -9,103 +9,71 @@ namespace Content.Client._Mono.Maintenance;
 [GenerateTypedNameReferences]
 public sealed partial class MachineMaintenanceWindow : FancyWindow
 {
-    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
-    private TimeSpan _retryAt;
-    private bool _hasWrench;
-
-    public event Action<TimeSpan>? OnPress;
+    private MachineMaintenanceState? _state;
+    public event Action<MachineMaintenancePressMessage>? OnPress;
 
     public MachineMaintenanceWindow()
     {
         RobustXamlLoader.Load(this);
-        Tighten.OnPressed += args =>
+        Explanation.Visible = Tighten.Visible = false;
+        Tighten.OnPressed += _ =>
         {
-            if (Tighten.Disabled || Gauge.Sweep is not { } sweep)
+            if (Gauge.Stop() is not { } press)
                 return;
 
-            _retryAt = _timing.CurTime + TimeSpan.FromSeconds(0.7);
-            Gauge.StoppedSweep = sweep;
-            Gauge.Stop = sweep.Cursor(_timing.CurTime, out _);
-            Gauge.HoldUntil = _retryAt;
             UpdateButton();
-            OnPress?.Invoke(sweep.Start);
+            OnPress?.Invoke(press);
         };
     }
 
     public void UpdateState(MachineMaintenanceState state)
     {
-        Condition.Text = Loc.GetString("machine-maintenance-condition", ("percent", state.Condition));
-        Status.Text = state.Condition switch
-        {
-            0 => Loc.GetString("machine-maintenance-offline"),
-            _ => Loc.GetString("machine-maintenance-runtime", ("minutes", state.MinutesLeft)),
-        };
-        var color = state.Condition switch
+        if (_state?.Condition != state.Condition)
+            Condition.Text = Loc.GetString("machine-maintenance-condition", ("percent", state.Condition));
+        if (_state?.MinutesLeft != state.MinutesLeft)
+            Status.Text = Loc.GetString("machine-maintenance-runtime", ("minutes", state.MinutesLeft));
+
+        Condition.FontColorOverride = state.Condition switch
         {
             <= 20 => MaintenanceGauge.Red,
             <= 50 => MaintenanceGauge.Amber,
             _ => MaintenanceGauge.Green,
         };
-        Status.FontColorOverride = color;
-        ConditionMeter.SetLevel(state.Condition, 100, 20, color);
-
-        if (Gauge.Sweep?.Start != state.Sweep?.Start)
-        {
-            _retryAt = TimeSpan.Zero;
-            Gauge.StoppedSweep = state.Stop.HasValue ? Gauge.Sweep : null;
-            Gauge.Stop = state.Stop ?? 0;
-            Gauge.HoldUntil = state.Sweep?.Start ?? TimeSpan.Zero;
-        }
-        Gauge.Sweep = state.Sweep;
-        _hasWrench = state.HasWrench;
-        UpdateButton();
-        if (state.Sweep is not { } sweep)
-        {
-            Progress.Text = string.Empty;
-            StepMeter.SetLevel(0, 1, 1, MaintenanceGauge.Green);
-            Feedback.Text = Loc.GetString("machine-maintenance-idle");
-            Feedback.FontColorOverride = Color.LightGray;
-            return;
-        }
-
-        Progress.Text = Loc.GetString("machine-maintenance-progress", ("hits", sweep.Hits), ("total", sweep.Required));
-        StepMeter.SetLevel(sweep.Hits, sweep.Required, sweep.Required, MaintenanceGauge.Green);
-        Feedback.Text = Loc.GetString(sweep.Result switch
-        {
-            MaintenanceResult.Hit => "machine-maintenance-hit",
-            MaintenanceResult.Early => "machine-maintenance-early",
-            MaintenanceResult.Late => "machine-maintenance-late",
-            _ => "machine-maintenance-ready",
-        });
-        Feedback.FontColorOverride = sweep.Result switch
-        {
-            MaintenanceResult.Hit => MaintenanceGauge.Green,
-            MaintenanceResult.Ready => Color.LightGray,
-            _ => MaintenanceGauge.Red,
-        };
+        Offline.Visible = state.Offline;
+        Explanation.Visible = Tighten.Visible = state.Sweep != null;
+        Gauge.UpdateState(state);
+        var refresh = _state == null || _state.Sweep != state.Sweep || (_state.Condition == 100) != (state.Condition == 100);
+        _state = state;
+        if (refresh)
+            UpdateButton();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_hasWrench && Tighten.Disabled && Gauge.Sweep is { } sweep && _timing.CurTime >= sweep.Start && _timing.CurTime >= _retryAt)
+        var disabled = !Gauge.Ready;
+        if (Tighten.Visible && Tighten.Disabled != disabled)
             UpdateButton();
     }
 
     private void UpdateButton()
     {
-        var now = _timing.CurTime;
-        Tighten.Disabled = !_hasWrench || Gauge.Sweep is not { } sweep || now < sweep.Start || now < _retryAt;
-        if (!_hasWrench && Gauge.Sweep != null)
-        {
-            Phase.Text = Loc.GetString("machine-maintenance-need-wrench");
-            Phase.FontColorOverride = MaintenanceGauge.Amber;
+        Tighten.Disabled = !Gauge.Ready;
+        if (_state == null)
             return;
-        }
 
-        Phase.Text = Gauge.Sweep == null ? string.Empty : Loc.GetString(!Tighten.Disabled
-            ? "machine-maintenance-active"
-            : now < _retryAt ? "machine-maintenance-checking" : "machine-maintenance-standby");
-        Phase.FontColorOverride = Tighten.Disabled ? Color.LightGray : MaintenanceGauge.Green;
+        var (key, color) = _state switch
+        {
+            { Condition: 100 } => ("machine-maintenance-idle", MaintenanceGauge.Green),
+            { Sweep: null } => ("machine-maintenance-need-wrench", MaintenanceGauge.Amber),
+            _ when Gauge.Pending => ("machine-maintenance-checking", Color.LightGray),
+            _ when Gauge.Ready => ("machine-maintenance-active", MaintenanceGauge.Green),
+            { Result: MaintenanceResult.Hit } => ("machine-maintenance-hit", MaintenanceGauge.Green),
+            { Result: MaintenanceResult.Early } => ("machine-maintenance-early", MaintenanceGauge.Red),
+            { Result: MaintenanceResult.Late } => ("machine-maintenance-late", MaintenanceGauge.Red),
+            _ => ("machine-maintenance-standby", Color.LightGray),
+        };
+        Feedback.Text = Loc.GetString(key);
+        Feedback.FontColorOverride = color;
     }
 }

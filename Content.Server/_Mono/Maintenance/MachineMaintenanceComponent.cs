@@ -1,5 +1,6 @@
 using Content.Shared._Mono.Maintenance;
 using Robust.Shared.Audio;
+using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Maintenance;
 
@@ -40,10 +41,27 @@ public sealed partial class MachineMaintenanceComponent : Component
     public float RepairAlertInterval = 15f;
 
     public float RepairAlertElapsed;
+    public float OfflineRestored;
+    public bool PartialRepair;
     public float Interval => CurrentInterval ?? ServiceInterval;
     public bool Due => Runtime >= Interval;
-    public int Condition => Due ? 0 : 100 - (int) (Runtime * 100 / Interval);
-    public int MinutesLeft => (int) Math.Ceiling(Math.Max(0, Interval - Runtime) / 60f);
-    public EntityUid? Operator;
+    public int Condition => Due
+        ? Math.Min(99, (int) (OfflineRestored * 100 / Interval))
+        : Math.Min(PartialRepair ? 99 : 100, 100 - (int) (Runtime * 100 / Interval));
+    public int MinutesLeft => (int) Math.Ceiling((Due ? OfflineRestored : Interval - Runtime) / 60f);
+    internal MaintenanceService? Service;
+}
+
+internal sealed class MaintenanceService(EntityUid actor, ICommonSession session, MachineMaintenancePrototype rules)
+{
+    public EntityUid Actor = actor;
+    public ICommonSession Session = session;
+    public MachineMaintenancePrototype Rules = rules;
+    public bool WindowOpen;
+    public EntityUid? Wrench;
     public MaintenanceSweep? Sweep;
+    public MaintenanceResult Result;
+    public MachineMaintenanceState? Last;
+    public TimeSpan Published;
+    public Queue<(MachineMaintenanceState State, TimeSpan From, TimeSpan Until)> Recent = new();
 }
