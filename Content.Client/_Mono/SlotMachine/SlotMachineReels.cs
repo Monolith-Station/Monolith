@@ -6,9 +6,9 @@ namespace Content.Client._Mono.SlotMachine;
 
 public sealed class SlotMachineReels : Control
 {
-    private static Color Paper = Color.FromHex("#FFF0CE");
-    private static Color Shade = Color.FromHex("#3B211950");
-    private static Color Line = Color.FromHex("#C52E21");
+    private static Color Paper = Color.LightGray;
+    private static Color Shade = Color.FromHex("#11111150");
+    private static Color Line = Color.FromHex("#35434d");
 
     public Texture[] Symbols = [];
     public TimeSpan SpinTime;
