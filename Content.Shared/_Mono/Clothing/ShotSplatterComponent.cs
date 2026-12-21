@@ -73,6 +73,12 @@ public sealed partial class ShotSplatterPrototype : IPrototype
     public int WallMinDiameter;
 
     [DataField(required: true)]
+    public int PiercingWallMinDiameter;
+
+    [DataField(required: true)]
+    public float PiercingWallSizeExponent;
+
+    [DataField(required: true)]
     public float WallFullDamage;
 
     [DataField(required: true)]

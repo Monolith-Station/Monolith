@@ -332,6 +332,20 @@
   - type: FireVisuals
     alternateState: Standing
   - type: Carriable # Goobstation
+  # Mono - Corvax Next footprints
+  - type: FootprintOwner
+    footprintPrototype: Footprint
+    minimumPuddleSize: 6
+    maxFootVolume: 10
+    maxBodyVolume: 20
+    minFootprintVolume: 0.5
+    maxFootprintVolume: 1
+    minBodyprintVolume: 2
+    maxBodyprintVolume: 5
+    footDistance: 0.5
+    bodyDistance: 1
+    maxMoveDistance: 0.5
+    nextFootOffset: 0.0625
   - type: LayingDown # WD EDIT
   - type: CPRTraining # Goobstation
   - type: PseudoItem # Mono - Everyone bluespace baggable

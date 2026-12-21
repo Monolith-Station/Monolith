@@ -10,6 +10,8 @@
   minDiameter: 8
   floorDiameter: 40
   wallMinDiameter: 16
+  piercingWallMinDiameter: 10
+  piercingWallSizeExponent: 1.25
   wallDiameter: 40
   impactTypes: [Blunt, Slash, Piercing]
   fullDamage: 60
@@ -24,7 +26,7 @@
   refreshInterval: 1
   dryFloorLifetime: 18
   maxDryFloors: 256
-  runoffDelay: 180
+  runoffDelay: 600
   maxActiveWalls: 128
   maxWallVolume: 1000
   runoffRetryBudget: 8

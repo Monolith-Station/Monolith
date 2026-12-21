@@ -237,7 +237,9 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         }
 
         var wallFraction = Math.Min(1f, wallDamage / style.WallFullDamage);
-        var size = Diameter(style.WallMinDiameter, style.WallDiameter, wallFraction);
+        var size = delta.DamageDict.TryGetValue("Piercing", out var piercing) && piercing > 0
+            ? Diameter(style.PiercingWallMinDiameter, style.WallDiameter, MathF.Pow(wallFraction, style.PiercingWallSizeExponent))
+            : Diameter(style.WallMinDiameter, style.WallDiameter, wallFraction);
         if (spread?.Runoff is { } previous)
         {
             if (previous.Deleted || previous.Grid != grid || previous.Tile != floor)

@@ -258,9 +258,19 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         _popups.PopupEntity(Loc.GetString("puddle-component-slipped-touch-reaction", ("puddle", entity.Owner)),
             args.Slipped, args.Slipped, PopupType.SmallCaution);
 
+        // Mono Start - Goobstation #2836
         // Take 15% of the puddle solution
-        var splitSol = _solutionContainerSystem.SplitSolution(entity.Comp.Solution.Value, solution.Volume * 0.15f);
+        var splitSol = solution.SplitSolution(solution.Volume * 0.15f);
         _reactive.DoEntityReaction(args.Slipped, splitSol, ReactionMethod.Touch);
+
+        // after we've had the puddle interact with skin, add back reagents that aren't supposed to stick
+        foreach (var reagent in splitSol.Contents)
+        {
+            if (!_prototypeManager.Index(reagent.Reagent.Prototype).SticksToSkin)
+                solution.AddReagent(reagent);
+        }
+        _solutionContainerSystem.UpdateChemicals(entity.Comp.Solution.Value);
+        // Mono End
     }
 
     /// <inheritdoc/>
