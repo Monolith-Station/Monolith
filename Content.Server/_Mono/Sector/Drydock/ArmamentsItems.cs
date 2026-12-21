@@ -167,6 +167,9 @@ public sealed partial class DrydockSystem
             TryComp<FlammableComponent>(uid, out var fire) && fire.OnFire)
             return false;
 
+        if ((depth > 0 || SupplyOffer(proto.ID, out var offer) && offer.Kind == "Gun") &&
+            (!SupplyIntact(uid) || !CleanAmmoChildren(uid)))
+            return false;
         if (!TryReadArmSlot(uid, ArmMagazine, depth, out var magazine) ||
             !TryReadArmSlot(uid, ArmChamber, depth, out var chamber))
             return false;
@@ -184,13 +187,12 @@ public sealed partial class DrydockSystem
                 var contained = new HashSet<EntityUid>(provider.Container.ContainedEntities);
                 foreach (var round in provider.Entities)
                 {
-                    if (!contained.Remove(round) || TerminatingOrDeleted(round) || EntityManager.IsQueuedForDeletion(round) ||
+                    if (!contained.Remove(round) || !SupplyIntact(round) || !OnlySupplyChildren(round) ||
                         Transform(round).ParentUid != uid || !TryComp<CartridgeAmmoComponent>(round, out var cartridge) ||
                         !provider.IgnoreWhitelist && _loadingWhitelist.IsWhitelistFailOrNull(provider.Whitelist, round))
                         return false;
                     if (rounds.Count > 0 && rounds[^1] is { } previous && previous.Spent == cartridge.Spent &&
-                        previous.Proto == MetaData(round).EntityPrototype?.ID && Transform(round).ChildCount == 0 &&
-                        !HasComp<ActiveTimerTriggerComponent>(round) && CompOrNull<FlammableComponent>(round)?.OnFire != true)
+                        previous.Proto == MetaData(round).EntityPrototype?.ID)
                     {
                         rounds[^1] = previous with { Count = previous.Count + 1 };
                         continue;

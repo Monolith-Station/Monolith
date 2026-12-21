@@ -1,12 +1,10 @@
 using System.Linq;
-using Content.Server.Atmos.Piping.Unary.Components;
 using Content.Server.Power.Generator;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared.Ame.Components;
 using Content.Shared.Atmos.Components;
-using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Materials;
@@ -30,7 +28,8 @@ public sealed partial class DrydockSystem
             if (!ValidStoredItem(gun, true) || !TakeGun(remaining, gun.Proto))
                 return false;
         }
-        return remaining.Count == 0 && rack.Ammo.All(item => ValidStoredItem(item, false));
+        return remaining.Count == 0 && rack.Ammo.All(item => ValidStoredItem(item, false)) &&
+               (rack.Supplies == null || rack.Supplies.All(ValidSupply));
     }
 
     internal bool ValidLoading(HullLoading load, List<StoredHardpoint> slots)
@@ -126,10 +125,7 @@ public sealed partial class DrydockSystem
                 return EngineeringPrototype(jar.Proto, out var product) && EngineeringAcceptsJar(host, product) &&
                        product.TryComp<AmeFuelContainerComponent>(out var fuel, Factory) && jar.Amount >= 0 && jar.Amount <= fuel.FuelCapacity;
             case EngineeringPort when machine.Canister is { } can:
-                return EngineeringPrototype(can.Proto, out var portable) && portable.HasComp<GasPortableComponent>(Factory) &&
-                       portable.TryComp<GasCanisterComponent>(out var gas, Factory) && ValidEngineeringCanister(can, gas) &&
-                       (can.Tank == null || EngineeringPrototype(can.Tank.Proto, out var tank) && tank.HasComp<GasTankComponent>(Factory) &&
-                           _loadingWhitelist.CheckPrototype(tank, gas.GasTankSlot.Blacklist, gas.GasTankSlot.Whitelist));
+                return ValidStoredCanister(can);
             case EngineeringSolid:
                 return EngineeringFraction(machine.FractionalMaterial) && host.TryComp<MaterialStorageComponent>(out var storage, Factory) &&
                        machine.Materials.All(p => p.Value > 0 && _prototypes.HasIndex<MaterialPrototype>(p.Key) &&

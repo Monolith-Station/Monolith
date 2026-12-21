@@ -126,8 +126,9 @@ public sealed partial class DrydockSystem
 
         if (slot.Item is { } item)
         {
-            if (!EngineeringLive(item) || !TryComp<ReactorPartComponent>(item, out var staged) ||
+            if (!SupplyIntact(item) || !TryComp<ReactorPartComponent>(item, out var staged) ||
                 MetaData(item).EntityPrototype is not { } proto || !EngineeringAcceptsPart(host, proto) ||
+                !IntactIntrinsicSolution(item, proto, out _) ||
                 !CaptureEngineeringPart(proto.ID, staged, out var saved))
                 return false;
             state.Staged = saved;

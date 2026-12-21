@@ -30,7 +30,7 @@ public sealed partial class DrydockSystem
             return false;
         if (slot.Item is not { } item)
             return true;
-        if (!EngineeringLive(item) || MetaData(item).EntityPrototype is not { } proto ||
+        if (!SupplyIntact(item) || !OnlySupplyChildren(item) || MetaData(item).EntityPrototype is not { } proto ||
             !EngineeringPrototype(state.Key.Host, out var host) || !EngineeringAcceptsJar(host, proto) ||
             !proto.TryComp<AmeFuelContainerComponent>(out var original, Factory) ||
             !TryComp<AmeFuelContainerComponent>(item, out var jar) || jar.FuelCapacity != original.FuelCapacity ||

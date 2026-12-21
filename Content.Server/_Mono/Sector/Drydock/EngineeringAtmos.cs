@@ -1,7 +1,9 @@
 using Content.Server.Atmos.Piping.Unary.Components;
+using Content.Shared.Access.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.Piping.Unary.Components;
+using Content.Shared.Lock;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
@@ -9,6 +11,8 @@ namespace Content.Server._Mono.Sector.Drydock;
 
 public sealed partial class DrydockSystem
 {
+    [Dependency] private LockSystem _supplyLocks = default!;
+
     private static GasState? CaptureEngineeringGas(GasMixture? gas)
     {
         if (gas == null)
@@ -68,15 +72,26 @@ public sealed partial class DrydockSystem
             return false;
         if (uid == null)
             return true;
-        if (MetaData(uid.Value).EntityPrototype is not { } proto ||
-            !proto.HasComp<GasPortableComponent>(Factory) || !proto.HasComp<GasCanisterComponent>(Factory))
+        if (!CaptureSupplyCanister(uid.Value, out var saved))
             return false;
+        state.Canister = saved;
+        return true;
+    }
 
-        var can = Comp<GasCanisterComponent>(uid.Value);
+    private bool CaptureSupplyCanister(EntityUid uid, out CanisterState saved)
+    {
+        saved = default!;
+        if (MetaData(uid).EntityPrototype is not { } proto || !proto.HasComp<GasPortableComponent>(Factory) ||
+            !TryComp<GasCanisterComponent>(uid, out var can) || !SupplyIntact(uid) ||
+            !OnlySupplyChildren(uid, can.GasTankSlot.Item) ||
+            TryComp<AccessReaderComponent>(uid, out var reader) && (!reader.Enabled || reader.AccessKeys.Count != 0 ||
+                reader.DenyTags.Count != 0 || reader.AccessLists.Count != 0 || reader.ContainerAccessProvider != null))
+            return false;
         TankState? tank = null;
         if (can.GasTankSlot.Item is { } item)
         {
-            if (!EngineeringLive(item) || !TryComp<GasTankComponent>(item, out var held) ||
+            if (!SupplyIntact(item) || Transform(item).ParentUid != uid || !TryComp<GasTankComponent>(item, out var held) ||
+                !TankChildren(item, held) ||
                 MetaData(item).EntityPrototype is not { } tankProto ||
                 !tankProto.TryComp<GasTankComponent>(out var original, Factory) || held.IsConnected ||
                 held.Integrity != original.Integrity || held.OutputPressure != original.OutputPressure ||
@@ -86,15 +101,29 @@ public sealed partial class DrydockSystem
             tank = new TankState(tankProto.ID, CaptureEngineeringGas(held.Air)!);
         }
 
-        state.Canister = EngineeringCanisterState(proto.ID, can, tank);
-        return ValidEngineeringCanister(state.Canister, can);
+        saved = EngineeringCanisterState(proto.ID, can, tank) with
+        {
+            Locked = HasComp<LockComponent>(uid) ? _supplyLocks.IsLocked(uid) : null,
+        };
+        return ValidStoredCanister(saved);
+    }
+
+    private bool ValidStoredCanister(CanisterState can)
+    {
+        return EngineeringPrototype(can.Proto, out var portable) && portable.HasComp<GasPortableComponent>(Factory) &&
+               (can.Locked == null || portable.HasComp<LockComponent>(Factory)) &&
+               portable.TryComp<GasCanisterComponent>(out var gas, Factory) && ValidEngineeringCanister(can, gas) &&
+               (can.Tank == null || AllowedCanisterTank(can.Tank.Proto) && EngineeringPrototype(can.Tank.Proto, out var tank) &&
+                   tank.HasComp<GasTankComponent>(Factory) &&
+                   _loadingWhitelist.CheckPrototype(tank, gas.GasTankSlot.Blacklist, gas.GasTankSlot.Whitelist));
     }
 
     private static CanisterState EngineeringCanisterState(string proto, GasCanisterComponent can, TankState? tank)
         => new(proto, CaptureEngineeringGas(can.Air)!, can.ReleasePressure, can.ReleaseValve, tank);
 
     private static bool ValidEngineeringCanister(CanisterState state, GasCanisterComponent can)
-        => TryEngineeringGas(state.Gas, out _) && TryEngineeringGas(state.Tank?.Gas, out _) &&
+        => state.Gas != null && state.Tank is not { Gas: null } && TryEngineeringGas(state.Gas, out _) &&
+           TryEngineeringGas(state.Tank?.Gas, out _) &&
            state.Pressure >= can.MinReleasePressure && state.Pressure <= can.MaxReleasePressure;
 
     private bool ApplyEngineeringPort(Entity<MapGridComponent> grid, LoadKey key, EntityUid port, CanisterState? saved)
@@ -108,17 +137,29 @@ public sealed partial class DrydockSystem
         }
         if (saved == null)
             return true;
-        if (!EngineeringPrototype(saved.Proto, out var proto) || !proto.HasComp<GasPortableComponent>(Factory) ||
-            !proto.HasComp<GasCanisterComponent>(Factory) || !TryEngineeringGas(saved.Gas, out var gas) || gas == null)
+        if (!ValidStoredCanister(saved))
             return false;
-
-        var uid = current ?? SpawnAttachedTo(proto.ID, Transform(port).Coordinates);
+        var uid = current ?? SpawnAttachedTo(saved.Proto, Transform(port).Coordinates);
         var xform = Transform(uid);
-        if ((!xform.Anchored && !_transform.AnchorEntity(uid, xform)) || xform.ParentUid != grid.Owner ||
-            !TryComp<GasCanisterComponent>(uid, out var can) ||
+        return (xform.Anchored || _transform.AnchorEntity(uid, xform)) && xform.ParentUid == grid.Owner &&
+               ApplySupplyCanister(uid, saved);
+    }
+
+    private bool ApplySupplyCanister(EntityUid uid, CanisterState saved)
+    {
+        if (!TryComp<GasCanisterComponent>(uid, out var can) || !TryEngineeringGas(saved.Gas, out var gas) || gas == null ||
             !(saved.Pressure >= can.MinReleasePressure && saved.Pressure <= can.MaxReleasePressure))
             return false;
+        if (saved.Locked is { } locked && _supplyLocks.IsLocked(uid) != locked)
+        {
+            if (locked)
+                _supplyLocks.Lock(uid, null);
+            else
+                _supplyLocks.Unlock(uid, null);
+        }
 
+        if (saved.Locked is { } expected && _supplyLocks.IsLocked(uid) != expected)
+            return false;
         can.Air = gas;
         can.ReleasePressure = saved.Pressure;
         can.ReleaseValve = saved.Open;
@@ -129,10 +170,13 @@ public sealed partial class DrydockSystem
             if (!EngineeringPrototype(tank.Proto, out var tankProto) || !tankProto.HasComp<GasTankComponent>(Factory) ||
                 !TryEngineeringGas(tank.Gas, out var air) || air == null)
                 return false;
-            var item = SpawnAttachedTo(tankProto.ID, xform.Coordinates);
+            var item = SpawnAttachedTo(tankProto.ID, Transform(uid).Coordinates);
             Comp<GasTankComponent>(item).Air = air;
             if (!_slots.TryInsert(uid, can.GasTankSlot, item, null) || can.GasTankSlot.Item != item)
+            {
+                Del(item);
                 return false;
+            }
         }
 
         Dirty(uid, can);
