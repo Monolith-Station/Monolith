@@ -29,6 +29,7 @@ strategic-supplies-deposit = Deposit
 strategic-supplies-deposit-title = Deposit company supplies
 strategic-supplies-withdraw-title = Withdraw company supplies
 strategic-supplies-on-pad = Supplies on pad: {$count}
+strategic-supplies-updating = Updating stock.
 strategic-supplies-none = No supplies in company storage.
 strategic-supplies-empty = Put ammo, fuel, canisters or reactor parts on the pad.
 strategic-supplies-anchored = Unanchor the {$name} first!

@@ -24,7 +24,7 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
         _window.OnSell += donate => SendMessage(new StrategicResourcePadSellMessage { Donate = donate });
         _window.OnCompanySupplies += withdraw =>
         {
-            if (_gunRevision == Guid.Empty)
+            if (_gunRevision == Guid.Empty || _request != Guid.Empty && _requestWithdraw == withdraw)
                 return;
             _request = Guid.NewGuid();
             _requestWithdraw = withdraw;
@@ -33,7 +33,7 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
         _window.OnCancelSupplies += () => _request = Guid.Empty;
         _window.OnCompanyClosed += (revision, ticket) =>
         {
-            if (_gunRevision == revision && _window.IsOpen)
+            if (revision != Guid.Empty && _gunRevision == revision && _window.IsOpen)
                 SendMessage(new StrategicCompanySuppliesClosed { Ticket = ticket });
         };
         _window.OnSupplyTransfer += message =>
@@ -41,6 +41,7 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
             if (message.Revision == Guid.Empty || message.Revision != _gunRevision)
                 return;
             _gunRevision = _request = Guid.Empty;
+            _window.InvalidateCompanyView();
             SendMessage(message);
         };
         _window.OnGunTransfer += (personal, withdraw) =>
@@ -49,6 +50,7 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
                 return;
             var revision = _gunRevision;
             _gunRevision = _request = Guid.Empty;
+            _window.InvalidateCompanyView();
             SendMessage(new StrategicGunTransferMessage { Revision = revision, Personal = personal, Withdraw = withdraw });
         };
     }
@@ -78,6 +80,8 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
         base.ReceiveMessage(message);
         if (message is StrategicGunStockMessage stock)
         {
+            if (stock.Revision != Guid.Empty && stock.Revision == _gunRevision)
+                return;
             _request = Guid.Empty;
             _gunRevision = stock.Revision;
             _window?.UpdateGuns(stock);
@@ -92,7 +96,8 @@ public sealed class StrategicResourcePadBoundUserInterface(EntityUid owner, Enum
                 if (window.OpenCompanySupplies(child, view))
                     return;
             }
-            SendMessage(new StrategicCompanySuppliesClosed { Ticket = view.Ticket });
+            if (!window.HasCompanyTicket(view.Ticket))
+                SendMessage(new StrategicCompanySuppliesClosed { Ticket = view.Ticket });
         }
     }
 

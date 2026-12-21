@@ -39,7 +39,7 @@
                 <Label Name="GunHint" Visible="False" StyleClasses="Danger" ClipText="True" MouseFilter="Pass"/>
                 <Label Name="GunFull" Visible="False" StyleClasses="Danger" Text="{Loc strategic-guns-full}"/>
                 <BoxContainer Name="IssueRow" Orientation="Horizontal">
-                    <OptionButton Name="GunSelect" HorizontalExpand="True" MaxWidth="310" RectClipContent="True" StyleClasses="ButtonSquare"/>
+                    <OptionButton Name="GunSelect" HorizontalExpand="True" PrefixMargin="False" RectClipContent="True" StyleClasses="ButtonSquare"/>
                     <controls:ConfirmButton Name="WithdrawButton" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare"/>
                 </BoxContainer>
                 <BoxContainer Name="SupplyPanel" Orientation="Vertical" Visible="False" SeparationOverride="2">

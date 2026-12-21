@@ -18,6 +18,7 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
 
     private StrategicGunStockMessage? _guns;
     private FancyWindow? _companyWindow;
+    private CompanyList? _companyList;
     private Guid _ticket;
     public event Action<Guid, Guid>? OnCompanyClosed;
     public event Action<bool>? OnCompanySupplies;
@@ -37,7 +38,17 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
         OnClose += ResetStock;
         DepositSupplies.OnPressed += _ => RequestCompanySupplies(false);
         WithdrawSupplies.OnPressed += _ => RequestCompanySupplies(true);
-        Personal.OnToggled += _ => ShowStock();
+        Personal.OnToggled += _ =>
+        {
+            CloseCompanySupplies();
+            ShowStock();
+        };
+        if (GunSelect.GetChild(0) is BoxContainer content && content.GetChild(0) is Label caption)
+        {
+            caption.RemoveStyleClass(OptionButton.StyleClassOptionButton);
+            caption.ClipText = true;
+            caption.Align = Label.AlignMode.Left;
+        }
         GunSelect.OnItemSelected += args => SelectGun(args.Id);
         StoreButton.OnPressed += _ => OnGunTransfer?.Invoke(Personal.Pressed, null);
         WithdrawButton.OnPressed += _ =>
@@ -56,7 +67,8 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
 
     public void UpdateGuns(StrategicGunStockMessage guns)
     {
-        CloseCompanySupplies();
+        var personal = Personal.Pressed;
+        var selected = GunSelect.ItemCount > 0 ? GunSelect.SelectedMetadata as DrydockSupplyEntry : null;
         _guns = guns;
         var canStore = guns.Personal != null || guns.Company != null;
         GunPanel.Visible = canStore || guns.OnPad > 0;
@@ -67,7 +79,17 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
         Personal.Visible = guns.Personal != null && guns.Company != null;
         if (!Personal.Visible)
             Personal.Pressed = guns.Personal != null;
-        ShowStock();
+        ShowStock(personal == Personal.Pressed ? selected : null);
+        if (!CanViewCompany())
+        {
+            CloseCompanySupplies();
+            return;
+        }
+        if (_companyWindow is { IsOpen: true } && _companyList is { } list)
+        {
+            InvalidateCompanyView();
+            OnCompanySupplies?.Invoke(list.Withdraw);
+        }
     }
 
     private void ClearGunSelection()
@@ -87,11 +109,10 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
             GunSelect.ToolTip = gun.Hover ?? gun.Detail;
     }
 
-    private void ShowStock()
+    private void ShowStock(DrydockSupplyEntry? selected = null)
     {
         if (_guns == null)
             return;
-        CloseCompanySupplies();
         ClearGunSelection();
         GunFull.Visible = false;
         var personal = Personal.Pressed;
@@ -112,10 +133,13 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
         StockLabel.Text = Loc.GetString(personal ? "strategic-guns-personal-stock" : "strategic-guns-company-stock",
             ("count", used), ("max", max));
         GunFull.Visible = _guns.Ready > 0 && _guns.Ready > max - used;
+        var selection = 0;
         if (guns != null)
         {
             foreach (var gun in guns)
             {
+                if (gun == selected)
+                    selection = GunSelect.ItemCount;
                 GunSelect.AddItem(gun.Detail);
                 GunSelect.SetItemMetadata(GunSelect.ItemCount - 1, gun);
             }
@@ -127,13 +151,15 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
                 if (!_prototypes.TryIndex<EntityPrototype>(id, out var proto))
                     continue;
                 var text = Loc.GetString("strategic-guns-entry", ("name", proto.Name), ("count", count));
+                if (id == selected?.Token)
+                    selection = GunSelect.ItemCount;
                 GunSelect.AddItem(text);
                 GunSelect.SetItemMetadata(GunSelect.ItemCount - 1, new DrydockSupplyEntry(id, text, null));
             }
         }
         IssueRow.Visible = GunSelect.ItemCount > 0;
         if (IssueRow.Visible)
-            SelectGun(0);
+            SelectGun(selection);
         ShowSupplies(_guns, personal);
     }
 
@@ -173,10 +199,23 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
             SupplyRows.AddChild(new Label { Text = Loc.GetString("strategic-supplies-empty"), StyleClasses = { "LabelSubText" } });
     }
 
+    private bool CanViewCompany() => IsOpen && !Personal.Pressed && CompanyActions.VisibleInTree &&
+        _guns is { Company: not null, CompanySupplyCount: not null } && _guns.Revision != Guid.Empty;
+
+    internal void InvalidateCompanyView()
+    {
+        if (_ticket == Guid.Empty)
+            return;
+        _ticket = Guid.Empty;
+        _companyList?.Pending();
+    }
+
     private void CloseCompanySupplies()
     {
-        OnCancelSupplies?.Invoke();
-        _companyWindow?.Close();
+        if (_companyWindow == null)
+            OnCancelSupplies?.Invoke();
+        else
+            _companyWindow.Close();
     }
 
     private void CompanyClosed()
@@ -185,55 +224,102 @@ public sealed partial class StrategicResourcePadWindow : FancyWindow
             return;
         _companyWindow.OnClose -= CompanyClosed;
         _companyWindow = null;
-        if (_guns != null)
+        _companyList = null;
+        OnCancelSupplies?.Invoke();
+        if (_guns != null && _ticket != Guid.Empty)
             OnCompanyClosed?.Invoke(_guns.Revision, _ticket);
         _ticket = Guid.Empty;
     }
 
     private void RequestCompanySupplies(bool withdraw)
     {
-        CloseCompanySupplies();
+        if (!CanViewCompany())
+            return;
+        if (_companyWindow != null)
+        {
+            if (_companyList?.Withdraw == withdraw)
+            {
+                _companyWindow.MoveToFront();
+                return;
+            }
+            CloseCompanySupplies();
+        }
         OnCompanySupplies?.Invoke(withdraw);
     }
 
+    internal bool HasCompanyTicket(Guid ticket) => ticket != Guid.Empty && ticket == _ticket;
+
     public bool OpenCompanySupplies(FancyWindow window, StrategicCompanySuppliesView view)
     {
-        if (!IsOpen || Personal.Pressed || !CompanyActions.VisibleInTree ||
-            _guns is not { Company: not null, CompanySupplyCount: not null } state || state.Revision != view.Revision)
+        if (!CanViewCompany() || _guns is not { } state || state.Revision != view.Revision || view.Ticket == Guid.Empty)
             return false;
 
-        CloseCompanySupplies();
-        _companyWindow = window;
-        _ticket = view.Ticket;
-        window.OnClose += CompanyClosed;
-        var withdraw = view.Withdraw;
-        window.Title = Loc.GetString(withdraw ? "strategic-supplies-withdraw-title" : "strategic-supplies-deposit-title");
-        var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new(8) };
-        body.AddChild(new Label
+        if (_companyList == null)
         {
-            Text = withdraw ? SupplyTitle.Text : Loc.GetString("strategic-supplies-on-pad", ("count", view.Entries.Count)),
-            StyleClasses = { "LabelHeading" },
-        });
-        if (!withdraw && state.SupplyBlocker != null)
-            body.AddChild(new DrydockName { Text = state.SupplyBlocker, ToolTip = state.SupplyBlocker, StyleClasses = { "Danger" } });
-        if (!withdraw && state.CompanySupplyCount >= state.MaxCompany)
-            body.AddChild(new Label { Text = SupplyFull.Text, StyleClasses = { "Danger" } });
+            _companyWindow = window;
+            _companyList = new CompanyList(view.Withdraw);
+            window.OnClose += CompanyClosed;
+            window.Title = Loc.GetString(view.Withdraw ? "strategic-supplies-withdraw-title" : "strategic-supplies-deposit-title");
+            window.ContentsContainer.AddChild(_companyList);
+            if (view.Withdraw)
+                window.OpenCenteredRight();
+            else
+                window.OpenCenteredLeft();
+        }
+        else if (_companyWindow != window || !window.IsOpen || _companyList.Withdraw != view.Withdraw)
+            return false;
 
-        var panel = new PanelContainer { VerticalExpand = true, StyleClasses = { "Inset" } };
-        var scroll = new ScrollContainer { HScrollEnabled = false, Margin = new(4) };
-        var rows = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
-        AddSupplies(rows, state, withdraw, view.Entries, view.Ticket);
-        if (view.Entries.Count == 0)
-            rows.AddChild(new Label { Text = Loc.GetString(withdraw ? "strategic-supplies-none" : "strategic-supplies-empty") });
-        scroll.AddChild(rows);
-        panel.AddChild(scroll);
-        body.AddChild(panel);
-        window.ContentsContainer.AddChild(body);
-        if (withdraw)
-            window.OpenCenteredRight();
-        else
-            window.OpenCenteredLeft();
+        _ticket = view.Ticket;
+        _companyList.Refresh(this, state, view);
         return true;
+    }
+
+    private sealed class CompanyList : BoxContainer
+    {
+        public bool Withdraw { get; }
+        private Label _stock = new() { StyleClasses = { "LabelHeading" } };
+        private Label _incoming = new();
+        private DrydockName _blocker = new() { StyleClasses = { "Danger" } };
+        private Label _full = new() { StyleClasses = { "Danger" }, Text = Loc.GetString("drydock-supply-full") };
+        private BoxContainer _rows = new() { Orientation = LayoutOrientation.Vertical, SeparationOverride = 2 };
+
+        public CompanyList(bool withdraw)
+        {
+            Withdraw = withdraw;
+            Orientation = LayoutOrientation.Vertical;
+            Margin = new(8);
+            AddChild(_stock);
+            AddChild(_incoming);
+            AddChild(_blocker);
+            AddChild(_full);
+            var panel = new PanelContainer { VerticalExpand = true, StyleClasses = { "Inset" } };
+            var scroll = new ScrollContainer { HScrollEnabled = false, Margin = new(4) };
+            scroll.AddChild(_rows);
+            panel.AddChild(scroll);
+            AddChild(panel);
+        }
+
+        public void Pending()
+        {
+            _rows.RemoveAllChildren();
+            _incoming.Visible = _blocker.Visible = _full.Visible = false;
+            _stock.Text = Loc.GetString("strategic-supplies-updating");
+        }
+
+        public void Refresh(StrategicResourcePadWindow pad, StrategicGunStockMessage state, StrategicCompanySuppliesView view)
+        {
+            _stock.Text = pad.SupplyTitle.Text;
+            _incoming.Visible = !Withdraw;
+            if (!Withdraw)
+                _incoming.Text = Loc.GetString("strategic-supplies-on-pad", ("count", view.Entries.Count));
+            _blocker.Visible = !Withdraw && state.SupplyBlocker != null;
+            _blocker.Text = _blocker.ToolTip = state.SupplyBlocker;
+            _full.Visible = !Withdraw && state.CompanySupplyCount >= state.MaxCompany;
+            _rows.RemoveAllChildren();
+            pad.AddSupplies(_rows, state, Withdraw, view.Entries, view.Ticket);
+            if (view.Entries.Count == 0)
+                _rows.AddChild(new Label { Text = Loc.GetString(Withdraw ? "strategic-supplies-none" : "strategic-supplies-empty") });
+        }
     }
 
     private void AddSupplies(BoxContainer rows, StrategicGunStockMessage state, bool withdraw,
