@@ -15,7 +15,7 @@ public sealed partial class MachineMaintenanceWindow : FancyWindow
     public MachineMaintenanceWindow()
     {
         RobustXamlLoader.Load(this);
-        Explanation.Visible = Tighten.Visible = false;
+        Tighten.Visible = false;
         Tighten.OnPressed += _ =>
         {
             if (Gauge.Stop() is not { } press)
@@ -40,7 +40,7 @@ public sealed partial class MachineMaintenanceWindow : FancyWindow
             _ => MaintenanceGauge.Green,
         };
         Offline.Visible = state.Offline;
-        Explanation.Visible = Tighten.Visible = state.Sweep != null;
+        Tighten.Visible = state.Sweep != null;
         Gauge.UpdateState(state);
         var refresh = _state == null || _state.Sweep != state.Sweep || (_state.Condition == 100) != (state.Condition == 100);
         _state = state;

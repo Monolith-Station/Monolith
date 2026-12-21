@@ -283,6 +283,11 @@ public sealed partial class MachineMaintenanceSystem : EntitySystem
             {
                 service.Wrench = tool;
                 StartSweep(service, MaintenanceResult.Ready, 1);
+                if (!service.StartSoundPlayed)
+                {
+                    service.StartSoundPlayed = true;
+                    _audio.PlayPvs(service.Rules.StartSound, ent.Owner);
+                }
             }
             else if (seconds > 0 && Repair(ent, service, seconds / service.Rules.RepairSeconds))
                 return;

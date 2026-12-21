@@ -59,6 +59,7 @@ internal sealed class MaintenanceService(EntityUid actor, ICommonSession session
     public MachineMaintenancePrototype Rules = rules;
     public uint OpenRevision;
     public bool WindowOpen;
+    public bool StartSoundPlayed;
     public EntityUid? Wrench;
     public MaintenanceSweep? Sweep;
     public MaintenanceResult Result;

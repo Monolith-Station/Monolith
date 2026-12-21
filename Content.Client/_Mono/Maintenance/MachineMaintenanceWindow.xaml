@@ -25,7 +25,6 @@
                         <Label Name="Feedback" HorizontalExpand="True"/>
                         <Button Name="Tighten" Text="{Loc machine-maintenance-wrench}" Disabled="True" Mode="Press" MinWidth="140"/>
                     </BoxContainer>
-                    <RichTextLabel Name="Explanation" Text="{Loc machine-maintenance-ready}" MaxWidth="420" StyleClasses="LabelSubText"/>
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>

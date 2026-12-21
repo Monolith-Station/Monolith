@@ -1,3 +1,4 @@
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Maintenance;
@@ -39,4 +40,7 @@ public sealed partial class MachineMaintenancePrototype : IPrototype
 
     [DataField(required: true)]
     public TimeSpan RefreshInterval;
+
+    [DataField]
+    public SoundSpecifier? StartSound;
 }
