@@ -22,20 +22,39 @@ public abstract partial class SharedStationSpawningSystem
         EntityManager.AddComponents(wearer, gear.Components);
     }
 
+    protected void AddAvailableHands(EntityUid wearer, LoadoutInventory inventory)
+    {
+        if (!_handsQuery.TryComp(wearer, out var hands))
+            return;
+        foreach (var hand in _handsSystem.EnumerateHands(wearer, hands))
+        {
+            if (hand.Container != null && hand.IsEmpty)
+                inventory.Hands.Add(LoadoutInventory.HandPrefix + hand.Name, hand.Location);
+        }
+    }
+
     protected List<EntityUid>? EquipInventory(EntityUid wearer, JobPrototype job, LoadoutInventory inventory, long initialBalance, ref long balance)
     {
         var coords = Transform(wearer).Coordinates;
         var entities = new Dictionary<PackedItem, EntityUid>();
+        var needed = new HashSet<PackedItem>();
+        for (var i = inventory.Items.Count - 1; i >= 0; i--)
+        {
+            var item = inventory.Items[i];
+            if (item.Parent != null && (!item.Removed || needed.Contains(item)))
+                needed.Add(item.Parent);
+        }
         foreach (var grid in inventory.Grids.Values)
         {
-            if (!grid.Edited && !grid.Owner.Removed)
+            grid.Edited |= grid.Owner.Removed;
+            if (!grid.Edited)
                 continue;
             for (var owner = grid.Owner.Parent; owner != null; owner = owner.Parent)
                 owner.Contents!.Edited = true;
         }
         foreach (var item in inventory.Items)
         {
-            if (item.Purchased || item.Removed && item.Contents == null && item.Parent == null)
+            if (item.Purchased || item.Parent == null && item.Removed && !needed.Contains(item))
                 continue;
             if (item.Parent == null)
             {
@@ -58,10 +77,8 @@ public abstract partial class SharedStationSpawningSystem
         for (var n = inventory.Items.Count - 1; n >= 0; n--)
         {
             var item = inventory.Items[n];
-            if (!item.Removed || !entities.TryGetValue(item, out var uid) ||
-                _storageQuery.TryComp(uid, out var storage) && storage.Container.ContainedEntities.Count != 0)
+            if (!item.Removed || !entities.Remove(item, out var uid))
                 continue;
-            entities.Remove(item);
             Del(uid);
         }
 
@@ -70,6 +87,11 @@ public abstract partial class SharedStationSpawningSystem
         {
             if (entities.TryGetValue(item, out var uid) &&
                 !InventorySystem.TryEquip(wearer, uid, slot, silent: true, force: slot == item.OriginalSlot))
+                remaining.Add(item);
+        }
+        foreach (var (slot, item) in inventory.Held)
+        {
+            if (entities.TryGetValue(item, out var uid) && !Pickup(slot, uid))
                 remaining.Add(item);
         }
         foreach (var (item, uid) in entities)
@@ -84,10 +106,13 @@ public abstract partial class SharedStationSpawningSystem
                 continue;
             if (item.OriginalGrid != null && InsertDefault(item.OriginalGrid, uid))
                 continue;
-            if (item.OriginalGrid != null && item.OriginalGrid != "back" && InsertDefault("back", uid))
+            if (item.OriginalGrid != "back" && InsertDefault("back", uid))
                 continue;
-            if (_handsQuery.TryComp(wearer, out var hands))
-                _handsSystem.TryPickupAnyHand(wearer, uid, checkActionBlocker: false, handsComp: hands);
+            foreach (var hand in inventory.Hands.Keys)
+            {
+                if (!inventory.Held.ContainsKey(hand) && Pickup(hand, uid))
+                    break;
+            }
         }
 
         var uplink = inventory.Uplink;
@@ -110,7 +135,9 @@ public abstract partial class SharedStationSpawningSystem
             else if (item.Price <= 0 || item.Price > balance || initialBalance - balance > int.MaxValue - item.Price)
                 continue;
             var uid = SpawnAtPosition(item.Prototype.ID, coords);
-            var placed = position.InGrid ? InsertAt(item, uid) : InventorySystem.TryEquip(wearer, uid, position.Slot, silent: true);
+            var placed = position.InGrid ? InsertAt(item, uid) : inventory.Hands.ContainsKey(position.Slot)
+                ? Pickup(position.Slot, uid)
+                : InventorySystem.TryEquip(wearer, uid, position.Slot, silent: true);
             if (!placed || !_xformSystem.ContainsEntity(wearer, uid))
             {
                 Del(uid);
@@ -129,6 +156,9 @@ public abstract partial class SharedStationSpawningSystem
             balance -= item.Price;
         }
         return purchases;
+
+        bool Pickup(string slot, EntityUid uid) =>
+            _handsSystem.TryPickup(wearer, uid, slot[LoadoutInventory.HandPrefix.Length..], checkActionBlocker: false, animate: false);
 
         bool InsertAt(PackedItem item, EntityUid uid)
         {

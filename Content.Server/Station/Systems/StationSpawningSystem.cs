@@ -350,6 +350,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 var charged = currentPrefs?.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile;
                 var offers = charged == null ? null
                     : LoadoutShopPrototype.GetOffers(prototype!, loadout, charged, session, _dependencyCollection);
+                AddAvailableHands(entity.Value, inventory); // Mono
                 inventory.Arrange(loadout.InventoryLayout, offers);
                 var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
                 var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
