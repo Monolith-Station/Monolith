@@ -16,7 +16,11 @@ public sealed class PackedItem
     public string? OriginalGrid { get; init; }
     public PackedItem? Parent { get; init; }
     public int Price { get; init; }
-    public bool Purchased => Index == -1;
+    public bool Purchased => Index is -1 or -2;
+    public UplinkOffer? Offer { get; init; }
+    public bool Optional { get; init; }
+    public bool Removed { get; internal set; }
+    public LoadoutGrid? Contents { get; internal set; }
     public bool Locked { get; internal set; }
     public LoadoutPlacement? Position { get; internal set; }
     private IReadOnlyList<Box2i> _shape;
@@ -37,7 +41,7 @@ public sealed class PackedItem
     }
 
     public LoadoutPlacement At(string slot, int rotation = -1, int x = 0, int y = 0) =>
-        new(Prototype.ID, Index, slot, rotation, x, y);
+        new(Offer?.Key ?? Prototype.ID, Index, slot, rotation, x, y);
 
     public List<Vector2i> Cells(int rotation)
     {
