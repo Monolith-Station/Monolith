@@ -38,6 +38,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<ShipWeaponProjectileComponent> _shipWeaponProjectileQuery;
+    // Mono
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -45,14 +46,14 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         var query = EntityQueryEnumerator<ShipShieldEmitterComponent, ApcPowerReceiverComponent>();
         while (query.MoveNext(out var uid, out var emitter, out var power))
         {
-
-            // Mono start - omnidirectional shield rotation logic
-            if(emitter.CanRotate && emitter.Shield != null && emitter.Shielded != null){
-                var shield = emitter.Shield.Value;
-                var shieldXForm = Transform(shield);
-                _rotateToFace.TryRotateTo(shield, MathHelper.DegreesToRadians(emitter.ShieldDirection), frameTime, Angle.FromDegrees(1), emitter.RotationSpeed, shieldXForm);
+            // Mono - omnidirectional shield rotation logic
+            if (emitter.CanRotate && emitter.TargetRotation is { } rotation && emitter.Shield is { } active &&
+                !EntityManager.IsQueuedForDeletion(active) && TryComp<ShipShieldComponent>(active, out var field) &&
+                field.Source == uid && field.Shielded == emitter.Shielded &&
+                TryComp<TransformComponent>(active, out var shieldXForm))
+            {
+                _rotateToFace.TryRotateTo(active, rotation, frameTime, Angle.FromDegrees(1), emitter.RotationSpeed, shieldXForm);
             }
-            //Mono end
 
             emitter.Accumulator += frameTime;
 
@@ -88,6 +89,8 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             AdjustEmitterLoad(uid, emitter, power);
 
             var parent = Transform(uid).GridUid;
+            if (emitter.Shielded != null && emitter.Shielded != parent)
+                RemoveEmitterShield(uid, emitter);
 
             if (parent == null)
                 continue;
@@ -120,9 +123,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             }
             else if ((emitter.Recharging || emitter.OverloadAccumulator > 0) && emitter.Shield is not null || HasComp<ShipShieldDisabledGridComponent>(Transform(uid).GridUid))
             {
-                var wasActive = UnshieldEntity(parent.Value); // Mono
-                emitter.Shield = null;
-                emitter.Shielded = null;
+                var wasActive = RemoveEmitterShield(uid, emitter); // Mono
                 if (wasActive && !HasComp<ShipShieldDisabledGridComponent>(parent.Value))
                     PlayShieldSound(parent.Value, overloaded || emitter.OverloadAccumulator > 0 ? emitter.OverloadSound : emitter.PowerDownSound);
             }
@@ -153,7 +154,10 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
         SubscribeLocalEvent<ShipShieldComponent, ProjectileReflectAttemptEvent>(OnReflectAttempt);
         SubscribeLocalEvent<ShipShieldComponent, PreventCollideEvent>(OnPreventCollide);
-        SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown); // Mono
+        // Mono Start
+        SubscribeLocalEvent<ShipShieldEmitterComponent, ComponentShutdown>(OnEmitterShutdown);
+        SubscribeLocalEvent<ShipShieldComponent, ComponentShutdown>(OnShieldShutdown);
+        // Mono End
 
         InitializeCommands();
         InitializeEmitters();
@@ -218,18 +222,31 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // }
     }
 
-    private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args) // Mono
+    // Mono Start
+    private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args)
     {
-        if (emitter.Shielded != null)
-        {
-            UnshieldEntity(emitter.Shielded.Value);
-            emitter.Shield = null;
-            emitter.Shielded = null;
-        }
+        RemoveEmitterShield(uid, emitter);
     }
 
+    private bool RemoveEmitterShield(EntityUid uid, ShipShieldEmitterComponent emitter)
+    {
+        var removed = emitter.Shielded is { } grid && TryComp<ShipShieldedComponent>(grid, out var active) &&
+                      active.Source == uid && active.Shield == emitter.Shield && UnshieldEntity(grid, active);
+        emitter.Shield = null;
+        emitter.Shielded = null;
+        return removed;
+    }
+
+    private void OnShieldShutdown(EntityUid uid, ShipShieldComponent shield, ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(shield.Shielded) &&
+            TryComp<ShipShieldedComponent>(shield.Shielded, out var active) && active.Shield == uid)
+            ClearShield(shield.Shielded, active);
+    }
+    // Mono End
+
     /// <summary>
-    /// Produces a shield around a grid entity, if it doesn't already exist.
+    /// Mono - Produces a shield around a grid entity, if it doesn't already exist.
     /// </summary>
     /// <param name="entity">The entity being shielded.</param>
     /// <param name="mapGrid">The map grid component of the entity being shielded.</param>
@@ -238,7 +255,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     private EntityUid ShieldEntity(EntityUid entity, EntityUid? source = null, MapGridComponent? mapGrid = null)
     {
         if (TryComp<ShipShieldedComponent>(entity, out var existingShielded))
-            return existingShielded.Shield;
+            return source == null || existingShielded.Source == source ? existingShielded.Shield : EntityUid.Invalid;
 
         if (!Resolve(entity, ref mapGrid, false) || HasComp<ShipShieldDisabledGridComponent>(Transform(entity).GridUid))
             return EntityUid.Invalid;
@@ -254,18 +271,21 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // Copy shield color from the generator to the shield visuals
         // AND shield arc + shield Direction -- Mono
         var shieldVisuals = EnsureComp<ShipShieldVisualsComponent>(shield);
+        var rotation = _transformSystem.GetWorldRotation(entity);
         if (source != null && TryComp<ShipShieldEmitterComponent>(source.Value, out var emitter))
         {
             shieldVisuals.ShieldColor = emitter.ShieldColor;
             shieldVisuals.ShieldArc = emitter.ShieldArc; // Mono
-            shieldVisuals.ShieldDirection = emitter.ShieldDirection; // Mono
+            shieldVisuals.ShieldDirection = emitter.CanRotate ? 0f : emitter.ShieldDirection;
+            if (emitter.CanRotate)
+                rotation = emitter.TargetRotation ?? rotation - Angle.FromDegrees(emitter.DefaultShieldDirection);
             shieldVisuals.CanRotate = emitter.CanRotate; // Mono - if it can rotate, we make it circular so rotation looks smooth
             Dirty(shield, shieldVisuals);
         }
 
         var gridCenter = new EntityCoordinates(entity, mapGrid.LocalAABB.Center);
         _transformSystem.SetCoordinates(shield, gridCenter);
-        _transformSystem.SetWorldRotation(shield, _transformSystem.GetWorldRotation(entity));
+        _transformSystem.SetWorldRotation(shield, rotation);
 
         var chain = GenerateOvalFixture(shield, "shield", shieldPhysics, mapGrid, shieldVisuals.Padding, shieldVisuals.ShieldDirection, shieldVisuals.ShieldArc, shieldVisuals.CanRotate);
 
@@ -344,15 +364,28 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         return shield;
     }
 
+    // Mono Start
     private bool UnshieldEntity(EntityUid uid, ShipShieldedComponent? component = null)
     {
         if (!Resolve(uid, ref component, false))
             return false;
 
         TryQueueDel(component.Shield);
-        RemComp<ShipShieldedComponent>(uid);
+        ClearShield(uid, component);
         return true;
     }
+
+    private void ClearShield(EntityUid grid, ShipShieldedComponent component)
+    {
+        if (TryComp<ShipShieldEmitterComponent>(component.Source, out var emitter) && emitter.Shield == component.Shield)
+        {
+            emitter.Shield = null;
+            emitter.Shielded = null;
+        }
+
+        RemComp<ShipShieldedComponent>(grid);
+    }
+    // Mono End
 
     private ChainShape GenerateOvalFixture(EntityUid uid, string name, PhysicsComponent physics, MapGridComponent mapGrid, float padding, float shieldDir, float shieldArc, bool canRotate)
     {

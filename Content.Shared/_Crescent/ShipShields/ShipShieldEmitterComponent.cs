@@ -130,6 +130,10 @@ public sealed partial class ShipShieldEmitterComponent : Component
     [DataField]
     public float DefaultShieldDirection = 0f;
 
+    // Mono
+    [ViewVariables]
+    public Angle? TargetRotation;
+
     /// Mono
     /// <summary>
     /// If the shield is capable of rotating its arc

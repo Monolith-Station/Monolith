@@ -141,17 +141,16 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnShieldRotate(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleShieldRotateMessage args)
     {
-        var xform = Transform(uid);
-        var grid = xform.GridUid;
-        if (grid == null)
+        if (Transform(uid).GridUid is not { } grid ||
+            !TryComp<ShipShieldedComponent>(grid, out var shipShield) ||
+            shipShield.Source is not { } source ||
+            !TryComp<ShipShieldEmitterComponent>(source, out var emitter) ||
+            !emitter.CanRotate || // see if its even omni directional in the first place
+            emitter.Shielded != grid || emitter.Shield != shipShield.Shield ||
+            Transform(source).GridUid != grid)
             return;
 
-        if(TryComp<ShipShieldedComponent>(grid, out var shipShield) &&
-            TryComp<ShipShieldEmitterComponent>(shipShield.Source, out var emitter) &&
-            emitter.CanRotate) // see if its even omni directional in the first place
-            {
-                RotateShield(shipShield.Shield, args.Coordinates, emitter.RotationSpeed, emitter); //pass it to other class since we handle physics logic there
-            }
+        RotateShield(shipShield.Shield, args.Coordinates, emitter); //pass it to other class since we handle physics logic there
     }
 
     private void OnFire(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleFireMessage args)

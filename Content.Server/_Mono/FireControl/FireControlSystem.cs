@@ -431,23 +431,23 @@ public sealed partial class FireControlSystem : EntitySystem
         }
     }
 
-    public void RotateShield(EntityUid shield, NetCoordinates coordinates, float rotationSpeed, ShipShieldEmitterComponent emitterComp)
+    private void RotateShield(EntityUid shield, NetCoordinates coordinates, ShipShieldEmitterComponent emitter)
     {
         var coords = GetCoordinates(coordinates);
-        var shieldXForm = Transform(shield);
-        var shieldCoords = _xform.GetMapCoordinates(shieldXForm);
-        var shieldPos = shieldCoords.Position;
-        var targetCoords = coords.ToMap(EntityManager, _xform);
-        var targetPos = targetCoords.Position;
+        if (!coords.IsValid(EntityManager) || TerminatingOrDeleted(shield) || EntityManager.IsQueuedForDeletion(shield) ||
+            !TryComp<TransformComponent>(shield, out var transform) || transform.MapID == MapId.Nullspace)
+            return;
 
-        var direction = targetPos - shieldPos;
-        var distance = direction.Length();
+        var target = _xform.ToMapCoordinates(coords);
+        if (target.MapId != transform.MapID)
+            return;
 
-        direction = Vector2.Normalize(direction);
+        var direction = target.Position - _xform.GetWorldPosition(transform);
+        var lengthSquared = direction.LengthSquared();
+        if (!float.IsFinite(lengthSquared) || lengthSquared <= 0.01f)
+            return;
 
-        var goalAngle = new Angle(MathHelper.RadiansToDegrees(Angle.FromWorldVec(direction) + MathF.PI)); //add 180 degrees cause its reversed by default
-        emitterComp.ShieldDirection = ((float) goalAngle); //emitter shield update method will handle actual rotation
-        // _rotateToFace.TryRotateTo(shield, goalAngle, 0f, Angle.FromDegrees(1), rotationSpeed, shieldXForm);
+        emitter.TargetRotation = Angle.FromWorldVec(-direction); //emitter shield update method will handle actual rotation
     }
 
     /// <summary>
