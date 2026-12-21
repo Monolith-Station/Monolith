@@ -60137,13 +60137,6 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-- proto: SpawnDroneNeedle
-  entities:
-  - uid: 10811
-    components:
-    - type: Transform
-      parent: 2
-      pos: -13.5,37.5
 - proto: SpawnDungeonLootKitsFirstAid
   entities:
   - uid: 3137
