@@ -46,7 +46,11 @@ public sealed partial class LoadoutShopPrototype : IPrototype
         foreach (var fill in shop.CommonFills)
             AddFill(fill, null);
         if (prototypes.TryIndex(job.StartingGear, out var gear))
+        {
             AddGear(gear, null);
+            offers.Uplink = LoadoutUplink.Find(gear, prototypes, factory);
+            offers.Uplink?.Populate(job, prototypes, factory, collection.Resolve<IEntityManager>().System<SharedLoadoutUplinkSystem>());
+        }
         foreach (var groupId in role.Groups)
         {
             if (!prototypes.TryIndex(groupId, out var group))
@@ -125,5 +129,6 @@ public sealed partial class LoadoutShopPrototype : IPrototype
 public sealed class LoadoutOffers(int limit)
 {
     public int Limit { get; } = limit;
+    public LoadoutUplink? Uplink;
     public Dictionary<EntProtoId, int> Prices { get; } = new();
 }
