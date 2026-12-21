@@ -19,6 +19,9 @@ public sealed partial class StrategicOutpostComponent : Component
     public int SectorRadius = 2;
 
     public Guid RenameQuote;
+    public uint StockAccessRevision;
+    public uint ControlRevision;
+    public uint OwnershipRevision;
 
     [DataField, AutoNetworkedField]
     public Dictionary<StrategicResource, int> Pools = new();

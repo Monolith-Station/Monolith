@@ -146,12 +146,21 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         return true;
     }
 
+    internal static void SetOutpostControl(StrategicOutpostComponent outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
+    {
+        outpost.StockAccessRevision++;
+        outpost.ControlRevision++;
+        if (outpost.Owner != owner)
+            outpost.OwnershipRevision++;
+        outpost.Owner = owner;
+        outpost.Control = control;
+    }
+
     public static void ResetClaim(StrategicOutpostComponent outpost, ProtoId<CompanyPrototype>? owner)
     {
         if (owner == null)
             outpost.Defenses.Clear();
-        outpost.Owner = owner;
-        outpost.Control = owner == null ? SectorControl.Unclaimed : SectorControl.Controlled;
+        SetOutpostControl(outpost, owner == null ? SectorControl.Unclaimed : SectorControl.Controlled, owner);
         outpost.ClaimStart = null;
         outpost.Capture = null;
         outpost.ClaimProgress = owner == null ? 0f : 1f;

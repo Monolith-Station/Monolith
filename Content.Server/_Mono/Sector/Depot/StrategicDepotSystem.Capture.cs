@@ -17,6 +17,7 @@ public sealed partial class StrategicDepotSystem
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SectorSystem _sector = default!;
 
     public bool CanOperateControl(EntityUid terminal, EntityUid actor, EntityUid grid)
     {
@@ -75,6 +76,14 @@ public sealed partial class StrategicDepotSystem
         return true;
     }
 
+    internal void CompleteControlChange(EntityUid grid, StrategicOutpostComponent outpost,
+        ProtoId<CompanyPrototype>? owner, bool transfer = false)
+    {
+        var previous = outpost.Owner;
+        ResetClaim(outpost, owner);
+        _sector.RecordControlChange(grid, previous, outpost.Owner, transfer);
+    }
+
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)
     {
         if (outpost.ClaimStart is not { } start)
@@ -85,7 +94,7 @@ public sealed partial class StrategicDepotSystem
         {
             outpost.ClaimProgress = 1f - Math.Clamp((float)elapsed.TotalSeconds / Math.Max(0.01f, outpost.ClaimDuration), 0f, 1f);
             if (outpost.ClaimProgress <= 0f)
-                ResetClaim(outpost, null);
+                CompleteControlChange(grid, outpost, null);
             Dirty(grid, outpost);
             return;
         }
@@ -135,7 +144,7 @@ public sealed partial class StrategicDepotSystem
                 }
             }
             outpost.Defenses.Clear();
-            ResetClaim(outpost, company);
+            CompleteControlChange(grid, outpost, company);
         }
         Dirty(grid, outpost);
     }
