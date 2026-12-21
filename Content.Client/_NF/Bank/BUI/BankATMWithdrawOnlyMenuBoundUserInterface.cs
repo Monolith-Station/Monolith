@@ -17,7 +17,8 @@ public sealed class BankATMWithdrawOnlyMenuBoundUserInterface : BoundUserInterfa
         _menu.Withdrawal.Requested += OnWithdraw;
         _menu.OnClose += Close;
         _menu.OpenCentered();
-        SendMessage(new BankATMStateRequest());
+        if (PlayerManager.LocalEntity is { } actor && UiSystem.IsUiOpen(Owner, UiKey, actor))
+            SendPredictedMessage(new BankATMStateRequest());
     }
 
     protected override void Dispose(bool disposing)
