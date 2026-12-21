@@ -99,7 +99,7 @@ public sealed partial class SectorSystem : EntitySystem
                 site.Parts = outpost.Pools.GetValueOrDefault(StrategicResource.Parts);
             }
             else if (TryComp(uid, out CompanyComponent? company) && company.CompanyName != "None" &&
-                     _prototypes.HasIndex(company.CompanyName))
+                     _prototypes.HasIndex(company.CompanyName) && !company.SectorHidden)
             {
                 site.SectorRadius = company.SectorRadius;
                 site.Control = SectorControl.Controlled;

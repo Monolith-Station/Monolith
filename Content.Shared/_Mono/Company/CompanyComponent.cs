@@ -21,4 +21,10 @@ public sealed partial class CompanyComponent : Component, ITransferredByCloning
     /// </summary>
     [DataField(serverOnly: true)]
     public int SectorRadius = 2;
+
+    /// <summary>
+    /// Whether or not to display a grid with companyComponent on the sector strategic map
+    /// </summary>
+    [DataField(serverOnly: true)]
+    public bool SectorHidden = false;
 }
