@@ -87,7 +87,7 @@
   name: PA-M M-12 Bulldog (12 gauge)
   parent: [BaseItem]
   id: WeaponBorgShotgunBulldog
-  description: An automatic magazine-fed shotgun for close-quarters combat, modified for use by cyborgs. Uses 12 gauge shotgun shells.
+  description: An automatic magazine-fed shotgun favoured for close-quarters combat by the Phaethon Dynasty Vanguard. Kicks like a mule on steroids, mauling the "poor" heretic in front of it like no other. Modified for use by cyborgs. Uses 12 gauge shotgun shells.
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
