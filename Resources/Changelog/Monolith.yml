@@ -28085,3 +28085,23 @@ Entries:
   id: 3006
   time: '2026-12-21T08:46:01.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5269
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Improved new loadout system a bit. You can actually rotate what your
+        placing now with the same bind as ingame inventories, you can remove
+        preset loadout items (such as survival boxes) while keeping the contents
+        (or just remove the whole box, I don't care), roles with uplinks can now
+        actually bring shit from their uplinks in loadout w/o needing to buy it
+        when you spawn in, you can now put items in hand slots, and slot list on
+        the left shows what has actual choices to put in.
+    - type: Fix
+      message: Fixed a bug where you wouldn't spawn with loadout items that cost money.
+    - type: Fix
+      message: >-
+        Fixed a variety of bugs with stuff related to money failing to get
+        player balance.
+  id: 3007
+  time: '2026-12-21T12:34:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5271
