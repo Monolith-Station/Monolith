@@ -28,7 +28,7 @@
     sprite: _Mono/Clothing/Neck/Misc/tsfcolonelcoat.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingMiscBase
   id: ClothingNeckFormalTSFCaptain
   name: TSFMC captain's formal coat
   description: A TSFMC officer's formal wear for special occasions.
