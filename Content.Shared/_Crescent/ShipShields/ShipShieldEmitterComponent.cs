@@ -109,4 +109,42 @@ public sealed partial class ShipShieldEmitterComponent : Component
     /// </summary>
     [DataField]
     public float CollisionResistanceMultiplier = 1.0f;
+
+    /// Mono
+    /// <summary>
+    /// Defines the arc of the shield in degrees starting from the frontal point of the ship, 360f is full coverage
+    [DataField]
+    public float ShieldArc = 360f;
+
+    /// Mono
+    /// <summary>
+    /// The "direction" the shield is emitting from (0f is front, 180f is back)
+    /// </summary>
+    [DataField]
+    public float ShieldDirection = 0f;
+
+    /// Mono
+    /// <summary>
+    /// The direction of the shield we want it to be when it turns on initially to avoid desync
+    /// </summary>
+    [DataField]
+    public float DefaultShieldDirection = 0f;
+
+    // Mono
+    [ViewVariables]
+    public Angle? TargetRotation;
+
+    /// Mono
+    /// <summary>
+    /// If the shield is capable of rotating its arc
+    /// </summary>
+    [DataField]
+    public bool CanRotate = false;
+
+    /// Mono
+    /// <summary>
+    /// Represents how fast the shield can rotate (if CanRotate is true)
+    /// </summary>
+    [DataField]
+    public float RotationSpeed = 1f;
 }

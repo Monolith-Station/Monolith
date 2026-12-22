@@ -257,14 +257,24 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     {
         gridUid = null;
         var station = _proto.TryIndex<GameMapPrototype>(proto.ID, out var stationProto) ? stationProto.Stations[proto.ID] : null;
+        if (!_persistence.CanSpawn(station))
+            return false;
+
         var rotation = _random.NextAngle();
-        if (!_persistence.TryLoadGrid(mapUid, station, offset, rotation, out var loadedGrid) &&
+        var restored = _persistence.TryLoadGrid(mapUid, station, offset, rotation, out var loadedGrid);
+        if (!restored &&
             !_map.TryLoadGrid(mapUid, proto.GridPath, out loadedGrid, offset: offset, rot: rotation))
             return false;
+        if (loadedGrid == null)
+            return false;
+
+        _persistence.RecordSpawn(station);
         gridUid = loadedGrid.Value;
         List<EntityUid> gridList = [loadedGrid.Value];
 
         string stationName = string.IsNullOrEmpty(overrideName) ? proto.Name : overrideName;
+        if (restored && MetaData(loadedGrid.Value).EntityName is { Length: > 0 } savedName)
+            stationName = savedName;
 
         EntityUid? stationUid = null;
         if (station != null)

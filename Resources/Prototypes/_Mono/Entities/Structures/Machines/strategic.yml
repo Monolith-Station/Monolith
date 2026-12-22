@@ -17,6 +17,7 @@
   id: ComputerStrategicStockpileTerminal
   parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic stockpile terminal
+  description: Click with cash inhand to deposit.
   components:
   - type: StrategicStockpileTerminal
   - type: ActivatableUI

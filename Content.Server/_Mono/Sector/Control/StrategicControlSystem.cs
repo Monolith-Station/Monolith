@@ -36,6 +36,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<StrategicControlClaimMessage>(OnClaim);
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
             subs.Event<StrategicControlSetTradeMessage>(OnSetTrade);
+            subs.Event<StrategicControlRenameMessage>(OnRename);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
             subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
             subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
@@ -140,11 +141,18 @@ public sealed partial class StrategicControlSystem : EntitySystem
             });
         }
 
+        var fee = isOwner && outpost.ClaimStart == null && outpost.Control == SectorControl.Controlled
+            ? RenameFee(outpost) : 0;
+        if (fee > 0 && outpost.RenameQuote == Guid.Empty)
+            outpost.RenameQuote = Guid.NewGuid();
+
         var challenge = session is { ChallengeSent: false } ? session.Challenge : null;
 
         _ui.ServerSendUiMessage(terminal, StrategicControlUiKey.Key, new StrategicControlUpdateMessage
         {
             OutpostName = MetaData(grid).EntityName,
+            RenameFee = fee,
+            RenameQuote = fee > 0 ? outpost.RenameQuote : Guid.Empty,
             Claimant = outpost.ClaimingCompany,
             Owner = outpost.Owner,
             Control = outpost.Control,

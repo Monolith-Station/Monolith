@@ -20,7 +20,6 @@
   addComponents:
   - type: IFF
     color: "#ccaa55"
-    flags: [HideLabel]
     readOnly: true
   - type: SolarPoweredGrid
     trackOnInit: true
@@ -41,6 +40,7 @@
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 850
+          loadingLists: [DrydockStandard]
           shopOffers:
           - StrategicFusionFuel
           - StrategicEquipment

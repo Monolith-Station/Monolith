@@ -72,8 +72,25 @@ public sealed partial class SectorPoiPersistenceSystem
         HasComp<CountSpawnerComponent>(uid) || HasComp<GridSpawnerComponent>(uid) ||
         HasComp<SpawnOnDespawnComponent>(uid) || HasComp<AtmosFixMarkerComponent>(uid);
 
-    private MappingDataNode CaptureGrid(EntityUid grid)
+    private sealed class GridSnapshot(MappingDataNode data)
     {
+        public MappingDataNode Data = data;
+        public Dictionary<string, (bool Controller, bool Switchable)> Equipment = new();
+
+        public void IndexEquipment<T>(string id, Dictionary<string, T> components)
+        {
+            var controller = components.ContainsKey("AmeController");
+            var switchable = components.ContainsKey("PowerSwitchable");
+            if (controller || switchable)
+                Equipment[id] = (controller, switchable);
+        }
+    }
+
+    private GridSnapshot CaptureGrid(EntityUid grid)
+    {
+        if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
+            throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
+
         void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
         {
             if (!serializable || ent.Owner == grid)
@@ -103,16 +120,54 @@ public sealed partial class SectorPoiPersistenceSystem
         if (serializer.GetCategory() != FileCategory.Grid)
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
-        return serializer.Write();
+        var snapshot = new GridSnapshot(serializer.Write());
+        foreach (var (id, components) in serializer.PrototypeCache)
+            snapshot.IndexEquipment(id, components);
+        return snapshot;
     }
 
-    private static string WriteGrid(MappingDataNode data)
+    private static string WriteGrid(GridSnapshot snapshot)
     {
-        PrepareSnapshot(data);
+        PrepareSnapshot(snapshot);
         using var writer = new StringWriter();
-        var stream = new YamlStream(new YamlDocument(data.ToYaml()));
+        var stream = new YamlStream(new YamlDocument(snapshot.Data.ToYaml()));
         stream.Save(new YamlMappingFix(new Emitter(writer)), false);
         return writer.ToString();
+    }
+
+    private HashSet<string> _spawnedKeys = new();
+
+    public bool CanSpawn(StationConfig? station)
+    {
+        if (station == null || !station.gridComponents.TryGetComponent(Factory, out PersistentPoiComponent? poi) ||
+            string.IsNullOrWhiteSpace(poi.PersistenceKey) || !_spawnedKeys.Contains(poi.PersistenceKey))
+            return true;
+
+        Log.Error($"Skipping duplicate POI spawn for '{poi.PersistenceKey}'.");
+        return false;
+    }
+
+    public void RecordSpawn(StationConfig? station)
+    {
+        if (station != null && station.gridComponents.TryGetComponent(Factory, out PersistentPoiComponent? poi))
+            _spawnedKeys.Add(poi.PersistenceKey);
+    }
+
+    private static bool IsEmptyLayout(MappingDataNode data)
+    {
+        if (!data.TryGet<SequenceDataNode>("entities", out var groups) || groups.Count != 1 ||
+            groups[0] is not MappingDataNode group || !group.TryGet<SequenceDataNode>("entities", out var entries) ||
+            entries.Count != 1 || entries[0] is not MappingDataNode root ||
+            !root.TryGet<SequenceDataNode>("components", out var components))
+            return false;
+
+        foreach (var node in components)
+        {
+            if (node is MappingDataNode component && component.TryGet<ValueDataNode>("type", out var type) &&
+                type.Value == "MapGrid" && component.TryGet<MappingDataNode>("chunks", out var chunks))
+                return chunks.Count == 0;
+        }
+        return false;
     }
 
     public bool TryLoadGrid(MapId map, StationConfig? station, Vector2 offset, Angle rotation,
@@ -139,6 +194,7 @@ public sealed partial class SectorPoiPersistenceSystem
             if (DataNodeParser.ParseYamlStream(reader).Single().Root is not MappingDataNode data)
                 throw new InvalidDataException("Missing POI grid data.");
 
+            var emptyCandidate = IsEmptyLayout(data);
             var fallback = PrepareRestore(data, poi);
             var options = new MapLoadOptions
             {
@@ -154,6 +210,17 @@ public sealed partial class SectorPoiPersistenceSystem
                 throw new InvalidDataException("Expected a single POI grid.");
 
             var restored = result.Grids.Single();
+            if (emptyCandidate && result.Entities.Count == 1 && Transform(restored).ChildCount == 0 &&
+                !_map.GetAllTiles(restored, restored.Comp).MoveNext())
+            {
+                _mapLoader.Delete(result);
+                state.Payload.GridYaml = null;
+                Log.Warning($"POI '{key}' had no tiles or contents. Restoring its economy on the base layout.");
+                return false;
+            }
+
+            if (!_map.GetAllTiles(restored, restored.Comp).MoveNext())
+                throw new InvalidDataException("No tiles loaded from a nonempty or ambiguous snapshot.");
             if (fallback != null)
                 ResetInvalidVariants(restored, fallback);
 
@@ -203,14 +270,20 @@ public sealed partial class SectorPoiPersistenceSystem
             tile.Value = fallback.ID;
         }
 
+        var snapshot = new GridSnapshot(data);
         var excluded = new HashSet<string>();
         var groups = data.Get<SequenceDataNode>("entities");
         for (var i = groups.Count - 1; i >= 0; i--)
         {
             var group = (MappingDataNode) groups[i];
-            if (!group.TryGet<ValueDataNode>("proto", out var proto) || string.IsNullOrWhiteSpace(proto.Value) ||
-                ResolveSavedEntity(proto.Value) != null)
+            if (!group.TryGet<ValueDataNode>("proto", out var proto) || string.IsNullOrWhiteSpace(proto.Value))
                 continue;
+
+            if (ResolveSavedEntity(proto.Value) is { } resolved)
+            {
+                snapshot.IndexEquipment(proto.Value, resolved.Components);
+                continue;
+            }
 
             var entities = group.Get<SequenceDataNode>("entities");
             foreach (MappingDataNode entity in entities)
@@ -220,12 +293,13 @@ public sealed partial class SectorPoiPersistenceSystem
             Log.Warning($"POI '{poi.PersistenceKey}': skipping missing prototype '{proto.Value}' (count: {entities.Count}).");
         }
 
-        PrepareSnapshot(data, excluded, _prototypes);
+        PrepareSnapshot(snapshot, excluded, _prototypes);
         return fallback;
     }
 
-    private static void PrepareSnapshot(MappingDataNode data, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
+    private static void PrepareSnapshot(GridSnapshot snapshot, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
     {
+        var data = snapshot.Data;
         var gridId = ((ValueDataNode) data.Get<SequenceDataNode>("grids").Single()).Value;
         var nullspace = data.Get<SequenceDataNode>("nullspace");
         excluded ??= new HashSet<string>();
@@ -238,6 +312,9 @@ public sealed partial class SectorPoiPersistenceSystem
         nullspace.Clear();
         foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
         {
+            var equipment = group.TryGet<ValueDataNode>("proto", out var proto)
+                ? snapshot.Equipment.GetValueOrDefault(proto.Value)
+                : default;
             var entities = group.Get<SequenceDataNode>("entities");
             for (var i = entities.Count - 1; i >= 0; i--)
             {
@@ -252,13 +329,16 @@ public sealed partial class SectorPoiPersistenceSystem
                 entity.Remove("mapInit");
                 entity.Remove("paused");
                 if (entity.TryGet<SequenceDataNode>("components", out var components))
-                    ResetComponents(components, id == gridId, excluded, prototypes);
+                    ResetComponents(entity, components, equipment, id == gridId, excluded, prototypes);
             }
         }
     }
 
-    private static void ResetComponents(SequenceDataNode components, bool grid, HashSet<string> excluded, IPrototypeManager? prototypes)
+    private static void ResetComponents(MappingDataNode entity, SequenceDataNode components, (bool Controller, bool Switchable) equipment,
+        bool grid, HashSet<string> excluded, IPrototypeManager? prototypes)
     {
+        MappingDataNode? supplier = null;
+        MappingDataNode? useDelay = null;
         for (var i = components.Count - 1; i >= 0; i--)
         {
             var component = (MappingDataNode) components[i];
@@ -272,6 +352,7 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "StationMember" or "PersistentPoi" or "StrategicOutpost" or "Drydock" or "StrategicMaterialStorage":
                 case "ShipRepairData" or "SalvageMobRestrictionsGrid" or "Joint" or "ContainerContainer":
                 case "SpreaderGrid" or "ChunkContainer" or "ActiveUserInterface" or "UserInterfaceUser":
+                case "CasinoHouse" or "SpinningSlotMachine":
                     components.RemoveAt(i);
                     break;
                 case "UserInterface":
@@ -282,6 +363,41 @@ public sealed partial class SectorPoiPersistenceSystem
                     break;
                 case "PowerCharge":
                     component.Remove("active");
+                    break;
+                case "AmeController":
+                    equipment.Controller = true;
+                    component.Remove("lastUpdate");
+                    component.Remove("nextUpdate");
+                    break;
+                case "PowerSupplier":
+                    supplier = component;
+                    break;
+                case "PowerSwitchable":
+                    equipment.Switchable = true;
+                    break;
+                case "UseDelay":
+                    useDelay = component;
+                    break;
+                case "Firelock":
+                    component.Remove("emergencyCloseCooldown");
+                    break;
+                case "GasVentPump":
+                    component.Remove("manualLockoutReenabledAt");
+                    component.Remove("isPressureLockoutManuallyDisabled");
+                    break;
+                case "DisposalUnit":
+                    component.Remove("lastExitAttempt");
+                    break;
+                case "BatterySelfRecharger":
+                    component.Remove("nextAutoRecharge");
+                    break;
+                case "PoweredLight":
+                    component.Remove("lastThunk");
+                    component.Remove("lastGhostBlink");
+                    break;
+                case "Holopad":
+                    component.Remove("controlLockoutEndTime");
+                    component.Remove("controlLockoutCoolDownEndTime");
                     break;
                 case "Docking":
                     component.Remove("dockedWith");
@@ -358,6 +474,35 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "CombatMode":
                     component.Remove("combatToggleActionEntity");
                     break;
+            }
+        }
+
+        if (!equipment.Controller && !equipment.Switchable)
+            return;
+
+        if (entity.TryGet<SequenceDataNode>("missingComponents", out var missing))
+        {
+            foreach (ValueDataNode name in missing)
+            {
+                if (name.Value == "AmeController")
+                    equipment.Controller = false;
+                if (name.Value == "PowerSwitchable")
+                    equipment.Switchable = false;
+            }
+        }
+
+        if (equipment.Controller)
+            supplier?.Remove("supplyRate");
+
+        if (equipment.Switchable && useDelay != null && useDelay.TryGet<MappingDataNode>("delays", out var delays))
+        {
+            foreach (var (_, entry) in delays)
+            {
+                if (entry is not MappingDataNode delay)
+                    continue;
+
+                delay.Remove("startTime");
+                delay.Remove("endTime");
             }
         }
     }
