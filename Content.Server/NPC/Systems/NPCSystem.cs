@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.Salvage.Expeditions; // Mono
 using Content.Shared.CCVar;
 using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
@@ -186,6 +187,14 @@ namespace Content.Server.NPC.Systems
                 // Skip dead or incapacitated NPCs.
                 if (_mobState.IsIncapacitated(npcUid))
                     continue;
+
+                // Mono
+                if (HasComp<SalvageExpeditionComponent>(npcTransform.GridUid))
+                {
+                    if (!IsAwake(npcUid, htn))
+                        WakeNPC(npcUid, htn);
+                    continue;
+                }
 
                 var npcCoords = npcTransform.Coordinates;
                 var hasNearbyPlayer = false;
