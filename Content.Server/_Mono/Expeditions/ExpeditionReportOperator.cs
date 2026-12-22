@@ -20,11 +20,14 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
 
+    [DataField]
+    public bool ReturnFromCover;
+
     public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
         CancellationToken cancelToken)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
+        return (ReturnFromCover || _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
                 soldier.AlertUntil > _timing.CurTime, null);
     }
 
@@ -43,20 +46,28 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         if (soldier.Search == ExpeditionSearch.Watch)
             return HTNOperatorStatus.Continuing;
 
-        if (soldier.Search == ExpeditionSearch.None)
+        if (ReturnFromCover)
         {
-            if (soldier.FiringPosition is { } peek)
+            if (soldier.Search == ExpeditionSearch.Peek)
             {
-                soldier.FiringPosition = null;
-                if (peek.MapId == xform.MapID && peek.InRange(_entities.System<SharedTransformSystem>().GetMapCoordinates(xform),
-                        soldier.ReloadStep + soldier.StepTolerance) && CanWalk(uid, peek))
-                {
-                    soldier.Search = ExpeditionSearch.Peek;
-                    Move(uid, grid, soldier, peek, true);
-                    return HTNOperatorStatus.Continuing;
-                }
+                return _entities.TryGetComponent<NPCSteeringComponent>(uid, out var step) &&
+                       step.Status == SteeringStatus.Moving && _timing.CurTime < step.LastStuckTime + soldier.MoveInterval
+                    ? HTNOperatorStatus.Continuing
+                    : HTNOperatorStatus.Finished;
             }
 
+            if (soldier.FiringPosition is not { } peek ||
+                !peek.InRange(_entities.System<SharedTransformSystem>().GetMapCoordinates(xform), soldier.ReloadStep + soldier.StepTolerance) ||
+                !CanWalk(uid, peek))
+                return HTNOperatorStatus.Finished;
+
+            soldier.Search = ExpeditionSearch.Peek;
+            Move(uid, grid, soldier, peek, true);
+            return HTNOperatorStatus.Continuing;
+        }
+
+        if (soldier.Search == ExpeditionSearch.None)
+        {
             var clear = CanWalk(uid, contact);
             var origin = _entities.System<SharedTransformSystem>().GetWorldPosition(xform);
             if (!soldier.Pursue && clear && Vector2.DistanceSquared(origin, contact.Position) <= soldier.HoldRange * soldier.HoldRange)
@@ -124,7 +135,9 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return;
 
         soldier.Search = ExpeditionSearch.None;
-        if (status != HTNOperatorStatus.BetterPlan)
+        if (ReturnFromCover)
+            soldier.FiringPosition = null;
+        else if (status != HTNOperatorStatus.BetterPlan)
         {
             soldier.ReportUntil = default;
             soldier.AlertUntil = default;

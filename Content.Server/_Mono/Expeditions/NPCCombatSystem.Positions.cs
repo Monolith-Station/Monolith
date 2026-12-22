@@ -20,6 +20,7 @@ public sealed partial class NPCCombatSystem
         soldier.NextMove = now + soldier.CombatInterval;
         if (_steeringQuery.TryGetComponent(uid, out var active))
         {
+            soldier.ReconsiderAt = now + soldier.MoveInterval;
             if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval)
                 return;
 
@@ -55,7 +56,9 @@ public sealed partial class NPCCombatSystem
         }
 
         var step = soldier.StepDistance;
-        var margin = step + soldier.LaneClearance + vision * soldier.LaneSpread;
+        var spread = MathF.Abs(soldier.ApproachBias);
+        var reach = Math.Max(step * MathF.Sqrt(1 + spread * spread), Math.Max(soldier.FlankDistance, soldier.ReloadStep));
+        var margin = reach + soldier.LaneClearance + vision * soldier.LaneSpread;
         _lane.Clear();
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, contact.Position).Enlarged(margin),
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
@@ -68,7 +71,6 @@ public sealed partial class NPCCombatSystem
         var move = Vector2.Zero;
         var close = Math.Clamp(distance - soldier.HoldRange, -step, step);
         var forward = retreat ? -direction : direction;
-        var spread = MathF.Abs(soldier.ApproachBias);
         var sweep = Math.Min(distance, soldier.FlankDistance);
         var inward = sweep * sweep / (2 * distance);
         var across = side * MathF.Sqrt(sweep * sweep - inward * inward);
@@ -187,8 +189,10 @@ public sealed partial class NPCCombatSystem
         {
             var position = origin + offset;
             var shot = contact.Position - position;
-            var ray = _rays.CastRayClosest(contact.MapId, position, shot, new QueryFilter { MaskBits = (int) FireBarrier });
-            if (ray.Hit && ray.Results[0].Fraction * shot.Length() <= soldier.ReloadStep &&
+            var ray = _rays.CastRayClosest(contact.MapId, position, Vector2.Normalize(shot) * soldier.ReloadStep,
+                new QueryFilter { MaskBits = (int) FireBarrier });
+            if (ray.Hit && _physicsQuery.TryGetComponent(ray.Results[0].Entity, out var body) &&
+                (body.CollisionLayer & (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable)) != 0 &&
                 CanStep(soldier, contact.MapId, origin, offset))
                 return true;
         }

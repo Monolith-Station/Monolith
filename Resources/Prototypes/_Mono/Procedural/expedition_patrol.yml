@@ -164,6 +164,9 @@
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionWeaponOperator
         reload: true
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionReportOperator
+        returnFromCover: true
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:
