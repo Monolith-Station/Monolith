@@ -65,9 +65,6 @@
   parent: [ MobHumanoidInvetory, NFMobRestrictions, MobHumanoidHostileBaseShade ]
   abstract: true
   components:
-  - type: Body
-    prototype: HumanSyntheticOrgans
-    requiredLegs: 2
   - type: NpcFactionMember
     factions: [ SyndicateNF ]
   - type: HTN
