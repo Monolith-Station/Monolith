@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Examine;
+using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
@@ -59,7 +60,16 @@ public sealed partial class NPCCombatSystem
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
         soldier.LastKnown = seen;
         soldier.AlertUntil = now + soldier.MemoryLifetime;
-        if (now >= soldier.NextMove)
+        if (!acquired && !soldier.LaneBlocked && distance <= soldier.HoldRange + soldier.StepTolerance &&
+            Vector2.Dot(offset, position - origin) < -distance * soldier.StepTolerance &&
+            Vector2.Dot(soldier.LastStep, position - origin) > distance * soldier.StepTolerance &&
+            _steeringQuery.TryGetComponent(uid, out var step) && step.Status == SteeringStatus.Moving)
+        {
+            _steering.Unregister(uid, step);
+            soldier.NextMove = now + soldier.MoveInterval;
+            soldier.ReconsiderAt = soldier.NextMove;
+        }
+        else if (now >= soldier.NextMove)
             AdjustPosition(uid, soldier, xform, origin, distance, vision, seen);
 
         return true;
@@ -127,7 +137,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool FriendlyInLane(EntityUid uid, ExpeditionSoldierComponent soldier,
-        Vector2 origin, Vector2 direction, float length)
+        Vector2 origin, Vector2 direction, float length, float spacing = 0)
     {
         foreach (var other in _lane)
         {
@@ -136,6 +146,9 @@ public sealed partial class NPCCombatSystem
                 continue;
 
             var delta = _transform.GetWorldPosition(other) - origin;
+            if (spacing > 0 && delta.LengthSquared() < spacing * spacing)
+                return true;
+
             var along = Vector2.Dot(delta, direction);
             if (along < 0 || along > length + soldier.LaneClearance)
                 continue;

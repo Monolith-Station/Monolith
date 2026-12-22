@@ -108,6 +108,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float PathClearance;
 
     [DataField(required: true)]
+    public float PositionSpacing;
+
+    [DataField(required: true)]
     public List<LocId> ReloadLines = new();
 
     [DataField(required: true)]

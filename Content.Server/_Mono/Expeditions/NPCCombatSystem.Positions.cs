@@ -96,14 +96,14 @@ public sealed partial class NPCCombatSystem
             var candidate = origin + offset;
             var shot = contact.Position - candidate;
             var range = shot.Length();
-            if (range <= float.Epsilon || range > vision || range < soldier.RetreatRange && range <= distance ||
-                support is { } ally && Vector2.DistanceSquared(candidate, ally) < soldier.ReloadStep * soldier.ReloadStep)
+            if (range <= float.Epsilon || range > vision || range < soldier.RetreatRange && range <= distance)
                 continue;
 
             var aim = shot / range;
             var cost = travel * soldier.MoveCost;
             if (Value(aim, range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||
-                FriendlyInLane(uid, soldier, candidate, aim, range) || Obstructed(contact.MapId, candidate, shot, FireBarrier))
+                FriendlyInLane(uid, soldier, candidate, aim, range, soldier.PositionSpacing) ||
+                Obstructed(contact.MapId, candidate, shot, FireBarrier))
                 continue;
 
             var score = Value(aim, range, TryCover(soldier, candidate, contact, aim, out _)) - cost;
