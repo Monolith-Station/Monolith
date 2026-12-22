@@ -37,8 +37,8 @@ public sealed partial class DungeonJob
         }
 
         var plan = new WarehousePlan(position, style, random);
-        plan.Generate(district);
-        if (reserved.Overlaps(plan.Floors.Keys))
+        await plan.Generate(district, SuspendDungeon);
+        if (!ValidateResume() || reserved.Overlaps(plan.Floors.Keys))
             return Dungeon.Empty;
 
         var batch = new List<(Vector2i, Tile)>(128);

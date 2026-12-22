@@ -1,10 +1,10 @@
-using Content.Shared._Mono.Expeditions;
+using System.Threading.Tasks;
 
 namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Yard(int edge, int end, int cross, int hall, FreightDistrictDunGen? district)
+    private void Yard(int edge, int end, int cross, int hall)
     {
         var freight = random.Next(2) == 0 ? 1 : -1;
         var entry = random.Next(2) == 0 ? 1 : -1;
@@ -13,19 +13,6 @@ internal sealed partial class WarehousePlan
             Hardstand(edge, side, hall, side == freight);
             Driveway(end, cross, side, side == entry);
         }
-
-        if (district != null)
-            District(district, edge + 15, end + 12, cross);
-        else
-        {
-            for (var side = -1; side <= 1; side += 2)
-            {
-                DirtRoad(At(side * (edge + 15), 0), new Vector2i(side, 0), 6);
-                DirtRoad(At(cross, side * (end + 12)), new Vector2i(0, side), random.Next(12, 18));
-            }
-        }
-
-        Verge();
     }
 
     private void DirtRoad(Vector2i start, Vector2i direction, int length)
@@ -47,11 +34,15 @@ internal sealed partial class WarehousePlan
         }
     }
 
-    private void Verge()
+    private async Task Verge(Func<Task> suspend)
     {
+        var processed = 0;
         var edge = new List<Vector2i>();
         foreach (var (tile, floor) in Floors)
         {
+            if (++processed % 1024 == 0)
+                await suspend();
+
             if (floor != style.Road && floor != style.Yard && floor != style.Hardstand && floor != style.Track)
                 continue;
 
@@ -62,6 +53,9 @@ internal sealed partial class WarehousePlan
 
         foreach (var tile in edge)
         {
+            if (++processed % 512 == 0)
+                await suspend();
+
             var radius = random.Next(4) == 0 ? random.Next(2, 4) : 1;
             for (var x = -radius; x <= radius; x++)
             for (var y = -radius; y <= radius; y++)

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Decals;
 using Content.Shared.Maps;
@@ -19,7 +20,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     private int _officeFloor;
     private int _roomStart;
 
-    public void Generate(FreightDistrictDunGen? district = null)
+    public async Task Generate(FreightDistrictDunGen? district, Func<Task> suspend)
     {
         if (district != null)
             _site = FreightSite.Warehouse;
@@ -45,10 +46,32 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Road(width, cross, side, hall, limit);
         }
 
-        Yard(width + 4, limit + MaxAnnexDepth + 4, cross, hall, district);
+        var edge = width + 4;
+        var end = limit + MaxAnnexDepth + 4;
+        Yard(edge, end, cross, hall);
+        await suspend();
+        if (district != null)
+        {
+            District(district, edge + 15, end + 12, cross);
+            await suspend();
+        }
+        else
+        {
+            for (var side = -1; side <= 1; side += 2)
+            {
+                DirtRoad(At(side * (edge + 15), 0), new Vector2i(side, 0), 6);
+                DirtRoad(At(cross, side * (end + 12)), new Vector2i(0, side), random.Next(12, 18));
+            }
+        }
 
+        await Verge(suspend);
+        Dungeon.CorridorTiles.EnsureCapacity(Floors.Count - Dungeon.AllTiles.Count);
+        var processed = 0;
         foreach (var tile in Floors.Keys)
         {
+            if (++processed % 1024 == 0)
+                await suspend();
+
             if (Dungeon.RoomTiles.Contains(tile) || Dungeon.RoomExteriorTiles.Contains(tile) ||
                 Dungeon.Entrances.Contains(tile) || Dungeon.CorridorExteriorTiles.Contains(tile))
                 continue;
@@ -59,6 +82,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
                 Dungeon.CorridorTiles.Add(tile);
         }
 
+        await suspend();
         Dungeon.RefreshAllTiles();
     }
 
