@@ -65,8 +65,10 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
+    private const string TurbineConnector = "TurbineGasPipe";
+
     private bool IsTransient(EntityUid uid) =>
-        HasComp<PuddleComponent>(uid) || HasComp<TimedDespawnComponent>(uid) ||
+        MetaData(uid).EntityPrototype?.ID == TurbineConnector || HasComp<PuddleComponent>(uid) || HasComp<TimedDespawnComponent>(uid) ||
         HasComp<ConditionalSpawnerComponent>(uid) || HasComp<EntityTableSpawnerComponent>(uid) ||
         HasComp<RandomDecalSpawnerComponent>(uid) || HasComp<RandomHumanoidSpawnerComponent>(uid) ||
         HasComp<CountSpawnerComponent>(uid) || HasComp<GridSpawnerComponent>(uid) ||
@@ -279,7 +281,7 @@ public sealed partial class SectorPoiPersistenceSystem
             if (!group.TryGet<ValueDataNode>("proto", out var proto) || string.IsNullOrWhiteSpace(proto.Value))
                 continue;
 
-            if (ResolveSavedEntity(proto.Value) is { } resolved)
+            if (proto.Value != TurbineConnector && ResolveSavedEntity(proto.Value) is { } resolved)
             {
                 snapshot.IndexEquipment(proto.Value, resolved.Components);
                 continue;
@@ -290,7 +292,8 @@ public sealed partial class SectorPoiPersistenceSystem
                 excluded.Add(entity.Get<ValueDataNode>("uid").Value);
 
             groups.RemoveAt(i);
-            Log.Warning($"POI '{poi.PersistenceKey}': skipping missing prototype '{proto.Value}' (count: {entities.Count}).");
+            if (proto.Value != TurbineConnector)
+                Log.Warning($"POI '{poi.PersistenceKey}': skipping missing prototype '{proto.Value}' (count: {entities.Count}).");
         }
 
         PrepareSnapshot(snapshot, excluded, _prototypes);
