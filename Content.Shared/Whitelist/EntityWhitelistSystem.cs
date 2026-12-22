@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Item;
 using Content.Shared.Roles;
 using Content.Shared.Tag;
+using Robust.Shared.Prototypes; // Mono
 
 namespace Content.Shared.Whitelist;
 
@@ -45,7 +46,17 @@ public sealed partial class EntityWhitelistSystem : EntitySystem
     /// <summary>
     /// Checks whether a given entity satisfies a whitelist.
     /// </summary>
-    public bool IsValid(EntityWhitelist list, EntityUid uid)
+    public bool IsValid(EntityWhitelist list, EntityUid uid) => IsValid(list, uid, null); // Mono
+
+    // Mono
+    public bool CheckPrototype(EntityPrototype proto, EntityWhitelist? blacklist, EntityWhitelist? whitelist)
+    {
+        return (blacklist == null || !IsValid(blacklist, default, proto)) &&
+               (whitelist == null || IsValid(whitelist, default, proto));
+    }
+
+    // Mono
+    private bool IsValid(EntityWhitelist list, EntityUid uid, EntityPrototype? proto)
     {
         if (list.Components != null)
         {
@@ -63,7 +74,7 @@ public sealed partial class EntityWhitelistSystem : EntitySystem
 
             foreach (var role in regs)
             {
-                if ( _roles.MindHasRole(uid, role.Type, out _))
+                if (proto == null && _roles.MindHasRole(uid, role.Type, out _))
                 {
                     if (!list.RequireAll)
                         return true;
@@ -77,7 +88,7 @@ public sealed partial class EntityWhitelistSystem : EntitySystem
         {
             foreach (var reg in list.Registrations)
             {
-                if (HasComp(uid, reg.Type))
+                if (proto?.Components.ContainsKey(reg.Name) ?? HasComp(uid, reg.Type))
                 {
                     if (!list.RequireAll)
                         return true;
@@ -87,14 +98,21 @@ public sealed partial class EntityWhitelistSystem : EntitySystem
             }
         }
 
-        if (list.Sizes != null && _itemQuery.TryComp(uid, out var itemComp))
+        if (list.Sizes != null)
         {
-            if (list.Sizes.Contains(itemComp.Size))
+            var found = proto == null
+                ? _itemQuery.TryComp(uid, out var itemComp)
+                : proto.TryComp(out itemComp, _factory);
+            if (found && list.Sizes.Contains(itemComp!.Size))
                 return true;
         }
 
         if (list.Tags != null)
         {
+            if (proto != null)
+                return proto.TryComp<TagComponent>(out var tags, _factory) &&
+                       (list.RequireAll ? _tag.HasAllTags(tags, list.Tags) : _tag.HasAnyTag(tags, list.Tags));
+
             return list.RequireAll
                 ? _tag.HasAllTags(uid, list.Tags)
                 : _tag.HasAnyTag(uid, list.Tags);

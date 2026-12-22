@@ -7,9 +7,13 @@ using Robust.Client.Graphics;
 
 namespace Content.Client.Atmos.EntitySystems
 {
+    // Mono
     [UsedImplicitly]
-    internal sealed class AtmosDebugOverlaySystem : SharedAtmosDebugOverlaySystem
+    internal sealed partial class AtmosDebugOverlaySystem : SharedAtmosDebugOverlaySystem
     {
+        [Dependency] private IOverlayManager _overlays = default!;
+        private AtmosDebugOverlay? _overlay;
+
         public readonly Dictionary<EntityUid, AtmosDebugOverlayMessage> TileData = new();
 
         // Configuration set by debug commands and used by AtmosDebugOverlay {
@@ -34,41 +38,48 @@ namespace Content.Client.Atmos.EntitySystems
             SubscribeNetworkEvent<AtmosDebugOverlayDisableMessage>(HandleAtmosDebugOverlayDisableMessage);
 
             SubscribeLocalEvent<GridRemovalEvent>(OnGridRemoved);
-
-            var overlayManager = IoCManager.Resolve<IOverlayManager>();
-            if(!overlayManager.HasOverlay<AtmosDebugOverlay>())
-                overlayManager.AddOverlay(new AtmosDebugOverlay(this));
         }
 
         private void OnGridRemoved(GridRemovalEvent ev)
         {
-            if (TileData.ContainsKey(ev.EntityUid))
-            {
-                TileData.Remove(ev.EntityUid);
-            }
+            if (TileData.Remove(ev.EntityUid) && TileData.Count == 0)
+                ClearOverlay();
         }
 
         private void HandleAtmosDebugOverlayMessage(AtmosDebugOverlayMessage message)
         {
             TileData[GetEntity(message.GridId)] = message;
+            if (_overlay != null)
+                return;
+
+            _overlay = new AtmosDebugOverlay(this);
+            _overlays.AddOverlay(_overlay);
         }
 
         private void HandleAtmosDebugOverlayDisableMessage(AtmosDebugOverlayDisableMessage ev)
         {
-            TileData.Clear();
+            ClearOverlay();
         }
 
         public override void Shutdown()
         {
+            ClearOverlay();
             base.Shutdown();
-            var overlayManager = IoCManager.Resolve<IOverlayManager>();
-            if (overlayManager.HasOverlay<AtmosDebugOverlay>())
-                overlayManager.RemoveOverlay<AtmosDebugOverlay>();
         }
 
         public void Reset(RoundRestartCleanupEvent ev)
         {
+            ClearOverlay();
+        }
+
+        private void ClearOverlay()
+        {
             TileData.Clear();
+            if (_overlay == null)
+                return;
+
+            _overlays.RemoveOverlay(_overlay);
+            _overlay = null;
         }
 
         public bool HasData(EntityUid gridId)

@@ -1,0 +1,22 @@
+- type: loadout
+  id: MonoDocClothingCloak
+  equipment:
+    neck: ClothingMiscCloakDoc
+
+- type: loadout
+  id: MonoDocClothingMantle
+  equipment:
+    neck: ClothingMiscMantleDoc
+
+- type: loadout
+  id: ATUCloak
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SeniorMedic
+  equipment:
+    neck: ClothingMiscCloakATU
+
+- type: loadout
+  id: ATUMantle
+  equipment:
+    neck: ClothingMiscMantleATU

@@ -49,6 +49,13 @@ public sealed partial class GunSystem
     }
     // Mono End
 
+    // Mono
+    public override void SetBatteryFireMode(Entity<ProjectileBatteryAmmoProviderComponent> gun, EntProtoId prototype, float cost)
+    {
+        base.SetBatteryFireMode(gun, prototype, cost);
+        UpdateShots(gun, gun.Comp);
+    }
+
     // Mono Start - Call UpdateShots on internal battery if available, if not call using a power cell
     private void UpdateShots(EntityUid uid, BatteryAmmoProviderComponent component)
     {
@@ -137,18 +144,15 @@ public sealed partial class GunSystem
     }
 
     // Mono Start - Reduce charge in internal battery, reduce in power cell if not available
-    protected override void TakeCharge(EntityUid uid, BatteryAmmoProviderComponent component)
+    protected override bool TryTakeCharge(EntityUid uid, BatteryAmmoProviderComponent component, int shots)
     {
-        if (TryComp<BatteryComponent>(uid, out var battery))
-        {
-            _battery.UseCharge(uid, component.FireCost);
-            return;
-        }
-
-        if (TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot))
-        {
-            _powerCell.TryUseCharge(uid, component.FireCost, powerCellSlot);
-        }
+        var cost = component.FireCost * shots;
+        var paid = TryComp<BatteryComponent>(uid, out var battery)
+            ? _battery.TryUseCharge(uid, cost, battery)
+            : TryComp<PowerCellSlotComponent>(uid, out var slot) && _powerCell.TryUseCharge(uid, cost, slot);
+        if (!paid)
+            UpdateShots(uid, component);
+        return paid;
     }
     // Mono End
 }

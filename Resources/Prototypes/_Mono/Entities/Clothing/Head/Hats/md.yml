@@ -1,0 +1,31 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatATUSenior
+  name: armed trauma unit leader's cap
+  description: A fancy cap for leaders of a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hats/atu_seniorcap.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hats/atu_seniorcap.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - HamsterWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatDoc
+  name: director of care's cap
+  description: A fancy cap for the Director of Care.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hats/doc_cap.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hats/doc_cap.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - HamsterWearable

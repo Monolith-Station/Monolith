@@ -89,7 +89,7 @@
 #    - type: SuitSensor # Frontier
 #      randomMode: false # Frontier
 #      controlsLocked: true # Frontier
-#      mode: SensorCords # Frontier
+#      mode: SensorCoordinates # Monolith: Typo fix # Frontier
 #      activationContainer: "implant" # Frontier
 #    - type: DeviceNetwork # Frontier
 #      deviceNetId: Wireless # Frontier

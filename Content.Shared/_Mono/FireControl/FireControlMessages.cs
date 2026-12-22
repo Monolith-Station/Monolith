@@ -60,6 +60,16 @@ public sealed class FireControlConsoleFireMessage : BoundUserInterfaceMessage
     }
 }
 
+[Serializable, NetSerializable]
+public sealed class FireControlConsoleShieldRotateMessage : BoundUserInterfaceMessage
+{
+    public NetCoordinates Coordinates;
+    public FireControlConsoleShieldRotateMessage(NetCoordinates coordinates)
+    {
+        Coordinates = coordinates;
+    }
+}
+
 /// <summary>
 /// Event raised when a fire control console wants to fire weapons at specific coordinates.
 /// Used for tracking cursor position.

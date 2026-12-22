@@ -760,7 +760,7 @@ namespace Content.Shared.Preferences
 
             foreach (var (roleName, loadouts) in _loadouts)
             {
-                if (!prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName))
+                if (loadouts.Role != roleName || !prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName)) // Mono
                 {
                     toRemove.Add(roleName);
                     continue;
