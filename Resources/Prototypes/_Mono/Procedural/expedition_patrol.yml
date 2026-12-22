@@ -286,13 +286,13 @@
   - type: Loadout
     prototypes: [ ExpeditionSuppressorGear ]
   - type: ExpeditionSoldier
-    magazine: Magazine45_ACPSubMachineGunFMJ
-    reloadTime: 1.5
+    magazine: AmmoBox762x51mmFMJ
+    reloadTime: 3
     holdRange: 8
     pursue: false
     retreatRange: 4
-    burstSize: 6
-    burstPause: 0.36
+    burstSize: 8
+    burstPause: 0.55
     aimTime: 0.35
     laneSpread: 0.12
 
@@ -322,12 +322,12 @@
   - type: Loadout
     prototypes: [ ExpeditionRiflemanGear ]
   - type: ExpeditionSoldier
-    magazine: MagazineNovaliteC1
+    magazine: Magazine556x45mmFMJ
     reloadTime: 1.6
     holdRange: 6
     pursue: true
     retreatRange: 3
-    burstSize: 4
+    burstSize: 5
     burstPause: 0.42
     aimTime: 0.45
     laneSpread: 0.1
@@ -361,7 +361,7 @@
     outerClothing: ClothingOuterArmorBPVestLight
     belt: ClothingBeltWebbingsBigOlive
   inhand:
-  - WeaponSubMachineGunDrozdExpedition
+  - WeaponLMGRatel
 
 - type: startingGear
   id: ExpeditionPointmanGear
@@ -385,7 +385,7 @@
     outerClothing: ClothingOuterArmorBPVestLight
     belt: ClothingBeltWebbingsNormalBlack
   inhand:
-  - WeaponRifleNovaliteC1Expedition
+  - WeaponRifleIroh
 
 - type: startingGear
   id: ExpeditionMarksmanGear
