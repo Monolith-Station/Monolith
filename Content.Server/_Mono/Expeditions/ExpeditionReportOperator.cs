@@ -60,6 +60,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
 
         if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering) || steering.Status == SteeringStatus.NoPath)
             Watch(uid, soldier, contact.Position);
+        else if (steering.DirectMove && _timing.CurTime >= steering.LastStuckTime + soldier.MoveInterval)
+            steering.DirectMove = false;
         else if (steering.Status == SteeringStatus.InRange)
         {
             var ahead = new MapCoordinates(contact.Position + soldier.LastDirection * soldier.SearchDistance, contact.MapId);

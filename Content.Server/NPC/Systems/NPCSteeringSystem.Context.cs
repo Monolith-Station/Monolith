@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Examine;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Pathfinding;
@@ -230,6 +231,10 @@ public sealed partial class NPCSteeringSystem
                     // We're still coming to a stop so wait for the do_after.
                     if (body.LinearVelocity.LengthSquared() > 0.01f)
                     {
+                        // Mono
+                        if (HasComp<ExpeditionSoldierComponent>(uid))
+                            moveMultiplier = 0f;
+
                         return true;
                     }
 
