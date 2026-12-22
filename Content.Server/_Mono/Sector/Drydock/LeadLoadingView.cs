@@ -118,10 +118,21 @@ public sealed partial class DrydockSystem
                 Add(MachineTarget(NextId(), machine), key, machine);
                 continue;
             }
+            var canRefit = CanRefitReactor(terminal, context);
+            var refitCost = Comp<DrydockTerminalComponent>(terminal).ReactorRefitPartsCost;
+            if (machine.Melted)
+            {
+                var cleared = ReactorCleared(machine);
+                Add(new LoadTarget(NextId(), "ReactorService", key.Host, key.X, key.Y, 0, 0, null, 0, 0, false, false,
+                    Removable: cleared && canRefit && refitCost > 0, ReactorRefitParts: refitCost,
+                    Detail: Loc.GetString(cleared ? "drydock-reactor-refit-ready" : "drydock-reactor-refit-clear")),
+                    key with { Path = "refit" }, machine);
+            }
             if (machine.Staged is { } staged)
             {
                 Add(new LoadTarget(NextId(), "Stage", key.Host, key.X, key.Y, 0, 0, staged.Proto, 1, 1, false, false,
-                    Removable: !machine.Melted, Detail: SupplyDetail(new SupplyEntry(null, new StoredSupply(Part: staged)))),
+                    Removable: canRefit || !(machine.Melted || staged.Melted), Discard: staged.Melted,
+                    Detail: SupplyDetail(new SupplyEntry(null, new StoredSupply(Part: staged)))),
                     key with { Path = "stage" }, machine);
             }
             var group = NextId();
@@ -129,7 +140,8 @@ public sealed partial class DrydockSystem
             {
                 Add(new LoadTarget(NextId(), "Reactor", key.Host, cell.X, cell.Y, machine.Width, machine.Height,
                     cell.Part?.Proto, cell.Part == null ? 0 : 1, 1, false, !machine.Melted && cell.Part == null,
-                    group, key.X, key.Y, Removable: !machine.Melted && cell.Part is { Melted: false },
+                    group, key.X, key.Y, Removable: cell.Part is { } part && (!(machine.Melted || part.Melted) || canRefit),
+                    Discard: cell.Part is { Melted: true },
                     Detail: cell.Part == null ? null : SupplyDetail(new SupplyEntry(null, new StoredSupply(Part: cell.Part)))),
                     EngineeringCellKey(key, cell.X, cell.Y), machine);
             }

@@ -207,8 +207,12 @@ public sealed partial class DrydockLoadingPanel : BoxContainer
 
     private string Location(LoadTarget target) => IsCore(target)
         ? Loc.GetString("drydock-reactor-cell", ("number", CellNumber(target)), ("name", NameOf(target.Host)))
-        : Loc.GetString(target.Kind == "Stage" ? "drydock-reactor-stage" : "drydock-mount",
-            ("x", target.X), ("y", target.Y), ("name", NameOf(target.Host)));
+        : Loc.GetString(target.Kind switch
+            {
+                "Stage" => "drydock-reactor-stage",
+                "ReactorService" => "drydock-reactor-service",
+                _ => "drydock-mount",
+            }, ("x", target.X), ("y", target.Y), ("name", NameOf(target.Host)));
 
     private IEnumerable<LoadChoice> OffersFor(LoadTarget target)
     {
@@ -277,7 +281,10 @@ public sealed partial class DrydockLoadingPanel : BoxContainer
         Installed.ToolTip = ContentsHover(target);
         RemoveSupply.CancelConfirmation();
         RemoveSupply.Visible = target.Removable;
-        RemoveSupply.Text = Loc.GetString(_personal ? "drydock-unload-personal" : "drydock-unload-company");
+        RemoveSupply.Text = target.ReactorRefitParts is { } parts
+            ? Loc.GetString("drydock-reactor-refit", ("parts", parts))
+            : Loc.GetString(target.Discard ? "drydock-reactor-discard" :
+                _personal ? "drydock-unload-personal" : "drydock-unload-company");
         ReactorControls.Visible = reactor && ValidCore(target);
         if (ReactorControls.Visible)
             DrawCore(target);
