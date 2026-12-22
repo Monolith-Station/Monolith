@@ -28262,3 +28262,12 @@ Entries:
   id: 3017
   time: '2026-12-22T13:26:34.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5280
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: The CV-32 now has inbuilt thermals.
+    - type: Tweak
+      message: 'The CV-53''s piercing resistance has been nerfed (45% -> 40%). '
+  id: 3018
+  time: '2026-12-22T15:26:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5113
