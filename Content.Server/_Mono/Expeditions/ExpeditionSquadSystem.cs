@@ -91,8 +91,16 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             Join(uid, soldier, squad);
         }
 
-        if (squad != null && ent.Comp.PatrolRange > 0 && xform.GridUid is { } grid)
-            AssignPatrol(squad, grid, _transform.GetGridOrMapTilePosition(ent.Owner, xform), 1, ent.Comp.PatrolRange);
+        if (squad != null && xform.GridUid is { } grid)
+        {
+            if (ent.Comp.Roam is { } settings)
+            {
+                var home = _transform.ToCoordinates(grid, _transform.GetMapCoordinates(xform));
+                squad.Patrol = new ExpeditionPatrol(grid, [], 0, 1) { Roam = new ExpeditionRoam(home.Position, settings) };
+            }
+            else if (ent.Comp.PatrolRange > 0)
+                AssignPatrol(squad, grid, _transform.GetGridOrMapTilePosition(ent.Owner, xform), 1, ent.Comp.PatrolRange);
+        }
 
         QueueDel(ent);
     }

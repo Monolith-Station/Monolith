@@ -23,6 +23,9 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
     public float PatrolRange;
 
     [DataField]
+    public ExpeditionRoamSettings? Roam;
+
+    [DataField]
     public ProtoId<NpcFactionPrototype>? Faction;
 
     [DataField]

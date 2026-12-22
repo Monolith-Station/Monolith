@@ -6,6 +6,7 @@ using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
@@ -21,9 +22,14 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public int Order;
     public TimeSpan HoldUntil;
     public TimeSpan NextCheck;
+    public ExpeditionRoam? Roam;
 
-    public EntityCoordinates Destination(float behind)
+    public EntityCoordinates Destination(int rank, int count, float spacing)
     {
+        if (Roam != null)
+            return new EntityCoordinates(Grid, Roam.Position(rank, count, spacing));
+
+        var behind = rank * spacing;
         var previous = (Index - direction + route.Count) % route.Count;
         var offset = (Vector2) (route[previous] - route[Index]);
         var position = (Vector2) route[Index] + new Vector2(0.5f);
@@ -32,9 +38,14 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
 
     public void Advance(TimeSpan resume, bool reverse)
     {
-        if (reverse)
-            direction = -direction;
-        Index = (Index + direction + route.Count) % route.Count;
+        if (Roam != null)
+            Roam.Clear();
+        else
+        {
+            if (reverse)
+                direction = -direction;
+            Index = (Index + direction + route.Count) % route.Count;
+        }
         Order++;
         HoldUntil = resume;
     }
@@ -84,22 +95,39 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
             return HTNOperatorStatus.Failed;
 
         var now = _timing.CurTime;
-        if (now < patrol.HoldUntil)
+        if (now < patrol.HoldUntil || patrol.Roam is { Ready: false })
         {
             if (soldier.PatrolOrder != -1)
                 Stop(uid, soldier);
+            if (patrol.Roam is { } roam && now >= patrol.HoldUntil && now >= patrol.NextCheck)
+            {
+                patrol.NextCheck = now + CheckInterval;
+                var origin = _entities.GetComponent<TransformComponent>(uid).LocalPosition;
+                roam.Select(uid, origin, patrol, _entities.System<PathfindingSystem>());
+            }
             return HTNOperatorStatus.Continuing;
         }
 
         if (soldier.PatrolOrder != patrol.Order || !_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering))
         {
-            var destination = patrol.Destination(squad.Members.IndexOf(uid) * Spacing);
+            var rank = 0;
+            var count = 0;
+            foreach (var member in squad.Members)
+            {
+                if (!_entities.HasComponent<ActiveNPCComponent>(member) ||
+                    _entities.GetComponent<TransformComponent>(member).ParentUid != patrol.Grid)
+                    continue;
+                if (member == uid)
+                    rank = count;
+                count++;
+            }
+            var destination = patrol.Destination(rank, Math.Max(1, count), Spacing);
             steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
-            steering.DirectMove = _entities.System<InteractionSystem>().InRangeUnobstructed(uid, destination,
-                InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
+            steering.DirectMove = patrol.Roam == null && _entities.System<InteractionSystem>().InRangeUnobstructed(uid,
+                destination, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
             steering.Status = SteeringStatus.Moving;
             steering.ArriveOnLineOfSight = false;
-            steering.InRangeMaxSpeed = null;
+            steering.InRangeMaxSpeed = 0.03f;
             steering.Range = Tolerance;
             soldier.PatrolDeadline = now + LegTimeout;
             soldier.PatrolOrder = patrol.Order;
@@ -150,8 +178,12 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        if (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
-            Stop(uid, soldier);
+        if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+            return;
+
+        if (soldier.Squad?.Patrol is { Roam: not null } patrol && soldier.PatrolOrder == patrol.Order)
+            patrol.Advance(_timing.CurTime + RetryDelay, false);
+        Stop(uid, soldier);
     }
 
     private void Stop(EntityUid uid, ExpeditionSoldierComponent soldier)
