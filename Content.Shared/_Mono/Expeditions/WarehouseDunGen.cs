@@ -119,6 +119,9 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public EntProtoId Lamp;
 
     [DataField(required: true)]
+    public EntProtoId LightPost;
+
+    [DataField(required: true)]
     public EntProtoId Monitor;
 
     [DataField(required: true)]

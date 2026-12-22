@@ -52,7 +52,7 @@
     - Wrench
     - Wirecutter
     pallet: WarehousePallet
-    packing: [ WarehouseCardboard, WarehouseScraps, N14DecorFloorTrashbags3, N14DecorFloorPaper2 ]
+    packing: [ WarehouseCardboard, WarehouseScraps, N14DecorFloorTrashbags3, N14DecorFloorPaper2, N14JunkTire1, N14JunkTire2 ]
     crates:
     - N14CrateBreakWood
     - N14CrateBreakPlain
@@ -66,6 +66,7 @@
     cabinets: [ ClosetTool, ClosetMaintenance, ClosetFire ]
     stool: Stool
     lamp: AlwaysPoweredLightLED
+    lightPost: LightPostSmall
     monitor: ComputerTabletopBroken
     plants: [ PottedPlant2, PottedPlant6, PottedPlant12, PottedPlant19 ]
     amenities: [ WaterCooler, N14Trashbin, N14MagazineRack ]
@@ -75,7 +76,7 @@
     sofaMiddle: BenchSofaCorpMiddle
     sofaRight: BenchSofaCorpRight
     filing: [ filingCabinet, filingCabinetTall, filingCabinetDrawer, N14Bookshelf, Bookshelf ]
-    stationery: [ BoxFolderClipboard, BoxFolderRed, BoxFolderBlue, BoxFolderBlack, PaperBin5, ScrapFaxMachine ]
+    stationery: [ BoxFolderClipboard, BoxFolderRed, BoxFolderBlue, BoxFolderBlack, BoxFolderYellow, PaperBin5, ScrapFaxMachine, HandLabeler, DeskBell, PaperOffice ]
     officeClutter:
     - N14DecorFloorPaper1
     - N14DecorFloorPaper2

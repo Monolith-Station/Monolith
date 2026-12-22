@@ -8,6 +8,8 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Random random)
 {
+    private const int MaxAnnexDepth = 9;
+
     public Dungeon Dungeon = new();
     public Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Floors = new();
     public Dictionary<Vector2i, EntProtoId> Fixtures = new();
@@ -58,13 +60,17 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
 
     private void Road(int width, int cross, int side, int hall, int limit)
     {
+        var shoulderEnd = limit + MaxAnnexDepth + 1;
         for (var x = width + 1; x <= width + 4; x++)
-        for (var y = -limit; y <= limit; y++)
+        for (var y = -shoulderEnd; y <= shoulderEnd; y++)
             Floors[At(side * x, y)] = x == width + 1 ? style.Yard : style.Road;
 
         for (var i = -1; i <= 1; i++)
         {
-            for (var y = limit + 1; y <= limit + 9; y++)
+            for (var x = -width - 4; x <= width + 4; x++)
+                Floors[At(x, side * (shoulderEnd + 2 + i))] = style.Road;
+
+            for (var y = limit + 1; y <= shoulderEnd; y++)
                 Floors[At(cross + i, side * y)] = style.Road;
 
             Gate(cross + i, side * limit, 0, side, false);
@@ -75,10 +81,13 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
         var angle = side > 0 ? Angle.Zero : Angle.FromDegrees(180);
         Markings.Add((At(cross, side * (limit + 3)), style.Slow, angle));
         Markings.Add((At(cross, side * 4), style.Arrows, angle));
+        Contents.Add((At(cross + side, side * 3), style.Lamp, Angle.FromDegrees(-90 * side)));
         var shoulder = side * (width + 1);
         for (var end = -1; end <= 1; end += 2)
         {
             Markings.Add((At(side * (width + 3), end * 3), style.Slow, end > 0 ? Angle.Zero : Angle.FromDegrees(180)));
+            Markings.Add((At(end * (width / 2), side * (shoulderEnd + 2)), style.Arrows, Angle.FromDegrees(90 * side)));
+            Fixtures.Add(At(shoulder, end * shoulderEnd), style.LightPost);
             Add(shoulder, end * 2, style.Cone);
             Add(shoulder, end * 3, style.Pallet);
             Fixtures.Add(At(shoulder, end * 3), Pick(style.Crates));
@@ -215,16 +224,16 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
         var x = first;
         if (container)
         {
-            var y = random.Next(2, depth - 2);
+            var y = random.Next(3, depth - 2);
             var bottom = side > 0 ? y : -y - 1;
             Fixtures.Add(At(x + 1, bottom), Pick(style.Containers));
             for (var column = x; column < x + 4; column++)
             for (var row = bottom; row <= bottom + 1; row++)
                 Reserve(room, At(column, row));
 
-            var loading = side * (y >= 3 ? 2 : depth - 2);
+            var loading = side * 2;
             StackRow(room, x, loading);
-            Place(room, x + 2, loading, Pick(style.Freight));
+            Place(room, x + 2, loading, style.LightPost);
             Add(x + 3, loading, Pick(style.Packing));
             x += 5;
         }
@@ -236,10 +245,12 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
             {
                 var rack = Pick(style.Racks);
                 var end = random.Next(depth - 3, depth - 1);
-                for (var y = 2; y <= end; y++)
+                if (x == first)
+                    Place(room, x, side * 2, style.LightPost);
+                for (var y = x == first ? 3 : 2; y <= end; y++)
                 {
                     Place(room, x, side * y, rack);
-                    Add(x, side * y, y == 2 && x == first ? style.Tools : Pick(style.Parts));
+                    Add(x, side * y, y == 3 && x == first ? style.Tools : Pick(style.Parts));
                 }
                 if (x < last)
                 {
@@ -281,7 +292,12 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
     private void Annex(int left, int right, int side, int limit, bool office)
     {
         var front = side * limit;
-        var back = side * (limit + random.Next(6, 10));
+        var depth = random.Next(6, MaxAnnexDepth + 1);
+        var back = front + side * depth;
+        for (var x = left; x <= right; x++)
+        for (var y = depth + 1; y <= MaxAnnexDepth + 1; y++)
+            Floors.TryAdd(At(x, front + side * y), style.Yard);
+
         var floor = office ? style.Office[_officeFloor++ % style.Office.Count] : Pick(style.Workshop);
         var room = Shell(left, right, Math.Min(front, back), Math.Max(front, back), floor);
         Roofs.Add(new Box2i(At(left, Math.Min(front + side, back)), At(right + 1, Math.Max(front + side, back) + 1)));
@@ -298,6 +314,15 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
         Add(door + step, back - side, style.Lamp, side < 0);
         Add(far, front - side, style.Lamp, side < 0);
         Add(door - 2 * step, front, office ? style.NoticeBoard : style.WorkshopSign);
+        Contents.Add((At(far, front + side * (office ? 2 : 3)), style.Lamp, Angle.FromDegrees(step * 90)));
+
+        if (depth < MaxAnnexDepth)
+        {
+            Add(far, back + side, style.Pallet);
+            Fixtures.Add(At(far, back + side), Pick(style.Crates));
+            Fixtures.Add(At(far + step, back + side), Pick(style.Freight));
+            Add(near, back + side, Pick(style.Packing));
+        }
 
         if (office)
             Office(room, far, near, door, front, back, step, side);
@@ -336,7 +361,12 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
             Seat(room, x, desk + side, chair, side < 0);
             Add(x, desk, style.Monitor, side > 0);
             Add(x + step, desk, x == far ? style.Supplies : Pick(style.Stationery));
-            Add(x + 2 * step, desk, Pick(style.OfficeClutter));
+            if (depth >= 7 && Math.Abs(x - door) >= 4)
+            {
+                Place(room, x + 2 * step, desk, surface);
+                Add(x + 2 * step, desk, Pick(style.Stationery));
+            }
+            Add(x + 2 * step, desk + side, Pick(style.OfficeClutter));
             if (depth >= 8)
                 Seat(room, x + step, desk - side, chair, side > 0);
         }
@@ -348,6 +378,7 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
             Place(room, near - step, meeting, surface);
             Seat(room, near, meeting - side, chair, side > 0);
             Seat(room, near, meeting + side, chair, side < 0);
+            Seat(room, near - step, meeting - side, chair, side > 0);
             Add(near, meeting, Pick(style.Drinks));
             Add(near - step, meeting, Pick(style.Stationery));
         }
@@ -385,9 +416,9 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
         if (Math.Abs(near - door) > 1)
             Place(room, near, back - side, Pick(style.Cabinets));
 
-        if (Math.Abs(far - door) >= 4 && Math.Abs(back - front) >= 7)
+        if (Math.Abs(back - front) >= 7)
         {
-            var island = far + 2 * step;
+            var island = far + Math.Min(2, Math.Abs(far - door) - 2) * step;
             var mid = front + 4 * side;
             for (var i = 0; i < 2; i++)
             {
