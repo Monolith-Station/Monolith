@@ -522,6 +522,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 validSpawns.AddRange(spawnRoom.Tiles);
                 random.Shuffle(validSpawns);
 
+                Content.Server._Mono.Expeditions.ExpeditionSquad? squad = null; // Mono
                 foreach (var entry in EntitySpawnCollection.GetSpawns(mobGroup.Entries, random))
                 {
                     while (validSpawns.Count > 0)
@@ -540,6 +541,9 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                         var uid = _entManager.CreateEntityUninitialized(entry, spawnPosition);
                         _entManager.RemoveComponent<GhostTakeoverAvailableComponent>(uid);
                         _entManager.RemoveComponent<GhostRoleComponent>(uid);
+                        // Mono
+                        if (_entManager.TryGetComponent<Content.Server._Mono.Expeditions.ExpeditionSoldierComponent>(uid, out var soldier))
+                            soldier.Squad = squad ??= new();
                         _entManager.InitializeAndStartEntity(uid);
 
                         break;

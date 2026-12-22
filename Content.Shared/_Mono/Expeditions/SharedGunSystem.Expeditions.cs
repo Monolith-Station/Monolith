@@ -1,0 +1,34 @@
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared.Weapons.Ranged.Systems;
+
+public abstract partial class SharedGunSystem
+{
+    public bool TryReadyExpeditionGun(EntityUid user, EntityUid gun, EntityUid magazine, EntProtoId expected, bool reload)
+    {
+        if (_hands.GetActiveItem(user) != gun || GetMagazineEntity(gun) != magazine ||
+            MetaData(magazine).EntityPrototype?.ID != expected.Id ||
+            !TryComp<BallisticAmmoProviderComponent>(magazine, out var ammo) || ammo.Proto == null || ammo.InfiniteUnspawned)
+            return false;
+
+        var count = new GetAmmoCountEvent();
+        RaiseLocalEvent(gun, ref count);
+        if (reload != (count.Count == 0))
+            return false;
+
+        if (reload)
+            SetBallisticUnspawned((magazine, ammo), ammo.Capacity);
+
+        if (TryComp<ChamberMagazineAmmoProviderComponent>(gun, out var chamber))
+            SetBoltClosed(gun, chamber, true, user);
+        else if (reload && TryComp<MagazineAmmoProviderComponent>(gun, out var provider))
+        {
+            UpdateMagazineAppearance(gun, provider, magazine);
+            UpdateAmmoCount(gun);
+        }
+
+        return true;
+    }
+}
