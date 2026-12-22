@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Interaction;
 using Robust.Shared.Map;
@@ -67,6 +68,17 @@ public abstract partial class SharedShipRepairSystem
         var map = Transform(grid).MapID;
         return !_map.TryFindGridAt(map, center, out var other, out var component) || other == grid.Owner
             || _map.GetTileRef(other, component, new MapCoordinates(center, map)).Tile.IsEmpty;
+    }
+
+    private bool HasHardpoint(Entity<MapGridComponent> grid, Vector2i indices)
+    {
+        foreach (var uid in _map.GetAnchoredEntities(grid, indices))
+        {
+            if (HasComp<HardpointComponent>(uid) && IsLive(uid))
+                return true;
+        }
+
+        return false;
     }
 
     private bool CanReach(EntityUid user, Entity<MapGridComponent> grid, Vector2i indices, Vector2 click)

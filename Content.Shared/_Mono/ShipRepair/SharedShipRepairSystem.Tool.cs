@@ -20,7 +20,7 @@ public abstract partial class SharedShipRepairSystem
 
     private void OnAfterInteract(Entity<ShipRepairToolComponent> ent, ref AfterInteractEvent args)
     {
-        if (args.Handled || !args.CanReach || !_transform.IsValid(args.ClickLocation)
+        if (args.Handled || !_transform.IsValid(args.ClickLocation)
             || !_interaction.TryGetUsedEntity(args.User, out var used) || used != ent.Owner
             || !TryResolveGrid(args.ClickLocation, out var grid, out var local))
             return;
@@ -38,7 +38,7 @@ public abstract partial class SharedShipRepairSystem
         }
 
         var indices = _map.LocalToTile(grid, grid.Comp, local);
-        if (!TryGetChunk(data, indices, out var chunk) || !CanReach(args.User, grid, indices, local.Position))
+        if (!TryGetChunk(data, indices, out var chunk))
             return;
 
         var plan = new ShipRepairDoAfterEvent
@@ -51,9 +51,14 @@ public abstract partial class SharedShipRepairSystem
             StoredTile = GetStoredTile(chunk, indices, data.ChunkSize),
         };
 
+        var repairTile = NeedsTile(ent.Comp, plan);
+        if (!args.CanReach && !(repairTile && HasHardpoint(grid, indices)) ||
+            !CanReach(args.User, grid, indices, local.Position))
+            return;
+
         // first try repair tile if we can
         float delay;
-        if (NeedsTile(ent.Comp, plan))
+        if (repairTile)
         {
             if (!CanPlaceTile(grid, indices))
                 return;
