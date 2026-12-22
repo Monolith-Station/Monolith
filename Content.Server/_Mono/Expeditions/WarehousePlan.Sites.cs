@@ -21,6 +21,8 @@ internal sealed partial class WarehousePlan
         Add(x - 2, front, door);
         Add(x + 2, back, door);
         Add(x - 2, front + side, style.Mat);
+        for (var i = -3; i <= -1; i++)
+            Floors[At(x + i, front - 2 * side)] = style.Hardstand;
         Add(x, front, sign);
         Window(x - 3, front);
         Window(x + 2, front);
@@ -60,6 +62,12 @@ internal sealed partial class WarehousePlan
                 }
             }
 
+            for (var i = 4; i <= width - 2; i++)
+            {
+                var open = dx == side ? i <= 5 : i == width - 2;
+                Place(ward, x + dx * i, front + 5 * side, open ? district.OpenCurtain : district.Curtain);
+            }
+            Place(ward, x + 5 * dx, front + side, district.Sink);
             Place(ward, x + dx, front + 5 * side, bench);
             Add(x + dx, front + 5 * side, dx < 0 ? style.Monitor : style.Supplies);
             Place(ward, end, front + 9 * side, Pick(style.Cabinets));
@@ -68,6 +76,8 @@ internal sealed partial class WarehousePlan
         Add(x, front + 5 * side, Pick(style.Stationery));
         Seat(ward, x, front + 6 * side, Pick(style.Chairs), side < 0);
         Finish(ward);
+        Add(x - 5, front - side, style.Cone);
+        Add(x + 3, front - side, style.Cone);
 
         var desk = x - 6;
         front = y - side * 4;
@@ -77,6 +87,8 @@ internal sealed partial class WarehousePlan
         Seat(reception, desk - 4, front - side, side > 0 ? style.SofaRight : style.SofaLeft, side < 0);
         Place(reception, desk - 6, front - 2 * side, Pick(style.Plants));
         Place(reception, desk + 6, front - side, Pick(style.Amenities));
+        for (var i = 3; i <= 5; i++)
+            Seat(reception, desk + i, front - side, district.Chair, side < 0);
         var counter = Pick(style.Desks);
         for (var i = -1; i <= 4; i++)
         {
@@ -113,6 +125,11 @@ internal sealed partial class WarehousePlan
                     Place(room, wall, front + (row + 1) * side, district.Locker);
                 }
             }
+            Place(room, block - width + 2, front + 2 * side, district.Footlocker);
+            Place(room, block + width - 2, front + 5 * side, district.Footlocker);
+            Place(room, block + dx, front + 4 * side, style.EndTable);
+            Add(block + dx, front + 4 * side, dx == side ? district.Television : district.Manual);
+            Seat(room, block, front + 5 * side, district.Chair, side < 0);
             Place(room, block, front + 4 * side, style.EndTable);
             Add(block, front + 4 * side, Pick(style.Drinks));
             Seat(room, block, front + 3 * side, district.Chair, side > 0);
@@ -139,10 +156,18 @@ internal sealed partial class WarehousePlan
         var counter = Pick(style.Benches);
         for (var i = -7; i <= -2; i++)
         {
-            Place(mess, hall + i, front - 8 * side, counter);
-            Add(hall + i, front - 8 * side, Pick(district.Dishes));
+            Place(mess, hall + i, front - 7 * side, counter);
+            Add(hall + i, front - 7 * side, Pick(district.Dishes));
         }
         Place(mess, hall - 9, front - 8 * side, district.Fridge);
+        Place(mess, hall - 6, front - 9 * side, district.Sink);
+        Place(mess, hall - 5, front - 9 * side, counter);
+        Place(mess, hall - 4, front - 9 * side, counter);
+        Place(mess, hall - 3, front - 9 * side, district.Microwave);
+        Add(hall - 4, front - 9 * side, district.Rations);
+        Place(mess, hall + 6, front - 8 * side, district.Locker);
+        Place(mess, hall + 7, front - 8 * side, style.TrashCart);
+        Add(hall + 7, front - 7 * side, style.Refuse[0]);
         Place(mess, hall + 9, front - 8 * side, Pick(style.Amenities));
         Place(mess, hall + 9, front - side, Pick(style.Plants));
         Finish(mess);

@@ -41,6 +41,15 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId MedicalLocker;
 
     [DataField(required: true)]
+    public EntProtoId Curtain;
+
+    [DataField(required: true)]
+    public EntProtoId OpenCurtain;
+
+    [DataField(required: true)]
+    public EntProtoId Sink;
+
+    [DataField(required: true)]
     public List<EntProtoId> Dressings = new();
 
     [DataField(required: true)]
@@ -53,10 +62,25 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Locker;
 
     [DataField(required: true)]
+    public EntProtoId Footlocker;
+
+    [DataField(required: true)]
+    public EntProtoId Television;
+
+    [DataField(required: true)]
+    public EntProtoId Manual;
+
+    [DataField(required: true)]
     public EntProtoId KitchenSign;
 
     [DataField(required: true)]
     public EntProtoId Fridge;
+
+    [DataField(required: true)]
+    public EntProtoId Microwave;
+
+    [DataField(required: true)]
+    public EntProtoId Rations;
 
     [DataField(required: true)]
     public EntProtoId Chair;

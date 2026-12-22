@@ -102,6 +102,10 @@ internal sealed partial class WarehousePlan
     {
         for (var x = left; x <= right; x++)
         for (var y = bottom; y <= top; y++)
-            Floors.TryAdd(At(x, y), style.Yard);
+        {
+            var roadside = Floors.GetValueOrDefault(At(x, y - 1)) == style.Track ||
+                           Floors.GetValueOrDefault(At(x, y + 1)) == style.Track;
+            Floors.TryAdd(At(x, y), roadside ? style.Verge : style.Yard);
+        }
     }
 }
