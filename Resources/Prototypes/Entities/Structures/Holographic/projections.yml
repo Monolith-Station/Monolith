@@ -63,11 +63,12 @@
         fix1:
           shape:
             !type:PhysShapeAabb
-            bounds: "-0.3,-0.3,0.3,0.3"
+            bounds: "-0.4,-0.4,0.4,0.4" # Mono
           mask:
             - TableMask
           layer:
             - TableLayer
+            - LowImpassable # Mono
     - type: TimedDespawn
       lifetime: 180
     - type: PointLight

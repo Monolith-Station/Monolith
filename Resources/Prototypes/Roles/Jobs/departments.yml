@@ -35,6 +35,11 @@
   - Pilot # Frontier
   - Borg # Frontier
   - CrocusDockworker # Mono start
+  - MedicalDoctor
+  - Chemist
+  - Paramedic
+  - Psychologist
+  - MedicalIntern
   - TsfCivilian # Mono
   - PdvCivilian # Mono
   - CargoTechnician

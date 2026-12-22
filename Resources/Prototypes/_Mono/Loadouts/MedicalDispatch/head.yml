@@ -1,0 +1,12 @@
+- type: loadout
+  id: MdMedicATUSeniorCap
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: SeniorMedic
+  equipment:
+    head: ClothingHeadHatATUSenior
+
+- type: loadout
+  id: MdMedicDocCap
+  equipment:
+    head: ClothingHeadHatDoc

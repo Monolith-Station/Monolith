@@ -35,6 +35,7 @@ namespace Content.Client.Chemistry.UI
             _window.SetInfoFromEntity(EntMan, Owner);
 
             // Setup static button actions.
+            _window.ValveButton.OnPressed += _ => SendMessage(new Shared._Mono.Plumbing.PlumbingToggleValveMessage()); // Mono
             _window.EjectButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent(SharedReagentDispenser.OutputSlotName));
             _window.ClearButton.OnPressed += _ => SendMessage(new ReagentDispenserClearContainerSolutionMessage());
 

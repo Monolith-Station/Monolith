@@ -47,7 +47,6 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 {
     private readonly IEntityManager _entManager;
     private readonly IGameTiming _timing;
-    private readonly IMapManager _mapManager;
     private readonly IPrototypeManager _prototypeManager;
     private readonly AnchorableSystem _anchorable;
     private readonly BiomeSystem _biome;
@@ -81,7 +80,6 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         double maxTime,
         IEntityManager entManager,
         IGameTiming timing,
-        IMapManager mapManager,
         IPrototypeManager protoManager,
         AnchorableSystem anchorable,
         BiomeSystem biome,
@@ -100,7 +98,6 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     {
         _entManager = entManager;
         _timing = timing;
-        _mapManager = mapManager;
         _prototypeManager = protoManager;
         _anchorable = anchorable;
         _biome = biome;
@@ -117,28 +114,36 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         _missionParams = missionParams;
     }
 
+    // Mono
     protected override async Task<bool> Process()
     {
         // Frontier: gracefully handle expedition failures
-        bool success = true;
-        string? errorStackTrace = null;
+        var success = false;
         try
         {
-            await InternalProcess().ContinueWith((t) => { success = false; errorStackTrace = t.Exception?.InnerException?.StackTrace; }, TaskContinuationOptions.OnlyOnFaulted);
+            success = await InternalProcess();
+        }
+        catch (OperationCanceledException) when (Cancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception e)
+        {
+            Logger.ErrorS("salvage", $"Expedition generation failed with exception: {e}");
         }
         finally
         {
-            ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
-            _entManager.EventBus.RaiseLocalEvent(Station, ev);
-            if (errorStackTrace != null)
-                Logger.ErrorS("salvage", $"Expedition generation failed with exception: {errorStackTrace}!");
-            if (!success)
+            if (!success && _entManager.EntityExists(mapUid))
             {
                 // Invalidate station, expedition cancellation will be handled by task handler
                 if (_entManager.TryGetComponent<SalvageExpeditionComponent>(mapUid, out var salvage))
                     salvage.Station = EntityUid.Invalid;
 
                 _entManager.QueueDeleteEntity(mapUid);
+            }
+            if (_entManager.EntityExists(Station))
+            {
+                ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
+                _entManager.EventBus.RaiseLocalEvent(Station, ev);
             }
         }
         return success;
@@ -218,8 +223,8 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
-        _mapManager.DoMapInitialize(mapId);
-        _mapManager.SetMapPaused(mapId, true);
+        _map.InitializeMap(mapId, unpause: false);
+        _map.SetPaused(mapId, true);
 
         // Setup expedition
         var expedition = _entManager.AddComponent<SalvageExpeditionComponent>(mapUid);
@@ -227,7 +232,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         expedition.EndTime = _timing.CurTime + mission.Duration;
         expedition.MissionParams = _missionParams;
         expedition.Difficulty = _missionParams.Difficulty;
-        expedition.Rewards = mission.Rewards;
+        expedition.Rewards = mission.Rewards.ConvertAll(id => new EntProtoId(id));
 
         // On Frontier, we cant share our locations it breaks ftl in a bad bad way
         // Don't want consoles to have the incorrect name until refreshed.
@@ -264,25 +269,27 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             var dungeons = await WaitAsyncTask(_dungeon.GenerateDungeonAsync(dungeonConfig, dungeonConfig.ID, mapUid, grid, (Vector2i) dungeonOffset, // Frontier: add dungeonConfig.ID
                     _missionParams.Seed));
 
-            dungeon = dungeons.First();
-
             // Aborty
-            if (dungeon.Rooms.Count == 0)
-            {
+            // Mono
+            if (dungeons.FirstOrDefault() is not { } generated || generated.Rooms.Count == 0)
                 return false;
-            }
 
+            dungeon = generated; // Mono
             expedition.DungeonLocation = dungeonOffset;
         }
 
         // Frontier: get map bounding box
         Box2 dungeonBox = new Box2(dungeonOffset, dungeonOffset);
-        foreach (var tile in dungeon.AllTiles)
+        // Mono
+        if (config != SalvageMissionType.Mining)
         {
-            dungeonBox = dungeonBox.ExtendToContain(tile);
+            foreach (var tile in dungeon.AllTiles)
+                dungeonBox = dungeonBox.ExtendToContain(tile);
         }
 
-        var stationData = _entManager.GetComponent<StationDataComponent>(Station);
+        // Mono
+        if (!_entManager.TryGetComponent<StationDataComponent>(Station, out var stationData))
+            return false;
 
         // Frontier: get ship bounding box relative to largest grid coords
         var shuttleUid = _stationSystem.GetLargestGrid((Station, stationData));
@@ -299,14 +306,6 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         Vector2 shuttleProjection = new Vector2(shuttleBox.Width * (float) -Math.Sin(dungeonRotation) / 2, shuttleBox.Height * (float) Math.Cos(dungeonRotation) / 2); // Note: sine is negative because of CCW rotation (starting north, then west)
         Vector2 coords = dungeonBox.Center - dungeonProjection - dungeonOffset - shuttleProjection - shuttleBox.Center; // Coordinates to spawn the ship at to center it with the dungeon's bounding boxes
         coords = coords.Rounded(); // Ensure grid is aligned to map coords
-
-        // Frontier: delay ship FTL
-        if (shuttleUid is { Valid: true })
-        {
-            var shuttle = _entManager.GetComponent<ShuttleComponent>(shuttleUid.Value);
-            MassAdjustFTLExpedStartup(shuttleUid, out var massStartupTime);
-            _shuttle.FTLToCoordinates(shuttleUid.Value, shuttle, new EntityCoordinates(mapUid, coords), 0f, massStartupTime, HyperSpaceTime);
-        }
 
         List<Vector2i> reservedTiles = new();
 
@@ -353,7 +352,19 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 continue;
             await SpawnDungeonLoot(dungeon, missionBiome, lootProto, mapUid, grid, random, reservedTiles);
         }
-        return true;
+
+        // Frontier: delay ship FTL
+        // Mono Start
+        if (Cancellation.IsCancellationRequested || shuttleUid is not { Valid: true } ship ||
+            !_entManager.TryGetComponent<ShuttleComponent>(ship, out var shuttle) ||
+            !_entManager.TryGetComponent<SalvageExpeditionDataComponent>(Station, out var data) ||
+            data.ActiveMission != _missionParams.Index || _stationSystem.GetOwningStation(ship) != Station)
+            return false;
+
+        MassAdjustFTLExpedStartup(ship, out var massStartupTime);
+        expedition.OutboundShuttle = ship;
+        return _shuttle.FTLToCoordinates(ship, shuttle, new EntityCoordinates(mapUid, coords), 0f, massStartupTime, HyperSpaceTime);
+        // Mono End
     }
 
     private void MassAdjustFTLExpedStartup(EntityUid? shuttleUid, out float massStartupTime)

@@ -1,5 +1,6 @@
 ﻿using Content.Server.Chemistry.Containers.EntitySystems;
 using Content.Shared.Administration;
+using Content.Server._Mono.Administration.Toolshed; // Mono
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -12,8 +13,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Administration.Toolshed;
 
+// Mono
 [ToolshedCommand, AdminCommand(AdminFlags.Debug)]
-public sealed class SolutionCommand : ToolshedCommand
+public sealed partial class SolutionCommand : AuditedToolshedCommand
 {
     private SharedSolutionContainerSystem? _solutionContainer;
 
@@ -36,38 +38,37 @@ public sealed class SolutionCommand : ToolshedCommand
 
     [CommandImplementation("adjreagent")]
     public SolutionRef AdjReagent(
+            IInvocationContext ctx,
             [PipedArgument] SolutionRef input,
             ProtoId<ReagentPrototype> proto,
             FixedPoint2 amount
         )
     {
-        _solutionContainer ??= GetSys<SharedSolutionContainerSystem>();
-
-        if (amount > 0)
-        {
-            _solutionContainer.TryAddReagent(input.Solution, proto, amount, out _);
-        }
-        else if (amount < 0)
-        {
-            _solutionContainer.RemoveReagent(input.Solution, proto, -amount);
-        }
-
-        return input;
+        using var audit = new Audit(AdminLogs, ctx, $"solution:adjreagent {proto} {amount}");
+        return Adjust(ctx, audit, input, proto, amount) ? input : default;
     }
 
     [CommandImplementation("adjreagent")]
     public IEnumerable<SolutionRef> AdjReagent(
+            IInvocationContext ctx,
             [PipedArgument] IEnumerable<SolutionRef> input,
             ProtoId<ReagentPrototype> name,
             FixedPoint2 amount
         )
-        => input.Select(x => AdjReagent(x, name, amount));
+    {
+        using var audit = new Audit(AdminLogs, ctx, $"solution:adjreagent {name} {amount}");
+        foreach (var reference in input)
+        {
+            if (Adjust(ctx, audit, reference, name, amount))
+                yield return reference;
+        }
+    }
 }
 
 public readonly record struct SolutionRef(Entity<SolutionComponent> Solution)
 {
     public override string ToString()
     {
-        return $"{Solution.Owner} {Solution.Comp.Solution}";
+        return Solution.Comp is { Deleted: false } ? $"{Solution.Owner} {Solution.Comp.Solution}" : Loc.GetString("mono-toolshed-no-solution"); // Mono
     }
 }

@@ -57,3 +57,16 @@ marking-VoxTailSpikes = Vox Tail (Spiked)
 
 marking-VoxTailDocked-vox_tail_docked = Vox Tail (Vestigial)
 marking-VoxTailDocked = Vox Tail (Vestigial)
+
+# Mono stuff
+marking-VoxTailShortAnimated-vox_tail_small = Vox Tail (Short)
+marking-VoxTailShortAnimated = Vox Tail (Short, Animated)
+
+marking-VoxTailBigAnimated = Vox Tail (Big, Animated)
+marking-VoxTailSpikesAnimated = Vox Tail (Spiked, Animated)
+
+marking-VoxTailDockedAnimated-vox_tail_docked = Vox Tail (Vestigial)
+marking-VoxTailDockedAnimated = Vox Tail (Vestigial, Animated)
+
+marking-VoxTailSplitAnimated = Twinned
+marking-VoxTailSplitAnimated-voxtailsplit = Twinned (Animated)

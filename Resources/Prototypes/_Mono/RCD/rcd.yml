@@ -1,4 +1,17 @@
 # Walls
+
+- type: rcd
+  id: WallSolidDiagonal
+  category: WallsAndFlooring
+  sprite: /Textures/Interface/Radial/RCD/solid_wall_diagonal.png
+  mode: ConstructObject
+  prototype: WallSolidDiagonal
+  cost: 4
+  delay: 2
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct2
+
 - type: rcd
   id: WallReinforced
   category: WallsAndFlooring
@@ -10,6 +23,879 @@
   collisionMask: FullTileMask
   rotation: Fixed
   fx: EffectRCDConstruct2
+
+- type: rcd
+  id: WallReinforcedDiagonal
+  category: WallsAndFlooring
+  sprite: /Textures/Interface/Radial/RCD/reinforced_wall_diagonal.png
+  mode: ConstructObject
+  prototype: WallReinforcedDiagonal
+  cost: 6
+  delay: 2
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct2
+
+- type: rcd
+  id: GrilleDiagonal
+  category: WindowsAndGrilles
+  sprite: /Textures/Interface/Radial/RCD/grille_diagonal.png
+  mode: ConstructObject
+  prototype: GrilleDiagonal
+  cost: 4
+  delay: 2
+  collisionMask: Impassable
+  rotation: User
+  fx: EffectRCDConstruct2
+
+# Flooring
+
+- type: rcd
+  id: FloorSteelMini
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelPavement
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_pavement_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelPavement
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelDiagonal
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_diagonal_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelDiagonal
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelMono
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_mono_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelPavementVertical
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_pavement_vertical_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelPavementVertical
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelHerringbone
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_herringbone_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelHerringbone
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorSteelDiagonalMini
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_diagonal_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorSteelDiagonalMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorPlastic
+  name: rcd-component-floor-steel
+  category: SteelTile
+  sprite: /Textures/Interface/Radial/RCD/steel_plastic_tile.png
+  mode: ConstructTile
+  prototype: FloorPlastic
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhite
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_tile.png
+  mode: ConstructTile
+  prototype: FloorWhite
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhiteMini
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorWhiteMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhitePavement
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_pavement_tile.png
+  mode: ConstructTile
+  prototype: FloorWhitePavement
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhiteDiagonal
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_diagonal_tile.png
+  mode: ConstructTile
+  prototype: FloorWhiteDiagonal
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhiteMono
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_mono_tile.png
+  mode: ConstructTile
+  prototype: FloorWhiteMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhitePavementVertical
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_pavement_vertical_tile.png
+  mode: ConstructTile
+  prototype: FloorWhitePavementVertical
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhiteHerringbone
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_herringbone_tile.png
+  mode: ConstructTile
+  prototype: FloorWhiteHerringbone
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhiteDiagonalMini
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_diagonal_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorWhiteDiagonalMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorWhitePlastic
+  name: rcd-component-floor-white
+  category: WhiteTile
+  sprite: /Textures/Interface/Radial/RCD/white_plastic_tile.png
+  mode: ConstructTile
+  prototype: FloorWhitePlastic
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDark
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_tile.png
+  mode: ConstructTile
+  prototype: FloorDark
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkMini
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkPavement
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_pavement_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkPavement
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkDiagonal
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_diagonal_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkDiagonal
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkMono
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_mono_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkPavementVertical
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_pavement_vertical_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkPavementVertical
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkHerringbone
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_herringbone_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkHerringbone
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkDiagonalMini
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_diagonal_mini_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkDiagonalMini
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorDarkPlastic
+  name: rcd-component-floor-dark
+  category: DarkTile
+  sprite: /Textures/Interface/Radial/RCD/dark_plastic_tile.png
+  mode: ConstructTile
+  prototype: FloorDarkPlastic
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorTechMaint
+  name: rcd-component-floor-maint
+  category: Flooring
+  sprite: /Textures/Interface/Radial/RCD/tech_maint_tile.png
+  mode: ConstructTile
+  prototype: FloorTechMaint
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorTechMaintDark
+  name: rcd-component-floor-maint
+  category: Flooring
+  sprite: /Textures/Interface/Radial/RCD/tech_maint_dark_tile.png
+  mode: ConstructTile
+  prototype: FloorTechMaintDark
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: FloorTechMaint2
+  name: rcd-component-floor-maint
+  category: Flooring
+  sprite: /Textures/Interface/Radial/RCD/steel_maint_tile.png
+  mode: ConstructTile
+  prototype: FloorTechMaint2
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1
+
+# Catwalks
+
+- type: rcd
+  id: CatwalkMono
+  category: Catwalks
+  sprite: /Textures/Interface/Radial/RCD/steel_catwalk.png
+  mode: ConstructObject
+  prototype: CatwalkMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - MustBuildOnSubfloor
+  - IsCatwalk
+  rotation: Fixed
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: DarkCatwalkMono
+  category: Catwalks
+  sprite: /Textures/Interface/Radial/RCD/dark_catwalk.png
+  mode: ConstructObject
+  prototype: DarkCatwalkMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - MustBuildOnSubfloor
+  - IsCatwalk
+  rotation: Fixed
+  fx: EffectRCDConstruct1
+
+- type: rcd
+  id: WhiteCatwalkMono
+  category: Catwalks
+  sprite: /Textures/Interface/Radial/RCD/white_catwalk.png
+  mode: ConstructObject
+  prototype: WhiteCatwalkMono
+  cost: 1
+  delay: 0
+  collisionMask: InteractImpassable
+  rules:
+  - MustBuildOnSubfloor
+  - IsCatwalk
+  rotation: Fixed
+  fx: EffectRCDConstruct1
+
+# Windows
+
+- type: rcd
+  id: WindowDiagonal
+  category: WindowsAndGrilles
+  sprite: /Textures/Interface/Radial/RCD/window_diagonal.png
+  mode: ConstructObject
+  prototype: WindowDiagonal
+  cost: 3
+  delay: 2
+  collisionMask: Impassable
+  rules:
+  - IsWindow
+  rotation: User
+  fx: EffectRCDConstruct2
+
+- type: rcd
+  id: ReinforcedWindowDiagonal
+  category: WindowsAndGrilles
+  sprite: /Textures/Interface/Radial/RCD/window_reinforced_diagonal.png
+  mode: ConstructObject
+  prototype: ReinforcedWindowDiagonal
+  cost: 4
+  delay: 3
+  collisionMask: Impassable
+  rules:
+  - IsWindow
+  rotation: User
+  fx: EffectRCDConstruct3
+
+# Airlocks
+
+- type: rcd
+  id: AirlockFreezer
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/freezer_airlock.png
+  mode: ConstructObject
+  prototype: AirlockFreezer
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockEngineering
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/engineering_airlock.png
+  mode: ConstructObject
+  prototype: AirlockEngineering
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockAtmospherics
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/atmos_airlock.png
+  mode: ConstructObject
+  prototype: AirlockAtmospherics
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockCargo
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/cargo_airlock.png
+  mode: ConstructObject
+  prototype: AirlockCargo
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockSalvage
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/salvage_airlock.png
+  mode: ConstructObject
+  prototype: AirlockSalvage
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMining
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/mining_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMining
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockHydroponics
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/botany_airlock.png
+  mode: ConstructObject
+  prototype: AirlockHydroponics
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMedical
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/medical_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMedical
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockVirology
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/viro_airlock.png
+  mode: ConstructObject
+  prototype: AirlockVirology
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockChemistry
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/chemistry_airlock.png
+  mode: ConstructObject
+  prototype: AirlockChemistry
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockScience
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/science_airlock.png
+  mode: ConstructObject
+  prototype: AirlockScience
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockCommand
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/command_airlock.png
+  mode: ConstructObject
+  prototype: AirlockCommand
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockSecurity
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/security_airlock.png
+  mode: ConstructObject
+  prototype: AirlockSecurity
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMaint
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/maintanence_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMaint
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockExternal
+  category: SolidAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/external_airlock.png
+  mode: ConstructObject
+  prototype: AirlockExternal
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+# Glass Airlocks
+
+- type: rcd
+  id: AirlockEngineeringGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_engineering_airlock.png
+  mode: ConstructObject
+  prototype: AirlockEngineeringGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockAtmosphericsGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_atmos_airlock.png
+  mode: ConstructObject
+  prototype: AirlockAtmosphericsGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockCargoGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_cargo_airlock.png
+  mode: ConstructObject
+  prototype: AirlockCargoGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockSalvageGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_salvage_airlock.png
+  mode: ConstructObject
+  prototype: AirlockSalvageGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMiningGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_mining_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMiningGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockHydroponicsGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_botany_airlock.png
+  mode: ConstructObject
+  prototype: AirlockHydroponicsGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMedicalGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_medical_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMedicalGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockVirologyGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_viro_airlock.png
+  mode: ConstructObject
+  prototype: AirlockVirologyGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockChemistryGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_chemistry_airlock.png
+  mode: ConstructObject
+  prototype: AirlockChemistryGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockScienceGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_science_airlock.png
+  mode: ConstructObject
+  prototype: AirlockScienceGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockCommandGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_command_airlock.png
+  mode: ConstructObject
+  prototype: AirlockCommandGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockSecurityGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_security_airlock.png
+  mode: ConstructObject
+  prototype: AirlockSecurityGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockMaintGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_maintanence_airlock.png
+  mode: ConstructObject
+  prototype: AirlockMaintGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: AirlockExternalGlass
+  category: GlassAirlocks
+  sprite: /Textures/Interface/Radial/RCD/airlock/glass_external_airlock.png
+  mode: ConstructObject
+  prototype: AirlockExternalGlass
+  cost: 4
+  delay: 4
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct4
+
+- type: rcd
+  id: FirelockGlass
+  category: Airlocks
+  sprite: /Textures/Interface/Radial/RCD/glass_firelock.png
+  mode: ConstructObject
+  prototype: FirelockGlass
+  cost: 4
+  delay: 3
+  collisionMask: FullTileMask
+  rotation: User
+  fx: EffectRCDConstruct3
 
 # Docking
 
@@ -69,6 +955,17 @@
   sprite: /Textures/Interface/Radial/RCD/apc.png
   mode: ConstructObject
   prototype: BaseAPC
+  cost: 6
+  delay: 2
+  rotation: User
+  fx: EffectRCDConstruct0
+
+- type: rcd
+  id: AirAlarm
+  category: Electrical
+  sprite: /Textures/Interface/Radial/RCD/air_alarm.png
+  mode: ConstructObject
+  prototype: AirAlarm
   cost: 6
   delay: 2
   rotation: User

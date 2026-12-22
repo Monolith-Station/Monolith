@@ -12,7 +12,7 @@
     noRot: true
     offset: 0, 0.5
     layers:
-      - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi # Mono
         state: pipeTJunction
         offset: 0, -0.5
         map: [ "enum.PipeVisualLayers.Pipe" ]
@@ -34,6 +34,9 @@
   - type: Fixtures
     fixtures:
       fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
         density: 200
         mask:
           - MachineMask

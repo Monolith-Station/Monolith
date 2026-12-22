@@ -1,8 +1,7 @@
-using Content.Shared._Mono.CCVar;
-using Robust.Shared.Configuration;
+using System.Numerics;
+using Content.Shared._Mono.Sensors;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
-using System;
 
 namespace Content.Shared._Mono.Detection;
 
@@ -11,65 +10,46 @@ namespace Content.Shared._Mono.Detection;
 /// </summary>
 public sealed partial class DetectionSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
-    private float _thermalMul;
-    private float _visualMul;
-    private float _mediumMass = 300;
-    private float _largeMass = 600;
-    private float _hugeMass = 1000;
-    private float _supermassiveMass = 2000;
+    private const float MediumMass = 300;
+    private const float LargeMass = 600;
+    private const float HugeMass = 1000;
+    private const float SupermassiveMass = 2000;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        Subs.CVar(_cfg, MonoCVars.ThermalDetectionMultiplier, value => _thermalMul = value, true);
-        Subs.CVar(_cfg, MonoCVars.VisualDetectionMultiplier, value => _visualMul = value, true);
-    }
+    private const float VisualRangeFloor = 500f;
+    private const float VisualMaxRange = 3000f;
+    private const float DefaultPortableVisualMul = 2f;
 
     public DetectionLevel IsGridDetected(Entity<MapGridComponent?> grid, EntityUid byUid)
     {
         if (!Resolve(grid, ref grid.Comp))
             return DetectionLevel.Undetected;
 
-        var comp = EnsureComp<DetectionRangeMultiplierComponent>(byUid);
-
-        if (comp.AlwaysDetect)
+        if (grid.Owner == byUid)
             return DetectionLevel.Detected;
 
-        var gridAABB = grid.Comp.LocalAABB;
-        var gridDiagonal = MathF.Sqrt(gridAABB.Width * gridAABB.Width + gridAABB.Height * gridAABB.Height);
-        var visualSig = gridDiagonal;
-        var visualRadius = visualSig * comp.VisualMultiplier * _visualMul;
-
-        var thermalSig = TryComp<ThermalSignatureComponent>(grid, out var sigComp) ? MathF.Max(sigComp.TotalHeat, 0f) : 0f;
-        var thermalRadius = MathF.Sqrt(thermalSig) * comp.InfraredMultiplier * _thermalMul;
-
-        if (TryComp<DetectedAtRangeMultiplierComponent>(grid, out var compAt))
-        {
-            visualRadius *= compAt.VisualMultiplier;
-            thermalRadius *= compAt.InfraredMultiplier;
-            visualRadius += compAt.VisualBias;
-        }
-
-        var outlineRadius = thermalRadius * comp.InfraredOutlinePortion;
-        outlineRadius = MathF.Max(outlineRadius, visualRadius);
-
-        var level = DetectionLevel.Undetected;
-
-        var xform = Transform(grid);
         var byXform = Transform(byUid);
-        if (xform.Coordinates.TryDistance(EntityManager, byXform.Coordinates, out var distance))
+        if (byXform.GridUid == grid.Owner)
+            return DetectionLevel.Detected;
+
+        if (byXform.MapID != Transform(grid.Owner).MapID)
+            return DetectionLevel.Undetected;
+
+        if (TryComp<DetectionRangeMultiplierComponent>(byUid, out var observerMul) && observerMul.AlwaysDetect)
+            return DetectionLevel.Detected;
+
+        if (TryGetSensorSource(byUid, byXform, out var sensorUid, out var gs))
         {
-            if (distance <= outlineRadius) // accounts for visual radius
-                level = DetectionLevel.Detected;
-            else if (distance < thermalRadius)
-                level = DetectionLevel.PartialDetected;
+            if (TryComp<DetectionRangeMultiplierComponent>(sensorUid, out var rangeMul)
+                && rangeMul.AlwaysDetect)
+                return DetectionLevel.Detected;
+
+            return gs != null && gs.Returns.TryGetValue(GetNetEntity(grid.Owner), out var contact)
+                ? contact.Level : DetectionLevel.Undetected;
         }
 
-        // maybe make this also take IFF being on into account?
-        return level;
+        return GetPortableVisualLevel(grid, byUid);
     }
 
     public DetectionLevel IsGridDetected(Entity<MapGridComponent?> grid, IEnumerable<EntityUid> byUids)
@@ -87,21 +67,19 @@ public sealed partial class DetectionSystem : EntitySystem
         return bestLevel;
     }
 
-    public MassLevel CheckMass(Entity<MapGridComponent?> grid)
+    private MassLevel CheckMass(Entity<MapGridComponent?> grid)
     {
         var physics = Comp<PhysicsComponent>(grid);
 
-        if (physics.FixturesMass >= _supermassiveMass)
+        if (physics.FixturesMass >= SupermassiveMass)
             return MassLevel.Supermassive;
-        if (physics.FixturesMass >= _hugeMass)
+        if (physics.FixturesMass >= HugeMass)
             return MassLevel.Huge;
-        if (physics.FixturesMass >= _largeMass)
+        if (physics.FixturesMass >= LargeMass)
             return MassLevel.Large;
-        if (physics.FixturesMass >= _mediumMass)
+        if (physics.FixturesMass >= MediumMass)
             return MassLevel.Medium;
-        if (physics.FixturesMass >= 0)
-            return MassLevel.Small;
-        return MassLevel.Unknown;
+        return physics.FixturesMass >= 0 ? MassLevel.Small : MassLevel.Unknown;
     }
 
     public string HandleUnknownMassLabel(Entity<MapGridComponent?> grid)
@@ -111,21 +89,114 @@ public sealed partial class DetectionSystem : EntitySystem
 
         return Loc.GetString("shuttle-console-signature-unknown", ("mass", massLevelKey));
     }
+
+    public string GetSignatureLabel(EntityUid target, EntityUid observer)
+    {
+        if (!TryGetObserverContact(observer, target, out var contact))
+        {
+            var level = IsGridDetected((target, null), observer);
+            return level == DetectionLevel.PartialDetected
+                ? Loc.GetString("shuttle-console-signature-infrared")
+                : HandleUnknownMassLabel((target, null));
+        }
+
+        var flags = contact.Flags;
+
+        if ((flags & SensorContactFlags.ActiveRadar) != 0 ||
+            (flags & SensorContactFlags.Decoy) != 0)
+        {
+            TryComp(target, out MapGridComponent? grid);
+            var massLabel = HandleUnknownMassLabel((target, grid));
+            return Loc.GetString("shuttle-console-signature-radar-lock",
+                ("label", massLabel),
+                ("strength", (int)contact.LockStrength));
+        }
+
+        if ((flags & SensorContactFlags.Visual) != 0)
+            return HandleUnknownMassLabel((target, null));
+
+        if ((flags & SensorContactFlags.PassiveRadar) != 0)
+            return Loc.GetString("shuttle-console-signature-em");
+
+        return (flags & SensorContactFlags.Infrared) != 0 ? Loc.GetString("shuttle-console-signature-infrared") : HandleUnknownMassLabel((target, null));
+    }
+
+    private bool TryGetObserverContact(EntityUid observer, EntityUid target, out SensorReturn contact)
+    {
+        contact = default;
+
+        var xform = Transform(observer);
+        if (!TryGetSensorSource(observer, xform, out _, out var sensors) || sensors == null)
+            return false;
+
+        var netTarget = GetNetEntity(target);
+        return sensors.Returns.TryGetValue(netTarget, out contact)
+               && contact.Level != DetectionLevel.Undetected;
+    }
+
+    private bool TryGetSensorSource(
+        EntityUid observer,
+        TransformComponent xform,
+        out EntityUid sensorUid,
+        out GridSensorsComponent? sensors)
+    {
+        sensorUid = observer;
+        if (TryComp(observer, out sensors))
+            return true;
+
+        if (!xform.Anchored)
+            return false;
+
+        if (xform.GridUid is not { } gridUid)
+            return false;
+
+        if (!TryComp<GridSensorsComponent>(gridUid, out var gridSensors))
+            return false;
+
+        sensorUid = gridUid;
+        sensors = gridSensors;
+        return true;
+    }
+
+    private DetectionLevel GetPortableVisualLevel(Entity<MapGridComponent?> grid, EntityUid observer)
+    {
+        if (!Resolve(grid, ref grid.Comp, false))
+            return DetectionLevel.Undetected;
+
+        var visualMul = DefaultPortableVisualMul;
+        if (TryComp<DetectionRangeMultiplierComponent>(observer, out var mul))
+        {
+            if (mul.AlwaysDetect)
+                return DetectionLevel.Detected;
+            if (mul.VisualMultiplier > 0f)
+                visualMul = mul.VisualMultiplier;
+        }
+
+        var aabb = grid.Comp.LocalAABB;
+        var diagonal = MathF.Sqrt(aabb.Width * aabb.Width + aabb.Height * aabb.Height);
+        var visualRange = MathF.Min(VisualMaxRange, MathF.Max(VisualRangeFloor, diagonal * visualMul * 12f));
+
+        var observerPos = _xform.GetWorldPosition(observer);
+        var targetPos = _xform.GetWorldPosition(grid.Owner);
+        var dist = Vector2.Distance(observerPos, targetPos);
+
+        return dist <= visualRange ? DetectionLevel.Detected : DetectionLevel.Undetected;
+    }
 }
 
-public enum DetectionLevel : int
+public enum DetectionLevel
 {
     Detected = 0,
     PartialDetected = 1,
-    Undetected = 2
+    Undetected = 2,
 }
 
-public enum MassLevel : int
+public enum MassLevel
 {
     Unknown = 0,
     Small = 1,
     Medium = 2,
     Large = 3,
     Huge = 4,
-    Supermassive = 5
+    Supermassive = 5,
 }

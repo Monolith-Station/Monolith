@@ -1,4 +1,5 @@
 using Content.Client.UserInterface.Controls;
+using Content.Shared._Mono.Plumbing; // Mono
 using Content.Shared.Popups;
 using Content.Shared.RCD;
 using Content.Shared.RCD.Components;
@@ -62,13 +63,7 @@ public sealed partial class RCDMenu : RadialMenu
                 continue;
 
             var parent = FindControl<RadialContainer>(proto.Category);
-            var tooltip = Loc.GetString(proto.SetName);
-
-            if ((proto.Mode == RcdMode.ConstructTile || proto.Mode == RcdMode.ConstructObject) &&
-                proto.Prototype != null && _protoManager.TryIndex(proto.Prototype, out var entProto, logError: false))
-            {
-                tooltip = Loc.GetString(entProto.Name);
-            }
+            var tooltip = GetModeName(proto); // Mono
 
             tooltip = OopsConcat(char.ToUpper(tooltip[0]).ToString(), tooltip.Remove(0, 1));
 
@@ -116,6 +111,15 @@ public sealed partial class RCDMenu : RadialMenu
         }
     }
 
+    // Mono
+    private string GetModeName(RCDPrototype proto)
+    {
+        return proto.Mode is RcdMode.ConstructObject or RcdMode.ConstructTile &&
+            proto.Prototype != null && _protoManager.TryIndex(proto.Prototype, out var entity)
+            ? entity.Name
+            : Loc.GetString(proto.SetName);
+    }
+
     private static string OopsConcat(string a, string b)
     {
         // This exists to prevent Roslyn being clever and compiling something that fails sandbox checks.
@@ -143,18 +147,12 @@ public sealed partial class RCDMenu : RadialMenu
                 if (_playerManager.LocalSession?.AttachedEntity != null &&
                     _protoManager.TryIndex(castChild.ProtoId, out var proto))
                 {
-                    var msg = Loc.GetString("rcd-component-change-mode", ("mode", Loc.GetString(proto.SetName)));
-
-                    if (proto.Mode == RcdMode.ConstructTile || proto.Mode == RcdMode.ConstructObject)
-                    {
-                        var name = Loc.GetString(proto.SetName);
-
-                        if (proto.Prototype != null &&
-                            _protoManager.TryIndex(proto.Prototype, out var entProto, logError: false))
-                            name = entProto.Name;
-
-                        msg = Loc.GetString("rcd-component-change-build-mode", ("name", name));
-                    }
+                    // Mono Start
+                    var plumbing = _entManager.HasComponent<RpldComponent>(_owner);
+                    var msg = proto.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject
+                        ? Loc.GetString(plumbing ? "plumbing-rpld-change-build-mode" : "rcd-component-change-build-mode", ("name", GetModeName(proto)))
+                        : Loc.GetString(plumbing ? "plumbing-rpld-change-mode" : "rcd-component-change-mode", ("mode", GetModeName(proto)));
+                    // Mono End
 
                     // Popup message
                     _popup.PopupClient(msg, _owner, _playerManager.LocalSession.AttachedEntity);

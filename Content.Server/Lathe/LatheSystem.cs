@@ -128,11 +128,12 @@ namespace Content.Server.Lathe
             var query = EntityQueryEnumerator<LatheProducingComponent, LatheComponent>();
             while (query.MoveNext(out var uid, out var comp, out var lathe))
             {
-                if (lathe.CurrentRecipe == null)
+                // Mono
+                if (lathe.CurrentRecipe == null || comp.PowerLostAt != null)
                     continue;
 
                 if (_timing.CurTime - comp.StartTime >= comp.ProductionLength)
-                    FinishProducing(uid, lathe);
+                    FinishProducing(uid, comp.BulkMaterialPrintMultiplier, lathe); // Mono
             }
 
             // Mono - now checks all and not only producing lathes in order to check air temperature
@@ -177,7 +178,8 @@ namespace Content.Server.Lathe
                 else if (wasHot && !latheComp.Paused)
                     TryStartProducing(uid, latheComp);
 
-                if (!HasComp<LatheProducingComponent>(uid))
+                // Mono
+                if (!TryComp<LatheProducingComponent>(uid, out var producing) || producing.PowerLostAt != null)
                     continue;
 
                 var heatPerTile = heatComp.EnergyPerSecond / _environments.Count;
@@ -274,8 +276,9 @@ namespace Content.Server.Lathe
             var batch = component.Queue.First();
             var actor = batch.Actor; // Mono: Adds actor
             var recipe = batch.Recipe;
+            var multiplier = Math.Clamp(component.BulkMaterialPrintMultiplier, 1, batch.ItemsRequested-batch.ItemsPrinted);
             // <Mono> - resources now consumed as the production goes
-            if (!CanProduce(uid, recipe, 1, component))
+            if (!CanProduce(uid, recipe, multiplier, component))
             {
                 if (component.SkipBad)
                 {
@@ -289,7 +292,7 @@ namespace Content.Server.Lathe
 
             foreach (var (mat, amount) in recipe.Materials)
             {
-                var adjustedAmount = -AdjustMaterial(amount, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier);
+                var adjustedAmount = -AdjustMaterial(amount * multiplier, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier);
 
                 _materialStorage.TryChangeMaterialAmount(uid, mat, adjustedAmount);
             }
@@ -310,22 +313,23 @@ namespace Content.Server.Lathe
             {
                 foreach (var (entity, amount) in recipe.Entities)
                 {
-                    var counter = 0;
+                    var remaining = amount * multiplier;
                     foreach (var conEnt in storage.Contents.ContainedEntities)
                     {
-                        if (MetaData(conEnt).EntityPrototype?.ID != entity.Id)
+                        if (EntityManager.IsQueuedForDeletion(conEnt) || MetaData(conEnt).EntityPrototype?.ID != entity.Id)
                             continue;
 
                         _stackQuery.TryComp(conEnt, out var stack);
                         var count = stack?.Count ?? 1;
 
-                        if (count > amount)
-                            _stack.SetCount(conEnt, count - amount);
-                        if (count <= amount)
+                        var take = Math.Min(count, remaining);
+                        if (take == count)
                             QueueDel(conEnt);
+                        else
+                            _stack.SetCount(conEnt, count - take);
 
-                        counter += count;
-                        if (counter >= amount)
+                        remaining -= take;
+                        if (remaining == 0)
                             break;
                     }
                 }
@@ -333,7 +337,7 @@ namespace Content.Server.Lathe
 
             // </Mono>
 
-            batch.ItemsPrinted++;
+            batch.ItemsPrinted += multiplier;
             if (batch.ItemsPrinted >= batch.ItemsRequested || batch.ItemsPrinted < 0) // Rollover sanity check
                 component.Queue.RemoveAt(0);
             // End Frontier
@@ -342,25 +346,31 @@ namespace Content.Server.Lathe
 
             var lathe = EnsureComp<LatheProducingComponent>(uid);
             lathe.StartTime = _timing.CurTime;
-            lathe.ProductionLength = time * component.FinalTimeMultiplier; // Frontier: TimeMultiplier<FinalTimeMultiplier
+            lathe.ProductionLength = time * component.FinalTimeMultiplier * multiplier; // Frontier: TimeMultiplier<FinalTimeMultiplier. Mono: Multiplier
             lathe.Actor = GetEntity(actor);
+            lathe.BulkMaterialPrintMultiplier = multiplier; // Mono
             component.CurrentRecipe = recipe;
 
             var ev = new LatheStartPrintingEvent(recipe);
             RaiseLocalEvent(uid, ref ev);
 
-            _audio.PlayPvs(component.ProducingSound, uid);
+            // Mono - sound pitch on production
+            var sound = component.ProducingSound;
+            sound?.Params = sound.Params.WithPitchScale(1/(component.FinalTimeMultiplier * multiplier));
+
+            _audio.PlayPvs(sound, uid);
+            // Mono end
             UpdateRunningAppearance(uid, true);
             UpdateUserInterfaceState(uid, component);
 
             if (time == TimeSpan.Zero)
             {
-                FinishProducing(uid, component, lathe);
+                FinishProducing(uid, multiplier, component, lathe); // Mono
             }
             return true;
         }
 
-        public void FinishProducing(EntityUid uid, LatheComponent? comp = null, LatheProducingComponent? prodComp = null)
+        public void FinishProducing(EntityUid uid, int multiplier, LatheComponent? comp = null, LatheProducingComponent? prodComp = null) // Mono
         {
             if (!Resolve(uid, ref comp, ref prodComp, false))
                 return;
@@ -369,7 +379,8 @@ namespace Content.Server.Lathe
             {
                 if (comp.CurrentRecipe.Result is { } resultProto)
                 {
-                    for (var i = 0; i < comp.CurrentRecipe.ResultCount; i++) // mono
+                    // Mono
+                    for (var i = 0; i < comp.CurrentRecipe.ResultCount * multiplier; i++)
                     {
                         var result = Spawn(resultProto, Transform(uid).Coordinates);
 
@@ -388,7 +399,8 @@ namespace Content.Server.Lathe
                 }
 
                 // Mono
-                _materialStorage.TryChangeMaterialAmount(uid, comp.CurrentRecipe.MaterialResult.ToDictionary()); // copy
+                var materialResult = comp.CurrentRecipe.MaterialResult.ToDictionary(k => k.Key, v => v.Value*multiplier);
+                _materialStorage.TryChangeMaterialAmount(uid, materialResult); // copy
 
                 if (comp.CurrentRecipe.ResultReagents is { } resultReagents &&
                     comp.ReagentOutputSlotId is { } slotId)
@@ -413,7 +425,7 @@ namespace Content.Server.Lathe
                 // <Mono>
                 // Add the actor that previously queued to looped items
                 if (comp.Loop)
-                    TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true);
+                    TryAddToQueue(uid, comp.CurrentRecipe, multiplier, comp, prodComp.Actor, true);
 
                 _deviceLink.SendSignal(uid, comp.ProducedPort, true);
                 // </Mono>
@@ -514,18 +526,21 @@ namespace Content.Server.Lathe
             _appearance.SetData(uid, LatheVisuals.IsRunning, isRunning);
         }
 
+        // Mono
         private void OnPowerChanged(EntityUid uid, LatheComponent component, ref PowerChangedEvent args)
         {
+            if (component.CurrentRecipe == null || !TryComp<LatheProducingComponent>(uid, out var production))
+                return;
+
             if (!args.Powered)
+                production.PowerLostAt ??= _timing.CurTime;
+            else if (production.PowerLostAt is { } lostAt)
             {
-                RemComp<LatheProducingComponent>(uid);
-                UpdateRunningAppearance(uid, false);
+                production.StartTime += _timing.CurTime - lostAt;
+                production.PowerLostAt = null;
             }
-            else if (component.CurrentRecipe != null)
-            {
-                EnsureComp<LatheProducingComponent>(uid);
-                TryStartProducing(uid, component);
-            }
+
+            UpdateRunningAppearance(uid, args.Powered);
         }
 
         private void OnDatabaseModified(EntityUid uid, LatheComponent component, ref TechnologyDatabaseModifiedEvent args)
@@ -713,7 +728,7 @@ namespace Content.Server.Lathe
                 var processedEntities = 0;
                 foreach (var conEnt in storage.Contents.ContainedEntities)
                 {
-                    if (MetaData(conEnt).EntityPrototype?.ID != entity.Id)
+                    if (EntityManager.IsQueuedForDeletion(conEnt) || MetaData(conEnt).EntityPrototype?.ID != entity.Id)
                         continue;
 
                     _stackQuery.TryComp(conEnt, out var stack);

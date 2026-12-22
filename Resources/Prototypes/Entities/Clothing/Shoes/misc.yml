@@ -136,6 +136,7 @@
   - type: ClothingSpeedModifier
     walkModifier: 1.20 # Mono
     sprintModifier: 1.20 # Mono
+    standing: true # Mono
   - type: Appearance
   - type: GenericVisualizer
     visuals:

@@ -5,7 +5,6 @@ using Content.Server.Power.Components;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Power;
-using Content.Shared.UserInterface;
 using Content.Shared.SurveillanceCamera;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
@@ -25,7 +24,10 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
         SubscribeLocalEvent<SurveillanceCameraMonitorComponent, ComponentStartup>(OnComponentStartup);
-        SubscribeLocalEvent<SurveillanceCameraMonitorComponent, AfterActivatableUIOpenEvent>(OnToggleInterface);
+        // Mono Start
+        SubscribeLocalEvent<UserInterfaceUserComponent, PlayerAttachedEvent>(OnViewerAttached);
+        SubscribeLocalEvent<UserInterfaceUserComponent, PlayerDetachedEvent>(OnViewerDetached);
+        // Mono End
         Subs.BuiEvents<SurveillanceCameraMonitorComponent>(SurveillanceCameraMonitorUiKey.Key, subs =>
         {
             subs.Event<SurveillanceCameraRefreshCamerasMessage>(OnRefreshCamerasMessage);
@@ -33,6 +35,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             subs.Event<SurveillanceCameraDisconnectMessage>(OnDisconnectMessage);
             subs.Event<SurveillanceCameraMonitorSubnetRequestMessage>(OnSubnetRequest);
             subs.Event<SurveillanceCameraMonitorSwitchMessage>(OnSwitchMessage);
+            subs.Event<BoundUIOpenedEvent>(OnBoundUiOpen); // Mono: WizDen #45928
             subs.Event<BoundUIClosedEvent>(OnBoundUiClose);
         });
     }
@@ -54,11 +57,9 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             SendHeartbeat(uid, monitor);
             monitor.LastHeartbeat += frameTime;
 
+            // Mono
             if (monitor.LastHeartbeat > _maxHeartbeatTime)
-            {
                 DisconnectCamera(uid, true, monitor);
-                EntityManager.RemoveComponent<ActiveSurveillanceCameraMonitorComponent>(uid);
-            }
         }
     }
 
@@ -111,14 +112,19 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         {
             switch (command)
             {
+                // Mono
                 case SurveillanceCameraSystem.CameraConnectMessage:
-                    if (component.NextCameraAddress == args.SenderAddress)
-                    {
-                        component.ActiveCameraAddress = args.SenderAddress;
-                        TrySwitchCameraByUid(uid, args.Sender, component);
-                    }
+                    if (component.NextCameraAddress != args.SenderAddress)
+                        break;
 
                     component.NextCameraAddress = null;
+                    if (!_surveillanceCameras.IsActive(args.Sender))
+                        break;
+
+                    component.LastHeartbeat = 0;
+                    component.LastHeartbeatSent = 0;
+                    component.ActiveCameraAddress = args.SenderAddress;
+                    TrySwitchCameraByUid(uid, args.Sender, component);
                     break;
                 case SurveillanceCameraSystem.CameraHeartbeatMessage:
                     if (args.SenderAddress == component.ActiveCameraAddress)
@@ -138,6 +144,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
                     if (component.ActiveSubnet != subnetData)
                     {
                         DisconnectFromSubnet(uid, subnetData);
+                        return; // Mono
                     }
 
                     if (!component.KnownCameras.ContainsKey(address))
@@ -164,6 +171,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
     private void OnDisconnectMessage(EntityUid uid, SurveillanceCameraMonitorComponent component,
         SurveillanceCameraDisconnectMessage message)
     {
+        component.NextCameraAddress = null; // Mono
         DisconnectCamera(uid, true, component);
     }
 
@@ -171,13 +179,17 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         SurveillanceCameraRefreshCamerasMessage message)
     {
         component.KnownCameras.Clear();
-        RequestActiveSubnetInfo(uid, component);
+        // Mono Start
+        UpdateUserInterface(uid, component);
+        ConnectToSubnet(uid, component.ActiveSubnet, component);
+        // Mono End
     }
 
     private void OnRefreshSubnetsMessage(EntityUid uid, SurveillanceCameraMonitorComponent component,
         SurveillanceCameraRefreshSubnetsMessage message)
     {
         RefreshSubnets(uid, component);
+        UpdateUserInterface(uid, component); // Mono
     }
 
     private void OnSwitchMessage(EntityUid uid, SurveillanceCameraMonitorComponent component, SurveillanceCameraMonitorSwitchMessage message)
@@ -190,25 +202,50 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
 
     private void OnPowerChanged(EntityUid uid, SurveillanceCameraMonitorComponent component, ref PowerChangedEvent args)
     {
+        // Mono
         if (!args.Powered)
         {
-            RemoveActiveCamera(uid, component);
+            DisconnectFromSubnet(uid, component.ActiveSubnet, component);
             component.NextCameraAddress = null;
             component.ActiveSubnet = string.Empty;
+            component.KnownCameras.Clear();
+            DisconnectCamera(uid, true, component);
         }
     }
 
+    // Mono
     private void OnShutdown(EntityUid uid, SurveillanceCameraMonitorComponent component, ComponentShutdown args)
     {
+        DisconnectFromSubnet(uid, component.ActiveSubnet, component);
         RemoveActiveCamera(uid, component);
+        RemComp<ActiveSurveillanceCameraMonitorComponent>(uid);
     }
 
-
-    private void OnToggleInterface(EntityUid uid, SurveillanceCameraMonitorComponent component,
-        AfterActivatableUIOpenEvent args)
+    // Mono Start
+    private void OnViewerAttached(Entity<UserInterfaceUserComponent> ent, ref PlayerAttachedEvent args)
     {
-        AfterOpenUserInterface(uid, args.User, component);
+        foreach (var (uid, keys) in ent.Comp.OpenInterfaces)
+        {
+            if (keys.Contains(SurveillanceCameraMonitorUiKey.Key) && TryComp<SurveillanceCameraMonitorComponent>(uid, out var monitor))
+                AddViewer(uid, ent.Owner, monitor);
+        }
     }
+
+    private void OnViewerDetached(Entity<UserInterfaceUserComponent> ent, ref PlayerDetachedEvent args)
+    {
+        foreach (var (uid, keys) in ent.Comp.OpenInterfaces)
+        {
+            if (keys.Contains(SurveillanceCameraMonitorUiKey.Key) && TryComp<SurveillanceCameraMonitorComponent>(uid, out var monitor))
+                RemoveViewer(uid, ent.Owner, monitor, args.Player);
+        }
+    }
+
+    private void OnBoundUiOpen(EntityUid uid, SurveillanceCameraMonitorComponent component, BoundUIOpenedEvent args)
+    {
+        if (HasComp<ActorComponent>(args.Actor))
+            AddViewer(uid, args.Actor, component);
+    }
+    // Mono End
 
     // This is to ensure that there's no delay in ensuring that a camera is deactivated.
     private void OnSurveillanceCameraDeactivate(EntityUid uid, SurveillanceCameraMonitorComponent monitor, SurveillanceCameraDeactivateEvent args)
@@ -239,6 +276,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             { SurveillanceCameraSystem.CameraAddressData, monitor.ActiveCameraAddress }
         };
 
+        monitor.LastHeartbeatSent = 0; // Mono
         _deviceNetworkSystem.QueuePacket(uid, subnetAddress, payload);
     }
 
@@ -267,7 +305,17 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             return;
         }
 
+        // Mono Start
+        DisconnectFromSubnet(uid, monitor.ActiveSubnet, monitor);
         monitor.KnownSubnets.Clear();
+        if (!string.IsNullOrEmpty(monitor.ActiveSubnet))
+        {
+            monitor.ActiveSubnet = string.Empty;
+            monitor.KnownCameras.Clear();
+            monitor.NextCameraAddress = null;
+            DisconnectCamera(uid, true, monitor);
+        }
+        // Mono End
         PingCameraNetwork(uid, monitor);
     }
 
@@ -296,30 +344,15 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
         }
 
         DisconnectFromSubnet(uid, monitor.ActiveSubnet);
-        DisconnectCamera(uid, true, monitor);
+        monitor.NextCameraAddress = null; // Mono
         monitor.ActiveSubnet = subnet;
         monitor.KnownCameras.Clear();
-        UpdateUserInterface(uid, monitor);
+        DisconnectCamera(uid, true, monitor); // Mono
 
         ConnectToSubnet(uid, subnet);
     }
 
-    private void RequestActiveSubnetInfo(EntityUid uid, SurveillanceCameraMonitorComponent? monitor = null)
-    {
-        if (!Resolve(uid, ref monitor)
-            || string.IsNullOrEmpty(monitor.ActiveSubnet)
-            || !monitor.KnownSubnets.TryGetValue(monitor.ActiveSubnet, out var address))
-        {
-            return;
-        }
-
-        var payload = new NetworkPayload()
-        {
-            {DeviceNetworkConstants.Command, SurveillanceCameraSystem.CameraPingSubnetMessage},
-        };
-        _deviceNetworkSystem.QueuePacket(uid, address, payload);
-    }
-
+    // Mono
     private void ConnectToSubnet(EntityUid uid, string subnet, SurveillanceCameraMonitorComponent? monitor = null)
     {
         if (!Resolve(uid, ref monitor)
@@ -334,8 +367,6 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             {DeviceNetworkConstants.Command, SurveillanceCameraSystem.CameraSubnetConnectMessage},
         };
         _deviceNetworkSystem.QueuePacket(uid, address, payload);
-
-        RequestActiveSubnetInfo(uid);
     }
 
     private void DisconnectFromSubnet(EntityUid uid, string subnet, SurveillanceCameraMonitorComponent? monitor = null)
@@ -373,19 +404,11 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
     }
 
     // Removes a viewer from the camera and the monitor.
-    private void RemoveViewer(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent? monitor = null)
+    // Mono
+    private void RemoveViewer(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent monitor, ICommonSession? session = null)
     {
-        if (!Resolve(uid, ref monitor))
-        {
-            return;
-        }
-
-        monitor.Viewers.Remove(player);
-
-        if (monitor.ActiveCamera != null)
-        {
-            _surveillanceCameras.RemoveActiveViewer(monitor.ActiveCamera.Value, player);
-        }
+        if (monitor.Viewers.Remove(player) && monitor.ActiveCamera is { } camera)
+            _surveillanceCameras.RemoveActiveViewer(camera, player, uid, session: session);
     }
 
     // Sets the camera. If the camera is not null, this will return.
@@ -473,22 +496,7 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             return;
         }
 
-        _surveillanceCameras.RemoveActiveViewers(monitor.ActiveCamera.Value, monitor.Viewers, uid);
-
-        UpdateUserInterface(uid, monitor);
-    }
-
-    // This is public primarily because it might be useful to have the ability to
-    // have this component added to any entity, and have them open the BUI (somehow).
-    public void AfterOpenUserInterface(EntityUid uid, EntityUid player, SurveillanceCameraMonitorComponent? monitor = null, ActorComponent? actor = null)
-    {
-        if (!Resolve(uid, ref monitor)
-            || !Resolve(player, ref actor))
-        {
-            return;
-        }
-
-        AddViewer(uid, player);
+        _surveillanceCameras.RemoveActiveViewers(monitor.ActiveCamera.Value, monitor.Viewers, uid); // Mono
     }
 
     private void UpdateUserInterface(EntityUid uid, SurveillanceCameraMonitorComponent? monitor = null, EntityUid? player = null)

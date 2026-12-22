@@ -76,12 +76,10 @@ public sealed partial class RequireProjectileTargetSystem : EntitySystem
         return false;
     }
 
+    // Mono
     private void PreventCollide(Entity<RequireProjectileTargetComponent> ent, ref PreventCollideEvent args)
     {
-        if (args.Cancelled)
-            return;
-
-        if (!ent.Comp.Active)
+        if (args.Cancelled || !ent.Comp.Active)
             return;
 
         var other = args.OtherEntity;
@@ -91,45 +89,44 @@ public sealed partial class RequireProjectileTargetSystem : EntitySystem
         if (!TryComp(other, out ProjectileComponent? projectile))
             return;
 
+        args.Cancelled = ShouldPassThrough(ent, (other, projectile));
+    }
+
+    // Mono
+    public bool ShouldPassThrough(Entity<RequireProjectileTargetComponent> ent, Entity<ProjectileComponent> projectile)
+    {
+        if (!ent.Comp.Active)
+            return false;
+
         // Check if this is a targeted projectile aimed at this specific entity
-        var isTargetedAtThis = CompOrNull<TargetedProjectileComponent>(other)?.Target == ent;
+        var isTargetedAtThis = CompOrNull<TargetedProjectileComponent>(projectile)?.Target == ent;
 
         // Use shared logic to determine if collision should be prevented
-        if (ShouldPreventCollision(ent, projectile.Shooter, isTargetedAtThis))
-        {
-            args.Cancelled = true;
-            return;
-        }
+        if (ShouldPreventCollision(ent, projectile.Comp.Shooter, isTargetedAtThis))
+            return true;
 
         // Rest of the projectile-specific logic
-        if (CompOrNull<TargetedProjectileComponent>(other)?.Target != ent)
+        if (!isTargetedAtThis)
         {
             // Prevents shooting out of while inside of crates
-            var shooter = projectile.Shooter;
+            var shooter = projectile.Comp.Shooter;
             if (!shooter.HasValue)
-                return;
+                return false;
 
             // Goobstation - Crawling
             if (TryComp<StandingStateComponent>(shooter, out var standingState) && standingState.CurrentState != StandingState.Standing)
-                return;
+                return false;
 
             // ProjectileGrenades delete the entity that's shooting the projectile,
             // so it's impossible to check if the entity is in a container
             if (TerminatingOrDeleted(shooter.Value))
-                return;
+                return false;
 
             // Check if target and projectile are on different maps/z-levels
-            var targetXform = Transform(ent);
-            var projectileXform = Transform(other);
-            if (targetXform.MapID != projectileXform.MapID)
-            {
-                args.Cancelled = true;
-                return;
-            }
-
-            if (!_container.IsEntityOrParentInContainer(shooter.Value))
-                args.Cancelled = true;
+            return Transform(ent).MapID != Transform(projectile).MapID || !_container.IsEntityOrParentInContainer(shooter.Value);
         }
+
+        return false;
     }
 
     private void SetActive(Entity<RequireProjectileTargetComponent> ent, bool value)

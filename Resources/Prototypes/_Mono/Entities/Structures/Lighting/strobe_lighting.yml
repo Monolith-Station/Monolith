@@ -1,0 +1,10 @@
+- type: entity
+  id: PoweredStrobeLightSirenEnabled
+  suffix: "siren, enabled"
+  parent: PoweredStrobeLightSiren
+  components:
+  - type: PointLight
+    enabled: true
+  - type: PoweredLight
+    hasLampOnSpawn: LightBulbCrystalRed
+    on: true

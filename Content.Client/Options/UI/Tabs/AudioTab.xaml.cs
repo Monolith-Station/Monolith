@@ -61,6 +61,12 @@ public sealed partial class AudioTab : Control
             _cfg.GetCVar(CCVars.MaxMaxAmbientSourcesConfigured));
 
         // Mono begin
+        Control.AddOptionSlider(
+            CVars.AudioDefaultConcurrent,
+            SliderMaxConcurrent,
+            8,
+            256);
+
         Control.AddOptionPercentSlider(
             MonoCVars.CombatMusicVolume,
             SliderVolumeCombatMusic,
