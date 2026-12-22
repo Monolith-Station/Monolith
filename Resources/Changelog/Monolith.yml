@@ -28271,3 +28271,10 @@ Entries:
   id: 3018
   time: '2026-12-22T15:26:04.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5113
+- author: DoubleHypercube
+  changes:
+    - type: Fix
+      message: TSFMC formal coats now go in the proper slot.
+  id: 3019
+  time: '2026-12-22T15:43:30.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5281
