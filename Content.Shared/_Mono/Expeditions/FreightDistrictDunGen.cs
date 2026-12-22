@@ -29,6 +29,24 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public List<EntProtoId> Salvage = new();
 
     [DataField(required: true)]
+    public EntProtoId ScrapPile;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Veins = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Wreckage = new();
+
+    [DataField(required: true)]
+    public EntProtoId Pickaxe;
+
+    [DataField(required: true)]
+    public EntProtoId OreBag;
+
+    [DataField(required: true)]
+    public EntProtoId Surplus;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Ward;
 
     [DataField(required: true)]

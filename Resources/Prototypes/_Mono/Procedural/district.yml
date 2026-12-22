@@ -28,6 +28,12 @@
       cargo: CrateMaterialRandom
       stock: [ SpawnDungeonLootClutterSalvage, SpawnDungeonLootToolsSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull ]
     salvage: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootClutterSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull, SpawnDungeonLootFood ]
+    scrapPile: WallRockScrapPile
+    veins: [ WallRockScrapPileIron, WallRockScrapPileCopper, WallRockScrapPileQuartz, WallRockScrapPileCoal ]
+    wreckage: [ ScrapGeneratorFrame, ScrapCanister1, ScrapCanister2, ScrapFirelock1, ScrapCloset, ScrapFaxMachine ]
+    pickaxe: Pickaxe
+    oreBag: OreBag
+    surplus: CrateMaterialRandom
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic
