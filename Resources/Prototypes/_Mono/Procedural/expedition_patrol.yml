@@ -1,0 +1,217 @@
+- type: salvageFaction
+  id: ExpeditionPatrol
+  desc: salvage-faction-expedition-patrol
+  cost: 8
+  groups:
+  - entries:
+    - id: MobExpeditionSuppressor
+      amount: 1
+    - id: MobExpeditionPointman
+      amount: 1
+  - entries:
+    - id: MobExpeditionRifleman
+      amount: 1
+    - id: MobExpeditionMarksman
+      amount: 1
+  - entries:
+    - id: MobExpeditionRifleman
+      amount: 1
+    - id: MobExpeditionPointman
+      amount: 1
+  configs:
+    DefenseStructure: CybersunDataMiner
+    Mining: Syndicate
+    Megafauna: MobSyndicateNavalCommanderA
+
+- type: utilityQuery
+  id: ExpeditionVisibleTargets
+  query:
+  - !type:NearbyHostilesQuery
+  considerations:
+  - !type:TargetIsAliveCon
+    curve: !type:BoolCurve
+  - !type:TurretTargetingCon
+    curve: !type:BoolCurve
+  - !type:TargetAccessibleCon
+    curve: !type:BoolCurve
+  - !type:TargetDistanceCon
+    curve: !type:PresetCurve
+      preset: TargetDistance
+  - !type:TargetInLOSCon
+    curve: !type:BoolCurve
+
+- type: htnCompound
+  id: ExpeditionPatrolCompound
+  branches:
+  - preconditions:
+    - !type:GunAmmoPrecondition
+      maxPercent: 0
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        reload: true
+  - preconditions:
+    - !type:GunAmmoPrecondition
+      minPercent: 0.001
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: ExpeditionVisibleTargets
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: Target
+      operator: !type:GunOperator
+        targetKey: Target
+        requireLOS: true
+      services:
+      - !type:UtilityService
+        id: RangedService
+        proto: ExpeditionVisibleTargets
+        key: Target
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    tasks:
+    - !type:HTNCompoundTask
+      task: MeleeCombatCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+- type: entity
+  id: MobExpeditionPatrolBase
+  parent: [ MobHumanoidInvetory, NFMobRestrictions, MobHumanoidHostileBaseRandomAppearance ]
+  abstract: true
+  components:
+  - type: NpcFactionMember
+    factions: [ SyndicateNF ]
+  - type: HTN
+    rootTask:
+      task: ExpeditionPatrolCompound
+  - type: ExpeditionSoldier
+    calloutInterval: 6
+    moveInterval: 1.25
+    stepDistance: 1.8
+    laneClearance: 0.5
+    laneRetry: 0.25
+    contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
+    reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
+    blockedLines: [ expedition-squad-clear, expedition-squad-line ]
+
+- type: entity
+  id: MobExpeditionSuppressor
+  name: suppressor
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine45_ACPSubMachineGunFMJ
+    reloadTime: 1.5
+    holdRange: 8
+    retreatRange: 4
+    burstSize: 5
+    burstPause: 1.1
+    aimTime: 0.35
+    laneSpread: 0.12
+
+- type: entity
+  id: MobExpeditionPointman
+  name: pointman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionPointmanGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine12_gaugeBuckshot
+    reloadTime: 2
+    holdRange: 3.5
+    retreatRange: 1.5
+    burstSize: 2
+    burstPause: 1.4
+    aimTime: 0.4
+    laneSpread: 0.25
+
+- type: entity
+  id: MobExpeditionRifleman
+  name: rifleman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanGear ]
+  - type: ExpeditionSoldier
+    magazine: MagazineNovaliteC1
+    reloadTime: 1.6
+    holdRange: 6
+    retreatRange: 3
+    burstSize: 3
+    burstPause: 1.2
+    aimTime: 0.45
+    laneSpread: 0.1
+
+- type: entity
+  id: MobExpeditionMarksman
+  name: marksman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarksmanGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine762x51mmFMJ
+    reloadTime: 1.9
+    holdRange: 9
+    retreatRange: 6
+    burstSize: 1
+    burstPause: 1.6
+    aimTime: 0.85
+    laneSpread: 0.14
+
+- type: startingGear
+  id: ExpeditionSuppressorGear
+  equipment:
+    head: ClothingHeadHelmetMercenary
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEWorn
+    shoes: ClothingShoesTacticalSwatOlive
+    gloves: ClothingHandsGlovesTacticalCombatOlive
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsBigOlive
+  inhand:
+  - WeaponSubMachineGunDrozdExpedition
+
+- type: startingGear
+  id: ExpeditionPointmanGear
+  equipment:
+    head: ClothingHeadBPHelmetLight
+    jumpsuit: ClothingUniformJumpsuitCombatSuitDigitalGreenTan
+    shoes: ClothingShoesTacticalSwatTan
+    gloves: ClothingHandsGlovesTacticalCombatTan
+    outerClothing: ClothingOuterArmorBPVestMedium
+    belt: ClothingBeltWebbingsNormalTan
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: ExpeditionRiflemanGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBasic
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalBlack
+  inhand:
+  - WeaponRifleNovaliteC1Expedition
+
+- type: startingGear
+  id: ExpeditionMarksmanGear
+  equipment:
+    head: ClothingHeadHelmetMercenary
+    jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
+    shoes: ClothingShoesTacticalSwatRangerGreen
+    gloves: ClothingHandsGlovesTacticalCombatRangerGreen
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalRangerGreen
+  inhand:
+  - WeaponRifleVulcanExpedition

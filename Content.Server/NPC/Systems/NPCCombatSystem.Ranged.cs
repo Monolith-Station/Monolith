@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Destructible; // Mono
 using Content.Server.NPC.Components;
 using Content.Shared._Goobstation.Weapons.SmartGun;
@@ -47,6 +48,7 @@ public sealed partial class NPCCombatSystem
         _xformQuery = GetEntityQuery<TransformComponent>();
         _requireTargetQuery = GetEntityQuery<RequireProjectileTargetComponent>(); // Mono
         _factionQuery = GetEntityQuery<NpcFactionMemberComponent>(); // Mono
+        _soldiers = GetEntityQuery<ExpeditionSoldierComponent>(); // Mono
 
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentStartup>(OnRangedStartup);
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentShutdown>(OnRangedShutdown);
@@ -69,6 +71,13 @@ public sealed partial class NPCCombatSystem
         if (TryComp<CombatModeComponent>(uid, out var combat))
         {
             _combat.SetInCombatMode(uid, false, combat);
+        }
+
+        // Mono
+        if (_soldiers.TryGetComponent(uid, out var soldier))
+        {
+            soldier.Contact = default;
+            _steering.Unregister(uid);
         }
 
         // Goobstation
@@ -218,6 +227,11 @@ public sealed partial class NPCCombatSystem
                 UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
                 continue;
             }
+
+            // Mono
+            if (_soldiers.TryGetComponent(uid, out var soldier) &&
+                !PrepareExpeditionShot(uid, soldier, comp.Target, xform, worldPos, targetSpot, distance))
+                continue;
 
             EntityCoordinates targetCordinates;
 

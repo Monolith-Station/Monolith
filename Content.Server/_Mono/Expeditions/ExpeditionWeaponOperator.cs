@@ -1,9 +1,8 @@
-using Content.Server.Chat.Systems;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
-using Content.Shared.Chat;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Wieldable;
@@ -39,13 +38,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
             return;
 
         soldier.ReloadEnd += soldier.ReloadTime;
-        var squad = soldier.Squad ??= new();
-        if (_timing.CurTime < squad.NextCallout)
-            return;
-
-        squad.NextCallout = _timing.CurTime + soldier.CalloutInterval;
-        _entities.System<ChatSystem>().TrySendInGameICMessage(owner, Loc.GetString("expedition-squad-reload"),
-            InGameICChatType.Speak, hideChat: false, hideLog: true);
+        _entities.System<NPCCombatSystem>().Callout(owner, soldier, soldier.ReloadLines);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

@@ -1,3 +1,10 @@
 salvage-dungeon-mod-freight-warehouse = Freight Warehouse
-salvage-faction-wayward-patrol = Wayward Patrol
+salvage-faction-expedition-patrol = Mercenary Patrol
+expedition-squad-contact = Contact!
+expedition-squad-eyes = I've got eyes on 'em!
+expedition-squad-hostile = Hostile in sight!
 expedition-squad-reload = Cover me, reloading!
+expedition-squad-mag = Changing mags!
+expedition-squad-empty = I'm dry!
+expedition-squad-clear = Clear my shot!
+expedition-squad-line = You're in my line of fire!
