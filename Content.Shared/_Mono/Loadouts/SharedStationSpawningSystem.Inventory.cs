@@ -214,9 +214,12 @@ public abstract partial class SharedStationSpawningSystem
             return true;
         }
 
-        bool EquipPreset(string slot, PackedItem item, EntityUid uid) =>
-            InventorySystem.TryEquip(wearer, uid, slot, silent: true,
-                force: slot == item.OriginalSlot && inventory.Slots[slot].DependsOn == null);
+        bool EquipPreset(string slot, PackedItem item, EntityUid uid)
+        {
+            var dependsOn = inventory.Slots[slot].DependsOn;
+            return InventorySystem.TryEquip(wearer, uid, slot, silent: true, force: slot == item.OriginalSlot &&
+                (dependsOn == null || InventorySystem.TryGetSlotEntity(wearer, dependsOn, out _)));
+        }
 
         bool Pickup(string slot, EntityUid uid) =>
             _handsSystem.TryPickup(wearer, uid, slot[LoadoutInventory.HandPrefix.Length..], checkActionBlocker: false, animate: false);
