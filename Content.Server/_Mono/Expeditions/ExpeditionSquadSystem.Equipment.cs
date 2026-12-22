@@ -27,6 +27,8 @@ public sealed partial class ExpeditionSquadSystem
             ent.Comp.ChargeItem = Pack(ent, rig.Value, charge.Item);
         if (ent.Comp.Sidearm is { } pistol)
             ent.Comp.SidearmItem = Pack(ent, rig.Value, pistol);
+        if (ent.Comp.Dressing is { } dressing)
+            ent.Comp.DressingItem = Pack(ent, rig.Value, dressing);
     }
 
     private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype)

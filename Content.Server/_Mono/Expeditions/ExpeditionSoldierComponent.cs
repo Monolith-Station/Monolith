@@ -146,6 +146,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid SidearmItem;
 
     [DataField]
+    public EntProtoId? Dressing;
+
+    public EntityUid DressingItem;
+    public TimeSpan NextTreatment;
+
+    [DataField]
     public string RigSlot = "belt";
 
     public EntityUid ChargeItem;

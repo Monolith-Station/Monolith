@@ -190,6 +190,11 @@
         id: RangedService
         proto: ExpeditionVisibleTargets
         key: Target
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionTreatOperator
+        minDamage: 18
+        retry: 5
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:
@@ -260,6 +265,7 @@
     slingSlot: back
     sidearm: WeaponPistolMk58
     sidearmRange: 4
+    dressing: BrutepackAdvanced1
     calloutInterval: 6
     maneuverInterval: 8
     reportLifetime: 12
