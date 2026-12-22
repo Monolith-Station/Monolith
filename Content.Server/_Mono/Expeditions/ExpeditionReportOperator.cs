@@ -35,6 +35,9 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
+        if (!ReturnFromCover && soldier.Breach is { } breach)
+            return _entities.System<ExpeditionSquadSystem>().ContinueBreach(uid, soldier, breach);
+
         if (soldier.AlertUntil <= _timing.CurTime)
             return HTNOperatorStatus.Finished;
 
@@ -82,7 +85,12 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         }
 
         if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering) || steering.Status == SteeringStatus.NoPath)
+        {
+            if (steering != null && soldier.Search == ExpeditionSearch.Approach && soldier.ChargeItem.IsValid() &&
+                _entities.System<ExpeditionSquadSystem>().BeginBreach(uid, soldier, grid))
+                return HTNOperatorStatus.Continuing;
             Watch(uid, soldier, contact.Position);
+        }
         else if (steering.DirectMove && _timing.CurTime >= steering.LastStuckTime + soldier.MoveInterval)
             steering.DirectMove = false;
         else if (steering.Status == SteeringStatus.InRange)
@@ -134,6 +142,11 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
             return;
 
+        if (soldier.Breach != null)
+        {
+            _entities.System<ExpeditionSquadSystem>().ReturnEquipment(uid, soldier, soldier.ChargeItem);
+            soldier.Breach = null;
+        }
         soldier.Search = ExpeditionSearch.None;
         if (ReturnFromCover)
             soldier.FiringPosition = null;

@@ -135,7 +135,13 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionGrenade? Grenade;
 
     [DataField]
+    public ExpeditionCharge? Charge;
+
+    [DataField]
     public string RigSlot = "belt";
+
+    public EntityUid ChargeItem;
+    internal ExpeditionBreach? Breach;
 
     public EntityUid GrenadeItem;
     public EntityUid LastEnemy;
