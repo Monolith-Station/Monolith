@@ -25,6 +25,10 @@ public abstract partial class SharedShipRepairSystem
             || !TryResolveGrid(args.ClickLocation, out var grid, out var local))
             return;
 
+        var indices = _map.LocalToTile(grid, grid.Comp, local);
+        if (!CanReachRepairTarget(args.User, grid, indices, local.Position))
+            return;
+
         if (!CanRepairGrid(grid, ent))
         {
             _popup.PopupClient(Loc.GetString("ship-repair-tool-fail-whitelist"), ent, args.User, PopupType.MediumCaution);
@@ -37,7 +41,6 @@ public abstract partial class SharedShipRepairSystem
             return;
         }
 
-        var indices = _map.LocalToTile(grid, grid.Comp, local);
         if (!TryGetChunk(data, indices, out var chunk))
             return;
 
@@ -51,18 +54,10 @@ public abstract partial class SharedShipRepairSystem
             StoredTile = GetStoredTile(chunk, indices, data.ChunkSize),
         };
 
-        var repairTile = NeedsTile(ent.Comp, plan);
-        if (!args.CanReach && !(repairTile && HasHardpoint(grid, indices)) ||
-            !CanReach(args.User, grid, indices, local.Position))
-            return;
-
         // first try repair tile if we can
         float delay;
-        if (repairTile)
+        if (NeedsTile(ent.Comp, plan))
         {
-            if (!CanPlaceTile(grid, indices))
-                return;
-
             plan.Cost = ent.Comp.TileRepairCost;
             delay = ent.Comp.TileRepairTime;
         }
@@ -177,7 +172,7 @@ public abstract partial class SharedShipRepairSystem
         var indices = args.TargetGridIndices;
         if (!TryGetChunk(data, indices, out var chunk) || GetStoredTile(chunk, indices, data.ChunkSize) != args.StoredTile
             || _map.GetTileRef(grid, indices).Tile.TypeId != args.CurrentTile
-            || !CanReach(args.User, grid, indices, args.LocalClick) || !CanPlaceTile(grid, indices))
+            || !CanReachRepairTarget(args.User, grid, indices, args.LocalClick))
             return;
 
         if (args.Cost < 0 || _charges.HasInsufficientCharges(ent, args.Cost))

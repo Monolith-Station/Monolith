@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Interaction;
 using Robust.Shared.Map;
@@ -70,22 +69,15 @@ public abstract partial class SharedShipRepairSystem
             || _map.GetTileRef(other, component, new MapCoordinates(center, map)).Tile.IsEmpty;
     }
 
-    private bool HasHardpoint(Entity<MapGridComponent> grid, Vector2i indices)
+    private bool CanReachRepairTarget(EntityUid user, Entity<MapGridComponent> grid, Vector2i indices, Vector2 click)
     {
-        foreach (var uid in _map.GetAnchoredEntities(grid, indices))
-        {
-            if (HasComp<HardpointComponent>(uid) && IsLive(uid))
-                return true;
-        }
+        var location = new EntityCoordinates(grid, click);
+        if (_map.LocalToTile(grid, grid.Comp, location) != indices || !CanPlaceTile(grid, indices))
+            return false;
 
-        return false;
-    }
-
-    private bool CanReach(EntityUid user, Entity<MapGridComponent> grid, Vector2i indices, Vector2 click)
-    {
         var center = _map.GridTileToLocal(grid, grid.Comp, indices);
         bool OnTarget(EntityUid uid) => _map.IsAnchored(grid, indices, uid);
-        return _interaction.InRangeUnobstructed(user, new EntityCoordinates(grid, click), predicate: OnTarget)
+        return _interaction.InRangeUnobstructed(user, location, predicate: OnTarget)
             && _interaction.InRangeUnobstructed(user, center, predicate: OnTarget);
     }
 
