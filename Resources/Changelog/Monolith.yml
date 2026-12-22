@@ -28278,3 +28278,10 @@ Entries:
   id: 3019
   time: '2026-12-22T15:43:30.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5281
+- author: DoubleHypercube
+  changes:
+    - type: Add
+      message: INSO beacon is now capturable.
+  id: 3020
+  time: '2026-12-22T15:44:55.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5276
