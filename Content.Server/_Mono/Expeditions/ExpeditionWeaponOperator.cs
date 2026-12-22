@@ -23,11 +23,15 @@ public sealed partial class ExpeditionArmedPrecondition : HTNPrecondition
     [DataField]
     public bool Armed = true;
 
+    [DataField]
+    public bool Backup;
+
     public override bool IsMet(NPCBlackboard blackboard)
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
-        return Armed == (IsSlung(_entities, owner, soldier) || _entities.System<GunSystem>().TryGetGun(owner, out _));
+        return Armed == (IsSlung(_entities, owner, soldier) || _entities.System<GunSystem>().TryGetGun(owner, out _)) &&
+               (!Backup || _entities.System<ExpeditionSquadSystem>().HasBackup(owner, soldier));
     }
 
     public static bool IsSlung(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
@@ -48,6 +52,9 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
 
     [DataField]
     public bool Sling;
+
+    [DataField]
+    public bool Backup;
 
     private static bool Draw(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
     {
@@ -100,6 +107,38 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (_entities.HasComponent<ActorComponent>(owner) || !_entities.System<MobStateSystem>().IsAlive(owner))
             return;
 
+        if (soldier.SidearmItem.IsValid())
+        {
+            var hands = _entities.System<SharedHandsSystem>();
+            var held = hands.GetActiveItem(owner);
+            if (held == soldier.SidearmItem)
+            {
+                if (Sling || Reload)
+                {
+                    _entities.System<ExpeditionSquadSystem>().ReturnEquipment(owner, soldier, soldier.SidearmItem);
+                    if (!Reload || !Draw(_entities, owner, soldier))
+                        return;
+                }
+                else
+                {
+                    soldier.ReloadGun = soldier.SidearmItem;
+                    return;
+                }
+            }
+            else if (Backup || Reload && held != null)
+            {
+                if (_entities.System<ExpeditionSquadSystem>().DrawBackup(owner, soldier, Reload))
+                {
+                    soldier.ReloadGun = soldier.SidearmItem;
+                    soldier.Shots = 0;
+                    soldier.NextShot = _timing.CurTime + soldier.ReadyAimTime;
+                    return;
+                }
+                if (Backup)
+                    return;
+            }
+        }
+
         if (Sling && soldier.Squad?.Patrol == null && Watch(_entities, owner, soldier))
             return;
 
@@ -149,6 +188,11 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         var gun = soldier.ReloadGun;
         if (!gun.IsValid())
             return HTNOperatorStatus.Failed;
+
+        if (gun == soldier.SidearmItem)
+            return _entities.System<SharedHandsSystem>().GetActiveItem(owner) == gun
+                ? HTNOperatorStatus.Finished
+                : HTNOperatorStatus.Failed;
 
         if (_timing.CurTime < soldier.ReloadEnd)
             return HTNOperatorStatus.Continuing;

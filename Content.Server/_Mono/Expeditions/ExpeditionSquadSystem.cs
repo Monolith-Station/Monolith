@@ -43,12 +43,12 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit, after: [typeof(LoadoutSystem)]);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
-        SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad);
+        SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad, after: [typeof(LoadoutSystem)]);
     }
 
     private void OnGunLost(EntityUid uid, ExpeditionSoldierComponent soldier, DidUnequipHandEvent args)
     {
-        if (!HasComp<GunComponent>(args.Unequipped) || HasComp<ActorComponent>(uid))
+        if (args.Unequipped == soldier.SidearmItem || !HasComp<GunComponent>(args.Unequipped) || HasComp<ActorComponent>(uid))
             return;
 
         soldier.DroppedGun = args.Unequipped;

@@ -208,6 +208,18 @@
     - !type:ActiveHandFreePrecondition
     - !type:ExpeditionArmedPrecondition
       armed: false
+      backup: true
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: ExpeditionVisibleTargets
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        backup: true
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    - !type:ExpeditionArmedPrecondition
+      armed: false
     tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound
@@ -246,6 +258,8 @@
         true
   - type: ExpeditionSoldier
     slingSlot: back
+    sidearm: WeaponPistolMk58
+    sidearmRange: 4
     calloutInterval: 6
     maneuverInterval: 8
     reportLifetime: 12

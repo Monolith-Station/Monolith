@@ -4,6 +4,7 @@ using Content.Shared.Explosion.Components;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -24,6 +25,8 @@ public sealed partial class ExpeditionSquadSystem
             ent.Comp.GrenadeItem = Pack(ent, rig.Value, grenade.Item);
         if (ent.Comp.Charge is { } charge && IsBreachSite(Transform(ent).GridUid))
             ent.Comp.ChargeItem = Pack(ent, rig.Value, charge.Item);
+        if (ent.Comp.Sidearm is { } pistol)
+            ent.Comp.SidearmItem = Pack(ent, rig.Value, pistol);
     }
 
     private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype)
@@ -43,6 +46,27 @@ public sealed partial class ExpeditionSquadSystem
                TryComp<StorageComponent>(rig, out var storage) && storage.Container.Contains(item);
     }
 
+    internal bool HasBackup(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        var item = soldier.SidearmItem;
+        if (!InRig(uid, soldier, item) || !HasComp<GunComponent>(item))
+            return false;
+
+        var ammo = new GetAmmoCountEvent();
+        RaiseLocalEvent(item, ref ammo);
+        return ammo.Count > 0;
+    }
+
+    internal bool DrawBackup(EntityUid uid, ExpeditionSoldierComponent soldier, bool replacing)
+    {
+        var enemy = soldier.LastEnemy;
+        if (replacing && (_timing.CurTime >= soldier.AlertUntil || !_mobs.IsAlive(enemy) ||
+            !_examine.InRangeUnOccluded(uid, enemy, soldier.SidearmRange) || _factions.IsEntityFriendly(uid, enemy)))
+            return false;
+
+        return HasBackup(uid, soldier) && TakeEquipment(uid, soldier, soldier.SidearmItem);
+    }
+
     private bool TakeEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
     {
         if (HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !InRig(uid, soldier, item) ||
@@ -54,9 +78,14 @@ public sealed partial class ExpeditionSquadSystem
             if (!HasComp<GunComponent>(gun))
                 return false;
 
-            ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
-            if (soldier.SlungGun != gun)
-                return false;
+            if (gun == soldier.SidearmItem)
+                ReturnEquipment(uid, soldier, gun);
+            else
+            {
+                ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
+                if (soldier.SlungGun != gun)
+                    return false;
+            }
         }
 
         return _hands.TryPickup(uid, item);
