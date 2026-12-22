@@ -318,9 +318,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                     listener.Search = ExpeditionSearch.None;
                 }
             }
-            else if (call == ExpeditionCall.Reload)
+            else if (call == ExpeditionCall.Reload && listener.HoldUntil < soldier.ReloadEnd)
                 listener.HoldUntil = soldier.ReloadEnd;
-            else if (maneuver)
+            else if (maneuver && listener.HoldUntil < soldier.NextMove)
                 listener.HoldUntil = soldier.NextMove;
         }
 

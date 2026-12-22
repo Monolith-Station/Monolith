@@ -200,7 +200,8 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         soldier.GrenadeItem = default;
-        soldier.HoldUntil = hold;
+        if (soldier.HoldUntil < hold)
+            soldier.HoldUntil = hold;
         if (soldier.Squad is { } squad)
         {
             squad.NextThrow = now + grenade.Interval;

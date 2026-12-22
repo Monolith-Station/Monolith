@@ -69,6 +69,16 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
+        if (_timing.CurTime < soldier.HoldUntil)
+        {
+            if (soldier.Search != ExpeditionSearch.None)
+            {
+                _entities.System<NPCSteeringSystem>().Unregister(uid);
+                soldier.Search = ExpeditionSearch.None;
+            }
+            return HTNOperatorStatus.Continuing;
+        }
+
         if (soldier.Search == ExpeditionSearch.None)
         {
             var clear = CanWalk(uid, contact);
