@@ -76,6 +76,12 @@
     tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound
+  - preconditions:
+    - !type:GunAmmoPrecondition
+      minPercent: 0.001
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionReportOperator
   - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
@@ -92,6 +98,19 @@
       task: ExpeditionPatrolCompound
   - type: ExpeditionSoldier
     calloutInterval: 6
+    maneuverInterval: 8
+    reportLifetime: 7
+    flankDistance: 3.5
+    headset: ClothingHeadsetAltMercenary
+    radioChannel: Common
+    headsetChance: 0.5
+    training:
+    - discipline: Open
+      reactionDelay: 0.45
+    - discipline: Standard
+      reactionDelay: 0.2
+    - discipline: PositionsOnly
+      reactionDelay: 0
     moveInterval: 1.25
     stepDistance: 1.8
     stepTolerance: 0.45
@@ -100,6 +119,8 @@
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
     blockedLines: [ expedition-squad-clear, expedition-squad-line ]
+    flankLines: [ expedition-squad-flank, expedition-squad-around ]
+    advanceLines: [ expedition-squad-push, expedition-squad-moving ]
 
 - type: entity
   id: MobExpeditionSuppressor

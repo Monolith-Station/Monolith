@@ -1,0 +1,211 @@
+using Content.Server.Chat.Systems;
+using Content.Server.Interaction;
+using Content.Server.Radio;
+using Content.Server.Speech;
+using Content.Shared.Chat;
+using Content.Shared.Inventory;
+using Content.Shared.Localizations;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Physics;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
+using Robust.Shared.Map;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Server._Mono.Expeditions;
+
+public sealed partial class ExpeditionSquadSystem : EntitySystem
+{
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private InteractionSystem _interaction = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+
+    private List<(ExpeditionSoldierComponent Soldier, bool Whisper)> _listeners = new();
+    private EntityUid _speaking;
+    private bool _spoken;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
+    }
+
+    private void OnSpoke(EntityUid uid, ExpeditionSoldierComponent soldier, EntitySpokeEvent args)
+    {
+        if (uid == _speaking)
+            _spoken = true;
+    }
+
+    public ExpeditionSquad Join(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionSquad? squad, Random random)
+    {
+        squad ??= new ExpeditionSquad(soldier.Training[random.Next(soldier.Training.Count)],
+            random.NextDouble() < soldier.HeadsetChance);
+        soldier.Squad = squad;
+        squad.Members.Add(uid);
+        if (squad.Radios && !_inventory.TryGetSlotEntity(uid, "ears", out _))
+        {
+            var headset = Spawn(soldier.Headset, Transform(uid).Coordinates);
+            if (!_inventory.TryEquip(uid, headset, "ears", silent: true, force: true))
+                QueueDel(headset);
+        }
+
+        return squad;
+    }
+
+    private bool HasRadio(EntityUid uid, RadioChannelPrototype channel, out EntityUid radio)
+    {
+        radio = default;
+        if (!TryComp<WearingHeadsetComponent>(uid, out var wearer) ||
+            !TryComp<HeadsetComponent>(wearer.Headset, out var headset) || !headset.Enabled || !headset.IsEquipped ||
+            !TryComp<ActiveRadioComponent>(wearer.Headset, out var active) || !active.Channels.Contains(channel.ID))
+            return false;
+
+        radio = wearer.Headset;
+        return true;
+    }
+
+    private bool CanSend(EntityUid uid, RadioChannelPrototype channel, out EntityUid radio)
+    {
+        if (!HasRadio(uid, channel, out radio))
+            return false;
+
+        var attempt = new RadioSendAttemptEvent(channel, radio, channel.Frequency);
+        RaiseLocalEvent(ref attempt);
+        RaiseLocalEvent(radio, ref attempt);
+        return !attempt.Cancelled;
+    }
+
+    private bool CanReceive(EntityUid uid, EntityUid sender, RadioChannelPrototype channel)
+    {
+        if (!HasRadio(uid, channel, out var radio))
+            return false;
+
+        var attempt = new RadioReceiveAttemptEvent(channel, sender, radio);
+        RaiseLocalEvent(ref attempt);
+        RaiseLocalEvent(radio, ref attempt);
+        return !attempt.Cancelled;
+    }
+
+    public void Callout(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionCall call, MapCoordinates? position = null)
+    {
+        var now = _timing.CurTime;
+        var maneuver = call is ExpeditionCall.Flank or ExpeditionCall.Advance;
+        if (soldier.Squad is not { } squad || squad.Members.Count < 2 || _speaking.IsValid() ||
+            (maneuver ? now < soldier.NextManeuver : now < soldier.NextCallout) ||
+            (squad.Training.Discipline == ExpeditionDiscipline.PositionsOnly && call != ExpeditionCall.Contact) ||
+            (maneuver && squad.Training.Discipline != ExpeditionDiscipline.Open) ||
+            HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid))
+            return;
+
+        var lines = call switch
+        {
+            ExpeditionCall.Contact => soldier.ContactLines,
+            ExpeditionCall.Reload => soldier.ReloadLines,
+            ExpeditionCall.Blocked => soldier.BlockedLines,
+            ExpeditionCall.Flank => soldier.FlankLines,
+            ExpeditionCall.Advance => soldier.AdvanceLines,
+            _ => throw new ArgumentOutOfRangeException(nameof(call)),
+        };
+        if (lines.Count == 0)
+            return;
+
+        var origin = _transform.GetMapCoordinates(uid);
+        var channel = _prototypes.Index(soldier.RadioChannel);
+        var transmitting = CanSend(uid, channel, out var radio);
+        var whisper = false;
+        _listeners.Clear();
+        foreach (var member in squad.Members)
+        {
+            if (member == uid || !TryComp<ExpeditionSoldierComponent>(member, out var listener) ||
+                listener.Squad != squad || HasComp<ActorComponent>(member) || !_mobs.IsAlive(member) ||
+                Transform(member).MapID != origin.MapId)
+                continue;
+
+            var attempt = new ListenAttemptEvent(uid);
+            RaiseLocalEvent(member, attempt);
+            if (attempt.Cancelled)
+                continue;
+
+            if (transmitting && CanReceive(member, radio, channel))
+            {
+                whisper = true;
+                _listeners.Add((listener, true));
+            }
+            else if (_interaction.InRangeUnobstructed(uid, member, ChatSystem.VoiceRange, CollisionGroup.Impassable))
+            {
+                var distance = (_transform.GetWorldPosition(member) - origin.Position).LengthSquared();
+                _listeners.Add((listener, distance <= ChatSystem.WhisperClearRange * ChatSystem.WhisperClearRange));
+            }
+        }
+
+        if (_listeners.Count == 0)
+            return;
+
+        var index = _random.Next(lines.Count);
+        if (soldier.LastCallout == lines[index])
+            index = (index + 1) % lines.Count;
+        var line = lines[index];
+        var text = position is { } at
+            ? Loc.GetString(line, ("direction", ContentLocalizationManager.FormatDirection((at.Position - origin.Position).GetDir()).ToLowerInvariant()))
+            : Loc.GetString(line);
+        _speaking = uid;
+        _spoken = false;
+        try
+        {
+            _chat.TrySendInGameICMessage(uid, text, whisper ? InGameICChatType.Whisper : InGameICChatType.Speak,
+                hideChat: false, hideLog: true, checkRadioPrefix: false);
+        }
+        finally
+        {
+            _speaking = default;
+        }
+
+        if (!_spoken)
+            return;
+
+        Remember(soldier);
+        foreach (var (listener, hearsWhisper) in _listeners)
+        {
+            if (whisper && !hearsWhisper)
+                continue;
+
+            Remember(listener);
+            if (call == ExpeditionCall.Contact && position is { } report)
+            {
+                listener.Report = report;
+                listener.Observer = origin;
+                listener.ReportUntil = now + listener.ReportLifetime;
+            }
+            else if (call == ExpeditionCall.Reload)
+                listener.HoldUntil = soldier.ReloadEnd;
+            else if (maneuver)
+                listener.HoldUntil = soldier.NextMove;
+        }
+
+        void Remember(ExpeditionSoldierComponent member)
+        {
+            member.LastCallout = line;
+            if (maneuver)
+                member.NextManeuver = now + member.ManeuverInterval;
+            else
+                member.NextCallout = now + member.CalloutInterval;
+        }
+    }
+}
+
+public enum ExpeditionCall : byte
+{
+    Contact,
+    Reload,
+    Blocked,
+    Advance,
+    Flank,
+}

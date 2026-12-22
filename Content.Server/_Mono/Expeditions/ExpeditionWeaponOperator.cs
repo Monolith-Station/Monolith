@@ -1,7 +1,6 @@
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
-using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mobs.Systems;
@@ -38,7 +37,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
             return;
 
         soldier.ReloadEnd += soldier.ReloadTime;
-        _entities.System<NPCCombatSystem>().Callout(owner, soldier, soldier.ReloadLines);
+        _entities.System<ExpeditionSquadSystem>().Callout(owner, soldier, ExpeditionCall.Reload);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

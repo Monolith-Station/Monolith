@@ -1,3 +1,5 @@
+using Content.Shared.Radio;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
@@ -13,6 +15,27 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     [DataField(required: true)]
     public TimeSpan CalloutInterval;
+
+    [DataField(required: true)]
+    public TimeSpan ManeuverInterval;
+
+    [DataField(required: true)]
+    public TimeSpan ReportLifetime;
+
+    [DataField(required: true)]
+    public float FlankDistance;
+
+    [DataField(required: true)]
+    public EntProtoId Headset;
+
+    [DataField(required: true)]
+    public ProtoId<RadioChannelPrototype> RadioChannel;
+
+    [DataField(required: true)]
+    public float HeadsetChance;
+
+    [DataField(required: true)]
+    public List<ExpeditionTraining> Training = new();
 
     [DataField(required: true)]
     public float HoldRange;
@@ -56,6 +79,19 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public List<LocId> BlockedLines = new();
 
+    [DataField(required: true)]
+    public List<LocId> FlankLines = new();
+
+    [DataField(required: true)]
+    public List<LocId> AdvanceLines = new();
+
+    public TimeSpan NextCallout;
+    public TimeSpan NextManeuver;
+    public LocId? LastCallout;
+    public TimeSpan HoldUntil;
+    public TimeSpan ReportUntil;
+    public MapCoordinates Report;
+    public MapCoordinates Observer;
     public EntityUid Contact;
     public TimeSpan NextShot;
     public TimeSpan NextMove;
@@ -66,10 +102,26 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionSquad? Squad;
 }
 
-public sealed class ExpeditionSquad
+[DataDefinition]
+public sealed partial class ExpeditionTraining
 {
-    public TimeSpan NextCallout;
-    public LocId? LastCallout;
-    public EntityUid Moving;
-    public TimeSpan MoveUntil;
+    [DataField(required: true)]
+    public ExpeditionDiscipline Discipline;
+
+    [DataField(required: true)]
+    public TimeSpan ReactionDelay;
+}
+
+public enum ExpeditionDiscipline : byte
+{
+    Open,
+    Standard,
+    PositionsOnly,
+}
+
+public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
+{
+    public ExpeditionTraining Training = training;
+    public bool Radios = radios;
+    public List<EntityUid> Members = new();
 }
