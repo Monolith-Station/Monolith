@@ -28292,3 +28292,18 @@ Entries:
   id: 3021
   time: '2026-12-22T18:30:07.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5283
+- author: DoubleHypercube
+  changes:
+    - type: Fix
+      message: Misc slots are now strippable.
+    - type: Fix
+      message: Borgs now have misc slots.
+    - type: Fix
+      message: Moth, goliath, & void cloaks now work properly.
+    - type: Fix
+      message: IFF strobes now actually strobe your IFF.
+    - type: Remove
+      message: Borgs no longer have neck slots.
+  id: 3022
+  time: '2026-12-22T19:03:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5284
