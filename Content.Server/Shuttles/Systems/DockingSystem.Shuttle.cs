@@ -257,7 +257,7 @@ public sealed partial class DockingSystem
 
                     // Check if there's no intersecting grids (AKA oh god it's docking at cargo).
                     grids.Clear();
-                    _mapManager.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
+                    _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
                     if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid && !dockedShuttles.Contains(o.Owner)))
                     {
                         continue;
@@ -282,7 +282,7 @@ public sealed partial class DockingSystem
                         var dockedOtherBounds = new Box2Rotated(docked.LocalAABB.Translated(dockedSpawnPos), dockedWorldAngle, dockedSpawnPos);
 
                         grids.Clear();
-                        _mapManager.FindGridsIntersecting(targetGridXform.MapID, dockedOtherBounds, ref grids, includeMap: false);
+                        _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedOtherBounds, ref grids, includeMap: false);
                         if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid && !dockedShuttles.Contains(o.Owner)))
                         {
                             dockedCollision = true;

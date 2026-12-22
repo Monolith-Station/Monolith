@@ -20,11 +20,15 @@ using Robust.Shared.Physics.Components;
 
 // Mono
 using Content.Shared._White.Standing;
+using Content.Shared.Hands.EntitySystems;
 
 namespace Content.Shared.Mobs.Systems;
 
 public partial class MobStateSystem
 {
+    // Mono
+    [Dependency] private SharedHandsSystem _hands = default!;
+
     //General purpose event subscriptions. If you can avoid it register these events inside their own systems
     private void SubscribeEvents()
     {
@@ -77,12 +81,12 @@ public partial class MobStateSystem
             case MobState.Alive:
                 //unused
                 break;
+            // Mono
             case MobState.Critical:
-                _standing.Stand(target);
                 break;
+            // Mono
             case MobState.Dead:
                 RemComp<CollisionWakeComponent>(target);
-                _standing.Stand(target);
                 break;
             case MobState.Invalid:
                 //unused
@@ -106,14 +110,14 @@ public partial class MobStateSystem
                 _standing.Stand(target, force: !HasComp<LayingDownComponent>(target)); // Mono - force stand up if we can't lay down at will
                 _appearance.SetData(target, MobStateVisuals.State, MobState.Alive);
                 break;
+            // Mono
             case MobState.Critical:
-                _standing.Down(target);
-                _appearance.SetData(target, MobStateVisuals.State, MobState.Critical);
-                break;
             case MobState.Dead:
-                EnsureComp<CollisionWakeComponent>(target);
+                if (state == MobState.Dead)
+                    EnsureComp<CollisionWakeComponent>(target);
                 _standing.Down(target);
-                _appearance.SetData(target, MobStateVisuals.State, MobState.Dead);
+                _hands.DropHandItems(target);
+                _appearance.SetData(target, MobStateVisuals.State, state);
                 break;
             case MobState.Invalid:
                 //unused;

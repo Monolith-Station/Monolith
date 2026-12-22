@@ -158,7 +158,7 @@ public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
         }
 
         var state = new SurveillanceCameraSetupBoundUiState(router.SubnetName, deviceNet.ReceiveFrequency ?? 0,
-            router.AvailableNetworks, true, router.SubnetFrequencyId != null);
+            router.AvailableNetworks.ConvertAll(id => id.Id), true, router.SubnetFrequencyId != null);
         _userInterface.SetUiState(uid, SurveillanceCameraSetupUiKey.Router, state);
     }
 
@@ -189,7 +189,8 @@ public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
         var payload = new NetworkPayload()
         {
             { DeviceNetworkConstants.Command, SurveillanceCameraSystem.CameraSubnetData },
-            { SurveillanceCameraSystem.CameraSubnetData, router.SubnetFrequencyId }
+            // Mono
+            { SurveillanceCameraSystem.CameraSubnetData, router.SubnetFrequencyId.Value.Id }
         };
 
         _deviceNetworkSystem.QueuePacket(uid, origin, payload);
@@ -235,7 +236,8 @@ public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
     // Pings a subnet to get all camera information.
     private void PingSubnet(EntityUid uid, SurveillanceCameraRouterComponent? router = null)
     {
-        if (!Resolve(uid, ref router))
+        // Mono
+        if (!Resolve(uid, ref router) || router.SubnetFrequencyId is not { } subnet)
         {
             return;
         }
@@ -243,7 +245,8 @@ public sealed partial class SurveillanceCameraRouterSystem : EntitySystem
         var payload = new NetworkPayload()
         {
             { DeviceNetworkConstants.Command, SurveillanceCameraSystem.CameraPingMessage },
-            { SurveillanceCameraSystem.CameraSubnetData, router.SubnetName }
+            // Mono
+            { SurveillanceCameraSystem.CameraSubnetData, subnet.Id }
         };
 
         _deviceNetworkSystem.QueuePacket(uid, null, payload, router.SubnetFrequency);

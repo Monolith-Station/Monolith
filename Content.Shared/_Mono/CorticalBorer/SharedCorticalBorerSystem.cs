@@ -63,6 +63,8 @@ public abstract partial class SharedCorticalBorerSystem : EntitySystem
         }
     }
 
+    protected virtual void OnHostChanged(Entity<CorticalBorerComponent> ent) { }
+
     public void InfestTarget(Entity<CorticalBorerComponent> ent, EntityUid target)
     {
         var (uid, comp) = ent;
@@ -80,6 +82,7 @@ public abstract partial class SharedCorticalBorerSystem : EntitySystem
         // Set up the Borer
         infestedComp.Borer = ent;
         comp.Host = target;
+        OnHostChanged(ent);
 
         if (comp.AddOnInfest is not null)
         {
@@ -124,6 +127,7 @@ public abstract partial class SharedCorticalBorerSystem : EntitySystem
 
         RemCompDeferred<CorticalBorerInfestedComponent>(ent.Comp.Host.Value);
         ent.Comp.Host = null;
+        OnHostChanged(ent);
 
         if (comp.RemoveOnInfest is not null)
         {

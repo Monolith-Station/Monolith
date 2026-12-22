@@ -4,6 +4,7 @@
   id: WeaponTurretThanatos
   name: THANATOS twin mass driver
   parent:
+  - GunHullAudioSuperheavy
   - BallisticArtilleryUnanchorable
   - BallisticArtilleryTier5HP
   suffix: Station, T5

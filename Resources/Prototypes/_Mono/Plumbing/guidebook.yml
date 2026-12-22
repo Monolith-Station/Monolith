@@ -1,0 +1,65 @@
+- type: guideEntry
+  id: Plumbing
+  name: guide-entry-plumbing
+  text: "/ServerInfo/_Mono/Guidebook/Engineering/Plumbing.xml"
+  children:
+  - PlumbingFlow
+  - PlumbingMachines
+
+- type: guideEntry
+  id: PlumbingFlow
+  name: guide-entry-plumbingflow
+  text: "/ServerInfo/_Mono/Guidebook/Engineering/PlumbingFlow.xml"
+
+- type: guideEntry
+  id: PlumbingMachines
+  name: guide-entry-plumbingmachines
+  text: "/ServerInfo/_Mono/Guidebook/Engineering/PlumbingMachines.xml"
+
+- type: entity
+  id: GuidebookPlumbingDuctStraight
+  name: fluid duct
+  suffix: Straight, Guidebook
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+    drawdepth: ThinPipe
+    layers:
+    - state: storageStraight
+
+- type: entity
+  id: GuidebookPlumbingDuctBend
+  name: fluid duct
+  suffix: Bend, Guidebook
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+    drawdepth: ThinPipe
+    layers:
+    - state: storageBend
+
+- type: entity
+  id: GuidebookPlumbingDuctTJunction
+  name: fluid duct
+  suffix: T-Junction, Guidebook
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+    drawdepth: ThinPipe
+    layers:
+    - state: storageTjunction
+
+- type: entity
+  id: GuidebookPlumbingDuctFourway
+  name: fluid duct
+  suffix: Fourway, Guidebook
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/fluid_ducts.rsi
+    drawdepth: ThinPipe
+    layers:
+    - state: storageFourway

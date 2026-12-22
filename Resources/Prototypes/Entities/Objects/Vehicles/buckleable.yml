@@ -98,6 +98,7 @@
     southOver: true
     westOver: true
     eastOver: true
+    requiredHands: 2 # Mono
     northOverride: -0.15
     southOverride: 0.22
   - type: Sprite
@@ -111,7 +112,7 @@
     enabled: false
     radius: 3.5
     softness: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
   - type: Destructible
     thresholds:
@@ -234,6 +235,7 @@
   - type: Vehicle
     southOver: true
     northOver: true
+    requiredHands: 2 # Mono
     northOverride: -0.1
     southOverride: 0.1
   - type: Sprite
@@ -244,11 +246,11 @@
     noRot: true
   - type: RandomMetadata
     descriptionSegments: [ATVDescriptions]
-  - type: MovementSpeedModifier
-    acceleration: 1
-    friction: 1
+  - type: MovementSpeedModifier # Mono
+    baseAcceleration: 1.1
+    baseFriction: 1
     baseWalkSpeed: 4.5
-    baseSprintSpeed: 7
+    baseSprintSpeed: 20
   - type: Strap
     buckleOffset: "0.1, -0.05"
     # maxBuckleDistance: 1 # Umbra - buckling fix
@@ -257,7 +259,7 @@
     enabled: false
     radius: 3.5
     softness: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
   - type: ItemSlots
     slots:
@@ -347,7 +349,7 @@
       enabled: false
       radius: 3.5
       softness: 2
-      mask: /Textures/Effects/LightMasks/cone.png
+      lightMask: ConeSingle
       autoRot: true
     - type: ItemSlots
       slots:

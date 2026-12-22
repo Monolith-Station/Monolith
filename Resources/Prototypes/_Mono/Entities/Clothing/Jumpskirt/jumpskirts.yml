@@ -11,7 +11,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpskirt/trauma.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorVitals
+    mode: SensorCoordinates # hypocritical oath
 
 - type: entity
   parent: ClothingUniformSkirtBase

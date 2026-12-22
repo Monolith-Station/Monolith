@@ -40,8 +40,26 @@
     priority: 1
 
 - type: entity
+  id: BaseDataFarmService
+  abstract: true
+  components:
+  - type: MachineMaintenance
+    serviceInterval: 4200
+    serviceIntervalVariance: 1200
+    wearOnUse: false
+  - type: ActivatableUI
+    key: enum.MachineMaintenanceUiKey.Key
+    singleUser: true
+    blockSpectators: true
+    verbText: machine-maintenance-title
+  - type: UserInterface
+    interfaces:
+      enum.MachineMaintenanceUiKey.Key:
+        type: MachineMaintenanceBoundUserInterface
+
+- type: entity
   id: BaseDataFarm
-  parent: BaseDataFarmIndestructible
+  parent: [BaseDataFarmIndestructible, BaseDataFarmService]
   name: base datafarm
   abstract: true
   components:
@@ -88,6 +106,8 @@
     interfaces:
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
+      enum.MachineMaintenanceUiKey.Key:
+        type: MachineMaintenanceBoundUserInterface
   - type: PointLight
     radius: 1
     energy: 1
@@ -101,6 +121,10 @@
 
 - type: entity
   id: DatafarmResearchFaction
+  parent: [DatafarmResearchFactionBase, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 35 PPS
@@ -115,6 +139,10 @@
 
 - type: entity
   id: DatafarmResearchFaction200
+  parent: [DatafarmResearchFactionBase200, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase200
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 200 PPS

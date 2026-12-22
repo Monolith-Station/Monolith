@@ -94,9 +94,9 @@
 - type: entity
   name: PA M-12 Bulldog (12 gauge)
   # Don't parent to BaseWeaponShotgun because it differs significantly
-  parent: [BaseItem, BaseGunWieldable]
+  parent: [BaseItem, BaseGunWieldable, BaseFactionGearPDVT2]
   id: WeaponShotgunBulldog
-  description: An automatic magazine-fed shotgun for close-quarters combat. Kicks like a mule on steroids. Uses 12 gauge shotgun shells.
+  description: An automatic magazine-fed shotgun favoured for close-quarters combat by the Phaethon Dynasty Vanguard. Kicks like a mule on steroids, mauling the "poor" heretic in front of it like no other. Uses 12 gauge shotgun shells. # Mono
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi

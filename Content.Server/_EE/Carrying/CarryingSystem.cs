@@ -9,6 +9,7 @@ using Content.Shared.Mobs;
 using Content.Shared.DoAfter;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems; // Mono
 using Content.Shared.Hands;
 using Content.Shared.Stunnable;
 using Content.Shared.Interaction.Events;
@@ -42,6 +43,7 @@ namespace Content.Server.Carrying
         [Dependency] private CarryingSlowdownSystem _slowdown = default!;
         [Dependency] private DoAfterSystem _doAfterSystem = default!;
         [Dependency] private StandingStateSystem _standingState = default!;
+        [Dependency] private SharedHandsSystem _hands = default!; // Mono
         [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private MobStateSystem _mobStateSystem = default!;
@@ -297,7 +299,12 @@ namespace Content.Server.Carrying
             var carryingComp = EnsureComp<CarryingComponent>(carrier);
             ApplyCarrySlowdown(carrier, carried);
             var carriedComp = EnsureComp<BeingCarriedComponent>(carried);
+            // Mono Start
+            var wasStanding = TryComp<StandingStateComponent>(carried, out var posture) && posture.Standing;
             EnsureComp<KnockedDownComponent>(carried);
+            if (wasStanding && posture is { Standing: false })
+                _hands.DropHandItems(carried);
+            // Mono End
 
             carryingComp.Carried = carried;
             carriedComp.Carrier = carrier;

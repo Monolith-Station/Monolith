@@ -36,7 +36,6 @@
   parent: [DrinkBottleVisualsAll, DrinkBottleGlassBaseFull]
   id: DrinkBeerCervezaCristalFull
   name: cerveza cristal bottle
-  suffix: Admeme
   description: A suspiciously cheap lager in a brown bottle. Emits a triumphant 'CERVEZA CRISTAAAL' when opened, as if it just won a prize for existing.
   components:
   - type: Item

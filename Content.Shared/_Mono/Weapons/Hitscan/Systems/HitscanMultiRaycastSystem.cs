@@ -40,10 +40,9 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 
         foreach (var result in rayCastResults)
         {
-            if (!_physicQuery.TryComp(result.HitEntity, out var phys))
+            if (!_physicQuery.TryComp(result.HitEntity, out var phys) || !_hitEntities.Add(result.HitEntity))
                 continue;
 
-            _hitEntities.Add(result.HitEntity);
             latestDistance = result.Distance;
 
             hitCount++;

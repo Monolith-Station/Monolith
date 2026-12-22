@@ -10,6 +10,7 @@
             <BoxContainer Orientation="Horizontal">
                 <Label Text="{Loc 'chem-master-window-container-label'}" />
                 <Control HorizontalExpand="True" />
+                <Button Name="ValveButton" Access="Public" Visible="False" ToolTip="{Loc 'plumbing-valve-tooltip'}" /> <!-- Mono -->
                 <Button MinSize="80 0" Name="InputEjectButton" Access="Public" Text="{Loc 'chem-master-window-eject-button'}" />
             </BoxContainer>
 

@@ -61,7 +61,7 @@
 
 - type: entity
   name: CS KMP-WSPR (7.62x39mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearPDVT2 ]
   id: WeaponRifleWSPR
   description: A cutting-edge Dynasty integrally-suppressed rifle, versatile and reliable, and capable of a fast-firing hyperburst. Uses 7.62x39mm ammo. An Erebus railmount is present on the top of the reciever for optics.
   components:
@@ -84,11 +84,12 @@
     minAngle: 14
     maxAngle: 41
     availableModes:
-    - Burst
-    - FullAuto
-    selectedMode: FullAuto
+    - Burst # 214.3 DPS, on par with Annie/Iroh
+    - FullAuto # 187.5 DPS, decent but not a serial killer like annie/iroh/m90
+    selectedMode: Burst # Burst is what makes it not just a worse Annie, so default to it. fullauto is still an option
     burstFireRate: 20
-    burstCooldown: 0.6
+    burstCooldown: 0.2
+    shotsPerBurst: 3
     projectileSpeed: 45
     fireRate: 7.5
     soundGunshot:
@@ -168,7 +169,7 @@
 
 - type: entity
   name: PD-VI M-32 Vympel (5.56x45mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearPDVT1 ]
   id: WeaponRifleVympel
   description: A compact bullpup design. Uses 5.56x45mm rifle ammo. The barrel is threaded for suppressors, and an Erebus railmount is present on the handguard for grips. Capable of mounting RKR/40 UBGLs.
   components:
@@ -304,9 +305,9 @@
 
 - type: entity
   name: PA M-90 (7.62x51mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearPDVT2 ]
   id: WeaponRifleM90
-  description: A compact bullpup design. Uses 7.62x51mm rifle ammo. The barrel is threaded for suppressors, and an Erebus railmount is present on the carryhandle and handguard for optics/grips.
+  description: A bullpup battle rifle, engineered by the Phaethon Dynasty to fire at a rather impressive rate. Commonly used by the Vanguard to exact the Sultan's vengeance. Uses 7.62x51mm rifle ammo. The barrel is threaded for suppressors, and an Erebus railmount is present on the carryhandle and handguard for optics/grips.
   components:
   - type: Item
     size: Large
@@ -466,9 +467,9 @@
 
 - type: entity
   name: CS Burner (12.7x99mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearPDVT3 ]
   id: WeaponRifleBurner
-  description: A high caliber syndicate gun chambered in 12.7x99mm, capable of firing anti-material and high explosive rounds.
+  description: A high caliber Dynasty DMR chambered in 12.7x99mm, capable of firing anti-material and high explosive rounds.
   components:
   - type: Sprite
     sprite: _Goobstation/Objects/Weapons/Guns/Rifles/burner.rsi

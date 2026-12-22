@@ -30,7 +30,6 @@ public sealed partial class MapScreen : BoxContainer
 {
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IMapManager _mapManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     private readonly DetectionSystem _detection; // Mono
     private readonly SharedAudioSystem _audio;
@@ -382,7 +381,7 @@ public sealed partial class MapScreen : BoxContainer
             };
 
             _mapHeadings.Add(mapComp.MapId, gridContents);
-            foreach (var grid in _mapManager.GetAllGrids(mapComp.MapId))
+            foreach (var grid in _maps.GetAllGrids(mapComp.MapId))
             {
                 _entManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
 
@@ -542,6 +541,13 @@ public sealed partial class MapScreen : BoxContainer
 
         gridButton.OnPressed += args =>
         {
+            // Mono
+            if (mapObj is GridMapObject grid && !_entManager.EntityExists(grid.Entity))
+            {
+                gridButton.Disabled = true;
+                return;
+            }
+
             OnMapObjectPress(mapObj);
         };
 

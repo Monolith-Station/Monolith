@@ -14,7 +14,7 @@ public sealed partial class GridModifierSystem : SharedGridModifierSystem
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private SharedShipRepairSystem _repair = default!;
 
-    private List<EntityUid> _snapQueue = [];
+    private HashSet<EntityUid> _snapQueue = [];
 
     public override void Initialize()
     {

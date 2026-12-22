@@ -60,8 +60,10 @@ public sealed partial class AtmosphereSystem
         // Load values into opposing pairs.
         for (var i = 0; i < DeltaPressurePairCount; i++)
         {
-            opposingGroupA[i] = pressures[i];
-            opposingGroupB[i] = pressures[i + DeltaPressurePairCount];
+            // Mono
+            var index = 2 * i;
+            opposingGroupA[i] = pressures[index];
+            opposingGroupB[i] = pressures[index.ToOppositeIndex()];
         }
 
         // TODO ATMOS: Needs to be changed to batch operations so that more operations can actually be done in parallel.

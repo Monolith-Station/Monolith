@@ -105,13 +105,16 @@ public sealed partial class GunSystem : SharedGunSystem
         var mapAngle = mapDirection.ToAngle();
 
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
-        var fromEnt = MapManager.TryFindGridAt(fromMap, out var gridUid, out var grid)
+        var fromEnt = Maps.TryFindGridAt(fromMap, out var gridUid, out var grid)
             ? _transform.WithEntityId(fromCoordinates, gridUid)
             : _transform.ToCoordinates(fromMap);
 
         // get gun's fromEnt-relative velocity
-        var gunVelocity = Vector2.Zero;
-        gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
+        // Mono Start
+        var gunVelocity = Physics.GetMapLinearVelocity(gunUid);
+        if (grid != null && _physQuery.TryComp(gridUid, out var gridBody))
+            gunVelocity -= Physics.GetLinearVelocity(gridUid, fromEnt.Position, gridBody);
+        // Mono End
 
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
@@ -209,13 +212,13 @@ public sealed partial class GunSystem : SharedGunSystem
                 var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
                     mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
 
-                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates);
+                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt); // Mono
                 shotProjectiles.Add(ammoEnt);
 
                 for (var i = 1; i < ammoSpreadComp.Count; i++)
                 {
                     var newuid = Spawn(ammoSpreadComp.Proto, fromEnt);
-                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates);
+                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt); // Mono
                     shotProjectiles.Add(newuid);
                 }
             }
@@ -229,8 +232,9 @@ public sealed partial class GunSystem : SharedGunSystem
         }
     }
 
+    // Mono
     private void ShootOrThrow(EntityUid uid, Vector2 mapDirection, Vector2 gunVelocity, GunComponent gun, EntityUid gunUid, EntityUid? user,
-                              float offset = 0f, EntityCoordinates? fromCoordinates = null) // Mono - add offset and fromCoordinates
+                              float offset = 0f, EntityCoordinates? fromCoordinates = null, EntityUid? spreadSource = null) // Mono - add offset and fromCoordinates
     {
         if (gun.Target is { } target && !TerminatingOrDeleted(target))
         {
@@ -276,6 +280,7 @@ public sealed partial class GunSystem : SharedGunSystem
             predicted.ClientEnt = user;
         }
 
+        projectileComp.SpreadSource = spreadSource;
         projectileComp.Damage *= damageModifier.Modifier;
 
         ShootProjectile(uid,

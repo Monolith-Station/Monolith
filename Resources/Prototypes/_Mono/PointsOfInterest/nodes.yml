@@ -21,6 +21,10 @@
   stations:
     ZetaNode:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: Company
+          companyName: Colonial
+          sectorHidden: true
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Zeta Node'

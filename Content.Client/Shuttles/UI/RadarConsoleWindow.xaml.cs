@@ -19,6 +19,8 @@ public sealed partial class RadarConsoleWindow : FancyWindow,
     // Mono
         IFFToggle.OnToggled += OnIFFTogglePressed;
         IFFDetailedToggle.OnToggled += OnIFFDetailedTogglePressed;
+        MainTabs.SetTabTitle(0, Loc.GetString("radar-console-window-title"));
+        MainTabs.SetTabTitle(1, Loc.GetString("gunnery-sensors-tab"));
     }
 
     public void UpdateState(NavInterfaceState scc)

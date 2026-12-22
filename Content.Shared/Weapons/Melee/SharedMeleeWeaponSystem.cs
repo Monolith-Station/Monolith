@@ -39,7 +39,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] protected SharedCombatModeSystem   CombatMode      = default!;
     [Dependency] protected DamageableSystem         Damageable      = default!;
     [Dependency] protected SharedInteractionSystem  Interaction     = default!;
-    [Dependency] protected IMapManager              MapManager      = default!;
+    [Dependency] protected SharedMapSystem          Maps            = default!;
     [Dependency] protected SharedPopupSystem        PopupSystem     = default!;
     [Dependency] protected IGameTiming              Timing          = default!;
     [Dependency] protected SharedTransformSystem    TransformSystem = default!;
@@ -580,7 +580,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
-        var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin: user, armorPenetration: component.ArmorPenetration, partMultiplier: component.ClickPartDamageMultiplier); // Shitmed Change
+        // Mono Start
+        var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin: user,
+            armorPenetration: component.ArmorPenetration, partMultiplier: component.ClickPartDamageMultiplier, // Shitmed Change
+            impactDirection: TransformSystem.GetWorldPosition(targetXform) - TransformSystem.GetWorldPosition(user));
+        // Mono End
 
         if (damageResult is {Empty: false})
         {
@@ -745,7 +749,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
-            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user, armorPenetration: component.ArmorPenetration, partMultiplier: component.HeavyPartDamageMultiplier); // Shitmed Change
+            // Mono Start
+            var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin: user,
+                armorPenetration: component.ArmorPenetration, partMultiplier: component.HeavyPartDamageMultiplier, // Shitmed Change
+                impactDirection: TransformSystem.GetWorldPosition(entity) - userPos);
+            // Mono End
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {

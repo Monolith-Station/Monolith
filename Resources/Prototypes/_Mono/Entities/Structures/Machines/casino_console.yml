@@ -1,0 +1,27 @@
+- type: casinoRules
+  id: Outpost
+  interval: 3600
+
+- type: entity
+  id: CasinoConsole
+  parent: BaseComputer
+  name: casino management console
+  description: Sets the bets offered by each Lucky Sevens slot machine on the outpost.
+  components:
+  - type: Computer
+    board: CasinoConsoleComputerCircuitboard
+  - type: CasinoConsole
+    cabinet: SlotMachine
+  - type: ActivatableUI
+    key: enum.CasinoConsoleUiKey.Key
+    singleUser: true
+    blockSpectators: true
+  - type: ActivatableUIRequiresAnchor
+  - type: UserInterface
+    interfaces:
+      enum.CasinoConsoleUiKey.Key:
+        type: CasinoConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: PointLight
+    color: "#FFAD51"

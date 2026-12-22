@@ -110,9 +110,9 @@
       - map: [ "balaclava" ]
       - map: [ "mask" ]
       - map: [ "head" ]
+      - map: [ "misc" ] # Mono
+      - map: [ "misc2" ] # Mono
       - map: [ "neck" ]
-      - map: [ "neck2" ]
-      - map: [ "neck3" ]
       - map: [ "helmetcover" ]
       - map: [ "helmetattachment" ]
       - map: [ "pocket1" ]
@@ -128,6 +128,7 @@
         visible: false
   - type: Inventory
     templateId: arachnid
+    speciesId: arachnid
   - type: Carriable # Frontier: Carrying system from nyanotrasen.
 
 
@@ -138,5 +139,7 @@
   components:
   - type: HumanoidAppearance
     species: Arachnid
+  - type: Inventory
+    speciesId: arachnid
 
 #>88w88<

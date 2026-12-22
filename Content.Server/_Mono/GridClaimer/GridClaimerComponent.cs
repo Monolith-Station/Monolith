@@ -17,10 +17,4 @@ public sealed partial class GridClaimerComponent : Component
     /// </summary>
     [DataField]
     public EntityUid? ClaimingGrid = null;
-
-    /// <summary>
-    /// Whether the grid we're claiming had OwnedDebrisComponent.
-    /// </summary>
-    [DataField]
-    public bool WasDebris = false;
 }

@@ -1,0 +1,94 @@
+- type: entity
+  parent: SprayPainter
+  id: SprayPainterLimited
+  suffix: Cartridge
+  components:
+  - type: LimitedCharges
+    maxCharges: 15
+    charges: 15
+
+- type: entity
+  parent: SprayPainterLimited
+  id: SprayPainterEmpty
+  suffix: Empty
+  components:
+  - type: LimitedCharges
+    charges: 0
+
+- type: entity
+  parent: SprayPainterLimited
+  id: SprayPainterBorg
+  name: recharging spray painter
+  suffix: Cyborg
+  description: Uses an internal paint synthesizer to refill its reservoir. Use the alternative action to cycle floor modes.
+  components:
+  - type: AutoRecharge
+    rechargeDuration: 5
+
+- type: entity
+  parent: BaseItem
+  id: SprayPainterAmmo
+  name: compressed paint
+  description: A refill cartridge for a limited-capacity spray painter.
+  components:
+  - type: LimitedChargesAmmo
+    charges: 15
+    whitelist:
+      components:
+      - SprayPainter
+  - type: Sprite
+    sprite: _Mono/Objects/Tools/paint_refill.rsi
+    state: ammo
+  - type: Item
+    sprite: _Mono/Objects/Tools/paint_refill.rsi
+    heldPrefix: ammo
+
+- type: entity
+  parent: BaseItem
+  id: CrayonBorg
+  name: electric crayon
+  suffix: Cyborg
+  description: A color-selectable drawing tool powered by the cyborg.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Fun/electric_crayon.rsi
+    state: electric
+  - type: Item
+    size: Tiny
+    sprite: Objects/Fun/crayons.rsi
+    heldPrefix: rainbow
+  - type: Tag
+    tags: [Write, Crayon]
+  - type: UserInterface
+    interfaces:
+      enum.CrayonUiKey.Key:
+        type: CrayonBoundUserInterface
+  - type: Crayon
+    capacity: 2147483647
+    deleteEmpty: false
+    color: Red
+    selectableColor: true
+
+- type: entity
+  parent: [BaseBorgModule, BaseProviderBorgModule]
+  id: BorgModuleArtistry
+  name: artistry cyborg module
+  description: A recharging spray painter and an electric crayon for marking and decorating ships.
+  components:
+  - type: Sprite
+    layers:
+    - state: generic
+    - sprite: _Mono/Objects/Specific/Robotics/artistry.rsi
+      state: icon-artistry
+  - type: ItemBorgModule
+    moduleId: Artistry
+    items:
+    - SprayPainterBorg
+    - CrayonBorg
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Interface/Actions/artistry.rsi, state: artistry-module }
+
+- type: latheRecipe
+  parent: BaseBorgModuleRecipe
+  id: BorgModuleArtistry
+  result: BorgModuleArtistry
