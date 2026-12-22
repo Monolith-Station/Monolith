@@ -3,23 +3,41 @@
   reserveTiles: true
   layers:
   - !type:WarehouseDunGen
-    yard: FloorOldConcrete
-    aisle: FloorGrayConcreteSmooth
-    storage: FloorConcrete
-    office: FloorSteelCheckerLight
+    yard: FloorConcreteCrocus
+    aisle: FloorConcreteSmoothCrocus
+    storage: FloorConcreteMonoCrocus
+    office: FloorCarpetOffice
     wall: WallConcrete
     window: Window
+    plating: Plating
+    grille: Grille
+    officeDoor: N14DoorWoodRoom
+    workshopDoor: N14DoorMetalReinforced
+    shutter: N14DoorShutterRoller
+    stripe: WarningLine
+    mat: N14RugMatRubberSingle
     rack: Rack
+    containers: [ WarehouseContainerBlue, WarehouseContainerRed, WarehouseContainerGreen ]
+    freight: [ N14DoubleGreyBarrels1, N14DoubleMutedRedBarrels2, N14DecorFloorPalletStack, N14TableWoodCabledrum ]
+    parts: [ CableMVStack1, CableApcStack1, ToolboxMechanical, ToolboxElectrical, ScrapCamera, ScrapIntercom ]
+    pallet: N14DecorFloorPallet
+    packing: N14DecorFloorCardboard
     crates:
     - N14CrateBreakWood
     - N14CrateBreakPlain
     - N14CrateBreakPlainDamaged
     - CrateGenericSteel
-    desk: N14TableDeskMetalSmall
+    desk: TableWood
     chair: ChairOfficeDark
     bench: TableReinforced
-    lamp: N14LightSmallAlwayson
-    officeClutter: N14DecorFloorPaper
+    lamp: AlwaysPoweredLightLED
+    monitor: ComputerTabletopBroken
+    plant: PottedPlant6
+    sofaLeft: BenchSofaCorpLeft
+    sofaRight: BenchSofaCorpRight
+    filing: [ filingCabinet, filingCabinetTall, N14Bookshelf ]
+    stationery: [ BoxFolderClipboard, BoxFolderRed, BoxFolderBlue, DrinkMugBlack, DrinkMug ]
+    officeClutter: [ N14DecorFloorPaper1, N14DecorFloorPaper2, N14DecorFloorPaper3, N14DecorFloorBookPile2 ]
     tools: LootSpawnerIndustrial
     supplies: SpawnDungeonClutterMedipens
 
@@ -31,3 +49,67 @@
   - Grasslands
   - Snow
   - Desert
+
+- type: entity
+  parent: RMCContainerBase
+  id: WarehouseContainerBase
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.5,-0.5,2.5,1.5"
+        density: 190
+        layer: [ WallLayer ]
+  - type: Occluder
+    polygon:
+    - "-1.5,1.5"
+    - "2.5,1.5"
+    - "2.5,-0.5"
+    - "-1.5,-0.5"
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerBlue
+  suffix: Blue
+  components:
+  - type: Sprite
+    layers:
+    - state: bluecontainerleft
+      offset: -1, 0
+    - state: bluecontainermiddle
+    - state: bluecontainermiddle
+      offset: 1, 0
+    - state: bluecontainerright
+      offset: 2, 0
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerGreen
+  suffix: Green
+  components:
+  - type: Sprite
+    layers:
+    - state: greencontainerleft
+      offset: -1, 0
+    - state: greencontainermiddle
+    - state: greencontainermiddle
+      offset: 1, 0
+    - state: greencontainerright
+      offset: 2, 0
+
+- type: entity
+  parent: WarehouseContainerBase
+  id: WarehouseContainerRed
+  suffix: Red
+  components:
+  - type: Sprite
+    layers:
+    - state: redcontainerleft
+      offset: -1, 0
+    - state: redcontainercenter
+    - state: redcontainercenter
+      offset: 1, 0
+    - state: redcontainerright
+      offset: 2, 0

@@ -1,5 +1,7 @@
 using System.Threading.Tasks;
 using Content.Server._Mono.Expeditions;
+using Content.Server.Light.EntitySystems;
+using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Procedural;
 using Robust.Shared.Map;
@@ -10,7 +12,8 @@ public sealed partial class DungeonJob
 {
     private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved, Random random)
     {
-        if (style.Crates.Count == 0)
+        if (style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
+            style.Parts.Count == 0 || style.Filing.Count == 0 || style.Stationery.Count == 0 || style.OfficeClutter.Count == 0)
         {
             LogDataError(typeof(WarehouseDunGen));
             return Dungeon.Empty;
@@ -38,6 +41,21 @@ public sealed partial class DungeonJob
         if (batch.Count > 0)
             _maps.SetTiles(_gridUid, _grid, batch);
 
+        var roofs = _entManager.System<RoofSystem>();
+        var roof = _entManager.EnsureComponent<RoofComponent>(_gridUid);
+        foreach (var bounds in plan.Roofs)
+        {
+            for (var x = bounds.Left; x < bounds.Right; x++)
+            for (var y = bounds.Bottom; y < bounds.Top; y++)
+                roofs.SetRoof((_gridUid, _grid, roof), new Vector2i(x, y), true);
+        }
+
+        foreach (var (tile, rotation) in plan.Stripes)
+        {
+            var coords = _maps.GridTileToLocal(_gridUid, _grid, tile).Offset(-_grid.TileSizeHalfVector);
+            _decals.TryAddDecal(style.Stripe, coords, out _, rotation: rotation);
+        }
+
         foreach (var (tile, fixture) in plan.Fixtures)
         {
             _entManager.SpawnAtPosition(fixture, _maps.GridTileToLocal(_gridUid, _grid, tile));
@@ -46,9 +64,12 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
-        foreach (var (tile, item) in plan.Contents)
+        foreach (var (tile, item, rotation) in plan.Contents)
         {
-            _entManager.SpawnAtPosition(item, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            var entity = _entManager.SpawnAtPosition(item, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (rotation != Angle.Zero)
+                _transform.SetLocalRotation(entity, rotation);
+
             await SuspendDungeon();
             if (!ValidateResume())
                 return Dungeon.Empty;
