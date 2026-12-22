@@ -4,13 +4,14 @@ using Content.Shared.Maps;
 using Content.Shared.Decals;
 using Content.Shared.Procedural;
 using Robust.Shared.GameStates;
-using Robust.Shared.Noise;
+using Robust.Shared.Map;
+using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Parallax.Biomes;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), Access(typeof(SharedBiomeSystem))]
+[RegisterComponent, NetworkedComponent, Access(typeof(SharedBiomeSystem))]
 public sealed partial class BiomeComponent : Component
 {
     /// <summary>
@@ -20,15 +21,22 @@ public sealed partial class BiomeComponent : Component
     public bool Enabled = true;
 
     [ViewVariables(VVAccess.ReadWrite), DataField("seed")]
-    [AutoNetworkedField]
     public int Seed = -1;
 
     /// <summary>
     /// The underlying entity, decal, and tile layers for the biome.
     /// </summary>
     [DataField("layers")]
-    [AutoNetworkedField]
     public List<IBiomeLayer> Layers = new();
+
+    public Dictionary<Vector2i, GroundChunk>? Ground;
+    public readonly List<(GameTick Tick, Vector2i Origin)> GroundChanges = new();
+    public GameTick FullStateTick;
+    public uint TerrainRevision;
+    public float AppliedWrap;
+    public readonly Dictionary<Vector2i, Tile[]> NaturalTiles = new();
+    public readonly HashSet<Vector2i> LoadingChunks = new();
+    public GroundWrite WriteMode;
 
     /// <summary>
     /// Templates to use for <see cref="Layers"/>.
@@ -100,4 +108,13 @@ public sealed partial class BiomeComponent : Component
     public HashSet<ProtoId<BiomeMarkerLayerPrototype>> ForcedMarkerLayers = new();
 
     #endregion
+}
+
+public enum GroundWrite : byte { Edit, Generate, Unload }
+
+[Serializable, NetSerializable]
+public readonly record struct GroundChunk(ulong Natural, Dictionary<byte, Tile>? Overrides)
+{
+    public bool Empty => Natural == 0 && Overrides == null;
+    public bool Recorded(byte offset) => (Natural & (1UL << offset)) != 0 || Overrides?.ContainsKey(offset) == true;
 }

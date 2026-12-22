@@ -224,6 +224,7 @@ public sealed partial class GameTicker
     {
         // May be touched by the preset during init.
         var rules = new List<EntityUid>(GetAddedGameRules());
+        rules.Sort(); // Mono: I fucking hate C#
         foreach (var rule in rules)
         {
             StartGameRule(rule);

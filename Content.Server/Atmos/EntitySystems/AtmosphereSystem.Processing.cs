@@ -63,9 +63,12 @@ namespace Content.Server.Atmos.EntitySystems
             var (uid, atmosphere, visuals, grid, xform) = ent;
             var volume = GetVolumeForTiles(grid);
             TryComp(xform.MapUid, out MapAtmosphereComponent? mapAtmos);
+            var planet = _planetQuery.CompOrNull(uid);
+            var ambient = planet == null ? null : mapAtmos?.Mixture ?? GasMixture.SpaceGas;
 
             if (!atmosphere.ProcessingPaused)
             {
+                DisperseOutdoorAir(ent, mapAtmos, planet);
                 atmosphere.CurrentRunInvalidatedTiles.Clear();
                 atmosphere.CurrentRunInvalidatedTiles.EnsureCapacity(atmosphere.InvalidatedCoords.Count);
                 foreach (var indices in atmosphere.InvalidatedCoords)
@@ -74,7 +77,7 @@ namespace Content.Server.Atmos.EntitySystems
                     atmosphere.CurrentRunInvalidatedTiles.Enqueue(tile);
 
                     // Update tile.IsSpace and tile.MapAtmosphere, and tile.AirtightData.
-                    UpdateTileData(ent, mapAtmos, tile);
+                    UpdateTileData(ent, mapAtmos, tile, planet);
                 }
                 atmosphere.InvalidatedCoords.Clear();
 
@@ -86,8 +89,8 @@ namespace Content.Server.Atmos.EntitySystems
             while (atmosphere.CurrentRunInvalidatedTiles.TryDequeue(out var tile))
             {
                 DebugTools.Assert(atmosphere.Tiles.GetValueOrDefault(tile.GridIndices) == tile);
-                UpdateAdjacentTiles(ent, tile, activate: true);
-                UpdateTileAir(ent, tile, volume);
+                UpdateAdjacentTiles(ent, tile, activate: true, planet);
+                UpdateTileAir(ent, tile, volume, ambient);
                 InvalidateVisuals(ent, tile);
 
                 if (number++ < InvalidCoordinatesLagCheckIterations)
@@ -172,7 +175,8 @@ namespace Content.Server.Atmos.EntitySystems
         private void UpdateTileData(
             Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent,
             MapAtmosphereComponent? mapAtmos,
-            TileAtmosphere tile)
+            TileAtmosphere tile,
+            PlanetAtmosphereComponent? planet = null)
         {
             var idx = tile.GridIndices;
             bool mapAtmosphere;
@@ -196,10 +200,12 @@ namespace Content.Server.Atmos.EntitySystems
 
                     // This tile just became a non-grid atmos tile.
                     // It, or one of its neighbours, might now be completely disconnected from the grid.
-                    QueueTileTrim(ent.Comp1, tile);
+                    if (planet == null)
+                        QueueTileTrim(ent.Comp1, tile);
                 }
             }
 
+            TrackOutdoorTile(ent.Owner, planet, tile, mapAtmosphere);
             UpdateAirtightData(ent.Owner, ent.Comp1, ent.Comp3, tile);
 
             if (mapAtmosphere)
@@ -244,7 +250,8 @@ namespace Content.Server.Atmos.EntitySystems
         private void UpdateTileAir(
             Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent,
             TileAtmosphere tile,
-            float volume)
+            float volume,
+            GasMixture? ambient = null)
         {
             if (tile.MapAtmosphere)
             {
@@ -269,7 +276,7 @@ namespace Content.Server.Atmos.EntitySystems
                 return;
             }
 
-            if (tile.Air != null)
+            if (tile.Air != null || TryFillPlanetAir(ent.Comp1, tile, volume, ambient))
                 return;
 
             tile.Air = new GasMixture(volume){Temperature = Atmospherics.T20C};
@@ -357,13 +364,14 @@ namespace Content.Server.Atmos.EntitySystems
             }
 
             var number = 0;
+            var planet = _planetQuery.CompOrNull(ent.Owner);
             while (gridAtmosphere.CurrentRunExcitedGroups.TryDequeue(out var excitedGroup))
             {
                 excitedGroup.BreakdownCooldown++;
                 excitedGroup.DismantleCooldown++;
 
                 if (excitedGroup.BreakdownCooldown > Atmospherics.ExcitedGroupBreakdownCycles)
-                    ExcitedGroupSelfBreakdown(ent, excitedGroup);
+                    ExcitedGroupSelfBreakdown(ent, excitedGroup, planet);
                 else if (excitedGroup.DismantleCooldown > Atmospherics.ExcitedGroupsDismantleCycles)
                     DeactivateGroupTiles(gridAtmosphere, excitedGroup);
                 // TODO ATMOS. What is the point of this? why is this only de-exciting the group? Shouldn't it also dismantle it?
@@ -488,13 +496,15 @@ namespace Content.Server.Atmos.EntitySystems
             var batchSize = Math.Max(50, DeltaPressureParallelProcessPerIteration);
             var toProcess = Math.Min(batchSize, remaining);
 
+            var ambientPressure = _planetQuery.CompOrNull(ent.Owner)?.AmbientPressure;
             var timeCheck1 = 0;
             while (atmosphere.DeltaPressureCursor < count)
             {
                 var job = new DeltaPressureParallelJob(this,
                     atmosphere,
                     atmosphere.DeltaPressureCursor,
-                    DeltaPressureParallelBatchSize);
+                    DeltaPressureParallelBatchSize,
+                    ambientPressure);
                 _parallel.ProcessNow(job, toProcess);
 
                 atmosphere.DeltaPressureCursor += toProcess;
@@ -595,9 +605,12 @@ namespace Content.Server.Atmos.EntitySystems
 
             var time = _gameTiming.CurTime;
             var number = 0;
+            var planetary = _planetQuery.HasComp(ent.Owner);
             var ev = new AtmosDeviceUpdateEvent(RealAtmosTime(), (ent, ent.Comp1, ent.Comp2), map);
             while (atmosphere.CurrentRunAtmosDevices.TryDequeue(out var device))
             {
+                if (planetary)
+                    RefreshPlanetMonitor(device);
                 RaiseLocalEvent(device, ref ev);
                 device.Comp.LastProcess = time;
 

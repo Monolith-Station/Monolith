@@ -5,17 +5,15 @@ namespace Content.Shared._Mono.Radar;
 
 public sealed class RadarTerrainSampler
 {
-    private readonly CompiledBiome _biome;
+    private readonly SharedBiomeSystem.BiomeSampler _terrain;
     private readonly Color[] _colors;
     private readonly bool _includeEntities;
-    private readonly float _wrapSize;
     public readonly Dictionary<string, Color> EntityColors = new();
 
     public RadarTerrainSampler(CompiledBiome biome, bool includeEntities = true, float wrapSize = 0f)
     {
-        _biome = biome;
+        _terrain = new(biome, wrapSize);
         _includeEntities = includeEntities;
-        _wrapSize = wrapSize;
         _colors = new Color[biome.AllLayers.Count];
         foreach (var layer in biome.AllLayers)
         {
@@ -32,10 +30,25 @@ public sealed class RadarTerrainSampler
 
     public uint Sample(int x, int y) => Sample(x, y, out _, out _);
 
-    public uint Sample(int x, int y, out int tile, out Color ground)
+    public uint[] SampleGrid(RadarTerrainChunk chunk)
     {
-        ground = SampleTile(x, y, out tile);
-        var entity = SampleEntity(x, y, tile);
+        var pixels = new uint[RadarTerrainChunk.Size * RadarTerrainChunk.Size];
+        var samples = new float[_terrain.Compiled.AllLayers.Count];
+        var origin = chunk.Origin;
+        for (var y = 0; y < RadarTerrainChunk.Size; y++)
+        for (var x = 0; x < RadarTerrainChunk.Size; x++)
+        {
+            Array.Fill(samples, float.NaN);
+            pixels[y * RadarTerrainChunk.Size + x] = Sample(origin.X + x * chunk.Step, origin.Y + y * chunk.Step,
+                out _, out _, samples);
+        }
+        return pixels;
+    }
+
+    public uint Sample(int x, int y, out int tile, out Color ground, float[]? samples = null)
+    {
+        ground = SampleTile(x, y, out tile, samples);
+        var entity = SampleEntity(x, y, tile, samples);
         return Pack(entity.A != 0 ? entity : ground);
     }
 
@@ -45,11 +58,10 @@ public sealed class RadarTerrainSampler
             (uint)(color.B * 255f) << 16 | (uint)(color.A * 255f) << 24;
     }
 
-    public Color SampleTile(int x, int y, out int tile)
+    public Color SampleTile(int x, int y, out int tile, float[]? samples = null)
     {
-        var real = new NoRealTiles();
-        if (CompiledBiome.TryGetTileLayer(_biome.Layers, new Vector2i(x, y), ref real, out var layer, out _, _wrapSize)
-            && layer?.TileDef is { } def)
+        var layer = _terrain.GetTileLayer(new Vector2i(x, y), samples);
+        if (layer?.TileDef is { } def)
         {
             tile = def.TileId;
             return _colors[layer.Id];
@@ -59,12 +71,13 @@ public sealed class RadarTerrainSampler
         return Color.Transparent;
     }
 
-    public Color SampleEntity(int x, int y, int tile)
+    public Color SampleEntity(int x, int y, int tile, float[]? samples = null)
     {
         if (!_includeEntities || tile == 0)
             return Color.Transparent;
 
-        return CompiledBiome.TryGetEntityLayer(_biome.Layers, new Vector2i(x, y), tile, out var layer, _wrapSize) && layer != null
+        return CompiledBiome.TryGetEntityLayer(_terrain.Compiled.Layers, new Vector2i(x, y), tile,
+            out var layer, _terrain.Wrap, samples) && layer != null
             ? _colors[layer.Id]
             : Color.Transparent;
     }

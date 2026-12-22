@@ -49,6 +49,7 @@ public sealed partial class CEZLevelsRoofSystem
             zRoof.WeatherData.Clear();
             Dirty(ent, zRoof);
         }
+        RaiseLocalEvent(ent.Owner, new RoofChangedEvent());
     }
 
     private void OnTileChanged(Entity<CEZLevelRoofComponent> ent, ref TileChangedEvent args)
@@ -82,9 +83,12 @@ public sealed partial class CEZLevelsRoofSystem
             var weatherChanged = false;
             foreach (ref var cover in covers.AsSpan())
             {
-                shadowChanged |= SetCover(roof.ZLevelData, cover.Index, cover.Shadow);
-                if (zRoof != null)
-                    weatherChanged |= SetCover(zRoof.WeatherData, cover.Index, cover.Weather);
+                var shadow = SetCover(roof.ZLevelData, cover.Index, cover.Shadow);
+                var weather = zRoof != null && SetCover(zRoof.WeatherData, cover.Index, cover.Weather);
+                shadowChanged |= shadow;
+                weatherChanged |= weather;
+                if (shadow || weather)
+                    RaiseLocalEvent(map, new RoofChangedEvent(cover.Index));
 
                 if (!_map.TryGetTile(grid, cover.Index, out var tile))
                     continue;
@@ -119,6 +123,7 @@ public sealed partial class CEZLevelsRoofSystem
                 Dirty(map, zRoof);
             }
 
+            RaiseLocalEvent(map, new RoofChangedEvent());
             var tiles = _map.GetAllTilesEnumerator(map, grid);
             while (tiles.MoveNext(out var tileRef))
             {

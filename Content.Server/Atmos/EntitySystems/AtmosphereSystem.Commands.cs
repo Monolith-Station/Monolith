@@ -97,6 +97,12 @@ public sealed partial class AtmosphereSystem
                return;
            }
 
+           if (_planetQuery.HasComp(euid.Value))
+           {
+               shell.WriteError("What the fuck are you doing."); // WHY ARE YOU RUNNING THIS ON A PLANET YOU WILL CAUSE SO MANY FUCKING ISSUES
+               continue;
+           }
+
            if (!TryComp(euid, out GridAtmosphereComponent? gridAtmosphere))
            {
                shell.WriteError($"Grid \"{euid}\" has no atmosphere component, try addatmos.");

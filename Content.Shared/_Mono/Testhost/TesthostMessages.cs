@@ -17,7 +17,6 @@ public enum TesthostAction : byte
     HellpodHatch,
     HellpodConsole,
     Jetpack,
-    Deposit,
     WiringChip,
     OreProcessor,
     Autolathe,
@@ -89,14 +88,13 @@ public readonly record struct TesthostPlanet(NetEntity Id, string Name);
 
 [Serializable, NetSerializable]
 public sealed class TesthostState(float[] samples, int targetTps, int shipCooldown, bool isGhost, string feedback,
-    TesthostPlanet[] planets, bool admin, int equipmentCooldown, int walletCooldown)
+    TesthostPlanet[] planets, bool admin, int equipmentCooldown)
     : EuiStateBase
 {
     public const int HistorySize = 60;
 
     public readonly bool Admin = admin;
     public readonly int EquipmentCooldown = equipmentCooldown;
-    public readonly int WalletCooldown = walletCooldown;
     public readonly float[] Samples = samples;
     public readonly int TargetTps = targetTps;
     public readonly int ShipCooldown = shipCooldown;

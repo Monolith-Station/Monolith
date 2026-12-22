@@ -1,4 +1,3 @@
-// Mono - Refactored into smaller subsystems
 using Content.Server._Mono.Planets;
 using Content.Shared.Atmos;
 using Content.Shared.Gravity;
@@ -14,11 +13,6 @@ namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
-    private void InitializePlanetSetup()
-    {
-        // PlanetSetup methods are now part of this partial class
-    }
-
     /// <summary>
     /// Creates a simple planet setup for a map.
     /// </summary>
@@ -121,7 +115,7 @@ public sealed partial class BiomeSystem
             SetSeed(uid, component, _random.Next());
         }
 
-        if (!component.TemplateInitialized && _proto.TryIndex(component.Template, out var biome))
+        if (!component.TemplateInitialized && ProtoManager.TryIndex(component.Template, out var biome))
             SetTemplate(uid, component, biome);
 
         var xform = Transform(uid);

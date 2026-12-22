@@ -1,46 +1,14 @@
-// Mono - Refactored into smaller subsystems
-using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Layers;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
-namespace Content.Server.Parallax;
+namespace Content.Shared.Parallax.Biomes;
 
-public sealed partial class BiomeSystem
+[ByRefEvent]
+public readonly record struct BiomeTerrainChangedEvent(EntityUid Map);
+
+public abstract partial class SharedBiomeSystem
 {
-    [Dependency] private ISerializationManager _biomeSerialization = default!;
-
-    private void InitializeConfigManager()
-    {
-        // ConfigManager methods are now part of this partial class
-    }
-
-    private void ProtoReload(PrototypesReloadedEventArgs obj)
-    {
-        if (!obj.ByType.TryGetValue(typeof(BiomeTemplatePrototype), out var reloads))
-            return;
-
-        // Mono
-        InvalidateCompiledBiomes();
-
-        var query = AllEntityQuery<BiomeComponent>();
-
-        while (query.MoveNext(out var uid, out var biome))
-        {
-            if (biome.Template == null || !reloads.Modified.TryGetValue(biome.Template, out var proto))
-                continue;
-
-            SetTemplate(uid, biome, (BiomeTemplatePrototype)proto);
-        }
-    }
-
-    private void SetLoadRange(float obj)
-    {
-        // Round it up
-        _loadRange = MathF.Ceiling(obj / ChunkSize) * ChunkSize;
-        _loadArea = new Box2(-_loadRange, -_loadRange, _loadRange, _loadRange);
-    }
-
     public void SetEnabled(Entity<BiomeComponent?> ent, bool enabled = true)
     {
         if (!Resolve(ent, ref ent.Comp) || ent.Comp.Enabled == enabled)
@@ -53,7 +21,7 @@ public sealed partial class BiomeSystem
     public void SetSeed(EntityUid uid, BiomeComponent component, int seed, bool dirty = true)
     {
         component.Seed = seed;
-        InvalidateRadarTerrain(uid);
+        TerrainChanged(uid, component);
 
         if (dirty)
             Dirty(uid, component);
@@ -63,19 +31,15 @@ public sealed partial class BiomeSystem
     {
         component.Layers.Clear();
         component.Template = null;
-        InvalidateCompiledBiomes(); // Mono
         component.TemplateInitialized = false;
         component.PointOfInterestRooms.Clear();
         component.PointOfInterestTiles.Clear();
-        InvalidateRadarTerrain(uid);
+        TerrainChanged(uid, component);
 
         if (dirty)
             Dirty(uid, component);
     }
 
-    /// <summary>
-    /// Sets the <see cref="BiomeComponent.Template"/> and refreshes layers.
-    /// </summary>
     public void SetTemplate(EntityUid uid, BiomeComponent component, BiomeTemplatePrototype template, bool dirty = true)
     {
         var layers = CopyLayers(template, new HashSet<string>());
@@ -86,9 +50,7 @@ public sealed partial class BiomeSystem
         component.PointOfInterestRooms = new(template.PointOfInterestRooms);
         component.PointOfInterestTiles = new(template.PointOfInterestTiles);
         component.PointOfInterestSpacing = template.PointOfInterestSpacing;
-        InvalidateRadarTerrain(uid);
-
-        InvalidateCompiledBiomes(); // Mono
+        TerrainChanged(uid, component);
 
         if (dirty)
             Dirty(uid, component);
@@ -103,16 +65,13 @@ public sealed partial class BiomeSystem
         foreach (var layer in layers)
         {
             if (layer is BiomeMetaLayer meta)
-                meta.Layers = CopyLayers(_proto.Index<BiomeTemplatePrototype>(meta.Template), visiting);
+                meta.Layers = CopyLayers(ProtoManager.Index<BiomeTemplatePrototype>(meta.Template), visiting);
         }
 
         visiting.Remove(template.ID);
         return layers;
     }
 
-    /// <summary>
-    /// Adds the specified layer at the specified marker if it exists.
-    /// </summary>
     public void AddLayer(EntityUid uid, BiomeComponent component, string id, IBiomeLayer addedLayer, int seedOffset = 0)
     {
         for (var i = 0; i < component.Layers.Count; i++)
@@ -124,14 +83,12 @@ public sealed partial class BiomeSystem
 
             var copy = _biomeSerialization.CreateCopy(addedLayer, notNullableOverride: true);
             if (copy is BiomeMetaLayer meta)
-                meta.Layers = CopyLayers(_proto.Index<BiomeTemplatePrototype>(meta.Template), new HashSet<string>());
+                meta.Layers = CopyLayers(ProtoManager.Index<BiomeTemplatePrototype>(meta.Template), new HashSet<string>());
             copy.Noise.SetSeed(copy.Noise.GetSeed() + seedOffset);
             component.Layers.Insert(i, copy);
-            InvalidateRadarTerrain(uid);
+            TerrainChanged(uid, component);
             break;
         }
-
-        InvalidateCompiledBiomes(); // Mono
 
         Dirty(uid, component);
     }
@@ -142,9 +99,6 @@ public sealed partial class BiomeSystem
         Dirty(uid, component);
     }
 
-    /// <summary>
-    /// Adds the specified template at the specified marker if it exists, withour overriding every layer.
-    /// </summary>
     public void AddTemplate(EntityUid uid, BiomeComponent component, string id, BiomeTemplatePrototype template, int seedOffset = 0)
     {
         for (var i = 0; i < component.Layers.Count; i++)
@@ -162,19 +116,40 @@ public sealed partial class BiomeSystem
                 component.Layers.Insert(i, addedLayer);
             }
 
-            InvalidateRadarTerrain(uid);
+            TerrainChanged(uid, component);
 
             break;
         }
 
-        InvalidateCompiledBiomes(); // Mono
-
         Dirty(uid, component);
     }
 
-    private void InvalidateRadarTerrain(EntityUid uid)
+    private void TerrainChanged(EntityUid uid, BiomeComponent biome)
     {
-        var ev = new Content.Shared._Mono.Radar.BiomeTerrainChangedEvent(uid);
+        InvalidateCompiledBiomes();
+        biome.NaturalTiles.Clear();
+        biome.TerrainRevision++;
+        biome.FullStateTick = _biomeTiming.CurTick;
+        biome.GroundChanges.Clear();
+        if (biome.Ground is { Count: > 0 } ground)
+            FreezeGround(uid, ground);
+
+        var ev = new BiomeTerrainChangedEvent(uid);
         RaiseLocalEvent(ref ev);
+    }
+
+    private void FreezeGround(EntityUid uid, Dictionary<Vector2i, GroundChunk> ground)
+    {
+        var grid = Comp<MapGridComponent>(uid);
+        foreach (var (origin, chunk) in ground)
+        {
+            if (chunk.Natural == 0)
+                continue;
+            var edits = chunk.Overrides == null ? new Dictionary<byte, Tile>() : new(chunk.Overrides);
+            for (byte i = 0; i < CellCount; i++)
+                if ((chunk.Natural & (1UL << i)) != 0)
+                    edits[i] = _mapSystem.GetTileRef(uid, grid, CellIndex(origin, i)).Tile;
+            ground[origin] = new GroundChunk(0, edits);
+        }
     }
 }

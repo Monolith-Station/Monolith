@@ -68,7 +68,8 @@ namespace Content.Server.Atmos.EntitySystems
 
         private void ExcitedGroupSelfBreakdown(
             Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent,
-            ExcitedGroup excitedGroup)
+            ExcitedGroup excitedGroup,
+            PlanetAtmosphereComponent? planet)
         {
             DebugTools.Assert(!excitedGroup.Disposed, "Excited group is disposed!");
             DebugTools.Assert(ent.Comp1.ExcitedGroups.Contains(excitedGroup), "Grid Atmosphere does not contain Excited Group!");
@@ -79,7 +80,8 @@ namespace Content.Server.Atmos.EntitySystems
             if (excitedGroup.Disposed)
                 return;
 
-            if (tileSize == 0)
+            // Monolith: we dgaf about excited groups on tiles that are already self dissipating
+            if (tileSize == 0 || planet?.OutdoorTiles.Overlaps(excitedGroup.Tiles) == true)
             {
                 ExcitedGroupDispose(ent.Comp1, excitedGroup);
                 return;

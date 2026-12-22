@@ -18,28 +18,33 @@ namespace Content.Shared.Parallax.Biomes;
 public abstract partial class SharedBiomeSystem : EntitySystem
 {
     [Dependency] protected IPrototypeManager ProtoManager = default!;
-    [Dependency] private ISerializationManager _serManager = default!;
+    [Dependency] protected ISerializationManager _biomeSerialization = default!;
     [Dependency] protected ITileDefinitionManager TileDefManager = default!;
-    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] protected SharedMapSystem _mapSystem = default!;
 
-    protected const byte ChunkSize = 8;
+    public const byte ChunkSize = 8;
 
-    // Mono compiled biome cache.
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeNetworking();
+    }
+
     private readonly ConcurrentDictionary<(List<IBiomeLayer> Layers, int Seed), CompiledBiome> _compiled = new();
     private const int MaxCompiledBiomes = 128;
     private const int MaxTemplateDepth = 16;
 
     public bool HasRecordedTile(BiomeComponent biome, Vector2i index)
     {
-        var chunk = SharedMapSystem.GetChunkIndices(index, ChunkSize) * ChunkSize;
+        var chunk = ChunkOrigin(index);
         return biome.LoadedChunks.Contains(chunk) ||
             biome.ModifiedTiles.TryGetValue(chunk, out var modified) && modified.Contains(index);
     }
 
     public bool HasRecordedArea(BiomeComponent biome, Vector2i origin, int size)
     {
-        var min = SharedMapSystem.GetChunkIndices(origin, ChunkSize) * ChunkSize;
-        var max = SharedMapSystem.GetChunkIndices(origin + new Vector2i(size - 1, size - 1), ChunkSize) * ChunkSize;
+        var min = ChunkOrigin(origin);
+        var max = ChunkOrigin(origin + new Vector2i(size - 1, size - 1));
         for (var y = min.Y; y <= max.Y; y += ChunkSize)
         for (var x = min.X; x <= max.X; x += ChunkSize)
         {
@@ -74,13 +79,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         throw new ArgumentOutOfRangeException();
     }
 
-    #region Mono compiled biomes
-
-    /// <summary>
-    /// Gets the prepared form of a layer list for a seed, building it up on firs use.
-    /// Every lookup in this system will goes through it, so generation and anything else reading
-    /// biome terrain agrees.
-    /// </summary>
     public CompiledBiome GetCompiledBiome(List<IBiomeLayer> layers, int seed)
     {
         var key = (layers, seed);
@@ -88,7 +86,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         if (_compiled.TryGetValue(key, out var compiled))
             return compiled;
 
-        // Clients get a fresh layer list with every biome state, so keep the cache from growing forever.
         if (_compiled.Count >= MaxCompiledBiomes)
             _compiled.Clear();
 
@@ -147,7 +144,8 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
             var noise = kind == CompiledBiomeLayerKind.Dummy ? null : GetNoise(layer.Noise, seed);
 
-            var compiled = new CompiledBiomeLayer(layer, kind, noise, i, all.Count, tileDef, allowed, children);
+            var noiseIndex = all.Find(l => _biomeSerialization.DataFieldEquals(l.Noise, noise))?.NoiseIndex ?? all.Count;
+            var compiled = new CompiledBiomeLayer(layer, kind, noise, i, all.Count, noiseIndex, tileDef, allowed, children);
             all.Add(compiled);
             result[i] = compiled;
         }
@@ -201,7 +199,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
     private bool TryGetCompiledTile(CompiledBiomeLayer[] layers, Vector2i indices, Entity<MapGridComponent>? grid, [NotNullWhen(true)] out Tile? tile)
     {
-        var real = new GridRealTiles { Map = _map, Grid = grid };
+        var real = new GridRealTiles { Map = _mapSystem, Grid = grid };
 
         if (!CompiledBiome.TryGetTileLayer(layers, indices, ref real, out var layer, out var realTile, GetWrapSize(grid)))
         {
@@ -213,15 +211,12 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         return true;
     }
 
-    protected static Tile NaturalTile(CompiledBiome biome, Vector2i index, float wrapSize)
+    protected static Tile NaturalTile(CompiledBiome biome, Vector2i index, float wrapSize, float[]? samples = null)
     {
-        var real = new NoRealTiles();
-        return CompiledBiome.TryGetTileLayer(biome.Layers, index, ref real, out var layer, out _, wrapSize)
-            ? MakeTile(layer!, index)
-            : Tile.Empty;
+        var layer = new BiomeSampler(biome, wrapSize).GetTileLayer(index, samples);
+        return layer == null ? Tile.Empty : MakeTile(layer, index);
     }
 
-    // The noise sampler maps [-1, 1] to 201 seeds. Reuse their first roll instead of allocating a Random per tile.
     private static readonly float[] VariantRolls = Enumerable.Range(0, 201)
         .Select(seed => new System.Random(seed).NextFloat()).ToArray();
 
@@ -239,7 +234,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
     private bool TryGetCompiledBiomeTile(CompiledBiomeLayer[] layers, Vector2i indices, Entity<MapGridComponent>? grid, [NotNullWhen(true)] out Tile? tile)
     {
-        if (grid is { } gridEnt && _map.TryGetTileRef(gridEnt, gridEnt.Comp, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
+        if (grid is { } gridEnt && _mapSystem.TryGetTileRef(gridEnt, gridEnt.Comp, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
         {
             tile = tileRef.Tile;
             return true;
@@ -248,11 +243,9 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         return TryGetCompiledTile(layers, indices, grid, out tile);
     }
 
-    #endregion
-
     public bool TryGetBiomeTile(EntityUid uid, MapGridComponent grid, Vector2i indices, [NotNullWhen(true)] out Tile? tile)
     {
-        if (_map.TryGetTileRef(uid, grid, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
+        if (_mapSystem.TryGetTileRef(uid, grid, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
         {
             tile = tileRef.Tile;
             return true;
@@ -333,12 +326,14 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         return entity != null;
     }
 
-    protected static string? NaturalEntity(CompiledBiome biome, Vector2i index, Tile tile, float wrapSize)
+    protected static string? NaturalEntity(CompiledBiome biome, Vector2i index, Tile tile, float wrapSize, float[]? samples = null)
     {
-        if (!CompiledBiome.TryGetEntityLayer(biome.Layers, index, tile.TypeId, out var layer, wrapSize))
+        if (!CompiledBiome.TryGetEntityLayer(biome.Layers, index, tile.TypeId, out var layer, wrapSize, samples))
             return null;
 
         var entities = ((BiomeEntityLayer) layer!.Source).Entities;
+        if (entities.Count == 1)
+            return entities[0];
         var noise = layer.Noise!.GetNoise(index.X, index.Y, layer.Index);
         return Pick(entities, (noise + 1f) / 2f);
     }
@@ -362,7 +357,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     private bool TryGetCompiledDecals(Vector2i indices, CompiledBiomeLayer[] layers, Entity<MapGridComponent>? grid,
         [NotNullWhen(true)] out List<(string ID, Vector2 Position)>? decals)
     {
-        // Each level works out the tile from its own layers, as it always has.
         if (!TryGetCompiledBiomeTile(layers, indices, grid, out var tileRef))
         {
             decals = null;
@@ -375,7 +369,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         {
             var layer = layers[i];
 
-            // Entities might block decal so need to check if there's one in front of us.
             switch (layer.Kind)
             {
                 case CompiledBiomeLayerKind.Dummy:
@@ -401,7 +394,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
                 continue;
             }
 
-            // Check if the other layer should even render, if not then keep going.
             if (layer.Kind != CompiledBiomeLayerKind.Decal)
             {
                 decals = null;
@@ -428,7 +420,6 @@ public abstract partial class SharedBiomeSystem : EntitySystem
                 }
             }
 
-            // Check other layers
             if (decals.Count == 0)
                 continue;
 
@@ -473,9 +464,8 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     private FastNoiseLite GetNoise(FastNoiseLite seedNoise, int seed)
     {
         var noiseCopy = new FastNoiseLite();
-        _serManager.CopyTo(seedNoise, ref noiseCopy, notNullableOverride: true);
+        _biomeSerialization.CopyTo(seedNoise, ref noiseCopy, notNullableOverride: true);
         noiseCopy.SetSeed(noiseCopy.GetSeed() + seed);
-        // Ensure re-calculate is run.
         noiseCopy.SetFractalOctaves(noiseCopy.GetFractalOctaves());
         return noiseCopy;
     }

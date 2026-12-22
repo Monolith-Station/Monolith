@@ -63,6 +63,8 @@ public sealed partial class GraphicsTab : Control
         Control.AddOptionCheckBox(CCVars.ViewportScaleRender, ViewportLowResCheckBox, invert: true);
         Control.AddOptionCheckBox(CCVars.ParallaxLowQuality, ParallaxLowQualityCheckBox);
         Control.AddOptionCheckBox(ExplosionCVars.ClassicGraphics, ClassicExplosionsCheckBox); // Mono
+        Control.AddOptionSlider(Content.Shared._Mono.CCVar.MonoCVars.BiomeWorkers,
+            BiomeWorkersSlider, 1, Content.Shared._Mono.CCVar.MonoCVars.MaxBiomeWorkers);
         Control.AddOptionSlider(Content.Shared._Mono.CCVar.MonoCVars.RadarTerrainBatchSize,
             RadarTerrainBatchSlider, 16, 2048);
         Control.AddOptionSlider(Content.Shared._Mono.CCVar.MonoCVars.RadarTerrainWorkers,

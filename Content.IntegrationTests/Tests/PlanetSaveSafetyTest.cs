@@ -40,6 +40,16 @@ public sealed class PlanetSaveSafetyTest
     allowedTiles: [FloorGrass]
     entities: [FloraTree]
     threshold: -1
+- type: biomeTemplate
+  id: SaveSafetyRocks
+  layers:
+  - !type:BiomeTileLayer
+    tile: FloorGrass
+    threshold: -1
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorGrass]
+    entities: [AsteroidRock]
+    threshold: -1
 ";
 
     [Test]
@@ -52,10 +62,12 @@ public sealed class PlanetSaveSafetyTest
         var session = server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
         BiomeComponent biome = default!;
         var complete = false;
+        var expected = new Dictionary<Vector2i, Tile>();
         await server.WaitAssertion(() =>
         {
             entities.DeleteEntity(map.Grid);
-            var grid = entities.AddComponent<MapGridComponent>(map.MapUid);
+            var grid = new MapGridComponent { NetSyncEnabled = false };
+            entities.AddComponent(map.MapUid, grid);
             var system = server.System<BiomeSystem>();
             var prototypes = server.ResolveDependency<IPrototypeManager>();
             biome = entities.AddComponent<BiomeComponent>(map.MapUid);
@@ -80,9 +92,25 @@ public sealed class PlanetSaveSafetyTest
             Assert.That(tile.Tile, Is.EqualTo(map.Tile.Tile));
             var forest = biome.LoadedEntities[Vector2i.Zero];
             Assert.That(forest.Count, Is.EqualTo(63));
-            var tiles = forest.Values.Select(i => server.System<SharedMapSystem>().GetTileRef(map.MapUid, grid, i).Tile).ToArray();
-            Assert.That(tiles.All(t => t.Flags == 0));
-            Assert.That(tiles.Any(t => t.Variant != 0));
+            var chunk = biome.Ground![Vector2i.Zero];
+            Assert.That(chunk.Natural, Is.EqualTo(ulong.MaxValue - 1));
+            Assert.That(chunk.Overrides, Has.Count.EqualTo(1));
+            foreach (var index in forest.Values.Append(Vector2i.Zero))
+                expected[index] = server.System<SharedMapSystem>().GetTileRef(map.MapUid, grid, index).Tile;
+            Assert.That(expected.Values.All(t => t.Flags == 0));
+            Assert.That(expected.Values.Any(t => t.Variant != 0));
+        });
+        await pair.RunTicksSync(6);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var maps = pair.Client.System<SharedMapSystem>();
+            var uid = maps.GetMap(map.MapId);
+            var grid = pair.Client.EntMan.GetComponent<MapGridComponent>(uid);
+            foreach (var (index, tile) in expected)
+                Assert.That(maps.GetTileRef(uid, grid, index).Tile, Is.EqualTo(tile));
+        });
+        await server.WaitPost(() =>
+        {
             server.PlayerMan.SetAttachedEntity(session, null);
             entities.DeleteEntity(map.MapUid);
         });
@@ -90,8 +118,9 @@ public sealed class PlanetSaveSafetyTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task UnloadRetainsPlayerChanges()
+    [TestCase("SaveSafetyForest")]
+    [TestCase("SaveSafetyRocks")]
+    public async Task UnloadRetainsPlayerChanges(string template)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -108,7 +137,7 @@ public sealed class PlanetSaveSafetyTest
             grid = maps.CreateGridEntity(testMap.MapId);
             biome = entities.AddComponent<BiomeComponent>(grid);
             biomes.SetSeed(grid, biome, 42);
-            biomes.SetTemplate(grid, biome, prototypes.Index<BiomeTemplatePrototype>("SaveSafetyForest"));
+            biomes.SetTemplate(grid, biome, prototypes.Index<BiomeTemplatePrototype>(template));
             using var loading = Load();
             Assert.That(loading.MoveNext());
             Assert.That(biome.LoadedChunks, Does.Not.Contain(Vector2i.Zero));
@@ -171,9 +200,10 @@ public sealed class PlanetSaveSafetyTest
 
         IEnumerator<object?> Load()
         {
-            var compiled = server.System<BiomeSystem>().GetCompiledBiome(biome.Layers, biome.Seed);
-            var cells = BiomeSystem.SampleChunk(compiled, 0f, Vector2i.Zero);
-            return Steps("LoadChunk", biome, grid.Owner, grid.Comp, Vector2i.Zero, cells);
+            var sampler = server.System<BiomeSystem>().GetSampler(biome, grid);
+            var cells = BiomeSystem.GenerateChunk(sampler, Vector2i.Zero, populate: true);
+            Invoke("PlaceGround", biome, grid.Owner, grid.Comp, Vector2i.Zero, cells.Tiles);
+            return Steps("PopulateChunk", biome, grid.Owner, grid.Comp, Vector2i.Zero, cells);
         }
 
         IEnumerator<object?> Steps(string name, params object[] args) =>

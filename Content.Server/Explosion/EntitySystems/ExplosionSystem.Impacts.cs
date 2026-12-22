@@ -31,16 +31,18 @@ public sealed partial class ExplosionSystem
             MaxTileBreak = int.MaxValue,
             CanCreateVacuum = true,
         };
-        _impacts.Enqueue(new ImpactBatch(grid, tiles, blast, tiles.Count == _map.GetFilledTileCount(grid)));
+        var origins = new Vector2i[tiles.Count];
+        tiles.CopyTo(origins);
+        _robustRandom.Shuffle(origins.AsSpan()); // so it looks a bit more sequenced
+        _impacts.Enqueue(new ImpactBatch(grid, origins, blast));
     }
 
-    internal sealed class ImpactBatch(Entity<MapGridComponent> grid, HashSet<Vector2i> tiles, QueuedExplosion blast, bool fullGrid)
+    internal sealed class ImpactBatch(Entity<MapGridComponent> grid, Vector2i[] tiles, QueuedExplosion blast)
     {
         public readonly Entity<MapGridComponent> Grid = grid;
         public readonly QueuedExplosion Blast = blast;
-        public readonly bool FullGrid = fullGrid;
-        public HashSet<Vector2i>.Enumerator Origins = tiles.GetEnumerator();
-        public int Remaining = tiles.Count;
+        public readonly Vector2i[] Origins = tiles;
+        public int Remaining = tiles.Length;
         public Explosion? Active;
         public bool CheckSplits;
         public readonly Dictionary<Entity<MapGridComponent>, Dictionary<Vector2i, Tile>> Changes = new();
@@ -59,7 +61,6 @@ public sealed partial class ExplosionSystem
     {
         var remaining = _cfg.GetCVar(CCVars.ExplosionImpactTilesPerTick);
         var batches = _impacts.Count;
-        var spawnDeadline = Math.Max(budget - 0.25, budget / 2);
         while (batches-- > 0 && remaining > 0 && Stopwatch.Elapsed.TotalMilliseconds < budget)
         {
             var batch = _impacts.Peek();
@@ -72,14 +73,17 @@ public sealed partial class ExplosionSystem
 
             try
             {
-                var resume = batch.Active != null;
+                var now = Stopwatch.Elapsed.TotalMilliseconds;
+                var slice = (budget - now) / (batches + 1);
+                var spawnDeadline = now + Math.Max(slice - 0.25, slice / 2);
+                var tileQuota = remaining - Math.Max(1, remaining / (batches + 1));
                 // Every origin runs the normal flood and damage pass, including all overlapping neighbours.
-                while (remaining > 0 && batch.Remaining > 0 && Stopwatch.Elapsed.TotalMilliseconds < spawnDeadline)
+                while (remaining > tileQuota && batch.Remaining > 0 && Stopwatch.Elapsed.TotalMilliseconds < spawnDeadline)
                 {
                     if (batch.Active == null)
                     {
-                        batch.Origins.MoveNext();
-                        batch.Blast.Epicenter = _map.GridTileToLocal(grid.Owner, grid.Comp, batch.Origins.Current);
+                        var origin = batch.Origins[batch.Remaining - 1];
+                        batch.Blast.Epicenter = _map.GridTileToLocal(grid.Owner, grid.Comp, origin);
                         batch.Active = SpawnExplosion(batch.Blast, batch);
                     }
 
@@ -91,8 +95,6 @@ public sealed partial class ExplosionSystem
                         batch.Active = null;
                     }
                     batch.Remaining--;
-                    if (resume && batches > 0)
-                        break;
                 }
             }
             catch
@@ -136,7 +138,7 @@ public sealed partial class ExplosionSystem
             changes.Clear();
 
             // Splits change the local indices of pending origins. Defer only our own split checks.
-            var defer = batch.FullGrid && grid.Owner == batch.Grid.Owner && grid.Comp.CanSplit;
+            var defer = grid.Owner == batch.Grid.Owner && grid.Comp.CanSplit;
             if (defer)
                 grid.Comp.CanSplit = false;
             try

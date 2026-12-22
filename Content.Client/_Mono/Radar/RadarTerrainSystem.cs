@@ -256,12 +256,7 @@ public sealed partial class RadarTerrainSystem : EntitySystem
                     if (cancellation.IsCancellationRequested)
                         break;
                     var chunk = missing[i];
-                    var pixels = new uint[RadarTerrainChunk.Size * RadarTerrainChunk.Size];
-                    var origin = chunk.Origin;
-                    for (var y = 0; y < RadarTerrainChunk.Size; y++)
-                    for (var x = 0; x < RadarTerrainChunk.Size; x++)
-                        pixels[y * RadarTerrainChunk.Size + x] = sampler.Sample(origin.X + x * chunk.Step, origin.Y + y * chunk.Step);
-                    result[chunk] = pixels;
+                    result[chunk] = sampler.SampleGrid(chunk);
                 }
                 return result;
             });

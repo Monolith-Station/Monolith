@@ -24,12 +24,12 @@ public sealed partial class BiomeSystem
         {
             yield return null;
             var region = SharedMapSystem.GetChunkIndices(chunk, spacing);
-            if (biome.ProcessedPointOfInterestRegions.Contains(region))
+            if (!_activeChunks[biome].ContainsKey(chunk) || biome.ProcessedPointOfInterestRegions.Contains(region))
                 continue;
 
             var seed = unchecked((biome.Seed * 73856093) ^ (region.X * 19349663) ^ (region.Y * 83492791));
             var random = new Random(seed);
-            var room = _proto.Index(biome.PointOfInterestRooms[random.Next(biome.PointOfInterestRooms.Count)]);
+            var room = ProtoManager.Index(biome.PointOfInterestRooms[random.Next(biome.PointOfInterestRooms.Count)]);
             if (room.Size.X + 16 >= spacing || room.Size.Y + 16 >= spacing)
             {
                 biome.ProcessedPointOfInterestRegions.Add(region);
@@ -46,7 +46,6 @@ public sealed partial class BiomeSystem
                 if (!CanPlacePointOfInterest(uid, grid, biome, bounds))
                     continue;
 
-                // Reservation and placement must stay together across snapshots.
                 var tiles = new List<(Vector2i, Tile)>();
                 ReserveTiles(uid, (Box2) bounds, tiles, biome, grid);
                 _dungeons.SpawnRoom(uid, grid, origin, room, random, null);

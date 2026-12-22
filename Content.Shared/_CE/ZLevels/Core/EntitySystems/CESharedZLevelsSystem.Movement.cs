@@ -122,23 +122,40 @@ public abstract partial class CESharedZLevelsSystem
         if (!TryComp<MapGridComponent>(args.Entity, out var grid))
             return;
 
+        if (args.Changes.Length > 1 && _mapQuery.TryComp(ent.Owner, out var map))
+        {
+            var min = (Vector2) args.Changes[0].GridIndices;
+            var max = min;
+            foreach (var change in args.Changes)
+            {
+                min = Vector2.Min(min, change.GridIndices);
+                max = Vector2.Max(max, change.GridIndices);
+            }
+            var size = max - min + Vector2.One;
+            if (size.X * size.Y == args.Changes.Length)
+            {
+                RefreshGround(map.MapId, new Box2(min * grid.TileSize, (max + Vector2.One) * grid.TileSize));
+                return;
+            }
+        }
+
         foreach (var change in args.Changes)
         {
-            var mapCoords = _map.GridTileToWorld(args.Entity, grid, change.GridIndices);
+            var coords = _map.GridTileToWorld(args.Entity, grid, change.GridIndices);
             var half = grid.TileSizeHalfVector;
-            var min = mapCoords.Position - half;
-            var max = mapCoords.Position + half;
-            var aabb = new Box2(min, max);
+            RefreshGround(coords.MapId, new Box2(coords.Position - half, coords.Position + half));
+        }
+    }
 
-            var entities = _lookup.GetEntitiesIntersecting(mapCoords.MapId, aabb, LookupFlags.Uncontained);
-            foreach (var uid in entities)
-            {
-                if (!ZPhysicsQuery.TryComp(uid, out var zComp))
-                    continue;
+    private void RefreshGround(MapId map, Box2 bounds)
+    {
+        foreach (var uid in _lookup.GetEntitiesIntersecting(map, bounds, LookupFlags.Uncontained))
+        {
+            if (!ZPhysicsQuery.TryComp(uid, out var zComp))
+                continue;
 
-                RequestCacheMovement((uid, zComp));
-                RefreshBody((uid, zComp));
-            }
+            RequestCacheMovement((uid, zComp));
+            RefreshBody((uid, zComp));
         }
     }
 

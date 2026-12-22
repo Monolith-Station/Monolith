@@ -205,8 +205,7 @@ public sealed partial class TesthostSystem : EntitySystem
             _feedback,
             admin ? system._planets : [],
             admin,
-            system.Remaining(Player, false),
-            system.Remaining(Player, true));
+            system.Remaining(Player));
 
         public override void HandleMessage(EuiMessageBase msg)
         {

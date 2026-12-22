@@ -8,6 +8,11 @@ namespace Content.Shared._Mono.CCVar;
 [CVarDefs]
 public sealed partial class MonoCVars
 {
+    public const int MaxBiomeWorkers = 16;
+
+    public static readonly CVarDef<int> BiomeWorkers =
+        CVarDef.Create("mono.biome.workers", 4, CVar.ARCHIVE);
+
     public static readonly CVarDef<float> BiomeUnloadBudget =
         CVarDef.Create("mono.biome.unload_budget_ms", 2f, CVar.SERVERONLY);
 

@@ -123,6 +123,7 @@ public sealed partial class PlanetMapSystem : EntitySystem
                     break;
                 case PlanetBiomeLayer surface:
                     map = _maps.CreateMap(out _, runMapInit: false);
+                    AddComp(map.Value, new MapGridComponent { NetSyncEnabled = false });
                     _biomes.EnsurePlanet(
                         map.Value,
                         _prototypes.Index(surface.Biome),

@@ -2,9 +2,6 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Radar;
 
-[ByRefEvent]
-public readonly record struct BiomeTerrainChangedEvent(EntityUid Map);
-
 [Serializable, NetSerializable]
 public readonly record struct RadarTerrainChunk(Vector2i Index, int Step)
 {

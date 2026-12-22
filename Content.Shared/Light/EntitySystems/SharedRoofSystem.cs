@@ -113,5 +113,6 @@ public abstract partial class SharedRoofSystem : EntitySystem
 
         roof.Data[chunkOrigin] = chunkData;
         Dirty(grid.Owner, roof);
+        RaiseLocalEvent(grid.Owner, new RoofChangedEvent(index));
     }
 }

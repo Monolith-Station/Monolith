@@ -473,6 +473,25 @@ public sealed partial class PlanetPersistenceSystem
                 !Enumerable.Range(definition.BaseDepth, definition.Layers.Count).All(depths.ContainsKey))
                 throw new InvalidOperationException("Saved depths do not match the planet's Z-levels. If the planet definition updated you may need to remove all backups.");
 
+            // Old stacks predate procedural ground replication. Set this before ECS registers the grid.
+            var surfaces = definition.Layers.Select((layer, i) => (layer, i))
+                .Where(pair => pair.layer is PlanetBiomeLayer)
+                .Select(pair => depths[definition.BaseDepth + definition.Layers.Count - 1 - pair.i])
+                .ToHashSet();
+            foreach (var group in stack.Cast<SequenceDataNode>("entities").Cast<MappingDataNode>())
+            {
+                if (surfaces.Count == 0)
+                    break;
+                foreach (var entry in group.Cast<SequenceDataNode>("entities").Cast<MappingDataNode>())
+                {
+                    if (!surfaces.Remove(entry.Cast<ValueDataNode>("uid").AsInt()))
+                        continue;
+                    foreach (var component in entry.Cast<SequenceDataNode>("components").Cast<MappingDataNode>())
+                        if (component.Cast<ValueDataNode>("type").Value == "MapGrid")
+                            component["netsync"] = new ValueDataNode("false");
+                }
+            }
+
             var options = new MapLoadOptions
             {
                 ExpectedCategory = FileCategory.Save,

@@ -1,27 +1,87 @@
 using System.Linq;
-using System.Numerics;
+using System.Threading.Tasks;
 using Content.Shared.Parallax.Biomes;
-using Content.Shared._Mono.CCVar;
+using Robust.Shared.CPUJob.JobQueues;
+using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics;
 using Robust.Shared.Utility;
-using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
-    private readonly HashSet<EntityUid> _unloadOccupants = new();
-    private readonly List<Entity<BiomeComponent, MapGridComponent>> _unloadBiomes = new();
-    private readonly Dictionary<EntityUid, (Vector2i Chunk, IEnumerator<object?> Steps)> _unloadWork = new();
-    private int _nextUnloadBiome;
+    private readonly JobQueue _generationQueue = new(0.002);
+    private readonly HashSet<BiomeComponent> _generating = new();
+    private const int BatchSize = 16;
 
-    private static IEnumerable<Vector2i> ChunkTiles(Vector2i chunk)
+    private bool CanQueueGeneration(BiomeComponent biome) =>
+        !_generating.Contains(biome) && biome.LoadingChunks.Count < 2 * BatchSize;
+
+    private void QueueGeneration(BiomeComponent biome, EntityUid uid, MapGridComponent grid)
     {
-        for (var x = chunk.X; x < chunk.X + ChunkSize; x++)
-        for (var y = chunk.Y; y < chunk.Y + ChunkSize; y++)
-            yield return new Vector2i(x, y);
+        if (!CanQueueGeneration(biome))
+            return;
+
+        var markers = _markerChunks[biome];
+        foreach (var (layer, origins) in markers)
+            if (biome.LoadedMarkers.TryGetValue(layer, out var loaded))
+                origins.RemoveWhere(loaded.Contains);
+
+        var newMarkers = markers.Values.Any(origins => origins.Count > 0);
+        var chunks = _activeChunks[biome]
+            .Where(pair => !biome.LoadingChunks.Contains(pair.Key) &&
+                (newMarkers || !biome.LoadedChunks.Contains(pair.Key) || biome.PendingMarkers.ContainsKey(pair.Key)))
+            .OrderBy(pair => pair.Value)
+            .Take(Math.Min(BatchSize, 2 * BatchSize - biome.LoadingChunks.Count))
+            .Select(pair => pair.Key)
+            .ToArray();
+        if (chunks.Length == 0 && !newMarkers)
+            return;
+
+        var job = new GenerationJob(this, uid, biome, grid, chunks, markers);
+        _markerChunks.Remove(biome);
+        _generating.Add(biome);
+        biome.LoadingChunks.UnionWith(chunks);
+        _generationQueue.EnqueueJob(job);
+    }
+
+    private static void ReleaseChunks(BiomeComponent biome, Vector2i[] chunks) =>
+        biome.LoadingChunks.ExceptWith(chunks);
+
+    private bool NeedsTerrain(BiomeComponent biome, Vector2i chunk) =>
+        _activeChunks[biome].ContainsKey(chunk) && !biome.LoadedChunks.Contains(chunk);
+
+    private IEnumerable<object?> PlaceBatch(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        Vector2i[] chunks, Dictionary<Vector2i, GeneratedChunk> samples,
+        List<(Vector2i Origin, GeneratedChunk Cells)> pending)
+    {
+        var active = _activeChunks[biome];
+        foreach (var chunk in chunks)
+        {
+            if (!active.ContainsKey(chunk))
+                continue;
+            foreach (var step in LoadChunkMarkers(biome, uid, grid, chunk, biome.Seed))
+                yield return step;
+            if (!samples.TryGetValue(chunk, out var cells) || !NeedsTerrain(biome, chunk))
+                continue;
+
+            PlaceGround(biome, uid, grid, chunk, cells.Tiles);
+            pending.Add((chunk, cells));
+            yield return null;
+        }
+    }
+
+    private IEnumerable<object?> PopulateBatch(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        List<(Vector2i Origin, GeneratedChunk Cells)> pending)
+    {
+        var active = _activeChunks[biome];
+        foreach (var (chunk, cells) in pending)
+        {
+            using var steps = PopulateChunk(biome, uid, grid, chunk, cells).GetEnumerator();
+            while (active.ContainsKey(chunk) && steps.MoveNext())
+                yield return null;
+        }
     }
 
     private bool HasAnchoredEntity(EntityUid gridUid, MapGridComponent grid, Vector2i indices)
@@ -30,37 +90,35 @@ public sealed partial class BiomeSystem
         return anchored.MoveNext(out _);
     }
 
-    private IEnumerable<object?> LoadChunk(BiomeComponent biome, EntityUid uid, MapGridComponent grid, Vector2i chunk, Cell[] cells)
+    private void PlaceGround(BiomeComponent biome, EntityUid uid, MapGridComponent grid, Vector2i chunk, Tile[] tiles)
     {
-        var modified = biome.ModifiedTiles.GetOrNew(chunk);
         if (!biome.LoadedEntities.ContainsKey(chunk) && !biome.LoadedDecals.ContainsKey(chunk))
             biome.UnloadQueue.Enqueue(chunk);
         biome.LastActive[chunk] = _biomeTiming.CurTime;
-        var entities = biome.LoadedEntities.GetOrNew(chunk);
+        biome.LoadedEntities.GetOrNew(chunk);
+        var changes = new List<(Vector2i, Tile)>(CellCount);
+        AddGroundTiles(biome, grid, chunk, tiles, changes);
+        WriteGround(uid, biome, grid, changes, GroundWrite.Generate);
+    }
+
+    private IEnumerable<object?> PopulateChunk(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        Vector2i chunk, GeneratedChunk cells)
+    {
+        var modified = biome.ModifiedTiles.GetOrNew(chunk);
+        var entities = biome.LoadedEntities[chunk];
         var decals = biome.LoadedDecals.GetOrNew(chunk);
         var compiled = GetCompiledBiome(biome.Layers, biome.Seed);
-        var tiles = new List<(Vector2i, Tile)>(cells.Length);
-        foreach (var (index, tile, _) in cells)
-        {
-            if (!tile.IsEmpty && !modified.Contains(index) &&
-                (!_mapSystem.TryGetTileRef(uid, grid, index, out var current) || current.Tile.IsEmpty))
-                tiles.Add((index, tile));
-        }
-        if (tiles.Count != 0)
-            _mapSystem.SetTiles(uid, grid, tiles);
-        yield return null;
-
-        foreach (var (index, natural, prototype) in cells)
+        for (var i = 0; i < CellCount; i++)
         {
             yield return null;
-            if (modified.Contains(index) || HasAnchoredEntity(uid, grid, index) ||
-                !_mapSystem.TryGetTileRef(uid, grid, index, out var current) || current.Tile.IsEmpty)
+            var index = CellIndex(chunk, i);
+            if (modified.Contains(index) || !_mapSystem.TryGetTileRef(uid, grid, index, out var current) || current.Tile.IsEmpty)
                 continue;
 
-            var spawn = current.Tile.TypeId == natural.TypeId
-                ? prototype
+            var spawn = current.Tile.TypeId == cells.Tiles[i].TypeId
+                ? cells.Entities?[i]
                 : NaturalEntity(compiled, index, current.Tile, GetWrapSize((uid, grid)));
-            if (spawn == null)
+            if (spawn == null || HasAnchoredEntity(uid, grid, index))
                 continue;
 
             var ent = Spawn(spawn, _mapSystem.GridTileToLocal(uid, grid, index));
@@ -73,9 +131,10 @@ public sealed partial class BiomeSystem
 
         if (compiled.HasDecals)
         {
-            foreach (var (index, _, _) in cells)
+            for (var i = 0; i < CellCount; i++)
             {
                 yield return null;
+                var index = CellIndex(chunk, i);
                 if (modified.Contains(index) || HasAnchoredEntity(uid, grid, index) || decals.ContainsValue(index) ||
                     !TryGetDecals(index, biome.Layers, biome.Seed, (uid, grid), out var generated))
                     continue;
@@ -102,144 +161,65 @@ public sealed partial class BiomeSystem
             biome.ModifiedTiles.Remove(chunk);
     }
 
-    private IEnumerable<object?> UnloadChunk(BiomeComponent biome, EntityUid uid, MapGridComponent grid, Vector2i chunk)
+    private sealed class GenerationJob(BiomeSystem system, EntityUid uid, BiomeComponent biome,
+        MapGridComponent grid, Vector2i[] chunks, Dictionary<string, HashSet<Vector2i>> markers) : Job<bool>(0.00025)
     {
-        var modified = biome.ModifiedTiles.GetOrNew(chunk);
-        var entities = biome.LoadedEntities.GetOrNew(chunk);
-        var decals = biome.LoadedDecals.GetOrNew(chunk);
-        biome.LoadedChunks.Remove(chunk);
+        private readonly BiomeSampler _sampler = system.GetSampler(biome, (uid, grid));
 
-        PinLooseEntities(uid, grid, chunk, decals, modified);
-        yield return null;
+        private bool Current => biome.Running && grid.Running && biome.Enabled &&
+            _sampler == system.GetSampler(biome, (uid, grid));
 
-        foreach (var (id, index) in decals.ToArray())
+        protected override async Task<bool> Process()
         {
-            if (!_decals.TryGetDecal(uid, id, out var current) || modified.Contains(index) ||
-                !biome.InitialDecals.TryGetValue(id, out var initial) ||
-                !_biomeSerialization.DataFieldEquals(current, initial) || !_decals.RemoveDecal(uid, id))
-                modified.Add(index);
-            biome.InitialDecals.Remove(id);
-            decals.Remove(id);
-            yield return null;
-        }
-
-        foreach (var (ent, index) in entities.ToArray())
-        {
-            if (!entities.Remove(ent))
-                continue;
-            biome.EntityChunks.Remove(ent);
-            if (modified.Contains(index) || Deleted(ent) || !_xformQuery.TryGetComponent(ent, out var xform) ||
-                !xform.Anchored || xform.GridUid != uid || xform.ChildCount != 0 ||
-                xform.LocalRotation != Angle.Zero || xform.LocalPosition != _mapSystem.GridTileToLocal(uid, grid, index).Position ||
-                !IsPristine(ent, biome))
-                modified.Add(index);
-            else
-                Del(ent);
-            biome.InitialState.Remove(ent);
-            yield return null;
-        }
-
-        var compiled = GetCompiledBiome(biome.Layers, biome.Seed);
-        var wrap = GetWrapSize((uid, grid));
-        var candidates = new List<(Vector2i Index, Tile Tile)>(ChunkSize * ChunkSize);
-        foreach (var index in ChunkTiles(chunk))
-        {
-            if (!modified.Contains(index))
+            var pending = new List<(Vector2i, GeneratedChunk)>(chunks.Length);
+            try
             {
-                var natural = NaturalTile(compiled, index, wrap);
-                if (!natural.IsEmpty)
-                    candidates.Add((index, natural));
-                else
-                    modified.Add(index);
+                if (!await LoadGround(pending))
+                    return false;
+
+                return await Apply(system.PopulateBatch(biome, uid, grid, pending));
             }
-            yield return null;
-        }
-
-        // Recheck occupants and edits after yielding. Commit once to avoid splitting the grid between tiles.
-        PinLooseEntities(uid, grid, chunk, decals, modified);
-        var tiles = new List<(Vector2i, Tile)>(candidates.Count);
-        foreach (var (index, natural) in candidates)
-        {
-            if (modified.Contains(index) || HasAnchoredEntity(uid, grid, index) ||
-                !_mapSystem.TryGetTileRef(uid, grid, index, out var current) || current.Tile != natural)
-                modified.Add(index);
-            else
-                tiles.Add((index, Tile.Empty));
-        }
-        if (tiles.Count != 0)
-            _mapSystem.SetTiles(uid, grid, tiles);
-        biome.LoadedEntities.Remove(chunk);
-        biome.LoadedDecals.Remove(chunk);
-        biome.LastActive.Remove(chunk);
-        FinishChunk(biome, chunk, modified);
-    }
-
-    private void PinLooseEntities(EntityUid uid, MapGridComponent grid, Vector2i chunk,
-        Dictionary<uint, Vector2i> generated, HashSet<Vector2i> modified)
-    {
-        var bounds = new Box2((Vector2) chunk * grid.TileSize, (Vector2) (chunk + new Vector2i(ChunkSize, ChunkSize)) * grid.TileSize);
-        _unloadOccupants.Clear();
-        EntityManager.System<EntityLookupSystem>().GetLocalEntitiesIntersecting(uid, new Box2Rotated(bounds),
-            _unloadOccupants, LookupFlags.Uncontained);
-        foreach (var ent in _unloadOccupants)
-            if (_xformQuery.TryGetComponent(ent, out var xform) && xform.GridUid == uid && !xform.Anchored)
-                Pin(xform.Coordinates);
-        foreach (var (id, decal) in _decals.GetDecalsIntersecting(uid, bounds))
-            if (!generated.ContainsKey(id))
-                Pin(new EntityCoordinates(uid, decal.Coordinates));
-
-        void Pin(EntityCoordinates coords)
-        {
-            var tile = _mapSystem.LocalToTile(uid, grid, coords);
-            if (SharedMapSystem.GetChunkIndices(tile, ChunkSize) * ChunkSize == chunk)
-                modified.Add(tile);
-        }
-    }
-
-    private void ProcessUnloadQueue()
-    {
-        var budget = Math.Clamp(_configManager.GetCVar(MonoCVars.BiomeUnloadBudget), 0f, 5f);
-        if (budget == 0f)
-            return;
-        var started = Stopwatch.GetTimestamp();
-        _unloadBiomes.Clear();
-        var query = EntityQueryEnumerator<BiomeComponent, MapGridComponent>();
-        while (query.MoveNext(out var uid, out var biome, out var grid))
-            if (biome.Enabled)
-                _unloadBiomes.Add((uid, biome, grid));
-
-        for (var i = 0; i < _unloadBiomes.Count; i++)
-        {
-            _nextUnloadBiome %= _unloadBiomes.Count;
-            var (uid, biome, grid) = _unloadBiomes[_nextUnloadBiome];
-            _nextUnloadBiome = (_nextUnloadBiome + 1) % _unloadBiomes.Count;
-            var attempts = Math.Min(64, biome.UnloadQueue.Count);
-            while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < budget)
+            finally
             {
-                if (_unloadWork.TryGetValue(uid, out var work))
-                {
-                    if (work.Steps.MoveNext())
-                        continue;
-                    work.Steps.Dispose();
-                    _unloadWork.Remove(uid);
-                    continue;
-                }
-
-                if (attempts-- <= 0 || !biome.UnloadQueue.TryDequeue(out var chunk))
-                    break;
-                if (RecentlyActive(biome, chunk) || _loadingChunks.Contains((uid, chunk)))
-                {
-                    biome.UnloadQueue.Enqueue(chunk);
-                    continue;
-                }
-                if (biome.LoadedChunks.Contains(chunk) || biome.LoadedEntities.ContainsKey(chunk) || biome.LoadedDecals.ContainsKey(chunk))
-                    _unloadWork[uid] = (chunk, UnloadChunk(biome, uid, grid, chunk).GetEnumerator());
+                ReleaseChunks(biome, chunks);
             }
-            if (Stopwatch.GetElapsedTime(started).TotalMilliseconds >= budget)
-                return;
+        }
+
+        private async ValueTask<bool> LoadGround(List<(Vector2i, GeneratedChunk)> pending)
+        {
+            try
+            {
+                if (!Current)
+                    return false;
+
+                var needed = chunks.Where(c => system.NeedsTerrain(biome, c)).ToArray();
+                var sampling = system.GenerateBatch(_sampler, needed, populate: true);
+                var preparation = system.LoadPointsOfInterest(biome, uid, grid, chunks)
+                    .Concat(system.BuildMarkerChunks(biome, uid, grid, _sampler.Compiled.Seed, markers));
+                if (!await Apply(preparation))
+                    return false;
+
+                var samples = sampling.IsCompletedSuccessfully ? await sampling : await WaitAsyncTask(sampling);
+                return Current && await Apply(system.PlaceBatch(biome, uid, grid, chunks, samples, pending));
+            }
+            finally
+            {
+                system._generating.Remove(biome);
+            }
+        }
+
+        private async ValueTask<bool> Apply(IEnumerable<object?> steps)
+        {
+            foreach (var _ in steps)
+            {
+                var pause = SuspendIfOutOfTime();
+                if (pause.IsCompletedSuccessfully)
+                    continue;
+                await pause;
+                if (!Current)
+                    return false;
+            }
+            return true;
         }
     }
-
-    private bool RecentlyActive(BiomeComponent biome, Vector2i chunk) =>
-        biome.LastActive.TryGetValue(chunk, out var active) && _biomeTiming.CurTime - active < TimeSpan.FromSeconds(15);
 }

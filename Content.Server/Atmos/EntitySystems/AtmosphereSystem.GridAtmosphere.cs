@@ -45,6 +45,7 @@ public sealed partial class AtmosphereSystem
     private void OnGridAtmosphereInit(EntityUid uid, GridAtmosphereComponent component, ComponentInit args)
     {
         EnsureComp<GasTileOverlayComponent>(uid);
+        InitializePlanetGrid(uid);
         foreach (var tile in component.Tiles.Values)
         {
             tile.GridIndex = uid;
@@ -163,11 +164,13 @@ public sealed partial class AtmosphereSystem
     private void UpdateAdjacentTiles(
         Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent,
         TileAtmosphere tile,
-        bool activate = false)
+        bool activate = false,
+        PlanetAtmosphereComponent? planet = null)
     {
         var uid = ent.Owner;
         var atmos = ent.Comp1;
         var blockedDirs = tile.AirtightData.BlockedDirections;
+        var expand = !tile.NoGridTile && planet?.OutdoorTiles.Contains(tile) != true;
         if (activate)
             AddActiveTile(atmos, tile);
 
@@ -178,7 +181,7 @@ public sealed partial class AtmosphereSystem
             var adjacentIndices = tile.GridIndices.Offset(direction);
 
             TileAtmosphere? adjacent;
-            if (!tile.NoGridTile)
+            if (expand)
             {
                 adjacent = GetOrNewTile(uid, atmos, adjacentIndices);
             }
@@ -323,6 +326,9 @@ public sealed partial class AtmosphereSystem
         {
             atmos.InvalidatedCoords.Add(indices);
         }
+
+        if (TryInvalidateRoofedTiles(uid, grid, atmos))
+            return;
 
         var enumerator = _map.GetAllTilesEnumerator(uid, grid);
         while (enumerator.MoveNext(out var tile))

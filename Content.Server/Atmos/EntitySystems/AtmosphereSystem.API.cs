@@ -82,7 +82,7 @@ public partial class AtmosphereSystem
     public void InvalidateTile(Entity<GridAtmosphereComponent?> entity, Vector2i tile)
     {
         if (_atmosQuery.Resolve(entity.Owner, ref entity.Comp, false))
-            entity.Comp.InvalidatedCoords.Add(tile);
+            InvalidateTile(entity.Owner, entity.Comp, tile, _planetQuery.HasComp(entity.Owner));
     }
 
     public GasMixture?[]? GetTileMixtures(
@@ -106,7 +106,7 @@ public partial class AtmosphereSystem
             for (var i = 0; i < tiles.Count; i++)
             {
                 var tile = tiles[i];
-                if (!gridEnt.Comp1.Tiles.TryGetValue(tile, out var atmosTile))
+                if (!TryGetAirTile(gridEnt.Owner, gridEnt.Comp1, tile, excite, out var atmosTile))
                 {
                     // need to get map atmosphere
                     handled = false;
@@ -166,7 +166,7 @@ public partial class AtmosphereSystem
         // If we've been passed a grid, try to let it handle it.
         if (grid is {} gridEnt
             && Resolve(gridEnt, ref gridEnt.Comp1, false)
-            && gridEnt.Comp1.Tiles.TryGetValue(gridTile, out var tile))
+            && TryGetAirTile(gridEnt.Owner, gridEnt.Comp1, gridTile, excite, out var tile))
         {
             if (excite)
             {
@@ -234,7 +234,7 @@ public partial class AtmosphereSystem
         if (!_atmosQuery.Resolve(grid, ref grid.Comp, false))
             return TileMixtureEnumerator.Empty;
 
-        return !grid.Comp.Tiles.TryGetValue(tile, out var atmosTile)
+        return !TryGetAirTile(grid.Owner, grid.Comp, tile, excite, out var atmosTile)
             ? TileMixtureEnumerator.Empty
             : new(atmosTile.AdjacentTiles);
     }
@@ -245,7 +245,7 @@ public partial class AtmosphereSystem
         if (!_atmosQuery.Resolve(grid, ref grid.Comp, false))
             return;
 
-        if (grid.Comp.Tiles.TryGetValue(tile, out var atmosTile))
+        if (TryGetAirTile(grid.Owner, grid.Comp, tile, true, out var atmosTile))
             HotspotExpose(grid.Comp, atmosTile, exposedTemperature, exposedVolume, soh, sparkSourceUid);
     }
 

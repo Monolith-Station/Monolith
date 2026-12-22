@@ -62,6 +62,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         InitializeCVars();
         InitializeGridAtmosphere();
         InitializeMap();
+        InitializePlanetAtmosphere();
 
         _mapAtmosQuery = GetEntityQuery<MapAtmosphereComponent>();
         _atmosQuery = GetEntityQuery<GridAtmosphereComponent>();
@@ -83,10 +84,13 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
 
     private void OnTileChanged(ref TileChangedEvent ev)
     {
+        var uid = ev.Entity.Owner;
+        if (!_atmosQuery.TryComp(uid, out var atmos))
+            return;
+
+        var planetary = _planetQuery.HasComp(uid);
         foreach (var change in ev.Changes)
-        {
-            InvalidateTile(ev.Entity.Owner, change.GridIndices);
-        }
+            InvalidateTile(uid, atmos, change.GridIndices, planetary);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs ev)

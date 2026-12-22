@@ -98,8 +98,6 @@ public sealed class TesthostEui : BaseEui
             TesthostAction.MiningDrill, TesthostAction.OreScanner, TesthostAction.OreBag,
             TesthostAction.Multitool, TesthostAction.Toolbox);
 
-        _utilities.AddChild(Claim(TesthostAction.Deposit));
-
         void Category(string title, params TesthostAction[] actions)
         {
             var list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
@@ -176,14 +174,12 @@ public sealed class TesthostEui : BaseEui
         _window.Title = Loc.GetString(data.Admin ? "testhost-admin-title" : "testhost-title");
         _admin.Visible = data.Admin;
         _tabs.Visible = !data.Admin;
-        foreach (var (action, button) in _claims)
+        foreach (var button in _claims.Values)
         {
-            var wallet = action == TesthostAction.Deposit;
-            var seconds = wallet ? data.WalletCooldown : data.EquipmentCooldown;
-            button.OnCooldown = seconds > 0;
+            button.OnCooldown = data.EquipmentCooldown > 0;
             button.Text = button.OnCooldown
-                ? Loc.GetString(wallet ? "testhost-deposit-wait" : "testhost-equipment-wait", ("seconds", seconds))
-                : Loc.GetString(wallet ? "testhost-deposit" : "testhost-spawn");
+                ? Loc.GetString("testhost-equipment-wait", ("seconds", data.EquipmentCooldown))
+                : Loc.GetString("testhost-spawn");
         }
         _spawn.Disabled = data.ShipCooldown > 0;
         _spawn.Text = data.ShipCooldown > 0

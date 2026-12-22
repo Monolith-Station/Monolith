@@ -23,3 +23,5 @@ public sealed partial class RoofComponent : Component
     [AutoNetworkedField]
     public Dictionary<Vector2i, ulong> ZLevelData = new();
 }
+
+public readonly record struct RoofChangedEvent(Vector2i? Index = null);
