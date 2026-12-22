@@ -27,7 +27,7 @@
     workshopSign: SignToolStorage
     noticeBoard: NoticeBoard
     mat: N14RugMatRubberSingle
-    racks: [ Rack, RackBlack ]
+    racks: [ Rack ]
     containers: [ WarehouseContainerBlue, WarehouseContainerRed, WarehouseContainerGreen ]
     freight:
     - N14DoubleGreyBarrels1
@@ -60,9 +60,9 @@
     - CrateGenericSteel
     - CratePlastic
     - CrateWood
-    desks: [ TableWood, TableCounterWood, TableBlack ]
+    desks: [ TableWood, TableCounterWood ]
     chairs: [ ChairOfficeDark, ChairOfficeLight ]
-    benches: [ TableReinforced, TableReinforcedBlack, TableCounterMetal ]
+    benches: [ TableReinforced, TableCounterMetal ]
     cabinets: [ ClosetTool, ClosetMaintenance, ClosetFire ]
     stool: Stool
     lamp: AlwaysPoweredLightLED
