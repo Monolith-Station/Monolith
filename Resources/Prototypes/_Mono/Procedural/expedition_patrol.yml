@@ -23,6 +23,33 @@
     Mining: Syndicate
     Megafauna: MobSyndicateNavalCommanderA
 
+- type: entity
+  id: SpawnExpeditionPatrol
+  name: mercenary patrol spawner
+  suffix: Open, no radios
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionSuppressor, MobExpeditionPointman ]
+    spacing: 0, 2
+    discipline: Open
+    radios: false
+
+- type: entity
+  id: SpawnExpeditionPatrolRadio
+  suffix: Positions only, radios
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman, MobExpeditionMarksman ]
+    discipline: PositionsOnly
+    radios: true
+
 - type: utilityQuery
   id: ExpeditionVisibleTargets
   query:

@@ -1,0 +1,20 @@
+using System.Numerics;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+[RegisterComponent, EntityCategory("Spawner")]
+public sealed partial class ExpeditionSquadSpawnerComponent : Component
+{
+    [DataField(required: true)]
+    public List<EntProtoId<ExpeditionSoldierComponent>> Members = new();
+
+    [DataField(required: true)]
+    public Vector2 Spacing;
+
+    [DataField(required: true)]
+    public ExpeditionDiscipline Discipline;
+
+    [DataField(required: true)]
+    public bool Radios;
+}

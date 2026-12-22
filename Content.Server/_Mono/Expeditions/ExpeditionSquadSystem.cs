@@ -36,6 +36,36 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
+        SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad);
+    }
+
+    private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
+    {
+        var xform = Transform(ent);
+        var spacing = xform.LocalRotation.RotateVec(ent.Comp.Spacing);
+        var start = xform.Coordinates.Offset(-spacing * ((ent.Comp.Members.Count - 1) / 2f));
+        ExpeditionSquad? squad = null;
+        for (var i = 0; i < ent.Comp.Members.Count; i++)
+        {
+            var uid = SpawnAtPosition(ent.Comp.Members[i].Id, start.Offset(spacing * i));
+            var soldier = Comp<ExpeditionSoldierComponent>(uid);
+            if (squad == null)
+            {
+                var training = soldier.Training.Find(profile => profile.Discipline == ent.Comp.Discipline);
+                if (training == null)
+                {
+                    Log.Error($"Missing {ent.Comp.Discipline} training on {ToPrettyString(uid)}");
+                    QueueDel(uid);
+                    break;
+                }
+
+                squad = new ExpeditionSquad(training, ent.Comp.Radios);
+            }
+
+            Join(uid, soldier, squad, _random.GetRandom());
+        }
+
+        QueueDel(ent);
     }
 
     private void OnSpoke(EntityUid uid, ExpeditionSoldierComponent soldier, EntitySpokeEvent args)
