@@ -7,7 +7,7 @@
     hardstand: FloorConcreteMonoCrocus
     road: FloorAsphalt
     track: FloorPlanetDirtCrocus
-    verge: FloorPlanetDirt
+    verge: FloorDirt
     stones: [ Rock01, Rock02, Rock03, Rock04, Rock05, Rock06, Rock07 ]
     aisle: FloorConcreteSmoothCrocus
     plate: FloorMetalDiamond
