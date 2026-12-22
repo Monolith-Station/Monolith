@@ -10,15 +10,16 @@ namespace Content.Shared.Station;
 public abstract partial class SharedStationSpawningSystem
 {
     [Dependency] private SharedContainerSystem _containers = default!;
+    private const string PendingPresetDrops = "pending-preset-drops";
 
-    protected void EquipOrPack(EntityUid wearer, LoadoutPrototype gear, LoadoutInventory? inventory, bool optional = false)
+    protected void EquipOrPack(EntityUid wearer, LoadoutPrototype gear, LoadoutInventory? inventory)
     {
         if (inventory == null)
         {
             EquipStartingGear(wearer, gear, raiseEvent: false);
             return;
         }
-        inventory.AddGear(gear, optional);
+        inventory.AddGear(gear);
         EntityManager.AddComponents(wearer, gear.Components);
     }
 
@@ -34,7 +35,7 @@ public abstract partial class SharedStationSpawningSystem
     }
 
     protected List<EntityUid>? EquipInventory(EntityUid wearer, JobPrototype job, LoadoutInventory inventory, long initialBalance, ref long balance,
-        List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
+        out EntityUid? presetId, List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
     {
         var coords = Transform(wearer).Coordinates;
         var entities = new Dictionary<PackedItem, EntityUid>();
@@ -87,7 +88,7 @@ public abstract partial class SharedStationSpawningSystem
         foreach (var (slot, item) in inventory.Equipped)
         {
             if (entities.TryGetValue(item, out var uid) &&
-                !InventorySystem.TryEquip(wearer, uid, slot, silent: true, force: slot == item.OriginalSlot))
+                !EquipPreset(slot, item, uid))
                 remaining.Add(item);
         }
         foreach (var (slot, item) in inventory.Held)
@@ -103,7 +104,7 @@ public abstract partial class SharedStationSpawningSystem
         foreach (var item in remaining)
         {
             var uid = entities[item];
-            if (item.OriginalSlot != null && InventorySystem.TryEquip(wearer, uid, item.OriginalSlot, silent: true, force: true))
+            if (item.OriginalSlot != null && EquipPreset(item.OriginalSlot, item, uid))
                 continue;
             if (item.OriginalGrid != null && InsertDefault(item.OriginalGrid, uid))
                 continue;
@@ -113,6 +114,30 @@ public abstract partial class SharedStationSpawningSystem
             {
                 if (!inventory.Held.ContainsKey(hand) && Pickup(hand, uid))
                     break;
+            }
+        }
+
+        presetId = null;
+        foreach (var item in inventory.Items)
+        {
+            if (item.OriginalSlot != "id" || !entities.TryGetValue(item, out var card))
+                continue;
+
+            presetId = card;
+            break;
+        }
+
+        if (pending != null)
+        {
+            Container? loose = null;
+            foreach (var uid in entities.Values)
+            {
+                if (TerminatingOrDeleted(uid) || _xformSystem.ContainsEntity(wearer, uid))
+                    continue;
+
+                loose ??= _containers.EnsureContainer<Container>(wearer, PendingPresetDrops);
+                if (!_containers.Insert(uid, loose, force: true))
+                    Del(uid);
             }
         }
 
@@ -129,7 +154,7 @@ public abstract partial class SharedStationSpawningSystem
             if (item.Offer is { } offer)
             {
                 if (uplink == null || !TryComp(device, out store) || MetaData(device).EntityPrototype != uplink.Radio ||
-                    !_xformSystem.ContainsEntity(wearer, device) ||
+                    !IsCarried(device) ||
                     (listing = uplink.Validate(job, device, store, offer, EntityManager.System<SharedLoadoutUplinkSystem>())) == null)
                     continue;
             }
@@ -161,7 +186,7 @@ public abstract partial class SharedStationSpawningSystem
         {
             if (position.InGrid && (!inventory.Grids.TryGetValue(position.Slot, out var grid) ||
                                     !entities.TryGetValue(grid.Owner, out var owner) || TerminatingOrDeleted(owner) ||
-                                    EntityManager.IsQueuedForDeletion(owner) || !_xformSystem.ContainsEntity(wearer, owner)))
+                                    EntityManager.IsQueuedForDeletion(owner) || !IsCarried(owner)))
                 return null;
 
             var uid = SpawnAtPosition(item.Prototype.ID, Transform(wearer).Coordinates);
@@ -173,6 +198,25 @@ public abstract partial class SharedStationSpawningSystem
             Del(uid);
             return null;
         }
+
+        bool IsCarried(EntityUid uid)
+        {
+            if (!_xformSystem.ContainsEntity(wearer, uid))
+                return false;
+            if (!_containers.TryGetContainer(wearer, PendingPresetDrops, out var loose))
+                return true;
+
+            foreach (var drop in loose.ContainedEntities)
+            {
+                if (drop == uid || _xformSystem.ContainsEntity(drop, uid))
+                    return false;
+            }
+            return true;
+        }
+
+        bool EquipPreset(string slot, PackedItem item, EntityUid uid) =>
+            InventorySystem.TryEquip(wearer, uid, slot, silent: true,
+                force: slot == item.OriginalSlot && inventory.Slots[slot].DependsOn == null);
 
         bool Pickup(string slot, EntityUid uid) =>
             _handsSystem.TryPickup(wearer, uid, slot[LoadoutInventory.HandPrefix.Length..], checkActionBlocker: false, animate: false);
@@ -191,5 +235,16 @@ public abstract partial class SharedStationSpawningSystem
             return inventory.Grids.TryGetValue(key, out var grid) && entities.TryGetValue(grid.Owner, out var owner) &&
                    _storageQuery.TryComp(owner, out var storage) && _storage.Insert(owner, uid, out _, storageComp: storage, playSound: false);
         }
+    }
+
+    protected void ReleasePresetDrops(EntityUid wearer)
+    {
+        if (!_containers.TryGetContainer(wearer, PendingPresetDrops, out var loose))
+            return;
+
+        var coords = Transform(wearer).Coordinates;
+        for (var i = loose.ContainedEntities.Count - 1; i >= 0; i--)
+            _containers.Remove(loose.ContainedEntities[i], loose, force: true, destination: coords);
+        _containers.ShutdownContainer(loose);
     }
 }

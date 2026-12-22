@@ -247,13 +247,14 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     var paid = cost == 0 || await _bank.TryPayLoadoutAsync(session, prefs, profile, cost, Valid);
                     if (!canFinish())
                         return;
-                    EquipSpawn(mob, profile, session, prototype, loadout, groups, paid ? cost : 0, slot, paid, pending);
+                    var id = EquipSpawn(mob, profile, session, prototype, loadout, groups, paid ? cost : 0, slot, paid, pending);
                     if (pending.Count > 0 && _preferences.GetPreferencesOrNull(session.UserId) is { } current &&
                         current.SelectedCharacterIndex == slot && current.SelectedCharacter is HumanoidCharacterProfile charged)
                         await PayInventoryAsync(session, current, charged, pending, Valid);
                     if (!canFinish())
                         return;
-                    FinishSpawn(mob, job, profile, station, session, prototype, loadout, slot);
+                    FinishSpawn(mob, job, profile, station, session, prototype, loadout, slot, id);
+                    ReleasePresetDrops(mob);
                     finish();
                 };
                 return mob;
@@ -264,20 +265,21 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             allowPurchases = cost == 0 || budget == cost;
         }
 
-        EquipSpawn(entity, profile, session, prototype, loadout, groups, budget, slot, allowPurchases);
-        FinishSpawn(entity, job, profile, station, session, prototype, loadout, slot);
+        var presetId = EquipSpawn(entity, profile, session, prototype, loadout, groups, budget, slot, allowPurchases);
+        FinishSpawn(entity, job, profile, station, session, prototype, loadout, slot, presetId);
         return entity.Value;
     }
 
     // Mono
-    private void EquipSpawn(EntityUid? entity, HumanoidCharacterProfile? profile,
+    private EntityUid? EquipSpawn(EntityUid? entity, HumanoidCharacterProfile? profile,
         ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
         KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases,
         List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
     {
         if (entity == null)
-            return;
+            return null;
 
+        EntityUid? presetId = null;
         if (loadout != null && groups != null)
         {
             /// Frontier: overwriting EquipRoleLoadout
@@ -309,7 +311,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                     if (loadoutProto.Price <= bankBalance)
                     {
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
-                        EquipOrPack(entity.Value, loadoutProto, inventory, _prototypeManager.Index(group.Key).MinLimit == 0);
+                        EquipOrPack(entity.Value, loadoutProto, inventory);
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -391,9 +393,9 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
                 var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
                 var remaining = available;
-                var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining, pending);
+                var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining, out presetId, pending);
                 if (pending != null)
-                    return;
+                    return presetId;
                 var extra = available - remaining;
                 // also spend long-term currency on this
                 if (extra > 0 && !_bank.TryBankWithdraw(session!, currentPrefs!, charged!, (int) extra, out _, true) && purchases != null)
@@ -404,11 +406,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }
+        return presetId;
     }
 
     // Mono
     private void FinishSpawn(EntityUid? entity, ProtoId<JobPrototype>? job, HumanoidCharacterProfile? profile,
-        EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout, int slot)
+        EntityUid? station, ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout, int slot, EntityUid? presetId)
     {
         if (entity == null)
             return;
@@ -436,7 +439,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             }
             // End Frontier
             if (prototype != null)
-                SetPdaAndIdCardData(entity.Value, name, prototype, station); // Frontier: profile.Name<name
+                SetPdaAndIdCardData(entity.Value, name, prototype, station, presetId); // Frontier: profile.Name<name
 
             _humanoidSystem.LoadProfile(entity.Value, profile);
             _metaSystem.SetEntityName(entity.Value, name); // Frontier: profile.Name<name
@@ -462,15 +465,17 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     }
 
     /// <summary>
-    /// Sets the ID card and PDA name, job, and access data.
+    /// Mono - Sets the ID card and PDA name, job, and access data.
     /// </summary>
     /// <param name="entity">Entity to load out.</param>
     /// <param name="characterName">Character name to use for the ID.</param>
     /// <param name="jobPrototype">Job prototype to use for the PDA and ID.</param>
     /// <param name="station">The station this player is being spawned on.</param>
-    public void SetPdaAndIdCardData(EntityUid entity, string characterName, JobPrototype jobPrototype, EntityUid? station)
+    public void SetPdaAndIdCardData(EntityUid entity, string characterName, JobPrototype jobPrototype, EntityUid? station,
+        EntityUid? presetId = null)
     {
-        if (!InventorySystem.TryGetSlotEntity(entity, "id", out var idUid))
+        var idUid = presetId;
+        if (idUid == null && !InventorySystem.TryGetSlotEntity(entity, "id", out idUid))
             return;
 
         var cardId = idUid.Value;
