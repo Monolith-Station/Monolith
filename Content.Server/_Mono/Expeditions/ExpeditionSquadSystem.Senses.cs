@@ -7,7 +7,6 @@ using Content.Shared.Light.EntitySystems;
 using Content.Shared.NightVision;
 using Content.Shared.NPC.Components;
 using Content.Shared.Overlays;
-using Content.Shared.Physics;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -42,6 +41,7 @@ public sealed partial class ExpeditionSquadSystem
 {
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!;
+    [Dependency] private OccluderSystem _occluders = default!;
 
     private HashSet<Entity<PointLightComponent>> _lights = new();
     private HashSet<Entity<ExpeditionSoldierComponent>> _hearing = new();
@@ -138,10 +138,11 @@ public sealed partial class ExpeditionSquadSystem
             if (!light.Enabled || light.ContainerOccluded || light.Energy <= 0 || light.Radius <= 0)
                 continue;
 
-            var source = _transform.GetMapCoordinates(uid);
-            var strength = light.Energy * (1f - (source.Position - point.Position).LengthSquared() / (light.Radius * light.Radius));
+            var (source, rotation) = _transform.GetWorldPositionRotation(uid);
+            source += rotation.RotateVec(light.Offset);
+            var strength = light.Energy * (1f - (source - point.Position).LengthSquared() / (light.Radius * light.Radius));
             if (strength >= senses.Twilight && (!light.CastShadows ||
-                _interaction.InRangeUnobstructed(uid, point, light.Radius, CollisionGroup.Opaque)))
+                _occluders.InRangeUnoccluded(new MapCoordinates(source, point.MapId), point, light.Radius, ignoreTouching: false)))
                 return true;
         }
         return false;
