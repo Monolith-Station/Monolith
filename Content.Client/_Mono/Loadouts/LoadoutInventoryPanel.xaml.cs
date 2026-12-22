@@ -539,7 +539,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     {
         if (args.Function == EngineKeyFunctions.UIRightClick)
         {
-            if (_selected == null && target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
+            if (target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
             args.Handle();
             return;
@@ -584,10 +584,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         _pressed = null;
         if (UserInterfaceManager.MouseGetControl(args.PointerLocation) is not Target target)
             return;
-        if (source == target && source.Slot != null && !_inventory.Hands.ContainsKey(source.Slot) &&
-            _gear.TrySelectSlot(source.Slot, GearPane.Visible))
-            ShowCatalog(true);
-        else if (source != target && (target.Grid != null || target.Slot != null))
+        if (source != target && (target.Grid != null || target.Slot != null))
             Drop(target);
     }
 
