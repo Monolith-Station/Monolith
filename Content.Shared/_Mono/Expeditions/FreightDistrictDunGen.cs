@@ -20,6 +20,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public int Radius;
 
     [DataField(required: true)]
+    public int PatrolStep;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Ward;
 
     [DataField(required: true)]

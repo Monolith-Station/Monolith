@@ -27,6 +27,8 @@ public sealed class Dungeon
 
     public IReadOnlySet<Vector2i> AllTiles => _allTiles;
 
+    public List<Vector2i>? PatrolRoute; // Mono
+
     public Dungeon() : this(new List<DungeonRoom>())
     {
     }

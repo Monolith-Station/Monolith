@@ -12,7 +12,8 @@ public sealed partial class DungeonJob
 {
     private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved, Random random)
     {
-        if (district.Radius is < 150 or > 250 || district.Dressings.Count == 0 || district.Dishes.Count == 0 ||
+        if (district.Radius is < 150 or > 250 || district.PatrolStep is < 4 or > 8 ||
+            district.Dressings.Count == 0 || district.Dishes.Count == 0 ||
             _prototype.Index(district.Warehouse).Layers is not [WarehouseDunGen style])
         {
             LogDataError(typeof(FreightDistrictDunGen));

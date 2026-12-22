@@ -5,6 +5,7 @@
   - !type:FreightDistrictDunGen
     warehouse: FreightWarehouse
     radius: 190
+    patrolStep: 6
     ward: FloorWhiteMini
     reception: FloorWhiteOffset
     quarters: FloorWoodLarge

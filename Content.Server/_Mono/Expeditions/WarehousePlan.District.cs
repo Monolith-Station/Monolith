@@ -10,6 +10,8 @@ internal sealed partial class WarehousePlan
     private void District(FreightDistrictDunGen district, int edge, int end, int cross)
     {
         var radius = district.Radius;
+        var step = district.PatrolStep;
+        var patrol = Dungeon.PatrolRoute = new List<Vector2i>();
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var clinic = random.Next(2) == 0 ? 1 : -1;
         var north = new Vector2i(random.Next(-14, 15), random.Next(radius * 2 / 3, radius * 3 / 4));
@@ -29,11 +31,11 @@ internal sealed partial class WarehousePlan
 
             var near = center - horizontal * 20;
             var far = center + horizontal * 20;
-            Curve(row, row + horizontal * 22, near - horizontal * 16, near);
-            Curve(near, center, center, far);
-            Curve(far, far + horizontal * 22, column + vertical * 40, column);
+            Curve(row, row + horizontal * 22, near - horizontal * 16, near, step);
+            Curve(near, center, center, far, step);
+            Curve(far, far + horizontal * 22, column + vertical * 40, column, step);
             var turnout = Curve(column, column - vertical * random.Next(radius / 3, radius / 2),
-                opposite + horizontal * random.Next(radius / 3, radius / 2), opposite);
+                opposite + horizontal * random.Next(radius / 3, radius / 2), opposite, step);
             PullOff(turnout, dx, -side);
 
             if (side == clinic)
@@ -41,6 +43,9 @@ internal sealed partial class WarehousePlan
             else
                 Camp(center, district);
         }
+
+        if ((patrol[0] - patrol[^1]).LengthSquared < step * step / 2)
+            patrol.RemoveAt(patrol.Count - 1);
     }
 
     private void Approach(Vector2i start, Vector2i end, Vector2i direction)
@@ -58,7 +63,7 @@ internal sealed partial class WarehousePlan
         Curve(start, start + third + bend * random.Next(6, 17), end - third - bend * random.Next(6, 17), end);
     }
 
-    private Vector2i Curve(Vector2i start, Vector2i first, Vector2i second, Vector2i end)
+    private Vector2i Curve(Vector2i start, Vector2i first, Vector2i second, Vector2i end, int patrolStep = 0)
     {
         var longest = Math.Max(Vector2.Distance(start, first), Math.Max(Vector2.Distance(first, second), Vector2.Distance(second, end)));
         var steps = 4 * (int) MathF.Ceiling(longest);
@@ -77,6 +82,10 @@ internal sealed partial class WarehousePlan
                 continue;
 
             previous = center;
+            if (patrolStep > 0 && Dungeon.PatrolRoute is { } route &&
+                (route.Count == 0 || (origin + center - route[^1]).LengthSquared >= patrolStep * patrolStep))
+                route.Add(origin + center);
+
             for (var x = -1; x <= 1; x++)
             for (var y = -1; y <= 1; y++)
                 Floors.TryAdd(At(center.X + x, center.Y + y), style.Track);
