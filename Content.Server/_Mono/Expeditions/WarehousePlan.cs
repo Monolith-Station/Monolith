@@ -6,7 +6,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
 
-internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Random random)
+internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen style, Random random)
 {
     private const int MaxAnnexDepth = 9;
 
@@ -42,9 +42,12 @@ internal sealed class WarehousePlan(Vector2i origin, WarehouseDunGen style, Rand
             Road(width, cross, side, hall, limit);
         }
 
+        Yard(width + 4, limit + MaxAnnexDepth + 4, cross, hall);
+
         foreach (var tile in Floors.Keys)
         {
-            if (Dungeon.RoomTiles.Contains(tile) || Dungeon.RoomExteriorTiles.Contains(tile) || Dungeon.Entrances.Contains(tile))
+            if (Dungeon.RoomTiles.Contains(tile) || Dungeon.RoomExteriorTiles.Contains(tile) ||
+                Dungeon.Entrances.Contains(tile) || Dungeon.CorridorExteriorTiles.Contains(tile))
                 continue;
 
             if (Fixtures.ContainsKey(tile))

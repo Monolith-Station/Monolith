@@ -11,6 +11,9 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Yard;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Hardstand;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Road;
 
     [DataField(required: true)]
@@ -62,10 +65,37 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> Slow;
 
     [DataField(required: true)]
+    public ProtoId<DecalPrototype> Stop;
+
+    [DataField(required: true)]
     public ProtoId<DecalPrototype> Arrows;
 
     [DataField(required: true)]
     public EntProtoId Cone;
+
+    [DataField(required: true)]
+    public EntProtoId Fence;
+
+    [DataField(required: true)]
+    public EntProtoId Bricks;
+
+    [DataField(required: true)]
+    public EntProtoId Rubble;
+
+    [DataField(required: true)]
+    public EntProtoId Machine;
+
+    [DataField(required: true)]
+    public EntProtoId TrashCart;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Refuse = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Tires = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> YardClutter = new();
 
     [DataField(required: true)]
     public EntProtoId DockSign;

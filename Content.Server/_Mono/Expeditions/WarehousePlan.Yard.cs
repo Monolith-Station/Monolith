@@ -1,0 +1,179 @@
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private void Yard(int edge, int end, int cross, int hall)
+    {
+        var freight = random.Next(2) == 0 ? 1 : -1;
+        var entry = random.Next(2) == 0 ? 1 : -1;
+        for (var side = -1; side <= 1; side += 2)
+        {
+            Hardstand(edge, side, hall, side == freight);
+            Driveway(end, cross, side, side == entry);
+        }
+    }
+
+    private void Hardstand(int edge, int side, int hall, bool freight)
+    {
+        var length = hall + random.Next(6, 9);
+        int X(int offset) => side * (edge + offset);
+        for (var x = 1; x <= 15; x++)
+        for (var y = -length; y <= length; y++)
+        {
+            var lane = Math.Abs(y) <= 1 || Math.Abs(Math.Abs(y) - hall) <= 1;
+            Floors.Add(At(X(x), y), lane ? style.Road : freight ? style.Yard : style.Hardstand);
+        }
+
+        Markings.Add((At(X(5), 0), style.Stop, Angle.FromDegrees(90 * side)));
+        for (var row = -1; row <= 1; row += 2)
+        {
+            for (var x = 9; x <= 15; x++)
+                Fixtures.Add(At(X(x), row * length), style.Fence);
+            for (var y = 3; y < length; y++)
+            {
+                if (Math.Abs(y - hall) > 2)
+                    Fixtures.Add(At(X(15), row * y), style.Fence);
+            }
+
+            Fixtures.Add(At(X(2), row * 2), style.LightPost);
+            Fixtures.Add(At(X(13), row * (hall + 2)), style.LightPost);
+            Markings.Add((At(X(8), row * hall), style.Arrows, Angle.FromDegrees(90 * row * side)));
+            var near = random.Next(2, 5);
+            var far = random.Next(9, 11);
+            var back = row * (hall + 4);
+            var front = row * 4;
+            if (row < 0)
+                (near, far) = (far, near);
+
+            if (freight)
+            {
+                Container(Math.Min(X(near), X(near + 3)), front);
+                Container(Math.Min(X(far), X(far + 3)), back);
+            }
+            else
+            {
+                for (var i = 0; i < 3; i++)
+                {
+                    Fixtures.Add(At(X(near + i), front), style.Bricks);
+                    Fixtures.Add(At(X(far + i), back), i == 2 ? style.Machine : style.Bricks);
+                }
+
+                Add(X(near + 3), front, style.Rubble);
+                Add(X(far + 1), back + row, style.Rubble);
+            }
+
+            Stage(X(far), front, side, row, freight);
+            Stage(X(near), back, side, row, freight);
+            var loading = row * (hall - 2);
+            Markings.Add((At(X(near + 1), loading), style.Loading, row > 0 ? Angle.Zero : Angle.FromDegrees(180)));
+            Add(X(far + 2), loading, style.Cone);
+        }
+    }
+
+    private void Container(int left, int y)
+    {
+        var bottom = y < 0 ? y - 1 : y;
+        Fixtures.Add(At(left + 1, bottom), Pick(style.Containers));
+        for (var x = left; x < left + 4; x++)
+        for (var i = 0; i < 2; i++)
+            Dungeon.CorridorExteriorTiles.Add(At(x, bottom + i));
+    }
+
+    private void Stage(int x, int y, int dx, int dy, bool freight)
+    {
+        var cargo = freight ? Pick(style.Crates) : Pick(style.Freight);
+        for (var i = 0; i < 2; i++)
+        {
+            Add(x + dx * i, y, style.Pallet);
+            Fixtures.Add(At(x + dx * i, y), cargo);
+        }
+
+        Fixtures.Add(At(x, y + dy), Pick(style.Freight));
+        Add(x + dx * 2, y + dy, Pick(style.YardClutter));
+        Add(x + dx * 3, y, Pick(style.Packing));
+    }
+
+    private void Driveway(int end, int cross, int side, bool entry)
+    {
+        var direction = random.Next(2) == 0 ? 1 : -1;
+        int X(int offset) => cross + direction * offset;
+        int Y(int offset) => side * (end + offset);
+        var right = entry ? 7 : 13;
+        var floor = Pick(entry ? style.Office : style.Workshop);
+        for (var x = -4; x <= 15; x++)
+        for (var y = 1; y <= 12; y++)
+        {
+            var lane = Math.Abs(x) <= 1 || Math.Abs(x - 10) <= 1;
+            var covered = x >= 3 && x <= right && y is >= 3 and <= 9;
+            var surface = covered ? floor : style.Yard;
+            if (lane)
+                surface = covered ? style.Plate : style.Road;
+            Floors.Add(At(X(x), Y(y)), surface);
+        }
+
+        var bottom = Math.Min(Y(3), Y(9));
+        var left = Math.Min(X(3), X(right));
+        Roofs.Add(new Box2i(At(left, bottom), At(left + right - 2, bottom + 7)));
+        for (var y = 3; y <= 9; y++)
+        {
+            Fixtures.Add(At(X(3), Y(y)), style.Wall);
+            Fixtures.Add(At(X(right), Y(y)), style.Wall);
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            var y = Y(3 + 6 * i);
+            var angle = Angle.FromDegrees(90 * direction * (1 - 2 * i));
+            Contents.Add((At(X(i == 0 ? 4 : right - 1), Y(6)), style.Lamp, angle));
+            Fixtures.Add(At(X(-2), y), style.LightPost);
+            Add(X(2), y, style.Cone);
+            Markings.Add((At(X(10 * i), Y(10 - i * 8)), entry ? style.Stop : style.Arrows,
+                side == 1 - 2 * i ? Angle.FromDegrees(180) : Angle.Zero));
+            if (entry)
+            {
+                Window(X(3), Y(5 + i * 2));
+                Window(X(7), Y(5 + i * 2));
+                Window(X(4), y);
+                Window(X(6), y);
+                Add(X(5), y, style.OfficeDoor);
+                Fixtures.Add(At(X(12), y), style.LightPost);
+            }
+            else
+            {
+                for (var lane = 9; lane <= 11; lane++)
+                    Markings.Add((At(X(lane), y), style.Stripe, side == 1 - 2 * i ? Angle.Zero : Angle.FromDegrees(180)));
+            }
+        }
+
+        if (entry)
+        {
+            Fixtures.Add(At(X(4), Y(5)), Pick(style.Desks));
+            Add(X(4), Y(5), style.Monitor, side < 0);
+            Add(X(4), Y(4), Pick(style.Chairs), side > 0);
+            Fixtures.Add(At(X(6), Y(8)), Pick(style.Filing));
+            Add(X(6), Y(7), Pick(style.OfficeClutter));
+            Add(X(3), Y(4), style.DockSign);
+            Stage(X(12), Y(6), direction, side, true);
+        }
+        else
+        {
+            Add(X(3), Y(4), style.WorkshopSign);
+            Fixtures.Add(At(X(4), Y(8)), Pick(style.Cabinets));
+            var bench = Pick(style.Benches);
+            for (var x = 4; x <= 6; x++)
+            {
+                Fixtures.Add(At(X(x), Y(4)), bench);
+                Add(X(x), Y(4), Pick(style.Parts));
+            }
+
+            Fixtures.Add(At(X(7), Y(8)), style.Machine);
+            Fixtures.Add(At(X(12), Y(8)), Pick(style.Tires));
+            Add(X(7), Y(7), Pick(style.YardClutter));
+        }
+
+        Fixtures.Add(At(X(-4), Y(6)), style.TrashCart);
+        Fixtures.Add(At(X(-4), Y(7)), Pick(style.Refuse));
+        Add(X(-3), Y(5), Pick(style.YardClutter));
+        Fixtures.Add(At(X(-3), Y(7)), Pick(style.Refuse));
+    }
+}

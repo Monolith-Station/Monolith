@@ -4,6 +4,7 @@
   layers:
   - !type:WarehouseDunGen
     yard: FloorConcreteCrocus
+    hardstand: FloorConcreteMonoCrocus
     road: FloorAsphalt
     aisle: FloorConcreteSmoothCrocus
     plate: FloorMetalDiamond
@@ -21,8 +22,25 @@
     stripe: WarningLine
     loading: LoadingArea
     slow: RoadSlow
+    stop: RoadStop
     arrows: Arrows
     cone: ClothingHeadHatCone
+    fence: N14WallFenceChain
+    bricks: N14DecorFloorBrickStack
+    rubble: WarehouseBrickRubble
+    machine: N14JunkMachine
+    trashCart: N14CrateTrashcart
+    refuse: [ N14DecorFloorTrashbags1, N14DecorFloorTrashbags2, N14DecorFloorTrashbags4, N14DecorFloorTrashbags5, N14DecorFloorTrashbags6 ]
+    tires: [ N14JunkTire1, N14JunkTire2, N14JunkTire3, N14JunkTire4, N14JunkTire5 ]
+    yardClutter:
+    - N14DecorFloorPaper
+    - N14DecorFloorBoard3
+    - N14DecorFloorBoard15
+    - N14DecorFloorBoard24
+    - N14DecorFloorGlass2
+    - N14DecorFloorGlass5
+    - WarehouseScraps
+    - WarehouseCardboard
     dockSign: SignCargoDock
     workshopSign: SignToolStorage
     noticeBoard: NoticeBoard
@@ -140,6 +158,15 @@
 - type: entity
   parent: N14DecorFloorScrapwood
   id: WarehouseScraps
+  components:
+  - type: Sprite
+    enableOverrideDir: true
+    overrideDir: South
+    offset: 0, 0.25
+
+- type: entity
+  parent: N14DecorFloorBrickrubble
+  id: WarehouseBrickRubble
   components:
   - type: Sprite
     enableOverrideDir: true
