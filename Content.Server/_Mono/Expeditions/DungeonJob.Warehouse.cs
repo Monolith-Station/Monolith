@@ -12,8 +12,12 @@ public sealed partial class DungeonJob
 {
     private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved, Random random)
     {
-        if (style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
-            style.Parts.Count == 0 || style.Filing.Count == 0 || style.Stationery.Count == 0 || style.OfficeClutter.Count == 0)
+        if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
+            style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
+            style.Parts.Count == 0 || style.Racks.Count == 0 || style.Packing.Count == 0 ||
+            style.Benches.Count == 0 || style.Cabinets.Count == 0 || style.Desks.Count == 0 ||
+            style.Chairs.Count == 0 || style.Plants.Count == 0 || style.Amenities.Count == 0 ||
+            style.Drinks.Count == 0 || style.Filing.Count == 0 || style.Stationery.Count == 0 || style.OfficeClutter.Count == 0)
         {
             LogDataError(typeof(WarehouseDunGen));
             return Dungeon.Empty;
@@ -50,10 +54,10 @@ public sealed partial class DungeonJob
                 roofs.SetRoof((_gridUid, _grid, roof), new Vector2i(x, y), true);
         }
 
-        foreach (var (tile, rotation) in plan.Stripes)
+        foreach (var (tile, decal, rotation) in plan.Markings)
         {
             var coords = _maps.GridTileToLocal(_gridUid, _grid, tile).Offset(-_grid.TileSizeHalfVector);
-            _decals.TryAddDecal(style.Stripe, coords, out _, rotation: rotation);
+            _decals.TryAddDecal(decal, coords, out _, rotation: rotation);
         }
 
         foreach (var (tile, fixture) in plan.Fixtures)

@@ -11,13 +11,22 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Yard;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Road;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Aisle;
 
     [DataField(required: true)]
-    public ProtoId<ContentTileDefinition> Storage;
+    public ProtoId<ContentTileDefinition> Plate;
 
     [DataField(required: true)]
-    public ProtoId<ContentTileDefinition> Office;
+    public List<ProtoId<ContentTileDefinition>> Storage = new();
+
+    [DataField(required: true)]
+    public List<ProtoId<ContentTileDefinition>> Office = new();
+
+    [DataField(required: true)]
+    public List<ProtoId<ContentTileDefinition>> Workshop = new();
 
     [DataField(required: true)]
     public EntProtoId Wall;
@@ -41,13 +50,37 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public EntProtoId Shutter;
 
     [DataField(required: true)]
+    public EntProtoId OpenShutter;
+
+    [DataField(required: true)]
     public ProtoId<DecalPrototype> Stripe;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Loading;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Slow;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Arrows;
+
+    [DataField(required: true)]
+    public EntProtoId Cone;
+
+    [DataField(required: true)]
+    public EntProtoId DockSign;
+
+    [DataField(required: true)]
+    public EntProtoId WorkshopSign;
+
+    [DataField(required: true)]
+    public EntProtoId NoticeBoard;
 
     [DataField(required: true)]
     public EntProtoId Mat;
 
     [DataField(required: true)]
-    public EntProtoId Rack;
+    public List<EntProtoId> Racks = new();
 
     [DataField(required: true)]
     public List<EntProtoId> Containers = new();
@@ -62,19 +95,25 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public EntProtoId Pallet;
 
     [DataField(required: true)]
-    public EntProtoId Packing;
+    public List<EntProtoId> Packing = new();
 
     [DataField(required: true)]
     public List<EntProtoId> Crates = new();
 
     [DataField(required: true)]
-    public EntProtoId Desk;
+    public List<EntProtoId> Desks = new();
 
     [DataField(required: true)]
-    public EntProtoId Chair;
+    public List<EntProtoId> Chairs = new();
 
     [DataField(required: true)]
-    public EntProtoId Bench;
+    public List<EntProtoId> Benches = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Cabinets = new();
+
+    [DataField(required: true)]
+    public EntProtoId Stool;
 
     [DataField(required: true)]
     public EntProtoId Lamp;
@@ -83,10 +122,22 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public EntProtoId Monitor;
 
     [DataField(required: true)]
-    public EntProtoId Plant;
+    public List<EntProtoId> Plants = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Amenities = new();
+
+    [DataField(required: true)]
+    public EntProtoId EndTable;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Drinks = new();
 
     [DataField(required: true)]
     public EntProtoId SofaLeft;
+
+    [DataField(required: true)]
+    public EntProtoId SofaMiddle;
 
     [DataField(required: true)]
     public EntProtoId SofaRight;
