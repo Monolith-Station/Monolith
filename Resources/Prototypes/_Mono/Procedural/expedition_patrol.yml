@@ -94,6 +94,7 @@
     calloutInterval: 6
     moveInterval: 1.25
     stepDistance: 1.8
+    stepTolerance: 0.45
     laneClearance: 0.5
     laneRetry: 0.25
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]

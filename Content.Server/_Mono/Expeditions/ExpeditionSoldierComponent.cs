@@ -39,6 +39,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float StepDistance;
 
     [DataField(required: true)]
+    public float StepTolerance;
+
+    [DataField(required: true)]
     public TimeSpan MoveInterval;
 
     [DataField(required: true)]

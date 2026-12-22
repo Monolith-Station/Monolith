@@ -64,8 +64,8 @@ public sealed partial class NPCCombatSystem
 
         direction /= length;
         var blocked = FriendlyInLane(uid, soldier, xform.MapID, origin, aim, direction, length);
-        if (now >= soldier.NextMove && (blocked || distance < soldier.RetreatRange || distance > soldier.HoldRange))
-            AdjustPosition(uid, soldier, xform, origin, direction, distance, blocked);
+        if (now >= soldier.NextMove && (blocked || distance < soldier.RetreatRange || distance > soldier.HoldRange + soldier.StepTolerance))
+            AdjustPosition(uid, soldier, xform, origin, direction, distance, blocked, target);
 
         if (blocked)
         {
@@ -110,7 +110,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
-        Vector2 origin, Vector2 direction, float distance, bool blocked)
+        Vector2 origin, Vector2 direction, float distance, bool blocked, EntityUid target)
     {
         var squad = soldier.Squad ??= new();
         var now = _timing.CurTime;
@@ -118,17 +118,21 @@ public sealed partial class NPCCombatSystem
         if (xform.GridUid is not { } grid || (squad.MoveUntil > now && squad.Moving != uid))
             return;
 
+        var contact = _transform.GetMapCoordinates(target);
         var lateral = new Vector2(-direction.Y, direction.X) * soldier.StepDistance;
         var advance = direction * Math.Clamp(distance - soldier.HoldRange, -soldier.StepDistance, soldier.StepDistance);
         for (var i = 0; i < (blocked ? 2 : 1); i++)
         {
             var offset = blocked ? (i == 0 ? lateral : -lateral) : advance;
             var destination = new MapCoordinates(origin + offset, xform.MapID);
-            if (!_interaction.InRangeUnobstructed(uid, destination, soldier.StepDistance + 0.1f, CollisionGroup.MobMask))
+            if (!_interaction.InRangeUnobstructed(uid, destination, soldier.StepDistance + 0.1f, CollisionGroup.MobMask) ||
+                !_examine.InRangeUnOccluded(destination, contact, distance + soldier.StepDistance, null))
                 continue;
 
             var steering = _steering.Register(uid, _transform.ToCoordinates(grid, destination));
             steering.DirectMove = true;
+            steering.Range = soldier.StepTolerance;
+            steering.InRangeMaxSpeed = 0.03f;
             steering.Status = SteeringStatus.Moving;
             squad.Moving = uid;
             squad.MoveUntil = soldier.NextMove;
