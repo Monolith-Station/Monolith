@@ -85,7 +85,9 @@
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionWeaponOperator
         reload: true
-  - tasks:
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: ExpeditionVisibleTargets
@@ -103,13 +105,17 @@
         id: RangedService
         proto: ExpeditionVisibleTargets
         key: Target
-  - tasks:
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionWeaponOperator
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionReportOperator
   - preconditions:
     - !type:ActiveHandFreePrecondition
+    - !type:ExpeditionArmedPrecondition
+      armed: false
     tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound

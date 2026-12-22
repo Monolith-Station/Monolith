@@ -1,7 +1,6 @@
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
+using Content.Server.NPC.HTN.Preconditions;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Containers.ItemSlots;
@@ -15,6 +14,28 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
 
+public sealed partial class ExpeditionArmedPrecondition : HTNPrecondition
+{
+    [Dependency] private IEntityManager _entities = default!;
+
+    [DataField]
+    public bool Armed = true;
+
+    public override bool IsMet(NPCBlackboard blackboard)
+    {
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
+        return Armed == (IsSlung(_entities, owner, soldier) || _entities.System<GunSystem>().TryGetGun(owner, out _));
+    }
+
+    public static bool IsSlung(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
+    {
+        return soldier.SlungGun.IsValid() &&
+               entities.System<InventorySystem>().TryGetSlotEntity(owner, soldier.SlingSlot, out var gun) &&
+               gun == soldier.SlungGun;
+    }
+}
+
 public sealed partial class ExpeditionWeaponOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entities = default!;
@@ -26,24 +47,6 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
     [DataField]
     public bool Sling;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
-    {
-        if (Sling || Reload)
-            return (true, null);
-
-        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
-        return (_entities.System<GunSystem>().TryGetGun(owner, out _) || IsSlung(owner, soldier), null);
-    }
-
-    private bool IsSlung(EntityUid owner, ExpeditionSoldierComponent soldier)
-    {
-        return soldier.SlungGun.IsValid() &&
-               _entities.System<InventorySystem>().TryGetSlotEntity(owner, soldier.SlingSlot, out var gun) &&
-               gun == soldier.SlungGun;
-    }
-
     public override void Startup(NPCBlackboard blackboard)
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
@@ -52,10 +55,19 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (_entities.HasComponent<ActorComponent>(owner) || !_entities.System<MobStateSystem>().IsAlive(owner))
             return;
 
-        if (!Sling && !Reload && IsSlung(owner, soldier))
+        if (!Sling && !Reload && ExpeditionArmedPrecondition.IsSlung(_entities, owner, soldier))
         {
-            if (!_entities.System<SharedHandsSystem>().TryPickup(owner, soldier.SlungGun, animate: false))
+            var hands = _entities.System<SharedHandsSystem>();
+            var inventory = _entities.System<InventorySystem>();
+            if (hands.GetActiveItem(owner) != null ||
+                !inventory.TryUnequip(owner, soldier.SlingSlot, out var weapon, silent: true))
                 return;
+
+            if (!hands.TryPickup(owner, weapon.Value, animate: false))
+            {
+                inventory.TryEquip(owner, weapon.Value, soldier.SlingSlot, silent: true);
+                return;
+            }
             soldier.SlungGun = default;
         }
 
