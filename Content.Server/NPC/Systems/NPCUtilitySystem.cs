@@ -353,7 +353,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetInLOSCon:
             {
-                return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) ? 1f : 0f;
+                return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) &&
+                       _npcCombat.CanDistinguishTarget(owner, targetUid) ? 1f : 0f;
             }
             case TargetInLOSOrCurrentCon:
             {

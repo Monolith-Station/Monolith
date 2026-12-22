@@ -132,6 +132,15 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public List<LocId> AdvanceLines = new();
 
     [DataField]
+    public ExpeditionSenses? Senses;
+
+    public EntityUid LightTarget;
+    public MapCoordinates LightPosition;
+    public TimeSpan LightCheck;
+    public bool Lit;
+    public bool HeardOnly;
+
+    [DataField]
     public ExpeditionGrenade? Grenade;
 
     [DataField]

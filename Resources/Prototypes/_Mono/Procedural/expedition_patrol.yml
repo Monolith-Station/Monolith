@@ -266,6 +266,13 @@
     sidearm: WeaponPistolMk58
     sidearmRange: 4
     dressing: BrutepackAdvanced1
+    senses:
+      hearing: 14
+      uncertainty: 2.5
+      nightRange: 5
+      twilight: 0.3
+      lightRange: 9
+      lightInterval: 0.3
     calloutInterval: 6
     maneuverInterval: 8
     reportLifetime: 12
@@ -450,6 +457,7 @@
   id: ExpeditionMarksmanGear
   equipment:
     head: ClothingHeadHelmetMercenary
+    eyes: ClothingEyesNightVisionGoggles
     jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
     shoes: ClothingShoesTacticalSwatBlack
     gloves: ClothingHandsGlovesTacticalCombatBlack

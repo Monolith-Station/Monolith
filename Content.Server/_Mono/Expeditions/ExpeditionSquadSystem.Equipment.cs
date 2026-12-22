@@ -63,7 +63,7 @@ public sealed partial class ExpeditionSquadSystem
     internal bool DrawBackup(EntityUid uid, ExpeditionSoldierComponent soldier, bool replacing)
     {
         var enemy = soldier.LastEnemy;
-        if (replacing && (_timing.CurTime >= soldier.AlertUntil || !_mobs.IsAlive(enemy) ||
+        if (replacing && (soldier.HeardOnly || _timing.CurTime >= soldier.AlertUntil || !_mobs.IsAlive(enemy) ||
             !_examine.InRangeUnOccluded(uid, enemy, soldier.SidearmRange) || _factions.IsEntityFriendly(uid, enemy)))
             return false;
 

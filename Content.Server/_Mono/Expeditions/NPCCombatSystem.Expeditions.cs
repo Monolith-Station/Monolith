@@ -46,6 +46,11 @@ public sealed partial class NPCCombatSystem
         return vision + offset;
     }
 
+    public bool CanDistinguishTarget(EntityUid uid, EntityUid target)
+    {
+        return !_soldiers.TryGetComponent(uid, out var soldier) || _squads.CanDistinguish(uid, soldier, target);
+    }
+
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 position, float distance)
     {
@@ -55,7 +60,7 @@ public sealed partial class NPCCombatSystem
             return false;
 
         var vision = VisionRadius(uid, htn.Blackboard, out var bonus, gun);
-        if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision))
+        if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision) || !_squads.CanDistinguish(uid, soldier, target))
             return false;
 
         var now = _timing.CurTime;
@@ -76,6 +81,7 @@ public sealed partial class NPCCombatSystem
                 soldier.NextMove = now + soldier.CombatInterval * _random.NextFloat();
             soldier.Contact = target;
             soldier.LastEnemy = target;
+            soldier.HeardOnly = false;
             soldier.ContactSince = now;
             if (soldier.GrenadeItem.IsValid())
                 _squads.ConsiderThrow(uid, soldier);
@@ -111,7 +117,8 @@ public sealed partial class NPCCombatSystem
             return false;
 
         if (!TryComp<HTNComponent>(uid, out var htn) || distance > VisionRadius(uid, htn.Blackboard, out _, gun) ||
-            !_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || _factions.IsEntityFriendly(uid, target) ||
+            !_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || !_squads.CanDistinguish(uid, soldier, target) ||
+            _factions.IsEntityFriendly(uid, target) ||
             (MetaData(target).Flags & MetaDataFlags.InContainer) != 0)
         {
             soldier.NextShot = now + soldier.LaneRetry;

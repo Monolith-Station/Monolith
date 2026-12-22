@@ -13,6 +13,7 @@ using Content.Shared.Physics;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -42,6 +43,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit, after: [typeof(LoadoutSystem)]);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
+        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnShot);
         SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad, after: [typeof(LoadoutSystem)]);
     }
@@ -67,6 +69,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             soldier.HoldRange * _random.NextFloat(1 - spread, 1 + spread));
         soldier.ApproachBias = _random.NextFloat(-soldier.ApproachSpread, soldier.ApproachSpread);
         PackEquipment(ent);
+        ReadyVision(ent);
     }
 
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
@@ -311,6 +314,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 if (!listener.Contact.IsValid())
                 {
                     listener.LastKnown = report;
+                    listener.HeardOnly = false;
                     listener.LastDirection = default;
                     listener.AlertUntil = listener.ReportUntil;
                     listener.Search = ExpeditionSearch.None;

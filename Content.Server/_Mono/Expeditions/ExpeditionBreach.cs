@@ -53,7 +53,7 @@ public sealed partial class ExpeditionSquadSystem
 
     internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid)
     {
-        if (soldier.Charge is not { } charge || !soldier.Pursue || !IsBreachSite(grid) ||
+        if (soldier.Charge is not { } charge || soldier.HeardOnly || !soldier.Pursue || !IsBreachSite(grid) ||
             !InRig(uid, soldier, soldier.ChargeItem) || !TryComp<OnUseTimerTriggerComponent>(soldier.ChargeItem, out var trigger) ||
             !trigger.StartOnStick || HasComp<ActiveTimerTriggerComponent>(soldier.ChargeItem))
             return false;

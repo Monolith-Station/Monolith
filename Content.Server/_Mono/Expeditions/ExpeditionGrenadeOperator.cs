@@ -151,7 +151,7 @@ public sealed partial class ExpeditionSquadSystem
         var offset = end.Position - origin.Position;
         var distance = offset.Length();
         if (distance < grenade.MinRange || !origin.InRange(end, range) ||
-            !_examine.InRangeUnOccluded(uid, target, range) ||
+            !_examine.InRangeUnOccluded(uid, target, range) || !CanDistinguish(uid, soldier, target) ||
             !_interaction.InRangeUnobstructed(uid, target, range, CollisionGroup.ThrownItem))
             return false;
 
