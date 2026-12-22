@@ -73,8 +73,11 @@ public sealed partial class ExpeditionSquadSystem
         {
             if (uid == args.User || soldier.Senses is not { } senses || soldier.AlertUntil > now ||
                 soldier.Contact.IsValid() || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
-                !TryComp<NpcFactionMemberComponent>(uid, out var listener) ||
-                !listener.HostileFactions.Overlaps(shooter.Factions) || _factions.IsEntityFriendly((uid, listener), (args.User, shooter)))
+                !TryComp<NpcFactionMemberComponent>(uid, out var listener))
+                continue;
+
+            var enemies = listener.HostileFactions;
+            if (!enemies.Overlaps(shooter.Factions) || _factions.IsEntityFriendly((uid, listener), (args.User, shooter)))
                 continue;
 
             var observer = Transform(uid);
