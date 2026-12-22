@@ -27,12 +27,18 @@ public sealed partial class NPCCombatSystem
     private HashSet<EntityUid> _lane = new();
     private EntityQuery<ExpeditionSoldierComponent> _soldiers;
 
-    public float VisionRadius(EntityUid uid, NPCBlackboard board, out float offset)
+    public float VisionRadius(EntityUid uid, NPCBlackboard board, out float offset, EntityUid? gun = null)
     {
         var vision = board.GetValueOrDefault<float>(board.GetVisionRadiusKey(EntityManager), EntityManager);
         offset = 0;
-        if (_soldiers.HasComponent(uid) && _gun.TryGetGun(uid, out var gun) &&
-            TryComp<EyeCursorOffsetComponent>(gun, out var scope) &&
+        if (gun == null)
+        {
+            if (!_soldiers.HasComponent(uid) || !_gun.TryGetGun(uid, out var held))
+                return vision;
+            gun = held.Owner;
+        }
+
+        if (TryComp<EyeCursorOffsetComponent>(gun, out var scope) &&
             (!HasComp<CursorOffsetRequiresWieldComponent>(gun) ||
              TryComp<WieldableComponent>(gun, out var wieldable) && wieldable.Wielded))
             offset = Math.Max(0, scope.MaxOffset);
@@ -40,7 +46,7 @@ public sealed partial class NPCCombatSystem
         return vision + offset;
     }
 
-    private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target,
+    private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 position, float distance)
     {
         if (HasComp<ActorComponent>(uid) || !TryComp<HTNComponent>(uid, out var htn) ||
@@ -48,7 +54,7 @@ public sealed partial class NPCCombatSystem
             _factions.IsEntityFriendly(uid, target))
             return false;
 
-        var vision = VisionRadius(uid, htn.Blackboard, out var bonus);
+        var vision = VisionRadius(uid, htn.Blackboard, out var bonus, gun);
         if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision))
             return false;
 
@@ -93,14 +99,15 @@ public sealed partial class NPCCombatSystem
         return true;
     }
 
-    private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target,
+    private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 aim, float distance)
     {
         var now = _timing.CurTime;
         if (now < soldier.NextShot || soldier.Contact != target || HasComp<ActorComponent>(uid))
             return false;
 
-        if (!_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || _factions.IsEntityFriendly(uid, target) ||
+        if (!TryComp<HTNComponent>(uid, out var htn) || distance > VisionRadius(uid, htn.Blackboard, out _, gun) ||
+            !_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || _factions.IsEntityFriendly(uid, target) ||
             (MetaData(target).Flags & MetaDataFlags.InContainer) != 0)
         {
             soldier.NextShot = now + soldier.LaneRetry;

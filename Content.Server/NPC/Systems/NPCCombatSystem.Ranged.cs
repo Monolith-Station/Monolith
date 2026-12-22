@@ -174,7 +174,7 @@ public sealed partial class NPCCombatSystem
                 comp.TargetInLOS = _interaction.InRangeUnobstructed(uid, comp.Target, distance + 0.1f, collisionGroup);
                 // Mono
                 if (comp.TargetInLOS && _soldiers.TryGetComponent(uid, out var observer))
-                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, comp.Target, xform, worldPos, targetPos, distance);
+                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, gunUid, comp.Target, xform, worldPos, targetPos, distance);
             }
 
             if (!comp.TargetInLOS)
@@ -233,7 +233,7 @@ public sealed partial class NPCCombatSystem
 
             // Mono
             if (_soldiers.TryGetComponent(uid, out var soldier) &&
-                !PrepareExpeditionShot(uid, soldier, comp.Target, xform, worldPos, targetSpot, distance))
+                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, targetSpot, distance))
                 continue;
 
             EntityCoordinates targetCordinates;
