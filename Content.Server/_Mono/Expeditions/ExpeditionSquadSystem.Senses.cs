@@ -8,9 +8,8 @@ using Content.Shared.NightVision;
 using Content.Shared.NPC.Components;
 using Content.Shared.Overlays;
 using Content.Shared.Physics;
-using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -47,37 +46,32 @@ public sealed partial class ExpeditionSquadSystem
     private HashSet<Entity<PointLightComponent>> _lights = new();
     private HashSet<Entity<ExpeditionSoldierComponent>> _hearing = new();
 
-    private void OnShot(Entity<GunComponent> gun, ref GunShotEvent args)
+    internal void HearShot(EntityUid? user, MapCoordinates origin, SoundSpecifier? sound)
     {
-        if (args.Ammo.Count == 0 || Count<ExpeditionSoldierComponent>() == 0 ||
-            !TryComp<NpcFactionMemberComponent>(args.User, out var shooter))
+        if (user is not { } actor || sound == null || sound.Params.MaxDistance <= 0 ||
+            Count<ExpeditionSoldierComponent>() == 0 || !TryComp<NpcFactionMemberComponent>(actor, out var shooter))
             return;
 
-        var xform = Transform(args.User);
+        var xform = Transform(actor);
         if (xform.GridUid is not { } grid || xform.MapUid != grid)
-            return;
-
-        var sound = args.Ammo[0].Shootable is CartridgeAmmoComponent { SoundGunshot: { } shot } ? shot : gun.Comp.SoundGunshotModified;
-        if (sound == null || sound.Params.MaxDistance <= 0)
             return;
 
         var range = sound.Params.MaxDistance * Math.Min(1f, MathF.Pow(10f, sound.Params.Volume / 20f));
         if (range <= 0 || !float.IsFinite(range))
             return;
 
-        var origin = _transform.GetMapCoordinates(xform);
         var now = _timing.CurTime;
         _hearing.Clear();
         _lookup.GetEntitiesInRange(origin, range, _hearing, LookupFlags.Dynamic | LookupFlags.Approximate);
         foreach (var (uid, soldier) in _hearing)
         {
-            if (uid == args.User || soldier.Senses is not { } senses || soldier.AlertUntil > now ||
+            if (uid == actor || soldier.Senses is not { } senses || soldier.AlertUntil > now ||
                 soldier.Contact.IsValid() || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
                 !TryComp<NpcFactionMemberComponent>(uid, out var listener))
                 continue;
 
             var enemies = listener.HostileFactions;
-            if (!enemies.Overlaps(shooter.Factions) || _factions.IsEntityFriendly((uid, listener), (args.User, shooter)))
+            if (!enemies.Overlaps(shooter.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, shooter)))
                 continue;
 
             var observer = Transform(uid);

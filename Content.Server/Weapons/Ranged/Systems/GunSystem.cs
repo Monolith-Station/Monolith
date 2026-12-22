@@ -35,6 +35,7 @@ namespace Content.Server.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem : SharedGunSystem
 {
+    [Dependency] private Content.Server._Mono.Expeditions.ExpeditionSquadSystem _expeditions = default!; // Mono
     [Dependency] private DamageExamineSystem _damageExamine = default!;
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
@@ -229,6 +230,7 @@ public sealed partial class GunSystem : SharedGunSystem
             }
             MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user);
             Audio.PlayPredicted(sound ?? gun.SoundGunshotModified, gunUid, user);
+            _expeditions.HearShot(user, fromMap, sound ?? gun.SoundGunshotModified); // Mono
         }
     }
 
