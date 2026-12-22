@@ -199,14 +199,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
                 if (hand.HeldEntity is not { } held)
                     continue;
 
-                if (!TryComp<StackComponent>(held, out var stack))
-                    continue;
-
-                var proto = MetaData(held).EntityPrototype?.ID;
-                if (proto == null || (proto != "SpaceCash" && !proto.StartsWith("SpaceCash")))
-                    continue;
-
-                if (stack.Count < cost)
+                if (!TryComp<StackComponent>(held, out var stack) || !IsSpendableCash(held, stack) || stack.Count < cost)
                     continue;
 
                 _stacks.SetCount(held, stack.Count - cost, stack);

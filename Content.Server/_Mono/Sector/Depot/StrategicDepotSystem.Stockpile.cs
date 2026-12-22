@@ -154,6 +154,11 @@ public sealed partial class StrategicDepotSystem
         UpdateStockpileUi(terminal, args.User);
     }
 
+    private bool IsSpendableCash(EntityUid cash, StackComponent stack) =>
+        !EntityManager.IsQueuedForDeletion(cash) && HasComp<CashComponent>(cash) &&
+        stack.StackTypeId.Id == "Credit" && !stack.Unlimited && !stack.Lingering &&
+        stack.Count > 0 && stack.Count <= _stacks.GetMaxCount(stack);
+
     private void DepositCash(EntityUid terminal, EntityUid actor, EntityUid cash, EntityUid grid, StrategicOutpostComponent outpost)
     {
         if (!TryComp<HandsComponent>(actor, out var hands) || hands.ActiveHandEntity != cash ||
@@ -162,7 +167,7 @@ public sealed partial class StrategicDepotSystem
             Reject("strategic-stockpile-deposit-failed");
             return;
         }
-        if (!TryComp<StackComponent>(cash, out var stack) || stack.StackTypeId.Id != "Credit" || stack.Count <= 0)
+        if (!TryComp<StackComponent>(cash, out var stack) || !IsSpendableCash(cash, stack))
         {
             Reject("strategic-stockpile-deposit-credit");
             return;
