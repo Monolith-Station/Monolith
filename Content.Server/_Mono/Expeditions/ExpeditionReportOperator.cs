@@ -1,10 +1,12 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
+using Content.Shared.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -34,7 +36,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
 
         var destination = _entities.System<SharedTransformSystem>().ToCoordinates(grid, soldier.Report);
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
-        steering.DirectMove = false;
+        steering.DirectMove = _entities.System<InteractionSystem>().InRangeUnobstructed(uid, destination,
+            InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
         steering.ArriveOnLineOfSight = true;
         steering.Range = soldier.RetreatRange;
         steering.Status = SteeringStatus.Moving;

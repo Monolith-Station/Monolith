@@ -46,8 +46,11 @@ public sealed partial class NPCCombatSystem
         if (length < float.Epsilon)
             return false;
 
-        direction /= length;
-        var blocked = FriendlyInLane(uid, soldier, xform.MapID, origin, aim, direction, length);
+        var margin = soldier.LaneClearance + length * soldier.LaneSpread;
+        _lane.Clear();
+        _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, aim).Enlarged(margin), _lane,
+            LookupFlags.Dynamic | LookupFlags.Approximate);
+        var blocked = FriendlyInLane(uid, soldier, origin, direction / length, length);
         if (now >= soldier.NextMove && (blocked || distance < soldier.RetreatRange ||
             now >= soldier.HoldUntil && (distance > soldier.HoldRange + soldier.StepTolerance || now < soldier.ReportUntil)))
             AdjustPosition(uid, soldier, xform, origin, distance, blocked, target);
@@ -68,13 +71,9 @@ public sealed partial class NPCCombatSystem
         return true;
     }
 
-    private bool FriendlyInLane(EntityUid uid, ExpeditionSoldierComponent soldier, MapId map,
-        Vector2 origin, Vector2 aim, Vector2 direction, float length)
+    private bool FriendlyInLane(EntityUid uid, ExpeditionSoldierComponent soldier,
+        Vector2 origin, Vector2 direction, float length)
     {
-        var margin = soldier.LaneClearance + length * soldier.LaneSpread;
-        _lane.Clear();
-        _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, aim).Enlarged(margin), _lane,
-            LookupFlags.Dynamic | LookupFlags.Approximate);
         foreach (var other in _lane)
         {
             if (other == uid || !_factionQuery.TryGetComponent(other, out var faction) ||
@@ -115,8 +114,8 @@ public sealed partial class NPCCombatSystem
         if (flank && Vector2.Dot(soldier.Observer.Position - origin, lateral) > 0)
             lateral = -lateral;
 
-        var step = flank ? Math.Min(distance, soldier.FlankDistance) : soldier.StepDistance;
-        var diagonal = blocked && !flank && distance > soldier.RetreatRange + step;
+        var step = flank || blocked ? Math.Min(distance, soldier.FlankDistance) : soldier.StepDistance;
+        var diagonal = blocked && !flank && distance > soldier.RetreatRange + soldier.StepDistance;
         var advance = direction * Math.Clamp(distance - soldier.HoldRange, -step, step);
         if (!flank && !blocked && distance >= soldier.RetreatRange && distance <= soldier.HoldRange + soldier.StepTolerance)
             return;
@@ -133,8 +132,12 @@ public sealed partial class NPCCombatSystem
                 var inward = step * step / (2 * distance);
                 offset = offset * MathF.Sqrt(1 - inward * inward / (step * step)) + direction * inward;
             }
+
             var destination = new MapCoordinates(origin + offset, xform.MapID);
-            if (!_interaction.InRangeUnobstructed(uid, destination, offset.Length() + 0.1f, CollisionGroup.MobMask) ||
+            var shot = contact.Position - destination.Position;
+            var range = shot.Length();
+            if (range <= float.Epsilon || (blocked && FriendlyInLane(uid, soldier, destination.Position, shot / range, range)) ||
+                !_interaction.InRangeUnobstructed(uid, destination, offset.Length() + 0.1f, CollisionGroup.MobMask) ||
                 !_interaction.InRangeUnobstructed(destination, contact, distance + step + 0.1f,
                     CollisionGroup.Impassable | CollisionGroup.InteractImpassable) ||
                 !_examine.InRangeUnOccluded(destination, contact, distance + step + 0.1f, null))
