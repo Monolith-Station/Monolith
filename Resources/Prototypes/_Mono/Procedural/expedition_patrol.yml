@@ -123,10 +123,16 @@
   - type: HTN
     rootTask:
       task: ExpeditionPatrolCompound
+    blackboard:
+      NavInteract: !type:Bool
+        true
   - type: ExpeditionSoldier
     calloutInterval: 6
     maneuverInterval: 8
-    reportLifetime: 7
+    reportLifetime: 12
+    memoryLifetime: 25
+    searchDistance: 2.5
+    readyAimTime: 0.2
     flankDistance: 3.5
     headset: ClothingHeadsetAltMercenary
     radioChannel: Common
@@ -160,6 +166,7 @@
     magazine: Magazine45_ACPSubMachineGunFMJ
     reloadTime: 1.5
     holdRange: 8
+    pursue: false
     retreatRange: 4
     burstSize: 5
     burstPause: 1.1
@@ -177,6 +184,7 @@
     magazine: Magazine12_gaugeBuckshot
     reloadTime: 2
     holdRange: 3.5
+    pursue: true
     retreatRange: 1.5
     burstSize: 2
     burstPause: 1.4
@@ -194,6 +202,7 @@
     magazine: MagazineNovaliteC1
     reloadTime: 1.6
     holdRange: 6
+    pursue: true
     retreatRange: 3
     burstSize: 3
     burstPause: 1.2
@@ -211,6 +220,8 @@
     magazine: Magazine762x51mmFMJ
     reloadTime: 1.9
     holdRange: 9
+    pursue: false
+    readyAimTime: 0.35
     retreatRange: 6
     burstSize: 1
     burstPause: 1.6

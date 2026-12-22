@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Interaction;
@@ -6,7 +7,9 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Physics;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -22,45 +25,95 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         return (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
-                soldier.ReportUntil > _timing.CurTime, null);
-    }
-
-    public override void Startup(NPCBlackboard blackboard)
-    {
-        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        var xform = _entities.GetComponent<TransformComponent>(uid);
-        if (xform.GridUid is not { } grid || soldier.Report.MapId != xform.MapID ||
-            soldier.ReportUntil <= _timing.CurTime || _entities.HasComponent<ActorComponent>(uid))
-            return;
-
-        var destination = _entities.System<SharedTransformSystem>().ToCoordinates(grid, soldier.Report);
-        var steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
-        steering.DirectMove = _entities.System<InteractionSystem>().InRangeUnobstructed(uid, destination,
-            InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
-        steering.ArriveOnLineOfSight = true;
-        steering.Range = soldier.RetreatRange;
-        steering.Status = SteeringStatus.Moving;
+                soldier.AlertUntil > _timing.CurTime, null);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering) ||
-            steering.Status == SteeringStatus.NoPath || _entities.HasComponent<ActorComponent>(uid))
+        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
+        if (soldier.AlertUntil <= _timing.CurTime)
+            return HTNOperatorStatus.Finished;
+
+        var xform = _entities.GetComponent<TransformComponent>(uid);
+        var contact = soldier.LastKnown;
+        if (xform.GridUid is not { } grid || xform.MapID != contact.MapId || _entities.HasComponent<ActorComponent>(uid))
             return HTNOperatorStatus.Failed;
 
-        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        return steering.Status == SteeringStatus.InRange || soldier.ReportUntil <= _timing.CurTime
-            ? HTNOperatorStatus.Finished
-            : HTNOperatorStatus.Continuing;
+        if (soldier.Search == ExpeditionSearch.Watch)
+            return HTNOperatorStatus.Continuing;
+
+        if (soldier.Search == ExpeditionSearch.None)
+        {
+            var clear = CanWalk(uid, contact);
+            var origin = _entities.System<SharedTransformSystem>().GetWorldPosition(xform);
+            if (!soldier.Pursue && clear && Vector2.DistanceSquared(origin, contact.Position) <= soldier.HoldRange * soldier.HoldRange)
+                Watch(uid, soldier, contact.Position);
+            else
+            {
+                soldier.Search = ExpeditionSearch.Approach;
+                Move(uid, grid, soldier, contact, clear);
+            }
+
+            return HTNOperatorStatus.Continuing;
+        }
+
+        if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering) || steering.Status == SteeringStatus.NoPath)
+            Watch(uid, soldier, contact.Position);
+        else if (steering.Status == SteeringStatus.InRange)
+        {
+            var ahead = new MapCoordinates(contact.Position + soldier.LastDirection * soldier.SearchDistance, contact.MapId);
+            if (soldier.Pursue && soldier.Search == ExpeditionSearch.Approach && soldier.LastDirection != Vector2.Zero && CanWalk(uid, ahead))
+            {
+                soldier.Search = ExpeditionSearch.CheckCorner;
+                Move(uid, grid, soldier, ahead, true);
+            }
+            else
+            {
+                var look = soldier.Search == ExpeditionSearch.CheckCorner ? ahead.Position + soldier.LastDirection : contact.Position;
+                Watch(uid, soldier, look);
+            }
+        }
+
+        return HTNOperatorStatus.Continuing;
+    }
+
+    private bool CanWalk(EntityUid uid, MapCoordinates destination)
+    {
+        return _entities.System<InteractionSystem>().InRangeUnobstructed(uid, destination,
+            InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
+    }
+
+    private void Move(EntityUid uid, EntityUid grid, ExpeditionSoldierComponent soldier, MapCoordinates destination, bool direct)
+    {
+        var coordinates = _entities.System<SharedTransformSystem>().ToCoordinates(grid, destination);
+        var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
+        steering.DirectMove = direct;
+        steering.ArriveOnLineOfSight = !soldier.Pursue;
+        steering.Range = soldier.Pursue ? soldier.StepTolerance : soldier.RetreatRange;
+        steering.InRangeMaxSpeed = 0.03f;
+        steering.Status = SteeringStatus.Moving;
+    }
+
+    private void Watch(EntityUid uid, ExpeditionSoldierComponent soldier, Vector2 position)
+    {
+        _entities.System<NPCSteeringSystem>().Unregister(uid);
+        _entities.System<RotateToFaceSystem>().TryFaceCoordinates(uid, position);
+        soldier.Search = ExpeditionSearch.Watch;
     }
 
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         _entities.System<NPCSteeringSystem>().Unregister(uid);
-        if (status != HTNOperatorStatus.BetterPlan && _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+        if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+            return;
+
+        soldier.Search = ExpeditionSearch.None;
+        if (status != HTNOperatorStatus.BetterPlan)
+        {
             soldier.ReportUntil = default;
+            soldier.AlertUntil = default;
+        }
     }
 }

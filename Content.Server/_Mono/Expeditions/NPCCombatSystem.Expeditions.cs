@@ -2,6 +2,8 @@ using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Examine;
 using Content.Server.NPC.Components;
+using Content.Server.NPC.HTN;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
@@ -15,29 +17,58 @@ public sealed partial class NPCCombatSystem
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private ExamineSystem _examine = default!;
     [Dependency] private ExpeditionSquadSystem _squads = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
 
     private HashSet<EntityUid> _lane = new();
     private EntityQuery<ExpeditionSoldierComponent> _soldiers;
+
+    private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target,
+        MapId map, Vector2 position, float distance)
+    {
+        if (HasComp<ActorComponent>(uid) || !TryComp<HTNComponent>(uid, out var htn) ||
+            !_mobs.IsAlive(target) || (MetaData(target).Flags & MetaDataFlags.InContainer) != 0 ||
+            _factions.IsEntityFriendly(uid, target))
+            return false;
+
+        var board = htn.Blackboard;
+        var vision = board.GetValueOrDefault<float>(board.GetVisionRadiusKey(EntityManager), EntityManager);
+        if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision))
+            return false;
+
+        var now = _timing.CurTime;
+        var seen = new MapCoordinates(position, map);
+        var offset = position - soldier.LastKnown.Position;
+        var acquired = soldier.Contact != target;
+        if (acquired)
+        {
+            var ready = now < soldier.AlertUntil && map == soldier.LastKnown.MapId &&
+                offset.LengthSquared() <= soldier.SearchDistance * soldier.SearchDistance;
+            var aim = ready ? soldier.ReadyAimTime : soldier.AimTime;
+            var fireAt = now + aim + (soldier.Squad?.Training.ReactionDelay ?? TimeSpan.Zero);
+            if (fireAt > soldier.NextShot)
+                soldier.NextShot = fireAt;
+            soldier.Contact = target;
+            soldier.Shots = 0;
+            _squads.Callout(uid, soldier, ExpeditionCall.Contact, seen);
+        }
+
+        soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
+        soldier.LastKnown = seen;
+        soldier.AlertUntil = now + soldier.MemoryLifetime;
+        return true;
+    }
 
     private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 aim, float distance)
     {
         var now = _timing.CurTime;
-        if (now < soldier.NextShot || HasComp<ActorComponent>(uid))
+        if (now < soldier.NextShot || soldier.Contact != target || HasComp<ActorComponent>(uid))
             return false;
 
-        if (!_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || _factions.IsEntityFriendly(uid, target))
+        if (!_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || _factions.IsEntityFriendly(uid, target) ||
+            (MetaData(target).Flags & MetaDataFlags.InContainer) != 0)
         {
             soldier.NextShot = now + soldier.LaneRetry;
-            return false;
-        }
-
-        if (soldier.Contact != target)
-        {
-            soldier.Contact = target;
-            soldier.Shots = 0;
-            soldier.NextShot = now + soldier.AimTime + (soldier.Squad?.Training.ReactionDelay ?? TimeSpan.Zero);
-            _squads.Callout(uid, soldier, ExpeditionCall.Contact, _transform.GetMapCoordinates(target));
             return false;
         }
 

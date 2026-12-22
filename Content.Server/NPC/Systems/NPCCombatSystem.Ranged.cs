@@ -172,6 +172,9 @@ public sealed partial class NPCCombatSystem
                 // For consistency with NPC steering.
                 var collisionGroup = comp.UseOpaqueForLOSChecks ? CollisionGroup.Opaque : (CollisionGroup.Impassable | CollisionGroup.InteractImpassable);
                 comp.TargetInLOS = _interaction.InRangeUnobstructed(uid, comp.Target, distance + 0.1f, collisionGroup);
+                // Mono
+                if (comp.TargetInLOS && _soldiers.TryGetComponent(uid, out var observer))
+                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, comp.Target, xform.MapID, targetPos, distance);
             }
 
             if (!comp.TargetInLOS)

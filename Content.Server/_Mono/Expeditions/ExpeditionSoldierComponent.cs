@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Radio;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -21,6 +22,18 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     [DataField(required: true)]
     public TimeSpan ReportLifetime;
+
+    [DataField(required: true)]
+    public TimeSpan MemoryLifetime;
+
+    [DataField(required: true)]
+    public bool Pursue;
+
+    [DataField(required: true)]
+    public float SearchDistance;
+
+    [DataField(required: true)]
+    public TimeSpan ReadyAimTime;
 
     [DataField(required: true)]
     public float FlankDistance;
@@ -92,6 +105,10 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan ReportUntil;
     public MapCoordinates Report;
     public MapCoordinates Observer;
+    public MapCoordinates LastKnown;
+    public Vector2 LastDirection;
+    public TimeSpan AlertUntil;
+    public ExpeditionSearch Search;
     public EntityUid Contact;
     public TimeSpan NextShot;
     public TimeSpan NextMove;
@@ -110,6 +127,14 @@ public sealed partial class ExpeditionTraining
 
     [DataField(required: true)]
     public TimeSpan ReactionDelay;
+}
+
+public enum ExpeditionSearch : byte
+{
+    None,
+    Approach,
+    CheckCorner,
+    Watch,
 }
 
 public enum ExpeditionDiscipline : byte

@@ -224,6 +224,13 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 listener.Report = report;
                 listener.Observer = origin;
                 listener.ReportUntil = now + listener.ReportLifetime;
+                if (!listener.Contact.IsValid())
+                {
+                    listener.LastKnown = report;
+                    listener.LastDirection = default;
+                    listener.AlertUntil = listener.ReportUntil;
+                    listener.Search = ExpeditionSearch.None;
+                }
             }
             else if (call == ExpeditionCall.Reload)
                 listener.HoldUntil = soldier.ReloadEnd;
