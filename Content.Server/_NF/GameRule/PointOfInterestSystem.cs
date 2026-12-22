@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.Trade;
+using Content.Server._NF.Solar.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
 using Content.Shared._NF.CCVar;
@@ -31,6 +32,8 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SectorPoiPersistenceSystem _persistence = default!;
+
+    [Dependency] private NFPowerSolarSystem _solar = default!;
 
     private List<Vector2> _stationCoords = new();
 
@@ -284,6 +287,8 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         _meta.SetEntityName(loadedGrid.Value, stationName, meta);
 
         EntityManager.AddComponents(loadedGrid.Value, proto.AddComponents);
+        if (restored)
+            _solar.RestoreGridTracking(loadedGrid.Value);
 
         // Rename warp points after set up if needed
         if (proto.NameWarp)
