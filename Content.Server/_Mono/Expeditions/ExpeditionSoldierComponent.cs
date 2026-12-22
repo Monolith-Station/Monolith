@@ -111,6 +111,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float PositionSpacing;
 
     [DataField(required: true)]
+    public float SlipLookahead;
+
+    [DataField(required: true)]
+    public TimeSpan FootingInterval;
+
+    [DataField(required: true)]
     public List<LocId> ReloadLines = new();
 
     [DataField(required: true)]
@@ -150,6 +156,8 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid DroppedGun;
     public TimeSpan DroppedAt;
     public TimeSpan NextPickup;
+    public TimeSpan CheckFooting;
+    public float WalkFraction;
     public EntityUid ReloadGun;
     public EntityUid ReloadMagazine;
     public TimeSpan ReloadEnd;

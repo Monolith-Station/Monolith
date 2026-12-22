@@ -132,6 +132,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             foreach (var (comp, mover) in EntityQuery<NPCSteeringComponent, InputMoverComponent>())
             {
                 mover.CurTickSprintMovement = Vector2.Zero;
+                mover.CurTickWalkMovement = Vector2.Zero; // Mono
                 comp.PathfindToken?.Cancel();
                 comp.PathfindToken = null;
             }
@@ -222,6 +223,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (EntityManager.TryGetComponent(uid, out InputMoverComponent? controller))
         {
             controller.CurTickSprintMovement = Vector2.Zero;
+            controller.CurTickWalkMovement = Vector2.Zero; // Mono
 
             var ev = new SpriteMoveEvent(false);
             RaiseLocalEvent(uid, ref ev);
@@ -335,7 +337,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             Array.Clear(steering.Danger);
         }
 
-        component.CurTickSprintMovement = value;
+        // Mono Start
+        var walk = value != Vector2.Zero ? ExpeditionWalk(uid, steering, value, component) : 0f;
+        component.CurTickWalkMovement = value * walk;
+        component.CurTickSprintMovement = walk > 0 ? Vector2.Zero : value;
+        // Mono End
         component.LastInputTick = _timing.CurTick;
         component.LastInputSubTick = ushort.MaxValue;
 

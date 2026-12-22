@@ -274,6 +274,8 @@
     moveCost: 0.15
     pathClearance: 0.35
     positionSpacing: 1.8
+    slipLookahead: 1.6
+    footingInterval: 0.12
     moveInterval: 1.25
     stepDistance: 3.6
     stepTolerance: 0.45
