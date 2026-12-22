@@ -1,4 +1,5 @@
 using Content.Server.Hands.Systems;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Storage;
@@ -66,7 +67,12 @@ public sealed partial class ExpeditionSquadSystem
             !_examine.InRangeUnOccluded(uid, enemy, soldier.SidearmRange) || _factions.IsEntityFriendly(uid, enemy)))
             return false;
 
-        return HasBackup(uid, soldier) && TakeEquipment(uid, soldier, soldier.SidearmItem);
+        if (!HasBackup(uid, soldier) || !TakeEquipment(uid, soldier, soldier.SidearmItem))
+            return false;
+
+        if (TryComp<ChamberMagazineAmmoProviderComponent>(soldier.SidearmItem, out var chamber))
+            EntityManager.System<GunSystem>().SetBoltClosed(soldier.SidearmItem, chamber, true, uid);
+        return true;
     }
 
     private bool TakeEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)

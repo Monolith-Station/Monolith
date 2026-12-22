@@ -97,10 +97,20 @@ public sealed partial class ExpeditionSquadSystem
 
     private HashSet<EntityUid> _blast = new();
 
-    public bool CanThrow(EntityUid uid, ExpeditionSoldierComponent soldier)
+    internal void ConsiderThrow(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        if (soldier.Grenade is not { } grenade || !CanThrow(uid, soldier, true))
+            return;
+
+        var wait = soldier.ContactSince + grenade.Exposure + grenade.ReadyTime;
+        if (soldier.HoldUntil < wait)
+            soldier.HoldUntil = wait;
+    }
+
+    public bool CanThrow(EntityUid uid, ExpeditionSoldierComponent soldier, bool preparing = false)
     {
         var now = _timing.CurTime;
-        return soldier.Grenade is { } grenade && now >= soldier.ContactSince + grenade.Exposure &&
+        return soldier.Grenade is { } grenade && (preparing || now >= soldier.ContactSince + grenade.Exposure) &&
                now >= soldier.NextThrow && !(now < soldier.Squad?.NextThrow) &&
                (grenade.MinDamage <= 0 || TryComp<DamageableComponent>(uid, out var damage) && damage.TotalDamage >= grenade.MinDamage) &&
                InRig(uid, soldier, soldier.GrenadeItem) && ThrowPosition(uid, soldier, grenade, out _);

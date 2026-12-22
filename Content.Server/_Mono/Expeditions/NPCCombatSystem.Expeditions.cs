@@ -77,6 +77,8 @@ public sealed partial class NPCCombatSystem
             soldier.Contact = target;
             soldier.LastEnemy = target;
             soldier.ContactSince = now;
+            if (soldier.GrenadeItem.IsValid())
+                _squads.ConsiderThrow(uid, soldier);
             soldier.FiringPosition = null;
             soldier.LaneBlocked = false;
             _squads.Callout(uid, soldier, ExpeditionCall.Contact, seen);
