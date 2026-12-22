@@ -79,6 +79,47 @@ internal sealed partial class WarehousePlan
         }
     }
 
+    private async Task Weathering(Func<Task> suspend)
+    {
+        var marked = new HashSet<Vector2i>();
+        foreach (var marking in Markings)
+            marked.Add(marking.Tile);
+
+        var processed = 0;
+        foreach (var (tile, floor) in Floors)
+        {
+            if (++processed % 512 == 0)
+                await suspend();
+
+            if (floor == style.Track || floor == style.Gravel)
+            {
+                if (floor == style.Track && random.NextSingle() < style.GravelChance)
+                {
+                    var length = random.Next(3, 8);
+                    var at = tile;
+                    for (var i = 0; i < length; i++)
+                    {
+                        if (Floors.TryGetValue(at, out var surface) && surface == style.Track)
+                            Floors[at] = style.Gravel;
+
+                        at += new Vector2i(random.Next(-1, 2), random.Next(-1, 2));
+                    }
+                }
+
+                if (random.NextSingle() < style.PebbleChance && !marked.Contains(tile))
+                    Markings.Add((tile, Pick(style.Pebbles), Angle.FromDegrees(random.Next(4) * 90)));
+                continue;
+            }
+
+            if (floor == style.Verge || floor == style.Plating || floor == style.Road ||
+                random.NextSingle() >= style.GrimeChance || marked.Contains(tile) || Fixtures.ContainsKey(tile) ||
+                Dungeon.RoomExteriorTiles.Contains(tile) || Dungeon.CorridorExteriorTiles.Contains(tile))
+                continue;
+
+            Markings.Add((tile, Pick(style.Grime), Angle.FromDegrees(random.Next(4) * 90)));
+        }
+    }
+
     private void Hardstand(int edge, int side, int hall, bool freight)
     {
         var length = hall + random.Next(6, 9);

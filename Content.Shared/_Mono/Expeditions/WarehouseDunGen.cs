@@ -26,6 +26,24 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public List<ProtoId<DecalPrototype>> Stones = new();
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Gravel;
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> Pebbles = new();
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> Grime = new();
+
+    [DataField(required: true)]
+    public float GravelChance;
+
+    [DataField(required: true)]
+    public float PebbleChance;
+
+    [DataField(required: true)]
+    public float GrimeChance;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Aisle;
 
     [DataField(required: true)]

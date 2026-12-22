@@ -65,6 +65,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         }
 
         await Verge(suspend);
+        await Weathering(suspend);
         Dungeon.CorridorTiles.EnsureCapacity(Floors.Count - Dungeon.AllTiles.Count);
         var processed = 0;
         foreach (var tile in Floors.Keys)

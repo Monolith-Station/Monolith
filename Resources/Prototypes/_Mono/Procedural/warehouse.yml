@@ -9,11 +9,17 @@
     track: FloorPlanetDirtCrocus
     verge: FloorDirt
     stones: [ Rock01, Rock02, Rock03, Rock04, Rock05, Rock06, Rock07 ]
+    gravel: FloorFreightGravel
+    gravelChance: 0.09
+    pebbles: [ Rock06, Rock07 ]
+    pebbleChance: 0.095
+    grime: [ DirtLight, DirtMedium, Dirt, DirtHeavy ]
+    grimeChance: 0.13
     aisle: FloorConcreteSmoothCrocus
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
     office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
-    workshop: [ FloorSteelCheckerDark, FloorSteelAltGrey, FloorSteelDirty ]
+    workshop: [ FloorSteelCheckerDark, FloorSteelAltGrey, FloorSteel ]
     wall: WallConcrete
     window: Window
     plating: Plating
@@ -107,6 +113,14 @@
     - N14DecorFloorBookstack1
     tools: LootSpawnerIndustrial
     supplies: SpawnDungeonClutterMedipens
+
+- type: tile
+  id: FloorFreightGravel
+  parent: FloorPlanetDirtCrocusNoEdge
+  name: tiles-dirt-crocus
+  sprite: /Textures/Tiles/cavedrought.png
+  variants: 8
+  placementVariants: [ 1, 1, 1, 1, 1, 1, 1, 1 ]
 
 - type: salvageDungeonMod
   id: FreightWarehouse
