@@ -50,6 +50,14 @@
     discipline: PositionsOnly
     radios: true
 
+- type: entity
+  id: SpawnExpeditionRoadPatrol
+  suffix: Road patrol, radios
+  parent: SpawnExpeditionPatrolRadio
+  components:
+  - type: ExpeditionSquadSpawner
+    patrolRange: 12
+
 - type: utilityQuery
   id: ExpeditionVisibleTargets
   query:

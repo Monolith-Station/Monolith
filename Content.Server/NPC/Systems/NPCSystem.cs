@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.Salvage.Expeditions; // Mono
@@ -189,7 +190,10 @@ namespace Content.Server.NPC.Systems
                     continue;
 
                 // Mono
-                if (HasComp<SalvageExpeditionComponent>(npcTransform.GridUid))
+                if (HasComp<SalvageExpeditionComponent>(npcTransform.GridUid) ||
+                    npcTransform.GridUid == npcTransform.MapUid &&
+                    TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
+                    guard.Squad?.Patrol is { } patrol && patrol.Grid == npcTransform.GridUid)
                 {
                     if (!IsAwake(npcUid, htn))
                         WakeNPC(npcUid, htn);

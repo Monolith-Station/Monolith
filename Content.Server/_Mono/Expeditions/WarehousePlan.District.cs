@@ -6,12 +6,13 @@ namespace Content.Server._Mono.Expeditions;
 internal sealed partial class WarehousePlan
 {
     private FreightSite? _site;
+    public List<Vector2i>? PatrolRoute;
 
     private void District(FreightDistrictDunGen district, int edge, int end, int cross)
     {
         var radius = district.Radius;
         var step = district.PatrolStep;
-        var patrol = Dungeon.PatrolRoute = new List<Vector2i>();
+        var patrol = PatrolRoute = new List<Vector2i>();
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var clinic = random.Next(2) == 0 ? 1 : -1;
         var north = new Vector2i(random.Next(-14, 15), random.Next(radius * 2 / 3, radius * 3 / 4));
@@ -82,7 +83,7 @@ internal sealed partial class WarehousePlan
                 continue;
 
             previous = center;
-            if (patrolStep > 0 && Dungeon.PatrolRoute is { } route &&
+            if (patrolStep > 0 && PatrolRoute is { } route &&
                 (route.Count == 0 || (origin + center - route[^1]).LengthSquared >= patrolStep * patrolStep))
                 route.Add(origin + center);
 

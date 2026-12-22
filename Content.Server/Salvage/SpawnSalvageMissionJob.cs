@@ -511,6 +511,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         // scale affects how many groups are spawned, not the size of the groups themselves
         var groupSpawns = _salvage.GetSpawnCount(mission.Difficulty) * scale;
         var groupSum = faction.MobGroups.Sum(o => o.Prob);
+        var squads = _entManager.System<ExpeditionSquadSystem>(); // Mono
         var validSpawns = new List<Vector2i>();
 
         for (var i = 0; i < groupSpawns; i++)
@@ -559,7 +560,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                         _entManager.InitializeAndStartEntity(uid);
                         // Mono
                         if (_entManager.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
-                            squad = _entManager.System<ExpeditionSquadSystem>().Join(uid, soldier, squad, random);
+                            squad = squads.Join(uid, soldier, squad, random);
 
                         break;
                     }
@@ -567,7 +568,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
                 // Mono
                 if (squad != null)
-                    _district?.AssignPatrol(mapUid, squad, spawnRoom, i);
+                    _district?.AssignPatrol(squads, mapUid, squad, spawnRoom, i);
 
                 await SuspendIfOutOfTime();
                 break;

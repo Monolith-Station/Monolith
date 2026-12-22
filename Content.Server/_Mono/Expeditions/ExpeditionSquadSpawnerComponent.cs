@@ -17,4 +17,7 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
 
     [DataField(required: true)]
     public bool Radios;
+
+    [DataField]
+    public float PatrolRange;
 }

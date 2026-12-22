@@ -96,6 +96,9 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
+        if (plan.PatrolRoute is { } route)
+            _entManager.EnsureComponent<ExpeditionRoadsComponent>(_gridUid).Routes.Add(route);
+
         return plan.Dungeon;
     }
 }

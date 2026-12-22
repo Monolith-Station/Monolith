@@ -65,7 +65,36 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             Join(uid, soldier, squad);
         }
 
+        if (squad != null && ent.Comp.PatrolRange > 0 && xform.GridUid is { } grid)
+            AssignPatrol(squad, grid, _transform.GetGridOrMapTilePosition(ent.Owner, xform), 1, ent.Comp.PatrolRange);
+
         QueueDel(ent);
+    }
+
+    public void AssignPatrol(ExpeditionSquad squad, EntityUid grid, Vector2i start, int direction, float range = float.PositiveInfinity)
+    {
+        if (!TryComp<ExpeditionRoadsComponent>(grid, out var roads))
+            return;
+
+        List<Vector2i>? closest = null;
+        var nearest = 0;
+        var best = range * range;
+        foreach (var route in roads.Routes)
+        {
+            for (var i = 0; i < route.Count; i++)
+            {
+                var distance = (route[i] - start).LengthSquared;
+                if (distance > best)
+                    continue;
+
+                best = distance;
+                closest = route;
+                nearest = i;
+            }
+        }
+
+        if (closest is { Count: > 1 })
+            squad.Patrol = new ExpeditionPatrol(grid, closest, nearest, direction);
     }
 
     private void OnSpoke(EntityUid uid, ExpeditionSoldierComponent soldier, EntitySpokeEvent args)
