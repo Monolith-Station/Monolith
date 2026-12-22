@@ -12,6 +12,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntProtoId Magazine;
 
     [DataField(required: true)]
+    public string SlingSlot = default!;
+
+    [DataField(required: true)]
     public TimeSpan ReloadTime;
 
     [DataField(required: true)]
@@ -113,6 +116,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan NextShot;
     public TimeSpan NextMove;
     public int Shots;
+    public EntityUid SlungGun;
     public EntityUid ReloadGun;
     public EntityUid ReloadMagazine;
     public TimeSpan ReloadEnd;

@@ -85,10 +85,7 @@
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionWeaponOperator
         reload: true
-  - preconditions:
-    - !type:GunAmmoPrecondition
-      minPercent: 0.001
-    tasks:
+  - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: ExpeditionVisibleTargets
@@ -106,18 +103,20 @@
         id: RangedService
         proto: ExpeditionVisibleTargets
         key: Target
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionReportOperator
   - preconditions:
     - !type:ActiveHandFreePrecondition
     tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound
-  - preconditions:
-    - !type:GunAmmoPrecondition
-      minPercent: 0.001
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:ExpeditionReportOperator
   - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        sling: true
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionPatrolOperator
         spacing: 2.5
@@ -128,6 +127,9 @@
         watchEvery: 6
         watchTime: 2
   - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        sling: true
     - !type:HTNCompoundTask
       task: IdleCompound
 
@@ -145,6 +147,7 @@
       NavInteract: !type:Bool
         true
   - type: ExpeditionSoldier
+    slingSlot: back
     calloutInterval: 6
     maneuverInterval: 8
     reportLifetime: 12
@@ -251,8 +254,8 @@
   equipment:
     head: ClothingHeadHelmetMercenary
     jumpsuit: ClothingUniformJumpsuitCombatSuitCCEWorn
-    shoes: ClothingShoesTacticalSwatOlive
-    gloves: ClothingHandsGlovesTacticalCombatOlive
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterArmorBPVestLight
     belt: ClothingBeltWebbingsBigOlive
   inhand:
@@ -263,8 +266,8 @@
   equipment:
     head: ClothingHeadBPHelmetLight
     jumpsuit: ClothingUniformJumpsuitCombatSuitDigitalGreenTan
-    shoes: ClothingShoesTacticalSwatTan
-    gloves: ClothingHandsGlovesTacticalCombatTan
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterArmorBPVestMedium
     belt: ClothingBeltWebbingsNormalTan
   inhand:
@@ -287,8 +290,8 @@
   equipment:
     head: ClothingHeadHelmetMercenary
     jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
-    shoes: ClothingShoesTacticalSwatRangerGreen
-    gloves: ClothingHandsGlovesTacticalCombatRangerGreen
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterArmorBPVestLight
     belt: ClothingBeltWebbingsNormalRangerGreen
   inhand:
