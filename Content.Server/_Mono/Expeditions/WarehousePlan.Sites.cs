@@ -46,6 +46,14 @@ internal sealed partial class WarehousePlan
         Contents.Add((tile, door, horizontal ? Angle.FromDegrees(90) : Angle.Zero));
     }
 
+    private void WashStation(DungeonRoom room, FreightDistrictDunGen district, int x, int y, int side)
+    {
+        Place(room, x - 1, y, district.Counter);
+        Reserve(room, At(x, y));
+        Add(x, y, district.Sink, side > 0);
+        Place(room, x + 1, y, district.Counter);
+    }
+
     private void Clinic(Vector2i center, FreightDistrictDunGen district)
     {
         _site = FreightSite.Clinic;
@@ -95,8 +103,7 @@ internal sealed partial class WarehousePlan
             Place(ward, Col(width - 1), Row(1), district.MedicalLocker);
             Place(ward, Col(width - 1), Row(9), district.Bin);
             Add(Col(width - 2), Row(1), style.Lamp, side > 0);
-            for (var i = 5; i <= 7; i++)
-                Place(ward, Col(i), Row(1), i == 6 ? district.Sink : district.Counter);
+            WashStation(ward, district, Col(6), Row(1), side);
             Add(Col(5), Row(1), Pick(district.Dressings));
             Add(Col(7), Row(1), district.MedicalLoot);
             Place(ward, Col(5), Row(9), district.InstrumentTable);
@@ -232,10 +239,8 @@ internal sealed partial class WarehousePlan
         Place(mess, hall, front - 7 * side, style.Wall);
         Place(mess, hall, front - 9 * side, style.Wall);
         Place(mess, hall - 9, front - 8 * side, district.Fridge);
-        Place(mess, hall - 7, front - 9 * side, district.Counter);
+        WashStation(mess, district, hall - 6, front - 9 * side, side);
         Add(hall - 7, front - 9 * side, Pick(district.Dishes));
-        Place(mess, hall - 6, front - 9 * side, district.Sink);
-        Place(mess, hall - 5, front - 9 * side, district.Counter);
         Place(mess, hall - 4, front - 9 * side, district.Counter);
         Place(mess, hall - 1, front - 9 * side, district.Pantry);
         Add(hall - 8, front - 2 * side, district.Paper);
