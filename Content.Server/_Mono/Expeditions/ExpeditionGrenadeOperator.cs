@@ -1,9 +1,7 @@
-using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Examine;
 using Content.Server.NPC;
-using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared.Damage;
@@ -164,7 +162,8 @@ public sealed partial class ExpeditionSquadSystem
     private bool ClearOfAllies(EntityUid uid, MapCoordinates point, float clearance)
     {
         _blast.Clear();
-        _lookup.GetEntitiesInRange(point, clearance, _blast, LookupFlags.Dynamic | LookupFlags.Approximate);
+        _lookup.GetEntitiesIntersecting(point.MapId, Box2.CenteredAround(point.Position, new System.Numerics.Vector2(clearance * 2)),
+            _blast, LookupFlags.Dynamic | LookupFlags.Approximate);
         foreach (var other in _blast)
         {
             if (other == uid || !HasComp<NpcFactionMemberComponent>(other) || _mobs.IsDead(other) ||
