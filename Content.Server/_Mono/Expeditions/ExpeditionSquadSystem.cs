@@ -62,7 +62,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 squad = new ExpeditionSquad(training, ent.Comp.Radios);
             }
 
-            Join(uid, soldier, squad, _random.GetRandom());
+            Join(uid, soldier, squad);
         }
 
         QueueDel(ent);
@@ -78,6 +78,12 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     {
         squad ??= new ExpeditionSquad(soldier.Training[random.Next(soldier.Training.Count)],
             random.NextDouble() < soldier.HeadsetChance);
+        Join(uid, soldier, squad);
+        return squad;
+    }
+
+    private void Join(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionSquad squad)
+    {
         soldier.Squad = squad;
         squad.Members.Add(uid);
         if (squad.Radios && !_inventory.TryGetSlotEntity(uid, "ears", out _))
@@ -86,8 +92,6 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             if (!_inventory.TryEquip(uid, headset, "ears", silent: true, force: true))
                 QueueDel(headset);
         }
-
-        return squad;
     }
 
     private bool HasRadio(EntityUid uid, RadioChannelPrototype channel, out EntityUid radio)
