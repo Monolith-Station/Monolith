@@ -117,6 +117,7 @@
       state: full
   - type: ExpeditionSquadSpawner
     members: [ MobExpeditionRifleman, MobExpeditionPointman ]
+    discipline: Random
     faction: ExpeditionRed
     iff: ClothingNeckIFFRed
     keepAwake: true
@@ -244,16 +245,26 @@
     headsetChance: 0.5
     training:
     - discipline: Open
-      reactionDelay: 0.45
+      reactionDelay: 0.22
+      burstScale: 1.65
+      spreadLimit: 0.95
     - discipline: Standard
-      reactionDelay: 0.2
+      reactionDelay: 0.1
+      burstScale: 1
+      spreadLimit: 0.65
     - discipline: PositionsOnly
       reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+    variation: 0.24
+    combatInterval: 0.32
+    approachSpread: 0.6
+    reloadStep: 1.8
     moveInterval: 1.25
-    stepDistance: 1.8
+    stepDistance: 3.6
     stepTolerance: 0.45
     laneClearance: 0.5
-    laneRetry: 0.25
+    laneRetry: 0.15
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
     blockedLines: [ expedition-squad-clear, expedition-squad-line ]
@@ -273,8 +284,8 @@
     holdRange: 8
     pursue: false
     retreatRange: 4
-    burstSize: 5
-    burstPause: 1.1
+    burstSize: 6
+    burstPause: 0.36
     aimTime: 0.35
     laneSpread: 0.12
 
@@ -292,7 +303,7 @@
     pursue: true
     retreatRange: 1.5
     burstSize: 2
-    burstPause: 1.4
+    burstPause: 0.48
     aimTime: 0.4
     laneSpread: 0.25
 
@@ -309,8 +320,8 @@
     holdRange: 6
     pursue: true
     retreatRange: 3
-    burstSize: 3
-    burstPause: 1.2
+    burstSize: 4
+    burstPause: 0.42
     aimTime: 0.45
     laneSpread: 0.1
 
@@ -328,8 +339,8 @@
     pursue: false
     readyAimTime: 0.35
     retreatRange: 6
-    burstSize: 1
-    burstPause: 1.6
+    burstSize: 2
+    burstPause: 0.58
     aimTime: 0.85
     laneSpread: 0.14
 

@@ -37,8 +37,21 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad);
+    }
+
+    private void OnSoldierInit(Entity<ExpeditionSoldierComponent> ent, ref MapInitEvent args)
+    {
+        var soldier = ent.Comp;
+        var spread = Math.Clamp(soldier.Variation, 0f, 1f);
+        soldier.AimTime *= _random.NextFloat(1 - spread, 1 + spread);
+        soldier.ReadyAimTime *= _random.NextFloat(1 - spread, 1 + spread);
+        soldier.CombatInterval *= _random.NextFloat(1 - spread, 1 + spread);
+        soldier.HoldRange = Math.Max(soldier.RetreatRange + soldier.StepTolerance,
+            soldier.HoldRange * _random.NextFloat(1 - spread, 1 + spread));
+        soldier.ApproachBias = _random.NextFloat(-soldier.ApproachSpread, soldier.ApproachSpread);
     }
 
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
@@ -53,7 +66,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             var soldier = Comp<ExpeditionSoldierComponent>(uid);
             if (squad == null)
             {
-                var training = soldier.Training.Find(profile => profile.Discipline == ent.Comp.Discipline);
+                var training = ent.Comp.Discipline == ExpeditionDiscipline.Random && soldier.Training.Count > 0
+                    ? soldier.Training[_random.Next(soldier.Training.Count)]
+                    : soldier.Training.Find(profile => profile.Discipline == ent.Comp.Discipline);
                 if (training == null)
                 {
                     Log.Error($"Missing {ent.Comp.Discipline} training on {ToPrettyString(uid)}");

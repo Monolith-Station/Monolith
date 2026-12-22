@@ -174,7 +174,7 @@ public sealed partial class NPCCombatSystem
                 comp.TargetInLOS = _interaction.InRangeUnobstructed(uid, comp.Target, distance + 0.1f, collisionGroup);
                 // Mono
                 if (comp.TargetInLOS && _soldiers.TryGetComponent(uid, out var observer))
-                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, comp.Target, xform.MapID, targetPos, distance);
+                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, comp.Target, xform, worldPos, targetPos, distance);
             }
 
             if (!comp.TargetInLOS)
@@ -257,7 +257,11 @@ public sealed partial class NPCCombatSystem
             }
 
             _gun.SetTarget(gunUid.Comp, comp.Target); // Frontier - This ensures that the bullet won't fly over the target if it's downed
+            var lastFire = gunUid.Comp.LastFire; // Mono
             _gun.AttemptShoot(uid, gunUid, gunUid.Comp, targetCordinates);
+            // Mono
+            if (soldier != null && lastFire != gunUid.Comp.LastFire)
+                TrackBurst(soldier, gunUid.Comp);
         }
     }
 

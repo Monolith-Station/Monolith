@@ -2,6 +2,7 @@ using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.Preconditions;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
@@ -93,8 +94,16 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (!Reload)
             return;
 
+        soldier.Shots = 0;
         soldier.ReloadEnd += soldier.ReloadTime;
+        _entities.System<NPCCombatSystem>().StepDuringReload(owner, soldier);
         _entities.System<ExpeditionSquadSystem>().Callout(owner, soldier, ExpeditionCall.Reload);
+    }
+
+    public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
+    {
+        if (Reload)
+            _entities.System<NPCSteeringSystem>().Unregister(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

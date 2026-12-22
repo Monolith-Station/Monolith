@@ -87,6 +87,18 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan LaneRetry;
 
     [DataField(required: true)]
+    public float Variation;
+
+    [DataField(required: true)]
+    public TimeSpan CombatInterval;
+
+    [DataField(required: true)]
+    public float ApproachSpread;
+
+    [DataField(required: true)]
+    public float ReloadStep;
+
+    [DataField(required: true)]
     public List<LocId> ReloadLines = new();
 
     [DataField(required: true)]
@@ -116,6 +128,10 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan NextShot;
     public TimeSpan NextMove;
     public int Shots;
+    public int BurstLimit;
+    public float ApproachBias;
+    public Vector2 LastStep;
+    public TimeSpan ReconsiderAt;
     public EntityUid SlungGun;
     public EntityUid ReloadGun;
     public EntityUid ReloadMagazine;
@@ -133,6 +149,12 @@ public sealed partial class ExpeditionTraining
 
     [DataField(required: true)]
     public TimeSpan ReactionDelay;
+
+    [DataField(required: true)]
+    public float BurstScale;
+
+    [DataField(required: true)]
+    public float SpreadLimit;
 }
 
 public enum ExpeditionSearch : byte
@@ -148,6 +170,7 @@ public enum ExpeditionDiscipline : byte
     Open,
     Standard,
     PositionsOnly,
+    Random,
 }
 
 public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
