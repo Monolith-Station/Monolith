@@ -17,6 +17,15 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Road;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Track;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Verge;
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> Stones = new();
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Aisle;
 
     [DataField(required: true)]

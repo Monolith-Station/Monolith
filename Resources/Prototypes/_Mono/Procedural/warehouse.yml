@@ -6,6 +6,9 @@
     yard: FloorConcreteCrocus
     hardstand: FloorConcreteMonoCrocus
     road: FloorAsphalt
+    track: FloorPlanetDirtCrocus
+    verge: FloorPlanetDirt
+    stones: [ Rock01, Rock02, Rock03, Rock04, Rock05, Rock06, Rock07 ]
     aisle: FloorConcreteSmoothCrocus
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]

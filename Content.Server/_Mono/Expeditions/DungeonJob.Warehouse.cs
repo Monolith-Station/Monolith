@@ -14,7 +14,7 @@ public sealed partial class DungeonJob
     {
         if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
             style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
-            style.Refuse.Count == 0 || style.Tires.Count == 0 || style.YardClutter.Count == 0 ||
+            style.Refuse.Count == 0 || style.Tires.Count == 0 || style.YardClutter.Count == 0 || style.Stones.Count == 0 ||
             style.Parts.Count == 0 || style.Racks.Count == 0 || style.Packing.Count == 0 ||
             style.Benches.Count == 0 || style.Cabinets.Count == 0 || style.Desks.Count == 0 ||
             style.Chairs.Count == 0 || style.Plants.Count == 0 || style.Amenities.Count == 0 ||

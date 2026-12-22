@@ -11,6 +11,71 @@ internal sealed partial class WarehousePlan
             Hardstand(edge, side, hall, side == freight);
             Driveway(end, cross, side, side == entry);
         }
+
+        for (var side = -1; side <= 1; side += 2)
+        {
+            DirtRoad(At(side * (edge + 15), 0), new Vector2i(side, 0), 6);
+            DirtRoad(At(cross, side * (end + 12)), new Vector2i(0, side), random.Next(12, 18));
+        }
+
+        Verge();
+    }
+
+    private void DirtRoad(Vector2i start, Vector2i direction, int length)
+    {
+        var lateral = new Vector2i(-direction.Y, direction.X);
+        var bend = random.Next(2) == 0 ? -1 : 1;
+        var center = start;
+        for (var i = 0; i < length; i++)
+        {
+            center += direction;
+            if (i > 1 && random.Next(3) == 0)
+            {
+                center += lateral * bend;
+                Floors.TryAdd(center - direction + lateral * bend, style.Track);
+            }
+
+            for (var j = -1; j <= 1; j++)
+                Floors.TryAdd(center + lateral * j, style.Track);
+        }
+    }
+
+    private void Verge()
+    {
+        var edge = new List<Vector2i>();
+        foreach (var (tile, floor) in Floors)
+        {
+            if (floor != style.Road && floor != style.Yard && floor != style.Hardstand && floor != style.Track)
+                continue;
+
+            if (!Floors.ContainsKey(tile + new Vector2i(1, 0)) || !Floors.ContainsKey(tile - new Vector2i(1, 0)) ||
+                !Floors.ContainsKey(tile + new Vector2i(0, 1)) || !Floors.ContainsKey(tile - new Vector2i(0, 1)))
+                edge.Add(tile);
+        }
+
+        foreach (var tile in edge)
+        {
+            var radius = random.Next(4) == 0 ? random.Next(2, 4) : 1;
+            for (var x = -radius; x <= radius; x++)
+            for (var y = -radius; y <= radius; y++)
+            {
+                var distance = x * x + y * y;
+                if (distance > radius * radius)
+                    continue;
+
+                var at = tile + new Vector2i(x, y);
+                if (Floors.TryGetValue(at, out var floor))
+                {
+                    if (distance < radius && (floor == style.Yard || floor == style.Hardstand))
+                        Floors[at] = style.Verge;
+                    continue;
+                }
+
+                Floors.Add(at, style.Verge);
+                if (random.Next(16) == 0)
+                    Markings.Add((at, Pick(style.Stones), Angle.Zero));
+            }
+        }
     }
 
     private void Hardstand(int edge, int side, int hall, bool freight)
