@@ -1,0 +1,42 @@
+- type: entity
+  parent: WeaponCaseHeavyAmmo150APHE
+  id: StrategicCaseTarnyxAPHE
+  name: 90x630mm APHE shell case
+
+- type: entity
+  parent: WeaponCaseHeavyAmmo150EMP
+  id: StrategicCaseTarnyxEMP
+  name: 90x630mm EMP shell case
+
+- type: entity
+  parent: CrateAmmoSecureMercenary
+  id: CrateAmmoBoxTridentECM
+  name: ASM-220 ECM missile crate
+  description: Contains one reload of ECM missiles.
+  components:
+  - type: StorageFill
+    contents:
+    - id: Asm220TorpedoECM
+      amount: 4
+
+- type: entity
+  parent: CrateAmmoSecureMercenary
+  id: CrateAmmoBoxTridentLOSAT
+  name: ASM-220 LOSAT missile crate
+  description: Contains one reload of LOSAT missiles.
+  components:
+  - type: StorageFill
+    contents:
+    - id: Asm220TorpedoLOSAT
+      amount: 4
+
+- type: entity
+  parent: CrateAmmoSecureMercenary
+  id: CrateAmmoBoxQuasar
+  name: GPOB Quasar hyperpenetrator crate
+  description: Contains four disposable hyperpenetrators for light GPOL housings.
+  components:
+  - type: StorageFill
+    contents:
+    - id: LightFighterOrdinanceQuasarItem
+      amount: 4

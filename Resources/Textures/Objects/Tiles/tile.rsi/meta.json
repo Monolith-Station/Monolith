@@ -581,6 +581,24 @@
     },
     {
       "name": "dark-squiggly"
+    },
+    {
+      "name": "white-marble"
+    },
+    {
+      "name": "white-marble-inhand-left"
+    },
+    {
+      "name": "white-marble-inhand-right"
+    },
+    {
+      "name": "dark-marble"
+    },
+    {
+      "name": "dark-marble-inhand-left"
+    },
+    {
+      "name": "dark-marble-inhand-right"
     }
   ]
 }

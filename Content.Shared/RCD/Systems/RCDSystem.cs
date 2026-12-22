@@ -1,4 +1,5 @@
 using Content.Shared.Access.Components;
+using Content.Shared.Atmos.Components; // Mono
 using Content.Shared.Administration.Logs;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
@@ -34,6 +35,11 @@ using System.Numerics;
 // ES START
 using Content.Shared._ES.Sparks;
 // ES END
+
+// Mono Start
+using Content.Shared._Mono.Plumbing;
+using Content.Shared.Construction.Components;
+// Mono End
 
 namespace Content.Shared.RCD.Systems;
 
@@ -73,6 +79,7 @@ public partial class RCDSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializePipes(); // Mono
         SubscribeLocalEvent<RCDComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RCDComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<RCDComponent, AfterInteractEvent>(OnAfterInteract);
@@ -80,6 +87,7 @@ public partial class RCDSystem : EntitySystem
         SubscribeLocalEvent<RCDComponent, DoAfterAttemptEvent<RCDDoAfterEvent>>(OnDoAfterAttempt);
         SubscribeLocalEvent<RCDComponent, RCDSystemMessage>(OnRCDSystemMessage);
         SubscribeNetworkEvent<RCDConstructionGhostRotationEvent>(OnRCDconstructionGhostRotationEvent);
+        SubscribeLocalEvent<PlumbingConnectorComponent, AnchorAttemptEvent>(OnPlumbingAnchor); // Mono
     }
 
     #region Event handling
@@ -123,23 +131,26 @@ public partial class RCDSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
+        // Mono
+        if (component.IsRpd)
+            args.PushMarkup(Loc.GetString("rpd-pipe-layer-examine", ("layer", LayerLabel(component.PipeLayer))));
+
         // Update cached prototype if required
         UpdateCachedPrototype(uid, component);
 
-        var msg = Loc.GetString("rcd-component-examine-mode-details", ("mode", Loc.GetString(component.CachedPrototype.SetName)));
-
-        if (component.CachedPrototype.Mode == RcdMode.ConstructTile || component.CachedPrototype.Mode == RcdMode.ConstructObject)
+        // Mono Start
+        var mode = component.CachedPrototype;
+        if (mode.Mode is RcdMode.ConstructTile or RcdMode.ConstructObject)
         {
-            var name = Loc.GetString(component.CachedPrototype.SetName);
-
-            if (component.CachedPrototype.Prototype != null &&
-                _protoManager.TryIndex(component.CachedPrototype.Prototype, out var proto))
-                name = proto.Name;
-
-            msg = Loc.GetString("rcd-component-examine-build-details", ("name", name));
+            var name = mode.Prototype != null && _protoManager.TryIndex(mode.Prototype, out var proto)
+                ? proto.Name
+                : Loc.GetString(mode.SetName);
+            args.PushMarkup(Loc.GetString("rcd-component-examine-build-details", ("name", name)));
+            return;
         }
 
-        args.PushMarkup(msg);
+        args.PushMarkup(Loc.GetString("rcd-component-examine-mode-details", ("mode", Loc.GetString(mode.SetName))));
+        // Mono End
     }
     private void OnAfterInteract(EntityUid uid, RCDComponent component, AfterInteractEvent args)
     {
@@ -227,11 +238,16 @@ public partial class RCDSystem : EntitySystem
         _transform.SetParent(effect, gridData.GridUid);
         _transform.SetLocalPositionNoLerp(effect, gridData.Position + new Vector2(0.5f, 0.5f));
         // </Mono>
-        var ev = new RCDDoAfterEvent(GetNetCoordinates(mapGridData.Value.Location), component.ConstructionDirection, component.ProtoId, cost, EntityManager.GetNetEntity(effect));
+        // Mono
+        var ev = new RCDDoAfterEvent(GetNetCoordinates(gridData.Location), component.ConstructionDirection, component.ProtoId, cost, GetNetEntity(effect))
+        {
+            PipeLayer = GetPipeLayer(component, gridData),
+        };
 
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay*component.DelayMultiplier, ev, uid, target: args.Target, used: uid) // Mono - add delay multiplier.
         {
             BreakOnDamage = true,
+            NeedHand = HasComp<RpldComponent>(uid), // Mono
             BreakOnHandChange = true,
             BreakOnMove = true,
             AttemptFrequency = AttemptFrequency.EveryTick,
@@ -267,7 +283,8 @@ public partial class RCDSystem : EntitySystem
             return;
         }
 
-        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Event.Target, args.Event.User))
+        // Mono
+        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Event.Target, args.Event.User, direction: args.Event.Direction))
             args.Cancel();
     }
 
@@ -287,11 +304,23 @@ public partial class RCDSystem : EntitySystem
             return;
 
         // Ensure the RCD operation is still valid
-        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User))
+        // Mono
+        if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User, direction: args.Direction))
             return;
 
+        // Mono Start
+        EntProtoId? pipe = null;
+        if (_net.IsServer && TryGetPipePrototype(component, args.PipeLayer, out var prototype, includeFixed: true))
+        {
+            if (!CanPlacePipe(args, mapGridData.Value, prototype))
+                return;
+
+            pipe = prototype;
+        }
+
         // Finalize the operation
-        FinalizeRCDOperation(uid, component, mapGridData.Value, args.Direction, args.Target, args.User);
+        FinalizeRCDOperation(uid, component, mapGridData.Value, args.Direction, args.Target, args.User, pipe);
+        // Mono End
 
         // Play audio and consume charges
         _audio.PlayPredicted(component.SuccessSound, uid, args.User);
@@ -322,7 +351,8 @@ public partial class RCDSystem : EntitySystem
 
     #region Entity construction/deconstruction rule checks
 
-    public bool IsRCDOperationStillValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid? target, EntityUid user, bool popMsgs = true)
+    // Mono
+    public bool IsRCDOperationStillValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid? target, EntityUid user, bool popMsgs = true, Direction? direction = null)
     {
         // Update cached prototype if required
         UpdateCachedPrototype(uid, component);
@@ -358,15 +388,16 @@ public partial class RCDSystem : EntitySystem
         // Return whether the operation location is valid
         switch (component.CachedPrototype.Mode)
         {
-            case RcdMode.ConstructTile: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs);
-            case RcdMode.ConstructObject: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs);
+            case RcdMode.ConstructTile:
+            case RcdMode.ConstructObject: return IsConstructionLocationValid(uid, component, mapGridData, user, popMsgs, direction ?? component.ConstructionDirection);
             case RcdMode.Deconstruct: return IsDeconstructionStillValid(uid, component, mapGridData, target, user, popMsgs);
         }
 
         return false;
     }
 
-    private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid user, bool popMsgs = true)
+    // Mono
+    private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid user, bool popMsgs, Direction direction)
     {
         // Check rule: Must build on empty tile
         if (component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.MustBuildOnEmptyTile) && !mapGridData.Tile.Tile.IsEmpty)
@@ -421,6 +452,12 @@ public partial class RCDSystem : EntitySystem
         }
 
         // Entity specific rules
+        if (!ValidPlumbingPlacement(uid, component, mapGridData, direction))
+        {
+            if (popMsgs)
+                _popup.PopupClient(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), uid, user);
+            return false;
+        }
 
         // Check rule: The tile is unoccupied
         var isWindow = component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.IsWindow);
@@ -472,7 +509,8 @@ public partial class RCDSystem : EntitySystem
         // Attempt to deconstruct a floor tile
         if (target == null)
         {
-            if (component.IsRpd)
+            // Mono
+            if (component.IsRpd || HasComp<RpldComponent>(uid))
             {
                 if (popMsgs)
                     _popup.PopupClient(Loc.GetString("rcd-component-deconstruct-target-not-on-whitelist-message"), uid, user);
@@ -529,6 +567,8 @@ public partial class RCDSystem : EntitySystem
 
                 return false;
             }
+
+            return ValidPlumbingDeconstruction(uid, target.Value, user, deconstructible.Cost, popMsgs); // Mono
         }
 
         return true;
@@ -538,7 +578,8 @@ public partial class RCDSystem : EntitySystem
 
     #region Entity construction/deconstruction
 
-    private void FinalizeRCDOperation(EntityUid uid, RCDComponent component, MapGridData mapGridData, Direction direction, EntityUid? target, EntityUid user)
+    // Mono
+    private void FinalizeRCDOperation(EntityUid uid, RCDComponent component, MapGridData mapGridData, Direction direction, EntityUid? target, EntityUid user, EntProtoId? pipe)
     {
         if (!_net.IsServer)
             return;
@@ -554,7 +595,10 @@ public partial class RCDSystem : EntitySystem
                 break;
 
             case RcdMode.ConstructObject:
-                var ent = Spawn(component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position));
+                var coordinates = _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position);
+                var ent = pipe is { } pipeId
+                    ? SpawnAttachedTo(pipeId, coordinates, rotation: direction.ToAngle())
+                    : Spawn(component.CachedPrototype.Prototype, coordinates);
 
                 switch (component.CachedPrototype.Rotation)
                 {
@@ -661,6 +705,10 @@ public sealed partial class RCDDoAfterEvent : DoAfterEvent
 
     [DataField]
     public Direction Direction { get; private set; } = default!;
+
+    // Mono
+    [DataField]
+    public AtmosPipeLayer PipeLayer;
 
     [DataField]
     public ProtoId<RCDPrototype> StartingProtoId { get; private set; } = default!;

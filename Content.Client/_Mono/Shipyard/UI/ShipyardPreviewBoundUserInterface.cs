@@ -1,3 +1,4 @@
+using Robust.Client.UserInterface;
 using static Content.Shared._Mono.Shipyard.SharedPreview;
 using static Robust.Client.UserInterface.Controls.BaseButton;
 
@@ -17,19 +18,10 @@ public sealed class ShipyardPreviewBoundUserInterface : BoundUserInterface
     {
         base.Open();
 
-        _menu = new ShipyardPreviewMenu();
-        _menu.OpenCentered();
+        _menu = this.CreateWindow<ShipyardPreviewMenu>();
         _menu.UpdateMenu();
 
         _menu.OnExit += Exit;
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing)
-            return;
-        _menu?.Dispose();
     }
 
     private void Exit(ButtonEventArgs args)

@@ -1,0 +1,77 @@
+- type: strategicShopOffer
+  id: SuryaResearchSmall
+  product: ResearchDisk35000
+  cashCost: 225000
+  resourceCost: { Parts: 15, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: SuryaResearch
+  product: ResearchDisk65000
+  cashCost: 400000
+  resourceCost: { Parts: 24, Fuel: 8 }
+
+- type: strategicShopOffer
+  id: SuryaBluespaceStorage
+  product: TechDiskCivBluespaceBags
+  cashCost: 300000
+  resourceCost: { Parts: 30, Fuel: 12 }
+
+- type: strategicShopOffer
+  id: SuryaMicroreactors
+  product: TechDiskCivMicroreactors
+  cashCost: 450000
+  resourceCost: { Parts: 35, Fuel: 25 }
+
+- type: strategicShopOffer
+  id: SuryaConstruction
+  product: TechDiskRCD
+  cashCost: 375000
+  resourceCost: { Parts: 40, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: SuryaShipTech
+  product: TechDiskCivShipComps
+  cashCost: 500000
+  resourceCost: { Parts: 50, Fuel: 25 }
+
+- type: strategicShopOffer
+  id: SuryaShieldTech
+  product: TechDiskCivMS250
+  cashCost: 800000
+  resourceCost: { Parts: 70, Fuel: 40 }
+
+- type: strategicShopOffer
+  id: SuryaDriveTech
+  product: TechDiskFtl
+  cashCost: 1500000
+  resourceCost: { Parts: 150, Fuel: 100 }
+
+- type: strategicShopOffer
+  id: SuryaAdvancedShieldTech
+  product: TechDiskShields
+  cashCost: 1800000
+  resourceCost: { Parts: 200, Fuel: 120 }
+
+- type: strategicShopOffer
+  id: SuryaExperimentalVesselBoard
+  product: AnomalyVesselExperimentalCircuitboard
+  cashCost: 250000
+  resourceCost: { Parts: 30, Fuel: 15 }
+
+- type: strategicShopOffer
+  id: SuryaSynchronizerBoard
+  product: AnomalySynchronizerCircuitboard
+  cashCost: 200000
+  resourceCost: { Parts: 25, Fuel: 10 }
+
+- type: strategicShopOffer
+  id: SuryaArtifactCrusherBoard
+  product: ArtifactCrusherMachineCircuitboard
+  cashCost: 175000
+  resourceCost: { Parts: 25, Fuel: 5 }
+
+- type: strategicShopOffer
+  id: SuryaDataFarmBoard
+  product: DataFarmResearchCircuitboard
+  cashCost: 750000
+  resourceCost: { Parts: 80, Fuel: 40 }

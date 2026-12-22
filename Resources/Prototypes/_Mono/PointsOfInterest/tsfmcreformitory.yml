@@ -1,0 +1,75 @@
+- type: pointOfInterest
+  id: Yangjiao
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'TSFMC Yangjiao Reformitory'
+  minimumDistance: 0
+  maximumDistance: 1200
+  posX: -3400
+  posY: 1600
+  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/tsf_reformitory.yml
+  addComponents:
+  - type: IFF
+    color: "#047abd"
+  - type: VesselInfo
+    description: "The hum of the wires beneath you makes your skin crawl."
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    - maxDistance: 4000
+      prob: 0.0
+    - maxDistance: 6500
+      prob: 0.3
+
+- type: gameMap
+  id: Yangjiao
+  mapName: 'TSFMC Yangjiao Reformitory'
+  mapPath: /Maps/_Mono/POI/tsf_reformitory.yml
+  minPlayers: 0
+  stations:
+    Yangjiao:
+      stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: yangjiao
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 90
+          passiveIncome: 900
+          loadingLists: [DrydockStandard]
+          shopOffers:
+          - StrategicAmmoCrate
+          - StrategicWeaponParts
+          - Strategic9mmAP
+          - Strategic57mmAP
+          - Strategic556AP
+          - Strategic68AP
+          - Strategic762x39AP
+          - Strategic762x51AP
+          - Strategic762x54AP
+          - Strategic12GaugeAP
+          - Strategic23mmFlechette
+          - Strategic150APHE
+          - Strategic150EMP
+          - StrategicCharonAPHE
+          - StrategicCharonEMP
+          - StrategicTorpedoSACLOS
+          - StrategicTorpedoECM
+          - StrategicTorpedoLOSAT
+          - StrategicReceivers
+          - StrategicFireControl
+          - StrategicPrecisionOptics
+          - StrategicGunneryBoard
+          - StrategicHighGCSBoard
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 5
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 2500
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'TSFMC Yangjiao Reformitory'
+        - type: StationDeadDrop
+          maxDeadDrops: 2

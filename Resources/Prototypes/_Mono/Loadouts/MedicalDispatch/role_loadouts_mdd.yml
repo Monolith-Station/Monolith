@@ -1,9 +1,9 @@
 - type: roleLoadout
   id: JobMdMedic
   groups:
-  - ContractorHead
+  - MdMedicHead
   - ContractorNeck
-  - CaelestinusBodyCam
+  - MdMedicMisc
   - MdMedicJumpsuit
   - MdMedicGloves
   - MdMedicBackpack

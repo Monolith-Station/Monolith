@@ -4,7 +4,8 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.SprayPainter.Components;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+// Mono: refresh painter controls after sampling
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true, fieldDeltas: true)]
 public sealed partial class SprayPainterComponent : Component
 {
     [DataField]

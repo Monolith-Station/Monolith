@@ -102,6 +102,21 @@ namespace Content.Server.Decals
             }
         }
 
+        // Mono Start
+        private static ChunkIndicesEnumerator SupportChunks(Vector2 tile)
+        {
+            var half = new Vector2(0.5f);
+            return new ChunkIndicesEnumerator(new Box2(tile - half, tile + half), ChunkSize);
+        }
+
+        private static bool OnTile(Decal decal, Vector2 tile)
+        {
+            var anchor = decal.AnchorAtCenter ? decal.Coordinates + new Vector2(0.5f) : decal.Coordinates;
+            return MathF.Floor(anchor.X) == tile.X && MathF.Floor(anchor.Y) == tile.Y;
+        }
+        // Mono End
+
+        // Mono
         private void OnGridSplit(ref PostGridSplitEvent ev)
         {
             if (!TryComp(ev.OldGrid, out DecalGridComponent? oldComp))
@@ -119,17 +134,24 @@ namespace Content.Server.Decals
             while (enumerator.MoveNext(out var tile))
             {
                 var tilePos = (Vector2) tile.Value.GridIndices;
-                var chunkIndices = GetChunkIndices(tilePos);
+                var chunks = SupportChunks(tilePos);
+                while (chunks.MoveNext(out var index))
+                    TransferTile(tilePos, index.Value, ev.Grid, ev.OldGrid);
+            }
 
+            void TransferTile(Vector2 tilePos, Vector2i chunkIndices, EntityUid grid, EntityUid oldGrid)
+            {
                 if (!oldChunkCollection.TryGetValue(chunkIndices, out var oldChunk))
-                    continue;
+                    return;
+
+                var primary = chunkIndices == GetChunkIndices(tilePos);
 
                 var bounds = new Box2(tilePos - _boundsMinExpansion, tilePos + _boundsMaxExpansion);
                 var toRemove = new RemQueue<uint>();
 
                 foreach (var (oldDecalId, decal) in oldChunk.Decals)
                 {
-                    if (!bounds.Contains(decal.Coordinates))
+                    if (decal.AnchorAtCenter ? !OnTile(decal, tilePos) : !primary || !bounds.Contains(decal.Coordinates))
                         continue;
 
                     var newDecalId = newComp.ChunkCollection.NextDecalId++;
@@ -145,13 +167,14 @@ namespace Content.Server.Decals
                     oldComp.DecalIndex.Remove(oldDecalId);
                 }
 
-                DirtyChunk(ev.Grid, chunkIndices, chunkCollection.GetOrNew(chunkIndices));
+                if (toRemove.List?.Count > 0)
+                    DirtyChunk(grid, chunkIndices, chunkCollection[chunkIndices]);
 
                 if (oldChunk.Decals.Count == 0)
                     oldChunkCollection.Remove(chunkIndices);
 
                 if (toRemove.List?.Count > 0)
-                    DirtyChunk(ev.OldGrid, chunkIndices, oldChunk);
+                    DirtyChunk(oldGrid, chunkIndices, oldChunk);
             }
         }
 
@@ -162,6 +185,7 @@ namespace Content.Server.Decals
             _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         }
 
+        // Mono
         private void OnTileChanged(ref TileChangedEvent args)
         {
             if (!TryComp(args.Entity, out DecalGridComponent? grid))
@@ -174,24 +198,28 @@ namespace Content.Server.Decals
                 if (!_turf.IsSpace(change.NewTile))
                     continue;
 
-                var indices = GetChunkIndices(change.GridIndices);
+                var chunks = SupportChunks(change.GridIndices);
+                while (chunks.MoveNext(out var index))
+                    RemoveTile(args.Entity, change.GridIndices, index.Value);
+            }
 
+            void RemoveTile(EntityUid gridId, Vector2i tile, Vector2i indices)
+            {
                 if (!grid.ChunkCollection.ChunkCollection.TryGetValue(indices, out var chunk))
-                    continue;
+                    return;
 
                 toDelete.Clear();
 
                 foreach (var (uid, decal) in chunk.Decals)
                 {
-                    if (new Vector2((int)Math.Floor(decal.Coordinates.X), (int)Math.Floor(decal.Coordinates.Y)) ==
-                        change.GridIndices)
+                    if (OnTile(decal, tile))
                     {
                         toDelete.Add(uid);
                     }
                 }
 
                 if (toDelete.Count == 0)
-                    continue;
+                    return;
 
                 foreach (var decalId in toDelete)
                 {
@@ -199,7 +227,7 @@ namespace Content.Server.Decals
                     chunk.Decals.Remove(decalId);
                 }
 
-                DirtyChunk(args.Entity, indices, chunk);
+                DirtyChunk(gridId, indices, chunk);
                 if (chunk.Decals.Count == 0)
                     grid.ChunkCollection.ChunkCollection.Remove(indices);
             }
@@ -408,6 +436,7 @@ namespace Content.Server.Decals
             var chunk = comp.ChunkCollection.ChunkCollection[indices];
             var decal = chunk.Decals[decalId];
             chunk.Decals[decalId] = modifyDecal(decal);
+            chunk.Decals[decalId].AnchorAtCenter = decal.AnchorAtCenter; // Mono
             DirtyChunk(gridId, indices, chunk);
             return true;
         }

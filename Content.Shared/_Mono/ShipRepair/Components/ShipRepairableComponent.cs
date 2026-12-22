@@ -24,4 +24,9 @@ public sealed partial class ShipRepairableComponent : Component
     /// </summary>
     [DataField(required: true), AutoNetworkedField]
     public int RepairCost = 2;
+
+    /// <summary>
+    /// Grid whose repair snapshot must release this entity when it enters persistent storage.
+    /// </summary>
+    public EntityUid? SnapshotGrid;
 }

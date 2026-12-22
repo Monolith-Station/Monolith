@@ -64,6 +64,8 @@ namespace Content.Server.GameTicking
 
         [ViewVariables]
         private bool _startingRound;
+        // Mono
+        private int _roundStartGeneration;
 
         [ViewVariables]
         private GameRunLevel _runLevel;
@@ -364,20 +366,55 @@ namespace Content.Server.GameTicking
             return total;
         }
 
-        public void StartRound(bool force = false)
+        // Mono
+        public async void StartRound(bool force = false)
         {
-#if EXCEPTION_TOLERANCE
-            try
-            {
-#endif
             // If this game ticker is a dummy or the round is already being started, do nothing!
             if (DummyTicker || _startingRound)
                 return;
 
             _startingRound = true;
+            var generation = _roundStartGeneration;
+            try
+            {
+                await StartRoundCore(force, generation);
+            }
+            catch (Exception) when (generation != _roundStartGeneration)
+            {
+                return;
+            }
+#if EXCEPTION_TOLERANCE
+            catch (Exception e)
+            {
+                _roundStartFailCount++;
 
+                if (RoundStartFailShutdownCount > 0 && _roundStartFailCount >= RoundStartFailShutdownCount)
+                {
+                    _sawmill.Fatal($"Failed to start a round {_roundStartFailCount} time(s) in a row... Shutting down!");
+                    _runtimeLog.LogException(e, nameof(GameTicker));
+                    _baseServer.Shutdown("Restarting server");
+                    return;
+                }
+
+                _sawmill.Error($"Exception caught while trying to start the round! Restarting round...");
+                _runtimeLog.LogException(e, nameof(GameTicker));
+                RestartRound();
+            }
+#endif
+            finally
+            {
+                if (generation == _roundStartGeneration)
+                    _startingRound = false;
+            }
+        }
+
+        // Mono
+        private async Task StartRoundCore(bool force, int generation)
+        {
             if (RoundId == 0)
                 IncrementRoundNumber();
+            if (generation != _roundStartGeneration)
+                return;
 
             ReplayStartRound();
 
@@ -433,19 +470,22 @@ namespace Content.Server.GameTicking
 
             var origReadyPlayers = readyPlayers.ToArray();
 
-            if (!StartPreset(origReadyPlayers, force))
-            {
-                _startingRound = false;
+            if (!StartPreset(origReadyPlayers, force) || generation != _roundStartGeneration)
                 return;
-            }
 
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...
             _map.InitializeMap(DefaultMap);
 
-            SpawnPlayers(readyPlayers, readyPlayerProfiles, force);
+            if (generation != _roundStartGeneration)
+                return;
+            await SpawnPlayers(readyPlayers, readyPlayerProfiles, force, generation);
+            if (generation != _roundStartGeneration)
+                return;
 
             _roundStartDateTime = DateTime.UtcNow;
             RunLevel = GameRunLevel.InRound;
+            if (generation != _roundStartGeneration)
+                return;
 
             RoundStartTimeSpan = _gameTiming.CurTime;
             SendStatusToAll();
@@ -454,33 +494,14 @@ namespace Content.Server.GameTicking
             AnnounceRound();
             UpdateInfoText();
             RaiseLocalEvent(new RoundStartedEvent(RoundId));
+            if (generation != _roundStartGeneration)
+                return;
             SendRoundStartedDiscordMessage();
 
 #if EXCEPTION_TOLERANCE
-            }
-            catch (Exception e)
-            {
-                _roundStartFailCount++;
-
-                if (RoundStartFailShutdownCount > 0 && _roundStartFailCount >= RoundStartFailShutdownCount)
-                {
-                    _sawmill.Fatal($"Failed to start a round {_roundStartFailCount} time(s) in a row... Shutting down!");
-                    _runtimeLog.LogException(e, nameof(GameTicker));
-                    _baseServer.Shutdown("Restarting server");
-                    return;
-                }
-
-                _sawmill.Error($"Exception caught while trying to start the round! Restarting round...");
-                _runtimeLog.LogException(e, nameof(GameTicker));
-                _startingRound = false;
-                RestartRound();
-                return;
-            }
-
             // Round started successfully! Reset counter...
             _roundStartFailCount = 0;
 #endif
-            _startingRound = false;
         }
 
         private void RefreshLateJoinAllowed()
@@ -956,6 +977,10 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            // Mono Start
+            _roundStartGeneration++;
+            _startingRound = false;
+            // Mono End
             ReplayEndRound();
 
             // Handle restart for server update

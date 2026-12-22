@@ -10,7 +10,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter; // Mono
-using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems; // Mono
 using Content.Shared.Interaction;
 using Content.Shared.Kitchen;
 using Content.Shared.Kitchen.Components;
@@ -40,6 +40,8 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private SharedPopupSystem _popupSystem = default!;
         [Dependency] private UserInterfaceSystem _userInterfaceSystem = default!;
         [Dependency] private StackSystem _stackSystem = default!;
+        // Mono
+        [Dependency] private SharedHandsSystem _hands = default!;
         [Dependency] private SharedAudioSystem _audioSystem = default!;
         [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
         [Dependency] private SharedContainerSystem _containerSystem = default!;
@@ -107,15 +109,14 @@ namespace Content.Server.Kitchen.EntitySystems
                     if (solution is null)
                         continue;
 
+                    // Mono
                     if (TryComp<StackComponent>(item, out var stack))
                     {
-                        var totalVolume = solution.Volume * stack.Count;
-                        if (totalVolume <= 0)
+                        if (solution.Volume <= 0)
                             continue;
 
                         // Maximum number of items we can process in the stack without going over AvailableVolume
-                        // We add a small tolerance, because floats are inaccurate.
-                        var fitsCount = (int) (stack.Count * FixedPoint2.Min(containerSolution.AvailableVolume / totalVolume + 0.01, 1));
+                        var fitsCount = Math.Min(stack.Count, containerSolution.AvailableVolume.Value / solution.Volume.Value);
                         if (fitsCount <= 0)
                             continue;
 
@@ -123,13 +124,12 @@ namespace Content.Server.Kitchen.EntitySystems
                         // Otherwise we'll actually change the volume of the remaining stack too
                         var scaledSolution = new Solution(solution);
                         scaledSolution.ScaleSolution(fitsCount);
-                        solution = scaledSolution;
-
-                        _stackSystem.SetCount(item, stack.Count - fitsCount); // Setting to 0 will QueueDel
+                        if (_solutionContainersSystem.TryAddSolution(containerSoln.Value, scaledSolution))
+                            _stackSystem.SetCount(item, stack.Count - fitsCount); // Setting to 0 will QueueDel
                     }
                     else
                     {
-                        if (solution.Volume > containerSolution.AvailableVolume)
+                        if (!_solutionContainersSystem.TryAddSolution(containerSoln.Value, solution))
                             continue;
 
                         var dev = new DestructionEventArgs();
@@ -137,8 +137,6 @@ namespace Content.Server.Kitchen.EntitySystems
 
                         QueueDel(item);
                     }
-
-                    _solutionContainersSystem.TryAddSolution(containerSoln.Value, solution);
                 }
 
                 _userInterfaceSystem.ServerSendUiMessage(uid, ReagentGrinderUiKey.Key,
@@ -326,7 +324,8 @@ namespace Content.Server.Kitchen.EntitySystems
         private void OnContainerDoAfter(EntityUid uid, ReagentGrinderComponent comp, ContainerDoAfterEvent args)
         {
             // If there's no storage component, we leave
-            if (!TryComp<StorageComponent>(args.Used, out var storage))
+            if (args.Cancelled || args.Handled || !_hands.IsHolding(args.User, args.Used) ||
+                !TryComp<StorageComponent>(args.Used, out var storage))
                 return;
 
             // If the storage is empty, we leave

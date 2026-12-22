@@ -85,3 +85,13 @@
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsGodfather ]
+      
+# Caelestinus
+
+- type: entity
+  parent: Airlock
+  id: AirlockCaelestinus
+  suffix: Caelestinus
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Doors/Airlocks/Standard/caelestinus.rsi

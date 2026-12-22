@@ -1,6 +1,10 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Inventory;
+// Mono Start
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Standing;
+// Mono End
 using Robust.Shared.Network;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -25,6 +29,11 @@ public sealed partial class SlipperySystem : EntitySystem
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    // Mono Start
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SlidingSystem _sliding = default!;
+    // Mono End
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -91,9 +100,11 @@ public sealed partial class SlipperySystem : EntitySystem
                 && _statusEffects.CanApplyEffect(toSlip, "Stun"); //Should be KnockedDown instead?
     }
 
+    // Mono
     public void TrySlip(EntityUid uid, SlipperyComponent component, EntityUid other, bool requiresContact = true)
     {
-        if (HasComp<KnockedDownComponent>(other) && !component.SlipData.SuperSlippery)
+        var knockedDown = HasComp<KnockedDownComponent>(other) || _standing.IsDown(other);
+        if (knockedDown && !component.SlipData.SuperSlippery)
             return;
 
         var attemptEv = new SlipAttemptEvent();
@@ -109,6 +120,10 @@ public sealed partial class SlipperySystem : EntitySystem
         if (attemptCausingEv.Cancelled)
             return;
 
+        // goob edit - stunmeta
+        if (!_stun.TryKnockdown(other, component.SlipData.ParalyzeTime, true, dropHeldItems: false) || !_standing.IsDown(other))
+            return;
+
         var ev = new SlipEvent(other);
         RaiseLocalEvent(uid, ref ev);
 
@@ -117,22 +132,13 @@ public sealed partial class SlipperySystem : EntitySystem
             _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier, body: physics);
 
             if (component.SlipData.SuperSlippery && requiresContact)
-            {
-                var sliding = EnsureComp<SlidingComponent>(other);
-                sliding.CollidingEntities.Add(uid);
-                // Why the fuck does this assertion stack overflow every once in a while
-                DebugTools.Assert(_physics.GetContactingEntities(other, physics).Contains(uid));
-            }
+                _sliding.StartSliding(other, uid);
         }
 
-        var playSound = !_statusEffects.HasStatusEffect(other, "KnockedDown");
-
-        // goob edit - stunmeta
-        _stun.TryKnockdown(other, component.SlipData.ParalyzeTime, true);
-
         // Preventing from playing the slip sound when you are already knocked down.
-        if (playSound)
+        if (!knockedDown)
         {
+            _hands.DropHandItems(other);
             _audio.PlayPredicted(component.SlipSound, other, other);
         }
 

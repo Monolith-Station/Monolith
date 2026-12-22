@@ -63,6 +63,7 @@
     #belt: ClothingBeltUtility # mono
     pocket1: BasePirateUplinkRadioPirateCaptain
     pocket2: EnergySword
+    misc2: ClothingNeckWearableCameraPDV # Mono
   storage:
     back:
     - RadioHandheldNF # mono
@@ -73,4 +74,5 @@
     - ClothingBeltSheathVizierFilled
     - EncryptionKeyFreelance
     - EncryptionKeyVanguardCommand
+    - EncryptionKeyStationFactionAllCivilian
     - ContractorIDCard

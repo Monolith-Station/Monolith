@@ -38,6 +38,36 @@ public sealed partial class GunComponent : Component
     [DataField]
     public SoundSpecifier? SoundMode = new SoundPathSpecifier("/Audio/Weapons/Guns/Misc/selector.ogg");
 
+    /// <summary>
+    /// Mono - audio played when firing starts (optional)
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? SoundStart;
+
+    /// <summary>
+    /// Mono - audio played when firing (optional)
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? SoundLoop;
+
+    /// <summary>
+    /// Mono - shots per second in the loop recording, use zero if you want original playback speed
+    /// </summary>
+    [DataField]
+    public float SoundLoopFireRate;
+
+    /// <summary>
+    /// Mono - audio played when firing ends (optional)
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? SoundEnd;
+
+    /// <summary>
+    /// Mono - seconds between playing soundloop & soundend
+    /// </summary>
+    [DataField]
+    public float SoundLoopGrace = 0.2f;
+
     #endregion
 
     #region Recoil

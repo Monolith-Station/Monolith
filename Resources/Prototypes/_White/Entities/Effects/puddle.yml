@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2024 Aiden <aiden@djkraz.com>
+# SPDX-FileCopyrightText: 2024 AstroDogeDX <48888500+AstroDogeDX@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2024 Spatison <137375981+Spatison@users.noreply.github.com>
+# SPDX-FileCopyrightText: 2025 Aiden <28298836+Aidenkrz@users.noreply.github.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Mono - Goobstation #2389, Corvax Next #205 and #266 by ProtoFN (FireNameFN)
+- type: entity
+  name: footprint
+  id: Footprint
+  save: false
+  description: Trace of liquid.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: Transform
+    noRot: false
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorObjects
+  - type: Footprint
+    foot:
+      sprite: _CorvaxNext/Effects/footprint.rsi
+      state: foot
+    body:
+      sprite: _CorvaxNext/Effects/footprint.rsi
+      state: body
+    maxLayers: 16
+    opacity: 0.5
+  - type: SolutionContainerManager
+    netsync: false
+    solutions:
+      print:
+        maxVol: 50
+  - type: ExaminableSolution
+    solution: print
+  - type: MixableSolution
+    solution: print
+  - type: DrawableSolution
+    solution: print
+  - type: BadDrink
+  - type: IgnoresFingerprints
+  - type: Drink
+    delay: 3
+    transferAmount: 0.5
+    solution: print
+    examinable: false
+  - type: Tag
+    tags:
+    - DNASolutionScannable

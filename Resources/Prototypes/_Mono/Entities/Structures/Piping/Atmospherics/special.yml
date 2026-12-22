@@ -1,0 +1,34 @@
+- type: entity
+  id: AtmosDeviceFanDirectionalIndestructible
+  name: directional fan
+  description: A thin fan, stopping the movement of gases across it, and wrenches upon it.
+  suffix: Indestructible
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    sprite: Structures/Piping/Atmospherics/directionalfan.rsi
+    state: icon
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+            bounds: "-0.48,-0.48,0.48,-0.40"
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+      - South
+  - type: Clickable
+  - type: Tag
+    tags:
+      - SpreaderIgnore
+  - type: Anchorable
+    flags: 
+    - Anchorable
+  - type: Pullable
+  - type: Rotatable

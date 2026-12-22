@@ -189,7 +189,12 @@ public abstract partial class SharedItemSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp))
             return new Box2i[] { };
 
-        var shapes = GetItemShape(entity);
+        return GetAdjustedItemShape(GetItemShape(entity), rotation, position); // Mono
+    }
+
+    // Mono
+    public static IReadOnlyList<Box2i> GetAdjustedItemShape(IReadOnlyList<Box2i> shapes, Angle rotation, Vector2i position)
+    {
         var boundingShape = shapes.GetBoundingBox();
         var boundingCenter = ((Box2) boundingShape).Center;
         var matty = Matrix3Helpers.CreateTransform(boundingCenter, rotation);

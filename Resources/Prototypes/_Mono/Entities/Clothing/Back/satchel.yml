@@ -1,4 +1,3 @@
-# Company branded
 - type: entity
   parent: ClothingBackpackSatchel
   id: ClothingBackpackSatchelDrakeIndustries
@@ -7,3 +6,12 @@
   components:
   - type: Sprite
     sprite: _Mono/Clothing/Back/Satchels/di.rsi
+
+- type: entity
+  parent: NFClothingDuffel
+  id: ClothingBackpackSatchelATU
+  name: armed trauma unit satchel
+  description: A lightweight satchel for members of a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Back/Satchels/atu.rsi

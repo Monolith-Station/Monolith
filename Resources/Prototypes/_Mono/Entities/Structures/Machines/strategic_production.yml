@@ -1,0 +1,164 @@
+- type: entity
+  id: BaseStrategicMachine
+  abstract: true
+  parent: [BaseStructureDisableToolUse, BaseMachine]
+  components:
+  - type: Anchorable
+    flags: None
+  - type: ShipRepairable
+    repairTime: 15
+    repairCost: 100
+  - type: StrategicIoMachine
+    interval: 60
+    requirePower: true
+  - type: Appearance
+  - type: MachineMaintenance
+    serviceInterval: 4200
+    serviceIntervalVariance: 1200
+    wearOnUse: true
+  - type: ActivatableUI
+    key: enum.MachineMaintenanceUiKey.Key
+    singleUser: true
+    blockSpectators: true
+    verbText: machine-maintenance-title
+  - type: UserInterface
+    interfaces:
+      enum.MachineMaintenanceUiKey.Key:
+        type: MachineMaintenanceBoundUserInterface
+
+- type: entity
+  id: BaseStrategicProduction
+  abstract: true
+  parent: BaseStrategicMachine
+  components:
+  - type: ApcPowerReceiver
+    powerLoad: 1000
+  - type: ExtensionCableReceiver
+  - type: GenericVisualizer
+    visuals:
+      enum.StrategicIoVisuals.Running:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+        offline:
+          True: { visible: false }
+          False: { visible: true }
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/io.rsi
+
+- type: entity
+  parent: BaseStrategicProduction
+  id: StrategicReclaimer
+  name: strategic scrap reclaimer
+  description: Processes various kinds of junk into parts for strategic purposes.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/io_engine.rsi
+    layers:
+    - state: recycler0
+      map: ["offline"]
+    - state: recycler
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: AmbientSound
+    enabled: false
+    volume: -14
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/reclaimer_ambience.ogg
+  - type: StrategicIoMachine
+    outputs: { Parts: 2 }
+
+- type: entity
+  parent: BaseStrategicProduction
+  id: StrategicCondenser
+  name: fuel cyclotron
+  description: Some kind of refinery to make fuel for strategic purposes.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/io_engine.rsi
+    layers:
+    - state: off-100
+      map: ["offline"]
+    - state: on-100
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: AmbientSound
+    enabled: false
+    volume: -13
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/gas_pump.ogg
+  - type: StrategicIoMachine
+    outputs: { Fuel: 2 }
+
+- type: entity
+  parent: BaseStrategicProduction
+  id: StrategicFoundry
+  name: part foundry
+  description: Uses fuel for high-temperature operations to make parts for strategic purposes.
+  components:
+  - type: Sprite
+    layers:
+    - state: furnace
+      loop: false
+      map: ["offline"]
+    - state: furnace
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: AmbientSound
+    enabled: false
+    volume: -12
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/fireplace.ogg
+  - type: StrategicIoMachine
+    inputs: { Fuel: 1 }
+    outputs: { Parts: 4 }
+
+- type: entity
+  parent: BaseStrategicProduction
+  id: StrategicRefinery
+  name: fuel refinery
+  description: Makes fuel for strategic purposes, but needs a constant part upkeep.
+  components:
+  - type: Sprite
+    layers:
+    - state: machine_2
+    - state: machine_2_unshaded
+      shader: unshaded
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: AmbientSound
+    enabled: false
+    volume: -13
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/portable_scrubber.ogg
+  - type: StrategicIoMachine
+    inputs: { Parts: 1 }
+    outputs: { Fuel: 4 }
+
+- type: entity
+  parent: BaseStrategicProduction
+  id: StrategicAmmoPress
+  name: ammunition press
+  description: Turns parts into various munitions for strategic purposes.
+  components:
+  - type: Sprite
+    layers:
+    - state: stacker
+      loop: false
+      map: ["offline"]
+    - state: stacker
+      visible: false
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: AmbientSound
+    enabled: false
+    volume: -16
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/crushing.ogg
+  - type: StrategicIoMachine
+    inputs: { Parts: 1 }
+    outputs: { Munitions: 3 }
