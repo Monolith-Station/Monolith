@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "license": "???(I don't know what to put here)???(I don't know what to put here)",
+  "copyright": "Sprites by Oaito & Asagao for Monolith",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "equipped-OUTERCLOTHING",
+      "directions": 4
+    },
+    {
+      "name": "equipped-OUTERCLOTHING-vox",
+      "directions": 4
+    },
+	{
+      "name": "equipped-OUTERCLOTHING-hydrakin",
+      "directions": 4
+    },
+	{
+      "name": "equipped-OUTERCLOTHING-resomi",
+      "directions": 4
+    },	
+    {
+      "name": "equipped-OUTERCLOTHING-harpy",
+      "directions": 4
+    }
+  ]
+}

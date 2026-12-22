@@ -286,7 +286,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/trauma.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorVitals
+    mode: SensorCoordinates # hypocritical oath
 
 # Drake Industries
 
@@ -808,3 +808,17 @@
   - type: SuitSensor
     randomMode: false
     mode: SensorCords # welcome to the company
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformATUJumpsuit
+  name: armed trauma unit jumpsuit
+  description: A sleek jumpsuit for members of a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/atu_jumpsuit.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/atu_jumpsuit.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorCords # hypocritical oath
