@@ -63,6 +63,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     public readonly EntityUid Station;
     public readonly EntityUid? CoordinatesDisk;
     private readonly SalvageMissionParams _missionParams;
+    private DistrictSpawns? _district; // Mono
 
     // Frontier: Used for saving state between async job
 #pragma warning disable IDE1006 // suppressing _ prefix complaints to reduce merge conflict area
@@ -275,7 +276,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             if (dungeons.FirstOrDefault() is not { } generated || generated.Rooms.Count == 0)
                 return false;
 
-            dungeon = generated; // Mono
+            // Mono Start
+            dungeon = generated;
+            if (dungeon.Rooms[0].Site != null)
+                _district = new DistrictSpawns(dungeon, random);
+            // Mono End
             expedition.DungeonLocation = dungeonOffset;
         }
 
@@ -435,7 +440,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         Random random)
     {
         var structureComp = _entManager.EnsureComponent<SalvageStructureExpeditionComponent>(gridUid);
-        var availableRooms = dungeon.Rooms.ToList();
+        var availableRooms = dungeon.Rooms; // Mono
         var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
         await SpawnMobsRandomRooms(mission, dungeon, faction, grid, random);
 
@@ -446,7 +451,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         // Spawn the objectives
         for (var i = 0; i < structureCount; i++)
         {
-            var structureRoom = availableRooms[random.Next(availableRooms.Count)];
+            var structureRoom = _district?.Pick(i) ?? availableRooms[random.Next(availableRooms.Count)]; // Mono
             validSpawns.Clear();
             validSpawns.AddRange(structureRoom.Tiles);
             random.Shuffle(validSpawns);
@@ -461,6 +466,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 {
                     continue;
                 }
+
+                // Mono
+                if (_district != null && !_district.Occupied.Add(spawnTile))
+                    continue;
 
                 var spawnPosition = _map.GridTileToLocal(mapUid, grid, spawnTile);
                 var uid = _entManager.SpawnEntity(shaggy, spawnPosition);
@@ -479,9 +488,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         Random random)
     {
         // spawn megafauna in a random place
-        var roomIndex = random.Next(dungeon.Rooms.Count);
-        var room = dungeon.Rooms[roomIndex];
+        // Mono Start
+        var room = _district?.Pick(0) ?? dungeon.Rooms[random.Next(dungeon.Rooms.Count)];
         var tile = room.Tiles.ElementAt(random.Next(room.Tiles.Count));
+        _district?.Occupied.Add(tile);
+        // Mono End
         var position = _map.GridTileToLocal(mapUid, grid, tile);
 
         var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
@@ -517,8 +528,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 var mobGroupIndex = random.Next(faction.MobGroups.Count);
                 var mobGroup = faction.MobGroups[mobGroupIndex];
 
-                var spawnRoomIndex = random.Next(dungeon.Rooms.Count);
-                var spawnRoom = dungeon.Rooms[spawnRoomIndex];
+                var spawnRoom = _district?.Pick(i) ?? dungeon.Rooms[random.Next(dungeon.Rooms.Count)]; // Mono
                 validSpawns.Clear();
                 validSpawns.AddRange(spawnRoom.Tiles);
                 random.Shuffle(validSpawns);
@@ -536,6 +546,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                         {
                             continue;
                         }
+
+                        // Mono
+                        if (_district != null && !_district.Occupied.Add(spawnTile))
+                            continue;
 
                         var spawnPosition = _map.GridTileToLocal(mapUid, grid, spawnTile); // Frontier: grid<_map
 
