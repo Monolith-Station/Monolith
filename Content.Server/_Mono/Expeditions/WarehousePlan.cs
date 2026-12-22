@@ -210,7 +210,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     private void Bay(int left, int right, int depth, int outside)
     {
         var room = Shell(left, right, -depth, depth, Pick(style.Storage));
-        var dock = random.Next(left + 3, right - 2);
+        var dock = random.Next(left + 6, right - 5);
+        var receiving = random.Next(4);
         for (var i = -1; i <= 1; i++)
         {
             Opening(room, left, i, 1, 0);
@@ -241,65 +242,66 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
             Add(dock + staging * 2, side * depth, style.DockSign);
             Markings.Add((At(dock, side * (depth - 2)), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
-            var containerLeft = dock - left >= 6 && (right - dock < 6 || random.Next(2) == 0);
-            Stacks(room, left + 1, dock - 2, side, depth, containerLeft);
-            Stacks(room, dock + 2, right - 1, side, depth, !containerLeft);
+            Stacks(room, left + 1, dock - 2, side, depth, receiving == side + 1);
+            Stacks(room, dock + 2, right - 1, side, depth, receiving == side + 2);
         }
 
         Finish(room);
     }
 
-    private void Stacks(DungeonRoom room, int first, int last, int side, int depth, bool container)
+    private void Stacks(DungeonRoom room, int first, int last, int side, int depth, bool receiving)
     {
         Add((first + last) / 2, side * (depth - 1), style.Lamp, side < 0);
-        var x = first;
-        if (container)
+        var start = random.Next(first, last - 2);
+        var near = random.Next(2) == 0;
+        var y = near ? 2 : depth - 3;
+        var loading = side * (near ? y + 2 : y - 1);
+        var stack = random.Next(2) == 0 ? start : start + 2;
+        if (receiving)
         {
-            var y = random.Next(3, depth - 2);
+            var rack = Pick(style.Racks);
+            for (var i = 0; i < 3; i++)
+            {
+                var column = start + i;
+                Place(room, column, side * y, rack);
+                Add(column, side * y, i == 1 ? style.Tools : Pick(style.Parts));
+            }
+            Place(room, start + 3, side * y, Pick(style.Freight));
+            Add(start + 1, side * (y + 1), Pick(style.Packing));
+        }
+        else
+        {
             var bottom = side > 0 ? y : -y - 1;
-            Fixtures.Add(At(x + 1, bottom), Pick(style.Containers));
-            for (var column = x; column < x + 4; column++)
+            Fixtures.Add(At(start + 1, bottom), Pick(style.Containers));
+            for (var column = start; column < start + 4; column++)
             for (var row = bottom; row <= bottom + 1; row++)
                 Reserve(room, At(column, row));
-
-            var loading = side * 2;
-            StackRow(room, x, loading);
-            Place(room, x + 2, loading, style.LightPost);
-            Add(x + 3, loading, Pick(style.Packing));
-            x += 5;
         }
 
-        var shelves = !container;
-        for (; x <= last; x += 3)
+        StackRow(room, stack, loading);
+        Add(stack == start ? start + 3 : start, loading, Pick(style.Packing));
+        var gap = near ? -1 : 1;
+        var far = near ? depth - 2 : 2;
+        if (depth >= 7)
         {
-            if (shelves || x == last)
-            {
-                var rack = Pick(style.Racks);
-                var end = random.Next(depth - 3, depth - 1);
-                if (x == first)
-                    Place(room, x, side * 2, style.LightPost);
-                for (var y = x == first ? 3 : 2; y <= end; y++)
-                {
-                    Place(room, x, side * y, rack);
-                    Add(x, side * y, y == 3 && x == first ? style.Tools : Pick(style.Parts));
-                }
-                if (x < last)
-                {
-                    Add(x + 1, side * 2, style.Pallet);
-                    Place(room, x + 1, side * 2, Pick(style.Freight));
-                    Add(x + 1, side * end, Pick(style.Packing));
-                }
-            }
-            else
-            {
-                StackRow(room, x, side * 2);
-                StackRow(room, x, side * 3);
-                StackRow(room, x, side * (depth - 2));
-                if (depth >= 7)
-                    Add(x, side * 4, Pick(style.Packing));
-            }
+            var rack = stack == start ? start + 3 : start;
+            Place(room, rack, side * far, Pick(style.Racks));
+            Add(rack, side * far, Pick(style.Parts));
+        }
 
-            shelves = !shelves;
+        for (var end = -1; end <= 1; end += 2)
+        {
+            var edge = end < 0 ? first : last;
+            var width = end < 0 ? start - first : last - start - 3;
+            if (width < 2)
+                continue;
+
+            var row = random.Next(3, depth - 1);
+            Place(room, edge, side * row, Pick(style.Racks));
+            Add(edge, side * row, style.Tools);
+            Place(room, edge, side * (row + gap), Pick(style.Freight));
+            if (width >= 4)
+                StackRow(room, Math.Min(edge - end, edge - 2 * end), side * far);
         }
     }
 
