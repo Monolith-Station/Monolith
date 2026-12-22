@@ -13,6 +13,9 @@ internal sealed partial class WarehousePlan
         var radius = district.Radius;
         var step = district.PatrolStep;
         var patrol = PatrolRoute = new List<Vector2i>();
+        var stops = new List<(Vector2i Road, Vector2i Normal)>();
+        var caches = new List<(Vector2i Road, Vector2i Normal)>();
+        var salvage = new List<Vector2i>();
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var clinic = random.Next(2) == 0 ? 1 : -1;
         var north = new Vector2i(random.Next(-14, 15), random.Next(radius * 2 / 3, radius * 3 / 4));
@@ -27,17 +30,17 @@ internal sealed partial class WarehousePlan
             var center = new Vector2i(dx * (int)((radius - 40) * Math.Cos(angle)), side * (int)((radius - 40) * Math.Sin(angle)));
             var horizontal = new Vector2i(dx, 0);
             var vertical = new Vector2i(0, side);
-            Approach(new Vector2i(cross, end * side), row, vertical);
-            Approach(new Vector2i(edge * dx, 0), column, horizontal);
+            stops.Add((Approach(new Vector2i(cross, end * side), row, vertical), horizontal));
+            stops.Add((Approach(new Vector2i(edge * dx, 0), column, horizontal), -vertical));
 
             var near = center - horizontal * 20;
             var far = center + horizontal * 20;
-            Curve(row, row + horizontal * 22, near - horizontal * 16, near, step);
+            caches.Add((Curve(row, row + horizontal * 22, near - horizontal * 16, near, step), -vertical));
             Curve(near, center, center, far, step);
-            Curve(far, far + horizontal * 22, column + vertical * 40, column, step);
+            caches.Add((Curve(far, far + horizontal * 22, column + vertical * 40, column, step), -horizontal));
             var turnout = Curve(column, column - vertical * random.Next(radius / 3, radius / 2),
                 opposite + horizontal * random.Next(radius / 3, radius / 2), opposite, step);
-            PullOff(turnout, dx, -side);
+            PullOff(turnout, dx, -side, salvage);
 
             if (side == clinic)
                 Clinic(center, district);
@@ -47,9 +50,13 @@ internal sealed partial class WarehousePlan
 
         if ((patrol[0] - patrol[^1]).LengthSquared < step * step / 2)
             patrol.RemoveAt(patrol.Count - 1);
+
+        foreach (var tile in salvage)
+            Add(tile.X, tile.Y, Pick(district.Salvage));
+        Roadside(district, stops, caches);
     }
 
-    private void Approach(Vector2i start, Vector2i end, Vector2i direction)
+    private Vector2i Approach(Vector2i start, Vector2i end, Vector2i direction)
     {
         var lateral = new Vector2i(-direction.Y, direction.X);
         for (var i = 0; i < 5; i++)
@@ -61,7 +68,7 @@ internal sealed partial class WarehousePlan
 
         var bend = lateral * (random.Next(2) == 0 ? 1 : -1);
         var third = (end - start) / 3;
-        Curve(start, start + third + bend * random.Next(6, 17), end - third - bend * random.Next(6, 17), end);
+        return Curve(start, start + third + bend * random.Next(6, 17), end - third - bend * random.Next(6, 17), end);
     }
 
     private Vector2i Curve(Vector2i start, Vector2i first, Vector2i second, Vector2i end, int patrolStep = 0)
@@ -95,7 +102,7 @@ internal sealed partial class WarehousePlan
         return middle;
     }
 
-    private void PullOff(Vector2i bend, int dx, int dy)
+    private void PullOff(Vector2i bend, int dx, int dy, List<Vector2i> salvage)
     {
         var x = bend.X + 5 * dx;
         var y = bend.Y + 5 * dy;
@@ -104,6 +111,11 @@ internal sealed partial class WarehousePlan
         Fixtures.Add(At(x + 3 * dx, y - 3 * dy), style.Machine);
         Add(x + 2 * dx, y - 3 * dy, Pick(style.Tires));
         Stage(x - 2 * dx, y + dy, dx, dy, y > 0);
+        for (var i = 1; i <= 3; i++)
+        {
+            Fixtures.Add(At(x + i * dx, y + 3 * dy), style.EndTable);
+            salvage.Add(new Vector2i(x + i * dx, y + 3 * dy));
+        }
         for (var i = -3; i <= 3; i++)
             Fixtures.Add(At(x + dx * i, y + 4 * dy), style.Fence);
     }

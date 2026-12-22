@@ -23,6 +23,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public int PatrolStep;
 
     [DataField(required: true)]
+    public List<FreightStop> Stops = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Salvage = new();
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Ward;
 
     [DataField(required: true)]
@@ -120,4 +126,23 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public List<EntProtoId> Dishes = new();
+}
+
+[DataDefinition]
+public sealed partial class FreightStop
+{
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Floor;
+
+    [DataField(required: true)]
+    public EntProtoId Sign;
+
+    [DataField(required: true)]
+    public EntProtoId Bench;
+
+    [DataField(required: true)]
+    public EntProtoId Cargo;
+
+    [DataField(required: true)]
+    public List<EntProtoId> Stock = new();
 }

@@ -6,6 +6,28 @@
     warehouse: FreightWarehouse
     radius: 190
     patrolStep: 6
+    stops:
+    - sign: SignEngineering
+      floor: FloorSteel
+      bench: TableReinforced
+      cargo: CrateEngineeringToolbox
+      stock: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootToolsBasicEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
+    - sign: SignKitchen
+      floor: FloorKitchen
+      bench: TableCounterWood
+      cargo: CrateFoodMRE
+      stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
+    - sign: SignScience
+      floor: FloorSteelMono
+      bench: N14TableMetalGrate
+      cargo: CrateChemistryVials
+      stock: [ LootSpawnerScienceMinor, SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience ]
+    - sign: SignCargoDock
+      floor: FloorMetalDiamond
+      bench: TableCounterMetal
+      cargo: CrateMaterialRandom
+      stock: [ SpawnDungeonLootClutterSalvage, SpawnDungeonLootToolsSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull ]
+    salvage: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootClutterSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull, SpawnDungeonLootFood ]
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic
