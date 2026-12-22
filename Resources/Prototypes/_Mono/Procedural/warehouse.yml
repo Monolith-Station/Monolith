@@ -1,0 +1,33 @@
+- type: dungeonConfig
+  id: FreightWarehouse
+  reserveTiles: true
+  layers:
+  - !type:WarehouseDunGen
+    yard: FloorOldConcrete
+    aisle: FloorGrayConcreteSmooth
+    storage: FloorConcrete
+    office: FloorSteelCheckerLight
+    wall: WallConcrete
+    window: Window
+    rack: Rack
+    crates:
+    - N14CrateBreakWood
+    - N14CrateBreakPlain
+    - N14CrateBreakPlainDamaged
+    - CrateGenericSteel
+    desk: N14TableDeskMetalSmall
+    chair: ChairOfficeDark
+    bench: TableReinforced
+    lamp: N14LightSmallAlwayson
+    officeClutter: N14DecorFloorPaper
+    tools: SpawnDungeonLootToolsSalvage
+    supplies: SpawnDungeonClutterMedipens
+
+- type: salvageDungeonMod
+  id: FreightWarehouse
+  desc: salvage-dungeon-mod-freight-warehouse
+  proto: FreightWarehouse
+  biomes:
+  - Grasslands
+  - Snow
+  - Desert

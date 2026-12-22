@@ -289,6 +289,10 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             case SplineDungeonConnectorDunGen spline:
                 dungeons.Add(await PostGen(spline, data, dungeons, reservedTiles, random));
                 break;
+            // Mono
+            case Content.Shared._Mono.Expeditions.WarehouseDunGen warehouse:
+                dungeons.Add(await GenerateWarehouse(position, warehouse, reservedTiles, random));
+                break;
             case WallMountDunGen wall:
                 await PostGen(wall, data, dungeons[^1], reservedTiles, random);
                 break;
