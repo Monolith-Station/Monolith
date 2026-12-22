@@ -751,7 +751,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/mmc/tactical.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # welcome to the company
+    mode: SensorCoordinates # Monolith: Typo fix # welcome to the company
 
 - type: entity
   parent: ClothingUniformBase
@@ -765,7 +765,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/mmc/tactical_jeans.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # welcome to the company
+    mode: SensorCoordinates # Monolith: Typo fix # welcome to the company
 
 - type: entity
   parent: ClothingUniformBase
@@ -779,7 +779,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/mmc/tactical_cargo.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # welcome to the company
+    mode: SensorCoordinates # Monolith: Typo fix # welcome to the company
 
 - type: entity
   parent: ClothingUniformBase
@@ -793,7 +793,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/mmc/warm.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # welcome to the company
+    mode: SensorCoordinates # Monolith: Typo fix # welcome to the company
 
 - type: entity
   parent: ClothingUniformBase
@@ -807,7 +807,7 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/mmc/jumpsuit.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # welcome to the company
+    mode: SensorCoordinates # Monolith: Typo fix # welcome to the company
 
 - type: entity
   parent: ClothingUniformBase
@@ -821,4 +821,4 @@
     sprite: _Mono/Clothing/Uniforms/Jumpsuit/atu_jumpsuit.rsi
   - type: SuitSensor
     randomMode: false
-    mode: SensorCords # hypocritical oath
+    mode: SensorCoordinates # Monolith: Typo fix # hypocritical oath
