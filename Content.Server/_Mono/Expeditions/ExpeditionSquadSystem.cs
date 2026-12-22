@@ -52,7 +52,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         squad.Members.Add(uid);
         if (squad.Radios && !_inventory.TryGetSlotEntity(uid, "ears", out _))
         {
-            var headset = Spawn(soldier.Headset, Transform(uid).Coordinates);
+            var headset = SpawnAtPosition(soldier.Headset, Transform(uid).Coordinates);
             if (!_inventory.TryEquip(uid, headset, "ears", silent: true, force: true))
                 QueueDel(headset);
         }
@@ -114,7 +114,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             ExpeditionCall.Advance => soldier.AdvanceLines,
             _ => throw new ArgumentOutOfRangeException(nameof(call)),
         };
-        if (lines.Count == 0)
+        if (lines.Count == 0 || call == ExpeditionCall.Contact && position == null)
             return;
 
         var origin = _transform.GetMapCoordinates(uid);
@@ -147,7 +147,11 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         }
 
         if (_listeners.Count == 0)
+        {
+            if (call == ExpeditionCall.Blocked)
+                soldier.NextCallout = now + soldier.MoveInterval;
             return;
+        }
 
         var index = _random.Next(lines.Count);
         if (soldier.LastCallout == lines[index])
@@ -169,7 +173,10 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         }
 
         if (!_spoken)
+        {
+            _listeners.Clear();
             return;
+        }
 
         Remember(soldier);
         foreach (var (listener, hearsWhisper) in _listeners)
@@ -189,6 +196,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             else if (maneuver)
                 listener.HoldUntil = soldier.NextMove;
         }
+
+        _listeners.Clear();
 
         void Remember(ExpeditionSoldierComponent member)
         {

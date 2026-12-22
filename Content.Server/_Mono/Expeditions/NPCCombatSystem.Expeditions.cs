@@ -14,7 +14,6 @@ public sealed partial class NPCCombatSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private ExamineSystem _examine = default!;
-
     [Dependency] private ExpeditionSquadSystem _squads = default!;
 
     private HashSet<EntityUid> _lane = new();
@@ -51,7 +50,7 @@ public sealed partial class NPCCombatSystem
         var blocked = FriendlyInLane(uid, soldier, xform.MapID, origin, aim, direction, length);
         if (now >= soldier.NextMove && (blocked || distance < soldier.RetreatRange ||
             now >= soldier.HoldUntil && (distance > soldier.HoldRange + soldier.StepTolerance || now < soldier.ReportUntil)))
-            AdjustPosition(uid, soldier, xform, origin, direction, distance, blocked, target);
+            AdjustPosition(uid, soldier, xform, origin, distance, blocked, target);
 
         if (blocked)
         {
@@ -96,7 +95,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
-        Vector2 origin, Vector2 direction, float distance, bool blocked, EntityUid target)
+        Vector2 origin, float distance, bool blocked, EntityUid target)
     {
         var now = _timing.CurTime;
         soldier.NextMove = now + soldier.MoveInterval;
@@ -104,6 +103,10 @@ public sealed partial class NPCCombatSystem
             return;
 
         var contact = _transform.GetMapCoordinates(target);
+        if (distance <= float.Epsilon)
+            return;
+
+        var direction = (contact.Position - origin) / distance;
         var lateral = new Vector2(-direction.Y, direction.X);
         var flank = now < soldier.ReportUntil && soldier.Report.MapId == xform.MapID &&
             distance >= soldier.RetreatRange && distance <= soldier.HoldRange + soldier.StepTolerance &&
@@ -113,21 +116,28 @@ public sealed partial class NPCCombatSystem
             lateral = -lateral;
 
         var step = flank ? Math.Min(distance, soldier.FlankDistance) : soldier.StepDistance;
+        var diagonal = blocked && !flank && distance > soldier.RetreatRange + step;
         var advance = direction * Math.Clamp(distance - soldier.HoldRange, -step, step);
         if (!flank && !blocked && distance >= soldier.RetreatRange && distance <= soldier.HoldRange + soldier.StepTolerance)
             return;
 
-        for (var i = 0; i < (flank || blocked ? 2 : 1); i++)
+        var candidates = diagonal ? 4 : flank || blocked ? 2 : 1;
+        for (var i = 0; i < candidates; i++)
         {
-            var offset = flank || blocked ? (i == 0 ? lateral : -lateral) * step : advance;
-            if (flank)
+            var side = i % 2 == 0 ? lateral : -lateral;
+            var offset = flank || blocked ? side * step : advance;
+            if (diagonal && i < 2)
+                offset = Vector2.Normalize(side + direction) * step;
+            else if (flank)
             {
                 var inward = step * step / (2 * distance);
                 offset = offset * MathF.Sqrt(1 - inward * inward / (step * step)) + direction * inward;
             }
             var destination = new MapCoordinates(origin + offset, xform.MapID);
             if (!_interaction.InRangeUnobstructed(uid, destination, offset.Length() + 0.1f, CollisionGroup.MobMask) ||
-                !_examine.InRangeUnOccluded(destination, contact, distance + step, null))
+                !_interaction.InRangeUnobstructed(destination, contact, distance + step + 0.1f,
+                    CollisionGroup.Impassable | CollisionGroup.InteractImpassable) ||
+                !_examine.InRangeUnOccluded(destination, contact, distance + step + 0.1f, null))
                 continue;
 
             var steering = _steering.Register(uid, _transform.ToCoordinates(grid, destination));
