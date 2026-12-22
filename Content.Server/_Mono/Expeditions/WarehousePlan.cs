@@ -244,6 +244,22 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Markings.Add((At(dock, side * (depth - 2)), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
             Stacks(room, left + 1, dock - 2, side, depth, receiving == side + 1);
             Stacks(room, dock + 2, right - 1, side, depth, receiving == side + 2);
+            Add(dock - staging * 2, side * (depth - 1), style.Lamp, side < 0);
+            Add((dock + (staging < 0 ? left : right)) / 2, side * (depth - 1), style.Lamp, side < 0);
+        }
+
+        for (var end = -1; end <= 1; end += 2)
+        {
+            var x = end < 0 ? left + 1 : right - 1;
+            for (var side = -1; side <= 1; side += 2)
+            {
+                var tile = At(x, side * 2);
+                if (!room.Tiles.Contains(tile) || Contents.FindIndex(_roomStart, item => item.Tile == tile) >= 0)
+                    continue;
+
+                Contents.Add((tile, style.Lamp, Angle.FromDegrees(-90 * end)));
+                break;
+            }
         }
 
         Finish(room);
@@ -251,7 +267,6 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
     private void Stacks(DungeonRoom room, int first, int last, int side, int depth, bool receiving)
     {
-        Add((first + last) / 2, side * (depth - 1), style.Lamp, side < 0);
         var start = random.Next(first, last - 2);
         var near = random.Next(2) == 0;
         var y = near ? 2 : depth - 3;
