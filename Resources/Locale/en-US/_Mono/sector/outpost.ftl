@@ -92,6 +92,8 @@ strategic-stockpile-insufficient-funds = Outpost cannot afford this purchase.
 strategic-stockpile-insufficient-stock = Not enough stock.
 strategic-stockpile-cannot-afford = You need {$cost} credits in hand.
 strategic-stockpile-bought = Bought {$amount} {$resource} for {$cost} cr.
+strategic-stockpile-purchase-done = Bought {$item} for ${$cost}.
+strategic-stockpile-price-stale = The price changed. Check it and try again.
 strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 
 strategic-resource-fuel = fuel

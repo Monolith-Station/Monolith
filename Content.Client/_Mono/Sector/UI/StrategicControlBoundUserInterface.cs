@@ -42,6 +42,7 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
                 PendingTrade.SellEnabled = sell;
         };
 
+        _window.OnShopPrice += message => SendMessage(message);
         _window.OnShopOfferToggled += (id, enabled) =>
             SendMessage(new StrategicControlSetShopOfferMessage
             {

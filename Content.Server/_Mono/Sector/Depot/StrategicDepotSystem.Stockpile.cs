@@ -39,16 +39,12 @@ public sealed partial class StrategicDepotSystem
                 }
             }
 
-            var name = entProto.Name;
-            if (entProto.TryComp<StackComponent>(out var stack, Factory))
-                name = Loc.GetString("strategic-stockpile-stack", ("name", name), ("count", stack.Count));
-
             offers.Add(new StrategicStockpileOfferDto
             {
                 OfferId = offer.ID,
-                Name = name,
+                Name = StockName(entProto),
                 Resources = new Dictionary<StrategicResource, int>(offer.ResourceCost),
-                CashCost = offer.CashCost,
+                CashCost = GetShopPrice(outpost, offer),
                 CanAffordPools = canPools,
                 CanAffordCash = true,
             });
@@ -56,6 +52,20 @@ public sealed partial class StrategicDepotSystem
 
         return offers;
     }
+
+    private string StockName(EntityPrototype proto) => proto.TryComp<StackComponent>(out var stack, Factory)
+        ? Loc.GetString("strategic-stockpile-stack", ("name", proto.Name), ("count", stack.Count))
+        : proto.Name;
+
+    internal int MinShopPrice(StrategicOutpostComponent outpost, StrategicShopOfferPrototype offer) =>
+        outpost.SellEnabled && ByGood.TryGetValue(offer.Product.Id, out var resources)
+            ? Math.Max(1, PriceOf(outpost, resources))
+            : 1;
+
+    internal int GetShopPrice(StrategicOutpostComponent outpost, StrategicShopOfferPrototype offer) =>
+        outpost.ShopPrices.TryGetValue(offer.ID, out var price) && offer.CanSetOwnerPrice
+            ? Math.Max(price, MinShopPrice(outpost, offer))
+            : offer.CashCost;
 
     private void RefreshOpenStockpileUis()
     {
@@ -191,27 +201,31 @@ public sealed partial class StrategicDepotSystem
         if (outpost.DisabledShopOffers.Contains(offerProtoId))
             return;
 
-        if (!_protos.TryIndex(offerProtoId, out var offer) || !_protos.HasIndex(offer.Product))
+        if (!_protos.TryIndex(offerProtoId, out var offer) || !_protos.TryIndex(offer.Product, out var product) || product.Abstract)
             return;
 
-        if (args.Amount != 1 || offer.CashCost < 0 || outpost.Balance > int.MaxValue - offer.CashCost)
+        var cash = GetShopPrice(outpost, offer);
+        if (args.Amount != 1 || cash < 0 || outpost.Balance > int.MaxValue - cash)
             return;
-
-        var amount = args.Amount;
+        if (args.ExpectedCashCost != cash)
+        {
+            _popup.PopupEntity(Loc.GetString("strategic-stockpile-price-stale"), ent.Owner, args.Actor);
+            UpdateStockpileUi(ent.Owner, args.Actor);
+            return;
+        }
 
         foreach (var (res, need) in offer.ResourceCost)
         {
             if (need <= 0)
                 continue;
 
-            if (outpost.Pools.GetValueOrDefault(res, 0) < need * amount)
+            if (outpost.Pools.GetValueOrDefault(res, 0) < need)
             {
                 _popup.PopupEntity(Loc.GetString("strategic-stockpile-insufficient-stock"), ent.Owner, args.Actor);
                 return;
             }
         }
 
-        var cash = offer.CashCost * amount;
         if (cash > 0 && !TryChargeActor(args.Actor, cash))
         {
             _popup.PopupEntity(Loc.GetString("strategic-stockpile-cannot-afford", ("cost", cash)), ent.Owner, args.Actor);
@@ -223,7 +237,7 @@ public sealed partial class StrategicDepotSystem
             if (need <= 0)
                 continue;
 
-            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - need * amount;
+            outpost.Pools[res] = outpost.Pools.GetValueOrDefault(res, 0) - need;
         }
 
         if (cash > 0)
@@ -231,16 +245,10 @@ public sealed partial class StrategicDepotSystem
 
         Dirty(grid, outpost);
 
-        for (var i = 0; i < amount; i++)
-        {
-            SpawnAtPosition(offer.Product, Transform(args.Actor).Coordinates);
-        }
-
+        SpawnAtPosition(offer.Product, Transform(args.Actor).Coordinates);
+        Log.Info($"{ToPrettyString(args.Actor)} bought {offer.ID} at {ToPrettyString(grid)} for {cash}.");
         _popup.PopupEntity(
-            Loc.GetString("strategic-stockpile-bought",
-                ("resource", offer.ID),
-                ("amount", amount),
-                ("cost", cash)),
+            Loc.GetString("strategic-stockpile-purchase-done", ("item", StockName(product)), ("cost", cash)),
             ent.Owner,
             args.Actor);
         UpdateStockpileUi(ent.Owner, args.Actor);

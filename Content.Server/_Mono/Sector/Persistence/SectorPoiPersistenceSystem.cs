@@ -211,6 +211,17 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 outpost.DisabledShopOffers.Add(id);
         }
 
+        outpost.ShopPrices.Clear();
+        if (payload.ShopPrices is { } prices)
+        {
+            foreach (var id in outpost.ShopOffers)
+            {
+                if (prices.TryGetValue(id.Id, out var price) && price is > 0 and <= StrategicShopOfferPrototype.MaxOwnerPrice &&
+                    _prototypes.TryIndex(id, out var offer) && offer.CanSetOwnerPrice)
+                    outpost.ShopPrices[id] = price;
+            }
+        }
+
         outpost.DrydockExtraCompanies = ParseCompanies(payload.DrydockExtraCompanies);
         if (TryComp(uid, out StrategicMaterialStorageComponent? mats))
         {
@@ -417,6 +428,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             Defenses = outpost.Defenses.Select(kind => kind.ToString()).ToList(),
             ResourcePrices = ResourceDictToString(outpost.ResourcePrices),
             DisabledShopOffers = outpost.DisabledShopOffers.Select(p => p.Id).ToList(),
+            ShopPrices = outpost.ShopPrices.Count == 0 ? null : outpost.ShopPrices.ToDictionary(p => p.Key.Id, p => p.Value),
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.Select(p => p.Id).ToList(),
         };
 

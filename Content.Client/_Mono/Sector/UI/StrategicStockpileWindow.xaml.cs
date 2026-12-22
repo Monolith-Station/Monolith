@@ -75,7 +75,7 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
             };
 
             var offerId = offer.OfferId;
-            buy.OnPressed += _ => OnBuy?.Invoke(offerId, 1);
+            buy.OnPressed += _ => OnBuy?.Invoke(offerId, offer.CashCost);
 
             row.AddChild(label);
             row.AddChild(buy);

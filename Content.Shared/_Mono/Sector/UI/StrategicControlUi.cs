@@ -19,6 +19,8 @@ public sealed class StrategicControlShopOfferDto
     public string Name = string.Empty;
     public Dictionary<StrategicResource, int> Resources = new();
     public int CashCost;
+    public int? MinOwnerPrice;
+    public int? OwnerPrice;
     public bool Enabled;
 }
 
@@ -45,6 +47,7 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
     public Dictionary<StrategicResource, int> Pools = new();
     public Vector2 WorldPos;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public uint OwnershipRevision;
     public ProtoId<CompanyPrototype>[] DrydockExtraCompanies = [];
     public bool IsOwner;
     public int RenameFee;
@@ -53,6 +56,15 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlClaimMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlShopPriceMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public uint OwnershipRevision;
+    public int? ExpectedOwnerPrice;
+    public int? OwnerPrice;
+}
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlRenameMessage : BoundUserInterfaceMessage

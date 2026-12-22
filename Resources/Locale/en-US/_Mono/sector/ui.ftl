@@ -24,6 +24,10 @@ strategic-round-capture = {$current} captured {$point} from {$previous}.
 strategic-control-shop = Offer Control
 strategic-control-shop-invalid = That shop offer is invalid.
 strategic-control-shop-not-listed = That offer is not available at this outpost.
+strategic-control-shop-price-apply = Set price
+strategic-control-shop-price-tip = Clear the field to use the base price.
+strategic-control-shop-price-range = Enter a price between $1 and ${$max}!
+strategic-control-shop-price-floor = This outpost pays ${$min} for that item. Set the sale price at or above that!
 
 strategic-control-label-name = OUTPOST
 strategic-control-label-owner = OWNER
