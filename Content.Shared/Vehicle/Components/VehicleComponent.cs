@@ -49,8 +49,8 @@ public sealed partial class VehicleComponent : Component
 
     /// Use ambient sound component for the idle sound.
 
-    [DataField("hornAction", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
-    public string? HornAction = "ActionVehicleHorn";
+    [DataField]
+    public EntProtoId? HornAction = "ActionVehicleHorn";
 
     /// <summary>
     /// The action for the horn (if any)
@@ -104,9 +104,9 @@ public sealed partial class VehicleComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public bool AutoAnimate = true;
 
-    [DataField("useHand")]
+    [DataField("requiredHands")] // Mono
     [ViewVariables(VVAccess.ReadWrite)]
-    public bool UseHand = true;
+    public int RequiredHands = 1;
 
     [DataField("hideRider")]
     [ViewVariables(VVAccess.ReadWrite)]

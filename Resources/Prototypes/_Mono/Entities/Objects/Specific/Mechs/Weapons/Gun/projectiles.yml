@@ -177,6 +177,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 100
     acceleration: 60
     detectionRange: 100
     scanArc: 5
@@ -275,6 +276,10 @@
   - type: Tag
     tags:
     - AMMTarget
+  - type: RadarCountermeasure
+    radius: 40
+    strength: 0.85
+    maxEffectRange: 800
   - type: Projectile
     deleteOnCollide: false
     damage:

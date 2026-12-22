@@ -1,0 +1,99 @@
+# Author Info
+# GitHub: kasasture90
+# Discord: _starch_
+
+# Maintainer Info
+# GitHub: kasasture90
+# Discord: _starch_
+
+# Notes:
+- type: pointOfInterest
+  id: Zvezda
+  parent: [BasePOI, BaseRepairablePOI]
+  name: 'Zvezda Orbital Habitation'
+  minimumDistance: 0
+  maximumDistance: 1000
+  posX: 1000
+  posY: 7000
+  spawnGroup: Required
+  gridPath: /Maps/_Mono/POI/Dungeons/zvezda.yml
+  addComponents:
+  - type: IFF
+    color: "#17bf65"
+    readOnly: true
+  - type: WorldGenDistanceCarver
+    distanceThresholds:
+    # Dead zone
+    - maxDistance: 800
+      prob: 0.0
+    - maxDistance: 1500
+      prob: 0.3
+  - type: StationTransit
+
+- type: gameMap
+  id: Zvezda
+  mapName: 'Zvezda Orbital Habitation'
+  mapPath: /Maps/_Mono/POI/Dungeons/zvezda.yml
+  minPlayers: 0
+  stations:
+    Zvezda:
+      stationProto: RecordsFrontierOutpostCargo
+      gridComponents:
+      - type: PersistentPoi
+        persistenceKey: zvezda
+        persistGrid: true
+      - type: StrategicOutpost
+        claimDuration: 120
+        passiveIncome: 1500
+        loadingLists: [DrydockStandard]
+        shopOffers:
+        - StrategicMedicalSupplies
+        - StrategicSterileParts
+        - StrategicMedicatedSutures
+        - StrategicRegenerativeMesh
+        - StrategicPuncturase
+        - StrategicPyrazine
+        - StrategicCrisisInjector
+        - StrategicPolyInjector
+        - StrategicCombatMedipen
+        - StrategicStimpack
+        - ZvezdaSurgery
+        - ZvezdaMedicalAssemblerBoard
+        - ZvezdaGeneticDatabaseBoard
+        - ZvezdaBodyScannerBoard
+        - ZvezdaMedicalScannerBoard
+        - ZvezdaCloningConsoleBoard
+        - ZvezdaCloningPodBoard
+        - StrategicShield250Board
+        - StrategicShield500Board
+        - StrategicDrive25SBoard
+        - StrategicDrive50Board
+      - type: Drydock
+        deedPrototype: ShuttleDeed
+        maxStoredHulls: 8
+        maxPersonalHulls: 2
+        repairRatePerSecond: 0.02
+      - type: StrategicMaterialStorage
+        maxUnits: 5000
+      - type: VesselInfo
+        description: "A half-abandoned decaying station. Sometimes you can hear the hull bend."
+      - type: VesselMusic
+        ambientMusicPrototype: CamelotMusic
+      - type: DeleteNearbyDrones
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Zvezda Orbital Habitation'
+        - type: StationDeadDrop
+          maxDeadDrops: 12
+        - type: StationCargoOrderDatabase
+          capacity: 240
+        - type: TradeCrateDestination
+          destinationProto: CargoZ
+#        - type: ExtraStationInformation
+#          icon: /Textures/_Mono/Interface/Misc/LateJoin/zvezda.png
+#          stationSubtext: 'frontier-lobby-zvezda-subtext'
+#          stationDescription: 'frontier-lobby-zvezda-description'
+#          lobbySortOrder: 5
+#        - type: StationJobs
+#          availableJobs:
+#            Contractor: [ -1, -1 ]

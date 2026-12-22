@@ -1,0 +1,263 @@
+- type: loadoutShop
+  id: Default
+  maxPurchases: 24
+  commonFills:
+  - ClothingBeltUtilityFilled
+  - ClothingBeltMedicalFilled
+  - BoxSurvival
+  prices:
+    Crowbar: 150
+    Wrench: 150
+    Screwdriver: 150
+    Wirecutter: 150
+    Welder: 300
+    NetworkConfigurator: 500
+    CrowbarYellow: 150
+    Multitool: 500
+    PowerDrill: 1500
+    JawsOfLife: 2500
+    WelderExperimental: 2500
+    GasAnalyzer: 500
+    HolofanProjector: 750
+    Brutepack: 250
+    Ointment: 250
+    Bloodpack: 500
+    Gauze: 200
+    EmergencyMedipen: 300
+    SpaceMedipen: 500
+    ClothingMaskBreath: 100
+    EmergencyOxygenTankFilled: 150
+    DoubleEmergencyOxygenTankFilled: 250
+    DoubleEmergencyNitrogenTankFilled: 250
+    DoubleEmergencyWaterVaporTankFilled: 250
+    Flare: 75
+    SignalFlareGreen: 100
+    SignalFlareWhite: 100
+    WeaponFlareGun: 300
+    FoodSnackNutribrick: 100
+    DrinkWaterBottleFull: 100
+    MonoMRE: 250
+    CrowbarPocket: 250
+    HandHeldMassScanner: 1000
+    Magazine9x19mmPistolFMJ: 150
+    Magazine45_ACPPistolFMJ: 200
+    Magazine45_ACPPistolRubber: 150
+    Magazine9x19mmSubMachineGunFMJ: 250
+    Magazine45_ACPSubMachineGunFMJ: 250
+    Magazine45_ACPSubMachineGunEmp: 500
+    Magazine46x30mmSubMachineGunTopMountedFMJ: 300
+    Magazine46x30mmSubMachineGunFMJ: 300
+    Magazine57x28mmSubMachineGunFMJ: 300
+    Magazine556x45mmFMJ: 300
+    MagazineNovaliteC1: 300
+    SpeedLoader556x45mmFMJ: 250
+    Magazine68x52mmCaseless: 350
+    Magazine762x39mmFMJ: 300
+    Magazine762x39mmSubsonic: 400
+    Magazine762x51mmFMJ: 350
+    Magazine762x54mmRFMJ: 350
+    Magazine8x65mmSKR: 500
+    MagazineDP29: 500
+
+- type: loadoutShop
+  id: ShipMaintenance
+  departments: [Civilian, MieyoManufacturingConcern]
+  jobs: [TsfEngineer]
+  commonFills:
+  - ClothingBeltPilotFilled
+  - ToolboxEmergencyFilled
+  - CrateEngineeringShuttle
+  prices:
+    Multitool: 500
+    WelderMini: 200
+    FireExtinguisherMini: 250
+    HandheldGPSBasic: 350
+    InflatableWallStack5: 500
+    InflatableDoorStack1: 200
+
+- type: loadoutShop
+  id: Salvage
+  jobs: [Contractor, CrocusDockworker, MMCEmployee]
+  commonFills:
+  - CrateSalvageEquipment
+  - CrateEmergencyFire
+  - ToolboxEmergencyFilled
+  prices:
+    Pickaxe: 500
+    FlashlightLantern: 200
+    RadioHandheldNF: 550
+    HandHeldMassScanner: 1000
+
+- type: loadoutShop
+  id: Electrical
+  jobs: [CrocusDockworker, MMCEmployee, MMCLiason, TsfEngineer]
+  commonFills:
+  - ToolboxElectricalFilled
+  - LockerWeldingSuppliesFilled
+  prices:
+    CableApcStack10: 100
+    CableMVStack10: 150
+    CableHVStack10: 200
+    trayScanner: 350
+    ClothingHeadHatWelding: 500
+
+- type: loadoutShop
+  id: CombatEngineering
+  jobs: [TsfEngineer]
+  commonFills:
+  - LockerAtmosphericsFilled
+  prices:
+    ClothingMaskGasAtmos: 500
+    RPD: 2000
+
+- type: loadoutShop
+  id: FrontierResponse
+  departments: [Frontier]
+  commonFills:
+  - ToolboxEmergencyFilled
+  - ClothingBeltPilotFilled
+  - CrateServiceBureaucracy
+  prices:
+    FireExtinguisherMini: 250
+    RadioHandheldNF: 550
+    InflatableWallStack5: 500
+    InflatableDoorStack1: 200
+    HandLabeler: 500
+
+- type: loadoutShop
+  id: FieldMedicine
+  jobs: [MdMedic, DirectorOfCare, Brigmedic]
+  commonFills:
+  - LockerMedicalFilled
+  - BoxSyringe
+  - MedkitCombatFilled
+  - MedkitOxygenFilled
+  - MedkitToxinFilled
+  prices:
+    HandheldHealthAnalyzer: 750
+    ClothingHandsGlovesLatex: 100
+    ClothingMaskSterile: 100
+    Syringe: 75
+    SyringeSaline: 300
+    SyringeInaprovaline: 300
+    MedicatedSuture: 1000
+    RegenerativeMesh: 1000
+    AntiPoisonMedipen: 500
+    BruteAutoInjector: 750
+    BurnAutoInjector: 750
+
+- type: loadoutShop
+  id: MedicalDispatch
+  jobs: [MdMedic, DirectorOfCare]
+  commonFills:
+  - MedkitRadiationFilled
+  - MedkitFilled
+  - BoxBodyBag
+  - ClothingBackpackDuffelSurgeryFilled
+  prices:
+    RadAutoInjector: 500
+    PillCanisterIron: 350
+    PillCanisterCopper: 350
+    BodyBagFolded: 100
+    Scalpel: 350
+    Hemostat: 350
+    Cautery: 350
+    Retractor: 350
+    BoneGel: 500
+
+- type: loadoutShop
+  id: Patrol
+  departments: [Security, ViperGroup]
+  jobs: [CCServiceWorker, CaelestinusSteward, StationRepresentative, SecurityGuard, MMCSecurity]
+  commonFills:
+  - LockerWardenFilled
+  - BoxZiptie
+  - CrateEngineeringShuttle
+  prices:
+    FlashlightSeclite: 400
+    Zipties: 100
+    HandheldGPSBasic: 350
+
+- type: loadoutShop
+  id: Boarding
+  departments: [Antag]
+  jobs: [TsfMarsoc]
+  commonFills:
+  - ToolboxEmergencyFilled
+  - ClothingBeltPilotFilled
+  - LockerMercenaryFilled
+  - BoxZiptie
+  prices:
+    WelderMini: 200
+    Multitool: 500
+    RemoteSignaller: 350
+    PinpointerUniversal: 2000
+    Zipties: 100
+
+- type: loadoutShop
+  id: UsspFieldSupply
+  departments: [UnionOfSovietSocialistPlanets]
+  commonFills:
+  - CrateEmergencyFire
+  - ToolboxEmergencyFilled
+  - MedkitRadiationFilled
+  prices:
+    FlashlightLantern: 200
+    ClothingMaskGas: 500
+    FireExtinguisherMini: 250
+    RadioHandheldNF: 550
+    RadAutoInjector: 500
+
+- type: loadoutShop
+  id: ViperFieldSupply
+  departments: [ViperGroup]
+  commonFills:
+  - LockerMercenaryFilled
+  - ToolboxEmergencyFilled
+  - ClothingBeltPilotFilled
+  prices:
+    PinpointerUniversal: 2000
+    RadioHandheldNF: 550
+    RemoteSignaller: 350
+    InflatableWallStack5: 500
+
+- type: loadoutShop
+  id: Underground
+  departments: [Underground]
+  commonFills:
+  - ClothingBeltJanitorFilled
+  - ToolboxEmergencyFilled
+  - ClothingBeltPilotFilled
+  - BoxZiptie
+  prices:
+    SprayBottleSpaceCleaner: 300
+    RadioHandheldNF: 550
+    WelderMini: 200
+    RemoteSignaller: 350
+    Multitool: 500
+    Zipties: 100
+
+- type: loadoutShop
+  id: Command
+  jobs:
+  - StationRepresentative
+  - CaelestinusSteward
+  - DirectorOfCare
+  - Sheriff
+  - PirateFirstMate
+  - PirateCaptain
+  - USSPCommissar
+  - VGCommander
+  - MMCLiason
+  - Godfather
+  commonFills:
+  - CrateServiceBureaucracy
+  - BoxPaper
+  - BoxTapeRecorder
+  prices:
+    Pen: 25
+    Paper: 10
+    BoxFolderClipboard: 150
+    HandLabeler: 500
+    TapeRecorder: 500
+    CassetteTape: 75

@@ -1,3 +1,4 @@
+using Content.Server._Mono.Sensors;
 using Content.Server._Mono.Ships.Systems;
 using Content.Server._Mono.Shuttles.Components;
 using Content.Server.Power.EntitySystems;
@@ -28,9 +29,12 @@ using Content.Shared.Construction.Components; // Frontier
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Shared._Mono.FireControl;
+using Content.Shared._Mono.Sensors.Events;
 using Content.Shared._Mono.Ships.Components;
+using Content.Shared.Destructible;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Player; // Mono
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -52,6 +56,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
     [Dependency] private StationJobsSystem _stationJobs = default!;
     [Dependency] private ILogManager _log = default!;
     [Dependency] private CrewedShuttleSystem _crewedShuttle = default!;
+    [Dependency] private ShipSensorsSystem _sensors = default!; // Mono
+    [Dependency] private RadarLockSystem _radarLock = default!; // Mono
 
     private ISawmill _sawmill = default!;
 
@@ -75,6 +81,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         SubscribeLocalEvent<ShuttleConsoleComponent, ComponentStartup>(OnConsoleStartup);
         SubscribeLocalEvent<ShuttleConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
+        SubscribeLocalEvent<ShuttleConsoleComponent, DestructionEventArgs>(OnDestruction); // Mono
         SubscribeLocalEvent<ShuttleConsoleComponent, PowerChangedEvent>(OnConsolePowerChange);
         SubscribeLocalEvent<ShuttleConsoleComponent, AnchorStateChangedEvent>(OnConsoleAnchorChange);
         SubscribeLocalEvent<ShuttleConsoleComponent, ActivatableUIOpenAttemptEvent>(OnConsoleUIOpenAttempt);
@@ -84,10 +91,14 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             subs.Event<ShuttleConsoleFTLPositionMessage>(OnPositionFTLMessage);
             subs.Event<ToggleFTLLockRequestMessage>(OnToggleFTLLock);
             subs.Event<BoundUIClosedEvent>(OnConsoleUIClose);
+            subs.Event<Content.Shared._Mono.Sensors.SensorsSetEmconMessage>(OnSensorsEmcon); // Mono
+            subs.Event<Content.Shared._Mono.Sensors.SensorsSetArcMessage>(OnSensorsArc); // Mono
+            subs.Event<Content.Shared._Mono.Sensors.SensorsSetDatalinkMessage>(OnSensorsDatalink); // Mono
         });
 
         SubscribeLocalEvent<DroneConsoleComponent, ConsoleShuttleEvent>(OnCargoGetConsole);
         SubscribeLocalEvent<DroneConsoleComponent, AfterActivatableUIOpenEvent>(OnDronePilotConsoleOpen);
+        SubscribeLocalEvent<ShuttleConsoleComponent, SensorsConsoleRefreshEvent>(OnSensorsConsoleRefresh); // Mono
         Subs.BuiEvents<DroneConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
         {
             subs.Event<BoundUIClosedEvent>(OnDronePilotConsoleClose);
@@ -98,6 +109,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         SubscribeLocalEvent<PilotComponent, ComponentGetState>(OnGetState);
         SubscribeLocalEvent<PilotComponent, StopPilotingAlertEvent>(OnStopPilotingAlert);
+        SubscribeLocalEvent<PilotComponent, PlayerDetachedEvent>(OnPilotDetached); // Mono
 
         SubscribeLocalEvent<FTLDestinationComponent, ComponentStartup>(OnFtlDestStartup);
         SubscribeLocalEvent<FTLDestinationComponent, ComponentShutdown>(OnFtlDestShutdown);
@@ -170,7 +182,25 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             return;
         }
 
-        RemovePilot(args.Actor);
+        // Mono
+        if (TryComp<PilotComponent>(args.Actor, out var pilot) && pilot.Console == uid)
+            RemovePilot(args.Actor, pilot);
+    }
+
+    // Mono
+    private void OnPilotDetached(Entity<PilotComponent> ent, ref PlayerDetachedEvent args)
+    {
+        if (ent.Comp.Console is not { } console)
+            return;
+
+        _ui.CloseUi(console, ShuttleConsoleUiKey.Key, ent.Owner);
+        if (ent.Comp.Console == console)
+            RemovePilot(ent, ent.Comp);
+    }
+
+    private void OnDestruction(EntityUid uid, ShuttleConsoleComponent component, DestructionEventArgs args) // Mono
+    {
+        HandleParking(uid, component);
     }
 
     private void OnConsoleUIOpenAttempt(
@@ -208,6 +238,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
+        HandleParking(uid, component); // Mono
     }
 
     private bool TryPilot(EntityUid user, EntityUid uid)
@@ -245,6 +276,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             // This feels backwards; is this intended to be a toggle?
             if (console == uid)
                 return false;
+
+            // Mono Start
+            _ui.CloseUi(console.Value, ShuttleConsoleUiKey.Key, user);
+            EnsureComp<PilotComponent>(user);
+            // Mono End
         }
 
         AddPilot(uid, user, component);
@@ -419,9 +455,19 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
                 new List<ShuttleExclusionObject>());
         }
 
+        // Mono
+        var sensorsState = _sensors.BuildBuiState(consoleUid);
+        navState.Sensors = sensorsState;
+
+        if (TryComp<FireControlConsoleComponent>(consoleUid, out var fcc))
+            navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
+        else
+            navState.Lock = null;
+
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
-            _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key, new ShuttleBoundUserInterfaceState(navState, mapState, dockState));
+            _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
+                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState));
         }
     }
 
@@ -510,13 +556,17 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         RemovePilot(entity, pilotComponent);
     }
 
+    // Mono
     public void ClearPilots(ShuttleConsoleComponent component)
     {
         var query = GetEntityQuery<PilotComponent>();
         while (component.SubscribedPilots.TryGetValue(0, out var pilot))
         {
-            if (query.TryGetComponent(pilot, out var pilotComponent))
+            if (query.TryGetComponent(pilot, out var pilotComponent)
+                && TryComp<ShuttleConsoleComponent>(pilotComponent.Console, out var console) && console == component)
                 RemovePilot(pilot, pilotComponent);
+            else
+                component.SubscribedPilots.Remove(pilot);
         }
     }
 
@@ -722,4 +772,49 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         jobSlotsComp.SavedJobSlots.Clear();
         jobSlotsComp.OwningStation = null;
     }
+
+    // Mono start
+    private void OnSensorsEmcon(EntityUid uid, ShuttleConsoleComponent component,
+        Content.Shared._Mono.Sensors.SensorsSetEmconMessage args)
+    {
+        _sensors.TrySetEmcon(uid, args);
+        DockingInterfaceState? dockState = null;
+        UpdateState(uid, ref dockState);
+    }
+
+    private void OnSensorsArc(EntityUid uid, ShuttleConsoleComponent component,
+        Content.Shared._Mono.Sensors.SensorsSetArcMessage args)
+    {
+        _sensors.TrySetArc(uid, args);
+        DockingInterfaceState? dockState = null;
+        UpdateState(uid, ref dockState);
+    }
+
+    private void OnSensorsDatalink(EntityUid uid, ShuttleConsoleComponent component,
+        Content.Shared._Mono.Sensors.SensorsSetDatalinkMessage args)
+    {
+        _sensors.TrySetDatalink(uid, args);
+        DockingInterfaceState? dockState = null;
+        UpdateState(uid, ref dockState);
+    }
+
+    private void OnSensorsConsoleRefresh(EntityUid uid, ShuttleConsoleComponent component, SensorsConsoleRefreshEvent args)
+    {
+        DockingInterfaceState? dockState = null;
+        UpdateState(uid, ref dockState);
+    }
+
+    private void HandleParking(EntityUid uid, ShuttleConsoleComponent component)
+    {
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } grid ||
+            !TryComp<ShuttleComponent>(grid, out var shuttle))
+            return;
+
+        shuttle.DampingModifier = ShuttleSystem.AnchorDampingStrength;
+        shuttle.BodyModifier = ShuttleSystem.AnchorDampingStrength;
+
+        Dirty(uid, component);
+    }
+    // Mono end
 }

@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Emp;
 using Content.Shared.Emp;
 using Content.Shared.Power.Components;
 
@@ -9,7 +10,7 @@ public abstract class SharedBatterySystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<BatteryComponent, EmpPulseEvent>(OnEmpPulse);
+        SubscribeLocalEvent<BatteryComponent, EmpPulseEvent>(OnEmpPulse, after: new []{ typeof(EmpResistanceSystem)});
     }
 
     private void OnEmpPulse(EntityUid uid, BatteryComponent component, ref EmpPulseEvent args)

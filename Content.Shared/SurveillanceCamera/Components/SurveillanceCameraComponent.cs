@@ -1,5 +1,4 @@
 using Content.Shared.DeviceNetwork;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -12,8 +11,12 @@ public sealed partial class SurveillanceCameraComponent : Component
     // List of active viewers. This is for bookkeeping purposes,
     // so that when a camera shuts down, any entity viewing it
     // will immediately have their subscription revoked.
+    // Mono Start
     [ViewVariables]
-    public HashSet<EntityUid> ActiveViewers { get; } = new();
+    public Dictionary<EntityUid, HashSet<EntityUid?>>.KeyCollection ActiveViewers => ViewerSources.Keys;
+
+    public Dictionary<EntityUid, HashSet<EntityUid?>> ViewerSources { get; } = new();
+    // Mono End
 
     // Monitors != Viewers, as viewers are entities that are tied
     // to a player session that's viewing from this camera
@@ -48,6 +51,6 @@ public sealed partial class SurveillanceCameraComponent : Component
     public bool NetworkSet;
 
     // This has to be device network frequency prototypes.
-    [DataField("setupAvailableNetworks", customTypeSerializer:typeof(PrototypeIdListSerializer<DeviceFrequencyPrototype>))]
-    public List<string> AvailableNetworks { get; private set; } = new();
+    [DataField("setupAvailableNetworks")]
+    public List<ProtoId<DeviceFrequencyPrototype>> AvailableNetworks { get; private set; } = new();
 }

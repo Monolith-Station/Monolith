@@ -54,6 +54,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
         SubscribeLocalEvent<BlockingComponent, GotEquippedEvent>(OnEquipped); // Mono
         SubscribeLocalEvent<BlockingComponent, GotEquippedHandEvent>(OnHandEquipped); // Mono
+        SubscribeLocalEvent<BlockingComponent, GotUnequippedHandEvent>(OnHandUnequipped); // Mono
         SubscribeLocalEvent<BlockingComponent, GotUnequippedEvent>(OnUnequipped); // Mono
         SubscribeLocalEvent<BlockingComponent, DroppedEvent>(OnDrop);
 
@@ -69,7 +70,10 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnMapInit(EntityUid uid, BlockingComponent component, MapInitEvent args)
     {
-        _actionContainer.EnsureAction(uid, ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
+        if (component.BlockingToggleAction is not { } action)
+            return;
+
+        _actionContainer.EnsureAction(uid, ref component.BlockingToggleActionEntity, action.Id);
         Dirty(uid, component);
     }
 
@@ -77,7 +81,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
     private void OnHandEquipped(EntityUid uid, BlockingComponent component, ref GotEquippedHandEvent args)
     {
         if (!component.IsClothing)
-            component.User = args.User;
+            StopBlockingHelper(uid, component, args.User);
 
         Dirty(uid, component);
 
@@ -89,6 +93,13 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             userComp.OriginalBodyType = physicsComponent.BodyType;
         }
     }
+
+    private void OnHandUnequipped(EntityUid uid, BlockingComponent component, ref GotUnequippedHandEvent args)
+    {
+        if (!component.IsClothing)
+            StopBlockingHelper(uid, component, args.User);
+    }
+
     // Mono end
     private void OnEquipped(EntityUid uid, BlockingComponent component, ref GotEquippedEvent args) // Mono
     {
@@ -99,6 +110,9 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             if (TryComp<ItemToggleComponent>(uid, out var itemToggle) && itemToggle.Activated && component.IsClothing)
                 EnsureComp<BlockingVisualsComponent>(args.Equipee);
         }
+        else
+            return;
+
         // Mono end
         Dirty(uid, component);
 
@@ -129,8 +143,8 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnGetActions(EntityUid uid, BlockingComponent component, GetItemActionsEvent args)
     {
-        if (component.BlockAction) // Mono
-            args.AddAction(ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
+        if (component.BlockAction && component.BlockingToggleAction is { } action) // Mono
+            args.AddAction(ref component.BlockingToggleActionEntity, action.Id);
     }
 
     // Mono start

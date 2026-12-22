@@ -1,4 +1,3 @@
-#Company branded
 - type: entity
   parent: NFClothingDuffel
   id: ClothingBackpackDuffelDrakeIndustries
@@ -7,6 +6,15 @@
   components:
   - type: Sprite
     sprite: _Mono/Clothing/Back/Duffels/di.rsi
+
+- type: entity
+  parent: NFClothingDuffel
+  id: ClothingBackpackDuffelATU
+  name: armed trauma unit duffel
+  description: A heavy bag for members of a trauma team. Reportedly called lightweight by its users.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Back/Duffels/atu.rsi
 
 #custom colored tactical duffels
 #(their hex code is that of helmet covers but darkenned by 5% because it looked like shit otherwise)

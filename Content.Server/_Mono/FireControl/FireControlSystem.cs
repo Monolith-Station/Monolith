@@ -15,13 +15,13 @@ using Content.Server._Mono.SpaceArtillery;
 using Content.Server._Mono.SpaceArtillery.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
-using Robust.Shared.Timing;
 using Content.Shared.Interaction;
 using Content.Shared._Mono.ShipGuns;
 using Content.Shared.Examine;
 using Content.Server.Salvage.Expeditions;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared._Mono.Sensors.Events;
 
 namespace Content.Server._Mono.FireControl;
 
@@ -30,7 +30,6 @@ public sealed partial class FireControlSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private GunSystem _gun = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!;
     /// <summary>
@@ -53,6 +52,7 @@ public sealed partial class FireControlSystem : EntitySystem
         SubscribeLocalEvent<FireControllableComponent, PowerChangedEvent>(OnControllablePowerChanged);
         SubscribeLocalEvent<FireControllableComponent, ComponentShutdown>(OnControllableShutdown);
         SubscribeLocalEvent<FireControllableComponent, EntParentChangedMessage>(OnControllableParentChanged);
+        SubscribeLocalEvent<FireControlConsoleComponent, SensorsConsoleRefreshEvent>(OnSensorsConsoleRefresh);
 
         // Subscribe to grid split events to ensure we update when grids change
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
@@ -147,6 +147,11 @@ public sealed partial class FireControlSystem : EntitySystem
                 }
             }
         }
+    }
+
+    private void OnSensorsConsoleRefresh(EntityUid uid, FireControlConsoleComponent component, SensorsConsoleRefreshEvent args)
+    {
+        UpdateUi(uid, component);
     }
 
     private void Disconnect(EntityUid server, FireControlServerComponent? component = null)
@@ -426,6 +431,25 @@ public sealed partial class FireControlSystem : EntitySystem
         }
     }
 
+    private void RotateShield(EntityUid shield, NetCoordinates coordinates, ShipShieldEmitterComponent emitter)
+    {
+        var coords = GetCoordinates(coordinates);
+        if (!coords.IsValid(EntityManager) || TerminatingOrDeleted(shield) || EntityManager.IsQueuedForDeletion(shield) ||
+            !TryComp<TransformComponent>(shield, out var transform) || transform.MapID == MapId.Nullspace)
+            return;
+
+        var target = _xform.ToMapCoordinates(coords);
+        if (target.MapId != transform.MapID)
+            return;
+
+        var direction = target.Position - _xform.GetWorldPosition(transform);
+        var lengthSquared = direction.LengthSquared();
+        if (!float.IsFinite(lengthSquared) || lengthSquared <= 0.01f)
+            return;
+
+        emitter.TargetRotation = Angle.FromWorldVec(-direction); //emitter shield update method will handle actual rotation
+    }
+
     /// <summary>
     /// Checks all controllables on a grid and unregisters any that don't belong.
     /// </summary>
@@ -485,7 +509,7 @@ public sealed partial class FireControlSystem : EntitySystem
             return false;
 
         // Check if the weapon is ready to fire
-        if (!CanFire(weapon, comp, noServer))
+        if (!_gunQuery.TryComp(weapon, out var gun) || !CanFire(weapon, comp, gun, noServer))
             return false;
 
         // Get weapon and target positions
@@ -519,20 +543,14 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        // Try to get a gun component and fire the weapon
-        if (_gunQuery.TryComp(weapon, out var gun))
-        {
-            _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
-            return true;
-        }
-
-        return false;
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        return true;
     }
 
     /// <summary>
     /// Checks if a weapon is ready to fire.
     /// </summary>
-    private bool CanFire(EntityUid weapon, FireControllableComponent comp, bool noServer = false)
+    private bool CanFire(EntityUid weapon, FireControllableComponent comp, GunComponent gun, bool noServer)
     {
         // Check if weapon is powered
         if (!_power.IsPowered(weapon))
@@ -542,11 +560,10 @@ public sealed partial class FireControlSystem : EntitySystem
         if (comp.ControllingServer == null && !noServer)
             return false;
 
-        // Check for other conditions like cooldowns if needed
-        if (comp.NextFire > _timing.CurTime)
-            return false;
-
-        return true;
+        var remaining = comp.NextFire - _timing.CurTime;
+        return remaining <= TimeSpan.Zero ||
+               !noServer && remaining <= TimeSpan.FromSeconds(comp.FireCooldown / 2) + _timing.TickPeriod &&
+               _gun.CanRefreshTimedFire(weapon, gun);
     }
 
     /// <summary>

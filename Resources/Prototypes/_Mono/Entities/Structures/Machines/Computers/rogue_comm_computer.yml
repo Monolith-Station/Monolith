@@ -1,8 +1,8 @@
 - type: entity
   parent: ComputerComms
   id: RogueComputerComms
-  name: imperial vanguard communications computer
-  description: The Imperial Vanguard's primary communications computer for issuing announcements.
+  name: phaethon dynasty vanguard communications computer
+  description: The Phaethon Dynasty Vanguard's primary communications computer for issuing announcements.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/computers.rsi

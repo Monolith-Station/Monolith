@@ -64,6 +64,6 @@ public sealed partial class ShipRepairSystem
 
     private void OnGetVis(Entity<RepairDataEyeComponent> ent, ref GetVisMaskEvent args)
     {
-        args.VisibilityMask |= (int)VisibilityFlags.Subfloor;
+        args.VisibilityMask |= (int)VisibilityFlags.AllSubfloor;
     }
 }

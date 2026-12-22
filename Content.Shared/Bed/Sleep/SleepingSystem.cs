@@ -6,6 +6,10 @@ using Content.Shared.Damage.ForceSay;
 using Content.Shared.Emoting;
 using Content.Shared.Examine;
 using Content.Shared.Eye.Blinding.Systems;
+// Mono Start
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Standing;
+// Mono End
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -37,6 +41,8 @@ public sealed partial class SleepingSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedEmitSoundSystem _emitSound = default!;
     [Dependency] private StatusEffectsSystem _statusEffectsSystem = default!;
+    // Mono
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public static readonly EntProtoId SleepActionId = "ActionSleep";
     public static readonly EntProtoId WakeActionId = "ActionWake";
@@ -106,7 +112,11 @@ public sealed partial class SleepingSystem : EntitySystem
             _statusEffectsSystem.TryRemoveStatusEffect(ent.Owner, "KnockedDown");
 
             EnsureComp<StunnedComponent>(ent);
+            var standing = TryComp<StandingStateComponent>(ent, out var posture) && posture.Standing; // Mono
             EnsureComp<KnockedDownComponent>(ent);
+            // Mono
+            if (standing && !posture!.Standing)
+                _hands.DropHandItems(ent);
 
             if (TryComp<SleepEmitSoundComponent>(ent, out var sleepSound))
             {

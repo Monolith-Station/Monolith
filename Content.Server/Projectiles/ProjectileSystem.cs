@@ -1,12 +1,11 @@
+using System.Linq;
+using Content.Server._Mono.Grid; // Mono
 using Content.Server.Destructible;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Projectiles;
 using Robust.Shared.Map;
-using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Dynamics; // Mono;
-using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 
 namespace Content.Server.Projectiles;
@@ -14,24 +13,17 @@ namespace Content.Server.Projectiles;
 public sealed partial class ProjectileSystem : SharedProjectileSystem
 {
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
+    [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
 
-    // <Mono>
-    private EntityQuery<PhysicsComponent> _physQuery;
-    private EntityQuery<FixturesComponent> _fixQuery;
-
-
+    // Mono
     public override void Initialize()
     {
         base.Initialize();
-
-        // Mono
-        _physQuery = GetEntityQuery<PhysicsComponent>();
-        _fixQuery = GetEntityQuery<FixturesComponent>();
-        // Mono
-        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
+        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
+        SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
     }
 
     public override DamageSpecifier? ProjectileCollide(Entity<ProjectileComponent, PhysicsComponent> projectile, EntityUid target, MapCoordinates? collisionCoordinates, bool predicted = false)
@@ -51,6 +43,8 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             damageRequired = FixedPoint2.Max(damageRequired, FixedPoint2.Zero);
         }
         // var deleted = Deleted(target); // Mono: Unused
+
+        var impactGrid = Transform(target) is { Anchored: true } xform ? xform.GridUid : null; // Mono
 
         // Call base implementation to handle damage application and other effects
         var modifiedDamage = base.ProjectileCollide(projectile, target, collisionCoordinates, predicted);
@@ -113,6 +107,10 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         }
 
         // Mono
+        if (impactGrid is { } grid && modifiedDamage.AnyPositive())
+            _impactEffects.Projectile(grid, uid, collisionCoordinates, component.Damage, ourBody.LinearVelocity, !component.ProjectileSpent);
+
+        // Mono
         if (component.ProjectileSpent)
         {
             var spEv = new ProjectileSpentEvent();
@@ -122,114 +120,5 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         }
 
         return modifiedDamage;
-    }
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-
-        var query = EntityQueryEnumerator<ProjectileComponent, PhysicsComponent>();
-        while (query.MoveNext(out var uid, out var projectileComp, out var physicsComp))
-        {
-            if (projectileComp.ProjectileSpent || TerminatingOrDeleted(uid))
-            {
-                projectileComp.RaycastResetVelocity = null; // Mono
-                continue;
-            }
-
-            var xform = Transform(uid);
-            var parentVel = _physics.GetMapLinearVelocity(uid, physicsComp, xform) - physicsComp.LinearVelocity; // Mono
-            var currentVelocity = projectileComp.RaycastResetVelocity - parentVel ?? physicsComp.LinearVelocity;
-            var velLen = currentVelocity.Length();
-            if (!ShouldRaycastProjectile(velLen) && projectileComp.RaycastResetVelocity == null)
-                continue;
-
-            var lastMap = _transformSystem.GetMapCoordinates(xform);
-            var lastPosition = lastMap.Position;
-            var rayDirection = currentVelocity / velLen;
-            // Ensure rayDistance is not zero to prevent issues with IntersectRay if frametime or velocity is zero.
-            var rayDistance = velLen * frameTime;
-            if (rayDistance <= 0f)
-                continue;
-
-            if (!_fixQuery.TryComp(uid, out var fix) || !fix.Fixtures.TryGetValue(ProjectileFixture, out var projFix))
-                continue;
-
-            var hits = _physics.IntersectRay(xform.MapID,
-                new CollisionRay(lastPosition, rayDirection, projFix.CollisionMask),
-                rayDistance,
-                uid, // Entity to ignore (self)
-                false); // IncludeNonHard = false
-
-            // do not process other grid velocity if we are gridded
-            if (!ProcessHits(hits) && projectileComp.RaycastResetVelocity != null)
-            {
-                _physics.SetLinearVelocity(uid, currentVelocity, body: physicsComp);
-                projectileComp.RaycastResetVelocity = null;
-            }
-
-            bool ProcessHits(IEnumerable<RayCastResults> hits)
-            {
-                // Process the closest hit
-                // IntersectRay results are not guaranteed to be sorted by distance, so we go through them all.
-                (EntityUid? Uid, float Distance) minHit = (null, float.MaxValue);
-                foreach (var hit in hits)
-                {
-                    var hitEnt = hit.HitEntity;
-
-                    if (!_physQuery.TryComp(hitEnt, out var otherBody) || !_fixQuery.TryComp(hitEnt, out var otherFix))
-                        continue;
-
-                    Fixture? hitFix = null;
-                    foreach (var kv in otherFix.Fixtures)
-                    {
-                        if (kv.Value.Hard)
-                        {
-                            hitFix = kv.Value;
-                            break;
-                        }
-                    }
-                    if (hitFix == null)
-                        continue;
-                    // this is cursed but necessary
-                    var ourEv = new PreventCollideEvent(uid, hitEnt, physicsComp, otherBody, projFix, hitFix);
-                    RaiseLocalEvent(uid, ref ourEv);
-                    if (ourEv.Cancelled)
-                        continue;
-
-                    var otherEv = new PreventCollideEvent(hitEnt, uid, otherBody, physicsComp, hitFix, projFix);
-                    RaiseLocalEvent(hitEnt, ref otherEv);
-                    if (otherEv.Cancelled)
-                        continue;
-
-                    if (hit.Distance < minHit.Distance)
-                        minHit = (hitEnt, hit.Distance);
-                }
-                if (minHit.Uid == null)
-                    return false;
-
-                // teleport us so we hit it
-                var hitXform = Transform(minHit.Uid.Value);
-                var hitMapCoord = lastMap.Offset(rayDirection * minHit.Distance);
-                var hitPos = _transformSystem.ToCoordinates(hitMapCoord);
-                // if we somehow hit something not directly parented to space or a grid
-                if (hitXform.Coordinates.EntityId != hitXform.GridUid && hitXform.GridUid != null)
-                    hitPos = _transformSystem.WithEntityId(hitPos, hitXform.GridUid.Value);
-
-                if (projectileComp.RaycastResetVelocity == null)
-                {
-                    projectileComp.RaycastResetVelocity = currentVelocity + parentVel; // record specifically world velocity
-                    var curVel = physicsComp.LinearVelocity;
-                    curVel.Normalize();
-                    var resetTo = 1f / frameTime;
-                    curVel *= resetTo;
-                    _physics.SetLinearVelocity(uid, curVel, body: physicsComp);
-                }
-
-                _transformSystem.SetCoordinates(uid, hitPos);
-
-                return true;
-            }
-        }
     }
 }

@@ -28,7 +28,6 @@ internal sealed partial class NFPowerSolarSystem : EntitySystem
     [Dependency] private SharedRoofSystem _roof = default!; // Mono
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private IGameTiming _gameTiming = default!; // Frontier
-    [Dependency] private IMapManager _mapMan = default!; // Mono
 
     /// <summary>
     /// Maximum panel angular velocity range - used to stop people rotating panels fast enough that the lag prevention becomes noticable
@@ -72,7 +71,7 @@ internal sealed partial class NFPowerSolarSystem : EntitySystem
     private void RandomizeSun()
     {
         // Initialize the sun to something random
-        TowardsSun = MathHelper.TwoPi * _robustRandom.NextDouble();
+        TowardsSun = 2 * MathF.PI * _robustRandom.NextDouble();
         SunAngularVelocity = Angle.FromDegrees(0.125 + (_robustRandom.NextDouble() - 0.5) * 0.1); // 0.075/s - 0.175/s (4800s - ~2000s per orbit)
         if (_robustRandom.Prob(0.5f))
             SunAngularVelocity = -SunAngularVelocity; // retrograde rotation(?)
@@ -187,7 +186,7 @@ internal sealed partial class NFPowerSolarSystem : EntitySystem
         {
             var gridCoords = _transformSystem.WithEntityId(xform.Coordinates, gridUid.Value);
             // drop coverage to 0 if the solar panel is roofed
-            if (_roof.IsRooved((gridUid.Value, gridComp, roofComp), gridCoords.ToVector2i(EntityManager, _mapMan, _transformSystem)))
+            if (_roof.IsRooved((gridUid.Value, gridComp, roofComp), gridCoords.ToVector2i(EntityManager, _transformSystem)))
                 coverage = 0f;
         }
 

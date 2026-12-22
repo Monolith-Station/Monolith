@@ -19,7 +19,12 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Containers;
+// Mono Start
+using Content.Shared.Buckle.Components;
+using Content.Shared.Gravity;
+using Content.Shared.Hands.EntitySystems;
+using Robust.Shared.Timing;
+// Mono End
 using Content.Shared._White.Standing;
 using Content.Shared.Jittering;
 using Content.Shared.Speech.EntitySystems;
@@ -37,7 +42,11 @@ public abstract partial class SharedStunSystem : EntitySystem
     [Dependency] private StandingStateSystem _standingState = default!;
     [Dependency] private StatusEffectsSystem _statusEffect = default!;
     [Dependency] private SharedLayingDownSystem _layingDown = default!; // WD EDIT
-    [Dependency] private SharedContainerSystem _container = default!; // WD EDIT
+    // Mono Start
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    // Mono End
     [Dependency] private SharedStutteringSystem _stutter = default!; // goob edit
     [Dependency] private SharedJitteringSystem _jitter = default!; // goob edit
 
@@ -52,6 +61,11 @@ public abstract partial class SharedStunSystem : EntitySystem
         SubscribeLocalEvent<KnockedDownComponent, ComponentInit>(OnKnockInit);
         SubscribeLocalEvent<KnockedDownComponent, ComponentShutdown>(OnKnockShutdown);
         SubscribeLocalEvent<KnockedDownComponent, StandAttemptEvent>(OnStandAttempt);
+        // Mono
+        SubscribeLocalEvent<KnockedDownComponent, UpdateCanMoveEvent>(OnKnockedMoveAttempt);
+        SubscribeLocalEvent<KnockedDownComponent, BuckleAttemptEvent>(OnKnockedBuckleAttempt);
+        SubscribeLocalEvent<KnockedDownComponent, WeightlessnessChangedEvent>(OnWeightlessnessChanged);
+        SubscribeLocalEvent<KnockedDownComponent, UnbuckledEvent>(OnUnbuckled);
 
         SubscribeLocalEvent<SlowedDownComponent, ComponentInit>(OnSlowInit);
         SubscribeLocalEvent<SlowedDownComponent, ComponentShutdown>(OnSlowRemove);
@@ -116,9 +130,20 @@ public abstract partial class SharedStunSystem : EntitySystem
 
     }
 
+    private void UpdateCanMove(EntityUid uid, StunnedComponent component, ref ComponentShutdown args)
+    {
+        _blocker.UpdateCanMove(uid);
+    }
+
+    // Mono
     private void UpdateCanMove(EntityUid uid, StunnedComponent component, EntityEventArgs args)
     {
         _blocker.UpdateCanMove(uid);
+        if (!_timing.ApplyingState && TryComp<StandingStateComponent>(uid, out var standing) && standing.StandUpDoAfter.HasValue)
+        {
+            _standingState.CancelStandUp(uid, standing);
+            _layingDown.RequestAutoStand(uid);
+        }
     }
 
     private void OnStunOnContactStartup(Entity<StunOnContactComponent> ent, ref ComponentStartup args)
@@ -138,32 +163,60 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (!TryComp<StatusEffectsComponent>(args.OtherEntity, out var status))
             return;
 
-        TryStun(args.OtherEntity, ent.Comp.Duration, true, status);
-        TryKnockdown(args.OtherEntity, ent.Comp.Duration, true, status);
+        // Mono Start
+        var stunned = TryStun(args.OtherEntity, ent.Comp.Duration, true, status);
+        TryKnockdown(args.OtherEntity, ent.Comp.Duration, true, status, dropHeldItems: !stunned);
+        // Mono End
     }
+
+    // Mono Start
+    private bool HasKnockdownGravity(EntityUid uid) => !_gravity.IsWeightless(uid) || _gravity.EntityGridOrMapHaveGravity(uid);
 
     private void OnKnockInit(EntityUid uid, KnockedDownComponent component, ComponentInit args)
     {
-        RaiseNetworkEvent(new CheckAutoGetUpEvent(GetNetEntity(uid))); // WD EDIT
-        _layingDown.TryLieDown(uid, null, null, DropHeldItemsBehavior.DropIfStanding); // WD EDIT
+        if (_timing.ApplyingState)
+            return;
+
+        if (HasKnockdownGravity(uid) && _standingState.Down(uid))
+            _layingDown.RequestAutoStand(uid);
+
+        if (!HasComp<LayingDownComponent>(uid))
+            _blocker.UpdateCanMove(uid);
     }
 
     private void OnKnockShutdown(EntityUid uid, KnockedDownComponent component, ComponentShutdown args)
     {
-        // WD EDIT START
-        if (!TryComp(uid, out StandingStateComponent? standing))
+        if (_timing.ApplyingState || args.LifeStage >= EntityLifeStage.Terminating || HasComp<LayingDownComponent>(uid))
             return;
 
-        if (TryComp(uid, out LayingDownComponent? layingDown))
-        {
-            if (layingDown.AutoGetUp && !_container.IsEntityInContainer(uid))
-                _layingDown.TryStandUp(uid, layingDown);
-            return;
-        }
-
-        _standingState.Stand(uid, standing);
-        // WD EDIT END
+        _standingState.Stand(uid);
+        _blocker.UpdateCanMove(uid);
     }
+
+    private void OnKnockedMoveAttempt(Entity<KnockedDownComponent> ent, ref UpdateCanMoveEvent args)
+    {
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running && !HasComp<LayingDownComponent>(ent))
+            args.Cancel();
+    }
+
+    private void OnKnockedBuckleAttempt(Entity<KnockedDownComponent> ent, ref BuckleAttemptEvent args)
+    {
+        if (args.User == ent.Owner)
+            args.Cancelled = true;
+    }
+
+    private void OnWeightlessnessChanged(Entity<KnockedDownComponent> ent, ref WeightlessnessChangedEvent args)
+    {
+        if (!_timing.ApplyingState && !args.Weightless && !_standingState.IsDown(ent) && _standingState.Down(ent))
+            _layingDown.RequestAutoStand(ent);
+    }
+
+    private void OnUnbuckled(Entity<KnockedDownComponent> ent, ref UnbuckledEvent args)
+    {
+        if (!_timing.ApplyingState)
+            _layingDown.RequestAutoStand(ent);
+    }
+    // Mono End
 
     private void OnStandAttempt(EntityUid uid, KnockedDownComponent component, StandAttemptEvent args)
     {
@@ -202,7 +255,8 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (!Resolve(uid, ref status, false))
             return false;
 
-        if (!_statusEffect.TryAddStatusEffect<StunnedComponent>(uid, "Stun", time, refresh))
+        // Mono
+        if (!_statusEffect.TryAddStatusEffect<StunnedComponent>(uid, "Stun", time, refresh, status))
             return false;
 
         // goob edit
@@ -212,28 +266,32 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         var ev = new StunnedEvent();
         RaiseLocalEvent(uid, ref ev);
+        _hands.DropHandItems(uid); // Mono
 
         _adminLogger.Add(LogType.Stamina, LogImpact.Medium, $"{ToPrettyString(uid):user} stunned for {time.Seconds} seconds");
         return true;
     }
 
     /// <summary>
-    ///     Knocks down the entity, making it fall to the ground.
+    ///     Mono - Knocks down the entity, making it fall to the ground.
     /// </summary>
     public bool TryKnockdown(EntityUid uid, TimeSpan time, bool refresh,
-        StatusEffectsComponent? status = null)
+        StatusEffectsComponent? status = null, bool dropHeldItems = true)
     {
-        if (time <= TimeSpan.Zero)
+        if (time <= TimeSpan.Zero || !Resolve(uid, ref status, false) ||
+            !TryComp<StandingStateComponent>(uid, out var standing) ||
+            !HasKnockdownGravity(uid))
             return false;
 
-        if (!Resolve(uid, ref status, false))
-            return false;
-
-        if (!_statusEffect.TryAddStatusEffect<KnockedDownComponent>(uid, "KnockedDown", time, refresh))
+        var wasStanding = standing.Standing;
+        if (!_statusEffect.TryAddStatusEffect<KnockedDownComponent>(uid, "KnockedDown", time, refresh, status))
             return false;
 
         var ev = new KnockedDownEvent();
         RaiseLocalEvent(uid, ref ev);
+
+        if (dropHeldItems && wasStanding && !standing.Standing)
+            _hands.DropHandItems(uid);
 
         return true;
     }
@@ -247,7 +305,11 @@ public abstract partial class SharedStunSystem : EntitySystem
         if (!Resolve(uid, ref status, false))
             return false;
 
-        return TryKnockdown(uid, time, refresh, status) && TryStun(uid, time, refresh, status);
+        // Mono Start
+        var stunned = TryStun(uid, time, refresh, status);
+        TryKnockdown(uid, time, refresh, status, dropHeldItems: !stunned);
+        return stunned;
+        // Mono End
     }
 
     /// <summary>
@@ -281,19 +343,21 @@ public abstract partial class SharedStunSystem : EntitySystem
         return false;
     }
 
+    // Mono
     private void OnInteractHand(EntityUid uid, KnockedDownComponent knocked, InteractHandEvent args)
     {
-        if (args.Handled || knocked.HelpTimer > 0f)
+        if (args.Handled || args.User == uid || knocked.NextHelp > _timing.CurTime)
             return;
 
         // TODO: This should be an event.
         if (HasComp<SleepingComponent>(uid))
             return;
 
-        // Set it to half the help interval so helping is actually useful...
-        knocked.HelpTimer = knocked.HelpInterval / 2f;
+        if (!_statusEffect.TryRemoveTime(uid, "KnockedDown", TimeSpan.FromSeconds(knocked.HelpInterval)))
+            return;
 
-        _statusEffect.TryRemoveTime(uid, "KnockedDown", TimeSpan.FromSeconds(knocked.HelpInterval));
+        // Set it to half the help interval so helping is actually useful...
+        knocked.NextHelp = _timing.CurTime + TimeSpan.FromSeconds(knocked.HelpInterval / 2f);
         _audio.PlayPredicted(knocked.StunAttemptSound, uid, args.User);
         Dirty(uid, knocked);
 

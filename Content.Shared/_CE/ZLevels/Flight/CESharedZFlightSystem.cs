@@ -163,8 +163,7 @@ public abstract partial class CESharedZFlightSystem : EntitySystem
             return;
 
         var modifier = ent.Comp.FlightMoveSpeedModifier / GetMassFactor(ent);
-        args.WeightlessModifier *= modifier;
-        args.WeightlessAccelerationMod *= modifier;
+        args.ModifyAcceleration(modifier); // Mono
     }
 
     private void OnGetGravity(Entity<CEZFlyerComponent> ent, ref CECheckGravityEvent args)
