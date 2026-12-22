@@ -20,7 +20,7 @@
     bench: TableReinforced
     lamp: N14LightSmallAlwayson
     officeClutter: N14DecorFloorPaper
-    tools: SpawnDungeonLootToolsSalvage
+    tools: LootSpawnerIndustrial
     supplies: SpawnDungeonClutterMedipens
 
 - type: salvageDungeonMod
