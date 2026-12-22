@@ -196,6 +196,13 @@
       operator: !type:ExpeditionReportOperator
   - preconditions:
     - !type:ActiveHandFreePrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionRecoverOperator
+        timeout: 12
+        retry: 0.4
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
     - !type:ExpeditionArmedPrecondition
       armed: false
     tasks:

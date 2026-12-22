@@ -86,7 +86,10 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
             return;
 
         if (entities.System<InventorySystem>().TryEquip(owner, gun, soldier.SlingSlot, silent: true))
+        {
             soldier.SlungGun = gun;
+            soldier.DroppedGun = default;
+        }
     }
 
     public override void Startup(NPCBlackboard blackboard)

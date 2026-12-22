@@ -147,6 +147,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public Vector2 LastStep;
     public TimeSpan ReconsiderAt;
     public EntityUid SlungGun;
+    public EntityUid DroppedGun;
+    public TimeSpan DroppedAt;
+    public TimeSpan NextPickup;
     public EntityUid ReloadGun;
     public EntityUid ReloadMagazine;
     public TimeSpan ReloadEnd;

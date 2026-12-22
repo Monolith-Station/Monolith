@@ -3,6 +3,7 @@ using Content.Server.Interaction;
 using Content.Server.Radio;
 using Content.Server.Speech;
 using Content.Shared.Chat;
+using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
 using Content.Shared.Mobs.Systems;
@@ -10,6 +11,7 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -39,7 +41,18 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
+        SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad);
+    }
+
+    private void OnGunLost(EntityUid uid, ExpeditionSoldierComponent soldier, DidUnequipHandEvent args)
+    {
+        if (!HasComp<GunComponent>(args.Unequipped) || HasComp<ActorComponent>(uid))
+            return;
+
+        soldier.DroppedGun = args.Unequipped;
+        soldier.DroppedAt = _timing.CurTime;
+        soldier.NextPickup = soldier.DroppedAt + soldier.ReadyAimTime;
     }
 
     private void OnSoldierInit(Entity<ExpeditionSoldierComponent> ent, ref MapInitEvent args)
