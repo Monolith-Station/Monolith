@@ -28227,3 +28227,10 @@ Entries:
   id: 3014
   time: '2026-12-22T07:47:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5246
+- author: pizzay30tyd
+  changes:
+    - type: Tweak
+      message: Zeta Node doesn't show up on the sector's strategic map anymore
+  id: 3015
+  time: '2026-12-22T07:48:16.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5278
