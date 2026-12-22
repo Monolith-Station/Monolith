@@ -2,14 +2,12 @@ using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
-using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
-using Content.Shared.UserInterface;
 using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
 
@@ -158,14 +156,8 @@ public sealed partial class StrategicDepotSystem
 
     private void DepositCash(EntityUid terminal, EntityUid actor, EntityUid cash, EntityUid grid, StrategicOutpostComponent outpost)
     {
-        if (!TryGetActorCompany(actor, out var company) || !SameCompany(outpost.Owner, company))
-        {
-            Reject("strategic-control-not-owner");
-            return;
-        }
         if (!TryComp<HandsComponent>(actor, out var hands) || hands.ActiveHandEntity != cash ||
-            !_blocker.CanComplexInteract(actor) || !Transform(terminal).Anchored || !_maintenance.HasPower(terminal) ||
-            TryComp<PersistentPoiComponent>(grid, out var poi) && !poi.ReadyToSave)
+            !_blocker.CanComplexInteract(actor) || !Transform(terminal).Anchored || !_maintenance.HasPower(terminal))
         {
             Reject("strategic-stockpile-deposit-failed");
             return;

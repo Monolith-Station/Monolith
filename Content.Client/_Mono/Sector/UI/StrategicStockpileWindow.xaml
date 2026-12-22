@@ -37,7 +37,7 @@
         </PanelContainer>
 
         <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 8 0 0"/>
-        <Label Name="DepositHint" Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
+        <Label Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
         <BoxContainer Orientation="Horizontal" SeparationOverride="4">
             <LineEdit Name="WithdrawEdit"
                       HorizontalExpand="True"
