@@ -36,6 +36,7 @@
   name: loadout-group-contractor-head
   minLimit: 0
   loadouts:
+  - MdMedicDocCap # Mono
   - ChiefMedicalOfficerBeret
   - CMOMedicalHeadMirror
   subgroups:
@@ -46,6 +47,8 @@
   name: loadout-group-contractor-ears
   hidden: true # No point in showing this, it gets auto-selected.
   loadouts:
+  - MonoDocClothingCloak # Mono
+  - MonoDocClothingMantle # Mono
   - DocClothingHeadsetDoc
   fallbacks:
   - DocClothingHeadsetDoc

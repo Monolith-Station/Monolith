@@ -6,9 +6,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/atu_helmet.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/atu_helmet.rsi
   - type: PointLight
     color: "#d4c57b"
     radius: 5 # 5->6 Mono
@@ -57,9 +57,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/doc_helmet.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/doc_helmet.rsi
   - type: PointLight
     radius: 6 # 5->6 Mono
     energy: 3 # 2->3 Mono
