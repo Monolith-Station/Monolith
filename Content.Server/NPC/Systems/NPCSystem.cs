@@ -193,7 +193,8 @@ namespace Content.Server.NPC.Systems
                 if (HasComp<SalvageExpeditionComponent>(npcTransform.GridUid) ||
                     npcTransform.GridUid == npcTransform.MapUid &&
                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
-                    guard.Squad?.Patrol is { } patrol && patrol.Grid == npcTransform.GridUid)
+                    guard.Squad is { } squad &&
+                    (squad.KeepAwake || squad.Patrol is { } patrol && patrol.Grid == npcTransform.GridUid))
                 {
                     if (!IsAwake(npcUid, htn))
                         WakeNPC(npcUid, htn);

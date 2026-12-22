@@ -154,6 +154,7 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
 {
     public ExpeditionTraining Training = training;
     public bool Radios = radios;
+    public bool KeepAwake;
     public List<EntityUid> Members = new();
     internal ExpeditionPatrol? Patrol;
 }

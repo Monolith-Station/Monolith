@@ -58,6 +58,84 @@
   - type: ExpeditionSquadSpawner
     patrolRange: 12
 
+- type: entity
+  id: SpawnExpeditionRifleman
+  name: expedition rifleman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman ]
+
+- type: entity
+  id: SpawnExpeditionMarksman
+  name: expedition marksman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionMarksman ]
+
+- type: entity
+  id: SpawnExpeditionPointman
+  name: expedition pointman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionPointman ]
+
+- type: entity
+  id: SpawnExpeditionSuppressor
+  name: expedition suppressor spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionSuppressor ]
+
+- type: npcFaction
+  id: ExpeditionRed
+  defaultHostileIncluded: false
+  hostile: [ ExpeditionBlue ]
+
+- type: npcFaction
+  id: ExpeditionBlue
+  defaultHostileIncluded: false
+  hostile: [ ExpeditionRed ]
+
+- type: entity
+  id: SpawnExpeditionRed
+  name: expedition red squad spawner
+  suffix: Opposes Blue
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman, MobExpeditionPointman ]
+    faction: ExpeditionRed
+    iff: ClothingNeckIFFRed
+    keepAwake: true
+
+- type: entity
+  id: SpawnExpeditionBlue
+  name: expedition blue squad spawner
+  suffix: Opposes Red
+  parent: SpawnExpeditionRed
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    faction: ExpeditionBlue
+    iff: ClothingNeckIFFBlue
+
 - type: utilityQuery
   id: ExpeditionVisibleTargets
   query:

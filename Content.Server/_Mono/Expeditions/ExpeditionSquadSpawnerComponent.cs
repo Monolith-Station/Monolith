@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
@@ -20,4 +21,13 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
 
     [DataField]
     public float PatrolRange;
+
+    [DataField]
+    public ProtoId<NpcFactionPrototype>? Faction;
+
+    [DataField]
+    public EntProtoId? Iff;
+
+    [DataField]
+    public bool KeepAwake;
 }

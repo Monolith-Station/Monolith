@@ -6,6 +6,7 @@ using Content.Shared.Chat;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
@@ -20,6 +21,7 @@ namespace Content.Server._Mono.Expeditions;
 public sealed partial class ExpeditionSquadSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private InteractionSystem _interaction = default!;
     [Dependency] private ChatSystem _chat = default!;
@@ -59,8 +61,17 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                     break;
                 }
 
-                squad = new ExpeditionSquad(training, ent.Comp.Radios);
+                squad = new ExpeditionSquad(training, ent.Comp.Radios) { KeepAwake = ent.Comp.KeepAwake };
             }
+
+            if (ent.Comp.Faction is { } faction)
+            {
+                _factions.ClearFactions(uid, dirty: false);
+                _factions.AddFaction(uid, faction);
+            }
+
+            if (ent.Comp.Iff is { } iff)
+                Equip(uid, iff, "neck");
 
             Join(uid, soldier, squad);
         }
@@ -115,12 +126,18 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     {
         soldier.Squad = squad;
         squad.Members.Add(uid);
-        if (squad.Radios && !_inventory.TryGetSlotEntity(uid, "ears", out _))
-        {
-            var headset = SpawnAtPosition(soldier.Headset, Transform(uid).Coordinates);
-            if (!_inventory.TryEquip(uid, headset, "ears", silent: true, force: true))
-                QueueDel(headset);
-        }
+        if (squad.Radios)
+            Equip(uid, soldier.Headset, "ears");
+    }
+
+    private void Equip(EntityUid uid, EntProtoId prototype, string slot)
+    {
+        if (_inventory.TryGetSlotEntity(uid, slot, out _))
+            return;
+
+        var item = SpawnAtPosition(prototype, Transform(uid).Coordinates);
+        if (!_inventory.TryEquip(uid, item, slot, silent: true, force: true))
+            QueueDel(item);
     }
 
     private bool HasRadio(EntityUid uid, RadioChannelPrototype channel, out EntityUid radio)
