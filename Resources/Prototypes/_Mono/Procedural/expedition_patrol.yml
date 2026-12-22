@@ -116,7 +116,7 @@
     - sprite: Mobs/Species/Human/parts.rsi
       state: full
   - type: ExpeditionSquadSpawner
-    members: [ MobExpeditionRifleman, MobExpeditionPointman ]
+    members: [ MobExpeditionRifleman, MobExpeditionPointman, MobExpeditionSuppressor, MobExpeditionMarksman ]
     discipline: Random
     faction: ExpeditionRed
     iff: ClothingNeckIFFRed
