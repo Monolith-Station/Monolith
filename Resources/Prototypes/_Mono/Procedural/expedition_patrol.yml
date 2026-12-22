@@ -110,6 +110,16 @@
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionReportOperator
   - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionPatrolOperator
+        spacing: 2.5
+        tolerance: 0.6
+        checkInterval: 0.2
+        legTimeout: 12
+        retryDelay: 3
+        watchEvery: 6
+        watchTime: 2
+  - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
 

@@ -565,6 +565,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                     }
                 }
 
+                // Mono
+                if (squad != null)
+                    _district?.AssignPatrol(mapUid, squad, spawnRoom, i);
+
                 await SuspendIfOutOfTime();
                 break;
             }

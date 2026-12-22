@@ -1,0 +1,162 @@
+using System.Numerics;
+using System.Threading;
+using System.Threading.Tasks;
+using Content.Server.Interaction;
+using Content.Server.NPC;
+using Content.Server.NPC.Components;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.Systems;
+using Content.Shared.NPC;
+using Content.Shared.Physics;
+using Robust.Shared.Map;
+using Robust.Shared.Timing;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int start, int direction)
+{
+    public EntityUid Grid = grid;
+    public int Index = start;
+    public int Order;
+    public TimeSpan HoldUntil;
+    public TimeSpan NextCheck;
+
+    public EntityCoordinates Destination(float behind)
+    {
+        var previous = (Index - direction + route.Count) % route.Count;
+        var offset = (Vector2) (route[previous] - route[Index]);
+        var position = (Vector2) route[Index] + new Vector2(0.5f);
+        return new EntityCoordinates(Grid, position + Vector2.Normalize(offset) * behind);
+    }
+
+    public void Advance(TimeSpan resume, bool reverse)
+    {
+        if (reverse)
+            direction = -direction;
+        Index = (Index + direction + route.Count) % route.Count;
+        Order++;
+        HoldUntil = resume;
+    }
+}
+
+public sealed partial class ExpeditionPatrolOperator : HTNOperator
+{
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    [DataField(required: true)]
+    public float Spacing;
+
+    [DataField(required: true)]
+    public float Tolerance;
+
+    [DataField(required: true)]
+    public TimeSpan CheckInterval;
+
+    [DataField(required: true)]
+    public TimeSpan LegTimeout;
+
+    [DataField(required: true)]
+    public TimeSpan RetryDelay;
+
+    [DataField(required: true)]
+    public int WatchEvery;
+
+    [DataField(required: true)]
+    public TimeSpan WatchTime;
+
+    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
+        CancellationToken cancelToken)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        return (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
+                soldier.Squad?.Patrol is { } patrol &&
+                _entities.GetComponent<TransformComponent>(uid).ParentUid == patrol.Grid, null);
+    }
+
+    public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
+        var squad = soldier.Squad;
+        if (squad?.Patrol is not { } patrol || _entities.GetComponent<TransformComponent>(uid).ParentUid != patrol.Grid)
+            return HTNOperatorStatus.Failed;
+
+        var now = _timing.CurTime;
+        if (now < patrol.HoldUntil)
+        {
+            if (soldier.PatrolOrder != -1)
+                Stop(uid, soldier);
+            return HTNOperatorStatus.Continuing;
+        }
+
+        if (soldier.PatrolOrder != patrol.Order || !_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering))
+        {
+            var destination = patrol.Destination(squad.Members.IndexOf(uid) * Spacing);
+            steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
+            steering.DirectMove = _entities.System<InteractionSystem>().InRangeUnobstructed(uid, destination,
+                InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
+            steering.Status = SteeringStatus.Moving;
+            steering.ArriveOnLineOfSight = false;
+            steering.InRangeMaxSpeed = null;
+            steering.Range = Tolerance;
+            soldier.PatrolDeadline = now + LegTimeout;
+            soldier.PatrolOrder = patrol.Order;
+            return HTNOperatorStatus.Continuing;
+        }
+
+        if (steering.Status == SteeringStatus.InRange)
+        {
+            if (now >= patrol.NextCheck)
+            {
+                patrol.NextCheck = now + CheckInterval;
+                if (Together(squad, patrol))
+                {
+                    var watch = WatchEvery > 0 && (patrol.Order + 1) % WatchEvery == 0;
+                    patrol.Advance(watch ? now + WatchTime : now, false);
+                }
+            }
+        }
+        else if (steering.Status == SteeringStatus.NoPath || now >= soldier.PatrolDeadline)
+        {
+            Stop(uid, soldier);
+            patrol.Advance(now + RetryDelay, true);
+        }
+        else if (steering.DirectMove && now >= steering.LastStuckTime + soldier.MoveInterval)
+            steering.DirectMove = false;
+
+        return HTNOperatorStatus.Continuing;
+    }
+
+    private bool Together(ExpeditionSquad squad, ExpeditionPatrol patrol)
+    {
+        foreach (var member in squad.Members)
+        {
+            if (!_entities.HasComponent<ActiveNPCComponent>(member) ||
+                !_entities.TryGetComponent<ExpeditionSoldierComponent>(member, out var other) ||
+                other.Squad != squad || _entities.GetComponent<TransformComponent>(member).ParentUid != patrol.Grid)
+                continue;
+
+            if (other.PatrolOrder != patrol.Order ||
+                !_entities.TryGetComponent<NPCSteeringComponent>(member, out var steering) ||
+                steering.Status != SteeringStatus.InRange)
+                return false;
+        }
+
+        return true;
+    }
+
+    public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
+    {
+        var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        if (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+            Stop(uid, soldier);
+    }
+
+    private void Stop(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        soldier.PatrolOrder = -1;
+        _entities.System<NPCSteeringSystem>().Unregister(uid);
+    }
+}

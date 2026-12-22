@@ -117,6 +117,8 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid ReloadMagazine;
     public TimeSpan ReloadEnd;
     public ExpeditionSquad? Squad;
+    public int PatrolOrder = -1;
+    public TimeSpan PatrolDeadline;
 }
 
 [DataDefinition]
@@ -149,4 +151,5 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
     public ExpeditionTraining Training = training;
     public bool Radios = radios;
     public List<EntityUid> Members = new();
+    internal ExpeditionPatrol? Patrol;
 }
