@@ -336,7 +336,7 @@ public sealed partial class DrydockLoadingPanel : BoxContainer
     private void SelectChoice(LoadChoice? choice)
     {
         _choice = choice;
-        NoOffers.Visible = OfferRows.ChildCount == 0;
+        NoOffers.Visible = OfferRows.ChildCount == 0 && _target?.Kind != "ReactorService";
         Order.Visible = choice != null;
         if (choice != null)
         {
