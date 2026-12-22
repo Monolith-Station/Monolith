@@ -260,6 +260,9 @@
     combatInterval: 0.32
     approachSpread: 0.6
     reloadStep: 1.8
+    coverValue: 2.5
+    moveCost: 0.15
+    pathClearance: 0.35
     moveInterval: 1.25
     stepDistance: 3.6
     stepTolerance: 0.45

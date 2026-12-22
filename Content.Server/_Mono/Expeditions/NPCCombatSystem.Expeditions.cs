@@ -1,11 +1,9 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Examine;
-using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -53,15 +51,16 @@ public sealed partial class NPCCombatSystem
             if (now >= soldier.NextMove)
                 soldier.NextMove = now + soldier.CombatInterval * _random.NextFloat();
             soldier.Contact = target;
+            soldier.FiringPosition = null;
+            soldier.LaneBlocked = false;
             _squads.Callout(uid, soldier, ExpeditionCall.Contact, seen);
         }
 
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
         soldier.LastKnown = seen;
         soldier.AlertUntil = now + soldier.MemoryLifetime;
-        if (now >= soldier.NextMove && (distance < soldier.RetreatRange || now >= soldier.HoldUntil &&
-            (distance > soldier.HoldRange + soldier.StepTolerance || now < soldier.ReportUntil)))
-            AdjustPosition(uid, soldier, xform, origin, distance, false, seen);
+        if (now >= soldier.NextMove)
+            AdjustPosition(uid, soldier, xform, origin, distance, vision, seen);
 
         return true;
     }
@@ -90,11 +89,14 @@ public sealed partial class NPCCombatSystem
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, aim).Enlarged(margin), _lane,
             LookupFlags.Dynamic | LookupFlags.Approximate);
         if (!FriendlyInLane(uid, soldier, origin, direction / length, length))
+        {
+            soldier.LaneBlocked = false;
             return true;
+        }
 
-        if (now >= soldier.NextMove)
-            AdjustPosition(uid, soldier, xform, origin, distance, true, _transform.GetMapCoordinates(target));
-
+        if (!soldier.LaneBlocked)
+            soldier.NextMove = now;
+        soldier.LaneBlocked = true;
         soldier.NextShot = now + soldier.LaneRetry;
         _squads.Callout(uid, soldier, ExpeditionCall.Blocked);
         return false;
@@ -144,111 +146,5 @@ public sealed partial class NPCCombatSystem
         }
 
         return false;
-    }
-
-    private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
-        Vector2 origin, float distance, bool blocked, MapCoordinates contact)
-    {
-        var now = _timing.CurTime;
-        if (xform.GridUid is not { } grid || distance <= float.Epsilon)
-            return;
-
-        if (_steeringQuery.TryGetComponent(uid, out var active) && active.Status == SteeringStatus.Moving &&
-            now < active.LastStuckTime + soldier.MoveInterval && !blocked && distance >= soldier.RetreatRange)
-            return;
-
-        soldier.NextMove = now + soldier.CombatInterval;
-        var direction = (contact.Position - origin) / distance;
-        var lateral = new Vector2(-direction.Y, direction.X);
-        var flank = now < soldier.ReportUntil && soldier.Report.MapId == xform.MapID &&
-            distance >= soldier.RetreatRange && distance <= soldier.HoldRange + soldier.StepTolerance &&
-            Vector2.DistanceSquared(soldier.Report.Position, contact.Position) <= soldier.StepDistance * soldier.StepDistance &&
-            Vector2.Dot(soldier.Observer.Position - contact.Position, direction) < 0;
-        if (flank ? Vector2.Dot(soldier.Observer.Position - origin, lateral) > 0 : soldier.ApproachBias < 0)
-            lateral = -lateral;
-
-        var step = flank || blocked ? Math.Min(distance, soldier.FlankDistance) : soldier.StepDistance;
-        var diagonal = blocked && !flank && distance > soldier.RetreatRange + soldier.StepDistance;
-        var advance = Math.Clamp(distance - soldier.HoldRange, -step, step);
-        if (!flank && !blocked && distance >= soldier.RetreatRange && distance <= soldier.HoldRange + soldier.StepTolerance)
-            return;
-
-        var candidates = diagonal ? 4 : 2;
-        for (var i = 0; i < candidates; i++)
-        {
-            var side = i % 2 == 0 ? lateral : -lateral;
-            var offset = flank || blocked ? side * step : direction * advance;
-            if (diagonal && i < 2)
-                offset = Vector2.Normalize(side + direction) * step;
-            else if (flank)
-            {
-                var inward = step * step / (2 * distance);
-                offset = offset * MathF.Sqrt(1 - inward * inward / (step * step)) + direction * inward;
-            }
-
-            else if (!blocked && i == 0 && advance > 0)
-                offset += lateral * (advance * MathF.Abs(soldier.ApproachBias));
-
-            if (now < soldier.ReconsiderAt && Vector2.Dot(soldier.LastStep, offset) < 0 && distance >= soldier.RetreatRange)
-                continue;
-
-            var destination = new MapCoordinates(origin + offset, xform.MapID);
-            var shot = contact.Position - destination.Position;
-            var range = shot.Length();
-            if (range <= float.Epsilon || (blocked && FriendlyInLane(uid, soldier, destination.Position, shot / range, range)) ||
-                !_interaction.InRangeUnobstructed(uid, destination, offset.Length() + 0.1f, CollisionGroup.MobMask) ||
-                !_interaction.InRangeUnobstructed(destination, contact, distance + step + 0.1f,
-                    CollisionGroup.Impassable | CollisionGroup.InteractImpassable) ||
-                !_examine.InRangeUnOccluded(destination, contact, distance + step + 0.1f, null))
-                continue;
-
-            CommitStep(uid, soldier, grid, destination, offset);
-            if (flank)
-            {
-                soldier.ReportUntil = default;
-                _squads.Callout(uid, soldier, ExpeditionCall.Flank);
-            }
-            else if (!blocked && distance > soldier.HoldRange)
-                _squads.Callout(uid, soldier, ExpeditionCall.Advance);
-            break;
-        }
-    }
-
-    public void StepDuringReload(EntityUid uid, ExpeditionSoldierComponent soldier)
-    {
-        var xform = Transform(uid);
-        if (xform.GridUid is not { } grid || soldier.AlertUntil <= _timing.CurTime ||
-            soldier.LastKnown.MapId != xform.MapID || soldier.ReloadStep <= soldier.StepTolerance)
-            return;
-
-        var origin = _transform.GetWorldPosition(xform);
-        var aim = soldier.LastKnown.Position - origin;
-        if (aim.LengthSquared() <= float.Epsilon)
-            return;
-
-        var side = Vector2.Normalize(new Vector2(-aim.Y, aim.X)) * soldier.ReloadStep;
-        if (soldier.ApproachBias < 0)
-            side = -side;
-        for (var i = 0; i < 2; i++, side = -side)
-        {
-            var destination = new MapCoordinates(origin + side, xform.MapID);
-            if (!_interaction.InRangeUnobstructed(uid, destination, soldier.ReloadStep + 0.1f, CollisionGroup.MobMask))
-                continue;
-
-            CommitStep(uid, soldier, grid, destination, side);
-            break;
-        }
-    }
-
-    private void CommitStep(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, MapCoordinates destination, Vector2 offset)
-    {
-        soldier.LastStep = offset;
-        soldier.ReconsiderAt = _timing.CurTime + soldier.MoveInterval;
-        var steering = _steering.Register(uid, _transform.ToCoordinates(grid, destination));
-        steering.DirectMove = true;
-        steering.ArriveOnLineOfSight = false;
-        steering.Range = soldier.StepTolerance;
-        steering.InRangeMaxSpeed = null;
-        steering.Status = SteeringStatus.Moving;
     }
 }

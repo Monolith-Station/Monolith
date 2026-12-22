@@ -45,6 +45,18 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
 
         if (soldier.Search == ExpeditionSearch.None)
         {
+            if (soldier.FiringPosition is { } peek)
+            {
+                soldier.FiringPosition = null;
+                if (peek.MapId == xform.MapID && peek.InRange(_entities.System<SharedTransformSystem>().GetMapCoordinates(xform),
+                        soldier.ReloadStep + soldier.StepTolerance) && CanWalk(uid, peek))
+                {
+                    soldier.Search = ExpeditionSearch.Peek;
+                    Move(uid, grid, soldier, peek, true);
+                    return HTNOperatorStatus.Continuing;
+                }
+            }
+
             var clear = CanWalk(uid, contact);
             var origin = _entities.System<SharedTransformSystem>().GetWorldPosition(xform);
             if (!soldier.Pursue && clear && Vector2.DistanceSquared(origin, contact.Position) <= soldier.HoldRange * soldier.HoldRange)
@@ -91,8 +103,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         var coordinates = _entities.System<SharedTransformSystem>().ToCoordinates(grid, destination);
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
         steering.DirectMove = direct;
-        steering.ArriveOnLineOfSight = !soldier.Pursue;
-        steering.Range = soldier.Pursue ? soldier.StepTolerance : soldier.RetreatRange;
+        steering.ArriveOnLineOfSight = !soldier.Pursue && soldier.Search != ExpeditionSearch.Peek;
+        steering.Range = steering.ArriveOnLineOfSight ? soldier.RetreatRange : soldier.StepTolerance;
         steering.InRangeMaxSpeed = 0.03f;
         steering.Status = SteeringStatus.Moving;
     }

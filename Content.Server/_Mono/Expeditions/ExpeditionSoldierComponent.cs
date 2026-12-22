@@ -99,6 +99,15 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float ReloadStep;
 
     [DataField(required: true)]
+    public float CoverValue;
+
+    [DataField(required: true)]
+    public float MoveCost;
+
+    [DataField(required: true)]
+    public float PathClearance;
+
+    [DataField(required: true)]
     public List<LocId> ReloadLines = new();
 
     [DataField(required: true)]
@@ -127,6 +136,8 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid Contact;
     public TimeSpan NextShot;
     public TimeSpan NextMove;
+    public bool LaneBlocked;
+    public MapCoordinates? FiringPosition;
     public int Shots;
     public int BurstLimit;
     public float ApproachBias;
@@ -161,6 +172,7 @@ public enum ExpeditionSearch : byte
 {
     None,
     Approach,
+    Peek,
     CheckCorner,
     Watch,
 }
