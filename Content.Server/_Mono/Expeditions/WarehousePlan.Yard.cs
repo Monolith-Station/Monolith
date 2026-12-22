@@ -20,26 +20,27 @@ internal sealed partial class WarehousePlan
         for (var x = 1; x <= 15; x++)
         for (var y = -length; y <= length; y++)
         {
-            var lane = Math.Abs(y) <= 1 || Math.Abs(Math.Abs(y) - hall) <= 1;
+            var lane = Math.Abs(y) <= 1 || Math.Abs(Math.Abs(y) - hall) <= 1 || x >= 13 && Math.Abs(y) <= hall + 1;
             Floors.Add(At(X(x), y), lane ? style.Road : freight ? style.Yard : style.Hardstand);
         }
 
         Markings.Add((At(X(5), 0), style.Stop, Angle.FromDegrees(90 * side)));
         for (var row = -1; row <= 1; row += 2)
         {
-            for (var x = 9; x <= 15; x++)
+            for (var x = 6; x <= 12; x++)
                 Fixtures.Add(At(X(x), row * length), style.Fence);
             for (var y = 3; y < length; y++)
             {
                 if (Math.Abs(y - hall) > 2)
-                    Fixtures.Add(At(X(15), row * y), style.Fence);
+                    Fixtures.Add(At(X(12), row * y), style.Fence);
             }
 
             Fixtures.Add(At(X(2), row * 2), style.LightPost);
             Fixtures.Add(At(X(13), row * (hall + 2)), style.LightPost);
             Markings.Add((At(X(8), row * hall), style.Arrows, Angle.FromDegrees(90 * row * side)));
-            var near = random.Next(2, 5);
-            var far = random.Next(9, 11);
+            Markings.Add((At(X(14), row * (hall / 2)), style.Arrows, Angle.Zero));
+            var near = random.Next(2, 4);
+            var far = random.Next(7, 9);
             var back = row * (hall + 4);
             var front = row * 4;
             if (row < 0)
@@ -103,7 +104,7 @@ internal sealed partial class WarehousePlan
         for (var x = -4; x <= 15; x++)
         for (var y = 1; y <= 12; y++)
         {
-            var lane = Math.Abs(x) <= 1 || Math.Abs(x - 10) <= 1;
+            var lane = Math.Abs(x) <= 1 || Math.Abs(x - 10) <= 1 || y >= 10 && x is >= 2 and <= 8;
             var covered = x >= 3 && x <= right && y is >= 3 and <= 9;
             var surface = covered ? floor : style.Yard;
             if (lane)
@@ -111,6 +112,7 @@ internal sealed partial class WarehousePlan
             Floors.Add(At(X(x), Y(y)), surface);
         }
 
+        Markings.Add((At(X(5), Y(11)), style.Arrows, Angle.FromDegrees(direction * (entry ? -90 : 90))));
         var bottom = Math.Min(Y(3), Y(9));
         var left = Math.Min(X(3), X(right));
         Roofs.Add(new Box2i(At(left, bottom), At(left + right - 2, bottom + 7)));
@@ -127,7 +129,7 @@ internal sealed partial class WarehousePlan
             Contents.Add((At(X(i == 0 ? 4 : right - 1), Y(6)), style.Lamp, angle));
             Fixtures.Add(At(X(-2), y), style.LightPost);
             Add(X(2), y, style.Cone);
-            Markings.Add((At(X(10 * i), Y(10 - i * 8)), entry ? style.Stop : style.Arrows,
+            Markings.Add((At(X(10 * i), Y(8 - i * 6)), entry ? style.Stop : style.Arrows,
                 side == 1 - 2 * i ? Angle.FromDegrees(180) : Angle.Zero));
             if (entry)
             {
