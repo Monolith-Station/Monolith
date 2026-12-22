@@ -26,6 +26,11 @@ public abstract partial class SharedShipRepairSystem
             return;
 
         var indices = _map.LocalToTile(grid, grid.Comp, local);
+        if (args.Target is { } target &&
+            (Transform(target).GridUid is { } targetGrid && targetGrid != grid.Owner ||
+             !args.CanReach && !_map.IsAnchored(grid, indices, target)))
+            return;
+
         if (!CanReachRepairTarget(args.User, grid, indices, local.Position))
             return;
 
