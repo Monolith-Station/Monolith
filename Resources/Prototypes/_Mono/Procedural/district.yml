@@ -6,16 +6,26 @@
     warehouse: FreightWarehouse
     radius: 190
     patrolStep: 6
-    ward: FloorWhiteMini
-    reception: FloorWhiteOffset
+    ward: FloorLino
+    treatment: FloorConcreteMonoCrocus
+    surgery: FloorWhitePlastic
+    reception: FloorCarpetOffice
     quarters: FloorWoodLarge
-    canteen: FloorSteelCheckerDark
-    medicalSign: SignMedical
+    canteen: FloorWoodTile
+    kitchen: FloorKitchen
+    medicalSign: N14SignClinic
     bed: MedicalBed
-    medicalLocker: LockerMedical
-    curtain: HospitalCurtains
+    bedSheet: BedsheetMedical
+    medicalLocker: LockerMedicine
+    medicalLoot: SpawnDungeonClutterMedical
+    glassDoor: N14DoorGlass
     openCurtain: HospitalCurtainsOpen
-    sink: SinkEmpty
+    counter: N14TableCounterMetal
+    instrumentTable: N14TableMetalGrate
+    sink: SinkWide
+    bin: N14Trashbin
+    paper: N14DecorFloorPaper3
+    pantry: N14ClosetCabinetWood
     dressings: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
     bunkBottom: BunkBottom
     bunkTop: BunkTop

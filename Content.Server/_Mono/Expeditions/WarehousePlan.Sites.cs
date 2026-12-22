@@ -37,6 +37,15 @@ internal sealed partial class WarehousePlan
         return room;
     }
 
+    private void Passage(DungeonRoom room, int x, int y, EntProtoId door, bool horizontal = false)
+    {
+        var tile = At(x, y);
+        var across = horizontal ? new Vector2i(1, 0) : new Vector2i(0, 1);
+        room.Tiles.Remove(tile + across);
+        room.Tiles.Remove(tile - across);
+        Contents.Add((tile, door, horizontal ? Angle.FromDegrees(90) : Angle.Zero));
+    }
+
     private void Clinic(Vector2i center, FreightDistrictDunGen district)
     {
         _site = FreightSite.Clinic;
@@ -45,36 +54,63 @@ internal sealed partial class WarehousePlan
         var side = random.Next(2) == 0 ? 1 : -1;
         var front = y + side * 4;
         var width = random.Next(10, 13);
-        var ward = Building(x, front, side, width, 10, district.Ward, style.WorkshopDoor, district.MedicalSign);
-        var bench = Pick(style.Benches);
+        var ward = Building(x, front, side, width, 10, district.Ward, district.GlassDoor, district.MedicalSign);
+        int Row(int i) => front + i * side;
         for (var dx = -1; dx <= 1; dx += 2)
         {
-            var end = x + dx * (width - 1);
-            Place(ward, end, front + side, district.MedicalLocker);
-            for (var i = 0; i < 2; i++)
+            int Col(int i) => x + dx * i;
+            for (var row = 1; row <= 9; row++)
             {
-                var bed = x + dx * (4 + i * 4);
-                for (var row = 3; row <= 7; row += 4)
+                if (row is 3 or 7)
+                    Passage(ward, Col(4), Row(row), district.GlassDoor, true);
+                else if (row is 2 or 8)
                 {
-                    Place(ward, bed, front + row * side, district.Bed);
-                    Place(ward, bed + dx, front + row * side, style.EndTable);
-                    Add(bed + dx, front + row * side, row == 3 ? Pick(style.Drinks) : Pick(district.Dressings));
+                    Window(Col(4), Row(row));
+                    Reserve(ward, At(Col(4), Row(row)));
                 }
+                else
+                    Place(ward, Col(4), Row(row), style.Wall);
+
+                for (var i = 5; i < width; i++)
+                    Floors[At(Col(i), Row(row))] = row < 5 ? district.Treatment : district.Surgery;
             }
 
-            for (var i = 4; i <= width - 2; i++)
+            for (var i = 5; i < width; i++)
             {
-                var open = dx == side ? i <= 5 : i == width - 2;
-                Place(ward, x + dx * i, front + 5 * side, open ? district.OpenCurtain : district.Curtain);
+                if (i == 6)
+                    Passage(ward, Col(i), Row(5), district.OpenCurtain);
+                else
+                    Place(ward, Col(i), Row(5), style.Wall);
             }
-            Place(ward, x + 5 * dx, front + side, district.Sink);
-            Place(ward, x + dx, front + 5 * side, bench);
-            Add(x + dx, front + 5 * side, dx < 0 ? style.Monitor : style.Supplies);
-            Place(ward, end, front + 9 * side, Pick(style.Cabinets));
+
+            for (var row = 3; row <= 7; row += 4)
+            {
+                Place(ward, Col(width - 1), Row(row), district.Bed);
+                Add(Col(width - 1), Row(row), district.BedSheet);
+                Place(ward, Col(width - 2), Row(row), district.InstrumentTable);
+                Add(Col(width - 2), Row(row), row == 3 ? Pick(district.Dressings) : district.MedicalLoot);
+                Add(Col(width - 3), Row(row + dx), district.Paper);
+            }
+
+            Place(ward, Col(width - 1), Row(1), district.MedicalLocker);
+            Place(ward, Col(width - 1), Row(9), district.Bin);
+            Add(Col(width - 2), Row(1), style.Lamp, side > 0);
+            for (var i = 5; i <= 7; i++)
+                Place(ward, Col(i), Row(1), i == 6 ? district.Sink : district.Counter);
+            Add(Col(5), Row(1), Pick(district.Dressings));
+            Add(Col(7), Row(1), district.MedicalLoot);
+            Place(ward, Col(5), Row(9), district.InstrumentTable);
+            Add(Col(5), Row(9), style.Supplies);
+            Place(ward, Col(1), Row(5), district.Counter);
+            Add(Col(1), Row(5), dx < 0 ? style.Monitor : style.Supplies);
         }
-        Place(ward, x, front + 5 * side, bench);
-        Add(x, front + 5 * side, Pick(style.Stationery));
-        Seat(ward, x, front + 6 * side, Pick(style.Chairs), side < 0);
+        Place(ward, x, Row(5), district.Counter);
+        Add(x, Row(5), Pick(style.Stationery));
+        Seat(ward, x, Row(6), Pick(style.Chairs), side < 0);
+        Place(ward, x - 3, Row(9), district.Bin);
+        Place(ward, x + 3, Row(1), Pick(style.Plants));
+        Add(x - 1, Row(4), Pick(style.OfficeClutter));
+        Add(x + 2, Row(7), district.Paper);
         Finish(ward);
         Add(x - 5, front - side, style.Cone);
         Add(x + 3, front - side, style.Cone);
@@ -89,15 +125,32 @@ internal sealed partial class WarehousePlan
         Place(reception, desk + 6, front - side, Pick(style.Amenities));
         for (var i = 3; i <= 5; i++)
             Seat(reception, desk + i, front - side, district.Chair, side < 0);
-        var counter = Pick(style.Desks);
-        for (var i = -1; i <= 4; i++)
+        for (var i = -6; i <= -3; i++)
         {
-            Place(reception, desk + i, front - 4 * side, counter);
+            if (i == -5)
+                Passage(reception, desk + i, front - 4 * side, style.OfficeDoor);
+            else
+                Place(reception, desk + i, front - 4 * side, style.Wall);
+        }
+        for (var row = 5; row <= 7; row++)
+        {
+            Place(reception, desk - 3, front - row * side, style.Wall);
+            Place(reception, desk - 6, front - row * side, row == 7 ? district.MedicalLocker : Pick(style.Filing));
+        }
+        Place(reception, desk - 4, front - 7 * side, district.InstrumentTable);
+        Add(desk - 4, front - 7 * side, district.MedicalLoot);
+        Add(desk - 5, front - 6 * side, district.Paper);
+        for (var i = -1; i <= 3; i++)
+        {
+            Place(reception, desk + i, front - 4 * side, district.Counter);
             Add(desk + i, front - 4 * side, i == 0 ? style.Monitor : Pick(style.Stationery));
         }
+        Place(reception, desk + 3, front - 5 * side, district.Counter);
+        Add(desk + 3, front - 5 * side, Pick(style.Drinks));
         Seat(reception, desk, front - 5 * side, Pick(style.Chairs), side > 0);
-        for (var i = -6; i <= -3; i++)
-            Place(reception, desk + i, front - 6 * side, i == -3 ? district.MedicalLocker : Pick(style.Filing));
+        Place(reception, desk + 6, front - 5 * side, district.Bin);
+        Add(desk + 5, front - 5 * side, district.Paper);
+        Add(desk + 4, front - 2 * side, Pick(style.OfficeClutter));
         Finish(reception);
         ServiceYard(x + 9, y, -side);
         Fixtures.Add(At(x - width - 2, y + 2 * side), style.LightPost);
@@ -115,25 +168,34 @@ internal sealed partial class WarehousePlan
             var block = x + dx * 9;
             var width = random.Next(5, 7);
             var room = Building(block, front, side, width, random.Next(8, 10), district.Quarters, style.OfficeDoor, style.NoticeBoard);
+            for (var i = 1 - width; i < width; i++)
+            {
+                if (i == dx * 2)
+                    Passage(room, block + i, front + 4 * side, style.OfficeDoor);
+                else if (i != -dx * 2)
+                    Place(room, block + i, front + 4 * side, style.Wall);
+                else
+                    room.Tiles.Remove(At(block + i, front + 4 * side));
+            }
             for (var end = -1; end <= 1; end += 2)
             {
                 var wall = block + end * (width - 1);
-                for (var row = 2; row <= 5; row += 3)
+                for (var row = 2; row <= 6; row += 4)
                 {
                     Place(room, wall, front + row * side, district.BunkBottom);
                     Add(wall, front + row * side, district.BunkTop);
-                    Place(room, wall, front + (row + 1) * side, district.Locker);
+                    Place(room, wall, front + (row == 2 ? 3 : 5) * side, district.Locker);
                 }
+                Place(room, wall - end, front + (end < 0 ? 2 : 6) * side, district.Footlocker);
             }
-            Place(room, block - width + 2, front + 2 * side, district.Footlocker);
-            Place(room, block + width - 2, front + 5 * side, district.Footlocker);
-            Place(room, block + dx, front + 4 * side, style.EndTable);
-            Add(block + dx, front + 4 * side, dx == side ? district.Television : district.Manual);
-            Seat(room, block, front + 5 * side, district.Chair, side < 0);
-            Place(room, block, front + 4 * side, style.EndTable);
-            Add(block, front + 4 * side, Pick(style.Drinks));
-            Seat(room, block, front + 3 * side, district.Chair, side > 0);
+            Place(room, block + dx, front + 3 * side, style.EndTable);
+            Add(block + dx, front + 3 * side, dx == side ? district.Television : district.Manual);
+            Seat(room, block, front + 6 * side, district.Chair, side < 0);
+            Place(room, block, front + 5 * side, style.EndTable);
+            Add(block, front + 5 * side, Pick(style.Drinks));
+            Seat(room, block, front + 2 * side, district.Chair, side > 0);
             Add(block - 1, front + 5 * side, Pick(style.OfficeClutter));
+            Add(block + dx * 3, front + 3 * side, district.Paper);
             Finish(room);
         }
 
@@ -149,20 +211,35 @@ internal sealed partial class WarehousePlan
                 Place(mess, seat, front - 4 * side, table);
                 Add(seat, front - 4 * side, j == 1 ? Pick(style.Drinks) : Pick(district.Dishes));
                 Seat(mess, seat, front - 3 * side, district.Chair, side < 0);
-                if (j != 1)
+                if (i >= 0 ? j != 1 : j == 1)
                     Seat(mess, seat, front - 5 * side, district.Chair, side > 0);
             }
         }
-        var counter = Pick(style.Benches);
-        for (var i = -7; i <= -2; i++)
+        for (var i = -9; i <= 0; i++)
         {
-            Place(mess, hall + i, front - 7 * side, counter);
-            Add(hall + i, front - 7 * side, Pick(district.Dishes));
+            for (var row = 7; row <= 9; row++)
+                Floors[At(hall + i, front - row * side)] = district.Kitchen;
+            if (i == -4)
+                Passage(mess, hall + i, front - 6 * side, style.OfficeDoor);
+            else if (i is >= -8 and <= -6)
+            {
+                Place(mess, hall + i, front - 6 * side, district.Counter);
+                Add(hall + i, front - 6 * side, Pick(district.Dishes));
+            }
+            else
+                Place(mess, hall + i, front - 6 * side, style.Wall);
         }
+        Place(mess, hall, front - 7 * side, style.Wall);
+        Place(mess, hall, front - 9 * side, style.Wall);
         Place(mess, hall - 9, front - 8 * side, district.Fridge);
+        Place(mess, hall - 7, front - 9 * side, district.Counter);
+        Add(hall - 7, front - 9 * side, Pick(district.Dishes));
         Place(mess, hall - 6, front - 9 * side, district.Sink);
-        Place(mess, hall - 5, front - 9 * side, counter);
-        Place(mess, hall - 4, front - 9 * side, counter);
+        Place(mess, hall - 5, front - 9 * side, district.Counter);
+        Place(mess, hall - 4, front - 9 * side, district.Counter);
+        Place(mess, hall - 1, front - 9 * side, district.Pantry);
+        Add(hall - 8, front - 2 * side, district.Paper);
+        Add(hall + 4, front - 6 * side, Pick(style.OfficeClutter));
         Place(mess, hall - 3, front - 9 * side, district.Microwave);
         Add(hall - 4, front - 9 * side, district.Rations);
         Place(mess, hall + 6, front - 8 * side, district.Locker);

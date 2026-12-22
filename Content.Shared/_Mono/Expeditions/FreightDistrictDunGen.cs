@@ -44,7 +44,37 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId MedicalLocker;
 
     [DataField(required: true)]
-    public EntProtoId Curtain;
+    public ProtoId<ContentTileDefinition> Treatment;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Surgery;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Kitchen;
+
+    [DataField(required: true)]
+    public EntProtoId GlassDoor;
+
+    [DataField(required: true)]
+    public EntProtoId BedSheet;
+
+    [DataField(required: true)]
+    public EntProtoId Counter;
+
+    [DataField(required: true)]
+    public EntProtoId InstrumentTable;
+
+    [DataField(required: true)]
+    public EntProtoId MedicalLoot;
+
+    [DataField(required: true)]
+    public EntProtoId Bin;
+
+    [DataField(required: true)]
+    public EntProtoId Paper;
+
+    [DataField(required: true)]
+    public EntProtoId Pantry;
 
     [DataField(required: true)]
     public EntProtoId OpenCurtain;
