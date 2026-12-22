@@ -352,7 +352,7 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "StationMember" or "PersistentPoi" or "StrategicOutpost" or "Drydock" or "StrategicMaterialStorage":
                 case "ShipRepairData" or "SalvageMobRestrictionsGrid" or "Joint" or "ContainerContainer":
                 case "SpreaderGrid" or "ChunkContainer" or "ActiveUserInterface" or "UserInterfaceUser":
-                case "CasinoHouse" or "SpinningSlotMachine":
+                case "CasinoHouse" or "SpinningSlotMachine" or "ShipShielded":
                     components.RemoveAt(i);
                     break;
                 case "UserInterface":
