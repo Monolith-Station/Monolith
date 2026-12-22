@@ -1,9 +1,12 @@
 using System.Linq;
+using Content.Server.Administration.Logs;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Database;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.UserInterface;
@@ -14,6 +17,8 @@ namespace Content.Server._Mono.Sector.Depot;
 
 public sealed partial class StrategicDepotSystem
 {
+    [Dependency] private IAdminLogManager _stockpileAudit = default!;
+
     private List<StrategicStockpileOfferDto> BuildShopOffers(StrategicOutpostComponent outpost)
     {
         var offers = new List<StrategicStockpileOfferDto>();
@@ -103,35 +108,7 @@ public sealed partial class StrategicDepotSystem
         if (HasComp<CashComponent>(args.Used))
         {
             args.Handled = true;
-            if (!TryComp<HandsComponent>(args.User, out var hands) || hands.ActiveHandEntity != args.Used ||
-                !_blocker.CanComplexInteract(args.User) || !Transform(terminal).Anchored ||
-                !_maintenance.HasPower(terminal) ||
-                !TryComp<ActivatableUIComponent>(terminal, out var ui) ||
-                ui.SingleUser && ui.CurrentSingleUser is { } user && user != args.User ||
-                !TryComp<StackComponent>(args.Used, out var stack) || stack.StackTypeId.Id != "Credit" || stack.Count <= 0)
-            {
-                _popup.PopupEntity(Loc.GetString("strategic-stockpile-deposit-failed"), terminal, args.User);
-                return;
-            }
-
-            var amount = stack.Count;
-            if (outpost.Balance > int.MaxValue - amount)
-            {
-                _popup.PopupEntity(Loc.GetString("strategic-stockpile-treasury-full"), terminal, args.User);
-                return;
-            }
-
-            if (!TryQueueDel(args.Used))
-                return;
-
-            outpost.Balance += amount;
-            Dirty(grid, outpost);
-            Log.Info($"{ToPrettyString(args.User)} deposited {amount} at {ToPrettyString(grid)}, balance {outpost.Balance}.");
-            _popup.PopupEntity(
-                Loc.GetString("strategic-stockpile-cash-deposited", ("amount", amount), ("balance", outpost.Balance)),
-                terminal,
-                args.User);
-            UpdateStockpileUi(terminal, args.User);
+            DepositCash(terminal, args.User, args.Used, grid, outpost);
             return;
         }
 
@@ -177,6 +154,50 @@ public sealed partial class StrategicDepotSystem
             terminal,
             args.User);
         UpdateStockpileUi(terminal, args.User);
+    }
+
+    private void DepositCash(EntityUid terminal, EntityUid actor, EntityUid cash, EntityUid grid, StrategicOutpostComponent outpost)
+    {
+        if (!TryGetActorCompany(actor, out var company) || !SameCompany(outpost.Owner, company))
+        {
+            Reject("strategic-control-not-owner");
+            return;
+        }
+        if (!TryComp<HandsComponent>(actor, out var hands) || hands.ActiveHandEntity != cash ||
+            !_blocker.CanComplexInteract(actor) || !Transform(terminal).Anchored || !_maintenance.HasPower(terminal) ||
+            TryComp<PersistentPoiComponent>(grid, out var poi) && !poi.ReadyToSave)
+        {
+            Reject("strategic-stockpile-deposit-failed");
+            return;
+        }
+        if (!TryComp<StackComponent>(cash, out var stack) || stack.StackTypeId.Id != "Credit" || stack.Count <= 0)
+        {
+            Reject("strategic-stockpile-deposit-credit");
+            return;
+        }
+
+        var amount = stack.Count;
+        if (outpost.Balance > int.MaxValue - amount)
+        {
+            Reject("strategic-stockpile-treasury-full");
+            return;
+        }
+        if (!TryQueueDel(cash))
+            return;
+
+        outpost.Balance += amount;
+        _stacks.SetCount(cash, 0, stack);
+        Dirty(grid, outpost);
+        _stockpileAudit.Add(LogType.Action, $"{ToPrettyString(actor)} deposited {amount} at {ToPrettyString(grid)}, balance {outpost.Balance}.");
+        _popup.PopupEntity(Loc.GetString("strategic-stockpile-cash-deposited", ("amount", amount), ("balance", outpost.Balance)), terminal, actor);
+        if (_ui.IsUiOpen(terminal, StrategicStockpileUiKey.Key, actor))
+            UpdateStockpileUi(terminal, actor);
+
+        void Reject(string reason)
+        {
+            _stockpileAudit.Add(LogType.Action, $"{ToPrettyString(actor)} failed to deposit cash at {ToPrettyString(grid)}: {reason}.");
+            _popup.PopupEntity(Loc.GetString(reason), terminal, actor);
+        }
     }
 
     private void OnBuy(Entity<StrategicStockpileTerminalComponent> ent, ref StrategicStockpileBuyMessage args)

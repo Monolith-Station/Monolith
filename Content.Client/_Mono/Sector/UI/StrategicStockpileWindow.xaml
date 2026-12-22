@@ -15,7 +15,6 @@
                 <BoxContainer Orientation="Horizontal">
                     <Label Text="{Loc strategic-stockpile-balance-label}" StyleClasses="LabelKeyText"/>
                     <Label Name="BalanceLabel"/>
-                    <Label Text="{Loc strategic-stockpile-deposit}" Margin="12 0 0 0" StyleClasses="LabelSubText"/>
                 </BoxContainer>
                 <BoxContainer Orientation="Horizontal">
                     <Label Text="{Loc strategic-stockpile-passive-label}" StyleClasses="LabelKeyText"/>
@@ -38,7 +37,7 @@
         </PanelContainer>
 
         <Label Text="{Loc strategic-stockpile-bank}" StyleClasses="LabelHeading" Margin="0 8 0 0"/>
-        <Label Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
+        <Label Name="DepositHint" Text="{Loc strategic-stockpile-deposit-hint}" StyleClasses="LabelSubText"/>
         <BoxContainer Orientation="Horizontal" SeparationOverride="4">
             <LineEdit Name="WithdrawEdit"
                       HorizontalExpand="True"

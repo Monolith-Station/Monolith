@@ -83,6 +83,7 @@ public sealed partial class StrategicStockpileWindow : FancyWindow
         }
 
         var owner = state.IsOwner;
+        DepositHint.Visible = owner;
         WithdrawButton.Disabled = !owner;
         if (!WithdrawEdit.HasKeyboardFocus())
             WithdrawEdit.Editable = owner;
