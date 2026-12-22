@@ -244,8 +244,10 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Markings.Add((At(dock, side * (depth - 2)), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
             Stacks(room, left + 1, dock - 2, side, depth, receiving == side + 1);
             Stacks(room, dock + 2, right - 1, side, depth, receiving == side + 2);
-            Add(dock - staging * 2, side * (depth - 1), style.Lamp, side < 0);
-            Add((dock + (staging < 0 ? left : right)) / 2, side * (depth - 1), style.Lamp, side < 0);
+            var row = side * (depth - 1);
+            var jamb = dock - staging * 2;
+            Add(room.Tiles.Contains(At(jamb, row)) ? jamb : jamb - staging, row, style.Lamp, side < 0);
+            Add((dock + (staging < 0 ? left : right)) / 2, row, style.Lamp, side < 0);
         }
 
         for (var end = -1; end <= 1; end += 2)
