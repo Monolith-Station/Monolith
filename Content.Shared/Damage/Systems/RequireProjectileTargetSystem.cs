@@ -101,15 +101,23 @@ public sealed partial class RequireProjectileTargetSystem : EntitySystem
         // Check if this is a targeted projectile aimed at this specific entity
         var isTargetedAtThis = CompOrNull<TargetedProjectileComponent>(projectile)?.Target == ent;
 
+        return ShouldPassThrough(ent, projectile.Comp.Shooter, isTargetedAtThis, projectile.Owner);
+    }
+
+    // Mono
+    public bool ShouldPassThrough(Entity<RequireProjectileTargetComponent> ent, EntityUid? shooter, bool isTargetedAtThis, EntityUid origin)
+    {
+        if (!ent.Comp.Active)
+            return false;
+
         // Use shared logic to determine if collision should be prevented
-        if (ShouldPreventCollision(ent, projectile.Comp.Shooter, isTargetedAtThis))
+        if (ShouldPreventCollision(ent, shooter, isTargetedAtThis))
             return true;
 
         // Rest of the projectile-specific logic
         if (!isTargetedAtThis)
         {
             // Prevents shooting out of while inside of crates
-            var shooter = projectile.Comp.Shooter;
             if (!shooter.HasValue)
                 return false;
 
@@ -123,7 +131,7 @@ public sealed partial class RequireProjectileTargetSystem : EntitySystem
                 return false;
 
             // Check if target and projectile are on different maps/z-levels
-            return Transform(ent).MapID != Transform(projectile).MapID || !_container.IsEntityOrParentInContainer(shooter.Value);
+            return Transform(ent).MapID != Transform(origin).MapID || !_container.IsEntityOrParentInContainer(shooter.Value);
         }
 
         return false;

@@ -3,6 +3,7 @@ using Content.Server._Mono.Expeditions;
 using Content.Server.Examine;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
@@ -18,6 +19,7 @@ public sealed partial class NPCCombatSystem
     [Dependency] private ExamineSystem _examine = default!;
     [Dependency] private ExpeditionSquadSystem _squads = default!;
     [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private RequireProjectileTargetSystem _targeting = default!;
 
     private HashSet<EntityUid> _lane = new();
     private EntityQuery<ExpeditionSoldierComponent> _soldiers;
@@ -154,8 +156,14 @@ public sealed partial class NPCCombatSystem
                 continue;
 
             var clearance = soldier.LaneClearance + along * soldier.LaneSpread;
-            if ((delta - direction * along).LengthSquared() <= clearance * clearance)
-                return true;
+            if ((delta - direction * along).LengthSquared() > clearance * clearance)
+                continue;
+
+            if (_requireTargetQuery.TryGetComponent(other, out var required) &&
+                _targeting.ShouldPassThrough((other, required), uid, false, uid))
+                continue;
+
+            return true;
         }
 
         return false;
