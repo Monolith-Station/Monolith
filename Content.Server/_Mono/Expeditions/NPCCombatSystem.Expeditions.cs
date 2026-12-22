@@ -1,12 +1,15 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Examine;
+using Content.Server.Movement.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 
@@ -24,6 +27,19 @@ public sealed partial class NPCCombatSystem
     private HashSet<EntityUid> _lane = new();
     private EntityQuery<ExpeditionSoldierComponent> _soldiers;
 
+    public float VisionRadius(EntityUid uid, NPCBlackboard board, out float offset)
+    {
+        var vision = board.GetValueOrDefault<float>(board.GetVisionRadiusKey(EntityManager), EntityManager);
+        offset = 0;
+        if (_soldiers.HasComponent(uid) && _gun.TryGetGun(uid, out var gun) &&
+            TryComp<EyeCursorOffsetComponent>(gun, out var scope) &&
+            (!HasComp<CursorOffsetRequiresWieldComponent>(gun) ||
+             TryComp<WieldableComponent>(gun, out var wieldable) && wieldable.Wielded))
+            offset = Math.Max(0, scope.MaxOffset);
+
+        return vision + offset;
+    }
+
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 position, float distance)
     {
@@ -32,8 +48,7 @@ public sealed partial class NPCCombatSystem
             _factions.IsEntityFriendly(uid, target))
             return false;
 
-        var board = htn.Blackboard;
-        var vision = board.GetValueOrDefault<float>(board.GetVisionRadiusKey(EntityManager), EntityManager);
+        var vision = VisionRadius(uid, htn.Blackboard, out var bonus);
         if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision))
             return false;
 
@@ -62,7 +77,8 @@ public sealed partial class NPCCombatSystem
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
         soldier.LastKnown = seen;
         soldier.AlertUntil = now + soldier.MemoryLifetime;
-        if (!acquired && !soldier.LaneBlocked && distance <= soldier.HoldRange + soldier.StepTolerance &&
+        var preferred = soldier.HoldRange + bonus;
+        if (!acquired && !soldier.LaneBlocked && distance <= preferred + soldier.StepTolerance &&
             Vector2.Dot(offset, position - origin) < -distance * soldier.StepTolerance &&
             Vector2.Dot(soldier.LastStep, position - origin) > distance * soldier.StepTolerance &&
             _steeringQuery.TryGetComponent(uid, out var step) && step.Status == SteeringStatus.Moving)
@@ -72,7 +88,7 @@ public sealed partial class NPCCombatSystem
             soldier.ReconsiderAt = soldier.NextMove;
         }
         else if (now >= soldier.NextMove)
-            AdjustPosition(uid, soldier, xform, origin, distance, vision, seen);
+            AdjustPosition(uid, soldier, xform, origin, distance, vision, preferred, seen);
 
         return true;
     }

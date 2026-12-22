@@ -1,3 +1,4 @@
+using Content.Server.Movement.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.Preconditions;
@@ -48,6 +49,46 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
     [DataField]
     public bool Sling;
 
+    private static bool Draw(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
+    {
+        var hands = entities.System<SharedHandsSystem>();
+        var inventory = entities.System<InventorySystem>();
+        if (hands.GetActiveItem(owner) != null || !ExpeditionArmedPrecondition.IsSlung(entities, owner, soldier) ||
+            !inventory.TryUnequip(owner, soldier.SlingSlot, out var weapon, silent: true))
+            return false;
+
+        if (!hands.TryPickup(owner, weapon.Value, animate: false))
+        {
+            inventory.TryEquip(owner, weapon.Value, soldier.SlingSlot, silent: true);
+            return false;
+        }
+
+        soldier.SlungGun = default;
+        return true;
+    }
+
+    public static bool Watch(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
+    {
+        var gun = entities.System<SharedHandsSystem>().GetActiveItem(owner) ?? soldier.SlungGun;
+        if (!entities.TryGetComponent<EyeCursorOffsetComponent>(gun, out var scope) || scope.MaxOffset <= 0 ||
+            entities.HasComponent<ActorComponent>(owner) || !entities.System<MobStateSystem>().IsAlive(owner) ||
+            gun == soldier.SlungGun && !Draw(entities, owner, soldier))
+            return false;
+
+        return !entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) || wieldable.Wielded ||
+               entities.System<SharedWieldableSystem>().TryWield(gun, wieldable, owner);
+    }
+
+    public static void Stow(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier, EntityUid gun)
+    {
+        if (entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) && wieldable.Wielded &&
+            !entities.System<SharedWieldableSystem>().TryUnwield(gun, wieldable, owner))
+            return;
+
+        if (entities.System<InventorySystem>().TryEquip(owner, gun, soldier.SlingSlot, silent: true))
+            soldier.SlungGun = gun;
+    }
+
     public override void Startup(NPCBlackboard blackboard)
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
@@ -56,35 +97,24 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (_entities.HasComponent<ActorComponent>(owner) || !_entities.System<MobStateSystem>().IsAlive(owner))
             return;
 
-        if (!Sling && !Reload && ExpeditionArmedPrecondition.IsSlung(_entities, owner, soldier))
-        {
-            var hands = _entities.System<SharedHandsSystem>();
-            var inventory = _entities.System<InventorySystem>();
-            if (hands.GetActiveItem(owner) != null ||
-                !inventory.TryUnequip(owner, soldier.SlingSlot, out var weapon, silent: true))
-                return;
+        if (Sling && soldier.Squad?.Patrol == null && Watch(_entities, owner, soldier))
+            return;
 
-            if (!hands.TryPickup(owner, weapon.Value, animate: false))
-            {
-                inventory.TryEquip(owner, weapon.Value, soldier.SlingSlot, silent: true);
-                return;
-            }
-            soldier.SlungGun = default;
-        }
+        if (!Sling && !Reload && soldier.SlungGun.IsValid())
+            Draw(_entities, owner, soldier);
 
         if (!_entities.System<GunSystem>().TryGetGun(owner, out var gun) ||
             _entities.System<ItemSlotsSystem>().GetItemOrNull(gun, "gun_magazine") is not { } magazine ||
             _entities.GetComponent<MetaDataComponent>(magazine).EntityPrototype?.ID != soldier.Magazine.Id)
             return;
 
-        if ((Reload || Sling) && _entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) &&
+        if (Reload && _entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) &&
             wieldable.Wielded && !_entities.System<SharedWieldableSystem>().TryUnwield(gun, wieldable, owner))
             return;
 
         if (Sling)
         {
-            if (_entities.System<InventorySystem>().TryEquip(owner, gun, soldier.SlingSlot, silent: true))
-                soldier.SlungGun = gun;
+            Stow(_entities, owner, soldier, gun);
             return;
         }
 

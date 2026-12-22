@@ -14,7 +14,7 @@ public sealed partial class NPCCombatSystem
     private const CollisionGroup FireBarrier = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
 
     private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
-        Vector2 origin, float distance, float vision, MapCoordinates contact)
+        Vector2 origin, float distance, float vision, float preferred, MapCoordinates contact)
     {
         var now = _timing.CurTime;
         soldier.NextMove = now + soldier.CombatInterval;
@@ -64,12 +64,12 @@ public sealed partial class NPCCombatSystem
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
         var blocked = soldier.LaneBlocked || FriendlyInLane(uid, soldier, origin, direction, distance);
         var covered = TryCover(soldier, origin, contact, direction, out _);
-        if (!blocked && !retreat && (hold || distance <= soldier.HoldRange) && covered && flank == Vector2.Zero)
+        if (!blocked && !retreat && (hold || distance <= preferred) && covered && flank == Vector2.Zero)
             return;
 
         var best = blocked ? float.NegativeInfinity : Value(direction, distance, covered) + soldier.StepTolerance;
         var move = Vector2.Zero;
-        var close = Math.Clamp(distance - soldier.HoldRange, -step, step);
+        var close = Math.Clamp(distance - preferred, -step, step);
         var forward = retreat ? -direction : direction;
         var sweep = Math.Min(distance, soldier.FlankDistance);
         var inward = sweep * sweep / (2 * distance);
@@ -129,7 +129,7 @@ public sealed partial class NPCCombatSystem
         float Value(Vector2 aim, float range, bool cover)
         {
             var angle = Math.Max(0, -Vector2.Dot(aim, flank));
-            var excess = hold ? 0 : Math.Max(0, range - soldier.HoldRange);
+            var excess = hold ? 0 : Math.Max(0, range - preferred);
             var crowding = Math.Max(0, soldier.RetreatRange - range);
             return angle * soldier.FlankDistance + (cover ? soldier.CoverValue : 0) - excess - crowding;
         }

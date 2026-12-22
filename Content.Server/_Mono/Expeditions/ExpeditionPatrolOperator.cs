@@ -8,6 +8,7 @@ using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
@@ -21,6 +22,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public int Index = start;
     public int Order;
     public TimeSpan HoldUntil;
+    public bool Watching;
     public TimeSpan NextCheck;
     public ExpeditionRoam? Roam;
 
@@ -36,8 +38,9 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
         return new EntityCoordinates(Grid, position + Vector2.Normalize(offset) * behind);
     }
 
-    public void Advance(TimeSpan resume, bool reverse)
+    public void Advance(TimeSpan resume, bool reverse, bool watch = false)
     {
+        Watching = watch;
         if (Roam != null)
             Roam.Clear();
         else
@@ -98,7 +101,11 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
         if (now < patrol.HoldUntil || patrol.Roam is { Ready: false })
         {
             if (soldier.PatrolOrder != -1)
+            {
                 Stop(uid, soldier);
+                if (patrol.Watching && now < patrol.HoldUntil)
+                    ExpeditionWeaponOperator.Watch(_entities, uid, soldier);
+            }
             if (patrol.Roam is { } roam && now >= patrol.HoldUntil && now >= patrol.NextCheck)
             {
                 patrol.NextCheck = now + CheckInterval;
@@ -110,6 +117,9 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
 
         if (soldier.PatrolOrder != patrol.Order || !_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering))
         {
+            if (soldier.PatrolOrder == -1 && _entities.System<GunSystem>().TryGetGun(uid, out var gun))
+                ExpeditionWeaponOperator.Stow(_entities, uid, soldier, gun);
+
             var rank = 0;
             var count = 0;
             foreach (var member in squad.Members)
@@ -142,7 +152,7 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
                 if (Together(squad, patrol))
                 {
                     var watch = WatchEvery > 0 && (patrol.Order + 1) % WatchEvery == 0;
-                    patrol.Advance(watch ? now + WatchTime : now, false);
+                    patrol.Advance(watch ? now + WatchTime : now, false, watch);
                 }
             }
         }

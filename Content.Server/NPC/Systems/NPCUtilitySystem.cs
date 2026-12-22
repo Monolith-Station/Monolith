@@ -109,6 +109,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
         var weh = _proto.Index<UtilityQueryPrototype>(proto);
         var ents = _entPool.Get();
+        // Mono Start
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var vision = _npcCombat.VisionRadius(owner, blackboard, out _);
+        // Mono End
 
         foreach (var query in weh.Query)
         {
@@ -118,7 +122,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     Filter(blackboard, ents, filter);
                     break;
                 default:
-                    Add(blackboard, ents, query);
+                    Add(owner, ents, query, vision); // Mono
                     break;
             }
         }
@@ -141,7 +145,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
             foreach (var con in weh.Considerations)
             {
-                var conScore = GetScore(blackboard, ent, con);
+                var conScore = GetScore(blackboard, owner, ent, con, vision); // Mono
                 var curve = con.Curve;
                 var curveScore = GetScore(curve, conScore);
 
@@ -186,9 +190,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         }
     }
 
-    private float GetScore(NPCBlackboard blackboard, EntityUid targetUid, UtilityConsideration consideration)
+    // Mono
+    private float GetScore(NPCBlackboard blackboard, EntityUid owner, EntityUid targetUid, UtilityConsideration consideration, float radius)
     {
-        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         switch (consideration)
         {
             case FoodValueCon:
@@ -289,8 +293,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetDistanceCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
                 if (!TryComp(targetUid, out TransformComponent? targetXform) ||
                     !TryComp(owner, out TransformComponent? xform))
                 {
@@ -351,13 +353,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetInLOSCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
                 return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) ? 1f : 0f;
             }
             case TargetInLOSOrCurrentCon:
             {
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
                 const float bufferRange = 0.5f;
 
                 if (blackboard.TryGetValue<EntityUid>("Target", out var currentTarget, EntityManager) &&
@@ -378,7 +377,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 if (!_gun.TryGetGun(owner, out var gunUid))
                     return 0f;
 
-                var radius = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
                 const float bufferRange = 0.5f;
 
                 return _npcCombat.InRangeGoodTarget((gunUid, gunUid.Comp), owner, targetUid, radius + bufferRange, con.ShootThroughThreshold) ? 1f : 0f;
@@ -454,11 +452,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         return Math.Clamp(adjusted, 0f, 1f);
     }
 
-    private void Add(NPCBlackboard blackboard, HashSet<EntityUid> entities, UtilityQuery query)
+    // Mono
+    private void Add(EntityUid owner, HashSet<EntityUid> entities, UtilityQuery query, float vision)
     {
-        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        var vision = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(EntityManager), EntityManager);
-
         switch (query)
         {
             case ComponentQuery compQuery:
