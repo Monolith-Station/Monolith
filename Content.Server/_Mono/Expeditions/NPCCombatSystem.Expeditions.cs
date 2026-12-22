@@ -75,6 +75,8 @@ public sealed partial class NPCCombatSystem
             if (now >= soldier.NextMove)
                 soldier.NextMove = now + soldier.CombatInterval * _random.NextFloat();
             soldier.Contact = target;
+            soldier.LastEnemy = target;
+            soldier.ContactSince = now;
             soldier.FiringPosition = null;
             soldier.LaneBlocked = false;
             _squads.Callout(uid, soldier, ExpeditionCall.Contact, seen);

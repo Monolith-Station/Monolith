@@ -167,6 +167,9 @@
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionReportOperator
         returnFromCover: true
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionGrenadeOperator
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:
@@ -296,6 +299,14 @@
     prototypes: [ ExpeditionSuppressorGear ]
   - type: ExpeditionSoldier
     magazine: AmmoBox762x51mmFMJ
+    grenade:
+      item: SmokeGrenade
+      minDamage: 25
+      minRange: 6
+      screenDistance: 3.5
+      exposure: 1.2
+      readyTime: 0.65
+      interval: 18
     reloadTime: 3
     holdRange: 8
     pursue: false
@@ -314,6 +325,13 @@
     prototypes: [ ExpeditionPointmanGear ]
   - type: ExpeditionSoldier
     magazine: Magazine12_gaugeBuckshot
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
     reloadTime: 2
     holdRange: 3.5
     pursue: true
@@ -332,6 +350,13 @@
     prototypes: [ ExpeditionRiflemanGear ]
   - type: ExpeditionSoldier
     magazine: Magazine556x45mmFMJ
+    grenade:
+      item: ExGrenade
+      minRange: 6
+      clearance: 5
+      exposure: 2.5
+      readyTime: 0.85
+      interval: 16
     reloadTime: 1.6
     holdRange: 6
     pursue: true

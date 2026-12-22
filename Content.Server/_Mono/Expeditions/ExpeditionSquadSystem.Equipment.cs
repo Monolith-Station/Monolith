@@ -1,0 +1,74 @@
+using Content.Server.Hands.Systems;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Explosion.Components;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+public sealed partial class ExpeditionSquadSystem
+{
+    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private ActionBlockerSystem _actions = default!;
+
+    private void PackEquipment(Entity<ExpeditionSoldierComponent> ent)
+    {
+        if (!_inventory.TryGetSlotEntity(ent, ent.Comp.RigSlot, out var rig) || !HasComp<StorageComponent>(rig))
+            return;
+
+        if (ent.Comp.Grenade is { } grenade)
+            ent.Comp.GrenadeItem = Pack(ent, rig.Value, grenade.Item);
+    }
+
+    private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype)
+    {
+        var item = SpawnAtPosition(prototype, Transform(uid).Coordinates);
+        if (_storage.Insert(rig, item, out _, playSound: false, stackAutomatically: false))
+            return item;
+
+        QueueDel(item);
+        return default;
+    }
+
+    private bool InRig(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
+    {
+        return item.IsValid() && !TerminatingOrDeleted(item) &&
+               _inventory.TryGetSlotEntity(uid, soldier.RigSlot, out var rig) &&
+               TryComp<StorageComponent>(rig, out var storage) && storage.Container.Contains(item);
+    }
+
+    private bool TakeEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
+    {
+        if (HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !InRig(uid, soldier, item) ||
+            !_actions.CanInteract(uid, item))
+            return false;
+
+        if (_hands.GetActiveItem(uid) is { } gun)
+        {
+            if (!HasComp<GunComponent>(gun))
+                return false;
+
+            ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
+            if (soldier.SlungGun != gun)
+                return false;
+        }
+
+        return _hands.TryPickup(uid, item);
+    }
+
+    public void ReturnEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
+    {
+        if (!item.IsValid() || HasComp<ActorComponent>(uid) || _hands.GetActiveItem(uid) != item ||
+            TerminatingOrDeleted(item))
+            return;
+
+        if (HasComp<ActiveTimerTriggerComponent>(item) ||
+            !_inventory.TryGetSlotEntity(uid, soldier.RigSlot, out var rig) || !HasComp<StorageComponent>(rig) ||
+            !_storage.Insert(rig.Value, item, out _, user: uid, stackAutomatically: false))
+            _hands.TryDrop(uid, item);
+    }
+}

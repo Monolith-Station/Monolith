@@ -131,6 +131,17 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public List<LocId> AdvanceLines = new();
 
+    [DataField]
+    public ExpeditionGrenade? Grenade;
+
+    [DataField]
+    public string RigSlot = "belt";
+
+    public EntityUid GrenadeItem;
+    public EntityUid LastEnemy;
+    public TimeSpan ContactSince;
+    public TimeSpan NextThrow;
+    public TimeSpan GearReady;
     public TimeSpan NextCallout;
     public TimeSpan NextManeuver;
     public LocId? LastCallout;
@@ -204,6 +215,7 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
     public ExpeditionTraining Training = training;
     public bool Radios = radios;
     public bool KeepAwake;
+    public TimeSpan NextThrow;
     public List<EntityUid> Members = new();
     internal ExpeditionPatrol? Patrol;
 }
