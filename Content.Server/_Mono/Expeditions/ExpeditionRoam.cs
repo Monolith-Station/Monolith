@@ -1,8 +1,6 @@
 using System.Numerics;
 using System.Threading;
 using Content.Server.NPC.Pathfinding;
-using Content.Shared.NPC;
-using Robust.Shared.Map;
 
 namespace Content.Server._Mono.Expeditions;
 
@@ -28,7 +26,7 @@ public sealed partial class ExpeditionRoamSettings
 internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settings)
 {
     private List<Vector2> _trail = new();
-    private Vector2 _previous = home;
+    private Vector2? _previous;
     private int _attempt;
     private bool _pending;
     private float _length;
@@ -58,7 +56,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         return _trail[0];
     }
 
-    public async void Select(EntityUid leader, Vector2 origin, ExpeditionPatrol patrol, PathfindingSystem paths)
+    public async void Select(EntityUid leader, Vector2 origin, ExpeditionPatrol patrol, PathfindingSystem paths, TimeSpan retry)
     {
         if (_pending)
             return;
@@ -69,8 +67,13 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         {
             var result = await paths.GetRandomPath(leader, settings.LegRange, CancellationToken.None,
                 settings.Nodes, paths.GetFlags(leader));
-            if (order != patrol.Order || result.Result != PathResult.Path || result.Path.Count == 0)
+            if (order != patrol.Order)
                 return;
+            if (result.Result != PathResult.Path || result.Path.Count == 0)
+            {
+                patrol.NextCheck += retry;
+                return;
+            }
 
             var end = result.Path.Count - 1;
             var limit = Math.Max(settings.Radius * settings.Radius, Vector2.DistanceSquared(home, origin));
@@ -88,13 +91,16 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
             while (end >= 0 && !result.Path[end].Data.IsFreeSpace)
                 end--;
-            if (end < 0)
+            if (end < 0 || result.Path[end].Box.Center == origin)
+            {
+                patrol.NextCheck += retry;
                 return;
+            }
 
             var destination = result.Path[end].Box.Center;
             var progress = settings.MinProgress * settings.MinProgress;
             if (++_attempt < settings.Attempts && (Vector2.DistanceSquared(origin, destination) < progress ||
-                Vector2.DistanceSquared(_previous, destination) < progress))
+                _previous is { } previous && Vector2.DistanceSquared(previous, destination) < progress))
                 return;
 
             _trail.Add(origin);

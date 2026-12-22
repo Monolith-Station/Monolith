@@ -110,7 +110,7 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
             {
                 patrol.NextCheck = now + CheckInterval;
                 var origin = _entities.GetComponent<TransformComponent>(uid).LocalPosition;
-                roam.Select(uid, origin, patrol, _entities.System<PathfindingSystem>());
+                roam.Select(uid, origin, patrol, _entities.System<PathfindingSystem>(), RetryDelay);
             }
             return HTNOperatorStatus.Continuing;
         }
