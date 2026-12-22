@@ -10,7 +10,19 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
-    private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved, Random random)
+    private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved, Random random)
+    {
+        if (district.Radius is < 150 or > 250 || district.Dressings.Count == 0 || district.Dishes.Count == 0 ||
+            _prototype.Index(district.Warehouse).Layers is not [WarehouseDunGen style])
+        {
+            LogDataError(typeof(FreightDistrictDunGen));
+            return Dungeon.Empty;
+        }
+
+        return await GenerateWarehouse(position, style, reserved, random, district);
+    }
+
+    private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved, Random random, FreightDistrictDunGen? district = null)
     {
         if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
             style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
@@ -25,7 +37,7 @@ public sealed partial class DungeonJob
         }
 
         var plan = new WarehousePlan(position, style, random);
-        plan.Generate();
+        plan.Generate(district);
         if (reserved.Overlaps(plan.Floors.Keys))
             return Dungeon.Empty;
 
@@ -59,6 +71,9 @@ public sealed partial class DungeonJob
         {
             var coords = _maps.GridTileToLocal(_gridUid, _grid, tile).Offset(-_grid.TileSizeHalfVector);
             _decals.TryAddDecal(decal, coords, out _, rotation: rotation);
+            await SuspendDungeon();
+            if (!ValidateResume())
+                return Dungeon.Empty;
         }
 
         foreach (var (tile, fixture) in plan.Fixtures)

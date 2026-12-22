@@ -1,0 +1,22 @@
+- type: dungeonConfig
+  id: FreightDistrict
+  reserveTiles: true
+  layers:
+  - !type:FreightDistrictDunGen
+    warehouse: FreightWarehouse
+    radius: 190
+    ward: FloorWhiteMini
+    reception: FloorWhiteOffset
+    quarters: FloorWoodLarge
+    canteen: FloorSteelCheckerDark
+    medicalSign: SignMedical
+    bed: MedicalBed
+    medicalLocker: LockerMedical
+    dressings: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
+    bunkBottom: BunkBottom
+    bunkTop: BunkTop
+    locker: N14ClosetGrey1
+    kitchenSign: SignKitchen
+    fridge: N14ClosetFridgeDirty
+    chair: ChairWood
+    dishes: [ FoodPlate, FoodPlateSmall, FoodTinBeansTrash, FoodTinPeachesTrash, FoodPlateTin ]

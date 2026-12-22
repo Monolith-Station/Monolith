@@ -19,8 +19,11 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     private int _officeFloor;
     private int _roomStart;
 
-    public void Generate()
+    public void Generate(FreightDistrictDunGen? district = null)
     {
+        if (district != null)
+            _site = FreightSite.Warehouse;
+
         var width = random.Next(16, 21);
         var depth = random.Next(6, 9);
         var cross = random.Next(-2, 3);
@@ -42,7 +45,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Road(width, cross, side, hall, limit);
         }
 
-        Yard(width + 4, limit + MaxAnnexDepth + 4, cross, hall);
+        Yard(width + 4, limit + MaxAnnexDepth + 4, cross, hall, district);
 
         foreach (var tile in Floors.Keys)
         {
@@ -111,7 +114,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     {
         _roomStart = Contents.Count;
         var bounds = new Box2i(At(left, bottom), At(right + 1, top + 1));
-        var room = new DungeonRoom(new(), bounds.Center, bounds, new());
+        var room = new DungeonRoom(new(), bounds.Center, bounds, new()) { Site = _site };
         for (var x = left; x <= right; x++)
         for (var y = bottom; y <= top; y++)
         {

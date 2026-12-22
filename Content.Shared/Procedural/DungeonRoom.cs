@@ -7,6 +7,8 @@ public sealed record DungeonRoom(HashSet<Vector2i> Tiles, Vector2 Center, Box2i 
 {
     public readonly List<Vector2i> Entrances = new();
 
+    public _Mono.Expeditions.FreightSite? Site; // Mono
+
     /// <summary>
     /// Nodes adjacent to tiles, including the corners.
     /// </summary>

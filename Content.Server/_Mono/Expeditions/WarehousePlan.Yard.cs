@@ -1,8 +1,10 @@
+using Content.Shared._Mono.Expeditions;
+
 namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Yard(int edge, int end, int cross, int hall)
+    private void Yard(int edge, int end, int cross, int hall, FreightDistrictDunGen? district)
     {
         var freight = random.Next(2) == 0 ? 1 : -1;
         var entry = random.Next(2) == 0 ? 1 : -1;
@@ -12,10 +14,15 @@ internal sealed partial class WarehousePlan
             Driveway(end, cross, side, side == entry);
         }
 
-        for (var side = -1; side <= 1; side += 2)
+        if (district != null)
+            District(district, edge + 15, end + 12, cross);
+        else
         {
-            DirtRoad(At(side * (edge + 15), 0), new Vector2i(side, 0), 6);
-            DirtRoad(At(cross, side * (end + 12)), new Vector2i(0, side), random.Next(12, 18));
+            for (var side = -1; side <= 1; side += 2)
+            {
+                DirtRoad(At(side * (edge + 15), 0), new Vector2i(side, 0), 6);
+                DirtRoad(At(cross, side * (end + 12)), new Vector2i(0, side), random.Next(12, 18));
+            }
         }
 
         Verge();
