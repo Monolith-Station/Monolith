@@ -12,6 +12,7 @@ public sealed partial class NPCCombatSystem
     [Dependency] private RayCastSystem _rays = default!;
 
     private const CollisionGroup FireBarrier = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
+    private Func<EntityUid, bool>? _ignoreFighters;
 
     private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
         Vector2 origin, float distance, float vision, float preferred, MapCoordinates contact)
@@ -116,13 +117,15 @@ public sealed partial class NPCCombatSystem
 
         if (move == Vector2.Zero)
         {
-            if (blocked && distance > soldier.RetreatRange && now >= soldier.HoldUntil && now >= soldier.NextDetour)
+            if (blocked && now >= soldier.HoldUntil && now >= soldier.NextDetour &&
+                (distance > soldier.RetreatRange || FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin)))
             {
                 soldier.NextDetour = now + soldier.DetourRetry;
                 var route = _steering.Register(uid, _transform.ToCoordinates(grid, contact));
                 route.DirectMove = false;
                 route.ArriveOnLineOfSight = false;
                 route.Range = soldier.StepTolerance;
+                route.RepathRange = Math.Min(route.RepathRange, Math.Max(route.Range, distance - route.Range));
                 route.InRangeMaxSpeed = 0.03f;
                 route.Status = SteeringStatus.Moving;
             }
@@ -179,12 +182,15 @@ public sealed partial class NPCCombatSystem
 
     private bool FireObstruction(EntityUid uid, EntityUid target, MapId map, Vector2 origin, Vector2 offset)
     {
-        var hits = _rays.CastRay(map, origin, offset,
-            new QueryFilter { MaskBits = (int) (FireBarrier | CollisionGroup.BulletImpassable) });
+        var hits = _rays.CastRay(map, origin, offset, new QueryFilter
+        {
+            MaskBits = (int) (FireBarrier | CollisionGroup.BulletImpassable),
+            IsIgnored = _ignoreFighters ??= _factionQuery.HasComponent,
+        });
         foreach (var hit in hits.Results)
         {
             var other = hit.Entity;
-            if (other == uid || other == target || _factionQuery.HasComponent(other))
+            if (other == uid || other == target)
                 continue;
             if (_requireTargetQuery.TryGetComponent(other, out var required) &&
                 _targeting.ShouldPassThrough((other, required), uid, false, uid))
