@@ -80,10 +80,10 @@
     - map: [ "enum.HumanoidVisualLayers.LHand" ]
     - map: [ "enum.HumanoidVisualLayers.RHand" ]
     - map: [ "gloves" ]
-    - map: [ "shoes" ]
     - map: [ "ears" ]
     - map: [ "id" ] # Mono - move from between belt and back
     - map: [ "outerClothing" ] # mono - i hate you upstream
+    - map: [ "shoes" ] # Mono: Move after outerclothing
     - map: [ "eyes" ]
     - map: [ "belt" ]
     - map: [ "back" ]

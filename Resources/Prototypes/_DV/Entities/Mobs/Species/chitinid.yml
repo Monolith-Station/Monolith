@@ -130,9 +130,9 @@
         state: body-overlay-2
         visible: false
       - map: [ "gloves" ]
-      - map: [ "shoes" ]
       - map: [ "ears" ]
       - map: [ "outerClothing" ]
+      - map: [ "shoes" ] # Mono: Move after outerclothing
       - map: [ "eyes" ]
       - map: [ "belt" ]
       - map: [ "id" ]

@@ -109,10 +109,10 @@
         state: body-overlay-2
         visible: false
       - map: [ "gloves" ]
-      - map: [ "shoes" ]
       - map: [ "ears" ]
       - map: [ "id" ] # Mono - move from between belt and back
       - map: [ "outerClothing" ] # mono - i hate you upstream
+      - map: [ "shoes" ] # Mono: Move after outerclothing
       - map: [ "eyes" ]
       - map: [ "belt" ]
       - map: [ "enum.HumanoidVisualLayers.Tail" ] #in the utopian future we should probably have a wings enum inserted here so everyhting doesn't break

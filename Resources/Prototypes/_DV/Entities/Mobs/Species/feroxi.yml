@@ -59,9 +59,9 @@
         visible: false
       - map: [ "id" ]
       - map: [ "gloves" ]
-      - map: [ "shoes" ]
       - map: [ "ears" ]
       - map: [ "outerClothing" ]
+      - map: [ "shoes" ] # Mono: Move after outerclothing
       - map: [ "belt" ]
       - map: [ "eyes" ]
       - map: [ "misc" ] # Mono
