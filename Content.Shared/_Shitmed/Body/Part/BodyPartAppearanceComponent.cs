@@ -10,9 +10,9 @@ namespace Content.Shared._Shitmed.Body.Part;
 public sealed partial class BodyPartAppearanceComponent : Component
 {
     /// <summary>
-    ///     HumanoidVisualLayer type for this body part.
+    /// Mono - Humanoid visual layer for this body part. The serialized field can't use the component's reserved "type" key.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField("visualLayer"), AutoNetworkedField]
     public HumanoidVisualLayers Type { get; set; }
 
     /// <summary>

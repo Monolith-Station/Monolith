@@ -5,6 +5,7 @@ using Content.Shared._NF.Bank;
 using Content.Shared.Hands.Components;
 using Content.Shared.Input;
 using Content.Shared.Item;
+using Content.Shared.Labels.Components;
 using Robust.Client.Input;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -30,6 +31,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     private SpriteSystem _sprites;
     private Func<EntProtoId, EntityUid> _getPreview;
     private ILocalizationManager _localization;
+    private IComponentFactory _factory;
     private JobPrototype _job;
     private HumanoidCharacterProfile _profile;
     private RoleLoadout _loadout;
@@ -73,6 +75,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         _sprites = collection.Resolve<IEntityManager>().System<SpriteSystem>();
         _uplinks = collection.Resolve<IEntityManager>().System<LoadoutUplinkSystem>();
         _localization = collection.Resolve<ILocalizationManager>();
+        _factory = collection.Resolve<IComponentFactory>();
         _job = job;
         _profile = profile;
         _loadout = loadout;
@@ -320,7 +323,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
                 Row(Slots, item, Loc.GetString("loadout-inventory-loose"));
             if (!item.Removed || item.RemovedWithParent)
                 continue;
-            var name = item.Prototype.Name;
+            var name = ItemName(item);
             if (_inventory.Items.Any(other => other != item && !other.Purchased && other.Prototype == item.Prototype))
                 name = Loc.GetString("loadout-inventory-copy", ("name", name), ("number", item.Index + 1));
             var restore = new Button
@@ -372,7 +375,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         {
             if (child is Target { Item: { } item })
                 child.Visible = (item.Offer == null || _inventory.CanBuy(item.Offer)) &&
-                    item.Prototype.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                    ItemName(item).Contains(filter, StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -492,7 +495,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             icon.SetEntity(_getPreview(item.Prototype.ID));
             row.AddChild(icon);
             var name = new RichTextLabel { HorizontalExpand = true, MouseFilter = MouseFilterMode.Ignore };
-            name.SetMessage(item.Prototype.Name, item.Locked ? Muted : Color.White);
+            name.SetMessage(ItemName(item), Color.White);
             row.AddChild(name);
         }
         else
@@ -505,12 +508,21 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         return target;
     }
 
+    private string ItemName(PackedItem item)
+    {
+        var name = item.Prototype.Name;
+        if (item.Prototype.TryComp<LabelComponent>(out var label, _factory) && label.CurrentLabel is { Length: > 0 } key &&
+            _localization.TryGetString(key, out var text))
+            return Loc.GetString("loadout-inventory-labelled", ("name", name), ("label", text));
+        return name;
+    }
+
     private Target MakeTarget(PackedItem? item, Color background)
     {
         var target = new Target(item, background) { MouseFilter = MouseFilterMode.Stop };
         if (item != null)
-            target.ToolTip = target.Detail = Loc.GetString(item.Locked ? "loadout-inventory-fixed" : "loadout-inventory-detail",
-                ("name", item.Prototype.Name), ("description", item.Prototype.Description));
+            target.ToolTip = target.Detail = Loc.GetString("loadout-inventory-detail",
+                ("name", ItemName(item)), ("description", item.Prototype.Description));
         target.OnKeyBindDown += args => Press(target, args);
         target.OnKeyBindUp += Release;
         target.OnMouseEntered += _ => Highlight(_hovered = target);
@@ -527,7 +539,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
     {
         if (args.Function == EngineKeyFunctions.UIRightClick)
         {
-            if (_selected == null && target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
+            if (target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
             args.Handle();
             return;
@@ -545,7 +557,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             Status.Text = Loc.GetString("loadout-inventory-limit");
             return;
         }
-        if (target.Item == null || target.Item.Locked)
+        if (target.Item == null)
         {
             if (target.Slot != null && _gear.TrySelectSlot(target.Slot, GearPane.Visible))
                 ShowCatalog(true);
@@ -572,10 +584,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         _pressed = null;
         if (UserInterfaceManager.MouseGetControl(args.PointerLocation) is not Target target)
             return;
-        if (source == target && source.Slot != null && !_inventory.Hands.ContainsKey(source.Slot) &&
-            _gear.TrySelectSlot(source.Slot, GearPane.Visible))
-            ShowCatalog(true);
-        else if (source != target && (target.Grid != null || target.Slot != null))
+        if (source != target && (target.Grid != null || target.Slot != null))
             Drop(target);
     }
 
@@ -614,8 +623,8 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
         Remove.Visible = _selected != null && _inventory.CanRemove(_selected);
         Cancel.Visible = _selected != null;
         Status.Text = _selected == null ? Loc.GetString("loadout-inventory-hint") : CanRotate
-            ? Loc.GetString("loadout-inventory-selected", ("name", _selected.Prototype.Name), ("degrees", _rotation * 90))
-            : _selected.Prototype.Name;
+            ? Loc.GetString("loadout-inventory-selected", ("name", ItemName(_selected)), ("degrees", _rotation * 90))
+            : ItemName(_selected);
         Status.ToolTip = Status.Text;
         foreach (var target in _targets)
             target.Paint(_selected);
@@ -641,7 +650,7 @@ public sealed partial class LoadoutInventoryPanel : BoxContainer
             if (target.Item != null)
             {
                 if (_selected == null)
-                    Status.Text = target.Item.Prototype.Name;
+                    Status.Text = ItemName(target.Item);
                 foreach (var other in _targets)
                 {
                     if (other != target && other.Item == target.Item)

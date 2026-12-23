@@ -61,7 +61,7 @@ public sealed partial class DrydockSystem
         if (request.StockId is { } token && !view.Stock.TryGetValue(token, out selected))
             return false;
         return TryResolveLoadingOffer(view.Context.Outpost, entry.Target, request, selected, out load, out _) &&
-               TryPriceLoading(load, out cost, out _);
+               TryPriceLoading(view.Context.Outpost, load, out cost, out _);
     }
 
     private static LoadPlan Draft(LoadingContext context)

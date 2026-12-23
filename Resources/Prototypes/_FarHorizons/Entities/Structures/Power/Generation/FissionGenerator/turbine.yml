@@ -208,6 +208,7 @@
   id: TurbineGasPipe
   categories: [ HideSpawnMenu ]
   components:
+  - type: PoiTransient # Mono
   - type: Transform
     anchored: true
   - type: Anchorable

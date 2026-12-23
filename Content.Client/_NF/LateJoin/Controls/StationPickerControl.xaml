@@ -25,10 +25,14 @@
                 <ScrollContainer HorizontalExpand="True"
                                  VerticalExpand="True"
                                  VScrollEnabled="True">
-                    <BoxContainer Name="StationItemList"
-                                  Orientation="Vertical"
-                                  HorizontalExpand="True"
-                                  MinSize="70 50"/>
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                        <BoxContainer Name="WakeRow" Orientation="Vertical" HorizontalExpand="True" Visible="False" />
+                        <Label Name="StorageStatus" Visible="False" Margin="4" />
+                        <BoxContainer Name="StationItemList"
+                                      Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      MinSize="70 50" />
+                    </BoxContainer>
                 </ScrollContainer>
                     </PanelContainer>
                 </PanelContainer>

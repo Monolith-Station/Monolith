@@ -20,9 +20,18 @@ public abstract partial class SharedShipRepairSystem
 
     private void OnAfterInteract(Entity<ShipRepairToolComponent> ent, ref AfterInteractEvent args)
     {
-        if (args.Handled || !args.CanReach || !_transform.IsValid(args.ClickLocation)
+        if (args.Handled || !_transform.IsValid(args.ClickLocation)
             || !_interaction.TryGetUsedEntity(args.User, out var used) || used != ent.Owner
             || !TryResolveGrid(args.ClickLocation, out var grid, out var local))
+            return;
+
+        var indices = _map.LocalToTile(grid, grid.Comp, local);
+        if (args.Target is { } target &&
+            (Transform(target).GridUid is { } targetGrid && targetGrid != grid.Owner ||
+             !args.CanReach && !_map.IsAnchored(grid, indices, target)))
+            return;
+
+        if (!CanReachRepairTarget(args.User, grid, indices, local.Position))
             return;
 
         if (!CanRepairGrid(grid, ent))
@@ -37,8 +46,7 @@ public abstract partial class SharedShipRepairSystem
             return;
         }
 
-        var indices = _map.LocalToTile(grid, grid.Comp, local);
-        if (!TryGetChunk(data, indices, out var chunk) || !CanReach(args.User, grid, indices, local.Position))
+        if (!TryGetChunk(data, indices, out var chunk))
             return;
 
         var plan = new ShipRepairDoAfterEvent
@@ -55,9 +63,6 @@ public abstract partial class SharedShipRepairSystem
         float delay;
         if (NeedsTile(ent.Comp, plan))
         {
-            if (!CanPlaceTile(grid, indices))
-                return;
-
             plan.Cost = ent.Comp.TileRepairCost;
             delay = ent.Comp.TileRepairTime;
         }
@@ -172,7 +177,7 @@ public abstract partial class SharedShipRepairSystem
         var indices = args.TargetGridIndices;
         if (!TryGetChunk(data, indices, out var chunk) || GetStoredTile(chunk, indices, data.ChunkSize) != args.StoredTile
             || _map.GetTileRef(grid, indices).Tile.TypeId != args.CurrentTile
-            || !CanReach(args.User, grid, indices, args.LocalClick) || !CanPlaceTile(grid, indices))
+            || !CanReachRepairTarget(args.User, grid, indices, args.LocalClick))
             return;
 
         if (args.Cost < 0 || _charges.HasInsufficientCharges(ent, args.Cost))

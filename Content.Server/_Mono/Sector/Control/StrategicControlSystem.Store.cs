@@ -86,6 +86,49 @@ public sealed partial class StrategicControlSystem
         UpdateUi(ent.Owner, args.Actor);
     }
 
+    private void OnSetShopPrice(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlShopPriceMessage args)
+    {
+        var actor = args.Actor;
+        if (!TryRequireIdleOwner(ent.Owner, actor, out var grid, out var outpost))
+        {
+            _audit.Add(LogType.Action, $"{ToPrettyString(actor)} denied shop price change at {ToPrettyString(ent.Owner)}.");
+            return;
+        }
+
+        if (args.OfferId is not { Length: > 0 and <= 128 })
+            return;
+
+        var id = new ProtoId<StrategicShopOfferPrototype>(args.OfferId);
+        if (!outpost.ShopOffers.Contains(id) ||
+            !_protos.TryIndex(id, out var offer) || !offer.CanSetOwnerPrice)
+        {
+            _audit.Add(LogType.Action, $"{ToPrettyString(actor)} tried to price an unknown or fixed offer at {ToPrettyString(grid)}.");
+            _popup.PopupEntity(Loc.GetString("strategic-control-shop-not-listed"), ent.Owner, actor);
+            return;
+        }
+
+        var old = outpost.ShopPrices.TryGetValue(id, out var current) ? (int?) current : null;
+        var price = args.OwnerPrice;
+        var minimum = _depot.MinShopPrice(outpost, offer);
+        if (args.OwnershipRevision != outpost.OwnershipRevision || args.ExpectedOwnerPrice != old)
+            _popup.PopupEntity(Loc.GetString("strategic-stockpile-price-stale"), ent.Owner, actor);
+        else if (price is <= 0 or > StrategicShopOfferPrototype.MaxOwnerPrice)
+            _popup.PopupEntity(Loc.GetString("strategic-control-shop-price-range", ("max", StrategicShopOfferPrototype.MaxOwnerPrice)), ent.Owner, actor);
+        else if ((price ?? offer.CashCost) < minimum)
+            _popup.PopupEntity(Loc.GetString("strategic-control-shop-price-floor", ("min", minimum)), ent.Owner, actor);
+        else if (price != old)
+        {
+            if (price is { } value)
+                outpost.ShopPrices[id] = value;
+            else
+                outpost.ShopPrices.Remove(id);
+
+            _audit.Add(LogType.Action, $"{ToPrettyString(actor)} changed {id.Id} at {ToPrettyString(grid)} from {old?.ToString() ?? "default"} to {price?.ToString() ?? "default"}.");
+        }
+
+        UpdateUi(ent.Owner, actor);
+    }
+
     private void OnSetShopOffer(Entity<StrategicControlTerminalComponent> ent, ref StrategicControlSetShopOfferMessage args)
     {
         if (!TryRequireOwner(ent.Owner, args.Actor, out var grid, out var outpost))

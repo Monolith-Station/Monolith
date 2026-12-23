@@ -64,6 +64,8 @@ public sealed partial class StrategicOutpostComponent : Component
     [DataField, AutoNetworkedField]
     public HashSet<ProtoId<Prototypes.StrategicShopOfferPrototype>> DisabledShopOffers = [];
 
+    public Dictionary<ProtoId<Prototypes.StrategicShopOfferPrototype>, int> ShopPrices = new();
+
     [DataField]
     public List<ProtoId<Drydock.DrydockLoadingListPrototype>> LoadingLists = [];
 
