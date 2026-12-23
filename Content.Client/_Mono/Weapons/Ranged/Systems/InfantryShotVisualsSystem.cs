@@ -23,6 +23,8 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
 
     private const int TrackLimit = 64;
     private const int LightLimit = 8;
+    private const int MuzzleLimit = 32;
+    private List<Muzzle> _muzzles = new(MuzzleLimit);
     private const int SmokeLimit = 384;
     private Dictionary<EntityUid, Shot> _shots = new(TrackLimit);
     private List<EntityUid> _expired = new(TrackLimit);
@@ -54,6 +56,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
     private void Clear()
     {
         _shots.Clear();
+        _muzzles.Clear();
         _smokeNext = 0;
         _smokeCount = 0;
         _flashes.Clear();
@@ -73,6 +76,8 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         _clock += frameTime;
+        while (_muzzles.Count > 0 && _muzzles[0].End <= _clock)
+            _muzzles.RemoveAt(0);
         while (_smokeCount != 0)
         {
             var oldest = (_smokeNext - _smokeCount + SmokeLimit) % SmokeLimit;
@@ -108,6 +113,21 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         var lastFrame = _clock - frameTime;
         var maxStep = Math.Clamp(frameTime * 90f, 0.35f, 1.8f);
         var bounds = _eye.GetWorldViewbounds();
+        foreach (var muzzle in _muzzles)
+        {
+            if (muzzle.End <= _clock || muzzle.Profile.MuzzleLight <= 0f || muzzle.Origin.MapId != _map)
+                continue;
+
+            var point = muzzle.Origin.Position + muzzle.Direction * 0.32f;
+            var lightPosition = new MapCoordinates(point, _map);
+            if (!bounds.Contains(point) || (eye.DrawFov && !_occluders.InRangeUnoccluded(origin, lightPosition, 0f, false)))
+                continue;
+
+            var life = (float) (muzzle.End - _clock) / muzzle.Profile.MuzzleDuration;
+            AddFlash(new Flash(lightPosition, muzzle.Profile, life * life * muzzle.Profile.MuzzleLight,
+                Vector2.DistanceSquared(point, origin.Position)));
+        }
+
         var metadata = GetEntityQuery<MetaDataComponent>();
         var tracers = GetEntityQuery<TracerComponent>();
         var now = _timing.CurTime;
@@ -156,15 +176,28 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             else if (step >= 0.025f &&
                      _occluders.InRangeUnoccluded(new MapCoordinates(shot.Position, _map), coordinates, maxStep, false))
             {
-                shot.TraceStart = shot.TraceLength > 0f && now < shot.TraceEnd
-                    ? Vector2.Lerp(point, shot.Position, MathF.Min(shot.TraceLength / step, 1f))
-                    : point;
-                shot.TraceSeenAt = _clock;
+                var previousStart = shot.TraceStart;
+                shot.TraceStart = point;
+                if (shot.TraceLength > 0f && now < shot.TraceEnd)
+                {
+                    shot.TraceStart = Vector2.Lerp(point, shot.Position, MathF.Min(shot.TraceLength / step, 1f));
+                    var back = shot.Position - previousStart;
+                    var backLength = back.Length();
+                    if (backLength > 0.025f && step < shot.TraceLength && _clock - shot.TraceSeenAt < 0.055 &&
+                        Vector2.Dot(back, point - shot.Position) > backLength * step * 0.96f)
+                    {
+                        var span = Vector2.Distance(point, previousStart);
+                        var start = Vector2.Lerp(point, previousStart, MathF.Min(shot.TraceLength / span, 1f));
+                        if (_occluders.InRangeUnoccluded(new MapCoordinates(start, _map), coordinates, shot.TraceLength, false))
+                            shot.TraceStart = start;
+                    }
+                    shot.TraceSeenAt = _clock;
+                }
 
                 if (!shot.Suppressed && !shot.SecondaryPellet && shot.Profile.SmokeDuration > 0)
                 {
                     _smoke[_smokeNext] = new InfantryShotOverlay.Smoke(shot.Position, point, shot.Phase,
-                        shot.Phase + step, _clock + shot.Profile.SmokeDuration, shot.Profile);
+                        _clock + shot.Profile.SmokeDuration, shot.Profile);
                     _smokeNext = (_smokeNext + 1) % SmokeLimit;
                     _smokeCount = Math.Min(_smokeCount + 1, SmokeLimit);
                     shot.Phase += step;
@@ -190,6 +223,23 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         }
 
         UpdateLights();
+    }
+
+    internal void AddMuzzleFlash(EntityCoordinates coordinates, Angle angle, byte style)
+    {
+        if ((style & InfantryShotVisualProfilePrototype.Suppressed) != 0 || !TryProfile(style, out var profile) ||
+            profile.MuzzleDuration <= 0f)
+            return;
+
+        var origin = _transform.ToMapCoordinates(coordinates);
+        var eye = _eye.CurrentEye;
+        if (origin.MapId != eye.Position.MapId ||
+            (eye.DrawFov && !_occluders.InRangeUnoccluded(eye.Position, origin, 0f, false)))
+            return;
+
+        if (_muzzles.Count >= MuzzleLimit)
+            _muzzles.RemoveAt(0);
+        _muzzles.Add(new Muzzle(origin, angle.ToVec(), _clock + profile.MuzzleDuration, profile));
     }
 
     private bool TryProfile(byte styleAndSuppression, out InfantryShotVisualProfilePrototype profile)
@@ -255,6 +305,16 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
                 overlay.AddSmoke(smoke, (float) (smoke.End - _clock) / smoke.Profile.SmokeDuration);
         }
 
+        foreach (var muzzle in _muzzles)
+        {
+            if (muzzle.End > _clock && muzzle.Origin.MapId == args.MapId &&
+                args.WorldAABB.Enlarged(muzzle.Profile.MuzzleLength).Contains(muzzle.Origin.Position))
+            {
+                overlay.AddMuzzle(muzzle.Origin.Position, muzzle.Direction, muzzle.Profile,
+                    (float) (muzzle.End - _clock) / muzzle.Profile.MuzzleDuration);
+            }
+        }
+
         foreach (var shot in _shots.Values)
         {
             var time = (float) (_clock - shot.SeenAt);
@@ -290,5 +350,6 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         public double TraceSeenAt;
     }
 
+    private record struct Muzzle(MapCoordinates Origin, Vector2 Direction, double End, InfantryShotVisualProfilePrototype Profile);
     private record struct Flash(MapCoordinates Position, InfantryShotVisualProfilePrototype Profile, float Fade, float Distance);
 }

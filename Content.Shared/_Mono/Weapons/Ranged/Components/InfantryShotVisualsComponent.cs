@@ -52,4 +52,8 @@ public sealed partial class InfantryShotVisualProfilePrototype : IPrototype
     [DataField] public float LightEnergy;
     [DataField] public Color LightColor = Color.White;
     [DataField] public float NightVisionBoost;
+    [DataField] public float MuzzleDuration;
+    [DataField] public float MuzzleLength;
+    [DataField] public float MuzzleWidth;
+    [DataField] public float MuzzleLight;
 }

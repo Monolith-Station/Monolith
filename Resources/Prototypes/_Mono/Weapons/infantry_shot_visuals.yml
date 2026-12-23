@@ -1,10 +1,10 @@
 - type: infantryShotVisualProfile
   id: Standard
-  smokeDuration: 0.16
-  smokeWidth: 0.065
-  smokeOpacity: 0.22
-  tracerLength: 0.65
-  tracerWidth: 0.065
+  smokeDuration: 0.25
+  smokeWidth: 0.085
+  smokeOpacity: 0.31
+  tracerLength: 1.15
+  tracerWidth: 0.077
   heatDuration: 0.045
   heatWidth: 0.028
   heatStrength: 0.42
@@ -13,14 +13,18 @@
   lightEnergy: 0.62
   lightColor: '#ffc995'
   nightVisionBoost: 0.35
+  muzzleDuration: 0.082
+  muzzleLength: 0.52
+  muzzleWidth: 0.22
+  muzzleLight: 2.0
 
 - type: infantryShotVisualProfile
   id: Heavy
-  smokeDuration: 0.21
-  smokeWidth: 0.09
-  smokeOpacity: 0.29
-  tracerLength: 0.85
-  tracerWidth: 0.085
+  smokeDuration: 0.31
+  smokeWidth: 0.115
+  smokeOpacity: 0.36
+  tracerLength: 1.4
+  tracerWidth: 0.096
   heatDuration: 0.055
   heatWidth: 0.04
   heatStrength: 0.57
@@ -29,3 +33,7 @@
   lightEnergy: 0.86
   lightColor: '#ffd1a3'
   nightVisionBoost: 0.35
+  muzzleDuration: 0.105
+  muzzleLength: 0.74
+  muzzleWidth: 0.30
+  muzzleLight: 2.35

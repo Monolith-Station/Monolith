@@ -15,7 +15,7 @@ internal sealed class InfantryShotOverlay : Overlay
     private IOverlayManager _overlays;
     private ShaderInstance _shader;
     private static ProtoId<ShaderPrototype> ShaderId = "MonoInfantryShot";
-    private List<DrawVertexUV2DColor> _vertices = new(3072);
+    private List<DrawVertexUV2DColor> _vertices = new(3264);
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
@@ -50,7 +50,7 @@ internal sealed class InfantryShotOverlay : Overlay
         var normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * smoke.Profile.SmokeWidth * (1.3f - 0.6f * life);
         var alpha = smoke.Profile.SmokeOpacity * life * life;
         AddQuad(smoke.Start - normal, smoke.Finish - normal, smoke.Finish + normal, smoke.Start + normal,
-            smoke.StartPhase, smoke.EndPhase, Color.White.WithAlpha(alpha), 0f);
+            -1f, 1f, Color.White.WithAlpha(alpha), 0f, smoke.StartPhase);
     }
 
     internal void AddHeat(Vector2 point, float width, float strength)
@@ -68,9 +68,18 @@ internal sealed class InfantryShotOverlay : Overlay
         AddQuad(start - side, end - side, end + side, start + side, 0f, 1f, color, 2f);
     }
 
-    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float u0, float u1, Color data, float kind)
+    internal void AddMuzzle(Vector2 origin, Vector2 direction, InfantryShotVisualProfilePrototype profile, float life)
     {
-        var mode = new Vector2(kind, 0f);
+        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth;
+        var basePoint = origin + direction * 0.32f;
+        var tip = basePoint + direction * profile.MuzzleLength * (1.15f - life * 0.15f);
+        AddQuad(basePoint - side, tip - side, tip + side, basePoint + side, 0f, 1f,
+            profile.LightColor.WithAlpha(Math.Clamp(life * 1.6f, 0f, 1f)), 3f, life);
+    }
+
+    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float u0, float u1, Color data, float kind, float seed = 0f)
+    {
+        var mode = new Vector2(kind, seed);
         var va = new DrawVertexUV2DColor(a, new Vector2(u0, -1f), data) { UV2 = mode };
         var vb = new DrawVertexUV2DColor(b, new Vector2(u1, -1f), data) { UV2 = mode };
         var vc = new DrawVertexUV2DColor(c, new Vector2(u1, 1f), data) { UV2 = mode };
@@ -83,5 +92,5 @@ internal sealed class InfantryShotOverlay : Overlay
         _vertices.Add(vd);
     }
 
-    internal record struct Smoke(Vector2 Start, Vector2 Finish, float StartPhase, float EndPhase, double End, InfantryShotVisualProfilePrototype Profile);
+    internal record struct Smoke(Vector2 Start, Vector2 Finish, float StartPhase, double End, InfantryShotVisualProfilePrototype Profile);
 }

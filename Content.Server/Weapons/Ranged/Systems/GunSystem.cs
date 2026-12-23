@@ -208,6 +208,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         void CreateAndFireProjectiles(EntityUid ammoEnt, float offset = 0f, EntProtoId? muzzle = null, SoundSpecifier? sound = null)
         {
+            var muzzleStyle = HasComp<InfantryRoundComponent>(ammoEnt) ? visualStyle : (byte) 0; // Mono
             if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
             {
                 var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
@@ -234,7 +235,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 ShootOrThrow(ammoEnt, mapDirection, gunVelocity, gun, gunUid, user, offset, fromCoordinates);
                 shotProjectiles.Add(ammoEnt);
             }
-            MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user);
+            MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user, muzzleStyle); // Mono
             Audio.PlayPredicted(sound ?? gun.SoundGunshotModified, gunUid, user);
         }
     }

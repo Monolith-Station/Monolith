@@ -3,23 +3,39 @@ light_mode unshaded;
 void fragment() {
     highp vec4 data = MODULATE;
     MODULATE = vec4(1.0);
-    if (UV2.x > 1.5) {
+    if (UV2.x > 2.5) {
+        highp float x = UV.x;
+        highp float y = UV.y;
+        highp float life = UV2.y;
+        highp float side = abs(y);
+        highp float jets = 0.5 + 0.5 * sin(y * 38.0 / (0.7 + x) - x * 13.0 + life * 5.0);
+        highp float flame = 1.0 - smoothstep(0.06, 0.42 + x * 0.23, side);
+        highp float core = 1.0 - smoothstep(0.03, 0.23, side + 0.55 * x);
+        highp float lips = 1.0 - smoothstep(0.12, 0.95, length(vec2((x - 0.19) * 1.7, y)));
+        highp float bloom = max(flame * (0.30 + 0.70 * jets), lips * 0.48);
+        highp float lengthFade = smoothstep(0.0, 0.09, x) * (1.0 - smoothstep(0.24, 1.0, x));
+        highp vec3 fire = mix(data.rgb * vec3(1.0, 0.54, 0.24), vec3(1.0, 0.97, 0.80), core);
+        COLOR = vec4(fire, max(core, bloom) * lengthFade * data.a);
+    } else if (UV2.x > 1.5) {
         highp float head = UV.x;
-        highp float taper = mix(0.14, 0.86, smoothstep(0.0, 0.9, head));
+        highp float taper = mix(0.27, 0.93, smoothstep(0.0, 0.92, head));
         highp float d = abs(UV.y) / taper;
-        highp float core = 1.0 - smoothstep(0.035, 0.29, d);
-        highp float halo = 1.0 - smoothstep(0.12, 1.0, d);
-        highp float envelope = smoothstep(0.0, 0.77, head) * (1.0 - smoothstep(0.93, 1.0, head));
-        highp vec3 color = mix(data.rgb * 0.58, mix(data.rgb, vec3(1.0), 0.36), core);
-        COLOR = vec4(color, min(1.0, core * 0.8 + halo * 0.27) * envelope * data.a);
+        highp float core = 1.0 - smoothstep(0.075, 0.36, d);
+        highp float halo = 1.0 - smoothstep(0.16, 1.0, d);
+        highp float envelope = smoothstep(0.0, 0.88, head) * (1.0 - smoothstep(0.96, 1.0, head));
+        highp vec3 color = mix(data.rgb * 0.76, mix(data.rgb, vec3(1.0, 0.91, 0.74), 0.44), core);
+        COLOR = vec4(color, min(1.0, core + halo * 0.38) * envelope * data.a);
     } else if (UV2.x > 0.5) {
         highp float core = 1.0 - smoothstep(0.1, 1.0, length(UV));
         COLOR = vec4(1.0, 0.77, 0.46, core * core * data.a);
     } else {
-        highp float p = UV.x;
-        highp float drift = sin(p * 15.0) * 0.24 + sin(p * 33.0) * 0.12;
-        highp float edge = 1.0 - smoothstep(0.1, 0.65, abs(UV.y + drift));
-        highp float wisps = smoothstep(-0.8, 0.75, sin(p * 20.0) + 0.45 * sin(p * 51.0));
-        COLOR = vec4(0.53, 0.51, 0.47, data.a * edge * wisps);
+        highp float p = UV2.y * 21.0 + UV.x * 2.8;
+        highp float curl = sin(p * 1.3) * 0.19 + sin(p * 3.2) * 0.12;
+        highp float y = UV.y + curl;
+        highp vec2 body = vec2(UV.x, y * (1.25 + sin(p * 2.1) * 0.3));
+        highp float softEdge = 1.0 - smoothstep(0.17, 0.94, length(body));
+        highp float edgeGuard = 1.0 - smoothstep(0.72, 0.94, abs(UV.y));
+        highp float mottling = 0.58 + 0.42 * sin(p * 1.24 + sin(y * 8.5 + p * 1.8));
+        COLOR = vec4(0.53, 0.50, 0.47, data.a * softEdge * edgeGuard * mottling);
     }
 }
