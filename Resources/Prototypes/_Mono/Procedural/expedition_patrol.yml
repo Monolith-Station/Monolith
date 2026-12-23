@@ -235,6 +235,16 @@
       operator: !type:ExpeditionTreatOperator
         minDamage: 18
         retry: 5
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionRescueOperator
+        range: 8
+        reach: 0.9
+        timeout: 12
+        retry: 4
+        quiet: 2
+        settle: 0.35
+        dragDistance: 4
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:

@@ -90,6 +90,11 @@ public sealed partial class ExpeditionSquadSystem
             !InRig(uid, soldier, soldier.DressingItem) || SeekingRefuge(uid, soldier))
             return false;
 
+        return CanDress(damage, healing);
+    }
+
+    private static bool CanDress(DamageableComponent damage, HealingComponent healing)
+    {
         foreach (var (type, amount) in healing.Damage.DamageDict)
         {
             if (amount < 0 && damage.Damage.DamageDict.TryGetValue(type, out var injury) && injury > 0)

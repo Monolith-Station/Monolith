@@ -214,6 +214,8 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     public EntityUid DressingItem;
     public TimeSpan NextTreatment;
+    internal ExpeditionRescue? Rescue;
+    public TimeSpan NextRescue;
 
     [DataField]
     public string RigSlot = "belt";
