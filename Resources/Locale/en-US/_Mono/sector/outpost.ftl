@@ -1,3 +1,15 @@
+strategic-sleep = Sleep here until another round
+strategic-sleep-bed = You'll keep your gear. If another company captures this outpost, you'll die.
+strategic-sleep-pod = You'll keep your gear. You can only wake up here while your company holds the outpost.
+strategic-sleep-failed = Couldn't put you to sleep. Your gear is still with you.
+strategic-sleep-pending = Couldn't confirm storage. Ask an admin for help.
+strategic-return-wake = Wake up at {$site}
+strategic-return-away = You can't wake up at your outpost right now.
+strategic-return-locked = This character's asleep. Pick another character.
+strategic-return-forfeit = Spawn at {$site} and give up your sleeping body and gear
+strategic-return-failed = Couldn't join with this character. Reopen the spawn menu to check availability.
+strategic-return-lobby = This character's asleep. Open the spawn menu to choose where to wake up.
+
 strategic-wipe-description = Delete a POI's saved state, stored characters and gear on this server.
 strategic-wipe-help = Usage: strategic_wipe <persistenceKey>
 strategic-wipe-all-description = Delete all saved POIs, stored characters and gear on this server.

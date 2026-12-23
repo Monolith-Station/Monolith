@@ -2,6 +2,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Content.Shared.Body.Components;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
@@ -11,6 +13,7 @@ using Robust.Shared.EntitySerialization.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
@@ -31,7 +34,7 @@ public sealed partial class SectorPoiPersistenceSystem
     private bool CollectBody(EntityUid body, EntityUid uid, int depth, HashSet<EntityUid> tree)
     {
         if (depth > MaxBodyDepth || tree.Count >= MaxBodyEntities || !tree.Add(uid) || TerminatingOrDeleted(uid) ||
-            EntityManager.IsQueuedForDeletion(uid) || MetaData(uid).EntityPrototype == null || HasComp<MindComponent>(uid) ||
+            EntityManager.IsQueuedForDeletion(uid) || uid == body && MetaData(uid).EntityPrototype == null || HasComp<MindComponent>(uid) ||
             HasComp<MapGridComponent>(uid) || HasComp<MapComponent>(uid) ||
             uid != body && (HasComp<ActorComponent>(uid) || HasComp<BodyComponent>(uid) ||
                 TryComp<MindContainerComponent>(uid, out var nested) && nested.HasMind))
@@ -40,6 +43,8 @@ public sealed partial class SectorPoiPersistenceSystem
         var children = Transform(uid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
+            if (HasComp<Robust.Shared.Audio.Components.AudioComponent>(child) && !_bodyContainers.IsEntityInContainer(child))
+                continue;
             if (!CollectBody(body, child, depth + 1, tree))
                 return false;
         }
@@ -57,7 +62,44 @@ public sealed partial class SectorPoiPersistenceSystem
         return true;
     }
 
-    internal bool TryPackBody(EntityUid body, out string payload)
+    [Dependency] private IComponentFactory _bodyFactory = default!;
+    [Dependency] private SharedHandsSystem _bodyHands = default!;
+
+    private void WriteCharacter(EntitySerializer serializer, EntityUid body)
+    {
+        var prototype = MetaData(body).EntityPrototype!;
+        var id = serializer.YamlUidMap[body];
+        var components = new SequenceDataNode();
+        var missing = new SequenceDataNode();
+        foreach (var component in AllComps(body))
+        {
+            var type = component.GetType();
+            var registration = _bodyFactory.GetRegistration(type);
+            if (registration.Unsaved || component.Deleted)
+                continue;
+            var data = _serialization.WriteValueAs<MappingDataNode>(type, component,
+                alwaysWrite: prototype.Components.ContainsKey(registration.Name), context: serializer);
+            data.InsertAt(0, "type", new ValueDataNode(registration.Name));
+            components.Add(data);
+        }
+        foreach (var (name, entry) in prototype.Components)
+        {
+            if (!TryComp(body, entry.Component.GetType(), out var component) ||
+                component.Deleted)
+                missing.Add(new ValueDataNode(name));
+        }
+        serializer.Orphans.Add(id);
+        serializer.Prototypes.Add(prototype.ID, [id]);
+        serializer.EntityData.Add(id, (body, new MappingDataNode
+        {
+            { "uid", id.ToString(CultureInfo.InvariantCulture) },
+            { "mapInit", "true" },
+            { "components", components },
+            { "missingComponents", missing },
+        }));
+    }
+
+    internal bool TryPackBody(EntityUid body, string job, out string payload)
     {
         payload = string.Empty;
         var tree = new HashSet<EntityUid>();
@@ -71,7 +113,13 @@ public sealed partial class SectorPoiPersistenceSystem
                 Category = FileCategory.Entity,
                 MissingEntityBehaviour = MissingEntityBehaviour.Ignore,
             });
-            serializer.SerializeEntityRecursive(body);
+            serializer.ReserveYamlIds(tree);
+            WriteCharacter(serializer, body);
+            foreach (var member in tree)
+            {
+                if (member != body)
+                    serializer.SerializeEntity(member);
+            }
             if (serializer.GetCategory() != FileCategory.Entity || serializer.ErroringEntities.Count != 0 ||
                 !tree.SetEquals(serializer.EntityData.Values.Select(v => v.Uid)))
                 return false;
@@ -92,7 +140,18 @@ public sealed partial class SectorPoiPersistenceSystem
             }
 
             using var output = new StringWriter();
-            new YamlStream(new YamlDocument(serializer.Write().ToYaml())).Save(new YamlMappingFix(new Emitter(output)), false);
+            var data = serializer.Write();
+            data.Add("custodyJob", new ValueDataNode(job));
+            var hands = new MappingDataNode();
+            if (HasComp<HandsComponent>(body))
+            {
+                foreach (var hand in _bodyHands.EnumerateHands(body))
+                    hands.Add(hand.Name, new ValueDataNode(hand.Location.ToString()));
+                if (_bodyHands.GetActiveHand(body) is { } active)
+                    data.Add("custodyActiveHand", new ValueDataNode(active.Name));
+            }
+            data.Add("custodyHands", hands);
+            new YamlStream(new YamlDocument(data.ToYaml())).Save(new YamlMappingFix(new Emitter(output)), false);
             if (output.GetStringBuilder().Length > MaxBodyCharacters)
                 return false;
             payload = output.ToString();
@@ -105,9 +164,10 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    internal bool TryStageBody(string payload, out EntityUid body)
+    internal bool TryStageBody(string payload, out EntityUid body, out string job)
     {
         body = default;
+        job = string.Empty;
         if (payload.Length is 0 or > MaxBodyCharacters)
             return false;
 
@@ -118,6 +178,12 @@ public sealed partial class SectorPoiPersistenceSystem
             using var reader = new StringReader(payload);
             if (DataNodeParser.ParseYamlStream(reader).Single().Root is not MappingDataNode data)
                 return false;
+            job = data.Get<ValueDataNode>("custodyJob").Value;
+            data.Remove("custodyJob");
+            var hands = data.Get<MappingDataNode>("custodyHands");
+            data.Remove("custodyHands");
+            data.TryGet<ValueDataNode>("custodyActiveHand", out var active);
+            data.Remove("custodyActiveHand");
             var members = new Dictionary<int, (string Proto, int Parent, string? Container)>();
             foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
             {
@@ -153,9 +219,22 @@ public sealed partial class SectorPoiPersistenceSystem
                 var parent = uid == root ? -1 : Comp<YamlUidComponent>(Transform(uid).ParentUid).Uid;
                 var container = _bodyContainers.TryGetContainingContainer(uid, out var con) ? con.ID : null;
                 if (!members.Remove(Comp<YamlUidComponent>(uid).Uid, out var entry) ||
-                    entry.Proto != MetaData(uid).EntityPrototype?.ID || entry.Parent != parent || entry.Container != container)
+                    entry.Proto != (MetaData(uid).EntityPrototype?.ID ?? string.Empty) || entry.Parent != parent || entry.Container != container)
                     return false;
             }
+            foreach (var (name, location) in hands.Children)
+            {
+                if (location is not ValueDataNode side ||
+                    !Enum.TryParse<HandLocation>(side.Value, out var position) || !Enum.IsDefined(position) ||
+                    !_bodyContainers.TryGetContainer(root, name, out var existing) || existing is not ContainerSlot)
+                    return false;
+                _bodyHands.AddHand(root, name, position);
+                if (!_bodyHands.TryGetHand(root, name, out var hand) || hand.Location != position)
+                    return false;
+            }
+            if (active != null && _bodyHands.GetActiveHand(root)?.Name != active.Value &&
+                !_bodyHands.TrySetActiveHand(root, active.Value))
+                return false;
             foreach (var uid in tree)
                 RemComp<YamlUidComponent>(uid);
             body = root;

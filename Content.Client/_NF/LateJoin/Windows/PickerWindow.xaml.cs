@@ -1,5 +1,7 @@
 ﻿using System.Linq;
 using Content.Client._NF.LateJoin.Controls;
+using Content.Client._Mono.Sector;
+using Content.Shared._Mono.Sector.Persistence;
 using Content.Client._NF.LateJoin.Interfaces;
 using Content.Client.GameTicking.Managers;
 using Content.Client.UserInterface.Controls;
@@ -31,6 +33,9 @@ public sealed partial class PickerWindow : FancyWindow
     public record PickerTab(PickerType Type, PickerControl Control);
 
     private PickerTab? _currentTab;
+    private SectorCustodySystem _custody;
+    private CustodyStatus? _storage;
+    private (NetEntity Station, string Job)? _alternate;
 
     public PickerWindow()
     {
@@ -38,6 +43,21 @@ public sealed partial class PickerWindow : FancyWindow
         IoCManager.InjectDependencies(this);
         _gameTicker = _entitySystem.GetEntitySystem<ClientGameTicker>();
         _sawmill = Logger.GetSawmill("latejoin");
+        _custody = _entitySystem.GetEntitySystem<SectorCustodySystem>();
+        WakeButton.OnPressed += _ =>
+        {
+            if (_storage is not { Location: not null } status)
+                return;
+            _custody.Choose(status.Ticket);
+            Close();
+        };
+        ForfeitButton.OnPressed += _ =>
+        {
+            if (_storage == null || _alternate is not { } choice)
+                return;
+            _custody.Choose(_storage.Ticket, choice.Station, choice.Job);
+            Close();
+        };
 
         CrewTabButton.OnPressed += _ =>
         {
@@ -69,12 +89,30 @@ public sealed partial class PickerWindow : FancyWindow
     {
         base.EnteredTree();
         _gameTicker.LobbyJobsAvailableUpdated += UpdateUi;
+        _custody.StatusChanged += ShowStorage;
+        _storage = null;
+        _alternate = null;
+        StorageStatus.Visible = WakeButton.Visible = ForfeitButton.Visible = false;
+        _custody.Request();
     }
 
     protected override void ExitedTree()
     {
         base.ExitedTree();
         _gameTicker.LobbyJobsAvailableUpdated -= UpdateUi;
+        _custody.StatusChanged -= ShowStorage;
+    }
+
+    private void ShowStorage(CustodyStatus status)
+    {
+        _storage = status;
+        _alternate = null;
+        ForfeitButton.Visible = false;
+        StorageStatus.Visible = status.Locked || status.Ticket != Guid.Empty && status.Location == null;
+        StorageStatus.Text = _loc.GetString(status.Locked ? "strategic-return-locked" : "strategic-return-away");
+        WakeButton.Visible = status.Location != null;
+        if (status.Location != null)
+            WakeButton.Text = _loc.GetString("strategic-return-wake", ("site", status.Location));
     }
 
     private void UpdateUi(IReadOnlyDictionary<NetEntity, StationJobInformation> obj)
@@ -137,6 +175,17 @@ public sealed partial class PickerWindow : FancyWindow
 
     private void JoinGame(NetEntity stationEntity, string jobId)
     {
+        if (_storage is not { Locked: false } status)
+            return;
+        if (status.Ticket != Guid.Empty)
+        {
+            if (!_gameTicker.StationJobInformationList.TryGetValue(stationEntity, out var station))
+                return;
+            _alternate = (stationEntity, jobId);
+            ForfeitButton.Text = _loc.GetString("strategic-return-forfeit", ("site", station.StationName));
+            ForfeitButton.Visible = true;
+            return;
+        }
         _sawmill.Info($"Late joining as ID: {jobId}");
         _consoleHost.ExecuteCommand(
             $"joingame {CommandParsing.Escape(jobId)} {stationEntity}"

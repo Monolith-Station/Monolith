@@ -15,12 +15,14 @@ public sealed record CharacterClaim(NetUserId Account, StoredCharacter Character
 public enum ClaimStep : byte
 {
     Release,
+    AbortBeforeDelivery,
     Handoff,
     Complete,
 }
 
 public partial interface IServerDbManager
 {
+    Task<List<StoredCharacter>> GetStoredCharactersAsync(NetUserId account);
     Task<StoredCharacter?> GetStoredCharacterAsync(NetUserId account, Guid key);
     Task<bool> StoreCharacterAsync(NetUserId account, SectorPersistentPoi site, SectorCharacterCustody body);
     Task<string?> ClaimCharacterAsync(CharacterClaim claim);
@@ -30,6 +32,12 @@ public partial interface IServerDbManager
 
 public sealed partial class ServerDbManager
 {
+    public Task<List<StoredCharacter>> GetStoredCharactersAsync(NetUserId account)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.GetStoredCharactersAsync(account));
+    }
+
     public Task<StoredCharacter?> GetStoredCharacterAsync(NetUserId account, Guid key)
     {
         DbReadOpsMetric.Inc();
@@ -68,6 +76,18 @@ public abstract partial class ServerDbBase
         var user = account.UserId;
         return context.SectorCharacterCustody.Where(c => c.CharacterKey == key &&
             context.Profile.Any(p => p.CharacterKey == c.CharacterKey && p.Preference.UserId == user));
+    }
+
+    internal async Task<List<StoredCharacter>> GetStoredCharactersAsync(NetUserId account)
+    {
+        await using var db = await GetDb();
+        var context = db.DbContext;
+        var user = account.UserId;
+        return await context.SectorCharacterCustody
+            .Where(c => context.Profile.Any(p => p.CharacterKey == c.CharacterKey && p.Preference.UserId == user))
+            .Select(c => new StoredCharacter(c.CharacterKey, c.ServerId, c.PersistenceKey, c.BerthKey,
+                c.CompanyId, c.Kind, c.State, c.Revision, c.PayloadVersion))
+            .ToListAsync();
     }
 
     internal async Task<StoredCharacter?> GetStoredCharacterAsync(NetUserId account, Guid key)
@@ -152,12 +172,15 @@ public abstract partial class ServerDbBase
             return await pending.Where(c => c.State == "handoff" && c.Revision == claim.Character.Revision + 2)
                 .ExecuteDeleteAsync() == 1;
 
-        if (step is not (ClaimStep.Release or ClaimStep.Handoff))
+        if (step is not (ClaimStep.Release or ClaimStep.Handoff or ClaimStep.AbortBeforeDelivery))
             return false;
 
-        var release = step == ClaimStep.Release;
+        var abort = step == ClaimStep.AbortBeforeDelivery;
+        var state = abort ? "handoff" : "claimed";
+        var revision = claim.Character.Revision + (abort ? 2 : 1);
+        var release = step != ClaimStep.Handoff;
         var now = DateTime.UtcNow;
-        return await pending.Where(c => c.State == "claimed" && c.Revision == claim.Character.Revision + 1)
+        return await pending.Where(c => c.State == state && c.Revision == revision)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.State, release ? "stored" : "handoff")
                 .SetProperty(c => c.Revision, c => c.Revision + 1)
                 .SetProperty(c => c.ClaimToken, release ? (Guid?) null : claim.Token)

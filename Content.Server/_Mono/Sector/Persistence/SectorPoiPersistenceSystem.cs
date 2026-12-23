@@ -374,6 +374,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             {
                 await previous;
                 result = await _db.WipeSectorPersistentPoiAsync(server, key);
+                EntityManager.System<SectorCharacterCustodySystem>().Invalidate(server, key);
             }
             catch (Exception e)
             {

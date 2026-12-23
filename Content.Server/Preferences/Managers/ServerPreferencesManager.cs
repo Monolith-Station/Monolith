@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Server._Mono.Sector.Persistence; // Mono
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Robust.Server.Player;
@@ -128,7 +129,8 @@ namespace Content.Server.Preferences.Managers
             // Mono Start
             var existing = curPrefs.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile;
             var expectedKey = existing?.CharacterKey ?? Guid.Empty;
-            if (profile is not HumanoidCharacterProfile updated ||
+            if (_entityManager.System<SectorCharacterCustodySystem>().Locked(userId, expectedKey) ||
+                profile is not HumanoidCharacterProfile updated ||
                 authoritative && (existing == null || updated.CharacterKey != expectedKey))
                 return;
 
@@ -182,7 +184,8 @@ namespace Content.Server.Preferences.Managers
 
             var arr = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
             // Mono Start
-            if (!arr.Remove(slot, out var previous) || previous is not HumanoidCharacterProfile removed)
+            if (!arr.Remove(slot, out var previous) || previous is not HumanoidCharacterProfile removed ||
+                _entityManager.System<SectorCharacterCustodySystem>().Locked(userId, removed.CharacterKey))
                 return;
 
             if (_bankAdjustments.TryGetValue(userId, out var adjustment) && adjustment.Slot == slot)
@@ -233,6 +236,7 @@ namespace Content.Server.Preferences.Managers
                 {
                     await WaitForProfileWrites(session.UserId, cancel); // Mono
                     var prefs = await GetOrCreatePreferencesAsync(session.UserId, cancel);
+                    await _entityManager.System<SectorCharacterCustodySystem>().Load(session, cancel); // Mono
                     prefsData.Prefs = prefs;
                 }
             }
@@ -271,6 +275,7 @@ namespace Content.Server.Preferences.Managers
 
         public void OnClientDisconnected(ICommonSession session)
         {
+            _entityManager.System<SectorCharacterCustodySystem>().Disconnect(session); // Mono
             _cachedPlayerPrefs.Remove(session.UserId);
         }
 

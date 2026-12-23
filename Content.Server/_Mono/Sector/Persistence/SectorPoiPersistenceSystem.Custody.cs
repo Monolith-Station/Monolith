@@ -16,6 +16,23 @@ public sealed partial class SectorPoiPersistenceSystem
     private bool CustodyAllowed(string key) => _inRound && !_wipedAll && !string.IsNullOrWhiteSpace(key) &&
         !_skipSave.Contains(key) && _ticker.CurrentPreset?.DisablePoiSaving != true;
 
+    internal bool CanAccessStorage(string key, string server) => server == ServerId && CustodyAllowed(key);
+
+    internal bool CanUseBerth(EntityUid uid, string company, out string key)
+    {
+        key = string.Empty;
+        if (!TryComp<StoredBerthComponent>(uid, out var berth))
+            return false;
+        var transform = Transform(uid);
+        if (!TryComp<PersistentPoiComponent>(transform.ParentUid, out var poi) ||
+            !TryComp<StrategicOutpostComponent>(transform.ParentUid, out var site))
+            return false;
+
+        key = poi.PersistenceKey;
+        return IsCurrentBerth(new ReturnBerth(transform.ParentUid, uid, site.OwnershipRevision), key, company,
+            berth.BerthKey, berth.Kind);
+    }
+
     internal void Captured(EntityUid grid, string displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid || !poi.ReadyToSave ||
@@ -32,7 +49,10 @@ public sealed partial class SectorPoiPersistenceSystem
             await previous;
             var count = await _db.RemoveBedOccupantsAsync(server, key, company);
             if (count != 0)
+            {
+                EntityManager.System<SectorCharacterCustodySystem>().Invalidate(server, key, company);
                 Log.Info($"Control change at '{key}' removed {count} bed occupants.");
+            }
         }
         catch (Exception e)
         {
@@ -50,6 +70,31 @@ public sealed partial class SectorPoiPersistenceSystem
     }
 
     internal sealed record ReturnBerth(EntityUid Grid, EntityUid Berth, uint OwnershipRevision);
+
+    internal async Task<bool> DeliverBody(CharacterClaim claim, Func<bool> ready, Action deliver)
+    {
+        var previous = _saves;
+        var fence = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _saves = fence.Task;
+        try
+        {
+            await previous;
+            if (!ready() || !await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff))
+                return false;
+            if (!ready())
+            {
+                if (!await _db.AdvanceClaimAsync(claim, ClaimStep.AbortBeforeDelivery))
+                    Log.Error("Couldn't cancel a stored character handoff before delivery.");
+                return false;
+            }
+            deliver();
+            return true;
+        }
+        finally
+        {
+            fence.SetResult();
+        }
+    }
 
     internal ReturnBerth? FindReturnBerth(StoredCharacter stored)
     {
