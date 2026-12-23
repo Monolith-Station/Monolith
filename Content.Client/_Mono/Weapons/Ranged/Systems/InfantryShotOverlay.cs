@@ -74,16 +74,17 @@ internal sealed class InfantryShotOverlay : Overlay
         var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth * scale;
         var tip = origin + direction * profile.MuzzleLength * scale * (1.15f - life * 0.15f);
         AddQuad(origin - side, tip - side, tip + side, origin + side, 0f, 1f,
-            profile.LightColor.WithAlpha(Math.Clamp(life * 1.6f, 0f, 1f) * strength), 3f, life);
+            profile.LightColor.WithAlpha(Math.Clamp(life * 1.6f, 0f, 1f) * strength), scale < 1f ? 3f : 4f, life);
     }
 
     internal void AddMuzzleSmoke(Vector2 origin, Vector2 direction, InfantryShotVisualProfilePrototype profile,
         float life, float scale, float strength, float phase)
     {
         var age = 1f - life;
-        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth * scale * (0.5f + age * 1.1f);
+        var size = scale < 1f ? scale : profile.MuzzleSmokeSize;
+        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth * size * (0.5f + age * 1.1f);
         var center = origin + direction * profile.MuzzleLength * scale * (0.32f + age * 0.6f) + Vector2.UnitY * age * 0.14f;
-        var span = direction * profile.MuzzleLength * scale * (0.18f + age * 0.38f);
+        var span = direction * profile.MuzzleLength * size * (0.18f + age * 0.38f);
         var opacity = profile.MuzzleSmokeOpacity * strength * Math.Clamp(age * 6f, 0f, 1f) * life * life;
         AddQuad(center - span - side, center + span - side, center + span + side, center - span + side,
             -1f, 1f, Color.White.WithAlpha(opacity), 0f, phase);

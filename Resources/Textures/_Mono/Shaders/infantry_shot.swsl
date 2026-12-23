@@ -8,12 +8,19 @@ void fragment() {
         highp float y = UV.y;
         highp float life = UV2.y;
         highp float side = abs(y);
+        highp float rear = clamp(x / 0.32, 0.0, 1.0);
+        highp float aperture = sqrt(rear * (2.0 - rear));
+        if (UV2.x > 3.5) {
+            side /= max(aperture, 0.01);
+            y /= max(aperture, 0.01);
+        }
         highp float jets = 0.5 + 0.5 * sin(y * 38.0 / (0.7 + x) - x * 13.0 + life * 5.0);
         highp float flame = 1.0 - smoothstep(0.06, 0.42 + x * 0.23, side);
         highp float core = 1.0 - smoothstep(0.03, 0.23, side + 0.55 * x);
         highp float lips = 1.0 - smoothstep(0.12, 0.95, length(vec2((x - 0.19) * 1.7, y)));
         highp float bloom = max(flame * (0.30 + 0.70 * jets), lips * 0.48);
-        highp float lengthFade = smoothstep(0.0, 0.09, x) * (1.0 - smoothstep(0.24, 1.0, x));
+        highp float ignition = UV2.x > 3.5 ? smoothstep(0.0, 0.18, x) : smoothstep(0.0, 0.09, x);
+        highp float lengthFade = ignition * (1.0 - smoothstep(0.24, 1.0, x));
         highp vec3 fire = mix(data.rgb * vec3(1.0, 0.54, 0.24), vec3(1.0, 0.97, 0.80), core);
         COLOR = vec4(fire, max(core, bloom) * lengthFade * data.a);
     } else if (UV2.x > 1.5) {

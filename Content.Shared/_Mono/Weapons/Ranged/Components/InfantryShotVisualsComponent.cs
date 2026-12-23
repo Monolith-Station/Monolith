@@ -58,6 +58,7 @@ public sealed partial class InfantryShotVisualProfilePrototype : IPrototype
     [DataField] public float MuzzleLight;
     [DataField] public float MuzzleSmokeDuration;
     [DataField] public float MuzzleSmokeOpacity;
+    [DataField] public float MuzzleSmokeSize = 1f;
     [DataField] public float SuppressedMuzzleScale;
     [DataField] public float SuppressedMuzzleStrength;
 }

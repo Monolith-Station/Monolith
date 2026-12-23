@@ -19,6 +19,7 @@
   muzzleLight: 2.0
   muzzleSmokeDuration: 0.33
   muzzleSmokeOpacity: 0.26
+  muzzleSmokeSize: 1.25
   suppressedMuzzleScale: 0.54
   suppressedMuzzleStrength: 0.38
 
@@ -43,5 +44,6 @@
   muzzleLight: 2.35
   muzzleSmokeDuration: 0.42
   muzzleSmokeOpacity: 0.32
+  muzzleSmokeSize: 1.35
   suppressedMuzzleScale: 0.54
   suppressedMuzzleStrength: 0.38
