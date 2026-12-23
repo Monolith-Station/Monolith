@@ -1,0 +1,87 @@
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Content.Client.Overlays;
+using Content.Shared._Mono.Weapons.Ranged.Components;
+using Robust.Client.Graphics;
+using Robust.Shared.Enums;
+using Robust.Shared.Prototypes;
+
+namespace Content.Client._Mono.Weapons.Ranged.Systems;
+
+internal sealed class InfantryShotOverlay : Overlay
+{
+    private InfantryShotVisualsSystem _system;
+    private IEyeManager _eye;
+    private IOverlayManager _overlays;
+    private ShaderInstance _shader;
+    private static ProtoId<ShaderPrototype> ShaderId = "MonoInfantryShot";
+    private List<DrawVertexUV2DColor> _vertices = new(3072);
+
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+
+    public InfantryShotOverlay(InfantryShotVisualsSystem system, IEyeManager eye, IOverlayManager overlays, IPrototypeManager prototypes)
+    {
+        _system = system;
+        _eye = eye;
+        _overlays = overlays;
+        _shader = prototypes.Index(ShaderId).Instance();
+        ZIndex = -2;
+    }
+
+    protected override void Draw(in OverlayDrawArgs args)
+    {
+        if (args.Viewport.Eye != _eye.CurrentEye)
+            return;
+
+        _vertices.Clear();
+        var nvg = _overlays.TryGetOverlay<NightVisionOverlay>(out var vision) && vision.GogglesEnabled;
+        _system.Draw(this, args, nvg);
+        if (_vertices.Count == 0)
+            return;
+
+        args.WorldHandle.UseShader(_shader);
+        args.WorldHandle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, Texture.White, CollectionsMarshal.AsSpan(_vertices));
+        args.WorldHandle.UseShader(null);
+    }
+
+    internal void AddSmoke(Smoke smoke, float life)
+    {
+        var delta = smoke.Finish - smoke.Start;
+        var normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * smoke.Profile.SmokeWidth * (1.3f - 0.6f * life);
+        var alpha = smoke.Profile.SmokeOpacity * life * life;
+        AddQuad(smoke.Start - normal, smoke.Finish - normal, smoke.Finish + normal, smoke.Start + normal,
+            smoke.StartPhase, smoke.EndPhase, Color.White.WithAlpha(alpha), 0f);
+    }
+
+    internal void AddHeat(Vector2 point, float width, float strength)
+    {
+        var x = new Vector2(width, 0);
+        var y = new Vector2(0, width);
+        AddQuad(point - x - y, point + x - y, point + x + y, point - x + y, -1f, 1f,
+            Color.White.WithAlpha(Math.Clamp(strength, 0f, 1f)), 1f);
+    }
+
+    internal void AddTracer(Vector2 start, Vector2 end, float width, Color color)
+    {
+        var delta = end - start;
+        var side = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * width;
+        AddQuad(start - side, end - side, end + side, start + side, 0f, 1f, color, 2f);
+    }
+
+    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float u0, float u1, Color data, float kind)
+    {
+        var mode = new Vector2(kind, 0f);
+        var va = new DrawVertexUV2DColor(a, new Vector2(u0, -1f), data) { UV2 = mode };
+        var vb = new DrawVertexUV2DColor(b, new Vector2(u1, -1f), data) { UV2 = mode };
+        var vc = new DrawVertexUV2DColor(c, new Vector2(u1, 1f), data) { UV2 = mode };
+        var vd = new DrawVertexUV2DColor(d, new Vector2(u0, 1f), data) { UV2 = mode };
+        _vertices.Add(va);
+        _vertices.Add(vb);
+        _vertices.Add(vc);
+        _vertices.Add(va);
+        _vertices.Add(vc);
+        _vertices.Add(vd);
+    }
+
+    internal record struct Smoke(Vector2 Start, Vector2 Finish, float StartPhase, float EndPhase, double End, InfantryShotVisualProfilePrototype Profile);
+}

@@ -65,6 +65,8 @@
   id: WeaponRifleWSPR
   description: A cutting-edge Dynasty integrally-suppressed rifle, versatile and reliable, and capable of a fast-firing hyperburst. Uses 7.62x39mm ammo. An Erebus railmount is present on the top of the reciever for optics.
   components:
+  - type: InfantryGunVisuals
+    integratedSuppressor: true
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Rifles/wspr.rsi
     layers:
