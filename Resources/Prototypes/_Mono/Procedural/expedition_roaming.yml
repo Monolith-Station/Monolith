@@ -34,3 +34,19 @@
   components:
   - type: ExpeditionSquadSpawner
     roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingTsf
+  parent: SpawnExpeditionTsf
+  suffix: Roaming, Tsf
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingPdv
+  parent: SpawnExpeditionPdv
+  suffix: Roaming, Pdv
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam

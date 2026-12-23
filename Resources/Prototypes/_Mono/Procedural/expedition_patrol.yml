@@ -137,6 +137,40 @@
     faction: ExpeditionBlue
     iff: ClothingNeckIFFBlue
 
+- type: entity
+  id: SpawnExpeditionTsf
+  name: expedition tsf squad spawner
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionTsfRifleman, MobExpeditionTsfRifleman, MobExpeditionTsfRifleman, MobExpeditionTsfSuppressor, MobExpeditionTsfMarksman ]
+    discipline: Random
+    faction: TSFMC
+    iff: ClothingNeckIFFCyan
+    keepAwake: true
+
+- type: entity
+  id: SpawnExpeditionPdv
+  name: expedition pdv squad spawner
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionPdvRifleman, MobExpeditionPdvRifleman, MobExpeditionPdvRifleman, MobExpeditionPdvSuppressor, MobExpeditionPdvPointman ]
+    discipline: Random
+    faction: PirateNF
+    iff: ClothingNeckIFFOrange
+    keepAwake: true
+
 - type: utilityQuery
   id: ExpeditionVisibleTargets
   query:
@@ -475,3 +509,151 @@
     belt: ClothingBeltWebbingsNormalRangerGreen
   inhand:
   - WeaponRifleVulcanExpedition
+
+# TSF
+
+- type: entity
+  id: MobExpeditionTsfSuppressor
+  parent: MobExpeditionSuppressor
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorTsfGear ]
+  - type: ExpeditionSoldier
+    magazine: AmmoBox68x52mmCaseless
+
+- type: entity
+  id: MobExpeditionTsfRifleman
+  parent: MobExpeditionRifleman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanTsfGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine68x52mmCaseless
+
+- type: entity
+  id: MobExpeditionTsfMarksman
+  parent: MobExpeditionMarksman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarksmanTsfGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine8x65mmSKR
+
+- type: startingGear
+  id: ExpeditionSuppressorTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponLMGGrizzly
+
+- type: startingGear
+  id: ExpeditionRiflemanTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponRifleLecter
+
+- type: startingGear
+  id: ExpeditionMarksmanTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponRifleMR3C
+
+# PDV
+
+- type: entity
+  id: MobExpeditionPdvSuppressor
+  parent: MobExpeditionSuppressor
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorPdvGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine762x39mmBox
+
+- type: entity
+  id: MobExpeditionPdvPointman
+  parent: MobExpeditionPointman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionPointmanPdvGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine12_gaugeBuckshot
+
+- type: entity
+  id: MobExpeditionPdvRifleman
+  parent: MobExpeditionRifleman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanPdvGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine556x45mmFMJ
+
+- type: startingGear
+  id: ExpeditionSuppressorPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponLightMachineGunL6
+
+- type: startingGear
+  id: ExpeditionPointmanPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: ExpeditionRiflemanPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponRifleVympel
