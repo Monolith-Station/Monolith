@@ -215,6 +215,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid DressingItem;
     public TimeSpan NextTreatment;
     internal ExpeditionRescue? Rescue;
+    internal ExpeditionRescue? Covering;
     public TimeSpan NextRescue;
 
     [DataField]

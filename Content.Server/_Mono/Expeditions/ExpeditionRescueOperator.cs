@@ -27,6 +27,9 @@ internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline)
     public TimeSpan SettleUntil;
     public bool Dragging;
     public bool Dressing;
+    public EntityUid Sentry;
+    public TimeSpan SentryAlert;
+    public MapCoordinates Watch;
 }
 
 public sealed partial class ExpeditionRescueOperator : HTNOperator
@@ -142,12 +145,39 @@ public sealed partial class ExpeditionSquadSystem
             return;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
         soldier.Rescue = new ExpeditionRescue(patient, _timing.CurTime + settings.Timeout);
+        AssignSentry(uid, soldier, soldier.Rescue, settings.Range);
         var destination = Transform(patient).Coordinates;
         var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, destination);
         steering.DirectMove = _interaction.InRangeUnobstructed(uid, destination, settings.Range, CollisionGroup.MobMask);
         steering.Range = settings.Reach;
         steering.ArriveOnLineOfSight = false;
         steering.Status = SteeringStatus.Moving;
+    }
+
+    private void AssignSentry(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionRescue rescue, float range)
+    {
+        if (soldier.Squad is not { } squad)
+            return;
+
+        var patient = _transform.GetMapCoordinates(rescue.Patient);
+        foreach (var member in squad.Members)
+        {
+            if (member == uid || member == rescue.Patient || !TryComp<ExpeditionSoldierComponent>(member, out var guard) ||
+                guard.Rescue != null || guard.Covering?.Deadline > _timing.CurTime || guard.Contact.IsValid() ||
+                guard.Breach != null || guard.Refuge != null || HasComp<ActorComponent>(member) || !_mobs.IsAlive(member) ||
+                ShouldWithdraw(member, guard) || !CanDistinguish(member, guard, rescue.Patient))
+                continue;
+
+            var post = _transform.GetMapCoordinates(member);
+            if (!_occluders.InRangeUnoccluded(post, patient, range, ignoreTouching: false))
+                continue;
+            rescue.Sentry = member;
+            rescue.SentryAlert = guard.AlertUntil;
+            rescue.Watch = guard.AlertUntil > _timing.CurTime ? guard.LastKnown :
+                new MapCoordinates(post.Position + (post.Position - patient.Position), post.MapId);
+            guard.Covering = rescue;
+            return;
+        }
     }
 
     internal HTNOperatorStatus ContinueRescue(EntityUid uid, ExpeditionRescueOperator settings)
@@ -266,6 +296,8 @@ public sealed partial class ExpeditionSquadSystem
         if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || soldier.Rescue is not { } rescue)
             return;
         soldier.Rescue = null;
+        if (rescue.Sentry.IsValid() && TryComp<ExpeditionSoldierComponent>(rescue.Sentry, out var guard) && guard.Covering == rescue)
+            guard.Covering = null;
         soldier.NextRescue = _timing.CurTime + settings.Retry;
         EntityManager.System<NPCSteeringSystem>().Unregister(uid);
         if (rescue.Dragging && TryComp<PullableComponent>(rescue.Patient, out var body) && body.Puller == uid)

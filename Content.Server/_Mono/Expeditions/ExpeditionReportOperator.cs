@@ -29,7 +29,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         return (ReturnFromCover || _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
-                soldier.AlertUntil > _timing.CurTime, null);
+                (soldier.AlertUntil > _timing.CurTime || soldier.Covering?.Deadline > _timing.CurTime), null);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
@@ -39,10 +39,18 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         if (!ReturnFromCover && soldier.Breach is { } breach)
             return _entities.System<ExpeditionSquadSystem>().ContinueBreach(uid, soldier, breach);
 
+        var xform = _entities.GetComponent<TransformComponent>(uid);
+        if (!ReturnFromCover && soldier.Covering is { } cover && cover.Deadline > _timing.CurTime &&
+            soldier.AlertUntil == cover.SentryAlert && xform.MapID == cover.Watch.MapId && !_entities.HasComponent<ActorComponent>(uid))
+        {
+            if (soldier.Search != ExpeditionSearch.Watch)
+                Watch(uid, soldier, cover.Watch.Position);
+            return HTNOperatorStatus.Continuing;
+        }
+
         if (soldier.AlertUntil <= _timing.CurTime)
             return HTNOperatorStatus.Finished;
 
-        var xform = _entities.GetComponent<TransformComponent>(uid);
         var contact = soldier.LastKnown;
         if (xform.GridUid is not { } grid || xform.MapID != contact.MapId || _entities.HasComponent<ActorComponent>(uid))
             return HTNOperatorStatus.Failed;
