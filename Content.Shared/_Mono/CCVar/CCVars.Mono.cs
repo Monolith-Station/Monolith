@@ -9,7 +9,7 @@ namespace Content.Shared._Mono.CCVar;
 public sealed partial class MonoCVars
 {
     public static readonly CVarDef<bool> SectorCharacterStorage =
-        CVarDef.Create("mono.sector.character_storage", false, CVar.SERVERONLY);
+        CVarDef.Create("mono.sector.character_storage", true, CVar.SERVERONLY);
 
     #region Cleanup
 
