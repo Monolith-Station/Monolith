@@ -128,6 +128,7 @@
   id: WeaponSubMachineGunAtreides
   description: An infamous one-handed Phaethon Dynasty submachine gun. Rends apart the armour the heretics try to hide their forfeit lives behind. Uses 5.7x28mm ammo.
   components:
+  - type: LightWeapon
   - type: Sprite
     sprite: Objects/Weapons/Guns/SMGs/atreides.rsi
     layers:
