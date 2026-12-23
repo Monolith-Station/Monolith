@@ -26,6 +26,7 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private GameTicker _ticker = default!;
     [Dependency] private SlotMachineSystem _slots = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _tasks = default!;
@@ -349,6 +350,9 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private void SaveAll()
     {
+        if (_ticker.CurrentPreset?.DisablePoiSaving == true)
+            return;
+
         var serverId = ServerId;
         var unique = new Dictionary<string, Entity<PersistentPoiComponent, StrategicOutpostComponent>>();
         var query = AllEntityQuery<PersistentPoiComponent, StrategicOutpostComponent>();
