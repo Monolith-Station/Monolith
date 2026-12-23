@@ -15,7 +15,14 @@ strategic-ui-pool-munitions = Munitions: {$amount}
 strategic-ui-pool-parts = Parts: {$amount}
 strategic-ui-detail-none = NO SELECTION
 
-strategic-round-changes = [color=gold]Recent outpost changes[/color]
+strategic-round-tab = Outposts
+strategic-round-empty = No outposts changed hands this round.
+strategic-round-unchanged = Every outpost ended the round under its original control.
+strategic-round-unclaimed = Unclaimed
+strategic-round-result = [bold]{$point}[/bold]: {$previous} to {$current}
+strategic-round-more = Other outposts that changed hands: {$count}
+strategic-round-earlier = Earlier changes omitted: {$count}
+strategic-round-changes = [color=gold]Timeline[/color]
 strategic-round-claim = {$company} claimed {$point}.
 strategic-round-release = {$company} gave up {$point}.
 strategic-round-transfer = {$previous} handed {$point} over to {$current}.

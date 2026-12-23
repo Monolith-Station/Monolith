@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using Content.Server.GameTicking;
@@ -20,8 +21,10 @@ public sealed partial class SectorSystem : EntitySystem
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
-    private const int MaxControlChanges = 8;
-    private Queue<(EntityUid Grid, string? Previous, string? Current, bool Transfer)> _controlChanges = new();
+    private const int MaxControlChanges = 128;
+    private const int MaxSectionLength = 8192;
+    private Dictionary<EntityUid, (ProtoId<CompanyPrototype>? Start, ProtoId<CompanyPrototype>? End, int Count)> _turnovers = new();
+    private Queue<(EntityUid Grid, TimeSpan Time, string? Previous, string? Current, bool Transfer)> _controlChanges = new();
     private List<SectorMapOutpostDto> _sites = new();
     private SectorTerritories _territories = new();
 
@@ -129,7 +132,11 @@ public sealed partial class SectorSystem : EntitySystem
         base.Initialize();
         SubscribeNetworkEvent<RequestSectorMapMessage>(OnRequestMap);
         SubscribeLocalEvent<RoundEndTextAppendEvent>(AppendControlChanges);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _controlChanges.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _controlChanges.Clear();
+            _turnovers.Clear();
+        });
     }
 
     private bool IsPublicOutpost(EntityUid grid)
@@ -150,45 +157,93 @@ public sealed partial class SectorSystem : EntitySystem
         if (previous != null && from == null || current != null && to == null)
             return;
 
+        _turnovers[grid] = _turnovers.TryGetValue(grid, out var totals)
+            ? (totals.Start, current, totals.Count + 1)
+            : (previous, current, 1);
         if (_controlChanges.Count == MaxControlChanges)
             _controlChanges.Dequeue();
-        _controlChanges.Enqueue((grid, from, to, transfer));
+        _controlChanges.Enqueue((grid, _ticker.RoundDuration(), from, to, transfer));
     }
 
     private string? CompanyName(ProtoId<CompanyPrototype>? company)
     {
         return company is { } id && id.Id != "None" && _prototypes.TryIndex(id, out var prototype)
-            ? FormattedMessage.EscapeText(prototype.Name.ReplaceLineEndings(" "))
+            ? $"[color={prototype.Color.ToHex()}]{EscapeLabel(prototype.Name)}[/color]"
             : null;
+    }
+
+    private static string EscapeLabel(string label)
+    {
+        if (label.Length > 80)
+            label = label[..(char.IsHighSurrogate(label[79]) ? 79 : 80)];
+        return FormattedMessage.EscapeText(label.ReplaceLineEndings(" "));
     }
 
     private void AppendControlChanges(RoundEndTextAppendEvent ev)
     {
-        if (_ticker.RunLevel != GameRunLevel.PostRound || _controlChanges.Count == 0)
+        if (_ticker.RunLevel != GameRunLevel.PostRound || _turnovers.Count == 0)
             return;
 
+        var names = new Dictionary<EntityUid, string>();
         var summary = new StringBuilder();
-        foreach (var (grid, previous, current, transfer) in _controlChanges)
+        var unclaimed = Loc.GetString("strategic-round-unclaimed");
+        var total = 0;
+        var changed = 0;
+        var shown = 0;
+        foreach (var (grid, (start, end, count)) in _turnovers)
         {
             if (!IsPublicOutpost(grid))
                 continue;
 
-            var name = FormattedMessage.EscapeText(Name(grid).ReplaceLineEndings(" "));
-            if (summary.Length == 0)
-                summary.Append(Loc.GetString("strategic-round-changes"));
+            var name = EscapeLabel(Name(grid));
+            names.Add(grid, name);
+            total += count;
+            if (start == end)
+                continue;
 
-            summary.Append('\n');
-            if (previous != null && current != null)
-                summary.Append(Loc.GetString(transfer ? "strategic-round-transfer" : "strategic-round-capture",
-                    ("point", name), ("previous", previous), ("current", current)));
-            else if (current != null)
-                summary.Append(Loc.GetString("strategic-round-claim", ("point", name), ("company", current)));
-            else if (previous != null)
-                summary.Append(Loc.GetString("strategic-round-release", ("point", name), ("company", previous)));
+            changed++;
+            var line = Loc.GetString("strategic-round-result", ("point", name),
+                ("previous", CompanyName(start) ?? unclaimed), ("current", CompanyName(end) ?? unclaimed));
+            if (summary.Length + line.Length + 1 > MaxSectionLength)
+                continue;
+
+            summary.Append(line).Append('\n');
+            shown++;
         }
 
-        if (summary.Length != 0)
-            ev.AddLine(summary.ToString());
+        if (total == 0)
+            return;
+
+        if (changed == 0)
+            summary.Append(Loc.GetString("strategic-round-unchanged")).Append('\n');
+        else if (shown < changed)
+            summary.Append(Loc.GetString("strategic-round-more", ("count", changed - shown))).Append('\n');
+
+        var timeline = new Stack<string>();
+        var length = 0;
+        foreach (var (grid, time, previous, current, transfer) in _controlChanges.Reverse())
+        {
+            if (!names.TryGetValue(grid, out var name))
+                continue;
+
+            var message = previous != null && current != null
+                ? Loc.GetString(transfer ? "strategic-round-transfer" : "strategic-round-capture",
+                    ("point", name), ("previous", previous), ("current", current))
+                : Loc.GetString(current != null ? "strategic-round-claim" : "strategic-round-release",
+                    ("point", name), ("company", current ?? previous!));
+            var line = $"{(int) time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}  {message}";
+            length += line.Length + 1;
+            if (length > MaxSectionLength)
+                break;
+            timeline.Push(line);
+        }
+
+        summary.Append('\n').Append(Loc.GetString("strategic-round-changes"));
+        if (timeline.Count < total)
+            summary.Append('\n').Append(Loc.GetString("strategic-round-earlier", ("count", total - timeline.Count)));
+        foreach (var line in timeline)
+            summary.Append('\n').Append(line);
+        ev.OutpostChanges = summary.ToString();
     }
 
     private void OnRequestMap(RequestSectorMapMessage msg, EntitySessionEventArgs args)
