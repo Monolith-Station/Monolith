@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Mono.Weapons.Ranged.Components; // Mono
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -21,10 +22,13 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
 
     private void OnHitscanHit(Entity<HitscanBasicVisualsComponent> hitscan, ref HitscanRaycastFiredEvent args)
     {
-        FireEffects(args.FromCoordinates, args.DistanceTried, args.ShotDirection.ToAngle(), hitscan.Comp);
+        // Mono Start
+        var shaderMuzzle = HasComp<InfantryRoundComponent>(hitscan.Owner) && HasComp<InfantryGunVisualsComponent>(args.Gun);
+        FireEffects(args.FromCoordinates, args.DistanceTried, args.ShotDirection.ToAngle(), hitscan.Comp, shaderMuzzle);
+        // Mono End
     }
 
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, HitscanBasicVisualsComponent hitscan)
+    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, HitscanBasicVisualsComponent hitscan, bool shaderMuzzle) // Mono
     {
         if (distance == 0)
             return;
@@ -50,7 +54,7 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
 
         if (distance >= 1f)
         {
-            if (hitscan.MuzzleFlash != null)
+            if (!shaderMuzzle && hitscan.MuzzleFlash != null) // Mono
             {
                 var coords = fromCoordinates.Offset(shotAngle.ToVec().Normalized() / 2);
                 var netCoords = GetNetCoordinates(coords);

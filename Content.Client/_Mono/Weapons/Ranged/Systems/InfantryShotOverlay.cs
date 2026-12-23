@@ -15,7 +15,7 @@ internal sealed class InfantryShotOverlay : Overlay
     private IOverlayManager _overlays;
     private ShaderInstance _shader;
     private static ProtoId<ShaderPrototype> ShaderId = "MonoInfantryShot";
-    private List<DrawVertexUV2DColor> _vertices = new(3264);
+    private List<DrawVertexUV2DColor> _vertices = new(3456);
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
@@ -68,13 +68,25 @@ internal sealed class InfantryShotOverlay : Overlay
         AddQuad(start - side, end - side, end + side, start + side, 0f, 1f, color, 2f);
     }
 
-    internal void AddMuzzle(Vector2 origin, Vector2 direction, InfantryShotVisualProfilePrototype profile, float life)
+    internal void AddMuzzle(Vector2 origin, Vector2 direction, InfantryShotVisualProfilePrototype profile,
+        float life, float scale, float strength)
     {
-        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth;
-        var basePoint = origin + direction * 0.32f;
-        var tip = basePoint + direction * profile.MuzzleLength * (1.15f - life * 0.15f);
-        AddQuad(basePoint - side, tip - side, tip + side, basePoint + side, 0f, 1f,
-            profile.LightColor.WithAlpha(Math.Clamp(life * 1.6f, 0f, 1f)), 3f, life);
+        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth * scale;
+        var tip = origin + direction * profile.MuzzleLength * scale * (1.15f - life * 0.15f);
+        AddQuad(origin - side, tip - side, tip + side, origin + side, 0f, 1f,
+            profile.LightColor.WithAlpha(Math.Clamp(life * 1.6f, 0f, 1f) * strength), 3f, life);
+    }
+
+    internal void AddMuzzleSmoke(Vector2 origin, Vector2 direction, InfantryShotVisualProfilePrototype profile,
+        float life, float scale, float strength, float phase)
+    {
+        var age = 1f - life;
+        var side = new Vector2(-direction.Y, direction.X) * profile.MuzzleWidth * scale * (0.5f + age * 1.1f);
+        var center = origin + direction * profile.MuzzleLength * scale * (0.32f + age * 0.6f) + Vector2.UnitY * age * 0.14f;
+        var span = direction * profile.MuzzleLength * scale * (0.18f + age * 0.38f);
+        var opacity = profile.MuzzleSmokeOpacity * strength * Math.Clamp(age * 6f, 0f, 1f) * life * life;
+        AddQuad(center - span - side, center + span - side, center + span + side, center - span + side,
+            -1f, 1f, Color.White.WithAlpha(opacity), 0f, phase);
     }
 
     private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float u0, float u1, Color data, float kind, float seed = 0f)

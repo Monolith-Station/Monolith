@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._FinalHorizon.Guns.AlternateGun;
-using Content.Shared._Mono.Weapons.Ranged.Components; // Mono
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
@@ -740,8 +739,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             sprite = gunComp.MuzzleFlash;
 
         // Mono Start
-        if ((infantryStyle & InfantryShotVisualProfilePrototype.Suppressed) != 0 ||
-            (sprite == null && infantryStyle == 0))
+        if (sprite == null && infantryStyle == 0)
             return;
 
         var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite?.Id ?? string.Empty, worldAngle, infantryStyle);
@@ -758,8 +756,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             return;
 
         // Mono Start
-        if ((infantryStyle & InfantryShotVisualProfilePrototype.Suppressed) != 0 ||
-            (muzzle == null && infantryStyle == 0))
+        if (muzzle == null && infantryStyle == 0)
             return;
 
         var ev = new MuzzleFlashEvent(GetNetEntity(gun), muzzle?.Id ?? string.Empty, worldAngle, infantryStyle);

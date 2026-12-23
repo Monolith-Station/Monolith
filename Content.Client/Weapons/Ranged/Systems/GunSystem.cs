@@ -326,6 +326,10 @@ public sealed partial class GunSystem : SharedGunSystem
                         RemoveShootable(ent.Value);
                     break;
                 case HitscanAmmoComponent:
+                    // Mono Start
+                    if (infantryStyle != 0 && HasComp<InfantryRoundComponent>(ent))
+                        MuzzleFlash(gunUid, (EntProtoId?) null, worldAngle, user, infantryStyle);
+                    // Mono End
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, direction, gun.CameraRecoilScalarModified);
                     break;
@@ -382,7 +386,10 @@ public sealed partial class GunSystem : SharedGunSystem
         // Mono Start
         if (message.InfantryStyle != 0)
         {
-            _infantryShots.AddMuzzleFlash(coordinates, message.Angle, message.InfantryStyle);
+            var origin = TryComp(user, out TransformComponent? shooter) && shooter.MapID == gunXform.MapID
+                ? TransformSystem.GetMapCoordinates(shooter)
+                : TransformSystem.ToMapCoordinates(coordinates);
+            _infantryShots.AddMuzzleFlash(origin, message.Angle, message.InfantryStyle);
             return;
         }
         // Mono End

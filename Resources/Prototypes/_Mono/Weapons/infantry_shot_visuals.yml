@@ -17,6 +17,10 @@
   muzzleLength: 0.52
   muzzleWidth: 0.22
   muzzleLight: 2.0
+  muzzleSmokeDuration: 0.33
+  muzzleSmokeOpacity: 0.26
+  suppressedMuzzleScale: 0.54
+  suppressedMuzzleStrength: 0.38
 
 - type: infantryShotVisualProfile
   id: Heavy
@@ -37,3 +41,7 @@
   muzzleLength: 0.74
   muzzleWidth: 0.30
   muzzleLight: 2.35
+  muzzleSmokeDuration: 0.42
+  muzzleSmokeOpacity: 0.32
+  suppressedMuzzleScale: 0.54
+  suppressedMuzzleStrength: 0.38
