@@ -7,6 +7,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
+using Content.Shared._Mono.Traits;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
@@ -115,6 +116,10 @@ public abstract partial class SharedLayingDownSystem
         var modifier = ent.Comp.SpeedModify;
         if (TryComp<HandsComponent>(ent, out var hands))
             modifier *= hands.Count == 0 ? 0f : (float) hands.CountFreeHands() / hands.Count;
+
+        // LayingDownModifier minimum speed check
+        if (TryComp<LayingDownModifierComponent>(ent, out var comp))
+            modifier = MathF.Max(modifier, comp.HandsPenaltyMinSpeed);
 
         args.ModifySpeed(modifier);
     }

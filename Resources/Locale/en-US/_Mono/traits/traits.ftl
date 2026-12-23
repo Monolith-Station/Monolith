@@ -95,3 +95,6 @@ trait-helmsmanship-desc = Engines and stabilizers rumble in harmony under your y
 
 trait-heretic-name = Heretic
 trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+
+trait-mobility-training-name = Mobility Training
+trait-mobility-training-desc = You know how to throw yourself where you want to be. Standing and climbing take 33% less time. Crawling is 25% faster and barely possible while your hands are occupied.

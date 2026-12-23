@@ -463,3 +463,17 @@
       turnInValues:
         Doubloon: 250
     - type: Heretic
+
+- type: trait
+  id: MobilityEnhancements
+  name: trait-mobility-training-name
+  description: trait-mobility-training-desc
+  category: Physical
+  cost: 3
+  components:
+    - type: ClimbDoAfterMultiplier
+      climbMultiplier: 0.66
+    - type: LayingDownModifier
+      standUpMultiplier: 0.66
+      speedModMultiplier: 1.25
+      handsPenaltyMinSpeed: 0.1
