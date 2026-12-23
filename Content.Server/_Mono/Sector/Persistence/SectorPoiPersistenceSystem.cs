@@ -61,7 +61,6 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         {
             _spawnedKeys.Clear();
             _skipSave.Clear();
-            _custodyChanges.Clear();
             _wipedAll = false;
             _payloads.Clear();
             _migrations = null;

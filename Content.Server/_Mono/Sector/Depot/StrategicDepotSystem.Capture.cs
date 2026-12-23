@@ -82,9 +82,8 @@ public sealed partial class StrategicDepotSystem
         var previous = outpost.Owner;
         ResetClaim(outpost, owner);
         _sector.RecordControlChange(grid, previous, outpost.Owner, transfer);
-        if (previous != outpost.Owner)
-            EntityManager.System<Persistence.SectorPoiPersistenceSystem>().ControlChanged(grid,
-                !transfer && outpost.Owner != null ? previous?.Id : null);
+        if (!transfer && previous is { } displaced && outpost.Owner != null && previous != outpost.Owner)
+            EntityManager.System<Persistence.SectorPoiPersistenceSystem>().Captured(grid, displaced.Id);
     }
 
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)

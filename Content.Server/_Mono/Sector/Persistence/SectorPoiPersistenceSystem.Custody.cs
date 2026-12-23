@@ -11,22 +11,18 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorPoiPersistenceSystem
 {
     private sealed record PendingStorage(NetUserId Account, EntityUid Berth, SectorCharacterCustody Body,
-        int Changes, Func<bool> StillReserved);
-
-    private Dictionary<EntityUid, int> _custodyChanges = new();
+        uint OwnershipRevision, Func<bool> StillReserved);
 
     private bool CustodyAllowed(string key) => _inRound && !_wipedAll && !string.IsNullOrWhiteSpace(key) &&
         !_skipSave.Contains(key) && _ticker.CurrentPreset?.DisablePoiSaving != true;
 
-    internal void ControlChanged(EntityUid grid, string? displacedCompany)
+    internal void Captured(EntityUid grid, string displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid || !poi.ReadyToSave ||
             !CustodyAllowed(poi.PersistenceKey))
             return;
 
-        _custodyChanges[grid] = _custodyChanges.GetValueOrDefault(grid) + 1;
-        if (displacedCompany != null)
-            _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid, displacedCompany);
+        _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid, displacedCompany);
     }
 
     private async Task ClearBedsAsync(Task previous, string server, string key, EntityUid grid, string company)
@@ -49,16 +45,48 @@ public sealed partial class SectorPoiPersistenceSystem
     private bool CanCommitStorage(PendingStorage storage, EntityUid grid)
     {
         var body = storage.Body;
-        return CustodyAllowed(body.PersistenceKey) && body.ServerId == ServerId &&
-            _custodyChanges.GetValueOrDefault(grid) == storage.Changes &&
+        return body.ServerId == ServerId && IsCurrentBerth(new ReturnBerth(grid, storage.Berth, storage.OwnershipRevision),
+            body.PersistenceKey, body.CompanyId, body.BerthKey, body.Kind) && storage.StillReserved();
+    }
+
+    internal sealed record ReturnBerth(EntityUid Grid, EntityUid Berth, uint OwnershipRevision);
+
+    internal ReturnBerth? FindReturnBerth(StoredCharacter stored)
+    {
+        if (!CustodyAllowed(stored.PersistenceKey) || stored.ServerId != ServerId || stored.State != "stored" ||
+            stored.PayloadVersion != 1 || stored.BerthKey == Guid.Empty)
+            return null;
+
+        ReturnBerth? found = null;
+        var query = EntityQueryEnumerator<StoredBerthComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var berth, out var xform))
+        {
+            if (berth.BerthKey != stored.BerthKey || !TryComp<StrategicOutpostComponent>(xform.ParentUid, out var site))
+                continue;
+
+            var candidate = new ReturnBerth(xform.ParentUid, uid, site.OwnershipRevision);
+            if (found != null || !IsCurrentBerth(stored, candidate))
+                return null;
+            found = candidate;
+        }
+        return found;
+    }
+
+    internal bool IsCurrentBerth(StoredCharacter stored, ReturnBerth target) => stored.ServerId == ServerId &&
+        IsCurrentBerth(target, stored.PersistenceKey, stored.CompanyId, stored.BerthKey, stored.Kind);
+
+    private bool IsCurrentBerth(ReturnBerth target, string key, string company, Guid berthKey, string kind)
+    {
+        var (grid, uid, revision) = target;
+        return CustodyAllowed(key) &&
             !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
             TryComp<PersistentPoiComponent>(grid, out var poi) && poi.ReadyToSave && poi.PersistGrid &&
-            poi.PersistenceKey == body.PersistenceKey && TryComp<StrategicOutpostComponent>(grid, out var site) &&
-            site.Control == SectorControl.Controlled && site.Owner?.Id == body.CompanyId &&
-            !TerminatingOrDeleted(storage.Berth) && !EntityManager.IsQueuedForDeletion(storage.Berth) &&
-            TryComp<StoredBerthComponent>(storage.Berth, out var berth) && berth.BerthKey == body.BerthKey &&
-            berth.Kind == body.Kind && Transform(storage.Berth) is { Anchored: true } xform && xform.ParentUid == grid &&
-            !HasComp<CryoSleepFallbackComponent>(storage.Berth) && !IsTransient(storage.Berth) && storage.StillReserved();
+            poi.PersistenceKey == key && TryComp<StrategicOutpostComponent>(grid, out var site) &&
+            site.Control == SectorControl.Controlled && site.Owner?.Id == company && site.OwnershipRevision == revision &&
+            !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid) && !IsPaused(uid) &&
+            TryComp<StoredBerthComponent>(uid, out var berth) && berth.BerthKey == berthKey &&
+            berth.Kind == kind && Transform(uid) is { Anchored: true } xform && xform.ParentUid == grid &&
+            !HasComp<CryoSleepFallbackComponent>(uid) && !IsTransient(uid);
     }
 
     internal Task<bool?> StoreOccupant(NetUserId account, Guid character, string company,
@@ -82,7 +110,7 @@ public sealed partial class SectorPoiPersistenceSystem
             BodyPayload = payload,
             PayloadVersion = 1,
         };
-        var storage = new PendingStorage(account, berth, body, _custodyChanges.GetValueOrDefault(grid), stillReserved);
+        var storage = new PendingStorage(account, berth, body, site.OwnershipRevision, stillReserved);
         if (!CanCommitStorage(storage, grid))
             return Task.FromResult<bool?>(false);
 
