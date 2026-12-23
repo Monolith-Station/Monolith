@@ -70,7 +70,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
     }
 
-    private string ServerId => _cfg.GetCVar(CCVars.ServerId);
+    internal string ServerId => _cfg.GetCVar(CCVars.ServerId);
 
     private async Task<Dictionary<string, SectorPersistentPoi>?> LoadAsync(string serverId)
     {
@@ -473,7 +473,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     return false;
 
                 committing = true;
-                return await _db.StoreCharacterAsync(storage.Account, row, storage.Body);
+                return await _db.StoreCharacterAsync(storage.Account, storage.ProfileCompany, row, storage.Body);
             }
 
             await _db.UpsertSectorPersistentPoiAsync(row);

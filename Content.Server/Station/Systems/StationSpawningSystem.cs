@@ -52,6 +52,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     [Dependency] private HumanoidAppearanceSystem _humanoidSystem = default!;
     [Dependency] private IdentitySystem _identity = default!;
     [Dependency] private MetaDataSystem _metaSystem = default!;
+    [Dependency] private SharedTransformSystem _spawnTransform = default!; // Mono
     [Dependency] private PdaSystem _pdaSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -150,6 +151,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         {
             DebugTools.Assert(entity is null);
             var jobEntity = EntityManager.SpawnEntity(prototype.JobEntity, coordinates);
+            // Mono Start
+            if (roundStart is { SinglePayment: true })
+                roundStart.Mob = jobEntity;
+            // Mono End
             MakeSentientCommand.MakeSentient(jobEntity, EntityManager);
 
             // Make sure custom names get handled, what is gameticker control flow whoopy.
@@ -183,6 +188,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             throw new ArgumentException($"Invalid species prototype was used: {speciesId}");
 
         entity ??= Spawn(species.Prototype, coordinates);
+        // Mono Start
+        if (roundStart is { SinglePayment: true })
+            roundStart.Mob = entity;
+        // Mono End
 
         if (_randomizeCharacters)
         {
@@ -244,6 +253,37 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                         return pending.All(p => offers.Prices.GetValueOrDefault(p.Item.Prototype.ID) == p.Item.Price);
                     }
 
+                    // Mono Start
+                    if (roundStart.SinglePayment)
+                    {
+                        var origin = Transform(mob).Coordinates;
+                        if (!origin.IsValid(EntityManager))
+                            return;
+                        var stagedId = EquipSpawn(mob, profile, session, prototype, loadout, groups, cost, slot, true, pending,
+                            reservedCost: cost);
+                        var total = cost;
+                        foreach (var item in pending)
+                        {
+                            if (item.Place() == null)
+                                return;
+                            total += item.Item.Price;
+                        }
+
+                        _spawnTransform.DetachEntity(mob, Transform(mob));
+                        _metaSystem.SetEntityPaused(mob, true);
+                        bool Ready() => Valid() && origin.IsValid(EntityManager) &&
+                            !EntityManager.IsQueuedForDeletion(origin.EntityId);
+                        if (total == 0 ? !Ready() : !await _bank.TryPayLoadoutAsync(session, prefs, profile, total, Ready))
+                            return;
+
+                        _spawnTransform.SetCoordinates(mob, origin);
+                        _metaSystem.SetEntityPaused(mob, false);
+                        FinishSpawn(mob, job, profile, station, session, prototype, loadout, slot, stagedId);
+                        finish();
+                        ReleasePresetDrops(mob);
+                        return;
+                    }
+                    // Mono End
                     var paid = cost == 0 || await _bank.TryPayLoadoutAsync(session, prefs, profile, cost, Valid);
                     if (!canFinish())
                         return;
@@ -274,7 +314,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     private EntityUid? EquipSpawn(EntityUid? entity, HumanoidCharacterProfile? profile,
         ICommonSession? session, JobPrototype? prototype, RoleLoadout? loadout,
         KeyValuePair<ProtoId<LoadoutGroupPrototype>, List<Loadout>>[]? groups, int bankBalance, int slot, bool allowPurchases,
-        List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null)
+        List<(PackedItem Item, Func<EntityUid?> Place)>? pending = null, int reservedCost = 0) // Mono
     {
         if (entity == null)
             return null;
@@ -391,7 +431,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 AddAvailableHands(entity.Value, inventory); // Mono
                 inventory.Arrange(loadout.InventoryLayout, offers);
                 var savings = charged == null ? 0L : Math.Clamp(_coins.GetMonoCoinsBalance(session!.UserId) ?? 0L, 0L, int.MaxValue);
-                var available = Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue);
+                var available = Math.Max(0, Math.Clamp((charged?.BankBalance ?? 0) + savings, 0L, int.MaxValue) - reservedCost); // Mono
                 var remaining = available;
                 var purchases = EquipInventory(entity.Value, prototype!, inventory, available, ref remaining, out presetId, pending);
                 if (pending != null)

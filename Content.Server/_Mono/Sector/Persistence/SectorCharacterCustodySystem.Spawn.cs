@@ -3,6 +3,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
+using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
@@ -41,17 +42,17 @@ public sealed partial class SectorCharacterCustodySystem
         !_ticker.UserHasJoinedGame(session) && session.AttachedEntity == null && _prefs.HavePreferencesLoaded(session);
 
     private bool Current(ICommonSession session, StoredCharacter stored, int round) =>
-        Connected(session) && round == _ticker.RoundId && _ticker.RunLevel == GameRunLevel.InRound &&
+        HasCustodyIdentity(session) && Connected(session) && round == _ticker.RoundId &&
+        _ticker.RunLevel == GameRunLevel.InRound && !_ticker.DisallowLateJoin &&
         _poiPersistence.CanAccessStorage(stored.PersistenceKey, stored.ServerId) &&
         _stored.TryGetValue(session.UserId, out var entries) && entries.GetValueOrDefault(stored.CharacterKey) == stored &&
         _prefs.TryGetCachedPreferences(session.UserId, out var prefs) &&
-        prefs.SelectedCharacter is HumanoidCharacterProfile profile && profile.CharacterKey == stored.CharacterKey &&
-        profile.Company == stored.CompanyId;
+        prefs.SelectedCharacter is HumanoidCharacterProfile profile && profile.CharacterKey == stored.CharacterKey;
 
     private void Status(CustodyStatusRequest message, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!InLobby(session))
+        if (!Connected(session) || !_prefs.HavePreferencesLoaded(session))
             return;
         var user = session.UserId;
         _offers.Remove(user);
@@ -62,7 +63,8 @@ public sealed partial class SectorCharacterCustodySystem
             RaiseNetworkEvent(new CustodyStatus(default, null, false), session.Channel);
             return;
         }
-        if (!_pending.Contains(key) && _stored.TryGetValue(user, out var entries) && entries.TryGetValue(key, out var stored) &&
+        if (InLobby(session) && _mind.GetMind(user) == null && !_pending.ContainsKey(key) &&
+            _stored.TryGetValue(user, out var entries) && entries.TryGetValue(key, out var stored) &&
             stored.State == "stored" && stored.PayloadVersion == 1 && Current(session, stored, _ticker.RoundId))
         {
             var berth = _poiPersistence.FindReturnBerth(stored);
@@ -82,11 +84,12 @@ public sealed partial class SectorCharacterCustodySystem
         if (!_offers.TryGetValue(session.UserId, out var offer) || offer.Ticket != message.Ticket || offer.Session != session)
             return;
         _offers.Remove(session.UserId);
-        if (!InLobby(session) || !Current(session, offer.Stored, offer.Round) ||
+        if (!InLobby(session) || _mind.GetMind(session.UserId) != null || !Current(session, offer.Stored, offer.Round) ||
             message.Job == null && offer.Berth == null || message.Job is { Length: 0 or > 128 } ||
-            !_pending.Add(offer.Stored.CharacterKey))
+            !TryBegin(offer.Stored.CharacterKey, session.UserId, offer.Stored.ServerId, offer.Stored.PersistenceKey,
+                offer.Stored.CompanyId, offer.Stored.Kind, default, out var token))
             return;
-        _ = Redeem(offer, message);
+        _ = Redeem(offer, message, token);
     }
 
     internal bool AllowSpawn(ICommonSession session, Guid key, EntityUid station, string? job, out Alternate? alternate)
@@ -102,55 +105,117 @@ public sealed partial class SectorCharacterCustodySystem
         return true;
     }
 
-    internal bool Valid(Alternate alternate) => Current(alternate.Session, alternate.Claim.Character, alternate.Claim.Round);
+    internal bool Valid(Alternate alternate) => InLobby(alternate.Session) &&
+        Current(alternate.Session, alternate.Claim.Character, alternate.Claim.Round) &&
+        _ticker.CanWake(alternate.Session, alternate.Job, equipping: true);
 
     private bool Available(SectorPoiPersistenceSystem.ReturnBerth target) =>
         (!TryComp<Content.Shared.Buckle.Components.StrapComponent>(target.Berth, out var seat) || seat.BuckledEntities.Count == 0) &&
         (!TryComp<Content.Server._NF.CryoSleep.CryoSleepComponent>(target.Berth, out var pod) || pod.BodyContainer.ContainedEntity == null);
 
-    private async Task Redeem(Offer offer, CustodyChoice choice)
+    private async Task<bool> AdvanceClaim(CharacterClaim claim, ClaimStep step)
+    {
+        try
+        {
+            return await _db.AdvanceClaimAsync(claim, step);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Stored character claim step {step} failed: {e.GetType().Name}.");
+            return false;
+        }
+    }
+
+    private Task SettleClaim(CharacterClaim claim, bool delivered, bool alternate, bool deliveryUncertain, Guid token)
+    {
+        return _poiPersistence.FenceCustody(async () =>
+        {
+            var stored = claim.Character;
+            var user = claim.Account;
+            var key = stored.CharacterKey;
+            if (delivered)
+            {
+                if (alternate)
+                    await AdvanceClaim(claim, ClaimStep.Handoff);
+                if (await AdvanceClaim(claim, ClaimStep.Complete))
+                {
+                    Forget(user, key, token);
+                    return;
+                }
+            }
+            else if (!deliveryUncertain)
+            {
+                await AdvanceClaim(claim, ClaimStep.Release);
+            }
+
+            var (ok, row) = await ReadStored(user, key);
+            if (!ok)
+                Remember(user, key, Placeholder(key, stored.ServerId, stored.PersistenceKey, stored.BerthKey,
+                    stored.CompanyId, stored.Kind), token);
+            else if (row == null)
+                Forget(user, key, token);
+            else
+                Remember(user, key, row, token);
+        });
+    }
+
+    private async Task Redeem(Offer offer, CustodyChoice choice, Guid token)
     {
         var (session, stored, round, _, berth) = offer;
         var user = session.UserId;
         var key = stored.CharacterKey;
         var claim = new CharacterClaim(user, stored, Guid.NewGuid(), round);
-        var claimed = false;
-        var handed = false;
+        var claimTouched = false;
         var delivered = false;
-        var finished = false;
+        var deliveryUncertain = false;
         EntityUid body = default;
+        EntityUid createdMind = default;
         Alternate? alternate = null;
         try
         {
+            bool CanRedeem() => !Invalidated(token) && InLobby(session) && _mind.GetMind(user) == null &&
+                Current(session, stored, round);
             await _prefs.WaitForProfileWrites(user, default);
-            if (!InLobby(session) || !Current(session, stored, round))
+            if (!CanRedeem())
                 return;
+            claimTouched = true;
             var payload = await _db.ClaimCharacterAsync(claim);
-            if (payload == null)
+            if (payload == null || !CanRedeem())
                 return;
-            claimed = true;
-            if (!InLobby(session) || !Current(session, stored, round))
-                return;
-            if (_admins.IsAdmin(session) && _config.GetCVar(CCVars.AdminDeadminOnJoin))
-                _admins.DeAdmin(session);
 
             var originalJob = string.Empty;
             if (choice.Job is { } job)
             {
-                var station = GetEntity(choice.Station);
-                if (!HasComp<Content.Server.Station.Components.StationJobsComponent>(station) || TerminatingOrDeleted(station) ||
+                if (!TryGetEntity(choice.Station, out var stationMaybe) || stationMaybe is not { } station ||
+                    TerminatingOrDeleted(station) || EntityManager.IsQueuedForDeletion(station) ||
+                    !HasComp<Content.Server.Station.Components.StationJobsComponent>(station) ||
                     !_jobs.TryGetJobSlot(station, job, out var slots) || slots is <= 0 || !_ticker.CanWake(session, job))
                     return;
+                if (_alternates.TryGetValue(user, out var previous))
+                {
+                    if (previous.Session == session && Valid(previous))
+                        return;
+                    _alternates.Remove(user);
+                }
                 alternate = new Alternate(session, claim, station, job);
-                _alternates.Add(user, alternate);
+                _alternates[user] = alternate;
                 _ticker.MakeJoinGame(session, station, job);
                 if (alternate.Equipment != null)
                     await alternate.Equipment;
                 if (!alternate.Spawned)
                     return;
                 delivered = true;
-                if (!await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff))
-                    return;
+                if (Connected(session) && _admins.IsAdmin(session) && _config.GetCVar(CCVars.AdminDeadminOnJoin))
+                {
+                    try
+                    {
+                        _admins.DeAdmin(session);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error($"Stored character deadmin failed: {e.GetType().Name}.");
+                    }
+                }
             }
             else
             {
@@ -158,32 +223,65 @@ public sealed partial class SectorCharacterCustodySystem
                     _mind.GetMind(user) != null || !_poiPersistence.TryStageBody(payload, out body, out originalJob))
                     return;
                 _metaData.SetEntityPaused(body, true);
-                bool Ready() => InLobby(session) && Current(session, stored, round) &&
+                bool Ready() => !Invalidated(token) && InLobby(session) && Current(session, stored, round) &&
                     _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
                     !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
-                    _mind.GetMind(user) == null && _ticker.CanWake(session, originalJob);
+                    _mind.GetMind(user) == null && SleepCompany(_ticker.GetPlayerProfile(session).Company, originalJob) == stored.CompanyId &&
+                    (!TryComp<CompanyComponent>(body, out var company) || company.CompanyName.Id == stored.CompanyId) &&
+                    _ticker.CanWake(session, originalJob);
 
-                void Deliver()
+                bool Deliver()
                 {
-                    handed = true;
                     var profile = _ticker.GetPlayerProfile(session);
                     var mind = _mind.CreateMind(user, profile.Name);
-                    _mind.SetUserId(mind, user);
-                    _transform.SetCoordinates(body, Transform(berth.Berth).Coordinates);
-                    _metaData.SetEntityPaused(body, false);
-                    _mind.TransferTo(mind, body);
-                    if (_mind.GetMind(body) != mind.Owner)
-                        return;
-                    delivered = true;
-                    _roles.MindAddJobRole(mind, silent: true, jobPrototype: originalJob);
-                    Bind(body, user, profile, originalJob);
-                    _ticker.PlayerJoinGame(session);
+                    createdMind = mind.Owner;
+                    try
+                    {
+                        _mind.SetUserId(mind, user);
+                        _transform.SetCoordinates(body, Transform(berth.Berth).Coordinates);
+                        _metaData.SetEntityPaused(body, false);
+                        _blocker.UpdateCanMove(body);
+                        _mind.TransferTo(mind, body);
+                        if (session.AttachedEntity != body || _mind.GetMind(body) != mind.Owner)
+                            return false;
+                        _roles.MindAddJobRole(mind, silent: true, jobPrototype: originalJob);
+                        Bind(body, user, profile, originalJob);
+                        delivered = true;
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error($"Stored character attachment failed: {e.GetType().Name}.");
+                        return false;
+                    }
+                    if (Connected(session) && _admins.IsAdmin(session) && _config.GetCVar(CCVars.AdminDeadminOnJoin))
+                    {
+                        try
+                        {
+                            _admins.DeAdmin(session);
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Error($"Stored character deadmin failed: {e.GetType().Name}.");
+                        }
+                    }
+                    if (Connected(session))
+                    {
+                        try
+                        {
+                            _ticker.FinishCustodyWake(session);
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Error($"Stored character join failed: {e.GetType().Name}.");
+                        }
+                    }
+                    return true;
                 }
 
-                if (!await _poiPersistence.DeliverBody(claim, Ready, Deliver) || !delivered)
-                    return;
+                var result = await _poiPersistence.DeliverBody(claim, Ready, Deliver);
+                deliveryUncertain = result is SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed
+                    or SectorPoiPersistenceSystem.DeliveryResult.HandoffUnknown;
             }
-            finished = await _db.AdvanceClaimAsync(claim, ClaimStep.Complete);
         }
         catch (Exception e)
         {
@@ -191,31 +289,63 @@ public sealed partial class SectorCharacterCustodySystem
         }
         finally
         {
-            if (alternate != null && _alternates.GetValueOrDefault(user) == alternate)
-                _alternates.Remove(user);
-            if (!delivered && body.IsValid() && !TerminatingOrDeleted(body) && _mind.GetMind(body) == null)
-                QueueDel(body);
             try
             {
-                if (claimed && !handed && !delivered && alternate?.Spawned != true)
-                    await _db.AdvanceClaimAsync(claim, ClaimStep.Release);
-                var latest = finished ? null : await _db.GetStoredCharacterAsync(user, key);
-                _revision++;
-                if (_stored.TryGetValue(user, out var entries))
+                if (alternate != null && _alternates.GetValueOrDefault(user) == alternate)
+                    _alternates.Remove(user);
+                if (alternate?.Spawned == true)
+                    delivered = true;
+                if (!delivered)
                 {
-                    if (latest == null)
-                        entries.Remove(key);
-                    else
-                        entries[key] = latest;
+                    if (createdMind.IsValid() && !TerminatingOrDeleted(createdMind) &&
+                        !EntityManager.IsQueuedForDeletion(createdMind))
+                        _mind.WipeMind(createdMind);
+                    if (body.IsValid() && !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
+                        _mind.GetMind(body) == null)
+                        QueueDel(body);
                 }
             }
             catch (Exception e)
             {
-                Log.Error($"Stored character reconciliation failed: {e.GetType().Name}.");
+                Log.Error($"Stored character cleanup failed: {e.GetType().Name}.");
             }
-            _pending.Remove(key);
-            if (!delivered)
-                Notify(session, "strategic-return-failed");
+            try
+            {
+                if (claimTouched)
+                    await SettleClaim(claim, delivered, alternate != null, deliveryUncertain, token);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Stored character reconciliation failed: {e.GetType().Name}.");
+                if (claimTouched)
+                {
+                    try
+                    {
+                        Remember(user, key, Placeholder(key, stored.ServerId, stored.PersistenceKey,
+                            stored.BerthKey, stored.CompanyId, stored.Kind), token);
+                    }
+                    catch (Exception inner)
+                    {
+                        Log.Error($"Stored character fallback failed: {inner.GetType().Name}.");
+                    }
+                }
+            }
+            finally
+            {
+                var invalidated = Invalidated(token);
+                Release(key, token);
+                if (!delivered && !invalidated)
+                {
+                    try
+                    {
+                        Notify(session, "strategic-return-failed");
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error($"Stored character notification failed: {e.GetType().Name}.");
+                    }
+                }
+            }
         }
     }
 }

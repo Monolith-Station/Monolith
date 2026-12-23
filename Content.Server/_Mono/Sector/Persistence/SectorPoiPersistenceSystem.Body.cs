@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Content.Shared.Body.Components;
+using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
@@ -75,7 +76,7 @@ public sealed partial class SectorPoiPersistenceSystem
         {
             var type = component.GetType();
             var registration = _bodyFactory.GetRegistration(type);
-            if (registration.Unsaved || component.Deleted)
+            if (registration.Unsaved || component.Deleted || component is DoAfterComponent or ActiveDoAfterComponent)
                 continue;
             var data = _serialization.WriteValueAs<MappingDataNode>(type, component,
                 alwaysWrite: prototype.Components.ContainsKey(registration.Name), context: serializer);
@@ -130,13 +131,7 @@ public sealed partial class SectorPoiPersistenceSystem
                 node.Add("custodyParent", new ValueDataNode(parent.ToString(CultureInfo.InvariantCulture)));
                 if (uid != body && _bodyContainers.TryGetContainingContainer(uid, out var container))
                     node.Add("custodyContainer", new ValueDataNode(container.ID));
-                if (!node.TryGet<SequenceDataNode>("components", out var components))
-                    continue;
-                foreach (MappingDataNode component in components)
-                {
-                    if (component.Get<ValueDataNode>("type").Value == "MindContainer")
-                        component.Remove("mind");
-                }
+                ClearRuntimeBodyLinks(node);
             }
 
             using var output = new StringWriter();
@@ -159,8 +154,29 @@ public sealed partial class SectorPoiPersistenceSystem
         }
         catch (Exception e)
         {
-            Log.Warning($"Couldn't pack a stored body: {e.GetType().Name}.");
+            Log.Warning($"Couldn't pack a stored body: {e}");
             return false;
+        }
+    }
+
+    private static void ClearRuntimeBodyLinks(MappingDataNode node)
+    {
+        if (!node.TryGet<SequenceDataNode>("components", out var components))
+            return;
+
+        for (var i = components.Count - 1; i >= 0; i--)
+        {
+            var component = (MappingDataNode) components[i];
+            switch (component.Get<ValueDataNode>("type").Value)
+            {
+                case "MindContainer":
+                    component.Remove("mind");
+                    break;
+                case "DoAfter":
+                case "ActiveDoAfter":
+                    components.RemoveAt(i);
+                    break;
+            }
         }
     }
 
@@ -197,6 +213,7 @@ public sealed partial class SectorPoiPersistenceSystem
                         return false;
                     node.Remove("custodyParent");
                     node.Remove("custodyContainer");
+                    ClearRuntimeBodyLinks(node);
                 }
             }
 
@@ -204,7 +221,8 @@ public sealed partial class SectorPoiPersistenceSystem
                 {
                     ExpectedCategory = FileCategory.Entity,
                     DeserializationOptions = new DeserializationOptions { StoreYamlUids = true },
-                }) || result.Orphans.Count != 1 || result.RootNodes.Count != 1 || result.Entities.Count != members.Count)
+                }) || result.Orphans.Count != 1 || result.RootNodes.Count != 1 || result.Entities.Count != members.Count ||
+                result.Maps.Count != 0 || result.Grids.Count != 0 || result.NullspaceEntities.Count != 0)
                 return false;
 
             var root = result.Orphans.Single();
@@ -222,6 +240,8 @@ public sealed partial class SectorPoiPersistenceSystem
                     entry.Proto != (MetaData(uid).EntityPrototype?.ID ?? string.Empty) || entry.Parent != parent || entry.Container != container)
                     return false;
             }
+            if (active != null && !hands.Children.Any(pair => pair.Key == active.Value))
+                return false;
             foreach (var (name, location) in hands.Children)
             {
                 if (location is not ValueDataNode side ||

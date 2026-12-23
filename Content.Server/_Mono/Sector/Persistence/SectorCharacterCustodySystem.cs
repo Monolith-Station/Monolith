@@ -4,9 +4,11 @@ using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
+using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Sector.Persistence;
+using Content.Shared.Buckle.Components;
 using Content.Shared.GameTicking;
-using Content.Shared.Verbs;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Sector.Persistence;
@@ -30,10 +32,20 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(Spawned);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(Cleanup);
+        SubscribeLocalEvent<StoredBerthComponent, StrappedEvent>(OnBedStrapped);
+        EntityManager.EntityDeleted += OnBodyDeleted;
 
         SubscribeNetworkEvent<CustodyStatusRequest>(Status);
         SubscribeNetworkEvent<CustodyChoice>(Choose);
     }
+
+    public override void Shutdown()
+    {
+        EntityManager.EntityDeleted -= OnBodyDeleted;
+        base.Shutdown();
+    }
+
+    private void OnBodyDeleted(Entity<MetaDataComponent> entity) => _active.Remove(entity.Owner);
 
     internal bool IsBodyReserved(EntityUid body) => _reserved.Contains(body);
 
@@ -43,60 +55,107 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             _chat.DispatchServerMessage(session, Loc.GetString(key));
     }
 
+    private void EjectStored(EntityUid body, ICommonSession session, NetUserId user, EntityUid mind, int round,
+        bool allowRespawn)
+    {
+        _active.Remove(body);
+        if (!TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body))
+            QueueDel(body);
+        if (!TerminatingOrDeleted(mind))
+            _mind.WipeMind(mind);
+        if (allowRespawn && round == _ticker.RoundId && _ticker.RunLevel == GameRunLevel.InRound &&
+            Connected(session) && session.AttachedEntity == null && _mind.GetMind(user) == null)
+            _ticker.Respawn(session);
+    }
+
     private async Task Store(Entity<StoredBerthComponent> berth, EntityUid body, ICommonSession session, ActiveCharacter character)
     {
         var key = character.Key;
         var user = session.UserId;
         if (Locked(user, key) || !Eligible(berth, body, session, character) ||
             !_mind.TryGetMind(body, out var mind, out var data) || data.UserId != user || data.OwnedEntity != body ||
-            data.VisitingEntity != null || !_pending.Add(key))
+            data.VisitingEntity != null || !_poiPersistence.CanUseBerth(berth.Owner, character.Company, out var site))
+            return;
+
+        var kind = berth.Comp.Kind;
+        var berthOwner = berth.Owner;
+        var berthKey = berth.Comp.BerthKey;
+        if (berthKey == Guid.Empty)
+        {
+            berthKey = Guid.NewGuid();
+            berth.Comp.BerthKey = berthKey;
+        }
+        if (!TryBegin(key, user, _poiPersistence.ServerId, site, character.Company, kind, body, out var token))
             return;
 
         var original = Transform(body).Coordinates;
         var round = _ticker.RoundId;
         var detached = false;
-        bool? committed = false;
-        _reserved.Add(body);
+        var buckled = false;
+        var attempted = false;
+        bool? committed = null;
+        ReserveBody(body, token);
+
+        void RollbackBody()
+        {
+            if (!detached || TerminatingOrDeleted(body) || EntityManager.IsQueuedForDeletion(body))
+                return;
+            try
+            {
+                if (original.IsValid(EntityManager))
+                    _transform.SetCoordinates(body, original);
+                _metaData.SetEntityPaused(body, false);
+                if (buckled && kind == "bed" && !TerminatingOrDeleted(berthOwner) &&
+                    !EntityManager.IsQueuedForDeletion(berthOwner) &&
+                    (!TryComp<BuckleComponent>(body, out var buckle) || !buckle.Buckled))
+                    _buckle.TryBuckle(body, body, berthOwner, popup: false);
+                if (!TerminatingOrDeleted(mind) && data.OwnedEntity == null && _mind.GetMind(body) == null)
+                {
+                    if (_mind.GetMind(user) == null)
+                        _mind.SetUserId(mind, user);
+                    _mind.TransferTo(mind, body, mind: data);
+                    if (data.UserId == user && _players.TryGetSessionById(user, out var attached) &&
+                        attached.AttachedEntity == body && !_ticker.UserHasJoinedGame(attached))
+                        _ticker.FinishCustodyWake(attached);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Character storage rollback failed: {e.GetType().Name}.");
+            }
+        }
+
         try
         {
             await _prefs.WaitForProfileWrites(user, default);
-            if (_ticker.RoundId != round || !Eligible(berth, body, session, character) || _mind.GetMind(body) != mind ||
-                berth.Comp.Kind == "bed" && !_buckle.TryUnbuckle(body, body))
+            if (_ticker.RoundId != round || !Connected(session) || !Eligible(berth, body, session, character) ||
+                _mind.GetMind(body) != mind || !_mind.TryGetMind(body, out _, out var current) ||
+                current.UserId != user || current.OwnedEntity != body || current.VisitingEntity != null)
                 return;
+            if (kind == "bed")
+            {
+                if (!_buckle.TryUnbuckle(body, body))
+                    return;
+                buckled = true;
+            }
 
             original = Transform(body).Coordinates;
             detached = true;
             _mind.TransferTo(mind, null, createGhost: false);
-            if (!_poiPersistence.TryPackBody(body, character.Job, out var payload))
+            _mind.SetUserId(mind, null);
+            if (!TryComp<MetaDataComponent>(body, out var metadata) || metadata.EntityPaused ||
+                HasComp<ActorComponent>(body) || !_poiPersistence.TryPackBody(body, character.Job, out var payload))
                 return;
             _transform.DetachEntity(body, Transform(body));
             _metaData.SetEntityPaused(body, true);
 
-            committed = await _poiPersistence.StoreOccupant(user, key, character.Company, berth, payload,
-                () => _reserved.Contains(body) && round == _ticker.RoundId && !TerminatingOrDeleted(body) &&
-                      !Transform(body).ParentUid.IsValid() && _mind.GetMind(body) == null && _mind.GetMind(user) == mind);
-            if (committed == false)
-                return;
-
-            var definite = committed == true;
-            committed = null;
-            var stored = await _db.GetStoredCharacterAsync(user, key);
-            if (!definite && stored == null)
-                return;
-            committed = true;
-            _revision++;
-            if (stored != null && _stored.TryGetValue(user, out var entries))
-                entries[key] = stored;
-            _active.Remove(body);
-            if (!TerminatingOrDeleted(body))
-                QueueDel(body);
-            if (round == _ticker.RoundId && _mind.GetMind(user) == mind)
-            {
-                if (_players.TryGetSessionById(user, out var current))
-                    _ticker.Respawn(current);
-                else
-                    _mind.WipeMind(mind);
-            }
+            attempted = true;
+            committed = await _poiPersistence.StoreOccupant(user, key, character.Company, character.ProfileCompany, berth, payload,
+                () => _config.GetCVar(MonoCVars.SectorCharacterStorage) && !Invalidated(token) &&
+                      round == _ticker.RoundId && _reserved.Contains(body) &&
+                      !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
+                      !Transform(body).ParentUid.IsValid() && _mind.GetMind(body) == null &&
+                      !TerminatingOrDeleted(mind) && data.UserId == null && data.OwnedEntity == null);
         }
         catch (Exception e)
         {
@@ -104,21 +163,199 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
         }
         finally
         {
-            if (committed != null)
+            var eject = false;
+            var allowRespawn = false;
+            var failed = false;
+            var pending = false;
+            var retain = false;
+            try
             {
-                _reserved.Remove(body);
-                _pending.Remove(key);
+                var invalidation = InvalidationFor(token);
+                if (invalidation == InvalidationKind.Removed)
+                {
+                    if (!attempted || committed == false)
+                    {
+                        RollbackBody();
+                        UnreserveBody(body);
+                    }
+                    else
+                    {
+                        Forget(user, key, token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                }
+                else if (!attempted || committed == false)
+                {
+                    RollbackBody();
+                    UnreserveBody(body);
+                    failed = !Invalidated(token);
+                }
+                else
+                {
+                    var (ok, stored) = await ReadStored(user, key);
+                    invalidation = InvalidationFor(token);
+                    if (invalidation == InvalidationKind.Removed)
+                    {
+                        Forget(user, key, token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                    else if (invalidation == InvalidationKind.Cleanup)
+                    {
+                        if (ok && stored == null && committed == null)
+                        {
+                            RollbackBody();
+                            UnreserveBody(body);
+                        }
+                        else
+                        {
+                            if (ok && stored != null)
+                                Remember(user, key, stored, token);
+                            else
+                                Remember(user, key, Placeholder(key, _poiPersistence.ServerId, site, berthKey,
+                                    character.Company, kind), token);
+                            UnreserveBody(body);
+                            eject = true;
+                            allowRespawn = false;
+                        }
+                    }
+                    else if (ok && stored != null)
+                    {
+                        Remember(user, key, stored, token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                    else if (committed == true)
+                    {
+                        Remember(user, key, Placeholder(key, _poiPersistence.ServerId, site, berthKey,
+                            character.Company, kind), token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                    else if (ok)
+                    {
+                        RollbackBody();
+                        UnreserveBody(body);
+                        failed = true;
+                    }
+                    else
+                    {
+                        Remember(user, key, Placeholder(key, _poiPersistence.ServerId, site, berthKey,
+                            character.Company, kind), token);
+                        Retain(token);
+                        retain = true;
+                        pending = true;
+                    }
+                }
             }
-            if (committed == false && detached && !TerminatingOrDeleted(body))
+            catch (Exception e)
             {
-                if (original.IsValid(EntityManager))
-                    _transform.SetCoordinates(body, original);
-                _metaData.SetEntityPaused(body, false);
-                if (!TerminatingOrDeleted(mind) && data.OwnedEntity == null && _mind.GetMind(body) == null)
-                    _mind.TransferTo(mind, body);
+                Log.Error($"Character storage reconciliation failed: {e.GetType().Name}.");
+                var invalidation = InvalidationFor(token);
+                eject = false;
+                allowRespawn = false;
+                failed = false;
+                pending = false;
+                retain = false;
+                try
+                {
+                    if (!attempted || committed == false)
+                    {
+                        RollbackBody();
+                        UnreserveBody(body);
+                        failed = !Invalidated(token);
+                    }
+                    else if (invalidation == InvalidationKind.Removed)
+                    {
+                        Forget(user, key, token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                    else if (attempted && committed == null && invalidation == InvalidationKind.None)
+                    {
+                        Remember(user, key, Placeholder(key, _poiPersistence.ServerId, site, berthKey,
+                            character.Company, kind), token);
+                        Retain(token);
+                        retain = true;
+                        pending = true;
+                    }
+                    else
+                    {
+                        Remember(user, key, Placeholder(key, _poiPersistence.ServerId, site, berthKey,
+                            character.Company, kind), token);
+                        UnreserveBody(body);
+                        eject = true;
+                        allowRespawn = committed == true && invalidation != InvalidationKind.Cleanup;
+                    }
+                }
+                catch (Exception fallback)
+                {
+                    Log.Error($"Character storage fallback failed: {fallback.GetType().Name}.");
+                    UnreserveBody(body);
+                    if (invalidation == InvalidationKind.Removed)
+                    {
+                        eject = true;
+                        allowRespawn = true;
+                    }
+                    else if (attempted && committed == null && invalidation == InvalidationKind.None)
+                    {
+                        Retain(token);
+                        retain = true;
+                        pending = true;
+                    }
+                    else if (attempted && committed != false)
+                    {
+                        eject = true;
+                        allowRespawn = committed == true && invalidation != InvalidationKind.Cleanup;
+                    }
+                    else
+                    {
+                        RollbackBody();
+                        failed = !Invalidated(token);
+                    }
+                }
             }
-            if (committed != true)
-                Notify(session, committed == null ? "strategic-sleep-pending" : "strategic-sleep-failed");
+            if (!Invalidated(token) && (pending || failed))
+            {
+                try
+                {
+                    Notify(session, pending ? "strategic-sleep-pending" : "strategic-sleep-failed");
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Character storage notification failed: {e.GetType().Name}.");
+                }
+            }
+            if (retain)
+                Retain(token);
+            else
+                Release(key, token);
+            if (eject)
+            {
+                try
+                {
+                    EjectStored(body, session, user, mind, round, allowRespawn);
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Character storage ejection failed: {e.GetType().Name}.");
+                    try
+                    {
+                        if (!TerminatingOrDeleted(mind))
+                            _mind.WipeMind(mind);
+                    }
+                    catch (Exception inner)
+                    {
+                        Log.Error($"Character storage cleanup failed: {inner.GetType().Name}.");
+                    }
+                }
+            }
         }
     }
 }

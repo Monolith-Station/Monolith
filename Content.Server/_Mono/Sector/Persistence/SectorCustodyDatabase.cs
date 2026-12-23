@@ -24,7 +24,7 @@ public partial interface IServerDbManager
 {
     Task<List<StoredCharacter>> GetStoredCharactersAsync(NetUserId account);
     Task<StoredCharacter?> GetStoredCharacterAsync(NetUserId account, Guid key);
-    Task<bool> StoreCharacterAsync(NetUserId account, SectorPersistentPoi site, SectorCharacterCustody body);
+    Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body);
     Task<string?> ClaimCharacterAsync(CharacterClaim claim);
     Task<bool> AdvanceClaimAsync(CharacterClaim claim, ClaimStep step);
     Task<int> RemoveBedOccupantsAsync(string server, string site, string company);
@@ -44,10 +44,10 @@ public sealed partial class ServerDbManager
         return RunDbCommand(() => _db.GetStoredCharacterAsync(account, key));
     }
 
-    public Task<bool> StoreCharacterAsync(NetUserId account, SectorPersistentPoi site, SectorCharacterCustody body)
+    public Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body)
     {
         DbWriteOpsMetric.Inc();
-        return RunDbCommand(() => _db.StoreCharacterAsync(account, site, body));
+        return RunDbCommand(() => _db.StoreCharacterAsync(account, profileCompany, site, body));
     }
 
     public Task<string?> ClaimCharacterAsync(CharacterClaim claim)
@@ -99,7 +99,7 @@ public abstract partial class ServerDbBase
             .SingleOrDefaultAsync();
     }
 
-    internal async Task<bool> StoreCharacterAsync(NetUserId account, SectorPersistentPoi site, SectorCharacterCustody body)
+    internal async Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body)
     {
         if (body.ServerId != site.ServerId || body.PersistenceKey != site.PersistenceKey ||
             body.CompanyId != site.OwnerCompany || body.CompanyId == "None" || body.Kind is not ("bed" or "pod") ||
@@ -112,7 +112,7 @@ public abstract partial class ServerDbBase
         await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var user = account.UserId;
         if (!await context.Profile.AnyAsync(p => p.CharacterKey == body.CharacterKey && p.Preference.UserId == user &&
-                p.Company == body.CompanyId && !p.Items.Any(i => !i.Sticky)) ||
+                p.Company == profileCompany && !p.Items.Any(i => !i.Sticky)) ||
             await context.SectorCharacterCustody.AnyAsync(c => c.CharacterKey == body.CharacterKey ||
                 c.ServerId == body.ServerId && c.PersistenceKey == body.PersistenceKey && c.BerthKey == body.BerthKey))
             return false;

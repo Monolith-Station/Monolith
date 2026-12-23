@@ -5,8 +5,6 @@
                       SetSize="800 900">
 
     <BoxContainer Orientation="Vertical">
-        <Label Name="StorageStatus" Visible="False" HorizontalAlignment="Center" />
-        <Button Name="WakeButton" Visible="False" Margin="6 4" />
         <Button Name="ForfeitButton" Visible="False" Margin="6 4" />
         <PanelContainer VerticalExpand="False" HorizontalExpand="True" Margin="6 6 6 6">
             <PanelContainer.PanelOverride>

@@ -36,6 +36,7 @@ public sealed partial class PickerWindow : FancyWindow
     private SectorCustodySystem _custody;
     private CustodyStatus? _storage;
     private (NetEntity Station, string Job)? _alternate;
+    private bool HasStorage => _storage is { Locked: true } || _storage is { } status && status.Ticket != Guid.Empty;
 
     public PickerWindow()
     {
@@ -44,13 +45,6 @@ public sealed partial class PickerWindow : FancyWindow
         _gameTicker = _entitySystem.GetEntitySystem<ClientGameTicker>();
         _sawmill = Logger.GetSawmill("latejoin");
         _custody = _entitySystem.GetEntitySystem<SectorCustodySystem>();
-        WakeButton.OnPressed += _ =>
-        {
-            if (_storage is not { Location: not null } status)
-                return;
-            _custody.Choose(status.Ticket);
-            Close();
-        };
         ForfeitButton.OnPressed += _ =>
         {
             if (_storage == null || _alternate is not { } choice)
@@ -81,7 +75,7 @@ public sealed partial class PickerWindow : FancyWindow
         // This is the place to change the default tab.
         if (_currentTab == null)
         {
-            SetCurrentTab(PickerType.StationOrCrewLarge);
+            SetCurrentTab(HasStorage ? PickerType.Station : PickerType.StationOrCrewLarge);
         }
     }
 
@@ -92,7 +86,9 @@ public sealed partial class PickerWindow : FancyWindow
         _custody.StatusChanged += ShowStorage;
         _storage = null;
         _alternate = null;
-        StorageStatus.Visible = WakeButton.Visible = ForfeitButton.Visible = false;
+        ForfeitButton.Visible = false;
+        if (_currentTab?.Control is StationPickerControl station)
+            station.ShowStorage(null);
         _custody.Request();
     }
 
@@ -108,11 +104,11 @@ public sealed partial class PickerWindow : FancyWindow
         _storage = status;
         _alternate = null;
         ForfeitButton.Visible = false;
-        StorageStatus.Visible = status.Locked || status.Ticket != Guid.Empty && status.Location == null;
-        StorageStatus.Text = _loc.GetString(status.Locked ? "strategic-return-locked" : "strategic-return-away");
-        WakeButton.Visible = status.Location != null;
-        if (status.Location != null)
-            WakeButton.Text = _loc.GetString("strategic-return-wake", ("site", status.Location));
+        if (HasStorage && _currentTab?.Type == PickerType.StationOrCrewLarge)
+            SetCurrentTab(PickerType.Station);
+        if (_currentTab?.Control is StationPickerControl station)
+            station.ShowStorage(status);
+        UpdateUi(_gameTicker.StationJobInformationList);
     }
 
     private void UpdateUi(IReadOnlyDictionary<NetEntity, StationJobInformation> obj)
@@ -127,8 +123,8 @@ public sealed partial class PickerWindow : FancyWindow
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
         StationTabLabel.Text = _loc.GetString("frontier-lobby-station-title") + stationJobs.GetJobSumCountString();
-        StationTabButton.Disabled = !StationJobInformationExtensions.IsAnyStationAvailable(availableJobs) ||
-                                    _currentTab?.Type == PickerType.Station;
+        StationTabButton.Disabled = _currentTab?.Type == PickerType.Station ||
+                                    !HasStorage && !StationJobInformationExtensions.IsAnyStationAvailable(availableJobs);
 
         CrewTabLabel.Text = _loc.GetString("frontier-lobby-crew-title") + crewJobs.GetJobSumCountString();
         CrewTabButton.Disabled = !StationJobInformationExtensions.IsAnyCrewJobAvailable(availableJobs) ||
@@ -145,6 +141,8 @@ public sealed partial class PickerWindow : FancyWindow
             return;
         }
 
+        _alternate = null;
+        ForfeitButton.Visible = false;
         ContentContainer.RemoveAllChildren();
 
         switch (pickerType)
@@ -164,6 +162,14 @@ public sealed partial class PickerWindow : FancyWindow
                 var stationPickerControl = new StationPickerControl();
                 _currentTab = new PickerTab(pickerType, stationPickerControl);
                 stationPickerControl.OnJobJoined ??= JoinGame;
+                stationPickerControl.OnWake = () =>
+                {
+                    if (_storage is not { Location: not null } status)
+                        return;
+                    _custody.Choose(status.Ticket);
+                    Close();
+                };
+                stationPickerControl.ShowStorage(_storage);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(); // This will never happen. Trust.
