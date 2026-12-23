@@ -60,8 +60,7 @@ namespace Content.Server.Database
         #region Strategic // Mono
         Task<List<SectorPersistentPoi>> GetSectorPersistentPoisAsync(string serverId, CancellationToken cancel = default);
         Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default);
-        Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default);
-        Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default);
+        Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default); // Mono
         #endregion
 
         #region User Ids
@@ -576,16 +575,11 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.UpsertSectorPersistentPoiAsync(row, cancel));
         }
 
-        public Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default)
+        // Mono
+        public Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.WipeSectorPersistentPoiAsync(serverId, persistenceKey, cancel));
-        }
-
-        public Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
-        {
-            DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.WipeAllSectorPersistentPoiAsync(serverId, cancel));
         }
 
         public Task AssignUserIdAsync(string name, NetUserId userId)

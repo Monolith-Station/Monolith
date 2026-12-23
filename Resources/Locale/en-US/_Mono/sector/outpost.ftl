@@ -1,3 +1,9 @@
+strategic-wipe-description = Delete a POI's saved state, stored characters and gear on this server.
+strategic-wipe-help = Usage: strategic_wipe <persistenceKey>
+strategic-wipe-all-description = Delete all saved POIs, stored characters and gear on this server.
+strategic-wipe-result = Deleted POI saves: {$pois}. Stored characters deleted with their gear: {$characters}.
+strategic-wipe-failed = POI wipe failed! Saving is paused for the affected POIs until next round.
+
 strategic-control-title = Strategic Control
 strategic-control-claim = Claim - {$seconds}s ({$count} interlocks)
 strategic-control-claim-open = Claim - {$seconds}s

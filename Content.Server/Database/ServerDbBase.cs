@@ -498,23 +498,27 @@ namespace Content.Server.Database
             await db.DbContext.SaveChangesAsync(cancel);
         }
 
-        public async Task<int> WipeSectorPersistentPoiAsync(
+        // Mono
+        public async Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(
             string serverId,
-            string persistenceKey,
+            string? persistenceKey,
             CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-            return await db.DbContext.SectorPersistentPoi
-                .Where(p => p.ServerId == serverId && p.PersistenceKey == persistenceKey)
-                .ExecuteDeleteAsync(cancel);
-        }
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var custody = context.SectorCharacterCustody.Where(c => c.ServerId == serverId);
+            var sites = context.SectorPersistentPoi.Where(p => p.ServerId == serverId);
+            if (persistenceKey != null)
+            {
+                custody = custody.Where(c => c.PersistenceKey == persistenceKey);
+                sites = sites.Where(p => p.PersistenceKey == persistenceKey);
+            }
 
-        public async Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-            return await db.DbContext.SectorPersistentPoi
-                .Where(p => p.ServerId == serverId)
-                .ExecuteDeleteAsync(cancel);
+            var characters = await custody.ExecuteDeleteAsync(cancel);
+            var pois = await sites.ExecuteDeleteAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return (pois, characters);
         }
 
         #endregion
