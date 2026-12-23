@@ -469,7 +469,7 @@
   name: trait-mobility-training-name
   description: trait-mobility-training-desc
   category: Physical
-  cost: 3
+  cost: 4
   components:
     - type: ClimbDoAfterMultiplier
       climbMultiplier: 0.66
