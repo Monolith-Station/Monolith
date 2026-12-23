@@ -12,6 +12,16 @@
   # ES END
 
 - type: tile
+  id: FloorPlanetMeadow
+  parent: FloorGrassLight
+  radarColor: "#718353"
+  baseTurf: FloorPlanetDirt
+  indestructible: true
+  deconstructTools: []
+  barestepSounds:
+    collection: FootstepGrass
+
+- type: tile
   id: FloorPlanetGrassCrocus
   parent: BaseFloorPlanet
   name: tiles-grass-crocus

@@ -39,8 +39,7 @@ public sealed partial class ExplosionSystem
     /// </summary>
     private EntityUid CreateExplosionVisualEntity(MapCoordinates epicenter, string prototype, Matrix3x2 spaceMatrix, ExplosionSpaceTileFlood? spaceData, IEnumerable<ExplosionGridTileFlood> gridData, List<float> iterationIntensity)
     {
-        var explosionEntity = Spawn(null, MapCoordinates.Nullspace);
-        var comp = AddComp<ExplosionVisualsComponent>(explosionEntity);
+        var (explosionEntity, comp) = CreateVisual(epicenter, prototype, spaceMatrix, spaceData?.TileSize ?? DefaultTileSize);
 
         foreach (var grid in gridData)
         {
@@ -48,11 +47,19 @@ public sealed partial class ExplosionSystem
         }
 
         comp.SpaceTiles = spaceData?.TileLists;
+        comp.Intensity = iterationIntensity;
+        return explosionEntity;
+    }
+
+    private Entity<ExplosionVisualsComponent> CreateVisual(MapCoordinates epicenter, string prototype,
+        Matrix3x2 spaceMatrix, ushort tileSize)
+    {
+        var explosionEntity = Spawn(null, MapCoordinates.Nullspace);
+        var comp = AddComp<ExplosionVisualsComponent>(explosionEntity);
         comp.Epicenter = epicenter;
         comp.ExplosionType = prototype;
-        comp.Intensity = iterationIntensity;
         comp.SpaceMatrix = spaceMatrix;
-        comp.SpaceTileSize = spaceData?.TileSize ?? DefaultTileSize;
+        comp.SpaceTileSize = tileSize;
         Dirty(explosionEntity, comp);
 
         // Light, sound & visuals may extend well beyond normal PVS range. In principle, this should probably still be
@@ -62,6 +69,6 @@ public sealed partial class ExplosionSystem
         var appearance = AddComp<AppearanceComponent>(explosionEntity);
         _appearance.SetData(explosionEntity, ExplosionAppearanceData.Progress, 1, appearance);
 
-        return explosionEntity;
+        return (explosionEntity, comp);
     }
 }

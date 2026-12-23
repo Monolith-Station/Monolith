@@ -36,7 +36,7 @@ public sealed class ExplosionPrototypeTest
             Assert.That(proto.Temperature, Is.Null.Or.Positive);
             Assert.That(proto.TileBreakRerollReduction, Is.Positive.Or.Zero);
             Assert.That(proto.SmallSoundIterationThreshold, Is.Positive.Or.Zero);
-            Assert.That(proto.MaxCombineDistance, Is.Positive.Or.Zero);
+            Assert.That(proto.MaxCombineDistance, Is.EqualTo(-1f).Or.Positive.Or.Zero);
             Assert.That(proto.IntensityPerState, Is.Positive);
             Assert.That(proto.FireStates, Is.Positive);
         }

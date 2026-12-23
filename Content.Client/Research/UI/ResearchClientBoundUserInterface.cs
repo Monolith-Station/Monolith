@@ -22,9 +22,9 @@ namespace Content.Client.Research.UI
             _menu.OnServerDeselected += DeselectServer;
         }
 
-        public void SelectServer(int serverId)
+        private void SelectServer(int serverId, string? code)
         {
-            SendMessage(new ResearchClientServerSelectedMessage(serverId));
+            SendMessage(new ResearchClientServerSelectedMessage(serverId, code));
         }
 
         public void DeselectServer()
@@ -36,7 +36,7 @@ namespace Content.Client.Research.UI
         {
             base.UpdateState(state);
             if (state is not ResearchClientBoundInterfaceState rState) return;
-            _menu?.Populate(rState.ServerCount, rState.ServerNames, rState.ServerIds, rState.SelectedServerId);
+            _menu?.Populate(rState.ServerCount, rState.ServerNames, rState.ServerIds, rState.SelectedServerId, rState.RequiresCode);
         }
     }
 }

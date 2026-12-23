@@ -25,11 +25,28 @@ public sealed partial class ResearchSystem
 
     private void OnClientSelected(EntityUid uid, ResearchClientComponent component, ResearchClientServerSelectedMessage args)
     {
-        if (!TryGetServerById(args.ServerId, out var serveruid, out var serverComponent))
+        if (ResearchNetwork(uid) is not { } network)
             return;
 
-        UnregisterClient(uid, component);
-        RegisterClient(uid, serveruid.Value, component, serverComponent);
+        var requiresCode = IsPlanetary(uid);
+        var servers = EntityQueryEnumerator<ResearchServerComponent>();
+        while (servers.MoveNext(out var serverUid, out var server))
+        {
+            if (requiresCode ? server.PairingCode != args.Code : server.Id != args.ServerId)
+                continue;
+
+            if (ResearchNetwork(serverUid) != network)
+                break;
+
+            RegisterClient(uid, serverUid, component, server);
+            return;
+        }
+
+        if (requiresCode)
+        {
+            UnregisterClient(uid, component);
+            _popup.PopupEntity(Loc.GetString("research-pairing-invalid"), uid, args.Actor);
+        }
     }
 
     private void OnClientDeselected(EntityUid uid, ResearchClientComponent component, ResearchClientServerDeselectedMessage args)
@@ -58,6 +75,9 @@ public sealed partial class ResearchSystem
 
     private void OnClientMapInit(EntityUid uid, ResearchClientComponent component, MapInitEvent args)
     {
+        if (IsPlanetary(uid))
+            return;
+
         var maybeGrid = Transform(uid).GridUid;
         if (maybeGrid is { } grid)
         {
@@ -88,9 +108,7 @@ public sealed partial class ResearchSystem
 
         TryGetClientServer(uid, out _, out var serverComponent, component);
 
-        var names = GetNFServerNames(uid);
-        var state = new ResearchClientBoundInterfaceState(names.Length, names,
-            GetNFServerIds(uid), serverComponent?.Id ?? -1);
+        var state = GetServerSelection(uid, serverComponent?.Id ?? -1);
 
         _uiSystem.SetUiState(uid, ResearchClientUiKey.Key, state);
     }

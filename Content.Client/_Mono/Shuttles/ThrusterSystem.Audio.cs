@@ -37,12 +37,10 @@ public sealed partial class ThrusterSystem
     private ShipBurnEvent? _crewBurn;
     private TimeSpan _expires;
 
-    public override void Initialize()
+    private void InitializeAudio()
     {
-        base.Initialize();
         UpdatesOutsidePrediction = true;
         UpdatesBefore.Add(typeof(AudioSystem));
-        SubscribeLocalEvent<ThrusterComponent, ComponentShutdown>((uid, _, _) => _burns.Remove(uid));
         SubscribeNetworkEvent<ShipBurnEvent>(OnBurn);
     }
 
@@ -52,7 +50,7 @@ public sealed partial class ThrusterSystem
         _expires = _timing.CurTime + TimeSpan.FromSeconds(1.5);
     }
 
-    public override void FrameUpdate(float frameTime)
+    private void UpdateAudio(float frameTime)
     {
         if (_timing.CurTime >= _expires)
             _crewBurn = null;

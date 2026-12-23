@@ -5,4 +5,6 @@ public sealed partial class CableVisualizerComponent : Component
 {
     [DataField("statePrefix")]
     public string? StatePrefix;
+
+    [DataField] public bool? RiserUp;
 }

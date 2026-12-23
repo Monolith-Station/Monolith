@@ -1,13 +1,17 @@
 using Content.Shared.Parallax.Biomes.Layers;
 using Content.Shared.Parallax.Biomes.Markers;
+using Content.Shared.Maps;
+using Content.Shared.Decals;
+using Content.Shared.Procedural;
 using Robust.Shared.GameStates;
-using Robust.Shared.Noise;
+using Robust.Shared.Map;
+using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Parallax.Biomes;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), Access(typeof(SharedBiomeSystem))]
+[RegisterComponent, NetworkedComponent, Access(typeof(SharedBiomeSystem))]
 public sealed partial class BiomeComponent : Component
 {
     /// <summary>
@@ -17,15 +21,22 @@ public sealed partial class BiomeComponent : Component
     public bool Enabled = true;
 
     [ViewVariables(VVAccess.ReadWrite), DataField("seed")]
-    [AutoNetworkedField]
     public int Seed = -1;
 
     /// <summary>
     /// The underlying entity, decal, and tile layers for the biome.
     /// </summary>
     [DataField("layers")]
-    [AutoNetworkedField]
     public List<IBiomeLayer> Layers = new();
+
+    public Dictionary<Vector2i, GroundChunk>? Ground;
+    public readonly List<(GameTick Tick, Vector2i Origin)> GroundChanges = new();
+    public GameTick FullStateTick;
+    public uint TerrainRevision;
+    public float AppliedWrap;
+    public readonly Dictionary<Vector2i, Tile[]> NaturalTiles = new();
+    public readonly HashSet<Vector2i> LoadingChunks = new();
+    public GroundWrite WriteMode;
 
     /// <summary>
     /// Templates to use for <see cref="Layers"/>.
@@ -49,14 +60,29 @@ public sealed partial class BiomeComponent : Component
     [DataField("decals")]
     public Dictionary<Vector2i, Dictionary<uint, Vector2i>> LoadedDecals = new();
 
+    public readonly Dictionary<uint, Decal> InitialDecals = new();
+
     [DataField("entities")]
     public Dictionary<Vector2i, Dictionary<EntityUid, Vector2i>> LoadedEntities = new();
+
+    public readonly Dictionary<EntityUid, Vector2i> EntityChunks = new();
+    public readonly Dictionary<EntityUid, List<IComponent>> InitialState = new();
+    public readonly Queue<Vector2i> UnloadQueue = new();
+    public readonly Dictionary<Vector2i, TimeSpan> LastActive = new();
 
     /// <summary>
     /// Currently active chunks
     /// </summary>
     [DataField("loadedChunks")]
     public HashSet<Vector2i> LoadedChunks = new();
+
+    [DataField]
+    public HashSet<Vector2i> ProcessedPointOfInterestRegions = new();
+
+    [DataField] public bool TemplateInitialized;
+    [DataField] public List<ProtoId<DungeonRoomPrototype>> PointOfInterestRooms = new();
+    [DataField] public List<ProtoId<ContentTileDefinition>> PointOfInterestTiles = new();
+    [DataField] public int PointOfInterestSpacing = 256;
 
     #region Markers
 
@@ -82,4 +108,13 @@ public sealed partial class BiomeComponent : Component
     public HashSet<ProtoId<BiomeMarkerLayerPrototype>> ForcedMarkerLayers = new();
 
     #endregion
+}
+
+public enum GroundWrite : byte { Edit, Generate, Unload }
+
+[Serializable, NetSerializable]
+public readonly record struct GroundChunk(ulong Natural, Dictionary<byte, Tile>? Overrides)
+{
+    public bool Empty => Natural == 0 && Overrides == null;
+    public bool Recorded(byte offset) => (Natural & (1UL << offset)) != 0 || Overrides?.ContainsKey(offset) == true;
 }

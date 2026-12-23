@@ -14,6 +14,10 @@ public sealed partial class CCVars
     public static readonly CVarDef<int> ExplosionTilesPerTick =
         CVarDef.Create("explosion.tiles_per_tick", 100, CVar.SERVERONLY);
 
+    /// <summary>Grid impact tile visits per tick.</summary>
+    public static readonly CVarDef<int> ExplosionImpactTilesPerTick =
+        CVarDef.Create("explosion.impact_tiles_per_tick", 2048, CVar.SERVERONLY);
+
     /// <summary>
     ///     Upper limit on the size of an explosion before physics-throwing is disabled.
     /// </summary>

@@ -10,9 +10,13 @@
                     OverrideDirection="South"
                     Name="View"
                     SetSize="64 64"/>
-        <Label Name="DescriptionLabel"
-               ClipText="True"
-               HorizontalExpand="True"/>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="0">
+            <BoxContainer SeparationOverride="0">
+                <Label Name="CharacterName"/>
+                <Label Name="CryoIndicator" Access="Public" Text="(!)" Visible="False" MouseFilter="Pass" Margin="3 0"/>
+            </BoxContainer>
+            <Label Name="DescriptionLabel" ClipText="True"/>
+        </BoxContainer>
         <Button Name="DeleteButton"
                 Text="{Loc 'character-setup-gui-character-picker-button-delete-button'}"/>
         <Button Name="ConfirmDeleteButton"

@@ -1,4 +1,5 @@
-﻿using Content.Shared.Power;
+﻿using Content.Client.UserInterface.Controls;
+using Content.Shared.Power;
 using Robust.Client.UserInterface;
 
 namespace Content.Client.Power.PowerCharge;
@@ -24,6 +25,7 @@ public sealed class PowerChargeBoundUserInterface : BoundUserInterface
             return;
 
         _window = this.CreateWindow<PowerChargeWindow>();
+        _window.SetGuidebookFromEntity(EntMan, Owner);
         _window.UpdateWindow(this, Loc.GetString(component.WindowTitle));
     }
 

@@ -4,13 +4,17 @@ using Robust.Client.GameObjects;
 namespace Content.Client.Shuttles;
 
 /// <summary>
-/// Handles making a thruster visibly turn on/emit an exhaust plume according to its state. 
+/// Handles making a thruster visibly turn on/emit an exhaust plume according to its state.
 /// </summary>
 public sealed partial class ThrusterSystem : VisualizerSystem<ThrusterComponent> // Mono
 {
-    /// <summary>
-    /// Updates whether or not the thruster is visibly active/thrusting.
-    /// </summary>
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeAudio();
+        InitializeTransit();
+    }
+
     protected override void OnAppearanceChange(EntityUid uid, ThrusterComponent comp, ref AppearanceChangeEvent args)
     {
         if (!AppearanceSystem.TryGetData<bool>(uid, ThrusterVisualState.State, out var state, args.Component))
@@ -24,24 +28,21 @@ public sealed partial class ThrusterSystem : VisualizerSystem<ThrusterComponent>
 
         if (args.Sprite == null)
             return;
-        args.Sprite.LayerSetVisible(ThrusterVisualLayers.ThrustOn, state);
-        SetThrusting(uid, firing, args.Sprite);
+        SetLayerVisible((uid, args.Sprite), ThrusterVisualLayers.ThrustOn, state);
+        var transit = UpdateTransitAppearance(uid, comp, args.Component, args.Sprite);
+        SetThrusting((uid, args.Sprite), firing || state && transit);
     }
 
-    /// <summary>
-    /// Sets whether or not the exhaust plume of the thruster is visible or not.
-    /// </summary>
-    private static void SetThrusting(EntityUid _, bool value, SpriteComponent sprite)
+    private void SetThrusting(Entity<SpriteComponent?> sprite, bool value)
     {
-        if (sprite.LayerMapTryGet(ThrusterVisualLayers.Thrusting, out var thrustingLayer))
-        {
-            sprite.LayerSetVisible(thrustingLayer, value);
-        }
+        SetLayerVisible(sprite, ThrusterVisualLayers.Thrusting, value);
+        SetLayerVisible(sprite, ThrusterVisualLayers.ThrustingUnshaded, value);
+    }
 
-        if (sprite.LayerMapTryGet(ThrusterVisualLayers.ThrustingUnshaded, out var unshadedLayer))
-        {
-            sprite.LayerSetVisible(unshadedLayer, value);
-        }
+    private void SetLayerVisible(Entity<SpriteComponent?> sprite, ThrusterVisualLayers key, bool value)
+    {
+        if (SpriteSystem.TryGetLayer(sprite, key, out var layer, false))
+            SpriteSystem.LayerSetVisible(layer, value);
     }
 }
 

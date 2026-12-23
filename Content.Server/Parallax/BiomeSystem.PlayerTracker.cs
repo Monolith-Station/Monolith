@@ -1,7 +1,7 @@
-// Mono - Refactored into smaller subsystems
 using System.Numerics;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Markers;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 using ChunkIndicesEnumerator = Robust.Shared.Map.Enumerators.ChunkIndicesEnumerator;
@@ -10,76 +10,103 @@ namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
-    private void InitializePlayerTracker()
+    private const float DefaultLoadRange = 16f;
+    private float _loadRange = DefaultLoadRange;
+
+    private readonly Dictionary<BiomeComponent, Dictionary<Vector2i, float>> _activeChunks = new();
+    private readonly Dictionary<BiomeComponent, Dictionary<string, HashSet<Vector2i>>> _markerChunks = new();
+    private readonly HashSet<EntityUid> _handledEntities = new();
+    private readonly Dictionary<EntityUid, (Vector2 Position, bool Fast)> _lastView = new();
+    private readonly List<EntityUid> _lostViewers = new();
+
+    private void SetLoadRange(float range) => _loadRange = MathF.Ceiling(range / ChunkSize) * ChunkSize;
+
+    private void RefreshChunkRequests()
     {
-        // PlayerTracker methods are now part of this partial class
+        _handledEntities.Clear();
+        foreach (var active in _activeChunks.Values)
+            active.Clear();
+
+        var biomes = AllEntityQuery<BiomeComponent>();
+        while (biomes.MoveNext(out var biome))
+        {
+            _activeChunks.GetOrNew(biome);
+            _markerChunks.GetOrNew(biome);
+        }
+        ProcessPlayerChunkRequests();
+
+        var grids = AllEntityQuery<BiomeComponent, MapGridComponent>();
+        while (grids.MoveNext(out var uid, out var biome, out var grid))
+        {
+            if (biome.LifeStage != ComponentLifeStage.Running || !biome.Enabled)
+                continue;
+
+            var active = _activeChunks[biome];
+            if (_unloadWork.TryGetValue(uid, out var unload) && active.ContainsKey(unload.Chunk))
+            {
+                unload.Steps.Dispose();
+                _unloadWork.Remove(uid);
+                biome.UnloadQueue.Enqueue(unload.Chunk);
+            }
+
+            foreach (var chunk in active.Keys)
+                if (biome.LoadedChunks.Contains(chunk) || biome.LoadedEntities.ContainsKey(chunk))
+                    biome.LastActive[chunk] = _biomeTiming.CurTime;
+
+            QueueGeneration(biome, uid, grid);
+        }
     }
 
-    /// <summary>
-    /// Processes all players and viewers to determine which chunks need to be loaded.
-    /// </summary>
     private void ProcessPlayerChunkRequests()
     {
-        // Get chunks in range
-        foreach (var pSession in Filter.GetAllPlayers(_playerManager))
+        foreach (var session in Filter.GetAllPlayers(_playerManager))
         {
-            if (_xformQuery.TryGetComponent(pSession.AttachedEntity, out var xform) &&
-                _handledEntities.Add(pSession.AttachedEntity.Value) &&
-                 _biomeQuery.TryGetComponent(xform.MapUid, out var biome) &&
-                biome.Enabled &&
-                CanLoad(pSession.AttachedEntity.Value))
-            {
-                var worldPos = _transform.GetWorldPosition(xform);
-                AddChunksInRange(biome, worldPos);
-
-                foreach (var layer in biome.MarkerLayers)
-                {
-                    var layerProto = ProtoManager.Index(layer);
-                    AddMarkerChunksInRange(biome, worldPos, layerProto);
-                }
-            }
-
-            foreach (var viewer in pSession.ViewSubscriptions)
-            {
-                if (!_handledEntities.Add(viewer) ||
-                    !_xformQuery.TryGetComponent(viewer, out xform) ||
-                    !_biomeQuery.TryGetComponent(xform.MapUid, out biome) ||
-                    !biome.Enabled ||
-                    !CanLoad(viewer))
-                {
-                    continue;
-                }
-
-                var worldPos = _transform.GetWorldPosition(xform);
-                AddChunksInRange(biome, worldPos);
-
-                foreach (var layer in biome.MarkerLayers)
-                {
-                    var layerProto = ProtoManager.Index(layer);
-                    AddMarkerChunksInRange(biome, worldPos, layerProto);
-                }
-            }
+            if (session.AttachedEntity is { } player)
+                Track(player);
+            foreach (var viewer in session.ViewSubscriptions)
+                Track(viewer);
         }
+
+        _lostViewers.Clear();
+        foreach (var uid in _lastView.Keys)
+            if (!_handledEntities.Contains(uid))
+                _lostViewers.Add(uid);
+        foreach (var uid in _lostViewers)
+            _lastView.Remove(uid);
     }
 
-    private bool CanLoad(EntityUid uid)
+    private void Track(EntityUid viewer)
     {
-        return !_ghostQuery.HasComp(uid) || _tags.HasTag(uid, AllowBiomeLoadingTag);
-    }
+        if (!_handledEntities.Add(viewer) || !_xformQuery.TryGetComponent(viewer, out var xform) ||
+            !_biomeQuery.TryGetComponent(xform.MapUid, out var biome) || !biome.Enabled)
+            return;
 
-    private void AddChunksInRange(BiomeComponent biome, Vector2 worldPos)
-    {
-        var enumerator = new ChunkIndicesEnumerator(_loadArea.Translated(worldPos), ChunkSize);
+        var position = _transform.GetWorldPosition(xform);
+        var step = _lastView.TryGetValue(viewer, out var last) ? position - last.Position : Vector2.Zero;
+        var fast = step.LengthSquared() >= ChunkSize * ChunkSize / 4f;
+        _lastView[viewer] = (position, fast);
 
-        while (enumerator.MoveNext(out var chunkOrigin))
+        var ahead = fast ? Vector2.Normalize(step) * (ChunkSize / 2f) : step;
+        var range = fast || last.Fast ? MathF.Min(ChunkSize, _loadRange) : _loadRange;
+        var active = _activeChunks[biome];
+        var enumerator = new ChunkIndicesEnumerator(fast ? position + ahead : position, range, ChunkSize);
+        while (enumerator.MoveNext(out var indices))
         {
-            _activeChunks[biome].Add(chunkOrigin.Value * ChunkSize);
+            var origin = indices.Value * ChunkSize;
+            var distance = ChunkDistance(position + ahead, origin);
+            if (!active.TryGetValue(origin, out var previous) || distance < previous)
+                active[origin] = distance;
         }
+
+        if (!CanQueueGeneration(biome))
+            return;
+
+        foreach (var layer in biome.MarkerLayers)
+            AddMarkerChunksInRange(biome, position, ProtoManager.Index(layer));
     }
 
     private void AddMarkerChunksInRange(BiomeComponent biome, Vector2 worldPos, IBiomeMarkerLayer layer)
     {
-        // Offset the load area so it's centralised.
         var loadArea = new Box2(0, 0, layer.Size, layer.Size);
         var halfLayer = new Vector2(layer.Size / 2f);
 

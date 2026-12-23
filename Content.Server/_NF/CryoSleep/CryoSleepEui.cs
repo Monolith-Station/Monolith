@@ -9,13 +9,23 @@ public sealed class CryoSleepEui : BaseEui
     private readonly CryoSleepSystem _cryoSystem;
     private readonly EntityUid _body;
     private readonly EntityUid _cryopod;
+    private readonly string? _saveWarning;
 
-    public CryoSleepEui(EntityUid body, EntityUid cryopod, CryoSleepSystem cryoSys)
+    public CryoSleepEui(EntityUid body, EntityUid cryopod, CryoSleepSystem cryoSys, string? saveWarning)
     {
         _body = body;
         _cryopod = cryopod;
         _cryoSystem = cryoSys;
+        _saveWarning = saveWarning;
     }
+
+    public override void Opened()
+    {
+        base.Opened();
+        StateDirty();
+    }
+
+    public override EuiStateBase GetNewState() => new CryoSleepEuiState(_saveWarning);
 
     public override void HandleMessage(EuiMessageBase msg)
     {

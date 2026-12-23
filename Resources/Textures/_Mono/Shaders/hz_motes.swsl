@@ -1,0 +1,100 @@
+uniform highp float MOTE_TIME;
+uniform highp vec2 MOTE_SPEEDS;
+uniform highp float MOTE_SPEED_CURVE;
+uniform highp float MOTE_SPEED_VARIANCE;
+uniform highp vec2 MOTE_COUNTS;
+uniform highp float MOTE_COUNT_CURVE;
+uniform highp float MOTE_COUNT_ROUGHNESS;
+uniform highp float MOTE_START;
+uniform highp float MOTE_END;
+uniform highp float MOTE_RANGE;
+
+highp float moteCurve(highp float t) {
+    if (MOTE_COUNT_CURVE == 1.0) {
+        return t * t;
+    }
+    if (MOTE_COUNT_CURVE == 2.0) {
+        return t * (2.0 - t);
+    }
+    if (MOTE_COUNT_CURVE == 3.0) {
+        return t * t * (3.0 - 2.0 * t);
+    }
+    return t;
+}
+
+// Integrate the speed curve so adjusting speed over time never jumps a fleck forward or backward.
+highp float moteTravel(highp float t) {
+    highp float square = t * t;
+    highp float area = square * 0.5;
+    if (MOTE_SPEED_CURVE == 1.0) {
+        area = square * t / 3.0;
+    } else if (MOTE_SPEED_CURVE == 2.0) {
+        area = square * (1.0 - t / 3.0);
+    } else if (MOTE_SPEED_CURVE == 3.0) {
+        area = square * t * (1.0 - t * 0.5);
+    }
+    return MOTE_SPEEDS.x * t + (MOTE_SPEEDS.y - MOTE_SPEEDS.x) * area;
+}
+
+highp float moteBirthProgress(highp float travel) {
+    if (MOTE_SPEEDS.x == MOTE_SPEEDS.y) {
+        return clamp(travel / MOTE_SPEEDS.x, 0.0, 1.0);
+    }
+
+    // Recover the spawn time in the speed ramp to sample the count curve at birth.
+    highp float lo = 0.0;
+    highp float hi = 1.0;
+    for (int i = 0; i < 10; i++) {
+        highp float mid = (lo + hi) * 0.5;
+        if (moteTravel(mid) < travel) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    return (lo + hi) * 0.5;
+}
+
+highp vec3 hzMoteCycle(highp float lane, highp float seed) {
+    highp float random = fract(sin(lane * 24.713 + seed * 6.371) * 437.585);
+    highp float span = MOTE_END - MOTE_START;
+    highp float startTravel = MOTE_START * MOTE_SPEEDS.x;
+    highp float rampTime = clamp((MOTE_TIME - MOTE_START) / span, 0.0, 1.0);
+    highp float travel = startTravel + span * moteTravel(rampTime) + max(0.0, MOTE_TIME - MOTE_END) * MOTE_SPEEDS.y;
+    highp float rate = 0.037 * (1.0 + random * MOTE_SPEED_VARIANCE);
+    highp float seedPhase = random * 11.3;
+    highp float phase = travel * rate + seedPhase;
+    highp float birth = ((floor(phase) - seedPhase) / rate - startTravel) / span;
+    return vec3(phase, birth, random);
+}
+
+highp float hzMoteFade(highp float lane, highp float seed, highp vec3 cycle) {
+    highp float count = max(MOTE_COUNTS.x, MOTE_COUNTS.y);
+    if (count <= 0.0 || cycle.y < 0.0 || cycle.y >= moteTravel(1.0))
+        return 0.0;
+
+    highp float progress = moteBirthProgress(cycle.y);
+    highp float density = mix(MOTE_COUNTS.x, MOTE_COUNTS.y, moteCurve(progress)) / count;
+    if (MOTE_COUNT_ROUGHNESS > 0.0) {
+        highp float noise = fract(sin(lane * 17.17 + floor(cycle.x) * 9.31 + seed) * 437.585) - 0.5;
+        density += noise * MOTE_COUNT_ROUGHNESS * (4.0 * progress * (1.0 - progress));
+    }
+    highp float fall = fract(cycle.x);
+    return smoothstep(0.0, 0.18, fall) * (1.0 - smoothstep(0.85, 1.0, fall))
+        * smoothstep(cycle.z * 0.9, cycle.z * 0.9 + 0.1, density);
+}
+
+highp float hzMote(highp float lanePosition, highp float laneWidth, highp float distanceLeft,
+    highp float travelRange, highp float seed) {
+    highp float count = max(MOTE_COUNTS.x, MOTE_COUNTS.y);
+    if (count <= 0.0)
+        return 0.0;
+
+    highp float lane = mod(floor(lanePosition), count);
+    highp vec3 cycle = hzMoteCycle(lane, seed);
+    highp float radius = (1.0 - fract(cycle.x)) * travelRange;
+    highp float shape = length(vec2((distanceLeft - radius) * 0.48, (fract(lanePosition) - 0.5) * laneWidth));
+    if (shape >= 0.053)
+        return 0.0;
+    return (1.0 - smoothstep(0.013, 0.053, shape)) * hzMoteFade(lane, seed, cycle);
+}

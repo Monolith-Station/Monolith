@@ -31,6 +31,7 @@
   - type: CEZPhysics
     autoStep: false
     velocityGravity: false
+    fallable: false
   - type: CEZLevelGhostMover
 
 # shared parent between aghosts, replay spectators and normal observers

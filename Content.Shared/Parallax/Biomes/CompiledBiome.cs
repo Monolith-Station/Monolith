@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes.Layers;
 using Robust.Shared.Map;
@@ -50,6 +51,9 @@ public sealed class CompiledBiomeLayer
     /// Unique within the compiled biome, for callers that want per-layer data in an array.
     /// </summary>
     public readonly int Id;
+    internal readonly int NoiseIndex;
+    internal readonly bool HasTiles;
+    internal readonly bool HasEntities;
 
     /// <summary>
     /// Tile layers only.
@@ -72,6 +76,7 @@ public sealed class CompiledBiomeLayer
         FastNoiseLite? noise,
         int index,
         int id,
+        int noiseIndex,
         ContentTileDefinition? tileDef,
         bool[]? allowedTiles,
         CompiledBiomeLayer[] children)
@@ -86,18 +91,29 @@ public sealed class CompiledBiomeLayer
         TileDef = tileDef;
         AllowedTiles = allowedTiles;
         Children = children;
+        NoiseIndex = noiseIndex;
+        HasTiles = tileDef != null || children.Any(c => c.HasTiles);
+        HasEntities = kind == CompiledBiomeLayerKind.Entity || children.Any(c => c.HasEntities);
     }
 
     /// <summary>
     /// Whether this layers noise passes its threshold, exactly as the biome system always checked it.
     /// </summary>
-    public bool Passes(int x, int y)
+    public bool Passes(int x, int y, float wrapSize = 0f, float[]? samples = null)
     {
         if (Noise == null)
             return false;
 
-        var value = Noise.GetNoise(x, y);
+        var value = samples?[NoiseIndex] ?? float.NaN;
+        if (float.IsNaN(value))
+        {
+            value = SharedBiomeSystem.SampleTerrain(Noise, new Vector2i(x, y), wrapSize);
+            if (samples != null)
+                samples[NoiseIndex] = value;
+        }
         value = Invert ? value * -1 : value;
+        if (Source is BiomeMetaLayer meta)
+            value += meta.GetBias(x, y);
         return value >= Threshold;
     }
 
@@ -129,6 +145,7 @@ public sealed class CompiledBiome
 {
     public readonly CompiledBiomeLayer[] Layers;
     public readonly int Seed;
+    public readonly bool HasDecals;
 
     /// <summary>
     /// Every compiled layer, including meta children, indexed by <see cref="CompiledBiomeLayer.Id"/>.
@@ -140,6 +157,7 @@ public sealed class CompiledBiome
         Layers = layers;
         Seed = seed;
         AllLayers = allLayers;
+        HasDecals = allLayers.Any(layer => layer.Kind == CompiledBiomeLayerKind.Decal);
     }
 
     /// <summary>
@@ -152,7 +170,7 @@ public sealed class CompiledBiome
         Vector2i indices,
         ref TReal real,
         out CompiledBiomeLayer? layer,
-        out Tile? realTile) where TReal : struct, IBiomeRealTiles
+        out Tile? realTile, float wrapSize = 0f, float[]? samples = null) where TReal : struct, IBiomeRealTiles
     {
         for (var i = layers.Length - 1; i >= 0; i--)
         {
@@ -161,7 +179,8 @@ public sealed class CompiledBiome
             if (candidate.Kind != CompiledBiomeLayerKind.Tile && candidate.Kind != CompiledBiomeLayerKind.Meta)
                 continue;
 
-            if (!candidate.Passes(indices.X, indices.Y))
+            if (typeof(TReal) == typeof(NoRealTiles) && !candidate.HasTiles ||
+                !candidate.Passes(indices.X, indices.Y, wrapSize, samples))
                 continue;
 
             if (candidate.Kind == CompiledBiomeLayerKind.Meta)
@@ -173,7 +192,7 @@ public sealed class CompiledBiome
                     return true;
                 }
 
-                if (TryGetTileLayer(candidate.Children, indices, ref real, out layer, out realTile))
+                if (TryGetTileLayer(candidate.Children, indices, ref real, out layer, out realTile, wrapSize, samples))
                     return true;
 
                 continue;
@@ -193,7 +212,7 @@ public sealed class CompiledBiome
         return false;
     }
 
-    public static bool TryGetEntityLayer(CompiledBiomeLayer[] layers, Vector2i indices, int tileType, out CompiledBiomeLayer? layer)
+    public static bool TryGetEntityLayer(CompiledBiomeLayer[] layers, Vector2i indices, int tileType, out CompiledBiomeLayer? layer, float wrapSize = 0f, float[]? samples = null)
     {
         for (var i = layers.Length - 1; i >= 0; i--)
         {
@@ -211,12 +230,13 @@ public sealed class CompiledBiome
                     break;
             }
 
-            if (!candidate.Passes(indices.X, indices.Y))
+            if (candidate.Kind == CompiledBiomeLayerKind.Meta && !candidate.HasEntities ||
+                !candidate.Passes(indices.X, indices.Y, wrapSize, samples))
                 continue;
 
             if (candidate.Kind == CompiledBiomeLayerKind.Meta)
             {
-                if (TryGetEntityLayer(candidate.Children, indices, tileType, out layer))
+                if (TryGetEntityLayer(candidate.Children, indices, tileType, out layer, wrapSize, samples))
                     return true;
 
                 continue;

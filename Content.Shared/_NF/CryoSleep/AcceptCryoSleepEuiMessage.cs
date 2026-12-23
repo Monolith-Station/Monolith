@@ -20,3 +20,9 @@ public sealed class AcceptCryoChoiceMessage : EuiMessageBase
         Button = button;
     }
 }
+
+[Serializable, NetSerializable]
+public sealed class CryoSleepEuiState(string? saveWarning) : EuiStateBase
+{
+    public readonly string? SaveWarning = saveWarning;
+}

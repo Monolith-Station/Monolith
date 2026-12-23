@@ -1,0 +1,178 @@
+light_mode unshaded;
+blend_mode mix;
+
+#include "/Textures/_Mono/Shaders/hz_beam_common.swsl"
+#include "/Textures/_Mono/Shaders/hz_motes.swsl"
+
+uniform highp vec2 START;
+uniform highp vec2 AXIS;
+uniform highp float SPAN;
+uniform highp float MANUAL_TIP;
+uniform highp float SHIELD_COUNT;
+uniform highp float SHIELD_FLOW;
+uniform highp vec2[8] SHIELD_CENTER;
+uniform highp vec2[8] SHIELD_AXIS;
+uniform highp vec2[8] SHIELD_SIDE;
+uniform highp vec2[8] SHIELD_CUT;
+uniform highp float BURST_PHASE;
+uniform highp float CHARGE;
+uniform highp float CUT;
+uniform highp float FLOW;
+uniform highp float GLOW_PHASE;
+uniform highp float HELIX_PHASE;
+uniform highp vec3 ENERGY_COLOR;
+
+varying highp vec2 beamSpace;
+varying highp vec3 fleck;
+
+void vertex() {
+    if (tCoord2.y == 0.0) {
+        highp vec2 delta = aPos - START;
+        beamSpace = vec2(dot(delta, AXIS), dot(delta, vec2(AXIS.y, -AXIS.x)));
+        fleck = vec3(0.0, 0.0, -1.0);
+    } else {
+        highp float id = tCoord2.x;
+        highp float side = tCoord2.y;
+        highp float seed = side > 0.0 ? 3.1 : 7.7;
+        highp vec3 cycle = hzMoteCycle(id, seed);
+        highp float life = hzMoteFade(id, seed, cycle);
+        highp float key = id * 19.31 + seed + floor(cycle.x) * 7.71;
+        highp vec4 noise = fract(sin(key + vec4(0.0, 8.23, 23.47, 53.6)) * 4375.85);
+        highp float reach = max(0.0, min(MOTE_RANGE, SPAN * 0.5 - 3.58));
+        highp float range = reach * (0.24 + 0.76 * noise.x);
+        highp float distanceLeft = (1.89 + range) * (1.0 - fract(cycle.x));
+        highp float u = clamp((distanceLeft - 1.89) / max(range, 0.001), 0.0, 1.0);
+        highp float drift = (noise.y - 0.5) * 3.0 * u * u + (noise.z - 0.5) * 3.2 * u * (1.0 - u);
+        highp float channel = (noise.w - 0.5) * 0.24 * smoothstep(0.0, 1.89, distanceLeft);
+        highp vec2 point = vec2(1.69 + distanceLeft, channel + drift);
+        highp float slope = u * (6.0 * (noise.y - 0.5)) + 3.2 * (noise.z - 0.5) * (1.0 - 2.0 * u);
+        highp vec2 tangent = normalize(vec2(1.0, slope * smoothstep(0.0, 0.15, u) / max(0.25, range)));
+        highp vec2 offset = tangent * aPos.x * 0.115 + vec2(-tangent.y, tangent.x) * aPos.y * 0.052;
+        point += offset * (0.7 + 0.3 * noise.w);
+        highp vec2 coords = vec2(side > 0.0 ? point.x : SPAN - point.x, point.y * side);
+        highp vec2 world = START + AXIS * coords.x + vec2(AXIS.y, -AXIS.x) * coords.y;
+        beamSpace = coords;
+        VERTEX = (projectionMatrix * viewMatrix * modelMatrix * vec3(world, 1.0)).xy;
+        fleck = vec3(aPos, life);
+    }
+}
+
+highp float ease(highp float t) {
+    t = clamp(t, 0.0, 1.0);
+    return t * t * t * (t * (6.0 * t - 15.0) + 10.0);
+}
+
+highp float ringBurst(highp float depth, highp float across) {
+    highp float phase = BURST_PHASE;
+    if (phase <= 0.0 || phase >= 1.0)
+        return 0.0;
+
+    highp float halfRun = max(0.0, SPAN * 0.5 - 3.98);
+    highp float count = floor(halfRun / 1.4 + 0.5);
+    highp float spacing = count > 0.0 ? halfRun / count : 1.4;
+    highp float distance = SPAN * 0.5 - depth;
+    highp float index = clamp(floor(distance / spacing + 0.5), 0.0, count);
+    highp float radius = 0.7 * phase * (2.0 - phase);
+    highp float axial = distance - index * spacing;
+    highp float rim = abs(length(vec2(axial * 2.9, across)) - radius);
+    highp float edge = 1.0 - smoothstep(0.018, 0.095, rim);
+    highp float fade = smoothstep(0.0, 0.05, phase) * (1.0 - smoothstep(0.2, 1.0, phase));
+    return (edge + 0.24 * exp(-rim * rim * 75.0)) * fade;
+}
+
+highp vec4 beamColor(highp float along, highp float across, highp vec3 mask) {
+    highp float depth = MANUAL_TIP > 0.0 ? along : min(along, SPAN - along);
+    highp vec2 local = vec2(depth, along < SPAN * 0.5 ? across : -across);
+    highp float growth = ease(CHARGE);
+    highp float radius = 0.032 + 0.239 * growth;
+    highp float endDistance = depth - 1.54;
+    highp float width = 1.0;
+    if (MANUAL_TIP > 0.0) {
+        highp float remaining = MANUAL_TIP - along;
+        endDistance = min(endDistance, remaining);
+        highp float t = clamp((remaining / radius + 0.35) / 4.0, 0.0, 1.0);
+        width = t * (1.5 - 0.5 * t * t);
+    }
+    highp float fade = 1.0;
+    if (CUT >= 0.0) {
+        highp float t = min(1.0, CUT * 2.0);
+        highp float retreat = smoothstep(0.0, 0.2, t) * (exp2(2.0 * t) - 1.0) / 3.0;
+        highp float tip = mix(SPAN * 0.5 - radius, 1.34, retreat);
+        // Let the last section drain into the emitter independently of the beam length.
+        highp float drain = smoothstep(0.43, 0.68, CUT);
+        highp float throat = min(3.58, mix(1.34, SPAN * 0.5 - radius, 0.65));
+        tip = max(tip, mix(throat, 1.34, drain));
+        endDistance = min(endDistance, tip - depth);
+        fade = (1.0 - drain) * smoothstep(0.02, 0.12, SPAN * 0.5 - depth);
+    }
+    endDistance = min(endDistance, mask.x);
+    highp vec4 beam = hzBeam(across / radius, min(0.0, endDistance / radius), along * 3.0 - FLOW,
+        ENERGY_COLOR, along * 1.8 - HELIX_PHASE, width, mask.y);
+    highp float line = beam.a * ease(MOTE_TIME / 0.42) * (0.18 + 0.82 * growth) * fade;
+    highp float glow = 0.0;
+    if (depth < 3.58) {
+        // Start behind the lip. The housing mask defines the edges of the recess.
+        highp vec2 coil = (local - vec2(1.46, 0.0)) * vec2(1.85, 4.0);
+        highp float intensity = 0.78 + 0.12 * sin(GLOW_PHASE);
+        glow = exp(-dot(coil, coil)) * ease(MOTE_TIME / 0.6) * intensity * fade;
+    }
+    highp float rings = ringBurst(depth, across) * smoothstep(-0.12, 0.0, mask.x);
+    highp float alpha = clamp(line + (glow + rings) * mask.y, 0.0, 1.0);
+    highp vec3 tint = mix(ENERGY_COLOR, vec3(1.0), clamp(glow + rings * 0.5, 0.0, 1.0));
+    return vec4(mix(tint, beam.rgb, line), alpha * mask.z);
+}
+
+// Rim distance, direct light visibility, and fade of the last surviving strip.
+highp vec3 shieldMask(highp vec2 coords) {
+    highp vec3 mask = vec3(1.0);
+    highp float distance = SHIELD_FLOW < 0.0 ? SPAN - coords.x : coords.x;
+    highp float previous = 0.0;
+    for (int i = 0; i < 8; i++) {
+        if (float(i) >= SHIELD_COUNT)
+            break;
+
+        highp vec2 center = SHIELD_CENTER[i];
+        highp vec2 axis = SHIELD_AXIS[i];
+        highp vec2 side = SHIELD_SIDE[i];
+        highp vec2 cut = SHIELD_CUT[i];
+        highp vec2 offset = coords - center;
+        highp vec2 point = axis * offset.x + side * offset.y;
+        highp vec2 source = axis * (SHIELD_FLOW < 0.0 ? SPAN - center.x : -center.x) - side * center.y;
+        bool inside = SHIELD_FLOW != 0.0 && dot(source, source) < 1.0;
+
+        // Past the tangent, each ray keeps the closest approach it already made to the shield.
+        highp float past = inside ? 0.0 : max(0.0, SHIELD_FLOW * dot(point, axis) / dot(axis, axis));
+        point -= axis * (SHIELD_FLOW * past);
+        highp float radial = length(point);
+        highp vec2 gradient = vec2(dot(point, axis), dot(point, side));
+        highp float scale = max(radial, 0.0001) / max(length(gradient), 0.000001);
+        highp float edge = (radial - 0.9975) * scale;
+        highp float contact = smoothstep(0.0, 0.08, cut.y - previous);
+        previous = cut.y;
+        highp float downstream = smoothstep(0.0, 0.3, past);
+        // Let the halo roll around the clipped edge without bringing the core back.
+        highp float depth = min(0.0, inside ? -edge : edge);
+        depth += downstream * min(0.0, (radial - 1.0) * scale);
+        mask.x = min(mask.x, depth * contact);
+        if (SHIELD_FLOW != 0.0) {
+            highp float shadow = smoothstep(-0.06, 0.02, (radial - 1.0) * scale);
+            mask.y = min(mask.y, mix(1.0, shadow, contact * downstream));
+            // Fade the outer glow with the final sliver rather than switching it off at full cover.
+            highp float light = smoothstep(0.0, 0.3, 1.0 - cut.y);
+            mask.z = min(mask.z, mix(1.0, light, smoothstep(0.0, 0.9, distance - cut.x)));
+        }
+    }
+    return mask;
+}
+
+void fragment() {
+    highp vec3 mask = shieldMask(beamSpace);
+    if (mask.x < -1.2)
+        discard;
+    if (fleck.z < 0.0) {
+        COLOR = beamColor(beamSpace.x, beamSpace.y, mask);
+    } else {
+        highp float alpha = (1.0 - smoothstep(0.22, 1.0, length(fleck.xy))) * fleck.z;
+        COLOR = vec4(mix(ENERGY_COLOR, vec3(1.0), 0.58), alpha * mask.y * mask.z * smoothstep(-0.12, 0.0, mask.x));
+    }
+}

@@ -26,7 +26,8 @@ public sealed partial class AtmosphereSystem
     /// </summary>
     /// <param name="ent">The entity to process.</param>
     /// <param name="gridAtmosComp">The <see cref="GridAtmosphereComponent"/> that belongs to the entity's GridUid.</param>
-    private void ProcessDeltaPressureEntity(Entity<DeltaPressureComponent> ent, GridAtmosphereComponent gridAtmosComp)
+    /// <param name="ambientPressure">Pressure outside simulated planetary tiles, if applicable.</param>
+    private void ProcessDeltaPressureEntity(Entity<DeltaPressureComponent> ent, GridAtmosphereComponent gridAtmosComp, float? ambientPressure)
     {
         if (!_random.Prob(ent.Comp.RandomDamageChance))
             return;
@@ -50,6 +51,7 @@ public sealed partial class AtmosphereSystem
         Span<float> pressures = stackalloc float[Atmospherics.Directions];
 
         GetBulkTileAtmospherePressures(tiles, pressures);
+        ApplyAmbientPressure(ambientPressure, tiles, pressures);
 
         Span<float> opposingGroupA = stackalloc float[DeltaPressurePairCount];
         Span<float> opposingGroupB = stackalloc float[DeltaPressurePairCount];
@@ -185,11 +187,13 @@ public sealed partial class AtmosphereSystem
     /// <param name="atmosphere">The GridAtmosphereComponent to work with.</param>
     /// <param name="startIndex">The index in the DeltaPressureEntities list to start from.</param>
     /// <param name="cvarBatchSize">The batch size to use for this job.</param>
+    /// <param name="ambientPressure">Planetary pressure sampled before dispatch.</param>
     private sealed class DeltaPressureParallelJob(
         AtmosphereSystem system,
         GridAtmosphereComponent atmosphere,
         int startIndex,
-        int cvarBatchSize)
+        int cvarBatchSize,
+        float? ambientPressure)
         : IParallelRobustJob
     {
         public int BatchSize => cvarBatchSize;
@@ -204,7 +208,7 @@ public sealed partial class AtmosphereSystem
                 return;
 
             var ent = atmosphere.DeltaPressureEntities[actualIndex];
-            system.ProcessDeltaPressureEntity(ent, atmosphere);
+            system.ProcessDeltaPressureEntity(ent, atmosphere, ambientPressure);
         }
     }
 

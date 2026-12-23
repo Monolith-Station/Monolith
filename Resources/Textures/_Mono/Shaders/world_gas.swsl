@@ -1,0 +1,23 @@
+uniform highp float pixelsPerTile;
+
+varying highp vec2 worldPosition;
+varying highp vec2 densities;
+
+void vertex()
+{
+    worldPosition = (modelMatrix * vec3(aPos, 1.0)).xy;
+    densities = modulate.rg;
+}
+
+void fragment()
+{
+    highp vec2 frameSize = TEXTURE_PIXEL_SIZE * pixelsPerTile;
+    highp vec2 frameOrigin = UV - UV2 * frameSize;
+    COLOR = zTexture(frameOrigin + fract(worldPosition) * frameSize);
+
+    // composite only the excess above the map layer
+    highp float ambient = densities.x;
+    highp float local = densities.y;
+    COLOR.a *= (local - ambient) / max(1.0 - ambient * COLOR.a, 0.0001);
+    MODULATE = vec4(1.0);
+}

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Server._CE.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Station.Events;
@@ -31,12 +32,13 @@ using Content.Server.Salvage.Expeditions;
 using Content.Shared._Mono.Ships;
 using Content.Shared._Crescent.SpaceBiomes;
 using Robust.Shared.Prototypes;
-using Content.Server.Explosion.EntitySystems;
 
 namespace Content.Server.Shuttles.Systems;
 
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private CEZLevelsSystem _crushZLevels = default!;
+
     /*
      * This is a way to move a shuttle from one location to another, via an intermediate map for fanciness.
      */
@@ -1382,7 +1384,9 @@ public sealed partial class ShuttleSystem
     /// Flattens / deletes everything under the grid upon FTL.
     /// Mono: public + funny extra code for two grids hitting eachother
     /// </summary>
-    public void Smimsh(EntityUid uid, FixturesComponent? manager = null, MapGridComponent? grid = null, TransformComponent? xform = null, EntityUid? crushMap = null, bool explodeGrids = false, HashSet<EntityUid>? ignoredGrids = null)
+    public void Smimsh(EntityUid uid, FixturesComponent? manager = null, MapGridComponent? grid = null,
+        TransformComponent? xform = null, EntityUid? crushMap = null,
+        Dictionary<EntityUid, HashSet<Vector2i>>? impacts = null, HashSet<EntityUid>? ignoredGrids = null)
     {
         if (!Resolve(uid, ref manager, ref grid, ref xform))
             return;
@@ -1425,7 +1429,7 @@ public sealed partial class ShuttleSystem
             // TODO: Ideally we'd query first BEFORE moving grid but needs adjustments above.
             _lookup.GetLocalEntitiesIntersecting(mapUid.Value, fixture.Shape, transform, _lookupEnts, flags: LookupFlags.Uncontained, lookup: lookup);
 
-            if (explodeGrids)
+            if (impacts != null)
             {
                 _mapSystem.FindGridsIntersecting(mapUid.Value, fixture.Shape, transform,
                     (EntityUid gridEnt, MapGridComponent _) =>
@@ -1461,6 +1465,9 @@ public sealed partial class ShuttleSystem
                     continue;
                 }
 
+                if (!_crushZLevels.GridFootprintOverlapsEntity((uid, grid), ent))
+                    continue;
+
                 if (_bodyQuery.TryGetComponent(ent, out var mob))
                 {
                     _logger.Add(LogType.Gib, LogImpact.Extreme, $"{ToPrettyString(ent):player} got gibbed by the shuttle" +
@@ -1476,63 +1483,16 @@ public sealed partial class ShuttleSystem
 
         foreach (var gridEnt in crushedGrids)
         {
-            CrushGrid(gridEnt, uid);
+            if (TryComp<MapGridComponent>(gridEnt, out var other) &&
+                _crushZLevels.CollectCrushTiles((gridEnt, other), (uid, grid), impacts!))
+            {
+                _logger.Add(LogType.Explosion, LogImpact.Extreme,
+                    $"{ToPrettyString(gridEnt)} and {ToPrettyString(uid)} crushed into each other during z-level transit");
+            }
         }
 
         var ev = new ShuttleFlattenEvent(mapUid.Value, aabbs);
         RaiseLocalEvent(ref ev);
-    }
-
-    private const float CrushIntensityPerArea = 5f;
-    private const float CrushMinIntensity = 300f;
-    private const float CrushMaxIntensity = 25000f;
-
-    /// <summary>
-    /// Did you make absolutely sure there wasn't anything under you when you landed?
-    /// </summary>
-    private void CrushGrid(EntityUid crushed, EntityUid crusher)
-    {
-        if (!TryComp<MapGridComponent>(crushed, out var crushedGrid) ||
-            !TryComp<MapGridComponent>(crusher, out var crusherGrid))
-            return;
-
-        var crushedAabb = _transform.GetWorldMatrix(crushed).TransformBox(crushedGrid.LocalAABB);
-        var crusherAabb = _transform.GetWorldMatrix(crusher).TransformBox(crusherGrid.LocalAABB);
-        var overlap = crushedAabb.Intersect(crusherAabb);
-
-        var epicentre = overlap.Width > 0f && overlap.Height > 0f
-            ? overlap.Center
-            : (crushedAabb.Center + crusherAabb.Center) / 2f;
-
-        _logger.Add(LogType.Explosion, LogImpact.Extreme,
-            $"{ToPrettyString(crushed)} and {ToPrettyString(crusher)} crushed into each other during z-level transit");
-
-        ExplodeCrushedGrid(crushed, crushedGrid, epicentre);
-        ExplodeCrushedGrid(crusher, crusherGrid, epicentre);
-    }
-
-    /// <summary>
-    /// No, Zed, I did not.
-    /// </summary>
-    private void ExplodeCrushedGrid(EntityUid gridUid, MapGridComponent grid, Vector2 worldEpicentre)
-    {
-        var xform = Transform(gridUid);
-        if (xform.MapID == MapId.Nullspace)
-            return;
-
-        var area = grid.LocalAABB.Width * grid.LocalAABB.Height;
-        var intensity = Math.Clamp(area * CrushIntensityPerArea, CrushMinIntensity, CrushMaxIntensity);
-
-        // Boom.
-        var localEpicentre = Vector2.Transform(worldEpicentre, _transform.GetInvWorldMatrix(gridUid));
-        _explosion.QueueExplosion(
-            _transform.ToMapCoordinates(new EntityCoordinates(gridUid, localEpicentre)),
-            ExplosionSystem.DefaultExplosionPrototypeId,
-            intensity,
-            slope: 5f,
-            maxTileIntensity: 100f,
-            cause: null,
-            addLog: false);
     }
 
     /// <summary>

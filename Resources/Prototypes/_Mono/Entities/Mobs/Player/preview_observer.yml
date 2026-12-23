@@ -24,7 +24,6 @@
     - BypassDropChecks
     - NoConsoleSound
     - PreventAccessLogging
-    - AllowBiomeLoading
   - type: Physics
     ignorePaused: true
     bodyType: Kinematic

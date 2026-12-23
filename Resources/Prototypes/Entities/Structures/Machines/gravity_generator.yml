@@ -51,6 +51,8 @@
       behaviors:
       - !type:DoActsBehavior
         acts: ["Breakage"]
+  - type: GuideHelp
+    guides: [GravityGenerators]
   - type: PowerCharge
     windowTitle: gravity-generator-window-title
     idlePower: 50

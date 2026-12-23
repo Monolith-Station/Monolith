@@ -12,7 +12,7 @@ namespace Content.Client.Shuttles.UI;
 public partial class ShuttleNavControl
 {
     private record struct RadarContact(Entity<MapGridComponent> Grid, PhysicsComponent Body, IFFComponent? Iff,
-        Matrix3x2 World, Matrix3x2 View, Color Color, bool Detail, bool Label);
+        Matrix3x2 World, Matrix3x2 View, Color Color, bool Detail, bool Label, float Altitude, float Opacity);
 
     private List<RadarContact> _contacts = new();
     private List<DrawVertexUV2DColor> _blipVertices = new(1024);
@@ -65,10 +65,19 @@ public partial class ShuttleNavControl
         var fixtures = EntManager.GetEntityQuery<FixturesComponent>();
         var labels = EntManager.GetEntityQuery<IFFComponent>();
         var screen = new Box2(Vector2.Zero, PixelSize);
+        EntManager.TryGetComponent<RadarConsoleComponent>(_consoleEntity, out var radar);
         foreach (var grid in _grids)
         {
             var uid = grid.Owner;
             if (uid == own || !bodies.TryGetComponent(uid, out var body) || !fixtures.HasComponent(uid))
+                continue;
+            var altitude = GetRadarAltitude(uid);
+            var verticalRange = altitude < 0f ? radar?.IffRangeBelow ?? 1.5f : radar?.IffRangeAbove ?? 1.5f;
+            var separation = MathF.Abs(altitude) <= 0.0001f ? 0f
+                : verticalRange <= 0f ? 1f
+                : Math.Clamp(MathF.Abs(altitude) / verticalRange, 0f, 1f);
+            var opacity = 1f - separation * separation * (3f - 2f * separation);
+            if (opacity <= 0f)
                 continue;
             labels.TryGetComponent(uid, out var iff);
             if (iff != null && !_shuttles.CanDraw(uid, body, iff))
@@ -92,9 +101,10 @@ public partial class ShuttleNavControl
             var color = hidden && (flags & IFFFlags.AlwaysShowColor) == 0
                 ? detailed ? Color.White : Color.Orange
                 : _shuttles.GetIFFColor(grid, self: false, iff);
+            color = color.WithAlpha(color.A * opacity);
             if (drawHull)
                 DrawGrid(handle, matrix, grid, color, 0.01f, true);
-            _contacts.Add(new RadarContact(grid, body, iff, world, matrix, color, drawHull, drawLabel));
+            _contacts.Add(new RadarContact(grid, body, iff, world, matrix, color, drawHull, drawLabel, altitude, opacity));
         }
     }
 }

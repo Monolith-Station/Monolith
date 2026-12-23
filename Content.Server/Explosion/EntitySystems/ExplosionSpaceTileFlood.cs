@@ -1,5 +1,7 @@
 using Content.Shared.Atmos;
 using Robust.Shared.Map;
+using Robust.Shared.Utility;
+using static Content.Server.Explosion.EntitySystems.ExplosionSystem;
 
 namespace Content.Server.Explosion.EntitySystems;
 
@@ -13,7 +15,9 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
     ///     about what grid (which could be more than one), and in what directions the space-based explosion is allowed
     ///     to propagate from this tile.
     /// </summary>
-    private Dictionary<Vector2i, BlockedSpaceTile> _gridBlockMap;
+    private readonly Dictionary<Vector2i, BlockedSpaceTile> _gridBlockMap;
+    private readonly Dictionary<Vector2i, NeighborFlag>? _referenceEdges;
+    private readonly EntityUid? _referenceGrid;
 
     /// <summary>
     ///     After every iteration, this data set will store all the grid-tiles that were reached as a result of the
@@ -25,7 +29,8 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
 
     public ExplosionSpaceTileFlood(ExplosionSystem system, MapCoordinates epicentre, EntityUid? referenceGrid, List<EntityUid> localGrids, float maxDistance)
     {
-        (_gridBlockMap, TileSize) = system.TransformGridEdges(epicentre, referenceGrid, localGrids, maxDistance);
+        _referenceGrid = referenceGrid;
+        (_gridBlockMap, TileSize, _referenceEdges) = system.TransformGridEdges(epicentre, referenceGrid, localGrids, maxDistance);
         system.GetUnblockedDirections(_gridBlockMap, TileSize);
     }
 
@@ -65,19 +70,23 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
         return NewTiles.Count + NewBlockedTiles.Count;
     }
 
-    private void JumpToGrid(BlockedSpaceTile blocker)
+    private void JumpToGrid(Vector2i tile)
     {
+        if (_referenceGrid is { } grid && _referenceEdges?.TryGetValue(tile, out var flags) == true)
+        {
+            // Diagonal-only edges block space but don't let the wave enter the grid.
+            if ((flags & NeighborFlag.Cardinal) != 0)
+                GridJump.GetOrNew(grid).Add(tile);
+            return;
+        }
+
+        if (!_gridBlockMap.TryGetValue(tile, out var blocker))
+            return;
+
         foreach (var edge in blocker.BlockingGridEdges)
         {
-            if (edge.Grid == null) continue;
-
-            if (!GridJump.TryGetValue(edge.Grid.Value, out var set))
-            {
-                set = new();
-                GridJump[edge.Grid.Value] = set;
-            }
-
-            set.Add(edge.Tile);
+            if (edge.Grid is { } other)
+                GridJump.GetOrNew(other).Add(edge.Tile);
         }
     }
 
@@ -110,13 +119,12 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
         // It might be the case that the initial space-explosion tile actually overlaps on a grid. In that case we
         // need to manually add it to the `spaceToGridTiles` dictionary. This would normally be done automatically
         // during the neighbor finding steps.
-        if (_gridBlockMap.TryGetValue(initialTile, out var blocker))
-            JumpToGrid(blocker);
+        JumpToGrid(initialTile);
     }
 
     protected override void ProcessNewTile(int iteration, Vector2i tile, AtmosDirection entryDirection)
     {
-        if (!_gridBlockMap.TryGetValue(tile, out var blocker))
+        if (!TryGetDirections(tile, out var directions))
         {
             // this tile does not intersect any grids. Add it (if its new) and continue.
             if (ProcessedTiles.Add(tile))
@@ -125,7 +133,7 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
         }
 
         // Is the entry to this tile blocked?
-        if ((blocker.UnblockedDirections & entryDirection) == 0)
+        if ((directions & entryDirection) == 0)
         {
             // was this tile already entered from some other direction?
             if (EnteredBlockedTiles.Contains(tile))
@@ -137,7 +145,7 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
 
             // First time the explosion is reaching this tile.
             NewBlockedTiles.Add(tile);
-            JumpToGrid(blocker);
+            JumpToGrid(tile);
         }
 
         // Was this tile already entered?
@@ -153,11 +161,25 @@ public sealed class ExplosionSpaceTileFlood : ExplosionTileFlood
 
         // This is a completely new tile, and we just so happened to enter it from an unblocked direction.
         NewTiles.Add(tile);
-        JumpToGrid(blocker);
+        JumpToGrid(tile);
     }
 
     protected override AtmosDirection GetUnblockedDirectionOrAll(Vector2i tile)
     {
-        return _gridBlockMap.TryGetValue(tile, out var blocker) ? blocker.UnblockedDirections : AtmosDirection.All;
+        TryGetDirections(tile, out var directions);
+        return directions;
+    }
+
+    private bool TryGetDirections(Vector2i tile, out AtmosDirection directions)
+    {
+        if (_referenceEdges?.ContainsKey(tile) == true)
+        {
+            directions = AtmosDirection.Invalid;
+            return true;
+        }
+
+        var blocked = _gridBlockMap.TryGetValue(tile, out var blocker);
+        directions = blocker?.UnblockedDirections ?? AtmosDirection.All;
+        return blocked;
     }
 }

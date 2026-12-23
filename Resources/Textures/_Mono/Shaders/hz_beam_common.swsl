@@ -1,0 +1,23 @@
+highp vec4 hzBeam(highp float across, highp float behind, highp float flow, highp vec3 tint, highp float helix, highp float width,
+    highp float visibility) {
+    highp float ripple = sin(flow + sin(flow * 0.37 + across * 2.0)) * 0.045;
+    highp float inner = across / max(width, 0.001);
+    highp float radiusSq = (inner + ripple) * (inner + ripple) + behind * behind;
+    // Keep the glow's falloff in beam units, even where the core narrows to a point.
+    highp float taper = 1.0 - width;
+    highp float haloRadius = length(vec2(across + ripple * (1.0 - 0.5 * taper), behind)) + taper;
+    highp float haloSq = haloRadius * haloRadius;
+    highp float pulse = 0.12 * sin(flow);
+    highp float halo = exp(-haloSq * (0.32 + 0.018 * taper * haloSq)) * 0.24 * (1.0 + pulse * taper);
+    highp float core = exp(-radiusSq * 10.0);
+    highp float sheath = exp(-radiusSq * 1.6);
+    highp float strand = (inner - sin(helix) * 0.6) * 9.0;
+    highp float filament = exp(-strand * strand - behind * behind * 10.0);
+    highp float energy = sheath * (0.88 + pulse) + filament * 0.15;
+    highp float tip = smoothstep(0.0, 0.06, width) * visibility;
+    highp float alpha = clamp((core + energy * 0.85) * tip + halo, 0.0, 1.0);
+    alpha *= 1.0 - smoothstep(3.2, 4.0, abs(across));
+    alpha *= 1.0 - smoothstep(3.2, 4.0, -behind);
+    highp vec3 color = mix(tint, vec3(1.0), clamp(core + filament * 0.25, 0.0, 1.0) * tip);
+    return vec4(color, alpha);
+}

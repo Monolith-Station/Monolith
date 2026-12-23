@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+using Content.Shared._CE.ZLevels.Core.Components;
 using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Station.Systems;
@@ -37,30 +37,6 @@ namespace Content.Server.Research.Systems
         }
 
         /// <summary>
-        /// Gets a server based on it's unique numeric id.
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="serverUid"></param>
-        /// <param name="serverComponent"></param>
-        /// <returns></returns>
-        public bool TryGetServerById(int id, [NotNullWhen(true)] out EntityUid? serverUid, [NotNullWhen(true)] out ResearchServerComponent? serverComponent)
-        {
-            serverUid = null;
-            serverComponent = null;
-
-            var query = EntityQueryEnumerator<ResearchServerComponent>();
-            while (query.MoveNext(out var uid, out var server))
-            {
-                if (server.Id != id)
-                    continue;
-                serverUid = uid;
-                serverComponent = server;
-                return true;
-            }
-            return false;
-        }
-
-        /// <summary>
         /// Gets the names of all the servers.
         /// </summary>
         /// <returns></returns>
@@ -94,47 +70,32 @@ namespace Content.Server.Research.Systems
             return list;
         }
 
-        /// <summary>
-        /// Frontier copies of the original get servers. We need our research system to be isolated on a per-grid basis.
-        /// </summary>
-        /// <param name="gridUid"></param>
-        /// <returns></returns>
-        public string[] GetNFServerNames(EntityUid gridUid)
-        {
-            var allServers = EntityQueryEnumerator<ResearchServerComponent>();
-            var list = new List<string>();
-            var station = _station.GetOwningStation(gridUid);
+        private bool IsPlanetary(EntityUid uid) => HasComp<CEZMapComponent>(Transform(uid).GridUid);
 
-            if (station is { } stationUid)
+        private EntityUid? ResearchNetwork(EntityUid uid) =>
+            IsPlanetary(uid) ? Transform(uid).GridUid : _station.GetOwningStation(uid) ?? Transform(uid).GridUid;
+
+        private ResearchClientBoundInterfaceState GetServerSelection(EntityUid client, int selectedId)
+        {
+            if (IsPlanetary(client))
+                return new ResearchClientBoundInterfaceState(0, [], [], selectedId, requiresCode: true);
+
+            var names = new List<string>();
+            var ids = new List<int>();
+            if (ResearchNetwork(client) is { } network)
             {
-                while (allServers.MoveNext(out var uid, out var comp))
+                var servers = EntityQueryEnumerator<ResearchServerComponent>();
+                while (servers.MoveNext(out var uid, out var server))
                 {
-                    if (_station.GetOwningStation(uid) == stationUid)
-                        list.Add(comp.ServerName);
+                    if (ResearchNetwork(uid) != network)
+                        continue;
+
+                    names.Add(server.ServerName);
+                    ids.Add(server.Id);
                 }
             }
 
-            var serverList = list.ToArray();
-            return serverList;
-        }
-
-        public int[] GetNFServerIds(EntityUid gridUid)
-        {
-            var allServers = EntityQueryEnumerator<ResearchServerComponent>();
-            var list = new List<int>();
-            var station = _station.GetOwningStation(gridUid);
-
-            if (station is { } stationUid)
-            {
-                while (allServers.MoveNext(out var uid, out var comp))
-                {
-                    if (_station.GetOwningStation(uid) == stationUid)
-                        list.Add(comp.Id);
-                }
-            }
-
-            var serverList = list.ToArray();
-            return serverList;
+            return new ResearchClientBoundInterfaceState(names.Count, names.ToArray(), ids.ToArray(), selectedId);
         }
 
         public override void Update(float frameTime)

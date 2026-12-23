@@ -1,0 +1,10 @@
+- type: entity
+  id: MonoShipShieldCollider
+  name: ship shield collider
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Physics
+    ignoreGravity: true
+    fixedRotation: false
+  - type: Fixtures

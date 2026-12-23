@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Mono.Sensors;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
+using Content.Shared._CE.ZLevels.Core.Components;
 
 namespace Content.Shared._Mono.Detection;
 
@@ -16,6 +17,20 @@ public sealed partial class DetectionSystem : EntitySystem
     private const float LargeMass = 600;
     private const float HugeMass = 1000;
     private const float SupermassiveMass = 2000;
+
+    public EntityUid? GetRadarNetwork(EntityUid? map)
+    {
+        if (TryComp<CEZTransitMapComponent>(map, out var transit))
+            map = transit.LowerMap ?? transit.UpperMap;
+
+        return TryComp<CEZMapComponent>(map, out var layer) ? layer.NetworkUid : null;
+    }
+
+    public bool SharesRadarSpace(EntityUid? first, EntityUid? second)
+    {
+        return first != null && second != null &&
+            (first == second || GetRadarNetwork(first) is { } network && network == GetRadarNetwork(second));
+    }
 
     private const float VisualRangeFloor = 500f;
     private const float VisualMaxRange = 3000f;
@@ -33,7 +48,7 @@ public sealed partial class DetectionSystem : EntitySystem
         if (byXform.GridUid == grid.Owner)
             return DetectionLevel.Detected;
 
-        if (byXform.MapID != Transform(grid.Owner).MapID)
+        if (!SharesRadarSpace(byXform.MapUid, Transform(grid.Owner).MapUid))
             return DetectionLevel.Undetected;
 
         if (TryComp<DetectionRangeMultiplierComponent>(byUid, out var observerMul) && observerMul.AlwaysDetect)

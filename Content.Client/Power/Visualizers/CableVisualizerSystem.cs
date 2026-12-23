@@ -1,4 +1,6 @@
+using Content.Client.Examine;
 using Content.Client.SubFloor;
+using Robust.Shared.Map;
 using Content.Shared.Wires;
 using Robust.Client.GameObjects;
 
@@ -11,8 +13,16 @@ public sealed partial class CableVisualizerSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<CableVisualizerComponent, ClientExaminedEvent>(OnExamined);
 
         SubscribeLocalEvent<CableVisualizerComponent, AppearanceChangeEvent>(OnAppearanceChange, after: new[] { typeof(SubFloorHideSystem) });
+    }
+
+    private void OnExamined(EntityUid uid, CableVisualizerComponent component, ClientExaminedEvent args)
+    {
+        if (component.RiserUp is { } up)
+            SpawnAttachedTo("TegCirculatorArrow", new EntityCoordinates(uid, 0, 0),
+                rotation: up ? Angle.FromDegrees(180) : Angle.Zero);
     }
 
     private void OnAppearanceChange(EntityUid uid, CableVisualizerComponent component, ref AppearanceChangeEvent args)

@@ -1,5 +1,7 @@
 using Content.Client.Eui;
+using Content.Client.Message;
 using Content.Shared._NF.CryoSleep;
+using Content.Shared.Eui;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
 
@@ -31,6 +33,16 @@ public sealed class CryoSleepEui : BaseEui
     {
         IoCManager.Resolve<IClyde>().RequestWindowAttention();
         _window.OpenCentered();
+    }
+
+    public override void HandleState(EuiStateBase state)
+    {
+        if (state is not CryoSleepEuiState cryo)
+            return;
+
+        _window.RespawnWarning.Visible = cryo.SaveWarning != null;
+        if (cryo.SaveWarning != null)
+            _window.RespawnWarning.SetMarkup(cryo.SaveWarning);
     }
 
     public override void Closed()

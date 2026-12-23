@@ -17,15 +17,16 @@ public sealed partial class CEZLevelBlurOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IEntityManager _entity = default!;
-    private readonly ShaderInstance? _blurShader;
+    private readonly ShaderInstance _blurShader;
 
     public override bool RequestScreenTexture => true;
-    public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
     private readonly ProtoId<ShaderPrototype> _zBlurShader = "CEZBlur";
 
     public CEZLevelBlurOverlay()
     {
+        ZIndex = 0;
         IoCManager.InjectDependencies(this);
         _blurShader = _proto.Index(_zBlurShader).InstanceUnique();
     }
@@ -35,7 +36,7 @@ public sealed partial class CEZLevelBlurOverlay : Overlay
         if (args.Viewport.Eye is not ScalingViewport.ZEye zeye)
             return false;
 
-        if (zeye.Depth >= 0)
+        if (zeye.Primary || zeye.Depth >= 0)
             return false;
 
         if (args.MapId == MapId.Nullspace)
@@ -46,10 +47,10 @@ public sealed partial class CEZLevelBlurOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null || args.Viewport.Eye == null)
+        if (ScreenTexture == null || args.Viewport.Eye is not ScalingViewport.ZEye eye)
             return;
 
-        var ambientColor = new Vector3(0, 0, 1); //Default blue
+        var ambientColor = new Vector3(0, 0, 1);
 
         if (_entity.TryGetComponent<MapLightComponent>(args.MapUid, out var mapLight))
         {
@@ -59,18 +60,27 @@ public sealed partial class CEZLevelBlurOverlay : Overlay
                 mapLight.AmbientLightColor.B);
         }
 
-        var strength = 1f;
-        if (args.Viewport.Eye is ScalingViewport.ZEye zeye)
-            strength = Math.Clamp(-zeye.Depth, 0f, 1f);
-
-        _blurShader?.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _blurShader?.SetParameter("BLUR_COLOR", ambientColor);
-        _blurShader?.SetParameter("STRENGTH", strength);
-        _blurShader?.SetParameter("FADE", 1f);
+        _blurShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _blurShader.SetParameter("BLUR_COLOR", ambientColor);
+        _blurShader.SetParameter("STRENGTH", Math.Clamp(-eye.Depth, 0f, 1f));
 
         var worldHandle = args.WorldHandle;
         worldHandle.UseShader(_blurShader);
         worldHandle.DrawRect(args.WorldBounds, Color.White);
         worldHandle.UseShader(null);
+    }
+
+    internal static Vector3 DepthTint(Vector3 ambient, float depth)
+    {
+        var fullPasses = MathF.Floor(depth);
+        var tint = Vector3.Lerp(Vector3.One, ambient, 0.3f);
+        return new Vector3(MathF.Pow(tint.X, fullPasses), MathF.Pow(tint.Y, fullPasses), MathF.Pow(tint.Z, fullPasses))
+            * Vector3.Lerp(Vector3.One, tint, depth - fullPasses);
+    }
+
+    protected override void DisposeBehavior()
+    {
+        _blurShader.Dispose();
+        base.DisposeBehavior();
     }
 }

@@ -21,6 +21,8 @@
         Healium: stationNO
         Nitrium: danger
         Pluoxium: ignore
+        Smoke: ESStationSmoke
+        LetoferolVapor: danger
         
 - type: entity
   abstract: true
@@ -45,6 +47,8 @@
         Healium: ignore
         Nitrium: ignore
         Pluoxium: ignore
+        Smoke: ignore
+        LetoferolVapor: ignore
 
 #gas mining/general atmos work storage
 - type: entity

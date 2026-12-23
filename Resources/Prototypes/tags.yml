@@ -19,7 +19,7 @@
   id: AirSensor
 
 - type: Tag
-  id: AllowBiomeLoading # Entities with this tag will load terrain, even if a ghost.
+  id: AllowBiomeLoading # Legacy tag for saved observers.
 
 - type: Tag
   id: AllowGhostShownByEvent

@@ -39,10 +39,12 @@ namespace Content.Shared.Research.Components
     public sealed class ResearchClientServerSelectedMessage : BoundUserInterfaceMessage
     {
         public int ServerId;
+        public string? Code;
 
-        public ResearchClientServerSelectedMessage(int serverId)
+        public ResearchClientServerSelectedMessage(int serverId, string? code = null)
         {
             ServerId = serverId;
+            Code = code;
         }
     }
 
@@ -67,13 +69,15 @@ namespace Content.Shared.Research.Components
         public string[] ServerNames;
         public int[] ServerIds;
         public int SelectedServerId;
+        public bool RequiresCode;
 
-        public ResearchClientBoundInterfaceState(int serverCount, string[] serverNames, int[] serverIds, int selectedServerId = -1)
+        public ResearchClientBoundInterfaceState(int serverCount, string[] serverNames, int[] serverIds, int selectedServerId = -1, bool requiresCode = false)
         {
             ServerCount = serverCount;
             ServerNames = serverNames;
             ServerIds = serverIds;
             SelectedServerId = selectedServerId;
+            RequiresCode = requiresCode;
         }
     }
 }

@@ -35,24 +35,17 @@ public sealed partial class DockingSystem
     }
 
     /// <summary>
-    /// Checks if 2 docks can be connected by moving the shuttle directly onto docks.
+    /// Computes the shuttle pose that aligns two compatible docks.
     /// </summary>
-    private bool CanDock(
+    private static bool TryGetDockPose(
         DockingComponent shuttleDock,
         TransformComponent shuttleDockXform,
         DockingComponent gridDock,
         TransformComponent gridDockXform,
-        Box2 shuttleAABB,
-        Angle targetGridRotation,
-        FixturesComponent shuttleFixtures,
-        Entity<MapGridComponent> gridEntity,
-        bool isMap,
         out Matrix3x2 matty,
-        out Box2 shuttleDockedAABB,
-        out Angle gridRotation)
+        out Angle offsetAngle)
     {
-        shuttleDockedAABB = Box2.UnitCentered;
-        gridRotation = Angle.Zero;
+        offsetAngle = Angle.Zero;
         matty = Matrix3x2.Identity;
 
         if (shuttleDock.Docked ||
@@ -75,17 +68,12 @@ public sealed partial class DockingSystem
         // Need to invert the grid's angle.
         var shuttleDockAngle = shuttleDockXform.LocalRotation;
         var gridDockAngle = gridDockXform.LocalRotation.Opposite();
-        var offsetAngle = gridDockAngle - shuttleDockAngle;
+        offsetAngle = gridDockAngle - shuttleDockAngle;
 
         var stationDockMatrix = Matrix3Helpers.CreateInverseTransform(stationDockPos, shuttleDockAngle);
         var gridXformMatrix = Matrix3Helpers.CreateTransform(gridDockXform.LocalPosition, gridDockAngle);
         matty = Matrix3x2.Multiply(stationDockMatrix, gridXformMatrix);
 
-        if (!ValidSpawn(gridEntity, matty, offsetAngle, shuttleFixtures, isMap))
-            return false;
-
-        shuttleDockedAABB = matty.TransformBox(shuttleAABB);
-        gridRotation = offsetAngle.Reduced();
         return true;
     }
 
@@ -201,17 +189,8 @@ public sealed partial class DockingSystem
                         continue;
                     // End Frontier
 
-                    if (!CanDock(
-                            shuttleDock, shuttleDockXform,
-                            gridDock, gridXform,
-                            shuttleAABB,
-                            targetGridAngle,
-                            shuttleFixturesComp,
-                            (targetGrid, targetGridGrid),
-                            isMap,
-                            out var matty,
-                            out var dockedAABB,
-                            out var targetAngle))
+                    if (!TryGetDockPose(shuttleDock, shuttleDockXform, gridDock, gridXform, out var matty, out var offset) ||
+                        !ValidSpawn((targetGrid, targetGridGrid), matty, offset, shuttleFixturesComp, isMap))
                     {
                         continue;
                     }
@@ -221,6 +200,7 @@ public sealed partial class DockingSystem
                     var spawnPosition = new EntityCoordinates(targetGridXform.MapUid!.Value, _transform.ToMapCoordinates(gridPosition).Position);
 
                     // TODO: use tight bounds
+                    var targetAngle = offset.Reduced();
                     var targetWorldAngle = (targetGridAngle + targetAngle).Reduced(); // Frontier
                     var dockedBounds = new Box2Rotated(shuttleAABB.Translated(spawnPosition.Position), targetWorldAngle, spawnPosition.Position); // Frontier: targetAngle<targetWorldAngle
 
@@ -241,7 +221,7 @@ public sealed partial class DockingSystem
                        (dockUid, gridDockUid, shuttleDock, gridDock),
                    };
 
-                    dockedAABB = dockedAABB.Rounded(DockRoundingDigits);
+                    var dockedAABB = matty.TransformBox(shuttleAABB).Rounded(DockRoundingDigits);
 
                     foreach (var (otherUid, other) in shuttleDocks)
                     {
@@ -263,28 +243,11 @@ public sealed partial class DockingSystem
                                 continue;
                             // End Frontier
 
-                            if (!CanDock(
-                                    other,
-                                    _xformQuery.GetComponent(otherUid),
-                                    otherGrid,
-                                    _xformQuery.GetComponent(otherGridUid),
-                                    shuttleAABB,
-                                    targetGridAngle,
-                                    shuttleFixturesComp,
-                                    (targetGrid, targetGridGrid),
-                                    isMap,
-                                    out _,
-                                    out var otherdockedAABB,
-                                    out var otherTargetAngle))
-                            {
-                                continue;
-                            }
-
-                            otherdockedAABB = otherdockedAABB.Rounded(DockRoundingDigits);
-
-                            // Different setup.
-                            if (!targetAngle.Equals(otherTargetAngle) ||
-                                !dockedAABB.Equals(otherdockedAABB))
+                            if (!TryGetDockPose(other, _xformQuery.GetComponent(otherUid),
+                                    otherGrid, _xformQuery.GetComponent(otherGridUid), out var pose, out var angle) ||
+                                !targetAngle.Equals(angle.Reduced()) ||
+                                !dockedAABB.Equals(pose.TransformBox(shuttleAABB).Rounded(DockRoundingDigits)) ||
+                                !ValidSpawn((targetGrid, targetGridGrid), pose, angle, shuttleFixturesComp, isMap))
                             {
                                 continue;
                             }

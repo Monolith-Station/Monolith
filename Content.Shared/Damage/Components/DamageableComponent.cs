@@ -44,7 +44,7 @@ namespace Content.Shared.Damage
         /// <remarks>
         ///     If this data-field is specified, this allows damageable components to be initialized with non-zero damage.
         /// </remarks>
-        [DataField(readOnly: true)] // TODO FULL GAME SAVE
+        [DataField] // no longer todo (pray to god this doesnt break shit)
         public DamageSpecifier Damage = new();
 
         /// <summary>

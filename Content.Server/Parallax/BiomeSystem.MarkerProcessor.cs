@@ -1,5 +1,4 @@
-// Mono - Refactored into smaller subsystems
-using System.Threading.Tasks;
+using System.Linq;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Markers;
@@ -12,310 +11,156 @@ namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
-    private void InitializeMarkerProcessor()
+    private IEnumerable<object?> BuildMarkerChunks(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        int seed, Dictionary<string, HashSet<Vector2i>> markers)
     {
-        // MarkerProcessor methods are now part of this partial class
-    }
-
-    /// <summary>
-    /// Goes through all marker chunks that haven't been calculated, then calculates what spawns there are and
-    /// allocates them to the relevant actual chunks in the biome (marker chunks may be many times larger than biome chunks).
-    /// </summary>
-    private void BuildMarkerChunks(BiomeComponent component, EntityUid gridUid, MapGridComponent grid, int seed)
-    {
-        var markers = _markerChunks[component];
-        var loadedMarkers = component.LoadedMarkers;
+        var forcedLayers = biome.ForcedMarkerLayers.ToHashSet();
+        biome.ForcedMarkerLayers.ExceptWith(forcedLayers);
         var idx = 0;
-
         foreach (var (layer, chunks) in markers)
         {
-            // I know dictionary ordering isn't guaranteed but I just need something to differentiate seeds.
             idx++;
-            var localIdx = idx;
-
-            Parallel.ForEach(chunks, new ParallelOptions() { MaxDegreeOfParallelism = _parallel.ParallelProcessCount }, chunk =>
+            var loaded = biome.LoadedMarkers.GetOrNew(layer);
+            var prototype = ProtoManager.Index<BiomeMarkerLayerPrototype>(layer);
+            foreach (var chunk in chunks)
             {
-                if (loadedMarkers.TryGetValue(layer, out var mobChunks) && mobChunks.Contains(chunk))
-                    return;
-
-                var forced = component.ForcedMarkerLayers.Contains(layer);
-
-                // Make a temporary version and copy back in later.
-                var pending = new Dictionary<Vector2i, Dictionary<string, List<Vector2i>>>();
-
-                // Essentially get the seed + work out a buffer to adjacent chunks so we don't
-                // inadvertantly spawn too many near the edges.
-                var layerProto = ProtoManager.Index<BiomeMarkerLayerPrototype>(layer);
-                var markerSeed = seed + chunk.X * ChunkSize + chunk.Y + localIdx;
-                var rand = new Random(markerSeed);
-                var buffer = (int)(layerProto.Radius / 2f);
-                var bounds = new Box2i(chunk + buffer, chunk + layerProto.Size - buffer);
-                var count = (int)(bounds.Area / (layerProto.Radius * layerProto.Radius));
-                count = Math.Min(count, layerProto.MaxCount);
-
-                GetMarkerNodes(gridUid, component, grid, layerProto, forced, bounds, count, rand,
-                    out var spawnSet, out var existing);
-
-                // Forcing markers to spawn so delete any that were found to be in the way.
-                if (forced && existing.Count > 0)
+                yield return null;
+                if (loaded.Contains(chunk))
+                    continue;
+                var forced = forcedLayers.Contains(layer);
+                var rand = new Random(seed + chunk.X * ChunkSize + chunk.Y + idx);
+                var buffer = (int) (prototype.Radius / 2f);
+                var bounds = new Box2i(chunk + buffer, chunk + prototype.Size - buffer);
+                var count = Math.Min((int) (bounds.Area / (prototype.Radius * prototype.Radius)), prototype.MaxCount);
+                var spawnSet = new Dictionary<Vector2i, string?>();
+                var existing = new HashSet<EntityUid>();
+                if (count > 0)
+                    foreach (var step in GetMarkerNodeSteps(uid, biome, grid, prototype, forced, bounds, count, rand,
+                                 spawnSet, existing, true))
+                        yield return step;
+                foreach (var ent in existing)
                 {
-                    // Lock something so we can delete these safely.
-                    lock (component.PendingMarkers)
-                    {
-                        foreach (var ent in existing)
-                        {
-                            Del(ent);
-                        }
-                    }
+                    if (forced && !Deleted(ent))
+                        Del(ent);
+                    yield return null;
                 }
-
                 foreach (var node in spawnSet.Keys)
                 {
-                    var chunkOrigin = SharedMapSystem.GetChunkIndices(node, ChunkSize) * ChunkSize;
-
-                    if (!pending.TryGetValue(chunkOrigin, out var pendingMarkers))
-                    {
-                        pendingMarkers = new Dictionary<string, List<Vector2i>>();
-                        pending[chunkOrigin] = pendingMarkers;
-                    }
-
-                    if (!pendingMarkers.TryGetValue(layer, out var layerMarkers))
-                    {
-                        layerMarkers = new List<Vector2i>();
-                        pendingMarkers[layer] = layerMarkers;
-                    }
-
-                    layerMarkers.Add(node);
+                    var origin = SharedMapSystem.GetChunkIndices(node, ChunkSize) * ChunkSize;
+                    var nodes = biome.PendingMarkers.GetOrNew(origin).GetOrNew(layer);
+                    if (!nodes.Contains(node))
+                        nodes.Add(node);
+                    yield return null;
                 }
-
-                lock (loadedMarkers)
-                {
-                    if (!loadedMarkers.TryGetValue(layer, out var lockMobChunks))
-                    {
-                        lockMobChunks = new HashSet<Vector2i>();
-                        loadedMarkers[layer] = lockMobChunks;
-                    }
-
-                    lockMobChunks.Add(chunk);
-
-                    foreach (var (chunkOrigin, layers) in pending)
-                    {
-                        if (!component.PendingMarkers.TryGetValue(chunkOrigin, out var lockMarkers))
-                        {
-                            lockMarkers = new Dictionary<string, List<Vector2i>>();
-                            component.PendingMarkers[chunkOrigin] = lockMarkers;
-                        }
-
-                        foreach (var (lockLayer, nodes) in layers)
-                        {
-                            lockMarkers[lockLayer] = nodes;
-                        }
-                    }
-                }
-            });
+                loaded.Add(chunk);
+            }
         }
-
-        component.ForcedMarkerLayers.Clear();
     }
 
-    /// <summary>
-    /// Gets the marker nodes for the specified area.
-    /// </summary>
-    /// <param name="emptyTiles">Should we include empty tiles when determine markers (e.g. if they are yet to be loaded)</param>
-    public void GetMarkerNodes(
-        EntityUid gridUid,
-        BiomeComponent biome,
-        MapGridComponent grid,
-        BiomeMarkerLayerPrototype layerProto,
-        bool forced,
-        Box2i bounds,
-        int count,
-        Random rand,
-        out Dictionary<Vector2i, string?> spawnSet,
-        out HashSet<EntityUid> existingEnts,
-        bool emptyTiles = true)
+    public void GetMarkerNodes(EntityUid uid, BiomeComponent biome, MapGridComponent grid,
+        BiomeMarkerLayerPrototype layer, bool forced, Box2i bounds, int count, Random rand,
+        out Dictionary<Vector2i, string?> spawnSet, out HashSet<EntityUid> existingEnts, bool emptyTiles = true)
     {
-        DebugTools.Assert(count > 0);
-        var remainingTiles = _tilePool.Get();
-        var nodeEntities = new Dictionary<Vector2i, EntityUid?>();
-        var nodeMask = new Dictionary<Vector2i, string?>();
-
-        // Okay so originally we picked a random tile and BFS outwards
-        // the problem is if you somehow get a cooked frontier then it might drop entire veins
-        // hence we'll grab all valid tiles up front and use that as possible seeds.
-        // It's hella more expensive but stops issues.
-        for (var x = bounds.Left; x < bounds.Right; x++)
+        spawnSet = new();
+        existingEnts = new();
+        foreach (var _ in GetMarkerNodeSteps(uid, biome, grid, layer, forced, bounds, count, rand,
+                     spawnSet, existingEnts, emptyTiles))
         {
+        }
+    }
+
+    private IEnumerable<object?> GetMarkerNodeSteps(EntityUid uid, BiomeComponent biome, MapGridComponent grid,
+        BiomeMarkerLayerPrototype layer, bool forced, Box2i bounds, int count, Random rand,
+        Dictionary<Vector2i, string?> spawnSet, HashSet<EntityUid> existingEnts, bool emptyTiles)
+    {
+        var remaining = _tilePool.Get();
+        try
+        {
+            var nodeEntities = new Dictionary<Vector2i, EntityUid?>();
+            var nodeMask = new Dictionary<Vector2i, string?>();
+            for (var x = bounds.Left; x < bounds.Right; x++)
             for (var y = bounds.Bottom; y < bounds.Top; y++)
             {
+                yield return null;
                 var node = new Vector2i(x, y);
-
-                // Empty tile, skip if relevant.
                 if (!emptyTiles && (!_mapSystem.TryGetTile(grid, node, out var tile) || tile.IsEmpty))
                     continue;
-
-                // Check if it's a valid spawn, if so then use it.
-                var enumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridUid, grid, node);
+                var enumerator = _mapSystem.GetAnchoredEntitiesEnumerator(uid, grid, node);
                 enumerator.MoveNext(out var existing);
-
                 if (!forced && existing != null)
                     continue;
-
-                // Check if mask matches // anything blocking.
-                TryGetEntity(node, biome, (gridUid, grid), out var proto);
-
-                // If there's an existing entity and it doesn't match the mask then skip.
-                if (layerProto.EntityMask.Count > 0 &&
-                    (proto == null ||
-                     !layerProto.EntityMask.ContainsKey(proto)))
-                {
+                TryGetEntity(node, biome, (uid, grid), out var proto);
+                if (layer.EntityMask.Count > 0 && (proto == null || !layer.EntityMask.ContainsKey(proto)) ||
+                    proto != null && layer.Prototype != null)
                     continue;
-                }
-
-                // If it's just a flat spawn then just check for anything blocking.
-                if (proto != null && layerProto.Prototype != null)
-                {
-                    continue;
-                }
-
-                DebugTools.Assert(layerProto.EntityMask.Count == 0 || !string.IsNullOrEmpty(proto));
-                remainingTiles.Add(node);
+                remaining.Add(node);
                 nodeEntities.Add(node, existing);
                 nodeMask.Add(node, proto);
             }
-        }
 
-        var frontier = new ValueList<Vector2i>(32);
-        // TODO: Need poisson but crashes whenever I use moony's due to inputs or smth idk
-        // Get the total amount of groups to spawn across the entire chunk.
-        // We treat a null entity mask as requiring nothing else on the tile
-
-        spawnSet = new Dictionary<Vector2i, string?>();
-        existingEnts = new HashSet<EntityUid>();
-
-        // Iterate the group counts and pathfind out each group.
-        for (var i = 0; i < count; i++)
-        {
-            var groupSize = rand.Next(layerProto.MinGroupSize, layerProto.MaxGroupSize + 1);
-
-            // While we have remaining tiles keep iterating
-            while (groupSize > 0 && remainingTiles.Count > 0)
+            var frontier = new ValueList<Vector2i>(32);
+            for (var i = 0; i < count; i++)
             {
-                var startNode = rand.PickAndTake(remainingTiles);
-                frontier.Clear();
-                frontier.Add(startNode);
-
-                // This essentially may lead to a vein being split in multiple areas but the count matters more than position.
-                while (frontier.Count > 0 && groupSize > 0)
+                var size = rand.Next(layer.MinGroupSize, layer.MaxGroupSize + 1);
+                while (size > 0 && remaining.Count > 0)
                 {
-                    // Need to pick a random index so we don't just get straight lines of ores.
-                    var frontierIndex = rand.Next(frontier.Count);
-                    var node = frontier[frontierIndex];
-                    frontier.RemoveSwap(frontierIndex);
-                    remainingTiles.Remove(node);
-
-                    // Add neighbors if they're valid, worst case we add no more and pick another random seed tile.
-                    for (var x = -1; x <= 1; x++)
+                    var start = rand.PickAndTake(remaining);
+                    frontier.Clear();
+                    frontier.Add(start);
+                    while (frontier.Count > 0 && size > 0)
                     {
+                        yield return null;
+                        var index = rand.Next(frontier.Count);
+                        var node = frontier[index];
+                        frontier.RemoveSwap(index);
+                        remaining.Remove(node);
+                        for (var x = -1; x <= 1; x++)
                         for (var y = -1; y <= 1; y++)
                         {
                             var neighbor = new Vector2i(node.X + x, node.Y + y);
-
-                            if (frontier.Contains(neighbor) || !remainingTiles.Contains(neighbor))
-                                continue;
-
-                            frontier.Add(neighbor);
+                            if (!frontier.Contains(neighbor) && remaining.Contains(neighbor))
+                                frontier.Add(neighbor);
                         }
-                    }
-
-                    // Tile valid salad so add it.
-                    var mask = nodeMask[node];
-                    spawnSet.Add(node, mask);
-                    groupSize--;
-
-                    if (nodeEntities.TryGetValue(node, out var existing))
-                    {
-                        Del(existing);
+                        spawnSet.Add(node, nodeMask[node]);
+                        size--;
+                        if (nodeEntities[node] is { } existing)
+                            existingEnts.Add(existing);
                     }
                 }
-            }
-
-            if (groupSize > 0)
-            {
-                Log.Warning($"Found remaining group size for ore veins!");
             }
         }
-
-        _tilePool.Return(remainingTiles);
+        finally
+        {
+            _tilePool.Return(remaining);
+        }
     }
 
-    /// <summary>
-    /// Loads the pre-deteremined marker nodes for a particular chunk.
-    /// This is calculated in <see cref="BuildMarkerChunks"/>
-    /// </summary>
-    /// <remarks>
-    /// Note that the marker chunks do not correspond to this chunk.
-    /// </remarks>
-    private void LoadChunkMarkers(
-        BiomeComponent component,
-        EntityUid gridUid,
-        MapGridComponent grid,
-        Vector2i chunk,
-        int seed)
+    private IEnumerable<object?> LoadChunkMarkers(BiomeComponent biome, EntityUid uid, MapGridComponent grid,
+        Vector2i chunk, int seed)
     {
-        // Load any pending marker tiles first.
-        if (!component.PendingMarkers.TryGetValue(chunk, out var layers))
-            return;
-
-        // This needs to be done separately in case we try to add a marker layer and want to force it on existing
-        // loaded chunks.
-        component.ModifiedTiles.TryGetValue(chunk, out var modified);
-        modified ??= _tilePool.Get();
-
-        foreach (var (layer, nodes) in layers)
+        if (!biome.PendingMarkers.TryGetValue(chunk, out var layers))
+            yield break;
+        var modified = biome.ModifiedTiles.GetOrNew(chunk);
+        foreach (var (layer, nodes) in layers.ToArray())
         {
-            var layerProto = ProtoManager.Index<BiomeMarkerLayerPrototype>(layer);
-
-            foreach (var node in nodes)
+            var prototype = ProtoManager.Index<BiomeMarkerLayerPrototype>(layer);
+            foreach (var node in nodes.ToArray())
             {
-                if (modified.Contains(node))
+                yield return null;
+                if (modified.Contains(node) || HasAnchoredEntity(uid, grid, node))
                     continue;
-
-                // Need to ensure the tile under it has loaded for anchoring.
-                if (TryGetBiomeTile(node, component.Layers, seed, (gridUid, grid), out var tile))
-                {
-                    _mapSystem.SetTile(gridUid, grid, node, tile.Value);
-                }
-
-                string? prototype;
-
-                if (TryGetEntity(node, component, (gridUid, grid), out var proto) &&
-                    layerProto.EntityMask.TryGetValue(proto, out var maskedProto))
-                {
-                    prototype = maskedProto;
-                }
-                else
-                {
-                    prototype = layerProto.Prototype;
-                }
-
-                // If it is a ghost role then purge it
-                // TODO: This is *kind* of a bandaid but natural mobs spawns needs a lot more work.
-                // Ideally we'd just have ghost role and non-ghost role variants for some stuff.
-                var uid = EntityManager.CreateEntityUninitialized(prototype, _mapSystem.GridTileToLocal(gridUid, grid, node));
-                RemComp<GhostTakeoverAvailableComponent>(uid);
-                RemComp<GhostRoleComponent>(uid);
-                EntityManager.InitializeAndStartEntity(uid);
+                if (TryGetBiomeTile(node, biome.Layers, seed, (uid, grid), out var tile))
+                    _mapSystem.SetTile(uid, grid, node, tile.Value);
+                string? spawn = TryGetEntity(node, biome, (uid, grid), out var natural) &&
+                    prototype.EntityMask.TryGetValue(natural, out var masked) ? masked : prototype.Prototype;
+                var ent = EntityManager.CreateEntityUninitialized(spawn, _mapSystem.GridTileToLocal(uid, grid, node));
+                RemComp<GhostTakeoverAvailableComponent>(ent);
+                RemComp<GhostRoleComponent>(ent);
+                EntityManager.InitializeAndStartEntity(ent);
                 modified.Add(node);
             }
         }
-
-        if (modified.Count == 0)
-        {
-            component.ModifiedTiles.Remove(chunk);
-            _tilePool.Return(modified);
-        }
-
-        component.PendingMarkers.Remove(chunk);
+        FinishChunk(biome, chunk, modified);
+        biome.PendingMarkers.Remove(chunk);
     }
 }

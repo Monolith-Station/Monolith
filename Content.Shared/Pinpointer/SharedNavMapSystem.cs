@@ -139,7 +139,7 @@ public abstract partial class SharedNavMapSystem : EntitySystem
         Dictionary<Vector2i, int[]> chunks;
 
         // Should this be a full component state or a delta-state?
-        if (args.FromTick <= component.CreationTick)
+        if (args.FromTick <= component.CreationTick || args.FromTick <= component.FullStateTick)
         {
             // Full state
             chunks = new(component.Chunks.Count);
@@ -153,15 +153,18 @@ public abstract partial class SharedNavMapSystem : EntitySystem
         }
 
         chunks = new();
-        foreach (var (origin, chunk) in component.Chunks)
+        var changes = component.ChunkChanges;
+        for (var i = changes.Count - 1; i >= 0; i--)
         {
-            if (chunk.LastUpdate < args.FromTick)
-                continue;
+            var (tick, origin) = changes[i];
+            if (tick < args.FromTick)
+                break;
 
-            chunks.Add(origin, chunk.TileData);
+            // Send the final value even when a chunk was removed and re-created between acks.
+            chunks.TryAdd(origin, component.Chunks.TryGetValue(origin, out var chunk) ? chunk.TileData : Array.Empty<int>());
         }
 
-        args.State = new NavMapDeltaState(chunks, component.Beacons, component.RegionProperties, new(component.Chunks.Keys));
+        args.State = new NavMapDeltaState(chunks, component.Beacons, component.RegionProperties);
     }
 
     #endregion
@@ -184,62 +187,34 @@ public abstract partial class SharedNavMapSystem : EntitySystem
     protected sealed class NavMapDeltaState(
         Dictionary<Vector2i, int[]> modifiedChunks,
         Dictionary<NetEntity, NavMapBeacon> beacons,
-        Dictionary<NetEntity, NavMapRegionProperties> regions,
-        HashSet<Vector2i> allChunks)
+        Dictionary<NetEntity, NavMapRegionProperties> regions)
         : ComponentState, IComponentDeltaState<NavMapState>
     {
+        // Live chunks always have ArraySize entries. An empty array deletes the chunk.
         public Dictionary<Vector2i, int[]> ModifiedChunks = modifiedChunks;
         public Dictionary<NetEntity, NavMapBeacon> Beacons = beacons;
         public Dictionary<NetEntity, NavMapRegionProperties> Regions = regions;
-        public HashSet<Vector2i> AllChunks = allChunks;
 
         public void ApplyToFullState(NavMapState state)
         {
-            foreach (var key in state.Chunks.Keys)
-            {
-                if (!AllChunks!.Contains(key))
-                    state.Chunks.Remove(key);
-            }
-
             foreach (var (index, data) in ModifiedChunks)
             {
-                if (!state.Chunks.TryGetValue(index, out var stateValue))
-                    state.Chunks[index] = stateValue = new int[data.Length];
-
-                Array.Copy(data, stateValue, data.Length);
+                if (data.Length == 0)
+                    state.Chunks.Remove(index);
+                else
+                    state.Chunks[index] = data;
             }
 
-            state.Beacons.Clear();
-            foreach (var (nuid, beacon) in Beacons)
-            {
-                state.Beacons.Add(nuid, beacon);
-            }
-
-            state.Regions.Clear();
-            foreach (var (nuid, region) in Regions)
-            {
-                state.Regions.Add(nuid, region);
-            }
+            state.Beacons = Beacons;
+            state.Regions = Regions;
         }
 
         public NavMapState CreateNewFullState(NavMapState state)
         {
-            var chunks = new Dictionary<Vector2i, int[]>(state.Chunks.Count);
-
-            foreach (var (index, data) in state.Chunks)
-            {
-                if (!AllChunks!.Contains(index))
-                    continue;
-
-                var newData = chunks[index] = new int[ArraySize];
-
-                if (ModifiedChunks.TryGetValue(index, out var updatedData))
-                    Array.Copy(newData, updatedData, ArraySize);
-                else
-                    Array.Copy(newData, data, ArraySize);
-            }
-
-            return new NavMapState(chunks, new(Beacons), new(Regions));
+            // Chunk arrays are replaced, never edited in place.
+            var copy = new NavMapState(new(state.Chunks), Beacons, Regions);
+            ApplyToFullState(copy);
+            return copy;
         }
     }
 

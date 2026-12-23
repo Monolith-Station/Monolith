@@ -9,6 +9,7 @@ public sealed class AcceptCryoWindow : DefaultWindow
 {
     public readonly Button DenyButton;
     public readonly Button AcceptButton;
+    public readonly RichTextLabel RespawnWarning = new() { Visible = false, MaxWidth = 380 };
 
     public AcceptCryoWindow()
     {
@@ -29,6 +30,7 @@ public sealed class AcceptCryoWindow : DefaultWindow
                         {
                             Text = Loc.GetString("accept-cryo-window-prompt-text-part")
                         }),
+                        RespawnWarning,
                         new BoxContainer
                         {
                             Orientation = LayoutOrientation.Horizontal,
@@ -57,4 +59,3 @@ public sealed class AcceptCryoWindow : DefaultWindow
         });
     }
 }
-

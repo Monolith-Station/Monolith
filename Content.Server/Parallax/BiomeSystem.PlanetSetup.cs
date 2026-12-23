@@ -1,4 +1,3 @@
-// Mono - Refactored into smaller subsystems
 using Content.Server._Mono.Planets;
 using Content.Shared.Atmos;
 using Content.Shared.Gravity;
@@ -14,15 +13,15 @@ namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
-    private void InitializePlanetSetup()
-    {
-        // PlanetSetup methods are now part of this partial class
-    }
-
     /// <summary>
     /// Creates a simple planet setup for a map.
     /// </summary>
-    public void EnsurePlanet(EntityUid mapUid, BiomeTemplatePrototype biomeTemplate, int? seed = null, MetaDataComponent? metadata = null, Color? mapLight = null)
+    public void EnsurePlanet(EntityUid mapUid,
+        BiomeTemplatePrototype biomeTemplate,
+        int? seed = null,
+        MetaDataComponent? metadata = null,
+        Color? mapLight = null,
+        bool atmosphere = true)
     {
         if (!Resolve(mapUid, ref metadata))
             return;
@@ -61,13 +60,16 @@ public sealed partial class BiomeSystem
         EnsureComp<SunShadowComponent>(mapUid);
         EnsureComp<SunShadowCycleComponent>(mapUid);
 
-        var moles = new float[Atmospherics.AdjustedNumberOfGases];
-        moles[(int)Gas.Oxygen] = 21.824779f;
-        moles[(int)Gas.Nitrogen] = 82.10312f;
+        if (atmosphere)
+        {
+            var moles = new float[Atmospherics.AdjustedNumberOfGases];
+            moles[(int)Gas.Oxygen] = 21.824779f;
+            moles[(int)Gas.Nitrogen] = 82.10312f;
 
-        var mixture = new GasMixture(moles, Atmospherics.T20C);
+            var mixture = new GasMixture(moles, Atmospherics.T20C);
 
-        _atmos.SetMapAtmosphere(mapUid, false, mixture);
+            _atmos.SetMapAtmosphere(mapUid, false, mixture);
+        }
     }
 
     /// <summary>
@@ -108,12 +110,12 @@ public sealed partial class BiomeSystem
 
     private void OnBiomeMapInit(EntityUid uid, BiomeComponent component, MapInitEvent args)
     {
-        if (component.Seed == -1)
+        if (component.Seed == -1 && !component.TemplateInitialized)
         {
             SetSeed(uid, component, _random.Next());
         }
 
-        if (_proto.TryIndex(component.Template, out var biome))
+        if (!component.TemplateInitialized && ProtoManager.TryIndex(component.Template, out var biome))
             SetTemplate(uid, component, biome);
 
         var xform = Transform(uid);

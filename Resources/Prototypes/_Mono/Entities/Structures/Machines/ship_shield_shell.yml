@@ -1,0 +1,143 @@
+- type: entity
+  parent: CEPlaceholder3x3
+  id: MonoShipShieldGeneratorBase
+  abstract: true
+  components:
+  - type: Anchorable
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    state: control
+  - type: ShipShieldProjector
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: ActivatableUI
+    key: enum.ShipShieldProjectorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ShipShieldProjectorUiKey.Key:
+        type: ShipShieldProjectorBoundUserInterface
+  - type: Lock
+    unlockOnClick: false
+  - type: AccessReader
+    access: [["Engineering"]]
+
+- type: entity
+  parent: BaseStructure
+  id: MonoShipShieldGeneratorBase1x1
+  abstract: true
+  components:
+  - type: Anchorable
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    state: control
+  - type: ShipShieldProjector
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: ActivatableUI
+    key: enum.ShipShieldProjectorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ShipShieldProjectorUiKey.Key:
+        type: ShipShieldProjectorBoundUserInterface
+  - type: Lock
+    unlockOnClick: false
+  - type: AccessReader
+    access: [["Engineering"]]
+
+- type: entity
+  parent: MonoShipShieldGeneratorBase1x1
+  id: MonoShipShieldGeneratorRadius1x1
+  name: HZ-150 "Radius" shield projector (FAKE)
+  suffix: 25x25, circular
+  description: goida
+  components:
+  - type: ShipShieldProjector
+    shield:
+      radii: 25, 25, 1.5
+    baseDraw: 20
+    rechargeDraw: 40
+    maxCapacity: 2000000000
+
+- type: entity
+  parent: MonoShipShieldGeneratorBase
+  id: MonoShipShieldGeneratorRadius
+  name: HZ-150 "Radius" shield projector
+  suffix: 15x15, circular
+  description: An updated version of the original shield generators that projects a radial field over a circular one, allowing for defense from all directions.
+  components:
+  - type: ShipShieldProjector
+    shield:
+      radii: 7.5, 7.5, 1.5
+
+- type: entity
+  parent: MonoShipShieldGeneratorBase
+  id: MonoShipShieldGeneratorBubble
+  name: HZ-200-EL "Bubble" shield projector
+  suffix: 20x10, ellipsoid
+  description: A modified version of the HE-150 that projects a more elliptic bubble. Comes with the caveat of only blocking other ships and shields.
+  components:
+  - type: ShipShieldProjector
+    shield:
+      radii: 5, 10, 1.5
+      collisionMask: [Grids, Shields]
+
+- type: entity
+  parent: BaseStructure
+  id: MonoShipShieldGeneratorHomesteader
+  name: HZ-100 "Homesteader" shield projector
+  description: A modified and highly compact shield with a much lower power draw. Useful for preventing ship landings, but cannot block entry by people.
+  components:
+  - type: Anchorable
+  - type: ExaminableDamage
+    messages: null
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    state: control
+  - type: ShipShieldProjector
+    shield:
+      radii: 100, 100, 1.5
+      spinupTime: 5
+      collisionMask: [Grids, Shields]
+    visuals:
+      color: "#4285FF"
+    baseDraw: 5000
+    rechargeDraw: 10000
+    maxCapacity: 65000
+    rechargeRate: 500
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 0
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      input: !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: ActivatableUI
+    key: enum.ShipShieldProjectorUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ShipShieldProjectorUiKey.Key:
+        type: ShipShieldProjectorBoundUserInterface
+
+- type: entity
+  parent: BaseFlatpack
+  id: MonoShipShieldGeneratorHomesteaderFlatpack
+  name: HZ-100 "Homesteader" shield projector flatpack
+  description: A flatpack containing a Homesteader shield projector. Unpack with a multitool.
+  components:
+  - type: Flatpack
+    entity: MonoShipShieldGeneratorHomesteader

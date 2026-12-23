@@ -62,26 +62,8 @@ public sealed partial class CEZGridFallerComponent : Component
     public float GridCrashVelocity = 0.35f;
 
     /// <summary>
-    /// Roughly a 3x3 crater per hull tile on crash.
+    /// Shield load per hull tile in default explosion intensity units.
     /// </summary>
     [DataField]
     public float CrashTileIntensity = 12f;
-
-    [DataField]
-    public float CrashTileSlope = 2f;
-
-    [DataField]
-    public float CrashTileMaxIntensity = 4f;
-
-    /// <summary>
-    /// The central crash blast scales with hull size.
-    /// </summary>
-    [DataField]
-    public float CrashIntensityPerTile = 5f;
-
-    [DataField]
-    public float CrashCenterSlope = 5f;
-
-    [DataField]
-    public float CrashCenterMaxIntensity = 100f;
 }

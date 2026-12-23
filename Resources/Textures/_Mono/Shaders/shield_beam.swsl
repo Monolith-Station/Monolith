@@ -1,0 +1,43 @@
+light_mode unshaded;
+blend_mode mix;
+
+#include "/Textures/_Mono/Shaders/hz_beam_common.swsl"
+
+uniform highp vec2 BEAM_START;
+uniform highp vec2 BEAM_CAP_START;
+uniform highp vec2 BEAM_CAP_END;
+uniform highp vec2 BEAM_DIRECTION;
+uniform highp float BEAM_RADIUS;
+uniform highp float BEAM_TIP_FADE;
+uniform highp float BEAM_TIME;
+uniform highp float BEAM_PHASE;
+uniform highp float BEAM_FLOW_OFFSET;
+uniform highp vec3 BEAM_CLOUD_DECK;
+uniform highp vec3 BEAM_CLOUD_VEIL;
+uniform highp vec3 BEAM_COLOR;
+
+varying highp vec2 beam_position;
+
+void vertex() {
+    beam_position = aPos;
+}
+
+void fragment() {
+    highp vec2 delta = beam_position - BEAM_START;
+    highp float along = dot(delta, BEAM_DIRECTION) / BEAM_RADIUS;
+    highp float across = dot(delta, vec2(-BEAM_DIRECTION.y, BEAM_DIRECTION.x)) / BEAM_RADIUS;
+    highp float flow = (along + BEAM_FLOW_OFFSET) * 0.8 - BEAM_TIME + BEAM_PHASE;
+    highp float capAlong = dot(beam_position - BEAM_CAP_START, BEAM_DIRECTION) / BEAM_RADIUS;
+    highp vec4 beam = hzBeam(across, min(capAlong, 0.0), flow, BEAM_COLOR, flow * 0.6, 1.0, 1.0);
+    highp float alpha = beam.a;
+    highp float tipAlong = dot(beam_position - BEAM_CAP_END, BEAM_DIRECTION);
+    highp float tipNoise = sin(across * 3.1 + BEAM_TIME * 0.11 + BEAM_PHASE) * 0.12
+        + sin(across * 7.3 - BEAM_TIME * 0.07) * 0.06;
+    highp float tip = clamp(-tipAlong / BEAM_TIP_FADE + tipNoise, 0.0, 1.0);
+    alpha *= tip * tip * (3.0 - 2.0 * tip);
+    highp float deckAlong = dot(beam_position - BEAM_CLOUD_DECK.xy, BEAM_DIRECTION) / BEAM_RADIUS;
+    highp float veilAlong = dot(beam_position - BEAM_CLOUD_VEIL.xy, BEAM_DIRECTION) / BEAM_RADIUS;
+    alpha *= mix(1.0, smoothstep(-2.0, 2.0, deckAlong), BEAM_CLOUD_DECK.z);
+    alpha *= mix(1.0, smoothstep(-2.0, 2.0, veilAlong), BEAM_CLOUD_VEIL.z);
+    COLOR = vec4(beam.rgb, alpha);
+}

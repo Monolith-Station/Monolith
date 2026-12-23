@@ -1,9 +1,12 @@
+using System.Globalization;
 using Content.Shared._FarHorizons.CCVar;
 using Content.Shared._FarHorizons.StarSystem;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Value;
 
 namespace Content.Client._FarHorizons.StarSystem;
 
@@ -30,7 +33,13 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
         _beltOverlay = new(EntityManager, _protoMan);
         _starLightOverlay = new(EntityManager, _protoMan, _overlayMan, _tileDefMan, _cfg);
 
-        _cfg.OnValueChanged(FHCCVars.RenderStarSystem, EnsureStarSystem, true);
+        Subs.CVar(_cfg, FHCCVars.RenderStarSystem, EnsureStarSystem, true);
+    }
+
+    public override void Shutdown()
+    {
+        EnsureStarSystem(false);
+        base.Shutdown();
     }
 
     private void EnsureStarSystem(bool enabled)
@@ -76,5 +85,24 @@ public sealed partial class StarSystemMapSystem : SharedStarSystemMapSystem
         _planetOverlay.ResetShader();
         _beltOverlay.ResetShader();
         _starLightOverlay.ResetMemory();
+    }
+
+    protected override Dictionary<string, (float Parallax, float RadiusScale)> ReadShaderProjections()
+    {
+        var result = new Dictionary<string, (float, float)>();
+        foreach (var shader in _protoMan.EnumeratePrototypes<ShaderPrototype>())
+        {
+            if (_protoMan.TryGetMapping<ShaderPrototype>(shader.ID, out var mapping) &&
+                mapping.TryGet<MappingDataNode>("params", out var parameters) &&
+                parameters.TryGet<ValueDataNode>("parallaxFactor", out var parallax) &&
+                parameters.TryGet<ValueDataNode>("planetaryRadiusFactor", out var radius) &&
+                float.TryParse(parallax.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parallaxValue) &&
+                float.TryParse(radius.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var radiusValue))
+            {
+                result[shader.ID] = (parallaxValue, radiusValue);
+            }
+        }
+
+        return result;
     }
 }

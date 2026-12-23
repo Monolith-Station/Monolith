@@ -1,4 +1,7 @@
-﻿const mediump float SCANLINES_OPACITY = 0.4;
+﻿light_mode unshaded;
+blend_mode none;
+
+const mediump float SCANLINES_OPACITY = 0.4;
 const mediump float SCANLINES_WIDTH = 0.4;
 const mediump float GRILLE_OPACITY = 0.15;
 const highp vec2 RESOLUTION = vec2(1280.0, 960.0);
@@ -113,13 +116,11 @@ void fragment() {
         // Увеличиваем разброс цветовых каналов для VHS эффекта
         text.r = texture(SCREEN_TEXTURE, text_uv + roll_uv * 0.8 + vec2(ABERRATION, 0.0) * 0.1).r;
         text.g = texture(SCREEN_TEXTURE, text_uv + roll_uv * 1.2 - vec2(ABERRATION, 0.0) * 0.1).g;
-        text.b = texture(SCREEN_TEXTURE, text_uv + roll_uv).b;
-        text.a = 1.0;
+        text.ba = texture(SCREEN_TEXTURE, text_uv + roll_uv).ba;
     } else {
         text.r = texture(SCREEN_TEXTURE, text_uv + vec2(ABERRATION, 0.0) * 0.1).r;
         text.g = texture(SCREEN_TEXTURE, text_uv - vec2(ABERRATION, 0.0) * 0.1).g;
-        text.b = texture(SCREEN_TEXTURE, text_uv).b;
-        text.a = 1.0;
+        text.ba = texture(SCREEN_TEXTURE, text_uv).ba;
     }
 
     // Применяем растекание цветов (color bleeding)
@@ -150,5 +151,5 @@ void fragment() {
     // Регулировка яркости
     text.rgb *= BRIGHTNESS * 2.5;
 
-    COLOR = text;
+    COLOR = vec4(min(text.rgb, vec3(text.a)), text.a);
 }

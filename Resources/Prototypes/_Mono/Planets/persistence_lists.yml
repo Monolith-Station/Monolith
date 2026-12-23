@@ -1,0 +1,312 @@
+- type: planetPersistenceList
+  id: DefaultSemi
+  entities:
+    keep:
+    # Terrain
+    - FloraRockSolid
+    - FloraTree
+    - FloraTreeLarge
+
+    # Hull and access
+    - BaseWall
+    - WallArmorAddonSolid
+    - PlasticFlapsBase
+    - BaseSign
+    - BaseMaterialDoor
+    - N14BaseDoor
+    - BaseBarricade
+    - BaseWindoor
+    - BaseFirelock
+    - BlastDoor
+    - BaseShutter
+    - BaseRailing
+    - Grille
+    - Window
+    - WindowDirectional
+    - PlastitaniumWindowBase
+    - Catwalk
+    - CatwalkMono
+    - DarkCatwalkMono
+    - WhiteCatwalkMono
+    - Stairs
+    - StairStage
+    - CEZLevelLadderBase
+
+    # Flight and gravity
+    - ComputerShuttle
+    - ComputerIFF
+    - ComputerRadar
+    - Thruster
+    - ThrusterLarge
+    - Gyroscope
+    - MachineFTLDrive
+    - MachineHeavyFTLDriveCore
+    - MachineHeavyFTLDriveConsole
+    - GravityGenerator
+    - GravityGeneratorMini
+    - CEHellpodHatch
+    - CEHellpodConsole
+
+    # Atmospherics
+    - AirAlarm
+    - AirSensor
+    - AtmosDeviceFanDirectional
+    - ComputerAtmosMonitoring
+    - GasPipeSansLayers
+    - GasPipeBase
+    - GasPipeSensor
+    - GasPort
+    - Gaslock
+    - GaslockFrame
+    - GasOutletInjector
+    - GasPassiveGate
+    - GasValve
+    - GasPressurePump
+    - GasVolumePump
+    - GasFilterBase
+    - GasFilterInline
+    - GasMixer
+    - GasThermoMachineFreezer
+    - GasThermoMachineHeater
+    - GasRecycler
+    - GasVentPump
+    - GasVentScrubber
+    - GasPassiveVent
+    - GasDualPortVentPump
+    - StorageCanister
+
+    # Power
+    - BaseAPC
+    - APCFrame
+    - ApcNetSwitch
+    - LargeAPC
+    - BaseSMES
+    - BaseSubstation
+    - BaseSubstationWall
+    - BaseSubstationWallFrame
+    - CableBase
+    - CableTerminal
+    - BaseGeneratorWallmount
+    - BaseGeneratorWallmountFrame
+    - GeneratorBasic
+    - GeneratorBasic15kW
+    - GeneratorRTG
+    - GeneratorCRPinch
+    - GeneratorSterling
+    - PortableGeneratorBase
+    - SolarPanelBasePhysSprite
+    - SolarAssembly
+    - SolarTracker
+    - ComputerSolarControl
+    - AmeController
+    - AmeShielding
+    - TegCenter
+    - TegCirculator
+    - MachineOutpostCore
+    - ComputerPowerMonitoring
+    - BaseRecharger
+
+    # Ship gunnery and shields
+    - BaseHardpoint
+    - BallisticArtilleryBase
+    - BallisticArtilleryBaseCartridge
+    - BallisticArtilleryBaseMagazine
+    - ComputerGunneryConsole
+    - GunneryServerBase
+    - ShieldGeneratorSmall
+    - ShieldGeneratorMedium
+    - ShieldGenerator
+    - ShieldGeneratorTSFCapital
+    - MonoShipShieldGeneratorBase
+    - MonoShipShieldGeneratorBase1x1
+    - MonoShipShieldGeneratorHomesteader
+
+    # Safety, signals, and communications
+    - FireAlarm
+    - EmergencyLight
+    - AlwaysPoweredWallLight
+    - ExtinguisherCabinet
+    - DefibrillatorCabinet
+    - SignalButton
+    - SignalSwitch
+    - ButtonFrame
+    - NFHolopadShip
+    - FaxMachineBase
+    - TelecomServer
+    - ComputerStationRecords
+    - ComputerTabletopStationRecords
+    - ComputerWallmountStationRecords
+
+    # Mining and automation
+    - LaserDrillBase
+    - GasMiningDrill
+    - ConveyorBelt
+    - TwoWayLever
+    - SignalTimer
+    - BaseLogicItem
+    - RoboticArm
+    - Interactor
+    - StorageBin
+    - DisposalPipeBase
+    - DisposalUnitBase
+
+    # Cargo and storage
+    - OreBox
+    - Rack
+    - Bookshelf
+    - StructureGunRackMercenary
+    - ShelfWallFreezerDark
+    - SmartFridge
+    - VendingMachine
+    - ClosetSteelBase
+    - BaseWallCloset
+    - LockerBase
+    - SuitStorageBase
+    - NFBaseMagnetBox
+    - BaseBigBox
+    - BodyBag
+    - BooksBag
+    - ChemBag
+    - NFClothingBackpack
+    - OreBag
+    - PlantBag
+    - TrashBag
+
+    # Medical, galley, and habitation
+    - MachineCryoSleepPod
+    - CryoPod
+    - MedicalBed
+    - StasisBed
+    - ChemMaster
+    - MachineThermobath
+    - MachineCentrifuge
+    - MachineElectrolysisUnit
+    - KitchenMicrowave
+    - KitchenAssembler
+    - KitchenElectricRange
+    - KitchenReagentGrinder
+    - SeedExtractor
+    - FloorDrain
+    - Sink
+    - SinkWide
+    - Bed
+    - BunkTop
+    - BunkBottom
+    - SeatBase
+    - Table
+    - TableReinforced
+    - TableWood
+    - TableWoodReinforced
+    - TableFolding
+    - CarpetBase
+    - BaseCurtains
+    - Bonfire
+    - N14TorchWall
+    - ShelfBar
+    - ShelfChemistry
+    - ShelfKitchen
+
+    reset:
+    - BaseLathe
+    - Forge
+    - MachineMaterialSilo
+    - MachineFlatpacker
+    - MaterialReclaimer
+    - Shredder
+    - PlayerStationAiVessel
+    - MachineFrame
+    - MachineOreMagnet
+    - KitchenDeepFryer
+    - KitchenSpike
+    - PowerTransmissionLaser
+    - PowerTransmissionConsole
+    - ComputerAnalysisConsole
+    - ComputerResearchAndDevelopment
+    - ResearchAndDevelopmentServer
+    - ComputerTechnologyDiskTerminal
+    - MachineArtifactAnalyzer
+    - ComputerTelevision
+    - BaseSensor
+    - Airlock
+    - CEPlanetShieldGenerator
+    - MAWCShieldGenerator
+    - PoweredlightEmpty
+    - PoweredSmallLightEmpty
+    - PoweredLightPostSmallEmpty
+    - PoweredStrobeLightEmpty
+    - HydroponicsTrayEmpty
+    replace:
+      # Factory-filled variants need empty counterparts.
+      BiogeneratorFill: Biogenerator
+      MachineMaterialSiloFilled: MachineMaterialSilo
+      PaperBin: PaperBin
+      hydroponicsSoil: HydroponicsSoilEmpty
+      hydroponicsTray: HydroponicsTrayEmpty
+      ChemDispenser: ChemDispenserEmpty
+      AirCanister: StorageCanister
+      OxygenCanister: StorageCanister
+      NitrogenCanister: StorageCanister
+      CarbonDioxideCanister: StorageCanister
+      PlasmaCanister: StorageCanister
+      TritiumCanister: StorageCanister
+      WaterVaporCanister: StorageCanister
+      AmmoniaCanister: StorageCanister
+      NitrousOxideCanister: StorageCanister
+      FrezonCanister: StorageCanister
+      GeneratorCRPinchShuttle: GeneratorCRPinch
+      GeneratorSterlingShuttle: GeneratorSterling
+      GeneratorSterlingPDVShuttle: GeneratorSterlingPDV
+      PortableGeneratorPacmanShuttle: PortableGeneratorPacman
+      PortableGeneratorSuperPacmanShuttle: PortableGeneratorSuperPacman
+      PortableGeneratorJrPacmanShuttle: PortableGeneratorJrPacman
+      PortableGeneratorDKShuttle: PortableGeneratorDK
+      PortableGeneratorDKJrShuttle: PortableGeneratorDKJr
+  components:
+  - delete: [StationMember]
+  - mapInit: [Lathe, Machine, Gun]
+
+  # General storage
+  - reset:
+    - ContainerContainer
+    - EntityStorage
+    - Storage
+    - MaterialStorage
+    - SolutionContainerManager
+
+  # Canisters and fuel
+  - whitelist: [StorageCanister]
+    reset:
+    - GasCanister
+  - whitelist: [DisposalUnitBase]
+    reset:
+    - DisposalUnit
+  - whitelist: [PortableGeneratorBase, GeneratorCRPinch, GeneratorSterling]
+    reset:
+    - FuelGenerator
+    - SolidFuelGeneratorAdapter
+    - ChemicalFuelGeneratorAdapter
+  - whitelist: [AmeController, AmeShielding]
+    reset:
+    - AmeController
+    - AmeShield
+
+  # Clear internal ammo counters as well as loaded magazines.
+  - whitelist: [BallisticArtilleryBase, BallisticArtilleryBaseCartridge, BallisticArtilleryBaseMagazine]
+    reset:
+    - BallisticAmmoProvider
+
+  # Stocked fixtures and service machines
+  - whitelist: [VendingMachine]
+    reset:
+    - VendingMachine
+  - whitelist: [ClosetBase, BaseWallCloset, SuitStorageBase, NFBaseMagnetBox, BaseItemCabinet, TelecomServer, SmartFridge]
+    delete:
+    - ContainerFill
+    - StorageFill
+    - EntityTableContainerFill
+
+- type: planetPersistenceList
+  id: DefaultFull
+  components:
+  - delete: [StationMember]
+  - mapInit: [Gun]

@@ -596,8 +596,9 @@ namespace Content.Server.Atmos.EntitySystems
             if (!reconsiderAdjacent)
                 return;
 
-            UpdateAdjacentTiles(ent, tile);
-            UpdateAdjacentTiles(ent, other);
+            var planet = _planetQuery.CompOrNull(ent.Owner);
+            UpdateAdjacentTiles(ent, tile, planet: planet);
+            UpdateAdjacentTiles(ent, other, planet: planet);
             InvalidateVisuals(ent, tile);
             InvalidateVisuals(ent, other);
         }

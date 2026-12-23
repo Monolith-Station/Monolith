@@ -13,7 +13,7 @@ namespace Content.Client.Research.UI
         private int[] _serverIds = Array.Empty<int>();
         private int _selectedServerId = -1;
 
-        public event Action<int>? OnServerSelected;
+        public event Action<int, string?>? OnServerSelected;
         public event Action? OnServerDeselected;
 
         public ResearchClientServerSelectionMenu()
@@ -23,11 +23,24 @@ namespace Content.Client.Research.UI
 
             Servers.OnItemSelected += OnItemSelected;
             Servers.OnItemDeselected += OnItemDeselected;
+            Code.IsValid = text => text.Length <= 18;
+            Code.OnTextEntered += _ => Pair();
+            Connect.OnPressed += _ => Pair();
+            Disconnect.OnPressed += _ => OnServerDeselected?.Invoke();
+        }
+
+        private void Pair()
+        {
+            if (!Pairing.Visible || string.IsNullOrWhiteSpace(Code.Text))
+                return;
+
+            OnServerSelected?.Invoke(-1, Code.Text.Trim());
+            Code.Text = string.Empty;
         }
 
         public void OnItemSelected(ItemList.ItemListSelectedEventArgs itemListSelectedEventArgs)
         {
-            OnServerSelected?.Invoke(_serverIds[itemListSelectedEventArgs.ItemIndex]);
+            OnServerSelected?.Invoke(_serverIds[itemListSelectedEventArgs.ItemIndex], null);
         }
 
         public void OnItemDeselected(ItemList.ItemListDeselectedEventArgs itemListDeselectedEventArgs)
@@ -35,8 +48,19 @@ namespace Content.Client.Research.UI
             OnServerDeselected?.Invoke();
         }
 
-        public void Populate(int serverCount, string[] serverNames, int[] serverIds, int selectedServerId)
+        public void Populate(int serverCount, string[] serverNames, int[] serverIds, int selectedServerId, bool requiresCode)
         {
+            Servers.Visible = !requiresCode;
+            Pairing.Visible = requiresCode;
+            if (requiresCode)
+            {
+                Connection.Text = selectedServerId < 0
+                    ? Loc.GetString("research-pairing-none")
+                    : Loc.GetString("research-pairing-linked", ("id", selectedServerId));
+                Disconnect.Disabled = selectedServerId < 0;
+                return;
+            }
+
             _serverCount = serverCount;
             _serverNames = serverNames;
             _serverIds = serverIds;

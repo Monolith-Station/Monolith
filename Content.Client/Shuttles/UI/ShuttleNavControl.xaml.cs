@@ -1,9 +1,10 @@
 using System.Numerics;
-using Content.Client._Mono.PlanetMap; // Mono
 using Content.Client._Mono.Radar;
 using Content.Client._Mono.Sensors.UI;
 using Content.Client.Station; // Frontier
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Radar;
@@ -39,7 +40,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     private readonly SharedShuttleSystem _shuttles;
     private readonly SharedTransformSystem _transform;
     private readonly RadarBlipsSystem _blips;
-    private readonly PlanetTerrainSystem _planetTerrain; // Mono
     private RadarLockStateDto? _radarLockState; // Mono
 
     /// <summary>
@@ -77,14 +77,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
     private static Color _dockLabelColor = Color.White; // Frontier
 
-    // Mono - dimming again, left but unused
-    private static readonly PlanetDrawOptions RadarPlanetOptions = new(
-        PixelsPerTexel: 3f,
-        TerrainModulate: new Color(1.0f, 1.0f, 1.0f),
-        DrawStructures: true,
-        StructureColor: IFFComponent.IFFColor,
-        BorderColor: Color.Red.WithAlpha(0.6f));
-
     /// <summary>
     ///   If present, called for every IFF. Must determine if it should or should not be shown.
     /// </summary>
@@ -120,6 +112,11 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     protected Vector2 _lastMousePos;
     protected float _lastFireTime;
     protected const float FireRateLimit = 0.1f; // 100ms between shots
+    public const float PlanetPrimingSeconds = 1f;
+    private EntityUid? _primingPlanet;
+    private bool _planetClickConsumed;
+    private TimeSpan _planetPrimingStart;
+    public float? PrimingRemaining { get; private set; }
 
     private enum RadarAzimuthMode : byte
     {
@@ -145,7 +142,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _transform = EntManager.System<SharedTransformSystem>();
         _station = EntManager.System<StationSystem>(); // Frontier
         _blips = EntManager.System<RadarBlipsSystem>();
-        _planetTerrain = EntManager.System<PlanetTerrainSystem>(); // Mono
 
         OnMouseEntered += HandleMouseEntered;
         OnMouseExited += HandleMouseExited;
@@ -299,6 +295,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         _radarModeButtons.AddChild(_radarRotationButton);
         _radarModeButtons.AddChild(_radarAnchorButton);
         _radarModeButtons.AddChild(_radarResetButton);
+        var terrainButton = CreateRadarModeButton(RadarModeButtonIcon.Azimuth);
+        terrainButton.ToolTip = Loc.GetString("shuttle-console-terrain");
+        terrainButton.ToggleMode = true;
+        terrainButton.Pressed = ShowTerrain;
+        terrainButton.OnToggled += args => ShowTerrain = args.Pressed;
+        _radarModeButtons.AddChild(terrainButton);
 
         parent.AddChild(_radarModeButtons);
         LayoutContainer.SetAnchorAndMarginPreset(_radarModeButtons, LayoutContainer.LayoutPreset.BottomLeft, margin: 10);
@@ -479,8 +481,29 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
         }
 
+        if (_planetClickConsumed)
+            return;
+
         _isMouseDown = true;
         _lastMousePos = args.RelativePosition;
+
+        if (TryGetPlanetAt(args.RelativePosition, out var planet, out var inRange))
+        {
+            _planetClickConsumed = true;
+            var loadFailed = EntManager.TryGetComponent<PlanetBodyComponent>(planet, out var body) && body.SurfaceLoadFailed;
+            if (inRange && !loadFailed)
+            {
+                _primingPlanet = planet;
+                _planetPrimingStart = IoCManager.Resolve<IGameTiming>().CurTime;
+            }
+            else
+            {
+                _isMouseDown = false;
+                OnPlanetClick?.Invoke(planet);
+            }
+            return;
+        }
+
         TryFireAtPosition(args.RelativePosition);
     }
 
@@ -500,6 +523,17 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
         }
 
+        if (_planetClickConsumed)
+        {
+            _planetClickConsumed = false;
+            _primingPlanet = null;
+            PrimingRemaining = null;
+            return;
+        }
+
+        if (TryGetPlanetAt(args.RelativePosition, out _))
+            return;
+
         var coords = GetMouseEntityCoordinates(args.RelativePosition);
         OnRadarClick?.Invoke(coords);
     }
@@ -511,18 +545,45 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         if (_consoleEntity is { } console) // Mono
             _blips.RequestBlips(console);
 
+
         if (_isMouseDown && _isMouseInside)
+            _lastMousePos = UserInterfaceManager.MousePositionScaled.Position - GlobalPosition;
+
+        if (_primingPlanet is { } planet)
+        {
+            var held = _isMouseDown && _isMouseInside &&
+                TryGetPlanetAt(_lastMousePos, out var hovered, out var inRange) && hovered == planet && inRange;
+
+            if (!held)
+            {
+                _primingPlanet = null;
+                PrimingRemaining = null;
+                _isMouseDown = false;
+            }
+            else
+            {
+                var elapsed = (IoCManager.Resolve<IGameTiming>().CurTime - _planetPrimingStart).TotalSeconds;
+                var remaining = PlanetPrimingSeconds - elapsed;
+                if (remaining <= 0)
+                {
+                    _primingPlanet = null;
+                    PrimingRemaining = null;
+                    _isMouseDown = false;
+                    OnPlanetClick?.Invoke(planet);
+                }
+                else
+                {
+                    PrimingRemaining = (float) remaining;
+                }
+            }
+        }
+
+        if (_isMouseDown && _isMouseInside && !_planetClickConsumed)
         {
             var currentTime = IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
             if (currentTime - _lastFireTime >= FireRateLimit)
             {
-                var mousePos = UserInterfaceManager.MousePositionScaled;
-                var relativePos = mousePos.Position - GlobalPosition;
-                if (relativePos != _lastMousePos)
-                {
-                    _lastMousePos = relativePos;
-                }
-                TryFireAtPosition(relativePos);
+                TryFireAtPosition(_lastMousePos);
                 _lastFireTime = (float)currentTime;
             }
         }
@@ -622,17 +683,16 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         var worldToView = worldToShuttle * shuttleToView;
 
         DrawStarSystem(handle, worldToShuttle, shuttleToView, xform.MapUid); // Far Horizons
-
-        // Mono planet map terrain, including structures built on the planet grid, hopefully under everything else
-        var radarViewBox = PlanetTerrainSystem.GetViewBox(worldToView, PixelSize);
-        if (xform.MapUid is { } radarMapUid)
-        {
-            _planetTerrain.DrawUnderlay(handle, radarMapUid, worldToView, radarViewBox, mapPos.Position, MinimapScale,
-                RadarPlanetOptions, BackingColor);
-        }
+        DrawTerrain(handle, worldToView, mapPos.Position, xform.MapUid);
 
         _grids.Clear();
-        _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(xform.MapID, new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector), ref _grids, approx: true, includeMap: false);
+        var radarBounds = new Box2(mapPos.Position - MaxRadarRangeVector, mapPos.Position + MaxRadarRangeVector);
+        var radarMaps = EntManager.AllEntityQueryEnumerator<MapComponent>();
+        while (radarMaps.MoveNext(out var mapUid, out var map))
+        {
+            if (_detection.SharesRadarSpace(xform.MapUid, mapUid))
+                _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(map.MapId, radarBounds, ref _grids, approx: true, includeMap: false);
+        }
 
         // Draw our grid's fill.
         var ourGridId = xform.GridUid;
@@ -656,6 +716,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         // Draw shields
         DrawShields(handle, xform, worldToView); // Mono
+        if (xform.MapUid is { } shieldMap)
+        {
+            var altitude = EntManager.System<CESharedZLevelsSystem>().GetAbsoluteAltitude(xform.Owner);
+            DrawProjectedShields(handle, shieldMap, altitude, worldToView, _consoleEntity, xform.GridUid);
+            DrawPowerBeams(handle, shieldMap, worldToView);
+        }
 
         // Frontier Corvax: north line drawing
         DrawNorthLine(handle, worldRot);
@@ -698,8 +764,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         DrawGrids(handle, worldToView, mapPos); // Mono
         DrawRadarReturns(handle, worldToView, xform.MapID, ourGridId, radar?.MaxRange ?? MaxRadarRange); // Mono
+        DrawPlanetLaunchWarnings(handle, worldToView, xform.MapUid);
 
-        _planetTerrain.DrawMarkers(handle, xform.MapID, radarViewBox, worldToView, Font, UIScale); // Mono
+        DrawPlanetMarkers(handle, worldToView, xform.MapUid); // Mono
 
         #region Mono
         // Get blips
@@ -778,12 +845,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     private void DrawGrids(DrawingHandleScreen handle, Matrix3x2 worldToView, MapCoordinates mapPos) // Mono
     {
         var xformQuery = EntManager.GetEntityQuery<TransformComponent>();
-        foreach (var (grid, gridBody, iff, curGridToWorld, curGridToView, labelColor, detail, label) in _contacts)
+        foreach (var (grid, gridBody, iff, curGridToWorld, curGridToView, labelColor, detail, label, altitude, opacity) in _contacts)
         {
             var gUid = grid.Owner;
             if (label)
             {
                 var hideLabel = iff != null && (iff.Flags & IFFFlags.HideLabel) != 0x0;
+
                 // Others default:
                 // Color.FromHex("#FFC000FF")
                 // Hostile default: Color.Firebrick
@@ -869,13 +937,14 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                             CompanyPrototype? prototype = null;
                             if (prototypeManager.TryIndex(companyComp.CompanyName, out prototype) && prototype != null)
                             {
-                                displayColor = prototype.Color;
+                                displayColor = prototype.Color.WithAlpha(prototype.Color.A * opacity);
                             }
                         }
 
                         // Split label text into lines
                         var split = labelText.IndexOf('\n'); // Mono
                         var mainLabel = split == -1 ? labelText : labelText[..split];
+                        mainLabel += altitude > 0.05f ? " ↑" : altitude < -0.05f ? " ↓" : "";
 
                         // Draw main ship label with company color if available
                         if (ShowIFF) // Mono - to make IFF and D. IFF render separately
@@ -893,7 +962,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                             handle.DrawString(Font, (uiPosition + companyLabelOffset) * UIScale, companyLabel, UIScale * 0.7f, displayColor);
 
                             // Draw coordinates
-                            var coordsText = $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0})";
+                            var coordsText = GetStackRadarAltitude(gUid) is { } gridAltitude
+                                ? $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0}, {gridAltitude:0.00})"
+                                : $"({gridMapPos.X:0.0}, {gridMapPos.Y:0.0})";
                             var coordOffset = companyLabelOffset + new Vector2(0, handle.GetDimensions(Font, companyLabel, 0.7f).Y);
                             handle.DrawString(Font, (uiPosition + coordOffset) * UIScale, coordsText, 0.7f * UIScale, displayColor);
 
@@ -917,7 +988,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             {
                 DrawGrid(handle, curGridToView, grid, labelColor);
                 RememberOutline(gUid, curGridToWorld, labelColor);
-                DrawDocks(handle, gUid, curGridToView);
+                if (MathF.Abs(altitude) < 0.05f)
+                    DrawDocks(handle, gUid, curGridToView);
             }
         }
         // Frontier Don't skip drawing blips if they're out of range.

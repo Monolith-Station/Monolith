@@ -23,6 +23,7 @@ public sealed partial class CharacterPickerButton : ContainerButton
     private IEntityManager _entManager;
 
     private EntityUid _previewDummy;
+    public int Slot { get; init; }
 
     /// <summary>
     /// Invoked if we should delete the attached character
@@ -41,7 +42,8 @@ public sealed partial class CharacterPickerButton : ContainerButton
         AddStyleClass(StyleClassButton);
         ToggleMode = true;
         Group = group;
-        var description = profile.Name;
+        CharacterName.Text = profile.Name;
+        var description = string.Empty;
 
         if (profile is not HumanoidCharacterProfile humanoid)
         {
@@ -56,9 +58,9 @@ public sealed partial class CharacterPickerButton : ContainerButton
             if (highPriorityJob != default)
             {
                 var jobName = prototypeManager.Index(highPriorityJob).LocalizedName;
-                description = $"{description}\n{jobName}";
+                description = $"{jobName}\n";
             }
-            description += $"\n{humanoid.BankBalanceText}"; // Frontier
+            description += humanoid.BankBalanceText; // Frontier
         }
 
         Pressed = isSelected;

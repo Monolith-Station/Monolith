@@ -150,6 +150,7 @@
   description: The Fortress. The latest and greatest in static, large-scale shielding.
   suffix: POI ONLY
   components:
+  - type: PowerTransmissionLaserImmune
   - type: ShipShieldEmitter
     damageLimit: 500000
     healPerSecond: 2000

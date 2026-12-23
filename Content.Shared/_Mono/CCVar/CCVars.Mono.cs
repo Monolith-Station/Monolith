@@ -8,6 +8,29 @@ namespace Content.Shared._Mono.CCVar;
 [CVarDefs]
 public sealed partial class MonoCVars
 {
+    public const int MaxBiomeWorkers = 16;
+
+    public static readonly CVarDef<int> BiomeWorkers =
+        CVarDef.Create("mono.biome.workers", 4, CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> BiomeUnloadBudget =
+        CVarDef.Create("mono.biome.unload_budget_ms", 2f, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RadarTerrainBatchSize =
+        CVarDef.Create("mono.radar.terrain_batch_size", 256, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> RadarTerrainWorkers =
+        CVarDef.Create("mono.radar.terrain_workers", 8, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> HellpodRicochetPercent =
+        CVarDef.Create("mono.hellpod.ricochet_percent", 1f, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> PersistPlanets =
+        CVarDef.Create("mono.planet.persist_planets", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> PlanetMaxSaves =
+        CVarDef.Create("mono.planet.max_saves", 3, CVar.SERVERONLY);
+
     #region Cleanup
 
     /// <summary>

@@ -19,6 +19,9 @@ using Robust.Shared.Physics;
 
 namespace Content.Shared.Construction;
 
+[ByRefEvent]
+public readonly record struct FlatpackUnpackedEvent(EntityUid Machine);
+
 public abstract partial class SharedFlatpackSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
@@ -99,6 +102,8 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
         if (_net.IsServer)
         {
             var spawn = Spawn(flatpackEntity, _map.GridTileToLocal(grid, gridComp, buildPos));
+            var unpacked = new FlatpackUnpackedEvent(spawn);
+            RaiseLocalEvent(uid, ref unpacked);
             if (TryComp(spawn, out TransformComponent? spawnXform)) // Frontier: rotatable flatpacks
                 spawnXform.LocalRotation = xform.LocalRotation.GetCardinalDir().ToAngle(); // Frontier: rotatable flatpacks
             _adminLogger.Add(LogType.Construction,
