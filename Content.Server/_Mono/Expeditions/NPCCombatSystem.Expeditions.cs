@@ -74,16 +74,16 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool BlockedShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapId map,
-        Vector2 origin, Vector2 direction, float length)
+        Vector2 origin, Vector2 direction, float length, float spacing = 0)
     {
         if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction))
             return true;
 
-        var margin = Math.Max(soldier.MuzzleClearance, soldier.LaneClearance + length * soldier.LaneSpread);
+        var margin = Math.Max(Math.Max(spacing, soldier.MuzzleClearance), soldier.LaneClearance + length * soldier.LaneSpread);
         _lane.Clear();
         _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + direction).Enlarged(margin), _lane,
             LookupFlags.Dynamic | LookupFlags.Approximate);
-        return FriendlyInLane(uid, soldier, origin, direction / length, length);
+        return FriendlyInLane(uid, soldier, origin, direction / length, length, spacing);
     }
 
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,

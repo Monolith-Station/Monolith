@@ -117,18 +117,35 @@ public sealed partial class NPCCombatSystem
 
         if (move == Vector2.Zero)
         {
-            if (blocked && now >= soldier.HoldUntil && now >= soldier.NextDetour &&
-                (distance > soldier.RetreatRange || FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin)))
+            if (!blocked || now < soldier.HoldUntil || now < soldier.NextDetour)
+                return;
+
+            soldier.NextDetour = now + soldier.DetourRetry;
+            var barrier = _rays.CastRayClosest(contact.MapId, origin, contact.Position - origin,
+                new QueryFilter { MaskBits = (int) FireBarrier });
+            if (barrier.Hit)
             {
-                soldier.NextDetour = now + soldier.DetourRetry;
-                var route = _steering.Register(uid, _transform.ToCoordinates(grid, contact));
-                route.DirectMove = false;
-                route.ArriveOnLineOfSight = false;
-                route.Range = soldier.StepTolerance;
-                route.RepathRange = Math.Min(route.RepathRange, Math.Max(route.Range, distance - route.Range));
-                route.InRangeMaxSpeed = 0.03f;
-                route.Status = SteeringStatus.Moving;
+                var approach = Math.Clamp(distance * barrier.Results[0].Fraction - soldier.PathClearance * 2, 0, step);
+                var around = side * soldier.FlankDistance * 2;
+                if (TryBypass(direction * approach + around) || TryBypass(direction * approach - around))
+                    return;
             }
+            else
+            {
+                var advance = Math.Min(distance - soldier.RetreatRange, step + soldier.PositionSpacing);
+                if (advance > soldier.StepTolerance && TryBypass(direction * advance))
+                    return;
+                if (distance <= soldier.RetreatRange && !FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin))
+                    return;
+            }
+
+            var route = _steering.Register(uid, _transform.ToCoordinates(grid, contact));
+            route.DirectMove = false;
+            route.ArriveOnLineOfSight = false;
+            route.Range = soldier.StepTolerance;
+            route.RepathRange = Math.Min(route.RepathRange, Math.Max(route.Range, distance - route.Range));
+            route.InRangeMaxSpeed = 0.03f;
+            route.Status = SteeringStatus.Moving;
             return;
         }
 
@@ -140,6 +157,20 @@ public sealed partial class NPCCombatSystem
             _squads.Callout(uid, soldier, ExpeditionCall.Flank);
         else if (Vector2.Dot(move, direction) > soldier.StepTolerance)
             _squads.Callout(uid, soldier, ExpeditionCall.Advance);
+
+        bool TryBypass(Vector2 offset)
+        {
+            var candidate = origin + offset;
+            var shot = contact.Position - candidate;
+            var range = shot.Length();
+            if (range > vision || range < soldier.RetreatRange || !CanStep(soldier, contact.MapId, origin, offset) ||
+                !_examine.InRangeUnOccluded(new MapCoordinates(candidate, contact.MapId), contact, vision, null) ||
+                BlockedShot(uid, soldier, soldier.Contact, contact.MapId, candidate, shot, range, soldier.PositionSpacing))
+                return false;
+
+            CommitStep(uid, soldier, grid, origin, offset, contact.MapId);
+            return true;
+        }
 
         float Value(Vector2 aim, float range, bool cover)
         {
