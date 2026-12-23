@@ -209,8 +209,12 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
-            var mapVelocity = targetBody.LinearVelocity;
-            var targetSpot = targetPos + mapVelocity * distance / ShootSpeed;
+            // Mono Start
+            var impact = targetPos;
+            var targetSpot = _soldiers.TryGetComponent(uid, out var soldier)
+                ? AimExpeditionGun(gunUid, xform, worldPos, (comp.Target, targetBody, targetXform), targetPos, soldier.MaxLeadTime, out impact)
+                : targetPos + targetBody.LinearVelocity * distance / ShootSpeed;
+            // Mono End
 
             // If we have a max rotation speed then do that.
             var goalRotation = (targetSpot - worldPos).ToWorldAngle();
@@ -237,8 +241,8 @@ public sealed partial class NPCCombatSystem
             }
 
             // Mono
-            if (_soldiers.TryGetComponent(uid, out var soldier) &&
-                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, targetSpot, distance))
+            if (soldier != null &&
+                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, impact, distance))
                 continue;
 
             EntityCoordinates targetCordinates;

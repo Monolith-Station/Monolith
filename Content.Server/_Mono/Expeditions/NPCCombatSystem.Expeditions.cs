@@ -11,6 +11,8 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 
 namespace Content.Server.NPC.Systems;
@@ -18,6 +20,7 @@ namespace Content.Server.NPC.Systems;
 public sealed partial class NPCCombatSystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private ExamineSystem _examine = default!;
     [Dependency] private ExpeditionSquadSystem _squads = default!;
@@ -141,8 +144,28 @@ public sealed partial class NPCCombatSystem
         return true;
     }
 
+    private Vector2 AimExpeditionGun(Entity<GunComponent> gun, TransformComponent shooter, Vector2 origin,
+        Entity<PhysicsComponent, TransformComponent> target, Vector2 position, float maxLead, out Vector2 impact)
+    {
+        impact = position;
+        var speed = gun.Comp.ProjectileSpeedModified;
+        var velocity = _physics.GetMapLinearVelocity(target, target.Comp1, target.Comp2);
+        var relative = velocity - _physics.GetMapLinearVelocity(gun.Owner);
+        var advantage = speed * speed - relative.LengthSquared();
+        if (speed <= 0 || advantage <= 0)
+            return position;
+
+        var offset = position - origin;
+        var along = Vector2.Dot(offset, relative);
+        var time = Math.Min(maxLead, (along + MathF.Sqrt(along * along + advantage * offset.LengthSquared())) / advantage);
+        if (shooter.GridUid is { } grid && _physicsQuery.TryGetComponent(grid, out var body))
+            velocity -= _physics.GetLinearVelocity(grid, shooter.LocalPosition, body);
+        impact += velocity * time;
+        return position + relative * time;
+    }
+
     private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
-        TransformComponent xform, Vector2 origin, Vector2 aim, float distance)
+        TransformComponent xform, Vector2 origin, Vector2 impact, float distance)
     {
         var now = _timing.CurTime;
         if (now < soldier.NextShot || soldier.Contact != target || HasComp<ActorComponent>(uid))
@@ -157,7 +180,7 @@ public sealed partial class NPCCombatSystem
             return false;
         }
 
-        var direction = aim - origin;
+        var direction = impact - origin;
         var length = direction.Length();
         if (length < float.Epsilon)
             return false;

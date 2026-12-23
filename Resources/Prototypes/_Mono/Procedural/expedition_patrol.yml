@@ -285,6 +285,7 @@
     memoryLifetime: 25
     searchDistance: 2.5
     readyAimTime: 0.2
+    maxLeadTime: 0.45
     flankDistance: 3.5
     headset: ClothingHeadsetAltMercenary
     radioChannel: Common

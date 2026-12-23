@@ -39,6 +39,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan ReadyAimTime;
 
     [DataField(required: true)]
+    public float MaxLeadTime;
+
+    [DataField(required: true)]
     public float FlankDistance;
 
     [DataField(required: true)]
