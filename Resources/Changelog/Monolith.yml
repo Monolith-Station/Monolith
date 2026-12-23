@@ -28331,3 +28331,12 @@ Entries:
   id: 3025
   time: '2026-12-23T18:23:30.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5233
+- author: tonotom1
+  changes:
+    - type: Add
+      message: >-
+        New 4 point trait: Mobility Training. 33% less climb and stand time, 25%
+        faster crawl speed. 10% minimum crawl speed when hands fully occupied.
+  id: 3026
+  time: '2026-12-23T18:24:06.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5286
