@@ -25,7 +25,10 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _timing = default!; // Mono
     [Dependency] private IConfigurationManager _config = default!; // Mono
-    private ExplosionOverlay _overlay = default!; // Mono
+    // Mono Start
+    private ExplosionOverlay _overlay = default!;
+    private ExplosionShockwaveOverlay _shockwave = default!;
+    // Mono End
 
     public override void Initialize()
     {
@@ -35,8 +38,12 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
         SubscribeLocalEvent<ExplosionVisualsComponent, EntityTerminatingEvent>(OnCompRemove); // Mono
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
-        _overlay = new ExplosionOverlay(_appearance); // Mono
-        _overlayMan.AddOverlay(_overlay); // Mono
+        // Mono Start
+        _overlay = new ExplosionOverlay(_appearance);
+        _overlayMan.AddOverlay(_overlay);
+        _shockwave = new ExplosionShockwaveOverlay(_appearance);
+        _overlayMan.AddOverlay(_shockwave);
+        // Mono End
     }
 
     private void OnExplosionHandleState(EntityUid uid, ExplosionVisualsComponent component, ref ComponentHandleState args)
@@ -154,7 +161,11 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
-        _overlayMan.RemoveOverlay(_overlay); // Mono
-        _overlay.Dispose(); // Mono
+        // Mono Start
+        _overlayMan.RemoveOverlay(_overlay);
+        _overlay.Dispose();
+        _overlayMan.RemoveOverlay(_shockwave);
+        _shockwave.Dispose();
+        // Mono End
     }
 }

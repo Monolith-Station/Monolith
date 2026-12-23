@@ -1,0 +1,16 @@
+- type: shader
+  id: MonoExplosionShockwave
+  kind: source
+  path: /Textures/_Mono/Shaders/explosion_shockwave.swsl
+  stencil:
+    ref: 1
+    op: Keep
+    func: NotEqual
+
+- type: explosionShockwaveProfile
+  id: Default
+  width: 0.85
+  strength: 0.3
+  smallExpansion: 0.12
+  largeExpansion: 0.22
+  falloff: 0.24
