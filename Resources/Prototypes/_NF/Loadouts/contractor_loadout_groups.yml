@@ -440,24 +440,24 @@
   # - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
   - ContractorClothingBeltSheathFilled # Mono
   - ContractorClothingBeltStorageWaistbag
-  - ContractorClothingBeltPlant
-  # - ContractorClothingBeltPlantFilled # Mono
-  - ContractorClothingBeltChef
-  # - ContractorClothingBeltChefFilled # Mono
-  - ContractorClothingBeltMedical
-  # - ContractorClothingBeltMedicalFilled # Mono
-  - ContractorClothingBeltMedicalEMT
-  # - ContractorClothingBeltMedicalEMTFilled # Mono
-  - ContractorClothingBeltUtility
-  # - ContractorClothingBeltUtilityFilled # Mono
-  - ContractorClothingBeltChaplainSash
-  # - ContractorClothingBeltChaplainSashFilled # Mono
-  - ContractorClothingBeltSalvageWebbing
-  # - ContractorClothingBeltSalvageWebbingFilledNF # Mono
+  # - ContractorClothingBeltPlant # Mono
+  - ContractorClothingBeltPlantFilled
+  # - ContractorClothingBeltChef # Mono
+  - ContractorClothingBeltChefFilled # Mono
+  # - ContractorClothingBeltMedical # Mono
+  - ContractorClothingBeltMedicalFilled
+  # - ContractorClothingBeltMedicalEMT # Mono
+  - ContractorClothingBeltMedicalEMTFilled
+  # - ContractorClothingBeltUtility # Mono
+  - ContractorClothingBeltUtilityFilled
+  # - ContractorClothingBeltChaplainSash # Mono
+  - ContractorClothingBeltChaplainSashFilled
+  # - ContractorClothingBeltSalvageWebbing # Mono
+  - ContractorClothingBeltSalvageWebbingFilledNF
   - ContractorClothingBeltDrakeIndustries
   # - ContractorBoxFolderClipboard # Mono
-  - ContractorClothingBeltPilot
-  # - ContractorClothingBeltPilotFilled # Mono
+  # - ContractorClothingBeltPilot # Mono
+  - ContractorClothingBeltPilotFilled
   # - ContractorClothingBeltChampion # Mono
 
 - type: loadoutGroup
@@ -664,8 +664,8 @@
   - ContractorClothingHandsGlovesColorWhite
 
 - type: loadoutGroup
-  id: ContractorNeck
-  name: loadout-group-contractor-neck
+  id: ContractorMisc # Mono: Misc
+  name: loadout-group-contractor-misc
   minLimit: 0
   loadouts:
   - ContractorClothingNeckScarfStripedBlack
@@ -678,20 +678,11 @@
   - ContractorClothingNeckLawyerbadge
   - ContractorClothingNeckDrakeIndustriesBadge
   - ContractorClothingNeckHeadphones
-  - ContractorClothingNeckNovaSharksLeatherJacket
   - ContractorClothingNeckCrucifix
   - ContractorCDDogtags
   - ContractorClothingNeckStethoscope
   - ContractorClothingOuterPoncho
   - ContractorClothingOuterPonchoClassic
-  - ContractorClothingNeckPonchoSmallPurple # Monolith
-  - ContractorClothingNeckPonchoSmallRed # Monolith
-  - ContractorClothingNeckPonchoSmallPink # Monolith
-  - ContractorClothingNeckPonchoSmallOrange # Monolith
-  - ContractorClothingNeckPonchoSmallBlack # Monolith
-  - ContractorClothingNeckPonchoSmallWhite # Monolith
-  - ContractorClothingNeckPonchoBlack # Monolith
-  - ContractorClothingNeckPonchoArctic # Monolith
   - ContractorClothingNeckCloakBlack # Monolith
   - ContractorClothingNeckCloakCOG # Monolith
   - ContractorClothingNeckCloakMiner
@@ -731,7 +722,8 @@
   - ContractorClothingNeckArmbandUNSA
   - ContractorClothingNeckMantleBH # Mono
   - ContractorClothingNeckCloakSanabi # Mono
-  - ContractorClothingNeckUIOvercoat # Mono
+  - ContractorClothingNeckOvercoat # Mono
+  - ContractorClothingNeckHeavyOvercoat # Mono
 
 - type: loadoutGroup
   id: ContractorPDA

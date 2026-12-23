@@ -53,6 +53,7 @@
   equipment:
     #belt: ClothingBeltUtility
     pocket1: BasePirateUplinkPirateCrew
+    misc2: ClothingNeckWearableCameraPDV # Mono
     #pocket2: AppraisalTool
   storage:
     back:

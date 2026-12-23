@@ -12,8 +12,10 @@
   id: USSPCamelot
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Freeport Camelot'
-  minimumDistance: 10650
-  maximumDistance: 12400
+  minimumDistance: 0
+  maximumDistance: 1700
+  posX: 6500
+  posY: -6900
   spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueUSSP, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/camelot.yml

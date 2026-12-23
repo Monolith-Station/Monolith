@@ -46,7 +46,7 @@ public sealed partial class RadarLockSystem : EntitySystem
             var q = EntityQueryEnumerator<GridSensorsComponent, TransformComponent>();
             while (q.MoveNext(out var otherGrid, out var otherSens, out _))
             {
-                if (otherGrid == ourGrid)
+                if (otherGrid == ourGrid || Transform(otherGrid).MapID != Transform(ourGrid).MapID)
                     continue;
                 if (!otherSens.DatalinkCodes.Contains(code))
                     continue;
@@ -69,7 +69,8 @@ public sealed partial class RadarLockSystem : EntitySystem
 
         var targetGrid = Transform(targetEntity).GridUid ?? targetEntity;
         var net = GetNetEntity(targetGrid);
-        if (!sensors.Contacts.TryGetValue(net, out var contact))
+        if (!sensors.LocallySensed.Contains(net) || Transform(ourGrid).MapID != Transform(targetGrid).MapID ||
+            !sensors.Contacts.TryGetValue(net, out var contact))
             return false;
 
         if ((contact.Flags & SensorContactFlags.ActiveRadar) == 0
@@ -149,7 +150,8 @@ public sealed partial class RadarLockSystem : EntitySystem
 
         var targetGrid = Transform(targetEntity).GridUid ?? targetEntity;
         var net = GetNetEntity(targetGrid);
-        if (!sensors.Contacts.TryGetValue(net, out contact))
+        if (!sensors.LocallySensed.Contains(net) || Transform(console).MapID != Transform(targetGrid).MapID ||
+            !sensors.Contacts.TryGetValue(net, out contact))
             return false;
 
         ourGrid = grid.Value;
@@ -398,7 +400,7 @@ public sealed partial class RadarLockSystem : EntitySystem
         var track = Math.Clamp(q * atten, 0f, 1f);
         var jam = 1f - track;
 
-        var range = (tgtPos - ourGrid.ToCoordinates().Position).Length();
+        var range = (tgtPos - _xform.GetWorldPosition(ourGrid)).Length();
         var jitter = jam * Math.Clamp(range * 0.22f, 40f, 400f);
         if (atten < 0.55f)
             jitter *= 2f;

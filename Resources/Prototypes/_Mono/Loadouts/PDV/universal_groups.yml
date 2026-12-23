@@ -26,15 +26,22 @@
   - PDVClothingNeckIFFJammer
 
 - type: loadoutGroup
-  id: PDVCommanderNeck
-  name: loadout-group-contractor-neck
+  id: PDVCommanderMisc
+  name: loadout-group-contractor-misc
   minLimit: 1
   loadouts:
-  - PDVClothingNeckWearableCameraPDV
   - PDVClothingNeckCloakCommander
   - PDVClothingNeckCloakVizier
   - PDVClothingNeckMantleVizier
   - PDVClothingNeckCloakPdvPurple
+
+- type: loadoutGroup
+  id: PDVNeck
+  name: loadout-group-contractor-neck
+  minLimit: 0
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
 
 - type: loadoutGroup
   id: PDVOuterClothing
@@ -47,6 +54,10 @@
   - PDVClothingOuterArmorBPVestMedium
   fallbacks:
   - PDVClothingOuterArmorCV32
+  subgroups:
+  - MonoMercenaryOuterClothing
+  - MercenaryOuterClothing
+  - ContractorOuterClothing
 
 - type: loadoutGroup
   id: PDVOuterClothingVizier
@@ -74,6 +85,10 @@
   minLimit: 1
   loadouts:
   - PDVCombatGloves
+  subgroups:
+  - MercenaryGloves
+  - ContractorGloves
+  - MonoMercenaryGloves
 
 - type: loadoutGroup
   id: PDVHud
@@ -84,6 +99,8 @@
   - PDVClothingEyesPGlassesSecurity
   subgroups:
   - MercenaryGlasses
+  - ContractorGlasses
+  - MonoMercenaryBallisticGoggles
   fallbacks:
   - PDVClothingEyesHudSecurity
 
@@ -96,6 +113,7 @@
   - PDVJackboots
   subgroups:
   - MercenaryShoes
+  - ContractorShoes
   fallbacks:
   - PDVCombatBoots
 
@@ -118,6 +136,7 @@
   - PDVGasmask
   subgroups:
   - MercenaryFace
+  - ContractorFace
   fallbacks:
   - PDVGaiter
 
@@ -132,6 +151,8 @@
   - PDVClothingDuffel
   subgroups:
   - MercenaryBackpack
+  - ContractorBackpack
+  - MonoMercenaryBackpack
   fallbacks:
   - PDVClothingBackpack
 
@@ -155,6 +176,8 @@
   - PDVBeret
   subgroups:
   - MercenaryHead
+  - ContractorHead
+  - MonoMercenaryHead
 
 - type: loadoutGroup
   id: PDVInfantryHead
@@ -187,6 +210,7 @@
   - ContractorClothingBeltHolsterLarge
   subgroups:
   - MercenaryBelt
+  - ContractorBelt
   fallbacks:
   - PDVClothingBeltWebbingsNormalBlack
 

@@ -1,0 +1,53 @@
+- type: strategicSecurity
+  id: Outpost
+  slots: 4
+  renameCostPerRadius: 500000
+  defenses:
+    Route:
+      cost: 4000000
+      limit: 2
+      seconds: 40
+    Matrix:
+      cost: 4000000
+      limit: 2
+      seconds: 45
+    Circuit:
+      cost: 4000000
+      limit: 2
+      seconds: 60
+  blockedCells: 10
+  routeLength: 14
+  bufferSize: 9
+  sequenceLength: 3
+  targetCount: 3
+  minSwitches: 6
+  maxSwitches: 7
+  startSound:
+    path: /Audio/_Mono/Effects/Computer/scroll_start.ogg
+    params:
+      volume: -8
+  inputSound:
+    path: /Audio/_Mono/Effects/Computer/short_beep2.ogg
+    params:
+      volume: -10
+  undoSound:
+    path: /Audio/_Mono/Effects/Computer/short_beep3.ogg
+    params:
+      volume: -10
+  challengeSound:
+    path: /Audio/_Mono/Effects/Computer/high_beep_series.ogg
+    params:
+      volume: -7
+  warningSeconds: 10
+  warningSound:
+    path: /Audio/_Mono/Effects/Alerts/alarm_small_02.ogg
+    params:
+      volume: -10
+  successSound:
+    path: /Audio/_Mono/Effects/Computer/beep_series2.ogg
+    params:
+      volume: -8
+  failureSound:
+    path: /Audio/_Mono/Effects/Computer/short_buzz1.ogg
+    params:
+      volume: -5

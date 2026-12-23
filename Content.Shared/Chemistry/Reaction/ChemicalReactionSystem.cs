@@ -149,6 +149,10 @@ namespace Content.Shared.Chemistry.Reaction
                 }
             }
 
+            // Mono
+            if (attempt.MaxUnits is { } limit)
+                lowestUnitReactions = FixedPoint2.Min(lowestUnitReactions, limit);
+
             if (reaction.Quantized)
                 lowestUnitReactions = (int) lowestUnitReactions;
 
@@ -265,9 +269,9 @@ namespace Content.Shared.Chemistry.Reaction
         }
 
         /// <summary>
-        ///     Continually react a solution until no more reactions occur, with a volume constraint.
+        ///     Mono - Continually react a solution until no more reactions occur, with a volume constraint.
         /// </summary>
-        public void FullyReactSolution(Entity<SolutionComponent> soln, ReactionMixerComponent? mixerComponent = null)
+        public bool FullyReactSolution(Entity<SolutionComponent> soln, ReactionMixerComponent? mixerComponent = null)
         {
             // construct the initial set of reactions to check.
             SortedSet<ReactionPrototype> reactions = new();
@@ -282,10 +286,11 @@ namespace Content.Shared.Chemistry.Reaction
             for (var i = 0; i < MaxReactionIterations; i++)
             {
                 if (!ProcessReactions(soln, reactions, mixerComponent))
-                    return;
+                    return i != 0;
             }
 
             Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
+            return true;
         }
     }
 
@@ -301,5 +306,7 @@ namespace Content.Shared.Chemistry.Reaction
         public readonly ReactionPrototype Reaction = Reaction;
         public readonly Entity<SolutionComponent> Solution = Solution;
         public bool Cancelled = false;
+        // Mono
+        public FixedPoint2? MaxUnits;
     }
 }

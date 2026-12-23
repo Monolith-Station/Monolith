@@ -1,13 +1,8 @@
 
 - type: entity
-  id: LaserDrillBase
-  parent: BaseMachine
+  id: BaseLaserDrillHardware
   abstract: true
   components:
-  - type: ItemMiner
-    proto: SpawnLootOres15
-    interval: 10
-    needApcPower: false
   - type: Sprite
     offset: 0,0.5
     noRot: true
@@ -47,13 +42,23 @@
   - type: PowerConsumer
     voltage: High
     drawRate: 50000
-  - type: PowerConsumerMiner
   - type: NodeContainer
     examinable: true
     nodes:
       input:
         !type:CableDeviceNode
         nodeGroupID: HVPower
+
+- type: entity
+  id: LaserDrillBase
+  parent: [BaseLaserDrillHardware, BaseMachine]
+  abstract: true
+  components:
+  - type: ItemMiner
+    proto: SpawnLootOres15
+    interval: 10
+    needApcPower: false
+  - type: PowerConsumerMiner
 
 - type: entity
   id: LaserDrill
@@ -79,96 +84,54 @@
     voltage: High
     drawRate: 150000
 
-# split station drill start
+- type: entity
+  id: BaseStrategicLaserDrill
+  abstract: true
+  parent: [BaseLaserDrillHardware, BaseStrategicMachine]
+  components:
+  - type: AmbientSound
+    enabled: false
+    volume: -10
+    range: 7
+    sound:
+      path: /Audio/Ambience/Objects/engine_hum.ogg
+  - type: GenericVisualizer
+    visuals:
+      enum.StrategicIoVisuals.Running:
+        computerLayerScreen:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PowerConsumer
+    voltage: High
+    drawRate: 150000
 
 - type: entity
   id: StationLaserDrillAramid
   name: aramid's automated laser drill
-  suffix: "Malachite, Iron, Lithium, Coal, Quartz"
-  parent: StationLaserDrill
-  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, iron, lithium, gold, and bluespace.
+  parent: BaseStrategicLaserDrill
+  description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
-  - type: ItemMiner
-    proto: SpawnLootOresAramid
-    interval: 1
+  - type: StrategicIoMachine
+    outputs: { Parts: 20 }
 
 - type: entity
   id: StationLaserDrillBorax
   name: borax's automated laser drill
-  parent: StationLaserDrill
-  suffix: "Plasma, Uranium, Gold, Silver"
-  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, quartz, plasma, bananium, and silver.
+  parent: BaseStrategicLaserDrill
+  description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
-  - type: ItemMiner
-    proto: SpawnLootOresBorax
-    interval: 1
+  - type: StrategicIoMachine
+    outputs: { Parts: 8, Fuel: 8 }
 
 - type: entity
   id: StationLaserDrillCherno
   name: cherno's automated laser drill
-  suffix: "Bananium, Bluespace, Diamond"
-  parent: StationLaserDrill
-  description: A large drill that uses the bluespace dimension to dig into far away surfaces for coal, malachite, uranium, and diamond.
+  parent: BaseStrategicLaserDrill
+  description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
-  - type: ItemMiner
-    proto: SpawnLootOresCherno
-    interval: 1
+  - type: StrategicIoMachine
+    outputs: { Parts: 4, Fuel: 16 }
 
-- type: entity
-  name: random ores aramid
-  id: SpawnLootOresAramid
-  parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, Aramid"
-  components:
-  - type: RandomSpawner
-    prototypes:
-    - SteelOre15
-    - LithiumOre15
-    - GoldOre15
-    - Coal15
-    chance: 0.95
-    offset: 0.0
-    rarePrototypes:
-    - BluespaceOre1
-    rareChance: 0.1
-
-- type: entity
-  name: random ores borax
-  id: SpawnLootOresBorax
-  parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, Borax"
-  components:
-  - type: RandomSpawner
-    prototypes:
-    - SpaceQuartz15
-    - PlasmaOre15
-    - SilverOre15
-    - Coal15
-    chance: 0.95
-    offset: 0.0
-    rarePrototypes:
-    - BananiumOre1
-    rareChance: 0.1
-
-- type: entity
-  name: random ores cherno
-  id: SpawnLootOresCherno
-  parent: MarkerBasePlaceFree
-  suffix: "Laser Drill, Cherno"
-  components:
-  - type: RandomSpawner
-    prototypes:
-    - Coal15
-    - CopperOre15
-    - UraniumOre15
-    chance: 0.95
-    offset: 0.0
-    rarePrototypes:
-    - DiamondOre1
-    rareChance: 0.1
-
-# split station drill end
-    
 - type: entity
   name: random ores
   id: SpawnLootOres15

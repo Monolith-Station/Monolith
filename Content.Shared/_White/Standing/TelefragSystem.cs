@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared.Hands.EntitySystems; // Mono
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared.Map;
@@ -11,6 +12,8 @@ public sealed partial class TelefragSystem : EntitySystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private SharedLayingDownSystem _layingDown = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    // Mono
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public void DoTelefrag(EntityUid uid, EntityCoordinates coords, TimeSpan knockdownTime, float range = 0.4f)
     {
@@ -23,7 +26,9 @@ public sealed partial class TelefragSystem : EntitySystem
             if (knockdownTime > TimeSpan.Zero && _stun.TryKnockdown(ent, knockdownTime, true))
                 continue;
 
-            _layingDown.TryLieDown(ent, behavior: DropHeldItemsBehavior.DropIfStanding);
+            // Mono
+            if (_layingDown.TryLieDown(ent))
+                _hands.DropHandItems(ent);
         }
     }
 }

@@ -35,7 +35,6 @@ using Content.Shared._Mono;
 using Content.Shared.Tag;
 using Robust.Shared.Configuration;
 using Content.Shared._Mono.CCVar;
-using Robust.Shared;
 using Content.Shared.BarricadeBlock; // BF14
 using Robust.Shared.Random; // BF14
 
@@ -72,7 +71,6 @@ public abstract partial class SharedProjectileSystem : EntitySystem
     private float _minRaycastVelocity; // Mono
     private bool _adaptiveRaycasting; // Mono
     private const int BasePhysicsTickrate = 60; // Mono
-    private int _physicsTickrate; // Mono
 
     public override void Initialize()
     {
@@ -93,23 +91,18 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
         Subs.CVar(_cfg, MonoCVars.ProjectileRaycastSpeedThreshold, value => _minRaycastVelocity = value, true);
         Subs.CVar(_cfg, MonoCVars.ProjectileAdaptiveRaycastThreshold, value => _adaptiveRaycasting = value, true);
-        Subs.CVar(_cfg, CVars.TargetMinimumTickrate, value => _physicsTickrate = value, true);
         // Mono End
     }
 
     /// <summary>
     /// Mono: Handles whether a projectile is raycasted based off projectile speed.
     /// </summary>
-    /// <param name="speed"></param>
-    /// <returns></returns>
-    public bool ShouldRaycastProjectile(float speed)
+    protected bool ShouldRaycastProjectile(float distance, float stepTime, Box2 bounds)
     {
-        if (_adaptiveRaycasting && speed > _minRaycastVelocity * (_physicsTickrate / BasePhysicsTickrate))
-            return true;
-        else if (speed > _minRaycastVelocity)
-            return true;
-
-        return false;
+        var threshold = _adaptiveRaycasting
+            ? MathF.Min(_minRaycastVelocity / BasePhysicsTickrate, MathF.Max(bounds.Width, bounds.Height))
+            : _minRaycastVelocity * stepTime;
+        return distance > 0 && distance + PhysicsConstants.LinearSlop >= threshold;
     }
 
     private void OnStartCollide(EntityUid uid, ProjectileComponent component, ref StartCollideEvent args)
@@ -166,6 +159,10 @@ public abstract partial class SharedProjectileSystem : EntitySystem
                 component.IgnoreResistances,
                 origin: component.Shooter,
                 tool: uid,
+                // Mono Start
+                impactDirection: direction,
+                spreadSource: component.SpreadSource,
+                // Mono End
                 armorPenetration: component.ArmorPenetration) ?? new DamageSpecifier();
         }
         else

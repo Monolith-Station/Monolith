@@ -8,6 +8,7 @@
   - MMCEmployeeShoes
   - MMCEmployeeBelt
   - MMCEmployeeEars
+  - MMCEmployeeNeck
 #  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - MieyoEmployeePDA
@@ -34,6 +35,7 @@
   - MMCCorpSecShoes
   - MMCCorpSecBelt
   - MMCCorpSecEars
+  - MMCEmployeeNeck # do they really need a different one?
   - MMCCorpSecBalaclava
   - MMCHud
   - MMCRanksCorpSec
@@ -64,6 +66,7 @@
   - MMCOuterClothing
   - MMCEmployeeShoes
   - MMCEmployeeBelt
+  - MMCEmployeeNeck
   - MMCCorpSecEars
   - MMCHud
 #  - ContractorEncryptionKey #Added universal key to headset

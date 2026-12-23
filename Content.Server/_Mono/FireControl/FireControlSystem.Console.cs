@@ -23,6 +23,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Sensors.Events;
 
 namespace Content.Server._Mono.FireControl;
@@ -51,6 +52,7 @@ public sealed partial class FireControlSystem : EntitySystem
         SubscribeLocalEvent<FireControlConsoleComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleRefreshServerMessage>(OnRefreshServer);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleFireMessage>(OnFire);
+        SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleShieldRotateMessage>(OnShieldRotate);
         SubscribeLocalEvent<FireControlConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
         SubscribeLocalEvent<FireControlConsoleComponent, ActivatableUIOpenAttemptEvent>(OnConsoleUIOpenAttempt);
 
@@ -135,6 +137,20 @@ public sealed partial class FireControlSystem : EntitySystem
     private void OnRefreshServer(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleRefreshServerMessage args)
     {
         DoRefreshServer(uid, component);
+    }
+
+    private void OnShieldRotate(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleShieldRotateMessage args)
+    {
+        if (Transform(uid).GridUid is not { } grid ||
+            !TryComp<ShipShieldedComponent>(grid, out var shipShield) ||
+            shipShield.Source is not { } source ||
+            !TryComp<ShipShieldEmitterComponent>(source, out var emitter) ||
+            !emitter.CanRotate || // see if its even omni directional in the first place
+            emitter.Shielded != grid || emitter.Shield != shipShield.Shield ||
+            Transform(source).GridUid != grid)
+            return;
+
+        RotateShield(shipShield.Shield, args.Coordinates, emitter); //pass it to other class since we handle physics logic there
     }
 
     private void OnFire(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleFireMessage args)
@@ -283,15 +299,19 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsLock(EntityUid uid, FireControlConsoleComponent component, SensorsSetLockMessage args)
     {
-        if (args.Target is not { } net || !TryGetEntity(net, out var target))
+        if (args.Target is not { } net)
         {
             component.LockedTarget = null;
-            RaiseLocalEvent(uid, new SensorsConsoleRefreshEvent());
+            UpdateUi(uid, component);
             return;
         }
 
-        if (!_radarLock.CanLock(uid, target.Value))
+        if (!TryGetEntity(net, out var target) || !_radarLock.CanLock(uid, target.Value))
+        {
+            var hasFcr = Transform(uid).GridUid is { } gridUid && _radarLock.HasLockCapableRadar(gridUid);
+            _popup.PopupEntity(Loc.GetString(hasFcr ? "gunnery-emcon-lock-failed" : "gunnery-emcon-no-fcr"), uid, args.Actor);
             return;
+        }
 
         var previous = component.LockedTarget;
         component.LockedTarget = target;

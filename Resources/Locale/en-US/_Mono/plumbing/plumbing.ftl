@@ -1,0 +1,92 @@
+plumbing-unit-volume = u
+plumbing-unit-temperature = K
+plumbing-unit-percent = %
+plumbing-volume = {$amount}/{$capacity}u
+plumbing-valve-open = Outlet: Open
+plumbing-valve-closed = Outlet: Closed
+plumbing-valve-tooltip = When the valve's open, connected machines can draw from the beaker.
+plumbing-reactor-current-temperature = ({$temperature}K)
+plumbing-reactor-target = {$reagent}: {$amount}/{$target}u
+plumbing-synthesizer-cost = {$reagent} ({$cost}J/u)
+plumbing-patch-applying = {CAPITALIZE(THE($user))} is applying a chemical patch to you!
+
+plumbing-reactor-window-title = Plumbing Reactor
+plumbing-reactor-status = Status:
+plumbing-reactor-enabled = Enabled
+plumbing-reactor-disabled = Disabled
+plumbing-reactor-temperature = Target Temp:
+plumbing-reactor-set = Set
+plumbing-reactor-reset = Reset
+plumbing-reactor-add-reagent = Add Reagent
+plumbing-reactor-reagent-id = Reagent
+plumbing-reactor-quantity = Quantity
+plumbing-reactor-add = Add
+plumbing-reactor-targets = Reaction Recipe
+plumbing-reactor-clear = Clear All
+plumbing-reactor-remove-selected = Remove Selected
+plumbing-reactor-output = Output Contents
+plumbing-reactor-invalid-reagent = Unknown reagent: {$reagent}
+
+plumbing-filter-window-title = Plumbing Filter
+plumbing-filter-status = Status:
+plumbing-filter-enabled = Enabled
+plumbing-filter-disabled = Disabled
+plumbing-filter-add-reagent = Add Reagent to Filter
+plumbing-filter-reagent-id = Reagent
+plumbing-filter-add = Add
+plumbing-filter-filtered = Filtered Reagents
+plumbing-filter-clear = Clear All
+plumbing-filter-remove-selected = Remove Selected
+plumbing-filter-invalid-reagent = Unknown reagent: {$reagent}
+
+plumbing-synthesizer-window-title = Plumbing Synthesizer
+plumbing-synthesizer-status = Status:
+plumbing-synthesizer-enabled = Enabled
+plumbing-synthesizer-disabled = Disabled
+plumbing-synthesizer-battery = Battery:
+plumbing-synthesizer-select-reagent = Select Reagent
+plumbing-synthesizer-none = None
+plumbing-synthesizer-buffer = Buffer Contents
+plumbing-synthesizer-buffer-empty = Empty
+
+plumbing-drain-success = Drained {$amount}u onto the floor.
+plumbing-drain-empty = Nothing to drain.
+plumbing-remove-cell = Remove the power cell before deconstructing the synthesizer.
+plumbing-rpld-change-mode = The RPLD is now set to '{$mode}' mode.
+plumbing-rpld-change-build-mode = The RPLD is now set to build {MAKEPLURAL($name)}.
+
+plumbing-pill-press-window-title = Plumbing Pill Press
+plumbing-pill-press-status = Status:
+plumbing-pill-press-buffer = Buffer: {$amount}u
+plumbing-pill-press-staging = West: {$west}u, East: {$east}u
+plumbing-pill-press-enabled = Enabled
+plumbing-pill-press-disabled = Disabled
+plumbing-pill-press-output-mode = Output:
+plumbing-pill-press-mode-pill = Pills
+plumbing-pill-press-mode-patch = Patches
+plumbing-pill-press-dosage = Dosage:
+plumbing-pill-press-set = Set
+plumbing-pill-press-pill-type = Pill Type
+plumbing-pill-press-mixing-mode = Mixing Mode (E/W Inlets)
+plumbing-pill-press-east-ratio = East:
+plumbing-pill-press-west-ratio = West:
+
+plumbing-smart-dispenser-window-title = Smart Dispenser
+plumbing-smart-dispenser-reagent-entry = {$reagent}: {$amount}u
+plumbing-smart-dispenser-empty = No reagents stored.
+plumbing-smart-dispenser-total = Reagents: {$count} - {$total}u total
+plumbing-smart-dispenser-no-container = No container bound.
+plumbing-smart-dispenser-container-changed = Container changed. Check the contents and try again.
+plumbing-smart-dispenser-hint = Use a container to dispense. Labels select a reagent.
+plumbing-smart-dispenser-incompatible = This container can't hold that reagent!
+plumbing-smart-dispenser-row-tooltip = {$reagent}: {$stored}u/{$max}u stored.
+plumbing-smart-dispenser-not-in-stock = {$reagent} is not in stock.
+plumbing-smart-dispenser-jug-full = Container is already full.
+plumbing-smart-dispenser-filled = Filled {$amount}u of {$reagent}.
+
+guide-entry-plumbing = Plumbing
+guide-entry-plumbingflow = Reagent Flow
+guide-entry-plumbingmachines = Plumbing Machines
+
+rpld-component-ducts = Plumbing Ducts
+rpld-component-machines = Plumbing Machines

@@ -273,7 +273,8 @@ public abstract partial class SharedMaterialStorageSystem : EntitySystem
 
         foreach (var (material, amount) in materials)
         {
-            if (!CanChangeMaterialAmount(entity, material, amount, entity))
+            // Mono
+            if (!CanChangeMaterialAmount(entity, material, amount, entity.Comp, localOnly))
                 return false;
         }
 

@@ -22,6 +22,23 @@
   stations:
     BeaconClusterA:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: beaconinso
+          persistGrid: true
+        - type: StrategicOutpost
+          sectorRadius: 1
+          claimDuration: 30
+          passiveIncome: 200
+          shopOffers:
+          - StrategicPicoManipulator
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 1
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 625 # about half the size of LINEAR
       components:
       - type: StationNameSetup
         mapNameTemplate: 'INSO-357k Asteroid Cluster'
@@ -50,9 +67,27 @@
   stations:
     BeaconWilds:
       stationProto: RecordsFrontierOutpost
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: beaconwilds
+          persistGrid: true
+        - type: StrategicOutpost
+          sectorRadius: 1
+          claimDuration: 30
+          passiveIncome: 200
+          loadingLists: [DrydockStandard]
+          shopOffers:
+          - StrategicPicoManipulator
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 1
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.01
+        - type: StrategicMaterialStorage
+          maxUnits: 1500
       components:
-      - type: StationNameSetup
-        mapNameTemplate: 'LINEAR-21 Asteroid Cluster'
+        - type: StationNameSetup
+          mapNameTemplate: 'LINEAR-21 Asteroid Cluster'
 
 - type: gameMap
   id: EmptyFrontierBeacon

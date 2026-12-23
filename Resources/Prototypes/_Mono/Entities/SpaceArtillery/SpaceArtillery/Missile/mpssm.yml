@@ -39,6 +39,7 @@
     maxIntensity: 3
     tileBreakScale: 3
   - type: TargetSeeking
+    turnRate: 80
     acceleration: 40
     detectionRange: 2000
     scanArc: 35

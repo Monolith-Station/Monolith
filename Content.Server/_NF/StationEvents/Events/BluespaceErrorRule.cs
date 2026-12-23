@@ -215,26 +215,15 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     {
         base.Ended(uid, component, gameRule, args);
 
-        if (component.GridsUid == null)
-            return;
-
         foreach (var componentGridUid in component.GridsUid)
         {
-            if (!EntityManager.TryGetComponent<TransformComponent>(componentGridUid, out var gridTransform))
-            {
-                Log.Error("bluespace error objective was missing transform component");
-                return;
-            }
-
-            if (gridTransform.GridUid is not EntityUid gridUid)
-            {
-                Log.Error("bluespace error has no associated grid?");
-                return;
-            }
+            if (!TryComp<TransformComponent>(componentGridUid, out var gridTransform) ||
+                gridTransform.GridUid is not { } gridUid)
+                continue;
 
             // don't delete it if claimed
-            if (TryComp<ClaimableGridComponent>(componentGridUid, out var claimable) && claimable.Claimed)
-                return;
+            if (TryComp<ClaimableGridComponent>(gridUid, out var claimable) && claimable.Claimed)
+                continue;
 
             if (component.DeleteGridsOnEnd)
             {

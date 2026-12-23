@@ -119,6 +119,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
         // Draw nearby grids
         var controlBounds = PixelSizeBox;
+        GridData.Clear(); // Mono
         _grids.Clear();
         _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
 

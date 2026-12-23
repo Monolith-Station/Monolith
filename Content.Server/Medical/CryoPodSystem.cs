@@ -199,6 +199,9 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
 
         if (TryComp<HealthAnalyzerComponent>(entity, out var healthAnalyzer))
         {
+            // Mono
+            if (healthAnalyzer.ScannedEntity != entity.Comp.BodyContainer.ContainedEntity)
+                healthAnalyzer.CurrentBodyPart = null;
             healthAnalyzer.ScannedEntity = entity.Comp.BodyContainer.ContainedEntity;
         }
 
@@ -305,8 +308,13 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
 
     private void OnEjected(Entity<CryoPodComponent> cryoPod, ref EntRemovedFromContainerMessage args)
     {
+        // Mono
+        if (args.Container != cryoPod.Comp.BodyContainer)
+            return;
+
         if (TryComp<HealthAnalyzerComponent>(cryoPod.Owner, out var healthAnalyzer))
         {
+            healthAnalyzer.CurrentBodyPart = null; // Mono
             healthAnalyzer.ScannedEntity = null;
         }
 

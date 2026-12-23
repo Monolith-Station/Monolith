@@ -1,20 +1,26 @@
 - type: loadout
-  id: ContractorClothingNeckMantleBH
+  id: ContractorClothingNeckNovaSharksLeatherJacket
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
   price: 0
   equipment:
-    neck: ClothingNeckMantleBH
+    neck: ClothingNeckNovaSharksLeatherJacket
 
 - type: loadout
-  id: ContractorClothingNeckCloakSanabi
-  price: 0
-  equipment:
-    neck: ClothingNeckCloakSanabi
-
-- type: loadout
-  id: ContractorClothingNeckIFFMercenary
+  id: ContractorClothingNeckOvercoat
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT2
-  price: 0 # Mono
+  price: 0
   equipment:
-    neck: ClothingNeckIFFMercenary
+    neck: ClothingNeckOvercoat
+
+- type: loadout
+  id: ContractorClothingNeckHeavyOvercoat
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT2
+  price: 0
+  equipment:
+    neck: ClothingNeckHeavyOvercoat

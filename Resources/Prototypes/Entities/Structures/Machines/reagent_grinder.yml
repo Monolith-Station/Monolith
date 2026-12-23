@@ -77,6 +77,16 @@
   name: industrial reagent grinder
   description: An industrial reagent grinder.
   components:
+  # Mono
+  - type: PlumbingConnector
+    outlets: Fourway
+  - type: PlumbingOutlet
+    solutionName: output
+  - type: NodeContainer
+    nodes:
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
   - type: SolutionContainerManager
     solutions:
       output:
@@ -95,12 +105,14 @@
     sprite: Structures/Machines/recycling.rsi
     layers:
       - state: grinder-b0
+        map: ["grinder"] # Mono
   - type: Machine
     board: ReagentGrinderIndustrialMachineCircuitboard
   - type: GenericVisualizer
     visuals:
       enum.ConveyorVisuals.State:
-        enum.ConveyorState.Off:
+        # Mono
+        grinder:
           Forward: { state: grinder-b1 }
           Reverse: { state: grinder-b1 }
           Off: { state: grinder-b0 }

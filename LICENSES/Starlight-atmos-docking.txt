@@ -1,0 +1,71 @@
+Monolith: atmospheric pipe layers and dock utilities
+
+Code adapted from Starlight (MIT), https://github.com/ss14Starlight/space-station-14
+- #1727 (a9573484f430000df31a925123572faf75989da6), CrazyPhantom779
+- Layered construction #1946 (449f0505940), Road-Train, and Vox/freezer variants #3020 (db4c7c2ae31), CrazyPhantom779
+- RPD #2632 (d931a52c528), CrazyPhantom779, based on Space Wizards #32675
+- RPD placement #3199 (263afe06812), CrazyPhantom779 and taydeo, based on Funkystation (MIT), https://github.com/funky-station/forky-station/pull/13
+- #2997 (b8f04030f36c5a8edb25bd840abda6bc0e8766c9), CrazyPhantom779 and Atakku
+- Network monitor fixes #4255 and #4273, CawsForConcern (MIT)
+
+Five-layer piping is derived from Carpmosia (MIT), https://github.com/carpmosia/carpmosia
+PRs #44, #68, #70, #87, #126, #208 and #250, including Atakku's original
+five-layer work (e176b1a5e0). The original RSI metadata in the imported
+_Carpmosia/Structures/Piping/Atmospherics and _Carpmosia/Structures/Power/Generation
+sprites retains the individual authors, sources and asset licenses:
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+Monolith 5px atmospheric pipe artwork
+
+The /tg/station contributors, https://github.com/tgstation/tgstation/tree/master/icons/obj/pipes_n_cables
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+Source sprites in the 2025-07-29 snapshot, identified by SHA-256:
+- !pipes_bitmask.dmi (straight runs, corners and junctions): 4461d90064d78e63fdaa1087be83b7a9c3b93bb78a79d581b60a13e3b60ed7e3
+- pipe_underlays.dmi (connected ends): f266c2a64b8ce3f393265d26c0bb9887a88f6a09177d67564b505ae3a4596468
+- manifold.dmi (layer manifold): 1cd57c953e25714d32230ea32739c7a25e8f0b5ba5184252390a6ab880b12ead
+- layer_manifold_underlays.dmi (manifold ports): 4fc090def82e5f3dc82ffbb650b356ccf99da4313ee9924e6887720db0cd1511
+
+Monolith adapted the artwork to the SS14 layer order, rotations, open ends,
+connector overlays, sensors, thermomachines and circulators. The 5px SS14
+ends, half and broken pipes, radiator and thermomachine details come from
+Structures/Piping/Atmospherics (chromiumboy, Menshin and BasedUser, based
+on /tg/station; see the individual RSI credits). Pump and sensor overlays
+were repositioned and circulator light cutouts adjusted for the new pipes.
+These adaptations remain CC BY-SA 3.0. Condenser ports use only the CC0
+SS14 condenser art by EmoGarbage404, edited by chromiumboy and Atakku,
+with Monolith's 5px adaptations also dedicated under CC0 1.0.
+
+Starlight MIT grants for the earlier code:
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976580063
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3977038900
+
+MIT License
+
+Copyright (c) 2017-2026 Space Wizards Federation
+Copyright (c) 2024-2026 Starlight
+
+Funkystation #13, RPD and pipe placement (MIT):
+Copyright (c) 2023-2025 metalgearsloth, 2023-2024 chromiumboy, 2023 DrSmugleaf,
+2023 deltanedas, 2024 August Eymann, 2024-2025 Pieter-Jan Briers, Tayrtahn and
+TemporalOroboros, 2024 Plykiya, Jake Huxell, nikthechampiongr and Nemanja,
+2025 JesterX666, slarticodefast, Nemanja, gus and J, 2026 Steve, taydeo,
+CrazyPhantom779, Vasilis The Pikachu and Velken.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

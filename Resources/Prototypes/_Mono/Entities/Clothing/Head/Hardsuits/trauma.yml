@@ -6,9 +6,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/atu_helmet.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/atu_helmet.rsi
   - type: PointLight
     color: "#d4c57b"
     radius: 5 # 5->6 Mono
@@ -45,6 +45,9 @@
     - Head
     - HeadTop
     - HeadSide
+  - type: ClothingSpeedModifier
+    walkModifier: 1.15
+    sprintModifier: 1.15
 
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ShowMedicalIcons, ClothingHeadSuitWithLightBase ]
@@ -54,9 +57,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/doc_helmet.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/doc_helmet.rsi
   - type: PointLight
     radius: 6 # 5->6 Mono
     energy: 3 # 2->3 Mono
@@ -104,3 +107,6 @@
     - Head
     - HeadTop
     - HeadSide
+  - type: ClothingSpeedModifier
+    walkModifier: 1.05
+    sprintModifier: 1.05

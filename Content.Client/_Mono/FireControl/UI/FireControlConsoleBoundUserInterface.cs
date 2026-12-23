@@ -23,6 +23,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<FireControlWindow>();
+        _window.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
 
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
@@ -52,10 +53,15 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
                 SendFireMessage(netCoords);
         };
 
-        _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
+        _window.Radar.OnRadarShieldRotate += (coords) =>
+        {
+            var netCoords = EntMan.GetNetCoordinates(coords);
+            if(_window != null && _window.Radar.IsShieldRotateKeyDown()){
+                SendMessage(new FireControlConsoleShieldRotateMessage(netCoords));
+            }
+        };
 
-        // Add event handler for when weapons are selected/deselected
-        _window.OnWeaponSelectionChanged += UpdateSelectedWeapons;
+        _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
     }
 
     private void OnRefreshServer()
@@ -63,35 +69,10 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new FireControlConsoleRefreshServerMessage());
     }
 
-    private void UpdateSelectedWeapons()
-    {
-        if (_window?.Radar is not FireControlNavControl navControl)
-            return;
-
-        var selectedWeapons = new HashSet<NetEntity>();
-        foreach (var (netEntity, button) in _window.WeaponsList)
-        {
-            if (button.Pressed)
-                selectedWeapons.Add(netEntity);
-        }
-
-        navControl.UpdateSelectedWeapons(selectedWeapons);
-    }
-
     private void SendFireMessage(NetCoordinates coordinates)
     {
-        if (_window == null)
-            return;
-
-        var selected = new List<NetEntity>();
-        foreach (var button in _window.WeaponsList)
-        {
-            if (button.Value.Pressed)
-                selected.Add(button.Key);
-        }
-
-        if (selected.Count > 0)
-            SendMessage(new FireControlConsoleFireMessage(selected, coordinates));
+        if (_window?.SelectedWeapons is { Count: > 0 } selected)
+            SendMessage(new FireControlConsoleFireMessage(new List<NetEntity>(selected), coordinates));
     }
 
     private void SendCursorUpdateMessage(NetCoordinates coordinates)
@@ -114,8 +95,6 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
             navControl.SetConsole(Owner);
             navControl.UpdateControllables(Owner, castState.FireControllables);
             navControl.SetRadarLockState(castState.NavState.Lock);
-            // Update selected weapons when state updates
-            UpdateSelectedWeapons();
         }
     }
 }

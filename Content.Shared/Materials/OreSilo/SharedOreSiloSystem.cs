@@ -127,11 +127,12 @@ public abstract partial class SharedOreSiloSystem : EntitySystem
         if (!CanTransmitMaterials(silo, ent))
             return;
 
+        // Mono
         foreach (var (mat, amount) in args.Materials)
         {
-            if (!_materialStorage.TryChangeMaterialAmount(silo, mat, amount, materialStorage))
-                continue;
-            args.Materials[mat] = 0;
+            var change = Math.Max(amount, -materialStorage.Storage.GetValueOrDefault(mat));
+            if (change != 0 && _materialStorage.TryChangeMaterialAmount(silo, mat, change, materialStorage, localOnly: true))
+                args.Materials[mat] = amount - change;
         }
     }
 

@@ -9,16 +9,17 @@
 # Notes:
 - type: pointOfInterest
   id: Lancelot
-  parent: BasePOI
+  parent: [BasePOI, BaseRepairablePOI]
   name: 'Lancelot Mining Outpost'
-  minimumDistance: 10000
-  maximumDistance: 20000
+  minimumDistance: 0
+  maximumDistance: 1700
+  posX: 4500
+  posY: -3900
   spawnGroup: Optional
   gridPath: /Maps/_Mono/POI/Dungeons/lancelot.yml
   addComponents:
   - type: IFF
     color: "#ccaa55"
-    flags: [HideLabel]
     readOnly: true
   - type: SolarPoweredGrid
     trackOnInit: true
@@ -32,6 +33,38 @@
   stations:
     Lancelot:
       stationProto: RecordsFrontierOutpostCargo
+      gridComponents:
+        - type: PersistentPoi
+          persistenceKey: lancelot
+          persistGrid: true
+        - type: StrategicOutpost
+          claimDuration: 90
+          passiveIncome: 850
+          loadingLists: [DrydockStandard]
+          shopOffers:
+          - StrategicFusionFuel
+          - StrategicEquipment
+          - StrategicSensors
+          - StrategicRadio
+          - StrategicTransceiver
+          - StrategicQuasar
+          - StrategicTorpedoECM
+          - StrategicGasDrill
+          - StrategicSalvageRadar
+          - StrategicScrapProcessor
+          - LancelotDrill
+          - StrategicOreMagnetBoard
+          - StrategicAssemblerBoard
+          - LancelotShipDrillBoard
+          - LancelotProcessorBoard
+          - LancelotCrystallizerBoard
+        - type: Drydock
+          deedPrototype: ShuttleDeed
+          maxStoredHulls: 5
+          maxPersonalHulls: 1
+          repairRatePerSecond: 0.0125
+        - type: StrategicMaterialStorage
+          maxUnits: 3000
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Lancelot Mining Outpost'
