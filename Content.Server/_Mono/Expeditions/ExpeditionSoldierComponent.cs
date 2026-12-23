@@ -182,6 +182,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public bool Lit;
     public bool HeardOnly;
     public EntityUid? HeardDoor;
+    public TimeSpan CheckDoorAt;
 
     [DataField]
     public ExpeditionGrenade? Grenade;
