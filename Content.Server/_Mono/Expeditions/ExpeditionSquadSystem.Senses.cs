@@ -139,6 +139,7 @@ public sealed partial class ExpeditionSquadSystem
             }
             soldier.LastKnown = new MapCoordinates(search, origin.MapId);
             soldier.HeardOnly = true;
+            soldier.HeardDoor = door;
             soldier.LastDirection = default;
             soldier.Search = ExpeditionSearch.None;
             soldier.AlertUntil = now + (sprinting == null ? soldier.ReportLifetime : senses.StepMemory);
@@ -149,7 +150,7 @@ public sealed partial class ExpeditionSquadSystem
     {
         door = null;
         var hits = _rays.CastRay(here.MapId, here.Position, direction,
-            new QueryFilter { MaskBits = (int) CollisionGroup.Impassable });
+            new QueryFilter { MaskBits = (int) (CollisionGroup.Impassable | CollisionGroup.HighImpassable) });
         foreach (var hit in hits.Results)
         {
             if (hit.Entity == door)

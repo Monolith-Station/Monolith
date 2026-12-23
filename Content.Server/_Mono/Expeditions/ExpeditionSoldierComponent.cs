@@ -181,6 +181,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan LightCheck;
     public bool Lit;
     public bool HeardOnly;
+    public EntityUid? HeardDoor;
 
     [DataField]
     public ExpeditionGrenade? Grenade;

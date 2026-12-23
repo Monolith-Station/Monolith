@@ -7,6 +7,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
@@ -89,6 +90,13 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
 
         if (soldier.Search == ExpeditionSearch.None)
         {
+            if (soldier.HeardOnly && soldier.HeardDoor is { } entry &&
+                _entities.TryGetComponent<DoorComponent>(entry, out var door) && door.State == DoorState.Closed)
+            {
+                soldier.HeardDoor = null;
+                _entities.System<InteractionSystem>().InteractionActivate(uid, entry);
+            }
+
             var clear = CanWalk(uid, contact);
             var origin = _entities.System<SharedTransformSystem>().GetWorldPosition(xform);
             if (!soldier.Pursue && clear && Vector2.DistanceSquared(origin, contact.Position) <= soldier.HoldRange * soldier.HoldRange)
