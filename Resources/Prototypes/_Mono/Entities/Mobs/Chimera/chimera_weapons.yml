@@ -47,14 +47,15 @@
         maxVol: 3
         reagents:
         - ReagentId: NaturalLetoferol
-          Quantity: 1
+          Quantity: 1.5
   - type: SolutionContainerVisuals
     maxFillLevels: 1
     fillBaseName: spikeSolution
   - type: Projectile
+    armorPenetration: 0.15
     damage:
       types:
-        Piercing: 6
+        Piercing: 15
         Structural: 50 # 350 dmg on each burst
 
 - type: entity

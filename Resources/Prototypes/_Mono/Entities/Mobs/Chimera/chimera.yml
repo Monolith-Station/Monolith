@@ -14,6 +14,8 @@
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: icon
+    - map: [ "shoes" ]
+      visible: false
   - type: DamageStateVisuals
     states:
       Alive:
@@ -44,9 +46,10 @@
       path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
     angle: 60
     animation: WeaponArcClaw
+    armorPenetration: 0.25 # I have an irrational hatred for IPCs who use heavy vests
     damage:
       types:
-        Slash: 16
+        Slash: 50
         Structural: 350 # TEARS through structures and mechs. scary
   - type: Clumsy
     clumsyDefaultCheck: 1
