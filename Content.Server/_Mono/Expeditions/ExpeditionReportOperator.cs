@@ -118,7 +118,15 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
                 door.State is DoorState.Open or DoorState.Opening)
             {
                 soldier.HeardDoor = null;
-                soldier.Search = ExpeditionSearch.None;
+                if (soldier.Search != ExpeditionSearch.Watch)
+                    soldier.Search = ExpeditionSearch.None;
+            }
+            else if (soldier.Search != ExpeditionSearch.Approach && squads.CoverEntry(uid, soldier, entry))
+            {
+                if (soldier.Search != ExpeditionSearch.Watch)
+                    Watch(uid, soldier, contact.Position);
+                soldier.CheckDoorAt = _timing.CurTime + soldier.CombatInterval;
+                return HTNOperatorStatus.Continuing;
             }
             else if (door.State == DoorState.Closed && _entities.System<InteractionSystem>().InRangeUnobstructed(uid, entry))
             {
@@ -132,6 +140,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
                 else
                     Watch(uid, soldier, contact.Position);
             }
+            else if (soldier.Search == ExpeditionSearch.Watch)
+                soldier.Search = ExpeditionSearch.None;
         }
 
         if (soldier.Search == ExpeditionSearch.Watch)

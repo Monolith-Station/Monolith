@@ -146,6 +146,33 @@ public sealed partial class ExpeditionSquadSystem
         }
     }
 
+    internal bool CoverEntry(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid door)
+    {
+        if (soldier.Squad is not { } squad || squad.Members.Count < 2 || soldier.Senses is not { } senses)
+            return false;
+
+        var center = _transform.GetMapCoordinates(door);
+        var here = _transform.GetMapCoordinates(uid);
+        var closest = float.MaxValue;
+        var opener = uid;
+        foreach (var member in squad.Members)
+        {
+            if (!TryComp<ExpeditionSoldierComponent>(member, out var other) || !other.HeardOnly || other.HeardDoor != door ||
+                other.AlertUntil <= _timing.CurTime || other.HoldUntil > _timing.CurTime || other.Rescue != null ||
+                other.DefensiveUntil > _timing.CurTime || other.ReloadEnd > _timing.CurTime || !HasComp<ActiveNPCComponent>(member) ||
+                !_mobs.IsAlive(member) || HasComp<ActorComponent>(member) || ShouldWithdraw(member, other))
+                continue;
+            var point = _transform.GetMapCoordinates(member);
+            var distance = Vector2.DistanceSquared(point.Position, center.Position);
+            if (distance >= closest || member != uid &&
+                !_occluders.InRangeUnoccluded(here, point, senses.RunningRange, ignoreTouching: false))
+                continue;
+            closest = distance;
+            opener = member;
+        }
+        return opener != uid;
+    }
+
     private bool AudibleStep(MapCoordinates here, Vector2 direction, float hearing, ExpeditionSenses senses, out EntityUid? door)
     {
         door = null;
