@@ -28340,3 +28340,13 @@ Entries:
   id: 3026
   time: '2026-12-23T18:24:06.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5286
+- author: chaoticevilizardwizard
+  changes:
+    - type: Tweak
+      message: >-
+        Changed Rodentia to come with the thieving trait and changed their
+        damage multipliers to: 30% more blunt damage, 10% more slash damage, and
+        5% more piercing damage
+  id: 3027
+  time: '2026-12-23T18:24:50.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5129
