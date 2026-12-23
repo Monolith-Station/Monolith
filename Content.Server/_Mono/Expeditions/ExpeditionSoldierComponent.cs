@@ -81,6 +81,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float MuzzleClearance;
 
     [DataField(required: true)]
+    public float BeyondTarget;
+
+    [DataField(required: true)]
     public float StepDistance;
 
     [DataField(required: true)]

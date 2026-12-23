@@ -79,11 +79,13 @@ public sealed partial class NPCCombatSystem
         if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction))
             return true;
 
-        var margin = Math.Max(Math.Max(spacing, soldier.MuzzleClearance), soldier.LaneClearance + length * soldier.LaneSpread);
+        var aim = direction / length;
+        var extent = length + soldier.BeyondTarget;
+        var margin = Math.Max(Math.Max(spacing, soldier.MuzzleClearance), soldier.LaneClearance + extent * soldier.LaneSpread);
         _lane.Clear();
-        _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + direction).Enlarged(margin), _lane,
+        _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + aim * extent).Enlarged(margin), _lane,
             LookupFlags.Dynamic | LookupFlags.Approximate);
-        return FriendlyInLane(uid, soldier, origin, direction / length, length, spacing);
+        return FriendlyInLane(uid, soldier, origin, aim, length, spacing);
     }
 
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
@@ -245,11 +247,18 @@ public sealed partial class NPCCombatSystem
             if (distanceSquared > soldier.MuzzleClearance * soldier.MuzzleClearance)
             {
                 var along = Vector2.Dot(delta, direction);
-                if (along < 0 || along > length + soldier.LaneClearance)
+                if (along < 0 || along > length + Math.Max(soldier.LaneClearance, soldier.BeyondTarget))
                     continue;
 
                 var clearance = soldier.LaneClearance + along * soldier.LaneSpread;
                 if ((delta - direction * along).LengthSquared() > clearance * clearance)
+                    continue;
+
+                if (along > length + soldier.LaneClearance &&
+                    (!TryComp<HTNComponent>(uid, out var htn) ||
+                     !_examine.InRangeUnOccluded(uid, other, VisionRadius(uid, htn.Blackboard, out _)) ||
+                     !_squads.CanDistinguish(uid, soldier, other) ||
+                     FireObstruction(uid, other, Transform(uid).MapID, origin, delta)))
                     continue;
             }
 
