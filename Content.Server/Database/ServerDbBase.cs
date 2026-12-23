@@ -500,7 +500,13 @@ namespace Content.Server.Database
         {
             await using var db = await GetDb(cancel);
 
-            var updated = await db.DbContext.SectorPersistentPoi
+            await UpsertSectorPersistentPoiAsync(db.DbContext, row, cancel); // Mono
+        }
+
+        // Mono
+        private static async Task UpsertSectorPersistentPoiAsync(ServerDbContext context, SectorPersistentPoi row, CancellationToken cancel)
+        {
+            var updated = await context.SectorPersistentPoi
                 .Where(p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(p => p.OwnerCompany, row.OwnerCompany)
@@ -514,8 +520,8 @@ namespace Content.Server.Database
             if (updated != 0)
                 return;
 
-            db.DbContext.SectorPersistentPoi.Add(row);
-            await db.DbContext.SaveChangesAsync(cancel);
+            context.SectorPersistentPoi.Add(row);
+            await context.SaveChangesAsync(cancel);
         }
 
         // Mono
