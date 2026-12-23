@@ -1,6 +1,7 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Destructible; // Mono
 using Content.Server.Fluids.EntitySystems;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server._Mono.NPC.HTN; // Mono
 using Content.Server.NPC.Queries;
 using Content.Server.NPC.Queries.Considerations;
@@ -356,6 +357,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 return _examine.InRangeUnOccluded(owner, targetUid, radius + 0.5f, null) &&
                        _npcCombat.CanDistinguishTarget(owner, targetUid) ? 1f : 0f;
             }
+            case ExpeditionTargetCon shot:
+                return _npcCombat.ScoreExpeditionTarget(owner, targetUid, radius, shot);
             case TargetInLOSOrCurrentCon:
             {
                 const float bufferRange = 0.5f;

@@ -103,7 +103,7 @@ public sealed partial class NPCCombatSystem
             var cost = travel * soldier.MoveCost;
             if (Value(aim, range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||
                 FriendlyInLane(uid, soldier, candidate, aim, range, soldier.PositionSpacing) ||
-                Obstructed(contact.MapId, candidate, shot, FireBarrier))
+                FireObstruction(uid, soldier.Contact, contact.MapId, candidate, shot))
                 continue;
 
             var score = Value(aim, range, TryCover(soldier, candidate, contact, aim, out _)) - cost;
@@ -115,7 +115,19 @@ public sealed partial class NPCCombatSystem
         }
 
         if (move == Vector2.Zero)
+        {
+            if (blocked && distance > soldier.RetreatRange && now >= soldier.HoldUntil && now >= soldier.NextDetour)
+            {
+                soldier.NextDetour = now + soldier.DetourRetry;
+                var route = _steering.Register(uid, _transform.ToCoordinates(grid, contact));
+                route.DirectMove = false;
+                route.ArriveOnLineOfSight = false;
+                route.Range = soldier.StepTolerance;
+                route.InRangeMaxSpeed = 0.03f;
+                route.Status = SteeringStatus.Moving;
+            }
             return;
+        }
 
         CommitStep(uid, soldier, grid, origin, move, contact.MapId);
         if (blocked || retreat)
@@ -163,6 +175,23 @@ public sealed partial class NPCCombatSystem
             return soldier.Observer.Position;
 
         return null;
+    }
+
+    private bool FireObstruction(EntityUid uid, EntityUid target, MapId map, Vector2 origin, Vector2 offset)
+    {
+        var hits = _rays.CastRay(map, origin, offset,
+            new QueryFilter { MaskBits = (int) (FireBarrier | CollisionGroup.BulletImpassable) });
+        foreach (var hit in hits.Results)
+        {
+            var other = hit.Entity;
+            if (other == uid || other == target || _factionQuery.HasComponent(other))
+                continue;
+            if (_requireTargetQuery.TryGetComponent(other, out var required) &&
+                _targeting.ShouldPassThrough((other, required), uid, false, uid))
+                continue;
+            return true;
+        }
+        return false;
     }
 
     private bool Obstructed(MapId map, Vector2 origin, Vector2 offset, CollisionGroup mask)

@@ -87,6 +87,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan LaneRetry;
 
     [DataField(required: true)]
+    public TimeSpan DetourRetry;
+
+    [DataField(required: true)]
     public float Variation;
 
     [DataField(required: true)]
@@ -185,6 +188,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid Contact;
     public TimeSpan NextShot;
     public TimeSpan NextMove;
+    public TimeSpan NextDetour;
     public bool LaneBlocked;
     public MapCoordinates? FiringPosition;
     public int Shots;

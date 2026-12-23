@@ -148,11 +148,17 @@
     curve: !type:BoolCurve
   - !type:TargetAccessibleCon
     curve: !type:BoolCurve
-  - !type:TargetDistanceCon
-    curve: !type:PresetCurve
-      preset: TargetDistance
   - !type:TargetInLOSCon
     curve: !type:BoolCurve
+  - !type:ExpeditionTargetCon
+    distanceWeight: 0.6
+    blockedScore: 0.15
+    switchPenalty: 0.2
+    curve: !type:QuadraticCurve
+      slope: 1
+      exponent: 1
+      xOffset: 0
+      yOffset: 0
 
 - type: htnCompound
   id: ExpeditionPatrolCompound
@@ -311,6 +317,7 @@
     stepTolerance: 0.45
     laneClearance: 0.5
     laneRetry: 0.15
+    detourRetry: 3
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
     blockedLines: [ expedition-squad-clear, expedition-squad-line ]

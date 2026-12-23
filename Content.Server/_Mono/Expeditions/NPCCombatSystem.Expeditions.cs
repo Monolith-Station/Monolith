@@ -51,6 +51,38 @@ public sealed partial class NPCCombatSystem
         return !_soldiers.TryGetComponent(uid, out var soldier) || _squads.CanDistinguish(uid, soldier, target);
     }
 
+    public float ScoreExpeditionTarget(EntityUid uid, EntityUid target, float vision, ExpeditionTargetCon settings)
+    {
+        if (vision <= 0 || !_soldiers.TryGetComponent(uid, out var soldier))
+            return 0;
+
+        var origin = _transform.GetMapCoordinates(uid);
+        var offset = _transform.GetWorldPosition(target) - origin.Position;
+        var distance = offset.Length();
+        if (distance > vision)
+            return 0;
+
+        var score = 1f - settings.DistanceWeight * distance / vision;
+        if (soldier.Contact.IsValid() && soldier.Contact != target)
+            score *= 1f - settings.SwitchPenalty;
+        if (BlockedShot(uid, soldier, target, origin.MapId, origin.Position, offset, distance))
+            score *= settings.BlockedScore;
+        return score;
+    }
+
+    private bool BlockedShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapId map,
+        Vector2 origin, Vector2 direction, float length)
+    {
+        if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction))
+            return true;
+
+        var margin = soldier.LaneClearance + length * soldier.LaneSpread;
+        _lane.Clear();
+        _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + direction).Enlarged(margin), _lane,
+            LookupFlags.Dynamic | LookupFlags.Approximate);
+        return FriendlyInLane(uid, soldier, origin, direction / length, length);
+    }
+
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
         TransformComponent xform, Vector2 origin, Vector2 position, float distance)
     {
@@ -130,12 +162,13 @@ public sealed partial class NPCCombatSystem
         if (length < float.Epsilon)
             return false;
 
-        var margin = soldier.LaneClearance + length * soldier.LaneSpread;
-        _lane.Clear();
-        _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, aim).Enlarged(margin), _lane,
-            LookupFlags.Dynamic | LookupFlags.Approximate);
-        if (!FriendlyInLane(uid, soldier, origin, direction / length, length))
+        if (!BlockedShot(uid, soldier, target, xform.MapID, origin, direction, length))
         {
+            if (_steeringQuery.TryGetComponent(uid, out var route) && !route.DirectMove)
+            {
+                _steering.Unregister(uid, route);
+                soldier.NextMove = now + soldier.MoveInterval;
+            }
             soldier.LaneBlocked = false;
             return true;
         }
