@@ -25,6 +25,7 @@ public sealed partial class MoverController : SharedMoverController
         "physics_active_mover_count",
         "Amount of ActiveInputMovers being processed by MoverController");
 
+    [Dependency] private Content.Server._Mono.Expeditions.ExpeditionSquadSystem _squads = default!; // Mono
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrusterSystem _thruster = default!;
 
@@ -176,6 +177,12 @@ public sealed partial class MoverController : SharedMoverController
             var relayEv = new PilotedShuttleRelayedEvent<TEvent>(args);
             RaiseLocalEvent(pilot, ref relayEv);
         }
+    }
+
+    // Mono
+    protected override void OnFootstep(EntityUid uid, TransformComponent xform, bool sprinting, float volume, float maxDistance)
+    {
+        _squads.HearFootstep(uid, xform, sprinting, volume, maxDistance);
     }
 
     protected override bool CanSound()

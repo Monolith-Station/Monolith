@@ -1,11 +1,15 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Shared.Doors.Components;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Flash.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.NightVision;
+using Content.Shared.NPC;
 using Content.Shared.NPC.Components;
+using Content.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 using Content.Shared.Overlays;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
@@ -20,6 +24,21 @@ public sealed partial class ExpeditionSenses
 {
     [DataField(required: true)]
     public float Hearing;
+
+    [DataField(required: true)]
+    public float WalkingRange;
+
+    [DataField(required: true)]
+    public float RunningRange;
+
+    [DataField(required: true)]
+    public TimeSpan StepMemory;
+
+    [DataField(required: true)]
+    public float DoorRangeScale;
+
+    [DataField(required: true)]
+    public float InvestigateBeyondDoor;
 
     [DataField(required: true)]
     public float Uncertainty;
@@ -46,17 +65,32 @@ public sealed partial class ExpeditionSquadSystem
     private HashSet<Entity<PointLightComponent>> _lights = new();
     private HashSet<Entity<ExpeditionSoldierComponent>> _hearing = new();
 
+    private float _stepRange;
+
+    internal void HearFootstep(EntityUid actor, TransformComponent xform, bool sprinting, float volume, float maxDistance)
+    {
+        if (_stepRange <= 0 || xform.GridUid is not { } grid || Count<ExpeditionSoldierComponent>() == 0 ||
+            !TryComp<NpcFactionMemberComponent>(actor, out var source))
+            return;
+
+        var range = Math.Min(_stepRange, maxDistance * Math.Min(1f, MathF.Pow(10f, volume / 20f)));
+        InvestigateSound(actor, source, grid, _transform.GetMapCoordinates(xform), range, sprinting);
+    }
+
     internal void HearShot(EntityUid? user, MapCoordinates origin, SoundSpecifier? sound)
     {
         if (user is not { } actor || sound == null || sound.Params.MaxDistance <= 0 ||
-            Count<ExpeditionSoldierComponent>() == 0 || !TryComp<NpcFactionMemberComponent>(actor, out var shooter))
-            return;
-
-        var xform = Transform(actor);
-        if (xform.GridUid is not { } grid || xform.MapUid != grid)
+            Count<ExpeditionSoldierComponent>() == 0 || !TryComp<NpcFactionMemberComponent>(actor, out var shooter) ||
+            Transform(actor).GridUid is not { } grid)
             return;
 
         var range = sound.Params.MaxDistance * Math.Min(1f, MathF.Pow(10f, sound.Params.Volume / 20f));
+        InvestigateSound(actor, shooter, grid, origin, range, null);
+    }
+
+    private void InvestigateSound(EntityUid actor, NpcFactionMemberComponent source, EntityUid grid,
+        MapCoordinates origin, float range, bool? sprinting)
+    {
         if (range <= 0 || !float.IsFinite(range))
             return;
 
@@ -66,30 +100,65 @@ public sealed partial class ExpeditionSquadSystem
         foreach (var (uid, soldier) in _hearing)
         {
             if (uid == actor || soldier.Senses is not { } senses || soldier.AlertUntil > now ||
-                soldier.Contact.IsValid() || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
+                soldier.Contact.IsValid() || !HasComp<ActiveNPCComponent>(uid) || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
                 !TryComp<NpcFactionMemberComponent>(uid, out var listener))
                 continue;
 
             var enemies = listener.HostileFactions;
-            if (!enemies.Overlaps(shooter.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, shooter)))
+            if (!enemies.Overlaps(source.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, source)))
                 continue;
 
             var observer = Transform(uid);
-            if (observer.GridUid != grid || !origin.InRange(_transform.GetMapCoordinates(observer), Math.Min(senses.Hearing, range)))
+            var hearing = sprinting switch
+            {
+                true => senses.RunningRange,
+                false => senses.WalkingRange,
+                null => senses.Hearing,
+            };
+            var here = _transform.GetMapCoordinates(observer);
+            if (observer.GridUid != grid || !origin.InRange(here, Math.Min(hearing, range)))
                 continue;
 
-            var direction = origin.Position - _transform.GetWorldPosition(observer);
+            var direction = origin.Position - here.Position;
             if (direction.LengthSquared() < soldier.StepTolerance * soldier.StepTolerance)
+                continue;
+
+            EntityUid? door = null;
+            if (sprinting != null && !AudibleStep(here, direction, hearing, senses, out door))
                 continue;
 
             var error = _random.NextFloat(-senses.Uncertainty, senses.Uncertainty);
             var search = origin.Position + Vector2.Normalize(new Vector2(-direction.Y, direction.X)) * error;
+            if (door is { } entry)
+            {
+                var center = _transform.GetWorldPosition(entry);
+                var approach = center - here.Position;
+                search = approach.LengthSquared() > float.Epsilon
+                    ? center + Vector2.Normalize(approach) * senses.InvestigateBeyondDoor
+                    : center;
+            }
             soldier.LastKnown = new MapCoordinates(search, origin.MapId);
             soldier.HeardOnly = true;
             soldier.LastDirection = default;
             soldier.Search = ExpeditionSearch.None;
-            soldier.AlertUntil = now + soldier.ReportLifetime;
+            soldier.AlertUntil = now + (sprinting == null ? soldier.ReportLifetime : senses.StepMemory);
         }
+    }
+
+    private bool AudibleStep(MapCoordinates here, Vector2 direction, float hearing, ExpeditionSenses senses, out EntityUid? door)
+    {
+        door = null;
+        var hits = _rays.CastRay(here.MapId, here.Position, direction,
+            new QueryFilter { MaskBits = (int) CollisionGroup.Impassable });
+        foreach (var hit in hits.Results)
+        {
+            if (hit.Entity == door)
+                continue;
+            if (door != null || !HasComp<DoorComponent>(hit.Entity) || direction.Length() > hearing * senses.DoorRangeScale)
+                return false;
+            door = hit.Entity;
+        }
+        return true;
     }
 
     private void ReadyVision(EntityUid uid)

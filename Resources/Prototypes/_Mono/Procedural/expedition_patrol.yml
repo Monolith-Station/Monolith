@@ -308,6 +308,11 @@
     dressing: BrutepackAdvanced1
     senses:
       hearing: 14
+      walkingRange: 5
+      runningRange: 8
+      stepMemory: 5
+      doorRangeScale: 0.8
+      investigateBeyondDoor: 1
       uncertainty: 2.5
       nightRange: 5
       twilight: 0.3
