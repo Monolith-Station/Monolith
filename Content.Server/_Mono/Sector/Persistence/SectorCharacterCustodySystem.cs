@@ -144,7 +144,7 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             _mind.TransferTo(mind, null, createGhost: false);
             _mind.SetUserId(mind, null);
             if (!TryComp<MetaDataComponent>(body, out var metadata) || metadata.EntityPaused ||
-                HasComp<ActorComponent>(body) || !_poiPersistence.TryPackBody(body, character.Job, out var payload))
+                HasComp<ActorComponent>(body) || !_poiPersistence.TryPackBody(body, mind, character.Job, out var payload))
                 return;
             _transform.DetachEntity(body, Transform(body));
             _metaData.SetEntityPaused(body, true);

@@ -8,9 +8,11 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Store.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
@@ -19,6 +21,7 @@ using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Value;
+using Robust.Shared.Serialization.TypeSerializers.Interfaces;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -100,7 +103,20 @@ public sealed partial class SectorPoiPersistenceSystem
         }));
     }
 
-    internal bool TryPackBody(EntityUid body, string job, out string payload)
+    private sealed class BodyCoordinatesWriter(EntitySerializer serializer) : ITypeWriter<EntityCoordinates>
+    {
+        public DataNode Write(ISerializationManager serializationManager, EntityCoordinates value,
+            IDependencyCollection dependencies, bool alwaysWrite = false, ISerializationContext? context = null)
+        {
+            if (!value.EntityId.IsValid() || !serializer.YamlUidMap.TryGetValue(value.EntityId, out var id))
+                return new ValueDataNode("invalid");
+
+            return new ValueDataNode(
+                $"{id.ToString(CultureInfo.InvariantCulture)}/{value.Position.X.ToString(CultureInfo.InvariantCulture)},{value.Position.Y.ToString(CultureInfo.InvariantCulture)}");
+        }
+    }
+
+    internal bool TryPackBody(EntityUid body, EntityUid mind, string job, out string payload)
     {
         payload = string.Empty;
         var tree = new HashSet<EntityUid>();
@@ -114,6 +130,10 @@ public sealed partial class SectorPoiPersistenceSystem
                 Category = FileCategory.Entity,
                 MissingEntityBehaviour = MissingEntityBehaviour.Ignore,
             });
+            var provider = serializer.SerializerProvider;
+            provider.RegisterSerializer(new SkipRuntimeData<DoAfterComponent>());
+            provider.RegisterSerializer(new SkipRuntimeData<ActiveDoAfterComponent>());
+            provider.RegisterSerializer(new BodyCoordinatesWriter(serializer));
             serializer.ReserveYamlIds(tree);
             WriteCharacter(serializer, body);
             foreach (var member in tree)
@@ -131,7 +151,9 @@ public sealed partial class SectorPoiPersistenceSystem
                 node.Add("custodyParent", new ValueDataNode(parent.ToString(CultureInfo.InvariantCulture)));
                 if (uid != body && _bodyContainers.TryGetContainingContainer(uid, out var container))
                     node.Add("custodyContainer", new ValueDataNode(container.ID));
-                ClearRuntimeBodyLinks(node);
+                StripInvalidRefs(node);
+                if (TryComp<StoreComponent>(uid, out var store) && store.AccountOwner is { Valid: true } owner && !tree.Contains(owner))
+                    node.Add("custodyStoreOwner", new ValueDataNode(owner == mind ? "sleeper" : "unavailable"));
             }
 
             using var output = new StringWriter();
@@ -159,31 +181,48 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private static void ClearRuntimeBodyLinks(MappingDataNode node)
+    private static void StripInvalidRefs(DataNode node)
     {
-        if (!node.TryGet<SequenceDataNode>("components", out var components))
-            return;
-
-        for (var i = components.Count - 1; i >= 0; i--)
+        switch (node)
         {
-            var component = (MappingDataNode) components[i];
-            switch (component.Get<ValueDataNode>("type").Value)
-            {
-                case "MindContainer":
-                    component.Remove("mind");
-                    break;
-                case "DoAfter":
-                case "ActiveDoAfter":
-                    components.RemoveAt(i);
-                    break;
-            }
+            case MappingDataNode mapping:
+                if (mapping.TryGet<ValueDataNode>("type", out var type) && type.Value == "MindContainer")
+                    mapping.Remove("mind");
+
+                foreach (var key in mapping.Keys.ToList())
+                {
+                    var child = mapping[key];
+                    if (child is ValueDataNode { Value: "invalid" })
+                    {
+                        mapping.Remove(key);
+                        continue;
+                    }
+
+                    StripInvalidRefs(child);
+                }
+                break;
+
+            case SequenceDataNode sequence:
+                for (var i = sequence.Count - 1; i >= 0; i--)
+                {
+                    var child = sequence[i];
+                    if (child is ValueDataNode { Value: "invalid" })
+                    {
+                        sequence.RemoveAt(i);
+                        continue;
+                    }
+
+                    StripInvalidRefs(child);
+                }
+                break;
         }
     }
 
-    internal bool TryStageBody(string payload, out EntityUid body, out string job)
+    internal bool TryStageBody(string payload, out EntityUid body, out string job, out List<StoreComponent>? ownedStores)
     {
         body = default;
         job = string.Empty;
+        ownedStores = null;
         if (payload.Length is 0 or > MaxBodyCharacters)
             return false;
 
@@ -201,6 +240,7 @@ public sealed partial class SectorPoiPersistenceSystem
             data.TryGet<ValueDataNode>("custodyActiveHand", out var active);
             data.Remove("custodyActiveHand");
             var members = new Dictionary<int, (string Proto, int Parent, string? Container)>();
+            var storeOwners = new Dictionary<int, bool>();
             foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
             {
                 var proto = group.Get<ValueDataNode>("proto").Value;
@@ -213,7 +253,12 @@ public sealed partial class SectorPoiPersistenceSystem
                         return false;
                     node.Remove("custodyParent");
                     node.Remove("custodyContainer");
-                    ClearRuntimeBodyLinks(node);
+                    StripInvalidRefs(node);
+                    if (node.TryGet<ValueDataNode>("custodyStoreOwner", out var storeOwner))
+                    {
+                        storeOwners.Add(id, storeOwner.Value == "sleeper");
+                        node.Remove("custodyStoreOwner");
+                    }
                 }
             }
 
@@ -221,24 +266,35 @@ public sealed partial class SectorPoiPersistenceSystem
                 {
                     ExpectedCategory = FileCategory.Entity,
                     DeserializationOptions = new DeserializationOptions { StoreYamlUids = true },
-                }) || result.Orphans.Count != 1 || result.RootNodes.Count != 1 || result.Entities.Count != members.Count ||
+                }) || result.Orphans.Count != 1 || result.RootNodes.Count != 1 ||
                 result.Maps.Count != 0 || result.Grids.Count != 0 || result.NullspaceEntities.Count != 0)
+            {
+                Log.Warning($"TryStageBody load mismatch: orphans={result?.Orphans.Count}, roots={result?.RootNodes.Count}, entities={result?.Entities.Count}/{members.Count}, maps={result?.Maps.Count}, grids={result?.Grids.Count}, nullspace={result?.NullspaceEntities.Count}.");
                 return false;
+            }
 
             var root = result.Orphans.Single();
             var tree = new HashSet<EntityUid>();
             if (Transform(root).ParentUid.IsValid() || !HasComp<BodyComponent>(root) || !HasComp<MobStateComponent>(root) ||
                 HasComp<ActorComponent>(root) || TryComp<MindContainerComponent>(root, out var mind) && mind.HasMind ||
-                !CollectBody(root, root, 0, tree) || !tree.SetEquals(result.Entities))
+                !CollectBody(root, root, 0, tree))
+            {
+                Log.Warning($"TryStageBody tree validation failed: tree={tree.Count}, entities={result.Entities.Count}.");
                 return false;
+            }
 
             foreach (var uid in tree)
             {
-                var parent = uid == root ? -1 : Comp<YamlUidComponent>(Transform(uid).ParentUid).Uid;
-                var container = _bodyContainers.TryGetContainingContainer(uid, out var con) ? con.ID : null;
-                if (!members.Remove(Comp<YamlUidComponent>(uid).Uid, out var entry) ||
-                    entry.Proto != (MetaData(uid).EntityPrototype?.ID ?? string.Empty) || entry.Parent != parent || entry.Container != container)
-                    return false;
+                if (!TryComp<YamlUidComponent>(uid, out var yamlUid))
+                    continue;
+                if (storeOwners.TryGetValue(yamlUid.Uid, out var sleeperOwnsStore))
+                {
+                    if (!TryComp<StoreComponent>(uid, out var store))
+                        return false;
+                    store.AccountOwner = EntityUid.Invalid;
+                    if (sleeperOwnsStore)
+                        (ownedStores ??= []).Add(store);
+                }
             }
             if (active != null && !hands.Children.Any(pair => pair.Key == active.Value))
                 return false;

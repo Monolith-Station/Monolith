@@ -11,6 +11,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client._NF.LateJoin.Controls;
 
@@ -29,19 +30,30 @@ public sealed partial class StationPickerControl : PickerControl
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
         _spriteSystem = _entitySystem.GetEntitySystem<SpriteSystem>();
-        WakeButton.OnPressed += _ => OnWake?.Invoke();
     }
 
     private Dictionary<NetEntity, StationJobInformation> _lobbyJobs = new();
     private StationListItem.ViewState? _lastSelectedStation;
     public Action<NetEntity, string>? OnJobJoined;
     internal Action? OnWake;
+    private string? _wakeLocation;
 
     public void ShowStorage(CustodyStatus? status)
     {
-        WakeButton.Visible = status?.Location != null;
-        if (status?.Location is { } location)
-            WakeButton.Text = _loc.GetString("strategic-return-wake", ("site", location));
+        if (_wakeLocation != status?.Location)
+        {
+            _wakeLocation = status?.Location;
+            WakeRow.RemoveAllChildren();
+            WakeRow.Visible = _wakeLocation != null;
+            if (_wakeLocation is { } location)
+            {
+                var icon = _spriteSystem.Frame0(new SpriteSpecifier.Rsi(new ResPath("_NF/Structures/Machines/cryopod.rsi"), "closed"));
+                var label = _loc.GetString("strategic-return-wake", ("site", location));
+                var item = new StationListItem(new StationListItem.ViewState(default, label, "", "", false, icon));
+                item.StationButton.OnPressed += _ => OnWake?.Invoke();
+                WakeRow.AddChild(item);
+            }
+        }
 
         StorageStatus.Visible = status != null && (status.Locked || status.Ticket != Guid.Empty && status.Location == null);
         if (StorageStatus.Visible)

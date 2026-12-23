@@ -6,6 +6,7 @@ using Content.Server.Station.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.CCVar;
+using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -181,7 +182,10 @@ public sealed partial class SectorCharacterCustodySystem
             claimTouched = true;
             var payload = await _db.ClaimCharacterAsync(claim);
             if (payload == null || !CanRedeem())
+            {
+                Log.Warning($"Custody redeem aborted before staging for {user}: payload={(payload != null)}, canRedeem={CanRedeem()}.");
                 return;
+            }
 
             var originalJob = string.Empty;
             if (choice.Job is { } job)
@@ -220,15 +224,29 @@ public sealed partial class SectorCharacterCustodySystem
             else
             {
                 if (berth == null || !_poiPersistence.IsCurrentBerth(stored, berth) || !Available(berth) ||
-                    _mind.GetMind(user) != null || !_poiPersistence.TryStageBody(payload, out body, out originalJob))
+                    _mind.GetMind(user) != null || !_poiPersistence.TryStageBody(payload, out body, out originalJob, out var ownedStores))
+                {
+                    Log.Warning($"Custody redeem failed pre-delivery for {user}: berth={(berth != null)}, current={(berth != null && _poiPersistence.IsCurrentBerth(stored, berth))}, available={(berth != null && Available(berth))}, hasMind={(_mind.GetMind(user) != null)}, staged={(body.IsValid())}.");
                     return;
+                }
                 _metaData.SetEntityPaused(body, true);
-                bool Ready() => !Invalidated(token) && InLobby(session) && Current(session, stored, round) &&
-                    _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
-                    !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
-                    _mind.GetMind(user) == null && SleepCompany(_ticker.GetPlayerProfile(session).Company, originalJob) == stored.CompanyId &&
-                    (!TryComp<CompanyComponent>(body, out var company) || company.CompanyName.Id == stored.CompanyId) &&
-                    _ticker.CanWake(session, originalJob);
+                bool Ready()
+                {
+                    var sleepCompany = SleepCompany(_ticker.GetPlayerProfile(session).Company, originalJob);
+                    var hasBodyCompany = TryComp<CompanyComponent>(body, out var company);
+                    var canWake = _ticker.CanWake(session, originalJob);
+                    var ok = !Invalidated(token) && InLobby(session) && Current(session, stored, round) &&
+                        _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
+                        !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
+                        _mind.GetMind(user) == null && sleepCompany == stored.CompanyId &&
+                        (!hasBodyCompany || company!.CompanyName.Id == stored.CompanyId) &&
+                        canWake;
+                    if (!ok)
+                    {
+                        Log.Warning($"Custody Ready() failed for {user}: invalidated={Invalidated(token)}, inLobby={InLobby(session)}, current={Current(session, stored, round)}, currentBerth={_poiPersistence.IsCurrentBerth(stored, berth)}, available={Available(berth)}, sleepCompany={sleepCompany} vs {stored.CompanyId}, bodyCompany={(hasBodyCompany ? company!.CompanyName.Id : "none")}, canWake={canWake}, job={originalJob}.");
+                    }
+                    return ok;
+                }
 
                 bool Deliver()
                 {
@@ -240,7 +258,14 @@ public sealed partial class SectorCharacterCustodySystem
                         _mind.SetUserId(mind, user);
                         _transform.SetCoordinates(body, Transform(berth.Berth).Coordinates);
                         _metaData.SetEntityPaused(body, false);
+                        if (TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
+                            Dirty(body, humanoid);
                         _blocker.UpdateCanMove(body);
+                        if (ownedStores != null)
+                        {
+                            foreach (var store in ownedStores)
+                                store.AccountOwner = mind.Owner;
+                        }
                         _mind.TransferTo(mind, body);
                         if (session.AttachedEntity != body || _mind.GetMind(body) != mind.Owner)
                             return false;

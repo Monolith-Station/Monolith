@@ -26,7 +26,7 @@
                                  VerticalExpand="True"
                                  VScrollEnabled="True">
                     <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                        <Button Name="WakeButton" Visible="False" HorizontalExpand="True" Margin="4" />
+                        <BoxContainer Name="WakeRow" Orientation="Vertical" HorizontalExpand="True" Visible="False" />
                         <Label Name="StorageStatus" Visible="False" Margin="4" />
                         <BoxContainer Name="StationItemList"
                                       Orientation="Vertical"
