@@ -25,7 +25,7 @@ void fragment() {
     }
 
     highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
-    highp vec2 move = gradient / pixel * clamp(shove / pixel, -6.0, 6.0) * SCREEN_PIXEL_SIZE;
+    highp vec2 move = gradient / pixel * clamp(shove / pixel, -13.0, 13.0) * SCREEN_PIXEL_SIZE;
     highp vec2 margin = 0.5 * SCREEN_PIXEL_SIZE;
     highp vec2 sampleAt = coord + move;
     if (any(lessThan(sampleAt, margin)) || any(greaterThan(sampleAt, vec2(1.0) - margin))) {
@@ -39,5 +39,6 @@ void fragment() {
             discard;
         }
     }
-    COLOR = vec4(refracted, 1.0);
+    highp float compressionRim = clamp(shove * 0.33, -0.16, 0.16);
+    COLOR = vec4(refracted * (1.0 + compressionRim), 1.0);
 }

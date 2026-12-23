@@ -9,8 +9,8 @@
 
 - type: explosionShockwaveProfile
   id: Default
-  width: 0.85
-  strength: 0.3
-  smallExpansion: 0.12
-  largeExpansion: 0.22
-  falloff: 0.24
+  width: 1.05
+  strength: 0.66
+  smallExpansion: 0.22
+  largeExpansion: 0.46
+  falloff: 0.33
