@@ -325,7 +325,7 @@
   - type: Loadout
     prototypes: [ ExpeditionSuppressorGear ]
   - type: ExpeditionSoldier
-    magazine: AmmoBox762x51mmFMJ
+    magazine: Magazine762x39mmBox
     grenade:
       item: SmokeGrenade
       minDamage: 25
@@ -427,7 +427,7 @@
     outerClothing: ClothingOuterArmorBPVestLight
     belt: ClothingBeltWebbingsBigOlive
   inhand:
-  - WeaponLMGRatel
+  - WeaponLightMachineGunL6
 
 - type: startingGear
   id: ExpeditionPointmanGear
