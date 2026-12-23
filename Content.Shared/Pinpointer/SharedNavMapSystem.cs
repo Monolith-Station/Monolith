@@ -222,21 +222,17 @@ public abstract partial class SharedNavMapSystem : EntitySystem
             }
         }
 
+        // Mono: WizDen #47011
         public NavMapState CreateNewFullState(NavMapState state)
         {
-            var chunks = new Dictionary<Vector2i, int[]>(state.Chunks.Count);
-
-            foreach (var (index, data) in state.Chunks)
+            var chunks = new Dictionary<Vector2i, int[]>(AllChunks.Count);
+            foreach (var index in AllChunks)
             {
-                if (!AllChunks!.Contains(index))
+                if (!ModifiedChunks.TryGetValue(index, out var data) && !state.Chunks.TryGetValue(index, out data))
                     continue;
 
-                var newData = chunks[index] = new int[ArraySize];
-
-                if (ModifiedChunks.TryGetValue(index, out var updatedData))
-                    Array.Copy(newData, updatedData, ArraySize);
-                else
-                    Array.Copy(newData, data, ArraySize);
+                var copy = chunks[index] = new int[data.Length];
+                Array.Copy(data, copy, data.Length);
             }
 
             return new NavMapState(chunks, new(Beacons), new(Regions));

@@ -1,6 +1,7 @@
 using Content.Client._Mono.Shipyard;
 using Content.Client._NF.Shipyard.UI;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Events;
 using static Robust.Client.UserInterface.Controls.BaseButton;
@@ -39,10 +40,18 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         _menu.OnClose += Close;
         _menu.OnOrderApproved += ApproveOrder;
         _menu.OnSellShip += SellShip;
+        _menu.OnRepair += quote => SendMessage(new ShipyardRepairMessage { Quote = quote });
         _menu.OnUnassignDeed += UnassignDeed;
         _menu.OnRenameShip += RenameShip;
         _menu.TargetIdButton.OnPressed += _ => SendMessage(new ItemSlotButtonPressedEvent("ShipyardConsole-targetId"));
         _menu.OnPreviewShip += PreviewShip;
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is ShipyardRepairMessage { Quote: { } quote })
+            _menu?.ShowRepairQuote(quote);
     }
 
     private void Populate(List<string> availablePrototypes, List<string> unavailablePrototypes, bool freeListings, bool validId)

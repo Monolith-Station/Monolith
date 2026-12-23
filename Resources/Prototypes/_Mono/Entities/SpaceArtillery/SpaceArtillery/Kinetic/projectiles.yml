@@ -74,6 +74,7 @@
 
 - type: entity
   id: 30mmBullet
+  name: Draupnir armor-piercing round
   parent: BaseBulletShip
   categories: [ HideSpawnMenu ]
   components:
@@ -94,7 +95,8 @@
 
 - type: entity
   id: 30mmBulletHE
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: Draupnir high-explosive round
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -123,6 +125,7 @@
 
 - type: entity
   id: 35mmBulletAP
+  name: AC-35 armor-piercing round
   parent: BaseBulletShip
   categories: [ HideSpawnMenu ]
   components:
@@ -143,7 +146,8 @@
 
 - type: entity
   id: 35mmBulletHE
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: AC-35 high-explosive round
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -172,7 +176,8 @@
 
 - type: entity
   id: 57mmBulletHE
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: 40x360mm HE shell
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -207,7 +212,8 @@
 
 - type: entity
   id: 57mmBulletSmart
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: 40x360mm homing shell
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -240,6 +246,7 @@
     maxTileBreak: 1
     tileBreakScale: 3
   - type: TargetSeeking
+    turnRate: 360
     acceleration: 350
     detectionRange: 1000
     scanArc: 20
@@ -250,7 +257,8 @@
 
 - type: entity
   id: 57mmBulletSACLOS
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: 40x360mm SACLOS shell
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -312,7 +320,7 @@
 
 - type: entity
   id: 90mmBulletHE
-  parent: [ 90mmBulletBase, BaseProjectileHitmarkerMedium ]
+  parent: 90mmBulletBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -470,7 +478,6 @@
       cluster-payload: !type:Container
 
 - type: entity
-  parent: BaseProjectileHitmarkerHeavy
   id: NavalMine90mm
   name: naval mine
   categories: [ HideSpawnMenu ]
@@ -560,7 +567,7 @@
 - type: entity
   id: 140mmBulletAPHE
   name: 85x680mm APHE projectile
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -600,7 +607,7 @@
 - type: entity
   id: 140mmBulletSACLOS
   name: 85x680mm SACLOS projectile
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -649,7 +656,7 @@
 - type: entity
   id: 220mmBulletAPHE
   name: 130x820mm APHE projectile
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -689,7 +696,7 @@
 - type: entity
   id: 220mmBulletHE
   name: 130x820mm HE projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerHeavy ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -728,7 +735,7 @@
 - type: entity
   id: 220mmPelletHE
   name: 130x820mm HE cluster-projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMedium ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -776,7 +783,7 @@
 - type: entity
   id: 220mmPelletSmart
   name: 130x820mm HMNG cluster-projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMedium ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -811,6 +818,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 180
     acceleration: 150
     detectionRange: 1000
     scanArc: 20
@@ -834,7 +842,7 @@
 - type: entity
   id: 255mmBulletAPHE
   name: 203x940mm APHE projectile
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerSuperheavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -873,7 +881,7 @@
 - type: entity
   id: 255mmBulletEMP
   name: 203x940mm EMP projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerSuperheavyBlue ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -951,7 +959,6 @@
       cluster-payload: !type:Container
 
 - type: entity
-  parent: BaseProjectileHitmarkerSuperheavy
   id: NavalMine255mm
   name: naval mine
   categories: [ HideSpawnMenu ]
@@ -1040,7 +1047,7 @@
 - type: entity
   id: ShipRailgunProjectile
   name: M381 CHARON 280mm 26.5 kg slug
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerSuperheavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1079,7 +1086,7 @@
 - type: entity
   id: ShipRailgunProjectileEMP
   name: M381 CHARON 280mm 26.5 kg EMP slug
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerSuperheavyBlue ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1117,7 +1124,7 @@
 - type: entity
   id: ShipRailgunProjectileAphe
   name: M381 CHARON 280mm 26.5kg APHE slug
-  parent: [ BaseBulletTriggerSpentShip, BaseProjectileHitmarkerSuperheavy ]
+  parent: BaseBulletTriggerSpentShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1157,7 +1164,7 @@
   id: ShipRailgunProjectileSubnuclear
   name: M381 CHARON 280mm 1.5kt nuclear slug
   description: Once the genie is out of the bottle, there's no putting it back inside, Tarkhan.
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerSubnuclear ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1197,7 +1204,7 @@
 
 - type: entity
   id: AdderBullet
-  name: AdderBullet
+  name: Adder canister pellet
   parent: 20mmBulletBase
   categories: [ HideSpawnMenu ]
   components:
@@ -1214,6 +1221,7 @@
 
 - type: entity
   id: AdderSpread
+  name: Adder canister shot
   categories: [ HideSpawnMenu ]
   parent: AdderBullet
   components:
@@ -1227,7 +1235,7 @@
 - type: entity
   id: ShipLeviathanProjectile
   name: LEVIATHAN 380x1120mm projectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerSuperheavy ]
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1266,7 +1274,8 @@
 
 - type: entity
   id: ShipShardProjectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerLight ]
+  name: Shard mass driver slug
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1299,6 +1308,7 @@
 
 - type: entity
   id: ShipFragmentProjectile
+  name: Fragment explosive slug
   parent: ShipShardProjectile
   categories: [ HideSpawnMenu ]
   components:
@@ -1319,7 +1329,8 @@
 
 - type: entity
   id: ShipPinholeProjectile
-  parent: [ BaseBulletTriggerShip, BaseProjectileHitmarkerMedium ]
+  name: Pinhole railgun slug
+  parent: BaseBulletTriggerShip
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile

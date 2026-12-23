@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Components.Debris;
+using Content.Server._Mono.GridClaimer; // Mono
 using Content.Server.Worldgen.Systems.GC;
 using Content.Server.Worldgen.Tools;
 using JetBrains.Annotations;
@@ -49,7 +50,7 @@ public sealed partial class DebrisFeaturePlacerSystem : BaseWorldSystem
     /// </summary>
     private void OnTryCancelGC(EntityUid uid, OwnedDebrisComponent component, ref TryCancelGC args)
     {
-        args.Cancelled |= HasComp<LoadedChunkComponent>(component.OwningController);
+        args.Cancelled |= HasComp<LoadedChunkComponent>(component.OwningController); // Mono
     }
 
     /// <summary>
@@ -83,7 +84,10 @@ public sealed partial class DebrisFeaturePlacerSystem : BaseWorldSystem
             return;
         }
 
-        newPlacer.OwnedDebris[_xformSys.GetWorldPosition(xform)] = uid; // Change our owner.
+        // Mono Start
+        component.LastKey = _xformSys.GetWorldPosition(xform);
+        newPlacer.OwnedDebris[component.LastKey] = uid; // Change our owner.
+        // Mono End
         component.OwningController = newChunk.Value;
     }
 
@@ -108,8 +112,9 @@ public sealed partial class DebrisFeaturePlacerSystem : BaseWorldSystem
     {
         foreach (var (_, debris) in component.OwnedDebris) // Mono Re-add
         {
-            if (debris is not null)
-                _gc.TryGCEntity(debris.Value); // gonb.
+            // Mono
+            if (debris is { } grid && (!TryComp<ClaimableGridComponent>(grid, out var claim) || !claim.Claimed))
+                _gc.TryGCEntity(grid); // gonb.
         }
 
         component.DoSpawns = true;

@@ -1,0 +1,45 @@
+# Cyborg Intrinsic Parts for crafting Faction Cyborgs
+- type: latheRecipe
+  id: BorgModuleWeaponSmg
+  result: BorgModuleWeaponSmg
+  parent: BaseBorgModuleRecipe
+  completetime: 5
+  categories:
+    - Robotics
+  materials:
+    Steel: 1500
+    Plasteel: 500
+    Plastic: 500
+    Glass: 500
+    Gold: 200
+    Silver: 200
+
+- type: latheRecipe
+  id: BorgModuleWeaponShotgun
+  result: BorgModuleWeaponShotgun
+  parent: BaseBorgModuleRecipe
+  completetime: 5
+  categories:
+  - Robotics
+  materials:
+    Steel: 1500
+    Plasteel: 500
+    Plastic: 500
+    Glass: 500
+    Gold: 200
+    Silver: 200
+
+- type: latheRecipe
+  id: BorgModuleWeaponLaser
+  result: BorgModuleWeaponLaser
+  parent: BaseBorgModuleRecipe
+  completetime: 5
+  categories:
+  - Robotics
+  materials:
+    Steel: 1500
+    Plasteel: 500
+    Plastic: 500
+    Glass: 500
+    Gold: 200
+    Silver: 200

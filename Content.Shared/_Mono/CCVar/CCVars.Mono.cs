@@ -205,6 +205,9 @@ public sealed partial class MonoCVars
     public static readonly CVarDef<bool> CompanyWhitelist =
         CVarDef.Create("mono.company_whitelist", true, CVar.ARCHIVE | CVar.REPLICATED);
 
+    public static readonly CVarDef<bool> AutobalanceEnabled =
+        CVarDef.Create("mono.autobalance_enabled", false, CVar.SERVERONLY);
+
     #endregion
 
     #region Bank

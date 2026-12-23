@@ -40,6 +40,7 @@
     prototype: FrontierBirthdayGift
   - !type:AddComponentSpecial
     components:
+    - type: MailDisabled
     - type: Contraband
       hideValues: true
       turnInValues:

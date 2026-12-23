@@ -9,4 +9,6 @@ public sealed partial class ProjectileBatteryAmmoProviderComponent : BatteryAmmo
 {
     [ViewVariables(VVAccess.ReadWrite), DataField("proto", required: true)]
     public EntProtoId Prototype;
+
+    public bool ModeChanged; // Mono
 }

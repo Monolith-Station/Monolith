@@ -3,7 +3,7 @@
   mapName: 'Caelestinus Central'
   mapPath: /Maps/_Mono/Outpost/caelestinus_central.yml # Mono
   minPlayers: 0
-  maxPlayers: 100
+  maxPlayers: 220 # should not be lower than our pop cap
   randomRotation: true
   maxRandomOffset: 0
   stations:
@@ -19,6 +19,8 @@
         description: "The closest thing to civilization in this sector. You almost feel safe."
       - type: DeleteNearbyDrones
         distance: 4000
+      - type: Company
+        companyName: Colonial
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Caelestinus Central'
@@ -39,17 +41,19 @@
         - type: StationJobs
           availableJobs:
             Contractor: [ -1, -1 ]
+            TsfCivilian: [ -1, -1 ]
             # Pilot: [ -1, -1 ]
             # Mercenary: [ -1, -1 ]
             Borg: [ -1, -1 ]
             StationRepresentative: [ 1, 1 ]
+            DirectorOfCare: [ 1, 1 ]
             #StationTrafficController: [ 2, 2 ]
             SecurityGuard: [ 3, 3 ]
-            CCServiceWorker: [ 4, 4 ]
+            MdMedic: [ -1, -1 ]
+            CCServiceWorker: [ -1, -1 ]
+            CaelestinusSteward: [ 2, 2 ]
             #NFJanitor: [ 2, 2 ]
             #MailCarrier: [ 2, 2 ]
-            DirectorOfCare: [ 1, 1 ]
-            MdMedic: [ -1, -1 ]
           tags:
           - CaelestinusCommand
         - type: Announcer

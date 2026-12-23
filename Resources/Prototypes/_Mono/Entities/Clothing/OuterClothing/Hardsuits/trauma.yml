@@ -26,7 +26,7 @@
     lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
-    
+
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseSuitSiren ]
   id: ClothingOuterHardsuitTrauma
@@ -34,11 +34,11 @@
   description: The standard combat suit for the Armed Trauma Unit. It has an integrated limited-range mass scanner in the helmet.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/atu_suit.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/trauma.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/atu_suit.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -56,8 +56,8 @@
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.50
   - type: ClothingSpeedModifier
-    walkModifier: 1.15
-    sprintModifier: 1.15
+    walkModifier: 1
+    sprintModifier: 1
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing
     blockUnequipWhenAttached: false
@@ -77,11 +77,11 @@
   description: Developed for extracting mission-critical patients under heavy fire, this is the standard gear of the Armed Trauma Unit's captain, with heavy plating and an integrated long-range mass scanner to match.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/doc_suit.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/trauma_leader.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/doc_suit.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -99,8 +99,8 @@
   - type: StaminaDamageResistance
     coefficient: 0.55
   - type: ClothingSpeedModifier
-    walkModifier: 1.05
-    sprintModifier: 1.05
+    walkModifier: 1
+    sprintModifier: 1
   - type: HeldSpeedModifier
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing

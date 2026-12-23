@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server.Atmos.EntitySystems; // Mono
 using Content.Server.Construction.Components;
 using Content.Shared._Goobstation.Construction;
 using Content.Shared.ActionBlocker;
@@ -34,6 +35,7 @@ namespace Content.Server.Construction
         [Dependency] private EntityLookupSystem _lookupSystem = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+        [Dependency] private PipeRestrictOverlapSystem _pipeOverlap = default!; // Mono
 
         // --- WARNING! LEGACY CODE AHEAD! ---
         // This entire file contains the legacy code for initial construction.
@@ -283,6 +285,14 @@ namespace Content.Server.Construction
             }
 
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
+            // Mono
+            if (!_pipeOverlap.CanPlacePipe(newEntityProto, coords, angle))
+            {
+                _popup.PopupEntity(Loc.GetString("rcd-component-cannot-build-on-occupied-tile-message"), user, user);
+                FailCleanup();
+                return null;
+            }
+
             var newEntity = EntityManager.SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
             if (!TryComp(newEntity, out ConstructionComponent? construction))

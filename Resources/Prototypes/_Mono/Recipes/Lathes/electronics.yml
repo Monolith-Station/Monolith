@@ -4,6 +4,16 @@
 #  result: ShieldControlComputerCircuitboard
 
 - type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SlotMachineComputerCircuitboard
+  result: SlotMachineComputerCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: CasinoConsoleComputerCircuitboard
+  result: CasinoConsoleComputerCircuitboard
+
+- type: latheRecipe
   parent: BaseGoldCircuitboardRecipe
   id: GunneryControlComputerCircuitboard
   result: GunneryControlComputerCircuitboard
@@ -69,6 +79,16 @@
   result: MachineShieldMS500Circuitboard
 
 - type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MachineShieldDS50Circuitboard
+  result: MachineShieldDS50Circuitboard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: MachineShieldDS150Circuitboard
+  result: MachineShieldDS150Circuitboard
+
+- type: latheRecipe
   parent: BaseCircuitboardRecipe
   id: CarpCallerMachineCircuitboard
   result: CarpCallerMachineCircuitboard
@@ -87,6 +107,11 @@
   parent: BaseCircuitboardRecipe
   id: SmartArmoryCircuitboard
   result: SmartArmoryCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: VendingMachineCustomCircuitboard
+  result: VendingMachineCustomCircuitboard
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe

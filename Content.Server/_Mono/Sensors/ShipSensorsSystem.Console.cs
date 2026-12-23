@@ -7,6 +7,7 @@ using Content.Shared._Mono.Sensors.Events;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Sensors;
 
@@ -14,36 +15,25 @@ public sealed partial class ShipSensorsSystem
 {
     private void RefreshOpenConsoles()
     {
-        if (_observerGrids.Count == 0)
-            return;
-
-        var observerSet = new HashSet<EntityUid>(_observerGrids);
-
-        var fcQuery = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
-        while (fcQuery.MoveNext(out var consoleUid, out _, out var xform))
+        var fcQuery = EntityQueryEnumerator<FireControlConsoleComponent>();
+        while (fcQuery.MoveNext(out var consoleUid, out _))
         {
-            if (xform.GridUid is not { } g || !observerSet.Contains(g))
-                continue;
             if (!_ui.IsUiOpen(consoleUid, FireControlConsoleUiKey.Key))
                 continue;
             RaiseLocalEvent(consoleUid, new SensorsConsoleRefreshEvent());
         }
 
-        var shuttleQuery = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
-        while (shuttleQuery.MoveNext(out var consoleUid, out _, out var xform))
+        var shuttleQuery = EntityQueryEnumerator<ShuttleConsoleComponent>();
+        while (shuttleQuery.MoveNext(out var consoleUid, out _))
         {
-            if (xform.GridUid is not { } g || !observerSet.Contains(g))
-                continue;
             if (!_ui.IsUiOpen(consoleUid, ShuttleConsoleUiKey.Key))
                 continue;
             RaiseLocalEvent(consoleUid, new SensorsConsoleRefreshEvent());
         }
 
-        var radarQuery = EntityQueryEnumerator<RadarConsoleComponent, TransformComponent>();
-        while (radarQuery.MoveNext(out var consoleUid, out _, out var xform))
+        var radarQuery = EntityQueryEnumerator<RadarConsoleComponent>();
+        while (radarQuery.MoveNext(out var consoleUid, out _))
         {
-            if (xform.GridUid is not { } g || !observerSet.Contains(g))
-                continue;
             if (!_ui.IsUiOpen(consoleUid, RadarConsoleUiKey.Key))
                 continue;
             RaiseLocalEvent(consoleUid, new SensorsConsoleRefreshEvent());
@@ -63,7 +53,7 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return;
 
-        var consoleGrid = Transform(uid).GridUid;
+        var consoleGrid = SensorOwner(uid);
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return;
 
@@ -78,20 +68,28 @@ public sealed partial class ShipSensorsSystem
         BuildBuiState(uid);
     }
 
+    private EntityUid? SensorOwner(EntityUid consoleUid)
+    {
+        return TryComp<RadarConsoleComponent>(consoleUid, out var radar) && radar.FollowEntity
+            ? consoleUid : Transform(consoleUid).GridUid;
+    }
+
     public SensorsBuiState? BuildBuiState(EntityUid consoleUid)
     {
-        var gridUid = Transform(consoleUid).GridUid;
+        var gridUid = SensorOwner(consoleUid);
         if (gridUid == null || !TryComp<GridSensorsComponent>(gridUid, out var sensors))
             return null;
 
         var state = new SensorsBuiState
         {
+            FireControl = HasComp<FireControlConsoleComponent>(consoleUid),
             DatalinkCodes = sensors.DatalinkCodes.ToList()
         };
 
         foreach (var (_, contact) in sensors.Contacts)
         {
-            if (!TryGetEntity(contact.TargetGrid, out var targetUid) ||
+            if ((contact.Flags & SensorContactFlags.Lost) != 0 ||
+                !TryGetEntity(contact.TargetGrid, out var targetUid) ||
                 !TryComp<MapGridComponent>(targetUid, out var targetGrid))
             {
                 state.Contacts.Add(new SensorContactDto
@@ -99,31 +97,33 @@ public sealed partial class ShipSensorsSystem
                     Target = contact.TargetGrid,
                     Name = contact.Designation,
                     Range = contact.Range,
-                    BearingDegrees = 0f,
-                    Sources = BuildSourceString(contact.Flags),
+                    BearingDegrees = Bearing(contact.WorldPosition - _gridWorldPos.GetValueOrDefault(gridUid.Value)),
+                    Sources = contact.Flags,
                     Rcs = 0f,
                     IrSignature = 0f,
                     ActiveRadarWatts = 0f,
                     LastSeen = contact.LastSeen,
                     IsDatalink = IsDatalinkOnly(contact.Flags),
-                    IsIlluminator = IsIlluminatingUs(gridUid.Value, contact.TargetGrid),
+                    IsIlluminator = false,
                 });
                 continue;
             }
 
-            state.Contacts.Add(ToDto(contact, targetUid.Value, targetGrid, consoleUid));
+            state.Contacts.Add(ToDto(contact, targetUid.Value, targetGrid, gridUid.Value, sensors));
         }
 
-        var query = EntityQueryEnumerator<ShipSensorComponent, TransformComponent, MetaDataComponent>();
-        while (query.MoveNext(out var sensUid, out var sens, out var xform, out var meta))
+        if (!_installed.TryGetValue(gridUid.Value, out var installed) || installed.Count == 0)
+            return state;
+
+        foreach (var sensUid in installed)
         {
-            if (xform.GridUid != gridUid)
+            if (!_sensorQuery.TryGetComponent(sensUid, out var sens) || Transform(sensUid).GridUid != gridUid)
                 continue;
 
             state.Hardware.Add(new SensorHardwareDto
             {
                 Entity = GetNetEntity(sensUid),
-                Name = meta.EntityName,
+                Name = MetaData(sensUid).EntityName,
                 SensorType = sens.SensorType,
                 Enabled = sens.Enabled,
                 ActiveMode = sens.ActiveMode,
@@ -133,6 +133,8 @@ public sealed partial class ShipSensorsSystem
                 ArcOffset = sens.ArcOffset,
                 ArcConfigurable = sens.ArcConfigurable,
                 GridRelativeArc = sens.GridRelativeArc,
+                CanAutoTrack = sens.CanAutoTrack,
+                AutoTrack = sens.TrackingConsole != null,
                 TransmitWatts = sens.SensorType switch
                 {
                     SensorType.ActiveRadar => SensitivityToRadarWatts(sens.Sensitivity),
@@ -178,8 +180,7 @@ public sealed partial class ShipSensorsSystem
 
     private static bool IsDatalinkOnly(SensorContactFlags flags)
     {
-        return (flags & SensorContactFlags.Datalink) != 0
-               && (flags & ~SensorContactFlags.Datalink) == SensorContactFlags.None;
+        return (flags & ~SensorContactFlags.Lost) == SensorContactFlags.Datalink;
     }
 
     private void UpdateSensorPowerLoad(Entity<ShipSensorComponent> ent)
@@ -202,28 +203,17 @@ public sealed partial class ShipSensorsSystem
         return !_powerQuery.HasComponent(uid) || _power.IsPowered(uid);
     }
 
-    private static string BuildSourceString(SensorContactFlags flags)
-    {
-        var parts = new List<string>(5);
-        if ((flags & SensorContactFlags.ActiveRadar) != 0 || (flags & SensorContactFlags.Decoy) != 0)
-            parts.Add("ARS");
-        if ((flags & SensorContactFlags.PassiveRadar) != 0)
-            parts.Add("E");
-        if ((flags & SensorContactFlags.Infrared) != 0)
-            parts.Add("IR");
-        if ((flags & SensorContactFlags.Visual) != 0)
-            parts.Add("V");
-        if ((flags & SensorContactFlags.Datalink) != 0)
-            parts.Add("DL");
-        return parts.Count == 0 ? "—" : string.Join('/', parts);
-    }
-
     public static float SensitivityToRadarWatts(float sensitivity)
     {
         return MathF.Max(0f, sensitivity) * 25_000f;
     }
 
-    private SensorContactDto ToDto(SensorContact c, EntityUid targetUid, MapGridComponent targetGrid, EntityUid detectedBy)
+    private static float Bearing(System.Numerics.Vector2 delta)
+    {
+        return (540f - (float)delta.ToWorldAngle().Degrees) % 360f;
+    }
+
+    private SensorContactDto ToDto(SensorContact c, EntityUid targetUid, MapGridComponent targetGrid, EntityUid fromUid, GridSensorsComponent sensors)
     {
         _thermalCache.TryGetValue(targetUid, out var ir);
         if (ir <= 0f && TryComp<ThermalSignatureComponent>(targetUid, out var heat))
@@ -231,28 +221,10 @@ public sealed partial class ShipSensorsSystem
 
         var flags = c.Flags;
 
-        _emissionsCache.TryGetValue(targetUid, out var arWatts);
+        var receiver = Transform(fromUid).GridUid ?? fromUid;
+        var illuminating = _liveIllumination.Contains((targetUid, receiver));
 
-        var designation = c.Designation;
-        if (TryComp<IFFComponent>(targetUid, out var iff))
-            designation = iff.Address;
-
-        var fromUid = Transform(detectedBy).GridUid ?? detectedBy;
-
-        if (!_gridWorldPos.TryGetValue(fromUid, out var fromPos))
-            fromPos = _xform.GetWorldPosition(fromUid);
-        if (!_gridWorldPos.TryGetValue(targetUid, out var toPos))
-            toPos = _xform.GetWorldPosition(targetUid);
-
-        var delta = toPos - fromPos;
-        var range = delta.Length();
-
-        var worldDeg = (float)delta.ToWorldAngle().Degrees;
-        var bearingDegrees = worldDeg;
-        bearingDegrees = -180f - bearingDegrees;
-        bearingDegrees %= 360f;
-        if (bearingDegrees < 0f)
-            bearingDegrees += 360f;
+        var bearingDegrees = Bearing(c.WorldPosition - _gridWorldPos.GetValueOrDefault(fromUid));
 
         var sentRcs = 0f;
         if ((c.Flags & SensorContactFlags.ActiveRadar) != 0)
@@ -261,32 +233,40 @@ public sealed partial class ShipSensorsSystem
         if ((c.Flags & SensorContactFlags.Infrared) != 0)
             sentIr = ir;
         var sentEm = 0f;
-        if ((c.Flags & SensorContactFlags.PassiveRadar) != 0)
-            sentEm = arWatts;
+        List<EntProtoId>? emitters = null;
+        if ((flags & SensorContactFlags.PassiveRadar) != 0 && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
+        {
+            var minimum = sensors.MinimumWatts.GetValueOrDefault(c.TargetGrid, float.PositiveInfinity);
+            foreach (var (uid, sensor, _) in hardware)
+            {
+                if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
+                    continue;
+                var watts = SensitivityToRadarWatts(sensor.Sensitivity);
+                if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
+                    continue;
+                sentEm = MathF.Max(sentEm, watts);
+                if (!TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype is not { } proto)
+                    continue;
+                emitters ??= new();
+                emitters.Add(proto.ID);
+            }
+        }
 
         return new SensorContactDto
         {
             Target = c.TargetGrid,
-            Name = designation,
-            Range = range,
+            Name = c.Designation,
+            Range = c.Range,
+            Emitters = emitters?.ToArray(),
             BearingDegrees = bearingDegrees,
-            Sources = BuildSourceString(flags),
+            Sources = flags,
             Rcs = sentRcs,
             IrSignature = sentIr,
             ActiveRadarWatts = sentEm,
             LastSeen = c.LastSeen,
             IsDatalink = IsDatalinkOnly(flags),
-            IsIlluminator = IsIlluminatingUs(fromUid, c.TargetGrid)
+            IsIlluminator = illuminating
         };
-    }
-
-    private bool IsIlluminatingUs(EntityUid ourGrid, NetEntity contactNet)
-    {
-        if (!TryGetEntity(contactNet, out var other))
-            return false;
-
-        var otherGrid = Transform(other.Value).GridUid ?? other.Value;
-        return _illuminationPairs.Contains((otherGrid, ourGrid));
     }
 
     public bool TrySetEmcon(EntityUid consoleUid, SensorsSetEmconMessage msg)
@@ -297,12 +277,22 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return false;
 
-        var consoleGrid = Transform(consoleUid).GridUid;
+        var consoleGrid = SensorOwner(consoleUid);
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return false;
 
-        sens.Enabled = msg.Enabled;
-        sens.ActiveMode = msg.ActiveMode;
+        if (msg.AutoTrack is { } auto)
+        {
+            if (auto && (!sens.CanAutoTrack || !HasComp<FireControlConsoleComponent>(consoleUid)))
+                return false;
+
+            sens.TrackingConsole = auto ? consoleUid : null;
+        }
+
+        if (msg.Enabled is { } enabled)
+            sens.Enabled = enabled;
+        if (msg.ActiveMode is { } active && sens.SensorType == SensorType.ActiveRadar)
+            sens.ActiveMode = active;
 
         Dirty(sensUid.Value, sens);
         UpdateSensorPowerLoad((sensUid.Value, sens));
@@ -317,10 +307,10 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return false;
 
-        if (!sens.ArcConfigurable)
+        if (!sens.ArcConfigurable || sens.TrackingConsole != null || !float.IsFinite(msg.ArcOffsetDegrees))
             return false;
 
-        var consoleGrid = Transform(consoleUid).GridUid;
+        var consoleGrid = SensorOwner(consoleUid);
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return false;
 
@@ -334,7 +324,7 @@ public sealed partial class ShipSensorsSystem
 
     public bool TrySetDatalink(EntityUid consoleUid, SensorsSetDatalinkMessage msg)
     {
-        var gridUid = Transform(consoleUid).GridUid;
+        var gridUid = SensorOwner(consoleUid);
         if (gridUid == null || !TryComp<GridSensorsComponent>(gridUid, out var sensors))
             return false;
 
@@ -342,16 +332,10 @@ public sealed partial class ShipSensorsSystem
             .Select(NormalizeCode)
             .Where(static c => c.Length > 0)
             .Distinct()
-            .Take(MaxDatalinkCodes)
+            .Take(SensorsBuiState.MaxDatalinkCodes)
             .ToHashSet();
 
-        Dirty(gridUid.Value, sensors);
         return true;
-    }
-
-    private float GetTargetEmissions(EntityUid targetGridUid)
-    {
-        return _emissionsCache.GetValueOrDefault(targetGridUid);
     }
 
     private static string NormalizeCode(string code)
