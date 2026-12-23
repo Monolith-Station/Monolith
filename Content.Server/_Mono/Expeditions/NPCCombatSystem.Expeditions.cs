@@ -192,13 +192,16 @@ public sealed partial class NPCCombatSystem
         var elapsed = (float) (now - soldier.LastSample).TotalSeconds;
         var offset = position + velocity * elapsed - origin;
         var speed = gun.Comp.ProjectileSpeedModified;
-        var flight = speed > 0 ? Math.Min(soldier.MaxLeadTime, offset.Length() / speed) : 0;
+        var range = offset.Length();
+        var flight = speed > 0 ? Math.Min(soldier.MaxLeadTime, range / speed) : 0;
         var unsettled = soldier.SettleTime <= TimeSpan.Zero ? 0 :
             1f - (float) Math.Clamp((now - soldier.ContactSince) / soldier.SettleTime, 0, 1);
-        var moving = soldier.TrackingSpeed > 0 ? Math.Clamp(motion.Length() / soldier.TrackingSpeed, 0, 1) : 0;
+        var lateral = new Vector2(-offset.Y, offset.X);
+        var crossing = MathF.Abs(Vector2.Dot(velocity, lateral)) / Math.Max(range, float.Epsilon);
+        var moving = soldier.TrackingSpeed > 0 ? Math.Clamp((motion.Length() + crossing) / soldier.TrackingSpeed, 0, 1) : 0;
         var deviation = soldier.AimDeviation * (1 + unsettled) + soldier.MovingDeviation * moving;
         var error = soldier.AimBias * deviation * (soldier.Squad?.Training.AimScale ?? 1f);
-        impact = origin + offset + velocity * flight + new Vector2(-offset.Y, offset.X) * error;
+        impact = origin + offset + velocity * flight + lateral * error;
         return impact - motion * flight;
     }
 

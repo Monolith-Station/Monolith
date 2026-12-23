@@ -320,9 +320,9 @@
     searchDistance: 2.5
     readyAimTime: 0.2
     maxLeadTime: 0.45
-    aimDeviation: 0.075
-    movingDeviation: 0.085
-    settleTime: 1.4
+    aimDeviation: 0.12
+    movingDeviation: 0.1
+    settleTime: 1.6
     correctionInterval: 0.36
     trackingSpeed: 5
     flankDistance: 3.5
@@ -391,7 +391,7 @@
       interval: 18
     reloadTime: 3
     holdRange: 9
-    aimDeviation: 0.1
+    aimDeviation: 0.15
     pursue: false
     retreatRange: 4
     burstSize: 8
@@ -465,8 +465,8 @@
     magazine: Magazine762x51mmFMJ
     reloadTime: 1.9
     holdRange: 10
-    aimDeviation: 0.045
-    settleTime: 1.8
+    aimDeviation: 0.075
+    settleTime: 2
     pursue: false
     readyAimTime: 0.35
     retreatRange: 6
