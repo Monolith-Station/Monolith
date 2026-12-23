@@ -60,6 +60,15 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float FlankDistance;
 
     [DataField(required: true)]
+    public float FlankAngle;
+
+    [DataField(required: true)]
+    public float FlankChance;
+
+    [DataField(required: true)]
+    public float HoldChance;
+
+    [DataField(required: true)]
     public EntProtoId Headset;
 
     [DataField(required: true)]
@@ -279,11 +288,23 @@ public enum ExpeditionDiscipline : byte
     Random,
 }
 
+public enum ExpeditionManeuver : byte
+{
+    Bound,
+    Crossfire,
+    Hold,
+}
+
 public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
 {
     public ExpeditionTraining Training = training;
     public bool Radios = radios;
     public bool KeepAwake;
+    public ExpeditionManeuver Maneuver;
+    public TimeSpan ManeuverUntil;
+    public EntityUid Mover;
+    public TimeSpan BoundUntil;
+    public int FlankSide;
     public TimeSpan NextThrow;
     public List<EntityUid> Members = new();
     internal ExpeditionPatrol? Patrol;

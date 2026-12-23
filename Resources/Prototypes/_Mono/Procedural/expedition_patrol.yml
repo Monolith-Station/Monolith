@@ -326,6 +326,9 @@
     correctionInterval: 0.36
     trackingSpeed: 5
     flankDistance: 3.5
+    flankAngle: 65
+    flankChance: 0.65
+    holdChance: 0.15
     headset: ClothingHeadsetAltMercenary
     radioChannel: Common
     headsetChance: 0.5
