@@ -64,6 +64,18 @@ public sealed partial class NPCCombatSystem
         if (distance > vision)
             return 0;
 
+        var threats = soldier.Threats;
+        var now = _timing.CurTime;
+        for (var i = threats.Count - 1; i >= 0; i--)
+        {
+            if (threats[i].Until <= now || threats[i].Enemy == target)
+                threats.RemoveAt(i);
+        }
+        if (threats.Count == 12)
+            threats.RemoveAt(0);
+        if (Transform(uid).GridUid is { } grid)
+            threats.Add((target, _transform.ToCoordinates(grid, new MapCoordinates(origin.Position + offset, origin.MapId)), now + soldier.ThreatMemory));
+
         var score = 1f - settings.DistanceWeight * distance / vision;
         if (soldier.Contact.IsValid() && soldier.Contact != target)
             score *= 1f - settings.SwitchPenalty;

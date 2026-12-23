@@ -93,6 +93,17 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float WithdrawRange;
 
     [DataField(required: true)]
+    public TimeSpan ThreatMemory;
+
+    [DataField(required: true)]
+    public float ForceRatio;
+
+    public List<(EntityUid Enemy, EntityCoordinates Position, TimeSpan Until)> Threats = new();
+    public TimeSpan DefensiveUntil;
+    public EntityCoordinates? Refuge;
+    public TimeSpan RefugeUntil;
+
+    [DataField(required: true)]
     public int BurstSize;
 
     [DataField(required: true)]

@@ -72,13 +72,22 @@ public sealed partial class ExpeditionSquadSystem
             (float) fraction.Value >= soldier.WithdrawDamage;
     }
 
+    internal bool SeekingRefuge(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        if (soldier.Refuge is not { } refuge || _timing.CurTime >= soldier.RefugeUntil ||
+            Transform(uid).GridUid != refuge.EntityId)
+            return false;
+
+        return !_transform.GetMapCoordinates(uid).InRange(_transform.ToMapCoordinates(refuge), soldier.StepTolerance);
+    }
+
     internal bool NeedsTreatment(EntityUid uid, int minimum)
     {
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
         if (!soldier.DressingItem.IsValid() || _timing.CurTime < soldier.NextTreatment ||
             soldier.Contact.IsValid() || soldier.Breach != null || !TryComp<DamageableComponent>(uid, out var damage) ||
             damage.TotalDamage < minimum || !TryComp<HealingComponent>(soldier.DressingItem, out var healing) ||
-            !InRig(uid, soldier, soldier.DressingItem))
+            !InRig(uid, soldier, soldier.DressingItem) || SeekingRefuge(uid, soldier))
             return false;
 
         foreach (var (type, amount) in healing.Damage.DamageDict)

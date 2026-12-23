@@ -306,8 +306,10 @@
     sidearm: WeaponPistolMk58
     sidearmRange: 4
     dressing: BrutepackAdvanced1
-    withdrawDamage: 0.55
-    withdrawRange: 10
+    withdrawDamage: 0.4
+    withdrawRange: 14
+    threatMemory: 4
+    forceRatio: 2
     senses:
       hearing: 14
       walkingRange: 5

@@ -47,10 +47,32 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         if (xform.GridUid is not { } grid || xform.MapID != contact.MapId || _entities.HasComponent<ActorComponent>(uid))
             return HTNOperatorStatus.Failed;
 
+        var squads = _entities.System<ExpeditionSquadSystem>();
+        if (!ReturnFromCover && soldier.Refuge is { } refuge)
+        {
+            if (!squads.SeekingRefuge(uid, soldier))
+            {
+                soldier.Refuge = null;
+                _entities.System<NPCSteeringSystem>().Unregister(uid);
+                soldier.Search = ExpeditionSearch.None;
+            }
+            else if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var retreat))
+            {
+                var goal = _entities.System<SharedTransformSystem>().ToMapCoordinates(refuge);
+                Move(uid, grid, soldier, goal, CanWalk(uid, goal));
+                return HTNOperatorStatus.Continuing;
+            }
+            else if (retreat.Status == SteeringStatus.Moving)
+                return HTNOperatorStatus.Continuing;
+            else
+                soldier.Refuge = null;
+        }
+
         if (soldier.Search == ExpeditionSearch.Watch && (!soldier.HeardOnly || soldier.HeardDoor == null))
             return HTNOperatorStatus.Continuing;
 
-        if (soldier.Search == ExpeditionSearch.None && _entities.System<ExpeditionSquadSystem>().ShouldWithdraw(uid, soldier))
+        if (soldier.Search == ExpeditionSearch.None &&
+            (_timing.CurTime < soldier.DefensiveUntil || squads.ShouldWithdraw(uid, soldier)))
         {
             if (ReturnFromCover)
                 return HTNOperatorStatus.Finished;
@@ -160,7 +182,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         var coordinates = _entities.System<SharedTransformSystem>().ToCoordinates(grid, destination);
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
         steering.DirectMove = direct;
-        steering.ArriveOnLineOfSight = !soldier.Pursue && (!soldier.HeardOnly || soldier.HeardDoor == null) && soldier.Search != ExpeditionSearch.Peek;
+        steering.ArriveOnLineOfSight = !soldier.Pursue && soldier.Refuge == null &&
+            (!soldier.HeardOnly || soldier.HeardDoor == null) && soldier.Search != ExpeditionSearch.Peek;
         steering.Range = steering.ArriveOnLineOfSight ? soldier.RetreatRange : soldier.StepTolerance;
         steering.InRangeMaxSpeed = 0.03f;
         steering.Status = SteeringStatus.Moving;
