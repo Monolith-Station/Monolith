@@ -28350,3 +28350,42 @@ Entries:
   id: 3027
   time: '2026-12-23T18:24:50.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5129
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Persistent POIs can now store your character between rounds. Beds will
+        do it but kill your character (just make it not be stored there anymore,
+        the slots fine) if it switches control, cryosleep chambers will make it
+        persist throughout control changes (but you still need it to be
+        controlled by your company to uncryo)
+    - type: Tweak
+      message: >-
+        Loadout screen now has mini jetpacks, full sized oxygen tanks, grappling
+        guns, and multitools. Also allowed for removing of preset equipment, so
+        no more fixed stuff. It'll probably be fine.
+    - type: Tweak
+      message: POI persistence data is no longer saved in Apoc/Biothreat rounds.
+    - type: Tweak
+      message: Improved the outpost control summary for round end, so it doesn't suck.
+    - type: Tweak
+      message: Drillsite ore purchases buffed to 45 ore instead of 15.
+    - type: Tweak
+      message: >-
+        Outpost refitting can now help you fix your melted down reactors, if you
+        somehow have control of a drydock POI, have a ship with a melted down
+        reactor, and somehow got that melted down reactor ship to the POI.
+    - type: Fix
+      message: >-
+        Fixed issues with POI persistence, namely turbine connections, solar
+        panels, and shield generators. There's still more to fix probably, but
+        it's really hard finding them until you guys report them.
+    - type: Fix
+      message: >-
+        Fixed an issue with the SRD with repairing tiles that were obstructed by
+        structures like hardpoints.
+    - type: Fix
+      message: Hopefully fixed depositing cash to outpost terminals?
+  id: 3028
+  time: '2026-12-23T19:33:52.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5291
