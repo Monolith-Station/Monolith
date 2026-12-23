@@ -25,7 +25,19 @@ public sealed partial class DungeonJob
         return await GenerateWarehouse(position, style, reserved, random, district);
     }
 
-    private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved, Random random, FreightDistrictDunGen? district = null)
+    private async Task<Dungeon> GenerateCqc(Vector2i position, CqcDunGen cqc, HashSet<Vector2i> reserved, Random random)
+    {
+        if (cqc.Bay is < 9 or > 14 || _prototype.Index(cqc.Warehouse).Layers is not [WarehouseDunGen style])
+        {
+            LogDataError(typeof(CqcDunGen));
+            return Dungeon.Empty;
+        }
+
+        return await GenerateWarehouse(position, style, reserved, random, cqc: cqc);
+    }
+
+    private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved,
+        Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null)
     {
         if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
             style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
@@ -41,7 +53,10 @@ public sealed partial class DungeonJob
         }
 
         var plan = new WarehousePlan(position, style, random);
-        await plan.Generate(district, SuspendDungeon);
+        if (cqc != null)
+            plan.BuildCqc(cqc);
+        else
+            await plan.Generate(district, SuspendDungeon);
         if (!ValidateResume() || reserved.Overlaps(plan.Floors.Keys))
             return Dungeon.Empty;
 
