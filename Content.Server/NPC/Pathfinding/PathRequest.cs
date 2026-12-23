@@ -83,6 +83,8 @@ public sealed class BFSPathRequest : PathRequest
     /// </summary>
     public int ExpansionLimit;
 
+    public EntityCoordinates? PreferredDestination; // Mono
+
     public BFSPathRequest(
         float expansionRange,
         int expansionLimit,

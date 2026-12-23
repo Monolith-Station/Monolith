@@ -12,6 +12,7 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
@@ -42,7 +43,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     {
         Watching = watch;
         if (Roam != null)
-            Roam.Clear();
+            Roam.Clear(reverse);
         else
         {
             if (reverse)
@@ -58,6 +59,7 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     [DataField(required: true)]
     public float Spacing;
@@ -109,8 +111,14 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
             if (patrol.Roam is { } roam && now >= patrol.HoldUntil && now >= patrol.NextCheck)
             {
                 patrol.NextCheck = now + CheckInterval;
-                var origin = _entities.GetComponent<TransformComponent>(uid).LocalPosition;
-                roam.Select(uid, origin, patrol, _entities.System<PathfindingSystem>(), RetryDelay);
+                foreach (var leader in squad.Members)
+                {
+                    if (!_entities.HasComponent<ActiveNPCComponent>(leader) ||
+                        !_entities.TryGetComponent<TransformComponent>(leader, out var transform) || transform.ParentUid != patrol.Grid)
+                        continue;
+                    roam.Select(leader, transform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
+                    break;
+                }
             }
             return HTNOperatorStatus.Continuing;
         }

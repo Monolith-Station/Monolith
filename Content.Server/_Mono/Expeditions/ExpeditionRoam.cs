@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Threading;
 using Content.Server.NPC.Pathfinding;
+using Robust.Shared.Map;
+using Robust.Shared.Random;
 
 namespace Content.Server._Mono.Expeditions;
 
@@ -27,14 +29,17 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 {
     private List<Vector2> _trail = new();
     private Vector2? _previous;
+    private Vector2? _goal;
     private int _attempt;
     private bool _pending;
     private float _length;
 
     public bool Ready => _trail.Count > 0;
 
-    public void Clear()
+    public void Clear(bool failed)
     {
+        if (failed)
+            _goal = null;
         if (Ready)
             _previous = _trail[0];
         _trail.Clear();
@@ -56,7 +61,8 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         return _trail[0];
     }
 
-    public async void Select(EntityUid leader, Vector2 origin, ExpeditionPatrol patrol, PathfindingSystem paths, TimeSpan retry)
+    public async void Select(EntityUid leader, Vector2 origin, ExpeditionPatrol patrol, PathfindingSystem paths,
+        IRobustRandom random, TimeSpan retry)
     {
         if (_pending)
             return;
@@ -65,12 +71,23 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         var order = patrol.Order;
         try
         {
+            var progress = settings.MinProgress * settings.MinProgress;
+            if (_goal == null || Vector2.DistanceSquared(origin, _goal.Value) <= progress)
+            {
+                var (sin, cos) = MathF.SinCos(random.NextFloat(0, MathF.Tau));
+                var destinationOffset = new Vector2(cos, sin) * settings.Radius;
+                if (Vector2.DistanceSquared(origin, home + destinationOffset) < settings.LegRange * settings.LegRange)
+                    destinationOffset = -destinationOffset;
+                _goal = home + destinationOffset;
+            }
+            var goal = _goal.Value;
             var result = await paths.GetRandomPath(leader, settings.LegRange, CancellationToken.None,
-                settings.Nodes, paths.GetFlags(leader));
+                settings.Nodes, paths.GetFlags(leader), new EntityCoordinates(patrol.Grid, goal));
             if (order != patrol.Order)
                 return;
             if (result.Result != PathResult.Path || result.Path.Count == 0)
             {
+                _goal = null;
                 patrol.NextCheck += retry;
                 return;
             }
@@ -93,15 +110,24 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
                 end--;
             if (end < 0 || result.Path[end].Box.Center == origin)
             {
-                patrol.NextCheck += retry;
+                _goal = null;
+                if (++_attempt >= settings.Attempts)
+                {
+                    _attempt = 0;
+                    patrol.NextCheck += retry;
+                }
                 return;
             }
 
             var destination = result.Path[end].Box.Center;
-            var progress = settings.MinProgress * settings.MinProgress;
-            if (++_attempt < settings.Attempts && (Vector2.DistanceSquared(origin, destination) < progress ||
-                _previous is { } previous && Vector2.DistanceSquared(previous, destination) < progress))
-                return;
+            if (Vector2.DistanceSquared(origin, destination) < progress ||
+                _previous is { } previous && Vector2.DistanceSquared(previous, destination) < progress ||
+                Vector2.DistanceSquared(destination, goal) >= Vector2.DistanceSquared(origin, goal))
+            {
+                _goal = null;
+                if (++_attempt < settings.Attempts)
+                    return;
+            }
 
             _trail.Add(origin);
             for (var i = 0; i <= end; i++)

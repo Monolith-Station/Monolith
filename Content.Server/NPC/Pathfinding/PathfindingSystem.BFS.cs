@@ -6,6 +6,7 @@ namespace Content.Server.NPC.Pathfinding;
 
 public sealed partial class PathfindingSystem
 {
+    // Mono
     private PathResult UpdateBFSPath(IRobustRandom random, BFSPathRequest request)
     {
         if (request.Task.IsCanceled)
@@ -103,8 +104,26 @@ public sealed partial class PathfindingSystem
             return PathResult.NoPath;
         }
 
-        // Pick a random node to use?
-        (currentNode, _) = random.Pick(request.CostSoFar);
+        if (request.PreferredDestination is { } goal)
+        {
+            currentNode = null;
+            var best = float.PositiveInfinity;
+            foreach (var node in request.CostSoFar.Keys)
+            {
+                if (node.GraphUid != goal.EntityId || !node.IsValid() || !node.Data.IsFreeSpace)
+                    continue;
+
+                var distance = (node.Box.Center - goal.Position).LengthSquared();
+                if (distance >= best)
+                    continue;
+                best = distance;
+                currentNode = node;
+            }
+            if (currentNode == null)
+                return PathResult.NoPath;
+        }
+        else
+            (currentNode, _) = random.Pick(request.CostSoFar);
 
         var route = ReconstructPath(request.CameFrom, currentNode);
         var path = new Queue<EntityCoordinates>(route.Count);

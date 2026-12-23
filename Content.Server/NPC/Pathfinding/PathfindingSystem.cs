@@ -257,12 +257,14 @@ namespace Content.Server.NPC.Pathfinding
             return true;
         }
 
+        // Mono
         public async Task<PathResultEvent> GetRandomPath(
             EntityUid entity,
             float maxRange,
             CancellationToken cancelToken,
             int limit = 40,
-            PathFlags flags = PathFlags.None)
+            PathFlags flags = PathFlags.None,
+            EntityCoordinates? preferredDestination = null)
         {
             if (!TryComp(entity, out TransformComponent? start))
                 return new PathResultEvent(PathResult.NoPath, new List<PathPoly>());
@@ -275,7 +277,10 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken);
+            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken)
+            {
+                PreferredDestination = preferredDestination,
+            };
             var path = await GetPath(request);
 
             if (path.Result != PathResult.Path)

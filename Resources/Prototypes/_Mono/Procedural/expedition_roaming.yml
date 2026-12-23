@@ -5,7 +5,7 @@
   components:
   - type: ExpeditionSquadSpawner
     roam: &roam
-      radius: 32
+      radius: 48
       legRange: 14
       minProgress: 5
       nodes: 180
