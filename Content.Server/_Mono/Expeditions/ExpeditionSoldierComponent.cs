@@ -87,6 +87,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float RetreatRange;
 
     [DataField(required: true)]
+    public float WithdrawDamage;
+
+    [DataField(required: true)]
+    public float WithdrawRange;
+
+    [DataField(required: true)]
     public int BurstSize;
 
     [DataField(required: true)]

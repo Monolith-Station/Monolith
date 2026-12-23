@@ -21,10 +21,12 @@ public sealed partial class NPCCombatSystem
     {
         var now = _timing.CurTime;
         soldier.NextMove = now + soldier.CombatInterval;
+        var wounded = _squads.ShouldWithdraw(uid, soldier);
         if (_steeringQuery.TryGetComponent(uid, out var active))
         {
             soldier.ReconsiderAt = now + soldier.MoveInterval;
             if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval &&
+                (!wounded || active.DirectMove && Vector2.Dot(soldier.LastStep, contact.Position - origin) <= 0) &&
                 (active.DirectMove || distance > soldier.RetreatRange ||
                  FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin)))
                 return;
@@ -34,6 +36,12 @@ public sealed partial class NPCCombatSystem
 
         if (xform.GridUid is not { } grid || distance <= float.Epsilon)
             return;
+
+        if (wounded)
+        {
+            Withdraw(uid, soldier, grid, origin, contact, distance);
+            return;
+        }
 
         var retreat = distance < soldier.RetreatRange;
         if (!retreat && !soldier.LaneBlocked && now < soldier.HoldUntil)
@@ -204,6 +212,52 @@ public sealed partial class NPCCombatSystem
             var crowding = Math.Max(0, soldier.RetreatRange - range);
             return (cover ? soldier.CoverValue : 0) - excess - crowding;
         }
+    }
+
+    private void Withdraw(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, Vector2 origin,
+        MapCoordinates threat, float distance)
+    {
+        soldier.NextMove = _timing.CurTime + soldier.MoveInterval;
+        if (!TryComp<MapGridComponent>(grid, out var floor))
+            return;
+
+        var away = (origin - threat.Position) / distance;
+        var side = new Vector2(-away.Y, away.X);
+        if (soldier.ApproachBias < 0)
+            side = -side;
+        ReadOnlySpan<Vector2> options =
+        [
+            side * soldier.ReloadStep, -side * soldier.ReloadStep,
+            away * soldier.StepDistance,
+            Vector2.Normalize(away + side) * soldier.StepDistance,
+            Vector2.Normalize(away - side) * soldier.StepDistance,
+            away * soldier.ReloadStep,
+        ];
+        var best = Vector2.Zero;
+        var farthest = distance;
+        foreach (var step in options)
+        {
+            var candidate = origin + step;
+            if (!_map.TryGetTileRef(grid, floor, candidate, out var tile) || tile.Tile.IsEmpty ||
+                !_map.TryGetTileRef(grid, floor, origin + step * 0.5f, out var midpoint) || midpoint.Tile.IsEmpty ||
+                !CanStep(soldier, threat.MapId, origin, step))
+                continue;
+
+            var shot = threat.Position - candidate;
+            if (Obstructed(threat.MapId, candidate, shot, CollisionGroup.Impassable | CollisionGroup.BulletImpassable) &&
+                !_examine.InRangeUnOccluded(new MapCoordinates(candidate, threat.MapId), threat, shot.Length() + soldier.StepTolerance, null))
+            {
+                best = step;
+                break;
+            }
+            if (distance < soldier.WithdrawRange && shot.Length() > farthest + soldier.StepTolerance)
+            {
+                best = step;
+                farthest = shot.Length();
+            }
+        }
+        if (best != Vector2.Zero)
+            CommitStep(uid, soldier, grid, origin, best, threat.MapId);
     }
 
     private bool TryFlank(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionSquad squad, EntityUid grid,

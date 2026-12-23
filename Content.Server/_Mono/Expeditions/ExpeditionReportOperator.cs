@@ -49,6 +49,14 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         if (soldier.Search == ExpeditionSearch.Watch)
             return HTNOperatorStatus.Continuing;
 
+        if (soldier.Search == ExpeditionSearch.None && _entities.System<ExpeditionSquadSystem>().ShouldWithdraw(uid, soldier))
+        {
+            if (ReturnFromCover)
+                return HTNOperatorStatus.Finished;
+            Watch(uid, soldier, contact.Position);
+            return HTNOperatorStatus.Continuing;
+        }
+
         if (ReturnFromCover)
         {
             if (soldier.Search == ExpeditionSearch.Peek)

@@ -63,6 +63,15 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
 
 public sealed partial class ExpeditionSquadSystem
 {
+    [Dependency] private Content.Shared.Mobs.Systems.MobThresholdSystem _thresholds = default!;
+
+    internal bool ShouldWithdraw(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        return TryComp<DamageableComponent>(uid, out var damage) && damage.TotalDamage > 0 &&
+            _thresholds.TryGetIncapPercentage(uid, damage.TotalDamage, out var fraction) &&
+            (float) fraction.Value >= soldier.WithdrawDamage;
+    }
+
     internal bool NeedsTreatment(EntityUid uid, int minimum)
     {
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
