@@ -59,11 +59,14 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         _flashes.Clear();
         for (var i = 0; i < _lightPool.Length; i++)
         {
-            if (TryComp<SharedPointLightComponent>(_lightPool[i], out var light))
-                _lights.SetEnabled(_lightPool[i], false, light);
-            if (_lightPool[i].IsValid() && !TerminatingOrDeleted(_lightPool[i]))
-                QueueDel(_lightPool[i]);
+            var uid = _lightPool[i];
             _lightPool[i] = EntityUid.Invalid;
+            if (!uid.IsValid() || TerminatingOrDeleted(uid))
+                continue;
+
+            if (_lights.TryGetLight(uid, out var light))
+                _lights.SetEnabled(uid, false, light);
+            QueueDel(uid);
         }
     }
 
@@ -221,7 +224,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             var uid = _lightPool[i];
             if (i >= _flashes.Count)
             {
-                if (TryComp<SharedPointLightComponent>(uid, out var inactive))
+                if (uid.IsValid() && !TerminatingOrDeleted(uid) && _lights.TryGetLight(uid, out var inactive))
                     _lights.SetEnabled(uid, false, inactive);
                 continue;
             }
