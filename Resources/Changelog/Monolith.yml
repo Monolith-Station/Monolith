@@ -28317,3 +28317,10 @@ Entries:
   id: 3023
   time: '2026-12-23T18:17:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5285
+- author: Mrrpip
+  changes:
+    - type: Tweak
+      message: AK-570 SACLOS rounds can now be crafted at relevant techfabs.
+  id: 3024
+  time: '2026-12-23T18:23:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5235
