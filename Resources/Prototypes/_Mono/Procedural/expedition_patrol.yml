@@ -36,7 +36,7 @@
       state: full
   - type: ExpeditionSquadSpawner
     members: [ MobExpeditionSuppressor, MobExpeditionPointman ]
-    spacing: 0, 2
+    spawnRadius: 4
     discipline: Open
     radios: false
 

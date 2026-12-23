@@ -7,6 +7,8 @@ using Content.Shared.Clothing;
 using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
+using Content.Shared.Maps;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
@@ -14,6 +16,8 @@ using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -23,6 +27,8 @@ namespace Content.Server._Mono.Expeditions;
 
 public sealed partial class ExpeditionSquadSystem : EntitySystem
 {
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -70,15 +76,60 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         ReadyVision(ent);
     }
 
+    private List<EntityCoordinates> SquadPositions(Entity<ExpeditionSquadSpawnerComponent> marker, TransformComponent xform)
+    {
+        var count = marker.Comp.Members.Count;
+        if (count == 1)
+            return [xform.Coordinates];
+        if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
+            return [];
+
+        var positions = new List<EntityCoordinates>(count);
+        var center = _transform.GetGridOrMapTilePosition(marker.Owner, xform);
+        var pending = new Queue<(Vector2i Tile, int Steps)>();
+        var visited = new HashSet<Vector2i> { center };
+        pending.Enqueue((center, 0));
+        ReadOnlySpan<Vector2i> neighbors = [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)];
+        while (positions.Count < count && pending.TryDequeue(out var next))
+        {
+            var tile = _map.GetTileRef(grid, mapGrid, next.Tile);
+            if (tile.Tile.IsEmpty || _turf.IsTileBlocked(tile, CollisionGroup.MobMask))
+                continue;
+
+            var coordinates = _turf.GetTileCenter(tile);
+            var point = _transform.ToMapCoordinates(coordinates);
+            if (!_lookup.AnyComponentsIntersecting(typeof(MobStateComponent), point.MapId,
+                    Box2.UnitCentered.Translated(point.Position), flags: LookupFlags.Dynamic))
+                positions.Add(coordinates);
+
+            if (positions.Count == count || next.Steps >= marker.Comp.SpawnRadius)
+                continue;
+            foreach (var offset in neighbors)
+            {
+                var neighbor = next.Tile + offset;
+                if (visited.Contains(neighbor))
+                    continue;
+                var destination = _transform.ToMapCoordinates(_map.GridTileToLocal(grid, mapGrid, neighbor));
+                if (_rays.CastRayClosest(point.MapId, point.Position, destination.Position - point.Position,
+                        new QueryFilter { MaskBits = (int) CollisionGroup.MobMask }).Hit)
+                    continue;
+                visited.Add(neighbor);
+                pending.Enqueue((neighbor, next.Steps + 1));
+            }
+        }
+        return positions;
+    }
+
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
     {
         var xform = Transform(ent);
-        var spacing = xform.LocalRotation.RotateVec(ent.Comp.Spacing);
-        var start = xform.Coordinates.Offset(-spacing * ((ent.Comp.Members.Count - 1) / 2f));
+        var positions = SquadPositions(ent, xform);
+        if (positions.Count < ent.Comp.Members.Count)
+            Log.Warning($"Only {positions.Count} clear squad positions at {ToPrettyString(ent)} for {ent.Comp.Members.Count} members.");
         ExpeditionSquad? squad = null;
-        for (var i = 0; i < ent.Comp.Members.Count; i++)
+        for (var i = 0; i < positions.Count; i++)
         {
-            var uid = SpawnAtPosition(ent.Comp.Members[i].Id, start.Offset(spacing * i));
+            var uid = SpawnAtPosition(ent.Comp.Members[i].Id, positions[i]);
             var soldier = Comp<ExpeditionSoldierComponent>(uid);
             if (squad == null)
             {

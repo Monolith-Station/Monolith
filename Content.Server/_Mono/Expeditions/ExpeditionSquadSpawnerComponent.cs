@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -11,7 +10,7 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
     public List<EntProtoId<ExpeditionSoldierComponent>> Members = new();
 
     [DataField(required: true)]
-    public Vector2 Spacing;
+    public int SpawnRadius;
 
     [DataField(required: true)]
     public ExpeditionDiscipline Discipline;
