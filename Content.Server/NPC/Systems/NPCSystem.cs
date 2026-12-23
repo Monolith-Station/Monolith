@@ -190,11 +190,10 @@ namespace Content.Server.NPC.Systems
                     continue;
 
                 // Mono
-                if (HasComp<SalvageExpeditionComponent>(npcTransform.GridUid) ||
-                    npcTransform.GridUid == npcTransform.MapUid &&
-                    TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
-                    guard.Squad is { } squad &&
-                    (squad.KeepAwake || squad.Patrol is { } patrol && patrol.Grid == npcTransform.GridUid))
+                if (npcTransform.GridUid is { } grid &&
+                    (HasComp<SalvageExpeditionComponent>(grid) ||
+                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) && guard.Squad is { } squad &&
+                     (squad.KeepAwake || grid == npcTransform.MapUid && squad.Patrol?.Grid == grid)))
                 {
                     if (!IsAwake(npcUid, htn))
                         WakeNPC(npcUid, htn);
