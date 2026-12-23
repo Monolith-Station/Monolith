@@ -88,6 +88,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         var center = _transform.GetGridOrMapTilePosition(marker.Owner, xform);
         var pending = new Queue<(Vector2i Tile, int Steps)>();
         var visited = new HashSet<Vector2i> { center };
+        var occupants = new HashSet<Entity<MobStateComponent>>();
         pending.Enqueue((center, 0));
         ReadOnlySpan<Vector2i> neighbors = [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)];
         while (positions.Count < count && pending.TryDequeue(out var next))
@@ -98,8 +99,10 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
 
             var coordinates = _turf.GetTileCenter(tile);
             var point = _transform.ToMapCoordinates(coordinates);
-            if (!_lookup.AnyComponentsIntersecting(typeof(MobStateComponent), point.MapId,
-                    Box2.UnitCentered.Translated(point.Position), flags: LookupFlags.Dynamic))
+            occupants.Clear();
+            _lookup.GetEntitiesIntersecting(point.MapId, Box2.UnitCentered.Translated(point.Position), occupants,
+                LookupFlags.Dynamic | LookupFlags.Static);
+            if (occupants.Count == 0)
                 positions.Add(coordinates);
 
             if (positions.Count == count || next.Steps >= marker.Comp.SpawnRadius)
