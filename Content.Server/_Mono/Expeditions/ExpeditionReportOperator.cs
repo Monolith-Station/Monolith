@@ -116,13 +116,21 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             soldier.CheckDoorAt = _timing.CurTime + soldier.LaneRetry;
             if (!_entities.TryGetComponent<DoorComponent>(entry, out var door) ||
                 door.State is DoorState.Open or DoorState.Opening)
+            {
                 soldier.HeardDoor = null;
+                soldier.Search = ExpeditionSearch.None;
+            }
             else if (door.State == DoorState.Closed && _entities.System<InteractionSystem>().InRangeUnobstructed(uid, entry))
             {
                 soldier.CheckDoorAt = _timing.CurTime + soldier.MoveInterval;
                 _entities.System<InteractionSystem>().InteractionActivate(uid, entry);
                 if (door.State is DoorState.Opening or DoorState.Open)
+                {
                     soldier.HeardDoor = null;
+                    soldier.Search = ExpeditionSearch.None;
+                }
+                else
+                    Watch(uid, soldier, contact.Position);
             }
         }
 
@@ -131,8 +139,23 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
 
         if (soldier.Search == ExpeditionSearch.None)
         {
+            var transform = _entities.System<SharedTransformSystem>();
+            var origin = transform.GetWorldPosition(xform);
+            if (soldier.HeardOnly && soldier.HeardDoor is { } handle &&
+                _entities.TryGetComponent<TransformComponent>(handle, out var doorTransform) && doorTransform.GridUid == grid)
+            {
+                var center = transform.GetWorldPosition(doorTransform);
+                var approach = origin - center;
+                if (approach.LengthSquared() > float.Epsilon && soldier.Senses is { } senses)
+                {
+                    var near = new MapCoordinates(center + Vector2.Normalize(approach) * senses.InvestigateBeyondDoor, contact.MapId);
+                    soldier.Search = ExpeditionSearch.Approach;
+                    Move(uid, grid, soldier, near, CanWalk(uid, near));
+                    return HTNOperatorStatus.Continuing;
+                }
+            }
+
             var clear = CanWalk(uid, contact);
-            var origin = _entities.System<SharedTransformSystem>().GetWorldPosition(xform);
             if (!soldier.Pursue && clear && Vector2.DistanceSquared(origin, contact.Position) <= soldier.HoldRange * soldier.HoldRange)
                 Watch(uid, soldier, contact.Position);
             else
