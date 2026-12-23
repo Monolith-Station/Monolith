@@ -61,6 +61,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         {
             _spawnedKeys.Clear();
             _skipSave.Clear();
+            _custodyChanges.Clear();
             _wipedAll = false;
             _payloads.Clear();
             _migrations = null;
@@ -430,10 +431,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         _saves = Task.WhenAll(saves);
     }
 
-    private async Task SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site, Task previous)
+    private async Task<bool?> SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site,
+        Task previous, PendingStorage? storage = null)
     {
         var (uid, poi, outpost) = site;
         var key = poi.PersistenceKey;
+        var committing = false;
         try
         {
             var row = new SectorPersistentPoi
@@ -464,12 +467,29 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             });
 
             await previous;
+            if (storage != null)
+            {
+                if (!CanCommitStorage(storage, uid))
+                    return false;
+
+                committing = true;
+                return await _db.StoreCharacterAsync(storage.Account, row, storage.Body);
+            }
+
             await _db.UpsertSectorPersistentPoiAsync(row);
             Log.Info($"Saved persistent POI state for key '{key}'.");
+            return true;
         }
         catch (Exception e)
         {
+            if (storage != null)
+            {
+                Log.Error($"Failed to store an occupant at '{key}': {e.GetType().Name}.");
+                return committing ? null : false;
+            }
+
             Log.Error($"Sector POI save failed for '{key}'. Preserving previous save: {e}");
+            return false;
         }
     }
 
