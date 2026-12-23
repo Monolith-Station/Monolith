@@ -320,6 +320,11 @@
     searchDistance: 2.5
     readyAimTime: 0.2
     maxLeadTime: 0.45
+    aimDeviation: 0.075
+    movingDeviation: 0.085
+    settleTime: 1.4
+    correctionInterval: 0.36
+    trackingSpeed: 5
     flankDistance: 3.5
     headset: ClothingHeadsetAltMercenary
     radioChannel: Common
@@ -329,14 +334,20 @@
       reactionDelay: 0.22
       burstScale: 1.65
       spreadLimit: 0.95
+      aimScale: 1.25
+      leadFraction: 0.45
     - discipline: Standard
       reactionDelay: 0.1
       burstScale: 1
       spreadLimit: 0.65
+      aimScale: 1
+      leadFraction: 0.7
     - discipline: PositionsOnly
       reactionDelay: 0
       burstScale: 0.65
       spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
     variation: 0.24
     combatInterval: 0.32
     approachSpread: 0.6
@@ -379,7 +390,8 @@
       readyTime: 0.65
       interval: 18
     reloadTime: 3
-    holdRange: 8
+    holdRange: 9
+    aimDeviation: 0.1
     pursue: false
     retreatRange: 4
     burstSize: 8
@@ -409,7 +421,7 @@
       readyTime: 0.55
       interval: 12
     reloadTime: 2
-    holdRange: 3.5
+    holdRange: 4.5
     pursue: true
     retreatRange: 1.5
     burstSize: 2
@@ -434,7 +446,7 @@
       readyTime: 0.85
       interval: 16
     reloadTime: 1.6
-    holdRange: 6
+    holdRange: 8
     pursue: true
     retreatRange: 3
     burstSize: 5
@@ -452,7 +464,9 @@
   - type: ExpeditionSoldier
     magazine: Magazine762x51mmFMJ
     reloadTime: 1.9
-    holdRange: 9
+    holdRange: 10
+    aimDeviation: 0.045
+    settleTime: 1.8
     pursue: false
     readyAimTime: 0.35
     retreatRange: 6

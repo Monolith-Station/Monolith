@@ -42,6 +42,21 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float MaxLeadTime;
 
     [DataField(required: true)]
+    public float AimDeviation;
+
+    [DataField(required: true)]
+    public float MovingDeviation;
+
+    [DataField(required: true)]
+    public TimeSpan SettleTime;
+
+    [DataField(required: true)]
+    public TimeSpan CorrectionInterval;
+
+    [DataField(required: true)]
+    public float TrackingSpeed;
+
+    [DataField(required: true)]
     public float FlankDistance;
 
     [DataField(required: true)]
@@ -196,6 +211,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionSearch Search;
     public EntityUid Contact;
     public TimeSpan NextShot;
+    public TimeSpan LastSample;
+    public TimeSpan CorrectAimAt;
+    public EntityUid AimGrid;
+    public Vector2 SamplePosition;
+    public Vector2 EstimatedVelocity;
+    public float AimBias;
     public TimeSpan NextMove;
     public TimeSpan NextDetour;
     public bool LaneBlocked;
@@ -233,6 +254,12 @@ public sealed partial class ExpeditionTraining
 
     [DataField(required: true)]
     public float SpreadLimit;
+
+    [DataField(required: true)]
+    public float AimScale;
+
+    [DataField(required: true)]
+    public float LeadFraction;
 }
 
 public enum ExpeditionSearch : byte

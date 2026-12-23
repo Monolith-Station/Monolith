@@ -11,7 +11,6 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
-using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 
@@ -89,7 +88,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
-        TransformComponent xform, Vector2 origin, Vector2 position, float distance)
+        TransformComponent xform, Vector2 origin, Vector2 position, float distance, bool tracking)
     {
         if (HasComp<ActorComponent>(uid) || !TryComp<HTNComponent>(uid, out var htn) ||
             !_mobs.IsAlive(target) || (MetaData(target).Flags & MetaDataFlags.InContainer) != 0 ||
@@ -103,7 +102,8 @@ public sealed partial class NPCCombatSystem
         var now = _timing.CurTime;
         var seen = new MapCoordinates(position, xform.MapID);
         var offset = position - soldier.LastKnown.Position;
-        var acquired = soldier.Contact != target;
+        var acquired = !tracking || soldier.Contact != target || (now - soldier.LastSample).TotalSeconds > 2 * UnoccludedCooldown;
+        SampleAim(soldier, xform, position, now, acquired);
         if (acquired)
         {
             var ready = now < soldier.AlertUntil && seen.MapId == soldier.LastKnown.MapId &&
@@ -146,24 +146,60 @@ public sealed partial class NPCCombatSystem
         return true;
     }
 
-    private Vector2 AimExpeditionGun(Entity<GunComponent> gun, TransformComponent shooter, Vector2 origin,
-        Entity<PhysicsComponent, TransformComponent> target, Vector2 position, float maxLead, out Vector2 impact)
+    private void SampleAim(ExpeditionSoldierComponent soldier, TransformComponent shooter, Vector2 position,
+        TimeSpan now, bool acquired)
     {
-        impact = position;
-        var speed = gun.Comp.ProjectileSpeedModified;
-        var velocity = _physics.GetMapLinearVelocity(target, target.Comp1, target.Comp2);
-        var relative = velocity - _physics.GetMapLinearVelocity(gun.Owner);
-        var advantage = speed * speed - relative.LengthSquared();
-        if (speed <= 0 || advantage <= 0)
-            return position;
+        var grid = shooter.GridUid ?? EntityUid.Invalid;
+        if (grid.IsValid())
+            position = Vector2.Transform(position, _transform.GetInvWorldMatrix(grid));
 
-        var offset = position - origin;
-        var along = Vector2.Dot(offset, relative);
-        var time = Math.Min(maxLead, (along + MathF.Sqrt(along * along + advantage * offset.LengthSquared())) / advantage);
-        if (shooter.GridUid is { } grid && _physicsQuery.TryGetComponent(grid, out var body))
-            velocity -= _physics.GetLinearVelocity(grid, shooter.LocalPosition, body);
-        impact += velocity * time;
-        return position + relative * time;
+        var elapsed = (float) (now - soldier.LastSample).TotalSeconds;
+        var velocity = Vector2.Zero;
+        if (!acquired && soldier.AimGrid == grid && elapsed > 0)
+        {
+            velocity = (position - soldier.SamplePosition) / elapsed;
+            if (velocity.LengthSquared() > soldier.TrackingSpeed * soldier.TrackingSpeed)
+                velocity = Vector2.Normalize(velocity) * soldier.TrackingSpeed;
+        }
+
+        soldier.AimGrid = grid;
+        soldier.LastSample = now;
+        soldier.SamplePosition = position;
+        soldier.EstimatedVelocity = velocity * (soldier.Squad?.Training.LeadFraction ?? 1f);
+        if (acquired || now >= soldier.CorrectAimAt)
+        {
+            soldier.AimBias = _random.NextFloat(-1f, 1f);
+            soldier.CorrectAimAt = now + soldier.CorrectionInterval;
+        }
+    }
+
+    private Vector2 AimExpeditionGun(Entity<GunComponent> gun, ExpeditionSoldierComponent soldier,
+        TransformComponent shooter, Vector2 origin, out Vector2 impact)
+    {
+        var now = _timing.CurTime;
+        var position = soldier.SamplePosition;
+        var velocity = soldier.EstimatedVelocity;
+        var motion = _physics.GetMapLinearVelocity(gun.Owner);
+        if (soldier.AimGrid.IsValid())
+        {
+            var matrix = _transform.GetWorldMatrix(soldier.AimGrid);
+            position = Vector2.Transform(position, matrix);
+            velocity = Vector2.TransformNormal(velocity, matrix);
+            if (_physicsQuery.TryGetComponent(soldier.AimGrid, out var body))
+                motion -= _physics.GetLinearVelocity(soldier.AimGrid, shooter.LocalPosition, body);
+        }
+
+        var elapsed = (float) (now - soldier.LastSample).TotalSeconds;
+        var offset = position + velocity * elapsed - origin;
+        var speed = gun.Comp.ProjectileSpeedModified;
+        var flight = speed > 0 ? Math.Min(soldier.MaxLeadTime, offset.Length() / speed) : 0;
+        var unsettled = soldier.SettleTime <= TimeSpan.Zero ? 0 :
+            1f - (float) Math.Clamp((now - soldier.ContactSince) / soldier.SettleTime, 0, 1);
+        var moving = soldier.TrackingSpeed > 0 ? Math.Clamp(motion.Length() / soldier.TrackingSpeed, 0, 1) : 0;
+        var deviation = soldier.AimDeviation * (1 + unsettled) + soldier.MovingDeviation * moving;
+        var error = soldier.AimBias * deviation * (soldier.Squad?.Training.AimScale ?? 1f);
+        impact = origin + offset + velocity * flight + new Vector2(-offset.Y, offset.X) * error;
+        return impact - motion * flight;
     }
 
     private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,

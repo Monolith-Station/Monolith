@@ -174,7 +174,7 @@ public sealed partial class NPCCombatSystem
                 // For consistency with NPC steering.
                 // Mono
                 if (_soldiers.TryGetComponent(uid, out var observer))
-                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, gunUid, comp.Target, xform, worldPos, targetPos, distance);
+                    comp.TargetInLOS = ObserveExpeditionTarget(uid, observer, gunUid, comp.Target, xform, worldPos, targetPos, distance, oldInLos);
                 else
                 {
                     var collisionGroup = comp.UseOpaqueForLOSChecks ? CollisionGroup.Opaque : (CollisionGroup.Impassable | CollisionGroup.InteractImpassable);
@@ -211,8 +211,15 @@ public sealed partial class NPCCombatSystem
 
             // Mono Start
             var impact = targetPos;
-            var targetSpot = _soldiers.TryGetComponent(uid, out var soldier)
-                ? AimExpeditionGun(gunUid, xform, worldPos, (comp.Target, targetBody, targetXform), targetPos, soldier.MaxLeadTime, out impact)
+            if (_soldiers.TryGetComponent(uid, out var soldier) &&
+                (soldier.Contact != comp.Target || soldier.AimGrid != (xform.GridUid ?? EntityUid.Invalid) ||
+                 (_timing.CurTime - soldier.LastSample).TotalSeconds > 2 * UnoccludedCooldown))
+            {
+                comp.LOSAccumulator = 0;
+                continue;
+            }
+            var targetSpot = soldier != null
+                ? AimExpeditionGun(gunUid, soldier, xform, worldPos, out impact)
                 : targetPos + targetBody.LinearVelocity * distance / ShootSpeed;
             // Mono End
 

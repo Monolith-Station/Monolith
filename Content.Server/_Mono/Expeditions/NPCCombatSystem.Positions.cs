@@ -70,7 +70,8 @@ public sealed partial class NPCCombatSystem
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
         var blocked = soldier.LaneBlocked || FriendlyInLane(uid, soldier, origin, direction, distance);
         var covered = TryCover(soldier, origin, contact, direction, out _);
-        if (!blocked && !retreat && (hold || distance <= preferred) && covered && flank == Vector2.Zero)
+        if (!blocked && !retreat && covered && (hold || distance <= preferred || !soldier.Pursue) &&
+            !FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin))
             return;
 
         var best = blocked ? float.NegativeInfinity : Value(direction, distance, covered) + soldier.StepTolerance;
@@ -256,19 +257,26 @@ public sealed partial class NPCCombatSystem
         if (soldier.Squad is not { } squad)
             return null;
 
+        Vector2? support = null;
         foreach (var other in squad.Members)
         {
             if (other == uid || !_soldiers.TryGetComponent(other, out var ally) || !_mobs.IsAlive(other) ||
-                !_examine.InRangeUnOccluded(uid, other, vision))
+                ally.Contact != soldier.Contact || !_examine.InRangeUnOccluded(uid, other, vision))
                 continue;
 
-            busy = now < ally.ReloadEnd || _steeringQuery.TryGetComponent(other, out var step) && step.Status == SteeringStatus.Moving;
-            if (!ally.Contact.IsValid() || ally.LaneBlocked)
+            if (now < ally.ReloadEnd || _steeringQuery.TryGetComponent(other, out var step) && step.Status == SteeringStatus.Moving)
+            {
+                busy = true;
+                return null;
+            }
+            if (ally.LaneBlocked)
                 continue;
 
-            hold = soldier.RetreatRange > ally.RetreatRange;
-            return _transform.GetWorldPosition(other);
+            hold |= soldier.RetreatRange > ally.RetreatRange;
+            support ??= _transform.GetWorldPosition(other);
         }
+        if (support != null)
+            return support;
 
         if (now < soldier.ReportUntil && soldier.Report.MapId == contact.MapId &&
             Vector2.DistanceSquared(soldier.Report.Position, contact.Position) <= soldier.StepDistance * soldier.StepDistance)
