@@ -25,7 +25,7 @@ public partial interface IServerDbManager
     Task<bool> StoreCharacterAsync(NetUserId account, SectorPersistentPoi site, SectorCharacterCustody body);
     Task<string?> ClaimCharacterAsync(CharacterClaim claim);
     Task<bool> AdvanceClaimAsync(CharacterClaim claim, ClaimStep step);
-    Task<int> RemoveBedOccupantsAsync(string server, string site);
+    Task<int> RemoveBedOccupantsAsync(string server, string site, string company);
 }
 
 public sealed partial class ServerDbManager
@@ -54,10 +54,10 @@ public sealed partial class ServerDbManager
         return RunDbCommand(() => _db.AdvanceClaimAsync(claim, step));
     }
 
-    public Task<int> RemoveBedOccupantsAsync(string server, string site)
+    public Task<int> RemoveBedOccupantsAsync(string server, string site, string company)
     {
         DbWriteOpsMetric.Inc();
-        return RunDbCommand(() => _db.RemoveBedOccupantsAsync(server, site));
+        return RunDbCommand(() => _db.RemoveBedOccupantsAsync(server, site, company));
     }
 }
 
@@ -165,11 +165,12 @@ public abstract partial class ServerDbBase
                 .SetProperty(c => c.UpdatedAt, now)) == 1;
     }
 
-    internal async Task<int> RemoveBedOccupantsAsync(string server, string site)
+    internal async Task<int> RemoveBedOccupantsAsync(string server, string site, string company)
     {
         await using var db = await GetDb();
         return await db.DbContext.SectorCharacterCustody
-            .Where(c => c.ServerId == server && c.PersistenceKey == site && c.Kind == "bed" && c.State != "handoff")
+            .Where(c => c.ServerId == server && c.PersistenceKey == site && c.CompanyId == company &&
+                c.Kind == "bed" && (c.State == "stored" || c.State == "claimed"))
             .ExecuteDeleteAsync();
     }
 }

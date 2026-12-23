@@ -18,22 +18,23 @@ public sealed partial class SectorPoiPersistenceSystem
     private bool CustodyAllowed(string key) => _inRound && !_wipedAll && !string.IsNullOrWhiteSpace(key) &&
         !_skipSave.Contains(key) && _ticker.CurrentPreset?.DisablePoiSaving != true;
 
-    internal void ControlChanged(EntityUid grid)
+    internal void ControlChanged(EntityUid grid, string? displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid || !poi.ReadyToSave ||
             !CustodyAllowed(poi.PersistenceKey))
             return;
 
         _custodyChanges[grid] = _custodyChanges.GetValueOrDefault(grid) + 1;
-        _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid);
+        if (displacedCompany != null)
+            _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid, displacedCompany);
     }
 
-    private async Task ClearBedsAsync(Task previous, string server, string key, EntityUid grid)
+    private async Task ClearBedsAsync(Task previous, string server, string key, EntityUid grid, string company)
     {
         try
         {
             await previous;
-            var count = await _db.RemoveBedOccupantsAsync(server, key);
+            var count = await _db.RemoveBedOccupantsAsync(server, key, company);
             if (count != 0)
                 Log.Info($"Control change at '{key}' removed {count} bed occupants.");
         }
