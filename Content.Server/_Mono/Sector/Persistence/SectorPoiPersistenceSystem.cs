@@ -457,7 +457,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             {
                 if (snapshot != null)
                 {
-                    payload.GridYaml = WriteGrid(snapshot);
+                    payload.GridYaml = WriteGrid(snapshot, storage?.Body.BerthKey);
                     if (string.IsNullOrWhiteSpace(payload.GridYaml))
                         throw new InvalidOperationException("Empty POI grid snapshot.");
                 }

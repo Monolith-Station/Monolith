@@ -126,9 +126,11 @@ public sealed partial class SectorPoiPersistenceSystem
         return snapshot;
     }
 
-    private static string WriteGrid(GridSnapshot snapshot)
+    private static string WriteGrid(GridSnapshot snapshot, Guid? requiredBerth = null)
     {
-        PrepareSnapshot(snapshot);
+        var berths = PrepareSnapshot(snapshot);
+        if (requiredBerth is { } key && !berths.Contains(key))
+            throw new InvalidDataException("Stored berth missing from grid snapshot.");
         using var writer = new StringWriter();
         var stream = new YamlStream(new YamlDocument(snapshot.Data.ToYaml()));
         stream.Save(new YamlMappingFix(new Emitter(writer)), false);
@@ -299,8 +301,9 @@ public sealed partial class SectorPoiPersistenceSystem
         return fallback;
     }
 
-    private static void PrepareSnapshot(GridSnapshot snapshot, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
+    private static HashSet<Guid> PrepareSnapshot(GridSnapshot snapshot, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
     {
+        var berths = new HashSet<Guid>();
         var data = snapshot.Data;
         var gridId = ((ValueDataNode) data.Get<SequenceDataNode>("grids").Single()).Value;
         var nullspace = data.Get<SequenceDataNode>("nullspace");
@@ -331,13 +334,14 @@ public sealed partial class SectorPoiPersistenceSystem
                 entity.Remove("mapInit");
                 entity.Remove("paused");
                 if (entity.TryGet<SequenceDataNode>("components", out var components))
-                    ResetComponents(entity, components, equipment, id == gridId, excluded, prototypes);
+                    ResetComponents(entity, components, equipment, id == gridId, excluded, prototypes, berths);
             }
         }
+        return berths;
     }
 
     private static void ResetComponents(MappingDataNode entity, SequenceDataNode components, (bool Controller, bool Switchable) equipment,
-        bool grid, HashSet<string> excluded, IPrototypeManager? prototypes)
+        bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
     {
         MappingDataNode? supplier = null;
         MappingDataNode? useDelay = null;
@@ -347,6 +351,11 @@ public sealed partial class SectorPoiPersistenceSystem
             var type = component.Get<ValueDataNode>("type").Value;
             switch (type)
             {
+                case "StoredBerth" when component.Has("berthKey"):
+                    if (!component.TryGet<ValueDataNode>("berthKey", out var key) ||
+                        !Guid.TryParseExact(key.Value, "D", out var berth) || berth == Guid.Empty || !berths.Add(berth))
+                        throw new InvalidDataException("Invalid or duplicate stored berth key.");
+                    break;
                 case "Transform" when grid:
                     component.Remove("pos");
                     component.Remove("rot");
