@@ -125,6 +125,16 @@ namespace Content.Server.Preferences.Managers
                 current.BankBalance != next.BankBalance)
                 profile = next.WithBankBalance(current.BankBalance);
 
+            // Mono Start
+            var existing = curPrefs.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile;
+            var expectedKey = existing?.CharacterKey ?? Guid.Empty;
+            if (profile is not HumanoidCharacterProfile updated ||
+                authoritative && (existing == null || updated.CharacterKey != expectedKey))
+                return;
+
+            updated.CharacterKey = existing == null ? Guid.NewGuid() : expectedKey;
+            // Mono End
+
             var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
             {
                 [slot] = profile
@@ -133,7 +143,7 @@ namespace Content.Server.Preferences.Managers
             prefsData.Prefs = new PlayerPreferences(profiles, curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor); // Mono
 
             if (ShouldStorePrefs(session.Channel.AuthType))
-                await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, profile, slot)); // Mono
+                await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, profile, slot, expectedKey)); // Mono
         }
 
         private async void HandleDeleteCharacterMessage(MsgDeleteCharacter message)
@@ -172,7 +182,7 @@ namespace Content.Server.Preferences.Managers
 
             var arr = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
             // Mono Start
-            if (!arr.Remove(slot))
+            if (!arr.Remove(slot, out var previous) || previous is not HumanoidCharacterProfile removed)
                 return;
 
             if (_bankAdjustments.TryGetValue(userId, out var adjustment) && adjustment.Slot == slot)
@@ -186,11 +196,11 @@ namespace Content.Server.Preferences.Managers
                 // Mono
                 if (nextSlot != null)
                 {
-                    await SaveInOrder(userId, prefsData, () => _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value));
+                    await SaveInOrder(userId, prefsData, () => _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value, removed.CharacterKey));
                 }
                 else
                 {
-                    await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, null, slot));
+                    await SaveInOrder(userId, prefsData, () => _db.SaveCharacterSlotAsync(userId, null, slot, removed.CharacterKey));
                 }
             }
         }
