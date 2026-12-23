@@ -13,6 +13,7 @@ public sealed partial class NPCCombatSystem
 
     private const CollisionGroup FireBarrier = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
     private Func<EntityUid, bool>? _ignoreFighters;
+    private List<Vector2> _nearbySquad = new();
 
     private void AdjustPosition(EntityUid uid, ExpeditionSoldierComponent soldier, TransformComponent xform,
         Vector2 origin, float distance, float vision, float preferred, MapCoordinates contact)
@@ -22,7 +23,9 @@ public sealed partial class NPCCombatSystem
         if (_steeringQuery.TryGetComponent(uid, out var active))
         {
             soldier.ReconsiderAt = now + soldier.MoveInterval;
-            if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval)
+            if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval &&
+                (active.DirectMove || distance > soldier.RetreatRange ||
+                 FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin)))
                 return;
 
             _steering.Unregister(uid, active);
@@ -123,6 +126,9 @@ public sealed partial class NPCCombatSystem
                 return;
 
             soldier.NextDetour = now + soldier.DetourRetry;
+            if (soldier.Squad is { } squad && TrySpread(uid, soldier, squad, grid, origin, contact, direction, side))
+                return;
+
             var barrier = _rays.CastRayClosest(contact.MapId, origin, contact.Position - origin,
                 new QueryFilter { MaskBits = (int) FireBarrier });
             if (barrier.Hit)
@@ -180,6 +186,64 @@ public sealed partial class NPCCombatSystem
             var excess = hold ? 0 : Math.Max(0, range - preferred);
             var crowding = Math.Max(0, soldier.RetreatRange - range);
             return angle * soldier.FlankDistance + (cover ? soldier.CoverValue : 0) - excess - crowding;
+        }
+    }
+
+    private bool TrySpread(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionSquad squad, EntityUid grid,
+        Vector2 origin, MapCoordinates contact, Vector2 direction, Vector2 side)
+    {
+        var spacing = soldier.PositionSpacing;
+        var separation = spacing * spacing;
+        _nearbySquad.Clear();
+        foreach (var member in squad.Members)
+        {
+            if (member == uid || !_xformQuery.TryGetComponent(member, out var other) || other.GridUid != grid ||
+                !_mobs.IsAlive(member) || !_examine.InRangeUnOccluded(uid, member, spacing * 2))
+                continue;
+
+            _nearbySquad.Add(_transform.GetWorldPosition(other));
+        }
+
+        var best = Clearance(origin);
+        if (best >= separation)
+            return false;
+
+        var away = -direction;
+        ReadOnlySpan<Vector2> options = stackalloc Vector2[]
+        {
+            away,
+            Vector2.Normalize(away + side),
+            Vector2.Normalize(away - side),
+            side,
+            -side,
+        };
+        var move = Vector2.Zero;
+        foreach (var option in options)
+        {
+            var offset = option * spacing;
+            var candidate = origin + offset;
+            var gap = Clearance(candidate);
+            if (gap <= best || !CanStep(soldier, contact.MapId, origin, offset))
+                continue;
+
+            best = gap;
+            move = offset;
+            if (gap >= separation)
+                break;
+        }
+
+        if (move == Vector2.Zero)
+            return false;
+
+        CommitStep(uid, soldier, grid, origin, move, contact.MapId);
+        return true;
+
+        float Clearance(Vector2 position)
+        {
+            var closest = separation;
+            foreach (var point in _nearbySquad)
+                closest = Math.Min(closest, Vector2.DistanceSquared(position, point));
+            return closest;
         }
     }
 
