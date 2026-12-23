@@ -28307,3 +28307,13 @@ Entries:
   id: 3022
   time: '2026-12-22T19:03:12.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5284
+- author: chaoticevilizardwizard
+  changes:
+    - type: Add
+      message: >-
+        A LOT of new hydrakin markings, also you can select glowing in the dark
+        feathers for a few of the tails in a new tab for le kins. Markings made
+        by Zethine.
+  id: 3023
+  time: '2026-12-23T18:17:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5285
