@@ -59,7 +59,7 @@ public sealed partial class NPCCombatSystem
         var step = soldier.StepDistance;
         var spread = MathF.Abs(soldier.ApproachBias);
         var reach = Math.Max(step * MathF.Sqrt(1 + spread * spread), Math.Max(soldier.FlankDistance, soldier.ReloadStep));
-        var margin = reach + soldier.LaneClearance + vision * soldier.LaneSpread;
+        var margin = reach + Math.Max(soldier.MuzzleClearance, soldier.LaneClearance + vision * soldier.LaneSpread);
         _lane.Clear();
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, contact.Position).Enlarged(margin),
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);

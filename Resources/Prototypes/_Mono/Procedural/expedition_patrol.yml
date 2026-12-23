@@ -317,6 +317,7 @@
     stepDistance: 3.6
     stepTolerance: 0.45
     laneClearance: 0.5
+    muzzleClearance: 0.8
     laneRetry: 0.15
     detourRetry: 3
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]

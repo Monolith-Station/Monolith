@@ -79,7 +79,7 @@ public sealed partial class NPCCombatSystem
         if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction))
             return true;
 
-        var margin = soldier.LaneClearance + length * soldier.LaneSpread;
+        var margin = Math.Max(soldier.MuzzleClearance, soldier.LaneClearance + length * soldier.LaneSpread);
         _lane.Clear();
         _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + direction).Enlarged(margin), _lane,
             LookupFlags.Dynamic | LookupFlags.Approximate);
@@ -238,16 +238,20 @@ public sealed partial class NPCCombatSystem
                 continue;
 
             var delta = _transform.GetWorldPosition(other) - origin;
-            if (spacing > 0 && delta.LengthSquared() < spacing * spacing)
+            var distanceSquared = delta.LengthSquared();
+            if (spacing > 0 && distanceSquared < spacing * spacing)
                 return true;
 
-            var along = Vector2.Dot(delta, direction);
-            if (along < 0 || along > length + soldier.LaneClearance)
-                continue;
+            if (distanceSquared > soldier.MuzzleClearance * soldier.MuzzleClearance)
+            {
+                var along = Vector2.Dot(delta, direction);
+                if (along < 0 || along > length + soldier.LaneClearance)
+                    continue;
 
-            var clearance = soldier.LaneClearance + along * soldier.LaneSpread;
-            if ((delta - direction * along).LengthSquared() > clearance * clearance)
-                continue;
+                var clearance = soldier.LaneClearance + along * soldier.LaneSpread;
+                if ((delta - direction * along).LengthSquared() > clearance * clearance)
+                    continue;
+            }
 
             if (_requireTargetQuery.TryGetComponent(other, out var required) &&
                 _targeting.ShouldPassThrough((other, required), uid, false, uid))
