@@ -142,7 +142,9 @@ public sealed partial class ExpeditionSquadSystem
             return;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
         soldier.Rescue = new ExpeditionRescue(patient, _timing.CurTime + settings.Timeout);
-        var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, Transform(patient).Coordinates);
+        var destination = Transform(patient).Coordinates;
+        var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, destination);
+        steering.DirectMove = _interaction.InRangeUnobstructed(uid, destination, settings.Range, CollisionGroup.MobMask);
         steering.Range = settings.Reach;
         steering.ArriveOnLineOfSight = false;
         steering.Status = SteeringStatus.Moving;
@@ -172,7 +174,11 @@ public sealed partial class ExpeditionSquadSystem
             if (!TryComp<NPCSteeringComponent>(uid, out var steering) || steering.Status == SteeringStatus.NoPath)
                 return HTNOperatorStatus.Failed;
             if (steering.Status == SteeringStatus.Moving)
+            {
+                if (!rescue.Dragging && steering.DirectMove && _timing.CurTime >= steering.LastStuckTime + soldier.MoveInterval)
+                    steering.DirectMove = false;
                 return HTNOperatorStatus.Continuing;
+            }
             EntityManager.System<NPCSteeringSystem>().Unregister(uid);
             if (rescue.Dragging)
             {
@@ -235,8 +241,14 @@ public sealed partial class ExpeditionSquadSystem
                 continue;
 
             if (_hands.GetActiveItem(uid) is { } gun && HasComp<GunComponent>(gun))
-                ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
-            if (!_pulling.TryStartPull(uid, patient))
+            {
+                if (gun == soldier.SidearmItem)
+                    ReturnEquipment(uid, soldier, gun);
+                else
+                    ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
+            }
+            if (puller.Pulling != null || !TryComp<PullableComponent>(patient, out var body) || body.BeingPulled ||
+                !_pulling.TryStartPull(uid, patient, puller, body))
                 return false;
             var destination = _transform.ToCoordinates(grid, new MapCoordinates(goal, here.MapId));
             var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, destination);
