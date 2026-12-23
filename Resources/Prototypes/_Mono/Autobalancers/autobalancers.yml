@@ -1,0 +1,17 @@
+# default values are playerRatio = 1, leeway = 1 and comparisonFailureMessage = autobalance-team-full
+# autobalance-team-full = Your team is full! The other team has fewer players. Please switch your job preferences to the other faction or wait for balance.
+
+- type: autobalancer
+  id: TsfPdvBalanced # 1:1, used for Hyperwar and Crocus.
+  jobWeights:
+    TsfMarsoc: 2
+    PDVTarkhan: 2
+  comparisons:
+    Security: # TSFMC
+    - department: Antag # PDV
+      exemptJobs:
+      - Sheriff # TSFMC Colonel
+    Antag: # PDV
+    - department: Security # TSFMC
+      exemptJobs:
+      - PirateCaptain # PDV Grand Vizier

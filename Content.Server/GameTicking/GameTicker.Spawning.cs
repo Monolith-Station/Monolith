@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Autobalance; // Mono
 // Mono Start
 using System.Threading.Tasks;
 using Content.Server.Station.Systems;
 // Mono End
-using Content.Server._Battlefield14.FactionTracking;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.GameTicking.Events;
@@ -13,6 +13,7 @@ using Content.Server.Ghost;
 using Content.Server.Spawners.Components;
 using Content.Server.Speech.Components;
 using Content.Server.Station.Components;
+using Content.Shared._Mono.Autobalance; // Mono
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
@@ -27,8 +28,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
-using Content.Server._Corvax.Respawn;
-using Content.Shared._Mono.CCVar; // Frontier
+using Content.Server._Corvax.Respawn; // Frontier
 
 namespace Content.Server.GameTicking
 {
@@ -36,6 +36,7 @@ namespace Content.Server.GameTicking
     {
         [Dependency] private IAdminManager _adminManager = default!;
         [Dependency] private SharedJobSystem _jobs = default!;
+        [Dependency] private AutobalancerSystem _autobalance = default!; // Mono
         [Dependency] private AdminSystem _admin = default!;
         [Dependency] private RespawnSystem _respawn = default!; // Frontier
 
@@ -437,26 +438,19 @@ namespace Content.Server.GameTicking
 
             if (!_userDb.IsLoadComplete(player))
                 return;
-            // Mono/BF14 start
+            // Mono start
             if (jobId != null)
             {
-                var factionTracking = EntityManager.System<FactionTrackingSystem>();
-                if (CurrentPreset is { AutobalancerEnabled: true } && _cfg.GetCVar(MonoCVars.AutobalanceEnabled) && _jobs.TryGetDepartment(jobId, out var dept))
+                if (CurrentPreset != null && CurrentPreset.Autobalancer != null && _jobs.TryGetDepartment(jobId, out var dept))
                 {
-                    string? faction = null;
-                    if (FactionTrackingSystem.BluforDepartments.Contains(dept.ID))
-                        faction = "blufor";
-                    else if (FactionTrackingSystem.RedforDepartments.Contains(dept.ID))
-                        faction = "redfor";
-
-                    if (faction != null && factionTracking.IsFactionOverpopulated(faction, this))
+                    if (!_autobalance.CanJoinDepartment(jobId, CurrentPreset.Autobalancer, out var failureMessage))
                     {
-                        _chatManager.DispatchServerMessage(player, Loc.GetString("autobalance-team-full"));
+                        _chatManager.DispatchServerMessage(player, Loc.GetString(failureMessage));
                         return;
                     }
                 }
             }
-            // Mono/BF14 end
+            // Mono end
             SpawnPlayer(player, station, jobId, silent: silent);
         }
 

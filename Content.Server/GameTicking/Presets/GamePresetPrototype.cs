@@ -1,5 +1,5 @@
-
 using Content.Server.Maps;
+using Content.Shared._Mono.Autobalance;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.GameTicking.Presets
@@ -54,9 +54,9 @@ namespace Content.Server.GameTicking.Presets
         public float RespawnMultiplier = 1f;
 
         /// <summary>
-        /// Mono - enable the autobalancer for TSF/PDV
+        /// Mono - allow defining an autobalancer
         /// </summary>
         [DataField]
-        public bool AutobalancerEnabled = false;
+        public ProtoId<AutobalancerPrototype>? Autobalancer = null;
     }
 }
