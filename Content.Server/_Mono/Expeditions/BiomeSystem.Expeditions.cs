@@ -22,7 +22,7 @@ public sealed partial class BiomeSystem
         {
             if (footprint.Contains(tile) && _xformQuery.TryGetComponent(entity, out var transform) &&
                 transform.Anchored && transform.GridUid == uid &&
-                _mapSystem.LocalToTile(uid, grid, transform.Coordinates) == tile && EntityManager.IsDefault(entity))
+                _mapSystem.LocalToTile(uid, grid, transform.Coordinates) == tile)
                 QueueDel(entity);
         }
 

@@ -56,7 +56,29 @@
     matting: FloorBoxing
     weightBench: N14FitnessWeightsBench1
     punchingBag: N14FitnessPunchingBag
-    bookshelf: Bookshelf
+    bookshelf: RMCBookcase
+    concourse: RMCFloorHybrisaBeigeBigLight
+    border: RMCFloorHybrisaDarkGrey
+    market: RMCFloorHybrisaBlueSupermart
+    diner: RMCFloorHybrisaBeigeSupermart
+    parquet: RMCFloorHybrisaWood
+    boards: RMCFloorHybrisaWoodGrey
+    lounge: RMCFloorHybrisaBluePatternCarpet
+    study: RMCFloorHybrisaBrownPatternCarpet
+    readingRoom: RMCFloorHybrisaGreenCarpet
+    booth: RMCFloorHybrisaRedCarpetFaded
+    benchLeft: RMCBenchLeft
+    benchRight: RMCBenchRight
+    armchair: CMChairComfyTeal
+    loungeChair: CMChairComfyOrange
+    coffee: DrinkCoffee
+    water: WaterCooler
+    towel: TowelColorWhite
+    gloves: ClothingHandsGlovesBoxingRed
+    weightRack: N14FitnessWeightLifter
+    groceries: FoodTinPeaches
+    dresser: Dresser
+    singleBed: Bed
     librarySign: SignLibrary
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus

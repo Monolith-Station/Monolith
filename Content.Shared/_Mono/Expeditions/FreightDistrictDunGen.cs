@@ -90,6 +90,72 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Gym;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Concourse;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Border;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Market;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Diner;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Parquet;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Boards;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Lounge;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Study;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> ReadingRoom;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Booth;
+
+    [DataField(required: true)]
+    public EntProtoId BenchLeft;
+
+    [DataField(required: true)]
+    public EntProtoId BenchRight;
+
+    [DataField(required: true)]
+    public EntProtoId Armchair;
+
+    [DataField(required: true)]
+    public EntProtoId LoungeChair;
+
+    [DataField(required: true)]
+    public EntProtoId Coffee;
+
+    [DataField(required: true)]
+    public EntProtoId Water;
+
+    [DataField(required: true)]
+    public EntProtoId Towel;
+
+    [DataField(required: true)]
+    public EntProtoId Gloves;
+
+    [DataField(required: true)]
+    public EntProtoId WeightRack;
+
+    [DataField(required: true)]
+    public EntProtoId Groceries;
+
+    [DataField(required: true)]
+    public EntProtoId Dresser;
+
+    [DataField(required: true)]
+    public EntProtoId SingleBed;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Matting;
 
     [DataField(required: true)]
