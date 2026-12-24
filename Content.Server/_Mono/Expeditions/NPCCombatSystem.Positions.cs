@@ -346,6 +346,59 @@ public sealed partial class NPCCombatSystem
         }
     }
 
+    internal bool FindSearchAngle(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, out MapCoordinates goal)
+    {
+        goal = default;
+        var contact = soldier.LastKnown;
+        var origin = _transform.GetWorldPosition(uid);
+        var delta = contact.Position - origin;
+        if (!TryComp<MapGridComponent>(grid, out var floor) || !TryComp<HTNComponent>(uid, out var htn) ||
+            delta.LengthSquared() < soldier.StepTolerance * soldier.StepTolerance)
+            return false;
+
+        var vision = VisionRadius(uid, htn.Blackboard, out _);
+        var direction = Vector2.Normalize(delta);
+        var side = new Vector2(-direction.Y, direction.X);
+        var preference = soldier.ApproachBias < 0 ? -1 : 1;
+        if (soldier.Squad is { } squad)
+        {
+            foreach (var member in squad.Members)
+            {
+                if (member == uid || !_soldiers.TryGetComponent(member, out var other) || !_mobs.IsAlive(member) ||
+                    other.Search != ExpeditionSearch.Angle || !other.LastKnown.InRange(contact, soldier.FlankDistance) ||
+                    !_examine.InRangeUnOccluded(uid, member, vision))
+                    continue;
+                if (!soldier.Pursue)
+                    return false;
+                preference = -other.SearchSide;
+                break;
+            }
+        }
+
+        foreach (var stride in (ReadOnlySpan<float>)[soldier.FlankDistance, soldier.FlankDistance * 2, soldier.ReloadStep])
+        {
+            foreach (var sign in (ReadOnlySpan<int>)[preference, -preference])
+            {
+                var offset = side * (stride * sign);
+                var point = origin + offset;
+                var shot = contact.Position - point;
+                var range = shot.Length();
+                if (range <= vision && range > soldier.RetreatRange &&
+                    _map.TryGetTileRef(grid, floor, point, out var tile) && !tile.Tile.IsEmpty &&
+                    _map.TryGetTileRef(grid, floor, origin + offset * 0.5f, out var mid) && !mid.Tile.IsEmpty &&
+                    CanStep(soldier, contact.MapId, origin, offset) &&
+                    !BlockedShot(uid, soldier, default, contact.MapId, point, shot, range, soldier.PositionSpacing) &&
+                    _examine.InRangeUnOccluded(new MapCoordinates(point, contact.MapId), contact, vision, null))
+                {
+                    goal = new MapCoordinates(point, contact.MapId);
+                    soldier.SearchSide = sign;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private bool TryFlank(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionSquad squad, EntityUid grid,
         Vector2 origin, MapCoordinates contact, Vector2 buddy, Vector2 direction, float distance, float vision)
     {

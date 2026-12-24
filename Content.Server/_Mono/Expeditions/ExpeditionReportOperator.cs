@@ -85,7 +85,23 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         }
 
         if (soldier.Search == ExpeditionSearch.Watch && (!soldier.HeardOnly || soldier.HeardDoor == null))
-            return HTNOperatorStatus.Continuing;
+        {
+            if (ReturnFromCover || soldier.HeardOnly || _timing.CurTime < soldier.RecheckAt ||
+                _timing.CurTime < soldier.DefensiveUntil || _timing.CurTime < soldier.HoldUntil)
+                return HTNOperatorStatus.Continuing;
+            if (squads.ShouldWithdraw(uid, soldier) || soldier.SearchSide != 0 || soldier.AnglesTried >= 2)
+                return HTNOperatorStatus.Finished;
+            soldier.AnglesTried++;
+            if (_entities.System<NPCCombatSystem>().FindSearchAngle(uid, soldier, grid, out var angle))
+            {
+                soldier.Search = ExpeditionSearch.Angle;
+                Move(uid, grid, soldier, angle, true);
+                return HTNOperatorStatus.Continuing;
+            }
+            if (!soldier.Pursue)
+                return HTNOperatorStatus.Finished;
+            soldier.Search = ExpeditionSearch.None;
+        }
 
         if (soldier.Search == ExpeditionSearch.None &&
             (_timing.CurTime < soldier.DefensiveUntil || squads.ShouldWithdraw(uid, soldier)))
@@ -241,7 +257,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
         steering.DirectMove = direct;
         steering.ArriveOnLineOfSight = !soldier.Pursue && soldier.Refuge == null &&
-            (!soldier.HeardOnly || soldier.HeardDoor == null) && soldier.Search != ExpeditionSearch.Peek;
+            (!soldier.HeardOnly || soldier.HeardDoor == null) && soldier.Search is not (ExpeditionSearch.Peek or ExpeditionSearch.Angle);
         steering.Range = steering.ArriveOnLineOfSight ? soldier.RetreatRange : soldier.StepTolerance;
         steering.InRangeMaxSpeed = 0.03f;
         steering.Status = SteeringStatus.Moving;
@@ -251,6 +267,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     {
         _entities.System<NPCSteeringSystem>().Unregister(uid);
         _entities.System<RotateToFaceSystem>().TryFaceCoordinates(uid, position);
+        soldier.RecheckAt = _timing.CurTime + soldier.MoveInterval + soldier.AimTime;
         soldier.Search = ExpeditionSearch.Watch;
     }
 
@@ -267,6 +284,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             soldier.Breach = null;
         }
         soldier.Search = ExpeditionSearch.None;
+        soldier.AnglesTried = 0;
+        soldier.SearchSide = 0;
         if (ReturnFromCover)
             soldier.FiringPosition = null;
         else if (status != HTNOperatorStatus.BetterPlan)

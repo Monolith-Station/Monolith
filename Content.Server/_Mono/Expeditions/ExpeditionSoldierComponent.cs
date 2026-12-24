@@ -267,6 +267,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public Vector2 LastDirection;
     public TimeSpan AlertUntil;
     public ExpeditionSearch Search;
+    public TimeSpan RecheckAt;
+    public int AnglesTried;
+    public int SearchSide;
     public EntityUid Contact;
     public TimeSpan NextShot;
     public TimeSpan LastSample;
@@ -326,6 +329,7 @@ public enum ExpeditionSearch : byte
     Approach,
     Peek,
     CheckCorner,
+    Angle,
     Watch,
 }
 
