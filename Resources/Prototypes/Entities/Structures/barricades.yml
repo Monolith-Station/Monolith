@@ -5,6 +5,7 @@
 #A lot of components here are intentionally ommitted in case someone wants to make barricades that are made out of things other than wood.
 - type: entity
   id: BaseBarricade
+  categories: [ StructuralBarrier ] # Mono
   description: A barricade made out of wood planks. It looks like it can take a few solid hits.
   parent: BaseStructure
   name: wooden barricade

@@ -1,6 +1,7 @@
 ﻿- type: entity
   parent: BaseStructure
   id: BaseFenceMetal
+  categories: [ StructuralBarrier ] # Mono
   name: chain link fence
   description: A metal piece of fencing cordoning off something likely very important.
   abstract: true

@@ -1,6 +1,7 @@
 - type: entity
   parent: BaseStructure
   id: BaseFenceWood
+  categories: [ StructuralBarrier ] # Mono
   name: wooden fence
   description: Wooden piece of fencing. I hope there is babushka's garden behind it.
   abstract: true

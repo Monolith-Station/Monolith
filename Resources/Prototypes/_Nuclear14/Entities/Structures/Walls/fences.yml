@@ -2,6 +2,7 @@
   abstract: true
   parent: BaseStructure
   id: N14BaseFence
+  categories: [ StructuralBarrier ] # Mono
   name: fence
   description: Helps keep trespassers out.
   placement:

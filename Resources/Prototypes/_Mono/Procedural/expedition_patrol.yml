@@ -493,7 +493,6 @@
     magazine: Magazine12_gaugeBuckshot
     charge:
       item: C4
-      barriers: [ WallConcrete, WallWood, Barricade, N14WallFenceChain ]
       clearance: 4
       approachTimeout: 5
     grenade:

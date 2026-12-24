@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server.Destructible;
 using Content.Server.Interaction;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -6,9 +7,11 @@ using Content.Server.NPC.Systems;
 using Content.Server.Salvage.Expeditions;
 using Content.Shared.Doors.Components;
 using Content.Shared.Explosion.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.Physics;
 using Content.Shared.Sticky.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -20,9 +23,6 @@ public sealed partial class ExpeditionCharge
 {
     [DataField(required: true)]
     public EntProtoId Item;
-
-    [DataField(required: true)]
-    public List<EntProtoId> Barriers = new();
 
     [DataField(required: true)]
     public float Clearance;
@@ -45,6 +45,19 @@ public sealed partial class ExpeditionSquadSystem
 {
     [Dependency] private RayCastSystem _rays = default!;
     [Dependency] private NPCSteeringSystem _steering = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
+
+    private static ProtoId<EntityCategoryPrototype> _structuralBarrier = "StructuralBarrier";
+
+    private bool Breachable(EntityUid wall, EntityUid grid, TransformComponent xform)
+    {
+        return xform.Anchored && xform.GridUid == grid && !HasComp<DoorComponent>(wall) &&
+               TryComp<PhysicsComponent>(wall, out var body) && body.CanCollide &&
+               (body.CollisionLayer & (int) CollisionGroup.MobMask) != 0 &&
+               MetaData(wall).EntityPrototype is { } prototype &&
+               prototype.Categories.Contains(_prototypes.Index(_structuralBarrier)) &&
+               _destructible.DestroyedAt(wall) < FixedPoint2.MaxValue;
+    }
 
     private bool IsBreachSite(EntityUid? grid)
     {
@@ -69,8 +82,7 @@ public sealed partial class ExpeditionSquadSystem
 
         var wall = ray.Results[0].Entity;
         var xform = Transform(wall);
-        if (!xform.Anchored || xform.GridUid != grid || HasComp<DoorComponent>(wall) ||
-            MetaData(wall).EntityPrototype is not { } prototype || !charge.Barriers.Contains(prototype.ID))
+        if (!Breachable(wall, grid, xform))
             return false;
 
         var point = _transform.GetMapCoordinates(xform);
@@ -142,7 +154,8 @@ public sealed partial class ExpeditionSquadSystem
                 return HTNOperatorStatus.Continuing;
 
             _steering.Unregister(uid);
-            if (!_interaction.InRangeUnobstructed(uid, wall) ||
+            if (!IsBreachSite(breach.Grid) || !Breachable(wall, breach.Grid, Transform(wall)) ||
+                !_interaction.InRangeUnobstructed(uid, wall) ||
                 !_interaction.InRangeUnobstructed(uid, breach.Fallback, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask) ||
                 !ClearOfAllies(uid, _transform.GetMapCoordinates(wall), charge.Clearance) ||
                 !TakeEquipment(uid, soldier, item) || !_interaction.InteractUsing(uid, item, wall, Transform(wall).Coordinates))
