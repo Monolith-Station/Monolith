@@ -190,12 +190,24 @@ internal sealed partial class WarehousePlan
             Contents.Add((tile, item, normal.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
         }
 
+        var openSide = tenant switch
+        {
+            Tenant.Grocer or Tenant.Garage or Tenant.Workshop => mirror,
+            Tenant.Cafe or Tenant.Bookshop or Tenant.Diner => -mirror,
+            _ => 0,
+        };
+        var crossDoor = tenant is Tenant.Office or Tenant.Tailor ? -mirror * (hall + 1) : 0;
         for (var x = 1 - width; x < width; x++)
         {
             if (x != jamb)
                 Put(x, depth, partition);
-            if (Math.Abs(x) >= hall)
-                Put(x, depth + 2, partition);
+            if (Math.Abs(x) >= hall && Math.Sign(x) != openSide)
+            {
+                if (x == crossDoor)
+                    Door(x, depth + 2, serviceDoor, back);
+                else
+                    Put(x, depth + 2, partition);
+            }
             Floors[origin + Lot(x, depth + 1)] = passage;
         }
         Door(jamb, depth, serviceDoor, back);
@@ -228,12 +240,15 @@ internal sealed partial class WarehousePlan
             var front = depth + 3;
             var last = rear - 1;
             var door = random.Next(front + 1, last);
-            for (var y = front; y < rear; y++)
+            if (side != openSide)
             {
-                if (y != door)
-                    Put(side * hall, y, partition);
+                for (var y = front; y < rear; y++)
+                {
+                    if (y != door)
+                        Put(side * hall, y, partition);
+                }
+                Door(side * hall, door, serviceDoor, along);
             }
-            Door(side * hall, door, serviceDoor, along);
             var floor = tenant switch
             {
                 Tenant.Flat or Tenant.Studio => utility ? district.Kitchen : district.Boards,
@@ -243,8 +258,9 @@ internal sealed partial class WarehousePlan
                 Tenant.Bookshop => utility ? district.Study : district.ReadingRoom,
                 _ => utility ? district.Boards : district.Lounge,
             };
-            for (var x = hall + 1; x < width; x++)
-            for (var y = front; y < rear; y++)
+            var inset = side == openSide ? 0 : 1;
+            for (var x = hall + inset; x < width; x++)
+            for (var y = depth + 2 + inset; y < rear; y++)
                 Floors[origin + Lot(x * side, y)] = floor;
             FacingItem(far, front, style.Lamp, -along * side);
             var window = Lot(side * (hall + 1), rear);
