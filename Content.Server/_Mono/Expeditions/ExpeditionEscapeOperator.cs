@@ -232,6 +232,8 @@ public sealed partial class ExpeditionSquadSystem
             var hit = EntityManager.System<SharedMeleeWeaponSystem>().AttemptLightAttack(uid, gun, weapon, target);
             if (!active)
                 combat.SetInCombatMode(uid, false);
+            if (hit && soldier.NextShot < weapon.NextAttack)
+                soldier.NextShot = weapon.NextAttack;
             return hit;
         }
         return false;
