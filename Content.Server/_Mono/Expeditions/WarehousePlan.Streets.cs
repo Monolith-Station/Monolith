@@ -275,10 +275,27 @@ internal sealed partial class WarehousePlan
                 var tile = origin + edge + along * i + outward * lane;
                 Floors[tile] = Math.Abs(lane) == 3 ? style.Hardstand : style.Yard;
             }
-            var center = edge + along * random.Next(from + 4, to - 3);
-            var extent = along.X == 0 ? new Vector2i(4, 5) : new Vector2i(5, 4);
-            Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
-            Terrace(district, center, along, outward, 4, 3, sharedApron: true);
+            var count = to - from - 7;
+            var initial = random.Next(count);
+            for (var attempt = 0; attempt < count; attempt++)
+            {
+                var center = edge + along * (from + 4 + (initial + attempt) % count);
+                var approach = origin + center - outward * 4;
+                var clear = true;
+                for (var offset = -3; offset <= 3; offset++)
+                {
+                    if (!Floors.ContainsKey(approach + along * offset))
+                        continue;
+                    clear = false;
+                    break;
+                }
+                if (!clear)
+                    continue;
+                var extent = along.X == 0 ? new Vector2i(4, 5) : new Vector2i(5, 4);
+                Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
+                Terrace(district, center, along, outward, 4, 3, sharedApron: true);
+                break;
+            }
         }
 
         for (var i = 0; i < 4; i++)
