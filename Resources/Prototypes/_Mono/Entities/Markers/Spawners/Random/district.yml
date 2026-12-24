@@ -1,0 +1,40 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictMiningKit
+  name: mining kit spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Objects/Weapons/Melee/pickaxe.rsi
+      state: pickaxe
+  - type: EntityTableSpawner
+    offset: 0.22
+    table: !type:AllSelector
+      children:
+      - id: Pickaxe
+      - id: OreBag
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictVendor
+  name: vending machine spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ VendingMachineSnack, VendingMachineSnackBlue, VendingMachineSoda ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictReading
+  name: reading material spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ BookEngineersHandbook, BookSpaceEncyclopedia, BookEarth, BookSun, BookAurora, BookCafe ]
+    chance: 1

@@ -42,8 +42,7 @@
     scrapPile: WallRockScrapPile
     veins: [ WallRockScrapPileIron, WallRockScrapPileCopper, WallRockScrapPileQuartz, WallRockScrapPileCoal ]
     wreckage: [ ScrapGeneratorFrame, ScrapCanister1, ScrapCanister2, ScrapFirelock1, ScrapCloset, ScrapFaxMachine ]
-    pickaxe: Pickaxe
-    oreBag: OreBag
+    miningKit: SpawnDistrictMiningKit
     surplus: CrateMaterialRandom
     clinicWall: WallSolid
     partition: WallConcrete
@@ -105,8 +104,8 @@
     stool: Stool
     locker: N14ClosetGrey1
     footlocker: N14CrateFootlocker
-    television: N14TelevisionSmall
-    manual: BookEngineersHandbook
+    vending: SpawnDistrictVendor
+    reading: SpawnDistrictReading
     kitchenSign: SignKitchen
     fridge: N14ClosetFridgeDirty
     freezer: LockerFreezerBase

@@ -60,10 +60,7 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public List<EntProtoId> Wreckage = new();
 
     [DataField(required: true)]
-    public EntProtoId Pickaxe;
-
-    [DataField(required: true)]
-    public EntProtoId OreBag;
+    public EntProtoId MiningKit;
 
     [DataField(required: true)]
     public EntProtoId Surplus;
@@ -249,10 +246,10 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Footlocker;
 
     [DataField(required: true)]
-    public EntProtoId Television;
+    public EntProtoId Vending;
 
     [DataField(required: true)]
-    public EntProtoId Manual;
+    public EntProtoId Reading;
 
     [DataField(required: true)]
     public EntProtoId KitchenSign;

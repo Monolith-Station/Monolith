@@ -114,8 +114,12 @@ internal sealed partial class WarehousePlan
             }
             Add(X(7), Y(8), style.Lamp, dy < 0);
             Add(X(4), Y(2), style.Lamp, dy < 0);
+            Add(X(10), Y(4), style.Lamp, dy > 0);
+            var inward = Angle.FromDegrees(-90 * dx);
+            Contents.Add((At(X(2), Y(7)), style.Lamp, inward));
+            Contents.Add((At(X(11), Y(2)), style.Lamp, inward));
             Contents.Add((At(X(2), Y(5)), district.ParkBench, Angle.FromDegrees(-90 * dx)));
-            Put(2, 2, Pick(style.Plants));
+            Put(2, 2, dx == dy ? district.Vending : Pick(style.Plants));
             Put(10, 2, district.Bin);
             Add(X(8), Y(2), dx == dy ? district.BenchLeft : district.BenchRight, dy < 0);
             Add(X(9), Y(2), dx == dy ? district.BenchRight : district.BenchLeft, dy < 0);
@@ -136,7 +140,7 @@ internal sealed partial class WarehousePlan
                     }
                     for (var y = 5; y <= 7; y++)
                         Put(11, y, district.Bookshelf);
-                    Put(8, 6, Pick(style.Desks), district.Manual);
+                    Put(8, 6, Pick(style.Desks), district.Reading);
                     Put(9, 6, Pick(style.Desks), Pick(style.Stationery));
                     Seat(room, X(8), Y(7), district.Armchair, dy < 0);
                     Seat(room, X(9), Y(5), district.Armchair, dy > 0);

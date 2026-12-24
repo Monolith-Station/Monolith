@@ -131,7 +131,7 @@ internal sealed partial class WarehousePlan
         Add(x + 2, Row(1), district.Paper);
         Place(ward, x - 3, Row(1), district.Bin);
         Place(ward, x - 1, Row(9), district.Counter);
-        Add(x - 1, Row(9), district.Manual);
+        Add(x - 1, Row(9), district.Reading);
         Place(ward, x, Row(9), district.Counter);
         Add(x, Row(9), style.Monitor);
         Place(ward, x + 1, Row(9), district.MedicalLocker);
@@ -183,7 +183,7 @@ internal sealed partial class WarehousePlan
         for (var i = -1; i <= 3; i++)
         {
             Place(reception, desk + i, front - 4 * side, district.Counter);
-            Add(desk + i, front - 4 * side, i == 0 ? style.Monitor : Pick(style.Stationery));
+            Add(desk + i, front - 4 * side, i == 0 ? style.Monitor : Pick(style.Stationery), i == 0 && side < 0);
         }
         Place(reception, desk + 3, front - 5 * side, district.Counter);
         Add(desk + 3, front - 5 * side, Pick(style.Drinks));
@@ -228,7 +228,7 @@ internal sealed partial class WarehousePlan
                 Place(room, wall - end, front + (end < 0 ? 2 : 6) * side, district.Footlocker);
             }
             Place(room, block + dx, front + 3 * side, style.EndTable);
-            Add(block + dx, front + 3 * side, dx == side ? district.Television : district.Manual);
+            Add(block + dx, front + 3 * side, district.Reading);
             Seat(room, block, front + 6 * side, district.Chair, side < 0);
             Place(room, block, front + 5 * side, style.EndTable);
             Add(block, front + 5 * side, Pick(style.Drinks));

@@ -83,13 +83,19 @@ internal sealed partial class WarehousePlan
                     Fixtures.Add(Pad(-4, y), vein);
             }
 
-            for (var x = -5; x <= 5; x++)
+            for (var i = -7; i <= 7; i++)
             {
-                if (Math.Abs(x) > 1)
-                    Fixtures.Add(Pad(x, -6), style.Fence);
-                if (x % 2 == 0)
-                    Contents.Add((Pad(x, 2), Pick(style.Refuse), Angle.Zero));
+                if (Math.Abs(i) > 1)
+                    Fixtures.Add(Pad(i, -7), style.Fence);
+                Fixtures.Add(Pad(i, 7), style.Fence);
+                if (Math.Abs(i) == 7)
+                    continue;
+                Fixtures.Add(Pad(-7, i), style.Fence);
+                if (i is not (2 or 3))
+                    Fixtures.Add(Pad(7, i), style.Fence);
             }
+            for (var x = -4; x <= 4; x += 2)
+                Contents.Add((Pad(x, 2), Pick(style.Refuse), Angle.Zero));
             Fixtures.Add(Pad(-2, -4), style.TrashCart);
             Fixtures.Add(Pad(-3, -4), style.TrashCart);
             Contents.Add((Pad(-3, -3), Pick(style.Refuse), Angle.Zero));
@@ -97,8 +103,8 @@ internal sealed partial class WarehousePlan
             Fixtures.Add(Pad(4, -4), style.LightPost);
             Fixtures.Add(Pad(4, -2), Pick(style.Racks));
             Fixtures.Add(Pad(4, -1), Pick(style.Racks));
-            Contents.Add((Pad(4, -2), district.Pickaxe, Angle.Zero));
-            Contents.Add((Pad(4, -1), district.OreBag, Angle.Zero));
+            Contents.Add((Pad(4, -2), district.MiningKit, Angle.Zero));
+            Contents.Add((Pad(4, -1), Pick(style.Parts), Angle.Zero));
             Fixtures.Add(Pad(4, 1), district.Surplus);
             for (var x = -2; x <= 2; x += 2)
             {
