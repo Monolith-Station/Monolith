@@ -6,6 +6,33 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    private int _west;
+    private int _east;
+    private int _innerX;
+    private int _innerY;
+
+    public List<Vector2i> CityRoute(bool west, int step)
+    {
+        var outside = west ? _west : _east;
+        var inside = west ? _innerX : -_innerX;
+        var route = new List<Vector2i>();
+        var start = At(outside, 0);
+        void Leg(Vector2i end)
+        {
+            var delta = end - start;
+            var segments = Math.Max(1, (Math.Abs(delta.X) + Math.Abs(delta.Y) + step - 1) / step);
+            for (var i = 0; i < segments; i++)
+                route.Add(start + new Vector2i(delta.X * i / segments, delta.Y * i / segments));
+            start = end;
+        }
+        Leg(At(outside, _innerY));
+        Leg(At(inside, _innerY));
+        Leg(At(inside, -_innerY));
+        Leg(At(outside, -_innerY));
+        Leg(At(outside, 0));
+        return route;
+    }
+
     private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
         var limit = (district.Radius - 40) * 7 / 10 - 20;
@@ -16,6 +43,10 @@ internal sealed partial class WarehousePlan
         var north = Extent();
         var right = new Vector2i(1, 0);
         var up = new Vector2i(0, 1);
+        _west = west;
+        _east = east;
+        _innerX = edge + 2;
+        _innerY = end + 2;
         int[] columns = [west, -edge - 2, cross, edge + 2, east];
         int[] rows = [south, -end - 2, 0, end + 2, north];
         foreach (var x in columns)

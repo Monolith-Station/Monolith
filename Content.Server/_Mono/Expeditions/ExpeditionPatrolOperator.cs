@@ -128,6 +128,9 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
             if (soldier.PatrolOrder == -1 && _entities.System<GunSystem>().TryGetGun(uid, out var gun))
                 ExpeditionWeaponOperator.Stow(_entities, uid, soldier, gun);
 
+            if (_entities.TryGetComponent<ExpeditionScavengerComponent>(uid, out var scavenger) && now >= scavenger.NextSearch)
+                _entities.System<ExpeditionSquadSystem>().Scavenge(uid, soldier, scavenger);
+
             var rank = 0;
             var count = 0;
             foreach (var member in squad.Members)

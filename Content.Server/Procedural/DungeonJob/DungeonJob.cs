@@ -296,6 +296,9 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             case Content.Shared._Mono.Expeditions.CqcDunGen cqc:
                 dungeons.Add(await GenerateCqc(position, cqc, reservedTiles, random));
                 break;
+            case Content.Shared._Mono.Expeditions.DistrictRaidDunGen raid:
+                dungeons.Add(await GenerateRaid(position, raid, reservedTiles, random));
+                break;
             case Content.Shared._Mono.Expeditions.FreightDistrictDunGen district:
                 dungeons.Add(await GenerateDistrict(position, district, reservedTiles, random));
                 break;

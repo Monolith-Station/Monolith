@@ -11,21 +11,33 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
-    private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved, Random random)
+    private async Task<Dungeon> GenerateRaid(Vector2i position, DistrictRaidDunGen raid, HashSet<Vector2i> reserved, Random random)
+    {
+        if (_prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
+        {
+            LogDataError(typeof(DistrictRaidDunGen));
+            return Dungeon.Empty;
+        }
+
+        return await GenerateDistrict(position, district, reserved, random, raid);
+    }
+
+    private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved,
+        Random random, DistrictRaidDunGen? raid = null)
     {
         if (district.Radius is < 150 or > 250 || district.PatrolStep is < 4 or > 8 ||
             district.GridExtent is < 57 or > 85 || district.ParkBlocks is < 0 or > 4 ||
             district.Dressings.Count == 0 || district.Dishes.Count == 0 || district.Salvage.Count == 0 ||
             district.Stops.Count == 0 || district.Stops.Exists(stop => stop.Stock.Count == 0) ||
             district.Veins.Count == 0 || district.Wreckage.Count == 0 ||
-            district.Shrubs.Count == 0 || district.Flowers.Count == 0 ||
+            district.Shrubs.Count == 0 || district.Flowers.Count == 0 || district.ArcadeCabinets.Count == 0 ||
             _prototype.Index(district.Warehouse).Layers is not [WarehouseDunGen style])
         {
             LogDataError(typeof(FreightDistrictDunGen));
             return Dungeon.Empty;
         }
 
-        return await GenerateWarehouse(position, style, reserved, random, district);
+        return await GenerateWarehouse(position, style, reserved, random, district, raid: raid);
     }
 
     private async Task<Dungeon> GenerateCqc(Vector2i position, CqcDunGen cqc, HashSet<Vector2i> reserved, Random random)
@@ -40,7 +52,7 @@ public sealed partial class DungeonJob
     }
 
     private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved,
-        Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null)
+        Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null, DistrictRaidDunGen? raid = null)
     {
         if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
             style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
@@ -129,6 +141,17 @@ public sealed partial class DungeonJob
             _entManager.EnsureComponent<ExpeditionPracticeComponent>(_gridUid).Areas.AddRange(plan.Roofs);
         if (plan.PatrolRoute is { } route)
             _entManager.EnsureComponent<ExpeditionRoadsComponent>(_gridUid).Routes.Add(route);
+
+        if (raid != null && district != null)
+        {
+            var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
+            var west = plan.CityRoute(true, district.PatrolStep);
+            var east = plan.CityRoute(false, district.PatrolStep);
+            roads.Routes.Add(west);
+            roads.Routes.Add(east);
+            _entManager.SpawnAtPosition(raid.WestPatrol, _maps.GridTileToLocal(_gridUid, _grid, west[0]));
+            _entManager.SpawnAtPosition(raid.EastPatrol, _maps.GridTileToLocal(_gridUid, _grid, east[0]));
+        }
 
         return plan.Dungeon;
     }

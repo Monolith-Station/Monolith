@@ -1,0 +1,135 @@
+- type: dungeonConfig
+  id: DistrictRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    westPatrol: SpawnDistrictJackals
+    eastPatrol: SpawnDistrictRooks
+
+- type: npcFaction
+  id: DistrictJackals
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictRooks
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionPatrol
+  id: SpawnDistrictJackals
+  name: jackal patrol spawner
+  suffix: District, west
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidSuppressor, MobRaidRifleman, MobRaidMarksman ]
+    discipline: Random
+    patrolRange: 4
+    faction: DistrictJackals
+    iff: ClothingNeckIFFRed
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictRooks
+  name: rook patrol spawner
+  suffix: District, east
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidPointman, MobRaidRifleman, MobRaidMarksman, MobRaidSuppressor ]
+    faction: DistrictRooks
+    iff: ClothingNeckIFFBlue
+
+- type: entity
+  abstract: true
+  id: BaseDistrictScavenger
+  components:
+  - type: ExpeditionScavenger
+    interval: 3
+    reach: 1.8
+    loot:
+      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
+
+- type: entity
+  parent: [ MobExpeditionRifleman, BaseDistrictScavenger ]
+  id: MobRaidRifleman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanGear, DistrictCarbineGear ]
+
+- type: entity
+  parent: [ MobExpeditionPointman, BaseDistrictScavenger ]
+  id: MobRaidPointman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionPointmanGear, DistrictBreacherGear ]
+
+- type: entity
+  parent: [ MobExpeditionSuppressor, BaseDistrictScavenger ]
+  id: MobRaidSuppressor
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorGear, DistrictGunnerGear ]
+
+- type: entity
+  parent: [ MobExpeditionMarksman, BaseDistrictScavenger ]
+  id: MobRaidMarksman
+  suffix: District
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarksmanGear, DistrictScoutGear ]
+
+- type: startingGear
+  id: DistrictCarbineGear
+  equipment:
+    head: ClothingHeadBPHelmetLight
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBleached
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestMedium
+    belt: ClothingBeltWebbingsBigBlack
+    pocket1: Multitool
+  inhand:
+  - WeaponRifleXlr556
+
+- type: startingGear
+  id: DistrictScoutGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformJumpsuitCombatSuitMudland
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsBigRangerGreen
+    pocket1: HandheldGPSBasic
+  inhand:
+  - WeaponRifleVulcanExpedition
+
+- type: startingGear
+  id: DistrictBreacherGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsBigOlive
+    pocket1: Gauze1
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: DistrictGunnerGear
+  equipment:
+    head: ClothingHeadBPHelmetLight
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEDesert
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestMedium
+    belt: ClothingBeltWebbingsBigTan
+    pocket1: PowerCellHigh
+  inhand:
+  - WeaponLightMachineGunL6
