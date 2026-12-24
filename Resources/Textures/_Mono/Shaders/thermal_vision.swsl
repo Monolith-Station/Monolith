@@ -35,7 +35,7 @@ highp vec3 readBackdrop(highp vec2 uv, highp vec2 radius)
     scene += readSensor(SCREEN_TEXTURE, uv, radius * 0.65).rgb * 0.32;
     scene += readSceneCross(uv, radius) * 0.07;
     highp float gray = zGrayscale(scene);
-    return vec3(0.17, 0.18, 0.19) * (gray / (0.45 + gray));
+    return HEAT_COLOR.rgb * (0.18 * gray / (0.45 + gray));
 }
 
 highp vec4 thermalImage(highp vec2 pixel)
