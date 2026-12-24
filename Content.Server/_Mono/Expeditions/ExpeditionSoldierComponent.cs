@@ -224,6 +224,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan LightCheck;
     public bool Lit;
     public bool HeardOnly;
+    public TimeSpan IncomingUntil;
     public EntityUid? HeardDoor;
     public TimeSpan CheckDoorAt;
 

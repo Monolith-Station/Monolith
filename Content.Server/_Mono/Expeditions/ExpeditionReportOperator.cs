@@ -57,6 +57,14 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Failed;
 
         var squads = _entities.System<ExpeditionSquadSystem>();
+        if (!ReturnFromCover && soldier.HeardOnly && soldier.Search == ExpeditionSearch.None &&
+            _timing.CurTime < soldier.IncomingUntil && soldier.Refuge == null)
+        {
+            var here = _entities.System<SharedTransformSystem>().GetWorldPosition(uid);
+            var range = Vector2.Distance(here, contact.Position);
+            if (range > soldier.StepTolerance)
+                _entities.System<NPCCombatSystem>().Withdraw(uid, soldier, grid, here, contact, range);
+        }
         if (!ReturnFromCover && soldier.Refuge is { } refuge)
         {
             if (!squads.SeekingRefuge(uid, soldier))

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Shared.Damage;
 using Content.Shared.Doors.Components;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Flash.Components;
@@ -75,6 +76,36 @@ public sealed partial class ExpeditionSquadSystem
 
         var range = Math.Min(_stepRange, maxDistance * Math.Min(1f, MathF.Pow(10f, volume / 20f)));
         InvestigateSound(actor, source, grid, _transform.GetMapCoordinates(xform), range, sprinting);
+    }
+
+    private void OnImpact(EntityUid uid, ExpeditionSoldierComponent soldier, DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased || args.ImpactDirection is not { } travel || !float.IsFinite(travel.LengthSquared()) ||
+            travel.LengthSquared() <= float.Epsilon || args.Origin == uid || soldier.Senses is not { } senses ||
+            soldier.Contact.IsValid() || HasComp<ActorComponent>(uid) || !HasComp<ActiveNPCComponent>(uid) || !_mobs.IsAlive(uid))
+            return;
+
+        var now = _timing.CurTime;
+        if (soldier.AlertUntil > now && !soldier.HeardOnly)
+            return;
+
+        soldier.AlertUntil = now + soldier.ReportLifetime;
+        if (soldier.NextTreatment < now + soldier.ThreatMemory)
+            soldier.NextTreatment = now + soldier.ThreatMemory;
+        if (now < soldier.IncomingUntil)
+            return;
+
+        var here = _transform.GetMapCoordinates(uid);
+        var direction = -Vector2.Normalize(travel);
+        var error = _random.NextFloat(-senses.Uncertainty, senses.Uncertainty);
+        var estimate = here.Position + direction * soldier.HoldRange + new Vector2(-direction.Y, direction.X) * error;
+        soldier.LastKnown = new MapCoordinates(estimate, here.MapId);
+        soldier.HeardOnly = true;
+        soldier.HeardDoor = null;
+        soldier.LastDirection = default;
+        soldier.Search = ExpeditionSearch.None;
+        soldier.IncomingUntil = now + soldier.MoveInterval;
+        soldier.DefensiveUntil = now + soldier.ThreatMemory;
     }
 
     internal void HearShot(EntityUid? user, MapCoordinates origin, SoundSpecifier? sound)

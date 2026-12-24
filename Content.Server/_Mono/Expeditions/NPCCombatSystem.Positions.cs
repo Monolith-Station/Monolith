@@ -242,7 +242,7 @@ public sealed partial class NPCCombatSystem
         }
     }
 
-    private void Withdraw(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, Vector2 origin,
+    internal void Withdraw(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, Vector2 origin,
         MapCoordinates threat, float distance)
     {
         soldier.NextMove = _timing.CurTime + soldier.MoveInterval;
