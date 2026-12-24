@@ -99,6 +99,63 @@ internal sealed partial class WarehousePlan
             Fringe(district, outward * start, along, outward, streets, i < 2);
             await suspend();
         }
+
+        var occupied = new HashSet<Vector2i>();
+        foreach (var item in Contents)
+            occupied.Add(item.Tile);
+        foreach (var x in columns)
+            Sidewalk(district, At(x, south), up, right, north - south, occupied);
+        foreach (var y in rows)
+            Sidewalk(district, At(west, y), right, up, east - west, occupied);
+    }
+
+    private void Sidewalk(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i normal,
+        int length, HashSet<Vector2i> occupied)
+    {
+        bool Clear(Vector2i tile) => Floors.GetValueOrDefault(tile) == style.Hardstand &&
+            !Fixtures.ContainsKey(tile) && !occupied.Contains(tile);
+
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var outward = normal * side;
+            var facing = Angle.FromDegrees(outward.X == 0 ? side > 0 ? 0 : 180 : -90 * side);
+            for (var i = random.Next(5, 14); i < length - 5; i += random.Next(9, 20))
+            {
+                var curb = start + along * i + outward * 2;
+                var clear = true;
+                for (var j = -2; j <= 2; j++)
+                {
+                    var tile = curb + along * j;
+                    if (Floors.GetValueOrDefault(tile - outward) == style.Road && Clear(tile) && Clear(tile + outward))
+                        continue;
+                    clear = false;
+                    break;
+                }
+                if (!clear)
+                    continue;
+
+                switch (random.Next(5))
+                {
+                    case 0:
+                        Fixtures.Add(curb, district.Bin);
+                        Contents.Add((curb + along, Pick(style.Refuse), Angle.Zero));
+                        occupied.Add(curb + along);
+                        break;
+                    case 1:
+                        Fixtures.Add(curb, Pick(style.Plants));
+                        break;
+                    case 2:
+                        Fixtures.Add(curb, style.TrashCart);
+                        break;
+                    default:
+                        Contents.Add((curb, district.ParkBench, facing));
+                        occupied.Add(curb);
+                        Dungeon.CorridorExteriorTiles.Add(curb);
+                        Fixtures.Add(curb - along, random.Next(2) == 0 ? district.Bin : Pick(style.Plants));
+                        break;
+                }
+            }
+        }
     }
 
     private void Fringe(FreightDistrictDunGen district, Vector2i edge, Vector2i along, Vector2i outward,
@@ -371,6 +428,9 @@ internal sealed partial class WarehousePlan
         Bookshop,
         Workshop,
         Diner,
+        PostOffice,
+        Classroom,
+        Florist,
     }
 
     private Tenant[] _tenants = Enum.GetValues<Tenant>();
@@ -395,6 +455,7 @@ internal sealed partial class WarehousePlan
             Tenant.Bookshop => district.Study,
             Tenant.Grocer => district.Market,
             Tenant.Office => district.Lounge,
+            Tenant.PostOffice or Tenant.Florist or Tenant.Classroom => district.Concourse,
             _ => Pick(style.Workshop),
         };
         var extent = along * width + back * depth;
@@ -501,12 +562,17 @@ internal sealed partial class WarehousePlan
             else if (tenant == Tenant.Grocer && j >= 1)
                 Floors[tile] = district.Border;
         }
-        if (flat)
+        if (tenant is Tenant.PostOffice or Tenant.Florist or Tenant.Classroom)
+        {
+            FurnishTenant(district, room, center, along, back, width, depth, mirror, tenant);
+        }
+        else if (flat)
         {
             Contents.Add((origin + entry + back, style.Mat, rotation));
             Face(edge, 1, tenant == Tenant.Studio ? district.SingleBed : district.Bunk, -along * mirror);
             Put(edge, 2, tenant == Tenant.Studio ? district.Dresser : district.Locker);
-            Put(edge, 1 - depth, district.Pantry);
+            if (width < 6 || depth < 4)
+                Put(edge, 1 - depth, district.Pantry);
             Put(-edge, 1, style.EndTable, Pick(style.Drinks));
             Face(-edge, 2, district.Chair, -back);
             for (var x = tenant == Tenant.Studio ? 2 : 0; x < width; x++)
@@ -516,6 +582,14 @@ internal sealed partial class WarehousePlan
             }
             Put(mirror, 1 - depth, district.Counter, Pick(district.Dishes));
             Put(2 * mirror, 1 - depth, district.Counter, district.Microwave);
+            if (width >= 6 && depth >= 4)
+            {
+                for (var x = 3; x < width; x++)
+                    Put(x * mirror, 1 - depth, district.Counter, Pick(district.Dishes));
+                Put(edge, 2 - depth, district.Counter, district.Coffee);
+                Put(-edge, depth - 1, district.Bookshelf);
+                Put(edge, depth - 1, district.Pantry);
+            }
             Put(edge, -1, district.Fridge);
             Put(-edge, 1 - depth, Pick(style.Plants));
             Put(-mirror, 1, style.EndTable, district.Reading);
@@ -554,6 +628,31 @@ internal sealed partial class WarehousePlan
             Put(0, depth - 1, cafe ? district.Pantry : district.Stove);
             Put(edge, depth - 1, district.Bin);
             Put(edge, 1, district.Water);
+            if (width >= 6)
+            {
+                for (var x = 3; x < width - 1; x++)
+                    Put(-x * mirror, depth - 1, district.Counter, Pick(district.Dishes));
+                Put(-3 * mirror, depth - 2, district.Counter, district.Coffee);
+                Put(edge - mirror, depth - 1, district.Pantry);
+            }
+            if (depth >= 4)
+            {
+                Put(-mirror, 1, district.Counter, Pick(district.Dishes));
+                Put(-edge, 2 - depth, Pick(style.Desks), Pick(style.Drinks));
+                Face(-edge + mirror, 2 - depth, district.Chair, -along * mirror);
+            }
+            if (depth >= 5)
+            {
+                Put(2 * mirror, -3, Pick(style.Desks), Pick(style.Drinks));
+                Face(mirror, -3, district.LoungeChair, along * mirror);
+                Face(3 * mirror, -3, district.LoungeChair, -along * mirror);
+            }
+            if (width >= 7)
+            {
+                Put(edge - mirror, -1, Pick(style.Desks), Pick(district.Dishes));
+                Face(edge - mirror, -2, district.Chair, back);
+                Face(edge - mirror, 0, district.Chair, -back);
+            }
             Put(2 * mirror, -1, Pick(style.Desks), cafe ? district.Coffee : Pick(district.Dishes));
             Face(mirror, -1, cafe ? district.LoungeChair : district.Chair, along * mirror);
             Face(3 * mirror, -1, cafe ? district.LoungeChair : district.Chair, -along * mirror);
@@ -584,6 +683,16 @@ internal sealed partial class WarehousePlan
             Put(0, -1, district.Counter, style.Monitor);
             Put(mirror, -1, district.Counter, books ? district.Reading : Pick(style.Drinks));
             Face(0, 0, district.Stool, -back);
+            if (width >= 6)
+            {
+                for (var y = 2 - depth; y < depth - 1; y++)
+                {
+                    if (books)
+                        Put(-edge + 2 * mirror, y, district.Bookshelf);
+                    else
+                        Put(-edge + 2 * mirror, y, Pick(style.Racks), district.Groceries);
+                }
+            }
             Put(edge, 1 - depth, Pick(style.Plants));
             Put(edge, depth - 1, books ? district.Bookshelf : district.Fridge);
             if (books)
@@ -609,6 +718,13 @@ internal sealed partial class WarehousePlan
             }
             Put(edge, 1 - depth, workshop ? Pick(style.Cabinets) : district.Dresser);
             Put(mirror, -1, district.Counter, workshop ? Pick(style.Parts) : district.Towel);
+            if (width >= 6)
+            {
+                Put(0, -1, district.Counter, Pick(style.Stationery));
+                Put(-edge, depth - 2, Pick(style.Racks), workshop ? style.Tools : district.Towel);
+                Put(-edge + mirror, depth - 1, Pick(style.Cabinets));
+                Put(edge, 1, workshop ? Pick(style.Racks) : district.Dresser);
+            }
             var surface = Pick(style.Desks);
             Put(-edge, 0, surface);
             Put(-edge + mirror, 0, surface, Pick(style.Stationery));
@@ -631,6 +747,14 @@ internal sealed partial class WarehousePlan
             Put(-edge, 2, Pick(style.Filing));
             Put(edge, 1 - depth, Pick(style.Plants));
             Face(mirror, 1, Pick(style.Chairs), -back);
+            if (width >= 6 && depth >= 4)
+            {
+                Put(0, 1, district.Counter, Pick(style.Stationery));
+                var worktop = Pick(style.Desks);
+                Put(edge, -1, worktop, Pick(style.Stationery));
+                Put(edge, 0, worktop, Pick(style.Drinks));
+                Face(edge - mirror, 0, Pick(style.Chairs), along * mirror);
+            }
             Put(-edge, 1 - depth, Pick(style.Amenities));
             Put(-edge, -1, style.EndTable, Pick(style.Drinks));
             Put(edge, depth - 1, Pick(style.Filing));

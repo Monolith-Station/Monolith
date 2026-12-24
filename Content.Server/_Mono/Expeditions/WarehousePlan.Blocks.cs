@@ -192,8 +192,8 @@ internal sealed partial class WarehousePlan
 
         var openSide = tenant switch
         {
-            Tenant.Grocer or Tenant.Garage or Tenant.Workshop => mirror,
-            Tenant.Cafe or Tenant.Bookshop or Tenant.Diner => -mirror,
+            Tenant.Grocer or Tenant.Garage or Tenant.Workshop or Tenant.PostOffice => mirror,
+            Tenant.Cafe or Tenant.Bookshop or Tenant.Diner or Tenant.Florist => -mirror,
             _ => 0,
         };
         var crossDoor = tenant is Tenant.Office or Tenant.Tailor ? -mirror * (hall + 1) : 0;
@@ -254,7 +254,8 @@ internal sealed partial class WarehousePlan
                 Tenant.Flat or Tenant.Studio => utility ? district.Kitchen : district.Boards,
                 Tenant.Diner or Tenant.Cafe => utility ? district.Kitchen : district.Booth,
                 Tenant.Garage or Tenant.Workshop => utility ? style.Receiving : district.WorkPad,
-                Tenant.Grocer => utility ? district.Border : district.Market,
+                Tenant.Grocer or Tenant.Florist => utility ? district.Border : district.Market,
+                Tenant.PostOffice => utility ? style.Receiving : district.Boards,
                 Tenant.Bookshop => utility ? district.Study : district.ReadingRoom,
                 _ => utility ? district.Boards : district.Lounge,
             };
@@ -265,6 +266,32 @@ internal sealed partial class WarehousePlan
             FacingItem(far, front, style.Lamp, -along * side);
             var window = Lot(side * (hall + 1), rear);
             Window(window.X, window.Y);
+
+            if (width - hall >= 4 && wing >= 8)
+            {
+                if (tenant is Tenant.Cafe or Tenant.Diner && !utility)
+                {
+                    Put(far, front + 1, Pick(style.Desks), Pick(district.Dishes));
+                    FacingItem(far - side, front + 1, district.Chair, along * side);
+                }
+                else if (industrial || tenant is Tenant.PostOffice or Tenant.Grocer)
+                {
+                    Put(far, front + 1, Pick(style.Racks), industrial ? Pick(style.Parts) :
+                        tenant == Tenant.PostOffice ? district.PostalSupplies : district.Groceries);
+                    Put(far, front + 2, Pick(style.Crates));
+                }
+                else if (utility && tenant is Tenant.Flat or Tenant.Studio or Tenant.Cafe or Tenant.Diner)
+                {
+                    Put(far, front + 1, district.Counter, Pick(district.Dishes));
+                    Put(far, front + 2, district.Counter, district.Groceries);
+                    Put(far - side, front + 1, district.Counter, district.Microwave);
+                }
+                else
+                {
+                    Put(far, front + 1, tenant == Tenant.Florist ? Pick(style.Plants) : district.Bookshelf);
+                    Put(far, front + 2, style.EndTable, district.Reading);
+                }
+            }
 
             switch (tenant)
             {
@@ -288,6 +315,14 @@ internal sealed partial class WarehousePlan
                     Put(far, last - 1, utility ? Pick(style.Crates) : Pick(style.Cabinets));
                     if (!utility)
                         FacingItem(far - side, last, style.Stool, along * side);
+                    break;
+                case Tenant.Florist:
+                    Put(far, last, district.Counter, district.GardenSupplies);
+                    Put(far, last - 1, Pick(style.Plants));
+                    break;
+                case Tenant.PostOffice when utility:
+                    Put(far, last, Pick(style.Racks), district.PostalSupplies);
+                    Put(far, last - 1, Pick(style.Crates));
                     break;
                 case Tenant.Grocer:
                     Put(far, last, Pick(style.Racks), district.Groceries);

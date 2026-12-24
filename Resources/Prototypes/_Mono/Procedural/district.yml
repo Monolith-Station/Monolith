@@ -109,6 +109,8 @@
     footlocker: N14CrateFootlocker
     vending: SpawnDistrictVendor
     reading: SpawnDistrictReading
+    postalSupplies: SpawnDistrictPostalSupplies
+    gardenSupplies: SpawnDistrictGardenSupplies
     kitchenSign: SignKitchen
     fridge: N14ClosetFridgeDirty
     freezer: LockerFreezerBase

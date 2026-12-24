@@ -261,6 +261,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Reading;
 
     [DataField(required: true)]
+    public EntProtoId PostalSupplies;
+
+    [DataField(required: true)]
+    public EntProtoId GardenSupplies;
+
+    [DataField(required: true)]
     public EntProtoId KitchenSign;
 
     [DataField(required: true)]

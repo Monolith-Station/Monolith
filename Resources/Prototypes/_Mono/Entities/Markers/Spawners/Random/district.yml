@@ -29,6 +29,32 @@
 
 - type: entity
   parent: MarkerBase
+  id: SpawnDistrictPostalSupplies
+  name: postal supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.08
+    prototypes: [ DeskBell, HandLabeler, BoxFolderClipboard, PaperBin5, BoxFolderBlue ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictGardenSupplies
+  name: florist supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.1
+    prototypes: [ PoppySeeds, LilySeeds ]
+    rarePrototypes: [ HydroponicsToolClippers, HydroponicsToolSpade ]
+    rareChance: 0.2
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
   id: SpawnDistrictReading
   name: reading material spawner
   components:
