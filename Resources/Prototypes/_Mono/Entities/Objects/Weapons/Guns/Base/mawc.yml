@@ -7,6 +7,10 @@
     maxHeat: 20
     heatPerShot: 1
     heatDissipation: 0.5
+    coolingDelay: 0.75
+    spindownTime: 1
+    ventBoostFactor: 10
+    ventBoostDuration: 2
     maxHeatDamage: 10
     ventSound:
       collection: MAWCReload

@@ -56,9 +56,9 @@ public sealed partial class HeatAmmoCounterSystem : EntitySystem
                 handle.DrawRect(UIBox2.FromDimensions(0, 0, PixelWidth * cooldown, 2f * UIScale), heat.LowHeatColor);
             }
 
-            var fraction = heat.Overheated ? 1f : heat.MaxHeat > 0 ? Math.Clamp(heat.Heat / heat.MaxHeat, 0f, 1f) : 0f;
+            var fraction = heat.MaxHeat > 0 ? Math.Clamp(heat.Heat / heat.MaxHeat, 0f, 1f) : 0f;
             var color = Color.InterpolateBetween(heat.LowHeatColor, heat.HighHeatColor, fraction);
-            if (heat.Overheated)
+            if (heat.AvailableShots == 0)
             {
                 var pulse = 0.5f + 0.5f * MathF.Cos((float) (_timing.RealTime.TotalSeconds % 1) * MathF.Tau * 2f);
                 color = Color.InterpolateBetween(heat.BackgroundColor, heat.HighHeatColor, pulse);
