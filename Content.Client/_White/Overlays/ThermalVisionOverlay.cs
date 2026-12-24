@@ -13,7 +13,6 @@ using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Client._White.Overlays;
 
@@ -21,10 +20,10 @@ public sealed partial class ThermalVisionOverlay : Overlay
 {
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private ILightManager _lighting = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IGameTiming _timing = default!;
 
     private const float PulseFadeInSeconds = 0.08f;
     private static ProtoId<ShaderPrototype> Shader = "ThermalVision";
@@ -33,12 +32,10 @@ public sealed partial class ThermalVisionOverlay : Overlay
     private TransformSystem _transform;
     private StealthSystem _stealth;
     private ContainerSystem _container;
-    private SharedPointLightSystem _light;
     private ShaderInstance _shader;
     private OverlayResourceCache<HeatTarget> _targets = new();
     private List<HeatSignature> _signatures = new();
 
-    private EntityUid? _lightEntity;
     private bool _drawScene;
     private NightVisionOverlay? _nightVision;
     private Action _drawHeat;
@@ -48,7 +45,6 @@ public sealed partial class ThermalVisionOverlay : Overlay
     public override bool RequestScreenTexture => _drawScene;
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 
-    public float LightRadius;
     public ThermalVisionComponent? Comp;
 
     public ThermalVisionOverlay()
@@ -59,7 +55,6 @@ public sealed partial class ThermalVisionOverlay : Overlay
         _container = _entity.System<ContainerSystem>();
         _transform = _entity.System<TransformSystem>();
         _stealth = _entity.System<StealthSystem>();
-        _light = _entity.System<SharedPointLightSystem>();
         _shader = _prototypes.Index(Shader).InstanceUnique();
         _drawHeat = DrawHeat;
 
@@ -68,21 +63,17 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (Comp is not { } comp || args.Viewport.Eye == null)
+        if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _player.LocalEntity == null)
             return false;
 
         _overlays.TryGetOverlay(out _nightVision);
-        _drawScene = comp.DrawOverlay;
+        _drawScene = comp.DrawOverlay && _nightVision == null && _lighting.DrawLighting && eye.DrawLight;
         return true;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _drawScene && ScreenTexture == null)
-            return;
-
-        var player = _player.LocalEntity;
-        if (!_entity.TryGetComponent(player, out TransformComponent? playerXform))
             return;
 
         var alpha = 1f;
@@ -93,13 +84,13 @@ public sealed partial class ThermalVisionOverlay : Overlay
             alpha = Math.Clamp(elapsed / fadeIn, 0f, 1f) * (1f - Math.Clamp(elapsed / comp.PulseTime, 0f, 1f));
         }
 
-        // Thermal vision grants some night vision (clientside light)
-        UpdateLight(player.Value, playerXform, comp.Color, alpha);
         if (alpha <= 0f)
             return;
 
+        var lensRadius = comp.IsEquipment ? comp.ViewCircleRadius : 0f;
+        var maskScene = comp.DrawOverlay && lensRadius > 0f;
         CollectHeat(args.MapId, args.WorldAABB, args.Viewport.GetWorldToLocalMatrix(), eye.Rotation);
-        if (!_drawScene && _signatures.Count == 0)
+        if (!_drawScene && !maskScene && _signatures.Count == 0)
             return;
 
         var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
@@ -138,7 +129,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
         _shader.SetParameter("HEAT_COLOR", new Vector3(comp.Color.R, comp.Color.G, comp.Color.B));
         _shader.SetParameter("PULSE", alpha);
         _shader.SetParameter("DRAW_SCENE", _drawScene);
-        _shader.SetParameter("LENS_RADIUS", comp.IsEquipment ? comp.ViewCircleRadius : 0f);
+        _shader.SetParameter("MASK_SCENE", maskScene);
+        _shader.SetParameter("LENS_RADIUS", lensRadius);
         _shader.SetParameter("SENSOR_RESOLUTION", comp.SensorResolution);
         _shader.SetParameter("CLIP_TO_NV", clipToNightVision);
 
@@ -183,39 +175,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
         }
     }
 
-    private void UpdateLight(EntityUid player, TransformComponent xform, Color color, float alpha)
-    {
-        if (LightRadius <= 0f)
-        {
-            ResetLight();
-            return;
-        }
-
-        if (_lightEntity is not { } lightUid || !_entity.EntityExists(lightUid))
-        {
-            lightUid = _entity.SpawnAttachedTo(null, xform.Coordinates);
-            _lightEntity = lightUid;
-            _transform.SetParent(lightUid, player);
-        }
-
-        var light = _entity.EnsureComponent<PointLightComponent>(lightUid);
-        _light.SetRadius(lightUid, LightRadius, light);
-        _light.SetEnergy(lightUid, alpha, light);
-        _light.SetColor(lightUid, color, light);
-    }
-
-    public void ResetLight(bool checkFirstTimePredicted = true)
-    {
-        if (_lightEntity == null || checkFirstTimePredicted && !_timing.IsFirstTimePredicted)
-            return;
-
-        _entity.DeleteEntity(_lightEntity);
-        _lightEntity = null;
-    }
-
     protected override void DisposeBehavior()
     {
-        ResetLight(false);
         _targets.Dispose();
         _shader.Dispose();
         base.DisposeBehavior();

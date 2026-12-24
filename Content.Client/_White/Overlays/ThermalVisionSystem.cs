@@ -49,11 +49,11 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         RefreshOverlay();
     }
 
+    // Mono Start
     protected override void UpdateInternal(RefreshEquipmentHudEvent<ThermalVisionComponent> args)
     {
         base.UpdateInternal(args);
         ThermalVisionComponent? tvComp = null;
-        var lightRadius = 0f;
         foreach (var comp in args.Components)
         {
             if (!comp.IsActive && (comp.PulseTime <= 0f || comp.PulseAccumulator >= comp.PulseTime))
@@ -65,24 +65,20 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
                 tvComp = comp;
             else if (tvComp.DrawOverlay == comp.DrawOverlay && tvComp.PulseTime > 0f && comp.PulseTime <= 0f)
                 tvComp = comp;
-
-            lightRadius = MathF.Max(lightRadius, comp.LightRadius);
         }
 
-        UpdateThermalOverlay(tvComp, lightRadius);
+        UpdateThermalOverlay(tvComp);
     }
 
     protected override void DeactivateInternal()
     {
         base.DeactivateInternal();
 
-        _thermalOverlay.ResetLight(false);
-        UpdateThermalOverlay(null, 0f);
+        UpdateThermalOverlay(null);
     }
 
-    private void UpdateThermalOverlay(ThermalVisionComponent? comp, float lightRadius)
+    private void UpdateThermalOverlay(ThermalVisionComponent? comp)
     {
-        _thermalOverlay.LightRadius = lightRadius;
         _thermalOverlay.Comp = comp;
 
         switch (comp)
@@ -92,8 +88,8 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
                 break;
             case null:
                 _overlayMan.RemoveOverlay(_thermalOverlay);
-                _thermalOverlay.ResetLight();
                 break;
         }
     }
+    // Mono End
 }

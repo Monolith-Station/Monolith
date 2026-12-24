@@ -98,7 +98,6 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             ActivateSound = component.ActivateSound,
             DeactivateSound = component.DeactivateSound,
             ToggleAction = component.ToggleAction,
-            LightRadius = component is ThermalVisionComponent thermal ? thermal.LightRadius : 0f,
         };
     }
 
@@ -119,9 +118,6 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             if (component.ToggleAction != null)
                 _actions.AddAction(uid, ref component.ToggleActionEntity, component.ToggleAction);
         }
-
-        if (component is ThermalVisionComponent thermal)
-            thermal.LightRadius = state.LightRadius;
 
         if (component.IsActive == state.IsActive)
             return;

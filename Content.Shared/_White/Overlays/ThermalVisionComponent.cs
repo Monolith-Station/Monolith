@@ -11,9 +11,6 @@ public sealed partial class ThermalVisionComponent : SwitchableVisionOverlayComp
 
     public override Color Color { get; set; } = Color.FromHex("#d06764");
 
-    [DataField]
-    public float LightRadius = 2f;
-
     // Mono Start
     /// <summary>
     /// Radius of the equipment's thermal lens in thousandths of the viewport height. Zero disables the lens mask.
