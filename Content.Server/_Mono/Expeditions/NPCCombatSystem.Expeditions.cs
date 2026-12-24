@@ -135,6 +135,8 @@ public sealed partial class NPCCombatSystem
             soldier.HeardDoor = null;
             soldier.CheckDoorAt = default;
             soldier.ContactSince = now;
+            soldier.RequestedBreach = false;
+            soldier.AssaultUntil = default;
             if (soldier.GrenadeItem.IsValid())
                 _squads.ConsiderThrow(uid, soldier);
             soldier.FiringPosition = null;
@@ -143,6 +145,20 @@ public sealed partial class NPCCombatSystem
         }
 
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
+        if (!soldier.RequestedBreach && now >= soldier.ContactSince + soldier.CalloutInterval && now >= soldier.NextCallout &&
+            soldier.Squad is { Members.Count: > 1 } squad && (soldier.LaneBlocked || now < soldier.UnderFireUntil ||
+                TryComp<GunComponent>(gun, out var firearm) && firearm.LastFire > soldier.ContactSince))
+        {
+            soldier.RequestedBreach = true;
+            foreach (var ally in squad.Members)
+            {
+                if (ally == uid || !_soldiers.TryGetComponent(ally, out var other) || !other.ChargeItem.IsValid() ||
+                    other.Breach != null || other.Contact.IsValid() || !_mobs.IsAlive(ally))
+                    continue;
+                _squads.Callout(uid, soldier, ExpeditionCall.Contact, seen);
+                break;
+            }
+        }
         soldier.LastKnown = seen;
         _squads.MarkLane(soldier, xform.GridUid, seen);
         if (soldier.GrenadeItem.IsValid() && soldier.Grenade?.CornerRadius > 0 && xform.GridUid is { } grid)

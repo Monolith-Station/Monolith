@@ -379,6 +379,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 if (!listener.Contact.IsValid())
                 {
                     listener.LastKnown = report;
+                    listener.AssaultUntil = soldier.RequestedBreach && listener.ChargeItem.IsValid()
+                        ? listener.ReportUntil : default;
                     MarkLane(listener, Transform(uid).GridUid, report);
                     if (listener.GrenadeItem.IsValid() && listener.Grenade?.CornerRadius > 0 &&
                         Transform(uid).GridUid is { } grid && report.MapId == origin.MapId)

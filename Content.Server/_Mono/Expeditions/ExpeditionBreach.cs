@@ -90,10 +90,12 @@ public sealed partial class ExpeditionSquadSystem
         return false;
     }
 
-    internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, NPCSteeringComponent? steering)
+    internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid,
+        NPCSteeringComponent? steering, bool assault = false)
     {
         if (soldier.Charge is not { } charge || soldier.HeardOnly || !soldier.Pursue || soldier.HeardDoor != null ||
             HasComp<ActorComponent>(uid) || ShouldWithdraw(uid, soldier) || _timing.CurTime < soldier.DefensiveUntil ||
+            Blinded(uid) || _timing.CurTime < soldier.UnderFireUntil || soldier.Contact.IsValid() ||
             !InRig(uid, soldier, soldier.ChargeItem) || !TryComp<OnUseTimerTriggerComponent>(soldier.ChargeItem, out var trigger) ||
             !trigger.StartOnStick || HasComp<ActiveTimerTriggerComponent>(soldier.ChargeItem))
             return false;
@@ -118,6 +120,28 @@ public sealed partial class ExpeditionSquadSystem
                 return false;
         }
 
+        if (assault)
+        {
+            if (!soldier.Report.Equals(soldier.LastKnown) || _timing.CurTime >= soldier.ReportUntil ||
+                Exposed(uid, soldier.LastKnown))
+                return false;
+            var direct = _rays.CastRayClosest(start.MapId, start.Position, offset,
+                new QueryFilter { MaskBits = (int) CollisionGroup.MobMask });
+            if (!direct.Hit || HasComp<DoorComponent>(direct.Results[0].Entity))
+                return false;
+            var lateral = Vector2.Normalize(new Vector2(-offset.Y, offset.X)) * soldier.FlankDistance;
+            if (Vector2.Dot(start.Position - soldier.Observer.Position, lateral) < 0)
+                lateral = -lateral;
+            if (TryBreachLine(uid, soldier, charge, grid, start, offset + lateral) ||
+                TryBreachLine(uid, soldier, charge, grid, start, offset - lateral))
+                return true;
+        }
+        return TryBreachLine(uid, soldier, charge, grid, start, offset);
+    }
+
+    private bool TryBreachLine(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionCharge charge,
+        EntityUid grid, MapCoordinates start, Vector2 offset)
+    {
         var ray = _rays.CastRayClosest(start.MapId, start.Position, offset, new QueryFilter { MaskBits = (int) CollisionGroup.MobMask });
         if (!ray.Hit)
             return false;
@@ -131,12 +155,21 @@ public sealed partial class ExpeditionSquadSystem
         var exit = start.Position - point.Position;
         if (exit.LengthSquared() <= float.Epsilon || !ClearOfAllies(uid, point, charge.Clearance))
             return false;
+        var onward = soldier.LastKnown.Position - point.Position;
+        if (_timing.CurTime < soldier.AssaultUntil && (Vector2.Dot(exit, onward) >= 0 ||
+            _rays.CastRayClosest(start.MapId, point.Position, onward, new QueryFilter
+            {
+                MaskBits = (int) CollisionGroup.MobMask,
+                IsIgnored = entity => entity == wall,
+            }).Hit))
+            return false;
 
         var safe = new MapCoordinates(point.Position + Vector2.Normalize(exit) * (charge.Clearance + soldier.StepTolerance), point.MapId);
         if (!_interaction.InRangeUnobstructed(uid, safe, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask))
             return false;
 
         soldier.Breach = new ExpeditionBreach(wall, grid, safe, _timing.CurTime + charge.ApproachTimeout);
+        soldier.AssaultUntil = default;
         BreachMove(uid, grid, point, InteractionSystem.InteractionRange - soldier.StepTolerance);
         return true;
     }
@@ -185,7 +218,8 @@ public sealed partial class ExpeditionSquadSystem
             return HTNOperatorStatus.Continuing;
         }
 
-        if (now >= soldier.AlertUntil || !Transform(wall).Anchored || Transform(wall).GridUid != breach.Grid)
+        if (now >= soldier.AlertUntil || now < soldier.UnderFireUntil || Blinded(uid) ||
+            !Transform(wall).Anchored || Transform(wall).GridUid != breach.Grid)
             return HTNOperatorStatus.Failed;
 
         if (!breach.Placing)

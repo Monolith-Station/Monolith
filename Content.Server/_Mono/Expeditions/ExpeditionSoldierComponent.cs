@@ -299,6 +299,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityCoordinates? CornerLanding;
     public EntityUid LastEnemy;
     public TimeSpan ContactSince;
+    public bool RequestedBreach;
+    public TimeSpan AssaultUntil;
+    public TimeSpan CheckBreachAt;
     public TimeSpan NextThrow;
     public TimeSpan GearReady;
     public TimeSpan NextCallout;
