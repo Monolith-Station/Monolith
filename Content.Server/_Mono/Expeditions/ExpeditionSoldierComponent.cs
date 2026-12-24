@@ -212,7 +212,18 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField]
     public EntProtoId? Dressing;
 
+    [DataField]
+    public int DressingCount = 1;
+
+    [DataField]
+    public EntProtoId? Mesh;
+
+    [DataField]
+    public int MeshCount = 1;
+
     public EntityUid DressingItem;
+    public EntityUid MeshItem;
+    public EntityUid TreatmentItem;
     public TimeSpan NextTreatment;
     internal ExpeditionRescue? Rescue;
     internal ExpeditionRescue? Covering;

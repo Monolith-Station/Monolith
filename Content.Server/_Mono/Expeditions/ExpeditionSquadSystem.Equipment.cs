@@ -2,6 +2,7 @@ using Content.Server.Hands.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Explosion.Components;
+using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Weapons.Ranged.Components;
@@ -29,12 +30,18 @@ public sealed partial class ExpeditionSquadSystem
         if (ent.Comp.Sidearm is { } pistol)
             ent.Comp.SidearmItem = Pack(ent, rig.Value, pistol);
         if (ent.Comp.Dressing is { } dressing)
-            ent.Comp.DressingItem = Pack(ent, rig.Value, dressing);
+            ent.Comp.DressingItem = Pack(ent, rig.Value, dressing, ent.Comp.DressingCount);
+        if (ent.Comp.Mesh is { } mesh)
+            ent.Comp.MeshItem = Pack(ent, rig.Value, mesh, ent.Comp.MeshCount);
     }
 
-    private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype)
+    private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype, int count = 1)
     {
+        if (count <= 0)
+            return default;
         var item = SpawnAtPosition(prototype, Transform(uid).Coordinates);
+        if (count > 1 && TryComp<StackComponent>(item, out var stack))
+            EntityManager.System<SharedStackSystem>().SetCount(item, count, stack);
         if (_storage.Insert(rig, item, out _, playSound: false, stackAutomatically: false))
             return item;
 

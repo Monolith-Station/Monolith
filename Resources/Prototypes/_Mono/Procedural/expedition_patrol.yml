@@ -316,6 +316,9 @@
     sidearm: WeaponPistolMk58
     sidearmRange: 4
     dressing: BrutepackAdvanced1
+    dressingCount: 5
+    mesh: OintmentAdvanced1
+    meshCount: 3
     withdrawDamage: 0.4
     withdrawRange: 14
     threatMemory: 4

@@ -26,7 +26,7 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
         CancellationToken cancelToken)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (_entities.System<ExpeditionSquadSystem>().NeedsTreatment(uid, MinDamage), null);
+        return (_entities.System<ExpeditionSquadSystem>().NeedsTreatment(uid, MinDamage, out _), null);
     }
 
     public override void Startup(NPCBlackboard blackboard)
@@ -34,18 +34,17 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
         var squads = _entities.System<ExpeditionSquadSystem>();
-        if (squads.NeedsTreatment(uid, MinDamage))
-        {
-            soldier.NextTreatment = _timing.CurTime + Retry;
-            squads.Treat(uid, soldier);
-        }
+        if (!squads.NeedsTreatment(uid, MinDamage, out var item))
+            return;
+        soldier.NextTreatment = _timing.CurTime + Retry;
+        squads.Treat(uid, soldier, item);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        if (_entities.System<SharedHandsSystem>().GetActiveItem(uid) != soldier.DressingItem)
+        if (!soldier.TreatmentItem.IsValid() || _entities.System<SharedHandsSystem>().GetActiveItem(uid) != soldier.TreatmentItem)
             return HTNOperatorStatus.Finished;
 
         return _entities.HasComponent<ActiveDoAfterComponent>(uid)
@@ -56,8 +55,10 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        if (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
-            _entities.System<ExpeditionSquadSystem>().ReturnEquipment(uid, soldier, soldier.DressingItem);
+        if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+            return;
+        _entities.System<ExpeditionSquadSystem>().ReturnEquipment(uid, soldier, soldier.TreatmentItem);
+        soldier.TreatmentItem = default;
     }
 }
 
@@ -81,16 +82,21 @@ public sealed partial class ExpeditionSquadSystem
         return !_transform.GetMapCoordinates(uid).InRange(_transform.ToMapCoordinates(refuge), soldier.StepTolerance);
     }
 
-    internal bool NeedsTreatment(EntityUid uid, int minimum)
+    internal bool NeedsTreatment(EntityUid uid, int minimum, out EntityUid item)
     {
+        item = default;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
-        if (!soldier.DressingItem.IsValid() || _timing.CurTime < soldier.NextTreatment ||
-            soldier.Contact.IsValid() || soldier.Breach != null || !TryComp<DamageableComponent>(uid, out var damage) ||
-            damage.TotalDamage < minimum || !TryComp<HealingComponent>(soldier.DressingItem, out var healing) ||
-            !InRig(uid, soldier, soldier.DressingItem) || SeekingRefuge(uid, soldier))
+        var now = _timing.CurTime;
+        if (now < soldier.NextTreatment || soldier.Contact.IsValid() || soldier.Breach != null ||
+            !TryComp<DamageableComponent>(uid, out var damage) || damage.TotalDamage <= 0 ||
+            now < soldier.AlertUntil && damage.TotalDamage < minimum || SeekingRefuge(uid, soldier))
             return false;
 
-        return CanDress(damage, healing);
+        item = soldier.DressingItem;
+        if (InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var dressing) && CanDress(damage, dressing))
+            return true;
+        item = soldier.MeshItem;
+        return InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var mesh) && CanDress(damage, mesh);
     }
 
     private static bool CanDress(DamageableComponent damage, HealingComponent healing)
@@ -103,9 +109,11 @@ public sealed partial class ExpeditionSquadSystem
         return false;
     }
 
-    internal void Treat(EntityUid uid, ExpeditionSoldierComponent soldier)
+    internal void Treat(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
     {
-        if (TakeEquipment(uid, soldier, soldier.DressingItem))
-            _interaction.UseInHandInteraction(uid, soldier.DressingItem);
+        if (!TakeEquipment(uid, soldier, item))
+            return;
+        soldier.TreatmentItem = item;
+        _interaction.UseInHandInteraction(uid, item);
     }
 }
