@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Overlays; // Mono
 using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
 using Content.Shared.Damage;
@@ -57,6 +58,14 @@ public sealed class EntityHealthBarOverlay : Overlay
         var rotationMatrix = Matrix3Helpers.CreateRotation(-rotation);
         _prototype.TryIndex(StatusIcon, out var statusIcon);
 
+        // Mono Start
+        var size = args.Viewport.Size;
+        var aperture = VisionAperture.ForHud(OverlayManager, size.Y);
+        var worldToLens = aperture != null
+            ? args.Viewport.GetWorldToLocalMatrix() * Matrix3x2.CreateTranslation((Vector2) size * -0.5f)
+            : default;
+        // Mono End
+
         var query = _entManager.AllEntityQueryEnumerator<MobThresholdsComponent, MobStateComponent, DamageableComponent, SpriteComponent>();
         while (query.MoveNext(out var uid,
             out var mobThresholdsComponent,
@@ -81,6 +90,11 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
                 continue;
+
+            // Mono Start
+            if (aperture is { } lens && !lens.Contains(Vector2.Transform(worldPos, worldToLens), size.Y))
+                continue;
+            // Mono End
 
             // we are all progressing towards death every day
             if (CalcProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)
@@ -108,6 +122,10 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             var boxBackground = new Box2(new Vector2(startX, 0f) / EyeManager.PixelsPerMeter, new Vector2(endX, 3f) / EyeManager.PixelsPerMeter);
             boxBackground = boxBackground.Translated(position);
+            // Mono Start
+            if (aperture is { } barLens && !barLens.Contains(boxBackground, matty * worldToLens, size.Y))
+                continue;
+            // Mono End
             handle.DrawRect(boxBackground, Black.WithAlpha(192));
 
             var boxMain = new Box2(new Vector2(startX, 0f) / EyeManager.PixelsPerMeter, new Vector2(xProgress, 3f) / EyeManager.PixelsPerMeter);

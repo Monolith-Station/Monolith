@@ -11,8 +11,19 @@ public sealed partial class ThermalVisionComponent : SwitchableVisionOverlayComp
 
     public override Color Color { get; set; } = Color.FromHex("#d06764");
 
+    // Mono Start
+    /// <summary>
+    /// Radius of the equipment's thermal lens in thousandths of the viewport height. Zero disables the lens mask.
+    /// </summary>
     [DataField]
-    public float LightRadius = 2f;
+    public float ViewCircleRadius = 420f;
+
+    /// <summary>
+    /// Vertical sensor resolution in pixels. Zero uses the native viewport resolution.
+    /// </summary>
+    [DataField]
+    public int SensorResolution;
+    // Mono End
 }
 
 public sealed partial class ToggleThermalVisionEvent : InstantActionEvent;
