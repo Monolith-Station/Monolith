@@ -28430,3 +28430,24 @@ Entries:
   id: 3031
   time: '2026-12-24T09:02:28.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5296
+- author: deltarune2103
+  changes:
+    - type: Add
+      message: Mieyo RCD Module. Sold for 40 MIC.
+    - type: Add
+      message: Added cameras to RCD Selection menu.
+    - type: Add
+      message: You can now install encryption keys into Cyborgs.
+    - type: Tweak
+      message: Pistol modules are now inline with new weapon modules.
+    - type: Tweak
+      message: Cameras had their health quadrupled.
+    - type: Fix
+      message: SMG Module being unnable to pick up it's own mags.
+    - type: Fix
+      message: Mercenary weapon module having incorrect icons.
+    - type: Remove
+      message: Nuked jetpack modules, Cyborgs now move at the same speed innately.
+  id: 3032
+  time: '2026-12-24T21:22:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5293
