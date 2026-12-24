@@ -256,8 +256,12 @@ internal sealed partial class WarehousePlan
                 Put(far - mirror, last - 1, Pick(style.Desks), lounge ? district.TabletopGames : district.Reading);
                 FacingItem(far, last - 1, district.Armchair, -along * mirror);
                 FacingItem(far - 2 * mirror, last - 1, district.Armchair, along * mirror);
-                Put(far, divider, tenant == Tenant.Arcade ? Pick(district.ArcadeCabinets) :
-                    lounge ? district.Counter : district.Bookshelf, lounge && tenant != Tenant.Arcade ? district.Barware : (EntProtoId?) null);
+                if (tenant == Tenant.Arcade)
+                    FacingItem(far, divider, Pick(district.ArcadeCabinets), -along * mirror);
+                else if (lounge)
+                    Put(far, divider, district.Counter, district.Barware);
+                else
+                    Put(far, divider, district.Bookshelf);
                 if (wing >= 8)
                 {
                     Put(far, divider + 1, style.EndTable, Pick(style.Drinks));

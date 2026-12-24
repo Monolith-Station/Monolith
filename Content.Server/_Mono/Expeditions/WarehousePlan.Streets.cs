@@ -521,14 +521,24 @@ internal sealed partial class WarehousePlan
 
     private Tenant[] _tenants = Enum.GetValues<Tenant>();
     private int _remaining;
+    private bool _hasArcade;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
         int wing = 0)
     {
         if (_remaining == 0)
+        {
             _remaining = _tenants.Length;
+            if (_hasArcade)
+            {
+                var arcade = Array.IndexOf(_tenants, Tenant.Arcade);
+                _remaining--;
+                (_tenants[arcade], _tenants[_remaining]) = (_tenants[_remaining], Tenant.Arcade);
+            }
+        }
         var index = random.Next(_remaining--);
         var tenant = _tenants[index];
+        _hasArcade |= tenant == Tenant.Arcade;
         (_tenants[index], _tenants[_remaining]) = (_tenants[_remaining], tenant);
         var flat = tenant is Tenant.Flat or Tenant.Studio;
         var garage = tenant == Tenant.Garage;

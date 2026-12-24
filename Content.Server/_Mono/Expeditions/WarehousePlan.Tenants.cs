@@ -92,7 +92,7 @@ internal sealed partial class WarehousePlan
                     if (y == 0 && depth >= 4)
                         Put(-edge, y, district.Bin);
                     else
-                        Put(-edge, y, Pick(district.ArcadeCabinets));
+                        Sit(-edge, y, Pick(district.ArcadeCabinets), side);
                 }
                 Put(-edge, rear, district.Vending);
                 if (edge >= 5)
@@ -112,8 +112,8 @@ internal sealed partial class WarehousePlan
                     Put(3, front, district.Counter, district.TabletopGames);
                     if (edge >= 7)
                         Put(edge, front, Pick(style.Plants));
-                    Put(-2, rear, Pick(district.ArcadeCabinets));
-                    Put(-3, rear, Pick(district.ArcadeCabinets));
+                    Sit(-2, rear, Pick(district.ArcadeCabinets), -back);
+                    Sit(-3, rear, Pick(district.ArcadeCabinets), -back);
                 }
                 break;
 
