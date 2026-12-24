@@ -158,6 +158,14 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
 
     private void OnToggle(EntityUid uid, TComp component, TEvent args)
     {
+        // Mono Start
+        if (component is ThermalVisionComponent { PulseTime: > 0f } && _net.IsClient && !_timing.IsFirstTimePredicted)
+        {
+            args.Handled = true;
+            return;
+        }
+        // Mono End
+
         Toggle(uid, component, !component.IsActive);
         RaiseSwitchableOverlayToggledEvent(uid, args.Performer, component.IsActive);
         args.Handled = true;

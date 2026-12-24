@@ -11,7 +11,6 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
     [Dependency] private IOverlayManager _overlayMan = default!;
 
     private ThermalVisionOverlay _thermalOverlay = default!;
-    private BaseSwitchableOverlay<ThermalVisionComponent> _overlay = default!;
 
     public override void Initialize()
     {
@@ -20,8 +19,16 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         SubscribeLocalEvent<ThermalVisionComponent, SwitchableOverlayToggledEvent>(OnToggle);
 
         _thermalOverlay = new ThermalVisionOverlay();
-        _overlay = new BaseSwitchableOverlay<ThermalVisionComponent>();
     }
+
+    // Mono Start
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _overlayMan.RemoveOverlay(_thermalOverlay);
+        _thermalOverlay.Dispose();
+    }
+    // Mono End
 
     protected override void OnRefreshComponentHud(Entity<ThermalVisionComponent> ent,
         ref RefreshEquipmentHudEvent<ThermalVisionComponent> args)
@@ -63,7 +70,6 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         }
 
         UpdateThermalOverlay(tvComp, lightRadius);
-        UpdateOverlay(tvComp);
     }
 
     protected override void DeactivateInternal()
@@ -71,7 +77,6 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
         base.DeactivateInternal();
 
         _thermalOverlay.ResetLight(false);
-        UpdateOverlay(null);
         UpdateThermalOverlay(null, 0f);
     }
 
@@ -90,23 +95,5 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
                 _thermalOverlay.ResetLight();
                 break;
         }
-    }
-
-    private void UpdateOverlay(ThermalVisionComponent? tvComp)
-    {
-        _overlay.Comp = tvComp;
-
-        switch (tvComp)
-        {
-            case { DrawOverlay: true } when !_overlayMan.HasOverlay<BaseSwitchableOverlay<ThermalVisionComponent>>():
-                _overlayMan.AddOverlay(_overlay);
-                break;
-            case null or { DrawOverlay: false }:
-                _overlayMan.RemoveOverlay(_overlay);
-                break;
-        }
-
-        // Night vision overlay is prioritized
-        _overlay.IsActive = !_overlayMan.HasOverlay<BaseSwitchableOverlay<WWDPNightVisionComponent>>();
     }
 }

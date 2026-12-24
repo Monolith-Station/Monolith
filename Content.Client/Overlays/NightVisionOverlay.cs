@@ -79,7 +79,7 @@ public sealed partial class NightVisionOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _nightVisionShader = _prototypeManager.Index(Shader).InstanceUnique();
-        ZIndex = -1;
+        ZIndex = int.MaxValue; // Mono
     }
 
     public void SetParameters(
