@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Light.EntitySystems;
+using Content.Server.Parallax;
 using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Procedural;
@@ -62,6 +63,7 @@ public sealed partial class DungeonJob
         if (!ValidateResume() || reserved.Overlaps(plan.Floors.Keys))
             return Dungeon.Empty;
 
+        _entManager.System<BiomeSystem>().ReserveDistrict(_gridUid, _grid, plan.Floors.Keys);
         var batch = new List<(Vector2i, Tile)>(128);
         foreach (var (tile, floor) in plan.Floors)
         {
