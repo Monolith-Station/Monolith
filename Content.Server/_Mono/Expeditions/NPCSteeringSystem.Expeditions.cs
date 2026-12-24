@@ -17,9 +17,32 @@ public sealed partial class NPCSteeringSystem
 
         var xform = _xformQuery.GetComponent(uid);
         var origin = _transform.GetWorldPosition(xform);
-        var direction = _mover.GetParentGridAngle(mover).RotateVec(Vector2.Normalize(input));
-        if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var floor) ||
-            !_mapSystem.TryGetTileRef(grid, floor, origin + direction * soldier.EdgeLookahead, out var tile) || tile.Tile.IsEmpty)
+        var rotation = _mover.GetParentGridAngle(mover);
+        var direction = rotation.RotateVec(Vector2.Normalize(input));
+        if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var floor))
+        {
+            input = Vector2.Zero;
+            steering.Status = SteeringStatus.NoPath;
+            return 0;
+        }
+        var margin = soldier.EdgeLookahead;
+        if (_gravity.IsWeightless(uid) && _physicsQuery.TryGetComponent(uid, out var body) &&
+            _modifierQuery.TryGetComponent(uid, out var speed) && body.LinearVelocity.LengthSquared() > 0.01f)
+        {
+            var velocity = body.LinearVelocity;
+            var braking = speed.WeightlessAcceleration * speed.WeightlessSprintSpeed;
+            var distance = braking > 0 ? velocity.LengthSquared() / (2 * braking) : soldier.StepDistance;
+            var drift = Vector2.Normalize(velocity);
+            var limit = Math.Min(distance, soldier.StepDistance) + margin;
+            for (var d = margin; margin > 0 && d < limit + margin; d += margin)
+            {
+                if (_mapSystem.TryGetTileRef(grid, floor, origin + drift * Math.Min(d, limit), out var aheadTile) && !aheadTile.Tile.IsEmpty)
+                    continue;
+                input = (-rotation).RotateVec(-drift);
+                return 0;
+            }
+        }
+        if (!_mapSystem.TryGetTileRef(grid, floor, origin + direction * margin, out var tile) || tile.Tile.IsEmpty)
         {
             input = Vector2.Zero;
             steering.Status = SteeringStatus.NoPath;
