@@ -76,6 +76,13 @@
     chance: 1
 
 - type: entity
+  parent: SpawnDungeonLootFlatpacksScience
+  id: SpawnDistrictLabEquipment
+  components:
+  - type: RandomSpawner
+    chance: 1
+
+- type: entity
   parent: MarkerBase
   id: SpawnDistrictTabletop
   name: tabletop game spawner

@@ -69,14 +69,14 @@ internal sealed partial class WarehousePlan
                 Contents.Add((origin + Lot(-1, 0), district.GlassDoor, side.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
                 Put(-edge, front, district.Locker);
                 Put(-edge, rear, Pick(style.Filing));
-                Put(-edge, rear - 1, Pick(style.Desks), Pick(style.Stationery));
+                Put(-edge, rear - 1, Pick(style.Desks), district.ResearchDisk);
                 if (edge >= 4)
                     Sit(1 - edge, rear - 1, Pick(style.Chairs), -side);
                 for (var x = 1; x < edge; x++)
                     Put(x, front, district.Counter, x == 1 ? Pick(district.LabSalvage) : Pick(style.Parts));
                 Put(edge, front, district.Freezer);
                 Put(edge, rear, Pick(style.Cabinets));
-                Put(edge, rear - 1, district.InstrumentTable, Pick(district.LabSalvage));
+                Put(edge, rear - 1, district.InstrumentTable, district.LabEquipment);
                 Put(0, rear, district.InstrumentTable, Pick(district.LabSalvage));
                 if (depth >= 4)
                 {
@@ -84,6 +84,17 @@ internal sealed partial class WarehousePlan
                     Put(2, 0, Pick(style.Benches), Pick(style.Stationery));
                     Sit(1, 1, district.Stool, -back);
                     Put(-edge, 0, Pick(style.Racks), Pick(district.LabSalvage));
+                    Put(-edge, -1, Pick(style.Racks), Pick(district.LabSalvage));
+                    Put(edge, 1, district.InstrumentTable, Pick(district.LabSalvage));
+                    Put(edge, 0, district.InstrumentTable, Pick(district.LabSalvage));
+                    if (edge >= 5)
+                    {
+                        Put(3, 0, Pick(style.Benches), Pick(district.LabSalvage));
+                        Put(3, rear, district.InstrumentTable, Pick(district.LabSalvage));
+                        Put(4, rear, district.InstrumentTable, Pick(district.LabSalvage));
+                        Put(-3, -1, Pick(style.Desks), Pick(style.Stationery));
+                        Put(-3, 0, Pick(style.Desks), Pick(district.LabSalvage));
+                    }
                 }
                 break;
 
@@ -93,14 +104,27 @@ internal sealed partial class WarehousePlan
                 Put(-edge, 0, Pick(style.Racks), Pick(district.SurplusStock));
                 for (var x = 0; x < edge; x++)
                     Put(x, 0, district.Counter, x == 0 ? Pick(style.Stationery) : x == edge - 1 ? Pick(district.SurplusStock) : (EntProtoId?) null);
-                Put(0, rear, Pick(style.Racks), Pick(district.SurplusStock));
+                Put(0, rear, Pick(style.Racks), district.WeaponCase);
                 Put(-1, rear, Pick(style.Cabinets));
                 Put(edge, rear, district.Locker);
                 Put(edge, front, Pick(style.Racks), Pick(district.SurplusStock));
                 if (depth >= 4)
                 {
                     Put(edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
-                    Put(-edge, rear - 1, style.Pallet, district.Parcels);
+                    Put(-edge, rear - 1, style.Pallet, district.Ammunition);
+                    Put(-edge, -1, Pick(style.Racks), Pick(district.SurplusStock));
+                    Put(-edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
+                    Put(edge, rear - 1, Pick(style.Racks), district.Ammunition);
+                    Put(1, front, Pick(style.Racks), Pick(district.SurplusStock));
+                    Put(2, front, Pick(style.Racks), Pick(district.SurplusStock));
+                    if (edge >= 5)
+                    {
+                        Put(3, front, Pick(style.Racks), Pick(district.SurplusStock));
+                        Put(3, rear, Pick(style.Benches), district.WeaponCase);
+                        Put(4, rear, Pick(style.Benches), Pick(style.Parts));
+                        Put(-3, 0, Pick(style.Racks), Pick(district.SurplusStock));
+                        Put(-3, 1, Pick(style.Racks), Pick(district.SurplusStock));
+                    }
                     Put(0, 1, district.Counter, Pick(style.Parts));
                     Sit(1, 1, district.Stool, -back);
                 }

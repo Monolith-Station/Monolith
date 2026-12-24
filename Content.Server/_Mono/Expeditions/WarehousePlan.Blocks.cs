@@ -190,9 +190,9 @@ internal sealed partial class WarehousePlan
             Contents.Add((tile, item, normal.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
         }
 
-        if (width >= 5 && (tenant is Tenant.Pub or Tenant.Arcade or Tenant.Practice || random.Next(3) == 0))
+        if (width >= 5 && (tenant is Tenant.Pub or Tenant.Arcade or Tenant.Practice or Tenant.Surplus or Tenant.Research || random.Next(3) == 0))
         {
-            var stock = industrial || tenant is Tenant.Grocer or Tenant.PostOffice or Tenant.Florist;
+            var stock = industrial || tenant is Tenant.Grocer or Tenant.PostOffice or Tenant.Florist or Tenant.Surplus or Tenant.Research;
             var clinic = tenant == Tenant.Practice;
             var lounge = tenant is Tenant.Pub or Tenant.Arcade or Tenant.Cafe or Tenant.Diner;
             var last = rear - 1;
@@ -242,7 +242,18 @@ internal sealed partial class WarehousePlan
             if (wing >= 8)
                 Put(-far, divider + 2, stock ? Pick(style.Crates) : district.Bookshelf);
 
-            if (stock)
+            if (tenant is Tenant.Research or Tenant.Surplus)
+            {
+                var lab = tenant == Tenant.Research;
+                var supplies = lab ? district.LabSalvage : district.SurplusStock;
+                Put(far, divider, district.Locker);
+                Put(far, divider + 1, style.Pallet, lab ? district.LabEquipment : district.Ammunition);
+                Put(0, divider, Pick(style.Racks), Pick(supplies));
+                Put(0, divider + 1, Pick(style.Racks), Pick(supplies));
+                for (var x = 3; x < width; x++)
+                    Put(x * mirror, last, lab ? district.InstrumentTable : Pick(style.Benches), Pick(supplies));
+            }
+            else if (stock)
             {
                 for (var x = 3; x < width; x++)
                     Put(x * mirror, last, Pick(style.Benches), industrial ? Pick(style.Parts) :

@@ -119,7 +119,11 @@
     arcadeCabinets: [ BlockGameArcade, SpaceVillainArcade ]
     tabletopGames: SpawnDistrictTabletop
     barware: SpawnDistrictBarware
-    labSalvage: [ SpawnDungeonLootClutterScience, SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience, SpawnDungeonLootPartsEngi ]
+    labEquipment: SpawnDistrictLabEquipment
+    researchDisk: SpawnDungeonLootRnDDisk
+    weaponCase: SpawnDungeonLootGunT2
+    ammunition: SpawnDungeonLootAmmoLethal
+    labSalvage: [ SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience, SpawnDungeonLootPartsEngi ]
     surplusStock: [ SpawnDungeonLootArmoryClutter, SpawnDungeonLootClothesMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmorMercenary ]
     reading: SpawnDistrictReading
     postalSupplies: SpawnDistrictPostalSupplies
