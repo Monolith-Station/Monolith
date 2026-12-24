@@ -138,3 +138,63 @@
   - type: StaticPrice
     price: 300
     vendPrice: 22500
+
+# Cyborg Tools
+
+- type: entity
+  id: RCDMMCRecharging
+  parent: RCD
+  name: experimental mieyo RCD
+  description: A bluespace-enhanced rapid construction device that passively generates its own compressed matter. Higher-capacity variant manufactured by MMC.
+  suffix: AutoRecharge
+  components:
+  - type: LimitedCharges
+    maxCharges: 180
+    charges: 180
+  - type: RCD
+    delayMultiplier: 0.3
+  - type: Clothing
+    sprite: _Mono/Objects/Tools/mieyo_rcd.rsi
+  - type: Sprite
+    sprite: _Mono/Objects/Tools/mieyo_rcd.rsi
+  - type: AutoRecharge
+    rechargeDuration: 8
+
+- type: entity
+  id: RPDMMCRecharging
+  parent: RPD
+  name: experimental mieyo RPD
+  description: The rapid piping device allows for the quick placement and removal of atmospheric-related buildings requires compressive matter to use. Higher-capacity variant manufactured by MMC.
+  components:
+  - type: LimitedCharges
+    maxCharges: 180
+    charges: 180
+  - type: RCD
+    delayMultiplier: 0.3
+  - type: Clothing
+    sprite: _Mono/Objects/Tools/mieyo_rpd.rsi
+  - type: Sprite
+    sprite: _Mono/Objects/Tools/mieyo_rpd.rsi
+  - type: AutoRecharge
+    rechargeDuration: 8
+
+- type: entity
+  id: ShipRepairDeviceMMCRecharging
+  name: experimental mieyo SRD
+  description: A Ship Repair Device that can reconstruct destroyed sections of ships. Holds 300 charges. Faster variant manufactured by MMC.
+  parent: ShipRepairDeviceBase
+  components:
+  - type: LimitedCharges
+    maxCharges: 300
+    charges: 100
+  - type: ShipRepairTool
+    repairTimeMultiplier: 0.5
+  - type: Sprite
+    scale: 0.8, 0.8
+    sprite: _Mono/Objects/Tools/mieyo_srd.rsi
+    state: icon
+  - type: Item
+    sprite: _Mono/Objects/Tools/mieyo_srd_inhands.rsi
+    size: Normal
+  - type: AutoRecharge
+    rechargeDuration: 4

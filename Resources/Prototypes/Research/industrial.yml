@@ -213,7 +213,6 @@
   - ExperimentalNaniteApplicator # Monolith
   - Fulton
   - FultonBeacon
-  - BorgModuleJetpack # Frontier
   #- NFBlueprintPowerDrill # Frontier
   #- NFBlueprintJawsOfLife # Frontier
   #- NFBlueprintWelderExperimental # Frontier
