@@ -309,6 +309,8 @@ public sealed partial class ExpeditionSquadSystem
         var filter = new QueryFilter { MaskBits = (int) CollisionGroup.ThrownItem };
         var margin = soldier.ThrowMargin;
         var middle = origin.Position + offset * 0.5f;
+        if (soldier.BankReturn <= 0 || margin <= 0)
+            return false;
         foreach (var side in (ReadOnlySpan<Vector2>)[lateral, -lateral])
         {
             var wall = _rays.CastRayClosest(origin.MapId, middle, side * soldier.SearchDistance, filter);
@@ -332,14 +334,20 @@ public sealed partial class ExpeditionSquadSystem
                 Vector2.DistanceSquared(touch.Results[0].Point, strike - normal * margin) > margin * margin ||
                 !ClearOfAllies(uid, new MapCoordinates(strike, origin.MapId), soldier.ThrowSpacing))
                 continue;
-            var inset = strike + normal * margin;
-            if (!ThrowLane(origin, inset - origin.Position, margin) ||
-                !ThrowLane(new MapCoordinates(point, origin.MapId), inset - point, margin) ||
-                _rays.CastRayClosest(origin.MapId, origin.Position, strike - origin.Position, filter).Hit ||
-                _rays.CastRayClosest(origin.MapId, strike, point - strike, filter).Hit)
+            if (!ClearLeg(origin.Position) || !ClearLeg(point))
                 continue;
             aim = _transform.ToCoordinates(grid, new MapCoordinates(origin.Position + incoming, origin.MapId));
             return true;
+
+            bool ClearLeg(Vector2 from)
+            {
+                var leg = strike - from;
+                var along = Vector2.Normalize(leg);
+                var edge = new Vector2(-along.Y, along.X) * margin;
+                return !_rays.CastRayClosest(origin.MapId, from, leg, filter).Hit &&
+                       !_rays.CastRayClosest(origin.MapId, from + edge, leg, filter).Hit &&
+                       !_rays.CastRayClosest(origin.MapId, from - edge, leg, filter).Hit;
+            }
         }
         return false;
     }
