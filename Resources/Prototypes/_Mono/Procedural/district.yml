@@ -13,7 +13,7 @@
       cargo: CrateEngineeringToolbox
       stock: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootToolsBasicEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
     - sign: SignKitchen
-      floor: FloorKitchen
+      floor: FloorLino
       bench: TableCounterWood
       cargo: CrateFoodMRE
       stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
@@ -40,7 +40,7 @@
     reception: FloorCarpetOffice
     quarters: FloorWoodLarge
     canteen: FloorWoodTile
-    kitchen: FloorKitchen
+    kitchen: FloorLino
     medicalSign: N14SignClinic
     bed: MedicalBed
     bedSheet: BedsheetMedical
@@ -55,15 +55,17 @@
     paper: N14DecorFloorPaper3
     pantry: N14ClosetCabinetWood
     dressings: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
-    bunkBottom: BunkBottom
-    bunkTop: BunkTop
+    bunk: N14BedWoodBunk
+    stool: Stool
     locker: N14ClosetGrey1
     footlocker: N14CrateFootlocker
     television: N14TelevisionSmall
     manual: BookEngineersHandbook
     kitchenSign: SignKitchen
     fridge: N14ClosetFridgeDirty
-    microwave: N14JunkMicrowave
+    freezer: LockerFreezerBase
+    stove: KitchenElectricRange
+    microwave: KitchenMicrowave
     rations: FoodTinBeans
     chair: ChairWood
     dishes: [ FoodPlate, FoodPlateSmall, FoodTinBeansTrash, FoodTinPeachesTrash, FoodPlateTin ]

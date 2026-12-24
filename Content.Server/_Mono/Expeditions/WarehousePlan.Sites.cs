@@ -97,6 +97,7 @@ internal sealed partial class WarehousePlan
                 Add(Col(width - 1), Row(row), district.BedSheet);
                 Place(ward, Col(width - 2), Row(row), district.InstrumentTable);
                 Add(Col(width - 2), Row(row), row == 3 ? Pick(district.Dressings) : district.MedicalLoot);
+                Seat(ward, Col(width - 1), Row(row == 3 ? 4 : 6), district.Stool, false);
                 Add(Col(width - 3), Row(row + dx), district.Paper);
             }
 
@@ -108,6 +109,14 @@ internal sealed partial class WarehousePlan
             Add(Col(7), Row(1), district.MedicalLoot);
             Place(ward, Col(5), Row(9), district.InstrumentTable);
             Add(Col(5), Row(9), style.Supplies);
+            Place(ward, Col(6), Row(9), district.Counter);
+            Add(Col(6), Row(9), style.Monitor);
+            Place(ward, Col(7), Row(9), district.Counter);
+            Add(Col(7), Row(9), Pick(district.Dressings));
+            Seat(ward, Col(5), Row(4), district.Chair, side < 0);
+            Place(ward, Col(5), Row(6), district.Bin);
+            Add(Col(width - 1), Row(2), district.OpenCurtain);
+            Add(Col(width - 1), Row(8), district.OpenCurtain);
             Place(ward, Col(1), Row(5), district.Counter);
             Add(Col(1), Row(5), dx < 0 ? style.Monitor : style.Supplies);
         }
@@ -189,8 +198,7 @@ internal sealed partial class WarehousePlan
                 var wall = block + end * (width - 1);
                 for (var row = 2; row <= 6; row += 4)
                 {
-                    Place(room, wall, front + row * side, district.BunkBottom);
-                    Add(wall, front + row * side, district.BunkTop);
+                    Place(room, wall, front + row * side, district.Bunk);
                     Place(room, wall, front + (row == 2 ? 3 : 5) * side, district.Locker);
                 }
                 Place(room, wall - end, front + (end < 0 ? 2 : 6) * side, district.Footlocker);
@@ -239,6 +247,10 @@ internal sealed partial class WarehousePlan
         Place(mess, hall, front - 7 * side, style.Wall);
         Place(mess, hall, front - 9 * side, style.Wall);
         Place(mess, hall - 9, front - 8 * side, district.Fridge);
+        Place(mess, hall - 9, front - 7 * side, district.Freezer);
+        Place(mess, hall - 2, front - 9 * side, district.Stove);
+        Place(mess, hall - 2, front - 7 * side, district.Counter);
+        Add(hall - 2, front - 7 * side, Pick(district.Dishes));
         WashStation(mess, district, hall - 6, front - 9 * side, side);
         Add(hall - 7, front - 9 * side, Pick(district.Dishes));
         Place(mess, hall - 4, front - 9 * side, district.Counter);

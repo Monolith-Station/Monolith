@@ -110,10 +110,10 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public List<EntProtoId> Dressings = new();
 
     [DataField(required: true)]
-    public EntProtoId BunkBottom;
+    public EntProtoId Bunk;
 
     [DataField(required: true)]
-    public EntProtoId BunkTop;
+    public EntProtoId Stool;
 
     [DataField(required: true)]
     public EntProtoId Locker;
@@ -132,6 +132,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId Fridge;
+
+    [DataField(required: true)]
+    public EntProtoId Freezer;
+
+    [DataField(required: true)]
+    public EntProtoId Stove;
 
     [DataField(required: true)]
     public EntProtoId Microwave;

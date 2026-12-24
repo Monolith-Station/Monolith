@@ -270,12 +270,19 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     private void Stacks(DungeonRoom room, int first, int last, int side, int depth, bool receiving)
     {
         var start = random.Next(first, last - 2);
-        var near = random.Next(2) == 0;
+        var near = !receiving && random.Next(2) == 0;
         var y = near ? 2 : depth - 3;
         var loading = side * (near ? y + 2 : y - 1);
         var stack = random.Next(2) == 0 ? start : start + 2;
         if (receiving)
         {
+            for (var x = first; x <= last; x++)
+            {
+                Floors[At(x, side * 2)] = style.Plate;
+                for (var row = 3; row < depth - 1; row++)
+                    Floors[At(x, side * row)] = style.Receiving;
+            }
+
             var rack = Pick(style.Racks);
             for (var i = 0; i < 3; i++)
             {
@@ -295,8 +302,20 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
                 Reserve(room, At(column, row));
         }
 
-        StackRow(room, stack, loading);
-        Add(stack == start ? start + 3 : start, loading, Pick(style.Packing));
+        if (receiving)
+        {
+            var desk = start + 1;
+            Place(room, desk, side * 2, style.FoldingTable);
+            Place(room, desk + 1, side * 2, style.FoldingTable);
+            Add(desk, side * 2, Pick(style.Stationery));
+            Add(desk + 1, side * 2, Pick(style.Drinks));
+            Seat(room, stack == start ? start : start + 3, side * 2, style.FoldingChair, side > 0);
+        }
+        else
+        {
+            StackRow(room, stack, loading);
+            Add(stack == start ? start + 3 : start, loading, Pick(style.Packing));
+        }
         var gap = near ? -1 : 1;
         var far = near ? depth - 2 : 2;
         if (depth >= 7)

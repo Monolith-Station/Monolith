@@ -16,6 +16,7 @@
     grime: [ DirtLight, DirtMedium, Dirt, DirtHeavy ]
     grimeChance: 0.13
     aisle: FloorConcreteSmoothCrocus
+    receiving: FloorConcreteCrocus
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
     office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
@@ -112,6 +113,8 @@
     - N14DecorFloorBookPile4
     - N14DecorFloorBookstack1
     tools: LootSpawnerIndustrial
+    foldingTable: TableFolding
+    foldingChair: ChairFolding
     supplies: SpawnDungeonClutterMedipens
 
 - type: tile

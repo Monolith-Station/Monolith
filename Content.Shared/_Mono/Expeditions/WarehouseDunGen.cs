@@ -47,6 +47,9 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Aisle;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Receiving;
+
+    [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Plate;
 
     [DataField(required: true)]
@@ -213,6 +216,12 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId Tools;
+
+    [DataField(required: true)]
+    public EntProtoId FoldingTable;
+
+    [DataField(required: true)]
+    public EntProtoId FoldingChair;
 
     [DataField(required: true)]
     public EntProtoId Supplies;
