@@ -30,6 +30,9 @@ public sealed partial class HeatAmmoProviderSystem : EntitySystem
 
     public override void Initialize()
     {
+        UpdatesAfter.Add(typeof(SharedGunSystem));
+        UpdatesBefore.Add(typeof(SharedDoAfterSystem));
+
         SubscribeLocalEvent<HeatAmmoProviderComponent, TakeAmmoEvent>(OnTakeAmmo);
         SubscribeLocalEvent<HeatAmmoProviderComponent, GetAmmoCountEvent>(OnGetAmmoCount);
         SubscribeLocalEvent<HeatAmmoProviderComponent, CheckShootPrototypeEvent>(OnCheckPrototype);
@@ -44,34 +47,48 @@ public sealed partial class HeatAmmoProviderSystem : EntitySystem
         var query = EntityQueryEnumerator<HeatAmmoProviderComponent>();
         while (query.MoveNext(out var uid, out var heat))
         {
-            // overheat is latched until a successful vent
-            if (heat.Overheated || heat.Heat <= 0 || heat.HeatDissipation <= 0)
+            if (heat.Heat <= 0 || heat.HeatDissipation <= 0)
+                continue;
+
+            var elapsed = _timing.CurTime - heat.CoolingStarts;
+            var passive = Ramp(elapsed, heat.SpindownTime);
+            var bonus = heat.VentBoostFactor * Ramp(heat.VentBoostEnds - _timing.CurTime, heat.VentBoostDuration);
+            if (passive + bonus <= 0f)
                 continue;
 
             var fraction = heat.MaxHeat > 0 ? Math.Clamp(heat.Heat / heat.MaxHeat, 0f, 1f) : 0f;
             var rate = heat.HeatDissipation * Math.Max(0f, 1f + heat.HeatDissipationFactor * fraction);
-            heat.Heat = Math.Max(0f, heat.Heat - rate * frameTime);
+            heat.Heat = Math.Max(0f, heat.Heat - rate * (passive + bonus) * frameTime);
             Dirty(uid, heat);
         }
+    }
+
+    private static float Ramp(TimeSpan time, TimeSpan duration)
+    {
+        if (time <= TimeSpan.Zero)
+            return 0f;
+
+        if (time >= duration)
+            return 1f;
+
+        return (float) (time / duration);
     }
 
     private void OnTakeAmmo(Entity<HeatAmmoProviderComponent> ent, ref TakeAmmoEvent args)
     {
         var heat = ent.Comp;
-        if (heat.Overheated || heat.Venting)
+        var shots = Math.Min(args.Shots, heat.AvailableShots);
+        if (shots <= 0)
             return;
 
-        if (heat.MaxHeat <= 0 || heat.HeatPerShot <= 0)
-            return;
-
-        for (var i = 0; i < args.Shots && !heat.Overheated; i++)
+        for (var i = 0; i < shots; i++)
         {
             var ammo = Spawn(heat.Proto, args.Coordinates);
             args.Ammo.Add((ammo, _gun.EnsureShootable(ammo)));
-            heat.Heat = Math.Min(heat.MaxHeat, heat.Heat + heat.HeatPerShot);
-            heat.Overheated = heat.Heat >= heat.MaxHeat;
         }
 
+        heat.Heat = Math.Min(heat.MaxHeat, heat.Heat + shots * heat.HeatPerShot);
+        heat.CoolingStarts = _timing.CurTime + heat.CoolingDelay;
         Dirty(ent);
     }
 
@@ -80,10 +97,8 @@ public sealed partial class HeatAmmoProviderSystem : EntitySystem
         if (ent.Comp.MaxHeat <= 0 || ent.Comp.HeatPerShot <= 0)
             return;
 
-        args.Capacity = (int) MathF.Ceiling(ent.Comp.MaxHeat / ent.Comp.HeatPerShot);
-        args.Count = ent.Comp.Overheated || ent.Comp.Venting
-            ? 0
-            : (int) MathF.Ceiling(Math.Max(0f, ent.Comp.MaxHeat - ent.Comp.Heat) / ent.Comp.HeatPerShot);
+        args.Capacity = (int) MathF.Floor(ent.Comp.MaxHeat / ent.Comp.HeatPerShot);
+        args.Count = ent.Comp.AvailableShots;
     }
 
     private void OnCheckPrototype(Entity<HeatAmmoProviderComponent> ent, ref CheckShootPrototypeEvent args)
@@ -151,9 +166,8 @@ public sealed partial class HeatAmmoProviderSystem : EntitySystem
             return;
 
         var fraction = ent.Comp.MaxHeat > 0 ? Math.Clamp(ent.Comp.Heat / ent.Comp.MaxHeat, 0f, 1f) : 0f;
-        var burn = Math.Max(0f, ent.Comp.MaxHeatDamage) * fraction * (ent.Comp.Overheated ? 1.5f : 1f);
-        ent.Comp.Heat = 0f;
-        ent.Comp.Overheated = false;
+        var burn = Math.Max(0f, ent.Comp.MaxHeatDamage) * fraction * (ent.Comp.Heat >= ent.Comp.MaxHeat ? 1.5f : 1f);
+        ent.Comp.VentBoostEnds = _timing.CurTime + ent.Comp.VentBoostDuration;
         ent.Comp.NextVent = _timing.CurTime + ent.Comp.VentCooldown;
         _audio.PlayPredicted(ent.Comp.VentSound, ent, args.User);
 

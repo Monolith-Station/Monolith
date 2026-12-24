@@ -27,6 +27,12 @@ public sealed partial class HeatAmmoProviderComponent : AmmoProviderComponent
     public float HeatDissipationFactor = 0f;
 
     [DataField, AutoNetworkedField]
+    public TimeSpan CoolingDelay = TimeSpan.FromSeconds(0.75);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan SpindownTime = TimeSpan.FromSeconds(1);
+
+    [DataField, AutoNetworkedField]
     public float MaxHeatDamage = 10f;
 
     [DataField, AutoNetworkedField]
@@ -44,14 +50,27 @@ public sealed partial class HeatAmmoProviderComponent : AmmoProviderComponent
     [DataField]
     public TimeSpan VentCooldown = TimeSpan.FromSeconds(15);
 
+    [DataField, AutoNetworkedField]
+    public float VentBoostFactor = 10f;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan VentBoostDuration = TimeSpan.FromSeconds(2);
+
     [DataField]
     public SoundSpecifier? VentSound;
 
     [DataField, AutoNetworkedField]
     public float Heat;
 
-    [DataField, AutoNetworkedField]
-    public bool Overheated;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan CoolingStarts;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan VentBoostEnds;
+
+    public int AvailableShots => HeatPerShot > 0
+        ? (int) MathF.Floor(Math.Max(0f, MaxHeat - Heat) / HeatPerShot)
+        : 0;
 
     [AutoNetworkedField]
     public bool Venting;
