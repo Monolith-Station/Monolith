@@ -13,6 +13,7 @@
     parkBench: WoodenBench
     roadEdge: RMCDecalRoadEdgeHorizontal1
     roadCorner: RMCDecalRoadEdgeCorner3
+    roadBend: RMCDecalRoadEdgeCorner5
     stopLine: RMCDecalRoadStop1
     skidStart: RMCDecalRoadTiremark1
     skidEnd: RMCDecalRoadTiremark2

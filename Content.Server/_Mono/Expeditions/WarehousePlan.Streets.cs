@@ -105,11 +105,67 @@ internal sealed partial class WarehousePlan
             occupied.Add(item.Tile);
         foreach (var mark in Markings)
             occupied.Add(mark.Tile);
+        await RoadEdges(district, edge, end, occupied, suspend);
         foreach (var x in columns)
             Sidewalk(district, At(x, south), up, right, north - south, occupied);
         await suspend();
         foreach (var y in rows)
             Sidewalk(district, At(west, y), right, up, east - west, occupied);
+    }
+
+    private async Task RoadEdges(FreightDistrictDunGen district, int edge, int end, HashSet<Vector2i> occupied,
+        Func<Task> suspend)
+    {
+        var processed = 0;
+        var right = new Vector2i(1, 0);
+        var up = new Vector2i(0, 1);
+        foreach (var (tile, floor) in Floors)
+        {
+            if (++processed % 1024 == 0)
+                await suspend();
+            if (floor != style.Road || occupied.Contains(tile) || Fixtures.ContainsKey(tile))
+                continue;
+            var local = tile - origin;
+            if (Math.Abs(local.X) < edge - 1 && Math.Abs(local.Y) < end - 1)
+                continue;
+
+            var n = Floors.GetValueOrDefault(tile + up);
+            var e = Floors.GetValueOrDefault(tile + right);
+            var s = Floors.GetValueOrDefault(tile - up);
+            var w = Floors.GetValueOrDefault(tile - right);
+            var north = n == style.Hardstand;
+            var east = e == style.Hardstand;
+            var south = s == style.Hardstand;
+            var west = w == style.Hardstand;
+            var decal = district.RoadEdge;
+            int angle;
+            if ((north || south) && (east || west))
+            {
+                decal = district.RoadBend;
+                angle = north ? east ? 0 : 90 : east ? -90 : 180;
+            }
+            else if (north || east || south || west)
+                angle = north ? 0 : east ? -90 : south ? 180 : 90;
+            else if (n == style.Road && e == style.Road && s == style.Road && w == style.Road)
+            {
+                decal = district.RoadCorner;
+                if (Floors.GetValueOrDefault(tile + up + right) == style.Hardstand)
+                    angle = 0;
+                else if (Floors.GetValueOrDefault(tile + up - right) == style.Hardstand)
+                    angle = 90;
+                else if (Floors.GetValueOrDefault(tile - up - right) == style.Hardstand)
+                    angle = 180;
+                else if (Floors.GetValueOrDefault(tile - up + right) == style.Hardstand)
+                    angle = -90;
+                else
+                    continue;
+            }
+            else
+                continue;
+
+            occupied.Add(tile);
+            Markings.Add((tile, decal, Angle.FromDegrees(angle)));
+        }
     }
 
     private void Sidewalk(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i normal,
@@ -133,21 +189,6 @@ internal sealed partial class WarehousePlan
                 var curb = lane + outward;
                 if (!Road(center) || !Road(lane) || !Road(center - outward))
                     continue;
-
-                if (Floors.GetValueOrDefault(curb) == style.Hardstand)
-                {
-                    if (occupied.Add(lane))
-                        Markings.Add((lane, district.RoadEdge, facing + Angle.FromDegrees(180)));
-                }
-                else if (Road(curb) && along.X != 0)
-                {
-                    for (var sign = -1; sign <= 1; sign += 2)
-                    {
-                        if (Floors.GetValueOrDefault(curb + along * sign) == style.Hardstand &&
-                            Road(lane + along * sign) && Road(curb + outward) && occupied.Add(lane))
-                            Markings.Add((lane, district.RoadCorner, Angle.FromDegrees(side > 0 ? sign > 0 ? 0 : 90 : sign > 0 ? -90 : 180)));
-                    }
-                }
 
                 var forward = along * travel;
                 if (along.Y != 0 && Clear(curb) && Road(curb + forward) && Road(curb + forward + outward) &&
@@ -194,7 +235,7 @@ internal sealed partial class WarehousePlan
                     for (var j = -span; j <= span; j++)
                     {
                         var bed = curb + along * j;
-                        Floors[bed] = district.Lawn;
+                        Floors[bed] = district.Trail;
                         if (j == 0)
                             Fixtures.Add(bed, district.Tree);
                         else
@@ -266,41 +307,11 @@ internal sealed partial class WarehousePlan
                 Frontage(district, a, outward, along, length);
                 Frontage(district, b, outward, along, shortLeg, random.Next(2) == 0 ? -1 : 1);
             }
-
-            var from = streets[block] + 4;
-            var to = streets[block + 1] - 4;
-            for (var i = from; i <= to; i++)
-            for (var lane = -3; lane <= 3; lane++)
-            {
-                var tile = origin + edge + along * i + outward * lane;
-                Floors[tile] = Math.Abs(lane) == 3 ? style.Hardstand : style.Yard;
-            }
-            var count = to - from - 7;
-            var initial = random.Next(count);
-            for (var attempt = 0; attempt < count; attempt++)
-            {
-                var center = edge + along * (from + 4 + (initial + attempt) % count);
-                var approach = origin + center - outward * 4;
-                var clear = true;
-                for (var offset = -3; offset <= 3; offset++)
-                {
-                    if (!Floors.ContainsKey(approach + along * offset))
-                        continue;
-                    clear = false;
-                    break;
-                }
-                if (!clear)
-                    continue;
-                var extent = along.X == 0 ? new Vector2i(4, 5) : new Vector2i(5, 4);
-                Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
-                Terrace(district, center, along, outward, 4, 3, sharedApron: true);
-                break;
-            }
         }
 
         for (var i = 0; i < 4; i++)
         {
-            if (i == block || random.Next(3) == 0)
+            if (i != block && random.Next(3) == 0)
                 continue;
             var start = edge + along * random.Next(streets[i] + 8, streets[i + 1] - 7);
             var center = start + outward * 8;
@@ -509,7 +520,7 @@ internal sealed partial class WarehousePlan
     private int _remaining;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
-        int wing = 0, bool sharedApron = false)
+        int wing = 0)
     {
         if (_remaining == 0)
             _remaining = _tenants.Length;
@@ -590,7 +601,7 @@ internal sealed partial class WarehousePlan
 
         var apron = -depth - 1;
         var display = (width - 1) * mirror;
-        if (!sharedApron && Floors.GetValueOrDefault(origin + AtLot(0, apron - 1)) == style.Hardstand)
+        if (Floors.GetValueOrDefault(origin + AtLot(0, apron - 1)) == style.Hardstand)
             FurnishFront();
 
         void FurnishFront()

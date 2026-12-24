@@ -45,6 +45,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> RoadCorner;
 
     [DataField(required: true)]
+    public ProtoId<DecalPrototype> RoadBend;
+
+    [DataField(required: true)]
     public ProtoId<DecalPrototype> StopLine;
 
     [DataField(required: true)]

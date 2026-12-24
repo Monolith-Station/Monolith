@@ -67,7 +67,7 @@ internal sealed partial class WarehousePlan
                 var at = tile + new Vector2i(x, y);
                 if (Floors.TryGetValue(at, out var floor))
                 {
-                    if (distance < radius && (floor == style.Yard || floor == style.Hardstand))
+                    if (distance < radius && (floor == style.Yard || floor == style.Hardstand && !ByRoad(at)))
                         Floors[at] = style.Verge;
                     continue;
                 }
@@ -77,6 +77,19 @@ internal sealed partial class WarehousePlan
                     Markings.Add((at, Pick(style.Stones), Angle.Zero));
             }
         }
+    }
+
+    private bool ByRoad(Vector2i tile)
+    {
+        for (var i = 1; i <= 2; i++)
+        {
+            if (Floors.GetValueOrDefault(tile + new Vector2i(i, 0)) == style.Road ||
+                Floors.GetValueOrDefault(tile - new Vector2i(i, 0)) == style.Road ||
+                Floors.GetValueOrDefault(tile + new Vector2i(0, i)) == style.Road ||
+                Floors.GetValueOrDefault(tile - new Vector2i(0, i)) == style.Road)
+                return true;
+        }
+        return false;
     }
 
     private async Task Weathering(Func<Task> suspend)
