@@ -103,8 +103,11 @@ internal sealed partial class WarehousePlan
         var occupied = new HashSet<Vector2i>();
         foreach (var item in Contents)
             occupied.Add(item.Tile);
+        foreach (var mark in Markings)
+            occupied.Add(mark.Tile);
         foreach (var x in columns)
             Sidewalk(district, At(x, south), up, right, north - south, occupied);
+        await suspend();
         foreach (var y in rows)
             Sidewalk(district, At(west, y), right, up, east - west, occupied);
     }
@@ -119,9 +122,48 @@ internal sealed partial class WarehousePlan
         {
             var outward = normal * side;
             var facing = Angle.FromDegrees(outward.X == 0 ? side > 0 ? 0 : 180 : -90 * side);
-            for (var i = random.Next(5, 14); i < length - 5; i += random.Next(9, 20))
+            var next = random.Next(4, 10);
+            var travel = normal.X != 0 ? side : -side;
+            var heading = Angle.FromDegrees(along.X != 0 ? -90 * travel : travel > 0 ? 0 : 180);
+            bool Road(Vector2i t) => Floors.GetValueOrDefault(t) == style.Road && !Fixtures.ContainsKey(t);
+            for (var i = 2; i < length - 2; i++)
             {
-                var curb = start + along * i + outward * 2;
+                var center = start + along * i;
+                var lane = center + outward;
+                var curb = lane + outward;
+                if (!Road(center) || !Road(lane) || !Road(center - outward))
+                    continue;
+
+                if (Floors.GetValueOrDefault(curb) == style.Hardstand)
+                {
+                    if (occupied.Add(lane))
+                        Markings.Add((lane, district.RoadEdge, facing + Angle.FromDegrees(180)));
+                }
+                else if (Road(curb) && along.X != 0)
+                {
+                    for (var sign = -1; sign <= 1; sign += 2)
+                    {
+                        if (Floors.GetValueOrDefault(curb + along * sign) == style.Hardstand &&
+                            Road(lane + along * sign) && Road(curb + outward) && occupied.Add(lane))
+                            Markings.Add((lane, district.RoadCorner, Angle.FromDegrees(side > 0 ? sign > 0 ? 0 : 90 : sign > 0 ? -90 : 180)));
+                    }
+                }
+
+                var forward = along * travel;
+                if (along.Y != 0 && Clear(curb) && Road(curb + forward) && Road(curb + forward + outward) &&
+                    Road(center + forward * 3) && Road(center - forward) && occupied.Add(center))
+                    Markings.Add((center, district.StopLine, heading));
+                else if (side > 0 && random.Next(38) == 0 && Road(center + forward) && Road(center - forward) &&
+                         !occupied.Contains(center) && !occupied.Contains(center + forward))
+                {
+                    occupied.Add(center);
+                    occupied.Add(center + forward);
+                    Markings.Add((center + forward, district.SkidStart, heading));
+                    Markings.Add((center, district.SkidEnd, heading));
+                }
+
+                if (i < next || i >= length - 4)
+                    continue;
                 var clear = true;
                 for (var j = -2; j <= 2; j++)
                 {
@@ -134,25 +176,38 @@ internal sealed partial class WarehousePlan
                 if (!clear)
                     continue;
 
-                switch (random.Next(5))
+                if (occupied.Contains(curb + outward * 3) || occupied.Contains(curb + outward * 2))
+                    continue;
+
+                var nearCorner = Road(curb + along * 3) || Road(curb - along * 3);
+                var park = Floors.GetValueOrDefault(curb + outward * 2) == district.Lawn;
+                next = i + random.Next(8, 17);
+                if (nearCorner || random.Next(5) == 0)
                 {
-                    case 0:
-                        Fixtures.Add(curb, district.Bin);
-                        Contents.Add((curb + along, Pick(style.Refuse), Angle.Zero));
-                        occupied.Add(curb + along);
-                        break;
-                    case 1:
-                        Fixtures.Add(curb, Pick(style.Plants));
-                        break;
-                    case 2:
-                        Fixtures.Add(curb, style.TrashCart);
-                        break;
-                    default:
-                        Contents.Add((curb, district.ParkBench, facing));
-                        occupied.Add(curb);
-                        Dungeon.CorridorExteriorTiles.Add(curb);
-                        Fixtures.Add(curb - along, random.Next(2) == 0 ? district.Bin : Pick(style.Plants));
-                        break;
+                    Fixtures.Add(curb, style.LightPost);
+                    if (!nearCorner)
+                        Fixtures.Add(curb + along, district.Bin);
+                }
+                else if (park || random.Next(3) != 0)
+                {
+                    var span = random.Next(1, 3);
+                    for (var j = -span; j <= span; j++)
+                    {
+                        var bed = curb + along * j;
+                        Floors[bed] = district.Lawn;
+                        if (j == 0)
+                            Fixtures.Add(bed, district.Tree);
+                        else
+                            Markings.Add((bed, Pick(j < 0 ? district.Shrubs : district.Flowers), Angle.Zero));
+                    }
+                }
+                else
+                {
+                    Contents.Add((curb, district.ParkBench, facing + Angle.FromDegrees(180)));
+                    occupied.Add(curb);
+                    Dungeon.CorridorExteriorTiles.Add(curb);
+                    Fixtures.Add(curb - along, district.Bin);
+                    Fixtures.Add(curb + along, Pick(style.Plants));
                 }
             }
         }
@@ -515,6 +570,37 @@ internal sealed partial class WarehousePlan
             Contents.Add((origin + entry, door, doorAngle));
             Contents.Add((origin + second, door, doorAngle));
         }
+
+        var apron = -depth - 1;
+        var display = (width - 1) * mirror;
+        if (tenant is Tenant.Cafe or Tenant.Diner)
+        {
+            Put(2 * mirror, apron, style.FoldingTable, Pick(style.Drinks));
+            Face(mirror, apron, district.Chair, along * mirror);
+            Face(3 * mirror, apron, district.Chair, -along * mirror);
+            if (width > 5)
+                Put(display, apron, Pick(style.Plants));
+        }
+        else if (tenant is Tenant.Florist or Tenant.Grocer)
+        {
+            Put(display, apron, Pick(style.Plants));
+            Put(display - mirror, apron, style.FoldingTable, tenant == Tenant.Florist ? district.GardenSupplies : district.Groceries);
+            if (width > 5)
+                Put(display - 2 * mirror, apron, tenant == Tenant.Florist ? Pick(style.Plants) : Pick(style.Crates));
+        }
+        else if (garage || workshop || tenant == Tenant.PostOffice)
+        {
+            Put(display, apron, tenant == Tenant.PostOffice ? Pick(style.Crates) : style.TrashCart);
+            if (width > 4)
+                Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? Pick(style.Packing) : Pick(style.Parts));
+        }
+        else if (tenant is Tenant.Bookshop or Tenant.Classroom)
+        {
+            Face(display - mirror, apron, district.ParkBench, -back);
+            Put(display, apron, district.Bin);
+        }
+        else if (random.Next(2) == 0)
+            Put(display, apron, Pick(style.Plants));
 
         var front = AtLot(2 * mirror, -depth);
         var rear = AtLot(-2 * mirror, depth);
