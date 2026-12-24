@@ -20,6 +20,20 @@
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
     office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
+    trim: WoodTrimThinLineN
+    trimFloors:
+    - FloorCarpetOffice
+    - RMCFloorHybrisaBluePatternCarpet
+    - RMCFloorHybrisaBrownPatternCarpet
+    - RMCFloorHybrisaGreenCarpet
+    - RMCFloorHybrisaRedCarpetFaded
+    - RMCFloorHybrisaBeigeSupermart
+    - RMCFloorHybrisaBlueSupermart
+    - FloorLino
+    - FloorWoodLarge
+    - FloorWoodTile
+    - RMCFloorHybrisaWood
+    - RMCFloorHybrisaWoodGrey
     workshop: [ FloorOldConcreteSmooth, FloorOldConcreteMono, FloorGrayConcreteSmooth ]
     wall: WallConcrete
     window: Window
@@ -80,7 +94,7 @@
     - Wrench
     - Wirecutter
     pallet: WarehousePallet
-    packing: [ WarehouseCardboard, WarehouseScraps, N14DecorFloorTrashbags3, N14DecorFloorPaper2, N14JunkTire1, N14JunkTire2 ]
+    packing: [ WarehouseCardboard, WarehouseScraps, N14DecorFloorTrashbags3, N14DecorFloorPaper2 ]
     crates:
     - N14CrateBreakWood
     - N14CrateBreakPlain

@@ -66,6 +66,11 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
         await Verge(suspend);
         await Weathering(suspend);
+        foreach (var roof in Roofs)
+        {
+            TrimFloors(roof, district);
+            await suspend();
+        }
         Dungeon.CorridorTiles.EnsureCapacity(Floors.Count - Dungeon.AllTiles.Count);
         var processed = 0;
         foreach (var tile in Floors.Keys)
@@ -85,6 +90,44 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
         await suspend();
         Dungeon.RefreshAllTiles();
+    }
+
+    private void TrimFloors(Box2i roof, FreightDistrictDunGen? district)
+    {
+        int FinishAt(Vector2i tile)
+        {
+            if (!Floors.TryGetValue(tile, out var floor) ||
+                Fixtures.TryGetValue(tile, out var fixture) && (fixture == style.Wall || district != null &&
+                    (fixture == district.Partition || fixture == district.HousingWall || fixture == district.CommercialWall ||
+                     fixture == district.ClinicWall || fixture == district.GarageWall)))
+                return -1;
+
+            return style.TrimFloors.IndexOf(floor);
+        }
+
+        void Join(Vector2i tile, int finish, Vector2i next, int angle)
+        {
+            var other = FinishAt(next);
+            if (other < 0 || finish == other)
+                return;
+
+            Markings.Add(finish < other
+                ? (tile, style.Trim, Angle.FromDegrees(angle))
+                : (next, style.Trim, Angle.FromDegrees(angle + 180)));
+        }
+
+        for (var y = roof.Bottom; y < roof.Top; y++)
+        for (var x = roof.Left; x < roof.Right; x++)
+        {
+            var tile = new Vector2i(x, y);
+            var finish = FinishAt(tile);
+            if (finish < 0)
+                continue;
+            if (x < roof.Right - 1)
+                Join(tile, finish, tile + new Vector2i(1, 0), -90);
+            if (y < roof.Top - 1)
+                Join(tile, finish, tile + new Vector2i(0, 1), 0);
+        }
     }
 
     private Vector2i At(int x, int y) => origin + new Vector2i(x, y);
@@ -387,7 +430,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             var tile = At(x, front + row * side);
             if (office)
             {
-                if (row <= 2 && (door - x) * step > 0)
+                if (row <= 2 && (door - x) * step >= 0)
                     Floors[tile] = style.Office[(_officeFloor + 1) % style.Office.Count];
                 else if (row >= depth - 2 || (x - door) * step > 0)
                     Floors[tile] = style.Office[_officeFloor % style.Office.Count];
