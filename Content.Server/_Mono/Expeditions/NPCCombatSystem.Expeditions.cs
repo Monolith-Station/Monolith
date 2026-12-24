@@ -132,6 +132,8 @@ public sealed partial class NPCCombatSystem
             soldier.Contact = target;
             soldier.LastEnemy = target;
             soldier.HeardOnly = false;
+            soldier.HeardDoor = null;
+            soldier.CheckDoorAt = default;
             soldier.ContactSince = now;
             if (soldier.GrenadeItem.IsValid())
                 _squads.ConsiderThrow(uid, soldier);

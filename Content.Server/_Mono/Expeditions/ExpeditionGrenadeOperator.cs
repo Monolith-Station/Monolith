@@ -128,15 +128,24 @@ public sealed partial class ExpeditionSquadSystem
         return true;
     }
 
-    private bool ThrowLane(MapCoordinates origin, Vector2 delta, float margin)
+    private bool ThrowLane(MapCoordinates origin, Vector2 delta, float margin, EntityUid target = default)
     {
         var filter = new QueryFilter { MaskBits = (int) CollisionGroup.ThrownItem };
         var forward = Vector2.Normalize(delta);
         var edge = new Vector2(-forward.Y, forward.X) * margin;
         var path = delta + forward * margin;
-        return !_rays.CastRayClosest(origin.MapId, origin.Position, path, filter).Hit &&
-               !_rays.CastRayClosest(origin.MapId, origin.Position + edge, path, filter).Hit &&
-               !_rays.CastRayClosest(origin.MapId, origin.Position - edge, path, filter).Hit;
+        return Clear(origin.Position) && Clear(origin.Position + edge) && Clear(origin.Position - edge);
+
+        bool Clear(Vector2 start)
+        {
+            var hits = _rays.CastRay(origin.MapId, start, path, filter);
+            foreach (var hit in hits.Results)
+            {
+                if (hit.Entity != target)
+                    return false;
+            }
+            return true;
+        }
     }
 
     internal void ConsiderThrow(EntityUid uid, ExpeditionSoldierComponent soldier)
@@ -221,7 +230,7 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         var point = new MapCoordinates(origin.Position + offset * (reach / distance), origin.MapId);
-        if (!ThrowLane(origin, point.Position - origin.Position, soldier.ThrowMargin) ||
+        if (!ThrowLane(origin, point.Position - origin.Position, soldier.ThrowMargin, target) ||
             !FreeLanding(point, soldier.ThrowSpacing) ||
             grenade.Clearance > 0 && !ClearOfAllies(uid, point, grenade.Clearance))
             return false;

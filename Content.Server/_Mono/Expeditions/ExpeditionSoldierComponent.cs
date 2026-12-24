@@ -281,6 +281,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public float DangerRange;
 
+    [DataField(required: true)]
+    public float FireClearance;
+
     public TimeSpan CheckDanger;
     public TimeSpan EscapeUntil;
 

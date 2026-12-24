@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server.Doors.Systems;
 using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
@@ -84,7 +85,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
-        if (soldier.Search == ExpeditionSearch.Watch && (!soldier.HeardOnly || soldier.HeardDoor == null))
+        if (soldier.Search == ExpeditionSearch.Watch && soldier.HeardDoor == null)
         {
             if (ReturnFromCover || soldier.HeardOnly || _timing.CurTime < soldier.RecheckAt ||
                 _timing.CurTime < soldier.DefensiveUntil || _timing.CurTime < soldier.HoldUntil)
@@ -152,15 +153,24 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
-        if (soldier.HeardOnly && soldier.HeardDoor is { } entry && _timing.CurTime >= soldier.CheckDoorAt)
+        if (soldier.Search == ExpeditionSearch.None && soldier.HeardDoor == null && _timing.CurTime >= soldier.CheckDoorAt)
+            soldier.HeardDoor = squads.FindEntry(uid, contact);
+
+        if (soldier.HeardDoor is { } entry && _timing.CurTime >= soldier.CheckDoorAt)
         {
             soldier.CheckDoorAt = _timing.CurTime + soldier.LaneRetry;
             if (!_entities.TryGetComponent<DoorComponent>(entry, out var door) ||
-                door.State is DoorState.Open or DoorState.Opening)
+                door.State == DoorState.Open)
             {
                 soldier.HeardDoor = null;
-                if (soldier.Search != ExpeditionSearch.Watch)
+                if (soldier.Search != ExpeditionSearch.Watch || soldier.Pursue)
                     soldier.Search = ExpeditionSearch.None;
+            }
+            else if (door.State == DoorState.Opening)
+            {
+                if (soldier.Search != ExpeditionSearch.Watch)
+                    Watch(uid, soldier, contact.Position);
+                return HTNOperatorStatus.Continuing;
             }
             else if (soldier.Search != ExpeditionSearch.Approach && squads.CoverEntry(uid, soldier, entry))
             {
@@ -171,15 +181,15 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             }
             else if (door.State == DoorState.Closed && _entities.System<InteractionSystem>().InRangeUnobstructed(uid, entry))
             {
-                soldier.CheckDoorAt = _timing.CurTime + soldier.MoveInterval;
-                _entities.System<InteractionSystem>().InteractionActivate(uid, entry);
-                if (door.State is DoorState.Opening or DoorState.Open)
+                if (_entities.System<DoorSystem>().HasAccess(entry, uid, door))
+                    _entities.System<InteractionSystem>().InteractionActivate(uid, entry);
+                if (door.State is not (DoorState.Opening or DoorState.Open))
                 {
                     soldier.HeardDoor = null;
-                    soldier.Search = ExpeditionSearch.None;
+                    soldier.CheckDoorAt = _timing.CurTime + soldier.MoveInterval;
                 }
-                else
-                    Watch(uid, soldier, contact.Position);
+                Watch(uid, soldier, contact.Position);
+                return HTNOperatorStatus.Continuing;
             }
             else if (soldier.Search == ExpeditionSearch.Watch)
                 soldier.Search = ExpeditionSearch.None;
@@ -192,7 +202,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         {
             var transform = _entities.System<SharedTransformSystem>();
             var origin = transform.GetWorldPosition(xform);
-            if (soldier.HeardOnly && soldier.HeardDoor is { } handle &&
+            if (soldier.HeardDoor is { } handle &&
                 _entities.TryGetComponent<TransformComponent>(handle, out var doorTransform) && doorTransform.GridUid == grid)
             {
                 var center = transform.GetWorldPosition(doorTransform);
@@ -257,7 +267,7 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
         steering.DirectMove = direct;
         steering.ArriveOnLineOfSight = !soldier.Pursue && soldier.Refuge == null &&
-            (!soldier.HeardOnly || soldier.HeardDoor == null) && soldier.Search is not (ExpeditionSearch.Peek or ExpeditionSearch.Angle);
+            soldier.HeardDoor == null && soldier.Search is not (ExpeditionSearch.Peek or ExpeditionSearch.Angle);
         steering.Range = steering.ArriveOnLineOfSight ? soldier.RetreatRange : soldier.StepTolerance;
         steering.InRangeMaxSpeed = 0.03f;
         steering.Status = SteeringStatus.Moving;
@@ -288,10 +298,15 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         soldier.SearchSide = 0;
         if (ReturnFromCover)
             soldier.FiringPosition = null;
-        else if (status != HTNOperatorStatus.BetterPlan)
+        else
         {
-            soldier.ReportUntil = default;
-            soldier.AlertUntil = default;
+            soldier.HeardDoor = null;
+            soldier.CheckDoorAt = default;
+            if (status != HTNOperatorStatus.BetterPlan)
+            {
+                soldier.ReportUntil = default;
+                soldier.AlertUntil = default;
+            }
         }
     }
 }

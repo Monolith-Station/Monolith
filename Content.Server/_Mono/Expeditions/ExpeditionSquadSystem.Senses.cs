@@ -146,6 +146,20 @@ public sealed partial class ExpeditionSquadSystem
         }
     }
 
+    internal EntityUid? FindEntry(EntityUid uid, MapCoordinates contact)
+    {
+        var here = _transform.GetMapCoordinates(uid);
+        var delta = contact.Position - here.Position;
+        if (here.MapId != contact.MapId || delta.LengthSquared() <= float.Epsilon || Blinded(uid))
+            return null;
+        var hit = _rays.CastRayClosest(here.MapId, here.Position, delta,
+            new QueryFilter { MaskBits = (int) CollisionGroup.MobMask });
+        if (!hit.Hit || !TryComp<DoorComponent>(hit.Results[0].Entity, out var door) ||
+            door.State != DoorState.Closed || Transform(hit.Results[0].Entity).GridUid != Transform(uid).GridUid)
+            return null;
+        return hit.Results[0].Entity;
+    }
+
     internal bool CoverEntry(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid door)
     {
         if (soldier.Squad is not { } squad || squad.Members.Count < 2 || soldier.Senses is not { } senses)
@@ -157,7 +171,7 @@ public sealed partial class ExpeditionSquadSystem
         var opener = uid;
         foreach (var member in squad.Members)
         {
-            if (!TryComp<ExpeditionSoldierComponent>(member, out var other) || !other.HeardOnly || other.HeardDoor != door ||
+            if (!TryComp<ExpeditionSoldierComponent>(member, out var other) || other.HeardDoor != door ||
                 other.AlertUntil <= _timing.CurTime || other.HoldUntil > _timing.CurTime || other.Rescue != null ||
                 other.DefensiveUntil > _timing.CurTime || other.ReloadEnd > _timing.CurTime || !HasComp<ActiveNPCComponent>(member) ||
                 !_mobs.IsAlive(member) || HasComp<ActorComponent>(member) || ShouldWithdraw(member, other))

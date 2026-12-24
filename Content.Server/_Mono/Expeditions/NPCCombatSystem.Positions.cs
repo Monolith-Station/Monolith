@@ -71,7 +71,8 @@ public sealed partial class NPCCombatSystem
         soldier.Refuge = null;
 
         var retreat = distance < soldier.RetreatRange;
-        if (!retreat && !soldier.LaneBlocked && now < soldier.HoldUntil)
+        if (!retreat && now < soldier.HoldUntil &&
+            (!soldier.LaneBlocked || soldier.GrenadeItem.IsValid() && _squads.CanThrow(uid, soldier, out _, preparing: true)))
             return;
 
         var support = FindSupport(uid, soldier, contact, vision, out var busy);

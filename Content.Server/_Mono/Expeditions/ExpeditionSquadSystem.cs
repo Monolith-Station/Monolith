@@ -386,6 +386,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                         listener.GrenadeSeen = now;
                     }
                     listener.HeardOnly = false;
+                    listener.HeardDoor = null;
+                    listener.CheckDoorAt = default;
                     listener.LastDirection = default;
                     listener.AlertUntil = listener.ReportUntil;
                     listener.Search = ExpeditionSearch.None;
