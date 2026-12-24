@@ -473,6 +473,8 @@
   id: WeaponRifleBurner
   description: A high caliber Dynasty DMR chambered in 12.7x99mm, capable of firing anti-material and high explosive rounds.
   components:
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Sprite
     sprite: _Goobstation/Objects/Weapons/Guns/Rifles/burner.rsi
     layers:

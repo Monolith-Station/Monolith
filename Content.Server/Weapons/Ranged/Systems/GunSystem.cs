@@ -122,7 +122,10 @@ public sealed partial class GunSystem : SharedGunSystem
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
         var shotProjectiles = new List<EntityUid>(ammo.Count);
-        var visualStyle = throwItems ? (byte) 0 : _shotVisuals.ResolveShot(gunUid); // Mono
+        // Mono Start
+        byte muzzleProfile = 0;
+        var visualStyle = throwItems ? (byte) 0 : _shotVisuals.ResolveShot(gunUid, out muzzleProfile);
+        // Mono End
 
         var offset = -1f; // Mono
         foreach (var (ent, shootable) in ammo)
@@ -208,7 +211,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         void CreateAndFireProjectiles(EntityUid ammoEnt, float offset = 0f, EntProtoId? muzzle = null, SoundSpecifier? sound = null)
         {
-            var muzzleStyle = HasComp<InfantryRoundComponent>(ammoEnt) ? visualStyle : (byte) 0; // Mono
+            var muzzleStyle = muzzleProfile != 0 && HasComp<InfantryRoundComponent>(ammoEnt) ? muzzleProfile : (byte) 0; // Mono
             if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
             {
                 var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);

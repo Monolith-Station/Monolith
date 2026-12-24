@@ -23,7 +23,9 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
     private void OnHitscanHit(Entity<HitscanBasicVisualsComponent> hitscan, ref HitscanRaycastFiredEvent args)
     {
         // Mono Start
-        var shaderMuzzle = HasComp<InfantryRoundComponent>(hitscan.Owner) && HasComp<InfantryGunVisualsComponent>(args.Gun);
+        var shaderMuzzle = HasComp<InfantryRoundComponent>(hitscan.Owner) &&
+                           TryComp<InfantryGunVisualsComponent>(args.Gun, out var visuals) &&
+                           (visuals.MuzzleStyle ?? visuals.Style) != InfantryShotStyle.None;
         FireEffects(args.FromCoordinates, args.DistanceTried, args.ShotDirection.ToAngle(), hitscan.Comp, shaderMuzzle);
         // Mono End
     }

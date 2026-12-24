@@ -13,14 +13,24 @@ public sealed class InfantryGunVisualsSystem : EntitySystem
 
     private static ProtoId<TagPrototype> SuppressorTag = "MonoSuppressor";
 
-    public byte ResolveShot(EntityUid gun)
+    public byte ResolveShot(EntityUid gun, out byte muzzleStyle)
     {
+        muzzleStyle = 0;
         if (!TryComp<InfantryGunVisualsComponent>(gun, out var visuals))
             return 0;
 
-        var style = (byte) visuals.Style;
+        var suppression = IsSuppressed(gun, visuals) ? InfantryShotVisualProfilePrototype.Suppressed : (byte) 0;
+        muzzleStyle = Pack(visuals.MuzzleStyle ?? visuals.Style, suppression);
+        return Pack(visuals.Style, suppression);
+    }
+
+    private static byte Pack(InfantryShotStyle style, byte suppression) =>
+        style == InfantryShotStyle.None ? (byte) 0 : (byte) ((byte) style | suppression);
+
+    private bool IsSuppressed(EntityUid gun, InfantryGunVisualsComponent visuals)
+    {
         if (visuals.IntegratedSuppressor)
-            return (byte) (style | InfantryShotVisualProfilePrototype.Suppressed);
+            return true;
 
         if (TryComp<ESAttachableGunComponent>(gun, out var attachable))
         {
@@ -28,9 +38,9 @@ public sealed class InfantryGunVisualsSystem : EntitySystem
             {
                 if (_attachments.TryGetAttachment((gun, attachable), slot, out var attachment) &&
                     _tags.HasTag(attachment.Value.Owner, SuppressorTag))
-                    return (byte) (style | InfantryShotVisualProfilePrototype.Suppressed);
+                    return true;
             }
         }
-        return style;
+        return false;
     }
 }

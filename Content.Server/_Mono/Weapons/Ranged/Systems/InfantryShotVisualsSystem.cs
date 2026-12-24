@@ -9,7 +9,11 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
 {
     [Dependency] private InfantryGunVisualsSystem _guns = default!;
 
-    public byte ResolveShot(EntityUid gun) => HasComp<FireControllableComponent>(gun) ? (byte) 0 : _guns.ResolveShot(gun);
+    public byte ResolveShot(EntityUid gun, out byte muzzleStyle)
+    {
+        muzzleStyle = 0;
+        return HasComp<FireControllableComponent>(gun) ? (byte) 0 : _guns.ResolveShot(gun, out muzzleStyle);
+    }
 
     public void ApplyShot(EntityUid uid, byte style, bool secondaryPellet = false)
     {

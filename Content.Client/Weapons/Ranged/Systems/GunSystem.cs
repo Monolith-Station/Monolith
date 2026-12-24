@@ -275,7 +275,11 @@ public sealed partial class GunSystem : SharedGunSystem
         // This also means any ammo specific stuff can be grabbed as necessary.
         var direction = TransformSystem.ToMapCoordinates(fromCoordinates).Position - TransformSystem.ToMapCoordinates(toCoordinates).Position;
         var worldAngle = direction.ToAngle().Opposite();
-        var infantryStyle = throwItems ? (byte) 0 : _infantryGuns.ResolveShot(gunUid); // Mono
+        // Mono Start
+        byte infantryStyle = 0;
+        if (!throwItems)
+            _infantryGuns.ResolveShot(gunUid, out infantryStyle);
+        // Mono End
 
         foreach (var (ent, shootable) in ammo)
         {

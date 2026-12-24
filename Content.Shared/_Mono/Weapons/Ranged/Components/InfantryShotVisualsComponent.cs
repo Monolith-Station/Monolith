@@ -13,6 +13,9 @@ public sealed partial class InfantryGunVisualsComponent : Component
     public InfantryShotStyle Style = InfantryShotStyle.Standard;
 
     [DataField]
+    public InfantryShotStyle? MuzzleStyle;
+
+    [DataField]
     public bool IntegratedSuppressor;
 }
 
@@ -25,6 +28,7 @@ public sealed partial class InfantryShotVisualsComponent : Component
 
 public enum InfantryShotStyle : byte
 {
+    None = 0,
     Standard = 1,
     Heavy = 2,
 }
