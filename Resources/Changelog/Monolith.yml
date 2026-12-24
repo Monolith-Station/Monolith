@@ -28451,3 +28451,18 @@ Entries:
   id: 3032
   time: '2026-12-24T21:22:41.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5293
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        Contraband tags now mark which faction owns a particular item, as well
+        as potential consequences for possession.
+    - type: Tweak
+      message: CST gear is now exchangeable for FMC/DC.
+    - type: Tweak
+      message: >-
+        TSFMC/CST communications consoles now make announcements clearly marked
+        as originating from TSFMC/CST.
+  id: 3033
+  time: '2026-12-24T21:25:33.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5292
