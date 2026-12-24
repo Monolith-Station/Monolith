@@ -44,7 +44,9 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        if (!soldier.TreatmentItem.IsValid() || _entities.System<SharedHandsSystem>().GetActiveItem(uid) != soldier.TreatmentItem)
+        if (!soldier.TreatmentItem.IsValid() || _entities.System<SharedHandsSystem>().GetActiveItem(uid) != soldier.TreatmentItem ||
+            !_entities.TryGetComponent<HealingComponent>(soldier.TreatmentItem, out var healing) ||
+            !_entities.TryGetComponent<DamageableComponent>(uid, out var damage) || !ExpeditionSquadSystem.CanDress(damage, healing))
             return HTNOperatorStatus.Finished;
 
         return _entities.HasComponent<ActiveDoAfterComponent>(uid)
@@ -99,7 +101,7 @@ public sealed partial class ExpeditionSquadSystem
         return InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var mesh) && CanDress(damage, mesh);
     }
 
-    private static bool CanDress(DamageableComponent damage, HealingComponent healing)
+    internal static bool CanDress(DamageableComponent damage, HealingComponent healing)
     {
         foreach (var (type, amount) in healing.Damage.DamageDict)
         {

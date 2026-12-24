@@ -221,7 +221,9 @@ public sealed partial class ExpeditionSquadSystem
         var side = new Vector2(-forward.Y, forward.X);
         if (!_rays.CastRayClosest(last.MapId, last.Position, side * radius, solid).Hit &&
             !_rays.CastRayClosest(last.MapId, last.Position, -side * radius, solid).Hit &&
-            !_rays.CastRayClosest(last.MapId, last.Position, -forward * radius, solid).Hit)
+            !_rays.CastRayClosest(last.MapId, last.Position, -forward * radius, solid).Hit &&
+            !_rays.CastRayClosest(last.MapId, last.Position, Vector2.Normalize(side - forward) * radius, solid).Hit &&
+            !_rays.CastRayClosest(last.MapId, last.Position, Vector2.Normalize(-side - forward) * radius, solid).Hit)
             return false;
 
         if (committed is { } fixedPoint)
