@@ -273,7 +273,7 @@ public sealed partial class NPCCombatSystem
             gun.Owner == soldier.SidearmItem || !TryComp<HTNComponent>(uid, out var htn))
             return false;
         if (now < soldier.NextShot || !_gun.CanShoot(gun.Comp))
-            return true;
+            return soldier.Search == ExpeditionSearch.Watch;
 
         var origin = _transform.GetMapCoordinates(uid);
         var lane = _transform.ToMapCoordinates(soldier.Lane);

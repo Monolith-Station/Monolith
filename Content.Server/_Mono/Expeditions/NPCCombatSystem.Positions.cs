@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
+using Content.Server.NPC.HTN;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
