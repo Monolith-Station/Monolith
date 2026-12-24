@@ -2,10 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using Content.Server._Mono.Spawning;
-using Content.Server.Atmos.Components;
-using Content.Server.Humanoid.Components;
-using Content.Server.Spawners.Components;
 using Content.Server.Spreader;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
@@ -13,10 +9,10 @@ using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
-using Content.Shared.Fluids.Components;
 using Content.Shared.Station;
 using Content.Shared.Storage;
 using Content.Shared.VendingMachines;
+using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -30,7 +26,6 @@ using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Serialization.TypeSerializers.Interfaces;
-using Robust.Shared.Spawners;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -42,6 +37,9 @@ public sealed partial class SectorPoiPersistenceSystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IDependencyCollection _dependencies = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+
+    private static ProtoId<PoiPersistenceRulesPrototype> DefaultRules = "Default";
 
     private sealed class SkipRuntimeData<T> : ITypeWriter<T>
     {
@@ -65,31 +63,33 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private bool IsTransient(EntityUid uid) =>
-        HasComp<PoiTransientComponent>(uid) || HasComp<PuddleComponent>(uid) || HasComp<TimedDespawnComponent>(uid) ||
-        HasComp<ConditionalSpawnerComponent>(uid) || HasComp<EntityTableSpawnerComponent>(uid) ||
-        HasComp<RandomDecalSpawnerComponent>(uid) || HasComp<RandomHumanoidSpawnerComponent>(uid) ||
-        HasComp<CountSpawnerComponent>(uid) || HasComp<GridSpawnerComponent>(uid) ||
-        HasComp<SpawnOnDespawnComponent>(uid) || HasComp<AtmosFixMarkerComponent>(uid);
+    private PoiPersistenceRulesPrototype Rules => _prototypes.Index(DefaultRules);
 
-    private static bool IsContainerFill(string type) =>
-        type is "StorageFill" or "ContainerFill" or "EntityTableContainerFill" or "OpenTriggeredStorageFill" or "HandsFill";
+    private bool IsTransient(EntityUid uid) => _whitelist.IsValid(Rules.Exclude, uid);
 
-    private record struct PrototypeState(bool Controller, bool Switchable, string[]? Fills, bool Store, MappingDataNode? Balance);
+    private record struct PrototypeState(bool Controller, bool Switchable, string[]? Fills, bool Store,
+        MappingDataNode? Balance, HashSet<string>? Resets);
 
-    private sealed class GridSnapshot(MappingDataNode data)
+    private sealed class GridSnapshot(MappingDataNode data, PoiPersistenceRulesPrototype rules)
     {
         public MappingDataNode Data = data;
+        public PoiPersistenceRulesPrototype Rules = rules;
         public Dictionary<string, PrototypeState> Prototypes = new();
 
         public void IndexPrototype<T>(string id, Dictionary<string, T> components, MappingDataNode? balance = null)
         {
             var controller = components.ContainsKey("AmeController");
             var switchable = components.ContainsKey("PowerSwitchable");
-            var fills = components.Keys.Where(IsContainerFill).ToArray();
+            var fills = components.Keys.Where(Rules.SuppressFills.Contains).ToArray();
             var store = components.ContainsKey("Store");
-            if (controller || switchable || fills.Length != 0 || store)
-                Prototypes[id] = new PrototypeState(controller, switchable, fills, store, balance);
+            HashSet<string>? resets = null;
+            foreach (var (marker, types) in Rules.ResetByComponent)
+            {
+                if (components.ContainsKey(marker))
+                    (resets ??= new()).UnionWith(types);
+            }
+            if (controller || switchable || fills.Length != 0 || store || resets != null)
+                Prototypes[id] = new PrototypeState(controller, switchable, fills, store, balance, resets);
         }
     }
 
@@ -98,14 +98,16 @@ public sealed partial class SectorPoiPersistenceSystem
         if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
             throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
 
+        var rules = Rules;
         void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
         {
             if (!serializable || ent.Owner == grid)
                 return;
 
             var xform = Transform(ent);
-            serializable = xform.ParentUid == grid && xform.Anchored && !EntityManager.IsQueuedForDeletion(ent) &&
-                !IsTransient(ent);
+            serializable = xform.ParentUid == grid && !EntityManager.IsQueuedForDeletion(ent) &&
+                (xform.Anchored || _whitelist.IsWhitelistPass(rules.AllowUnanchored, ent)) &&
+                !_whitelist.IsValid(rules.Exclude, ent);
         }
 
         var serializer = new EntitySerializer(_dependencies, new SerializationOptions
@@ -127,7 +129,7 @@ public sealed partial class SectorPoiPersistenceSystem
         if (serializer.GetCategory() != FileCategory.Grid)
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
-        var snapshot = new GridSnapshot(serializer.Write());
+        var snapshot = new GridSnapshot(serializer.Write(), rules);
         foreach (var (id, components) in serializer.PrototypeCache)
         {
             MappingDataNode? balance = null;
@@ -284,7 +286,7 @@ public sealed partial class SectorPoiPersistenceSystem
             tile.Value = fallback.ID;
         }
 
-        var snapshot = new GridSnapshot(data);
+        var snapshot = new GridSnapshot(data, Rules);
         var excluded = new HashSet<string>();
         var groups = data.Get<SequenceDataNode>("entities");
         for (var i = groups.Count - 1; i >= 0; i--)
@@ -346,14 +348,14 @@ public sealed partial class SectorPoiPersistenceSystem
                 entity.Remove("mapInit");
                 entity.Remove("paused");
                 entity.TryGet<SequenceDataNode>("components", out var components);
-                ResetComponents(entity, components, prototype, id == gridId, excluded, prototypes, berths);
+                ResetComponents(entity, components, prototype, snapshot.Rules, id == gridId, excluded, prototypes, berths);
             }
         }
         return berths;
     }
 
     private static void ResetComponents(MappingDataNode entity, SequenceDataNode? components, PrototypeState prototype,
-        bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
+        PoiPersistenceRulesPrototype rules, bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
     {
         MappingDataNode? supplier = null;
         MappingDataNode? useDelay = null;
@@ -362,11 +364,20 @@ public sealed partial class SectorPoiPersistenceSystem
         {
             var component = (MappingDataNode) components[i];
             var type = component.Get<ValueDataNode>("type").Value;
+            if (rules.SuppressFills.Contains(type) || rules.ResetComponents.Contains(type) || prototype.Resets?.Contains(type) == true)
+            {
+                components.RemoveAt(i);
+                continue;
+            }
+
+            if (rules.ResetFields.TryGetValue(type, out var fields))
+            {
+                foreach (var field in fields)
+                    component.Remove(field);
+            }
+
             switch (type)
             {
-                case var fill when IsContainerFill(fill):
-                    components.RemoveAt(i);
-                    break;
                 case "Store":
                     store = component;
                     break;
@@ -379,25 +390,8 @@ public sealed partial class SectorPoiPersistenceSystem
                     component.Remove("pos");
                     component.Remove("rot");
                     break;
-                case "StationMember" or "PersistentPoi" or "StrategicOutpost" or "Drydock" or "StrategicMaterialStorage":
-                case "ShipRepairData" or "SalvageMobRestrictionsGrid" or "Joint" or "ContainerContainer":
-                case "SpreaderGrid" or "ChunkContainer" or "ActiveUserInterface" or "UserInterfaceUser":
-                case "CasinoHouse" or "SpinningSlotMachine" or "ShipShielded":
-                    components.RemoveAt(i);
-                    break;
-                case "UserInterface":
-                    component.Remove("actors");
-                    break;
-                case "ActivatableUI":
-                    component.Remove("currentSingleUser");
-                    break;
-                case "PowerCharge":
-                    component.Remove("active");
-                    break;
                 case "AmeController":
                     prototype.Controller = true;
-                    component.Remove("lastUpdate");
-                    component.Remove("nextUpdate");
                     break;
                 case "PowerSupplier":
                     supplier = component;
@@ -408,46 +402,7 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "UseDelay":
                     useDelay = component;
                     break;
-                case "Firelock":
-                    component.Remove("emergencyCloseCooldown");
-                    break;
-                case "GasVentPump":
-                    component.Remove("manualLockoutReenabledAt");
-                    component.Remove("isPressureLockoutManuallyDisabled");
-                    break;
-                case "DisposalUnit":
-                    component.Remove("lastExitAttempt");
-                    break;
-                case "BatterySelfRecharger":
-                    component.Remove("nextAutoRecharge");
-                    break;
-                case "PoweredLight":
-                    component.Remove("lastThunk");
-                    component.Remove("lastGhostBlink");
-                    break;
-                case "Holopad":
-                    component.Remove("controlLockoutEndTime");
-                    component.Remove("controlLockoutCoolDownEndTime");
-                    break;
-                case "Docking":
-                    component.Remove("dockedWith");
-                    component.Remove("dockJointId");
-                    break;
-                case "Storage":
-                    component.Remove("storedItems");
-                    break;
-                case "ResearchServer":
-                    component.Remove("points");
-                    break;
-                case "TechnologyDatabase":
-                    component.Remove("unlockedTechnologies");
-                    component.Remove("unlockedRecipes");
-                    break;
-                case "MaterialStorage":
-                    component.Remove("storage");
-                    break;
                 case "DeviceNetwork" or "DeviceList":
-                    component.Remove("configurators");
                     if (component.TryGet<SequenceDataNode>(type == "DeviceNetwork" ? "deviceLists" : "devices", out var devices))
                     {
                         for (var j = devices.Count - 1; j >= 0; j--)
@@ -492,22 +447,19 @@ public sealed partial class SectorPoiPersistenceSystem
                         }
                     }
                     break;
-                case "BallisticAmmoProvider":
-                    component.Remove("entities");
-                    break;
-                case "Actions":
-                    component.Remove("actions");
-                    break;
-                case "ActionGrant":
-                    component.Remove("actionEntities");
-                    break;
-                case "CombatMode":
-                    component.Remove("combatToggleActionEntity");
-                    break;
             }
         }
 
         entity.TryGet<SequenceDataNode>("missingComponents", out var missing);
+        if (missing != null && prototype.Resets != null)
+        {
+            for (var i = missing.Count - 1; i >= 0; i--)
+            {
+                if (prototype.Resets.Contains(missing.Cast<ValueDataNode>(i).Value))
+                    missing.RemoveAt(i);
+            }
+        }
+
         if (prototype.Fills is { Length: > 0 } fills)
         {
             if (missing == null)

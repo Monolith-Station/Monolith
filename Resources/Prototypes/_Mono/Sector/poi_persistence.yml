@@ -1,0 +1,65 @@
+- type: poiPersistenceRules
+  id: Default
+  exclude:
+    components:
+    - PoiTransient
+    - Puddle
+    - TimedDespawn
+    - ConditionalSpawner
+    - EntityTableSpawner
+    - RandomDecalSpawner
+    - RandomHumanoidSpawner
+    - CountSpawner
+    - GridSpawner
+    - SpawnOnDespawn
+    - AtmosFixMarker
+  allowUnanchored:
+    requireAll: true
+    components: [WallMount, SignalSwitch]
+  suppressFills:
+  - StorageFill
+  - ContainerFill
+  - EntityTableContainerFill
+  - OpenTriggeredStorageFill
+  - HandsFill
+  resetComponents:
+  - StationMember
+  - PersistentPoi
+  - StrategicOutpost
+  - Drydock
+  - StrategicMaterialStorage
+  - ShipRepairData
+  - SalvageMobRestrictionsGrid
+  - Joint
+  - ContainerContainer
+  - SpreaderGrid
+  - ChunkContainer
+  - ActiveUserInterface
+  - UserInterfaceUser
+  - CasinoHouse
+  - SpinningSlotMachine
+  - ShipShielded
+  resetByComponent:
+    PlumbingConnector: [SolutionContainerManager]
+  resetFields:
+    UserInterface: [actors]
+    ActivatableUI: [currentSingleUser]
+    PowerCharge: [active]
+    AmeController: [lastUpdate, nextUpdate]
+    Firelock: [emergencyCloseCooldown]
+    GasVentPump: [manualLockoutReenabledAt, isPressureLockoutManuallyDisabled]
+    DisposalUnit: [lastExitAttempt]
+    BatterySelfRecharger: [nextAutoRecharge]
+    PoweredLight: [lastThunk, lastGhostBlink]
+    Holopad: [controlLockoutEndTime, controlLockoutCoolDownEndTime]
+    Docking: [dockedWith, dockJointId]
+    Storage: [storedItems]
+    ResearchServer: [points]
+    TechnologyDatabase: [unlockedTechnologies, unlockedRecipes]
+    MaterialStorage: [storage]
+    DeviceNetwork: [configurators]
+    DeviceList: [configurators]
+    BallisticAmmoProvider: [entities]
+    Actions: [actions]
+    ActionGrant: [actionEntities]
+    CombatMode: [combatToggleActionEntity]
