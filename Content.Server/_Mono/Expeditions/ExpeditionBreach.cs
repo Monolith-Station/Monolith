@@ -11,6 +11,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Physics;
 using Content.Shared.Sticky.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -20,6 +21,12 @@ namespace Content.Server._Mono.Expeditions;
 
 [RegisterComponent]
 public sealed partial class ExpeditionPracticeWallComponent : Component;
+
+[RegisterComponent]
+public sealed partial class ExpeditionPracticeComponent : Component
+{
+    public List<Box2i> Areas = new();
+}
 
 [DataDefinition]
 public sealed partial class ExpeditionCharge
@@ -65,10 +72,22 @@ public sealed partial class ExpeditionSquadSystem
                _destructible.DestroyedAt(wall) < FixedPoint2.MaxValue;
     }
 
-    private bool IsBreachSite(EntityUid grid, EntityUid wall)
+    private bool IsBreachSite(EntityUid grid, EntityUid entity, bool issuing = false)
     {
-        return HasComp<SalvageExpeditionComponent>(grid) || HasComp<ExpeditionRoadsComponent>(grid) ||
-               HasComp<ExpeditionPracticeWallComponent>(wall);
+        if (HasComp<SalvageExpeditionComponent>(grid) || HasComp<ExpeditionRoadsComponent>(grid))
+            return true;
+        if (!issuing)
+            return HasComp<ExpeditionPracticeWallComponent>(entity);
+        if (!TryComp<ExpeditionPracticeComponent>(grid, out var practice) || !TryComp<MapGridComponent>(grid, out var floor))
+            return false;
+
+        var tile = _map.LocalToTile(grid, floor, Transform(entity).Coordinates);
+        foreach (var area in practice.Areas)
+        {
+            if (area.Contains(tile))
+                return true;
+        }
+        return false;
     }
 
     internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, NPCSteeringComponent? steering)

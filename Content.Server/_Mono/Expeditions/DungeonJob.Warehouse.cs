@@ -125,6 +125,8 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
+        if (cqc != null)
+            _entManager.EnsureComponent<ExpeditionPracticeComponent>(_gridUid).Areas.AddRange(plan.Roofs);
         if (plan.PatrolRoute is { } route)
             _entManager.EnsureComponent<ExpeditionRoadsComponent>(_gridUid).Routes.Add(route);
 

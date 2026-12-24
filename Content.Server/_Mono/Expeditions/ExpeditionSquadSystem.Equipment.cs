@@ -25,7 +25,7 @@ public sealed partial class ExpeditionSquadSystem
 
         if (ent.Comp.Grenade is { } grenade)
             ent.Comp.GrenadeItem = Pack(ent, rig.Value, grenade.Item);
-        if (ent.Comp.Charge is { } charge && IsBreachSite(Transform(ent).GridUid))
+        if (ent.Comp.Charge is { } charge && Transform(ent).GridUid is { } grid && IsBreachSite(grid, ent, issuing: true))
             ent.Comp.ChargeItem = Pack(ent, rig.Value, charge.Item);
         if (ent.Comp.Sidearm is { } pistol)
             ent.Comp.SidearmItem = Pack(ent, rig.Value, pistol);
