@@ -7,3 +7,9 @@ highp float goggleOcclusion(highp vec2 size, highp vec2 pixel, highp float radiu
     }
     return occlusion;
 }
+
+highp float roundAperture(highp vec2 size, highp vec2 pixel, highp float radius)
+{
+    highp float pixels = radius * size.y * 0.001;
+    return 1.0 - smoothstep(max(0.0, pixels - 1.0), pixels, length(pixel - size * 0.5));
+}

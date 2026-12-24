@@ -1,5 +1,6 @@
 // Mono Start
 using System.Numerics;
+using Content.Client._Mono.Overlays;
 using Content.Client.Graphics;
 using Content.Client.Overlays;
 using Content.Client.Stealth;
@@ -71,24 +72,39 @@ public sealed partial class ThermalVisionOverlay : Overlay
         return true;
     }
 
+    internal bool TryGetGoggleMask(out VisionAperture aperture, out float opacity)
+    {
+        aperture = default;
+        opacity = 0f;
+        if (Comp is not { IsEquipment: true, DrawOverlay: true, ViewCircleRadius: > 0f } comp || _player.LocalEntity == null)
+            return false;
+
+        aperture = new VisionAperture(comp.ViewCircleRadius, 0f, 1);
+        opacity = GetPulseOpacity(comp);
+        return opacity > 0f;
+    }
+
+    private static float GetPulseOpacity(ThermalVisionComponent comp)
+    {
+        if (comp.PulseTime <= 0f)
+            return 1f;
+
+        var elapsed = comp.PulseAccumulator;
+        var fadeIn = MathF.Min(PulseFadeInSeconds, comp.PulseTime * 0.1f);
+        return Math.Clamp(elapsed / fadeIn, 0f, 1f) * (1f - Math.Clamp(elapsed / comp.PulseTime, 0f, 1f));
+    }
+
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _drawScene && ScreenTexture == null)
             return;
 
-        var alpha = 1f;
-        if (comp.PulseTime > 0f)
-        {
-            var elapsed = comp.PulseAccumulator;
-            var fadeIn = MathF.Min(PulseFadeInSeconds, comp.PulseTime * 0.1f);
-            alpha = Math.Clamp(elapsed / fadeIn, 0f, 1f) * (1f - Math.Clamp(elapsed / comp.PulseTime, 0f, 1f));
-        }
-
+        var alpha = GetPulseOpacity(comp);
         if (alpha <= 0f)
             return;
 
         var lensRadius = comp.IsEquipment ? comp.ViewCircleRadius : 0f;
-        var maskScene = comp.DrawOverlay && lensRadius > 0f;
+        var maskScene = comp.DrawOverlay && lensRadius > 0f && _nightVision?.Aperture == null;
         CollectHeat(args.MapId, args.WorldAABB, args.Viewport.GetWorldToLocalMatrix(), eye.Rotation);
         if (!_drawScene && !maskScene && _signatures.Count == 0)
             return;
@@ -114,25 +130,16 @@ public sealed partial class ThermalVisionOverlay : Overlay
             _heatHandle = null;
         }
 
-        var clipToNightVision = _nightVision is { GogglesEnabled: true };
-        if (_nightVision is { GogglesEnabled: true } nvg)
-        {
-            _shader.SetParameter("NV_RADIUS", nvg.ViewCircleRadius);
-            _shader.SetParameter("NV_SPACING", nvg.ViewCircleSpacing);
-            _shader.SetParameter("NV_CIRCLES", nvg.ViewCircleCount);
-        }
-
         if (_drawScene)
             _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture!);
 
         _shader.SetParameter("HEAT_TEXTURE", cache.Target.Texture);
-        _shader.SetParameter("HEAT_COLOR", new Vector3(comp.Color.R, comp.Color.G, comp.Color.B));
+        _shader.SetParameter("HEAT_COLOR", comp.Color);
         _shader.SetParameter("PULSE", alpha);
         _shader.SetParameter("DRAW_SCENE", _drawScene);
         _shader.SetParameter("MASK_SCENE", maskScene);
         _shader.SetParameter("LENS_RADIUS", lensRadius);
         _shader.SetParameter("SENSOR_RESOLUTION", comp.SensorResolution);
-        _shader.SetParameter("CLIP_TO_NV", clipToNightVision);
 
         var handle = args.WorldHandle;
         handle.UseShader(_shader);

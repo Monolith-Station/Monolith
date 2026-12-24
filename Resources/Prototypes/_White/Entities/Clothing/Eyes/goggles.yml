@@ -116,6 +116,7 @@
   - type: ThermalVision
     flashDurationMultiplier: 2
     pulseTime: 2
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
   - type: IdentityBlocker

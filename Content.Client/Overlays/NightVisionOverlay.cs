@@ -1,4 +1,8 @@
 using System.Numerics;
+// Mono Start
+using Content.Client._Mono.Overlays;
+using Content.Client._White.Overlays;
+// Mono End
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
@@ -16,6 +20,13 @@ public sealed partial class NightVisionOverlay : Overlay
 
     private readonly ShaderInstance _nightVisionShader;
 
+    // Mono Start
+    private static ProtoId<ShaderPrototype> LightShader = "NightVisionLight";
+    private ShaderInstance _nightVisionLightShader;
+    internal VisionAperture? Aperture => GogglesEnabled && ViewCircleRadius > 0f && ViewCircleCount > 0
+        ? new VisionAperture(ViewCircleRadius, ViewCircleSpacing, ViewCircleCount)
+        : null;
+    // Mono End
 
     /// <summary>
     /// Sets the base lighting seen by the night vision.
@@ -73,12 +84,12 @@ public sealed partial class NightVisionOverlay : Overlay
     /// Overlay spaces used by the shader.
     /// </summary>
     public override OverlaySpace Space => LightSpace | ShaderSpace;
-    public override bool RequestScreenTexture => true;
 
     public NightVisionOverlay()
     {
         IoCManager.InjectDependencies(this);
         _nightVisionShader = _prototypeManager.Index(Shader).InstanceUnique();
+        _nightVisionLightShader = _prototypeManager.Index(LightShader).InstanceUnique(); // Mono
         ZIndex = int.MaxValue; // Mono
     }
 
@@ -100,26 +111,58 @@ public sealed partial class NightVisionOverlay : Overlay
         Amplification     = amplification;
     }
 
+    // Mono Start
+    protected override bool BeforeDraw(in OverlayDrawArgs args)
+    {
+        RequestScreenTexture = args.Space == ShaderSpace;
+        return !RequestScreenTexture || Aperture != null;
+    }
+
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null)
-            return;
-
         var handle = args.WorldHandle;
+        var aperture = Aperture;
+        // Mono End
 
         switch (args.Space)
         {
             // Add light to the scene even if it's completely dark
             case LightSpace:
+                // Mono Start
+                if (aperture is { } lightAperture)
+                {
+                    _nightVisionLightShader.SetParameter("VIEW_SIZE", (Vector2) args.Viewport.Size);
+                    _nightVisionLightShader.SetParameter("VIEW_RADIUS", lightAperture.Radius);
+                    _nightVisionLightShader.SetParameter("SPACING", lightAperture.Spacing);
+                    _nightVisionLightShader.SetParameter("CIRCLE_COUNT", lightAperture.Count);
+                    handle.UseShader(_nightVisionLightShader);
+                }
+                // Mono End
                 handle.DrawRect(args.WorldBounds, LightingColor);
+                handle.UseShader(null); // Mono
                 break;
 
             // Draw the goggle overlays (if enabled)
             case ShaderSpace:
-                if (!GogglesEnabled)
+                // Mono Start
+                if (aperture is not { } nightAperture || ScreenTexture is not { } screenTexture)
                     break;
 
-                _nightVisionShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+                var thermalRadius = 0f;
+                var thermalOpacity = 0f;
+                var height = args.Viewport.Size.Y;
+                if (OverlayManager.TryGetOverlay<ThermalVisionOverlay>(out var thermal) &&
+                    thermal.TryGetGoggleMask(out var thermalAperture, out var opacity) &&
+                    thermalAperture.Width(height) > nightAperture.Width(height))
+                {
+                    thermalRadius = thermalAperture.Radius;
+                    thermalOpacity = opacity;
+                }
+
+                _nightVisionShader.SetParameter("THERMAL_RADIUS", thermalRadius);
+                _nightVisionShader.SetParameter("THERMAL_OPACITY", thermalOpacity);
+                _nightVisionShader.SetParameter("SCREEN_TEXTURE", screenTexture);
+                // Mono End
                 _nightVisionShader.SetParameter("VIEW_RADIUS", ViewCircleRadius);
                 _nightVisionShader.SetParameter("CIRCLE_COUNT", ViewCircleCount);
                 _nightVisionShader.SetParameter("BASE_COLOR", new Vector3(PhosphorColor.R, PhosphorColor.G, PhosphorColor.B));

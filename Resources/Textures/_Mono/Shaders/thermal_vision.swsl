@@ -5,16 +5,12 @@ blend_mode mix;
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform sampler2D HEAT_TEXTURE;
-uniform highp vec3 HEAT_COLOR;
+uniform highp vec4 HEAT_COLOR;
 uniform highp float PULSE;
 uniform bool DRAW_SCENE;
 uniform bool MASK_SCENE;
 uniform highp float LENS_RADIUS;
 uniform highp int SENSOR_RESOLUTION;
-uniform bool CLIP_TO_NV;
-uniform highp float NV_RADIUS;
-uniform highp float NV_SPACING;
-uniform highp int NV_CIRCLES;
 
 highp vec4 readSensor(sampler2D source, highp vec2 uv, highp vec2 footprint)
 {
@@ -50,17 +46,13 @@ highp vec4 thermalImage(highp vec2 pixel)
     if (LENS_RADIUS > 0.0) {
         highp float radius = LENS_RADIUS * size.y * 0.001;
         highp float dist = length(pixel - size * 0.5);
-        lens = 1.0 - smoothstep(radius - 1.0, radius, dist);
+        lens = roundAperture(size, pixel, LENS_RADIUS);
         rim = smoothstep(radius * 0.90, radius, dist);
     }
 
-    highp float blackout = MASK_SCENE ? (1.0 - lens) * PULSE : 0.0;
-    if (CLIP_TO_NV) {
-        lens *= 1.0 - goggleOcclusion(size, pixel, NV_RADIUS, NV_SPACING, NV_CIRCLES);
-    }
-
+    highp float blackout = MASK_SCENE ? (1.0 - lens) * PULSE * 0.5 : 0.0;
     if (lens <= 0.0) {
-        return vec4(0.0, 0.0, 0.0, DRAW_SCENE ? PULSE : blackout);
+        return vec4(0.0, 0.0, 0.0, blackout);
     }
 
     highp float cell = SENSOR_RESOLUTION > 0 ? max(1.0, size.y / float(SENSOR_RESOLUTION)) : 1.0;
@@ -69,19 +61,18 @@ highp vec4 thermalImage(highp vec2 pixel)
     highp vec2 stepUv = cell * SCREEN_PIXEL_SIZE;
     highp float coverage = readSensor(HEAT_TEXTURE, uv, stepUv * 0.75).a;
     highp float signal = pow(clamp(coverage, 0.0, 1.0), 0.7);
-    highp vec3 hot = mix(vec3(0.94), HEAT_COLOR, 0.22);
-
-    if (!DRAW_SCENE) {
-        highp float heatAlpha = signal * lens * PULSE;
-        highp float opacity = heatAlpha + blackout * (1.0 - heatAlpha);
-        return vec4(hot * (heatAlpha / max(opacity, 0.0001)), opacity);
+    highp vec3 image = HEAT_COLOR.rgb;
+    highp float effectAlpha = signal * lens * PULSE;
+    if (DRAW_SCENE) {
+        highp float backdropRadius = max(cell * 0.9, max(2.5, size.y / 210.0));
+        highp float sceneLight = zGrayscale(zTextureSpec(SCREEN_TEXTURE, pixel * SCREEN_PIXEL_SIZE).rgb);
+        highp vec3 backdrop = readBackdrop(uv, backdropRadius * SCREEN_PIXEL_SIZE) * smoothstep(0.0, 0.035, sceneLight);
+        image = mix(backdrop, HEAT_COLOR.rgb, signal) * (1.0 - 0.55 * rim);
+        effectAlpha = lens * PULSE;
     }
 
-    highp float backdropRadius = max(cell * 0.9, max(2.5, size.y / 210.0));
-    highp float sceneLight = zGrayscale(zTextureSpec(SCREEN_TEXTURE, pixel * SCREEN_PIXEL_SIZE).rgb);
-    highp vec3 backdrop = readBackdrop(uv, backdropRadius * SCREEN_PIXEL_SIZE) * smoothstep(0.0, 0.035, sceneLight);
-    highp vec3 image = mix(backdrop, hot, signal) * (1.0 - 0.55 * rim);
-    return vec4(image * lens, PULSE);
+    highp float opacity = effectAlpha + blackout * (1.0 - effectAlpha);
+    return vec4(image * (effectAlpha / max(opacity, 0.0001)), opacity);
 }
 
 void fragment()
