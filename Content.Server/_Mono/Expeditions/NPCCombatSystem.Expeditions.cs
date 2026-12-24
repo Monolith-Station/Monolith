@@ -9,6 +9,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Systems;
@@ -141,6 +142,7 @@ public sealed partial class NPCCombatSystem
 
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
         soldier.LastKnown = seen;
+        _squads.MarkLane(soldier, xform.GridUid, seen);
         if (soldier.GrenadeItem.IsValid() && soldier.Grenade?.CornerRadius > 0 && xform.GridUid is { } grid)
         {
             soldier.GrenadeContact = _transform.ToCoordinates(grid, seen);
@@ -259,6 +261,61 @@ public sealed partial class NPCCombatSystem
         soldier.LaneBlocked = true;
         soldier.NextShot = now + soldier.LaneRetry;
         _squads.Callout(uid, soldier, ExpeditionCall.Blocked);
+        return false;
+    }
+
+    internal bool SuppressLane(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid)
+    {
+        var now = _timing.CurTime;
+        if (!Enabled || soldier.LaneRounds <= 0 || now >= soldier.SuppressUntil || soldier.Lane.EntityId != grid ||
+            soldier.Contact.IsValid() || soldier.HeardOnly || soldier.Covering != null || now < soldier.HoldUntil ||
+            HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !_gun.TryGetGun(uid, out var gun) ||
+            gun.Owner == soldier.SidearmItem || !TryComp<HTNComponent>(uid, out var htn))
+            return false;
+        if (now < soldier.NextShot || !_gun.CanShoot(gun.Comp))
+            return true;
+
+        var origin = _transform.GetMapCoordinates(uid);
+        var lane = _transform.ToMapCoordinates(soldier.Lane);
+        var offset = lane.Position - origin.Position;
+        var distance = offset.Length();
+        var vision = VisionRadius(uid, htn.Blackboard, out _, gun.Owner);
+        if (distance < soldier.RetreatRange || distance > vision + soldier.SearchDistance ||
+            _squads.ShouldWithdraw(uid, soldier) || _squads.SeekingRefuge(uid, soldier))
+            return false;
+
+        var ammo = new GetAmmoCountEvent();
+        RaiseLocalEvent(gun.Owner, ref ammo);
+        if (ammo.Count <= 0)
+            return false;
+
+        var forward = offset / distance;
+        var side = new Vector2(-forward.Y, forward.X);
+        var sweep = _random.NextFloat(-soldier.LaneWidth, soldier.LaneWidth);
+        var edge = soldier.SearchDistance;
+        ReadOnlySpan<Vector2> options = [side * sweep, Vector2.Zero, side * edge, -side * edge, -forward * edge];
+        foreach (var shift in options)
+        {
+            var aim = offset + shift;
+            var length = aim.Length();
+            var point = new MapCoordinates(origin.Position + aim, origin.MapId);
+            if (length < soldier.RetreatRange || length > vision ||
+                !_examine.InRangeUnOccluded(origin, point, vision, null) ||
+                !_squads.CanDistinguish(uid, soldier, default, point) ||
+                BlockedShot(uid, soldier, default, origin.MapId, origin.Position, aim, length))
+                continue;
+
+            if (!_rotate.TryFaceCoordinates(uid, point.Position))
+                break;
+            var previous = gun.Comp.LastFire;
+            _gun.FireExpeditionLane(uid, gun, _transform.ToCoordinates(grid, point));
+            if (previous == gun.Comp.LastFire)
+                break;
+            soldier.LaneRounds--;
+            TrackBurst(soldier, gun.Comp);
+            return true;
+        }
+        soldier.NextShot = now + soldier.LaneRetry;
         return false;
     }
 

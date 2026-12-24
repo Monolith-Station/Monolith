@@ -426,6 +426,9 @@
     retreatRange: 4
     burstSize: 8
     burstPause: 0.55
+    suppressionTime: 4.5
+    suppressionRounds: 15
+    laneWidth: 0.65
     aimTime: 0.35
     laneSpread: 0.12
 

@@ -269,6 +269,16 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         return !attempt.Cancelled;
     }
 
+    internal void MarkLane(ExpeditionSoldierComponent soldier, EntityUid? sourceGrid, MapCoordinates report)
+    {
+        if (soldier.SuppressionRounds <= 0 || sourceGrid is not { } grid ||
+            Transform(grid).MapID != report.MapId)
+            return;
+        soldier.Lane = _transform.ToCoordinates(grid, report);
+        soldier.SuppressUntil = _timing.CurTime + soldier.SuppressionTime;
+        soldier.LaneRounds = soldier.SuppressionRounds;
+    }
+
     public void Callout(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionCall call, MapCoordinates? position = null)
     {
         var now = _timing.CurTime;
@@ -368,6 +378,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 if (!listener.Contact.IsValid())
                 {
                     listener.LastKnown = report;
+                    MarkLane(listener, Transform(uid).GridUid, report);
                     if (listener.GrenadeItem.IsValid() && listener.Grenade?.CornerRadius > 0 &&
                         Transform(uid).GridUid is { } grid && report.MapId == origin.MapId)
                     {

@@ -1,11 +1,18 @@
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem
 {
+    public void FireExpeditionLane(EntityUid user, Entity<GunComponent> gun, EntityCoordinates point)
+    {
+        gun.Comp.Target = null;
+        AttemptShoot(user, gun.Owner, gun.Comp, point);
+    }
+
     public bool CanTopOffExpeditionGun(EntityUid gun, EntProtoId expected, float threshold)
     {
         return GetMagazineEntity(gun) is { } magazine && MetaData(magazine).EntityPrototype?.ID == expected.Id &&

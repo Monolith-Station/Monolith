@@ -196,7 +196,7 @@ public sealed partial class ExpeditionSquadSystem
             _nightVision.SetEnabled((eyes.Value, goggles), true, uid);
     }
 
-    internal bool CanDistinguish(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target)
+    internal bool CanDistinguish(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapCoordinates? point = null)
     {
         if (HasComp<FlashedComponent>(uid) || TryComp<BlindableComponent>(uid, out var sight) && sight.IsBlind)
             return false;
@@ -205,7 +205,7 @@ public sealed partial class ExpeditionSquadSystem
             !TryComp<LightCycleComponent>(map, out var cycle) || !cycle.Enabled)
             return true;
 
-        var position = _transform.GetMapCoordinates(target);
+        var position = point ?? _transform.GetMapCoordinates(target);
         if (position.InRange(_transform.GetMapCoordinates(uid), senses.NightRange) ||
             _inventory.TryGetSlotEntity(uid, "eyes", out var eyes) && TryComp<NightVisionComponent>(eyes, out var goggles) && goggles.Enabled)
             return true;

@@ -106,6 +106,19 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public int BurstSize;
 
+    [DataField]
+    public TimeSpan SuppressionTime;
+
+    [DataField]
+    public int SuppressionRounds;
+
+    [DataField]
+    public float LaneWidth;
+
+    public EntityCoordinates Lane;
+    public TimeSpan SuppressUntil;
+    public int LaneRounds;
+
     [DataField(required: true)]
     public TimeSpan BurstPause;
 

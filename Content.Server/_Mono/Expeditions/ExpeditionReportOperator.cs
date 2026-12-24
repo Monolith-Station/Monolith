@@ -76,6 +76,14 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
                 soldier.Refuge = null;
         }
 
+        if (!ReturnFromCover && soldier.LaneRounds > 0 && _timing.CurTime < soldier.SuppressUntil &&
+            _entities.System<NPCCombatSystem>().SuppressLane(uid, soldier, grid))
+        {
+            if (soldier.Search != ExpeditionSearch.Watch)
+                Watch(uid, soldier, contact.Position);
+            return HTNOperatorStatus.Continuing;
+        }
+
         if (soldier.Search == ExpeditionSearch.Watch && (!soldier.HeardOnly || soldier.HeardDoor == null))
             return HTNOperatorStatus.Continuing;
 
