@@ -13,7 +13,7 @@ public sealed partial class PoiPersistenceRulesPrototype : IPrototype
     public EntityWhitelist Exclude = new();
 
     [DataField]
-    public EntityWhitelist? AllowUnanchored;
+    public List<EntityWhitelist> AllowUnanchored = new();
 
     [DataField(required: true)]
     public HashSet<string> SuppressFills = new();
@@ -23,6 +23,12 @@ public sealed partial class PoiPersistenceRulesPrototype : IPrototype
 
     [DataField]
     public Dictionary<string, string[]> ResetByComponent = new();
+
+    [DataField]
+    public Dictionary<string, string[]> RemoveMissingReferences = new();
+
+    [DataField]
+    public Dictionary<string, string[]> DisableOnRestore = new();
 
     [DataField(required: true)]
     public Dictionary<string, string[]> ResetFields = new();

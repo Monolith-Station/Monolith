@@ -2,13 +2,21 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
+using Content.Server.Construction.Components;
+using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.NodeContainer.NodeGroups;
+using Content.Server.NodeContainer.Nodes;
 using Content.Server.Spreader;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Construction.Components;
 using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
+using Content.Shared.NodeContainer;
+using Content.Shared.Stacks;
 using Content.Shared.Station;
 using Content.Shared.Storage;
 using Content.Shared.VendingMachines;
@@ -33,6 +41,7 @@ namespace Content.Server._Mono.Sector.Persistence;
 
 public sealed partial class SectorPoiPersistenceSystem
 {
+    [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -67,8 +76,8 @@ public sealed partial class SectorPoiPersistenceSystem
 
     private bool IsTransient(EntityUid uid) => _whitelist.IsValid(Rules.Exclude, uid);
 
-    private record struct PrototypeState(bool Controller, bool Switchable, string[]? Fills, bool Store,
-        MappingDataNode? Balance, HashSet<string>? Resets);
+    private record struct PrototypeState(bool Controller, string[]? Fills, bool Store,
+        MappingDataNode? Balance, HashSet<string>? Resets, MappingDataNode? EmptySolutions);
 
     private sealed class GridSnapshot(MappingDataNode data, PoiPersistenceRulesPrototype rules)
     {
@@ -76,10 +85,10 @@ public sealed partial class SectorPoiPersistenceSystem
         public PoiPersistenceRulesPrototype Rules = rules;
         public Dictionary<string, PrototypeState> Prototypes = new();
 
-        public void IndexPrototype<T>(string id, Dictionary<string, T> components, MappingDataNode? balance = null)
+        public void IndexPrototype<T>(string id, Dictionary<string, T> components, MappingDataNode? balance = null,
+            MappingDataNode? emptySolutions = null)
         {
             var controller = components.ContainsKey("AmeController");
-            var switchable = components.ContainsKey("PowerSwitchable");
             var fills = components.Keys.Where(Rules.SuppressFills.Contains).ToArray();
             var store = components.ContainsKey("Store");
             HashSet<string>? resets = null;
@@ -88,8 +97,8 @@ public sealed partial class SectorPoiPersistenceSystem
                 if (components.ContainsKey(marker))
                     (resets ??= new()).UnionWith(types);
             }
-            if (controller || switchable || fills.Length != 0 || store || resets != null)
-                Prototypes[id] = new PrototypeState(controller, switchable, fills, store, balance, resets);
+            if (controller || fills.Length != 0 || store || resets != null)
+                Prototypes[id] = new PrototypeState(controller, fills, store, balance, resets, emptySolutions);
         }
     }
 
@@ -99,6 +108,16 @@ public sealed partial class SectorPoiPersistenceSystem
             throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
 
         var rules = Rules;
+        bool AllowUnanchored(EntityUid uid)
+        {
+            foreach (var list in rules.AllowUnanchored)
+            {
+                if (_whitelist.IsValid(list, uid))
+                    return true;
+            }
+            return false;
+        }
+
         void Filter(Entity<MetaDataComponent> ent, ref bool serializable)
         {
             if (!serializable || ent.Owner == grid)
@@ -106,7 +125,7 @@ public sealed partial class SectorPoiPersistenceSystem
 
             var xform = Transform(ent);
             serializable = xform.ParentUid == grid && !EntityManager.IsQueuedForDeletion(ent) &&
-                (xform.Anchored || _whitelist.IsWhitelistPass(rules.AllowUnanchored, ent)) &&
+                (xform.Anchored || AllowUnanchored(ent)) &&
                 !_whitelist.IsValid(rules.Exclude, ent);
         }
 
@@ -129,6 +148,7 @@ public sealed partial class SectorPoiPersistenceSystem
         if (serializer.GetCategory() != FileCategory.Grid)
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
+        CaptureEquipment(serializer);
         var snapshot = new GridSnapshot(serializer.Write(), rules);
         foreach (var (id, components) in serializer.PrototypeCache)
         {
@@ -138,6 +158,90 @@ public sealed partial class SectorPoiPersistenceSystem
             snapshot.IndexPrototype(id, components, balance);
         }
         return snapshot;
+    }
+
+    private void CaptureEquipment(EntitySerializer serializer)
+    {
+        var nodes = GetEntityQuery<NodeContainerComponent>();
+        var machines = GetEntityQuery<MachineComponent>();
+        var parts = GetEntityQuery<MachinePartComponent>();
+        var stacks = GetEntityQuery<StackComponent>();
+        foreach (var (uid, entity) in serializer.EntityData.Values)
+        {
+            if (nodes.TryComp(uid, out var container))
+                CapturePipeGas(entity, container);
+
+            if (!machines.TryComp(uid, out var machine) || machine.Board == null || machine.PartContainer == null ||
+                machine.BoardContainer.ContainedEntities.Count != 1 ||
+                !TryComp<MachineBoardComponent>(machine.BoardContainer.ContainedEntities[0], out var board))
+                continue;
+
+            MappingDataNode? replacements = null;
+            foreach (var item in machine.PartContainer.ContainedEntities)
+            {
+                if (!parts.TryComp(item, out var part) || Prototype(item) is not { } proto ||
+                    !board.Requirements.TryGetValue(part.PartType, out var required) ||
+                    !_prototypes.TryIndex(part.PartType, out var definition))
+                    continue;
+
+                var stock = machine.PartOverrides.GetValueOrDefault(part.PartType, definition.StockPartPrototype);
+                if (proto.ID == stock.Id)
+                    continue;
+
+                replacements ??= new MappingDataNode();
+                if (!replacements.TryGet<SequenceDataNode>(part.PartType.Id, out var installed))
+                {
+                    installed = new SequenceDataNode();
+                    replacements.Add(part.PartType.Id, installed);
+                }
+
+                var count = stacks.TryComp(item, out var stack) ? stack.Count : 1;
+                for (var i = 0; i < count && installed.Count < required; i++)
+                    installed.Add(new ValueDataNode(proto.ID));
+            }
+
+            if (replacements != null)
+                GetOrAddComponent(entity, "Machine")["restoredParts"] = replacements;
+        }
+    }
+
+    private void CapturePipeGas(MappingDataNode entity, NodeContainerComponent container)
+    {
+        MappingDataNode? contents = null;
+        foreach (var (name, node) in container.Nodes)
+        {
+            if (node is not PipeNode { NodeGroup: IPipeNet net } pipe || pipe.Volume <= 0 ||
+                net.Air.Volume <= 0 || net.Air.Immutable || net.Air.TotalMoles <= 0)
+                continue;
+
+            var gas = net.Air.Clone();
+            gas.Multiply(Math.Min(1f, pipe.Volume / gas.Volume));
+            gas.Volume = pipe.Volume;
+            contents ??= new MappingDataNode();
+            contents.Add(name, _serialization.WriteValue(gas, notNullableOverride: true));
+        }
+
+        if (contents != null)
+            GetOrAddComponent(entity, "PoiPipeGas")["contents"] = contents;
+    }
+
+    private void RestorePipeGas(Entity<PoiPipeGasComponent> ent, ref NodeGroupsRebuilt args)
+    {
+        if (TryComp<NodeContainerComponent>(ent, out var container))
+        {
+            foreach (var (name, gas) in ent.Comp.Contents)
+            {
+                if (!container.Nodes.TryGetValue(name, out var node) || node is not PipeNode { NodeGroup: IPipeNet net })
+                    continue;
+
+                if (net.Air.TotalMoles == 0)
+                    net.Air.Temperature = gas.Temperature;
+                _atmos.Merge(net.Air, gas);
+            }
+        }
+
+        ent.Comp.Contents.Clear();
+        RemCompDeferred<PoiPipeGasComponent>(ent);
     }
 
     private static string WriteGrid(GridSnapshot snapshot, Guid? requiredBerth = null)
@@ -298,7 +402,8 @@ public sealed partial class SectorPoiPersistenceSystem
             var resolved = ResolveSavedEntity(proto.Value);
             if (resolved != null && !resolved.HasComp<PoiTransientComponent>(Factory))
             {
-                snapshot.IndexPrototype(proto.Value, resolved.Components);
+                snapshot.IndexPrototype(proto.Value, resolved.Components, emptySolutions: EmptySolutions(resolved));
+                DisableStartupDefaults(group, resolved, snapshot.Rules);
                 continue;
             }
 
@@ -313,6 +418,51 @@ public sealed partial class SectorPoiPersistenceSystem
 
         PrepareSnapshot(snapshot, excluded, _prototypes);
         return fallback;
+    }
+
+    private void DisableStartupDefaults(MappingDataNode group, EntityPrototype prototype, PoiPersistenceRulesPrototype rules)
+    {
+        foreach (var (type, fields) in rules.DisableOnRestore)
+        {
+            if (!prototype.Components.ContainsKey(type) || !_prototypes.GetPrototypeData(prototype).TryGetValue(type, out var data))
+                continue;
+
+            foreach (var field in fields)
+            {
+                if (!data.TryGet<ValueDataNode>(field, out var flag) || !flag.AsBool())
+                    continue;
+
+                foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
+                {
+                    if (entity.TryGet<SequenceDataNode>("missingComponents", out var missing) && IsMissing(missing, type))
+                        continue;
+
+                    GetOrAddComponent(entity, type)[field] = new ValueDataNode("false");
+                }
+            }
+        }
+    }
+
+    private MappingDataNode? EmptySolutions(EntityPrototype prototype)
+    {
+        if (!prototype.Components.TryGetValue("SolutionContainerManager", out var manager))
+            return null;
+
+        var data = _serialization.WriteValueAs<MappingDataNode>(manager.Component.GetType(), manager.Component);
+        if (!data.TryGet<MappingDataNode>("solutions", out var solutions))
+            return null;
+
+        var filled = false;
+        foreach (var (_, entry) in solutions)
+        {
+            if (entry is MappingDataNode solution && solution.TryGet<SequenceDataNode>("reagents", out var reagents) && reagents.Count > 0)
+            {
+                reagents.Clear();
+                filled = true;
+            }
+        }
+
+        return filled ? solutions : null;
     }
 
     private static HashSet<Guid> PrepareSnapshot(GridSnapshot snapshot, HashSet<string>? excluded = null, IPrototypeManager? prototypes = null)
@@ -358,7 +508,6 @@ public sealed partial class SectorPoiPersistenceSystem
         PoiPersistenceRulesPrototype rules, bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
     {
         MappingDataNode? supplier = null;
-        MappingDataNode? useDelay = null;
         MappingDataNode? store = null;
         for (var i = (components?.Count ?? 0) - 1; components != null && i >= 0; i--)
         {
@@ -374,6 +523,21 @@ public sealed partial class SectorPoiPersistenceSystem
             {
                 foreach (var field in fields)
                     component.Remove(field);
+            }
+
+            if (prototypes != null && rules.DisableOnRestore.TryGetValue(type, out var flags))
+            {
+                foreach (var field in flags)
+                {
+                    if (component.TryGet<ValueDataNode>(field, out var flag))
+                        flag.Value = "false";
+                }
+            }
+
+            if (rules.RemoveMissingReferences.TryGetValue(type, out var references))
+            {
+                foreach (var field in references)
+                    RemoveMissingReferences(component, field, excluded);
             }
 
             switch (type)
@@ -396,29 +560,14 @@ public sealed partial class SectorPoiPersistenceSystem
                 case "PowerSupplier":
                     supplier = component;
                     break;
-                case "PowerSwitchable":
-                    prototype.Switchable = true;
-                    break;
-                case "UseDelay":
-                    useDelay = component;
-                    break;
-                case "DeviceNetwork" or "DeviceList":
-                    if (component.TryGet<SequenceDataNode>(type == "DeviceNetwork" ? "deviceLists" : "devices", out var devices))
+                case "UseDelay" when component.TryGet<MappingDataNode>("delays", out var delays):
+                    foreach (var (_, entry) in delays)
                     {
-                        for (var j = devices.Count - 1; j >= 0; j--)
-                        {
-                            var device = devices.Cast<ValueDataNode>(j).Value;
-                            if (device == "invalid" || excluded.Contains(device))
-                                devices.RemoveAt(j);
-                        }
-                    }
-                    break;
-                case "DeviceLinkSource":
-                    if (component.TryGet<MappingDataNode>("linkedPorts", out var ports))
-                    {
-                        ports.Remove("invalid");
-                        foreach (var id in excluded)
-                            ports.Remove(id);
+                        if (entry is not MappingDataNode delay)
+                            continue;
+
+                        delay.Remove("startTime");
+                        delay.Remove("endTime");
                     }
                     break;
                 case "Company" when prototypes != null:
@@ -475,14 +624,19 @@ public sealed partial class SectorPoiPersistenceSystem
             }
         }
 
+        if (prototype.EmptySolutions != null && prototype.Resets?.Contains("SolutionContainerManager") == true)
+        {
+            components ??= AddComponents(entity);
+            components.Add(new MappingDataNode
+            {
+                { "type", "SolutionContainerManager" },
+                { "solutions", prototype.EmptySolutions.Copy() },
+            });
+        }
+
         if (store == null && prototype.Store && !IsMissing(missing, "Store"))
         {
-            if (components == null)
-            {
-                components = new SequenceDataNode();
-                entity.Add("components", components);
-            }
-
+            components ??= AddComponents(entity);
             store = new MappingDataNode { { "type", "Store" } };
             components.Add(store);
         }
@@ -492,18 +646,53 @@ public sealed partial class SectorPoiPersistenceSystem
 
         if (prototype.Controller && !IsMissing(missing, "AmeController"))
             supplier?.Remove("supplyRate");
+    }
 
-        if (prototype.Switchable && !IsMissing(missing, "PowerSwitchable") &&
-            useDelay != null && useDelay.TryGet<MappingDataNode>("delays", out var delays))
+    private static MappingDataNode GetOrAddComponent(MappingDataNode entity, string type)
+    {
+        if (!entity.TryGet<SequenceDataNode>("components", out var components))
+            components = AddComponents(entity);
+
+        foreach (MappingDataNode component in components)
         {
-            foreach (var (_, entry) in delays)
-            {
-                if (entry is not MappingDataNode delay)
-                    continue;
+            if (component.Get<ValueDataNode>("type").Value == type)
+                return component;
+        }
 
-                delay.Remove("startTime");
-                delay.Remove("endTime");
-            }
+        var added = new MappingDataNode { { "type", type } };
+        components.Add(added);
+        return added;
+    }
+
+    private static SequenceDataNode AddComponents(MappingDataNode entity)
+    {
+        var components = new SequenceDataNode();
+        entity.Add("components", components);
+        return components;
+    }
+
+    private static void RemoveMissingReferences(MappingDataNode component, string field, HashSet<string> excluded)
+    {
+        if (!component.TryGet<DataNode>(field, out var node))
+            return;
+
+        switch (node)
+        {
+            case ValueDataNode id when id.Value == "invalid" || excluded.Contains(id.Value):
+                component.Remove(field);
+                break;
+            case SequenceDataNode ids:
+                for (var i = ids.Count - 1; i >= 0; i--)
+                {
+                    if (ids[i] is ValueDataNode value && (value.Value == "invalid" || excluded.Contains(value.Value)))
+                        ids.RemoveAt(i);
+                }
+                break;
+            case MappingDataNode links:
+                links.Remove("invalid");
+                foreach (var removed in excluded)
+                    links.Remove(removed);
+                break;
         }
     }
 

@@ -14,8 +14,9 @@
     - SpawnOnDespawn
     - AtmosFixMarker
   allowUnanchored:
+  - components: [SignalSwitch, TwoWayLever, LogicGate, MemoryCell, EdgeDetector, PowerSensor, SignalTimer]
+  - components: [Drain, ReagentTank]
     requireAll: true
-    components: [WallMount, SignalSwitch]
   suppressFills:
   - StorageFill
   - ContainerFill
@@ -39,27 +40,135 @@
   - CasinoHouse
   - SpinningSlotMachine
   - ShipShielded
+  - ActiveDoAfter
+  - ActivePuller
+  - PullMoving
+  - ActiveSurveillanceCameraMonitor
+  - ActiveCloningPod
+  - ActiveCryoPod
+  - ActiveCrematorium
+  - ActiveBiomassReclaimer
+  - ActiveMaterialReclaimer
+  - InsertingMaterialStorage
+  - ActiveReagentGrinder
+  - ActiveSolutionHeater
+  - ActiveMicrowave
+  - ActiveGeneratorRevving
+  - Charging
+  - LatheProducing
+  - DiskConsolePrinting
+  - PointDiskConsolePrinting
+  - GeneratingAnomalyGenerator
+  - ActiveTapeRecorder
+  - PilotedShuttle
+  - PausedPilotingRelay
+  - FTL
+  - SectorShuttleRecords
   resetByComponent:
-    PlumbingConnector: [SolutionContainerManager]
+    SolutionContainerManager: [SolutionContainerManager]
+    ReagentDispenser: [ItemSlots]
+    ItemPlacer: [PlaceableSurface]
+  removeMissingReferences:
+    DeviceNetwork: [deviceLists, configurators]
+    DeviceList: [devices, configurators]
+    RoboticArm: [inputMachine, outputMachine]
+    DeviceLinkSource: [linkedPorts]
+    OreSilo: [clients]
+    OreSiloClient: [silo]
+    AnalysisConsole: [analyzerEntity]
+    MultipartMachinePart: [master]
+    GasDepositExtractor: [depositEntity]
+    GridClaimer: [claimingGrid]
+    ClaimableGrid: [claimedBy]
+    ShipTargeting: [cannons]
+    CrewedShuttle: [shuttleConsoles, gunneryConsoles]
+    LinkedEntity: [linkedEntities]
+    AnomalySynchronizer: [connectedAnomaly]
+    ArtifactAnalyzer: [currentArtifact]
+    ShipGuestAccess: [guestIdCards, guestCyborgs]
+    DroneConsole: [entity]
+    NFDroneConsole: [entity]
+    SwapTeleporter: [linkedEnt]
+    GridGodMode: [protectedEntities]
+    GridRaider: [protectedEntities]
+  disableOnRestore:
+    GasPressurePump: [startOnMapInit]
+    GasVolumePump: [startOnMapInit]
+    GasFilter: [startOnMapInit]
+    GasMixer: [startOnMapInit]
+    PortableGenerator: [startOnMapInit]
+    Intercom: [startSpeakerOnMapInit, startMicrophoneOnMapInit]
+    SolarPoweredGrid: [trackOnInit]
   resetFields:
     UserInterface: [actors]
     ActivatableUI: [currentSingleUser]
     PowerCharge: [active]
+    PowerNetworkBattery: [supplyRampPosition, currentSupply, currentReceiving, loadingNetworkDemand]
+    PowerSupplier: [supplyRampPosition]
+    SolarPoweredGrid: [lastUpdatedTick, totalPanelPower]
+    GasPressureRegulator: [flowRate, inletPressure, outletPressure]
+    GasVolumePump: [lastMolesTransferred]
+    GasThermoMachine: [lastEnergyDelta]
     AmeController: [lastUpdate, nextUpdate]
     Firelock: [emergencyCloseCooldown]
     GasVentPump: [manualLockoutReenabledAt, isPressureLockoutManuallyDisabled]
     DisposalUnit: [lastExitAttempt]
     BatterySelfRecharger: [nextAutoRecharge]
     PoweredLight: [lastThunk, lastGhostBlink]
-    Holopad: [controlLockoutEndTime, controlLockoutCoolDownEndTime]
+    Holopad: [hologram, user, controlLockoutOwner, controlLockoutEndTime, controlLockoutCoolDownEndTime]
     Docking: [dockedWith, dockJointId]
     Storage: [storedItems]
     ResearchServer: [points]
-    TechnologyDatabase: [unlockedTechnologies, unlockedRecipes]
+    TechnologyDatabase: [unlockedTechnologies, unlockedRecipes, currentTechnologyCards]
     MaterialStorage: [storage]
-    DeviceNetwork: [configurators]
-    DeviceList: [configurators]
+    DeviceLinkSink: [invokeCounter]
     BallisticAmmoProvider: [entities]
     Actions: [actions]
     ActionGrant: [actionEntities]
     CombatMode: [combatToggleActionEntity]
+    DoAfter: [doAfters, nextId]
+    Pullable: [puller, pullJointId, prevFixedRotation]
+    Puller: [pulling]
+    Strap: [buckledEntities]
+    Door: [currentlyCrushing]
+    Cryostorage: [storedPlayers]
+    MagicMirror: [target, doAfter]
+    Grave: [stream, activeShovelDigging, handDiggingDoAfter]
+    StationAiCore: [remoteEntity]
+    StationAiHeld: [currentConnectedEntity]
+    MobCaller: [spawnedEntities]
+    ItemPlacer: [placedEntities, lastPlaceable]
+    Bin: [items]
+    SmartFridge: [entries, containedEntries]
+    Store: [accountOwner, boughtEntities, balanceSpent, startingMap]
+    ContainerAmmoProvider: [provider]
+    Interactor: [targetEntities]
+    RoboticArm: [inputItems]
+    StartableMachine: [autoStartQueued]
+    ReagentDispenser: [storageSlotIds, storageSlots]
+    SolutionContainerMixer: [mixing, mixTimeEnd]
+    MaterialReclaimer: [itemsProcessed]
+    Lathe: [queue]
+    LatheHeatProducing: [isHot, updateAccumulator]
+    FlatpackCreator: [packing, packEndTime]
+    Microwave: [currentCookTimeEnd]
+    FatExtractor: [processing, nutrientAccumulator]
+    NuclearCentrifuge: [processing]
+    ArtifactCrusher: [crushing, crushEndTime, nextSecond, crushingSoundEntity]
+    TimelineDisruptor: [disruption, disruptionEndTime, nextSecond, disruptionSoundStream]
+    AnomalySynchronizer: [nextCheckTime]
+    ParticleAcceleratorControlBox: [lastFire, nextFire]
+    DeployableTurret: [animationCompletionTime]
+    Gun: [lastFire]
+    Advertise: [nextAdvertisementTime]
+    SpamEmitSound: [nextSound]
+    SpookySpeaker: [nextSpeakTime]
+    PirateBountyRedemptionConsole: [lastRedeemAttempt]
+    FaxMachine: [printingQueue, insertingTimeRemaining, printingTimeRemaining]
+    Telephone: [speaker, linkedTelephones, currentState, previousState, stateStartTime, nextRingToneTime, lastCallerId]
+    Jukebox: [audioStream, audioOffset]
+    VinylPlayer: [soundEntity]
+    StationRadioReceiver: [soundEntity]
+    ItemToggleActiveSound: [playingStream]
+    TapeRecorder: [mode]
+    DeltaPressure: [inProcessingList, isTakingDamage, currentPosition, gridUid]
