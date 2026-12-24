@@ -28402,3 +28402,12 @@ Entries:
   id: 3029
   time: '2026-12-24T04:13:05.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5294
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed some things carrying over on POI persistence that really
+        shouldn't.
+  id: 3030
+  time: '2026-12-24T06:46:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5295
