@@ -235,11 +235,6 @@
         key: Target
   - tasks:
     - !type:HTNPrimitiveTask
-      operator: !type:ExpeditionTreatOperator
-        minDamage: 18
-        retry: 5
-  - tasks:
-    - !type:HTNPrimitiveTask
       operator: !type:ExpeditionRescueOperator
         range: 8
         reach: 0.9
@@ -248,6 +243,11 @@
         quiet: 2
         settle: 0.35
         dragDistance: 4
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionTreatOperator
+        minDamage: 18
+        retry: 5
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:

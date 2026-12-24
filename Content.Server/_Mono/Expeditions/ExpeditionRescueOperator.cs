@@ -133,7 +133,8 @@ public sealed partial class ExpeditionSquadSystem
                 continue;
             if (other.Rescue is { } rescue && rescue.Patient == patient && rescue.Deadline > _timing.CurTime)
                 return false;
-            if (other.Contact.IsValid() && _interaction.InRangeUnobstructed(uid, member, settings.Range, CollisionGroup.Impassable))
+            if (other.Contact.IsValid() && _interaction.InRangeUnobstructed(uid, member, settings.Range, CollisionGroup.Impassable) &&
+                (Exposed(uid, other.LastKnown) || Exposed(patient, other.LastKnown)))
                 return false;
         }
         return true;
@@ -216,7 +217,7 @@ public sealed partial class ExpeditionSquadSystem
                     return HTNOperatorStatus.Failed;
                 rescue.Dragging = false;
             }
-            else if (soldier.AlertUntil > _timing.CurTime && Exposed(patient, soldier.LastKnown) &&
+            else if (soldier.AlertUntil > _timing.CurTime && (Exposed(patient, soldier.LastKnown) || Exposed(uid, soldier.LastKnown)) &&
                      TryDrag(uid, soldier, grid, patient, settings))
             {
                 rescue.Dragging = true;
@@ -258,9 +259,10 @@ public sealed partial class ExpeditionSquadSystem
         ReadOnlySpan<Vector2> routes = [away, Vector2.Normalize(away + side), Vector2.Normalize(away - side), side, -side];
         var solid = new QueryFilter { MaskBits = (int) (CollisionGroup.Impassable | CollisionGroup.InteractImpassable) };
         var path = new QueryFilter { MaskBits = (int) CollisionGroup.MobMask };
+        foreach (var distance in (ReadOnlySpan<float>)[settings.DragDistance, settings.DragDistance * 0.75f, settings.DragDistance * 0.5f])
         foreach (var route in routes)
         {
-            var goal = here.Position + route * settings.DragDistance;
+            var goal = here.Position + route * distance;
             var trailing = goal - route * settings.Reach;
             if (!_map.TryGetTileRef(grid, floor, goal, out var tile) || tile.Tile.IsEmpty ||
                 !_map.TryGetTileRef(grid, floor, trailing, out var rear) || rear.Tile.IsEmpty ||

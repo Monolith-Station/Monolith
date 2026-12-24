@@ -96,7 +96,7 @@ public sealed partial class NPCCombatSystem
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, contact.Position).Enlarged(margin),
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
         var blocked = soldier.LaneBlocked || FriendlyInLane(uid, soldier, origin, direction, distance);
-        if (!blocked && !retreat && support is { } buddy && soldier.Squad is { } team)
+        if (!retreat && support is { } buddy && soldier.Squad is { } team)
         {
             if (now >= team.ManeuverUntil)
             {
@@ -527,14 +527,18 @@ public sealed partial class NPCCombatSystem
             if (now < ally.ReloadEnd || _steeringQuery.TryGetComponent(other, out var step) && step.Status == SteeringStatus.Moving)
             {
                 busy = true;
-                return null;
+                continue;
             }
             if (ally.LaneBlocked)
                 continue;
 
             support ??= _transform.GetWorldPosition(other);
         }
-        if (support == null && now < soldier.ReportUntil && soldier.Report.InRange(contact, soldier.StepDistance) &&
+        if (support != null)
+            busy = false;
+        else if (busy)
+            return null;
+        else if (now < soldier.ReportUntil && soldier.Report.InRange(contact, soldier.StepDistance) &&
             soldier.Observer.MapId == contact.MapId)
             return soldier.Observer.Position;
         return support;
