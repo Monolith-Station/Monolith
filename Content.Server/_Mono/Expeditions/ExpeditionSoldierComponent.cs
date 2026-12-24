@@ -248,6 +248,18 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid ChargeItem;
     internal ExpeditionBreach? Breach;
 
+    [DataField(required: true)]
+    public float ThrowMargin;
+
+    [DataField(required: true)]
+    public float ThrowSpacing;
+
+    [DataField(required: true)]
+    public float BankReturn;
+
+    [DataField(required: true)]
+    public float BankSlope;
+
     public EntityUid GrenadeItem;
     public EntityCoordinates GrenadeContact;
     public TimeSpan GrenadeSeen;

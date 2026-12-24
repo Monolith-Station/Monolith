@@ -395,6 +395,10 @@
     muzzleClearance: 0.8
     beyondTarget: 5
     laneRetry: 0.15
+    throwMargin: 0.4
+    throwSpacing: 3
+    bankReturn: 0.3
+    bankSlope: 0.4
     detourRetry: 3
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
@@ -476,7 +480,8 @@
     grenade:
       item: ExGrenade
       minRange: 6
-      clearance: 5
+      clearance: 5.5
+      bank: true
       cornerMemory: 5
       cornerRadius: 2.5
       exposure: 2.5

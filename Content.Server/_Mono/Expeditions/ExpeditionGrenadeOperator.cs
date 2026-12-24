@@ -32,6 +32,9 @@ public sealed partial class ExpeditionGrenade
     public float Clearance;
 
     [DataField]
+    public bool Bank;
+
+    [DataField]
     public int MinDamage;
 
     [DataField]
@@ -106,6 +109,35 @@ public sealed partial class ExpeditionSquadSystem
     [Dependency] private ExamineSystem _examine = default!;
 
     private HashSet<EntityUid> _blast = new();
+    private List<(EntityUid Item, EntityCoordinates Point, TimeSpan Until)> _landings = new();
+
+    private bool FreeLanding(MapCoordinates point, float spacing)
+    {
+        for (var i = _landings.Count - 1; i >= 0; i--)
+        {
+            var entry = _landings[i];
+            if (_timing.CurTime >= entry.Until || !HasComp<ActiveTimerTriggerComponent>(entry.Item) ||
+                !entry.Point.IsValid(EntityManager))
+            {
+                _landings.RemoveAt(i);
+                continue;
+            }
+            if (point.InRange(_transform.ToMapCoordinates(entry.Point), spacing))
+                return false;
+        }
+        return true;
+    }
+
+    private bool ThrowLane(MapCoordinates origin, Vector2 delta, float margin)
+    {
+        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.ThrownItem };
+        var forward = Vector2.Normalize(delta);
+        var edge = new Vector2(-forward.Y, forward.X) * margin;
+        var path = delta + forward * margin;
+        return !_rays.CastRayClosest(origin.MapId, origin.Position, path, filter).Hit &&
+               !_rays.CastRayClosest(origin.MapId, origin.Position + edge, path, filter).Hit &&
+               !_rays.CastRayClosest(origin.MapId, origin.Position - edge, path, filter).Hit;
+    }
 
     internal void ConsiderThrow(EntityUid uid, ExpeditionSoldierComponent soldier)
     {
@@ -135,7 +167,7 @@ public sealed partial class ExpeditionSquadSystem
         if (grenade.CornerRadius <= 0 || soldier.GrenadeSeen == default || soldier.HeardOnly || now >= soldier.AlertUntil ||
             now + grenade.ReadyTime > soldier.GrenadeSeen + grenade.CornerMemory ||
             !preparing && now < soldier.GrenadeSeen + grenade.Exposure || soldier.Breach != null || soldier.Rescue != null ||
-            !InRig(uid, soldier, soldier.GrenadeItem) || !CornerPosition(uid, soldier, grenade, null, out var landing))
+            !InRig(uid, soldier, soldier.GrenadeItem) || !CornerPosition(uid, soldier, grenade, null, out var landing, out _))
             return false;
 
         corner = landing;
@@ -189,7 +221,9 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         var point = new MapCoordinates(origin.Position + offset * (reach / distance), origin.MapId);
-        if (grenade.Clearance > 0 && !ClearOfAllies(uid, point, grenade.Clearance))
+        if (!ThrowLane(origin, point.Position - origin.Position, soldier.ThrowMargin) ||
+            !FreeLanding(point, soldier.ThrowSpacing) ||
+            grenade.Clearance > 0 && !ClearOfAllies(uid, point, grenade.Clearance))
             return false;
 
         destination = _transform.ToCoordinates(Transform(uid).ParentUid, point);
@@ -197,9 +231,10 @@ public sealed partial class ExpeditionSquadSystem
     }
 
     private bool CornerPosition(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionGrenade grenade,
-        EntityCoordinates? committed, out EntityCoordinates destination)
+        EntityCoordinates? committed, out EntityCoordinates destination, out EntityCoordinates? bank)
     {
         destination = default;
+        bank = null;
         var now = _timing.CurTime;
         var grid = soldier.GrenadeContact.EntityId;
         if (now > soldier.GrenadeSeen + grenade.CornerMemory || now >= soldier.AlertUntil || soldier.HeardOnly ||
@@ -228,7 +263,7 @@ public sealed partial class ExpeditionSquadSystem
 
         if (committed is { } fixedPoint)
         {
-            if (fixedPoint.EntityId != grid || !Safe(_transform.ToMapCoordinates(fixedPoint).Position))
+            if (fixedPoint.EntityId != grid || !Safe(_transform.ToMapCoordinates(fixedPoint).Position, out bank))
                 return false;
             destination = fixedPoint;
             return true;
@@ -240,15 +275,16 @@ public sealed partial class ExpeditionSquadSystem
         foreach (var shift in shifts)
         {
             var point = center + shift * (radius * 0.5f);
-            if (!Safe(point))
+            if (!Safe(point, out bank))
                 continue;
             destination = _transform.ToCoordinates(grid, new MapCoordinates(point, origin.MapId));
             return true;
         }
         return false;
 
-        bool Safe(Vector2 point)
+        bool Safe(Vector2 point, out EntityCoordinates? aim)
         {
+            aim = null;
             var landing = new MapCoordinates(point, origin.MapId);
             var distance = Vector2.Distance(point, origin.Position);
             var gap = last.Position - point;
@@ -256,9 +292,56 @@ public sealed partial class ExpeditionSquadSystem
                    gap.LengthSquared() <= radius * radius && _map.TryGetTileRef(grid, floor, point, out var tile) &&
                    !tile.Tile.IsEmpty && !_turf.IsTileBlocked(tile, CollisionGroup.ThrownItem) &&
                    (gap.LengthSquared() <= float.Epsilon || !_rays.CastRayClosest(last.MapId, point, gap, solid).Hit) &&
-                   _interaction.InRangeUnobstructed(uid, landing, hands.ThrowRange, CollisionGroup.ThrownItem) &&
-                   ClearOfAllies(uid, landing, grenade.Clearance);
+                   FreeLanding(landing, soldier.ThrowSpacing) && ClearOfAllies(uid, landing, grenade.Clearance) &&
+                   (ThrowLane(origin, point - origin.Position, soldier.ThrowMargin) ||
+                    grenade.Bank && gap.LengthSquared() <= soldier.StepTolerance * soldier.StepTolerance &&
+                    BankThrow(uid, soldier, origin, point, hands.ThrowRange, grid, out aim));
         }
+    }
+
+    private bool BankThrow(EntityUid uid, ExpeditionSoldierComponent soldier, MapCoordinates origin, Vector2 point,
+        float reach, EntityUid grid, out EntityCoordinates? aim)
+    {
+        aim = null;
+        var offset = point - origin.Position;
+        var forward = Vector2.Normalize(offset);
+        var lateral = new Vector2(-forward.Y, forward.X);
+        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.ThrownItem };
+        var margin = soldier.ThrowMargin;
+        var middle = origin.Position + offset * 0.5f;
+        foreach (var side in (ReadOnlySpan<Vector2>)[lateral, -lateral])
+        {
+            var wall = _rays.CastRayClosest(origin.MapId, middle, side * soldier.SearchDistance, filter);
+            if (!wall.Hit || !Transform(wall.Results[0].Entity).Anchored)
+                continue;
+            var hit = wall.Results[0];
+            var normal = _transform.GetWorldRotation(grid).RotateVec(hit.LocalNormal);
+            var surface = hit.Point + normal * margin;
+            var start = Vector2.Dot(origin.Position - surface, normal);
+            var end = Vector2.Dot(point - surface, normal);
+            if (start <= margin || end <= margin || MathF.Abs(Vector2.Dot(forward, normal)) > soldier.BankSlope)
+                continue;
+            var incoming = offset - normal * (start + end / soldier.BankReturn);
+            var travel = incoming.Length();
+            if (travel > reach || travel < soldier.ThrowSpacing)
+                continue;
+            var strike = origin.Position + incoming * (start / (start + end / soldier.BankReturn));
+            var touch = _rays.CastRayClosest(origin.MapId, strike + normal * margin, -normal * (3 * margin), filter);
+            if (!touch.Hit || !Transform(touch.Results[0].Entity).Anchored ||
+                Vector2.Dot(touch.Results[0].LocalNormal, hit.LocalNormal) < 0.99f ||
+                Vector2.DistanceSquared(touch.Results[0].Point, strike - normal * margin) > margin * margin ||
+                !ClearOfAllies(uid, new MapCoordinates(strike, origin.MapId), soldier.ThrowSpacing))
+                continue;
+            var inset = strike + normal * margin;
+            if (!ThrowLane(origin, inset - origin.Position, margin) ||
+                !ThrowLane(new MapCoordinates(point, origin.MapId), inset - point, margin) ||
+                _rays.CastRayClosest(origin.MapId, origin.Position, strike - origin.Position, filter).Hit ||
+                _rays.CastRayClosest(origin.MapId, strike, point - strike, filter).Hit)
+                continue;
+            aim = _transform.ToCoordinates(grid, new MapCoordinates(origin.Position + incoming, origin.MapId));
+            return true;
+        }
+        return false;
     }
 
     private bool ClearOfAllies(EntityUid uid, MapCoordinates point, float clearance)
@@ -268,6 +351,8 @@ public sealed partial class ExpeditionSquadSystem
             _blast, LookupFlags.Dynamic | LookupFlags.Approximate);
         foreach (var other in _blast)
         {
+            if (HasComp<ActiveTimerTriggerComponent>(other) && point.InRange(_transform.GetMapCoordinates(other), clearance))
+                return false;
             if (other == uid || !HasComp<NpcFactionMemberComponent>(other) || _mobs.IsDead(other) ||
                 !_factions.IsEntityFriendly(uid, other))
                 continue;
@@ -280,9 +365,10 @@ public sealed partial class ExpeditionSquadSystem
     public bool ThrowGrenade(EntityUid uid, ExpeditionSoldierComponent soldier)
     {
         var item = soldier.GrenadeItem;
+        EntityCoordinates? bank = null;
         if (soldier.Grenade is not { } grenade || _hands.GetActiveItem(uid) != item ||
             !(soldier.CornerLanding is { } landing
-                ? CornerPosition(uid, soldier, grenade, landing, out var destination)
+                ? CornerPosition(uid, soldier, grenade, landing, out var destination, out bank)
                 : ThrowPosition(uid, soldier, grenade, out destination)) || !_hands.CanDrop(uid, item) ||
             !_actions.CanThrow(uid, item) || !_interaction.UseInHandInteraction(uid, item) ||
             !TryComp<ActiveTimerTriggerComponent>(item, out var timer))
@@ -290,9 +376,10 @@ public sealed partial class ExpeditionSquadSystem
 
         var now = _timing.CurTime;
         var hold = now + TimeSpan.FromSeconds(timer.TimeRemaining);
-        if (!_hands.ThrowHeldItem(uid, destination) || _hands.GetActiveItem(uid) == item)
+        if (!_hands.ThrowHeldItem(uid, bank ?? destination) || _hands.GetActiveItem(uid) == item)
             return false;
 
+        _landings.Add((item, destination, hold));
         soldier.GrenadeItem = default;
         if (soldier.HoldUntil < hold)
             soldier.HoldUntil = hold;
