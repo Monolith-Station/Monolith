@@ -16,7 +16,7 @@ internal sealed partial class WarehousePlan
         {
             Direction.West => [Junction(0, 2), Junction(0, 3), Junction(1, 3), Junction(1, 0), Junction(0, 0)],
             Direction.East => [Junction(4, 2), Junction(4, 1), Junction(3, 1), Junction(3, 4), Junction(4, 4)],
-            Direction.North => [Junction(2, 4), Junction(1, 4), Junction(1, 3), Junction(4, 3), Junction(4, 4)],
+            Direction.North => [Junction(2, 4), Junction(4, 4), Junction(4, 3), Junction(1, 3), Junction(1, 4)],
             Direction.South => [Junction(2, 0), Junction(3, 0), Junction(3, 1), Junction(0, 1), Junction(0, 0)],
             _ => throw new ArgumentOutOfRangeException(nameof(side)),
         };
@@ -98,6 +98,8 @@ internal sealed partial class WarehousePlan
             Park(district, columns[x] + 4, columns[x + 1] - 4, rows[y] + 4, rows[y + 1] - 4);
         }
 
+        Landmark(district, Tenant.Research, rows[3], 1);
+        Landmark(district, Tenant.Surplus, rows[1], -1);
         Plaza(district, columns, rows);
         await suspend();
         await Blocks(district, columns, rows, suspend);
@@ -526,6 +528,35 @@ internal sealed partial class WarehousePlan
         }
     }
 
+    private void Landmark(FreightDistrictDunGen district, Tenant tenant, int street, int side)
+    {
+        var first = random.Next(2) == 0 ? 1 : -1;
+        var along = new Vector2i(1, 0);
+        var back = new Vector2i(0, side);
+        for (var width = 7; width >= 5; width--)
+        {
+            var depth = Math.Min(5, width - 1);
+            var limit = Math.Max(_columns[4], -_columns[0]) - width - 4;
+            for (var distance = width + 4; distance <= limit; distance++)
+            for (var sign = -1; sign <= 1; sign += 2)
+            {
+                var x = _columns[2] + distance * sign * first;
+                if (x - width <= _columns[0] || x + width >= _columns[4])
+                    continue;
+                var center = new Vector2i(x, street + side * (depth + 4));
+                if (!ClearPlot(center, width, depth))
+                    continue;
+
+                var wing = ClearPlot(center + back * (depth + 4), width, 3) ? 6 : 0;
+                var plot = center + back * (wing / 2);
+                var length = depth + wing / 2;
+                Pave(x - width, x + width, plot.Y - length, plot.Y + length);
+                Terrace(district, center, along, back, width - 1, depth - 1, wing, tenant);
+                return;
+            }
+        }
+    }
+
     private enum Tenant : byte
     {
         Flat,
@@ -553,7 +584,7 @@ internal sealed partial class WarehousePlan
     private bool _restocking;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
-        int wing = 0)
+        int wing = 0, Tenant? landmark = null)
     {
         if (_remaining == 0)
         {
@@ -570,7 +601,8 @@ internal sealed partial class WarehousePlan
             }
             _restocking = true;
         }
-        var index = random.Next(_remaining--);
+        var index = landmark is { } requested ? Array.IndexOf(_tenants, requested, 0, _remaining) : random.Next(_remaining);
+        _remaining--;
         var tenant = _tenants[index];
         (_tenants[index], _tenants[_remaining]) = (_tenants[_remaining], tenant);
         var flat = tenant is Tenant.Flat or Tenant.Studio;
@@ -686,8 +718,16 @@ internal sealed partial class WarehousePlan
                 Put(display, apron, Pick(style.Plants));
         }
 
+        if (tenant is Tenant.Research or Tenant.Surplus)
+        {
+            var sign = tenant == Tenant.Research ? district.ResearchSign : district.SurplusSign;
+            var fascia = AtLot(-3 * mirror, -depth);
+            Add(fascia.X, fascia.Y, sign);
+            var service = AtLot(wing > 0 ? -mirror : 3 * mirror, depth + wing);
+            Add(service.X, service.Y, sign);
+        }
         var storefront = tenant is Tenant.Bookshop or Tenant.Cafe or Tenant.Diner or Tenant.Florist or
-            Tenant.Grocer or Tenant.Pub or Tenant.Arcade or Tenant.Tailor;
+            Tenant.Grocer or Tenant.Pub or Tenant.Arcade or Tenant.Tailor or Tenant.Surplus or Tenant.Research;
         var panes = storefront ? random.Next(2, width) : 1;
         for (var x = 0; x < panes; x++)
         {

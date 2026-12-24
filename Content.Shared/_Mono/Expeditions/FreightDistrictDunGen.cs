@@ -186,6 +186,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId LibrarySign;
 
     [DataField(required: true)]
+    public EntProtoId ResearchSign;
+
+    [DataField(required: true)]
+    public EntProtoId SurplusSign;
+
+    [DataField(required: true)]
     public EntProtoId GarageWall;
 
     [DataField(required: true)]

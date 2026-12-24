@@ -85,6 +85,8 @@
     dresser: Dresser
     singleBed: Bed
     librarySign: SignLibrary
+    researchSign: SignScience
+    surplusSign: SignArmory
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic

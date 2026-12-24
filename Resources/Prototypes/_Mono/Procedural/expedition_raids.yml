@@ -96,7 +96,6 @@
     prototypes: [ DistrictAKM, DistrictMalandro, DistrictKeyboard, DistrictKnallstock ]
   - type: ExpeditionSoldier
     slingSlot: suitstorage
-    magazine: Magazine762x39mmFMJ
 
 - type: entity
   parent: [ MobExpeditionPointman, BaseDistrictScavenger ]
@@ -107,7 +106,6 @@
     prototypes: [ DistrictMalandro, DistrictKnallstock, DistrictKeyboard ]
   - type: ExpeditionSoldier
     slingSlot: suitstorage
-    magazine: Magazine9x19mmSubMachineGunFMJ
 
 - type: entity
   parent: [ MobExpeditionSuppressor, BaseDistrictScavenger ]
@@ -118,7 +116,6 @@
     prototypes: [ DistrictKeyboard, DistrictAKM, DistrictMalandro ]
   - type: ExpeditionSoldier
     slingSlot: suitstorage
-    magazine: Magazine45_ACPSubMachineGunFMJ
     suppressionRounds: 7
     suppressionRange: 14
     burstSize: 5
@@ -132,7 +129,6 @@
     prototypes: [ DistrictEnfield, DistrictAKM ]
   - type: ExpeditionSoldier
     slingSlot: suitstorage
-    magazine: Magazine762x51mmFMJ
 
 - type: startingGear
   id: DistrictAKM
