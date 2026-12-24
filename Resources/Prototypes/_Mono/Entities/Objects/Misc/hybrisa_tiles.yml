@@ -1,0 +1,249 @@
+- type: stack
+  id: RMCFloorHybrisaBeigeBigLightStack
+  name: tiles-hybrisa-lightbeige_bigtile
+  spawn: RMCFloorHybrisaBeigeBigLightItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaBeigeBigLightItem
+  name: ivory paving tile
+  components:
+  - type: Sprite
+    state: lino
+  - type: Item
+    heldPrefix: steel
+  - type: PhysicalComposition
+    materialComposition: { Steel: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaBeigeBigLight ]
+  - type: Stack
+    stackType: RMCFloorHybrisaBeigeBigLightStack
+  - type: Construction
+    graph: RMCFloorHybrisaBeigeBigLight
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaDarkGreyStack
+  name: tiles-hybrisa-darkgrey_bigtile
+  spawn: RMCFloorHybrisaDarkGreyItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaDarkGreyItem
+  name: charcoal paving tile
+  components:
+  - type: Sprite
+    state: lino
+  - type: Item
+    heldPrefix: steel
+  - type: PhysicalComposition
+    materialComposition: { Steel: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaDarkGrey ]
+  - type: Stack
+    stackType: RMCFloorHybrisaDarkGreyStack
+  - type: Construction
+    graph: RMCFloorHybrisaDarkGrey
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaBeigeSupermartStack
+  name: tiles-hybrisa-supermartfloor2
+  spawn: RMCFloorHybrisaBeigeSupermartItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaBeigeSupermartItem
+  name: tan checker tile
+  components:
+  - type: Sprite
+    state: lino
+  - type: Item
+    heldPrefix: steel
+  - type: PhysicalComposition
+    materialComposition: { Steel: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaBeigeSupermart ]
+  - type: Stack
+    stackType: RMCFloorHybrisaBeigeSupermartStack
+  - type: Construction
+    graph: RMCFloorHybrisaBeigeSupermart
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaBlueSupermartStack
+  name: tiles-hybrisa-supermartfloor1
+  spawn: RMCFloorHybrisaBlueSupermartItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaBlueSupermartItem
+  name: slate checker tile
+  components:
+  - type: Sprite
+    state: lino
+  - type: Item
+    heldPrefix: steel
+  - type: PhysicalComposition
+    materialComposition: { Steel: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaBlueSupermart ]
+  - type: Stack
+    stackType: RMCFloorHybrisaBlueSupermartStack
+  - type: Construction
+    graph: RMCFloorHybrisaBlueSupermart
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaWoodStack
+  name: tiles-hybrisa-darkerwood
+  spawn: RMCFloorHybrisaWoodItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaWoodItem
+  name: dark wood flooring
+  components:
+  - type: Sprite
+    state: wood
+  - type: Item
+    heldPrefix: wood
+  - type: PhysicalComposition
+    materialComposition: { Wood: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaWood ]
+  - type: Stack
+    stackType: RMCFloorHybrisaWoodStack
+  - type: Construction
+    graph: RMCFloorHybrisaWood
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaWoodGreyStack
+  name: tiles-hybrisa-greywood
+  spawn: RMCFloorHybrisaWoodGreyItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaWoodGreyItem
+  name: weathered wood flooring
+  components:
+  - type: Sprite
+    state: wood
+  - type: Item
+    heldPrefix: wood
+  - type: PhysicalComposition
+    materialComposition: { Wood: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaWoodGrey ]
+  - type: Stack
+    stackType: RMCFloorHybrisaWoodGreyStack
+  - type: Construction
+    graph: RMCFloorHybrisaWoodGrey
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaBluePatternCarpetStack
+  name: tiles-hybrisa-carpetpatternblue
+  spawn: RMCFloorHybrisaBluePatternCarpetItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaBluePatternCarpetItem
+  name: patterned blue carpet
+  components:
+  - type: Sprite
+    state: carpetoffice
+  - type: Item
+    heldPrefix: generic
+  - type: PhysicalComposition
+    materialComposition: { Cloth: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaBluePatternCarpet ]
+  - type: Stack
+    stackType: RMCFloorHybrisaBluePatternCarpetStack
+  - type: Construction
+    graph: RMCFloorHybrisaBluePatternCarpet
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaBrownPatternCarpetStack
+  name: tiles-hybrisa-carpetpatternbrown
+  spawn: RMCFloorHybrisaBrownPatternCarpetItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaBrownPatternCarpetItem
+  name: patterned brown carpet
+  components:
+  - type: Sprite
+    state: carpetoffice
+  - type: Item
+    heldPrefix: generic
+  - type: PhysicalComposition
+    materialComposition: { Cloth: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaBrownPatternCarpet ]
+  - type: Stack
+    stackType: RMCFloorHybrisaBrownPatternCarpetStack
+  - type: Construction
+    graph: RMCFloorHybrisaBrownPatternCarpet
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaGreenCarpetStack
+  name: tiles-hybrisa-carpetgreen
+  spawn: RMCFloorHybrisaGreenCarpetItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaGreenCarpetItem
+  name: green carpet
+  components:
+  - type: Sprite
+    state: carpetoffice
+  - type: Item
+    heldPrefix: generic
+  - type: PhysicalComposition
+    materialComposition: { Cloth: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaGreenCarpet ]
+  - type: Stack
+    stackType: RMCFloorHybrisaGreenCarpetStack
+  - type: Construction
+    graph: RMCFloorHybrisaGreenCarpet
+    node: tile
+
+- type: stack
+  id: RMCFloorHybrisaRedCarpetFadedStack
+  name: tiles-hybrisa-carpetfadedred
+  spawn: RMCFloorHybrisaRedCarpetFadedItem
+  maxCount: 30
+
+- type: entity
+  parent: FloorTileItemBase
+  id: RMCFloorHybrisaRedCarpetFadedItem
+  name: faded red carpet
+  components:
+  - type: Sprite
+    state: carpetoffice
+  - type: Item
+    heldPrefix: generic
+  - type: PhysicalComposition
+    materialComposition: { Cloth: 10 }
+  - type: FloorTile
+    outputs: [ Plating, RMCFloorHybrisaRedCarpetFaded ]
+  - type: Stack
+    stackType: RMCFloorHybrisaRedCarpetFadedStack
+  - type: Construction
+    graph: RMCFloorHybrisaRedCarpetFaded
+    node: tile

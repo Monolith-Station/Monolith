@@ -1,0 +1,89 @@
+- type: tile
+  parent: FloorLino
+  id: RMCFloorHybrisaBeigeBigLight
+  name: tiles-hybrisa-lightbeige_bigtile
+  sprite: /Textures/_RMC14/Tiles/hybrisa/lightbeige_bigtile.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBeigeBigLightItem
+
+- type: tile
+  parent: FloorLino
+  id: RMCFloorHybrisaDarkGrey
+  name: tiles-hybrisa-darkgrey_bigtile
+  sprite: /Textures/_RMC14/Tiles/hybrisa/darkgrey_bigtile.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaDarkGreyItem
+
+- type: tile
+  parent: FloorLino
+  id: RMCFloorHybrisaBeigeSupermart
+  name: tiles-hybrisa-supermartfloor2
+  sprite: /Textures/_RMC14/Tiles/hybrisa/supermartfloor2.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBeigeSupermartItem
+
+- type: tile
+  parent: FloorLino
+  id: RMCFloorHybrisaBlueSupermart
+  name: tiles-hybrisa-supermartfloor1
+  sprite: /Textures/_RMC14/Tiles/hybrisa/supermartfloor1.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBlueSupermartItem
+
+- type: tile
+  parent: FloorWood
+  id: RMCFloorHybrisaWood
+  name: tiles-hybrisa-darkerwood
+  sprite: /Textures/_RMC14/Tiles/hybrisa/darkerwood.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaWoodItem
+
+- type: tile
+  parent: FloorWood
+  id: RMCFloorHybrisaWoodGrey
+  name: tiles-hybrisa-greywood
+  sprite: /Textures/_RMC14/Tiles/hybrisa/greywood.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaWoodGreyItem
+
+- type: tile
+  parent: FloorCarpetOffice
+  id: RMCFloorHybrisaBluePatternCarpet
+  name: tiles-hybrisa-carpetpatternblue
+  sprite: /Textures/_RMC14/Tiles/hybrisa/carpetpatternblue.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBluePatternCarpetItem
+
+- type: tile
+  parent: FloorCarpetOffice
+  id: RMCFloorHybrisaBrownPatternCarpet
+  name: tiles-hybrisa-carpetpatternbrown
+  sprite: /Textures/_RMC14/Tiles/hybrisa/carpetpatternbrown.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaBrownPatternCarpetItem
+
+- type: tile
+  parent: FloorCarpetOffice
+  id: RMCFloorHybrisaGreenCarpet
+  name: tiles-hybrisa-carpetgreen
+  sprite: /Textures/_RMC14/Tiles/hybrisa/carpetgreen.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaGreenCarpetItem
+
+- type: tile
+  parent: FloorCarpetOffice
+  id: RMCFloorHybrisaRedCarpetFaded
+  name: tiles-hybrisa-carpetfadedred
+  sprite: /Textures/_RMC14/Tiles/hybrisa/carpetfadedred.png
+  variants: 1
+  placementVariants: [ 1.0 ]
+  itemDrop: RMCFloorHybrisaRedCarpetFadedItem

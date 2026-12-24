@@ -1,0 +1,269 @@
+- type: construction
+  id: RMCFloorHybrisaBeigeBigLight
+  name: ivory paving tile
+  graph: RMCFloorHybrisaBeigeBigLight
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four ivory paving tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBeigeBigLight
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBeigeBigLightItem
+
+- type: construction
+  id: RMCFloorHybrisaDarkGrey
+  name: charcoal paving tile
+  graph: RMCFloorHybrisaDarkGrey
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four charcoal paving tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaDarkGrey
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaDarkGreyItem
+
+- type: construction
+  id: RMCFloorHybrisaBeigeSupermart
+  name: tan checker tile
+  graph: RMCFloorHybrisaBeigeSupermart
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four tan checker tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBeigeSupermart
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBeigeSupermartItem
+
+- type: construction
+  id: RMCFloorHybrisaBlueSupermart
+  name: slate checker tile
+  graph: RMCFloorHybrisaBlueSupermart
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four slate checker tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: lino }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBlueSupermart
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Steel
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBlueSupermartItem
+
+- type: construction
+  id: RMCFloorHybrisaWood
+  name: dark wood flooring
+  graph: RMCFloorHybrisaWood
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four pieces of dark wood flooring.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: wood }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaWood
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: WoodPlank
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaWoodItem
+
+- type: construction
+  id: RMCFloorHybrisaWoodGrey
+  name: weathered wood flooring
+  graph: RMCFloorHybrisaWoodGrey
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four pieces of weathered wood flooring.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: wood }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaWoodGrey
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: WoodPlank
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaWoodGreyItem
+
+- type: construction
+  id: RMCFloorHybrisaBluePatternCarpet
+  name: patterned blue carpet
+  graph: RMCFloorHybrisaBluePatternCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four patterned blue carpet tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBluePatternCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBluePatternCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaBrownPatternCarpet
+  name: patterned brown carpet
+  graph: RMCFloorHybrisaBrownPatternCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four patterned brown carpet tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaBrownPatternCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaBrownPatternCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaGreenCarpet
+  name: green carpet
+  graph: RMCFloorHybrisaGreenCarpet
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four green carpet tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaGreenCarpet
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaGreenCarpetItem
+
+- type: construction
+  id: RMCFloorHybrisaRedCarpetFaded
+  name: faded red carpet
+  graph: RMCFloorHybrisaRedCarpetFaded
+  startNode: start
+  targetNode: tile
+  category: construction-category-tiles
+  description: Four faded red carpet tiles.
+  icon: { sprite: Objects/Tiles/tile.rsi, state: carpetoffice }
+  objectType: Item
+
+- type: constructionGraph
+  id: RMCFloorHybrisaRedCarpetFaded
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tile
+      completed:
+      - !type:SetStackCount
+        amount: 4
+      steps:
+      - material: Cloth
+        amount: 1
+  - node: tile
+    entity: RMCFloorHybrisaRedCarpetFadedItem

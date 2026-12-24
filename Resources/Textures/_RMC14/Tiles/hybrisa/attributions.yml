@@ -1,0 +1,4 @@
+- files: [ lightbeige_bigtile.png, darkgrey_bigtile.png, supermartfloor2.png, supermartfloor1.png, darkerwood.png, greywood.png, carpetpatternblue.png, carpetpatternbrown.png, carpetgreen.png, carpetfadedred.png ]
+  license: CC-BY-SA-3.0
+  copyright: CM-SS13 contributors, extracted by RMC-14 contributors.
+  source: https://github.com/cmss13-devs/cmss13/blob/fb3de97299b58d713e79deebc0d3b9f0e67455e4/icons/turf/floors/hybrisafloors.dmi
