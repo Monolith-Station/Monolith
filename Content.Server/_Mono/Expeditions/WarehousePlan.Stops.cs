@@ -49,28 +49,19 @@ internal sealed partial class WarehousePlan
             Fixtures.Add(At(x - 2 * dx, y - dy), Pick(style.Crates));
             Add(x - dx, y - dy, Pick(style.YardClutter));
         }
-
-        var seam = random.Next(district.Veins.Count);
-        foreach (var (road, normal) in stops)
-            Reclamation(district, road, -normal, seam++ % district.Veins.Count);
+        Streets(district, stops);
     }
 
-    private void Reclamation(FreightDistrictDunGen district, Vector2i road, Vector2i inward, int seam)
+    private bool Landfill(FreightDistrictDunGen district, Vector2i corner, Vector2i inward, Vector2i along, int seam)
     {
-        var across = new Vector2i(-inward.Y, inward.X);
-        var offset = random.Next(-9, 10);
-        var distance = district.Radius / 5 + random.Next(-5, 6);
-        for (; distance >= 14; distance -= 4)
+        for (var offset = 10; offset <= 30; offset += 4)
         {
-            var center = road + inward * distance + across * offset;
+            var center = corner + inward * 11 + along * offset;
             if (!ClearPlot(center, 7, 7))
                 continue;
 
-            var entrance = center - inward * 6;
-            Curve(road, road + inward * (distance / 3), entrance - inward * 5, entrance);
             Pave(center.X - 7, center.X + 7, center.Y - 7, center.Y + 7);
-            if (random.Next(2) == 0)
-                across = -across;
+            var across = random.Next(2) == 0 ? along : -along;
 
             Vector2i Pad(int x, int y) => origin + center + across * x + inward * y;
             var vein = district.Veins[seam];
@@ -88,6 +79,17 @@ internal sealed partial class WarehousePlan
                     Fixtures.Add(Pad(-4, y), vein);
             }
 
+            for (var x = -5; x <= 5; x++)
+            {
+                if (Math.Abs(x) > 1)
+                    Fixtures.Add(Pad(x, -6), style.Fence);
+                if (x % 2 == 0)
+                    Contents.Add((Pad(x, 2), Pick(style.Refuse), Angle.Zero));
+            }
+            Fixtures.Add(Pad(-2, -4), style.TrashCart);
+            Fixtures.Add(Pad(-3, -4), style.TrashCart);
+            Contents.Add((Pad(-3, -3), Pick(style.Refuse), Angle.Zero));
+            Contents.Add((Pad(3, -3), Pick(style.Tires), Angle.Zero));
             Fixtures.Add(Pad(4, -4), style.LightPost);
             Fixtures.Add(Pad(4, -2), Pick(style.Racks));
             Fixtures.Add(Pad(4, -1), Pick(style.Racks));
@@ -100,8 +102,9 @@ internal sealed partial class WarehousePlan
                 Fixtures.Add(tile, Pick(district.Wreckage));
                 Contents.Add((tile, style.Pallet, Angle.Zero));
             }
-            return;
+            return true;
         }
+        return false;
     }
 
     private bool ClearPlot(Vector2i center, int width, int depth)
