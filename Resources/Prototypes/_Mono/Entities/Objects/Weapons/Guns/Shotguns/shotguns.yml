@@ -1,6 +1,6 @@
 - type: entity
   name: Big Leady (4 gauge)
-  parent: [BaseWeaponShotgun, BaseGunWieldable]
+  parent: [BaseWeaponShotgun, BaseGunWieldable, BaseFactionGearSDR]
   id: WeaponShotgunBigLeady
   description: A large 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant.
   components: # intend for BigLeady to have tighter choke for slower fire rate and/or manual cycling

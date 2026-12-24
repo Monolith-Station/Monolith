@@ -1,6 +1,6 @@
 - type: entity
   name: energy shotgun "Dignity"
-  parent: BaseWeaponBattery
+  parent: [ BaseWeaponBattery, BaseFactionGearCaelestinusT0 ]
   id: WeaponEnergyShotgunOverseer
   description: A weapon that has been the last thing seen by many pirates, "Dignity" is a 1-handed energy shotgun often used by pirate hunting overseers.
   components:
