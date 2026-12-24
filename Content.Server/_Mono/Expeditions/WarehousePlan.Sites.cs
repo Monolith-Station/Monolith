@@ -8,13 +8,13 @@ namespace Content.Server._Mono.Expeditions;
 internal sealed partial class WarehousePlan
 {
     private DungeonRoom Building(int x, int front, int side, int width, int depth,
-        ProtoId<ContentTileDefinition> floor, EntProtoId door, EntProtoId sign)
+        ProtoId<ContentTileDefinition> floor, EntProtoId wall, EntProtoId door, EntProtoId sign)
     {
         var back = front + side * depth;
         var bottom = Math.Min(front, back);
         var top = Math.Max(front, back);
         Pave(x - width - 2, x + width + 2, bottom - 2, top + 2);
-        var room = Shell(x - width, x + width, bottom, top, floor);
+        var room = Shell(x - width, x + width, bottom, top, floor, wall);
         Roofs.Add(room.Bounds);
         Opening(room, x - 2, front, 0, side);
         Opening(room, x + 2, back, 0, -side);
@@ -62,7 +62,7 @@ internal sealed partial class WarehousePlan
         var side = random.Next(2) == 0 ? 1 : -1;
         var front = y + side * 4;
         var width = random.Next(10, 13);
-        var ward = Building(x, front, side, width, 10, district.Ward, district.GlassDoor, district.MedicalSign);
+        var ward = Building(x, front, side, width, 10, district.Ward, district.ClinicWall, district.GlassDoor, district.MedicalSign);
         int Row(int i) => front + i * side;
         for (var dx = -1; dx <= 1; dx += 2)
         {
@@ -77,7 +77,7 @@ internal sealed partial class WarehousePlan
                     Reserve(ward, At(Col(4), Row(row)));
                 }
                 else
-                    Place(ward, Col(4), Row(row), style.Wall);
+                    Place(ward, Col(4), Row(row), district.Partition);
 
                 for (var i = 5; i < width; i++)
                     Floors[At(Col(i), Row(row))] = row < 5 ? district.Treatment : district.Surgery;
@@ -88,7 +88,7 @@ internal sealed partial class WarehousePlan
                 if (i == 6)
                     Passage(ward, Col(i), Row(5), district.OpenCurtain);
                 else
-                    Place(ward, Col(i), Row(5), style.Wall);
+                    Place(ward, Col(i), Row(5), district.Partition);
             }
 
             for (var row = 3; row <= 7; row += 4)
@@ -133,7 +133,7 @@ internal sealed partial class WarehousePlan
 
         var desk = x - 6;
         front = y - side * 4;
-        var reception = Building(desk, front, -side, 7, 8, district.Reception, style.OfficeDoor, style.NoticeBoard);
+        var reception = Building(desk, front, -side, 7, 8, district.Reception, district.ClinicWall, style.OfficeDoor, style.NoticeBoard);
         Seat(reception, desk - 6, front - side, side > 0 ? style.SofaLeft : style.SofaRight, side < 0);
         Seat(reception, desk - 5, front - side, style.SofaMiddle, side < 0);
         Seat(reception, desk - 4, front - side, side > 0 ? style.SofaRight : style.SofaLeft, side < 0);
@@ -146,11 +146,11 @@ internal sealed partial class WarehousePlan
             if (i == -5)
                 Passage(reception, desk + i, front - 4 * side, style.OfficeDoor);
             else
-                Place(reception, desk + i, front - 4 * side, style.Wall);
+                Place(reception, desk + i, front - 4 * side, district.Partition);
         }
         for (var row = 5; row <= 7; row++)
         {
-            Place(reception, desk - 3, front - row * side, style.Wall);
+            Place(reception, desk - 3, front - row * side, district.Partition);
             Place(reception, desk - 6, front - row * side, row == 7 ? district.MedicalLocker : Pick(style.Filing));
         }
         Place(reception, desk - 4, front - 7 * side, district.InstrumentTable);
@@ -183,13 +183,13 @@ internal sealed partial class WarehousePlan
         {
             var block = x + dx * 9;
             var width = random.Next(5, 7);
-            var room = Building(block, front, side, width, random.Next(8, 10), district.Quarters, style.OfficeDoor, style.NoticeBoard);
+            var room = Building(block, front, side, width, random.Next(8, 10), district.Quarters, district.HousingWall, style.OfficeDoor, style.NoticeBoard);
             for (var i = 1 - width; i < width; i++)
             {
                 if (i == dx * 2)
                     Passage(room, block + i, front + 4 * side, style.OfficeDoor);
                 else if (i != -dx * 2)
-                    Place(room, block + i, front + 4 * side, style.Wall);
+                    Place(room, block + i, front + 4 * side, district.HousingWall);
                 else
                     room.Tiles.Remove(At(block + i, front + 4 * side));
             }
@@ -216,7 +216,7 @@ internal sealed partial class WarehousePlan
 
         var hall = x + 5;
         front = y - side * 4;
-        var mess = Building(hall, front, -side, 10, 10, district.Canteen, style.OfficeDoor, district.KitchenSign);
+        var mess = Building(hall, front, -side, 10, 10, district.Canteen, district.CommercialWall, style.OfficeDoor, district.KitchenSign);
         var table = Pick(style.Desks);
         for (var i = -8; i <= 4; i += 6)
         {
@@ -242,10 +242,10 @@ internal sealed partial class WarehousePlan
                 Add(hall + i, front - 6 * side, Pick(district.Dishes));
             }
             else
-                Place(mess, hall + i, front - 6 * side, style.Wall);
+                Place(mess, hall + i, front - 6 * side, district.Partition);
         }
-        Place(mess, hall, front - 7 * side, style.Wall);
-        Place(mess, hall, front - 9 * side, style.Wall);
+        Place(mess, hall, front - 7 * side, district.Partition);
+        Place(mess, hall, front - 9 * side, district.Partition);
         Place(mess, hall - 9, front - 8 * side, district.Fridge);
         Place(mess, hall - 9, front - 7 * side, district.Freezer);
         Place(mess, hall - 2, front - 9 * side, district.Stove);

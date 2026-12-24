@@ -8,21 +8,25 @@
     patrolStep: 6
     stops:
     - sign: SignEngineering
+      wall: WallSolid
       floor: FloorSteel
       bench: TableReinforced
       cargo: CrateEngineeringToolbox
       stock: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootToolsBasicEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
     - sign: SignKitchen
+      wall: WallWood
       floor: FloorLino
       bench: TableCounterWood
       cargo: CrateFoodMRE
       stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
     - sign: SignScience
+      wall: WallBrick
       floor: FloorSteelMono
       bench: N14TableMetalGrate
       cargo: CrateChemistryVials
       stock: [ LootSpawnerScienceMinor, SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience ]
     - sign: SignCargoDock
+      wall: WallConcrete
       floor: FloorMetalDiamond
       bench: TableCounterMetal
       cargo: CrateMaterialRandom
@@ -34,6 +38,11 @@
     pickaxe: Pickaxe
     oreBag: OreBag
     surplus: CrateMaterialRandom
+    clinicWall: WallBrick
+    partition: WallPlastic
+    housingWall: WallWood
+    commercialWall: WallBrick
+    garageWall: WallSolid
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic

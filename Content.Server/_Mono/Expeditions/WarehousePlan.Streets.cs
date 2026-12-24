@@ -106,7 +106,8 @@ internal sealed partial class WarehousePlan
         var left = center.X - Math.Abs(extent.X);
         var bottom = center.Y - Math.Abs(extent.Y);
         var room = Shell(left, 2 * center.X - left, bottom, 2 * center.Y - bottom,
-            flat ? district.Quarters : garage ? Pick(style.Workshop) : Pick(style.Office));
+            flat ? district.Quarters : garage ? Pick(style.Workshop) : Pick(style.Office),
+            flat ? district.HousingWall : garage ? district.GarageWall : district.CommercialWall);
         Roofs.Add(room.Bounds);
         Vector2i AtLot(int x, int y) => center + along * x + back * y;
         void Put(int x, int y, EntProtoId item, EntProtoId? top = null)
@@ -152,7 +153,7 @@ internal sealed partial class WarehousePlan
             for (var x = 0; x < width; x++)
             {
                 if (x != 1)
-                    Put(x * mirror, 0, style.Wall);
+                    Put(x * mirror, 0, district.HousingWall);
             }
             Put(mirror, 1 - depth, district.Counter, Pick(district.Dishes));
         }

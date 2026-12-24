@@ -142,7 +142,7 @@ internal sealed partial class WarehousePlan
     private void Storefront(FreightStop stop, int x, int y, int side)
     {
         int Row(int i) => y + i * side;
-        var room = Shell(x - 4, x + 4, y - 3, y + 3, stop.Floor);
+        var room = Shell(x - 4, x + 4, y - 3, y + 3, stop.Floor, stop.Wall);
         Roofs.Add(room.Bounds);
         Opening(room, x - 1, Row(-3), 0, side);
         Opening(room, x + 2, Row(3), 0, -side);
@@ -156,8 +156,8 @@ internal sealed partial class WarehousePlan
         Add(x - 2, Row(2), style.Lamp, side < 0);
         Place(room, x - 3, Row(2), stop.Cargo);
         Place(room, x - 3, Row(1), Pick(style.Cabinets));
-        Place(room, x - 3, y, style.Wall);
-        Place(room, x - 2, y, style.Wall);
+        Place(room, x - 3, y, stop.Wall);
+        Place(room, x - 2, y, stop.Wall);
         for (var i = 0; i <= 3; i++)
         {
             Place(room, x + i, Row(-1), stop.Bench);
@@ -185,7 +185,7 @@ internal sealed partial class WarehousePlan
             if (i is < -1 or > 1)
                 Fixtures.Add(At(Col(i), y - 5), style.Fence);
         }
-        var shed = Shell(Math.Min(Col(-2), Col(5)), Math.Max(Col(-2), Col(5)), y, y + 4, stop.Floor);
+        var shed = Shell(Math.Min(Col(-2), Col(5)), Math.Max(Col(-2), Col(5)), y, y + 4, stop.Floor, stop.Wall);
         Roofs.Add(shed.Bounds);
         for (var i = 0; i <= 2; i++)
             Opening(shed, Col(i), y, 0, 1);

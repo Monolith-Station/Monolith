@@ -135,7 +135,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         Markings.Add((At(x - dx, y - dy), style.Stripe, rotation));
     }
 
-    private DungeonRoom Shell(int left, int right, int bottom, int top, ProtoId<ContentTileDefinition> floor)
+    private DungeonRoom Shell(int left, int right, int bottom, int top, ProtoId<ContentTileDefinition> floor,
+        EntProtoId? wall = null)
     {
         _roomStart = Contents.Count;
         var bounds = new Box2i(At(left, bottom), At(right + 1, top + 1));
@@ -147,7 +148,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Floors[tile] = floor;
             if (x == left || x == right || y == bottom || y == top)
             {
-                Fixtures[tile] = style.Wall;
+                Fixtures[tile] = wall ?? style.Wall;
                 room.Exterior.Add(tile);
             }
             else
