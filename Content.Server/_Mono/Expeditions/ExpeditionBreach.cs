@@ -18,6 +18,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
 
+[RegisterComponent]
+public sealed partial class ExpeditionPracticeWallComponent : Component;
+
 [DataDefinition]
 public sealed partial class ExpeditionCharge
 {
@@ -29,6 +32,9 @@ public sealed partial class ExpeditionCharge
 
     [DataField(required: true)]
     public TimeSpan ApproachTimeout;
+
+    [DataField(required: true)]
+    public float DetourDistance;
 }
 
 internal sealed class ExpeditionBreach(EntityUid barrier, EntityUid grid, MapCoordinates fallback, TimeSpan deadline)
@@ -59,14 +65,16 @@ public sealed partial class ExpeditionSquadSystem
                _destructible.DestroyedAt(wall) < FixedPoint2.MaxValue;
     }
 
-    private bool IsBreachSite(EntityUid? grid)
+    private bool IsBreachSite(EntityUid grid, EntityUid wall)
     {
-        return HasComp<SalvageExpeditionComponent>(grid) || HasComp<ExpeditionRoadsComponent>(grid);
+        return HasComp<SalvageExpeditionComponent>(grid) || HasComp<ExpeditionRoadsComponent>(grid) ||
+               HasComp<ExpeditionPracticeWallComponent>(wall);
     }
 
-    internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid)
+    internal bool BeginBreach(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, NPCSteeringComponent? steering)
     {
-        if (soldier.Charge is not { } charge || soldier.HeardOnly || !soldier.Pursue || !IsBreachSite(grid) ||
+        if (soldier.Charge is not { } charge || soldier.HeardOnly || !soldier.Pursue || soldier.HeardDoor != null ||
+            HasComp<ActorComponent>(uid) || ShouldWithdraw(uid, soldier) || _timing.CurTime < soldier.DefensiveUntil ||
             !InRig(uid, soldier, soldier.ChargeItem) || !TryComp<OnUseTimerTriggerComponent>(soldier.ChargeItem, out var trigger) ||
             !trigger.StartOnStick || HasComp<ActiveTimerTriggerComponent>(soldier.ChargeItem))
             return false;
@@ -76,13 +84,28 @@ public sealed partial class ExpeditionSquadSystem
         if (offset.LengthSquared() <= soldier.StepTolerance * soldier.StepTolerance)
             return false;
 
+        if (steering is { Status: SteeringStatus.Moving })
+        {
+            var previous = _transform.ToCoordinates(grid, start).Position;
+            var length = 0f;
+            foreach (var node in steering.CurrentPath)
+            {
+                if (node.GraphUid != grid || !node.IsValid())
+                    return false;
+                length += Vector2.Distance(previous, node.Box.Center);
+                previous = node.Box.Center;
+            }
+            if (length < offset.Length() + charge.DetourDistance)
+                return false;
+        }
+
         var ray = _rays.CastRayClosest(start.MapId, start.Position, offset, new QueryFilter { MaskBits = (int) CollisionGroup.MobMask });
         if (!ray.Hit)
             return false;
 
         var wall = ray.Results[0].Entity;
         var xform = Transform(wall);
-        if (!Breachable(wall, grid, xform))
+        if (!IsBreachSite(grid, wall) || !Breachable(wall, grid, xform))
             return false;
 
         var point = _transform.GetMapCoordinates(xform);
@@ -154,7 +177,7 @@ public sealed partial class ExpeditionSquadSystem
                 return HTNOperatorStatus.Continuing;
 
             _steering.Unregister(uid);
-            if (!IsBreachSite(breach.Grid) || !Breachable(wall, breach.Grid, Transform(wall)) ||
+            if (!IsBreachSite(breach.Grid, wall) || !Breachable(wall, breach.Grid, Transform(wall)) ||
                 !_interaction.InRangeUnobstructed(uid, wall) ||
                 !_interaction.InRangeUnobstructed(uid, breach.Fallback, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask) ||
                 !ClearOfAllies(uid, _transform.GetMapCoordinates(wall), charge.Clearance) ||

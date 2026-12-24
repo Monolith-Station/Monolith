@@ -105,6 +105,8 @@ public sealed partial class DungeonJob
                 ? plan.CounterAt(tile, district)
                 : (fixture, Angle.Zero);
             var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (cqc != null && prototype == style.Wall)
+                _entManager.EnsureComponent<ExpeditionPracticeWallComponent>(entity);
             if (rotation != Angle.Zero)
                 _transform.SetLocalRotation(entity, rotation);
             await SuspendDungeon();

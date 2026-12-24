@@ -236,13 +236,18 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
-        if (!_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering) || steering.Status == SteeringStatus.NoPath)
+        _entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering);
+        if (soldier.Search == ExpeditionSearch.Approach && soldier.ChargeItem.IsValid() &&
+            (steering == null || steering.Status == SteeringStatus.NoPath ||
+             steering is { Status: SteeringStatus.Moving, DirectMove: false, CurrentPath.Count: > 0 } &&
+             _timing.CurTime >= soldier.RecheckAt))
         {
-            if (steering != null && soldier.Search == ExpeditionSearch.Approach && soldier.ChargeItem.IsValid() &&
-                _entities.System<ExpeditionSquadSystem>().BeginBreach(uid, soldier, grid))
+            soldier.RecheckAt = _timing.CurTime + soldier.MoveInterval;
+            if (squads.BeginBreach(uid, soldier, grid, steering))
                 return HTNOperatorStatus.Continuing;
-            Watch(uid, soldier, contact.Position);
         }
+        if (steering == null || steering.Status == SteeringStatus.NoPath)
+            Watch(uid, soldier, contact.Position);
         else if (steering.DirectMove && _timing.CurTime >= steering.LastStuckTime + soldier.MoveInterval)
             steering.DirectMove = false;
         else if (steering.Status == SteeringStatus.InRange)
