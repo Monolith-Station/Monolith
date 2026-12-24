@@ -8,6 +8,8 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Wieldable.Components;
@@ -272,6 +274,15 @@ public sealed partial class NPCCombatSystem
             }
             soldier.LaneBlocked = false;
             return true;
+        }
+
+        if (TryComp<MeleeWeaponComponent>(gun, out var stock) && distance <= stock.Range && stock.NextAttack <= now &&
+            HasComp<AltFireMeleeComponent>(gun) && TryComp<GunComponent>(gun, out var weapon) && weapon.NextFire <= now &&
+            _interaction.InRangeUnobstructed(uid, target, stock.Range) && _melee.AttemptLightAttack(uid, gun, stock, target))
+        {
+            soldier.NextShot = stock.NextAttack;
+            soldier.NextMove = now;
+            return false;
         }
 
         if (!soldier.LaneBlocked)
