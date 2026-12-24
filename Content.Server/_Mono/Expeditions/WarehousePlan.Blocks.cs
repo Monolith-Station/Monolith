@@ -267,6 +267,28 @@ internal sealed partial class WarehousePlan
             var window = Lot(side * (hall + 1), rear);
             Window(window.X, window.Y);
 
+            if (width - hall >= 4 && (side == openSide || width - hall >= 5))
+            {
+                var station = far - side;
+                if (industrial || tenant is Tenant.PostOffice or Tenant.Grocer)
+                {
+                    Put(station, front, Pick(style.Racks), industrial ? Pick(style.Parts) :
+                        tenant == Tenant.PostOffice ? district.Parcels : district.Groceries);
+                    if (width - hall >= 5)
+                        Put(station - side, front, Pick(style.Crates));
+                }
+                else if (tenant is Tenant.Bookshop or Tenant.Classroom)
+                {
+                    Put(station, front, district.Bookshelf);
+                    if (width - hall >= 5)
+                        Put(station - side, front, district.Bookshelf);
+                }
+                else if (tenant == Tenant.Florist)
+                    Put(station, front, Pick(style.Plants));
+                else if (!utility)
+                    Put(station, front, style.EndTable, Pick(style.Drinks));
+            }
+
             if (width - hall >= 4 && wing >= 8)
             {
                 if (tenant is Tenant.Cafe or Tenant.Diner && !utility)

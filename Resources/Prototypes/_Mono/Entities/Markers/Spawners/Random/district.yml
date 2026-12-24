@@ -28,6 +28,28 @@
     chance: 1
 
 - type: entity
+  parent: RMCBookcase
+  id: DistrictBookcase
+  suffix: Random books
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: BookshelfEntityTable
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictParcels
+  name: parcel spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.08
+    prototypes: [ BoxCardboard, BoxCardboard, BoxFolderWhite, BoxFolderYellow, BoxFolderRed ]
+    chance: 1
+
+- type: entity
   parent: MarkerBase
   id: SpawnDistrictPostalSupplies
   name: postal supplies spawner

@@ -39,7 +39,7 @@ internal sealed partial class WarehousePlan
                 Tenant.PostOffice when x <= 0 && y >= 0 => style.Receiving,
                 Tenant.PostOffice when y > 0 => district.Border,
                 Tenant.Classroom when y >= rear - 1 => district.Boards,
-                Tenant.Classroom when y > front => district.Study,
+                Tenant.Classroom => district.Study,
                 Tenant.Florist when x <= 1 - edge && y >= 0 => district.Kitchen,
                 Tenant.Florist when x > 0 && y < rear => district.Market,
                 _ => district.Concourse,
@@ -61,10 +61,22 @@ internal sealed partial class WarehousePlan
                 if (depth >= 4)
                     Put(-edge, -1, packing, Pick(style.Stationery));
                 for (var y = 1; y < rear; y++)
-                    Put(-edge, y, Pick(style.Racks));
+                    Put(-edge, y, Pick(style.Racks), district.Parcels);
                 Put(-edge, rear, Pick(style.Crates));
                 for (var x = 1 - edge; x <= -3; x++)
-                    Put(x, rear, Pick(style.Racks));
+                    Put(x, rear, Pick(style.Racks), district.Parcels);
+                if (edge >= 4)
+                {
+                    Put(edge, rear, Pick(style.Filing));
+                    Put(edge, rear - 1, Pick(style.Filing));
+                    Put(-edge + 1, 0, packing, district.Parcels);
+                }
+                if (depth >= 5)
+                {
+                    Put(1, -2, style.EndTable, district.Reading);
+                    Sit(2, -2, district.Armchair, -side);
+                    Sit(1, -3, district.Armchair, back);
+                }
 
                 Sit(edge, front, district.Chair, back);
                 if (width >= 5)
@@ -84,12 +96,14 @@ internal sealed partial class WarehousePlan
                     Put(edge, rear, district.Water);
 
                 for (var y = depth >= 5 ? -2 : 0; y <= 1; y += 3)
-                for (var x = 3; x <= edge; x += 2)
+                for (var x = 2; x < edge; x += 3)
                 {
-                    Put(-x, y, desk, Pick(style.Stationery));
-                    Put(x, y, desk, district.Reading);
-                    Sit(-x, y - 1, chair, back);
-                    Sit(x, y - 1, chair, back);
+                    Put(-x, y, desk, district.Reading);
+                    Put(-x - 1, y, desk, Pick(style.Stationery));
+                    Put(x, y, desk, Pick(style.Stationery));
+                    Put(x + 1, y, desk, district.Reading);
+                    Sit(-x - 1, y - 1, chair, back);
+                    Sit(x + 1, y - 1, chair, back);
                 }
                 break;
 
@@ -109,7 +123,18 @@ internal sealed partial class WarehousePlan
                 if (width >= 6)
                     Put(edge - 1, rear, Pick(style.Racks), district.GardenSupplies);
                 if (depth >= 4)
+                {
                     Put(-edge, rear, Pick(style.Plants));
+                    Put(-edge, -1, district.Counter, district.GardenSupplies);
+                    Put(1, 1, Pick(style.Plants));
+                }
+                if (width >= 6)
+                {
+                    for (var y = front + 2; y <= 1; y++)
+                        Put(edge, y, Pick(style.Plants));
+                    Put(2 - edge, front, Pick(style.Plants));
+                    Put(2 - edge, front + 1, style.FoldingTable, district.GardenSupplies);
+                }
                 break;
         }
     }

@@ -592,7 +592,7 @@ internal sealed partial class WarehousePlan
         {
             Put(display, apron, tenant == Tenant.PostOffice ? Pick(style.Crates) : style.TrashCart);
             if (width > 4)
-                Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? Pick(style.Packing) : Pick(style.Parts));
+                Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? district.Parcels : Pick(style.Parts));
         }
         else if (tenant is Tenant.Bookshop or Tenant.Classroom)
         {
@@ -810,6 +810,17 @@ internal sealed partial class WarehousePlan
                 Put(-edge, depth - 2, Pick(style.Racks), workshop ? style.Tools : district.Towel);
                 Put(-edge + mirror, depth - 1, Pick(style.Cabinets));
                 Put(edge, 1, workshop ? Pick(style.Racks) : district.Dresser);
+            }
+            if (depth >= 4)
+            {
+                var bench = workshop ? Pick(style.Benches) : Pick(style.Desks);
+                Put(edge, -1, bench, workshop ? Pick(style.Parts) : district.Towel);
+                Put(edge, -2, bench, workshop ? style.Tools : Pick(style.Stationery));
+                if (width >= 5)
+                {
+                    Put(-edge, 1, Pick(style.Filing));
+                    Put(mirror, depth - 1, bench, workshop ? Pick(style.Parts) : district.Towel);
+                }
             }
             var surface = Pick(style.Desks);
             Put(-edge, 0, surface);

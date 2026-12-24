@@ -60,7 +60,7 @@
     matting: FloorBoxing
     weightBench: N14FitnessWeightsBench1
     punchingBag: N14FitnessPunchingBag
-    bookshelf: RMCBookcase
+    bookshelf: DistrictBookcase
     concourse: RMCFloorHybrisaBeigeBigLight
     border: RMCFloorHybrisaDarkGrey
     market: RMCFloorHybrisaBlueSupermart
@@ -115,6 +115,7 @@
     vending: SpawnDistrictVendor
     reading: SpawnDistrictReading
     postalSupplies: SpawnDistrictPostalSupplies
+    parcels: SpawnDistrictParcels
     gardenSupplies: SpawnDistrictGardenSupplies
     kitchenSign: SignKitchen
     fridge: N14ClosetFridgeDirty

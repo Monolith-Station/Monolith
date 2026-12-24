@@ -279,6 +279,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId PostalSupplies;
 
     [DataField(required: true)]
+    public EntProtoId Parcels;
+
+    [DataField(required: true)]
     public EntProtoId GardenSupplies;
 
     [DataField(required: true)]
