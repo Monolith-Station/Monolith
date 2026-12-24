@@ -7,6 +7,7 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
@@ -46,7 +47,9 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
         if (!soldier.TreatmentItem.IsValid() || _entities.System<SharedHandsSystem>().GetActiveItem(uid) != soldier.TreatmentItem ||
             !_entities.TryGetComponent<HealingComponent>(soldier.TreatmentItem, out var healing) ||
-            !_entities.TryGetComponent<DamageableComponent>(uid, out var damage) || !ExpeditionSquadSystem.CanDress(damage, healing))
+            !_entities.TryGetComponent<DamageableComponent>(uid, out var damage) ||
+            !_entities.System<ExpeditionSquadSystem>().SafeToTreat(uid, soldier) ||
+            !ExpeditionSquadSystem.CanDress(damage, healing, MinDamage))
             return HTNOperatorStatus.Finished;
 
         return _entities.HasComponent<ActiveDoAfterComponent>(uid)
@@ -88,24 +91,34 @@ public sealed partial class ExpeditionSquadSystem
     {
         item = default;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
-        var now = _timing.CurTime;
-        if (now < soldier.NextTreatment || soldier.Contact.IsValid() || soldier.Breach != null ||
-            !TryComp<DamageableComponent>(uid, out var damage) || damage.TotalDamage <= 0 ||
-            now < soldier.AlertUntil && damage.TotalDamage < minimum || SeekingRefuge(uid, soldier))
+        if (_timing.CurTime < soldier.NextTreatment || !TryComp<DamageableComponent>(uid, out var damage) ||
+            damage.TotalDamage < minimum || !SafeToTreat(uid, soldier))
             return false;
 
         item = soldier.DressingItem;
-        if (InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var dressing) && CanDress(damage, dressing))
+        if (InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var dressing) && CanDress(damage, dressing, minimum))
             return true;
         item = soldier.MeshItem;
-        return InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var mesh) && CanDress(damage, mesh);
+        return InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var mesh) && CanDress(damage, mesh, minimum);
     }
 
-    internal static bool CanDress(DamageableComponent damage, HealingComponent healing)
+    internal bool SafeToTreat(EntityUid uid, ExpeditionSoldierComponent soldier)
     {
+        var now = _timing.CurTime;
+        return !soldier.Contact.IsValid() && soldier.Breach == null && now >= soldier.UnderFireUntil &&
+               !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid) && !SeekingRefuge(uid, soldier) &&
+               (now >= soldier.AlertUntil || !Exposed(uid, soldier.LastKnown));
+    }
+
+    internal static bool CanDress(DamageableComponent damage, HealingComponent healing, int minimum = 0)
+    {
+        var useful = 0f;
         foreach (var (type, amount) in healing.Damage.DamageDict)
         {
-            if (amount < 0 && damage.Damage.DamageDict.TryGetValue(type, out var injury) && injury > 0)
+            if (amount >= 0 || !damage.Damage.DamageDict.TryGetValue(type, out var injury) || injury <= 0)
+                continue;
+            useful += Math.Min((float) injury, -(float) amount);
+            if (useful >= minimum)
                 return true;
         }
         return false;

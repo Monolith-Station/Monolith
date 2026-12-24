@@ -258,6 +258,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid MeshItem;
     public EntityUid TreatmentItem;
     public TimeSpan NextTreatment;
+    public TimeSpan UnderFireUntil;
     internal ExpeditionRescue? Rescue;
     internal ExpeditionRescue? Covering;
     public TimeSpan NextRescue;
