@@ -270,7 +270,7 @@ public sealed partial class NPCCombatSystem
         if (!Enabled || soldier.LaneRounds <= 0 || now >= soldier.SuppressUntil || soldier.Lane.EntityId != grid ||
             soldier.Contact.IsValid() || soldier.HeardOnly || soldier.Covering != null || now < soldier.HoldUntil ||
             HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !_gun.TryGetGun(uid, out var gun) ||
-            gun.Owner == soldier.SidearmItem || !TryComp<HTNComponent>(uid, out var htn))
+            gun.Owner == soldier.SidearmItem || _squads.Blinded(uid) || !TryComp<HTNComponent>(uid, out var htn))
             return false;
         if (now < soldier.NextShot || !_gun.CanShoot(gun.Comp))
             return soldier.Search == ExpeditionSearch.Watch;
@@ -280,7 +280,8 @@ public sealed partial class NPCCombatSystem
         var offset = lane.Position - origin.Position;
         var distance = offset.Length();
         var vision = VisionRadius(uid, htn.Blackboard, out _, gun.Owner);
-        if (distance < soldier.RetreatRange || distance > vision + soldier.SearchDistance ||
+        var reach = Math.Max(vision, soldier.SuppressionRange);
+        if (distance < soldier.RetreatRange || distance > reach ||
             _squads.ShouldWithdraw(uid, soldier) || _squads.SeekingRefuge(uid, soldier))
             return false;
 
@@ -291,7 +292,8 @@ public sealed partial class NPCCombatSystem
 
         var forward = offset / distance;
         var side = new Vector2(-forward.Y, forward.X);
-        var sweep = _random.NextFloat(-soldier.LaneWidth, soldier.LaneWidth);
+        var width = soldier.LaneWidth * Math.Max(1, distance / Math.Max(vision, soldier.StepTolerance));
+        var sweep = _random.NextFloat(-width, width);
         var edge = soldier.SearchDistance;
         ReadOnlySpan<Vector2> options = [side * sweep, Vector2.Zero, side * edge, -side * edge, -forward * edge];
         foreach (var shift in options)
@@ -299,9 +301,8 @@ public sealed partial class NPCCombatSystem
             var aim = offset + shift;
             var length = aim.Length();
             var point = new MapCoordinates(origin.Position + aim, origin.MapId);
-            if (length < soldier.RetreatRange || length > vision ||
-                !_examine.InRangeUnOccluded(origin, point, vision, null) ||
-                !_squads.CanDistinguish(uid, soldier, default, point) ||
+            if (length < soldier.RetreatRange || length > reach ||
+                !_examine.InRangeUnOccluded(origin, point, reach, null) ||
                 BlockedShot(uid, soldier, default, origin.MapId, origin.Position, aim, length))
                 continue;
 

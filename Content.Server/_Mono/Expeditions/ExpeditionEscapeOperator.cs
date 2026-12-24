@@ -106,8 +106,9 @@ public sealed partial class ExpeditionSquadSystem
                 return true;
             _danger.Add(position.Position);
         }
+        var flashed = HasComp<FlashedComponent>(uid);
         if (!act || _danger.Count == 0 && !hot && heading == Vector2.Zero && !burning)
-            return burning || hot || heading != Vector2.Zero;
+            return flashed || burning || hot || heading != Vector2.Zero;
 
         var steering = EntityManager.System<NPCSteeringSystem>();
         if (_danger.Count != 0 || hot || heading != Vector2.Zero)

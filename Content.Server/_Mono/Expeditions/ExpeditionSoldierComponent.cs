@@ -115,6 +115,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField]
     public float LaneWidth;
 
+    [DataField]
+    public float SuppressionRange;
+
     public EntityCoordinates Lane;
     public TimeSpan SuppressUntil;
     public int LaneRounds;

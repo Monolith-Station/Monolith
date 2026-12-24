@@ -164,7 +164,7 @@ public sealed partial class ExpeditionSquadSystem
                    InRig(uid, soldier, soldier.GrenadeItem) && ThrowPosition(uid, soldier, grenade, out _);
         }
 
-        if (grenade.CornerRadius <= 0 || soldier.GrenadeSeen == default || soldier.HeardOnly || now >= soldier.AlertUntil ||
+        if (grenade.CornerRadius <= 0 || soldier.GrenadeSeen == default || soldier.HeardOnly || Blinded(uid) || now >= soldier.AlertUntil ||
             now + grenade.ReadyTime > soldier.GrenadeSeen + grenade.CornerMemory ||
             !preparing && now < soldier.GrenadeSeen + grenade.Exposure || soldier.Breach != null || soldier.Rescue != null ||
             !InRig(uid, soldier, soldier.GrenadeItem) || !CornerPosition(uid, soldier, grenade, null, out var landing, out _))
@@ -374,7 +374,7 @@ public sealed partial class ExpeditionSquadSystem
     {
         var item = soldier.GrenadeItem;
         EntityCoordinates? bank = null;
-        if (soldier.Grenade is not { } grenade || _hands.GetActiveItem(uid) != item ||
+        if (soldier.Grenade is not { } grenade || _hands.GetActiveItem(uid) != item || Blinded(uid) ||
             !(soldier.CornerLanding is { } landing
                 ? CornerPosition(uid, soldier, grenade, landing, out var destination, out bank)
                 : ThrowPosition(uid, soldier, grenade, out destination)) || !_hands.CanDrop(uid, item) ||
