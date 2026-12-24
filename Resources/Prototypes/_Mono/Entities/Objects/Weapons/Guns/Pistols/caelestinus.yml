@@ -1,6 +1,6 @@
 - type: entity
   name: CAW-32 "Galactica" (9x19mm)
-  parent: BaseWeaponPistol
+  parent: [ BaseWeaponPistol, BaseFactionGearCaelestinusT1 ]
   id: WeaponPistolCaelestinusGalactica
   description: A modified Mk.32 used by Caelestinus. Threading for silencers and a pistol underbarrel mount allows for exceptional customizability on the field, while an upgraded reciever allows for powerful burst-fire capability.
   components:

@@ -19,8 +19,9 @@
   - type: AccessReader
     access: [["Tsfmc"]] # Mono
   - type: CommunicationsConsole
-    title: comms-console-announcement-title-station
+    title: comms-console-announcement-title-tsfmc
     canShuttle: false
+    color: "#047ABD"
     global: true #SR WILL NOT BE IGNORED
   - type: DeviceNetwork
     deviceNetId: Wireless # Frontier

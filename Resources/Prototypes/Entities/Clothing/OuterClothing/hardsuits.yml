@@ -303,7 +303,7 @@
 
 #Security Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearCaelestinusT1 ] # Mono
   id: ClothingOuterHardsuitSecurity
   name: MP-EVA CSW-15 "Constable" hardsuit # Mono
   description: A voidsuit up-armoured by Caelestinus to serve as the backbone of their operations. # Mono
@@ -386,7 +386,7 @@
 
 #Warden's Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearCaelestinusT3 ] # Mono
   id: ClothingOuterHardsuitWarden
   name: MP-EVA CSW-25 "Adjudicator" hardsuit # Mono
   description: The Adjudicator is a result of monotonous reverse engineering and delicate blueprinting. While simple and slow at its core it is capable of sustaining the user through rigorous levels of trauma. It is also equipped with a high-grade optics solution and medical assessment HUD. # Mono
@@ -617,7 +617,7 @@
 
 #Head of Security's Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearCaelestinusT0 ] # Mono
   id: ClothingOuterHardsuitSecurityRed
   name: MP-EVA CSW-30 "Marshal" hardsuit # Mono
   description: The Overseer's personal suit, the Marshal is effectively a suit of power armour adorned with several mismatching armour plates salvaged from seized TSFMC and PDV suits. # Mono
