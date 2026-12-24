@@ -260,6 +260,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public float BankSlope;
 
+    [DataField(required: true)]
+    public float DangerRange;
+
+    public TimeSpan CheckDanger;
+    public TimeSpan EscapeUntil;
+
     public EntityUid GrenadeItem;
     public EntityCoordinates GrenadeContact;
     public TimeSpan GrenadeSeen;

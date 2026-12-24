@@ -197,6 +197,9 @@
 - type: htnCompound
   id: ExpeditionPatrolCompound
   branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionEscapeOperator
   - preconditions:
     - !type:GunAmmoPrecondition
       maxPercent: 0
@@ -399,6 +402,7 @@
     throwSpacing: 3
     bankReturn: 0.3
     bankSlope: 0.4
+    dangerRange: 6
     detourRetry: 3
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
