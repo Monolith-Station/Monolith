@@ -225,6 +225,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     internal ExpeditionBreach? Breach;
 
     public EntityUid GrenadeItem;
+    public EntityCoordinates GrenadeContact;
+    public TimeSpan GrenadeSeen;
+    public EntityCoordinates? CornerLanding;
     public EntityUid LastEnemy;
     public TimeSpan ContactSince;
     public TimeSpan NextThrow;

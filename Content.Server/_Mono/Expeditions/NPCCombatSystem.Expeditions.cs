@@ -141,6 +141,11 @@ public sealed partial class NPCCombatSystem
 
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
         soldier.LastKnown = seen;
+        if (soldier.GrenadeItem.IsValid() && soldier.Grenade?.CornerRadius > 0 && xform.GridUid is { } grid)
+        {
+            soldier.GrenadeContact = _transform.ToCoordinates(grid, seen);
+            soldier.GrenadeSeen = now;
+        }
         soldier.AlertUntil = now + soldier.MemoryLifetime;
         var preferred = soldier.HoldRange + bonus;
         if (!acquired && !soldier.LaneBlocked && distance <= preferred + soldier.StepTolerance &&

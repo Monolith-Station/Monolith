@@ -439,6 +439,8 @@
       item: GrenadeFlashBang
       minRange: 7.5
       clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
       exposure: 0.6
       readyTime: 0.55
       interval: 12
@@ -464,6 +466,8 @@
       item: ExGrenade
       minRange: 6
       clearance: 5
+      cornerMemory: 5
+      cornerRadius: 2.5
       exposure: 2.5
       readyTime: 0.85
       interval: 16

@@ -109,6 +109,15 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
+        if (soldier.Search == ExpeditionSearch.None && _timing.CurTime >= soldier.HoldUntil &&
+            soldier.GrenadeItem.IsValid() && soldier.Grenade is { CornerRadius: > 0 } grenade &&
+            _timing.CurTime < soldier.GrenadeSeen + grenade.Exposure &&
+            squads.CanThrow(uid, soldier, out var corner, preparing: true) && corner != null)
+        {
+            soldier.HoldUntil = soldier.GrenadeSeen + grenade.Exposure + grenade.ReadyTime;
+            _entities.System<RotateToFaceSystem>().TryFaceCoordinates(uid, contact.Position);
+        }
+
         if (_timing.CurTime < soldier.HoldUntil)
         {
             if (soldier.Search != ExpeditionSearch.None)

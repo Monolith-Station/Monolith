@@ -368,6 +368,12 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 if (!listener.Contact.IsValid())
                 {
                     listener.LastKnown = report;
+                    if (listener.GrenadeItem.IsValid() && listener.Grenade?.CornerRadius > 0 &&
+                        Transform(uid).GridUid is { } grid && report.MapId == origin.MapId)
+                    {
+                        listener.GrenadeContact = _transform.ToCoordinates(grid, report);
+                        listener.GrenadeSeen = now;
+                    }
                     listener.HeardOnly = false;
                     listener.LastDirection = default;
                     listener.AlertUntil = listener.ReportUntil;
