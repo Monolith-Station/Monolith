@@ -72,17 +72,24 @@ public sealed partial class SectorPoiPersistenceSystem
         HasComp<CountSpawnerComponent>(uid) || HasComp<GridSpawnerComponent>(uid) ||
         HasComp<SpawnOnDespawnComponent>(uid) || HasComp<AtmosFixMarkerComponent>(uid);
 
+    private static bool IsContainerFill(string type) =>
+        type is "StorageFill" or "ContainerFill" or "EntityTableContainerFill" or "OpenTriggeredStorageFill" or "HandsFill";
+
+    private record struct PrototypeState(bool Controller, bool Switchable, string[]? Fills, bool Store, MappingDataNode? Balance);
+
     private sealed class GridSnapshot(MappingDataNode data)
     {
         public MappingDataNode Data = data;
-        public Dictionary<string, (bool Controller, bool Switchable)> Equipment = new();
+        public Dictionary<string, PrototypeState> Prototypes = new();
 
-        public void IndexEquipment<T>(string id, Dictionary<string, T> components)
+        public void IndexPrototype<T>(string id, Dictionary<string, T> components, MappingDataNode? balance = null)
         {
             var controller = components.ContainsKey("AmeController");
             var switchable = components.ContainsKey("PowerSwitchable");
-            if (controller || switchable)
-                Equipment[id] = (controller, switchable);
+            var fills = components.Keys.Where(IsContainerFill).ToArray();
+            var store = components.ContainsKey("Store");
+            if (controller || switchable || fills.Length != 0 || store)
+                Prototypes[id] = new PrototypeState(controller, switchable, fills, store, balance);
         }
     }
 
@@ -122,7 +129,12 @@ public sealed partial class SectorPoiPersistenceSystem
 
         var snapshot = new GridSnapshot(serializer.Write());
         foreach (var (id, components) in serializer.PrototypeCache)
-            snapshot.IndexEquipment(id, components);
+        {
+            MappingDataNode? balance = null;
+            if (components.TryGetValue("Store", out var store))
+                store.TryGet("balance", out balance);
+            snapshot.IndexPrototype(id, components, balance);
+        }
         return snapshot;
     }
 
@@ -284,7 +296,7 @@ public sealed partial class SectorPoiPersistenceSystem
             var resolved = ResolveSavedEntity(proto.Value);
             if (resolved != null && !resolved.HasComp<PoiTransientComponent>(Factory))
             {
-                snapshot.IndexEquipment(proto.Value, resolved.Components);
+                snapshot.IndexPrototype(proto.Value, resolved.Components);
                 continue;
             }
 
@@ -317,8 +329,8 @@ public sealed partial class SectorPoiPersistenceSystem
         nullspace.Clear();
         foreach (MappingDataNode group in data.Get<SequenceDataNode>("entities"))
         {
-            var equipment = group.TryGet<ValueDataNode>("proto", out var proto)
-                ? snapshot.Equipment.GetValueOrDefault(proto.Value)
+            var prototype = group.TryGet<ValueDataNode>("proto", out var proto)
+                ? snapshot.Prototypes.GetValueOrDefault(proto.Value)
                 : default;
             var entities = group.Get<SequenceDataNode>("entities");
             for (var i = entities.Count - 1; i >= 0; i--)
@@ -333,24 +345,31 @@ public sealed partial class SectorPoiPersistenceSystem
 
                 entity.Remove("mapInit");
                 entity.Remove("paused");
-                if (entity.TryGet<SequenceDataNode>("components", out var components))
-                    ResetComponents(entity, components, equipment, id == gridId, excluded, prototypes, berths);
+                entity.TryGet<SequenceDataNode>("components", out var components);
+                ResetComponents(entity, components, prototype, id == gridId, excluded, prototypes, berths);
             }
         }
         return berths;
     }
 
-    private static void ResetComponents(MappingDataNode entity, SequenceDataNode components, (bool Controller, bool Switchable) equipment,
+    private static void ResetComponents(MappingDataNode entity, SequenceDataNode? components, PrototypeState prototype,
         bool grid, HashSet<string> excluded, IPrototypeManager? prototypes, HashSet<Guid> berths)
     {
         MappingDataNode? supplier = null;
         MappingDataNode? useDelay = null;
-        for (var i = components.Count - 1; i >= 0; i--)
+        MappingDataNode? store = null;
+        for (var i = (components?.Count ?? 0) - 1; components != null && i >= 0; i--)
         {
             var component = (MappingDataNode) components[i];
             var type = component.Get<ValueDataNode>("type").Value;
             switch (type)
             {
+                case var fill when IsContainerFill(fill):
+                    components.RemoveAt(i);
+                    break;
+                case "Store":
+                    store = component;
+                    break;
                 case "StoredBerth" when component.Has("berthKey"):
                     if (!component.TryGet<ValueDataNode>("berthKey", out var key) ||
                         !Guid.TryParseExact(key.Value, "D", out var berth) || berth == Guid.Empty || !berths.Add(berth))
@@ -376,7 +395,7 @@ public sealed partial class SectorPoiPersistenceSystem
                     component.Remove("active");
                     break;
                 case "AmeController":
-                    equipment.Controller = true;
+                    prototype.Controller = true;
                     component.Remove("lastUpdate");
                     component.Remove("nextUpdate");
                     break;
@@ -384,7 +403,7 @@ public sealed partial class SectorPoiPersistenceSystem
                     supplier = component;
                     break;
                 case "PowerSwitchable":
-                    equipment.Switchable = true;
+                    prototype.Switchable = true;
                     break;
                 case "UseDelay":
                     useDelay = component;
@@ -488,24 +507,42 @@ public sealed partial class SectorPoiPersistenceSystem
             }
         }
 
-        if (!equipment.Controller && !equipment.Switchable)
-            return;
-
-        if (entity.TryGet<SequenceDataNode>("missingComponents", out var missing))
+        entity.TryGet<SequenceDataNode>("missingComponents", out var missing);
+        if (prototype.Fills is { Length: > 0 } fills)
         {
-            foreach (ValueDataNode name in missing)
+            if (missing == null)
             {
-                if (name.Value == "AmeController")
-                    equipment.Controller = false;
-                if (name.Value == "PowerSwitchable")
-                    equipment.Switchable = false;
+                missing = new SequenceDataNode();
+                entity.Add("missingComponents", missing);
+            }
+
+            foreach (var fill in fills)
+            {
+                if (!IsMissing(missing, fill))
+                    missing.Add(new ValueDataNode(fill));
             }
         }
 
-        if (equipment.Controller)
+        if (store == null && prototype.Store && !IsMissing(missing, "Store"))
+        {
+            if (components == null)
+            {
+                components = new SequenceDataNode();
+                entity.Add("components", components);
+            }
+
+            store = new MappingDataNode { { "type", "Store" } };
+            components.Add(store);
+        }
+
+        if (store != null && !store.Has("balance"))
+            store.Add("balance", prototype.Balance?.Copy() ?? new MappingDataNode());
+
+        if (prototype.Controller && !IsMissing(missing, "AmeController"))
             supplier?.Remove("supplyRate");
 
-        if (equipment.Switchable && useDelay != null && useDelay.TryGet<MappingDataNode>("delays", out var delays))
+        if (prototype.Switchable && !IsMissing(missing, "PowerSwitchable") &&
+            useDelay != null && useDelay.TryGet<MappingDataNode>("delays", out var delays))
         {
             foreach (var (_, entry) in delays)
             {
@@ -516,5 +553,19 @@ public sealed partial class SectorPoiPersistenceSystem
                 delay.Remove("endTime");
             }
         }
+    }
+
+    private static bool IsMissing(SequenceDataNode? missing, string type)
+    {
+        if (missing == null)
+            return false;
+
+        foreach (ValueDataNode name in missing)
+        {
+            if (name.Value == type)
+                return true;
+        }
+
+        return false;
     }
 }
