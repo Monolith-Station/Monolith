@@ -22,6 +22,21 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     [DataField(required: true)]
     public int PatrolStep;
 
+    [DataField]
+    public int GridExtent = 76;
+
+    [DataField]
+    public int ParkBlocks = 3;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Lawn;
+
+    [DataField(required: true)]
+    public EntProtoId Tree;
+
+    [DataField(required: true)]
+    public EntProtoId ParkBench;
+
     [DataField(required: true)]
     public List<FreightStop> Stops = new();
 

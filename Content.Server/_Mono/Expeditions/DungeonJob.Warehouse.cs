@@ -13,6 +13,7 @@ public sealed partial class DungeonJob
     private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved, Random random)
     {
         if (district.Radius is < 150 or > 250 || district.PatrolStep is < 4 or > 8 ||
+            district.GridExtent is < 57 or > 85 || district.ParkBlocks is < 0 or > 4 ||
             district.Dressings.Count == 0 || district.Dishes.Count == 0 || district.Salvage.Count == 0 ||
             district.Stops.Count == 0 || district.Stops.Exists(stop => stop.Stock.Count == 0) ||
             district.Veins.Count == 0 || district.Wreckage.Count == 0 ||

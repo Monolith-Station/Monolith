@@ -8,7 +8,7 @@ internal sealed partial class WarehousePlan
     private FreightSite? _site;
     public List<Vector2i>? PatrolRoute;
 
-    private void District(FreightDistrictDunGen district, int edge, int end, int cross)
+    private void District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge, int cross)
     {
         var radius = district.Radius;
         var step = district.PatrolStep;
@@ -30,8 +30,8 @@ internal sealed partial class WarehousePlan
             var center = new Vector2i(dx * (int)((radius - 40) * Math.Cos(angle)), side * (int)((radius - 40) * Math.Sin(angle)));
             var horizontal = new Vector2i(dx, 0);
             var vertical = new Vector2i(0, side);
-            stops.Add((Approach(new Vector2i(cross, end * side), row, vertical), horizontal));
-            stops.Add((Approach(new Vector2i(edge * dx, 0), column, horizontal), -vertical));
+            stops.Add((Approach(new Vector2i(cross, side < 0 ? southEdge : northEdge), row, vertical), horizontal));
+            stops.Add((Approach(new Vector2i(dx < 0 ? west : east, 0), column, horizontal), -vertical));
 
             var near = center - horizontal * 20;
             var far = center + horizontal * 20;
@@ -63,7 +63,7 @@ internal sealed partial class WarehousePlan
         {
             start += direction;
             for (var lane = -1; lane <= 1; lane++)
-                Floors.Add(origin + start + lateral * lane, style.Track);
+                Floors[origin + start + lateral * lane] = style.Track;
         }
 
         var bend = lateral * (random.Next(2) == 0 ? 1 : -1);

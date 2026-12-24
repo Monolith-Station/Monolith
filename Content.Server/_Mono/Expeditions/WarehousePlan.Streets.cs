@@ -5,39 +5,41 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Streets(FreightDistrictDunGen district, List<(Vector2i Road, Vector2i Normal)> stops)
+    private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
-        var west = 0;
-        var east = 0;
-        var north = 0;
-        var south = 0;
-        foreach (var (road, normal) in stops)
-        {
-            var distance = district.Radius / 3 + random.Next(-5, 6);
-            if (normal.X == 0)
-            {
-                var x = Math.Min(distance, Math.Abs(road.X) - 12);
-                if (road.X < 0)
-                    west = -x;
-                else
-                    east = x;
-            }
-            else
-            {
-                var y = Math.Min(distance, Math.Abs(road.Y) - 11);
-                if (road.Y < 0)
-                    south = -y;
-                else
-                    north = y;
-            }
-        }
-
+        var limit = (district.Radius - 40) * 7 / 10 - 20;
+        int Extent() => Math.Clamp(district.GridExtent + random.Next(-4, 5), 57, limit);
+        var west = -Extent();
+        var east = Extent();
+        var south = -Extent();
+        var north = Extent();
         var right = new Vector2i(1, 0);
         var up = new Vector2i(0, 1);
-        Street(new Vector2i(west, north), right, up, east - west);
-        Street(new Vector2i(west, south), right, up, east - west);
-        Street(new Vector2i(west, south), up, right, north - south);
-        Street(new Vector2i(east, south), up, right, north - south);
+        int[] columns = [west, -edge - 2, cross, edge + 2, east];
+        int[] rows = [south, -end - 2, 0, end + 2, north];
+        foreach (var x in columns)
+        {
+            if (x == cross)
+            {
+                Street(new Vector2i(x, south - 2), up, right, -end - south + 2);
+                Street(new Vector2i(x, end), up, right, north - end + 2);
+            }
+            else
+                Street(new Vector2i(x, south), up, right, north - south);
+        }
+        foreach (var y in rows)
+        {
+            if (y == 0)
+            {
+                Street(new Vector2i(west - 2, y), right, up, -edge - west + 2);
+                Street(new Vector2i(edge, y), right, up, east - edge + 2);
+            }
+            else
+                Street(new Vector2i(west, y), right, up, east - west);
+        }
+        await suspend();
+        District(district, west - 3, east + 3, south - 3, north + 3, cross);
+        await suspend();
 
         var seam = random.Next(district.Veins.Count);
         for (var dx = -1; dx <= 1; dx += 2)
@@ -54,10 +56,50 @@ internal sealed partial class WarehousePlan
             seam = (seam + 1) % district.Veins.Count;
         }
 
+        var first = random.Next(4);
+        var horizontal = random.Next(1, 3);
+        var vertical = random.Next(1, 3);
+        for (var i = 0; i < district.ParkBlocks; i++)
+        {
+            var side = (first + i) % 4;
+            var half = side % 2 == 0 ? vertical : horizontal;
+            if (side >= 2)
+                half = 3 - half;
+            var x = side switch { 0 => 0, 2 => 3, _ => half };
+            var y = side switch { 1 => 0, 3 => 3, _ => half };
+            Park(district, columns[x] + 4, columns[x + 1] - 4, rows[y] + 4, rows[y + 1] - 4);
+        }
+
+        for (var i = 1; i <= 3; i += 2)
+        {
+            Frontage(district, new Vector2i(west, rows[i]), right, up, east - west);
+            Frontage(district, new Vector2i(columns[i], south), up, right, north - south);
+            await suspend();
+        }
+        Frontage(district, new Vector2i(west, south), right, up, east - west, 1);
+        Frontage(district, new Vector2i(west, north), right, up, east - west, -1);
+        Frontage(district, new Vector2i(west, south), up, right, north - south, 1);
+        Frontage(district, new Vector2i(east, south), up, right, north - south, -1);
+    }
+
+    private void Park(FreightDistrictDunGen district, int left, int right, int bottom, int top)
+    {
+        var x = Math.Clamp((left + right) / 2 + random.Next(-3, 4), left + 3, right - 3);
+        var y = Math.Clamp((bottom + top) / 2 + random.Next(-3, 4), bottom + 3, top - 3);
+        for (var i = left; i <= right; i++)
+        for (var j = bottom; j <= top; j++)
+            Floors.Add(At(i, j), i == x || j == y ? style.Hardstand : district.Lawn);
+
         for (var side = -1; side <= 1; side += 2)
         {
-            Frontage(district, new Vector2i(west, side < 0 ? south : north), right, up, east - west);
-            Frontage(district, new Vector2i(side < 0 ? west : east, south), up, right, north - south);
+            for (var dx = -1; dx <= 1; dx += 2)
+            {
+                var treeX = x + dx * random.Next(2, dx < 0 ? x - left : right - x);
+                var treeY = y + side * random.Next(2, side < 0 ? y - bottom : top - y);
+                Fixtures.Add(At(treeX, treeY), district.Tree);
+            }
+            for (var i = 1; i <= 2; i++)
+                Add(x + side * i, y + side, district.ParkBench, side < 0);
         }
     }
 
@@ -74,10 +116,14 @@ internal sealed partial class WarehousePlan
         }
     }
 
-    private void Frontage(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i normal, int length)
+    private void Frontage(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i normal, int length,
+        int facing = 0)
     {
         for (var side = -1; side <= 1; side += 2)
         {
+            if (facing != 0 && facing != side)
+                continue;
+
             var back = normal * side;
             for (var i = random.Next(7, 13); i < length - 6;)
             {

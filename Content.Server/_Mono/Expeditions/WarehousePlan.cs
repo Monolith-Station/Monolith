@@ -52,7 +52,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         await suspend();
         if (district != null)
         {
-            District(district, edge + 15, end + 12, cross);
+            await Streets(district, edge + 15, end + 12, cross, suspend);
             await suspend();
         }
         else

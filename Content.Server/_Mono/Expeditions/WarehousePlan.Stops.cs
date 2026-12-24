@@ -12,7 +12,11 @@ internal sealed partial class WarehousePlan
         {
             var (road, normal) = stops[i];
             if (!TryPlot(road, normal, 7, 6, out var center))
-                continue;
+            {
+                normal = -normal;
+                if (!TryPlot(road, normal, 7, 6, out center))
+                    continue;
+            }
 
             var stop = district.Stops[(first + i) % district.Stops.Count];
             var x = center.X;
@@ -30,7 +34,11 @@ internal sealed partial class WarehousePlan
             {
                 inward = new Vector2i(-Math.Sign(road.X), -Math.Sign(road.Y)) - normal;
                 if (!TryPlot(road, inward, 4, 3, out center))
-                    continue;
+                {
+                    inward = -normal;
+                    if (!TryPlot(road, inward, 4, 3, out center))
+                        continue;
+                }
             }
 
             var x = center.X;
@@ -49,7 +57,6 @@ internal sealed partial class WarehousePlan
             Fixtures.Add(At(x - 2 * dx, y - dy), Pick(style.Crates));
             Add(x - dx, y - dy, Pick(style.YardClutter));
         }
-        Streets(district, stops);
     }
 
     private bool Landfill(FreightDistrictDunGen district, Vector2i corner, Vector2i inward, Vector2i along, int seam)

@@ -6,6 +6,11 @@
     warehouse: FreightWarehouse
     radius: 190
     patrolStep: 6
+    gridExtent: 76
+    parkBlocks: 3
+    lawn: FloorPlanetGrassCrocus
+    tree: FloraTree
+    parkBench: WoodenBench
     stops:
     - sign: SignEngineering
       wall: WallSolid
