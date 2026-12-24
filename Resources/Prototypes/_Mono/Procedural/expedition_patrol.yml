@@ -442,7 +442,8 @@
     bankReturn: 0.3
     bankSlope: 0.4
     dangerRange: 6
-    fireClearance: 0.9
+    fireClearance: 2.5
+    rollStacks: 1.25
     detourRetry: 3
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]

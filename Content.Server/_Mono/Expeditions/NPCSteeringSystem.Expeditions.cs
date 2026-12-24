@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Slippery;
 using Content.Shared.StepTrigger.Components;
@@ -47,6 +48,17 @@ public sealed partial class NPCSteeringSystem
             input = Vector2.Zero;
             steering.Status = SteeringStatus.NoPath;
             return 0;
+        }
+        if (Count<SmokeComponent>() > 0)
+        {
+            var squad = EntityManager.System<ExpeditionSquadSystem>();
+            if (squad.CloudTile(grid, floor, tile.GridIndices) && !squad.BreathingSafely(uid, soldier, true) &&
+                !squad.CloudTile(grid, floor, _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates)))
+            {
+                input = Vector2.Zero;
+                steering.Status = SteeringStatus.NoPath;
+                return 0;
+            }
         }
         if (soldier.SlipLookahead <= 0)
             return 0;

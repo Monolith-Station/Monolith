@@ -196,6 +196,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     public TimeSpan CheckAir;
     public EntityUid ConnectedTank;
+    public TimeSpan CloudUntil;
 
     [DataField(required: true)]
     public TimeSpan FootingInterval;
@@ -283,6 +284,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     [DataField(required: true)]
     public float FireClearance;
+
+    [DataField(required: true)]
+    public float RollStacks;
 
     public TimeSpan CheckDanger;
     public TimeSpan EscapeUntil;

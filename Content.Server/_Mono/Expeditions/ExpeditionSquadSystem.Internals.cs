@@ -4,9 +4,12 @@ using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Body.Components;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.NPC;
+using Content.Shared.Slippery;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Expeditions;
@@ -42,6 +45,33 @@ public sealed partial class ExpeditionSquadSystem
             _checkAir = now;
     }
 
+    internal bool CloudTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
+    {
+        if (Count<SmokeComponent>() == 0)
+            return false;
+        foreach (var ent in _map.GetAnchoredEntities(grid, floor, tile))
+        {
+            if (TryComp<SmokeComponent>(ent, out var cloud) && (cloud.TransferRate > 0 || HasComp<SlipperyComponent>(ent)))
+                return true;
+        }
+        return false;
+    }
+
+    internal bool BreathingSafely(EntityUid uid, ExpeditionSoldierComponent soldier, bool request)
+    {
+        if (!TryComp<InternalsComponent>(uid, out var internals))
+            return false;
+        if (request)
+        {
+            var now = _timing.CurTime;
+            if (soldier.CloudUntil <= now)
+                _checkAir = soldier.CheckAir = now;
+            soldier.CloudUntil = now + soldier.AirInterval;
+        }
+        return _internals.AreInternalsWorking(internals) && TryComp<GasTankComponent>(internals.GasTankEntity, out var tank) &&
+               Breathable(soldier, tank.Air, Math.Min(tank.Air.Pressure, tank.OutputPressure));
+    }
+
     private void CheckAir(EntityUid uid, ExpeditionSoldierComponent soldier, InternalsComponent internals)
     {
         if (_inventory.TryGetSlotEntity(uid, "outerClothing", out var suit) &&
@@ -54,8 +84,9 @@ public sealed partial class ExpeditionSquadSystem
         if (internals.BreathTools.Count == 0)
             return;
         var air = _atmos.GetContainingMixture(uid);
-        if (air != null && air.Pressure is >= Atmospherics.WarningLowPressure and <= Atmospherics.WarningHighPressure &&
-            Breathable(air, air.Pressure))
+        if (_timing.CurTime >= soldier.CloudUntil && air != null &&
+            air.Pressure is >= Atmospherics.WarningLowPressure and <= Atmospherics.WarningHighPressure &&
+            Breathable(soldier, air, air.Pressure))
         {
             if (soldier.ConnectedTank.IsValid() && internals.GasTankEntity == soldier.ConnectedTank &&
                 _internals.ToggleInternals(uid, uid, false, internals))
@@ -67,19 +98,19 @@ public sealed partial class ExpeditionSquadSystem
         foreach (var item in _inventory.GetHandOrInventoryEntities(uid))
         {
             if (!TryComp<GasTankComponent>(item, out var tank) || tank.IsConnected ||
-                !Breathable(tank.Air, Math.Min(tank.Air.Pressure, tank.OutputPressure)) ||
+                !Breathable(soldier, tank.Air, Math.Min(tank.Air.Pressure, tank.OutputPressure)) ||
                 !_tanks.ConnectToInternals((item, tank), uid))
                 continue;
             soldier.ConnectedTank = item;
             break;
         }
+    }
 
-        bool Breathable(GasMixture mix, float pressure)
-        {
-            var oxygen = mix.GetMoles(Gas.Oxygen);
-            var total = mix.TotalMoles;
-            return total > 0 && pressure * oxygen / total >= soldier.MinimumOxygen &&
-                   total - oxygen - mix.GetMoles(Gas.Nitrogen) <= total * soldier.AirContamination;
-        }
+    private static bool Breathable(ExpeditionSoldierComponent soldier, GasMixture mix, float pressure)
+    {
+        var oxygen = mix.GetMoles(Gas.Oxygen);
+        var total = mix.TotalMoles;
+        return total > 0 && pressure * oxygen / total >= soldier.MinimumOxygen &&
+               total - oxygen - mix.GetMoles(Gas.Nitrogen) <= total * soldier.AirContamination;
     }
 }

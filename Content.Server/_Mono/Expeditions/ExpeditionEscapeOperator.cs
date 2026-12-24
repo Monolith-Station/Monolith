@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Explosion.EntitySystems;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -58,6 +59,8 @@ public sealed partial class ExpeditionSquadSystem
     [Dependency] private FlammableSystem _flammable = default!;
 
     private List<Vector2> _danger = new();
+    private HashSet<Entity<ExpeditionSoldierComponent>> _crowd = new();
+    private List<Vector2> _bystanders = new();
 
     private bool BurningTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
     {
@@ -101,9 +104,11 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         var here = _transform.GetMapCoordinates(uid);
-        var burning = TryComp<FlammableComponent>(uid, out var fire) && fire.OnFire && fire.CanExtinguish && fire.CanResistFire;
+        var burning = TryComp<FlammableComponent>(uid, out var fire) && fire.OnFire && fire.CanExtinguish &&
+                      fire.CanResistFire && (fire.Resisting || fire.FireStacks >= soldier.RollStacks);
         var tile = _map.TileIndicesFor(grid, floor, here);
         var hot = BurningTile(grid, floor, tile);
+        var cloud = CloudTile(grid, floor, tile) && !BreathingSafely(uid, soldier, true);
         var heading = Vector2.Zero;
         if (!hot && TryComp<PhysicsComponent>(uid, out var body) && body.LinearVelocity.LengthSquared() > 0.01f)
         {
@@ -117,20 +122,23 @@ public sealed partial class ExpeditionSquadSystem
         while (timers.MoveNext(out var item, out var timer, out var transform))
         {
             if (transform.GridUid != grid || transform.ParentUid != grid || timer.TimeRemaining <= 0 ||
-                !HasComp<OnUseTimerTriggerComponent>(item) || HasComp<SmokeOnTriggerComponent>(item) &&
-                !HasComp<ExplosiveComponent>(item) && !HasComp<FlashOnTriggerComponent>(item))
+                !HasComp<OnUseTimerTriggerComponent>(item))
                 continue;
             var position = _transform.GetMapCoordinates(transform);
             if (!here.InRange(position, soldier.DangerRange) ||
                 !_examine.InRangeUnOccluded(uid, item, soldier.DangerRange) || !CanDistinguish(uid, soldier, item))
+                continue;
+            if (TryComp<SmokeOnTriggerComponent>(item, out var smoke) && !HasComp<ExplosiveComponent>(item) &&
+                !HasComp<FlashOnTriggerComponent>(item) &&
+                (!SmokeOnTriggerSystem.CarriesReagents(smoke) || BreathingSafely(uid, soldier, true)))
                 continue;
             if (!act)
                 return true;
             _danger.Add(position.Position);
         }
         var flashed = HasComp<FlashedComponent>(uid);
-        if (!act || _danger.Count == 0 && !hot && heading == Vector2.Zero && !burning)
-            return flashed || burning || hot || heading != Vector2.Zero;
+        if (!act || _danger.Count == 0 && !hot && !cloud && heading == Vector2.Zero && !burning)
+            return flashed || burning || hot || cloud || heading != Vector2.Zero;
 
         var steering = EntityManager.System<NPCSteeringSystem>();
         var clearance = soldier.FireClearance;
@@ -141,12 +149,28 @@ public sealed partial class ExpeditionSquadSystem
             if (toward.LengthSquared() > float.Epsilon)
                 heading = _transform.GetWorldRotation(grid).RotateVec(Vector2.Normalize(toward));
         }
-        if (_danger.Count != 0 || hot || gap < clearance || heading != Vector2.Zero)
+        _bystanders.Clear();
+        if (burning || hot)
+        {
+            _crowd.Clear();
+            _lookup.GetEntitiesInRange(here, soldier.PositionSpacing, _crowd,
+                LookupFlags.Dynamic | LookupFlags.Approximate);
+            foreach (var (other, _) in _crowd)
+            {
+                if (other == uid || Transform(other).GridUid != grid || !_mobs.IsAlive(other))
+                    continue;
+                var point = _transform.GetWorldPosition(other);
+                if (Vector2.DistanceSquared(point, here.Position) < soldier.PositionSpacing * soldier.PositionSpacing &&
+                    _examine.InRangeUnOccluded(uid, other, soldier.PositionSpacing))
+                    _bystanders.Add(point);
+            }
+        }
+        if (_danger.Count != 0 || hot || cloud || gap < clearance || heading != Vector2.Zero || _bystanders.Count > 0)
         {
             if (TryComp<NPCSteeringComponent>(uid, out var step) && step.Status == SteeringStatus.Moving &&
                 _timing.CurTime < soldier.EscapeUntil)
                 return true;
-            if (EscapeRoute(grid, floor, soldier, here, heading, hot, gap, out var destination))
+            if (EscapeRoute(grid, floor, soldier, here, heading, hot, cloud, BreathingSafely(uid, soldier, false), gap, out var destination))
             {
                 var move = steering.Register(uid, destination);
                 move.DirectMove = true;
@@ -161,11 +185,11 @@ public sealed partial class ExpeditionSquadSystem
         steering.Unregister(uid);
         if (burning && !hot && gap >= soldier.PathClearance)
             _flammable.Resist(uid, fire);
-        return burning || _danger.Count != 0 || hot;
+        return burning || _danger.Count != 0 || hot || cloud;
     }
 
     private bool EscapeRoute(EntityUid grid, MapGridComponent floor, ExpeditionSoldierComponent soldier,
-        MapCoordinates here, Vector2 heading, bool hot, float initialGap, out EntityCoordinates destination)
+        MapCoordinates here, Vector2 heading, bool hot, bool cloud, bool protectedAir, float initialGap, out EntityCoordinates destination)
     {
         destination = default;
         if (soldier.StepTolerance <= 0)
@@ -188,10 +212,12 @@ public sealed partial class ExpeditionSquadSystem
         {
             var direction = new Angle(i * Math.PI / 4).RotateVec(away);
             var edge = new Vector2(-direction.Y, direction.X) * soldier.PathClearance;
-            var stride = _danger.Count != 0 ? soldier.DangerRange : initialGap < soldier.FireClearance ? soldier.StepDistance : soldier.ReloadStep;
+            var stride = _danger.Count != 0 || cloud ? soldier.DangerRange : soldier.StepDistance;
             var crossed = 0f;
             var previous = Vector2i.Zero;
             var onFire = false;
+            var gas = false;
+            var leftCloud = !cloud;
             for (var d = soldier.StepTolerance; d <= stride + soldier.StepTolerance; d += soldier.StepTolerance)
             {
                 var offset = direction * d;
@@ -204,6 +230,11 @@ public sealed partial class ExpeditionSquadSystem
                         break;
                     previous = tile.GridIndices;
                     onFire = BurningTile(grid, floor, previous);
+                    gas = !protectedAir && CloudTile(grid, floor, previous);
+                    if (gas && leftCloud)
+                        break;
+                    if (!gas)
+                        leftCloud = true;
                 }
                 if (onFire)
                 {
@@ -217,14 +248,17 @@ public sealed partial class ExpeditionSquadSystem
                     gap = Math.Min(gap, Vector2.DistanceSquared(point, threat));
                 if (_danger.Count > 0 && gap <= nearest)
                     continue;
-                var score = (_danger.Count > 0 ? MathF.Sqrt(gap) : -MathF.Abs(d - soldier.ReloadStep)) +
+                var target = initialGap < soldier.FireClearance ? soldier.FireClearance + soldier.StepTolerance : soldier.ReloadStep;
+                var score = (_danger.Count > 0 ? MathF.Sqrt(gap) : gas ? d - 2 * stride : -MathF.Abs(d - target)) +
                             Vector2.Dot(direction, away) - crossed;
+                foreach (var other in _bystanders)
+                    score -= Math.Max(0, soldier.PositionSpacing - Vector2.Distance(point, other));
                 if (score <= best || d <= soldier.StepTolerance)
                     continue;
-                if (initialGap < soldier.FireClearance && _danger.Count == 0)
+                if ((initialGap < soldier.FireClearance || _bystanders.Count > 0) && _danger.Count == 0)
                 {
                     var clearance = FireGap(grid, floor, point, soldier.FireClearance, out _);
-                    if (clearance <= initialGap)
+                    if (clearance < soldier.FireClearance && clearance <= initialGap)
                         continue;
                     if (clearance < soldier.FireClearance)
                         score -= stride + soldier.FireClearance - clearance;

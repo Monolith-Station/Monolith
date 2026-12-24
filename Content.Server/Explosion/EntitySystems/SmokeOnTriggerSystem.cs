@@ -21,6 +21,9 @@ public sealed partial class SmokeOnTriggerSystem : SharedSmokeOnTriggerSystem
     [Dependency] private SpreaderSystem _spreader = default!;
     [Dependency] private TurfSystem _turf = default!;
 
+    // Mono
+    public static bool CarriesReagents(SmokeOnTriggerComponent smoke) => smoke.Solution.Volume > 0;
+
     public override void Initialize()
     {
         base.Initialize();
