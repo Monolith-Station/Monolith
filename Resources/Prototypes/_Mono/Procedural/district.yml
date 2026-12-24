@@ -52,6 +52,12 @@
     garageWall: WallSolid
     workPad: FloorGrayConcreteMono
     trail: FloorPlanetDirtCrocusNoEdge
+    gym: FloorGym
+    matting: FloorBoxing
+    weightBench: N14FitnessWeightsBench1
+    punchingBag: N14FitnessPunchingBag
+    bookshelf: Bookshelf
+    librarySign: SignLibrary
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic

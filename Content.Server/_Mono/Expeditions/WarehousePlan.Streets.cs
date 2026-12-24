@@ -71,12 +71,17 @@ internal sealed partial class WarehousePlan
             Park(district, columns[x] + 4, columns[x + 1] - 4, rows[y] + 4, rows[y + 1] - 4);
         }
 
+        Plaza(district, columns, rows);
+        await suspend();
         for (var i = 1; i <= 3; i += 2)
         {
             Frontage(district, new Vector2i(west, rows[i]), right, up, east - west);
             Frontage(district, new Vector2i(columns[i], south), up, right, north - south);
             await suspend();
         }
+        Frontage(district, new Vector2i(cross, south), up, right, north - south);
+        Frontage(district, new Vector2i(west, 0), right, up, east - west);
+        await suspend();
         Frontage(district, new Vector2i(west, south), right, up, east - west, 1);
         Frontage(district, new Vector2i(west, north), right, up, east - west, -1);
         Frontage(district, new Vector2i(west, south), up, right, north - south, 1);
@@ -326,8 +331,15 @@ internal sealed partial class WarehousePlan
                 var extent = along.X == 0 ? new Vector2i(depth, half) : new Vector2i(half, depth);
                 if (!ClearPlot(center, extent.X, extent.Y))
                 {
-                    i += 2;
-                    continue;
+                    half = 5;
+                    depth = 4;
+                    center = start + along * i + back * (depth + 4);
+                    extent = along.X == 0 ? new Vector2i(depth, half) : new Vector2i(half, depth);
+                    if (!ClearPlot(center, extent.X, extent.Y))
+                    {
+                        i++;
+                        continue;
+                    }
                 }
 
                 Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);

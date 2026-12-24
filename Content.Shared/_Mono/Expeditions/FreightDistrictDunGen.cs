@@ -87,6 +87,24 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<ContentTileDefinition> Trail;
 
     [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Gym;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Matting;
+
+    [DataField(required: true)]
+    public EntProtoId WeightBench;
+
+    [DataField(required: true)]
+    public EntProtoId PunchingBag;
+
+    [DataField(required: true)]
+    public EntProtoId Bookshelf;
+
+    [DataField(required: true)]
+    public EntProtoId LibrarySign;
+
+    [DataField(required: true)]
     public EntProtoId GarageWall;
 
     [DataField(required: true)]
