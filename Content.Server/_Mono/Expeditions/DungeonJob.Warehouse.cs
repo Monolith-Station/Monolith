@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Light.EntitySystems;
 using Content.Server.Parallax;
+using Content.Server.Weather;
 using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Procedural;
@@ -145,6 +146,10 @@ public sealed partial class DungeonJob
 
         if (raid != null && district != null)
         {
+            var gridTransform = _xformQuery.Comp(_gridUid);
+            if (raid.Weather is { } weather && gridTransform.MapUid == _gridUid)
+                _entManager.System<WeatherSystem>().SetWeather(gridTransform.MapID, _prototype.Index(weather), null);
+
             var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
             foreach (var side in new[] { Direction.West, Direction.East, Direction.North, Direction.South })
             {

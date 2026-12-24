@@ -702,7 +702,7 @@ public sealed partial class ShotSplatterSystem : EntitySystem
         DrainUnused(runoff);
     }
 
-    private void RemoveFace(WallRunoffComponent runoff, WallFaceRunoff face)
+    internal void RemoveFace(WallRunoffComponent runoff, WallFaceRunoff face)
     {
         for (var i = runoff.Marks.Count - 1; i >= 0; i--)
         {

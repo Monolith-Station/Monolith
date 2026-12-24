@@ -15,6 +15,10 @@ public sealed partial class WeatherPrototype : IPrototype
     [ViewVariables(VVAccess.ReadWrite), DataField("color")]
     public Color? Color;
 
+    // Mono
+    [DataField]
+    public int BloodWash;
+
     /// <summary>
     /// Sound to play on the affected areas.
     /// </summary>

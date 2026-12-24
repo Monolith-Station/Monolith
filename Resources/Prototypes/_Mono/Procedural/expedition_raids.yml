@@ -4,6 +4,7 @@
   layers:
   - !type:DistrictRaidDunGen
     district: FreightDistrict
+    weather: MonoRain
     westPatrol: SpawnDistrictJackals
     eastPatrol: SpawnDistrictRooks
     northPatrol: SpawnDistrictHounds
