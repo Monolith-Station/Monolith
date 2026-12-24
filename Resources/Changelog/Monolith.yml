@@ -28466,3 +28466,10 @@ Entries:
   id: 3033
   time: '2026-12-24T21:25:33.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5292
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Once again, hopefully fixed more persistent POI bugs.
+  id: 3034
+  time: '2026-12-24T21:27:23.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5298
