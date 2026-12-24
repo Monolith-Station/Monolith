@@ -514,6 +514,9 @@ internal sealed partial class WarehousePlan
         PostOffice,
         Classroom,
         Florist,
+        Arcade,
+        Pub,
+        Practice,
     }
 
     private Tenant[] _tenants = Enum.GetValues<Tenant>();
@@ -532,7 +535,9 @@ internal sealed partial class WarehousePlan
         var workshop = tenant == Tenant.Workshop;
         var floor = tenant switch
         {
-            Tenant.Flat or Tenant.Cafe => district.Parquet,
+            Tenant.Flat or Tenant.Cafe or Tenant.Pub => district.Parquet,
+            Tenant.Arcade => district.Lounge,
+            Tenant.Practice => district.Reception,
             Tenant.Studio or Tenant.Tailor => district.Boards,
             Tenant.Diner => district.Diner,
             Tenant.Bookshop => district.Study,
@@ -606,9 +611,9 @@ internal sealed partial class WarehousePlan
 
         void FurnishFront()
         {
-            if (tenant is Tenant.Cafe or Tenant.Diner)
+            if (tenant is Tenant.Cafe or Tenant.Diner or Tenant.Pub)
             {
-                Put(2 * mirror, apron, style.FoldingTable, Pick(style.Drinks));
+                Put(2 * mirror, apron, style.FoldingTable, tenant == Tenant.Pub ? district.Barware : Pick(style.Drinks));
                 Face(mirror, apron, district.Chair, along * mirror);
                 Face(3 * mirror, apron, district.Chair, -along * mirror);
                 if (width > 5)
@@ -627,7 +632,7 @@ internal sealed partial class WarehousePlan
                 if (width > 4)
                     Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? district.Parcels : Pick(style.Parts));
             }
-            else if (tenant is Tenant.Bookshop or Tenant.Classroom)
+            else if (tenant is Tenant.Bookshop or Tenant.Classroom or Tenant.Practice or Tenant.Arcade)
             {
                 Face(display - mirror, apron, district.ParkBench, -back);
                 Put(display, apron, district.Bin);
@@ -636,11 +641,29 @@ internal sealed partial class WarehousePlan
                 Put(display, apron, Pick(style.Plants));
         }
 
-        var front = AtLot(2 * mirror, -depth);
-        var rear = AtLot(-2 * mirror, depth);
-        Window(front.X, front.Y);
+        var storefront = tenant is Tenant.Bookshop or Tenant.Cafe or Tenant.Diner or Tenant.Florist or
+            Tenant.Grocer or Tenant.Pub or Tenant.Arcade or Tenant.Tailor;
+        var panes = storefront ? random.Next(2, width) : 1;
+        for (var x = 0; x < panes; x++)
+        {
+            var front = AtLot((storefront ? 1 + x : 2) * mirror, -depth);
+            Window(front.X, front.Y);
+        }
         if (wing == 0)
+        {
+            var rear = AtLot(-2 * mirror, depth);
             Window(rear.X, rear.Y);
+        }
+        if (!garage && depth >= 4)
+        {
+            var wall = random.Next(2) == 0 ? width : -width;
+            var start = random.Next(2 - depth, depth - 2);
+            for (var y = start; y <= start + 1; y++)
+            {
+                var side = AtLot(wall, y);
+                Window(side.X, side.Y);
+            }
+        }
         Contents.Add((origin + AtLot(0, 1 - depth), style.Lamp, rotation));
         if (!garage || wing > 0)
             Contents.Add((origin + AtLot(garage ? -2 * mirror : mirror, depth - 1), style.Lamp,
@@ -682,7 +705,7 @@ internal sealed partial class WarehousePlan
             else if (tenant == Tenant.Grocer && j >= 1)
                 Floors[tile] = district.Border;
         }
-        if (tenant is Tenant.PostOffice or Tenant.Florist or Tenant.Classroom)
+        if (tenant is Tenant.PostOffice or Tenant.Florist or Tenant.Classroom or Tenant.Pub or Tenant.Arcade or Tenant.Practice)
         {
             FurnishTenant(district, room, center, along, back, width, depth, mirror, tenant);
         }

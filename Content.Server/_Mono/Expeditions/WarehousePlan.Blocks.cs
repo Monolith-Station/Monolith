@@ -190,6 +190,83 @@ internal sealed partial class WarehousePlan
             Contents.Add((tile, item, normal.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
         }
 
+        if (width >= 5 && (tenant is Tenant.Pub or Tenant.Arcade or Tenant.Practice || random.Next(3) == 0))
+        {
+            var stock = industrial || tenant is Tenant.Grocer or Tenant.PostOffice or Tenant.Florist;
+            var clinic = tenant == Tenant.Practice;
+            var lounge = tenant is Tenant.Pub or Tenant.Arcade or Tenant.Cafe or Tenant.Diner;
+            var last = rear - 1;
+            var far = (width - 1) * mirror;
+            var divider = depth + 2;
+            var surface = clinic ? district.Ward : stock ? style.Receiving : district.Boards;
+            var common = clinic ? district.Reception : stock ? district.WorkPad : lounge ? district.Booth : district.Study;
+            for (var x = 1 - width; x < width; x++)
+            {
+                if (x != 2 && x != 3)
+                    Put(x * mirror, depth, partition);
+                if (x < 0 && x != -2)
+                    Put(x * mirror, divider, partition);
+                for (var y = depth + 1; y < rear; y++)
+                    Floors[origin + Lot(x * mirror, y)] = y < divider ? passage : x < 0 ? surface : common;
+            }
+            Door(-2 * mirror, divider, serviceDoor, back);
+            for (var y = divider + 1; y < rear; y++)
+            {
+                if (y == last - 1)
+                    Door(-mirror, y, serviceDoor, along);
+                else
+                    Put(-mirror, y, partition);
+            }
+            var loading = Lot(-width * mirror, depth + 1);
+            Opening(room, loading.X, loading.Y, along.X * mirror, along.Y * mirror);
+            Door(-width * mirror, depth + 1, serviceDoor, along);
+            var garden = Lot(mirror, rear);
+            Opening(room, garden.X, garden.Y, -back.X, -back.Y);
+            Door(mirror, rear, serviceDoor, back);
+            FacingItem(0, depth + 1, style.Lamp, back);
+            FacingItem(-far, divider + 1, style.Lamp, along * mirror);
+            FacingItem(2 * mirror, last, style.Lamp, -back);
+            for (var y = divider; y <= last - 1; y++)
+            {
+                var pane = Lot(width * mirror, y);
+                Window(pane.X, pane.Y);
+            }
+            var office = Lot(-3 * mirror, rear);
+            Window(office.X, office.Y);
+            Put(-far, last, clinic ? district.MedicalLocker : stock ? Pick(style.Crates) : Pick(style.Filing));
+            Put(-far, last - 1, clinic ? district.InstrumentTable : stock ? Pick(style.Racks) : Pick(style.Desks),
+                clinic ? Pick(district.Dressings) : stock ? district.Parcels : style.Monitor);
+            if (width >= 6)
+                Put(-far + mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
+                    stock ? Pick(style.Parts) : Pick(style.Stationery));
+            if (wing >= 8)
+                Put(-far, divider + 2, stock ? Pick(style.Crates) : district.Bookshelf);
+
+            if (stock)
+            {
+                for (var x = 3; x < width; x++)
+                    Put(x * mirror, last, Pick(style.Benches), industrial ? Pick(style.Parts) :
+                        tenant == Tenant.Florist ? district.GardenSupplies : tenant == Tenant.Grocer ? district.Groceries : district.Parcels);
+                Put(far, divider, Pick(style.Cabinets));
+                Put(far, divider + 1, style.Pallet, industrial ? style.Tools : district.Parcels);
+            }
+            else
+            {
+                Put(far, last, clinic ? district.Water : Pick(style.Plants));
+                Put(far - mirror, last - 1, Pick(style.Desks), lounge ? district.TabletopGames : district.Reading);
+                FacingItem(far, last - 1, district.Armchair, -along * mirror);
+                FacingItem(far - 2 * mirror, last - 1, district.Armchair, along * mirror);
+                Put(far, divider, tenant == Tenant.Arcade ? Pick(district.ArcadeCabinets) :
+                    lounge ? district.Counter : district.Bookshelf, lounge && tenant != Tenant.Arcade ? district.Barware : (EntProtoId?) null);
+                if (wing >= 8)
+                {
+                    Put(far, divider + 1, style.EndTable, Pick(style.Drinks));
+                    FacingItem(far - mirror, divider + 1, district.LoungeChair, along * mirror);
+                }
+            }
+            return;
+        }
+
         var openSide = tenant switch
         {
             Tenant.Grocer or Tenant.Garage or Tenant.Workshop or Tenant.PostOffice => mirror,

@@ -36,6 +36,14 @@ internal sealed partial class WarehousePlan
         {
             Floors[origin + Lot(x, y)] = tenant switch
             {
+                Tenant.Pub when y > 0 => district.Kitchen,
+                Tenant.Pub when x > 0 && y < 0 => district.Booth,
+                Tenant.Pub => district.Parquet,
+                Tenant.Arcade when x < -1 => district.Border,
+                Tenant.Arcade when x > 0 && y >= 0 => district.ReadingRoom,
+                Tenant.Arcade => district.Lounge,
+                Tenant.Practice when x > 0 => district.Ward,
+                Tenant.Practice => district.Reception,
                 Tenant.PostOffice when x <= 0 && y >= 0 => style.Receiving,
                 Tenant.PostOffice when y > 0 => district.Border,
                 Tenant.Classroom when y >= rear - 1 => district.Boards,
@@ -48,6 +56,93 @@ internal sealed partial class WarehousePlan
 
         switch (tenant)
         {
+            case Tenant.Pub:
+                var end = edge - 1;
+                for (var x = 2 - edge; x <= end; x++)
+                {
+                    Put(x, 0, district.Counter, x % 2 == 0 ? district.Barware : (EntProtoId?) null);
+                    if (x >= 0 && x % 2 == 0 && x < end)
+                        Sit(x, -1, district.Stool, back);
+                }
+                if (end != 2 || depth >= 4)
+                    Put(end, 1, district.Counter, district.Barware);
+                Put(-edge, rear, district.Fridge);
+                for (var x = 1 - edge; x <= 0; x++)
+                    Put(x, rear, x == 1 - edge ? district.Pantry : district.Counter, x == 1 - edge ? (EntProtoId?) null : district.Barware);
+                Put(edge, rear, district.Bin);
+                if (edge >= 4)
+                    Put(-edge, front, Pick(style.Plants));
+                if (depth >= 4)
+                {
+                    Put(end, front, Pick(style.Desks), district.TabletopGames);
+                    Sit(edge, front, district.LoungeChair, -side);
+                    Sit(end - 1, front, district.LoungeChair, side);
+                    if (edge >= 5)
+                    {
+                        Put(-edge, -1, Pick(style.Desks), district.Barware);
+                        Sit(1 - edge, -1, district.Chair, -side);
+                        Sit(-edge, -2, district.Chair, back);
+                    }
+                }
+                break;
+
+            case Tenant.Arcade:
+                for (var y = front + 1; y < rear; y++)
+                {
+                    if (y == 0 && depth >= 4)
+                        Put(-edge, y, district.Bin);
+                    else
+                        Put(-edge, y, Pick(district.ArcadeCabinets));
+                }
+                Put(-edge, rear, district.Vending);
+                if (edge >= 5)
+                    Put(edge, rear, district.Bookshelf);
+                var tables = depth >= 4 ? 2 : 1;
+                for (var i = 0; i < tables; i++)
+                {
+                    var y = tables == 1 ? 0 : i == 0 ? front + 2 : rear - 1;
+                    Put(edge - 1, y, Pick(style.Desks), district.TabletopGames);
+                    Sit(edge, y, district.Armchair, -side);
+                    Sit(edge - 2, y, district.Armchair, side);
+                }
+                if (edge >= 5)
+                {
+                    Put(1, front, district.Counter, Pick(style.Stationery));
+                    Put(2, front, district.Counter, district.Reading);
+                    Put(3, front, district.Counter, district.TabletopGames);
+                    if (edge >= 7)
+                        Put(edge, front, Pick(style.Plants));
+                    Put(-2, rear, Pick(district.ArcadeCabinets));
+                    Put(-3, rear, Pick(district.ArcadeCabinets));
+                }
+                break;
+
+            case Tenant.Practice:
+                for (var y = front + 1; y <= rear; y++)
+                {
+                    if (y != 0)
+                        Put(0, y, district.Partition);
+                }
+                Contents.Add((origin + Lot(0, 0), style.OfficeDoor, side.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
+                Put(-1, rear, Pick(style.Filing));
+                for (var x = 1 - edge; x < 0; x++)
+                    Put(x, rear - 1, district.Counter, x == -1 ? Pick(style.Stationery) : (EntProtoId?) null);
+                Sit(-2, rear, Pick(style.Chairs), -back);
+                Put(-edge, front, district.Water);
+                for (var y = front + 1; y < 0; y++)
+                    Sit(-edge, y, district.Armchair, side);
+                Put(edge, front, district.MedicalLocker);
+                Put(edge, front + 1, district.InstrumentTable, Pick(district.Dressings));
+                Sit(edge, 1, district.Bed, -side);
+                Put(edge, rear, district.InstrumentTable, district.MedicalLoot);
+                if (edge >= 4)
+                {
+                    Put(1, front, district.Counter, Pick(district.Dressings));
+                    Put(2, front, district.Counter, Pick(style.Stationery));
+                    Sit(1, front + 1, Pick(style.Chairs), -back);
+                }
+                break;
+
             case Tenant.PostOffice:
                 var stations = width >= 6 ? 3 : 2;
                 for (var x = 1; x <= stations; x++)

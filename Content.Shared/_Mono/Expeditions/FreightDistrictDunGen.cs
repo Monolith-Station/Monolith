@@ -276,6 +276,15 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Vending;
 
     [DataField(required: true)]
+    public List<EntProtoId> ArcadeCabinets = new();
+
+    [DataField(required: true)]
+    public EntProtoId TabletopGames;
+
+    [DataField(required: true)]
+    public EntProtoId Barware;
+
+    [DataField(required: true)]
     public EntProtoId Reading;
 
     [DataField(required: true)]

@@ -77,6 +77,30 @@
 
 - type: entity
   parent: MarkerBase
+  id: SpawnDistrictTabletop
+  name: tabletop game spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ ChessBoard, CheckerBoard, BackgammonBoard, DiceBag ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictBarware
+  name: barware spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ DrinkGlass, DrinkGlass, DrinkShaker, BarSpoon ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
   id: SpawnDistrictReading
   name: reading material spawner
   components:
