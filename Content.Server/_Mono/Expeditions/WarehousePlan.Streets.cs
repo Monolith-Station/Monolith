@@ -278,7 +278,7 @@ internal sealed partial class WarehousePlan
             var center = edge + along * random.Next(from + 4, to - 3);
             var extent = along.X == 0 ? new Vector2i(4, 5) : new Vector2i(5, 4);
             Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
-            Terrace(district, center, along, outward, 4, 3);
+            Terrace(district, center, along, outward, 4, 3, sharedApron: true);
         }
 
         for (var i = 0; i < 4; i++)
@@ -492,7 +492,7 @@ internal sealed partial class WarehousePlan
     private int _remaining;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
-        int wing = 0)
+        int wing = 0, bool sharedApron = false)
     {
         if (_remaining == 0)
             _remaining = _tenants.Length;
@@ -573,34 +573,40 @@ internal sealed partial class WarehousePlan
 
         var apron = -depth - 1;
         var display = (width - 1) * mirror;
-        if (tenant is Tenant.Cafe or Tenant.Diner)
+        if (!sharedApron && Floors.GetValueOrDefault(origin + AtLot(0, apron - 1)) == style.Hardstand)
+            FurnishFront();
+
+        void FurnishFront()
         {
-            Put(2 * mirror, apron, style.FoldingTable, Pick(style.Drinks));
-            Face(mirror, apron, district.Chair, along * mirror);
-            Face(3 * mirror, apron, district.Chair, -along * mirror);
-            if (width > 5)
+            if (tenant is Tenant.Cafe or Tenant.Diner)
+            {
+                Put(2 * mirror, apron, style.FoldingTable, Pick(style.Drinks));
+                Face(mirror, apron, district.Chair, along * mirror);
+                Face(3 * mirror, apron, district.Chair, -along * mirror);
+                if (width > 5)
+                    Put(display, apron, Pick(style.Plants));
+            }
+            else if (tenant is Tenant.Florist or Tenant.Grocer)
+            {
+                Put(display, apron, Pick(style.Plants));
+                Put(display - mirror, apron, style.FoldingTable, tenant == Tenant.Florist ? district.GardenSupplies : district.Groceries);
+                if (width > 5)
+                    Put(display - 2 * mirror, apron, tenant == Tenant.Florist ? Pick(style.Plants) : Pick(style.Crates));
+            }
+            else if (garage || workshop || tenant == Tenant.PostOffice)
+            {
+                Put(display, apron, tenant == Tenant.PostOffice ? Pick(style.Crates) : style.TrashCart);
+                if (width > 4)
+                    Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? district.Parcels : Pick(style.Parts));
+            }
+            else if (tenant is Tenant.Bookshop or Tenant.Classroom)
+            {
+                Face(display - mirror, apron, district.ParkBench, -back);
+                Put(display, apron, district.Bin);
+            }
+            else if (random.Next(2) == 0)
                 Put(display, apron, Pick(style.Plants));
         }
-        else if (tenant is Tenant.Florist or Tenant.Grocer)
-        {
-            Put(display, apron, Pick(style.Plants));
-            Put(display - mirror, apron, style.FoldingTable, tenant == Tenant.Florist ? district.GardenSupplies : district.Groceries);
-            if (width > 5)
-                Put(display - 2 * mirror, apron, tenant == Tenant.Florist ? Pick(style.Plants) : Pick(style.Crates));
-        }
-        else if (garage || workshop || tenant == Tenant.PostOffice)
-        {
-            Put(display, apron, tenant == Tenant.PostOffice ? Pick(style.Crates) : style.TrashCart);
-            if (width > 4)
-                Put(display - mirror, apron, style.Pallet, tenant == Tenant.PostOffice ? district.Parcels : Pick(style.Parts));
-        }
-        else if (tenant is Tenant.Bookshop or Tenant.Classroom)
-        {
-            Face(display - mirror, apron, district.ParkBench, -back);
-            Put(display, apron, district.Bin);
-        }
-        else if (random.Next(2) == 0)
-            Put(display, apron, Pick(style.Plants));
 
         var front = AtLot(2 * mirror, -depth);
         var rear = AtLot(-2 * mirror, depth);
