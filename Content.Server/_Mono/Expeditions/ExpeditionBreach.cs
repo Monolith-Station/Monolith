@@ -84,7 +84,7 @@ public sealed partial class ExpeditionSquadSystem
         var tile = _map.LocalToTile(grid, floor, Transform(entity).Coordinates);
         foreach (var area in practice.Areas)
         {
-            if (area.Contains(tile))
+            if (area.ContainsTile(tile))
                 return true;
         }
         return false;
