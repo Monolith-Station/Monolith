@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using Content.Server.Movement.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
@@ -51,6 +53,9 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
     public bool Reload;
 
     [DataField]
+    public float TopOff;
+
+    [DataField]
     public bool Sling;
 
     [DataField]
@@ -99,6 +104,28 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         }
     }
 
+    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
+        CancellationToken cancelToken)
+    {
+        if (TopOff <= 0)
+            return (true, null);
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
+        return (CanTopOff(owner, soldier), null);
+    }
+
+    private bool CanTopOff(EntityUid owner, ExpeditionSoldierComponent soldier)
+    {
+        if (!Reload || soldier.Contact.IsValid() || _timing.CurTime < soldier.AlertUntil ||
+            soldier.Rescue != null || soldier.Covering != null || soldier.Breach != null)
+            return false;
+        var gun = _entities.System<SharedHandsSystem>().GetActiveItem(owner);
+        if (gun == null && ExpeditionArmedPrecondition.IsSlung(_entities, owner, soldier))
+            gun = soldier.SlungGun;
+        return gun is { } weapon && weapon != soldier.SidearmItem &&
+               _entities.System<GunSystem>().CanTopOffExpeditionGun(weapon, soldier.Magazine, TopOff);
+    }
+
     public override void Startup(NPCBlackboard blackboard)
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
@@ -107,7 +134,14 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (_entities.HasComponent<ActorComponent>(owner) || !_entities.System<MobStateSystem>().IsAlive(owner))
             return;
 
-        if (soldier.SidearmItem.IsValid())
+        if (TopOff > 0)
+        {
+            if (!CanTopOff(owner, soldier))
+                return;
+            if (_entities.System<SharedHandsSystem>().GetActiveItem(owner) == null && !Draw(_entities, owner, soldier))
+                return;
+        }
+        else if (soldier.SidearmItem.IsValid())
         {
             var hands = _entities.System<SharedHandsSystem>();
             var held = hands.GetActiveItem(owner);
@@ -168,6 +202,8 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
 
         soldier.Shots = 0;
         soldier.ReloadEnd += soldier.ReloadTime;
+        if (TopOff > 0)
+            return;
         _entities.System<NPCCombatSystem>().StepDuringReload(owner, soldier);
         _entities.System<ExpeditionSquadSystem>().Callout(owner, soldier, ExpeditionCall.Reload);
     }
@@ -186,7 +222,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
         var gun = soldier.ReloadGun;
-        if (!gun.IsValid())
+        if (!gun.IsValid() || TopOff > 0 && (soldier.Contact.IsValid() || _timing.CurTime < soldier.AlertUntil))
             return HTNOperatorStatus.Failed;
 
         if (gun == soldier.SidearmItem)
@@ -198,7 +234,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
 
         if (_entities.HasComponent<ActorComponent>(owner) || !_entities.System<MobStateSystem>().IsAlive(owner) ||
-            !_entities.System<GunSystem>().TryReadyExpeditionGun(owner, gun, soldier.ReloadMagazine, soldier.Magazine, Reload))
+            !_entities.System<GunSystem>().TryReadyExpeditionGun(owner, gun, soldier.ReloadMagazine, soldier.Magazine, Reload, TopOff))
             return HTNOperatorStatus.Failed;
 
         if (_entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) && !wieldable.Wielded &&

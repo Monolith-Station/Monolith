@@ -6,7 +6,15 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem
 {
-    public bool TryReadyExpeditionGun(EntityUid user, EntityUid gun, EntityUid magazine, EntProtoId expected, bool reload)
+    public bool CanTopOffExpeditionGun(EntityUid gun, EntProtoId expected, float threshold)
+    {
+        return GetMagazineEntity(gun) is { } magazine && MetaData(magazine).EntityPrototype?.ID == expected.Id &&
+               TryComp<BallisticAmmoProviderComponent>(magazine, out var ammo) && ammo.Proto != null &&
+               !ammo.InfiniteUnspawned && ammo.Count < ammo.Capacity && ammo.Count <= ammo.Capacity * threshold;
+    }
+
+    public bool TryReadyExpeditionGun(EntityUid user, EntityUid gun, EntityUid magazine, EntProtoId expected,
+        bool reload, float topOff = 0)
     {
         if (_hands.GetActiveItem(user) != gun || GetMagazineEntity(gun) != magazine ||
             MetaData(magazine).EntityPrototype?.ID != expected.Id ||
@@ -15,11 +23,11 @@ public abstract partial class SharedGunSystem
 
         var count = new GetAmmoCountEvent();
         RaiseLocalEvent(gun, ref count);
-        if (reload != (count.Count == 0))
+        if (reload != (count.Count == 0) && !(reload && topOff > 0 && CanTopOffExpeditionGun(gun, expected, topOff)))
             return false;
 
         if (reload)
-            SetBallisticUnspawned((magazine, ammo), ammo.Capacity);
+            SetBallisticUnspawned((magazine, ammo), ammo.UnspawnedCount + ammo.Capacity - ammo.Count);
 
         if (TryComp<ChamberMagazineAmmoProviderComponent>(gun, out var chamber))
             SetBoltClosed(gun, chamber, true, user);

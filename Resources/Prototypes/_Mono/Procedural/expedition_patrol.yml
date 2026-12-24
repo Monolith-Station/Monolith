@@ -281,6 +281,11 @@
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionWeaponOperator
+        reload: true
+        topOff: 0.4
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
         sling: true
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionPatrolOperator
