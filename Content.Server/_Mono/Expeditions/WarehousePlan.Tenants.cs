@@ -98,7 +98,8 @@ internal sealed partial class WarehousePlan
                 for (var y = depth >= 5 ? -2 : 0; y <= 1; y += 3)
                 for (var x = 2; x < edge; x += 3)
                 {
-                    Put(-x, y, desk, district.Reading);
+                    if (depth > 3 || x != 2)
+                        Put(-x, y, desk, district.Reading);
                     Put(-x - 1, y, desk, Pick(style.Stationery));
                     Put(x, y, desk, Pick(style.Stationery));
                     Put(x + 1, y, desk, district.Reading);

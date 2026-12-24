@@ -269,18 +269,18 @@ internal sealed partial class WarehousePlan
 
             if (width - hall >= 4 && (side == openSide || width - hall >= 5))
             {
-                var station = far - side;
+                var station = far - 2 * side;
                 if (industrial || tenant is Tenant.PostOffice or Tenant.Grocer)
                 {
                     Put(station, front, Pick(style.Racks), industrial ? Pick(style.Parts) :
                         tenant == Tenant.PostOffice ? district.Parcels : district.Groceries);
-                    if (width - hall >= 5)
+                    if (width - hall >= 6)
                         Put(station - side, front, Pick(style.Crates));
                 }
                 else if (tenant is Tenant.Bookshop or Tenant.Classroom)
                 {
                     Put(station, front, district.Bookshelf);
-                    if (width - hall >= 5)
+                    if (width - hall >= 6)
                         Put(station - side, front, district.Bookshelf);
                 }
                 else if (tenant == Tenant.Florist)

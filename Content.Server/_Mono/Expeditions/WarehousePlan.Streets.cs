@@ -817,10 +817,7 @@ internal sealed partial class WarehousePlan
                 Put(edge, -1, bench, workshop ? Pick(style.Parts) : district.Towel);
                 Put(edge, -2, bench, workshop ? style.Tools : Pick(style.Stationery));
                 if (width >= 5)
-                {
                     Put(-edge, 1, Pick(style.Filing));
-                    Put(mirror, depth - 1, bench, workshop ? Pick(style.Parts) : district.Towel);
-                }
             }
             var surface = Pick(style.Desks);
             Put(-edge, 0, surface);
