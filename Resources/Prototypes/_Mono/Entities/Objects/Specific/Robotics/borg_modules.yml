@@ -462,7 +462,6 @@
     items:
     - EnergySword
     - WeaponLaserGunXenoborg
-    - JetpackADMFilled
         # Frontier -> GoobStation -> Monolith: droppable borg items
   - type: DroppableBorgModule
     moduleId: Surgery
@@ -509,7 +508,6 @@
     items:
     - EnergySword
     - WeaponLaserCannonXenoborg
-    - JetpackADMFilled
   - type: DroppableBorgModule
     moduleId: Surgery
     items:
