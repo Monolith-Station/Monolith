@@ -28389,3 +28389,44 @@ Entries:
   id: 3028
   time: '2026-12-23T19:33:52.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5291
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Added cool shaders for gun muzzle flashes and tracers. I hated those
+        basic 1 pixel thick white lines.
+    - type: Add
+      message: >-
+        Added explosion refraction shaders. It's that thing where it looks like
+        it does a pulse/bounce in the middle. RMC has it.
+  id: 3029
+  time: '2026-12-24T04:13:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5294
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed some things carrying over on POI persistence that really
+        shouldn't.
+  id: 3030
+  time: '2026-12-24T06:46:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5295
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Thermals have been hit by the shader beam. I'm not sorry. Pulse thermals
+        should mostly still be pretty good, but colonel glasses thermals aren't
+        that good now because your permanent thermals are stupid.
+    - type: Tweak
+      message: >-
+        You can adjust thermal colors by right clicking on the goggles now. No,
+        I'm not doing this for night vision, it's some crap I won't bother
+        explaining here.
+    - type: Fix
+      message: >-
+        The goggles overlay for NVGs is now half-transparent instead of pitch
+        black.
+  id: 3031
+  time: '2026-12-24T09:02:28.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5296

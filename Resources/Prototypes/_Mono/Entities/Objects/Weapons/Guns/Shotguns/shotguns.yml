@@ -4,6 +4,8 @@
   id: WeaponShotgunBigLeady
   description: A large 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant.
   components: # intend for BigLeady to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -40,6 +42,8 @@
   id: WeaponShotgunBigJohnny
   description: A large 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant. This one is outfitted with various tactical additions and is made for CQC at the cost of low ammo capacity. It has an Erebus railmount attached to the reciever for optics.
   components: # intend for BigLeady to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -134,6 +138,8 @@
   id: WeaponShotgunBigBuddy
   description: A massive 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant.
   components: # intend for BigBuddy to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -170,6 +176,9 @@
   id: WeaponShotgunJack
   description: An incredibly heavy automated fire 23x75mm shotgun that loads from a belt and a specialized backpack.
   components:
+  - type: InfantryGunVisuals
+    style: None
+    muzzleStyle: Heavy
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Shotguns/jack.rsi
     layers:

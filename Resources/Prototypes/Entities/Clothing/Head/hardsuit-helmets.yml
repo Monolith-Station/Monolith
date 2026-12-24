@@ -822,7 +822,6 @@
   # WD EDIT START
   - type: ThermalVision
     isEquipment: true
-    lightRadius: 15
   # WD EDIT END
 
 #MISC. HARDSUITS
