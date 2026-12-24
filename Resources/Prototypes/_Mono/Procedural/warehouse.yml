@@ -20,7 +20,7 @@
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
     office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
-    workshop: [ FloorSteelCheckerDark, FloorSteelAltGrey, FloorSteel ]
+    workshop: [ FloorOldConcreteSmooth, FloorOldConcreteMono, FloorGrayConcreteSmooth ]
     wall: WallConcrete
     window: Window
     plating: Plating

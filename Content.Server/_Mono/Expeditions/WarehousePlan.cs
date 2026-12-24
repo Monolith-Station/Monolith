@@ -381,6 +381,23 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         var far = door - left >= right - door ? left + 1 : right - 1;
         var near = far == left + 1 ? right - 1 : left + 1;
         var step = Math.Sign(door - far);
+        for (var x = left + 1; x < right; x++)
+        for (var row = 1; row < depth; row++)
+        {
+            var tile = At(x, front + row * side);
+            if (office)
+            {
+                if (row <= 2 && (door - x) * step > 0)
+                    Floors[tile] = style.Office[(_officeFloor + 1) % style.Office.Count];
+                else if (row >= depth - 2 || (x - door) * step > 0)
+                    Floors[tile] = style.Office[_officeFloor % style.Office.Count];
+            }
+            else if (row >= depth - 2 || Math.Abs(near - x) <= 1)
+                Floors[tile] = style.Receiving;
+            else if (Math.Abs(door - x) <= 1)
+                Floors[tile] = style.Aisle;
+        }
+        Floors[At(door, front)] = Floors[At(door, front + side)];
         Add(door + step, back - side, style.Lamp, side < 0);
         Add(far, front - side, style.Lamp, side < 0);
         Add(door - 2 * step, front, office ? style.NoticeBoard : style.WorkshopSign);
@@ -495,8 +512,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
                 var x = island + i * step;
                 Place(room, x, mid, bench);
                 Add(x, mid, Pick(style.Parts));
-                Floors[At(x, mid)] = style.Plate;
-                Floors[At(x, mid - side)] = style.Plate;
+                Floors[At(x, mid)] = style.Receiving;
+                Floors[At(x, mid - side)] = style.Receiving;
             }
             Seat(room, island, mid - side, style.Stool, side > 0);
         }

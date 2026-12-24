@@ -50,7 +50,8 @@
     housingWall: WallWood
     commercialWall: WallConcrete
     garageWall: WallSolid
-    trim: WoodTrimThinLineN
+    workPad: FloorGrayConcreteMono
+    trail: FloorPlanetDirtCrocusNoEdge
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic

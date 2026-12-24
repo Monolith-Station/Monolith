@@ -216,6 +216,10 @@ internal sealed partial class WarehousePlan
             var surface = covered ? floor : style.Yard;
             if (lane)
                 surface = covered ? style.Plate : style.Road;
+            else if (covered && y is 4 or 8)
+                surface = entry ? style.Receiving : style.Aisle;
+            else if (covered && x is 4 or 5)
+                surface = entry ? style.Office[0] : style.Receiving;
             Floors.Add(At(X(x), Y(y)), surface);
         }
 

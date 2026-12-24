@@ -81,7 +81,10 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId CommercialWall;
 
     [DataField(required: true)]
-    public ProtoId<DecalPrototype> Trim;
+    public ProtoId<ContentTileDefinition> WorkPad;
+
+    [DataField(required: true)]
+    public ProtoId<ContentTileDefinition> Trail;
 
     [DataField(required: true)]
     public EntProtoId GarageWall;
