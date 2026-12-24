@@ -32,6 +32,7 @@ using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors.Events;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Destructible;
+using Content.Shared.Emp;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Player; // Mono
@@ -238,7 +239,9 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
-        HandleParking(uid, component); // Mono
+
+        if (!HasComp<EmpDisabledComponent>(uid) && !args.Powered) // Monolith - Don't park the ship on EMP!
+            HandleParking(uid, component); // Mono
     }
 
     private bool TryPilot(EntityUid user, EntityUid uid)

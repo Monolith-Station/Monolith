@@ -30,6 +30,10 @@ namespace Content.Shared.Preferences
         private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9 '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
+        // Mono
+        [NonSerialized]
+        public Guid CharacterKey;
+
         public const int MaxNameLength = 32;
         public const int MaxLoadoutNameLength = 32;
         public const int MaxDescLength = 2048; // Mono 512<2048
@@ -235,6 +239,7 @@ namespace Content.Shared.Preferences
                 other.Items,
                 other.CustomSpeciesName) // Mono
         {
+            CharacterKey = other.CharacterKey; // Mono
         }
 
         /// <summary>

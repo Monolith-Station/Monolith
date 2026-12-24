@@ -34,6 +34,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public event Action<float>? PartPriceChanged;
     public event Action<bool?, bool?>? TradeTogglesChanged;
     public event Action<string, bool>? OnShopOfferToggled;
+    public event Action<StrategicControlShopPriceMessage>? OnShopPrice;
     public event Action<string>? OnAddDrydockCompany;
     public event Action<string>? OnRemoveDrydockCompany;
 
@@ -353,7 +354,8 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private void RebuildShopOffers(StrategicControlUpdateMessage state)
     {
-        var fp = string.Join("|", state.ShopOffers.Select(o => $"{o.OfferId}:{o.Enabled}:{state.IsOwner}"));
+        var fp = $"{state.OwnershipRevision}:{state.IsOwner}:" + string.Join("|", state.ShopOffers.Select(o =>
+            $"{o.OfferId}:{o.Enabled}:{o.CashCost}:{o.MinOwnerPrice}:{o.OwnerPrice}"));
         if (fp == _shopFingerprint && ShopOfferList.ChildCount == state.ShopOffers.Count)
             return;
 
@@ -379,7 +381,44 @@ public sealed partial class StrategicControlWindow : FancyWindow
                 OnShopOfferToggled?.Invoke(offerId, args.Pressed);
             };
 
-            ShopOfferList.AddChild(check);
+            var row = new BoxContainer { SeparationOverride = 4, HorizontalExpand = true };
+            row.AddChild(check);
+            if (offer.MinOwnerPrice != null)
+            {
+                var entry = new LineEdit
+                {
+                    Text = offer.OwnerPrice?.ToString() ?? string.Empty,
+                    SetWidth = 85,
+                    ToolTip = Loc.GetString("strategic-control-shop-price-tip"),
+                };
+                var apply = new Button
+                {
+                    Text = Loc.GetString("strategic-control-shop-price-apply"),
+                    StyleClasses = { "ButtonSquare" },
+                };
+                void ApplyPrice()
+                {
+                    int? price = null;
+                    if (!string.IsNullOrWhiteSpace(entry.Text))
+                    {
+                        if (!int.TryParse(entry.Text, out var value))
+                            return;
+                        price = value;
+                    }
+                    OnShopPrice?.Invoke(new StrategicControlShopPriceMessage
+                    {
+                        OfferId = offerId,
+                        OwnershipRevision = state.OwnershipRevision,
+                        ExpectedOwnerPrice = offer.OwnerPrice,
+                        OwnerPrice = price,
+                    });
+                }
+                apply.OnPressed += _ => ApplyPrice();
+                entry.OnTextEntered += _ => ApplyPrice();
+                row.AddChild(entry);
+                row.AddChild(apply);
+            }
+            ShopOfferList.AddChild(row);
         }
     }
 

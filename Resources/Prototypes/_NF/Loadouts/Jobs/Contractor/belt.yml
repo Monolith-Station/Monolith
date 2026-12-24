@@ -6,7 +6,7 @@
 
 - type: loadout
   id: ContractorClothingBeltPlantFilled
-  name: botanical belt (filled)
+  name: botanical belt # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltPlantFilled
@@ -19,7 +19,7 @@
 
 - type: loadout
   id: ContractorClothingBeltChefFilled
-  name: chef belt (filled)
+  name: chef belt # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltChefFilled
@@ -38,7 +38,7 @@
 
 - type: loadout
   id: ContractorClothingBeltMedicalFilled
-  name: medical belt (filled)
+  name: medical belt # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltMedicalFilled
@@ -51,7 +51,7 @@
 
 - type: loadout
   id: ContractorClothingBeltMedicalEMTFilled
-  name: EMT belt (filled)
+  name: EMT belt # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltMedicalEMTFilled
@@ -64,7 +64,7 @@
 
 - type: loadout
   id: ContractorClothingBeltUtilityFilled
-  name: utility belt (filled)
+  name: utility belt # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltUtilityEngineering
@@ -77,7 +77,7 @@
 
 - type: loadout
   id: ContractorClothingBeltSalvageWebbingFilledNF
-  name: salvage rig (filled)
+  name: salvage rig # Mono: Removed suffix
   price: 0 # Mono
   equipment:
     belt: ClothingBeltSalvageWebbingFilledNF
@@ -108,7 +108,7 @@
 
 - type: loadout
   id: ContractorClothingBeltPilotFilled
-  name: pilot webbing (filled)
+  name: pilot webbing # Mono: Removed suffix
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT1
@@ -145,7 +145,7 @@
 
 - type: loadout
   id: ContractorClothingBeltChaplainSashFilled
-  name: chaplain sash (filled)
+  name: chaplain sash # Mono: Removed suffix
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT1

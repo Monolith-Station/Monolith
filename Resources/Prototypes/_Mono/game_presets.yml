@@ -91,6 +91,7 @@
 
 - type: gamePreset
   id: MonoChimera
+  disablePoiSaving: true
   # weight: 0.75 # mono: needs 25% of votes
   name: mono-chimera-title
   description: mono-chimera-description
@@ -110,6 +111,7 @@
 
 - type: gamePreset
   id: MonoChimeraTsf
+  disablePoiSaving: true
   # weight: 0.5
   name: mono-chimera-tsf-title
   description: mono-chimera-tsf-description
@@ -132,6 +134,7 @@
 
 - type: gamePreset
   id: MonoChimeraPdv
+  disablePoiSaving: true
   # weight: 0.5
   name: mono-chimera-pdv-title
   description: mono-chimera-pdv-description
@@ -176,6 +179,7 @@
 
 - type: gamePreset
   id: MonoAllAtOnce
+  disablePoiSaving: true
   name: mono-allatonce-title
   description: mono-allatonce-description
   showInVote: true # we ball

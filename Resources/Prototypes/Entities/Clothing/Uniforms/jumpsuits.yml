@@ -44,7 +44,7 @@
   - type: SuitSensor
     controlsLocked: false
     randomMode: false
-    mode: SensorCords
+    mode: SensorCoordinates # Monolith: Typo fix
 
 - type: entity
   parent: ClothingUniformBase
@@ -505,7 +505,7 @@
   - type: SuitSensor
     controlsLocked: true
     randomMode: false
-    mode: SensorCords
+    mode: SensorCoordinates # Monolith: Typo fix
   - type: Tag
     tags:
     - ClothMade

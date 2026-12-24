@@ -110,7 +110,7 @@ public sealed partial class DrydockSystem
         }
     }
 
-    private bool TryPriceLoading(ResolvedLoad load, out LoadCost cost, out string error)
+    private bool TryPriceLoading(StrategicOutpostComponent outpost, ResolvedLoad load, out LoadCost cost, out string error)
     {
         cost = default!;
         error = "drydock-loading-unavailable";
@@ -143,7 +143,7 @@ public sealed partial class DrydockSystem
                 offer.UnitsPerPack != 1 || cash != 0 || resources.Count != 0)
                 return false;
 
-            cash = linked.CashCost;
+            cash = _depot.GetShopPrice(outpost, linked);
             resources = linked.ResourceCost;
         }
 
