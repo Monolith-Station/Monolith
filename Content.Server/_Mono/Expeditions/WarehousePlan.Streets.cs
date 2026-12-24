@@ -226,15 +226,58 @@ internal sealed partial class WarehousePlan
         var y = Math.Clamp((bottom + top) / 2 + random.Next(-3, 4), bottom + 3, top - 3);
         for (var i = left; i <= right; i++)
         for (var j = bottom; j <= top; j++)
-            Floors.Add(At(i, j), i == x || j == y ? style.Hardstand : district.Lawn);
+        {
+            var distance = Math.Abs(i - x) + Math.Abs(j - y);
+            Floors.Add(At(i, j), distance <= 4 ? style.Yard : i == x || j == y ? style.Hardstand : district.Lawn);
+        }
 
+        var picnicSide = random.Next(2) == 0 ? 1 : -1;
         for (var side = -1; side <= 1; side += 2)
         {
             for (var dx = -1; dx <= 1; dx += 2)
             {
-                var treeX = x + dx * random.Next(2, dx < 0 ? x - left : right - x);
-                var treeY = y + side * random.Next(2, side < 0 ? y - bottom : top - y);
-                Fixtures.Add(At(treeX, treeY), district.Tree);
+                var width = dx < 0 ? x - left : right - x;
+                var height = side < 0 ? y - bottom : top - y;
+                for (var u = 2; u < width; u += 7)
+                for (var v = 2; v < height; v += 7)
+                {
+                    var a = u + random.Next(Math.Min(4, width - u));
+                    var b = v + random.Next(Math.Min(4, height - v));
+                    var px = x + dx * a;
+                    var py = y + side * b;
+                    if (u == 2 && v == 2 && dx == side * picnicSide && width >= 8 && height >= 8)
+                    {
+                        px = x + dx * 5;
+                        py = y + side * 5;
+                        for (var i = 1; i <= 7; i++)
+                        for (var j = -2; j <= 2; j++)
+                        {
+                            if (i >= 3 || j == 0)
+                                Floors[At(x + dx * i, py + j)] = style.Hardstand;
+                        }
+                        for (var i = 0; i <= 1; i++)
+                        {
+                            Fixtures.Add(At(px + i, py), style.FoldingTable);
+                            Add(px + i, py, i == 0 ? Pick(style.Drinks) : Pick(district.Dishes));
+                            Add(px + i, py + 1, district.ParkBench);
+                            Add(px + i, py - 1, district.ParkBench, true);
+                        }
+                        Fixtures.Add(At(px - 2, py + 2), district.Bin);
+                        continue;
+                    }
+                    if (a + b < 6)
+                        continue;
+                    Fixtures.Add(At(px, py), district.Tree);
+                    var flowers = Pick(district.Flowers);
+                    for (var i = -1; i <= 2; i++)
+                    for (var j = -1; j <= 2; j++)
+                    {
+                        var tile = At(px + dx * i, py + side * j);
+                        if (i == 0 && j == 0 || Floors.GetValueOrDefault(tile) != district.Lawn || random.Next(3) == 0)
+                            continue;
+                        Markings.Add((tile, i == 0 || j == 0 ? Pick(district.Shrubs) : flowers, Angle.Zero));
+                    }
+                }
             }
             for (var i = 1; i <= 2; i++)
                 Add(x + side * i, y + side, district.ParkBench, side < 0);
@@ -302,6 +345,13 @@ internal sealed partial class WarehousePlan
                 Add(t.X, t.Y, prop);
         }
 
+        void Chair(int x, int y, EntProtoId chair, Vector2i facing)
+        {
+            var tile = origin + AtLot(x, y);
+            Dungeon.CorridorExteriorTiles.Add(tile);
+            Contents.Add((tile, chair, Angle.FromDegrees(facing.X != 0 ? 90 * facing.X : facing.Y > 0 ? 180 : 0)));
+        }
+
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var entry = AtLot(-2 * mirror, -depth);
         var exit = AtLot(2 * mirror, depth);
@@ -311,10 +361,12 @@ internal sealed partial class WarehousePlan
         Contents.Add((origin + exit, style.WorkshopDoor, doorAngle));
         if (garage)
         {
-            for (var i = -1; i <= 1; i += 2)
+            for (var i = -1; i <= 1; i++)
             {
                 var t = entry + along * i;
-                Opening(room, t.X, t.Y, back.X, back.Y);
+                if (i != 0)
+                    Opening(room, t.X, t.Y, back.X, back.Y);
+                Gate(t.X, t.Y, -back.X, -back.Y, false);
             }
         }
         else
@@ -327,24 +379,69 @@ internal sealed partial class WarehousePlan
         var rotation = Angle.FromDegrees(back.X != 0 ? 90 * back.X : back.Y > 0 ? 180 : 0);
         Contents.Add((origin + AtLot(0, 1 - depth), style.Lamp, rotation));
         var edge = (width - 1) * mirror;
+        for (var i = 1 - width; i < width; i++)
+        for (var j = 1 - depth; j < depth; j++)
+        {
+            var tile = origin + AtLot(i * mirror, j);
+            if (garage)
+            {
+                if (i is >= -3 and <= -1 && j < depth - 1)
+                    Floors[tile] = style.Aisle;
+                else if (j == depth - 1 || i >= width - 2)
+                    Floors[tile] = style.Plate;
+            }
+            else if (flat)
+            {
+                if (i >= 0 && j < 0)
+                    Floors[tile] = district.Kitchen;
+                else if (j >= 1 && i < 0)
+                    Floors[tile] = district.Canteen;
+            }
+            else if (j == 1 - depth || i == -2 || i == 2 && j > 0)
+                Floors[tile] = district.Treatment;
+            else if (i >= 0 && j >= 0)
+                Floors[tile] = district.Kitchen;
+        }
+        if (!garage)
+            Contents.Add((origin + entry + back, style.Mat, rotation));
         if (flat)
         {
             Put(edge, 1, district.Bunk);
             Put(edge, 2, district.Locker);
             Put(edge, 1 - depth, district.Pantry);
             Put(-edge, 1, style.EndTable, Pick(style.Drinks));
-            Put(-edge, 2, district.Chair);
+            Chair(-edge, 2, district.Chair, -back);
             for (var x = 0; x < width; x++)
             {
                 if (x != 1)
                     Put(x * mirror, 0, district.HousingWall);
             }
             Put(mirror, 1 - depth, district.Counter, Pick(district.Dishes));
+            Put(2 * mirror, 1 - depth, district.Microwave);
+            Put(edge, -1, district.Fridge);
+            Put(-edge, 1 - depth, Pick(style.Plants));
+            Put(-mirror, 1, style.EndTable, random.Next(2) == 0 ? district.Television : district.Manual);
+            Put(0, 2, district.Footlocker);
+            if (width >= 5)
+            {
+                Put(-edge, -1, Pick(style.Desks), Pick(district.Dishes));
+                Chair(-edge + mirror, -1, district.Chair, -along * mirror);
+            }
         }
         else if (garage)
         {
-            for (var x = -2; x <= 0; x++)
+            for (var x = -1; x <= 1; x++)
                 Put(x * mirror, depth - 1, Pick(style.Benches), x == 0 ? style.Tools : Pick(style.Parts));
+            Put(-edge, depth - 1, Pick(style.Cabinets));
+            Put(-edge, depth - 2, Pick(style.Freight));
+            Put(edge, 1 - depth, Pick(style.Tires));
+            Put(mirror, 1 - depth, Pick(style.Benches), Pick(style.Parts));
+            if (width >= 5)
+            {
+                Put(-edge, 0, Pick(style.Racks), Pick(style.Parts));
+                Put(-edge, -1, Pick(style.Tires));
+            }
+            Markings.Add((origin + AtLot(-2 * mirror, 0), style.Loading, rotation));
             Put(edge, 1, style.Machine);
             Put(edge, 0, Pick(style.Racks), Pick(style.Packing));
             Put(edge - mirror, 0, Pick(style.Crates));
@@ -356,7 +453,40 @@ internal sealed partial class WarehousePlan
             Put(-edge, 1, Pick(style.Filing));
             Put(-edge, 2, Pick(style.Filing));
             Put(edge, 1 - depth, Pick(style.Plants));
-            Put(mirror, 1, Pick(style.Chairs));
+            Chair(mirror, 1, Pick(style.Chairs), -back);
+            Put(-edge, 1 - depth, Pick(style.Amenities));
+            Put(-edge, -1, style.EndTable, Pick(style.Drinks));
+            Put(edge, depth - 1, Pick(style.Filing));
+            Put(0, depth - 1, district.Counter, Pick(style.Stationery));
+            Put(-mirror, depth - 1, district.Counter, Pick(style.Drinks));
+            if (random.Next(2) == 0)
+            {
+                Chair(mirror, 1 - depth, district.Chair, back);
+                Chair(2 * mirror, 1 - depth, district.Chair, back);
+            }
+            else
+            {
+                Put(mirror, 1 - depth, Pick(style.Racks), Pick(style.Stationery));
+                Put(2 * mirror, 1 - depth, Pick(style.Racks), Pick(style.Packing));
+            }
+            if (width >= 5)
+            {
+                Put(-edge, 0, Pick(style.Filing));
+                Put(-edge + mirror, 0, Pick(style.Desks), style.Monitor);
+                Chair(-edge + mirror, 1, Pick(style.Chairs), -back);
+            }
+            var paper = AtLot(-mirror, -1);
+            Add(paper.X, paper.Y, Pick(style.OfficeClutter));
+        }
+
+        if (garage)
+            return;
+
+        for (var x = 1 - width; x < width; x++)
+        {
+            var tile = origin + AtLot(x, 2 - depth);
+            if (!Fixtures.ContainsKey(tile) && !Dungeon.CorridorExteriorTiles.Contains(tile))
+                Markings.Add((tile, district.Trim, rotation));
         }
     }
 }

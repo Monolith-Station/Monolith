@@ -17,6 +17,7 @@ public sealed partial class DungeonJob
             district.Dressings.Count == 0 || district.Dishes.Count == 0 || district.Salvage.Count == 0 ||
             district.Stops.Count == 0 || district.Stops.Exists(stop => stop.Stock.Count == 0) ||
             district.Veins.Count == 0 || district.Wreckage.Count == 0 ||
+            district.Shrubs.Count == 0 || district.Flowers.Count == 0 ||
             _prototype.Index(district.Warehouse).Layers is not [WarehouseDunGen style])
         {
             LogDataError(typeof(FreightDistrictDunGen));

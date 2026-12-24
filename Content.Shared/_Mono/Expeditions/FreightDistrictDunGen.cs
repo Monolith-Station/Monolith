@@ -1,3 +1,4 @@
+using Content.Shared.Decals;
 using Content.Shared.Maps;
 using Content.Shared.Procedural;
 using Robust.Shared.Prototypes;
@@ -38,6 +39,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId ParkBench;
 
     [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> Shrubs = new();
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> Flowers = new();
+
+    [DataField(required: true)]
     public List<FreightStop> Stops = new();
 
     [DataField(required: true)]
@@ -72,6 +79,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId CommercialWall;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Trim;
 
     [DataField(required: true)]
     public EntProtoId GarageWall;

@@ -11,6 +11,8 @@
     lawn: FloorPlanetGrassCrocus
     tree: FloraTree
     parkBench: WoodenBench
+    shrubs: [ BushAOne, BushATwo, BushCOne, BushCTwo, BushDThree ]
+    flowers: [ Flowerspv1, Flowerspv2, Flowersy1, Flowersy2, Flowersbr1, Grassa4, Grassb2 ]
     stops:
     - sign: SignEngineering
       wall: WallSolid
@@ -25,7 +27,7 @@
       cargo: CrateFoodMRE
       stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
     - sign: SignScience
-      wall: WallBrick
+      wall: WallSolid
       floor: FloorSteelMono
       bench: N14TableMetalGrate
       cargo: CrateChemistryVials
@@ -43,11 +45,12 @@
     pickaxe: Pickaxe
     oreBag: OreBag
     surplus: CrateMaterialRandom
-    clinicWall: WallBrick
-    partition: WallPlastic
+    clinicWall: WallSolid
+    partition: WallConcrete
     housingWall: WallWood
-    commercialWall: WallBrick
+    commercialWall: WallConcrete
     garageWall: WallSolid
+    trim: WoodTrimThinLineN
     ward: FloorLino
     treatment: FloorConcreteMonoCrocus
     surgery: FloorWhitePlastic
