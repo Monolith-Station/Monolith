@@ -28411,3 +28411,22 @@ Entries:
   id: 3030
   time: '2026-12-24T06:46:59.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5295
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Thermals have been hit by the shader beam. I'm not sorry. Pulse thermals
+        should mostly still be pretty good, but colonel glasses thermals aren't
+        that good now because your permanent thermals are stupid.
+    - type: Tweak
+      message: >-
+        You can adjust thermal colors by right clicking on the goggles now. No,
+        I'm not doing this for night vision, it's some crap I won't bother
+        explaining here.
+    - type: Fix
+      message: >-
+        The goggles overlay for NVGs is now half-transparent instead of pitch
+        black.
+  id: 3031
+  time: '2026-12-24T09:02:28.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5296
