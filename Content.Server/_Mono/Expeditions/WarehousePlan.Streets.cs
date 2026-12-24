@@ -73,6 +73,7 @@ internal sealed partial class WarehousePlan
 
         Plaza(district, columns, rows);
         await suspend();
+        await Blocks(district, columns, rows, suspend);
         for (var i = 1; i <= 3; i += 2)
         {
             Frontage(district, new Vector2i(west, rows[i]), right, up, east - west);
@@ -342,8 +343,17 @@ internal sealed partial class WarehousePlan
                     }
                 }
 
-                Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
-                Terrace(district, center, along, back, half - 1, depth - 1);
+                var plot = center;
+                var wing = 0;
+                if (random.Next(4) != 0 && ClearPlot(center + back * (depth + 4),
+                        along.X == 0 ? 3 : half, along.X == 0 ? half : 3))
+                {
+                    plot += back * 3;
+                    extent += along.X == 0 ? new Vector2i(3, 0) : new Vector2i(0, 3);
+                    wing = 6;
+                }
+                Pave(plot.X - extent.X, plot.X + extent.X, plot.Y - extent.Y, plot.Y + extent.Y);
+                Terrace(district, center, along, back, half - 1, depth - 1, wing);
                 i += 2 * half + random.Next(1, 5);
             }
         }
@@ -366,7 +376,8 @@ internal sealed partial class WarehousePlan
     private Tenant[] _tenants = Enum.GetValues<Tenant>();
     private int _remaining;
 
-    private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth)
+    private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
+        int wing = 0)
     {
         if (_remaining == 0)
             _remaining = _tenants.Length;
@@ -389,7 +400,9 @@ internal sealed partial class WarehousePlan
         var extent = along * width + back * depth;
         var left = center.X - Math.Abs(extent.X);
         var bottom = center.Y - Math.Abs(extent.Y);
-        var room = Shell(left, 2 * center.X - left, bottom, 2 * center.Y - bottom,
+        var extension = back * wing;
+        var room = Shell(left + Math.Min(0, extension.X), 2 * center.X - left + Math.Max(0, extension.X),
+            bottom + Math.Min(0, extension.Y), 2 * center.Y - bottom + Math.Max(0, extension.Y),
             floor, flat ? district.HousingWall : garage || workshop ? district.GarageWall : district.CommercialWall);
         Roofs.Add(room.Bounds);
         Vector2i AtLot(int x, int y) => center + along * x + back * y;
@@ -413,9 +426,14 @@ internal sealed partial class WarehousePlan
         var entry = AtLot(-2 * mirror, -depth);
         var exit = AtLot(2 * mirror, depth);
         Opening(room, entry.X, entry.Y, back.X, back.Y);
-        Opening(room, exit.X, exit.Y, -back.X, -back.Y);
         var doorAngle = back.X == 0 ? Angle.Zero : Angle.FromDegrees(90);
-        Contents.Add((origin + exit, style.WorkshopDoor, doorAngle));
+        if (wing > 0)
+            TerraceWing(district, room, center, along, back, width, depth, wing, mirror, tenant);
+        else
+        {
+            Opening(room, exit.X, exit.Y, -back.X, -back.Y);
+            Contents.Add((origin + exit, style.WorkshopDoor, doorAngle));
+        }
         if (garage)
         {
             for (var i = -1; i <= 1; i++)
@@ -440,10 +458,12 @@ internal sealed partial class WarehousePlan
         var front = AtLot(2 * mirror, -depth);
         var rear = AtLot(-2 * mirror, depth);
         Window(front.X, front.Y);
-        Window(rear.X, rear.Y);
+        if (wing == 0)
+            Window(rear.X, rear.Y);
         Contents.Add((origin + AtLot(0, 1 - depth), style.Lamp, rotation));
-        if (!garage)
-            Contents.Add((origin + AtLot(mirror, depth - 1), style.Lamp, rotation + Angle.FromDegrees(180)));
+        if (!garage || wing > 0)
+            Contents.Add((origin + AtLot(garage ? -2 * mirror : mirror, depth - 1), style.Lamp,
+                rotation + Angle.FromDegrees(180)));
         var edge = (width - 1) * mirror;
         for (var i = 1 - width; i < width; i++)
         for (var j = 1 - depth; j < depth; j++)

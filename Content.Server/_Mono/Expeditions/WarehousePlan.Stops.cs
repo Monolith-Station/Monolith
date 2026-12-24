@@ -83,16 +83,16 @@ internal sealed partial class WarehousePlan
                     Fixtures.Add(Pad(-4, y), vein);
             }
 
-            for (var i = -7; i <= 7; i++)
+            for (var i = -6; i <= 6; i++)
             {
                 if (Math.Abs(i) > 1)
-                    Fixtures.Add(Pad(i, -7), style.Fence);
-                Fixtures.Add(Pad(i, 7), style.Fence);
-                if (Math.Abs(i) == 7)
+                    Fixtures.Add(Pad(i, -6), style.Fence);
+                Fixtures.Add(Pad(i, 6), style.Fence);
+                if (Math.Abs(i) == 6)
                     continue;
-                Fixtures.Add(Pad(-7, i), style.Fence);
+                Fixtures.Add(Pad(-6, i), style.Fence);
                 if (i is not (2 or 3))
-                    Fixtures.Add(Pad(7, i), style.Fence);
+                    Fixtures.Add(Pad(6, i), style.Fence);
             }
             for (var x = -4; x <= 4; x += 2)
                 Contents.Add((Pad(x, 2), Pick(style.Refuse), Angle.Zero));

@@ -1,0 +1,289 @@
+using System.Threading.Tasks;
+using Content.Shared._Mono.Expeditions;
+using Content.Shared.Procedural;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private async Task Blocks(FreightDistrictDunGen district, int[] columns, int[] rows, Func<Task> suspend)
+    {
+        var plots = new List<(int Left, int Right, int Bottom, int Top)>();
+        for (var x = 0; x < columns.Length - 1; x++)
+        for (var y = 0; y < rows.Length - 1; y++)
+        {
+            if (x > 0 && x < columns.Length - 2 && y > 0 && y < rows.Length - 2)
+                continue;
+
+            var left = columns[x];
+            var right = columns[x + 1];
+            var bottom = rows[y];
+            var top = rows[y + 1];
+            var verticalFirst = right - left + random.Next(-4, 5) >= top - bottom;
+            var divided = false;
+            for (var axis = 0; axis < 2 && !divided; axis++)
+            {
+                var vertical = (axis == 0) == verticalFirst;
+                if (!ThroughLane(vertical, vertical ? left : bottom, vertical ? right : top,
+                        vertical ? bottom : left, vertical ? top : right, out var cut))
+                    continue;
+
+                if (vertical)
+                {
+                    plots.Add((left + 4, cut - 2, bottom + 4, top - 4));
+                    plots.Add((cut + 3, right - 4, bottom + 4, top - 4));
+                }
+                else
+                {
+                    plots.Add((left + 4, right - 4, bottom + 4, cut - 2));
+                    plots.Add((left + 4, right - 4, cut + 3, top - 4));
+                }
+                divided = true;
+            }
+            if (!divided)
+                plots.Add((left + 4, right - 4, bottom + 4, top - 4));
+        }
+
+        foreach (var (left, right, bottom, top) in plots)
+        {
+            BlockLots(district, left, right, bottom, top);
+            await suspend();
+        }
+    }
+
+    private bool ThroughLane(bool vertical, int low, int high, int from, int to, out int cut)
+    {
+        var margin = Math.Max(to - from < 22 ? 20 : 16, (high - low) / 3);
+        var first = low + margin;
+        var last = high - margin - 1;
+        cut = 0;
+        if (first > last || to - from < 18)
+            return false;
+
+        var start = random.Next(first, last + 1);
+        Vector2i Tile(int across, int along) => vertical ? At(across, along) : At(along, across);
+        for (var offset = 0; offset <= last - first; offset++)
+        {
+            var candidate = first + (start - first + offset) % (last - first + 1);
+            var clear = true;
+            for (var i = from; i <= to && clear; i++)
+            for (var lane = -1; lane <= 2; lane++)
+            {
+                var tile = Tile(candidate + lane, i);
+                var inset = Math.Min(i - from, to - i);
+                var occupied = Floors.TryGetValue(tile, out var floor);
+                if (!Fixtures.ContainsKey(tile) && (inset < 2 ? occupied && floor == style.Road :
+                        inset < 4 ? occupied && (floor == style.Hardstand || floor == style.Road) : !occupied))
+                    continue;
+
+                clear = false;
+                break;
+            }
+            if (!clear)
+                continue;
+
+            for (var i = from + 2; i <= to - 2; i++)
+            for (var lane = -1; lane <= 2; lane++)
+            {
+                var tile = Tile(candidate + lane, i);
+                if (lane is 0 or 1)
+                    Floors[tile] = style.Road;
+                else
+                    Floors.TryAdd(tile, style.Hardstand);
+            }
+            cut = candidate;
+            return true;
+        }
+        return false;
+    }
+
+    private void BlockLots(FreightDistrictDunGen district, int left, int right, int bottom, int top)
+    {
+        var first = random.Next(4);
+        (int Width, int Length)[] sizes = [(random.Next(7, 10), random.Next(9, 11)), (6, 8), (6, 7), (5, 7)];
+        foreach (var (width, length) in sizes)
+        for (var side = 0; side < 4; side++)
+        {
+            var back = ((first + side) % 4) switch
+            {
+                0 => new Vector2i(0, 1),
+                1 => new Vector2i(-1, 0),
+                2 => new Vector2i(0, -1),
+                _ => new Vector2i(1, 0),
+            };
+            var along = new Vector2i(back.Y, -back.X);
+            var corner = new Vector2i(back.X > 0 || along.X > 0 ? left : right,
+                back.Y > 0 || along.Y > 0 ? bottom : top);
+            var horizontal = back.X == 0;
+            var span = horizontal ? right - left : top - bottom;
+            var run = horizontal ? top - bottom : right - left;
+            if (2 * length > run)
+                continue;
+
+            var extent = horizontal ? new Vector2i(width, length) : new Vector2i(length, width);
+            for (var i = width; i <= span - width; i++)
+            {
+                var center = corner + along * i + back * length;
+                if (!ClearPlot(center, extent.X, extent.Y))
+                    continue;
+
+                var depth = random.Next(Math.Max(3, length - 5), Math.Min(5, length - 4) + 1);
+                var wing = 2 * (length - depth - 1);
+                Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
+                Terrace(district, center - back * (wing / 2), along, back, width - 1, depth, wing);
+                var gap = run - 2 * length;
+                if (gap is > 0 and <= 4)
+                    RearWalk(center + back * length, back, gap);
+                i += 2 * width;
+            }
+        }
+    }
+
+    private void RearWalk(Vector2i apron, Vector2i back, int gap)
+    {
+        var edge = origin + apron + back * (gap + 1);
+        if (Floors.GetValueOrDefault(edge) != style.Hardstand || Fixtures.ContainsKey(edge))
+            return;
+
+        for (var i = 1; i <= gap; i++)
+        {
+            var tile = origin + apron + back * i;
+            if (Floors.ContainsKey(tile) || Fixtures.ContainsKey(tile))
+                return;
+        }
+        for (var i = 1; i <= gap; i++)
+            Floors.Add(origin + apron + back * i, style.Hardstand);
+    }
+
+    private void TerraceWing(FreightDistrictDunGen district, DungeonRoom room, Vector2i center, Vector2i along,
+        Vector2i back, int width, int depth, int wing, int mirror, Tenant tenant)
+    {
+        var rear = depth + wing;
+        var hall = width >= 6 ? 2 : 1;
+        var jamb = 2 * mirror;
+        var industrial = tenant is Tenant.Garage or Tenant.Workshop;
+        var partition = tenant is Tenant.Flat or Tenant.Studio ? district.HousingWall : district.Partition;
+        var serviceDoor = industrial ? style.WorkshopDoor : style.OfficeDoor;
+        var passage = industrial ? style.Aisle : tenant is Tenant.Flat or Tenant.Studio ? district.Parquet : district.Concourse;
+        Vector2i Lot(int x, int y) => center + along * x + back * y;
+        Angle Facing(Vector2i dir) => Angle.FromDegrees(dir.X != 0 ? 90 * dir.X : dir.Y > 0 ? 180 : 0);
+        void Put(int x, int y, EntProtoId item, EntProtoId? prop = null)
+        {
+            var tile = Lot(x, y);
+            Place(room, tile.X, tile.Y, item);
+            if (prop is { } top)
+                Contents.Add((origin + tile, top, top == style.Monitor ? Facing(-along * Math.Sign(x)) : Angle.Zero));
+        }
+        void FacingItem(int x, int y, EntProtoId item, Vector2i direction)
+        {
+            var tile = origin + Lot(x, y);
+            Reserve(room, tile);
+            if (item != style.Lamp)
+                Dungeon.CorridorExteriorTiles.Add(tile);
+            Contents.Add((tile, item, Facing(direction)));
+        }
+        void Door(int x, int y, EntProtoId item, Vector2i normal)
+        {
+            var tile = origin + Lot(x, y);
+            Reserve(room, tile);
+            Contents.Add((tile, item, normal.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
+        }
+
+        for (var x = 1 - width; x < width; x++)
+        {
+            if (x != jamb)
+                Put(x, depth, partition);
+            if (Math.Abs(x) >= hall)
+                Put(x, depth + 2, partition);
+            Floors[origin + Lot(x, depth + 1)] = passage;
+        }
+        Door(jamb, depth, serviceDoor, back);
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var end = Lot(width * side, depth + 1);
+            if (side == mirror && (industrial || random.Next(2) == 0))
+            {
+                Opening(room, end.X, end.Y, -along.X * side, -along.Y * side);
+                Door(width * side, depth + 1, serviceDoor, along);
+            }
+            else
+                Window(end.X, end.Y);
+        }
+        var exit = Lot(0, rear);
+        Opening(room, exit.X, exit.Y, -back.X, -back.Y);
+        Door(0, rear, serviceDoor, back);
+        FacingItem(-mirror, depth + 1, style.Lamp, back);
+        for (var x = 1 - hall; x < hall; x++)
+        for (var y = depth + 2; y < rear; y++)
+            Floors[origin + Lot(x, y)] = passage;
+
+        if (hall > 1)
+            FacingItem(mirror, rear - 1, style.Lamp, -back);
+
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var utility = side == mirror;
+            var far = side * (width - 1);
+            var front = depth + 3;
+            var last = rear - 1;
+            var door = random.Next(front + 1, last);
+            for (var y = front; y < rear; y++)
+            {
+                if (y != door)
+                    Put(side * hall, y, partition);
+            }
+            Door(side * hall, door, serviceDoor, along);
+            var floor = tenant switch
+            {
+                Tenant.Flat or Tenant.Studio => utility ? district.Kitchen : district.Boards,
+                Tenant.Diner or Tenant.Cafe => utility ? district.Kitchen : district.Booth,
+                Tenant.Garage or Tenant.Workshop => utility ? style.Receiving : district.WorkPad,
+                Tenant.Grocer => utility ? district.Border : district.Market,
+                Tenant.Bookshop => utility ? district.Study : district.ReadingRoom,
+                _ => utility ? district.Boards : district.Lounge,
+            };
+            for (var x = hall + 1; x < width; x++)
+            for (var y = front; y < rear; y++)
+                Floors[origin + Lot(x * side, y)] = floor;
+            FacingItem(far, front, style.Lamp, -along * side);
+            var window = Lot(side * (hall + 1), rear);
+            Window(window.X, window.Y);
+
+            switch (tenant)
+            {
+                case Tenant.Flat or Tenant.Studio when !utility:
+                    FacingItem(far, last, district.SingleBed, -back);
+                    Put(far, last - 1, district.Dresser);
+                    break;
+                case Tenant.Flat or Tenant.Studio or Tenant.Diner or Tenant.Cafe when utility:
+                    Put(far, last, district.Fridge);
+                    Put(far, last - 1, district.Counter, district.Coffee);
+                    if (width - hall > 3)
+                        Put(far - side, last, tenant == Tenant.Diner ? district.Stove : district.Pantry);
+                    break;
+                case Tenant.Diner or Tenant.Cafe or Tenant.Bookshop when !utility:
+                    Put(far, last, style.EndTable, tenant == Tenant.Bookshop ? district.Reading : Pick(style.Drinks));
+                    FacingItem(far - side, last, district.Armchair, along * side);
+                    Put(far, last - 1, tenant == Tenant.Bookshop ? district.Bookshelf : district.Water);
+                    break;
+                case Tenant.Garage or Tenant.Workshop:
+                    Put(far, last, utility ? Pick(style.Racks) : Pick(style.Benches), utility ? Pick(style.Parts) : style.Tools);
+                    Put(far, last - 1, utility ? Pick(style.Crates) : Pick(style.Cabinets));
+                    if (!utility)
+                        FacingItem(far - side, last, style.Stool, along * side);
+                    break;
+                case Tenant.Grocer:
+                    Put(far, last, Pick(style.Racks), district.Groceries);
+                    Put(far, last - 1, utility ? district.Freezer : Pick(style.Crates));
+                    break;
+                default:
+                    var surface = Pick(style.Desks);
+                    Put(far, last, surface, utility ? Pick(style.Stationery) : style.Monitor);
+                    Put(far, last - 1, surface, utility ? district.Reading : Pick(style.Drinks));
+                    FacingItem(far - side, last, Pick(style.Chairs), along * side);
+                    break;
+            }
+        }
+    }
+}
