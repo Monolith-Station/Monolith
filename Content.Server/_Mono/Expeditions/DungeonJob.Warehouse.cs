@@ -146,12 +146,19 @@ public sealed partial class DungeonJob
         if (raid != null && district != null)
         {
             var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
-            var west = plan.CityRoute(true, district.PatrolStep);
-            var east = plan.CityRoute(false, district.PatrolStep);
-            roads.Routes.Add(west);
-            roads.Routes.Add(east);
-            _entManager.SpawnAtPosition(raid.WestPatrol, _maps.GridTileToLocal(_gridUid, _grid, west[0]));
-            _entManager.SpawnAtPosition(raid.EastPatrol, _maps.GridTileToLocal(_gridUid, _grid, east[0]));
+            foreach (var side in new[] { Direction.West, Direction.East, Direction.North, Direction.South })
+            {
+                var patrol = side switch
+                {
+                    Direction.West => raid.WestPatrol,
+                    Direction.East => raid.EastPatrol,
+                    Direction.North => raid.NorthPatrol,
+                    _ => raid.SouthPatrol,
+                };
+                var path = plan.CityRoute(side, district.PatrolStep);
+                roads.Routes.Add(path);
+                _entManager.SpawnAtPosition(patrol, _maps.GridTileToLocal(_gridUid, _grid, path[0]));
+            }
         }
 
         return plan.Dungeon;

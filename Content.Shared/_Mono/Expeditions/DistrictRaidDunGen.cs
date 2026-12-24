@@ -13,4 +13,10 @@ public sealed partial class DistrictRaidDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId EastPatrol;
+
+    [DataField(required: true)]
+    public EntProtoId NorthPatrol;
+
+    [DataField(required: true)]
+    public EntProtoId SouthPatrol;
 }

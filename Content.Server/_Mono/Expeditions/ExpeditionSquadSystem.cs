@@ -75,6 +75,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         soldier.ApproachBias = _random.NextFloat(-soldier.ApproachSpread, soldier.ApproachSpread);
         if (soldier.Senses is { } senses)
             _stepRange = Math.Max(_stepRange, Math.Max(senses.WalkingRange, senses.RunningRange));
+        if (TryComp<ExpeditionScavengerComponent>(ent, out var scavenger))
+            OutfitScavenger(ent, scavenger);
         PackEquipment(ent);
         ReadyVision(ent);
     }

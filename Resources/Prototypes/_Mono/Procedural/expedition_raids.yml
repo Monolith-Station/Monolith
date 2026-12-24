@@ -6,6 +6,8 @@
     district: FreightDistrict
     westPatrol: SpawnDistrictJackals
     eastPatrol: SpawnDistrictRooks
+    northPatrol: SpawnDistrictHounds
+    southPatrol: SpawnDistrictMagpies
 
 - type: npcFaction
   id: DistrictJackals
@@ -15,6 +17,14 @@
   id: DistrictRooks
   defaultHostile: true
 
+- type: npcFaction
+  id: DistrictHounds
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictMagpies
+  defaultHostile: true
+
 - type: entity
   parent: SpawnExpeditionPatrol
   id: SpawnDistrictJackals
@@ -22,11 +32,10 @@
   suffix: District, west
   components:
   - type: ExpeditionSquadSpawner
-    members: [ MobRaidPointman, MobRaidRifleman, MobRaidSuppressor, MobRaidRifleman, MobRaidMarksman ]
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidSuppressor ]
     discipline: Random
     patrolRange: 4
     faction: DistrictJackals
-    iff: ClothingNeckIFFRed
     keepAwake: true
 
 - type: entity
@@ -36,9 +45,28 @@
   suffix: District, east
   components:
   - type: ExpeditionSquadSpawner
-    members: [ MobRaidRifleman, MobRaidPointman, MobRaidRifleman, MobRaidMarksman, MobRaidSuppressor ]
+    members: [ MobRaidRifleman, MobRaidPointman, MobRaidMarksman ]
     faction: DistrictRooks
-    iff: ClothingNeckIFFBlue
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictHounds
+  name: hound patrol spawner
+  suffix: District, north
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidSuppressor, MobRaidMarksman ]
+    faction: DistrictHounds
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictMagpies
+  name: magpie patrol spawner
+  suffix: District, south
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidRifleman ]
+    faction: DistrictMagpies
 
 - type: entity
   abstract: true
@@ -49,6 +77,15 @@
     reach: 1.8
     loot:
       components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
+    outfit:
+      jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCasualGreen, ClothingUniformJumpsuitCasualBlue, ClothingUniformJumpsuitColorBrown, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitColorGrey, ClothingUniformJumpsuitCombatSuitMudland ]
+      outerClothing: [ ClothingOuterCoatBomber, ClothingOuterCoatJacketLeather, ClothingOuterCoatJacketBiker, ClothingOuterWinterColorBrown, ClothingOuterArmorBasicSlim, ClothingOuterArmorBPVestLight ]
+      shoes: [ ClothingShoesBootsWork, ClothingShoesBootsJack, ClothingShoesBootsSalvage ]
+      gloves: [ ClothingHandsGlovesFingerless, ClothingHandsGlovesColorBlack, ClothingHandsGlovesLeather, ClothingHandsGlovesColorBrown ]
+      head: [ ClothingHeadBandBrown, ClothingHeadBandGreen, ClothingHeadHatGreyFlatcap, ClothingHeadHatBrownFlatcap, ClothingHeadHatBlacksoft, ClothingHeadHelmetMercenary, ClothingHeadHatGreysoftFlipped ]
+      back: [ ClothingBackpackSatchelLeather, ClothingBackpack, ClothingBackpackMercenary, ClothingBackpackSatchelCargo, ClothingBackpackDuffel, ClothingBackpackSatchelMercenary ]
+      belt: [ ClothingBeltWebbingsBigBlack, ClothingBeltWebbingsBigOlive, ClothingBeltWebbingsBigTan, ClothingBeltWebbingsBigRangerGreen ]
+    supplies: [ FoodTinPeaches, FoodTinBeans, Gauze1, PowerCellHigh, Multitool, FlashlightLantern, HandheldGPSBasic ]
 
 - type: entity
   parent: [ MobExpeditionRifleman, BaseDistrictScavenger ]
@@ -56,7 +93,10 @@
   suffix: District
   components:
   - type: Loadout
-    prototypes: [ ExpeditionRiflemanGear, DistrictCarbineGear ]
+    prototypes: [ DistrictAKM, DistrictMalandro, DistrictKeyboard, DistrictKnallstock ]
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    magazine: Magazine762x39mmFMJ
 
 - type: entity
   parent: [ MobExpeditionPointman, BaseDistrictScavenger ]
@@ -64,7 +104,10 @@
   suffix: District
   components:
   - type: Loadout
-    prototypes: [ ExpeditionPointmanGear, DistrictBreacherGear ]
+    prototypes: [ DistrictMalandro, DistrictKnallstock, DistrictKeyboard ]
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    magazine: Magazine9x19mmSubMachineGunFMJ
 
 - type: entity
   parent: [ MobExpeditionSuppressor, BaseDistrictScavenger ]
@@ -72,7 +115,13 @@
   suffix: District
   components:
   - type: Loadout
-    prototypes: [ ExpeditionSuppressorGear, DistrictGunnerGear ]
+    prototypes: [ DistrictKeyboard, DistrictAKM, DistrictMalandro ]
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    magazine: Magazine45_ACPSubMachineGunFMJ
+    suppressionRounds: 7
+    suppressionRange: 14
+    burstSize: 5
 
 - type: entity
   parent: [ MobExpeditionMarksman, BaseDistrictScavenger ]
@@ -80,56 +129,27 @@
   suffix: District
   components:
   - type: Loadout
-    prototypes: [ ExpeditionMarksmanGear, DistrictScoutGear ]
+    prototypes: [ DistrictEnfield, DistrictAKM ]
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    magazine: Magazine762x51mmFMJ
 
 - type: startingGear
-  id: DistrictCarbineGear
-  equipment:
-    head: ClothingHeadBPHelmetLight
-    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBleached
-    shoes: ClothingShoesTacticalSwatBlack
-    gloves: ClothingHandsGlovesTacticalCombatBlack
-    outerClothing: ClothingOuterArmorBPVestMedium
-    belt: ClothingBeltWebbingsBigBlack
-    pocket1: Multitool
-  inhand:
-  - WeaponRifleXlr556
+  id: DistrictAKM
+  inhand: [ WeaponRifleAk ]
 
 - type: startingGear
-  id: DistrictScoutGear
-  equipment:
-    head: ClothingHeadHelmetMercenaryBlack
-    jumpsuit: ClothingUniformJumpsuitCombatSuitMudland
-    shoes: ClothingShoesTacticalSwatBlack
-    gloves: ClothingHandsGlovesTacticalCombatBlack
-    outerClothing: ClothingOuterArmorBPVestLight
-    belt: ClothingBeltWebbingsBigRangerGreen
-    pocket1: HandheldGPSBasic
-  inhand:
-  - WeaponRifleVulcanExpedition
+  id: DistrictMalandro
+  inhand: [ WeaponSubMachineGunMalandro ]
 
 - type: startingGear
-  id: DistrictBreacherGear
-  equipment:
-    head: ClothingHeadHelmetMercenaryBlack
-    jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
-    shoes: ClothingShoesTacticalSwatBlack
-    gloves: ClothingHandsGlovesTacticalCombatBlack
-    outerClothing: ClothingOuterArmorBPVestLight
-    belt: ClothingBeltWebbingsBigOlive
-    pocket1: Gauze1
-  inhand:
-  - WeaponShotgunBulldog
+  id: DistrictKnallstock
+  inhand: [ WeaponSubMachineGunKnallstock ]
 
 - type: startingGear
-  id: DistrictGunnerGear
-  equipment:
-    head: ClothingHeadBPHelmetLight
-    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEDesert
-    shoes: ClothingShoesTacticalSwatBlack
-    gloves: ClothingHandsGlovesTacticalCombatBlack
-    outerClothing: ClothingOuterArmorBPVestMedium
-    belt: ClothingBeltWebbingsBigTan
-    pocket1: PowerCellHigh
-  inhand:
-  - WeaponLightMachineGunL6
+  id: DistrictKeyboard
+  inhand: [ WeaponSubMachineGunTypewriterPMC ]
+
+- type: startingGear
+  id: DistrictEnfield
+  inhand: [ WeaponRifleLeeEnfield ]

@@ -1,8 +1,11 @@
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Item;
 using Content.Shared.Physics;
 using Content.Shared.Storage;
 using Content.Shared.Whitelist;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Server._Mono.Expeditions;
 
@@ -18,6 +21,15 @@ public sealed partial class ExpeditionScavengerComponent : Component
     [DataField(required: true)]
     public float Reach;
 
+    [DataField(required: true)]
+    public Dictionary<string, List<EntProtoId>> Outfit = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> Supplies = new();
+
+    [DataField]
+    public string BagSlot = "back";
+
     public TimeSpan NextSearch;
 }
 
@@ -26,13 +38,31 @@ public sealed partial class ExpeditionSquadSystem
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     private HashSet<Entity<ItemComponent>> _looseItems = new();
 
+    private void OutfitScavenger(Entity<ExpeditionSoldierComponent> ent, ExpeditionScavengerComponent scavenger)
+    {
+        foreach (var (slot, choices) in scavenger.Outfit)
+        {
+            if (choices.Count != 0)
+                Equip(ent, _random.Pick(choices), slot);
+        }
+
+        if (scavenger.Supplies.Count != 0 && _inventory.TryGetSlotEntity(ent, scavenger.BagSlot, out var bag) &&
+            HasComp<StorageComponent>(bag))
+            Pack(ent, bag.Value, _random.Pick(scavenger.Supplies));
+
+        if (_hands.GetActiveItem(ent.Owner) is { } gun &&
+            EntityManager.System<ItemSlotsSystem>().GetItemOrNull(gun, "gun_magazine") is { } magazine &&
+            MetaData(magazine).EntityPrototype is { } prototype)
+            ent.Comp.Magazine = prototype.ID;
+    }
+
     internal void Scavenge(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionScavengerComponent scavenger)
     {
         var now = _timing.CurTime;
         scavenger.NextSearch = now + scavenger.Interval;
         if (soldier.Contact.IsValid() || soldier.ReportUntil > now || soldier.UnderFireUntil > now ||
             HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || Blinded(uid) || _hands.GetActiveItem(uid) != null ||
-            !_inventory.TryGetSlotEntity(uid, soldier.RigSlot, out var rig) || !TryComp<StorageComponent>(rig, out var bag))
+            !_inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) || !TryComp<StorageComponent>(pack, out var bag))
             return;
 
         var grid = Transform(uid).GridUid;
@@ -44,12 +74,12 @@ public sealed partial class ExpeditionSquadSystem
         foreach (var (item, component) in _looseItems)
         {
             if (TerminatingOrDeleted(item) || Transform(item) is not { Anchored: false } xform || xform.ParentUid != grid ||
-                !_whitelist.IsValid(scavenger.Loot, item) || !_storage.CanInsert(rig.Value, item, out _, bag, component) ||
+                !_whitelist.IsValid(scavenger.Loot, item) || !_storage.CanInsert(pack.Value, item, out _, bag, component) ||
                 !_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable) ||
                 !_hands.TryPickup(uid, item))
                 continue;
 
-            if (!_storage.Insert(rig.Value, item, out _, user: uid, storageComp: bag))
+            if (!_storage.Insert(pack.Value, item, out _, user: uid, storageComp: bag))
                 _hands.TryDrop(uid, item);
             break;
         }

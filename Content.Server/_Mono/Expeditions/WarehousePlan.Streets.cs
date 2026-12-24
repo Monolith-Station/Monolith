@@ -6,30 +6,30 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private int _west;
-    private int _east;
-    private int _innerX;
-    private int _innerY;
+    private int[] _columns = [];
+    private int[] _rows = [];
 
-    public List<Vector2i> CityRoute(bool west, int step)
+    public List<Vector2i> CityRoute(Direction side, int step)
     {
-        var outside = west ? _west : _east;
-        var inside = west ? _innerX : -_innerX;
-        var route = new List<Vector2i>();
-        var start = At(outside, 0);
-        void Leg(Vector2i end)
+        Vector2i Junction(int x, int y) => At(_columns[x], _rows[y]);
+        Vector2i[] corners = side switch
         {
+            Direction.West => [Junction(0, 2), Junction(0, 3), Junction(1, 3), Junction(1, 0), Junction(0, 0)],
+            Direction.East => [Junction(4, 2), Junction(4, 1), Junction(3, 1), Junction(3, 4), Junction(4, 4)],
+            Direction.North => [Junction(2, 4), Junction(1, 4), Junction(1, 3), Junction(4, 3), Junction(4, 4)],
+            Direction.South => [Junction(2, 0), Junction(3, 0), Junction(3, 1), Junction(0, 1), Junction(0, 0)],
+            _ => throw new ArgumentOutOfRangeException(nameof(side)),
+        };
+        var route = new List<Vector2i>();
+        for (var leg = 0; leg < corners.Length; leg++)
+        {
+            var start = corners[leg];
+            var end = corners[(leg + 1) % corners.Length];
             var delta = end - start;
             var segments = Math.Max(1, (Math.Abs(delta.X) + Math.Abs(delta.Y) + step - 1) / step);
             for (var i = 0; i < segments; i++)
                 route.Add(start + new Vector2i(delta.X * i / segments, delta.Y * i / segments));
-            start = end;
         }
-        Leg(At(outside, _innerY));
-        Leg(At(inside, _innerY));
-        Leg(At(inside, -_innerY));
-        Leg(At(outside, -_innerY));
-        Leg(At(outside, 0));
         return route;
     }
 
@@ -43,12 +43,8 @@ internal sealed partial class WarehousePlan
         var north = Extent();
         var right = new Vector2i(1, 0);
         var up = new Vector2i(0, 1);
-        _west = west;
-        _east = east;
-        _innerX = edge + 2;
-        _innerY = end + 2;
-        int[] columns = [west, -edge - 2, cross, edge + 2, east];
-        int[] rows = [south, -end - 2, 0, end + 2, north];
+        var columns = _columns = [west, -edge - 2, cross, edge + 2, east];
+        var rows = _rows = [south, -end - 2, 0, end + 2, north];
         foreach (var x in columns)
         {
             if (x == cross)
