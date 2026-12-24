@@ -4,26 +4,36 @@ using Content.Server.NPC.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Slippery;
 using Content.Shared.StepTrigger.Components;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
-    private float ExpeditionWalk(EntityUid uid, NPCSteeringComponent steering, Vector2 input, InputMoverComponent mover)
+    private float ExpeditionWalk(EntityUid uid, NPCSteeringComponent steering, ref Vector2 input, InputMoverComponent mover)
     {
-        if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || soldier.SlipLookahead <= 0 ||
-            input.LengthSquared() <= float.Epsilon)
+        if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || input.LengthSquared() <= float.Epsilon)
             return 0;
 
+        var xform = _xformQuery.GetComponent(uid);
+        var origin = _transform.GetWorldPosition(xform);
+        var direction = _mover.GetParentGridAngle(mover).RotateVec(Vector2.Normalize(input));
+        if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var floor) ||
+            !_mapSystem.TryGetTileRef(grid, floor, origin + direction * soldier.EdgeLookahead, out var tile) || tile.Tile.IsEmpty)
+        {
+            input = Vector2.Zero;
+            steering.Status = SteeringStatus.NoPath;
+            return 0;
+        }
+        if (soldier.SlipLookahead <= 0)
+            return 0;
         var now = _timing.CurTime;
         if (now < soldier.CheckFooting)
             return soldier.WalkFraction;
 
         soldier.CheckFooting = now + soldier.FootingInterval;
         soldier.WalkFraction = 0;
-        var xform = _xformQuery.GetComponent(uid);
-        var origin = _transform.GetWorldPosition(xform);
-        var ahead = _mover.GetParentGridAngle(mover).RotateVec(Vector2.Normalize(input)) * soldier.SlipLookahead;
+        var ahead = direction * soldier.SlipLookahead;
         var clearance = steering.Radius + 0.5f;
         var bounds = Box2.FromTwoPoints(origin, origin + ahead).Enlarged(clearance);
         var nearby = _entSetPool.Get();

@@ -338,7 +338,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         // Mono Start
-        var walk = value != Vector2.Zero ? ExpeditionWalk(uid, steering, value, component) : 0f;
+        var walk = value != Vector2.Zero ? ExpeditionWalk(uid, steering, ref value, component) : 0f;
         component.CurTickWalkMovement = value * walk;
         component.CurTickSprintMovement = walk > 0 ? Vector2.Zero : value;
         // Mono End

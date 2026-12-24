@@ -425,6 +425,10 @@
     pathClearance: 0.35
     positionSpacing: 1.8
     slipLookahead: 1.6
+    edgeLookahead: 0.55
+    airInterval: 1
+    minimumOxygen: 16
+    airContamination: 0.01
     footingInterval: 0.12
     moveInterval: 1.25
     stepDistance: 3.6

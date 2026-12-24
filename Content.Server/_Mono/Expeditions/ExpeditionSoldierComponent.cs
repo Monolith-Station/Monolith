@@ -183,6 +183,21 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float SlipLookahead;
 
     [DataField(required: true)]
+    public float EdgeLookahead;
+
+    [DataField(required: true)]
+    public TimeSpan AirInterval;
+
+    [DataField(required: true)]
+    public float MinimumOxygen;
+
+    [DataField(required: true)]
+    public float AirContamination;
+
+    public TimeSpan CheckAir;
+    public EntityUid ConnectedTank;
+
+    [DataField(required: true)]
     public TimeSpan FootingInterval;
 
     [DataField(required: true)]
