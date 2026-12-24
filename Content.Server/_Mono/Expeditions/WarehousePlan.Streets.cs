@@ -81,6 +81,143 @@ internal sealed partial class WarehousePlan
         Frontage(district, new Vector2i(west, north), right, up, east - west, -1);
         Frontage(district, new Vector2i(west, south), up, right, north - south, 1);
         Frontage(district, new Vector2i(east, south), up, right, north - south, -1);
+        await suspend();
+
+        for (var i = 0; i < 4; i++)
+        {
+            var side = (first + i) % 4;
+            var outward = side switch { 0 => -right, 1 => -up, 2 => right, _ => up };
+            var along = outward.X == 0 ? right : up;
+            var streets = outward.X == 0 ? columns : rows;
+            var start = side switch { 0 => -west, 1 => -south, 2 => east, _ => north };
+            Fringe(district, outward * start, along, outward, streets, i < 2);
+            await suspend();
+        }
+    }
+
+    private void Fringe(FreightDistrictDunGen district, Vector2i edge, Vector2i along, Vector2i outward,
+        int[] streets, bool through)
+    {
+        var first = random.Next(4);
+        var best = 0;
+        var block = -1;
+        for (var i = 0; i < 4; i++)
+        {
+            var index = (first + i) % 4;
+            var start = edge + along * streets[index];
+            var width = streets[index + 1] - streets[index];
+            var depth = 4;
+            var limit = random.Next(30, 55);
+            for (; depth <= limit; depth++)
+            {
+                var clear = true;
+                for (var lane = -3; lane <= width + 3; lane++)
+                {
+                    var tile = start + outward * depth + along * lane;
+                    if (Floors.ContainsKey(origin + tile) || tile.LengthSquared > (district.Radius - 4) * (district.Radius - 4))
+                    {
+                        clear = false;
+                        break;
+                    }
+                }
+                if (!clear)
+                    break;
+            }
+
+            if (depth < 23 || depth <= best)
+                continue;
+            best = depth;
+            block = index;
+        }
+
+        if (block >= 0)
+        {
+            var a = edge + along * streets[block];
+            var b = edge + along * streets[block + 1];
+            if (random.Next(2) == 0)
+                (a, b) = (b, a);
+            var length = best - 9;
+            if (!through || !LinkRoad(district, a, along, outward, length) && !LinkRoad(district, b, along, outward, length))
+            {
+                var shortLeg = random.Next(5, length * 2 / 3);
+                var far = a + outward * length;
+                var near = b + outward * shortLeg;
+                Curve(far, far + outward * 7, near + outward * 7, near);
+                Taper(a, along, outward, length);
+                Taper(b, along, outward, shortLeg);
+                Frontage(district, a, outward, along, length);
+                Frontage(district, b, outward, along, shortLeg, random.Next(2) == 0 ? -1 : 1);
+            }
+
+            var from = streets[block] + 4;
+            var to = streets[block + 1] - 4;
+            for (var i = from; i <= to; i++)
+            for (var lane = -3; lane <= 3; lane++)
+            {
+                var tile = origin + edge + along * i + outward * lane;
+                Floors[tile] = Math.Abs(lane) == 3 ? style.Hardstand : style.Yard;
+            }
+            var center = edge + along * random.Next(from + 4, to - 3);
+            var extent = along.X == 0 ? new Vector2i(4, 5) : new Vector2i(5, 4);
+            Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
+            Terrace(district, center, along, outward, 4, 3);
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            if (i == block || random.Next(3) == 0)
+                continue;
+            var start = edge + along * random.Next(streets[i] + 8, streets[i + 1] - 7);
+            var center = start + outward * 8;
+            var extent = along.X == 0 ? new Vector2i(4, 6) : new Vector2i(6, 4);
+            if (!ClearPlot(center, extent.X, extent.Y))
+                continue;
+            Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
+            Terrace(district, center, along, outward, 5, 3);
+        }
+    }
+
+    private bool LinkRoad(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i outward, int length)
+    {
+        for (var i = length; i <= length + 55; i++)
+        {
+            var end = start + outward * i;
+            var connected = true;
+            for (var lane = -4; lane <= 4; lane++)
+            {
+                var tile = origin + end + along * lane;
+                if (!Floors.TryGetValue(tile, out var floor))
+                {
+                    if (Math.Abs(lane) <= 1)
+                        connected = false;
+                    continue;
+                }
+                if (floor != style.Track && floor != style.Gravel)
+                    return false;
+            }
+            if (!connected)
+                continue;
+
+            var bend = along * random.Next(-4, 5);
+            var tip = start + outward * length;
+            var third = outward * ((i - length) / 3);
+            Curve(tip, tip + third + bend, end - third + bend, end, gravel: 4);
+            Taper(start, along, outward, length);
+            Frontage(district, start, outward, along, length);
+            return true;
+        }
+        return false;
+    }
+
+    private void Taper(Vector2i start, Vector2i along, Vector2i outward, int length)
+    {
+        Street(start, outward, along, length - 3);
+        for (var lane = -1; lane <= 1; lane++)
+        {
+            var gravel = random.Next(2, 5);
+            for (var i = 0; i < gravel; i++)
+                Floors[origin + start + along * lane + outward * (length - i)] = style.Gravel;
+        }
     }
 
     private void Park(FreightDistrictDunGen district, int left, int right, int bottom, int top)
@@ -131,7 +268,7 @@ internal sealed partial class WarehousePlan
                 var half = random.Next(5, 8);
                 var depth = random.Next(4, 6);
                 var center = start + along * i + back * (depth + 4);
-                var extent = along * half + normal * depth;
+                var extent = along.X == 0 ? new Vector2i(depth, half) : new Vector2i(half, depth);
                 if (!ClearPlot(center, extent.X, extent.Y))
                 {
                     i += 2;
