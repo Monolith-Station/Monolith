@@ -4,19 +4,15 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Roadside(FreightDistrictDunGen district, List<(Vector2i Road, Vector2i Normal)> stops,
+    private void Roadside(FreightDistrictDunGen district, List<(List<Vector2i> Road, Vector2i Normal)> stops,
         List<(Vector2i Road, Vector2i Normal)> caches)
     {
         var first = random.Next(district.Stops.Count);
         for (var i = 0; i < stops.Count; i++)
         {
             var (road, normal) = stops[i];
-            if (!TryPlot(road, normal, 7, 6, out var center))
-            {
-                normal = -normal;
-                if (!TryPlot(road, normal, 7, 6, out center))
-                    continue;
-            }
+            if (!TryFrontage(road, ref normal, out var center))
+                continue;
 
             var stop = district.Stops[(first + i) % district.Stops.Count];
             var x = center.X;
@@ -61,7 +57,8 @@ internal sealed partial class WarehousePlan
 
     private bool Landfill(FreightDistrictDunGen district, Vector2i corner, Vector2i inward, Vector2i along, int seam)
     {
-        for (var offset = 10; offset <= 30; offset += 4)
+        var span = Math.Abs(along.X == 0 ? corner.Y : corner.X);
+        for (var offset = 10; offset <= span; offset += 3)
         {
             var center = corner + inward * 11 + along * offset;
             if (!ClearPlot(center, 7, 7))
@@ -111,6 +108,25 @@ internal sealed partial class WarehousePlan
             }
             return true;
         }
+        return false;
+    }
+
+    private bool TryFrontage(List<Vector2i> road, ref Vector2i normal, out Vector2i center)
+    {
+        for (var i = 0; i < road.Count; i++)
+        {
+            var offset = i % 2 == 0 ? i / 2 : -(i + 1) / 2;
+            var point = road[road.Count / 2 + offset];
+            if (TryPlot(point, normal, 7, 6, out center))
+                return true;
+            if (TryPlot(point, -normal, 7, 6, out center))
+            {
+                normal = -normal;
+                return true;
+            }
+        }
+
+        center = default;
         return false;
     }
 

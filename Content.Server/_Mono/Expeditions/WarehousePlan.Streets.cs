@@ -22,8 +22,8 @@ internal sealed partial class WarehousePlan
         {
             if (x == cross)
             {
-                Street(new Vector2i(x, south - 2), up, right, -end - south + 2);
-                Street(new Vector2i(x, end), up, right, north - end + 2);
+                Street(new Vector2i(x, south), up, right, -end - south);
+                Street(new Vector2i(x, end), up, right, north - end);
             }
             else
                 Street(new Vector2i(x, south), up, right, north - south);
@@ -32,14 +32,14 @@ internal sealed partial class WarehousePlan
         {
             if (y == 0)
             {
-                Street(new Vector2i(west - 2, y), right, up, -edge - west + 2);
-                Street(new Vector2i(edge, y), right, up, east - edge + 2);
+                Street(new Vector2i(west, y), right, up, -edge - west);
+                Street(new Vector2i(edge, y), right, up, east - edge);
             }
             else
                 Street(new Vector2i(west, y), right, up, east - west);
         }
         await suspend();
-        District(district, west - 3, east + 3, south - 3, north + 3, cross);
+        District(district, west, east, south, north);
         await suspend();
 
         var seam = random.Next(district.Veins.Count);

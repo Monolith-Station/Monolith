@@ -8,12 +8,12 @@ internal sealed partial class WarehousePlan
     private FreightSite? _site;
     public List<Vector2i>? PatrolRoute;
 
-    private void District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge, int cross)
+    private void District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge)
     {
         var radius = district.Radius;
         var step = district.PatrolStep;
         var patrol = PatrolRoute = new List<Vector2i>();
-        var stops = new List<(Vector2i Road, Vector2i Normal)>();
+        var stops = new List<(List<Vector2i> Road, Vector2i Normal)>();
         var caches = new List<(Vector2i Road, Vector2i Normal)>();
         var salvage = new List<Vector2i>();
         var mirror = random.Next(2) == 0 ? 1 : -1;
@@ -30,8 +30,12 @@ internal sealed partial class WarehousePlan
             var center = new Vector2i(dx * (int)((radius - 40) * Math.Cos(angle)), side * (int)((radius - 40) * Math.Sin(angle)));
             var horizontal = new Vector2i(dx, 0);
             var vertical = new Vector2i(0, side);
-            stops.Add((Approach(new Vector2i(cross, side < 0 ? southEdge : northEdge), row, vertical), horizontal));
-            stops.Add((Approach(new Vector2i(dx < 0 ? west : east, 0), column, horizontal), -vertical));
+            var x = dx < 0 ? west : east;
+            var y = side < 0 ? southEdge : northEdge;
+            var turnX = ExitOffset(west, east, row.X, Math.Abs(row.Y - y));
+            var turnY = ExitOffset(southEdge, northEdge, column.Y, Math.Abs(column.X - x));
+            stops.Add((Approach(new Vector2i(turnX, y), row, vertical), horizontal));
+            stops.Add((Approach(new Vector2i(x, turnY), column, horizontal), -vertical));
 
             var near = center - horizontal * 20;
             var far = center + horizontal * 20;
@@ -56,22 +60,43 @@ internal sealed partial class WarehousePlan
         Roadside(district, stops, caches);
     }
 
-    private Vector2i Approach(Vector2i start, Vector2i end, Vector2i direction)
+    private int ExitOffset(int low, int high, int target, int distance)
     {
-        var lateral = new Vector2i(-direction.Y, direction.X);
-        for (var i = 0; i < 5; i++)
-        {
-            start += direction;
-            for (var lane = -1; lane <= 1; lane++)
-                Floors[origin + start + lateral * lane] = style.Track;
-        }
-
-        var bend = lateral * (random.Next(2) == 0 ? 1 : -1);
-        var third = (end - start) / 3;
-        return Curve(start, start + third + bend * random.Next(6, 17), end - third - bend * random.Next(6, 17), end);
+        var swing = (distance - 10) * 2 / 3;
+        var sign = random.Next(2) == 0 ? 1 : -1;
+        if (swing + sign * target < 14)
+            sign = -sign;
+        var extent = sign < 0 ? -low : high;
+        return sign * random.Next(14, Math.Min(extent * 2 / 3, swing + sign * target) + 1);
     }
 
-    private Vector2i Curve(Vector2i start, Vector2i first, Vector2i second, Vector2i end, int patrolStep = 0)
+    private List<Vector2i> Approach(Vector2i junction, Vector2i end, Vector2i direction)
+    {
+        var lateral = new Vector2i(-direction.Y, direction.X);
+        var length = random.Next(5, 10);
+        for (var lane = -2; lane <= 2; lane++)
+        {
+            var shoulder = Math.Abs(lane) == 2;
+            var paved = shoulder ? 2 : length - random.Next(1, 4);
+            var last = shoulder ? random.Next(4, length + 1) : length;
+            for (var i = 2; i <= last; i++)
+            {
+                var tile = origin + junction + direction * i + lateral * lane;
+                Floors[tile] = i <= paved ? style.Road : style.Gravel;
+            }
+        }
+
+        var start = junction + direction * length;
+        var run = Math.Abs(direction.X == 0 ? end.Y - start.Y : end.X - start.X);
+        var first = start + direction * (run / 3) + lateral * random.Next(-5, 6);
+        var second = end - direction * (run / 4) + lateral * random.Next(-9, 10);
+        var frontage = new List<Vector2i>();
+        Curve(start, first, second, end, gravel: random.Next(4, 10), frontage: frontage);
+        return frontage;
+    }
+
+    private Vector2i Curve(Vector2i start, Vector2i first, Vector2i second, Vector2i end, int patrolStep = 0,
+        int gravel = 0, List<Vector2i>? frontage = null)
     {
         var longest = Math.Max(Vector2.Distance(start, first), Math.Max(Vector2.Distance(first, second), Vector2.Distance(second, end)));
         var steps = 4 * (int) MathF.Ceiling(longest);
@@ -94,9 +119,12 @@ internal sealed partial class WarehousePlan
                 (route.Count == 0 || (origin + center - route[^1]).LengthSquared >= patrolStep * patrolStep))
                 route.Add(origin + center);
 
+            if (frontage != null && t is >= 0.2f and <= 0.8f)
+                frontage.Add(center);
+            var surface = gravel > 0 && (center - start).LengthSquared < gravel * gravel ? style.Gravel : style.Track;
             for (var x = -1; x <= 1; x++)
             for (var y = -1; y <= 1; y++)
-                Floors.TryAdd(At(center.X + x, center.Y + y), style.Track);
+                Floors.TryAdd(At(center.X + x, center.Y + y), surface);
         }
 
         return middle;
