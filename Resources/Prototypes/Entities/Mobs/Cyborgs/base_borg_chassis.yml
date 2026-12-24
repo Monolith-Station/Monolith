@@ -6,6 +6,9 @@
   save: false
   abstract: true
   components:
+  - type: EncryptionKeyHolder # Mono
+    keySlots: 3
+    keysExtractionMethod: Prying
   - type: SurgerySpeedModifier # Mono
     SpeedModifier: 1.75
   - type: Stripping # Mono
@@ -128,6 +131,7 @@
     group: Silicon
   - type: ContainerContainer
     containers:
+      key_slots: !type:Container { } #Mono
       borg_brain: !type:ContainerSlot { }
       cell_slot: !type:ContainerSlot { }
       borg_module: !type:Container { }
