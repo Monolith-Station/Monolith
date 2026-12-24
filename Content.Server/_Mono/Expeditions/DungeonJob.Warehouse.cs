@@ -159,6 +159,16 @@ public sealed partial class DungeonJob
                 roads.Routes.Add(path);
                 _entManager.SpawnAtPosition(patrol, _maps.GridTileToLocal(_gridUid, _grid, path[0]));
             }
+
+            if (plan.PatrolRoute is { Count: > 0 } outskirts && raid.Wanderers.Count > 0)
+            {
+                var start = random.Next(outskirts.Count);
+                for (var i = 0; i < raid.Wanderers.Count; i++)
+                {
+                    var tile = outskirts[(start + i * outskirts.Count / raid.Wanderers.Count) % outskirts.Count];
+                    _entManager.SpawnAtPosition(raid.Wanderers[i], _maps.GridTileToLocal(_gridUid, _grid, tile));
+                }
+            }
         }
 
         return plan.Dungeon;

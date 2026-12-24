@@ -177,6 +177,7 @@ public sealed partial class ExpeditionSquadSystem
             soldier.LastDirection = default;
             soldier.Search = ExpeditionSearch.None;
             soldier.AlertUntil = now + (sprinting == null ? soldier.ReportLifetime : senses.StepMemory);
+            ConsiderAvoidance(uid, soldier, now);
         }
     }
 

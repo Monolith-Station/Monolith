@@ -8,6 +8,48 @@
     eastPatrol: SpawnDistrictRooks
     northPatrol: SpawnDistrictHounds
     southPatrol: SpawnDistrictMagpies
+    wanderers: [ SpawnDistrictDrifter, SpawnDistrictPoacher, SpawnDistrictScrapper ]
+
+- type: npcFaction
+  id: DistrictDrifter
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictPoacher
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictScrapper
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionRoamingPatrol
+  id: SpawnDistrictDrifter
+  name: lone scavenger spawner
+  suffix: District, drifter
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman ]
+    faction: DistrictDrifter
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictPoacher
+  suffix: District, poacher
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidMarksman ]
+    faction: DistrictPoacher
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictScrapper
+  suffix: District, scrapper
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman ]
+    faction: DistrictScrapper
 
 - type: npcFaction
   id: DistrictJackals
@@ -72,7 +114,28 @@
   abstract: true
   id: BaseDistrictScavenger
   components:
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    pursue: false
+    withdrawDamage: 0.22
+    memoryLifetime: 10
+    readyAimTime: 0.4
+    training:
+    - discipline: Open
+      reactionDelay: 0.45
+      burstScale: 1.1
+      spreadLimit: 0.9
+      aimScale: 1.85
+      leadFraction: 0.3
+    - discipline: Standard
+      reactionDelay: 0.3
+      burstScale: 0.85
+      spreadLimit: 0.8
+      aimScale: 1.55
+      leadFraction: 0.45
   - type: ExpeditionScavenger
+    avoidChance: 0.6
+    avoidTime: 9
     interval: 3
     reach: 1.8
     loot:
@@ -88,47 +151,40 @@
     supplies: [ FoodTinPeaches, FoodTinBeans, Gauze1, PowerCellHigh, Multitool, FlashlightLantern, HandheldGPSBasic ]
 
 - type: entity
-  parent: [ MobExpeditionRifleman, BaseDistrictScavenger ]
+  parent: [ BaseDistrictScavenger, MobExpeditionRifleman ]
   id: MobRaidRifleman
   suffix: District
   components:
   - type: Loadout
     prototypes: [ DistrictAKM, DistrictMalandro, DistrictKeyboard, DistrictKnallstock ]
-  - type: ExpeditionSoldier
-    slingSlot: suitstorage
 
 - type: entity
-  parent: [ MobExpeditionPointman, BaseDistrictScavenger ]
+  parent: [ BaseDistrictScavenger, MobExpeditionPointman ]
   id: MobRaidPointman
   suffix: District
   components:
   - type: Loadout
     prototypes: [ DistrictMalandro, DistrictKnallstock, DistrictKeyboard ]
-  - type: ExpeditionSoldier
-    slingSlot: suitstorage
 
 - type: entity
-  parent: [ MobExpeditionSuppressor, BaseDistrictScavenger ]
+  parent: [ BaseDistrictScavenger, MobExpeditionSuppressor ]
   id: MobRaidSuppressor
   suffix: District
   components:
   - type: Loadout
     prototypes: [ DistrictKeyboard, DistrictAKM, DistrictMalandro ]
   - type: ExpeditionSoldier
-    slingSlot: suitstorage
     suppressionRounds: 7
     suppressionRange: 14
     burstSize: 5
 
 - type: entity
-  parent: [ MobExpeditionMarksman, BaseDistrictScavenger ]
+  parent: [ BaseDistrictScavenger, MobExpeditionMarksman ]
   id: MobRaidMarksman
   suffix: District
   components:
   - type: Loadout
     prototypes: [ DistrictEnfield, DistrictAKM ]
-  - type: ExpeditionSoldier
-    slingSlot: suitstorage
 
 - type: startingGear
   id: DistrictAKM

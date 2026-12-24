@@ -30,7 +30,14 @@ public sealed partial class ExpeditionScavengerComponent : Component
     [DataField]
     public string BagSlot = "back";
 
+    [DataField]
+    public float AvoidChance;
+
+    [DataField]
+    public TimeSpan AvoidTime;
+
     public TimeSpan NextSearch;
+    public TimeSpan ReconsiderContact;
 }
 
 public sealed partial class ExpeditionSquadSystem
@@ -54,6 +61,25 @@ public sealed partial class ExpeditionSquadSystem
             EntityManager.System<ItemSlotsSystem>().GetItemOrNull(gun, "gun_magazine") is { } magazine &&
             MetaData(magazine).EntityPrototype is { } prototype)
             ent.Comp.Magazine = prototype.ID;
+    }
+
+    internal void ConsiderAvoidance(EntityUid uid, ExpeditionSoldierComponent soldier, TimeSpan now)
+    {
+        if (!TryComp<ExpeditionScavengerComponent>(uid, out var scavenger) || now < scavenger.ReconsiderContact)
+            return;
+
+        scavenger.ReconsiderContact = now + scavenger.AvoidTime;
+        if (!_random.Prob(scavenger.AvoidChance))
+            return;
+
+        if (soldier.DefensiveUntil < scavenger.ReconsiderContact)
+            soldier.DefensiveUntil = scavenger.ReconsiderContact;
+        soldier.AssaultUntil = default;
+        soldier.HeardDoor = null;
+        if (soldier.HeardOnly)
+            soldier.IncomingUntil = now + soldier.MoveInterval;
+        else
+            soldier.NextMove = now;
     }
 
     internal void Scavenge(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionScavengerComponent scavenger)

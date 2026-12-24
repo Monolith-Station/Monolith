@@ -19,4 +19,7 @@ public sealed partial class DistrictRaidDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId SouthPatrol;
+
+    [DataField]
+    public List<EntProtoId> Wanderers = new();
 }

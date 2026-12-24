@@ -139,7 +139,8 @@ public sealed partial class NPCCombatSystem
             soldier.ContactSince = now;
             soldier.RequestedBreach = false;
             soldier.AssaultUntil = default;
-            if (soldier.GrenadeItem.IsValid())
+            _squads.ConsiderAvoidance(uid, soldier, now);
+            if (soldier.GrenadeItem.IsValid() && now >= soldier.DefensiveUntil)
                 _squads.ConsiderThrow(uid, soldier);
             soldier.FiringPosition = null;
             soldier.LaneBlocked = false;
@@ -147,7 +148,7 @@ public sealed partial class NPCCombatSystem
         }
 
         soldier.LastDirection = !acquired && offset.LengthSquared() > 0.01f ? Vector2.Normalize(offset) : Vector2.Zero;
-        if (!soldier.RequestedBreach && now >= soldier.ContactSince + soldier.CalloutInterval && now >= soldier.NextCallout &&
+        if (!soldier.RequestedBreach && now >= soldier.DefensiveUntil && now >= soldier.ContactSince + soldier.CalloutInterval && now >= soldier.NextCallout &&
             soldier.Squad is { Members.Count: > 1 } squad && (soldier.LaneBlocked || now < soldier.UnderFireUntil ||
                 TryComp<GunComponent>(gun, out var firearm) && firearm.LastFire > soldier.ContactSince))
         {
