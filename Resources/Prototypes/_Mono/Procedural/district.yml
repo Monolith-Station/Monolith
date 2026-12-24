@@ -64,7 +64,7 @@
     paper: N14DecorFloorPaper3
     pantry: N14ClosetCabinetWood
     dressings: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
-    bunk: N14BedWoodBunk
+    bunk: BunkBarracks
     stool: Stool
     locker: N14ClosetGrey1
     footlocker: N14CrateFootlocker
