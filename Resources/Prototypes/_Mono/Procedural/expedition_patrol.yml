@@ -357,11 +357,11 @@
   - type: ExpeditionSoldier
     slingSlot: back
     sidearm: WeaponPistolMk58
-    sidearmRange: 4
+    sidearmRange: 6
     dressing: BrutepackAdvanced1
-    dressingCount: 5
+    dressingCount: 15
     mesh: OintmentAdvanced1
-    meshCount: 3
+    meshCount: 15
     withdrawDamage: 0.4
     withdrawRange: 14
     threatMemory: 4
@@ -629,6 +629,14 @@
     prototypes: [ ExpeditionSuppressorTsfGear ]
   - type: ExpeditionSoldier
     magazine: AmmoBox68x52mmCaseless
+    sidearm: WeaponPistolMk58
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: entity
   id: MobExpeditionTsfRifleman
@@ -638,6 +646,14 @@
     prototypes: [ ExpeditionRiflemanTsfGear ]
   - type: ExpeditionSoldier
     magazine: Magazine68x52mmCaseless
+    sidearm: WeaponPistolMk58
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: entity
   id: MobExpeditionTsfMarksman
@@ -647,6 +663,14 @@
     prototypes: [ ExpeditionMarksmanTsfGear ]
   - type: ExpeditionSoldier
     magazine: Magazine8x65mmSKR
+    sidearm: WeaponPistolMk58
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: startingGear
   id: ExpeditionSuppressorTsfGear
@@ -703,6 +727,14 @@
     prototypes: [ ExpeditionSuppressorPdvGear ]
   - type: ExpeditionSoldier
     magazine: Magazine762x39mmBox
+    sidearm: WeaponPistolPollock
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: entity
   id: MobExpeditionPdvPointman
@@ -712,6 +744,14 @@
     prototypes: [ ExpeditionPointmanPdvGear ]
   - type: ExpeditionSoldier
     magazine: Magazine12_gaugeBuckshot
+    sidearm: WeaponPistolPollock
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: entity
   id: MobExpeditionPdvRifleman
@@ -721,6 +761,14 @@
     prototypes: [ ExpeditionRiflemanPdvGear ]
   - type: ExpeditionSoldier
     magazine: Magazine556x45mmFMJ
+    sidearm: WeaponPistolPollock
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
 
 - type: startingGear
   id: ExpeditionSuppressorPdvGear
