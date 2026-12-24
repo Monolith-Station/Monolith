@@ -37,6 +37,9 @@ public sealed partial class WarehouseDunGen : IDunGenLayer
     [DataField(required: true)]
     public List<ProtoId<ContentTileDefinition>> TrimFloors = new();
 
+    [DataField]
+    public List<ProtoId<ContentTileDefinition>> MatchingWood = new();
+
     [DataField(required: true)]
     public ProtoId<DecalPrototype> Trim;
 

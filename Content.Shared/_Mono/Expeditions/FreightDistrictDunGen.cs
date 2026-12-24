@@ -210,6 +210,15 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Counter;
 
     [DataField(required: true)]
+    public EntProtoId CounterBend;
+
+    [DataField(required: true)]
+    public EntProtoId CounterIntersect;
+
+    [DataField(required: true)]
+    public EntProtoId CounterCross;
+
+    [DataField(required: true)]
     public EntProtoId InstrumentTable;
 
     [DataField(required: true)]

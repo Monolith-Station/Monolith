@@ -94,6 +94,9 @@
     glassDoor: N14DoorGlass
     openCurtain: HospitalCurtainsOpen
     counter: N14TableCounterMetal
+    counterBend: N14TableCounterMetalBend
+    counterIntersect: N14TableCounterMetalIntersect
+    counterCross: N14TableCounterMetalCross
     instrumentTable: N14TableMetalGrate
     sink: SinkWide
     bin: N14Trashbin

@@ -108,7 +108,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         void Join(Vector2i tile, int finish, Vector2i next, int angle)
         {
             var other = FinishAt(next);
-            if (other < 0 || finish == other)
+            if (other < 0 || finish == other ||
+                style.MatchingWood.Contains(style.TrimFloors[finish]) && style.MatchingWood.Contains(style.TrimFloors[other]))
                 return;
 
             Markings.Add(finish < other
@@ -128,6 +129,36 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             if (y < roof.Top - 1)
                 Join(tile, finish, tile + new Vector2i(0, 1), 0);
         }
+    }
+
+    public (EntProtoId Prototype, Angle Rotation) CounterAt(Vector2i tile, FreightDistrictDunGen district)
+    {
+        var north = Fixtures.GetValueOrDefault(tile + new Vector2i(0, 1));
+        var south = Fixtures.GetValueOrDefault(tile - new Vector2i(0, 1));
+        var east = Fixtures.GetValueOrDefault(tile + new Vector2i(1, 0));
+        var west = Fixtures.GetValueOrDefault(tile - new Vector2i(1, 0));
+        var counter = district.Counter;
+        var right = Angle.FromDegrees(90);
+        var left = Angle.FromDegrees(-90);
+        var reverse = Angle.FromDegrees(180);
+        bool Wall(EntProtoId id) => id == district.HousingWall || id == district.CommercialWall ||
+            id == district.Partition || id == district.ClinicWall || id == district.GarageWall;
+
+        return (north == counter, south == counter, east == counter, west == counter) switch
+        {
+            (true, true, true, true) => (district.CounterCross, Angle.Zero),
+            (false, true, true, true) => (district.CounterIntersect, Angle.Zero),
+            (true, false, true, true) => (district.CounterIntersect, reverse),
+            (true, true, true, false) => (district.CounterIntersect, right),
+            (true, true, false, true) => (district.CounterIntersect, left),
+            (false, true, true, false) => (district.CounterBend, Angle.Zero),
+            (true, false, false, true) => (district.CounterBend, reverse),
+            (true, false, true, false) => (district.CounterBend, right),
+            (false, true, false, true) => (district.CounterBend, left),
+            (false, false, false, false) when !Wall(north) && !Wall(south) && (Wall(east) || Wall(west)) => (counter, right),
+            (true, _, false, false) or (_, true, false, false) => (counter, right),
+            _ => (counter, Angle.Zero),
+        };
     }
 
     private Vector2i At(int x, int y) => origin + new Vector2i(x, y);

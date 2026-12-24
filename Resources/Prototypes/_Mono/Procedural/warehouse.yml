@@ -20,6 +20,7 @@
     plate: FloorMetalDiamond
     storage: [ FloorConcreteMonoCrocus, FloorSteelMonoAltGrey, FloorOldConcreteMono, FloorDarkPavement ]
     office: [ FloorCarpetOffice, FloorWoodLarge, FloorWoodTile ]
+    matchingWood: [ FloorWoodLarge, FloorWoodTile ]
     trim: WoodTrimThinLineN
     trimFloors:
     - FloorCarpetOffice

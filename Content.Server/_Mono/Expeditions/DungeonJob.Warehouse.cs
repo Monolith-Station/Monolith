@@ -101,7 +101,12 @@ public sealed partial class DungeonJob
 
         foreach (var (tile, fixture) in plan.Fixtures)
         {
-            _entManager.SpawnAtPosition(fixture, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            var (prototype, rotation) = district != null && fixture == district.Counter
+                ? plan.CounterAt(tile, district)
+                : (fixture, Angle.Zero);
+            var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (rotation != Angle.Zero)
+                _transform.SetLocalRotation(entity, rotation);
             await SuspendDungeon();
             if (!ValidateResume())
                 return Dungeon.Empty;
