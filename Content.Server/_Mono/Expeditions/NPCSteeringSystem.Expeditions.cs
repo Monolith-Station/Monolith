@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
+using Content.Shared._ES.TileFires;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Slippery;
@@ -49,11 +50,16 @@ public sealed partial class NPCSteeringSystem
             steering.Status = SteeringStatus.NoPath;
             return 0;
         }
-        if (Count<SmokeComponent>() > 0)
+        var fires = Count<ESTileFireComponent>() > 0;
+        var smoke = Count<SmokeComponent>() > 0;
+        if (fires || smoke)
         {
             var squad = EntityManager.System<ExpeditionSquadSystem>();
-            if (squad.CloudTile(grid, floor, tile.GridIndices) && !squad.BreathingSafely(uid, soldier, true) &&
-                !squad.CloudTile(grid, floor, _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates)))
+            var here = _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates);
+            if (here != tile.GridIndices &&
+                (fires && squad.BurningTile(grid, floor, tile.GridIndices) && !squad.BurningTile(grid, floor, here) ||
+                 smoke && squad.CloudTile(grid, floor, tile.GridIndices) && !squad.BreathingSafely(uid, soldier, true) &&
+                 !squad.CloudTile(grid, floor, here)))
             {
                 input = Vector2.Zero;
                 steering.Status = SteeringStatus.NoPath;

@@ -10,9 +10,15 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared._ES.TileFires;
 using Content.Shared.Atmos.Components;
+using Content.Shared.CombatMode;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Flash.Components;
 using Content.Shared.Physics;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Components;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -62,7 +68,7 @@ public sealed partial class ExpeditionSquadSystem
     private HashSet<Entity<ExpeditionSoldierComponent>> _crowd = new();
     private List<Vector2> _bystanders = new();
 
-    private bool BurningTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
+    internal bool BurningTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
     {
         if (_atmos.IsHotspotActive(grid, tile))
             return true;
@@ -137,6 +143,11 @@ public sealed partial class ExpeditionSquadSystem
             _danger.Add(position.Position);
         }
         var flashed = HasComp<FlashedComponent>(uid);
+        if (!flashed && !hot && !cloud && !burning && _danger.Count == 0 && Count<ESTileFireComponent>() > 0 &&
+            !soldier.Contact.IsValid() && soldier.Breach == null && soldier.Rescue == null &&
+            _timing.CurTime >= soldier.UnderFireUntil && !SeekingRefuge(uid, soldier) &&
+            BashFire(uid, soldier, grid, floor, tile, act))
+            return true;
         if (!act || _danger.Count == 0 && !hot && !cloud && heading == Vector2.Zero && !burning)
             return flashed || burning || hot || cloud || heading != Vector2.Zero;
 
@@ -186,6 +197,44 @@ public sealed partial class ExpeditionSquadSystem
         if (burning && !hot && gap >= soldier.PathClearance)
             _flammable.Resist(uid, fire);
         return burning || _danger.Count != 0 || hot || cloud;
+    }
+
+    private bool BashFire(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, MapGridComponent floor,
+        Vector2i tile, bool act)
+    {
+        var held = _hands.GetActiveItem(uid);
+        var gun = held ?? soldier.SlungGun;
+        if (!TryComp<MeleeWeaponComponent>(gun, out var weapon) || weapon.NextAttack > _timing.CurTime ||
+            !HasComp<GunComponent>(gun) || !HasComp<AltFireMeleeComponent>(gun) || Blinded(uid) ||
+            held == null && !ExpeditionArmedPrecondition.IsSlung(EntityManager, uid, soldier))
+            return false;
+
+        for (var x = -1; x <= 1; x++)
+        for (var y = -1; y <= 1; y++)
+        foreach (var target in _map.GetAnchoredEntities(grid, floor, tile + new Vector2i(x, y)))
+        {
+            if (!TryComp<ESTileFireComponent>(target, out var flame) || flame.MeleeStackReduction <= 0 ||
+                !TryComp<FlammableComponent>(target, out var fire) || !fire.OnFire || !fire.CanExtinguish ||
+                !_interaction.InRangeUnobstructed(uid, target, weapon.Range))
+                continue;
+            if (!act)
+                return true;
+            if (held == null && !ExpeditionWeaponOperator.Draw(EntityManager, uid, soldier) ||
+                TryComp<WieldableComponent>(gun, out var wield) && !wield.Wielded &&
+                !EntityManager.System<SharedWieldableSystem>().TryWield(gun, wield, uid))
+                return false;
+
+            _steering.Unregister(uid);
+            var combat = EntityManager.System<SharedCombatModeSystem>();
+            var active = combat.IsInCombatMode(uid);
+            if (!active)
+                combat.SetInCombatMode(uid, true);
+            var hit = EntityManager.System<SharedMeleeWeaponSystem>().AttemptLightAttack(uid, gun, weapon, target);
+            if (!active)
+                combat.SetInCombatMode(uid, false);
+            return hit;
+        }
+        return false;
     }
 
     private bool EscapeRoute(EntityUid grid, MapGridComponent floor, ExpeditionSoldierComponent soldier,

@@ -1,3 +1,7 @@
+# Mono
+- type: damageContainer
+  id: TileFire
+
 - type: entity
   id: ESTileFire
   name: fire
@@ -29,7 +33,12 @@
     - map: [ "base" ]
       state: red_1
       shader: unshaded
+  # Mono Start
+  - type: Damageable
+    damageContainer: TileFire
   - type: ESTileFire
+    meleeStackReduction: 4
+  # Mono End
   - type: RequiresGrid # Mono - kys
   - type: ActiveEdgeSpreader
   - type: EdgeSpreader

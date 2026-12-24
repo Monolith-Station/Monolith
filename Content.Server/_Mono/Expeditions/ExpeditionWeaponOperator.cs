@@ -61,7 +61,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
     [DataField]
     public bool Backup;
 
-    private static bool Draw(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
+    internal static bool Draw(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
     {
         var hands = entities.System<SharedHandsSystem>();
         var inventory = entities.System<InventorySystem>();

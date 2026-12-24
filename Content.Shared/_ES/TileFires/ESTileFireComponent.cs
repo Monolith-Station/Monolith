@@ -16,6 +16,10 @@ public sealed partial class ESTileFireComponent : Component
     [DataField]
     public EntProtoId Prototype = "ESTileFire";
 
+    // Mono
+    [DataField]
+    public float MeleeStackReduction;
+
     [DataField]
     public float MinFirestacksToSpread = 10;
 
