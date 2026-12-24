@@ -548,11 +548,13 @@ internal sealed partial class WarehousePlan
         Arcade,
         Pub,
         Practice,
+        Surplus,
+        Research,
     }
 
     private Tenant[] _tenants = Enum.GetValues<Tenant>();
     private int _remaining;
-    private bool _hasArcade;
+    private bool _restocking;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
         int wing = 0)
@@ -560,16 +562,20 @@ internal sealed partial class WarehousePlan
         if (_remaining == 0)
         {
             _remaining = _tenants.Length;
-            if (_hasArcade)
+            if (_restocking)
             {
-                var arcade = Array.IndexOf(_tenants, Tenant.Arcade);
-                _remaining--;
-                (_tenants[arcade], _tenants[_remaining]) = (_tenants[_remaining], Tenant.Arcade);
+                for (var i = _remaining - 1; i >= 0; i--)
+                {
+                    if (_tenants[i] is not (Tenant.Arcade or Tenant.Surplus or Tenant.Research))
+                        continue;
+                    _remaining--;
+                    (_tenants[i], _tenants[_remaining]) = (_tenants[_remaining], _tenants[i]);
+                }
             }
+            _restocking = true;
         }
         var index = random.Next(_remaining--);
         var tenant = _tenants[index];
-        _hasArcade |= tenant == Tenant.Arcade;
         (_tenants[index], _tenants[_remaining]) = (_tenants[_remaining], tenant);
         var flat = tenant is Tenant.Flat or Tenant.Studio;
         var garage = tenant == Tenant.Garage;
@@ -579,6 +585,8 @@ internal sealed partial class WarehousePlan
             Tenant.Flat or Tenant.Cafe or Tenant.Pub => district.Parquet,
             Tenant.Arcade => district.Lounge,
             Tenant.Practice => district.Reception,
+            Tenant.Surplus => district.Boards,
+            Tenant.Research => district.Treatment,
             Tenant.Studio or Tenant.Tailor => district.Boards,
             Tenant.Diner => district.Diner,
             Tenant.Bookshop => district.Study,
@@ -667,7 +675,7 @@ internal sealed partial class WarehousePlan
                 if (width > 5)
                     Put(display - 2 * mirror, apron, tenant == Tenant.Florist ? Pick(style.Plants) : Pick(style.Crates));
             }
-            else if (garage || workshop || tenant == Tenant.PostOffice)
+            else if (garage || workshop || tenant is Tenant.PostOffice or Tenant.Surplus)
             {
                 Put(display, apron, tenant == Tenant.PostOffice ? Pick(style.Crates) : style.TrashCart);
                 if (width > 4)
@@ -746,7 +754,8 @@ internal sealed partial class WarehousePlan
             else if (tenant == Tenant.Grocer && j >= 1)
                 Floors[tile] = district.Border;
         }
-        if (tenant is Tenant.PostOffice or Tenant.Florist or Tenant.Classroom or Tenant.Pub or Tenant.Arcade or Tenant.Practice)
+        if (tenant is Tenant.PostOffice or Tenant.Florist or Tenant.Classroom or Tenant.Pub or Tenant.Arcade or
+            Tenant.Practice or Tenant.Surplus or Tenant.Research)
         {
             FurnishTenant(district, room, center, along, back, width, depth, mirror, tenant);
         }

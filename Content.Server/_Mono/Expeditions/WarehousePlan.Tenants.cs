@@ -36,6 +36,10 @@ internal sealed partial class WarehousePlan
         {
             Floors[origin + Lot(x, y)] = tenant switch
             {
+                Tenant.Research when x >= 0 => district.Surgery,
+                Tenant.Research => district.Treatment,
+                Tenant.Surplus when y > 0 => district.WorkPad,
+                Tenant.Surplus => district.Boards,
                 Tenant.Pub when y > 0 => district.Kitchen,
                 Tenant.Pub when x > 0 && y < 0 => district.Booth,
                 Tenant.Pub => district.Parquet,
@@ -56,6 +60,52 @@ internal sealed partial class WarehousePlan
 
         switch (tenant)
         {
+            case Tenant.Research:
+                for (var y = front + 1; y <= rear; y++)
+                {
+                    if (y != 0)
+                        Put(-1, y, district.Partition);
+                }
+                Contents.Add((origin + Lot(-1, 0), district.GlassDoor, side.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
+                Put(-edge, front, district.Locker);
+                Put(-edge, rear, Pick(style.Filing));
+                Put(-edge, rear - 1, Pick(style.Desks), Pick(style.Stationery));
+                if (edge >= 4)
+                    Sit(1 - edge, rear - 1, Pick(style.Chairs), -side);
+                for (var x = 1; x < edge; x++)
+                    Put(x, front, district.Counter, x == 1 ? Pick(district.LabSalvage) : Pick(style.Parts));
+                Put(edge, front, district.Freezer);
+                Put(edge, rear, Pick(style.Cabinets));
+                Put(edge, rear - 1, district.InstrumentTable, Pick(district.LabSalvage));
+                Put(0, rear, district.InstrumentTable, Pick(district.LabSalvage));
+                if (depth >= 4)
+                {
+                    Put(1, 0, Pick(style.Benches), Pick(district.LabSalvage));
+                    Put(2, 0, Pick(style.Benches), Pick(style.Stationery));
+                    Sit(1, 1, district.Stool, -back);
+                    Put(-edge, 0, Pick(style.Racks), Pick(district.LabSalvage));
+                }
+                break;
+
+            case Tenant.Surplus:
+                Put(-edge, front, district.Locker);
+                Put(-edge, rear, Pick(style.Crates));
+                Put(-edge, 0, Pick(style.Racks), Pick(district.SurplusStock));
+                for (var x = 0; x < edge; x++)
+                    Put(x, 0, district.Counter, x == 0 ? Pick(style.Stationery) : x == edge - 1 ? Pick(district.SurplusStock) : (EntProtoId?) null);
+                Put(0, rear, Pick(style.Racks), Pick(district.SurplusStock));
+                Put(-1, rear, Pick(style.Cabinets));
+                Put(edge, rear, district.Locker);
+                Put(edge, front, Pick(style.Racks), Pick(district.SurplusStock));
+                if (depth >= 4)
+                {
+                    Put(edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
+                    Put(-edge, rear - 1, style.Pallet, district.Parcels);
+                    Put(0, 1, district.Counter, Pick(style.Parts));
+                    Sit(1, 1, district.Stool, -back);
+                }
+                break;
+
             case Tenant.Pub:
                 var end = edge - 1;
                 for (var x = 2 - edge; x <= end; x++)

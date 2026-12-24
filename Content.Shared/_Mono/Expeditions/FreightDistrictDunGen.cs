@@ -285,6 +285,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Barware;
 
     [DataField(required: true)]
+    public List<EntProtoId> LabSalvage = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> SurplusStock = new();
+
+    [DataField(required: true)]
     public EntProtoId Reading;
 
     [DataField(required: true)]
