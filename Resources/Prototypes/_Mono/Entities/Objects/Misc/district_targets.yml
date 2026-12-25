@@ -3,6 +3,7 @@
   id: BaseDistrictTarget
   parent: BaseStructure
   components:
+  - type: Appearance
   - type: Sprite
     drawdepth: SmallObjects
   - type: Fixtures
@@ -30,30 +31,40 @@
   parent: BaseDistrictTarget
   id: DistrictRelay
   name: lab uplink
-  description: A field radio patched into the lab's backup server. The last operator to key the mic gets the channel.
+  description: A dish antenna patched into the lab's backup server. The last operator to key the transmitter gets the channel.
   components:
   - type: Sprite
-    sprite: Objects/Devices/communication.rsi
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
     layers:
-    - state: walkietalkie
-    - state: walkietalkie-on
-      shader: unshaded
+    - state: relay_off
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: relay }
+          False: { state: relay_off }
 
 - type: entity
   parent: BaseDistrictTarget
   id: DistrictDecoder
   name: lab decoder
-  description: A battered tablet with a spring-loaded reset switch. The screen still works.
+  description: A battered laptop with a spring-loaded reset switch. The screen lights up when it's ready.
   components:
   - type: DistrictTarget
     readySound:
       path: /Audio/Machines/twobeep.ogg
   - type: Sprite
-    sprite: Objects/Devices/tablets.rsi
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
     layers:
-    - state: tablet
-    - state: generic
-      shader: unshaded
+    - state: laptop_off
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: laptop_on }
+          False: { state: laptop_off }
 
 - type: entity
   parent: BaseDistrictTarget
@@ -70,11 +81,16 @@
       name: radio-jammer-component-setting-high
   - type: ActiveRadioJammer
   - type: Sprite
-    sprite: Objects/Devices/jammer.rsi
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
     layers:
-    - state: jammer
-    - state: jammer_high_charge
-      shader: unshaded
+    - state: broadcast_receiver
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.RadioJammerVisuals.LEDOn:
+        enum.ToggleableVisuals.Layer:
+          True: { state: broadcast_receiver }
+          False: { state: broadcast_receiver_off }
 
 - type: entity
   parent: BaseDistrictTarget
@@ -88,8 +104,19 @@
     readySound:
       path: /Audio/Machines/chime.ogg
   - type: Sprite
-    sprite: _NF/Objects/Storage/Briefcases/briefcase_brown.rsi
-    state: icon
+    sprite: _RMC14/Objects/Storage/Briefcases/secure.rsi
+    layers:
+    - state: secure
+    - state: secure0
+      visible: false
+      shader: unshaded
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
 
 - type: entity
   parent: BaseDistrictTarget
@@ -98,5 +125,13 @@
   description: The firing circuit sits behind a spring-loaded cover held shut by a single screw.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Bombs/c4.rsi
-    state: icon
+    sprite: _RMC14/Objects/Weapons/Explosives/satchel_charge.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: active }
+          False: { state: icon }

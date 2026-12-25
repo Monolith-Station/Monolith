@@ -3,7 +3,9 @@ using Content.Shared.Destructible;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Radio.Components;
 using Content.Shared.Salvage.Expeditions;
+using Content.Shared.Toggleable;
 using Content.Shared.Stacks;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
@@ -37,6 +39,7 @@ public sealed partial class DistrictTargetComponent : Component
 
 public sealed partial class SalvageSystem
 {
+    [Dependency] private SharedAppearanceSystem _districtAppearance = default!;
     [Dependency] private SharedHandsSystem _districtHands = default!;
     [Dependency] private SharedStackSystem _districtStacks = default!;
     [Dependency] private SharedInteractionSystem _districtInteraction = default!;
@@ -116,6 +119,9 @@ public sealed partial class SalvageSystem
         else
             EnsureComp<DistrictTargetComponent>(item).Order = order;
 
+        if (order == DistrictOrders.Jammer)
+            _districtAppearance.SetData(item, RadioJammerVisuals.LEDOn, true);
+
         district.Objectives.Add(order, item);
         district.Orders |= order;
     }
@@ -153,15 +159,23 @@ public sealed partial class SalvageSystem
                 {
                     target.Operator = null;
                     target.Ready = null;
+                    _districtAppearance.SetData(item, ToggleableVisuals.Enabled, false);
                     if (Exists(user))
                         _popupSystem.PopupEntity(Loc.GetString("expedition-relay-lost"), user, user);
                 }
                 else if (now >= ready)
                     CompleteOrder(item, target, district, user);
             }
+            else if (order == DistrictOrders.Override && now >= ready + district.Settings.OverrideWindow)
+            {
+                target.Ready = null;
+                target.Operator = null;
+                _districtAppearance.SetData(item, ToggleableVisuals.Enabled, false);
+            }
             else if (order is DistrictOrders.Safe or DistrictOrders.Override && target.Operator != null && now >= ready)
             {
                 target.Operator = null;
+                _districtAppearance.SetData(item, ToggleableVisuals.Enabled, true);
                 _audio.PlayPvs(target.ReadySound, item);
                 _popupSystem.PopupEntity(Loc.GetString(order == DistrictOrders.Safe
                     ? "expedition-safe-ready" : "expedition-override-ready"), item);
@@ -169,6 +183,7 @@ public sealed partial class SalvageSystem
             else if (order == DistrictOrders.Disarm && now >= ready)
             {
                 target.Ready = null;
+                _districtAppearance.SetData(item, ToggleableVisuals.Enabled, false);
                 _popupSystem.PopupEntity(Loc.GetString("expedition-charge-reset"), item);
             }
         }
@@ -204,6 +219,7 @@ public sealed partial class SalvageSystem
                         _popupSystem.PopupEntity(Loc.GetString("expedition-relay-stolen"), previous, previous);
                     target.Operator = args.User;
                     target.Ready = now + config.RelayTime;
+                    _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, true);
                 }
                 Tell(Loc.GetString("expedition-relay-hold", ("range", config.RelayRange),
                     ("seconds", Math.Ceiling((target.Ready!.Value - now).TotalSeconds))));
@@ -226,6 +242,7 @@ public sealed partial class SalvageSystem
                 {
                     target.Operator = args.User;
                     target.Ready = now + config.OverrideDelay;
+                    _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, false);
                     Tell(Loc.GetString("expedition-override-start", ("delay", config.OverrideDelay.TotalSeconds),
                         ("window", config.OverrideWindow.TotalSeconds)));
                 }
@@ -262,6 +279,7 @@ public sealed partial class SalvageSystem
         else if (!(target.Ready > now) && _districtTools.HasQuality(args.Used, "Screwing", tool))
         {
             target.Ready = now + district.Settings.FuseTime;
+            _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, true);
             _popupSystem.PopupEntity(Loc.GetString("expedition-charge-open", ("seconds", district.Settings.FuseTime.TotalSeconds)), uid);
         }
         else
