@@ -36,6 +36,7 @@ public sealed partial class HTNSystem : EntitySystem
     // Frontier
 
     private readonly JobQueue _planQueue = new(0.004);
+    private float _replanPhase; // Mono
 
     private readonly HashSet<ICommonSession> _subscribers = new();
 
@@ -502,6 +503,14 @@ public sealed partial class HTNSystem : EntitySystem
             return;
 
         component.PlanAccumulator = component.PlanCooldown;
+        // Mono Start
+        if (!component.ReplansStaggered && component.ConstantlyReplan && component.PlanCooldown > 0f)
+        {
+            component.ReplansStaggered = true;
+            _replanPhase = (_replanPhase + 0.618034f) % 1f;
+            component.PlanAccumulator *= _replanPhase;
+        }
+        // Mono End
         var cancelToken = new CancellationTokenSource();
         var branchTraversal = component.Plan?.BranchTraversalRecord;
 
