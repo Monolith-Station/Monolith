@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Shared.Interaction.Components; // Mono
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Shuttles.Components;
@@ -48,7 +49,10 @@ public sealed partial class MoverController : SharedMoverController
     {
         base.Initialize();
 
-        InitializeMovementSteps(); // Mono
+        // Mono Start
+        InitializeMovementSteps();
+        InitializeBlockedMovers();
+        // Mono End
         SubscribeLocalEvent<ActiveInputMoverComponent, EntityPausedEvent>(OnEntityPaused);
         SubscribeLocalEvent<InputMoverComponent, EntityUnpausedEvent>(OnEntityUnpaused);
 
@@ -83,6 +87,13 @@ public sealed partial class MoverController : SharedMoverController
     protected override void OnTargetRelayShutdown(Entity<MovementRelayTargetComponent> ent, ref ComponentShutdown args)
     {
         base.OnTargetRelayShutdown(ent, ref args);
+        // Mono Start
+        if (HasComp<BlockMovementComponent>(ent))
+        {
+            RefreshBlockedMover(ent, true);
+            return;
+        }
+        // Mono End
         UpdateMoverStatus((ent, null, ent.Comp));
     }
 
@@ -101,6 +112,14 @@ public sealed partial class MoverController : SharedMoverController
             var meta = MetaData(ent);
             if (Terminating(ent, meta))
                 break;
+
+            // Mono Start
+            if (SkipBlockedMover(ent.Owner))
+            {
+                RemComp<ActiveInputMoverComponent>(ent);
+                break;
+            }
+            // Mono End
 
             ActiveInputMoverComponent? activeMover = null;
             if (!meta.EntityPaused
