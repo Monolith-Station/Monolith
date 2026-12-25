@@ -21,7 +21,7 @@ public sealed class MoverStepTest
         public int Calls;
         public float Duration;
         public bool Reactive;
-        public Action? AfterMovement;
+        public Action AfterMovement;
 
         public override void Initialize()
         {
