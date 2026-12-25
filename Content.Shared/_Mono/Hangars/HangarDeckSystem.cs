@@ -194,6 +194,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
     private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
+        _stepTime = args.DeltaTime;
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent>();
         while (grids.MoveNext(out var uid, out var deck, out var grid))
         {
@@ -216,7 +217,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
         {
             if (fixture.Contacts.TryGetValue(other, out var contact) && !contact.Deleting &&
                 HasComp<MapGridComponent>(other.Owner) &&
-                (deck.PassableFixtures.Contains(fixture) || ClearsOpening(uid, deck, fixture, other)))
+                (deck.PassableFixtures.Contains(fixture) || SkipGridContact(uid, deck, fixture, other, false)))
                 _physics.DestroyContact(contact);
         }
         _checkContacts.Clear();
@@ -231,7 +232,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
             UpdateCache((ent.Owner, grid), ent.Comp);
 
         if (ent.Comp.PassableFixtures.Contains(args.OurFixture) ||
-            ClearsOpening(ent.Owner, ent.Comp, args.OurFixture, args.OtherFixture))
+            SkipGridContact(ent.Owner, ent.Comp, args.OurFixture, args.OtherFixture, _net.IsServer))
             args.Cancelled = true;
     }
 
