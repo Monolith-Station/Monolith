@@ -4,9 +4,31 @@
   layers:
   - !type:FreightDistrictDunGen
     warehouse: FreightWarehouse
-    radius: 190
+    radius: 240
     patrolStep: 6
-    gridExtent: 76
+    gridExtent: 96
+    floorPalettes:
+    - RMCFloorHybrisaWood: FloorWoodLarge
+      RMCFloorHybrisaWoodGrey: FloorWoodTile
+      RMCFloorHybrisaBluePatternCarpet: RMCFloorHybrisaGreenCarpet
+      RMCFloorHybrisaBrownPatternCarpet: RMCFloorHybrisaRedCarpetFaded
+      RMCFloorHybrisaGreenCarpet: RMCFloorHybrisaBluePatternCarpet
+      RMCFloorHybrisaBlueSupermart: RMCFloorHybrisaBeigeSupermart
+      RMCFloorHybrisaBeigeSupermart: RMCFloorHybrisaBlueSupermart
+      RMCFloorHybrisaBeigeBigLight: FloorGrayConcreteSmooth
+      FloorGrayConcreteMono: FloorOldConcreteSmooth
+      FloorCarpetOffice: RMCFloorHybrisaBluePatternCarpet
+    - RMCFloorHybrisaWood: RMCFloorHybrisaWoodGrey
+      RMCFloorHybrisaWoodGrey: RMCFloorHybrisaWood
+      RMCFloorHybrisaBluePatternCarpet: RMCFloorHybrisaBrownPatternCarpet
+      RMCFloorHybrisaBrownPatternCarpet: RMCFloorHybrisaGreenCarpet
+      RMCFloorHybrisaGreenCarpet: RMCFloorHybrisaRedCarpetFaded
+      RMCFloorHybrisaRedCarpetFaded: RMCFloorHybrisaBluePatternCarpet
+      RMCFloorHybrisaBlueSupermart: RMCFloorHybrisaBeigeBigLight
+      RMCFloorHybrisaBeigeSupermart: RMCFloorHybrisaWood
+      RMCFloorHybrisaBeigeBigLight: RMCFloorHybrisaBeigeSupermart
+      FloorGrayConcreteMono: FloorOldConcreteMono
+      FloorCarpetOffice: RMCFloorHybrisaGreenCarpet
     streetlightSpacing: 15
     parkBlocks: 1
     lawn: FloorPlanetGrassCrocus

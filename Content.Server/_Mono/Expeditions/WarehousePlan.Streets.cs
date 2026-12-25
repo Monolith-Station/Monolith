@@ -36,7 +36,8 @@ internal sealed partial class WarehousePlan
     private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
         var limit = ((RadiusOverride ?? district.Radius) - 40) * 7 / 10 - 20;
-        int Extent() => Math.Clamp(district.GridExtent + random.Next(-4, 5), 57, limit);
+        var extent = district.GridExtent + ((RadiusOverride ?? district.Radius) - district.Radius) / 2;
+        int Extent() => Math.Clamp(extent + random.Next(-4, 5), 57, limit);
         var west = -Extent();
         var east = Extent();
         var south = -Extent();
@@ -593,7 +594,7 @@ internal sealed partial class WarehousePlan
     private bool _restocking;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
-        int wing = 0, Tenant? landmark = null)
+        int wing = 0, Tenant? landmark = null, bool linkedLeft = false, bool linkedRight = false)
     {
         if (_remaining == 0)
         {
@@ -663,7 +664,7 @@ internal sealed partial class WarehousePlan
         Opening(room, entry.X, entry.Y, back.X, back.Y);
         var doorAngle = back.X == 0 ? Angle.Zero : Angle.FromDegrees(90);
         if (wing > 0)
-            TerraceWing(district, room, center, along, back, width, depth, wing, mirror, tenant);
+            TerraceWing(district, room, center, along, back, width, depth, wing, mirror, tenant, linkedLeft, linkedRight);
         else
         {
             Opening(room, exit.X, exit.Y, -back.X, -back.Y);
@@ -748,9 +749,9 @@ internal sealed partial class WarehousePlan
             var rear = AtLot(-2 * mirror, depth);
             Window(rear.X, rear.Y);
         }
-        if (!garage && depth >= 4)
+        if (!garage && depth >= 4 && !(linkedLeft && linkedRight))
         {
-            var wall = random.Next(2) == 0 ? width : -width;
+            var wall = linkedLeft || !linkedRight && random.Next(2) == 0 ? width : -width;
             var start = random.Next(2 - depth, depth - 2);
             for (var y = start; y <= start + 1; y++)
             {
@@ -885,7 +886,7 @@ internal sealed partial class WarehousePlan
                 Face(mirror, -3, district.LoungeChair, along * mirror);
                 Face(3 * mirror, -3, district.LoungeChair, -along * mirror);
             }
-            if (width >= 7)
+            if (width >= 7 && depth >= 4)
             {
                 Put(edge - mirror, -1, Pick(style.Desks), Pick(district.Dishes));
                 Face(edge - mirror, -2, district.Chair, back);
@@ -1026,6 +1027,19 @@ internal sealed partial class WarehousePlan
             }
             var paper = AtLot(-mirror, -1);
             Add(paper.X, paper.Y, Pick(style.OfficeClutter));
+        }
+
+        var palette = random.Next(district.FloorPalettes.Count + 1);
+        if (palette == 0)
+            return;
+
+        var swaps = district.FloorPalettes[palette - 1];
+        for (var x = room.Bounds.Left; x < room.Bounds.Right; x++)
+        for (var y = room.Bounds.Bottom; y < room.Bounds.Top; y++)
+        {
+            var tile = new Vector2i(x, y);
+            if (swaps.TryGetValue(Floors[tile], out var replacement))
+                Floors[tile] = replacement;
         }
     }
 }

@@ -25,19 +25,20 @@ internal sealed partial class WarehousePlan
             for (var axis = 0; axis < 2 && !divided; axis++)
             {
                 var vertical = (axis == 0) == verticalFirst;
+                var lanes = random.Next(1, 3);
                 if (!ThroughLane(vertical, vertical ? left : bottom, vertical ? right : top,
-                        vertical ? bottom : left, vertical ? top : right, out var cut))
+                        vertical ? bottom : left, vertical ? top : right, lanes, out var cut))
                     continue;
 
                 if (vertical)
                 {
-                    plots.Add((left + 4, cut - 2, bottom + 4, top - 4));
-                    plots.Add((cut + 3, right - 4, bottom + 4, top - 4));
+                    plots.Add((left + 4, cut - 1, bottom + 4, top - 4));
+                    plots.Add((cut + lanes, right - 4, bottom + 4, top - 4));
                 }
                 else
                 {
-                    plots.Add((left + 4, right - 4, bottom + 4, cut - 2));
-                    plots.Add((left + 4, right - 4, cut + 3, top - 4));
+                    plots.Add((left + 4, right - 4, bottom + 4, cut - 1));
+                    plots.Add((left + 4, right - 4, cut + lanes, top - 4));
                 }
                 divided = true;
             }
@@ -52,7 +53,7 @@ internal sealed partial class WarehousePlan
         }
     }
 
-    private bool ThroughLane(bool vertical, int low, int high, int from, int to, out int cut)
+    private bool ThroughLane(bool vertical, int low, int high, int from, int to, int lanes, out int cut)
     {
         var margin = Math.Max(to - from < 22 ? 20 : 16, (high - low) / 3);
         var first = low + margin;
@@ -68,7 +69,7 @@ internal sealed partial class WarehousePlan
             var candidate = first + (start - first + offset) % (last - first + 1);
             var clear = true;
             for (var i = from; i <= to && clear; i++)
-            for (var lane = -1; lane <= 2; lane++)
+            for (var lane = 0; lane < lanes; lane++)
             {
                 var tile = Tile(candidate + lane, i);
                 var inset = Math.Min(i - from, to - i);
@@ -84,14 +85,8 @@ internal sealed partial class WarehousePlan
                 continue;
 
             for (var i = from + 2; i <= to - 2; i++)
-            for (var lane = -1; lane <= 2; lane++)
-            {
-                var tile = Tile(candidate + lane, i);
-                if (lane is 0 or 1)
-                    Floors[tile] = style.Road;
-                else
-                    Floors.TryAdd(tile, style.Hardstand);
-            }
+            for (var lane = 0; lane < lanes; lane++)
+                Floors[Tile(candidate + lane, i)] = style.Road;
             cut = candidate;
             return true;
         }
@@ -101,9 +96,7 @@ internal sealed partial class WarehousePlan
     private void BlockLots(FreightDistrictDunGen district, int left, int right, int bottom, int top)
     {
         var first = random.Next(4);
-        (int Width, int Length)[] sizes = [(random.Next(7, 10), random.Next(9, 11)), (6, 8), (6, 7), (5, 7)];
-        foreach (var (width, length) in sizes)
-        for (var side = 0; side < 4; side++)
+        (Vector2i Back, Vector2i Along, Vector2i Corner, int Span, int Run) Front(int side)
         {
             var back = ((first + side) % 4) switch
             {
@@ -115,13 +108,58 @@ internal sealed partial class WarehousePlan
             var along = new Vector2i(back.Y, -back.X);
             var corner = new Vector2i(back.X > 0 || along.X > 0 ? left : right,
                 back.Y > 0 || along.Y > 0 ? bottom : top);
-            var horizontal = back.X == 0;
-            var span = horizontal ? right - left : top - bottom;
-            var run = horizontal ? top - bottom : right - left;
+            var span = back.X == 0 ? right - left : top - bottom;
+            var run = back.X == 0 ? top - bottom : right - left;
+            return (back, along, corner, span, run);
+        }
+
+        for (var side = 0; side < 4; side++)
+        {
+            var (back, along, corner, span, run) = Front(side);
+            if (span < 20 || run < 14)
+                continue;
+
+            var length = Math.Min(run / 2, random.Next(8, 11));
+            for (var count = Math.Min(4, span / 10); count >= 2; count--)
+            {
+                var width = Math.Min(7, span / (2 * count));
+                var half = width * count;
+                var extent = along * half + back * length;
+                var placed = false;
+                for (var offset = 0; offset <= span - 2 * half; offset++)
+                {
+                    var center = corner + along * (offset + half) + back * length;
+                    var dx = Math.Abs(extent.X);
+                    var dy = Math.Abs(extent.Y);
+                    if (!ClearPlot(center, dx, dy))
+                        continue;
+
+                    var depth = random.Next(3, Math.Min(5, length - 4) + 1);
+                    var wing = 2 * (length - depth - 1);
+                    Pave(center.X - dx, center.X + dx, center.Y - dy, center.Y + dy);
+                    for (var shop = 0; shop < count; shop++)
+                    {
+                        var lot = center + along * ((2 * shop + 1) * width - half) - back * (wing / 2);
+                        Terrace(district, lot, along, back, width, depth, wing,
+                            linkedLeft: shop > 0, linkedRight: shop < count - 1);
+                    }
+                    placed = true;
+                    break;
+                }
+                if (placed)
+                    break;
+            }
+        }
+
+        (int Width, int Length)[] sizes = [(random.Next(7, 10), random.Next(9, 11)), (6, 8), (6, 7), (5, 7)];
+        foreach (var (width, length) in sizes)
+        for (var side = 0; side < 4; side++)
+        {
+            var (back, along, corner, span, run) = Front(side);
             if (2 * length > run)
                 continue;
 
-            var extent = horizontal ? new Vector2i(width, length) : new Vector2i(length, width);
+            var extent = back.X == 0 ? new Vector2i(width, length) : new Vector2i(length, width);
             for (var i = width; i <= span - width; i++)
             {
                 var center = corner + along * i + back * length;
@@ -157,7 +195,7 @@ internal sealed partial class WarehousePlan
     }
 
     private void TerraceWing(FreightDistrictDunGen district, DungeonRoom room, Vector2i center, Vector2i along,
-        Vector2i back, int width, int depth, int wing, int mirror, Tenant tenant)
+        Vector2i back, int width, int depth, int wing, int mirror, Tenant tenant, bool linkedLeft, bool linkedRight)
     {
         var rear = depth + wing;
         var hall = width >= 6 ? 2 : 1;
@@ -190,7 +228,7 @@ internal sealed partial class WarehousePlan
             Contents.Add((tile, item, normal.X == 0 ? Angle.Zero : Angle.FromDegrees(90)));
         }
 
-        if (width >= 5 && (tenant is Tenant.Pub or Tenant.Arcade or Tenant.Practice or Tenant.Surplus or Tenant.Research || random.Next(3) == 0))
+        if (!linkedLeft && !linkedRight && width >= 5 && (tenant is Tenant.Pub or Tenant.Arcade or Tenant.Practice or Tenant.Surplus or Tenant.Research || random.Next(3) == 0))
         {
             var stock = industrial || tenant is Tenant.Grocer or Tenant.PostOffice or Tenant.Florist or Tenant.Surplus or Tenant.Research;
             var clinic = tenant == Tenant.Practice;
@@ -306,7 +344,14 @@ internal sealed partial class WarehousePlan
         for (var side = -1; side <= 1; side += 2)
         {
             var end = Lot(width * side, depth + 1);
-            if (side == mirror && (industrial || random.Next(2) == 0))
+            if (side < 0 ? linkedLeft : linkedRight)
+            {
+                Opening(room, end.X, end.Y, -along.X * side, -along.Y * side);
+                Floors[origin + end] = passage;
+            }
+            else if (linkedLeft || linkedRight
+                         ? Floors.GetValueOrDefault(origin + end + along * side) == style.Road
+                         : side == mirror && (industrial || random.Next(2) == 0))
             {
                 Opening(room, end.X, end.Y, -along.X * side, -along.Y * side);
                 Door(width * side, depth + 1, serviceDoor, along);

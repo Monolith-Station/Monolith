@@ -31,7 +31,7 @@ public sealed partial class SalvageSystem
 
     internal int DistrictRadius(EntityUid map, int radius)
     {
-        return map == _preparingDistrict ? Math.Min(250, radius + _radiusBonus) : radius;
+        return map == _preparingDistrict ? Math.Min(300, radius + _radiusBonus) : radius;
     }
 
     internal void RotateDistrict(DistrictRotationRuleComponent rule)

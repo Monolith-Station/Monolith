@@ -24,7 +24,10 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public int PatrolStep;
 
     [DataField]
-    public int GridExtent = 76;
+    public int GridExtent = 96;
+
+    [DataField]
+    public List<Dictionary<ProtoId<ContentTileDefinition>, ProtoId<ContentTileDefinition>>> FloorPalettes = new();
 
     [DataField]
     public int StreetlightSpacing = 15;
