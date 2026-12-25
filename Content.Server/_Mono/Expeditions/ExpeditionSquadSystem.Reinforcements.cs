@@ -21,7 +21,7 @@ public sealed partial class ExpeditionSquadSystem
         var settings = district.Settings;
         if (!TryComp<ExpeditionRoadsComponent>(map, out var roads) || roads.Approaches.Count == 0 ||
             !TryComp<MapGridComponent>(map, out var grid) ||
-            !_prototypes.Index(settings.Reinforcements).TryGetComponent<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
+            !_prototypes.Index(settings.Reinforcements).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
             marker.Members.Count == 0)
         {
             district.Relief = null;
