@@ -1079,7 +1079,7 @@
   description: uplink-pirate-mla73-desc
   productEntity: WeaponSubMachineGunMla73
   cost:
-    Doubloon: 50
+    Doubloon: 60
   categories:
   - UplinkPirateWeapons
   conditions:
