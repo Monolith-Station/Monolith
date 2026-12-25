@@ -161,6 +161,7 @@ public sealed partial class SalvageSystem
 
     private void UpdateDistrict()
     {
+        ClearRetiredDistricts();
         if (_timing.CurTime < _nextDistrictCheck)
             return;
 
@@ -172,7 +173,7 @@ public sealed partial class SalvageSystem
                 continue;
 
             if (!ReturnDistrictShips(old))
-                QueueDel(old);
+                RetireDistrict(old);
         }
 
         if (_district is not { } map)
@@ -193,7 +194,7 @@ public sealed partial class SalvageSystem
             district.Orders = DistrictOrders.None;
             Announce(map, Loc.GetString("expedition-district-ended"));
             if (!ReturnDistrictShips(map))
-                QueueDel(map);
+                RetireDistrict(map);
             RefreshDistrictConsoles();
             return;
         }
@@ -221,7 +222,7 @@ public sealed partial class SalvageSystem
             _nextDistrictOpening = district.Deadline;
             _lastDistrictArrivals = district.Arrivals.Count;
             _district = null;
-            QueueDel(map);
+            RetireDistrict(map);
             RefreshDistrictConsoles();
         }
         else if (!district.Closed && _timing.CurTime >= district.BoardingEnds)
