@@ -11,7 +11,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Weapons.Ranged.Systems;
 
-public sealed class InfantryShotVisualsSystem : EntitySystem
+public sealed partial class InfantryShotVisualsSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IOverlayManager _overlays = default!;
@@ -56,6 +56,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
     private void Clear()
     {
         _shots.Clear();
+        _flights.Clear();
         _muzzles.Clear();
         _smokeNext = 0;
         _smokeCount = 0;
@@ -95,7 +96,7 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         }
         if (_map == MapId.Nullspace || _eye.MainViewport == null)
         {
-            if (_shots.Count != 0 || _flashes.Count != 0)
+            if (_shots.Count != 0 || _flashes.Count != 0 || _flights.Count != 0)
                 Clear();
             return;
         }
@@ -136,7 +137,11 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
         var checkedCount = 0;
         while (checkedCount < TrackLimit && query.MoveNext(out var uid, out var visuals, out var projectile, out var xform, out var sprite))
         {
-            if (projectile.ProjectileSpent || xform.MapID != _map || !sprite.Visible || (metadata.GetComponent(uid).Flags & MetaDataFlags.Detached) != 0)
+            if (projectile.ProjectileSpent || xform.MapID != _map || !sprite.Visible)
+                continue;
+
+            var meta = metadata.GetComponent(uid);
+            if ((meta.Flags & MetaDataFlags.Detached) != 0)
                 continue;
 
             var point = _transform.GetWorldPosition(xform);
@@ -162,9 +167,11 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
                     Suppressed = (visuals.StyleAndSuppression & InfantryShotVisualProfilePrototype.Suppressed) != 0,
                     SecondaryPellet = (visuals.StyleAndSuppression & InfantryShotVisualProfilePrototype.SecondaryPellet) != 0,
                     TraceColor = tracer?.Color ?? Color.Transparent,
-                    TraceLength = tracer == null ? 0f : MathF.Min(tracer.Length, tracer.Color == Color.White ? profile.TracerLength : 1.8f),
+                    TraceLength = tracer == null ? 0f : TraceLength(tracer, profile),
                     TraceEnd = tracer?.Data.EndTime ?? TimeSpan.Zero,
                 };
+                if (!shot.SecondaryPellet && _flights.Count != 0)
+                    RetireFlight(projectile, meta.LastStateApplied);
             }
 
             var step = Vector2.Distance(shot.Position, point);
@@ -223,8 +230,12 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             }
         }
 
+        UpdateFlights(origin, eye.DrawFov);
         UpdateLights();
     }
+
+    private static float TraceLength(TracerComponent tracer, InfantryShotVisualProfilePrototype profile) =>
+        MathF.Min(tracer.Length, tracer.Color == Color.White ? profile.TracerLength : 1.8f);
 
     internal void AddMuzzleFlash(MapCoordinates origin, Angle angle, byte style)
     {
@@ -325,6 +336,12 @@ public sealed class InfantryShotVisualsSystem : EntitySystem
             if (flashLife > 0f)
                 overlay.AddMuzzle(muzzle.Origin.Position, muzzle.Direction, muzzle.Profile,
                     flashLife, muzzle.Scale, muzzle.Strength);
+        }
+
+        foreach (var flight in _flights)
+        {
+            if (flight.Head != flight.Tail && args.WorldAABB.Contains(flight.Head))
+                overlay.AddTracer(flight.Tail, flight.Head, flight.Width, flight.Color);
         }
 
         foreach (var shot in _shots.Values)

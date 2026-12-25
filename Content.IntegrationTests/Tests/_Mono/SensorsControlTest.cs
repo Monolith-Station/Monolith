@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client._Mono.Sensors.UI;
+using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Sensors;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
@@ -106,6 +107,35 @@ public sealed class SensorsControlTest
             control.UpdateState(null);
             Assert.That(requested, Is.EqualTo(target));
             Assert.That(requests, Is.EqualTo(1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CursorUpdatesGuidanceWithoutRebuildingConsole()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.EntMan;
+            var fire = pair.Server.System<FireControlSystem>();
+            var ui = pair.Server.System<SharedUserInterfaceSystem>();
+            var console = entities.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
+            var component = entities.GetComponent<FireControlConsoleComponent>(console);
+            var server = entities.SpawnAttachedTo(null, map.GridCoords);
+            var control = entities.AddComponent<FireControlServerComponent>(server);
+            control.ConnectedGrid = map.Grid.Owner;
+            control.Consoles.Add(console);
+            component.ConnectedServer = server;
+            const FireControlConsoleUiKey key = FireControlConsoleUiKey.Key;
+            fire.OnUIOpened(console, component, new BoundUIOpenedEvent(key, console, server));
+            Assert.That(ui.TryGetUiState<FireControlConsoleBoundInterfaceState>(console, key, out var before));
+            var aim = map.GridCoords.Offset(new System.Numerics.Vector2(18, 7));
+            entities.EventBus.RaiseLocalEvent(console, new FireControlConsoleFireMessage([], entities.GetNetCoordinates(aim)));
+            Assert.That(fire.GetConsolePosition(console), Is.EqualTo(aim));
+            Assert.That(ui.TryGetUiState<FireControlConsoleBoundInterfaceState>(console, key, out var after));
+            Assert.That(after, Is.SameAs(before));
         });
         await pair.CleanReturnAsync();
     }

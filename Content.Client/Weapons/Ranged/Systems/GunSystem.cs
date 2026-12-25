@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Client.Animations;
 using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
@@ -23,8 +22,10 @@ using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Client; // Mono
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Client.GameStates; // Mono
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
@@ -35,7 +36,6 @@ using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using SharedGunSystem = Content.Shared.Weapons.Ranged.Systems.SharedGunSystem;
@@ -48,6 +48,8 @@ public sealed partial class GunSystem : SharedGunSystem
     // Mono Start
     [Dependency] private InfantryGunVisualsSystem _infantryGuns = default!;
     [Dependency] private InfantryShotVisualsSystem _infantryShots = default!;
+    [Dependency] private IBaseClient _client = default!;
+    [Dependency] private IClientGameStateManager _gameStates = default!;
     // Mono End
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IInputManager _inputManager = default!;
@@ -254,15 +256,17 @@ public sealed partial class GunSystem : SharedGunSystem
         if (_player.LocalSession is not { } session)
             return;
 
-        var projectiles = ShootRequested(GetNetEntity(gunUid), GetNetCoordinates(coordinates), target, null, (Robust.Shared.Player.ICommonSession)session);
-
-        EntityManager.RaisePredictiveEvent(new RequestShootEvent()
+        // Mono Start
+        var request = new RequestShootEvent
         {
             Target = target,
             Coordinates = GetNetCoordinates(coordinates),
             Gun = GetNetEntity(gunUid),
-            Shot = projectiles?.Select(e => e.Entity.Id).ToList(),
-        });
+        };
+        if (!_gameStates.IsPredictionEnabled && _client.RunLevel != ClientRunLevel.SinglePlayerGame)
+            OnShootRequest(request, new EntitySessionEventArgs(session));
+        RaisePredictiveEvent(request);
+        // Mono End
     }
 
     public override void Shoot(EntityUid gunUid, GunComponent gun, List<(EntityUid? Entity, IShootable Shootable)> ammo,
@@ -277,8 +281,10 @@ public sealed partial class GunSystem : SharedGunSystem
         var worldAngle = direction.ToAngle().Opposite();
         // Mono Start
         byte infantryStyle = 0;
-        if (!throwItems)
-            _infantryGuns.ResolveShot(gunUid, out infantryStyle);
+        var shotStyle = throwItems ? (byte) 0 : _infantryGuns.ResolveShot(gunUid, out infantryStyle);
+        if (shotStyle != 0 && GunPrediction && Timing.IsFirstTimePredicted && _gameStates.IsPredictionEnabled &&
+            user is { } shooter && direction != Vector2.Zero && ammo.Count > 0)
+            _infantryShots.PredictShot(shooter, (gunUid, gun), worldAngle, shotStyle, infantryStyle, ammo[0]);
         // Mono End
 
         foreach (var (ent, shootable) in ammo)
