@@ -31,7 +31,7 @@
   parent: BaseDistrictTarget
   id: DistrictRelay
   name: lab uplink
-  description: A dish antenna patched into the lab's backup server. The last operator to key the transmitter gets the channel.
+  description: A satellite dish for uploading test results.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
@@ -49,7 +49,7 @@
   parent: BaseDistrictTarget
   id: DistrictDecoder
   name: lab decoder
-  description: A battered laptop with a spring-loaded reset switch. The screen lights up when it's ready.
+  description: A laptop used to decode the lab's files.
   components:
   - type: DistrictTarget
     readySound:
@@ -70,7 +70,7 @@
   parent: BaseDistrictTarget
   id: DistrictJammer
   name: surplus signal jammer
-  description: A surplus jammer bolted to the counter. The casing's already cracked.
+  description: Blocks nearby radio transmissions.
   components:
   - type: RadioJammer
     selectedPowerLevel: 0
@@ -96,7 +96,7 @@
   parent: BaseDistrictTarget
   id: DistrictLockbox
   name: surplus payroll case
-  description: The shop's payroll, secured with a time lock and a very loud alarm.
+  description: A cash box with a time lock.
   components:
   - type: DistrictTarget
     alarm:
@@ -122,7 +122,7 @@
   parent: BaseDistrictTarget
   id: DistrictScuttleCharge
   name: warehouse scuttling charge
-  description: The firing circuit sits behind a spring-loaded cover held shut by a single screw.
+  description: One screw holds the cover over the wires.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Explosives/satchel_charge.rsi

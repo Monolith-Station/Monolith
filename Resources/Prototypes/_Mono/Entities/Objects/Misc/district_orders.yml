@@ -14,7 +14,7 @@
   parent: BaseDistrictRecords
   id: DistrictLabRecords
   name: lab records
-  description: A sealed copy of the lab's last test results. Hand it in at an expedition console back in the sector.
+  description: A folder of lab results.
   components:
   - type: Sprite
     layers:
@@ -26,7 +26,7 @@
   parent: BaseDistrictRecords
   id: DistrictSalesLedger
   name: surplus sales ledger
-  description: Serial numbers, buyers and a few crossed-out names. Hand it in at an expedition console back in the sector.
+  description: A record of the shop's gun sales.
   components:
   - type: Sprite
     layers:
@@ -38,7 +38,7 @@
   parent: BaseDistrictRecords
   id: DistrictFreightManifest
   name: freight manifest
-  description: The receiving clerk's copy of the latest shipment. Hand it in at an expedition console back in the sector.
+  description: A list of shipments received at the warehouse.
   components:
   - type: Sprite
     layers:

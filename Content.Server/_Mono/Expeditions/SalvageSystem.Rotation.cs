@@ -22,6 +22,7 @@ public sealed partial class SalvageSystem
         _nextDistrictCheck = TimeSpan.Zero;
         _nextDistrictOpening = TimeSpan.Zero;
         _lastDistrictArrivals = 0;
+        _previousOrders = default;
         _radiusBonus = 0;
     }
 

@@ -1,5 +1,6 @@
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Destructible;
+using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
@@ -35,6 +36,7 @@ public sealed partial class DistrictTargetComponent : Component
     public DistrictOrders Order;
     public EntityUid? Operator;
     public TimeSpan? Ready;
+    public bool Unlocked;
 }
 
 public sealed partial class SalvageSystem
@@ -45,8 +47,12 @@ public sealed partial class SalvageSystem
     [Dependency] private SharedInteractionSystem _districtInteraction = default!;
     [Dependency] private SharedToolSystem _districtTools = default!;
 
+    private DistrictOrders _previousOrders;
+
     private void InitializeContracts()
     {
+        SubscribeLocalEvent<DistrictManifestComponent, ExaminedEvent>(OnManifestExamined);
+        SubscribeLocalEvent<DistrictTargetComponent, ExaminedEvent>(OnTargetExamined);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, InteractUsingEvent>(OnDeliverManifest);
         SubscribeLocalEvent<DistrictTargetComponent, InteractHandEvent>(OnTargetHand);
         SubscribeLocalEvent<DistrictTargetComponent, InteractUsingEvent>(OnTargetTool);
@@ -72,16 +78,30 @@ public sealed partial class SalvageSystem
             sites.Add(DistrictOrders.Surplus);
         if (district.Sites.Freight != null)
             sites.Add(DistrictOrders.Freight);
-        _random.Shuffle(sites);
         count = Math.Min(count, sites.Count);
-        var fetch = count > 1 ? _random.Next(count + 1) : -1;
-        for (var i = 0; i < count; i++)
+        if (count == 1 && sites.Count > 1 && (_previousOrders & DistrictOrders.Disarm) != 0)
+            sites.Remove(DistrictOrders.Freight);
+        _random.Shuffle(sites);
+        sites.RemoveRange(count, sites.Count - count);
+        var fetch = DistrictOrders.None;
+        if (count > 1)
         {
-            var site = sites[i];
-            var order = i == fetch ? site : site switch
+            if (sites.Contains(DistrictOrders.Freight) && (_previousOrders & DistrictOrders.Disarm) != 0)
+                fetch = DistrictOrders.Freight;
+            else
             {
-                DistrictOrders.Lab => _random.Prob(0.5f) ? DistrictOrders.Relay : DistrictOrders.Override,
-                DistrictOrders.Surplus => _random.Prob(0.5f) ? DistrictOrders.Jammer : DistrictOrders.Safe,
+                var index = _random.Next(count + 1);
+                if (index < count && (_previousOrders & sites[index]) == 0)
+                    fetch = sites[index];
+            }
+        }
+
+        foreach (var site in sites)
+        {
+            var order = site == fetch ? site : site switch
+            {
+                DistrictOrders.Lab => PickOrder(DistrictOrders.Relay, DistrictOrders.Override),
+                DistrictOrders.Surplus => PickOrder(DistrictOrders.Jammer, DistrictOrders.Safe),
                 _ => DistrictOrders.Disarm,
             };
             if (count == 3 && site == DistrictOrders.Freight)
@@ -89,6 +109,16 @@ public sealed partial class SalvageSystem
             else
                 IssueOrder(map, district, order);
         }
+        _previousOrders = district.Orders | district.LateOrder;
+    }
+
+    private DistrictOrders PickOrder(DistrictOrders first, DistrictOrders second)
+    {
+        if ((_previousOrders & first) != 0)
+            return second;
+        if ((_previousOrders & second) != 0)
+            return first;
+        return _random.Prob(0.5f) ? first : second;
     }
 
     private void IssueOrder(EntityUid map, SharedDistrictComponent district, DistrictOrders order)
@@ -166,15 +196,17 @@ public sealed partial class SalvageSystem
                 else if (now >= ready)
                     CompleteOrder(item, target, district, user);
             }
-            else if (order == DistrictOrders.Override && now >= ready + district.Settings.OverrideWindow)
+            else if (order == DistrictOrders.Override && target.Unlocked && now >= ready)
             {
                 target.Ready = null;
-                target.Operator = null;
+                target.Unlocked = false;
                 _districtAppearance.SetData(item, ToggleableVisuals.Enabled, false);
             }
-            else if (order is DistrictOrders.Safe or DistrictOrders.Override && target.Operator != null && now >= ready)
+            else if (order is DistrictOrders.Safe or DistrictOrders.Override && !target.Unlocked && now >= ready)
             {
-                target.Operator = null;
+                target.Unlocked = true;
+                if (order == DistrictOrders.Override)
+                    target.Ready = now + district.Settings.OverrideWindow;
                 _districtAppearance.SetData(item, ToggleableVisuals.Enabled, true);
                 _audio.PlayPvs(target.ReadySound, item);
                 _popupSystem.PopupEntity(Loc.GetString(order == DistrictOrders.Safe
@@ -201,6 +233,32 @@ public sealed partial class SalvageSystem
         return district;
     }
 
+    private void OnManifestExamined(EntityUid uid, DistrictManifestComponent proof, ExaminedEvent args)
+    {
+        if (args.IsInDetailsRange && proof.Original == uid && proof.Reward > 0)
+            args.PushMarkup(Loc.GetString("expedition-folder-value", ("reward", proof.Reward)));
+    }
+
+    private void OnTargetExamined(EntityUid uid, DistrictTargetComponent target, ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange || target.Ready is not { } ready || ActiveOrder(uid, target) == null)
+            return;
+
+        var seconds = Math.Max(1, Math.Ceiling((ready - _timing.CurTime).TotalSeconds));
+        var key = target.Order switch
+        {
+            DistrictOrders.Relay => "expedition-relay-progress",
+            DistrictOrders.Safe when !target.Unlocked => "expedition-safe-wait",
+            DistrictOrders.Safe => "expedition-safe-unlocked",
+            DistrictOrders.Override when !target.Unlocked => "expedition-override-wait",
+            DistrictOrders.Override => "expedition-override-now",
+            DistrictOrders.Disarm => "expedition-charge-open",
+            _ => null,
+        };
+        if (key != null)
+            args.PushMarkup(Loc.GetString(key, ("seconds", seconds)));
+    }
+
     private void OnTargetHand(EntityUid uid, DistrictTargetComponent target, InteractHandEvent args)
     {
         if (args.Handled || ActiveOrder(uid, target) is not { } district ||
@@ -222,33 +280,30 @@ public sealed partial class SalvageSystem
                     _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, true);
                 }
                 Tell(Loc.GetString("expedition-relay-hold", ("range", config.RelayRange),
-                    ("seconds", Math.Ceiling((target.Ready!.Value - now).TotalSeconds))));
+                    ("seconds", Math.Max(1, Math.Ceiling((target.Ready!.Value - now).TotalSeconds)))));
                 break;
             case DistrictOrders.Safe:
                 if (target.Ready == null)
                 {
-                    target.Operator = args.User;
                     target.Ready = now + config.SafeTime;
                     _audio.PlayPvs(target.Alarm, uid);
                     Announce(_district!.Value, Loc.GetString("expedition-safe-alarm", ("seconds", config.SafeTime.TotalSeconds)));
                 }
-                if (target.Ready.Value <= now)
+                if (target.Unlocked)
                     CompleteOrder(uid, target, district, args.User);
                 else
-                    Tell(Loc.GetString("expedition-safe-wait", ("seconds", Math.Ceiling((target.Ready.Value - now).TotalSeconds))));
+                    Tell(Loc.GetString("expedition-safe-wait", ("seconds", Math.Max(1, Math.Ceiling((target.Ready.Value - now).TotalSeconds)))));
                 break;
             case DistrictOrders.Override:
-                if (target.Ready is not { } start || now >= start + config.OverrideWindow)
+                if (target.Ready == null)
                 {
-                    target.Operator = args.User;
                     target.Ready = now + config.OverrideDelay;
                     _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, false);
                     Tell(Loc.GetString("expedition-override-start", ("delay", config.OverrideDelay.TotalSeconds),
                         ("window", config.OverrideWindow.TotalSeconds)));
                 }
-                else if (now < start)
+                else if (!target.Unlocked)
                 {
-                    target.Operator = null;
                     target.Ready = null;
                     Tell(Loc.GetString("expedition-override-early"));
                 }
