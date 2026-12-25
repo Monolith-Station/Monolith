@@ -424,6 +424,7 @@
     moveCost: 0.15
     pathClearance: 0.35
     positionSpacing: 1.8
+    queueGap: 1.25
     slipLookahead: 1.6
     edgeLookahead: 0.55
     airInterval: 1

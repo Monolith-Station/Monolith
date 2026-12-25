@@ -3,7 +3,11 @@ using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
 using Content.Shared._ES.TileFires;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Maps;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
+using Content.Shared.Physics;
 using Content.Shared.Slippery;
 using Content.Shared.StepTrigger.Components;
 using Robust.Shared.Map.Components;
@@ -12,6 +16,48 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
+    [Dependency] private TurfSystem _turf = default!;
+
+    private bool QueueBehindSquad(EntityUid uid, NPCSteeringComponent steering, ExpeditionSoldierComponent soldier, TransformComponent xform,
+        EntityUid grid, MapGridComponent floor, Vector2 origin, Vector2 direction)
+    {
+        if (soldier.Squad is not { Members.Count: > 1 } squad || soldier.QueueGap <= 0 ||
+            soldier.EscapeUntil > _timing.CurTime || xform.ParentUid != grid)
+            return false;
+
+        var gap = soldier.QueueGap;
+        foreach (var member in squad.Members)
+        {
+            if (member == uid || !_xformQuery.TryGetComponent(member, out var other) || other.ParentUid != grid)
+                continue;
+
+            var delta = other.LocalPosition - xform.LocalPosition;
+            if (delta.LengthSquared() >= gap * gap || Vector2.Dot(_transform.GetWorldPosition(other) - origin, direction) <= 0 ||
+                !TryComp<MobStateComponent>(member, out var state) || state.CurrentState != MobState.Alive)
+                continue;
+
+            var here = _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates);
+            var ahead = _mapSystem.TileIndicesFor(grid, floor, other.Coordinates);
+            if (ahead.X != here.X && ahead.Y != here.Y)
+                continue;
+
+            var side = ahead.X != here.X || ahead == here && MathF.Abs(delta.X) > MathF.Abs(delta.Y)
+                ? Vector2i.Up : Vector2i.Right;
+            if (!Narrow(ahead, side) && (here == ahead || !Narrow(here, side)))
+                continue;
+
+            if (!TryComp<NPCSteeringComponent>(member, out var lead) || lead.Status != SteeringStatus.Moving ||
+                lead.Coordinates.EntityId == grid && Vector2.Dot(lead.Coordinates.Position - other.LocalPosition, delta) >= 0)
+                ResetStuck(steering, xform.Coordinates);
+            return true;
+        }
+        return false;
+
+        bool Narrow(Vector2i tile, Vector2i side) =>
+            _turf.IsTileBlocked(grid, tile + side, CollisionGroup.MobMask, floor) &&
+            _turf.IsTileBlocked(grid, tile - side, CollisionGroup.MobMask, floor);
+    }
+
     private float ExpeditionWalk(EntityUid uid, NPCSteeringComponent steering, ref Vector2 input, InputMoverComponent mover)
     {
         if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || input.LengthSquared() <= float.Epsilon)
@@ -48,6 +94,11 @@ public sealed partial class NPCSteeringSystem
         {
             input = Vector2.Zero;
             steering.Status = SteeringStatus.NoPath;
+            return 0;
+        }
+        if (QueueBehindSquad(uid, steering, soldier, xform, grid, floor, origin, direction))
+        {
+            input = Vector2.Zero;
             return 0;
         }
         var fires = Count<ESTileFireComponent>() > 0;

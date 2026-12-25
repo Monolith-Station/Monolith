@@ -183,6 +183,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float PositionSpacing;
 
     [DataField(required: true)]
+    public float QueueGap;
+
+    [DataField(required: true)]
     public float SlipLookahead;
 
     [DataField(required: true)]
