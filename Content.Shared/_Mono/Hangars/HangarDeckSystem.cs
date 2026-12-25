@@ -339,6 +339,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
             return;
         }
 
-        deck.Split.Add(fixture, solidCount == hull.Area ? [(Box2) hull] : GetSolidRuns(grid, hull, tile));
+        deck.Split.Add(fixture, solidCount == hull.Area ? new List<Box2>(1) { (Box2) hull } : GetSolidRuns(grid, hull, tile));
     }
 }
