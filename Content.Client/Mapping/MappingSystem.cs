@@ -11,7 +11,7 @@ namespace Content.Client.Mapping;
 
 public sealed partial class MappingSystem : EntitySystem
 {
-    [Dependency] private IPlacementManager _placementMan = default!;
+    [Dependency] private PlacementSystem _placementMan = default!; // Mono
     [Dependency] private ITileDefinitionManager _tileMan = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
 

@@ -2,7 +2,8 @@
 
 import requests
 import os
-import subprocess
+
+from engine_version import get_engine_version  # Mono
 
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
 PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
@@ -44,13 +45,6 @@ def get_artifact_url() -> str:
     resp.raise_for_status()
 
     return resp.headers["Location"]
-
-def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:] # Cut off v prefix.
-
 
 if __name__ == '__main__':
     main()

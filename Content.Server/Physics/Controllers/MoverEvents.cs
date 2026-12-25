@@ -17,6 +17,7 @@ public record struct GetShuttleInputsEvent(float FrameTime, EntityUid ShuttleUid
     public float AngularMul = 1f;
     public float AccelMul = 1f;
     public float? SetMaxVelocity = null;
+    public IComponent? TickInputSource; // Mono
 }
 
 [ByRefEvent]
