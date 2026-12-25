@@ -1,3 +1,4 @@
+using Content.Server._Mono.Expeditions;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Destructible;
 using Content.Shared.Examine;
@@ -287,6 +288,7 @@ public sealed partial class SalvageSystem
                 {
                     target.Ready = now + config.SafeTime;
                     _audio.PlayPvs(target.Alarm, uid);
+                    EntityManager.System<ExpeditionSquadSystem>().HearAlarm(uid, target.Alarm);
                     Announce(_district!.Value, Loc.GetString("expedition-safe-alarm", ("seconds", config.SafeTime.TotalSeconds)));
                 }
                 if (target.Unlocked)

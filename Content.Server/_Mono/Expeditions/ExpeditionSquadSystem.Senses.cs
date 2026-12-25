@@ -118,11 +118,23 @@ public sealed partial class ExpeditionSquadSystem
             Transform(actor).GridUid is not { } grid)
             return;
 
-        var range = sound.Params.MaxDistance * Math.Min(1f, MathF.Pow(10f, sound.Params.Volume / 20f));
-        InvestigateSound(actor, shooter, grid, origin, range, null);
+        InvestigateSound(actor, shooter, grid, origin, HearingRange(sound), null);
     }
 
-    private void InvestigateSound(EntityUid actor, NpcFactionMemberComponent source, EntityUid grid,
+    internal void HearAlarm(EntityUid device, SoundSpecifier? sound)
+    {
+        if (sound == null || Transform(device) is not { GridUid: { } grid } xform)
+            return;
+
+        InvestigateSound(device, null, grid, _transform.GetMapCoordinates(xform), HearingRange(sound), null);
+    }
+
+    private static float HearingRange(SoundSpecifier sound)
+    {
+        return sound.Params.MaxDistance * Math.Min(1f, MathF.Pow(10f, sound.Params.Volume / 20f));
+    }
+
+    private void InvestigateSound(EntityUid actor, NpcFactionMemberComponent? source, EntityUid grid,
         MapCoordinates origin, float range, bool? sprinting)
     {
         if (range <= 0 || !float.IsFinite(range))
@@ -138,9 +150,17 @@ public sealed partial class ExpeditionSquadSystem
                 !TryComp<NpcFactionMemberComponent>(uid, out var listener))
                 continue;
 
-            var enemies = listener.HostileFactions;
-            if (!enemies.Overlaps(source.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, source)))
-                continue;
+            if (source == null)
+            {
+                if (!HasComp<ExpeditionScavengerComponent>(uid))
+                    continue;
+            }
+            else
+            {
+                var enemies = listener.HostileFactions;
+                if (!enemies.Overlaps(source.Factions) || _factions.IsEntityFriendly((uid, listener), (actor, source)))
+                    continue;
+            }
 
             var observer = Transform(uid);
             var hearing = sprinting switch

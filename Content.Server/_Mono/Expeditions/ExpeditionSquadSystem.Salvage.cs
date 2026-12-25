@@ -1,7 +1,10 @@
 using Content.Server.Medical.Components;
+using Content.Server.Salvage;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Item;
 using Content.Shared.Physics;
+using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Storage;
 using Content.Shared.Whitelist;
 using Robust.Shared.Player;
@@ -96,6 +99,20 @@ public sealed partial class ExpeditionSquadSystem
         if (grid == null)
             return;
         var point = _transform.GetMapCoordinates(uid);
+        if (TryComp<SharedDistrictComponent>(grid, out var district) && district.Deadline > now &&
+            district.Objectives.TryGetValue(DistrictOrders.Safe, out var safe) &&
+            TryComp<DistrictTargetComponent>(safe, out var target) && target.Unlocked &&
+            !EntityManager.IsQueuedForDeletion(safe) && point.InRange(_transform.GetMapCoordinates(safe), scavenger.Reach) &&
+            _actions.CanInteract(uid, safe) && _actions.CanComplexInteract(uid) &&
+            _interaction.InRangeUnobstructed(uid, safe, scavenger.Reach, CollisionGroup.Impassable) &&
+            _interaction.InteractHand(uid, safe))
+        {
+            if (_hands.GetActiveItem(uid) is { } cash && HasComp<CashComponent>(cash) &&
+                !_storage.Insert(pack.Value, cash, out _, user: uid, storageComp: bag))
+                _hands.TryDrop(uid, cash);
+            return;
+        }
+
         _looseItems.Clear();
         _lookup.GetEntitiesInRange(point, scavenger.Reach, _looseItems, LookupFlags.Dynamic);
         EntityUid chosen = default;
