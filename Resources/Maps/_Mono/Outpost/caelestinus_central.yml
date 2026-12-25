@@ -32545,11 +32545,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -6.5,30.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
-      configurators:
-      - invalid
   - uid: 5952
     components:
     - type: Transform
@@ -44932,11 +44927,6 @@ entities:
       pos: -5.5,28.5
     - type: AtmosPipeColor
       color: '#0055CCFF'
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
-      configurators:
-      - invalid
   - uid: 8928
     components:
     - type: Transform
@@ -45524,11 +45514,6 @@ entities:
       color: '#990000FF'
     - type: AtmosPipeLayers
       pipeLayer: Secondary
-    - type: DeviceNetwork
-      deviceLists:
-      - 25
-      configurators:
-      - invalid
   - uid: 8960
     components:
     - type: Transform
