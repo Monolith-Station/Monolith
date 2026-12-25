@@ -86,9 +86,12 @@ public sealed partial class ExpeditionGrenadeOperator : HTNOperator
         if (_timing.CurTime < soldier.GearReady)
             return HTNOperatorStatus.Continuing;
 
-        return _entities.System<ExpeditionSquadSystem>().ThrowGrenade(uid, soldier)
-            ? HTNOperatorStatus.Finished
-            : HTNOperatorStatus.Failed;
+        var squads = _entities.System<ExpeditionSquadSystem>();
+        if (soldier.PrimedLanding != null)
+            return squads.ReleaseGrenade(uid, soldier) ? HTNOperatorStatus.Finished : HTNOperatorStatus.Failed;
+        if (!squads.ThrowGrenade(uid, soldier))
+            return HTNOperatorStatus.Failed;
+        return soldier.PrimedLanding != null ? HTNOperatorStatus.Continuing : HTNOperatorStatus.Finished;
     }
 
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
@@ -97,6 +100,8 @@ public sealed partial class ExpeditionGrenadeOperator : HTNOperator
         if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
             return;
 
+        if (soldier.PrimedLanding != null)
+            _entities.System<ExpeditionSquadSystem>().ReleaseGrenade(uid, soldier);
         soldier.GearReady = default;
         soldier.CornerLanding = null;
         _entities.System<ExpeditionSquadSystem>().ReturnEquipment(uid, soldier, soldier.GrenadeItem);
@@ -391,18 +396,102 @@ public sealed partial class ExpeditionSquadSystem
             !TryComp<ActiveTimerTriggerComponent>(item, out var timer))
             return false;
 
+        if (soldier.FuseMargin > 0 && grenade.Clearance > 0 && soldier.CornerLanding == null &&
+            TryComp<HandsComponent>(uid, out var hands) && hands.BaseThrowspeed > 0)
+        {
+            var delay = timer.TimeRemaining - hands.ThrowRange / hands.BaseThrowspeed - soldier.FuseMargin;
+            if (delay > 0)
+            {
+                soldier.PrimedLanding = destination;
+                soldier.GearReady = _timing.CurTime + TimeSpan.FromSeconds(delay);
+                if (soldier.Squad is { } squad)
+                    squad.NextThrow = soldier.GearReady + soldier.LaneRetry;
+                return true;
+            }
+        }
+        return LaunchGrenade(uid, soldier, item, timer, destination, bank);
+    }
+
+    internal bool ReleaseGrenade(EntityUid uid, ExpeditionSoldierComponent soldier)
+    {
+        var planned = soldier.PrimedLanding;
+        soldier.PrimedLanding = null;
+        var item = soldier.GrenadeItem;
+        if (planned == null || soldier.Grenade is not { } grenade || HasComp<ActorComponent>(uid) ||
+            !_mobs.IsAlive(uid) || _hands.GetActiveItem(uid) != item || !TryComp<ActiveTimerTriggerComponent>(item, out var timer))
+            return false;
+
+        if (!Blinded(uid) && ThrowPosition(uid, soldier, grenade, out var destination))
+            return LaunchGrenade(uid, soldier, item, timer, destination);
+        return DiscardGrenade(uid, soldier, item, timer, grenade.Clearance, planned.Value);
+    }
+
+    private bool DiscardGrenade(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item,
+        ActiveTimerTriggerComponent timer, float clearance, EntityCoordinates? planned = null)
+    {
+        if (!TryComp<HandsComponent>(uid, out var hands) || hands.ThrowRange < clearance ||
+            hands.BaseThrowspeed <= 0 || hands.NextThrowTime > _timing.CurTime ||
+            Transform(uid).GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var floor))
+            return false;
+
+        var pickup = planned == null;
+        var here = _transform.GetMapCoordinates(uid);
+        if (pickup && (timer.TimeRemaining < hands.ThrowRange / hands.BaseThrowspeed + soldier.FuseMargin ||
+            !_interaction.InRangeUnobstructed(uid, item) || !_actions.CanPickup(uid, item)))
+            return false;
+
+        var forward = planned is { } point && point.IsValid(EntityManager) ? _transform.ToMapCoordinates(point).Position - here.Position :
+            _transform.GetMapCoordinates(item).Position - here.Position;
+        forward = forward.LengthSquared() > float.Epsilon ? Vector2.Normalize(forward) : Vector2.UnitX;
+        var side = new Vector2(-forward.Y, forward.X);
+        foreach (var direction in (ReadOnlySpan<Vector2>) [forward, side, -side, -forward])
+        {
+            var delta = direction * hands.ThrowRange;
+            var end = new MapCoordinates(here.Position + delta, here.MapId);
+            if (!_map.TryGetTileRef(grid, floor, end.Position, out var tile) || tile.Tile.IsEmpty ||
+                _turf.IsTileBlocked(tile, CollisionGroup.ThrownItem) || !ThrowLane(here, delta, soldier.ThrowMargin, item) ||
+                !FreeLanding(end, soldier.ThrowSpacing) || !ClearOfAllies(uid, end, clearance))
+                continue;
+
+            if (pickup)
+            {
+                if (_hands.GetActiveItem(uid) is { } gun)
+                {
+                    if (!HasComp<Content.Shared.Weapons.Ranged.Components.GunComponent>(gun) || gun == soldier.SidearmItem)
+                        return false;
+                    ExpeditionWeaponOperator.Stow(EntityManager, uid, soldier, gun);
+                    if (soldier.SlungGun != gun)
+                        return false;
+                }
+                if (!_hands.TryPickup(uid, item))
+                    return false;
+            }
+            if (LaunchGrenade(uid, soldier, item, timer, _transform.ToCoordinates(grid, end)))
+                return true;
+            if (pickup)
+                _hands.TryDrop(uid, item);
+            return false;
+        }
+        return false;
+    }
+
+    private bool LaunchGrenade(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item,
+        ActiveTimerTriggerComponent timer, EntityCoordinates destination, EntityCoordinates? bank = null)
+    {
         var now = _timing.CurTime;
         var hold = now + TimeSpan.FromSeconds(timer.TimeRemaining);
         if (!_hands.ThrowHeldItem(uid, bank ?? destination) || _hands.GetActiveItem(uid) == item)
             return false;
 
         _landings.Add((item, destination, hold));
-        soldier.GrenadeItem = default;
+        if (soldier.GrenadeItem == item)
+            soldier.GrenadeItem = default;
         if (soldier.HoldUntil < hold)
             soldier.HoldUntil = hold;
         if (soldier.Squad is { } squad)
         {
-            squad.NextThrow = now + grenade.Interval;
+            if (soldier.Grenade is { } grenade)
+                squad.NextThrow = now + grenade.Interval;
             foreach (var member in squad.Members)
             {
                 if (TryComp<ExpeditionSoldierComponent>(member, out var ally) && ally.HoldUntil < hold)

@@ -235,6 +235,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionGrenade? Grenade;
 
     [DataField]
+    public float FuseMargin;
+
+    [DataField]
+    public Dictionary<EntProtoId, float>? Throwbacks;
+
+    [DataField]
     public ExpeditionCharge? Charge;
 
     [DataField]
@@ -300,6 +306,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityCoordinates GrenadeContact;
     public TimeSpan GrenadeSeen;
     public EntityCoordinates? CornerLanding;
+    public EntityCoordinates? PrimedLanding;
     public EntityUid LastEnemy;
     public TimeSpan ContactSince;
     public bool RequestedBreach;

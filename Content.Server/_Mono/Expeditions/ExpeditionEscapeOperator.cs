@@ -124,6 +124,7 @@ public sealed partial class ExpeditionSquadSystem
         }
 
         _danger.Clear();
+        EntityUid loose = default;
         var timers = EntityQueryEnumerator<ActiveTimerTriggerComponent, TransformComponent>();
         while (timers.MoveNext(out var item, out var timer, out var transform))
         {
@@ -141,8 +142,15 @@ public sealed partial class ExpeditionSquadSystem
             if (!act)
                 return true;
             _danger.Add(position.Position);
+            loose = item;
         }
         var flashed = HasComp<FlashedComponent>(uid);
+        if (_danger.Count == 1 && soldier.Throwbacks is { } types && !flashed && !burning && !hot && !cloud &&
+            !Blinded(uid) && !Transform(loose).Anchored && !HasComp<Content.Shared.Throwing.ThrownItemComponent>(loose) &&
+            MetaData(loose).EntityPrototype is { } prototype && types.TryGetValue(prototype.ID, out var blastRange) &&
+            TryComp<ActiveTimerTriggerComponent>(loose, out var fuse) &&
+            DiscardGrenade(uid, soldier, loose, fuse, blastRange))
+            return false;
         if (!flashed && !hot && !cloud && !burning && _danger.Count == 0 && Count<ESTileFireComponent>() > 0 &&
             !soldier.Contact.IsValid() && soldier.Breach == null && soldier.Rescue == null &&
             _timing.CurTime >= soldier.UnderFireUntil && !SeekingRefuge(uid, soldier) &&

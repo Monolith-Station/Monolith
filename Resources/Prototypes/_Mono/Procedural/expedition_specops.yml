@@ -44,6 +44,10 @@
     maxLeadTime: 0.65
     variation: 0.05
     combatInterval: 0.22
+    fuseMargin: 0.4
+    throwbacks:
+      ExGrenade: 5.5
+      GrenadeFlashBang: 7.5
     laneRetry: 0.10
     laneSpread: 0.06
     burstPause: 0.20
