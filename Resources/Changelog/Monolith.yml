@@ -28473,3 +28473,19 @@ Entries:
   id: 3034
   time: '2026-12-24T21:27:23.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5298
+- author: pizzay30tyd
+  changes:
+    - type: Tweak
+      message: >-
+        U.REF. shipyard menu now displays hullmods ships have, such as
+        Kortik-R's shield shunt.
+  id: 3035
+  time: '2026-12-25T07:22:38.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5297
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Adds the GS Pegasus to CSEC shipyards
+  id: 3036
+  time: '2026-12-25T07:58:24.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5066

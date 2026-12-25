@@ -391,6 +391,33 @@
 
 - type: entity
   parent: WallPlastitanium
+  id: WallShuttlePlastitanium
+  name: reinforced shuttle wall
+  suffix: plastitanium HP
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Walls/rshuttle.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Walls/rshuttle.rsi
+
+
+- type: entity
+  parent: WallPlastitaniumDiagonal
+  id: WallShuttlePlastitaniumDiagonal
+  name: reinforced shuttle wall
+  suffix: diagonal, plastitanium HP
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _Mono/Structures/Walls/rshuttle_diagonal.rsi
+    state: state0
+
+- type: entity
+  parent: WallPlastitanium
   id: WallPlastitaniumOutpost
   suffix: OUTPOST ONLY
   components:
