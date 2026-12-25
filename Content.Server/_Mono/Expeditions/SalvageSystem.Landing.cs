@@ -24,6 +24,7 @@ public sealed partial class SalvageSystem
         public SharedDistrictComponent District = district;
         public bool Returning = returning;
         public int Lane = lane;
+        public int Ring;
         public Box2? Bounds;
     }
 
@@ -119,14 +120,8 @@ public sealed partial class SalvageSystem
 
     internal bool AwaitDistrictLane(EntityUid ship, FTLComponent ftl)
     {
-        if (!_districtFlights.TryGetValue(ship, out var flight) || flight.Bounds != null)
-            return false;
-
-        if (!FindDistrictLanding(ship, Comp<MapGridComponent>(ship), flight, null, out var target))
-            return true;
-
-        ftl.TargetCoordinates = target;
-        return false;
+        return _districtFlights.TryGetValue(ship, out var flight) && flight.Returning &&
+            !TryDistrictReturnLanding(ship, ftl, flight);
     }
 
     internal bool CheckDistrictLanding(EntityUid ship, FTLComponent ftl)
@@ -134,26 +129,41 @@ public sealed partial class SalvageSystem
         if (!_districtFlights.TryGetValue(ship, out var flight))
             return true;
 
-        var grid = Comp<MapGridComponent>(ship);
-        if ((flight.Returning || flight.District.Deadline > _timing.CurTime) &&
-            !TerminatingOrDeleted(flight.Target) && !EntityManager.IsQueuedForDeletion(flight.Target) &&
-            FindDistrictLanding(ship, grid, flight, ftl.VisualizerEntity, out var target))
+        if (!flight.Returning)
         {
-            ftl.TargetCoordinates = target;
-            return true;
+            if (flight.District.Deadline > _timing.CurTime &&
+                FindDistrictLanding(ship, Comp<MapGridComponent>(ship), flight, ftl.VisualizerEntity, out var target))
+            {
+                ftl.TargetCoordinates = target;
+                return true;
+            }
+
+            flight.Returning = true;
+            flight.Bounds = null;
+            flight.Lane = _random.Next(flight.District.Settings.Lanes) * 2;
         }
 
-        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
-            flight.Returning && flight.Target == home.Value)
+        return TryDistrictReturnLanding(ship, ftl, flight);
+    }
+
+    private bool TryDistrictReturnLanding(EntityUid ship, FTLComponent ftl, DistrictFlight flight)
+    {
+        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home))
+        {
+            flight.Bounds = null;
             return false;
-        flight.Target = home.Value;
-        flight.Returning = true;
-        flight.Bounds = null;
-        flight.Lane = _random.Next(flight.District.Settings.Lanes) * 2;
-        if (!FindDistrictLanding(ship, grid, flight, ftl.VisualizerEntity, out var fallback))
+        }
+
+        if (flight.Target != home.Value)
+        {
+            flight.Target = home.Value;
+            flight.Bounds = null;
+        }
+
+        if (!FindDistrictLanding(ship, Comp<MapGridComponent>(ship), flight, ftl.VisualizerEntity, out var target))
             return false;
 
-        ftl.TargetCoordinates = fallback;
+        ftl.TargetCoordinates = target;
         return true;
     }
 
@@ -161,42 +171,99 @@ public sealed partial class SalvageSystem
         out EntityCoordinates target)
     {
         target = default;
+        var hadReservation = flight.Bounds != null;
+        flight.Bounds = null;
         var map = flight.Target;
-        if (!TryComp<MapComponent>(map, out var world) || world.MapPaused || EntityManager.IsQueuedForDeletion(map))
+        if (!TryComp<MapComponent>(map, out var world) || world.MapPaused || TerminatingOrDeleted(map) ||
+            EntityManager.IsQueuedForDeletion(map))
             return false;
 
         var district = flight.District;
         var settings = district.Settings;
-        var extent = grid.LocalAABB.Size.Length() / 2 + settings.Clearance;
+        var footprint = grid.LocalAABB.Enlarged(settings.Clearance);
+        var extent = footprint.Size.Length() / 2f;
         var radius = flight.Returning ? settings.ReturnDistance : district.Radius + extent;
+        if (!float.IsFinite(extent) || !float.IsFinite(radius) || radius <= 0f)
+            return false;
+
         var center = flight.Returning ? Vector2.Zero : district.Center;
         TryComp<PlanetMapBorderComponent>(map, out var border);
-        if (flight.Returning && border != null && radius + extent + border.Offset.Length() >= border.Radius)
+        var borderRadius = border == null ? float.PositiveInfinity : border.Radius - extent;
+        if (!(borderRadius > 0f))
+            return false;
+
+        var maxRadius = float.PositiveInfinity;
+        if (flight.Returning && border != null)
         {
-            center = border.Offset;
-            radius = MathF.Min(radius, border.Radius - extent - settings.Clearance);
-            if (radius <= 0f)
-                return false;
+            var room = borderRadius - border.Offset.Length();
+            if (radius >= room)
+            {
+                center = border.Offset;
+                room = borderRadius;
+            }
+
+            maxRadius = room - MathF.Min(settings.Clearance, room / 2f);
+            if (radius >= room)
+                radius = maxRadius;
         }
-        TryComp<MapGridComponent>(map, out var ground);
-        var lanes = flight.Returning ? settings.Lanes * 2 : settings.Lanes;
-        for (var i = 0; i < lanes; i++)
+
+        Span<float> radii = stackalloc float[5];
+        var ringCount = 0;
+        radii[ringCount++] = radius;
+        if (flight.Returning)
         {
-            var lane = (flight.Lane + i) % lanes;
+            var outer = MathF.Min(maxRadius, radius + MathF.Max(settings.ReturnDistance, extent * 2f));
+            var middle = radius + (outer - radius) / 2f;
+            if (middle > radius && middle < outer)
+                radii[ringCount++] = middle;
+            radii[ringCount++] = radius / 2f;
+            if (outer > radius && float.IsFinite(outer))
+                radii[ringCount++] = outer;
+            radii[ringCount++] = radius / 4f;
+        }
+
+        TryComp<MapGridComponent>(map, out var ground);
+        var mapMatrix = _transform.GetWorldMatrix(map);
+        var lanes = flight.Returning ? settings.Lanes * 2 : settings.Lanes;
+        var preferredRing = hadReservation ? flight.Ring : -1;
+        var preferredLane = flight.Lane;
+        if (preferredRing >= 0 && preferredRing < ringCount &&
+            TryLane(radii[preferredRing], preferredRing, preferredLane, out target))
+            return true;
+
+        for (var ring = 0; ring < ringCount; ring++)
+        {
+            for (var i = 0; i < lanes; i++)
+            {
+                var lane = (preferredLane + i) % lanes;
+                if (ring == preferredRing && lane == preferredLane)
+                    continue;
+                if (TryLane(radii[ring], ring, lane, out target))
+                    return true;
+            }
+        }
+        return false;
+
+        bool TryLane(float distance, int ring, int lane, out EntityCoordinates coordinates)
+        {
+            coordinates = default;
             var angle = MathF.Tau * lane / lanes;
-            var point = center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
-            if (border != null && Vector2.Distance(point, border.Offset) + extent >= border.Radius)
-                continue;
+            var (sin, cos) = MathF.SinCos(angle);
+            var point = center + new Vector2(cos, sin) * distance;
+            if (border != null && !(Vector2.DistanceSquared(point, border.Offset) < borderRadius * borderRadius))
+                return false;
+
             var offset = point - grid.LocalAABB.Center;
-            var bounds = grid.LocalAABB.Translated(offset).Enlarged(settings.Clearance);
+            var bounds = footprint.Translated(offset);
             if (!LandingClear(bounds))
-                continue;
-            target = new EntityCoordinates(map, offset);
+                return false;
+
+            coordinates = new EntityCoordinates(map, offset);
             flight.Bounds = bounds;
+            flight.Ring = ring;
             flight.Lane = lane;
             return true;
         }
-        return false;
 
         bool LandingClear(Box2 bounds)
         {
@@ -206,10 +273,10 @@ public sealed partial class SalvageSystem
                     return false;
             }
             _landingGrids.Clear();
-            _mapSystem.FindGridsIntersecting(world.MapId, bounds, ref _landingGrids);
+            _mapSystem.FindGridsIntersecting(world.MapId, mapMatrix.TransformBox(bounds), ref _landingGrids, includeMap: false);
             foreach (var other in _landingGrids)
             {
-                if (other.Owner != map && other.Owner != ship)
+                if (other.Owner != ship)
                     return false;
             }
             _landingObjects.Clear();

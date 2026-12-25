@@ -128,9 +128,12 @@ public sealed partial class SalvageSystem
     {
         foreach (var flight in _districtFlights.Values)
         {
-            if (flight.District == district)
+            if (!flight.Returning && flight.District == district)
                 return true;
         }
+
+        if (DistrictArrivalPending(map))
+            return true;
 
         var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var grid, out _, out var xform))
@@ -175,8 +178,7 @@ public sealed partial class SalvageSystem
             if (old == _district || old == _preparingDistrict || previous.Deadline > _timing.CurTime)
                 continue;
 
-            if (!ReturnDistrictShips(old))
-                RetireDistrict(old);
+            ExpireDistrict(old);
         }
 
         if (_district is not { } map)
@@ -194,10 +196,10 @@ public sealed partial class SalvageSystem
         {
             _lastDistrictArrivals = district.Arrivals.Count;
             _district = null;
+            district.Closed = true;
             district.Orders = DistrictOrders.None;
             Announce(map, Loc.GetString("expedition-district-ended"));
-            if (!ReturnDistrictShips(map))
-                RetireDistrict(map);
+            ExpireDistrict(map);
             RefreshDistrictConsoles();
             return;
         }

@@ -1,4 +1,7 @@
 using Content.Server._Mono.Expeditions;
+using Content.Server.Shuttles.Components;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Mind.Components;
 
@@ -11,22 +14,48 @@ public sealed partial class SalvageSystem
     private List<EntityUid> _districtChildren = new();
     private int _districtCleanupOffset;
 
-    private void RetireDistrict(EntityUid map)
+    private bool DistrictArrivalPending(EntityUid map)
     {
+        var flights = AllEntityQuery<FTLComponent>();
+        while (flights.MoveNext(out var ship, out var flight))
+        {
+            if (flight.State is not (FTLState.Starting or FTLState.Travelling or FTLState.Arriving) ||
+                _districtFlights.ContainsKey(ship))
+                continue;
+
+            if (flight.TargetCoordinates.EntityId == map ||
+                TryComp<TransformComponent>(flight.TargetCoordinates.EntityId, out var target) && target.MapUid == map)
+                return true;
+        }
+        return false;
+    }
+
+    private void ExpireDistrict(EntityUid map)
+    {
+        var pending = ReturnDistrictShips(map) || DistrictArrivalPending(map);
+        bool Ashore(TransformComponent xform) => xform.MapUid == map &&
+            (!pending || !HasComp<ShuttleComponent>(xform.GridUid));
+
         var minds = AllEntityQuery<MindContainerComponent, TransformComponent>();
         while (minds.MoveNext(out var uid, out var mind, out var xform))
         {
-            if (mind.HasMind && xform.MapUid == map)
+            if (mind.HasMind && Ashore(xform))
                 QueueDel(uid);
         }
 
         var people = AllEntityQuery<HumanoidAppearanceComponent, TransformComponent>();
         while (people.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapUid == map && !HasComp<ExpeditionSoldierComponent>(uid))
+            if (Ashore(xform) && !HasComp<ExpeditionSoldierComponent>(uid))
                 QueueDel(uid);
         }
 
+        if (!pending)
+            RetireDistrict(map);
+    }
+
+    private void RetireDistrict(EntityUid map)
+    {
         _biome.RetireDistrictTerrain(map);
         _mapSystem.SetPaused(map, true);
         _retiredDistricts.Enqueue(map);
