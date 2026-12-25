@@ -31,19 +31,13 @@ public sealed partial class ThermalScopeSystem : EntitySystem
         base.Initialize();
         UpdatesBefore.Add(typeof(RMCCombatModeUISystem));
         SubscribeLocalEvent<GunComponent, GetVerbsEvent<Verb>>(OnVerbs);
-        SubscribeLocalEvent<ESAttachableGunComponent, EntInsertedIntoContainerMessage>(OnInserted);
-        SubscribeLocalEvent<ESAttachableGunComponent, EntRemovedFromContainerMessage>(OnRemoved);
+        SubscribeLocalEvent<ThermalScopeComponent, EntGotInsertedIntoContainerMessage>(OnScopeMoved);
+        SubscribeLocalEvent<ThermalScopeComponent, EntGotRemovedFromContainerMessage>(OnScopeMoved);
     }
 
-    private void OnInserted(Entity<ESAttachableGunComponent> gun, ref EntInsertedIntoContainerMessage args)
+    private void OnScopeMoved(EntityUid uid, ThermalScopeComponent scope, ContainerModifiedMessage args)
     {
-        if (_lastGun == gun.Owner)
-            _lastGun = null;
-    }
-
-    private void OnRemoved(Entity<ESAttachableGunComponent> gun, ref EntRemovedFromContainerMessage args)
-    {
-        if (_lastGun == gun.Owner)
+        if (_lastGun == args.Container.Owner)
             _lastGun = null;
     }
 
