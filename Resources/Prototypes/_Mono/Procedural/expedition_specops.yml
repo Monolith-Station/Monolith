@@ -39,13 +39,14 @@
       NavInteract: !type:Bool
         true
       VisionRadius: !type:Single
-        14
+        16
       AggroVisionRadius: !type:Single
-        14
+        16
   - type: ExpeditionSoldier
     slingSlot: suitstorage
     forceRatio: 1.5
-    withdrawRange: 12
+    withdrawRange: 14
+    stepDistance: 4.2
     reloadTime: 0.8
     readyAimTime: 0.06
     aimTime: 0.12

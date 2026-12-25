@@ -61,6 +61,7 @@ public sealed partial class NPCCombatSystem
         {
             soldier.ReconsiderAt = now + soldier.MoveInterval;
             if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval &&
+                (!standoff || distance >= minimum || active.DirectMove && Vector2.Dot(soldier.LastStep, contact.Position - origin) < 0) &&
                 (!rush || distance <= soldier.RetreatRange || Vector2.Dot(soldier.LastStep, contact.Position - origin) >
                     distance * soldier.LastStep.Length() * 0.5f) &&
                 (!fallingBack || active.DirectMove && soldier.Refuge != null && soldier.RefugeUntil > now &&
@@ -195,7 +196,8 @@ public sealed partial class NPCCombatSystem
                     !_map.TryGetTileRef(grid, floor, candidate, out var tile) || tile.Tile.IsEmpty)
                     continue;
                 var lateral = MathF.Abs(Vector2.Dot(offset, side));
-                var progress = rush ? Math.Max(0, distance - range) : lateral;
+                var progress = rush ? Math.Max(0, distance - range) :
+                    standoff && retreat ? Math.Max(0, range - distance) : lateral;
                 cost -= assault!.LateralValue * Math.Min(1, progress / step);
             }
             if (Value(range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||

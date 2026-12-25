@@ -174,6 +174,17 @@ public sealed partial class ExpeditionSquadSystem
 
         if (soldier.Contact.IsValid() || starting && soldier.LastEnemy.IsValid() && now < soldier.LastSample + soldier.CombatInterval)
         {
+            if (soldier.Assault != null)
+            {
+                var limit = soldier.ForceRatio * (soldier.Squad?.Members.Count ?? 1);
+                var grid = Transform(uid).GridUid;
+                var threats = 0;
+                foreach (var threat in soldier.Threats)
+                {
+                    if (threat.Until > now && threat.Position.EntityId == grid && ++threats >= limit)
+                        return false;
+                }
+            }
             return (preparing || now >= soldier.ContactSince + grenade.Exposure) &&
                    InRig(uid, soldier, soldier.GrenadeItem) && ThrowPosition(uid, soldier, grenade, out _);
         }
