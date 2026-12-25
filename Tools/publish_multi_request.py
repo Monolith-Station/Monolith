@@ -3,7 +3,7 @@
 import argparse
 import requests
 import os
-import subprocess
+import xml.etree.ElementTree as ET  # Mono
 from typing import Iterable
 
 PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
@@ -75,10 +75,12 @@ def get_files_to_publish() -> Iterable[str]:
 
 
 def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:] # Cut off v prefix.
+    # Mono Start
+    version = ET.parse("RobustToolbox/MSBuild/Robust.Engine.Version.props").findtext("PropertyGroup/Version")
+    if not version or len(version.split(".")) != 3 or not all(part.isdecimal() for part in version.split(".")):
+        raise ValueError("Invalid RobustToolbox engine version")
+    return version
+    # Mono End
 
 
 if __name__ == '__main__':
