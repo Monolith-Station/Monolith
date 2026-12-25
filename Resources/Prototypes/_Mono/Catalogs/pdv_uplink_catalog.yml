@@ -1045,7 +1045,7 @@
   id: UplinkPirateAtreides
   name: uplink-pirate-atreides-name
   description: uplink-pirate-atreides-desc
-  productEntity: ClothingBackpackDuffelPDVFilledAtreides
+  productEntity: WeaponSubMachineGunAtreides
   icon: { sprite: Objects/Weapons/Guns/SMGs/atreides.rsi, state: icon }
   cost:
     Doubloon: 65
@@ -1061,7 +1061,7 @@
   id: UplinkPirateBulldog
   name: uplink-pirate-bulldog-name
   description: uplink-pirate-bulldog-desc
-  productEntity: ClothingBackpackDuffelPDVFilledShotgun
+  productEntity: WeaponShotgunBulldog
   icon: { sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi, state: icon }
   cost:
     Doubloon: 100
@@ -1233,7 +1233,7 @@
   id: UplinkPirateWspr
   name: uplink-pirate-wspr-name
   description: uplink-pirate-wspr-desc
-  productEntity: ClothingBackpackDuffelPDVFilledWSPR
+  productEntity: WeaponRifleWSPR
   icon: { sprite: _Mono/Objects/Weapons/Guns/Rifles/wspr.rsi, state: icon }
   cost:
     Doubloon: 115
