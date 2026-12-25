@@ -14,6 +14,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Random;
 
 namespace Content.Server.Salvage;
 
@@ -32,6 +33,7 @@ public sealed partial class SharedDistrictComponent : Component
     public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) Sites;
     public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
+    public DistrictRelief? Relief;
     public HashSet<EntityUid> Arrivals = new();
     public Dictionary<EntityUid, EntityUid> Passengers = new();
 }
@@ -73,6 +75,11 @@ public sealed partial class SalvageSystem
         _district = map;
         _lastDistrictArrivals = 0;
         SelectOrders(map, district);
+        if (_random.Prob(settings.ReinforcementChance))
+        {
+            var window = settings.ReinforcementSeconds;
+            district.Relief = new DistrictRelief(_timing.CurTime + TimeSpan.FromSeconds(_random.Next(window.X, window.Y + 1)));
+        }
         RefreshDistrictConsoles();
     }
 
@@ -192,6 +199,13 @@ public sealed partial class SalvageSystem
         }
 
         UpdateOrders(map, district);
+        if (district.Relief is { } relief && _timing.CurTime >= relief.Next && _timing.CurTime < district.BoardingEnds)
+        {
+            var report = EntityManager.System<ExpeditionSquadSystem>().Reinforce(map, district, relief);
+            if (report != null)
+                Announce(map, Loc.GetString(report));
+        }
+
         var departure = district.Deadline - district.Settings.Startup;
         if (_timing.CurTime >= departure)
         {

@@ -31,6 +31,24 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public int Lanes;
 
     [DataField(required: true)]
+    public EntProtoId Reinforcements;
+
+    [DataField(required: true)]
+    public float ReinforcementChance;
+
+    [DataField(required: true)]
+    public Vector2i ReinforcementSeconds;
+
+    [DataField(required: true)]
+    public TimeSpan ReinforcementRetry;
+
+    [DataField(required: true)]
+    public float ReinforcementClearance;
+
+    [DataField(required: true)]
+    public int ScavengerLimit;
+
+    [DataField(required: true)]
     public EntProtoId ResearchManifest;
 
     [DataField(required: true)]

@@ -23,6 +23,12 @@
     clearance: 12
     returnDistance: 1500
     lanes: 12
+    reinforcements: SpawnDistrictVultures
+    reinforcementChance: 0.5
+    reinforcementSeconds: 480, 1080
+    reinforcementRetry: 60
+    reinforcementClearance: 36
+    scavengerLimit: 15
     researchManifest: DistrictLabRecords
     surplusManifest: DistrictSalesLedger
     freightManifest: DistrictFreightManifest
@@ -164,6 +170,21 @@
     members: [ MobRaidPointman, MobRaidRifleman, MobRaidRifleman ]
     faction: DistrictMagpies
 
+- type: npcFaction
+  id: DistrictVultures
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnDistrictJackals
+  id: SpawnDistrictVultures
+  name: vulture patrol spawner
+  suffix: District, reinforcements
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobDistrictVulture, MobDistrictVultureGunner, MobDistrictVultureScout ]
+    discipline: Standard
+    faction: DistrictVultures
+
 - type: entity
   abstract: true
   id: BaseDistrictScavenger
@@ -243,6 +264,62 @@
   components:
   - type: Loadout
     prototypes: [ DistrictEnfield, DistrictAKM ]
+
+- type: entity
+  parent: MobRaidRifleman
+  id: MobDistrictVulture
+  suffix: District, vulture
+  components:
+  - type: Loadout
+    prototypes: [ DistrictAKM, DistrictMalandro ]
+  - type: ExpeditionSoldier
+    dressing: BrutepackAdvanced1
+    dressingCount: 4
+    mesh: OintmentAdvanced1
+    meshCount: 3
+    withdrawDamage: 0.36
+    readyAimTime: 0.3
+    training:
+    - discipline: Standard
+      reactionDelay: 0.25
+      burstScale: 0.9
+      spreadLimit: 0.75
+      aimScale: 1.35
+      leadFraction: 0.55
+  - type: ExpeditionScavenger
+    avoidChance: 0.25
+    outfit:
+      jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitCombatSuitMudland ]
+      outerClothing: [ ClothingOuterArmorBPVestMedium, ClothingOuterArmorBPVestHeavy, ClothingOuterArmorBulletproof ]
+      shoes: [ ClothingShoesBootsWork, ClothingShoesBootsJack, ClothingShoesBootsSalvage ]
+      gloves: [ ClothingHandsGlovesFingerless, ClothingHandsGlovesLeather, ClothingHandsGlovesColorBlack ]
+      head: [ ClothingHeadHelmetMercenary, ClothingHeadHelmetMercenaryBlack ]
+      back: [ ClothingBackpackSatchelLeather, ClothingBackpackMercenary, ClothingBackpackDuffel, ClothingBackpackSatchelMercenary ]
+      belt: [ ClothingBeltWebbingsBigBlack, ClothingBeltWebbingsBigOlive, ClothingBeltWebbingsBigTan ]
+    supplies: [ PowerCellHigh, Multitool, HandheldGPSBasic, MedicatedSuture, RegenerativeMesh ]
+
+- type: entity
+  parent: MobDistrictVulture
+  id: MobDistrictVultureGunner
+  suffix: District, vulture gunner
+  components:
+  - type: Loadout
+    prototypes: [ DistrictKeyboard, DistrictAKM ]
+  - type: ExpeditionSoldier
+    suppressionRounds: 7
+    suppressionRange: 14
+    burstSize: 5
+
+- type: entity
+  parent: MobDistrictVulture
+  id: MobDistrictVultureScout
+  suffix: District, vulture scout
+  components:
+  - type: Loadout
+    prototypes: [ DistrictEnfield, DistrictAKM ]
+  - type: ExpeditionSoldier
+    burstSize: 1
+    holdRange: 9
 
 - type: startingGear
   id: DistrictAKM

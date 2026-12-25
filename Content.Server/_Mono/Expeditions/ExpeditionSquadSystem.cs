@@ -90,8 +90,13 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
             return [];
 
-        var positions = new List<EntityCoordinates>(count);
         var center = _transform.GetGridOrMapTilePosition(marker.Owner, xform);
+        return ClearPositions(grid, mapGrid, center, count, marker.Comp.SpawnRadius);
+    }
+
+    private List<EntityCoordinates> ClearPositions(EntityUid grid, MapGridComponent mapGrid, Vector2i center, int count, int radius)
+    {
+        var positions = new List<EntityCoordinates>(count);
         var pending = new Queue<(Vector2i Tile, int Steps)>();
         var visited = new HashSet<Vector2i> { center };
         var occupants = new HashSet<Entity<MobStateComponent>>();
@@ -111,7 +116,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             if (occupants.Count == 0)
                 positions.Add(coordinates);
 
-            if (positions.Count == count || next.Steps >= marker.Comp.SpawnRadius)
+            if (positions.Count == count || next.Steps >= radius)
                 continue;
             foreach (var offset in neighbors)
             {
@@ -138,33 +143,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         ExpeditionSquad? squad = null;
         for (var i = 0; i < positions.Count; i++)
         {
-            var uid = SpawnAtPosition(ent.Comp.Members[i].Id, positions[i]);
-            var soldier = Comp<ExpeditionSoldierComponent>(uid);
+            squad = SpawnMember(ent.Comp, i, positions[i], squad);
             if (squad == null)
-            {
-                var training = ent.Comp.Discipline == ExpeditionDiscipline.Random && soldier.Training.Count > 0
-                    ? soldier.Training[_random.Next(soldier.Training.Count)]
-                    : soldier.Training.Find(profile => profile.Discipline == ent.Comp.Discipline);
-                if (training == null)
-                {
-                    Log.Error($"Missing {ent.Comp.Discipline} training on {ToPrettyString(uid)}");
-                    QueueDel(uid);
-                    break;
-                }
-
-                squad = new ExpeditionSquad(training, ent.Comp.Radios) { KeepAwake = ent.Comp.KeepAwake };
-            }
-
-            if (ent.Comp.Faction is { } faction)
-            {
-                _factions.ClearFactions(uid, dirty: false);
-                _factions.AddFaction(uid, faction);
-            }
-
-            if (ent.Comp.Iff is { } iff)
-                Equip(uid, iff, "neck");
-
-            Join(uid, soldier, squad);
+                break;
         }
 
         if (squad != null && xform.GridUid is { } grid)
@@ -179,6 +160,38 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         }
 
         QueueDel(ent);
+    }
+
+    private ExpeditionSquad? SpawnMember(ExpeditionSquadSpawnerComponent marker, int index, EntityCoordinates position, ExpeditionSquad? squad)
+    {
+        var uid = SpawnAtPosition(marker.Members[index].Id, position);
+        var soldier = Comp<ExpeditionSoldierComponent>(uid);
+        if (squad == null)
+        {
+            var training = marker.Discipline == ExpeditionDiscipline.Random && soldier.Training.Count > 0
+                ? soldier.Training[_random.Next(soldier.Training.Count)]
+                : soldier.Training.Find(profile => profile.Discipline == marker.Discipline);
+            if (training == null)
+            {
+                Log.Error($"Missing {marker.Discipline} training on {ToPrettyString(uid)}");
+                QueueDel(uid);
+                return null;
+            }
+
+            squad = new ExpeditionSquad(training, marker.Radios) { KeepAwake = marker.KeepAwake };
+        }
+
+        if (marker.Faction is { } faction)
+        {
+            _factions.ClearFactions(uid, dirty: false);
+            _factions.AddFaction(uid, faction);
+        }
+
+        if (marker.Iff is { } iff)
+            Equip(uid, iff, "neck");
+
+        Join(uid, soldier, squad);
+        return squad;
     }
 
     public void AssignPatrol(ExpeditionSquad squad, EntityUid grid, Vector2i start, int direction, float range = float.PositiveInfinity)

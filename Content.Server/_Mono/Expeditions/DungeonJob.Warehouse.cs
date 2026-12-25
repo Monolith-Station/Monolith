@@ -23,6 +23,9 @@ public sealed partial class DungeonJob
         if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
             settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
+            settings.ReinforcementSeconds.X <= 0 || settings.ReinforcementSeconds.Y < settings.ReinforcementSeconds.X ||
+            settings.ReinforcementSeconds.Y >= settings.Duration.TotalSeconds || settings.ReinforcementRetry <= TimeSpan.Zero ||
+            settings.ReinforcementChance is < 0 or > 1 || settings.ReinforcementClearance <= 0 || settings.ScavengerLimit <= 0 ||
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
@@ -205,6 +208,7 @@ public sealed partial class DungeonJob
                 };
                 var path = plan.CityRoute(side, district.PatrolStep);
                 roads.Routes.Add(path);
+                roads.Approaches.Add((side, path));
                 _entManager.SpawnAtPosition(patrol, _maps.GridTileToLocal(_gridUid, _grid, path[0]));
             }
 
