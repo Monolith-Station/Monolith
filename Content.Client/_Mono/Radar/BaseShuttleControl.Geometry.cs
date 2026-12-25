@@ -9,22 +9,18 @@ namespace Content.Client.Shuttles.UI;
 
 public partial class BaseShuttleControl
 {
-    private GridDrawData GetGridGeometry(Entity<MapGridComponent> grid)
+    protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid,
+        Color color, float alpha = 0.01f, bool drawFill = false)
     {
         var hull = _radarCache.GetHull(grid);
         if (hull.Dirty.Count != 0)
             RebuildPatches(grid, hull);
-        return hull.Mesh;
-    }
 
-    protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid,
-        Color color, float alpha = 0.01f, bool drawFill = false)
-    {
-        var mesh = GetGridGeometry(grid);
-        GridData[grid.Owner] = mesh;
+        GridData[grid.Owner] = hull.Mesh;
+        var meshColor = drawFill ? Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f) : color;
+        DrawGridMesh(handle, gridToView, hull.Mesh, meshColor, drawFill);
         if (drawFill)
-            color = Color.ToSrgb(Color.InterpolateBetween(BackingColor, color, alpha)).WithAlpha(1f);
-        DrawGridMesh(handle, gridToView, mesh, color, drawFill);
+            DrawHangarDeck(handle, gridToView, hull, color);
     }
 
     internal static void DrawGridMesh(DrawingHandleScreen handle, Matrix3x2 gridToView, GridDrawData mesh, Color color, bool drawFill)

@@ -16,6 +16,8 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
     internal sealed class Hull
     {
         public GridDrawData Mesh = new();
+        public BaseShuttleControl.HangarRadarMesh? Hangar;
+        public Dictionary<Vector2i, ulong>? HangarPatches;
         public Dictionary<Vector2i, GridDrawData> Patches = new();
         public HashSet<Vector2i> Dirty = new();
         public TimeSpan LastDraw;
