@@ -41,6 +41,7 @@ expedition-jammer-smash = Destroy the jammer to finish the contract.
 expedition-district-freight-arrived = New contract: Recover the freight manifest from the warehouse receiving desk.
 expedition-district-extract-first = Extract with the folder first!
 expedition-district-paid = Contract paid. ${$reward} received.
+expedition-district-dropped = Hands full! ${$reward} dropped at your feet.
 expedition-district-launch = Launch
 expedition-district-return = Extract
 expedition-district-distress = Send distress call

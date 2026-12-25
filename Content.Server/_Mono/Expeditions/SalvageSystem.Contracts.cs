@@ -85,7 +85,7 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<DistrictRelayOperatorComponent, MobStateChangedEvent>(OnRelayOperatorStateChanged);
         SubscribeLocalEvent<DistrictRelayOperatorComponent, PlayerDetachedEvent>(OnRelayOperatorDetached);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, CollectDistrictRewardMessage>(OnCollectDistrictReward);
-        SubscribeLocalEvent<MapGridComponent, EntityTerminatingEvent>(OnDistrictRewardGridTerminating);
+        SubscribeLocalEvent<MapGridComponent, ComponentRemove>(OnDistrictRewardGridRemoved);
     }
 
     private void SelectOrders(EntityUid map, SharedDistrictComponent district)
@@ -273,7 +273,7 @@ public sealed partial class SalvageSystem
         if (TryComp<DistrictTargetComponent>(uid, out var target) && target.Operator == ent.Owner &&
             (ActiveOrder(uid, target) is not { } district || !args.NewPosition.EntityId.IsValid() ||
              !_transform.ToMapCoordinates(args.NewPosition).InRange(_transform.GetMapCoordinates(uid), district.Settings.RelayRange) ||
-             args.ParentChanged && !_districtInteraction.IsAccessible(ent.Owner, uid)))
+             !_districtInteraction.InRangeAndAccessible(ent.Owner, uid, district.Settings.RelayRange)))
             LoseRelay(uid, target, ent.Owner);
     }
 
@@ -594,9 +594,9 @@ public sealed partial class SalvageSystem
         return true;
     }
 
-    private void OnDistrictRewardGridTerminating(EntityUid uid, MapGridComponent grid, ref EntityTerminatingEvent args)
+    private void OnDistrictRewardGridRemoved(Entity<MapGridComponent> grid, ref ComponentRemove args)
     {
-        _districtEarnings.Remove(uid);
+        _districtEarnings.Remove(grid.Owner);
     }
 
     private long DistrictBalance(TransformComponent console)
@@ -663,8 +663,9 @@ public sealed partial class SalvageSystem
 
         var cash = SpawnAtPosition("SpaceCash", Transform(user).Coordinates);
         _districtStacks.SetCount(cash, reward);
-        _districtHands.TryPickupAnyHand(user, cash);
-        _popupSystem.PopupEntity(Loc.GetString("expedition-district-paid", ("reward", reward)), user, user);
+        var paid = _districtHands.TryPickupAnyHand(user, cash);
+        _popupSystem.PopupEntity(Loc.GetString(paid ? "expedition-district-paid" : "expedition-district-dropped",
+            ("reward", reward)), user, user);
         return true;
     }
 }
