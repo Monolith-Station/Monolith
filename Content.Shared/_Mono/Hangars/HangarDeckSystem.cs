@@ -40,7 +40,10 @@ public sealed partial class HangarDeckSystem : EntitySystem
         SubscribeLocalEvent<HangarDeckComponent, GridFixtureChangeEvent>(OnFixturesChanged);
         SubscribeLocalEvent<HangarDeckComponent, PreventCollideEvent>(OnPreventCollide);
         if (_net.IsServer)
+        {
             SubscribeLocalEvent<TileChangedEvent>(OnUnmarkedGridTilesChanged);
+            SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
+        }
     }
 
     public override void Shutdown()

@@ -4,12 +4,18 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
+using Robust.Shared.Physics.Systems;
 using PhysicsTransform = Robust.Shared.Physics.Transform;
 
 namespace Content.Shared._Mono.Hangars;
 
+[ByRefEvent]
+public record struct HangarImpactEvent(Fixture Hangar, Fixture Ship, Vector2 Point, Vector2 Normal,
+    Vector2 HangarVelocity, Vector2 ShipVelocity);
+
 public sealed partial class HangarDeckSystem
 {
+    private List<HangarImpactEvent> _impacts = new();
     private List<(EntityUid Grid, HangarDeckComponent Deck, Fixture Our, Fixture Other)> _checkContacts = new();
 
     private List<Box2> GetSolidRuns(Entity<MapGridComponent> grid, Box2i area, ushort deck)
@@ -102,17 +108,32 @@ public sealed partial class HangarDeckSystem
                 var point = ContactPoint(run, center, half, axis, normal, exit, shipExit);
                 var shipPoint = PhysicsTransform.MulT(relative, point);
                 var worldNormal = PhysicsTransform.Mul(host.Quaternion2D, exit);
-                var velocity = _physics.GetLinearVelocity(other.Owner, shipPoint) - _physics.GetLinearVelocity(uid, point);
-                var closing = -Vector2.Dot(velocity, worldNormal);
+                var shipVelocity = _physics.GetLinearVelocity(other.Owner, shipPoint);
+                var hangarVelocity = _physics.GetLinearVelocity(uid, point);
+                var closing = -Vector2.Dot(shipVelocity - hangarVelocity, worldNormal);
                 if (closing < 0)
                     continue;
                 if (extra <= PhysicsConstants.LinearSlop)
                     return false;
-                if (resolve)
-                    StopAtHull(uid, other.Owner, point, shipPoint, worldNormal, closing);
+                if (!resolve)
+                    continue;
+
+                if (closing > 0)
+                    _impacts.Add(new(fixture, other, PhysicsTransform.Mul(host, point), worldNormal, hangarVelocity, shipVelocity));
+                StopAtHull(uid, other.Owner, point, shipPoint, worldNormal, closing);
             }
         }
         return true;
+    }
+
+    private void AfterSolve(ref PhysicsUpdateAfterSolveEvent args)
+    {
+        for (var i = 0; i < _impacts.Count; i++)
+        {
+            var impact = _impacts[i];
+            RaiseLocalEvent(ref impact);
+        }
+        _impacts.Clear();
     }
 
     private static Vector2 ContactPoint(Box2 run, Vector2 center, Vector2 half, Vector2 axis, Vector2 normal,

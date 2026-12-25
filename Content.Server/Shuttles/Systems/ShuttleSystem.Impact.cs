@@ -27,6 +27,7 @@ using System.Numerics;
 
 using Content.Server._Mono.Cleanup;
 using Content.Shared._Mono.CCVar;
+using Content.Shared._Mono.Hangars; // Mono
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -78,6 +79,7 @@ public sealed partial class ShuttleSystem
     private void InitializeImpact()
     {
         SubscribeLocalEvent<ShuttleComponent, StartCollideEvent>(OnShuttleCollide);
+        SubscribeLocalEvent<HangarImpactEvent>(OnHangarImpact); // Mono
 
         _dmgQuery = GetEntityQuery<DamageableComponent>();
         _projQuery = GetEntityQuery<ProjectileComponent>();
@@ -110,6 +112,26 @@ public sealed partial class ShuttleSystem
     private void OnShuttleCollide(EntityUid uid, ShuttleComponent component, ref StartCollideEvent args)
     {
 
+        // Mono Start
+        ProcessGridImpact((args.OurEntity, args.OtherEntity, args.OurFixture, args.OtherFixture),
+            args.WorldPoints, args.WorldNormal);
+    }
+
+    private void OnHangarImpact(ref HangarImpactEvent impact)
+    {
+        var hangar = impact.Hangar.Owner;
+        var ship = impact.Ship.Owner;
+        if (!HasComp<ShuttleComponent>(ship) && !HasComp<ShuttleComponent>(hangar))
+            return;
+
+        ProcessGridImpact((hangar, ship, impact.Hangar, impact.Ship), [impact.Point], impact.Normal, impact);
+    }
+
+    private void ProcessGridImpact((EntityUid OurEntity, EntityUid OtherEntity, Fixture OurFixture, Fixture OtherFixture) args,
+        ReadOnlySpan<Vector2> worldPoints, Vector2 worldNormal, HangarImpactEvent? resolved = null)
+    {
+        var uid = args.OurEntity;
+        // Mono End
         if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid)
             || TerminatingOrDeleted(args.OtherEntity) || EntityManager.IsQueuedForDeletion(args.OtherEntity)
         )
@@ -120,14 +142,14 @@ public sealed partial class ShuttleSystem
         )
             return;
 
-        var ourBody = args.OurBody;
-        var otherBody = args.OtherBody;
+        // Mono Start
+        if (!TryComp<PhysicsComponent>(uid, out var ourBody) || !TryComp<PhysicsComponent>(args.OtherEntity, out var otherBody))
+            return;
+        // Mono End
 
         // TODO: Would also be nice to have a continuous sound for scraping.
         var ourXform = Transform(args.OurEntity);
         var otherXform = Transform(args.OtherEntity);
-        var worldPoints = args.WorldPoints;
-        var worldNormal = args.WorldNormal;
 
         for (var i = 0; i < worldPoints.Length; i++)
         {
@@ -136,8 +158,10 @@ public sealed partial class ShuttleSystem
             var ourPoint = _transform.ToCoordinates((args.OurEntity, ourXform), new MapCoordinates(worldPoint, ourXform.MapID));
             var otherPoint = _transform.ToCoordinates((args.OtherEntity, otherXform), new MapCoordinates(worldPoint, otherXform.MapID));
 
-            var ourVelocity = _physics.GetLinearVelocity(args.OurEntity, ourPoint.Position, ourBody, ourXform);
-            var otherVelocity = _physics.GetLinearVelocity(args.OtherEntity, otherPoint.Position, otherBody, otherXform);
+            // Mono Start
+            var ourVelocity = resolved?.HangarVelocity ?? _physics.GetLinearVelocity(args.OurEntity, ourPoint.Position, ourBody, ourXform);
+            var otherVelocity = resolved?.ShipVelocity ?? _physics.GetLinearVelocity(args.OtherEntity, otherPoint.Position, otherBody, otherXform);
+            // Mono End
             var topDiff = (ourVelocity - otherVelocity);
             var jungleDiff = topDiff.Length();
 
@@ -240,8 +264,10 @@ public sealed partial class ShuttleSystem
             toOtherEnergy *= shieldFactor;
             // Mono Edit end
 
-            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
-            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
+            // Mono Start
+            DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy, resolved == null);
+            DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy, resolved == null);
+            // Mono End
         }
 
     }
@@ -252,7 +278,7 @@ public sealed partial class ShuttleSystem
                               Vector2 velocity,
                               Vector2i tile,
                               int tiles,
-                              float energy)
+                              float energy, bool applySlowdown) // Mono
     {
         // for readability to not have .Comp1 .Comp2 for everything
         var (_, grid, xform, body) = ent;
@@ -264,7 +290,10 @@ public sealed partial class ShuttleSystem
         // without this impacts which destroy tiles just make grids slice straight through each other
         var postImpactVelocity = Vector2.Lerp(velocity, inelasticVelocity, MathF.Min(1f, _impactSlowdown * tiles * fix.Density / body.FixturesMass));
         var deltaV = -velocity + postImpactVelocity;
-        _physics.ApplyLinearImpulse(ent, deltaV * body.FixturesMass, body: body);
+        // Mono Start
+        if (applySlowdown)
+            _physics.ApplyLinearImpulse(ent, deltaV * body.FixturesMass, body: body);
+        // Mono End
 
         // process tile and entity damage
         ProcessImpactZone(ent, grid, tile, energy, deltaV.Normalized(), radius);
