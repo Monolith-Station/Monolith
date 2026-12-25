@@ -16,7 +16,7 @@ public record struct HangarImpactEvent(Fixture Hangar, Fixture Ship, Vector2 Poi
 public abstract partial class HangarDeckSystem
 {
     private List<HangarImpactEvent> _impacts = new();
-    private List<(EntityUid Grid, HangarDeckComponent Deck, Fixture Our, Fixture Other)> _checkContacts = new();
+    private List<(EntityUid Grid, HangarContactCacheComponent Deck, Fixture Our, Fixture Other)> _checkContacts = new();
 
     private List<Box2> GetSolidRuns(Entity<MapGridComponent> grid, Box2i area, ushort deck)
     {
@@ -55,13 +55,13 @@ public abstract partial class HangarDeckSystem
 
     private float _stepTime;
 
-    private bool SkipGridContact(EntityUid uid, HangarDeckComponent deck, Fixture fixture, Fixture other, bool resolve)
+    private bool SkipGridContact(EntityUid uid, HangarContactCacheComponent deck, Fixture fixture, Fixture other, bool resolve)
     {
         if (!deck.Split.TryGetValue(fixture, out var runs) || other.Shape is not PolygonShape { VertexCount: 4 } shape)
             return false;
 
         List<Box2>? otherRuns = null;
-        if (TryComp<HangarDeckComponent>(other.Owner, out var otherDeck))
+        if (TryComp<HangarContactCacheComponent>(other.Owner, out var otherDeck))
         {
             if (otherDeck.PassableFixtures.Contains(other))
                 return true;

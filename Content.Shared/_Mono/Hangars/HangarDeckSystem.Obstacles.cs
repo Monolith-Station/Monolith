@@ -53,12 +53,12 @@ public abstract partial class HangarDeckSystem
             InvalidateObstacle(uid, tile.GridIndices);
             return;
         }
-        if (deck.NeedsFullScan)
+        if (!TryComp<HangarContactCacheComponent>(uid, out var cache) || cache.NeedsFullScan)
             return;
 
         var cell = new Box2i(tile.GridIndices, tile.GridIndices + Vector2i.One);
-        deck.DirtyBounds = deck.DirtyBounds?.Union(cell) ?? cell;
-        deck.NeedsPrune = true;
+        cache.DirtyBounds = cache.DirtyBounds?.Union(cell) ?? cell;
+        cache.NeedsPrune = true;
     }
 
     private void UpdateDeckIndex(Entity<MapGridComponent> grid, HangarDeckComponent deck, HangarDeckComponent.DeckIndex index)
@@ -74,8 +74,14 @@ public abstract partial class HangarDeckSystem
             var tiles = _maps.GetAllTiles(grid.Owner, grid.Comp);
             while (tiles.MoveNext(out var tile))
             {
-                if (tile.Value.Tile.TypeId == definition.TileId)
-                    index.Pending.Add(tile.Value.GridIndices);
+                if (tile.Value.Tile.TypeId != definition.TileId)
+                    continue;
+
+                var cell = tile.Value.GridIndices;
+                index.Tiles.Add(cell);
+                IncludeTile(index, cell);
+                if (HasSolidAnchor(grid, cell))
+                    changed |= deck.BlockedTiles.Add(cell);
             }
             index.Initialized = true;
         }

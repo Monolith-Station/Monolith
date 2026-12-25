@@ -41,11 +41,12 @@ public abstract partial class HangarDeckSystem : EntitySystem
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
         SubscribeLocalEvent<HangarDeckComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<HangarDeckComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<HangarDeckComponent, TileChangedEvent>(OnTilesChanged);
-        SubscribeLocalEvent<HangarDeckComponent, GridFixtureChangeEvent>(OnFixturesChanged);
-        SubscribeLocalEvent<HangarDeckComponent, PreventCollideEvent>(OnPreventCollide);
+        SubscribeLocalEvent<HangarContactCacheComponent, TileChangedEvent>(OnContactTilesChanged);
+        SubscribeLocalEvent<HangarContactCacheComponent, GridFixtureChangeEvent>(OnFixturesChanged);
+        SubscribeLocalEvent<HangarContactCacheComponent, PreventCollideEvent>(OnPreventCollide);
         if (_net.IsServer)
         {
+            SubscribeLocalEvent<HangarDeckComponent, TileChangedEvent>(OnTilesChanged);
             SubscribeLocalEvent<GridInitializeEvent>(OnGridInitialized);
             SubscribeLocalEvent<TileChangedEvent>(OnUnmarkedGridTilesChanged);
             SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
@@ -96,6 +97,7 @@ public abstract partial class HangarDeckSystem : EntitySystem
 
     private void AttachToShip(EntityUid uid, TransformComponent xform, EntityUid ship)
     {
+        var traversal = xform.GridTraversal;
         xform.GridTraversal = false;
         try
         {
@@ -103,7 +105,7 @@ public abstract partial class HangarDeckSystem : EntitySystem
         }
         finally
         {
-            xform.GridTraversal = true;
+            xform.GridTraversal = traversal;
         }
     }
 
@@ -159,23 +161,38 @@ public abstract partial class HangarDeckSystem : EntitySystem
 
         if (!ent.Comp.NativeContacts)
         {
-            ent.Comp.NeedsFullScan = true;
+            EnsureComp<HangarContactCacheComponent>(ent.Owner);
             _refreshContacts.Add(ent.Owner);
         }
     }
 
     private void OnShutdown(Entity<HangarDeckComponent> ent, ref ComponentShutdown args)
     {
+        if (TerminatingOrDeleted(ent.Owner))
+            return;
         if (ent.Comp.NativeContacts)
         {
             DisableContacts(ent.Owner);
             return;
         }
-        if (!TerminatingOrDeleted(ent.Owner))
-            _refreshContacts.Add(ent.Owner);
+
+        RemComp<HangarContactCacheComponent>(ent.Owner);
+        _refreshContacts.Add(ent.Owner);
     }
 
     private void OnTilesChanged(Entity<HangarDeckComponent> ent, ref TileChangedEvent args)
+    {
+        if (ent.Comp.Index is not { Initialized: true } index || !_tiles.TryGetDefinition(DeckTileId, out var deck))
+            return;
+
+        foreach (var change in args.Changes)
+        {
+            if ((change.OldTile.TypeId == deck.TileId) != (change.NewTile.TypeId == deck.TileId))
+                index.Pending.Add(change.GridIndices);
+        }
+    }
+
+    private void OnContactTilesChanged(Entity<HangarContactCacheComponent> ent, ref TileChangedEvent args)
     {
         if (!_tiles.TryGetDefinition(DeckTileId, out var deck))
             return;
@@ -185,11 +202,6 @@ public abstract partial class HangarDeckSystem : EntitySystem
             var wasDeck = change.OldTile.TypeId == deck.TileId;
             var isDeck = change.NewTile.TypeId == deck.TileId;
             if (wasDeck == isDeck)
-                continue;
-
-            if (ent.Comp.Index is { Initialized: true } index)
-                index.Pending.Add(change.GridIndices);
-            if (ent.Comp.NativeContacts)
                 continue;
 
             if (wasDeck)
@@ -212,9 +224,9 @@ public abstract partial class HangarDeckSystem : EntitySystem
         }
     }
 
-    private void OnFixturesChanged(EntityUid uid, HangarDeckComponent deck, GridFixtureChangeEvent args)
+    private void OnFixturesChanged(EntityUid uid, HangarContactCacheComponent deck, GridFixtureChangeEvent args)
     {
-        if (deck.NativeContacts || deck.NeedsFullScan)
+        if (deck.NeedsFullScan)
             return;
 
         deck.NeedsPrune = true;
@@ -236,26 +248,35 @@ public abstract partial class HangarDeckSystem : EntitySystem
         _refreshingContacts.Clear();
     }
 
-    private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
+    private void UpdateDecks()
     {
-        _stepTime = args.DeltaTime;
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent>();
         while (grids.MoveNext(out var uid, out var deck, out var grid))
         {
-            if (deck.Index is { } index)
-            {
-                UpdateDeckIndex((uid, grid), deck, index);
-                if (index.Bounds is not { } bounds)
-                {
-                    _emptyDecks.Add(uid);
-                    continue;
-                }
-                CollectDeckObjects(uid, grid, (Box2) bounds);
-            }
-
-            if (deck.NativeContacts)
+            if (deck.Index is not { } index)
                 continue;
 
+            UpdateDeckIndex((uid, grid), deck, index);
+            if (index.Bounds is { } bounds)
+                CollectDeckObjects(uid, grid, index, (Box2) bounds);
+            else
+                _emptyDecks.Add(uid);
+        }
+
+        foreach (var uid in _emptyDecks)
+            RemComp<HangarDeckComponent>(uid);
+        _emptyDecks.Clear();
+    }
+
+    private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
+    {
+        if (_net.IsServer)
+            UpdateDecks();
+
+        _stepTime = args.DeltaTime;
+        var grids = EntityQueryEnumerator<HangarContactCacheComponent, MapGridComponent>();
+        while (grids.MoveNext(out var uid, out var deck, out var grid))
+        {
             if (deck.NeedsFullScan || deck.NeedsPrune)
                 UpdateCache((uid, grid), deck);
 
@@ -268,10 +289,6 @@ public abstract partial class HangarDeckSystem : EntitySystem
             }
         }
 
-        foreach (var uid in _emptyDecks)
-            RemComp<HangarDeckComponent>(uid);
-        _emptyDecks.Clear();
-
         foreach (var (uid, deck, fixture, other) in _checkContacts)
         {
             if (fixture.Contacts.TryGetValue(other, out var contact) && !contact.Deleting &&
@@ -282,9 +299,9 @@ public abstract partial class HangarDeckSystem : EntitySystem
         _checkContacts.Clear();
     }
 
-    private void OnPreventCollide(Entity<HangarDeckComponent> ent, ref PreventCollideEvent args)
+    private void OnPreventCollide(Entity<HangarContactCacheComponent> ent, ref PreventCollideEvent args)
     {
-        if (ent.Comp.NativeContacts || args.Cancelled || !HasComp<MapGridComponent>(args.OtherEntity))
+        if (args.Cancelled || !HasComp<MapGridComponent>(args.OtherEntity))
             return;
 
         if ((ent.Comp.NeedsFullScan || ent.Comp.NeedsPrune) && TryComp<MapGridComponent>(ent.Owner, out var grid))
@@ -295,7 +312,7 @@ public abstract partial class HangarDeckSystem : EntitySystem
             args.Cancelled = true;
     }
 
-    private void UpdateCache(Entity<MapGridComponent> grid, HangarDeckComponent deck)
+    private void UpdateCache(Entity<MapGridComponent> grid, HangarContactCacheComponent deck)
     {
         if (grid.Comp.TileSize == 1 && _tiles.TryGetDefinition(DeckTileId, out var definition) &&
             TryComp<FixturesComponent>(grid.Owner, out var fixtures))
@@ -350,14 +367,14 @@ public abstract partial class HangarDeckSystem : EntitySystem
         deck.DirtyBounds = null;
     }
 
-    private static void ClearCache(HangarDeckComponent deck)
+    private static void ClearCache(HangarContactCacheComponent deck)
     {
         deck.Split.Clear();
         deck.DeckFixtures.Clear();
         deck.PassableFixtures.Clear();
     }
 
-    private void ClassifyFixture(Entity<MapGridComponent> grid, HangarDeckComponent deck, string id, Fixture fixture, ushort tile)
+    private void ClassifyFixture(Entity<MapGridComponent> grid, HangarContactCacheComponent deck, string id, Fixture fixture, ushort tile)
     {
         if (!id.StartsWith("grid_chunk-", StringComparison.Ordinal) || fixture.Shape is not PolygonShape { VertexCount: 4 } shape)
             return;

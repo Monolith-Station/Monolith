@@ -13,7 +13,7 @@ public abstract partial class HangarDeckSystem
     private List<Entity<MapGridComponent>> _passingShips = new();
     private HashSet<EntityUid> _deckObjects = new();
 
-    private void CollectDeckObjects(EntityUid hangar, MapGridComponent grid, Box2 bounds)
+    private void CollectDeckObjects(EntityUid hangar, MapGridComponent grid, HangarDeckComponent.DeckIndex index, Box2 bounds)
     {
         var xform = Transform(hangar);
         var (_, _, world, inverse) = _transform.GetWorldPositionRotationMatrixWithInv(xform);
@@ -45,7 +45,7 @@ public abstract partial class HangarDeckSystem
                 if (item.ParentUid != hangar || item.Anchored || !item.GridTraversal ||
                     !TryComp<PhysicsComponent>(uid, out var body) || body.BodyType == BodyType.Static ||
                     body.BodyStatus != BodyStatus.OnGround || (!body.CanCollide && !HasComp<ItemComponent>(uid)) ||
-                    _maps.GetTileRef(hangar, grid, item.Coordinates).Tile.TypeId != deck.TileId ||
+                    !index.Tiles.Contains(_maps.TileIndicesFor(hangar, grid, item.Coordinates)) ||
                     !HasShipFloor(ship, Vector2.Transform(item.LocalPosition, world), deck.TileId))
                     continue;
 
