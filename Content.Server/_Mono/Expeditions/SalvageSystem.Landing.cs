@@ -25,6 +25,7 @@ public sealed partial class SalvageSystem
         public bool Returning = returning;
         public int Lane = lane;
         public int Ring;
+        public int SearchStep;
         public Box2? Bounds;
     }
 
@@ -158,6 +159,7 @@ public sealed partial class SalvageSystem
         {
             flight.Target = home.Value;
             flight.Bounds = null;
+            flight.SearchStep = 0;
         }
 
         if (!FindDistrictLanding(ship, Comp<MapGridComponent>(ship), flight, ftl.VisualizerEntity, out var target))
@@ -207,7 +209,7 @@ public sealed partial class SalvageSystem
                 radius = maxRadius;
         }
 
-        Span<float> radii = stackalloc float[5];
+        Span<float> radii = stackalloc float[6];
         var ringCount = 0;
         radii[ringCount++] = radius;
         if (flight.Returning)
@@ -220,11 +222,18 @@ public sealed partial class SalvageSystem
             if (outer > radius && float.IsFinite(outer))
                 radii[ringCount++] = outer;
             radii[ringCount++] = radius / 4f;
+            if (border == null && flight.SearchStep > 0)
+            {
+                var extra = outer + flight.SearchStep * MathF.Max(extent * 2f, radius / settings.Lanes);
+                if (float.IsFinite(extra))
+                    radii[ringCount++] = extra;
+            }
         }
 
         TryComp<MapGridComponent>(map, out var ground);
         var mapMatrix = _transform.GetWorldMatrix(map);
         var lanes = flight.Returning ? settings.Lanes * 2 : settings.Lanes;
+        var laneOffset = border == null ? 0f : flight.SearchStep % lanes / (float) lanes;
         var preferredRing = hadReservation ? flight.Ring : -1;
         var preferredLane = flight.Lane;
         if (preferredRing >= 0 && preferredRing < ringCount &&
@@ -242,12 +251,14 @@ public sealed partial class SalvageSystem
                     return true;
             }
         }
+        if (flight.Returning)
+            flight.SearchStep++;
         return false;
 
         bool TryLane(float distance, int ring, int lane, out EntityCoordinates coordinates)
         {
             coordinates = default;
-            var angle = MathF.Tau * lane / lanes;
+            var angle = MathF.Tau * (lane + laneOffset) / lanes;
             var (sin, cos) = MathF.SinCos(angle);
             var point = center + new Vector2(cos, sin) * distance;
             if (border != null && !(Vector2.DistanceSquared(point, border.Offset) < borderRadius * borderRadius))

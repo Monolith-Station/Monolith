@@ -726,12 +726,18 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the arrival
         if (comp.LinkedShuttle.HasValue)
             return;
-        // Mono
-        if (!EntityManager.System<Content.Server.Salvage.SalvageSystem>().CheckDistrictLanding(uid, comp))
+        // Mono Start
+        var advertised = comp.TargetCoordinates;
+        if (!EntityManager.System<Content.Server.Salvage.SalvageSystem>().CheckDistrictLanding(uid, comp) ||
+            comp.TargetCoordinates != advertised)
         {
+            QueueDel(comp.VisualizerEntity);
+            comp.VisualizerEntity = null;
+            comp.State = FTLState.Travelling;
             comp.StateTime = StartEndTime.FromCurTime(_gameTiming, 1f);
             return;
         }
+        // Mono End
         var xform = _xformQuery.GetComponent(uid);
         var body = _physicsQuery.GetComponent(uid);
         DoTheDinosaur(xform);
