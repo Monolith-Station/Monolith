@@ -80,7 +80,7 @@ public sealed partial class ExpeditionSquadSystem
 
     private void OnImpact(EntityUid uid, ExpeditionSoldierComponent soldier, DamageChangedEvent args)
     {
-        if (!args.DamageIncreased)
+        if (!args.DamageIncreased || !args.InterruptsDoAfters && args.Origin == null && args.ImpactDirection == null)
             return;
         soldier.UnderFireUntil = _timing.CurTime + soldier.ThreatMemory;
         if (args.ImpactDirection is not { } travel || !float.IsFinite(travel.LengthSquared()) ||
