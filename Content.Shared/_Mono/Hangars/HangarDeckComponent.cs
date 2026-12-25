@@ -3,9 +3,15 @@ using Robust.Shared.Physics.Dynamics;
 
 namespace Content.Shared._Mono.Hangars;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class HangarDeckComponent : Component
 {
+    /// <summary>
+    /// Deck cells blocked by anchored structures, including those outside the viewer's PVS.
+    /// </summary>
+    [AutoNetworkedField]
+    public HashSet<Vector2i> BlockedTiles = new();
+
     /// <summary>
     /// Grid fixtures whose entire footprint is hangar deck.
     /// </summary>

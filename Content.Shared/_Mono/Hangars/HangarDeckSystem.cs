@@ -148,6 +148,8 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
             if (wasDeck)
             {
+                if (_net.IsServer && ent.Comp.BlockedTiles.Remove(change.GridIndices))
+                    Dirty(ent);
                 ent.Comp.NeedsPrune = true;
                 if (change.NewTile.IsEmpty)
                     continue;
@@ -157,12 +159,11 @@ public sealed partial class HangarDeckSystem : EntitySystem
                 ent.Comp.DirtyBounds = ent.Comp.DirtyBounds?.Union(cell) ?? cell;
                 _refreshContacts.Add(ent.Owner);
             }
-            else if (!change.OldTile.IsEmpty)
+            else if (!change.OldTile.IsEmpty && !ent.Comp.NeedsFullScan)
             {
                 ent.Comp.NeedsFullScan = true;
                 ent.Comp.PendingFixtures.Clear();
                 _refreshContacts.Add(ent.Owner);
-                break;
             }
         }
     }
@@ -327,7 +328,10 @@ public sealed partial class HangarDeckSystem : EntitySystem
                 if (_maps.GetTileRef(grid, index).Tile.TypeId == tile)
                 {
                     hasDeck = true;
-                    if (!HasSolidAnchor(grid, index))
+                    var blocked = HasSolidAnchor(grid, index);
+                    if (_net.IsServer && (blocked ? deck.BlockedTiles.Add(index) : deck.BlockedTiles.Remove(index)))
+                        Dirty(grid.Owner, deck);
+                    if (!blocked)
                         continue;
                 }
 

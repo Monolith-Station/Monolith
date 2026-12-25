@@ -432,7 +432,15 @@ public partial class BaseShuttleControl : MapGridControl
                 {
                     var local = tileRef.GridIndices - min;
                     if (local.X is >= 0 and < size && local.Y is >= 0 and < size)
-                        hangarTiles |= 1UL << (local.Y * size + local.X);
+                    {
+                        // Mono Start
+                        var cell = tileRef.GridIndices;
+                        if (hull.Blocked?.Contains(cell) == true)
+                            AddHangarQuad(gridData.Vertices, new Box2i(cell, cell + Vector2i.One), tileSize);
+                        else
+                            hangarTiles |= 1UL << (local.Y * size + local.X);
+                        // Mono End
+                    }
                 }
             }
 
