@@ -64,6 +64,7 @@ namespace Content.Server.NPC.Pathfinding
         /// How many paths we can process in a single tick.
         /// </summary>
         private const int PathTickLimit = 256;
+        private ParallelOptions _pathOptions = new(); // Mono
 
         private int _portalIndex;
         private readonly Dictionary<int, PathPortal> _portals = new();
@@ -97,25 +98,47 @@ namespace Content.Server.NPC.Pathfinding
         {
             base.Shutdown();
             _subscribedSessions.Clear();
+            _dirtyGrids.Clear(); // Mono
             _playerManager.PlayerStatusChanged -= OnPlayerChange;
             _transform.OnGlobalMoveEvent -= OnMoveEvent;
         }
 
+        // Mono
+        private static void RunBatch(int count, ParallelOptions options, Action<int> run)
+        {
+            if (count > 1 && options.MaxDegreeOfParallelism != 1)
+            {
+                Parallel.For(0, count, options, run);
+                return;
+            }
+
+            for (var i = 0; i < count; i++)
+                run(i);
+        }
+
+        // Mono
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            var options = new ParallelOptions()
-            {
-                MaxDegreeOfParallelism = _parallel.ParallelProcessCount,
-            };
+            if (_dirtyGrids.Count == 0 && _pathRequests.Count == 0)
+                return;
 
-            UpdateGrid(options);
+            _pathOptions.MaxDegreeOfParallelism = _parallel.ParallelProcessCount;
+            if (_dirtyGrids.Count > 0)
+                UpdateGrid(_pathOptions);
+            if (_pathRequests.Count > 0)
+                UpdateRequests();
+        }
+
+        // Mono
+        private void UpdateRequests()
+        {
             _stopwatch.Restart();
             var amount = Math.Min(PathTickLimit, _pathRequests.Count);
             var results = ArrayPool<PathResult>.Shared.Rent(amount);
 
 
-            Parallel.For(0, amount, options, i =>
+            RunBatch(amount, _pathOptions, i =>
             {
                 // If we're over the limit (either time-sliced or hard cap).
                 if (_stopwatch.Elapsed >= PathTime)

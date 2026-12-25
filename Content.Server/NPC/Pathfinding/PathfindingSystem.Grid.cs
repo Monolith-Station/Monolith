@@ -34,6 +34,12 @@ public sealed partial class PathfindingSystem
 
     private readonly Stopwatch _stopwatch = new();
 
+    // Mono Start
+    private const int ChunkBatchSize = 8;
+    private const int ChunkTickLimit = 32;
+    private Queue<Entity<GridPathfindingComponent>> _dirtyGrids = new();
+    // Mono End
+
     // Probably can't pool polys as there might be old pathfinding refs to them.
 
     private void InitializeGrid()
@@ -72,9 +78,11 @@ public sealed partial class PathfindingSystem
         }
 
         component.DirtyChunks.Clear();
+        component.RebuildOrder.Clear(); // Mono
         component.Chunks.Clear();
     }
 
+    // Mono
     private void UpdateGrid(ParallelOptions options)
     {
         if (PauseUpdating)
@@ -88,33 +96,40 @@ public sealed partial class PathfindingSystem
 
         // We defer chunk updates because rebuilding a navmesh is hella costly
         // Still run even when paused.
-        var query = AllEntityQuery<GridPathfindingComponent>();
-
-        while (query.MoveNext(out var uid, out var comp))
+        var remaining = ChunkTickLimit;
+        var waiting = 0;
+        while (remaining > 0 && waiting < _dirtyGrids.Count && _stopwatch.ElapsedMilliseconds < 2)
         {
-            var pathfinding = new Entity<GridPathfindingComponent>(uid, comp);
-            // TODO: Dump all this shit and just do it live it's probably fast enough.
-            if (comp.DirtyChunks.Count == 0 ||
-                curTime < comp.NextUpdate ||
-                !_gridQuery.TryGetComponent(uid, out var mapGridComp))
+            var pathfinding = _dirtyGrids.Dequeue();
+            var (uid, comp) = pathfinding;
+            if (comp.RebuildOrder.Count == 0 || comp.Deleted)
+                continue;
+
+            if (curTime < comp.NextUpdate || !_gridQuery.TryGetComponent(uid, out var mapGridComp))
             {
+                _dirtyGrids.Enqueue(pathfinding);
+                waiting++;
                 continue;
             }
+
+            waiting = 0;
 
             var dirtyPortals = comp.DirtyPortals;
             dirtyPortals.Clear();
 
             // TODO: Often we invalidate the entire chunk when it might be something as simple as an airlock change
             // Would be better to handle that though this was safer and max it's taking is like 1-2ms every half-second.
-            var dirt = new GridPathfindingChunk[comp.DirtyChunks.Count];
-            var idx = 0;
-
-            foreach (var origin in comp.DirtyChunks)
+            var dirt = new GridPathfindingChunk[Math.Min(remaining, Math.Min(ChunkBatchSize, comp.RebuildOrder.Count))];
+            remaining -= dirt.Length;
+            for (var i = 0; i < dirt.Length; i++)
             {
-                var chunk = GetChunk(origin, uid, pathfinding);
-                dirt[idx] = chunk;
-                idx++;
+                var origin = comp.RebuildOrder.Dequeue();
+                comp.DirtyChunks.Remove(origin);
+                dirt[i] = GetChunk(origin, uid, pathfinding);
             }
+
+            if (comp.RebuildOrder.Count > 0)
+                _dirtyGrids.Enqueue(pathfinding);
 
             // We force clear portals in a single-threaded context to be safe
             // as they may not be thread-safe to touch.
@@ -137,7 +152,7 @@ public sealed partial class PathfindingSystem
             // This is for map <> grid pathfinding
 
             // Without parallel this is roughly 3x slower on my desktop.
-            Parallel.For(0, dirt.Length, options, i =>
+            RunBatch(dirt.Length, options, i =>
             {
                 BuildBreadcrumbs(dirt[i], (uid, mapGridComp));
             });
@@ -156,7 +171,7 @@ public sealed partial class PathfindingSystem
             {
                 var it1 = it;
 
-                Parallel.For(0, dirt.Length, options, j =>
+                RunBatch(dirt.Length, options, j =>
                 {
                     var chunk = dirt[j];
                     // Check if the chunk is safe on this iteration.
@@ -176,7 +191,7 @@ public sealed partial class PathfindingSystem
             {
                 var it1 = it;
 
-                Parallel.For(0, dirt.Length, options, j =>
+                RunBatch(dirt.Length, options, j =>
                 {
                     var chunk = dirt[j];
                     // Check if the chunk is safe on this iteration.
@@ -213,8 +228,6 @@ public sealed partial class PathfindingSystem
                 chunkB.PortalPolys.TryAdd(portal, polyB);
                 AddNeighbors(polyA, polyB);
             }
-
-            comp.DirtyChunks.Clear();
         }
     }
 
@@ -317,44 +330,49 @@ public sealed partial class PathfindingSystem
     }
 
     /// <summary>
-    /// Queues the entire relevant chunk to be re-built in the next update.
+    /// Mono - Queues the entire relevant chunk to be re-built in the next update.
     /// </summary>
     private void DirtyChunk(EntityUid gridUid, EntityCoordinates coordinates)
     {
         if (!TryComp<GridPathfindingComponent>(gridUid, out var comp))
             return;
 
-        var currentTime = _timing.CurTime;
-
-        if (comp.NextUpdate < currentTime && !MetaData(gridUid).EntityPaused)
-            comp.NextUpdate = currentTime + UpdateCooldown;
-
-        var chunks = comp.DirtyChunks;
-        // TODO: Change these args around.
-        chunks.Add(GetOrigin(coordinates, gridUid));
+        QueueChunk((gridUid, comp), GetOrigin(coordinates, gridUid), !MetaData(gridUid).EntityPaused);
     }
 
+    // Mono
+    private void QueueChunk(Entity<GridPathfindingComponent> grid, Vector2i origin, bool defer)
+    {
+        if (!grid.Comp.DirtyChunks.Add(origin))
+            return;
+
+        if (grid.Comp.RebuildOrder.Count == 0)
+        {
+            if (defer && grid.Comp.NextUpdate < _timing.CurTime)
+                grid.Comp.NextUpdate = _timing.CurTime + UpdateCooldown;
+            _dirtyGrids.Enqueue(grid);
+        }
+        grid.Comp.RebuildOrder.Enqueue(origin);
+    }
+
+    // Mono
     private void DirtyChunkArea(EntityUid gridUid, Box2 aabb)
     {
         if (!TryComp<GridPathfindingComponent>(gridUid, out var comp))
             return;
 
-        var currentTime = _timing.CurTime;
-
-        if (comp.NextUpdate < currentTime)
-            comp.NextUpdate = currentTime + UpdateCooldown;
-
-        var chunks = comp.DirtyChunks;
-
         // This assumes you never have bounds equal to or larger than 2 * ChunkSize.
-        var corners = new Vector2[] { aabb.BottomLeft, aabb.TopRight, aabb.BottomRight, aabb.TopLeft };
-        foreach (var corner in corners)
-        {
-            var sampledPoint = new Vector2i(
-                (int) Math.Floor((corner.X) / ChunkSize),
-                (int) Math.Floor((corner.Y) / ChunkSize));
+        var min = GetOrigin(aabb.BottomLeft);
+        var max = GetOrigin(aabb.TopRight);
+        QueueChunk((gridUid, comp), min, true);
+        if (min == max)
+            return;
 
-            chunks.Add(sampledPoint);
+        QueueChunk((gridUid, comp), max, true);
+        if (min.X != max.X && min.Y != max.Y)
+        {
+            QueueChunk((gridUid, comp), new Vector2i(max.X, min.Y), true);
+            QueueChunk((gridUid, comp), new Vector2i(min.X, max.Y), true);
         }
     }
 
@@ -405,6 +423,7 @@ public sealed partial class PathfindingSystem
         var points = chunk.Points;
         var gridOrigin = chunk.Origin * ChunkSize;
         var tileEntities = new ValueList<EntityUid>();
+        var available = new HashSet<EntityUid>(); // Mono
         var chunkPolys = chunk.BufferPolygons;
 
         for (var i = 0; i < chunkPolys.Length; i++)
@@ -430,7 +449,11 @@ public sealed partial class PathfindingSystem
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();
-                var available = _lookup.GetLocalEntitiesIntersecting(tile, flags: LookupFlags.Dynamic | LookupFlags.Static);
+                // Mono Start
+                available.Clear();
+                _lookup.GetLocalEntitiesIntersecting(grid.Owner, tilePos, available,
+                    flags: LookupFlags.Dynamic | LookupFlags.Static, gridComp: grid.Comp);
+                // Mono End
 
                 foreach (var ent in available)
                 {
@@ -706,11 +729,9 @@ public sealed partial class PathfindingSystem
         }
     }
 
+    // Mono
     private void BuildNavmesh(GridPathfindingChunk chunk, Entity<GridPathfindingComponent> pathfinding)
     {
-        var sw = new Stopwatch();
-        sw.Start();
-
         var chunkPolys = chunk.Polygons;
         var component = pathfinding.Comp;
         component.Chunks.TryGetValue(chunk.Origin + new Vector2i(-1, 0), out var leftChunk);

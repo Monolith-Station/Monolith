@@ -11,6 +11,9 @@ public sealed partial class GridPathfindingComponent : Component
     [ViewVariables]
     public readonly HashSet<Vector2i> DirtyChunks = new();
 
+    // Mono
+    public Queue<Vector2i> RebuildOrder = new();
+
     /// <summary>
     /// Next time the graph is allowed to update.
     /// </summary>
