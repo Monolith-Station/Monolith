@@ -1,6 +1,20 @@
 - type: entity
+  id: BaseStrategicMovableEquipment
+  parent: BaseStructureDisableToolUse
+  abstract: true
+  components:
+  - type: StrategicMovableEquipment
+  - type: Anchorable
+    flags:
+    - Anchorable
+    - Unanchorable
+    recheckOnCompletion: true
+  - type: DisableToolUse
+    anchoring: false
+
+- type: entity
   id: ComputerStrategicControlTerminal
-  parent: [BaseStructureDisableToolUse, BaseComputer]
+  parent: [BaseStrategicMovableEquipment, BaseComputer]
   name: strategic control terminal
   components:
   - type: StrategicControlTerminal
@@ -15,7 +29,7 @@
 
 - type: entity
   id: ComputerStrategicStockpileTerminal
-  parent: [BaseStructureDisableToolUse, BaseComputer]
+  parent: [BaseStrategicMovableEquipment, BaseComputer]
   name: strategic stockpile terminal
   description: Click with cash inhand to deposit.
   components:
@@ -30,7 +44,7 @@
 
 - type: entity
   id: ComputerStrategicDrydockTerminal
-  parent: [BaseStructureDisableToolUse, BaseComputer]
+  parent: [BaseStrategicMovableEquipment, BaseComputer]
   name: strategic drydock terminal
   components:
   - type: ItemSlots
@@ -68,7 +82,7 @@
 
 - type: entity
   id: ComputerStrategicMaterialStorage
-  parent: [BaseStructureDisableToolUse, BaseComputer]
+  parent: [BaseStrategicMovableEquipment, BaseComputer]
   name: strategic material storage terminal
   components:
   - type: StrategicMaterialStorageTerminal
@@ -80,7 +94,7 @@
         type: StrategicMaterialStorageBoundUserInterface
 
 - type: entity
-  parent: CargoPallet
+  parent: [BaseStrategicMovableEquipment, CargoPallet]
   id: StrategicResourcePad
   name: strategic resource pad
   description: Designates valid items to sell into a strategic location's reserves.
@@ -97,7 +111,7 @@
     base: cargo_pallet_strat_
 
 - type: entity
-  parent: [BaseStructureDisableToolUse, BaseComputer]
+  parent: [BaseStrategicMovableEquipment, BaseComputer]
   id: ComputerStrategicResourcePad
   name: strategic resource pad console
   components:

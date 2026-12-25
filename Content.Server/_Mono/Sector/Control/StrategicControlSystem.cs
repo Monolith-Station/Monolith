@@ -39,6 +39,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<StrategicControlRenameMessage>(OnRename);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
             subs.Event<StrategicControlShopPriceMessage>(OnSetShopPrice);
+            subs.Event<StrategicControlReplacementMessage>(OnOrderReplacement);
             subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
             subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
         });
@@ -177,6 +178,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
             WorldPos = worldPos,
             ShopOffers = shop,
+            Replacements = canSetPrice ? _replacements.GetOffers(grid) : [],
             OwnershipRevision = outpost.OwnershipRevision,
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.ToArray(),
             IsOwner = isOwner,

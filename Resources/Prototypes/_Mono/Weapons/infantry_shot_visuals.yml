@@ -5,6 +5,8 @@
   smokeOpacity: 0.31
   tracerLength: 1.15
   tracerWidth: 0.077
+  predictionDuration: 0.16
+  predictionRange: 8
   heatDuration: 0.045
   heatWidth: 0.028
   heatStrength: 0.42
@@ -30,6 +32,8 @@
   smokeOpacity: 0.36
   tracerLength: 1.4
   tracerWidth: 0.096
+  predictionDuration: 0.16
+  predictionRange: 8
   heatDuration: 0.055
   heatWidth: 0.04
   heatStrength: 0.57

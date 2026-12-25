@@ -229,6 +229,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
         state.Pools.TryGetValue(StrategicResource.Parts, out var parts);
         PoolsLabel.Text = Loc.GetString("strategic-stockpile-pools-value", ("fuel", fuel), ("munitions", munitions), ("parts", parts));
 
+        UpdateReplacements(state);
         _suppressShop = true;
         RebuildShopOffers(state);
         _suppressShop = false;

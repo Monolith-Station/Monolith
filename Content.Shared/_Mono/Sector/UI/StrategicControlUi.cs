@@ -25,6 +25,18 @@ public sealed class StrategicControlShopOfferDto
 }
 
 [Serializable, NetSerializable]
+public sealed record StrategicReplacementOfferDto(string OfferId, NetEntity Target, string Name, string? Destination, int Price);
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlReplacementMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public NetEntity Target;
+    public int Price;
+    public uint OwnershipRevision;
+}
+
+[Serializable, NetSerializable]
 public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
 {
     public string OutpostName = string.Empty;
@@ -47,6 +59,7 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
     public Dictionary<StrategicResource, int> Pools = new();
     public Vector2 WorldPos;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public StrategicReplacementOfferDto[] Replacements = [];
     public uint OwnershipRevision;
     public ProtoId<CompanyPrototype>[] DrydockExtraCompanies = [];
     public bool IsOwner;

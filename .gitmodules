@@ -1,4 +1,4 @@
 [submodule "RobustToolbox"]
 	path = RobustToolbox
 	url = https://github.com/Monolith-Station/RobustToolbox.git
-	branch = server-perf-299
+	branch = main

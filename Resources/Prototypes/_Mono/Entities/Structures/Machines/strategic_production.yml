@@ -1,10 +1,8 @@
 - type: entity
   id: BaseStrategicMachine
   abstract: true
-  parent: [BaseStructureDisableToolUse, BaseMachine]
+  parent: [BaseStrategicMovableEquipment, BaseMachine]
   components:
-  - type: Anchorable
-    flags: None
   - type: ShipRepairable
     repairTime: 15
     repairCost: 100

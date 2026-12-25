@@ -95,6 +95,7 @@ public sealed partial class StrategicResourcePadSystem
         {
             if (TerminatingOrDeleted(pad) || EntityManager.IsQueuedForDeletion(pad) || !HasComp<StrategicResourcePadComponent>(pad) ||
                 Transform(pad) is not { Anchored: true } xform || xform.Coordinates != position ||
+                !_depot.TryGetOutpostFromMachine(pad, out _, out _) ||
                 (position.Position - view.ConsolePosition.Position).Length() > padConsole.PadDistance)
                 return false;
         }
