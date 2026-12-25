@@ -27,14 +27,12 @@ public sealed partial class HangarDeckSystem : EntitySystem
     private HashSet<EntityUid> _refreshingContacts = new();
     private List<string> _removedFixtures = new();
     private List<Entity<MapGridComponent>> _nearbyGrids = new();
-    private List<(PolygonShape Shape, Box2 Full)> _restore = new();
 
     public override void Initialize()
     {
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
         _transform.OnGlobalMoveEvent += OnMove;
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
-        SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
         SubscribeLocalEvent<HangarDeckComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<HangarDeckComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<HangarDeckComponent, TileChangedEvent>(OnTilesChanged);
@@ -203,15 +201,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
             if (_net.IsServer && deck.DeckBounds is { } bounds)
                 CollectDeckObjects(uid, grid, (Box2) bounds);
 
-            foreach (var (fixture, full, solid) in deck.Mixed.Values)
-            {
-                if (fixture.Shape is not PolygonShape shape)
-                    continue;
-
-                _restore.Add((shape, full));
-                shape.SetAsBox(solid);
-            }
-
             foreach (var fixture in deck.Split.Keys)
             {
                 foreach (var other in fixture.Contacts.Keys)
@@ -230,19 +219,13 @@ public sealed partial class HangarDeckSystem : EntitySystem
         _checkContacts.Clear();
     }
 
-    private void AfterSolve(ref PhysicsUpdateAfterSolveEvent args)
-    {
-        foreach (var (shape, full) in _restore)
-        {
-            shape.SetAsBox(full);
-        }
-        _restore.Clear();
-    }
-
     private void OnPreventCollide(Entity<HangarDeckComponent> ent, ref PreventCollideEvent args)
     {
         if (args.Cancelled || !HasComp<MapGridComponent>(args.OtherEntity))
             return;
+
+        if ((ent.Comp.NeedsFullScan || ent.Comp.NeedsPrune) && TryComp<MapGridComponent>(ent.Owner, out var grid))
+            UpdateCache((ent.Owner, grid), ent.Comp);
 
         if (ent.Comp.PassableFixtures.Contains(args.OurFixture) ||
             ClearsOpening(ent.Owner, ent.Comp, args.OurFixture, args.OtherFixture))
@@ -275,7 +258,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
                         deck.PendingFixtures.Add(id);
                     }
 
-                    deck.Mixed.Remove(id);
                     deck.Split.Remove(fixture);
                     deck.PassableFixtures.Remove(fixture);
                     _removedFixtures.Add(id);
@@ -316,7 +298,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
     private static void ClearCache(HangarDeckComponent deck)
     {
-        deck.Mixed.Clear();
         deck.Split.Clear();
         deck.DeckFixtures.Clear();
         deck.PassableFixtures.Clear();
@@ -358,14 +339,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
             return;
         }
 
-        if (solidCount != hull.Area)
-            deck.Split.Add(fixture, GetSolidRuns(grid, hull, tile));
-
-        if (hull == area)
-            return;
-
-        var clipped = new Box2(bounds.BottomLeft + (hull.BottomLeft - area.BottomLeft),
-            bounds.TopRight + (hull.TopRight - area.TopRight));
-        deck.Mixed.Add(id, (fixture, bounds, clipped));
+        deck.Split.Add(fixture, solidCount == hull.Area ? [(Box2) hull] : GetSolidRuns(grid, hull, tile));
     }
 }

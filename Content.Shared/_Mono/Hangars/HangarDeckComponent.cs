@@ -17,12 +17,7 @@ public sealed partial class HangarDeckComponent : Component
     internal Dictionary<string, (Fixture Fixture, Box2i Area)> DeckFixtures = new();
 
     /// <summary>
-    /// Mixed fixtures with a narrower solid footprint during grid collisions.
-    /// </summary>
-    internal Dictionary<string, (Fixture Fixture, Box2 Full, Box2 Solid)> Mixed = new();
-
-    /// <summary>
-    /// Solid runs for colliders with deck between sections of hull.
+    /// Solid rectangles for fixtures that contain both deck and hull.
     /// </summary>
     internal Dictionary<Fixture, List<Box2>> Split = new(ReferenceEqualityComparer.Instance);
 
