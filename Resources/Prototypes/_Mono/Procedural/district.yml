@@ -159,4 +159,6 @@
     microwave: KitchenMicrowave
     rations: FoodTinBeans
     chair: ChairWood
+    evacuationChair: CMChair
+    industrialRack: MonoIndustrialSteelRack
     dishes: [ FoodPlate, FoodPlateSmall, FoodTinBeansTrash, FoodTinPeachesTrash, FoodPlateTin ]

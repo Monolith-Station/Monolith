@@ -348,6 +348,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Chair;
 
     [DataField(required: true)]
+    public EntProtoId EvacuationChair;
+
+    [DataField(required: true)]
+    public EntProtoId IndustrialRack;
+
+    [DataField(required: true)]
     public List<EntProtoId> Dishes = new();
 }
 

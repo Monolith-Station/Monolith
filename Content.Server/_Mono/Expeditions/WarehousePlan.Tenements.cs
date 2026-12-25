@@ -92,7 +92,7 @@ internal sealed partial class WarehousePlan
                 Put(2, -2, style.FoldingTable, Pick(style.Drinks));
                 var chair = Lot(2, -1);
                 Dungeon.CorridorExteriorTiles.Add(origin + chair);
-                Seat(room, chair.X, chair.Y, style.FoldingChair, back < 0);
+                Seat(room, chair.X, chair.Y, district.EvacuationChair, back < 0);
                 Put(-2, -3, district.Bin);
                 Prop(-2, -4, style.NoticeBoard);
                 Prop(2, -3, style.Lamp, back > 0);

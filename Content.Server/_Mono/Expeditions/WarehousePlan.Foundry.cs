@@ -78,10 +78,10 @@ internal sealed partial class WarehousePlan
         Put(-8, 3, Pick(style.Freight));
         Put(-7, 3, Pick(style.Crates), style.Pallet);
         Put(-8, 6, Pick(style.Crates));
-        Put(-6, 6, Pick(style.Racks), Raid?.Supplies ?? Pick(style.Parts));
+        Put(-6, 6, district.IndustrialRack, Raid?.Supplies ?? Pick(style.Parts));
         Put(7, 3, Pick(style.Crates), style.Pallet);
         Put(8, 3, style.Pallet);
-        Put(6, 6, Pick(style.Racks), Raid?.Supplies ?? Pick(style.Parts));
+        Put(6, 6, district.IndustrialRack, Raid?.Supplies ?? Pick(style.Parts));
         Put(7, 6, Pick(style.Crates));
         Put(8, 6, Pick(style.Crates));
 
@@ -97,7 +97,7 @@ internal sealed partial class WarehousePlan
         Put(-5, -3, bench, style.Tools);
         Put(-4, -3, bench, Raid?.Supplies ?? Pick(style.Parts));
         Put(-7, -6, Pick(style.Cabinets));
-        Put(-6, -6, Pick(style.Racks), Pick(style.Parts));
+        Put(-6, -6, district.IndustrialRack, Pick(style.Parts));
         Add(X(-6), Y(-7), style.WorkshopSign, line < 0);
         Put(5, -3, bench, style.Monitor);
         Put(6, -3, bench, Pick(style.Stationery));
