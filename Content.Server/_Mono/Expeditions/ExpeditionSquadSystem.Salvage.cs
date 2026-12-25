@@ -1,3 +1,4 @@
+using Content.Server.Medical.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Item;
 using Content.Shared.Physics;
@@ -97,17 +98,21 @@ public sealed partial class ExpeditionSquadSystem
         var point = _transform.GetMapCoordinates(uid);
         _looseItems.Clear();
         _lookup.GetEntitiesInRange(point, scavenger.Reach, _looseItems, LookupFlags.Dynamic);
+        EntityUid chosen = default;
         foreach (var (item, component) in _looseItems)
         {
             if (TerminatingOrDeleted(item) || Transform(item) is not { Anchored: false } xform || xform.ParentUid != grid ||
                 !_whitelist.IsValid(scavenger.Loot, item) || !_storage.CanInsert(pack.Value, item, out _, bag, component) ||
-                !_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable) ||
-                !_hands.TryPickup(uid, item))
+                !_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable))
                 continue;
 
-            if (!_storage.Insert(pack.Value, item, out _, user: uid, storageComp: bag))
-                _hands.TryDrop(uid, item);
-            break;
+            chosen = item;
+            if (HasComp<HealingComponent>(item))
+                break;
         }
+
+        if (chosen.IsValid() && _hands.TryPickup(uid, chosen) &&
+            !_storage.Insert(pack.Value, chosen, out _, user: uid, storageComp: bag))
+            _hands.TryDrop(uid, chosen);
     }
 }

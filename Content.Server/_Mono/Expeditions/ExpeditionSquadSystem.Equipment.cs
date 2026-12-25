@@ -82,10 +82,14 @@ public sealed partial class ExpeditionSquadSystem
         return true;
     }
 
-    private bool TakeEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
+    private bool TakeEquipment(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item, bool medicine = false)
     {
-        if (HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !InRig(uid, soldier, item) ||
-            !_actions.CanInteract(uid, item))
+        if (HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !_actions.CanInteract(uid, item))
+            return false;
+
+        if (!InRig(uid, soldier, item) && (!medicine || !TryComp<ExpeditionScavengerComponent>(uid, out var scavenger) ||
+            !_inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) || !TryComp<StorageComponent>(pack, out var bag) ||
+            !bag.Container.Contains(item)))
             return false;
 
         if (_hands.GetActiveItem(uid) is { } gun)
@@ -110,6 +114,12 @@ public sealed partial class ExpeditionSquadSystem
     {
         if (!item.IsValid() || HasComp<ActorComponent>(uid) || _hands.GetActiveItem(uid) != item ||
             TerminatingOrDeleted(item))
+            return;
+
+        if (item == soldier.TreatmentItem && item != soldier.DressingItem && item != soldier.MeshItem &&
+            TryComp<ExpeditionScavengerComponent>(uid, out var scavenger) &&
+            _inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) && HasComp<StorageComponent>(pack) &&
+            _storage.Insert(pack.Value, item, out _, user: uid))
             return;
 
         if (HasComp<ActiveTimerTriggerComponent>(item) ||

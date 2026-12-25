@@ -7,6 +7,8 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -95,11 +97,39 @@ public sealed partial class ExpeditionSquadSystem
             damage.TotalDamage < minimum || !SafeToTreat(uid, soldier))
             return false;
 
+        if (TryComp<ExpeditionScavengerComponent>(uid, out var scavenger))
+        {
+            var best = 0f;
+            FindMedicine(uid, soldier.RigSlot, damage, minimum, ref best, ref item);
+            FindMedicine(uid, scavenger.BagSlot, damage, minimum, ref best, ref item);
+            return item.IsValid();
+        }
+
         item = soldier.DressingItem;
         if (InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var dressing) && CanDress(damage, dressing, minimum))
             return true;
         item = soldier.MeshItem;
         return InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var mesh) && CanDress(damage, mesh, minimum);
+    }
+
+    private void FindMedicine(EntityUid uid, string slot, DamageableComponent damage, int minimum,
+        ref float best, ref EntityUid item)
+    {
+        if (!_inventory.TryGetSlotEntity(uid, slot, out var pack) || !TryComp<StorageComponent>(pack, out var storage))
+            return;
+
+        foreach (var candidate in storage.Container.ContainedEntities)
+        {
+            if (!TryComp<HealingComponent>(candidate, out var healing) || !TryComp<StackComponent>(candidate, out var stack) ||
+                stack.Count <= 0 || EntityManager.IsQueuedForDeletion(candidate))
+                continue;
+
+            var useful = EffectiveHealing(damage, healing);
+            if (useful < minimum || useful <= best)
+                continue;
+            best = useful;
+            item = candidate;
+        }
     }
 
     internal bool SafeToTreat(EntityUid uid, ExpeditionSoldierComponent soldier)
@@ -112,21 +142,25 @@ public sealed partial class ExpeditionSquadSystem
 
     internal static bool CanDress(DamageableComponent damage, HealingComponent healing, int minimum = 0)
     {
+        var useful = EffectiveHealing(damage, healing);
+        return useful > 0 && useful >= minimum;
+    }
+
+    private static float EffectiveHealing(DamageableComponent damage, HealingComponent healing)
+    {
         var useful = 0f;
         foreach (var (type, amount) in healing.Damage.DamageDict)
         {
             if (amount >= 0 || !damage.Damage.DamageDict.TryGetValue(type, out var injury) || injury <= 0)
                 continue;
             useful += Math.Min((float) injury, -(float) amount);
-            if (useful >= minimum)
-                return true;
         }
-        return false;
+        return useful;
     }
 
     internal void Treat(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item)
     {
-        if (!TakeEquipment(uid, soldier, item))
+        if (!TakeEquipment(uid, soldier, item, medicine: true))
             return;
         soldier.TreatmentItem = item;
         _interaction.UseInHandInteraction(uid, item);
