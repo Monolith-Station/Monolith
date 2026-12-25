@@ -46,6 +46,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        PrepareCombat();
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit, after: [typeof(LoadoutSystem)]);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, Content.Shared.Damage.DamageChangedEvent>(OnImpact);
