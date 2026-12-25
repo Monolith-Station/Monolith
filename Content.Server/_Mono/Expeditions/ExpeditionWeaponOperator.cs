@@ -10,6 +10,7 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Player;
@@ -81,7 +82,8 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
     public static bool Watch(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier)
     {
         var gun = entities.System<SharedHandsSystem>().GetActiveItem(owner) ?? soldier.SlungGun;
-        if (!entities.TryGetComponent<EyeCursorOffsetComponent>(gun, out var scope) || scope.MaxOffset <= 0 ||
+        if (!gun.IsValid() || !entities.HasComponent<GunComponent>(gun) ||
+            soldier.Assault == null && (!entities.TryGetComponent<EyeCursorOffsetComponent>(gun, out var scope) || scope.MaxOffset <= 0) ||
             entities.HasComponent<ActorComponent>(owner) || !entities.System<MobStateSystem>().IsAlive(owner) ||
             gun == soldier.SlungGun && !Draw(entities, owner, soldier))
             return false;
@@ -172,7 +174,7 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
             }
         }
 
-        if (Sling && soldier.Squad?.Patrol == null && Watch(_entities, owner, soldier))
+        if (Sling && (soldier.Assault != null || soldier.Squad?.Patrol == null) && Watch(_entities, owner, soldier))
             return;
 
         if (!Sling && !Reload && soldier.SlungGun.IsValid())

@@ -130,7 +130,10 @@ public sealed partial class ExpeditionSquadSystem
         if (acquired)
             soldier.PressUntil = default;
         else if (soldier.ObservedWeapon != held && HasComp<GunComponent>(soldier.ObservedWeapon))
+        {
+            soldier.NextMove = _timing.CurTime;
             soldier.PressUntil = _timing.CurTime + assault.PushTime;
+        }
         soldier.ObservedWeapon = held;
     }
 
@@ -160,8 +163,10 @@ public sealed partial class ExpeditionSquadSystem
                 continue;
             var attempt = new ListenAttemptEvent(actor);
             RaiseLocalEvent(uid, attempt);
-            if (!attempt.Cancelled)
-                soldier.PressUntil = _timing.CurTime + assault.PushTime;
+            if (attempt.Cancelled)
+                continue;
+            soldier.NextMove = _timing.CurTime;
+            soldier.PressUntil = _timing.CurTime + assault.PushTime;
         }
     }
 

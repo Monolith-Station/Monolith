@@ -47,10 +47,14 @@ public sealed partial class NPCCombatSystem
         }
         if (fallingBack && now >= soldier.DefensiveUntil)
             soldier.DefensiveUntil = now + soldier.ManeuverInterval;
+        var assault = soldier.Assault;
+        var rush = !fallingBack && assault != null && (now < soldier.PressUntil || now >= soldier.EntryAt && now < soldier.EntryUntil);
         if (_steeringQuery.TryGetComponent(uid, out var active))
         {
             soldier.ReconsiderAt = now + soldier.MoveInterval;
             if (active.Status == SteeringStatus.Moving && now < active.LastStuckTime + soldier.MoveInterval &&
+                (!rush || distance <= soldier.RetreatRange || Vector2.Dot(soldier.LastStep, contact.Position - origin) >
+                    distance * soldier.LastStep.Length() * 0.5f) &&
                 (!fallingBack || active.DirectMove && soldier.Refuge != null && soldier.RefugeUntil > now &&
                     Vector2.Dot(soldier.LastStep, contact.Position - origin) <= 0) &&
                 (active.DirectMove || distance > soldier.RetreatRange ||
@@ -76,8 +80,6 @@ public sealed partial class NPCCombatSystem
             return;
 
         var support = FindSupport(uid, soldier, contact, vision, out var busy);
-        var assault = soldier.Assault;
-        var rush = assault != null && (now < soldier.PressUntil || now >= soldier.EntryAt && now < soldier.EntryUntil);
         var hold = false;
         if (assault == null && busy && !retreat && !soldier.LaneBlocked)
             return;
@@ -183,7 +185,8 @@ public sealed partial class NPCCombatSystem
                     !_map.TryGetTileRef(grid, floor, candidate, out var tile) || tile.Tile.IsEmpty)
                     continue;
                 var lateral = MathF.Abs(Vector2.Dot(offset, side));
-                cost -= assault!.LateralValue * Math.Min(1, lateral / step);
+                var progress = rush ? Math.Max(0, distance - range) : lateral;
+                cost -= assault!.LateralValue * Math.Min(1, progress / step);
             }
             if (Value(range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||
                 FriendlyInLane(uid, soldier, candidate, aim, range, soldier.PositionSpacing) ||

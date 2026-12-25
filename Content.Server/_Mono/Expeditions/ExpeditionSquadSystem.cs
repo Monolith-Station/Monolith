@@ -81,6 +81,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             OutfitScavenger(ent, scavenger);
         PackEquipment(ent);
         ReadyVision(ent);
+        if (soldier.Assault != null)
+            ExpeditionWeaponOperator.Watch(EntityManager, ent, soldier);
     }
 
     private List<EntityCoordinates> SquadPositions(Entity<ExpeditionSquadSpawnerComponent> marker, TransformComponent xform)
@@ -92,18 +94,21 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             return [];
 
         var center = _transform.GetGridOrMapTilePosition(marker.Owner, xform);
-        return ClearPositions(grid, mapGrid, center, count, marker.Comp.SpawnRadius);
+        return ClearPositions(grid, mapGrid, center, count, marker.Comp.SpawnRadius, marker.Comp.Formation);
     }
 
-    private List<EntityCoordinates> ClearPositions(EntityUid grid, MapGridComponent mapGrid, Vector2i center, int count, int radius)
+    private List<EntityCoordinates> ClearPositions(EntityUid grid, MapGridComponent mapGrid, Vector2i center, int count, int radius,
+        List<Vector2i>? formation = null)
     {
         var positions = new List<EntityCoordinates>(count);
+        var preferred = formation?.Count == count ? new EntityCoordinates?[count] : null;
+        var filled = 0;
         var pending = new Queue<(Vector2i Tile, int Steps)>();
         var visited = new HashSet<Vector2i> { center };
         var occupants = new HashSet<Entity<MobStateComponent>>();
         pending.Enqueue((center, 0));
         ReadOnlySpan<Vector2i> neighbors = [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)];
-        while (positions.Count < count && pending.TryDequeue(out var next))
+        while (filled < count && pending.TryDequeue(out var next))
         {
             var tile = _map.GetTileRef(grid, mapGrid, next.Tile);
             if (tile.Tile.IsEmpty || _turf.IsTileBlocked(tile, CollisionGroup.MobMask))
@@ -115,9 +120,22 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             _lookup.GetEntitiesIntersecting(point.MapId, Box2.UnitCentered.Translated(point.Position), occupants,
                 LookupFlags.Dynamic | LookupFlags.Static);
             if (occupants.Count == 0)
-                positions.Add(coordinates);
+            {
+                var index = preferred == null ? -1 : formation!.IndexOf(next.Tile - center);
+                if (index >= 0)
+                {
+                    preferred![index] = coordinates;
+                    filled++;
+                }
+                else if (positions.Count < count)
+                {
+                    positions.Add(coordinates);
+                    if (preferred == null)
+                        filled++;
+                }
+            }
 
-            if (positions.Count == count || next.Steps >= radius)
+            if (filled == count || next.Steps >= radius)
                 continue;
             foreach (var offset in neighbors)
             {
@@ -132,7 +150,18 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 pending.Enqueue((neighbor, next.Steps + 1));
             }
         }
-        return positions;
+        if (preferred == null)
+            return positions;
+        var ordered = new List<EntityCoordinates>(count);
+        var fallback = 0;
+        foreach (var place in preferred)
+        {
+            if (place is { } point)
+                ordered.Add(point);
+            else if (fallback < positions.Count)
+                ordered.Add(positions[fallback++]);
+        }
+        return ordered;
     }
 
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)

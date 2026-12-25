@@ -22,6 +22,9 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
     public List<LocId>? Callsigns;
 
     [DataField]
+    public List<Vector2i>? Formation;
+
+    [DataField]
     public float PatrolRange;
 
     [DataField]
