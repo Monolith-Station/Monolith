@@ -12,6 +12,11 @@ public enum DistrictOrders : byte
     Lab = 1,
     Surplus = 2,
     Freight = 4,
+    Relay = 8,
+    Override = 16,
+    Jammer = 32,
+    Safe = 64,
+    Disarm = 128,
 }
 
 [Serializable, NetSerializable]

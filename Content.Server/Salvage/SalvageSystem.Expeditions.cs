@@ -54,7 +54,7 @@ public sealed partial class SalvageSystem
         // Mono Start
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(ResetDistricts);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, DistrictTravelMessage>(OnDistrictTravel);
-        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, Content.Shared.Interaction.InteractUsingEvent>(OnDeliverManifest);
+        InitializeContracts();
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, BoundUIOpenedEvent>(OnDistrictConsoleOpened);
         // Mono End
         SubscribeLocalEvent<SalvageExpeditionDataComponent, ExpeditionSpawnCompleteEvent>(OnExpeditionSpawnComplete); // Frontier: more gracefully handle expedition generation failures

@@ -22,6 +22,9 @@ public sealed partial class DungeonJob
             settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
             settings.ContractReward <= 0 || settings.FreightDelay < TimeSpan.Zero ||
+            settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
+            settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
+            settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero || settings.FuseTime <= TimeSpan.Zero ||
             settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin + settings.FreightDelay ||
             _prototype.Index(settings.Raid).Layers is not [DistrictRaidDunGen raid] ||
             _prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])

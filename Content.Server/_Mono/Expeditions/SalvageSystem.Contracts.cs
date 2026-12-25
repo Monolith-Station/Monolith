@@ -1,10 +1,16 @@
 using Content.Server.Power.EntitySystems;
+using Content.Shared.Destructible;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
+using Content.Shared.Tools.Components;
+using Content.Shared.Tools.Systems;
+using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Player;
+using Robust.Shared.Random;
 
 namespace Content.Server.Salvage;
 
@@ -15,43 +21,268 @@ public sealed partial class DistrictManifestComponent : Component
     public int Reward;
 }
 
+[RegisterComponent]
+public sealed partial class DistrictTargetComponent : Component
+{
+    [DataField]
+    public SoundSpecifier? Alarm;
+
+    [DataField]
+    public SoundSpecifier? ReadySound;
+
+    public DistrictOrders Order;
+    public EntityUid? Operator;
+    public TimeSpan? Ready;
+}
+
 public sealed partial class SalvageSystem
 {
     [Dependency] private SharedHandsSystem _districtHands = default!;
     [Dependency] private SharedStackSystem _districtStacks = default!;
+    [Dependency] private SharedInteractionSystem _districtInteraction = default!;
+    [Dependency] private SharedToolSystem _districtTools = default!;
 
-    private void IssueOrder(EntityUid map, SharedDistrictComponent district, DistrictOrders order,
-        Vector2i tile, EntProtoId prototype)
+    private void InitializeContracts()
     {
-        var item = SpawnAtPosition(prototype, _mapSystem.GridTileToLocal(map, Comp<MapGridComponent>(map), tile));
-        var manifest = EnsureComp<DistrictManifestComponent>(item);
-        manifest.Original = item;
-        manifest.Reward = district.Settings.ContractReward;
-        district.Manifests.Add(order, item);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, InteractUsingEvent>(OnDeliverManifest);
+        SubscribeLocalEvent<DistrictTargetComponent, InteractHandEvent>(OnTargetHand);
+        SubscribeLocalEvent<DistrictTargetComponent, InteractUsingEvent>(OnTargetTool);
+        SubscribeLocalEvent<DistrictTargetComponent, DestructionEventArgs>(OnTargetDestroyed);
+    }
+
+    private void SelectOrders(EntityUid map, SharedDistrictComponent district)
+    {
+        var population = 0;
+        var actors = EntityQueryEnumerator<ActorComponent, MobStateComponent>();
+        while (actors.MoveNext(out var uid, out _, out var state))
+        {
+            if (!_mobState.IsDead(uid, state))
+                population++;
+        }
+
+        var thresholds = district.Settings.ContractThresholds;
+        var count = population >= thresholds.Y ? 3 : population >= thresholds.X ? 2 : 1;
+        var sites = new List<DistrictOrders>(3);
+        if (district.Sites.Lab != null)
+            sites.Add(DistrictOrders.Lab);
+        if (district.Sites.Surplus != null)
+            sites.Add(DistrictOrders.Surplus);
+        if (district.Sites.Freight != null)
+            sites.Add(DistrictOrders.Freight);
+        _random.Shuffle(sites);
+        count = Math.Min(count, sites.Count);
+        var fetch = count > 1 ? _random.Next(count + 1) : -1;
+        for (var i = 0; i < count; i++)
+        {
+            var site = sites[i];
+            var order = i == fetch ? site : site switch
+            {
+                DistrictOrders.Lab => _random.Prob(0.5f) ? DistrictOrders.Relay : DistrictOrders.Override,
+                DistrictOrders.Surplus => _random.Prob(0.5f) ? DistrictOrders.Jammer : DistrictOrders.Safe,
+                _ => DistrictOrders.Disarm,
+            };
+            if (count == 3 && site == DistrictOrders.Freight)
+                district.LateOrder = order;
+            else
+                IssueOrder(map, district, order);
+        }
+    }
+
+    private void IssueOrder(EntityUid map, SharedDistrictComponent district, DistrictOrders order)
+    {
+        var config = district.Settings;
+        var (tile, prototype) = order switch
+        {
+            DistrictOrders.Lab => (district.Sites.Lab, config.ResearchManifest),
+            DistrictOrders.Surplus => (district.Sites.Surplus, config.SurplusManifest),
+            DistrictOrders.Freight => (district.Sites.Freight, config.FreightManifest),
+            DistrictOrders.Relay => (district.Sites.Lab, config.Relay),
+            DistrictOrders.Override => (district.Sites.Lab, config.Override),
+            DistrictOrders.Jammer => (district.Sites.Surplus, config.Jammer),
+            DistrictOrders.Safe => (district.Sites.Surplus, config.Safe),
+            DistrictOrders.Disarm => (district.Sites.Freight, config.Charge),
+            _ => throw new ArgumentOutOfRangeException(nameof(order)),
+        };
+        if (tile == null)
+            return;
+
+        var item = SpawnAtPosition(prototype, _mapSystem.GridTileToLocal(map, Comp<MapGridComponent>(map), tile.Value));
+        if (order is DistrictOrders.Lab or DistrictOrders.Surplus or DistrictOrders.Freight)
+        {
+            var manifest = EnsureComp<DistrictManifestComponent>(item);
+            manifest.Original = item;
+            manifest.Reward = config.ContractReward;
+        }
+        else
+            EnsureComp<DistrictTargetComponent>(item).Order = order;
+
+        district.Objectives.Add(order, item);
         district.Orders |= order;
     }
 
     private void UpdateOrders(EntityUid map, SharedDistrictComponent district)
     {
         var previous = district.Orders;
-        if (district.FreightDesk is { } desk && _timing.CurTime >= district.FreightDue)
+        var now = _timing.CurTime;
+        if (district.LateOrder != DistrictOrders.None && now >= district.FreightDue)
         {
-            district.FreightDesk = null;
-            IssueOrder(map, district, DistrictOrders.Freight, desk, district.Settings.FreightManifest);
-            Announce(map, Loc.GetString("expedition-district-freight-arrived"));
+            var order = district.LateOrder;
+            district.LateOrder = DistrictOrders.None;
+            IssueOrder(map, district, order);
+            Announce(map, Loc.GetString(order == DistrictOrders.Disarm
+                ? "expedition-district-charge-arrived" : "expedition-district-freight-arrived"));
         }
 
-        foreach (var (order, item) in district.Manifests)
+        foreach (var (order, item) in district.Objectives)
         {
-            if (!TerminatingOrDeleted(item) && !EntityManager.IsQueuedForDeletion(item) &&
-                Transform(item).MapID != _gameTicker.DefaultMap)
+            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) ||
+                Transform(item).MapID == _gameTicker.DefaultMap)
+            {
+                district.Orders &= ~order;
+                district.Objectives.Remove(order);
+                continue;
+            }
+
+            if (!TryComp<DistrictTargetComponent>(item, out var target) || target.Ready is not { } ready)
                 continue;
 
-            district.Orders &= ~order;
-            district.Manifests.Remove(order);
+            if (order == DistrictOrders.Relay && target.Operator is { } user)
+            {
+                if (!TryComp<MobStateComponent>(user, out var state) || !_mobState.IsAlive(user, state) ||
+                    !_districtInteraction.InRangeUnobstructed(user, item, district.Settings.RelayRange))
+                {
+                    target.Operator = null;
+                    target.Ready = null;
+                    if (Exists(user))
+                        _popupSystem.PopupEntity(Loc.GetString("expedition-relay-lost"), user, user);
+                }
+                else if (now >= ready)
+                    CompleteOrder(item, target, district, user);
+            }
+            else if (order is DistrictOrders.Safe or DistrictOrders.Override && target.Operator != null && now >= ready)
+            {
+                target.Operator = null;
+                _audio.PlayPvs(target.ReadySound, item);
+                _popupSystem.PopupEntity(Loc.GetString(order == DistrictOrders.Safe
+                    ? "expedition-safe-ready" : "expedition-override-ready"), item);
+            }
+            else if (order == DistrictOrders.Disarm && now >= ready)
+            {
+                target.Ready = null;
+                _popupSystem.PopupEntity(Loc.GetString("expedition-charge-reset"), item);
+            }
         }
 
         if (previous != district.Orders)
+            RefreshDistrictConsoles();
+    }
+
+    private SharedDistrictComponent? ActiveOrder(EntityUid uid, DistrictTargetComponent target)
+    {
+        if (_district is not { } map || Transform(uid).MapUid != map ||
+            !TryComp<SharedDistrictComponent>(map, out var district) || _timing.CurTime >= district.Deadline ||
+            !district.Objectives.TryGetValue(target.Order, out var original) || original != uid)
+            return null;
+        return district;
+    }
+
+    private void OnTargetHand(EntityUid uid, DistrictTargetComponent target, InteractHandEvent args)
+    {
+        if (args.Handled || ActiveOrder(uid, target) is not { } district ||
+            !TryComp<MobStateComponent>(args.User, out var state) || !_mobState.IsAlive(args.User, state))
+            return;
+
+        args.Handled = true;
+        var config = district.Settings;
+        var now = _timing.CurTime;
+        switch (target.Order)
+        {
+            case DistrictOrders.Relay:
+                if (target.Operator != args.User)
+                {
+                    if (target.Operator is { } previous && Exists(previous))
+                        _popupSystem.PopupEntity(Loc.GetString("expedition-relay-stolen"), previous, previous);
+                    target.Operator = args.User;
+                    target.Ready = now + config.RelayTime;
+                }
+                Tell(Loc.GetString("expedition-relay-hold", ("range", config.RelayRange),
+                    ("seconds", Math.Ceiling((target.Ready!.Value - now).TotalSeconds))));
+                break;
+            case DistrictOrders.Safe:
+                if (target.Ready == null)
+                {
+                    target.Operator = args.User;
+                    target.Ready = now + config.SafeTime;
+                    _audio.PlayPvs(target.Alarm, uid);
+                    Announce(_district!.Value, Loc.GetString("expedition-safe-alarm", ("seconds", config.SafeTime.TotalSeconds)));
+                }
+                if (target.Ready.Value <= now)
+                    CompleteOrder(uid, target, district, args.User);
+                else
+                    Tell(Loc.GetString("expedition-safe-wait", ("seconds", Math.Ceiling((target.Ready.Value - now).TotalSeconds))));
+                break;
+            case DistrictOrders.Override:
+                if (target.Ready is not { } start || now >= start + config.OverrideWindow)
+                {
+                    target.Operator = args.User;
+                    target.Ready = now + config.OverrideDelay;
+                    Tell(Loc.GetString("expedition-override-start", ("delay", config.OverrideDelay.TotalSeconds),
+                        ("window", config.OverrideWindow.TotalSeconds)));
+                }
+                else if (now < start)
+                {
+                    target.Operator = null;
+                    target.Ready = null;
+                    Tell(Loc.GetString("expedition-override-early"));
+                }
+                else
+                    CompleteOrder(uid, target, district, args.User);
+                break;
+            case DistrictOrders.Disarm:
+                Tell(Loc.GetString("expedition-charge-tools"));
+                break;
+            case DistrictOrders.Jammer:
+                Tell(Loc.GetString("expedition-jammer-smash"));
+                break;
+        }
+
+        void Tell(string text) => _popupSystem.PopupEntity(text, uid, args.User);
+    }
+
+    private void OnTargetTool(EntityUid uid, DistrictTargetComponent target, InteractUsingEvent args)
+    {
+        if (args.Handled || target.Order != DistrictOrders.Disarm || ActiveOrder(uid, target) is not { } district ||
+            _districtHands.GetActiveItem(args.User) != args.Used || !TryComp<ToolComponent>(args.Used, out var tool))
+            return;
+
+        args.Handled = true;
+        var now = _timing.CurTime;
+        if (target.Ready > now && _districtTools.HasQuality(args.Used, SharedToolSystem.CutQuality, tool))
+            CompleteOrder(uid, target, district, args.User);
+        else if (!(target.Ready > now) && _districtTools.HasQuality(args.Used, "Screwing", tool))
+        {
+            target.Ready = now + district.Settings.FuseTime;
+            _popupSystem.PopupEntity(Loc.GetString("expedition-charge-open", ("seconds", district.Settings.FuseTime.TotalSeconds)), uid);
+        }
+        else
+            _popupSystem.PopupEntity(Loc.GetString("expedition-charge-tools"), uid, args.User);
+    }
+
+    private void OnTargetDestroyed(EntityUid uid, DistrictTargetComponent target, DestructionEventArgs args)
+    {
+        if (target.Order == DistrictOrders.Jammer && ActiveOrder(uid, target) is { } district)
+            CompleteOrder(uid, target, district, null);
+    }
+
+    private void CompleteOrder(EntityUid uid, DistrictTargetComponent target, SharedDistrictComponent district, EntityUid? user)
+    {
+        if (!district.Objectives.Remove(target.Order))
+            return;
+        district.Orders &= ~target.Order;
+        if (user != null)
+            QueueDel(uid);
+        PayOrder(user ?? uid, district.Settings.ContractReward, user);
+        if (target.Order != DistrictOrders.Relay)
             RefreshDistrictConsoles();
     }
 
@@ -74,18 +305,27 @@ public sealed partial class SalvageSystem
 
         var reward = proof.Reward;
         proof.Reward = 0;
-        var cash = SpawnAtPosition("SpaceCash", Transform(args.User).Coordinates);
-        if (_districtStacks.GetMaxCount(cash) < reward)
-        {
-            QueueDel(cash);
+        if (PayOrder(args.User, reward, args.User))
+            QueueDel(args.Used);
+        else
             proof.Reward = reward;
+    }
+
+    private bool PayOrder(EntityUid location, int reward, EntityUid? user)
+    {
+        if (_districtStacks.GetMaxCount("SpaceCash") < reward)
+        {
             Log.Error($"District reward {reward} exceeds cash stack limit");
-            return;
+            return false;
         }
 
+        var cash = SpawnAtPosition("SpaceCash", Transform(location).Coordinates);
         _districtStacks.SetCount(cash, reward);
-        QueueDel(args.Used);
-        _districtHands.TryPickupAnyHand(args.User, cash);
-        _popupSystem.PopupEntity(Loc.GetString("expedition-district-paid", ("reward", reward)), uid, args.User);
+        if (user is { } recipient)
+        {
+            _districtHands.TryPickupAnyHand(recipient, cash);
+            _popupSystem.PopupEntity(Loc.GetString("expedition-district-paid", ("reward", reward)), recipient, recipient);
+        }
+        return true;
     }
 }

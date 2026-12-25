@@ -1,0 +1,102 @@
+- type: entity
+  abstract: true
+  id: BaseDistrictTarget
+  parent: BaseStructure
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.22,-0.22,0.22,0.22"
+        density: 10
+        layer:
+        - BulletImpassable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictRelay
+  name: lab uplink
+  description: A field radio patched into the lab's backup server. The last operator to key the mic gets the channel.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/communication.rsi
+    layers:
+    - state: walkietalkie
+    - state: walkietalkie-on
+      shader: unshaded
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictDecoder
+  name: lab decoder
+  description: A battered tablet with a spring-loaded reset switch. The screen still works.
+  components:
+  - type: DistrictTarget
+    readySound:
+      path: /Audio/Machines/twobeep.ogg
+  - type: Sprite
+    sprite: Objects/Devices/tablets.rsi
+    layers:
+    - state: tablet
+    - state: generic
+      shader: unshaded
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictJammer
+  name: surplus signal jammer
+  description: A surplus jammer bolted to the counter. The casing's already cracked.
+  components:
+  - type: RadioJammer
+    selectedPowerLevel: 0
+    settings:
+    - wattage: 12
+      range: 12
+      message: radio-jammer-component-set-message-high
+      name: radio-jammer-component-setting-high
+  - type: ActiveRadioJammer
+  - type: Sprite
+    sprite: Objects/Devices/jammer.rsi
+    layers:
+    - state: jammer
+    - state: jammer_high_charge
+      shader: unshaded
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictLockbox
+  name: surplus payroll case
+  description: The shop's payroll, secured with a time lock and a very loud alarm.
+  components:
+  - type: DistrictTarget
+    alarm:
+      path: /Audio/_Mono/Effects/Alerts/alarm_small_02.ogg
+    readySound:
+      path: /Audio/Machines/chime.ogg
+  - type: Sprite
+    sprite: _NF/Objects/Storage/Briefcases/briefcase_brown.rsi
+    state: icon
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictScuttleCharge
+  name: warehouse scuttling charge
+  description: The firing circuit sits behind a spring-loaded cover held shut by a single screw.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Bombs/c4.rsi
+    state: icon

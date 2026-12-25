@@ -28,6 +28,18 @@
     freightManifest: DistrictFreightManifest
     freightDelay: 900
     contractReward: 100000
+    contractThresholds: 10, 25
+    relay: DistrictRelay
+    override: DistrictDecoder
+    jammer: DistrictJammer
+    safe: DistrictLockbox
+    charge: DistrictScuttleCharge
+    relayTime: 20
+    relayRange: 4
+    safeTime: 30
+    overrideDelay: 5
+    overrideWindow: 3
+    fuseTime: 12
 
 - type: dungeonConfig
   id: DistrictRaid

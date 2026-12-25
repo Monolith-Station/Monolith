@@ -28,8 +28,9 @@ public sealed partial class SharedDistrictComponent : Component
     public bool Warned;
     public bool Closed;
     public DistrictOrders Orders;
-    public Dictionary<DistrictOrders, EntityUid> Manifests = new();
-    public Vector2i? FreightDesk;
+    public Dictionary<DistrictOrders, EntityUid> Objectives = new();
+    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) Sites;
+    public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
     public HashSet<EntityUid> Arrivals = new();
     public Dictionary<EntityUid, EntityUid> Passengers = new();
@@ -58,11 +59,7 @@ public sealed partial class SalvageSystem
         district.Settings = settings;
         district.Center = center;
         district.Radius = radius;
-        if (sites.Lab is { } lab)
-            IssueOrder(map, district, DistrictOrders.Lab, lab, settings.ResearchManifest);
-        if (sites.Surplus is { } surplus)
-            IssueOrder(map, district, DistrictOrders.Surplus, surplus, settings.SurplusManifest);
-        district.FreightDesk = sites.Freight;
+        district.Sites = sites;
         if (map != _preparingDistrict)
             StartDistrict(map, district);
     }
@@ -75,6 +72,7 @@ public sealed partial class SalvageSystem
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
         _lastDistrictArrivals = 0;
+        SelectOrders(map, district);
         RefreshDistrictConsoles();
     }
 

@@ -43,4 +43,40 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public int ContractReward;
+
+    [DataField(required: true)]
+    public Vector2i ContractThresholds;
+
+    [DataField(required: true)]
+    public EntProtoId Relay;
+
+    [DataField(required: true)]
+    public EntProtoId Override;
+
+    [DataField(required: true)]
+    public EntProtoId Jammer;
+
+    [DataField(required: true)]
+    public EntProtoId Safe;
+
+    [DataField(required: true)]
+    public EntProtoId Charge;
+
+    [DataField(required: true)]
+    public TimeSpan RelayTime;
+
+    [DataField(required: true)]
+    public float RelayRange;
+
+    [DataField(required: true)]
+    public TimeSpan SafeTime;
+
+    [DataField(required: true)]
+    public TimeSpan OverrideDelay;
+
+    [DataField(required: true)]
+    public TimeSpan OverrideWindow;
+
+    [DataField(required: true)]
+    public TimeSpan FuseTime;
 }

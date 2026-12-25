@@ -73,9 +73,29 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         if (Orders.Visible)
         {
             OrdersTitle.Text = Loc.GetString("expedition-district-orders", ("reward", state.ContractReward));
-            LabOrder.Visible = (state.Orders & DistrictOrders.Lab) != 0;
-            SurplusOrder.Visible = (state.Orders & DistrictOrders.Surplus) != 0;
-            FreightOrder.Visible = (state.Orders & DistrictOrders.Freight) != 0;
+            SetOrder(LabOrder, DistrictOrders.Lab | DistrictOrders.Relay | DistrictOrders.Override);
+            SetOrder(SurplusOrder, DistrictOrders.Surplus | DistrictOrders.Jammer | DistrictOrders.Safe);
+            SetOrder(FreightOrder, DistrictOrders.Freight | DistrictOrders.Disarm);
+
+            void SetOrder(Label label, DistrictOrders site)
+            {
+                var order = state.Orders & site;
+                label.Visible = order != DistrictOrders.None;
+                if (!label.Visible)
+                    return;
+                label.Text = Loc.GetString(order switch
+                {
+                    DistrictOrders.Lab => "expedition-district-lab",
+                    DistrictOrders.Surplus => "expedition-district-surplus",
+                    DistrictOrders.Freight => "expedition-district-freight",
+                    DistrictOrders.Relay => "expedition-district-relay",
+                    DistrictOrders.Override => "expedition-district-override",
+                    DistrictOrders.Jammer => "expedition-district-jammer",
+                    DistrictOrders.Safe => "expedition-district-safe",
+                    DistrictOrders.Disarm => "expedition-district-disarm",
+                    _ => throw new ArgumentOutOfRangeException(nameof(order)),
+                });
+            }
         }
         if (_district is { } trip)
         {
