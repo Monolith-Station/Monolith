@@ -88,9 +88,10 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool BlockedShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapId map,
-        Vector2 origin, Vector2 direction, float length, float spacing = 0)
+        Vector2 origin, Vector2 direction, float length, float spacing = 0, bool firing = false)
     {
-        if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction))
+        if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction) ||
+            firing && ClipsCover(uid, soldier, target, map, origin, direction))
             return true;
 
         var aim = direction / length;
@@ -246,7 +247,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool PrepareExpeditionShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
-        TransformComponent xform, Vector2 origin, Vector2 impact, float distance)
+        TransformComponent xform, Vector2 origin, Vector2 impact, Vector2 position, ref Vector2 aim, float distance)
     {
         var now = _timing.CurTime;
         if (now < soldier.NextShot || soldier.Contact != target || HasComp<ActorComponent>(uid))
@@ -266,7 +267,25 @@ public sealed partial class NPCCombatSystem
         if (length < float.Epsilon)
             return false;
 
-        if (!BlockedShot(uid, soldier, target, xform.MapID, origin, direction, length))
+        var clear = !BlockedShot(uid, soldier, target, xform.MapID, origin, direction, length, firing: true);
+        if (!clear && distance > soldier.ShotRadius)
+        {
+            var center = position - origin;
+            var edge = new Vector2(-center.Y, center.X) * (soldier.ShotRadius / distance);
+            if (soldier.AimBias < 0)
+                edge = -edge;
+            foreach (var alternate in (ReadOnlySpan<Vector2>) [center + edge, center - edge])
+            {
+                if (Vector2.Dot(alternate, direction) <= 0 ||
+                    BlockedShot(uid, soldier, target, xform.MapID, origin, alternate, alternate.Length(), firing: true))
+                    continue;
+                aim += alternate - direction;
+                clear = true;
+                break;
+            }
+        }
+
+        if (clear)
         {
             if (_steeringQuery.TryGetComponent(uid, out var route) && !route.DirectMove)
             {
@@ -333,7 +352,7 @@ public sealed partial class NPCCombatSystem
             var point = new MapCoordinates(origin.Position + aim, origin.MapId);
             if (length < soldier.RetreatRange || length > reach ||
                 !_examine.InRangeUnOccluded(origin, point, reach, null) ||
-                BlockedShot(uid, soldier, default, origin.MapId, origin.Position, aim, length))
+                BlockedShot(uid, soldier, default, origin.MapId, origin.Position, aim, length, firing: true))
                 continue;
 
             if (!_rotate.TryFaceCoordinates(uid, point.Position))
@@ -388,9 +407,11 @@ public sealed partial class NPCCombatSystem
             if (spacing > 0 && distanceSquared < spacing * spacing)
                 return true;
 
+            var along = Vector2.Dot(delta, direction);
+            if (along < -soldier.LaneClearance)
+                continue;
             if (distanceSquared > soldier.MuzzleClearance * soldier.MuzzleClearance)
             {
-                var along = Vector2.Dot(delta, direction);
                 if (along < 0 || along > length + Math.Max(soldier.LaneClearance, soldier.BeyondTarget))
                     continue;
 

@@ -135,6 +135,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public float LaneClearance;
 
     [DataField(required: true)]
+    public float ShotRadius;
+
+    [DataField(required: true)]
     public float MuzzleClearance;
 
     [DataField(required: true)]

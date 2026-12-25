@@ -249,7 +249,7 @@ public sealed partial class NPCCombatSystem
 
             // Mono
             if (soldier != null &&
-                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, impact, distance))
+                !PrepareExpeditionShot(uid, soldier, gunUid, comp.Target, xform, worldPos, impact, targetPos, ref targetSpot, distance))
                 continue;
 
             EntityCoordinates targetCordinates;

@@ -139,6 +139,8 @@ public sealed partial class NPCCombatSystem
             direction * inward - across,
             side * soldier.ReloadStep,
             -side * soldier.ReloadStep,
+            side * (soldier.StepTolerance + soldier.PathClearance),
+            -side * (soldier.StepTolerance + soldier.PathClearance),
         };
 
         foreach (var offset in options)
@@ -158,7 +160,8 @@ public sealed partial class NPCCombatSystem
             var cost = travel * soldier.MoveCost;
             if (Value(range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||
                 FriendlyInLane(uid, soldier, candidate, aim, range, soldier.PositionSpacing) ||
-                FireObstruction(uid, soldier.Contact, contact.MapId, candidate, shot))
+                FireObstruction(uid, soldier.Contact, contact.MapId, candidate, shot) ||
+                blocked && ClipsCover(uid, soldier, soldier.Contact, contact.MapId, candidate, shot))
                 continue;
 
             var score = Value(range, TryCover(soldier, candidate, contact, aim, out _)) - cost;
@@ -544,11 +547,19 @@ public sealed partial class NPCCombatSystem
         return support;
     }
 
+    private bool ClipsCover(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapId map,
+        Vector2 origin, Vector2 offset)
+    {
+        var edge = Vector2.Normalize(new Vector2(-offset.Y, offset.X)) * soldier.ShotRadius;
+        return FireObstruction(uid, target, map, origin + edge, offset) ||
+               FireObstruction(uid, target, map, origin - edge, offset);
+    }
+
     private bool FireObstruction(EntityUid uid, EntityUid target, MapId map, Vector2 origin, Vector2 offset)
     {
         var hits = _rays.CastRay(map, origin, offset, new QueryFilter
         {
-            MaskBits = (int) (FireBarrier | CollisionGroup.BulletImpassable),
+            MaskBits = (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable),
             IsIgnored = _ignoreFighters ??= _factionQuery.HasComponent,
         });
         foreach (var hit in hits.Results)
