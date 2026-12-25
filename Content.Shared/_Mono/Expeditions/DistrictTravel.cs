@@ -17,6 +17,9 @@ public enum DistrictOrders : byte
     Jammer = 32,
     Safe = 64,
     Disarm = 128,
+    North = Lab | Relay | Override,
+    South = Surplus | Jammer | Safe,
+    Warehouse = Freight | Disarm,
 }
 
 [Serializable, NetSerializable]

@@ -12,7 +12,9 @@ public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
     // Mono Start
     public DistrictTravel? District;
     public DistrictOrders Orders;
-    public int ContractReward;
+    public int NorthReward;
+    public int SouthReward;
+    public int WarehouseReward;
     // Mono End
     public TimeSpan NextOffer;
     public bool Claimed;

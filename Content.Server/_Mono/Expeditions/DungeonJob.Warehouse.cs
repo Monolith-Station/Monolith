@@ -6,6 +6,8 @@ using Content.Server.Salvage;
 using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Procedural;
+using Content.Shared.Salvage.Expeditions;
+using Content.Shared.Stacks;
 using Robust.Shared.Map;
 
 namespace Content.Server.Procedural.DungeonJob;
@@ -21,7 +23,7 @@ public sealed partial class DungeonJob
         if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
             settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
-            settings.ContractReward <= 0 || settings.FreightDelay < TimeSpan.Zero ||
+            !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
             settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero || settings.FuseTime <= TimeSpan.Zero ||
@@ -38,6 +40,18 @@ public sealed partial class DungeonJob
         if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
             salvage.OpenDistrict(_gridUid, position, radius, settings, _contractSites);
         return result;
+    }
+
+    private bool ValidRewards(SharedDistrictDunGen settings)
+    {
+        var limit = _entManager.System<SharedStackSystem>().GetMaxCount("SpaceCash");
+        for (var flag = 1; flag <= byte.MaxValue; flag <<= 1)
+        {
+            var reward = settings.ContractRewards.GetValueOrDefault((DistrictOrders) flag);
+            if (reward <= 0 || reward > limit)
+                return false;
+        }
+        return true;
     }
 
     private async Task<Dungeon> GenerateRaid(Vector2i position, DistrictRaidDunGen raid, HashSet<Vector2i> reserved, Random random)

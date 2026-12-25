@@ -1,4 +1,5 @@
 using Content.Shared.Procedural;
+using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Expeditions;
@@ -42,7 +43,7 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public TimeSpan FreightDelay;
 
     [DataField(required: true)]
-    public int ContractReward;
+    public Dictionary<DistrictOrders, int> ContractRewards = new();
 
     [DataField(required: true)]
     public Vector2i ContractThresholds;

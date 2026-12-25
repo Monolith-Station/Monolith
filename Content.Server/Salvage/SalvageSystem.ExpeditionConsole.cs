@@ -309,7 +309,10 @@ public sealed partial class SalvageSystem
                 TryComp<SharedDistrictComponent>(trip.Returning ? Transform(component).MapUid : destination, out var district))
             {
                 state.Orders = district.Orders;
-                state.ContractReward = district.Settings.ContractReward;
+                var rewards = district.Settings.ContractRewards;
+                state.NorthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.North);
+                state.SouthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.South);
+                state.WarehouseReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.Warehouse);
             }
             if (state.District is { Returning: true })
             {

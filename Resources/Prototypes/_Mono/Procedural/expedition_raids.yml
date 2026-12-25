@@ -27,7 +27,15 @@
     surplusManifest: DistrictSalesLedger
     freightManifest: DistrictFreightManifest
     freightDelay: 900
-    contractReward: 100000
+    contractRewards:
+      Jammer: 60000
+      Override: 75000
+      Disarm: 90000
+      Lab: 100000
+      Surplus: 100000
+      Freight: 110000
+      Relay: 135000
+      Safe: 150000
     contractThresholds: 10, 25
     relay: DistrictRelay
     override: DistrictDecoder

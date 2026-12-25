@@ -72,18 +72,18 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         Orders.Visible = DistrictRow.Visible && state.Orders != DistrictOrders.None;
         if (Orders.Visible)
         {
-            OrdersTitle.Text = Loc.GetString("expedition-district-orders", ("reward", state.ContractReward));
-            SetOrder(LabOrder, DistrictOrders.Lab | DistrictOrders.Relay | DistrictOrders.Override);
-            SetOrder(SurplusOrder, DistrictOrders.Surplus | DistrictOrders.Jammer | DistrictOrders.Safe);
-            SetOrder(FreightOrder, DistrictOrders.Freight | DistrictOrders.Disarm);
+            OrdersTitle.Text = Loc.GetString("expedition-district-orders");
+            SetOrder(LabOrder, DistrictOrders.North, state.NorthReward);
+            SetOrder(SurplusOrder, DistrictOrders.South, state.SouthReward);
+            SetOrder(FreightOrder, DistrictOrders.Warehouse, state.WarehouseReward);
 
-            void SetOrder(Label label, DistrictOrders site)
+            void SetOrder(Label label, DistrictOrders site, int reward)
             {
                 var order = state.Orders & site;
                 label.Visible = order != DistrictOrders.None;
                 if (!label.Visible)
                     return;
-                label.Text = Loc.GetString(order switch
+                var task = Loc.GetString(order switch
                 {
                     DistrictOrders.Lab => "expedition-district-lab",
                     DistrictOrders.Surplus => "expedition-district-surplus",
@@ -95,6 +95,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
                     DistrictOrders.Disarm => "expedition-district-disarm",
                     _ => throw new ArgumentOutOfRangeException(nameof(order)),
                 });
+                label.Text = Loc.GetString("expedition-district-job", ("reward", reward), ("task", task));
             }
         }
         if (_district is { } trip)

@@ -1,9 +1,10 @@
 expedition-district-title = Freight district (shared)
-expedition-district-orders = Shared contracts (${$reward} each)
-expedition-district-lab = North lab: Bring the blue records folder back to any expedition console in the sector.
-expedition-district-surplus = South surplus store: Bring the red ledger back to any expedition console in the sector.
-expedition-district-freight = Warehouse receiving: Bring the yellow manifest back to any expedition console in the sector.
-expedition-district-relay = North lab: Key the uplink and stay close until the upload finishes. Rivals can take over!
+expedition-district-orders = Shared contracts
+expedition-district-job = ${$reward}    {$task}
+expedition-district-lab = North lab: Extract with the blue records folder.
+expedition-district-surplus = South surplus store: Extract with the red ledger.
+expedition-district-freight = Warehouse receiving: Extract with the yellow manifest.
+expedition-district-relay = North lab: Stay near the uplink during the upload. Rivals can take over!
 expedition-district-override = North lab: Start the decoder, then click again when the screen lights up.
 expedition-district-jammer = South surplus store: Smash the signal jammer on the counter and grab the cash.
 expedition-district-safe = South surplus store: Trip the case alarm. Grab the payroll when the light turns green.

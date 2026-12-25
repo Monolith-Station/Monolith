@@ -144,7 +144,7 @@ public sealed partial class SalvageSystem
         {
             var manifest = EnsureComp<DistrictManifestComponent>(item);
             manifest.Original = item;
-            manifest.Reward = config.ContractReward;
+            manifest.Reward = config.ContractRewards[order];
         }
         else
             EnsureComp<DistrictTargetComponent>(item).Order = order;
@@ -354,7 +354,7 @@ public sealed partial class SalvageSystem
         district.Orders &= ~target.Order;
         if (user != null)
             QueueDel(uid);
-        PayOrder(user ?? uid, district.Settings.ContractReward, user);
+        PayOrder(user ?? uid, district.Settings.ContractRewards[target.Order], user);
         if (target.Order != DistrictOrders.Relay)
             RefreshDistrictConsoles();
     }
