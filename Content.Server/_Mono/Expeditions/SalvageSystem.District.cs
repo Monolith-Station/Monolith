@@ -36,6 +36,7 @@ public sealed partial class SharedDistrictComponent : Component
     public TimeSpan FreightDue;
     public DistrictRelief? Relief;
     public HashSet<EntityUid> Arrivals = new();
+    public Dictionary<EntityUid, TimeSpan> NextDistress = new();
     public Dictionary<EntityUid, EntityUid> Passengers = new();
 }
 

@@ -44,6 +44,8 @@
                 <Control VerticalExpand="True"/>
                 <Label Name="Pending" Visible="False"/>
                 <Button Name="Collect" Visible="False"/>
+                <Button Name="SendDistress" Visible="False" Text="{Loc 'expedition-district-distress'}"
+                        ToolTip="{Loc 'expedition-district-distress-tooltip'}"/>
                 <Button Name="DistrictJump" Visible="False"/>
             </BoxContainer>
         </PanelContainer>

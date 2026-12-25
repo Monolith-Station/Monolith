@@ -27,7 +27,7 @@ public sealed partial class DungeonJob
         }
         var raid = salvage.PreparedRaid(_gridUid) ?? fallback;
         if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
-            settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
+            settings.DistressCooldown <= TimeSpan.Zero || settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
             settings.ReinforcementSeconds.X <= 0 || settings.ReinforcementSeconds.Y < settings.ReinforcementSeconds.X ||
             settings.ReinforcementSeconds.Y >= settings.Duration.TotalSeconds || settings.ReinforcementRetry <= TimeSpan.Zero ||

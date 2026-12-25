@@ -22,6 +22,7 @@
     travel: 50
     exitMargin: 90
     clearance: 12
+    distressCooldown: 90
     returnDistance: 1500
     lanes: 12
     reinforcements: SpawnDistrictVultures

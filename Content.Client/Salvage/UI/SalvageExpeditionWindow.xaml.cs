@@ -35,6 +35,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     public event Action? FinishMission; // Frontier
     // Mono Start
     public event Action<DistrictTravel>? Travel;
+    public event Action<DistrictTravel>? Distress;
     public event Action<int>? CollectReward;
     private int _payout;
     private DistrictTravel? _district;
@@ -52,6 +53,11 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         OrdersTitle.FontColorOverride = StyleNano.NanoGold;
         Pending.FontColorOverride = StyleNano.NanoGold;
         Collect.OnPressed += _ => CollectReward?.Invoke(_payout);
+        SendDistress.OnPressed += _ =>
+        {
+            if (_district is { Returning: true } trip)
+                Distress?.Invoke(trip);
+        };
         DistrictJump.OnPressed += _ =>
         {
             if (_district is { } trip)
@@ -83,6 +89,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         _seconds = -1;
         PrivatePanel.Visible = _district is not { Returning: true };
         DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;
+        SendDistress.Visible = DistrictRow.Visible && _district is { Returning: true };
         _payout = state.DistrictPayout;
         DistrictPanel.Visible = DistrictRow.Visible || _payout > 0;
         Collect.Visible = _payout > 0 && state.CanCollect;

@@ -31,6 +31,12 @@ public sealed class DistrictTravelMessage(DistrictTravel trip) : BoundUserInterf
 }
 
 [Serializable, NetSerializable]
+public sealed class DistrictDistressMessage(DistrictTravel trip) : BoundUserInterfaceMessage
+{
+    public DistrictTravel Trip = trip;
+}
+
+[Serializable, NetSerializable]
 public sealed class CollectDistrictRewardMessage(int amount) : BoundUserInterfaceMessage
 {
     public int Amount = amount;

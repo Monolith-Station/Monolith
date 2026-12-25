@@ -25,6 +25,9 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public float Clearance;
 
     [DataField(required: true)]
+    public TimeSpan DistressCooldown;
+
+    [DataField(required: true)]
     public float ReturnDistance;
 
     [DataField(required: true)]

@@ -42,6 +42,18 @@ expedition-district-extract-first = Extract with the folder first!
 expedition-district-paid = Contract paid. ${$reward} received.
 expedition-district-launch = Launch
 expedition-district-return = Extract
+expedition-district-distress = Send distress call
+expedition-district-distress-tooltip = Other expedition crews will hear which side of the district you're on.
+expedition-district-distress-cooldown = The transmitter's still cooling down!
+expedition-district-distress-sent = Distress call sent.
+expedition-district-distress-alert =
+    { $bearing ->
+        [north] Distress call! A ship needs help on the north side of the district.
+        [south] Distress call! A ship needs help on the south side of the district.
+        [east] Distress call! A ship needs help on the east side of the district.
+        [west] Distress call! A ship needs help on the west side of the district.
+       *[center] Distress call! A ship needs help near the district center.
+    }
 expedition-district-travel = Travel: {$seconds}s
 expedition-district-entry-time = Launches close in {$boarding}
 expedition-district-exit-time = Expedition ends in {$time}
