@@ -334,6 +334,11 @@ public abstract partial class SharedGunSystem
 
     private bool TryInsertChamber(EntityUid uid, EntityUid ammo)
     {
+        // Mono Start
+        if (_netManager.IsClient && IsClientSide(ammo))
+            FlagPredicted(ammo);
+        // Mono End
+
         return Containers.TryGetContainer(uid, ChamberSlot, out var container) &&
                container is ContainerSlot slot &&
                Containers.Insert(ammo, slot);

@@ -16,6 +16,7 @@ using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.GameObjects;
 using Robust.Shared;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
@@ -121,6 +122,15 @@ public sealed class GunPredictionCoverageTest : InteractionTest
         Assert.That(visuals.PredictedTracerCount, Is.Zero);
         Assert.That(serverShots, Has.Count.EqualTo(expected));
         Assert.That(replicas, Is.EquivalentTo(serverShots));
+        if (!closeBolt)
+            return;
+
+        var chamber = (ContainerSlot) Server.System<SharedContainerSystem>().GetContainer(gun, "gun_chamber");
+        var clientChamber = (ContainerSlot) Client.System<SharedContainerSystem>().GetContainer(clientGun, "gun_chamber");
+        Assert.That(chamber.ContainedEntity, Is.Not.Null);
+        Assert.That(clientChamber.ContainedEntity, Is.Not.Null);
+        Assert.That(CEntMan.GetNetEntity(clientChamber.ContainedEntity!.Value),
+            Is.EqualTo(SEntMan.GetNetEntity(chamber.ContainedEntity!.Value)));
     }
 
     [TestCase(false)]

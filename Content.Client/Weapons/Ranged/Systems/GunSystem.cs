@@ -22,6 +22,7 @@ using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Client; // Mono
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Client.GameStates; // Mono
@@ -47,6 +48,7 @@ public sealed partial class GunSystem : SharedGunSystem
     // Mono Start
     [Dependency] private InfantryGunVisualsSystem _infantryGuns = default!;
     [Dependency] private InfantryShotVisualsSystem _infantryShots = default!;
+    [Dependency] private IBaseClient _client = default!;
     [Dependency] private IClientGameStateManager _gameStates = default!;
     // Mono End
     [Dependency] private IEyeManager _eyeManager = default!;
@@ -261,7 +263,7 @@ public sealed partial class GunSystem : SharedGunSystem
             Coordinates = GetNetCoordinates(coordinates),
             Gun = GetNetEntity(gunUid),
         };
-        if (!_gameStates.IsPredictionEnabled)
+        if (!_gameStates.IsPredictionEnabled && _client.RunLevel != ClientRunLevel.SinglePlayerGame)
             OnShootRequest(request, new EntitySessionEventArgs(session));
         RaisePredictiveEvent(request);
         // Mono End
