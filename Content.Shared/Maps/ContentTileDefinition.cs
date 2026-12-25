@@ -38,8 +38,8 @@ namespace Content.Shared.Maps
         [DataField("sprite")] public ResPath? Sprite { get; private set; }
 
         // Mono Start
-        [DataField] private ResPath? _gridSprite;
-        ResPath? ITileDefinition.Sprite => _gridSprite ?? Sprite;
+        [DataField("underlaySprite")] public ResPath? UnderlaySprite { get; private set; }
+        public ResPath? PreviewSprite => UnderlaySprite ?? Sprite;
         // Mono End
 
         [DataField("edgeSprites")] public Dictionary<Direction, ResPath> EdgeSprites { get; private set; } = new();

@@ -2,8 +2,8 @@
   id: FloorHangarDeck
   parent: FloorSteel
   name: tiles-hangar-deck
-  sprite: /Textures/_Mono/Tiles/hangar/plating.png
-  gridSprite: /Textures/_Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi/blank.png
+  sprite: /Textures/_Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi/blank.png
+  underlaySprite: /Textures/_Mono/Tiles/hangar/plating.png
   variants: 1
   placementVariants: [1.0]
   baseTurf: Lattice

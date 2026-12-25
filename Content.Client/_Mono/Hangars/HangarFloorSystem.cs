@@ -1,6 +1,8 @@
 using System.Numerics;
+using Content.Client.Decals.Overlays;
 using Content.Shared._Mono.Hangars;
 using Content.Shared.Maps;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
@@ -16,8 +18,14 @@ public sealed partial class HangarFloorSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
 
+    private List<Entity<MapGridComponent>> _visibleGrids = new();
+    private List<(Entity<SpriteComponent> Sprite, Color Color)> _underlay = new();
     private Dictionary<EntityUid, HashSet<Vector2i>> _floors = new();
+
+    internal HashSet<Vector2i>? GetFloor(EntityUid grid) => _floors.GetValueOrDefault(grid);
+
     private HangarFloorOverlay _overlay = default!;
 
     public override void Initialize()
@@ -30,6 +38,7 @@ public sealed partial class HangarFloorSystem : EntitySystem
 
     public override void Shutdown()
     {
+        RestoreSprites();
         _overlays.RemoveOverlay(_overlay);
         _overlay.Dispose();
         base.Shutdown();
@@ -57,14 +66,17 @@ public sealed partial class HangarFloorSystem : EntitySystem
 
     private void Draw(in OverlayDrawArgs args)
     {
-        if (!_tiles.TryGetDefinition(HangarDeckSystem.DeckTileId, out var definition) ||
-            definition is not ContentTileDefinition { Sprite: { } sprite })
+        RestoreSprites();
+        if (args.Space == OverlaySpace.WorldSpaceBelowFOV ||
+            !_tiles.TryGetDefinition(HangarDeckSystem.DeckTileId, out var definition) ||
+            definition is not ContentTileDefinition { UnderlaySprite: { } sprite })
             return;
 
         var handle = args.WorldHandle;
         var previous = handle.GetTransform();
+        _visibleGrids.Clear();
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent, TransformComponent>();
-        while (grids.MoveNext(out var uid, out _, out var grid, out var xform))
+        while (grids.MoveNext(out var uid, out var deck, out var grid, out var xform))
         {
             if (xform.MapID != args.MapId)
                 continue;
@@ -87,23 +99,81 @@ public sealed partial class HangarFloorSystem : EntitySystem
             if (floor.Count == 0)
                 continue;
 
+            if (_visibleGrids.Count == 0)
+                _maps.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _visibleGrids, approx: true, includeMap: false);
+
+            var matrix = _transform.GetWorldMatrix(uid);
             var texture = _resources.GetResource<TextureResource>(sprite).Texture;
-            handle.SetTransform(_transform.GetWorldMatrix(uid));
+            handle.SetTransform(matrix);
             foreach (var indices in floor)
             {
                 var lower = (Vector2) indices * grid.TileSize;
                 var area = new Box2(lower, lower + Vector2.One * grid.TileSize);
-                if (visible.Intersects(area))
-                    handle.DrawTextureRect(texture, area);
+                if (!visible.Intersects(area))
+                    continue;
+
+                var tint = deck.BlockedTiles.Contains(indices) ? new Color(255, 175, 105) : Color.White;
+                handle.DrawTextureRect(texture, area, tint);
+                if (_visibleGrids.Count < 2)
+                    continue;
+
+                foreach (var anchored in _maps.GetAnchoredEntities((uid, grid), indices))
+                {
+                    if (!TryComp<SpriteComponent>(anchored, out var component) || !component.AddToTree ||
+                        component.Color.A == 0 || !NearShip(uid, matrix.TransformBox(area).Enlarged(0.5f)))
+                        continue;
+
+                    _underlay.Add(((anchored, component), component.Color));
+                }
             }
+
+            if (_overlays.TryGetOverlay<DecalOverlay>(out var decals))
+                decals.DrawGrid(args, uid, floor, true);
+        }
+
+        handle.SetTransform(previous);
+        if (_underlay.Count == 0)
+            return;
+
+        _underlay.Sort(static (a, b) =>
+        {
+            var depth = a.Sprite.Comp.DrawDepth.CompareTo(b.Sprite.Comp.DrawDepth);
+            return depth != 0 ? depth : a.Sprite.Comp.RenderOrder.CompareTo(b.Sprite.Comp.RenderOrder);
+        });
+        var eye = args.Viewport.Eye?.Rotation ?? Angle.Zero;
+        foreach (var (entity, _) in _underlay)
+        {
+            var (position, rotation) = _transform.GetWorldPositionRotation(entity.Owner);
+            var component = entity.Comp;
+            _sprites.RenderSprite(entity, handle, eye, rotation, position,
+                component.EnableDirectionOverride ? component.DirectionOverride : null);
         }
         handle.SetTransform(previous);
+        foreach (var (entity, _) in _underlay)
+            _sprites.SetColor(entity.AsNullable(), Color.Transparent);
+    }
+
+    private bool NearShip(EntityUid owner, Box2 area)
+    {
+        foreach (var grid in _visibleGrids)
+        {
+            if (grid.Owner != owner && _transform.GetInvWorldMatrix(grid.Owner).TransformBox(area).Intersects(grid.Comp.LocalAABB))
+                return true;
+        }
+        return false;
+    }
+
+    private void RestoreSprites()
+    {
+        foreach (var (entity, color) in _underlay)
+            _sprites.SetColor(entity.AsNullable(), color);
+        _underlay.Clear();
     }
 
     private sealed class HangarFloorOverlay : Overlay
     {
         private HangarFloorSystem _system;
-        public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
+        public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld | OverlaySpace.WorldSpaceBelowFOV;
 
         public HangarFloorOverlay(HangarFloorSystem system)
         {
