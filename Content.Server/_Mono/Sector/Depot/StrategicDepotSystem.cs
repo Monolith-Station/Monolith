@@ -1,4 +1,5 @@
 using Content.Server._Mono.Maintenance;
+using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.Bank;
 using Content.Server.Popups;
 using Content.Shared._Mono.Company;
@@ -26,6 +27,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private MachineMaintenanceSystem _maintenance = default!;
+    [Dependency] private StrategicReplacementSystem _replacements = default!;
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
@@ -100,6 +102,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             ("seconds", machine.Interval),
             ("inputs", machine.Inputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Inputs)),
             ("outputs", machine.Outputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Outputs))));
+        args.PushMarkup(Loc.GetString(IsMachineRunning(ent, machine) ? "strategic-io-running" : "strategic-io-stopped"));
     }
 
     public override void Update(float frameTime)
@@ -135,7 +138,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         outpost = null!;
 
         var xform = Transform(machine);
-        if (xform.GridUid is not { } g)
+        if (xform.GridUid is not { } g || !_replacements.MatchesSite(machine, g))
             return false;
 
         if (!TryComp(g, out StrategicOutpostComponent? op))

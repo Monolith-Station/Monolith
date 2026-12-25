@@ -65,7 +65,7 @@ public sealed partial class StrategicDepotSystem
 
         while (query.MoveNext(out var uid, out var machine, out var xform))
         {
-            if (xform.GridUid != grid)
+            if (xform.GridUid != grid || !_replacements.MatchesSite(uid, grid))
                 continue;
 
             if (machine.Interval <= 0f)
@@ -110,14 +110,19 @@ public sealed partial class StrategicDepotSystem
         var query = EntityQueryEnumerator<StrategicIoMachineComponent, AppearanceComponent>();
         while (query.MoveNext(out var uid, out var machine, out var appearance))
         {
-            var running = machine.NextTick > TimeSpan.Zero && machine.Interval > 0 &&
-                          TryGetOutpostFromMachine(uid, out _, out var outpost) &&
-                          outpost.Control == SectorControl.Controlled && outpost.Owner != null &&
-                          HasInputs(outpost, machine.Inputs);
+            var running = IsMachineRunning(uid, machine);
             _ambient.SetAmbience(uid, running);
             _appearance.SetData(uid, StrategicIoVisuals.Running, running, appearance);
         }
     }
+
+    private bool IsMachineRunning(EntityUid uid, StrategicIoMachineComponent machine) =>
+        machine.NextTick > TimeSpan.Zero && machine.Interval > 0 &&
+        (machine.Inputs.Count != 0 || machine.Outputs.Count != 0) &&
+        TryGetOutpostFromMachine(uid, out _, out var outpost) &&
+        outpost.Control == SectorControl.Controlled && outpost.Owner != null &&
+        CompOrNull<MachineMaintenanceComponent>(uid) is not { Due: true } &&
+        (!machine.RequirePower || _maintenance.HasPower(uid)) && HasInputs(outpost, machine.Inputs);
 
     private static bool HasInputs(StrategicOutpostComponent outpost, Dictionary<StrategicResource, int> inputs)
     {

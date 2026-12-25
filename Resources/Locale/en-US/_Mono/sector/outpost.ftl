@@ -133,9 +133,19 @@ strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
-strategic-io-examine = Per {$seconds}s cycle:
-    Input: {$inputs}
-    Output: {$outputs}
+strategic-io-examine = [color=#c2c9bd]Per {$seconds}s cycle:[/color]
+    Input: [color=#edb96a]{$inputs}[/color]
+    Output: [color=#a6deac]{$outputs}[/color]
+strategic-io-running = Status: [color=#a6deac]Running[/color]
+strategic-io-stopped = Status: [color=#edb96a]Not running[/color]
+
+strategic-replacement-title = Emergency replacements
+strategic-replacement-destination = For {$site} only
+strategic-replacement-buy = Buy ${$price}
+strategic-replacement-bound = [color=#edb96a]Site-locked: {$site}[/color]
+strategic-replacement-delivered = Replacement flatpack delivered.
+strategic-replacement-unavailable = This replacement isn't available anymore.
+strategic-replacement-wrong-site = This flatpack can only be unpacked at {$site}.
 strategic-io-none = none
 strategic-io-amount = {$amount}u {$resource}
 
