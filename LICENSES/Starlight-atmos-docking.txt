@@ -32,6 +32,8 @@ ends, half and broken pipes, radiator and thermomachine details come from
 Structures/Piping/Atmospherics (chromiumboy, Menshin and BasedUser, based
 on /tg/station; see the individual RSI credits). Pump and sensor overlays
 were repositioned and circulator light cutouts adjusted for the new pipes.
+Monolith also recentered the existing pump, gate, valve and sensor artwork
+and widened the inline pump indicators to fit the 5px pipe runs.
 These adaptations remain CC BY-SA 3.0. Condenser ports use only the CC0
 SS14 condenser art by EmoGarbage404, edited by chromiumboy and Atakku,
 with Monolith's 5px adaptations also dedicated under CC0 1.0.
