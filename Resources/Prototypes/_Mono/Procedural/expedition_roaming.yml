@@ -50,3 +50,19 @@
   components:
   - type: ExpeditionSquadSpawner
     roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingMarsoc
+  parent: SpawnExpeditionMarsoc
+  suffix: Admeme, roaming
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingTarkhan
+  parent: SpawnExpeditionTarkhan
+  suffix: Admeme, roaming
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
