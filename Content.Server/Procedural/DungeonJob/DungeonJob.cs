@@ -131,7 +131,7 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             {
                 await RunLayer(dungeons, data, position, layer, reservedTiles, seed, random);
 
-                if (config.ReserveTiles)
+                if (config.ReserveTiles && (layers.Count != 1 || i + 1 < count || config != _gen)) // Mono
                 {
                     foreach (var dungeon in dungeons)
                     {

@@ -128,7 +128,10 @@ public sealed partial class DungeonJob
         if (!ValidateResume() || reserved.Overlaps(plan.Floors.Keys))
             return Dungeon.Empty;
 
-        _entManager.System<BiomeSystem>().ReserveDistrict(_gridUid, _grid, plan.Floors.Keys);
+        await _entManager.System<BiomeSystem>().ReserveDistrict(_gridUid, _grid, plan.Floors.Keys, SuspendDungeon);
+        if (!ValidateResume())
+            return Dungeon.Empty;
+
         var batch = new List<(Vector2i, Tile)>(128);
         foreach (var (tile, floor) in plan.Floors)
         {
@@ -153,6 +156,10 @@ public sealed partial class DungeonJob
             for (var x = bounds.Left; x < bounds.Right; x++)
             for (var y = bounds.Bottom; y < bounds.Top; y++)
                 roofs.SetRoof((_gridUid, _grid, roof), new Vector2i(x, y), true);
+
+            await SuspendDungeon();
+            if (!ValidateResume())
+                return Dungeon.Empty;
         }
 
         foreach (var (tile, decal, rotation) in plan.Markings)
@@ -216,6 +223,9 @@ public sealed partial class DungeonJob
                 roads.Routes.Add(path);
                 roads.Approaches.Add((side, path));
                 _entManager.SpawnAtPosition(patrol, _maps.GridTileToLocal(_gridUid, _grid, path[0]));
+                await SuspendDungeon();
+                if (!ValidateResume())
+                    return Dungeon.Empty;
             }
 
             if (plan.PatrolRoute is { Count: > 0 } outskirts && raid.Wanderers.Count > 0)
@@ -225,6 +235,9 @@ public sealed partial class DungeonJob
                 {
                     var tile = outskirts[(start + i * outskirts.Count / raid.Wanderers.Count) % outskirts.Count];
                     _entManager.SpawnAtPosition(raid.Wanderers[i], _maps.GridTileToLocal(_gridUid, _grid, tile));
+                    await SuspendDungeon();
+                    if (!ValidateResume())
+                        return Dungeon.Empty;
                 }
             }
         }

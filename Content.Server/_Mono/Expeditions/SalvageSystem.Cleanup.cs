@@ -27,6 +27,7 @@ public sealed partial class SalvageSystem
                 QueueDel(uid);
         }
 
+        _biome.RetireDistrictTerrain(map);
         _mapSystem.SetPaused(map, true);
         _retiredDistricts.Enqueue(map);
     }

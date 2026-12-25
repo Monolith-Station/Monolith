@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Utility;
@@ -18,15 +19,34 @@ public sealed partial class BiomeSystem
             loaded.TryGetValue(uid, out var original) && original == tile;
     }
 
-    internal void ReserveDistrict(EntityUid uid, MapGridComponent grid, ICollection<Vector2i> footprint)
+    internal void RetireDistrictTerrain(EntityUid uid)
     {
         if (!_biomeQuery.TryGetComponent(uid, out var biome))
             return;
 
+        SetEnabled((uid, biome), false);
+        biome.LoadedEntities.Clear();
+        biome.LoadedDecals.Clear();
+        biome.LoadedChunks.Clear();
+    }
+
+    internal async Task ReserveDistrict(EntityUid uid, MapGridComponent grid, ICollection<Vector2i> footprint,
+        Func<Task> suspend)
+    {
+        if (!_biomeQuery.TryGetComponent(uid, out var biome))
+            return;
+
+        var processed = 0;
         foreach (var tile in footprint)
         {
             var chunk = SharedMapSystem.GetChunkIndices(tile, ChunkSize) * ChunkSize;
             biome.ModifiedTiles.GetOrNew(chunk).Add(tile);
+            if (++processed % 1024 != 0)
+                continue;
+
+            await suspend();
+            if (TerminatingOrDeleted(uid) || biome.Deleted)
+                return;
         }
 
         foreach (var entities in biome.LoadedEntities.Values)

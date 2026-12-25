@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Construction;
+using Robust.Shared.CPUJob.JobQueues; // Mono
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Content.Server.Decals;
 using Content.Server.GameTicking.Events;
@@ -74,6 +75,16 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
     {
         base.Update(frameTime);
         _dungeonJobQueue.Process();
+
+        // Mono
+        foreach (var (job, token) in _dungeonJobs)
+        {
+            if (job.Status != JobStatus.Finished)
+                continue;
+
+            _dungeonJobs.Remove(job);
+            token.Dispose();
+        }
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent ev)
