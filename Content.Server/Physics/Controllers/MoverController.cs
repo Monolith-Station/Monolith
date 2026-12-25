@@ -3,6 +3,10 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+// Mono Start
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+// Mono End
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Shuttles.Components;
@@ -32,6 +36,7 @@ public sealed partial class MoverController : SharedMoverController
     private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
 
     [Dependency] private EntityQuery<ActiveInputMoverComponent> _activeQuery = default!;
+    [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!; // Mono
     [Dependency] private EntityQuery<DroneConsoleComponent> _droneQuery = default!;
     [Dependency] private EntityQuery<ShuttleComponent> _shuttleQuery = default!;
     [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
@@ -88,7 +93,9 @@ public sealed partial class MoverController : SharedMoverController
         _seenMovers.Clear();
         while (true)
         {
-            if (!MoverQuery.Resolve(ent, ref ent.Comp1, logMissing: false))
+            // Mono
+            if (!MoverQuery.Resolve(ent, ref ent.Comp1, logMissing: false) ||
+                _mobStateQuery.TryComp(ent.Owner, out var mob) && mob.CurrentState == MobState.Dead)
             {
                 RemCompDeferred<ActiveInputMoverComponent>(ent);
                 break;
