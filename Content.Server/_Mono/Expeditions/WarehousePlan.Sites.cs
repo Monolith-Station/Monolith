@@ -72,6 +72,7 @@ internal sealed partial class WarehousePlan
         for (var dx = -1; dx <= 1; dx += 2)
         {
             int Col(int i) => x + dx * i;
+            var intakeFloor = dx < 0 ? district.Treatment : district.Ward;
             for (var row = 1; row <= 9; row++)
             {
                 if (row is 3 or 7)
@@ -85,7 +86,7 @@ internal sealed partial class WarehousePlan
                     Place(ward, Col(4), Row(row), district.Partition);
 
                 for (var i = 5; i < width; i++)
-                    Floors[At(Col(i), Row(row))] = row < 5 ? district.Treatment : district.Surgery;
+                    Floors[At(Col(i), Row(row))] = row < 5 ? intakeFloor : district.Surgery;
             }
 
             for (var i = 5; i < width; i++)
@@ -155,8 +156,10 @@ internal sealed partial class WarehousePlan
         for (var i = -6; i <= 6; i++)
         for (var row = 1; row <= 7; row++)
         {
-            if (row >= 4 || i == -2 || row == 3)
-                Floors[At(desk + i, front - row * side)] = row >= 4 ? district.Ward : district.Treatment;
+            if (row >= 4)
+                Floors[At(desk + i, front - row * side)] = district.Ward;
+            else if (i == -2 || row == 3 && i is >= -1 and <= 3)
+                Floors[At(desk + i, front - row * side)] = district.Treatment;
         }
         Seat(reception, desk - 6, front - side, side > 0 ? style.SofaLeft : style.SofaRight, side < 0);
         Seat(reception, desk - 5, front - side, style.SofaMiddle, side < 0);
@@ -192,7 +195,7 @@ internal sealed partial class WarehousePlan
         Add(desk + 5, front - 5 * side, district.Paper);
         Add(desk + 4, front - 2 * side, Pick(style.OfficeClutter));
         Finish(reception);
-        ServiceYard(x + 9, y, -side);
+        TriageYard(district, x + 9, y, -side);
         Fixtures.Add(At(x - width - 2, y + 2 * side), style.LightPost);
     }
 
@@ -243,6 +246,11 @@ internal sealed partial class WarehousePlan
         var mess = Building(hall, front, -side, 10, 10, district.Canteen, district.CommercialWall, style.OfficeDoor, district.KitchenSign);
         Window(hall + 10, front - 5 * side);
         Window(hall - 10, front - 5 * side);
+        for (var row = 2; row <= 5; row++)
+            Floors[At(hall - 5, front - row * side)] = district.Kitchen;
+        for (var i = -8; i < -5; i++)
+            Floors[At(hall + i, front - 2 * side)] = district.Kitchen;
+        Floors[At(hall - 6, front - 5 * side)] = district.Kitchen;
         var table = Pick(style.Desks);
         for (var i = -8; i <= 4; i += 6)
         {
@@ -291,8 +299,53 @@ internal sealed partial class WarehousePlan
         Place(mess, hall + 9, front - 8 * side, Pick(style.Amenities));
         Place(mess, hall + 9, front - side, Pick(style.Plants));
         Finish(mess);
-        ServiceYard(x - 12, y, -side);
+        ReliefYard(district, x - 12, y, -side);
         Fixtures.Add(At(x + 15, y + 2 * side), style.LightPost);
+    }
+
+    private void TriageYard(FreightDistrictDunGen district, int x, int y, int side)
+    {
+        ServiceYard(x, y, side);
+        var facing = side > 0 ? Angle.Zero : Angle.FromDegrees(180);
+        Markings.Add((At(x, y + 3 * side), style.Arrows, facing));
+        for (var bay = 1; bay <= 3; bay += 2)
+        for (var row = 6; row <= 8; row++)
+        {
+            var tile = At(x + bay, y + row * side);
+            if (PaveAisle(tile) && row == 8)
+                Markings.Add((tile, style.Stripe, facing));
+        }
+
+        var chart = At(x + 2, y + 8 * side);
+        if (Floors.GetValueOrDefault(chart) == style.Yard && !Fixtures.ContainsKey(chart))
+            Contents.Add((chart, district.Paper, Angle.Zero));
+    }
+
+    private void ReliefYard(FreightDistrictDunGen district, int x, int y, int side)
+    {
+        ServiceYard(x, y, side);
+        var facing = side > 0 ? Angle.Zero : Angle.FromDegrees(180);
+        Markings.Add((At(x, y + 3 * side), style.Loading, facing));
+        PaveAisle(At(x, y + 4 * side));
+        for (var lane = -4; lane <= 0; lane++)
+        {
+            var tile = At(x + lane, y + 5 * side);
+            if (PaveAisle(tile) && lane is (-3 or -2))
+                Markings.Add((tile, style.Stripe, facing));
+        }
+
+        var slips = At(x - 2, y + 4 * side);
+        if (Floors.GetValueOrDefault(slips) == style.Yard && !Fixtures.ContainsKey(slips))
+            Contents.Add((slips, district.Paper, Angle.Zero));
+    }
+
+    private bool PaveAisle(Vector2i tile)
+    {
+        if (Floors.GetValueOrDefault(tile) != style.Yard || Fixtures.ContainsKey(tile))
+            return false;
+
+        Floors[tile] = style.Hardstand;
+        return true;
     }
 
     private void ServiceYard(int x, int y, int side)
@@ -304,6 +357,5 @@ internal sealed partial class WarehousePlan
         Fixtures.Add(At(x + 3, y + 4 * side), style.TrashCart);
         Add(x + 3, y + 5 * side, Pick(style.Refuse));
         Fixtures.Add(At(x - 4, y + 2 * side), style.LightPost);
-        Markings.Add((At(x, y + 3 * side), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
     }
 }

@@ -1,9 +1,14 @@
 using Content.Shared._Mono.Expeditions;
+using Content.Shared.Decals;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    private const int StopHalfWidth = 7;
+    private const int StopHalfDepth = 6;
+
     private void Roadside(FreightDistrictDunGen district, List<(List<Vector2i> Road, Vector2i Normal)> stops,
         List<(Vector2i Road, Vector2i Normal)> caches)
     {
@@ -21,6 +26,8 @@ internal sealed partial class WarehousePlan
                 Storefront(stop, x, y, normal.Y);
             else
                 WorkYard(stop, x, y, normal.X);
+
+            StopApron(district, stop, center, normal);
         }
 
         foreach (var (road, normal) in caches)
@@ -52,6 +59,52 @@ internal sealed partial class WarehousePlan
             Add(x - 2 * dx, y, Pick(style.Packing));
             Fixtures.Add(At(x - 2 * dx, y - dy), Pick(style.Crates));
             Add(x - dx, y - dy, Pick(style.YardClutter));
+        }
+    }
+
+    private void StopApron(FreightDistrictDunGen district, FreightStop stop, Vector2i center, Vector2i inward)
+    {
+        var yard = inward.X != 0;
+        var across = yard ? new Vector2i(0, 1) : new Vector2i(1, 0);
+        var edge = origin + center - inward * (yard ? StopHalfWidth : StopHalfDepth);
+        var facing = Angle.FromDegrees(yard ? -90 * inward.X : inward.Y > 0 ? 0 : 180);
+        var flank = facing + Angle.FromDegrees(90);
+        Vector2i Apron(int lane, int depth) => edge + across * lane + inward * depth;
+        void Mark(int lane, int depth, ProtoId<DecalPrototype> decal, Angle angle) =>
+            Markings.Add((Apron(lane, depth), decal, angle));
+
+        if (stop.Sign == district.KitchenSign)
+        {
+            PaveAisle(Apron(-1, 2));
+            Mark(-1, 1, style.Arrows, facing);
+            Mark(-2, 1, style.Stripe, flank);
+            Mark(0, 2, style.Stripe, flank);
+            Contents.Add((Apron(-3, 1), district.Paper, Angle.Zero));
+        }
+        else if (stop.Sign == district.ResearchSign)
+        {
+            Mark(-1, 2, style.Stripe, flank);
+            Mark(2, 2, style.Stripe, flank);
+            Contents.Add((Apron(0, 2), style.Mat, facing));
+            Contents.Add((Apron(1, 2), style.Mat, facing));
+        }
+        else if (stop.Sign == style.DockSign)
+        {
+            for (var lane = 1; lane <= 2; lane++)
+            for (var depth = 1; depth <= 2; depth++)
+                PaveAisle(Apron(lane, depth));
+
+            Mark(2, 1, style.Loading, facing);
+            Mark(1, 2, style.Stripe, flank);
+            Contents.Add((Apron(2, 2), style.Pallet, Angle.Zero));
+        }
+        else
+        {
+            Mark(0, 1, style.Stop, facing);
+            Mark(1, 1, district.SkidEnd, facing);
+            Mark(1, 2, district.SkidStart, facing);
+            Contents.Add((Apron(2, 1), district.Paper, Angle.Zero));
+            Contents.Add((Apron(2, 2), style.Rubble, Angle.Zero));
         }
     }
 
@@ -123,9 +176,9 @@ internal sealed partial class WarehousePlan
         {
             var offset = i % 2 == 0 ? i / 2 : -(i + 1) / 2;
             var point = road[road.Count / 2 + offset];
-            if (TryPlot(point, normal, 7, 6, out center))
+            if (TryPlot(point, normal, StopHalfWidth, StopHalfDepth, out center))
                 return true;
-            if (TryPlot(point, -normal, 7, 6, out center))
+            if (TryPlot(point, -normal, StopHalfWidth, StopHalfDepth, out center))
             {
                 normal = -normal;
                 return true;
