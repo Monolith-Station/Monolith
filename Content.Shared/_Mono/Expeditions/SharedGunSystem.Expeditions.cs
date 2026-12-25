@@ -13,9 +13,19 @@ public abstract partial class SharedGunSystem
         AttemptShoot(user, gun.Owner, gun.Comp, point);
     }
 
+    public bool TryExpeditionAmmo(EntityUid gun, EntProtoId expected, out EntityUid source)
+    {
+        source = GetMagazineEntity(gun) ?? gun;
+        if (source != gun)
+            return MetaData(source).EntityPrototype?.ID == expected.Id;
+
+        return TryComp<BallisticAmmoProviderComponent>(gun, out var drum) && drum.Proto == expected &&
+               !drum.InfiniteUnspawned;
+    }
+
     public bool CanTopOffExpeditionGun(EntityUid gun, EntProtoId expected, float threshold)
     {
-        return GetMagazineEntity(gun) is { } magazine && MetaData(magazine).EntityPrototype?.ID == expected.Id &&
+        return TryExpeditionAmmo(gun, expected, out var magazine) &&
                TryComp<BallisticAmmoProviderComponent>(magazine, out var ammo) && ammo.Proto != null &&
                !ammo.InfiniteUnspawned && ammo.Count < ammo.Capacity && ammo.Count <= ammo.Capacity * threshold;
     }
@@ -23,8 +33,7 @@ public abstract partial class SharedGunSystem
     public bool TryReadyExpeditionGun(EntityUid user, EntityUid gun, EntityUid magazine, EntProtoId expected,
         bool reload, float topOff = 0)
     {
-        if (_hands.GetActiveItem(user) != gun || GetMagazineEntity(gun) != magazine ||
-            MetaData(magazine).EntityPrototype?.ID != expected.Id ||
+        if (_hands.GetActiveItem(user) != gun || !TryExpeditionAmmo(gun, expected, out var source) || source != magazine ||
             !TryComp<BallisticAmmoProviderComponent>(magazine, out var ammo) || ammo.Proto == null || ammo.InfiniteUnspawned)
             return false;
 

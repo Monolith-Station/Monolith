@@ -162,7 +162,9 @@
   - type: Loadout
     prototypes: [ ExpeditionTarkhanBreacherGear ]
   - type: ExpeditionSoldier
-    magazine: Magazine762x51mmFMJ
+    magazine: ShellShotgun12_gaugeBuckshot
+    reloadTime: 3
+    reloadLines: [ expedition-specops-mag ]
     holdRange: 6
     charge:
       item: C4
@@ -321,16 +323,16 @@
     pocket2: DoubleEmergencyOxygenTankFilled
     belt: ClothingBeltWebbingsPDVTarkhan
     neck: ClothingNeckIFFOrange
-  inhand: [ WeaponRifleMolot ]
+  inhand: [ WeaponShotgunFlagbearer ]
   storage:
     back:
     - MedkitCombatFilled
     - AccessBreaker
     - JawsOfLife
-    - Magazine762x51mmFMJ
-    - Magazine762x51mmFMJ
-    - Magazine762x51mmFMJ
-    - Magazine762x51mmFMJ
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
 
 - type: startingGear
   id: ExpeditionTarkhanMolotGear

@@ -7,7 +7,6 @@ using Content.Server.NPC.HTN.Preconditions;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
-using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
@@ -179,9 +178,8 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         if (!Sling && !Reload && soldier.SlungGun.IsValid())
             Draw(_entities, owner, soldier);
 
-        if (!_entities.System<GunSystem>().TryGetGun(owner, out var gun) ||
-            _entities.System<ItemSlotsSystem>().GetItemOrNull(gun, "gun_magazine") is not { } magazine ||
-            _entities.GetComponent<MetaDataComponent>(magazine).EntityPrototype?.ID != soldier.Magazine.Id)
+        var guns = _entities.System<GunSystem>();
+        if (!guns.TryGetGun(owner, out var gun) || !guns.TryExpeditionAmmo(gun, soldier.Magazine, out var magazine))
             return;
 
         if (Reload && _entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) &&
