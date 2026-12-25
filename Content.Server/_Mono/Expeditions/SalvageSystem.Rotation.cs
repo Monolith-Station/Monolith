@@ -86,10 +86,7 @@ public sealed partial class SalvageSystem
         while (maps.MoveNext(out _))
             count++;
         if (count >= rule.MapLimit)
-        {
-            rule.NextCheck = _timing.CurTime + rule.RetryDelay;
             return;
-        }
 
         try
         {
