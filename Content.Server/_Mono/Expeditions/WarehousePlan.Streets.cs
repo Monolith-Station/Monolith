@@ -35,8 +35,9 @@ internal sealed partial class WarehousePlan
 
     private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
-        var limit = ((RadiusOverride ?? district.Radius) - 40) * 7 / 10 - 20;
-        var extent = district.GridExtent + ((RadiusOverride ?? district.Radius) - district.Radius) / 2;
+        var radius = RadiusOverride ?? district.Radius;
+        var limit = radius * 46 / 100 - 12;
+        var extent = district.GridExtent + (radius - district.Radius) / 2;
         int Extent() => Math.Clamp(extent + random.Next(-4, 5), 57, limit);
         var west = -Extent();
         var east = Extent();
