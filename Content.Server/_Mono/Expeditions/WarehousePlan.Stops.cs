@@ -77,8 +77,6 @@ internal sealed partial class WarehousePlan
         {
             PaveAisle(Apron(-1, 2));
             Mark(-1, 1, style.Arrows, facing);
-            Mark(-2, 1, style.Stripe, flank);
-            Mark(0, 2, style.Stripe, flank);
             Contents.Add((Apron(-3, 1), district.Paper, Angle.Zero));
         }
         else if (stop.Sign == district.ResearchSign)
@@ -101,8 +99,6 @@ internal sealed partial class WarehousePlan
         else
         {
             Mark(0, 1, style.Stop, facing);
-            Mark(1, 1, district.SkidEnd, facing);
-            Mark(1, 2, district.SkidStart, facing);
             Contents.Add((Apron(2, 1), district.Paper, Angle.Zero));
             Contents.Add((Apron(2, 2), style.Rubble, Angle.Zero));
         }

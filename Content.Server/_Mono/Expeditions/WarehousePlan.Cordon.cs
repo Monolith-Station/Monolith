@@ -114,7 +114,6 @@ internal sealed partial class WarehousePlan
         Prop(7, -2, style.Lamp, line < 0);
         Prop(2, 0, style.Lamp, line > 0);
         Markings.Add((Tile(0, -3), district.FirstAidMark, Angle.Zero));
-        Markings.Add((Tile(3, -4), district.IntakeBay, Angle.Zero));
         Markings.Add((Tile(7, -5), district.Drain, Angle.Zero));
         Markings.Add((Tile(7, -4), district.StandClear, Angle.Zero));
         for (var y = -5; y <= 5; y++)
