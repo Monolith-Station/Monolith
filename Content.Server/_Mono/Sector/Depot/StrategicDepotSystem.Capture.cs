@@ -21,8 +21,9 @@ public sealed partial class StrategicDepotSystem
 
     public bool CanOperateControl(EntityUid terminal, EntityUid actor, EntityUid grid)
     {
+        var xform = Transform(terminal);
         return HasComp<ActorComponent>(actor) && HasComp<StrategicControlTerminalComponent>(terminal) &&
-               Transform(terminal).GridUid == grid && _ui.IsUiOpen(terminal, StrategicControlUiKey.Key, actor) &&
+               xform.GridUid == grid && EquipmentInService(terminal, xform) && _ui.IsUiOpen(terminal, StrategicControlUiKey.Key, actor) &&
                _maintenance.HasPower(terminal) && _blocker.CanInteract(actor, terminal) &&
                _interaction.InRangeUnobstructed(actor, terminal);
     }

@@ -18,6 +18,10 @@ namespace Content.Shared.Construction.Components
         [ViewVariables(VVAccess.ReadWrite)]
         public bool Snap { get; private set; } = true;
 
+        // Mono
+        [DataField]
+        public bool RecheckOnCompletion;
+
         /// <summary>
         /// Base delay to use for anchoring.
         /// </summary>
