@@ -28489,3 +28489,12 @@ Entries:
   id: 3036
   time: '2026-12-25T07:58:24.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5066
+- author: kasature90
+  changes:
+    - type: Remove
+      message: >-
+        Signal-fired shipguns nolonger ignores your grid's collisions like GCS
+        fired ones.
+  id: 3037
+  time: '2026-12-25T13:27:34.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5303
