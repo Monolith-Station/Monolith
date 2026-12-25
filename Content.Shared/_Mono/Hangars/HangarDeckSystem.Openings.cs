@@ -23,7 +23,22 @@ public sealed partial class HangarDeckSystem
                     continue;
 
                 if (x > start)
-                    runs.Add(new Box2(start, y, x, y + 1));
+                {
+                    var merged = false;
+                    for (var i = runs.Count - 1; i >= 0; i--)
+                    {
+                        var previous = runs[i];
+                        if (previous.Top != y || previous.Left != start || previous.Right != x)
+                            continue;
+
+                        runs[i] = new Box2(start, previous.Bottom, x, y + 1);
+                        merged = true;
+                        break;
+                    }
+
+                    if (!merged)
+                        runs.Add(new Box2(start, y, x, y + 1));
+                }
                 start = x + 1;
             }
         }
@@ -35,23 +50,24 @@ public sealed partial class HangarDeckSystem
         if (!deck.Split.TryGetValue(fixture, out var runs) || other.Shape is not PolygonShape { VertexCount: 4 } shape)
             return false;
 
-        var relative = PhysicsTransform.InvMulTransforms(_physics.GetPhysicsTransform(uid),
-            _physics.GetPhysicsTransform(other.Owner));
+        var host = _physics.GetPhysicsTransform(uid);
+        var relative = PhysicsTransform.InvMulTransforms(host, _physics.GetPhysicsTransform(other.Owner));
         if (TryComp<HangarDeckComponent>(other.Owner, out var otherDeck) &&
             otherDeck.Split.TryGetValue(other, out var otherRuns))
         {
             foreach (var box in otherRuns)
             {
-                if (HitsHull(runs, box, relative))
+                if (HitsHull(uid, other.Owner, runs, box, host, relative))
                     return false;
             }
             return true;
         }
 
-        return !HitsHull(runs, shape.ComputeAABB(PhysicsTransform.Empty, 0), relative);
+        return !HitsHull(uid, other.Owner, runs, shape.ComputeAABB(PhysicsTransform.Empty, 0), host, relative);
     }
 
-    private static bool HitsHull(List<Box2> runs, Box2 box, PhysicsTransform relative)
+    private bool HitsHull(EntityUid hangar, EntityUid ship, List<Box2> runs, Box2 box,
+        PhysicsTransform host, PhysicsTransform relative)
     {
         var center = PhysicsTransform.Mul(relative, box.Center);
         var axis = new Vector2(relative.Quaternion2D.C, relative.Quaternion2D.S);
@@ -62,11 +78,26 @@ public sealed partial class HangarDeckSystem
         {
             var offset = center - run.Center;
             var extent = run.Size * 0.5f;
-            if (MathF.Abs(offset.X) >= projected.X + extent.X || MathF.Abs(offset.Y) >= projected.Y + extent.Y)
+            var overlap = projected + extent - Vector2.Abs(offset);
+            if (overlap.X <= 0 || overlap.Y <= 0)
                 continue;
 
-            if (MathF.Abs(Vector2.Dot(offset, axis)) < half.X + Vector2.Dot(extent, Vector2.Abs(axis)) &&
-                MathF.Abs(Vector2.Dot(offset, normal)) < half.Y + Vector2.Dot(extent, Vector2.Abs(normal)))
+            var along = half.X + Vector2.Dot(extent, Vector2.Abs(axis)) - MathF.Abs(Vector2.Dot(offset, axis));
+            var across = half.Y + Vector2.Dot(extent, Vector2.Abs(normal)) - MathF.Abs(Vector2.Dot(offset, normal));
+            if (along <= 0 || across <= 0)
+                continue;
+
+            var exit = overlap.X < overlap.Y ? Vector2.UnitX : Vector2.UnitY;
+            if (MathF.Min(along, across) < MathF.Min(overlap.X, overlap.Y))
+                exit = along < across ? axis : normal;
+
+            if (Vector2.Dot(offset, exit) < 0)
+                exit = -exit;
+
+            var point = run.ClosestPoint(center);
+            var relativeVelocity = _physics.GetLinearVelocity(ship, PhysicsTransform.MulT(relative, point)) -
+                                   _physics.GetLinearVelocity(hangar, point);
+            if (Vector2.Dot(relativeVelocity, PhysicsTransform.Mul(host.Quaternion2D, exit)) <= 0)
                 return true;
         }
         return false;
