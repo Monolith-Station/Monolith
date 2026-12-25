@@ -100,6 +100,10 @@ public sealed partial class SalvageSystem
     private void OnFTLCompleted(ref FTLCompletedEvent args)
     {
         // Mono
+        if (TryComp<SharedDistrictComponent>(args.MapUid, out var district))
+            district.Arrivals.Add(args.Entity);
+
+        // Mono
         if (_districtFlights.Remove(args.Entity))
         {
             RefreshDistrictConsoles(args.Entity);

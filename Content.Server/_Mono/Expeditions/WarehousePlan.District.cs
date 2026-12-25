@@ -7,10 +7,11 @@ internal sealed partial class WarehousePlan
 {
     private FreightSite? _site;
     public List<Vector2i>? PatrolRoute;
+    public int? RadiusOverride;
 
     private void District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge)
     {
-        var radius = district.Radius;
+        var radius = RadiusOverride ?? district.Radius;
         var step = district.PatrolStep;
         var patrol = PatrolRoute = new List<Vector2i>();
         var stops = new List<(List<Vector2i> Road, Vector2i Normal)>();

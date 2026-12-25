@@ -26,6 +26,7 @@ public sealed partial class SharedDistrictComponent : Component
     public Dictionary<DistrictOrders, EntityUid> Manifests = new();
     public Vector2i? FreightDesk;
     public TimeSpan FreightDue;
+    public HashSet<EntityUid> Arrivals = new();
 }
 
 public sealed partial class SalvageSystem
@@ -38,7 +39,7 @@ public sealed partial class SalvageSystem
         return TryComp<MapComponent>(map, out var world) && world.MapId != _gameTicker.DefaultMap &&
             HasComp<BiomeComponent>(map) && !HasComp<SalvageExpeditionComponent>(map) &&
             !HasComp<SharedDistrictComponent>(map) && !HasComp<FTLDestinationComponent>(map) &&
-            (!TryComp<SharedDistrictComponent>(_district, out var current) || current.Deadline <= _timing.CurTime);
+            (map == _preparingDistrict || _district == null && _preparingDistrict == null);
     }
 
     internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings,
@@ -48,13 +49,20 @@ public sealed partial class SalvageSystem
         district.Settings = settings;
         district.Center = center;
         district.Radius = radius;
-        district.Deadline = _timing.CurTime + settings.Duration;
-        district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
         if (sites.Lab is { } lab)
             IssueOrder(map, district, DistrictOrders.Lab, lab, settings.ResearchManifest);
         if (sites.Surplus is { } surplus)
             IssueOrder(map, district, DistrictOrders.Surplus, surplus, settings.SurplusManifest);
         district.FreightDesk = sites.Freight;
+        if (map != _preparingDistrict)
+            StartDistrict(map, district);
+    }
+
+    private void StartDistrict(EntityUid map, SharedDistrictComponent district)
+    {
+        var settings = district.Settings;
+        district.Deadline = _timing.CurTime + settings.Duration;
+        district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
         RefreshDistrictConsoles();

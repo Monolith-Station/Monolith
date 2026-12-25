@@ -35,7 +35,7 @@ internal sealed partial class WarehousePlan
 
     private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
-        var limit = (district.Radius - 40) * 7 / 10 - 20;
+        var limit = ((RadiusOverride ?? district.Radius) - 40) * 7 / 10 - 20;
         int Extent() => Math.Clamp(district.GridExtent + random.Next(-4, 5), 57, limit);
         var west = -Extent();
         var east = Extent();
@@ -321,7 +321,8 @@ internal sealed partial class WarehousePlan
                 for (var lane = -3; lane <= width + 3; lane++)
                 {
                     var tile = start + outward * depth + along * lane;
-                    if (Floors.ContainsKey(origin + tile) || tile.LengthSquared > (district.Radius - 4) * (district.Radius - 4))
+                    var boundary = (RadiusOverride ?? district.Radius) - 4;
+                    if (Floors.ContainsKey(origin + tile) || tile.LengthSquared > boundary * boundary)
                     {
                         clear = false;
                         break;

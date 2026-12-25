@@ -30,9 +30,10 @@ public sealed partial class DungeonJob
             return Dungeon.Empty;
         }
 
-        var result = await GenerateRaid(position, raid, reserved, random);
+        var radius = salvage.DistrictRadius(_gridUid, district.Radius);
+        var result = await GenerateDistrict(position, district, reserved, random, raid, radius);
         if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
-            salvage.OpenDistrict(_gridUid, position, district.Radius, settings, _contractSites);
+            salvage.OpenDistrict(_gridUid, position, radius, settings, _contractSites);
         return result;
     }
 
@@ -48,7 +49,7 @@ public sealed partial class DungeonJob
     }
 
     private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved,
-        Random random, DistrictRaidDunGen? raid = null)
+        Random random, DistrictRaidDunGen? raid = null, int? radius = null)
     {
         if (district.Radius is < 150 or > 250 || district.PatrolStep is < 4 or > 8 ||
             district.GridExtent is < 57 or > 85 || district.ParkBlocks is < 0 or > 4 ||
@@ -63,7 +64,7 @@ public sealed partial class DungeonJob
             return Dungeon.Empty;
         }
 
-        return await GenerateWarehouse(position, style, reserved, random, district, raid: raid);
+        return await GenerateWarehouse(position, style, reserved, random, district, raid: raid, radius: radius);
     }
 
     private async Task<Dungeon> GenerateCqc(Vector2i position, CqcDunGen cqc, HashSet<Vector2i> reserved, Random random)
@@ -78,7 +79,7 @@ public sealed partial class DungeonJob
     }
 
     private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved,
-        Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null, DistrictRaidDunGen? raid = null)
+        Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null, DistrictRaidDunGen? raid = null, int? radius = null)
     {
         if (style.Storage.Count == 0 || style.Office.Count == 0 || style.Workshop.Count == 0 ||
             style.Crates.Count == 0 || style.Containers.Count == 0 || style.Freight.Count == 0 ||
@@ -93,7 +94,7 @@ public sealed partial class DungeonJob
             return Dungeon.Empty;
         }
 
-        var plan = new WarehousePlan(position, style, random);
+        var plan = new WarehousePlan(position, style, random) { RadiusOverride = radius };
         if (cqc != null)
             plan.BuildCqc(cqc);
         else

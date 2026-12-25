@@ -1,3 +1,15 @@
+- type: entity
+  id: SharedDistrictRotation
+  parent: BaseGameRule
+  components:
+  - type: DistrictRotationRule
+    district: SharedDistrictRaid
+    biome: DistrictLowlands
+    prepareAhead: 120
+    retryDelay: 60
+    radiusPerParty: 10
+    mapLimit: 2
+
 - type: dungeonConfig
   id: SharedDistrictRaid
   reserveTiles: true

@@ -52,6 +52,7 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, EntParentChangedMessage>(OnSalvageConsoleParent);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ClaimSalvageMessage>(OnSalvageClaimMessage);
         // Mono Start
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(ResetDistricts);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, DistrictTravelMessage>(OnDistrictTravel);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, Content.Shared.Interaction.InteractUsingEvent>(OnDeliverManifest);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, BoundUIOpenedEvent>(OnDistrictConsoleOpened);
