@@ -4,6 +4,7 @@ using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.PlanetMap;
 using Content.Shared.Body.Components;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -23,7 +24,7 @@ public sealed partial class SalvageSystem
         public SharedDistrictComponent District = district;
         public bool Returning = returning;
         public int Lane = lane;
-        public Box2 Bounds;
+        public Box2? Bounds;
     }
 
     private Dictionary<EntityUid, DistrictFlight> _districtFlights = new();
@@ -40,7 +41,7 @@ public sealed partial class SalvageSystem
                 continue;
 
             pending = true;
-            if (HasComp<FTLComponent>(uid) || _districtFlights.ContainsKey(uid))
+            if (_districtFlights.ContainsKey(uid) || TryComp<FTLComponent>(uid, out var ftl) && ftl.State != FTLState.Cooldown)
                 continue;
 
             if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
@@ -48,14 +49,14 @@ public sealed partial class SalvageSystem
                 return true;
 
             _districtDocking.UndockDocks(uid);
-            if (TryDistrictJump((uid, shuttle, grid), home.Value, true, out _))
+            if (TryDistrictJump((uid, shuttle, grid), home.Value, true, out _, automatic: true))
                 WarnDistrictCrew(uid, map);
         }
         return pending;
     }
 
     private bool TryDistrictJump(Entity<ShuttleComponent, MapGridComponent> ship, EntityUid destination,
-        bool returning, out string error)
+        bool returning, out string error, bool automatic = false)
     {
         error = "expedition-district-unavailable";
         var xform = Transform(ship.Owner);
@@ -87,18 +88,44 @@ public sealed partial class SalvageSystem
         }
 
         var settings = district.Settings;
-        var flight = new DistrictFlight(destination, district, returning, _random.Next(settings.Lanes));
+        var flight = new DistrictFlight(destination, district, returning, _random.Next(settings.Lanes) * (returning ? 2 : 1));
         if (!FindDistrictLanding(ship.Owner, ship.Comp2, flight, null, out var target))
         {
-            error = "expedition-district-blocked";
-            return false;
+            if (!automatic || !returning)
+            {
+                error = "expedition-district-blocked";
+                return false;
+            }
+
+            target = new EntityCoordinates(destination, Vector2.Zero);
         }
+
+        var startup = settings.Startup;
+        if (automatic)
+        {
+            if (TryComp<FTLComponent>(ship.Owner, out var ftl) && ftl.State == FTLState.Cooldown)
+                RemComp<FTLComponent>(ship.Owner);
+            startup = TimeSpan.FromTicks(Math.Clamp((district.Deadline - _timing.CurTime).Ticks, 0, startup.Ticks));
+        }
+
         _districtFlights.Add(ship.Owner, flight);
         if (_shuttle.FTLToCoordinates(ship.Owner, ship.Comp1, target, Angle.Zero,
-                (float) settings.Startup.TotalSeconds, (float) settings.Travel.TotalSeconds))
+                (float) startup.TotalSeconds, (float) settings.Travel.TotalSeconds))
             return true;
 
         _districtFlights.Remove(ship.Owner);
+        return false;
+    }
+
+    internal bool AwaitDistrictLane(EntityUid ship, FTLComponent ftl)
+    {
+        if (!_districtFlights.TryGetValue(ship, out var flight) || flight.Bounds != null)
+            return false;
+
+        if (!FindDistrictLanding(ship, Comp<MapGridComponent>(ship), flight, null, out var target))
+            return true;
+
+        ftl.TargetCoordinates = target;
         return false;
     }
 
@@ -116,11 +143,13 @@ public sealed partial class SalvageSystem
             return true;
         }
 
-        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value))
+        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
+            flight.Returning && flight.Target == home.Value)
             return false;
         flight.Target = home.Value;
         flight.Returning = true;
-        flight.Lane = _random.Next(flight.District.Settings.Lanes);
+        flight.Bounds = null;
+        flight.Lane = _random.Next(flight.District.Settings.Lanes) * 2;
         if (!FindDistrictLanding(ship, grid, flight, ftl.VisualizerEntity, out var fallback))
             return false;
 
@@ -142,11 +171,19 @@ public sealed partial class SalvageSystem
         var radius = flight.Returning ? settings.ReturnDistance : district.Radius + extent;
         var center = flight.Returning ? Vector2.Zero : district.Center;
         TryComp<PlanetMapBorderComponent>(map, out var border);
-        TryComp<MapGridComponent>(map, out var ground);
-        for (var i = 0; i < settings.Lanes; i++)
+        if (flight.Returning && border != null && radius + extent + border.Offset.Length() >= border.Radius)
         {
-            var lane = (flight.Lane + i) % settings.Lanes;
-            var angle = MathF.Tau * lane / settings.Lanes;
+            center = border.Offset;
+            radius = MathF.Min(radius, border.Radius - extent - settings.Clearance);
+            if (radius <= 0f)
+                return false;
+        }
+        TryComp<MapGridComponent>(map, out var ground);
+        var lanes = flight.Returning ? settings.Lanes * 2 : settings.Lanes;
+        for (var i = 0; i < lanes; i++)
+        {
+            var lane = (flight.Lane + i) % lanes;
+            var angle = MathF.Tau * lane / lanes;
             var point = center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
             if (border != null && Vector2.Distance(point, border.Offset) + extent >= border.Radius)
                 continue;
@@ -165,7 +202,7 @@ public sealed partial class SalvageSystem
         {
             foreach (var (other, trip) in _districtFlights)
             {
-                if (other != ship && trip.Target == map && bounds.Intersects(trip.Bounds))
+                if (other != ship && trip.Target == map && trip.Bounds is { } reserved && bounds.Intersects(reserved))
                     return false;
             }
             _landingGrids.Clear();
