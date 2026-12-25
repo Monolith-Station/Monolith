@@ -19,7 +19,7 @@ internal static class PipePlacementPreview
             args.WorldHandle.DrawCircle(center + step * i, 0.05f, color);
     }
 
-    public static void SetSprite(PlacementManager manager, IEntityManager entities, EntityPrototype prototype)
+    public static void SetSprite(PlacementSystem manager, IEntityManager entities, EntityPrototype prototype)
     {
         if (!prototype.TryComp<SpriteComponent>(out var sprite, entities.ComponentFactory))
             return;
