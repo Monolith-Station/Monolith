@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/25/2026 18:57:05
-  entityCount: 560
+  entityCount: 562
 maps: []
 grids:
 - 1
@@ -1883,6 +1883,13 @@ entities:
     - type: Transform
       pos: 7.5,5.5
       parent: 1
+- proto: ComputerStrategicResourcePad
+  entities:
+  - uid: 589
+    components:
+    - type: Transform
+      pos: 8.5,5.5
+      parent: 1
 - proto: ComputerStrategicStockpileTerminal
   entities:
   - uid: 392
@@ -3105,6 +3112,13 @@ entities:
     components:
     - type: Transform
       pos: 0.5,7.5
+      parent: 1
+- proto: StrategicResourcePad
+  entities:
+  - uid: 590
+    components:
+    - type: Transform
+      pos: 6.5,4.5
       parent: 1
 - proto: SubstationBasic
   entities:

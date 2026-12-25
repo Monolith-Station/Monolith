@@ -1,6 +1,6 @@
 bwoink-user-title = Admin Message
 
-bwoink-system-starmute-message-no-other-users = *System: Nobody is available to receive your message. Try pinging Game Admins on Discord.
+bwoink-system-starmute-message-no-other-users = *System: Nobody is available to receive your message. Please make a ticket, or if it is urgent, ping Game Admins on Discord.
 
 bwoink-system-messages-being-relayed-to-discord =
     All messages are relayed to game administrators via Discord.

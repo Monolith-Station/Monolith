@@ -1,0 +1,126 @@
+- type: drydockLoadingOffer
+  id: DrydockCerenkiteRod
+  product: CerenkiteReactorFuelRod
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 3
+  cashCost: 40000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockBohrumRod
+  product: BohrumReactorControlRod
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  stockVariants: [SteelReactorControlRod]
+  unit: part
+  unitsPerPack: 2
+  cashCost: 20000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockSteelChannel
+  product: SteelReactorGasChannel
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 4
+  cashCost: 10000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockSteelExchanger
+  product: SteelReactorHeatExchanger
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 4
+  cashCost: 10000
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockUraniumRod
+  product: UraniumReactorFuelRod
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 1
+  shopOffer: StrategicUraniumRod
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPlutoniumRod
+  product: PlutoniumReactorFuelRod
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 1
+  shopOffer: StrategicPlutoniumRod
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockDiamondChannel
+  product: DiamondReactorGasChannel
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 1
+  shopOffer: StrategicDiamondChannel
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockDiamondExchanger
+  product: DiamondReactorHeatExchanger
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 1
+  shopOffer: StrategicDiamondExchanger
+  loadingFee: 0
+
+- type: drydockLoadingOffer
+  id: DrydockPlasmaRod
+  product: PlasmaReactorFuelRod
+  targets: [NuclearReactorNormal, NuclearReactorEmpty, NuclearReactorRandom, NuclearReactorSmall, NuclearReactorSmallRandom,
+    NuclearReactorUnaffiliated, NuclearReactorTSF, NuclearReactorPDV, NuclearReactorUSSP, NuclearReactorCC,
+    NuclearReactorUnaffiliatedSmall, NuclearReactorTSFSmall, NuclearReactorPDVSmall, NuclearReactorUSSPSmall, NuclearReactorCCSmall,
+    NuclearReactorNormalSalvage, NuclearReactorEmptySalvage, NuclearReactorRandomSalvage, NuclearReactorSmallSalvage, NuclearReactorSmallRandomSalvage]
+  kind: Reactor
+  sources: [Purchase, Stock]
+  unit: part
+  unitsPerPack: 1
+  shopOffer: StrategicPlasmaRod
+  loadingFee: 0

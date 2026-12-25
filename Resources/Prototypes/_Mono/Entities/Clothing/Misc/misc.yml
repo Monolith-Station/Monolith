@@ -28,7 +28,7 @@
     sprite: _Mono/Clothing/Neck/Misc/tsfcolonelcoat.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: ClothingMiscBase
   id: ClothingNeckFormalTSFCaptain
   name: TSFMC captain's formal coat
   description: A TSFMC officer's formal wear for special occasions.
@@ -46,5 +46,47 @@
     sprite: _Mono/Clothing/Neck/Misc/viper_group_mantle.rsi
   - type: Clothing
     sprite: _Mono/Clothing/Neck/Misc/viper_group_mantle.rsi
-  - type: Item
-    size: Normal
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingMiscCloakDoc
+  name: director of care's cloak
+  description: A cloak designed for the Director of Care.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/doc_cape.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Neck/Misc/doc_cape.rsi
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingMiscMantleDoc
+  name: director of care's mantle
+  description: A mantle designed for the Director of Care.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/doc_mantle.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Neck/Misc/doc_mantle.rsi
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingMiscCloakATU
+  name: armed trauma unit cloak
+  description: A cloak designed for the leader of a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/atu_seniorcape.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Neck/Misc/atu_seniorcape.rsi
+
+- type: entity
+  parent: ClothingMiscBase
+  id: ClothingMiscMantleATU
+  name: armed trauma unit mantle
+  description: A mantle designed for units in a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Neck/Misc/atu_mantle.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Neck/Misc/atu_mantle.rsi

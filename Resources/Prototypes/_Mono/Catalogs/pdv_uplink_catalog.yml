@@ -1182,14 +1182,30 @@
       tags:
       - PirateUplink
 
+# anaconda was given to civs
+#- type: listing
+#  id: UplinkPirateAnaconda
+#  name: uplink-pirate-anaconda-name
+#  description: uplink-pirate-anaconda-desc
+#  productEntity: WeaponPistolAnaconda
+#  icon: { sprite: _Goobstation/Objects/Weapons/Guns/Pistols/anaconda.rsi, state: icon }
+#  cost:
+#    Doubloon: 15
+#  categories:
+#  - UplinkPirateWeapons
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
+
 - type: listing
-  id: UplinkPirateAnaconda
-  name: uplink-pirate-anaconda-name
-  description: uplink-pirate-anaconda-desc
-  productEntity: WeaponPistolAnaconda
-  icon: { sprite: _Goobstation/Objects/Weapons/Guns/Pistols/anaconda.rsi, state: icon }
+  id: UplinkPirateHawk
+  name: uplink-pirate-hawk-name
+  description: uplink-pirate-hawk-desc
+  productEntity: WeaponPistolHawk4
   cost:
-    Doubloon: 15
+    Doubloon: 45
   categories:
   - UplinkPirateWeapons
   conditions:

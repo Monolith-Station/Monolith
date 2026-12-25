@@ -31,7 +31,7 @@
     clothingPrototypes:
       head:  ClothingHeadHatHoodRosyCloak
     requiredSlot:
-    - neck
+    - misc
     slot: head
   - type: ContainerContainer
     containers:

@@ -4,6 +4,7 @@ using System.Numerics;
 // Mono Start
 using System.Threading.Tasks;
 using Content.Server.Station.Systems;
+using Content.Server._Mono.Sector.Persistence;
 // Mono End
 using Content.Server._Battlefield14.FactionTracking;
 using Content.Server.Administration.Managers;
@@ -69,6 +70,18 @@ namespace Content.Server.GameTicking
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force, int generation)
         {
+            var custody = EntityManager.System<SectorCharacterCustodySystem>();
+            for (var i = readyPlayers.Count - 1; i >= 0; i--)
+            {
+                var player = readyPlayers[i];
+                if (!profiles.TryGetValue(player.UserId, out var profile) || !custody.Locked(player.UserId, profile.CharacterKey))
+                    continue;
+                readyPlayers.RemoveAt(i);
+                profiles.Remove(player.UserId);
+                PlayerJoinLobby(player);
+                _chatManager.DispatchServerMessage(player, Loc.GetString("strategic-return-lobby"));
+            }
+
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
             if (generation != _roundStartGeneration)
@@ -171,6 +184,9 @@ namespace Content.Server.GameTicking
         }
 
         // Mono
+        private HashSet<NetUserId> _pendingLoadouts = new();
+
+        // Mono
         private void SpawnPlayer(ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
@@ -180,8 +196,12 @@ namespace Content.Server.GameTicking
             List<Task>? pending = null)
         {
             // Can't spawn players with a dummy ticker!
-            if (DummyTicker)
+            // Mono Start
+            var custody = EntityManager.System<SectorCharacterCustodySystem>();
+            if (DummyTicker || _pendingLoadouts.Contains(player.UserId) ||
+                !custody.AllowSpawn(player, character.CharacterKey, station, jobId, out var alternate))
                 return;
+            // Mono End
 
             if (station == EntityUid.Invalid)
             {
@@ -195,13 +215,45 @@ namespace Content.Server.GameTicking
 
             if (lateJoin && DisallowLateJoin)
             {
+                // Mono Start
+                if (alternate != null)
+                    return;
+                // Mono End
                 JoinAsObserver(player);
                 return;
             }
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
-            RaiseLocalEvent(bev);
+            // Mono Start
+            if (alternate == null)
+                RaiseLocalEvent(bev);
+            else
+            {
+                var failed = false;
+                try
+                {
+                    RaiseLocalEvent(bev);
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"Alternate spawn override failed: {e.GetType().Name}.");
+                    failed = true;
+                }
+                var owner = _mind.GetMind(player.UserId);
+                alternate.Spawned = player.AttachedEntity is { } attached && owner != null && _mind.GetMind(attached) == owner;
+                if (alternate.Spawned)
+                {
+                    PlayerJoinGame(player, silent);
+                    return;
+                }
+                if (failed || bev.Handled || owner != null)
+                {
+                    AbortAlternateSpawn(player, mind: player.AttachedEntity == null ? owner : null);
+                    return;
+                }
+            }
+            // Mono End
 
             // Do nothing, something else has handled spawning this player for us!
             if (bev.Handled)
@@ -227,6 +279,10 @@ namespace Content.Server.GameTicking
             // If no job available, stay in lobby, or if no lobby spawn as observer
             if (jobId is null)
             {
+                // Mono Start
+                if (alternate != null)
+                    return;
+                // Mono End
                 if (!LobbyEnabled)
                 {
                     JoinAsObserver(player);
@@ -237,7 +293,10 @@ namespace Content.Server.GameTicking
                 return;
             }
 
-            PlayerJoinGame(player, silent);
+            // Mono Start
+            if (alternate == null)
+                PlayerJoinGame(player, silent);
+            // Mono End
 
             var data = player.ContentData();
 
@@ -259,39 +318,173 @@ namespace Content.Server.GameTicking
             }
 
             var generation = _roundStartGeneration;
-            var loadout = pending == null ? null : new RoundStartLoadout();
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character,
-                spawnPointType: spawnPointType, session: player, roundStart: loadout);
+            // Mono Start
+            var loadout = new RoundStartLoadout { SinglePayment = alternate != null };
+            EntityUid? mobMaybe;
+            try
+            {
+                mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character,
+                    spawnPointType: spawnPointType, session: player, roundStart: loadout);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Player spawn failed: {ex}");
+                if (alternate != null)
+                {
+                    AbortAlternateSpawn(player, loadout.Mob, newMind.Owner);
+                    return;
+                }
+                throw;
+            }
+            if (alternate != null && mobMaybe == null)
+            {
+                AbortAlternateSpawn(player, loadout.Mob, newMind.Owner);
+                return;
+            }
+            // Mono End
             DebugTools.AssertNotNull(mobMaybe);
             var mob = mobMaybe!.Value;
 
-            if (pending != null && loadout?.Mob == mob && loadout.Equip is { } equip)
+            if (loadout.Mob == mob && loadout.Equip is { } equip)
             {
-                bool CanFinish() => generation == _roundStartGeneration &&
+                bool CanFinish() => generation == _roundStartGeneration && (alternate == null || custody.Valid(alternate)) &&
                     !TerminatingOrDeleted(mob) && !EntityManager.IsQueuedForDeletion(mob) &&
                     !TerminatingOrDeleted(newMind.Owner) && !EntityManager.IsQueuedForDeletion(newMind.Owner) &&
                     newMind.Comp.UserId == player.UserId && newMind.Comp.OwnedEntity == null &&
+                    _mind.GetMind(mob) == null && _mind.GetMind(player.UserId) == newMind.Owner &&
                     (!station.IsValid() || !TerminatingOrDeleted(station) && !EntityManager.IsQueuedForDeletion(station));
 
-                pending.Add(equip(CanFinish, () =>
-                    FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob)));
+                async Task EquipPlayer()
+                {
+                    _pendingLoadouts.Add(player.UserId);
+                    var reserved = false;
+                    var finished = false;
+                    try
+                    {
+                        if (pending == null && station.IsValid() &&
+                            _stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) && slots > 0)
+                            reserved = _stationJobs.TryAdjustJobSlot(station, jobPrototype, -1);
+
+                        await equip(CanFinish, () => finished = true);
+                    }
+                    finally
+                    {
+                        _pendingLoadouts.Remove(player.UserId);
+                        if (reserved && generation == _roundStartGeneration && !TerminatingOrDeleted(station))
+                            _stationJobs.TryAdjustJobSlot(station, jobPrototype, 1);
+                        if (alternate != null && finished)
+                            finished = CanFinish();
+                        if (!finished && !TerminatingOrDeleted(mob) && !EntityManager.IsQueuedForDeletion(mob) &&
+                            _mind.GetMind(mob) == null)
+                            QueueDel(mob);
+                        if (!finished && alternate != null && _mind.GetMind(player.UserId) == newMind.Owner &&
+                            newMind.Comp.OwnedEntity == null)
+                        {
+                            _mind.WipeMind(newMind.Owner);
+                            if (generation == _roundStartGeneration &&
+                                _playerManager.TryGetSessionById(player.UserId, out var connected) && connected == player)
+                                PlayerJoinLobby(player);
+                        }
+                    }
+
+                    if (finished && (alternate != null || CanFinish()))
+                        FinishSpawnSafe(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob, alternate);
+                }
+
+                if (alternate != null)
+                    alternate.Equipment = EquipPlayer();
+                else if (pending != null)
+                    pending.Add(EquipPlayer());
+                else
+                    FinishLateJoin(EquipPlayer());
                 return;
             }
 
-            FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob);
+            FinishSpawnSafe(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob, alternate);
+        }
+
+        // Mono
+        private void AbortAlternateSpawn(ICommonSession player, EntityUid? mob = null, EntityUid? mind = null)
+        {
+            if (mind is { } mindId && _mind.GetMind(player.UserId) == mindId)
+                _mind.WipeMind(mindId);
+            if (mob is { } body && !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
+                _mind.GetMind(body) == null)
+                QueueDel(body);
+            if (_playerManager.TryGetSessionById(player.UserId, out var connected) && connected == player &&
+                _playerGameStatuses.GetValueOrDefault(player.UserId) == PlayerGameStatus.JoinedGame)
+                PlayerJoinLobby(player);
+        }
+
+        // Mono
+        private void FinishSpawnSafe(ICommonSession player, HumanoidCharacterProfile character, EntityUid station,
+            string jobId, JobPrototype jobPrototype, bool lateJoin, bool silent, Entity<MindComponent> newMind,
+            EntityUid mob, SectorCharacterCustodySystem.Alternate? alternate)
+        {
+            if (alternate == null)
+            {
+                FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob, null);
+                return;
+            }
+            try
+            {
+                if (!EntityManager.System<SectorCharacterCustodySystem>().Valid(alternate))
+                {
+                    AbortAlternateSpawn(player, mob, newMind.Owner);
+                    return;
+                }
+                FinishPlayerSpawn(player, character, station, jobId, jobPrototype, lateJoin, silent, newMind, mob, alternate);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Alternate player spawn failed: {ex}");
+                var spawned = !TerminatingOrDeleted(mob) && _mind.GetMind(mob) == newMind.Owner &&
+                    newMind.Comp.OwnedEntity == mob && player.AttachedEntity == mob;
+                alternate.Spawned = spawned;
+                if (!spawned)
+                    AbortAlternateSpawn(player, mob, newMind.Owner);
+            }
+        }
+
+        // Mono
+        private async void FinishLateJoin(Task equip)
+        {
+            try
+            {
+                await equip;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Late join equipment failed: {ex}");
+            }
         }
 
         // Mono
         private void FinishPlayerSpawn(ICommonSession player, HumanoidCharacterProfile character, EntityUid station,
-            string jobId, JobPrototype jobPrototype, bool lateJoin, bool silent, Entity<MindComponent> newMind, EntityUid mob)
+            string jobId, JobPrototype jobPrototype, bool lateJoin, bool silent, Entity<MindComponent> newMind, EntityUid mob,
+            SectorCharacterCustodySystem.Alternate? alternate)
         {
             _mind.TransferTo(newMind, mob);
+            if (alternate != null)
+            {
+                if (newMind.Comp.OwnedEntity != mob || player.AttachedEntity != mob)
+                {
+                    alternate.Spawned = false;
+                    AbortAlternateSpawn(player, mob, newMind.Owner);
+                    return;
+                }
+                alternate.Spawned = true;
+            }
 
             _roles.MindAddJobRole(newMind, silent: silent, jobPrototype:jobId);
             var jobName = _jobs.MindTryGetJobName(newMind);
             var connected = _playerManager.TryGetSessionById(player.UserId, out var current) && current == player;
             if (connected)
+            {
+                if (alternate != null) // Mono
+                    PlayerJoinGame(player, silent); // Mono
                 _admin.UpdatePlayerList(player);
+            }
 
             if (lateJoin && !silent)
             {
@@ -379,7 +572,7 @@ namespace Content.Server.GameTicking
         }
 
         /// <summary>
-        /// Makes a player join into the game and spawn on a station.
+        /// Mono - Makes a player join into the game and spawn on a station.
         /// </summary>
         /// <param name="player">The player joining</param>
         /// <param name="station">The station they're spawning on</param>
@@ -387,11 +580,41 @@ namespace Content.Server.GameTicking
         /// <param name="silent">Whether or not the player should be greeted upon joining</param>
         public void MakeJoinGame(ICommonSession player, EntityUid station, string? jobId = null, bool silent = false)
         {
-            if (!_playerGameStatuses.ContainsKey(player.UserId))
-                return;
+            if (CanJoinStation(player, jobId))
+                SpawnPlayer(player, station, jobId, silent: silent);
+        }
 
-            if (!_userDb.IsLoadComplete(player))
-                return;
+        // Mono
+        internal bool CanWake(ICommonSession player, string jobId, bool equipping = false)
+        {
+            if (DummyTicker || DisallowLateJoin || !equipping && _pendingLoadouts.Contains(player.UserId) ||
+                !_prototypeManager.HasIndex<JobPrototype>(jobId) || !CanJoinStation(player, jobId) ||
+                _banManager.GetJobBans(player.UserId) is not { } bans || bans.Contains(jobId))
+                return false;
+            var allowed = new IsJobAllowedEvent(player, new ProtoId<JobPrototype>(jobId));
+            RaiseLocalEvent(ref allowed);
+            if (allowed.Cancelled)
+                return false;
+            var restricted = new HashSet<ProtoId<JobPrototype>>();
+            var restrictions = new GetDisallowedJobsEvent(player, restricted);
+            RaiseLocalEvent(ref restrictions);
+            return !restricted.Contains(jobId);
+        }
+
+        // Mono Start
+        internal void FinishCustodyWake(ICommonSession player)
+        {
+            PlayerJoinGame(player);
+            _playTimeTrackings.PlayerRolesChanged(player);
+            _admin.UpdatePlayerList(player);
+        }
+        // Mono End
+
+        // Mono
+        private bool CanJoinStation(ICommonSession player, string? jobId)
+        {
+            if (!_playerGameStatuses.ContainsKey(player.UserId) || !_userDb.IsLoadComplete(player))
+                return false;
             // Mono/BF14 start
             if (jobId != null)
             {
@@ -407,12 +630,12 @@ namespace Content.Server.GameTicking
                     if (faction != null && factionTracking.IsFactionOverpopulated(faction, this))
                     {
                         _chatManager.DispatchServerMessage(player, Loc.GetString("autobalance-team-full"));
-                        return;
+                        return false;
                     }
                 }
             }
             // Mono/BF14 end
-            SpawnPlayer(player, station, jobId, silent: silent);
+            return true;
         }
 
         /// <summary>

@@ -26,6 +26,10 @@
             </BoxContainer>
             <Label Name="StatusLabel" Access="Public" Modulate="#999999"/>
             <Label Name="CostLabel" Access="Public" Modulate="#999999"/>
+            <BoxContainer Name="DestroyRow" Orientation="Horizontal" Visible="False">
+                <controls:ConfirmButton Name="DestroyButton" MinWidth="185" Text="{Loc drydock-destroy}" ConfirmationText="{Loc drydock-destroy-confirm}" StyleClasses="ButtonSquare"/>
+                <RichTextLabel Text="{Loc drydock-destroy-loss}" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
+            </BoxContainer>
             <BoxContainer Name="SecurityRow" Orientation="Vertical" SeparationOverride="2" Visible="False">
                 <BoxContainer Orientation="Horizontal" SeparationOverride="2">
                     <RichTextLabel Name="SecurityLabel" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>

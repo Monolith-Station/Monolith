@@ -42,12 +42,12 @@ namespace Content.Server.Database
 
         Task SaveSelectedCharacterIndexAsync(NetUserId userId, int index);
 
-        Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot);
+        Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot, Guid? expectedKey = null); // Mono
 
         Task SaveAdminOOCColorAsync(NetUserId userId, Color color);
 
         // Single method for two operations for transaction.
-        Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot);
+        Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey); // Mono
         Task<PlayerPreferences?> GetPlayerPreferencesAsync(NetUserId userId, CancellationToken cancel);
         #endregion
 
@@ -60,8 +60,7 @@ namespace Content.Server.Database
         #region Strategic // Mono
         Task<List<SectorPersistentPoi>> GetSectorPersistentPoisAsync(string serverId, CancellationToken cancel = default);
         Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default);
-        Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default);
-        Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default);
+        Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default); // Mono
         #endregion
 
         #region User Ids
@@ -522,17 +521,19 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.SaveSelectedCharacterIndexAsync(userId, index));
         }
 
-        public Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot)
+        // Mono Start
+        public Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot, Guid? expectedKey = null)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.SaveCharacterSlotAsync(userId, profile, slot));
+            return RunDbCommand(() => _db.SaveCharacterSlotAsync(userId, profile, slot, expectedKey));
         }
 
-        public Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
+        public Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.DeleteSlotAndSetSelectedIndex(userId, deleteSlot, newSlot));
+            return RunDbCommand(() => _db.DeleteSlotAndSetSelectedIndex(userId, deleteSlot, newSlot, expectedKey));
         }
+        // Mono End
 
         public Task SaveAdminOOCColorAsync(NetUserId userId, Color color)
         {
@@ -576,16 +577,11 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.UpsertSectorPersistentPoiAsync(row, cancel));
         }
 
-        public Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default)
+        // Mono
+        public Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.WipeSectorPersistentPoiAsync(serverId, persistenceKey, cancel));
-        }
-
-        public Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
-        {
-            DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.WipeAllSectorPersistentPoiAsync(serverId, cancel));
         }
 
         public Task AssignUserIdAsync(string name, NetUserId userId)

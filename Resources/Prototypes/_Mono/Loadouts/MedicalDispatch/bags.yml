@@ -3,3 +3,21 @@
   price: 12500
   equipment:
     back: ClothingModsuitParamedicPowerCell
+
+- type: loadout
+  id: MdMedicATUBackpack
+  price: 0
+  equipment:
+    back: ClothingBackpackATU
+
+- type: loadout
+  id: MdMedicATUDuffel
+  price: 0
+  equipment:
+    back: ClothingBackpackDuffelATU
+
+- type: loadout
+  id: MdMedicATUSatchel
+  price: 0
+  equipment:
+    back: ClothingBackpackSatchelATU

@@ -18,7 +18,7 @@ namespace Content.Client.RoundEnd
         public int RoundId;
 
         public RoundEndSummaryWindow(string gm, string roundEnd, TimeSpan roundTimeSpan, int roundId,
-            RoundEndMessageEvent.RoundEndPlayerInfo[] info, IEntityManager entityManager)
+            RoundEndMessageEvent.RoundEndPlayerInfo[] info, IEntityManager entityManager, string outpostChanges) // Mono
         {
             _entityManager = entityManager;
 
@@ -26,8 +26,7 @@ namespace Content.Client.RoundEnd
 
             Title = Loc.GetString("round-end-summary-window-title");
 
-            // The round end window is split into two tabs, one about the round stats
-            // and the other is a list of RoundEndPlayerInfo for each player.
+            // Mono - The round end window includes round stats, the player manifest and outpost changes.
             // This tab would be a good place for things like: "x many people died.",
             // "clown slipped the crew x times.", "x shots were fired this round.", etc.
             // Also good for serious info.
@@ -36,6 +35,7 @@ namespace Content.Client.RoundEnd
             var roundEndTabs = new TabContainer();
             roundEndTabs.AddChild(MakeRoundEndSummaryTab(gm, roundEnd, roundTimeSpan, roundId));
             roundEndTabs.AddChild(MakePlayerManifestTab(info));
+            roundEndTabs.AddChild(MakeOutpostTab(outpostChanges)); // Mono
 
             Contents.AddChild(roundEndTabs);
 
@@ -90,6 +90,20 @@ namespace Content.Client.RoundEnd
             roundEndSummaryTab.AddChild(roundEndSummaryContainerScrollbox);
 
             return roundEndSummaryTab;
+        }
+
+        // Mono
+        private static ScrollContainer MakeOutpostTab(string changes)
+        {
+            var tab = new ScrollContainer
+            {
+                Name = Loc.GetString("strategic-round-tab"),
+                VerticalExpand = true,
+            };
+            var text = new RichTextLabel { Margin = new Thickness(10) };
+            text.SetMarkup(string.IsNullOrEmpty(changes) ? Loc.GetString("strategic-round-empty") : changes);
+            tab.AddChild(text);
+            return tab;
         }
 
         #region Goob Station

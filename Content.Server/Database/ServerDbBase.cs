@@ -83,13 +83,13 @@ namespace Content.Server.Database
             await db.DbContext.SaveChangesAsync();
         }
 
-        public async Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot)
+        public async Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot, Guid? expectedKey = null) // Mono
         {
             await using var db = await GetDb();
 
             if (profile is null)
             {
-                await DeleteCharacterSlot(db.DbContext, userId, slot);
+                await DeleteCharacterSlot(db.DbContext, userId, slot, expectedKey); // Mono
                 await db.DbContext.SaveChangesAsync();
                 return;
             }
@@ -114,6 +114,13 @@ namespace Content.Server.Database
                 .AsSplitQuery()
                 .SingleOrDefault(h => h.Slot == slot);
 
+            // Mono Start
+            if (expectedKey != null && (oldProfile?.CharacterKey ?? Guid.Empty) != expectedKey)
+                throw new InvalidOperationException("Character slot changed before save.");
+            if (oldProfile != null && await db.DbContext.SectorCharacterCustody.AnyAsync(c => c.CharacterKey == oldProfile.CharacterKey))
+                throw new InvalidOperationException("Stored character profiles are locked.");
+            // Mono End
+
             var newProfile = ConvertProfiles(humanoid, slot, oldProfile);
             if (oldProfile == null)
             {
@@ -128,7 +135,7 @@ namespace Content.Server.Database
             await db.DbContext.SaveChangesAsync();
         }
 
-        private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot)
+        private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot, Guid? expectedKey) // Mono
         {
             var profile = await db.Profile.Include(p => p.Preference)
                 .Where(p => p.Preference.UserId == userId.UserId && p.Slot == slot)
@@ -139,6 +146,10 @@ namespace Content.Server.Database
                 return;
             }
 
+            // Mono
+            if (expectedKey != null && profile.CharacterKey != expectedKey)
+                throw new InvalidOperationException("Character slot changed before deletion.");
+
             db.Profile.Remove(profile);
         }
 
@@ -146,7 +157,11 @@ namespace Content.Server.Database
         {
             await using var db = await GetDb();
 
-            var profile = ConvertProfiles((HumanoidCharacterProfile) defaultProfile, 0);
+            // Mono Start
+            var humanoid = (HumanoidCharacterProfile) defaultProfile;
+            humanoid.CharacterKey = Guid.NewGuid();
+            var profile = ConvertProfiles(humanoid, 0);
+            // Mono End
             var prefs = new Preference
             {
                 UserId = userId.UserId,
@@ -163,11 +178,11 @@ namespace Content.Server.Database
             return new PlayerPreferences(new[] {new KeyValuePair<int, ICharacterProfile>(0, defaultProfile)}, 0, Color.FromHex(prefs.AdminOOCColor));
         }
 
-        public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
+        public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey) // Mono
         {
             await using var db = await GetDb();
 
-            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot);
+            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot, expectedKey); // Mono
             await SetSelectedCharacterSlotAsync(userId, newSlot, db.DbContext);
 
             await db.DbContext.SaveChangesAsync();
@@ -293,12 +308,17 @@ namespace Content.Server.Database
                     component.Sticky)),
                 profile.Items.Select(item => new PersistentProfileItem(
                     item.Data,
-                    item.Sticky))); // Mono end
+                    item.Sticky))) { CharacterKey = profile.CharacterKey }; // Mono end
         }
 
         private static Profile ConvertProfiles(HumanoidCharacterProfile humanoid, int slot, Profile? profile = null)
         {
-            profile ??= new Profile { BankBalance = humanoid.BankBalance }; // Mono
+            // Mono
+            profile ??= new Profile
+            {
+                BankBalance = humanoid.BankBalance,
+                CharacterKey = humanoid.CharacterKey == Guid.Empty ? Guid.NewGuid() : humanoid.CharacterKey,
+            };
             var appearance = (HumanoidCharacterAppearance) humanoid.CharacterAppearance;
             List<string> markingStrings = new();
             foreach (var marking in appearance.Markings)
@@ -480,7 +500,13 @@ namespace Content.Server.Database
         {
             await using var db = await GetDb(cancel);
 
-            var updated = await db.DbContext.SectorPersistentPoi
+            await UpsertSectorPersistentPoiAsync(db.DbContext, row, cancel); // Mono
+        }
+
+        // Mono
+        private static async Task UpsertSectorPersistentPoiAsync(ServerDbContext context, SectorPersistentPoi row, CancellationToken cancel)
+        {
+            var updated = await context.SectorPersistentPoi
                 .Where(p => p.ServerId == row.ServerId && p.PersistenceKey == row.PersistenceKey)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(p => p.OwnerCompany, row.OwnerCompany)
@@ -494,27 +520,31 @@ namespace Content.Server.Database
             if (updated != 0)
                 return;
 
-            db.DbContext.SectorPersistentPoi.Add(row);
-            await db.DbContext.SaveChangesAsync(cancel);
+            context.SectorPersistentPoi.Add(row);
+            await context.SaveChangesAsync(cancel);
         }
 
-        public async Task<int> WipeSectorPersistentPoiAsync(
+        // Mono
+        public async Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(
             string serverId,
-            string persistenceKey,
+            string? persistenceKey,
             CancellationToken cancel = default)
         {
             await using var db = await GetDb(cancel);
-            return await db.DbContext.SectorPersistentPoi
-                .Where(p => p.ServerId == serverId && p.PersistenceKey == persistenceKey)
-                .ExecuteDeleteAsync(cancel);
-        }
+            var context = db.DbContext;
+            await using var transaction = await context.Database.BeginTransactionAsync(cancel);
+            var custody = context.SectorCharacterCustody.Where(c => c.ServerId == serverId);
+            var sites = context.SectorPersistentPoi.Where(p => p.ServerId == serverId);
+            if (persistenceKey != null)
+            {
+                custody = custody.Where(c => c.PersistenceKey == persistenceKey);
+                sites = sites.Where(p => p.PersistenceKey == persistenceKey);
+            }
 
-        public async Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
-        {
-            await using var db = await GetDb(cancel);
-            return await db.DbContext.SectorPersistentPoi
-                .Where(p => p.ServerId == serverId)
-                .ExecuteDeleteAsync(cancel);
+            var characters = await custody.ExecuteDeleteAsync(cancel);
+            var pois = await sites.ExecuteDeleteAsync(cancel);
+            await transaction.CommitAsync(cancel);
+            return (pois, characters);
         }
 
         #endregion

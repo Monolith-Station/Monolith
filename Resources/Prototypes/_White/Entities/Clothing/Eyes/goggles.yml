@@ -116,6 +116,7 @@
   - type: ThermalVision
     flashDurationMultiplier: 2
     pulseTime: 2
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
   - type: IdentityBlocker
@@ -144,3 +145,35 @@
   - type: ShowSyndicateIcons
   - type: ShowJobIcons
   - type: ShowMindShieldIcons
+
+- type: entity
+  parent: ClothingEyesThermalVisionGoggles
+  id: ClothingEyesThermalVisionGogglesDebugQuality1
+  suffix: 100 sensor resolution
+  components:
+  - type: ThermalVision
+    sensorResolution: 100
+
+- type: entity
+  parent: ClothingEyesThermalVisionGoggles
+  id: ClothingEyesThermalVisionGogglesDebugQuality2
+  suffix: 250 sensor resolution
+  components:
+  - type: ThermalVision
+    sensorResolution: 250
+
+- type: entity
+  parent: ClothingEyesThermalVisionGoggles
+  id: ClothingEyesThermalVisionGogglesDebugQuality3
+  suffix: 500 sensor resolution
+  components:
+  - type: ThermalVision
+    sensorResolution: 500
+
+- type: entity
+  parent: ClothingEyesThermalVisionGoggles
+  id: ClothingEyesThermalVisionGogglesDebugQuality4
+  suffix: 750 sensor resolution
+  components:
+  - type: ThermalVision
+    sensorResolution: 750

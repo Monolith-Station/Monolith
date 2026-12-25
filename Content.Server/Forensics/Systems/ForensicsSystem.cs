@@ -192,7 +192,7 @@ namespace Content.Server.Forensics
             // These need to be set outside for the anonymous method!
             var user = args.User;
             var target = args.Target;
-            var hasStain = _clothingStains.CanClean(target, entity.Comp);
+            var hasStain = _clothingStains.CanClean(user, target, entity.Comp);
 
             var verb = new UtilityVerb()
             {
@@ -216,7 +216,7 @@ namespace Content.Server.Forensics
         /// <returns>True if the target has cleanable evidence or a clothing stain.</returns>
         public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target) // Mono
         {
-            var hasStain = _clothingStains.CanClean(target, cleanForensicsEntity.Comp);
+            var hasStain = _clothingStains.CanClean(user, target, cleanForensicsEntity.Comp); // Mono
             var forensicsComp = hasStain ? EnsureComp<ForensicsComponent>(target) : CompOrNull<ForensicsComponent>(target);
             if (forensicsComp == null)
             {
@@ -261,7 +261,7 @@ namespace Content.Server.Forensics
             if (args.Handled || args.Cancelled || args.Target is not { } target)
                 return;
 
-            _clothingStains.Clean(target, component);
+            _clothingStains.Clean(args.User, target, component);
 
             if (!TryComp<ForensicsComponent>(target, out var targetComp))
                 return;

@@ -9,3 +9,9 @@ contraband-examine-text-faction-gear-3 = [color=#ff55ff]This item belongs to a m
 contraband-examine-text-monolith-loot-1 = [color=#b83afc]This item is related to a Monolithic anomaly and is of some technological interest.
 contraband-examine-text-monolith-loot-2 = [color=#b83afc]This item is related to a Monolithic anomaly and is of considerable technological interest.
 contraband-examine-text-monolith-loot-3 = [color=#b83afc]This item is related to a Monolithic anomaly and is of great technological interest.
+
+contraband-examine-text-FactionGearTSFMC = [color=#047ABD]This item belongs to the Trans-Solarian Federation Marine Corps. Unauthorised possession is forbidden by the TSF.[/color]
+contraband-examine-text-FactionGearCaelestinus = [color=#279659]This item belongs to Caelestinus and may be considered restricted.[/color]
+contraband-examine-text-FactionGearSDR = [color=#B01340]This item belonged to the Union of Soviet Socialist Planets.[/color]
+contraband-examine-text-FactionGearMieyo = [color=#EEEEEE]This item is a Mieyo product and may be considered stolen if possessed without a receipt.[/color]
+contraband-examine-text-FactionGearViper = [color=#B82121]This item belongs to the Viper Group. Unauthorised possession may be considered theft.[/color]

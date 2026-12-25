@@ -4,6 +4,9 @@
   parent: BaseStructure
   description: This is used to lie in, sleep in or strap on. Resting here provides extremely slow healing.
   components:
+  # Mono
+  - type: StoredBerth
+    kind: bed
   - type: HealOnBuckle # Mono: Adjusted types to be more broad
     damage:
       types:

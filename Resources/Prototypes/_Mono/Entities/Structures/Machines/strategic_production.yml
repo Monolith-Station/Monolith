@@ -13,8 +13,8 @@
     requirePower: true
   - type: Appearance
   - type: MachineMaintenance
-    serviceInterval: 1200
-    serviceIntervalVariance: 240
+    serviceInterval: 4200
+    serviceIntervalVariance: 1200
     wearOnUse: true
   - type: ActivatableUI
     key: enum.MachineMaintenanceUiKey.Key

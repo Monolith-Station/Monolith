@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Animations;
+using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Client.Gameplay;
 using Content.Client.Items;
 using Content.Client.Projectiles;
@@ -10,6 +11,10 @@ using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
 using Content.Shared._Mono.FireControl;
+// Mono Start
+using Content.Shared._Mono.Weapons.Ranged;
+using Content.Shared._Mono.Weapons.Ranged.Components;
+// Mono End
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.Mech.Components;
 using Content.Shared.Projectiles;
@@ -40,6 +45,10 @@ namespace Content.Client.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem : SharedGunSystem
 {
+    // Mono Start
+    [Dependency] private InfantryGunVisualsSystem _infantryGuns = default!;
+    [Dependency] private InfantryShotVisualsSystem _infantryShots = default!;
+    // Mono End
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IInputManager _inputManager = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -266,6 +275,11 @@ public sealed partial class GunSystem : SharedGunSystem
         // This also means any ammo specific stuff can be grabbed as necessary.
         var direction = TransformSystem.ToMapCoordinates(fromCoordinates).Position - TransformSystem.ToMapCoordinates(toCoordinates).Position;
         var worldAngle = direction.ToAngle().Opposite();
+        // Mono Start
+        byte infantryStyle = 0;
+        if (!throwItems)
+            _infantryGuns.ResolveShot(gunUid, out infantryStyle);
+        // Mono End
 
         foreach (var (ent, shootable) in ammo)
         {
@@ -285,7 +299,11 @@ public sealed partial class GunSystem : SharedGunSystem
                     if (!cartridge.Spent)
                     {
                         SetCartridgeSpent(ent!.Value, cartridge, true);
-                        MuzzleFlash(gunUid, cartridge, worldAngle, user);
+                        // Mono Start
+                        var style = infantryStyle != 0 && ProtoManager.TryIndex(cartridge.Prototype, out var projectileProto) &&
+                                    projectileProto.TryGetComponent<InfantryRoundComponent>(out _, Factory) ? infantryStyle : (byte) 0;
+                        MuzzleFlash(gunUid, cartridge, worldAngle, user, style);
+                        // Mono End
                         Audio.PlayPredicted(cartridge.SoundGunshot ?? gun.SoundGunshotModified, gunUid, user);
                         Recoil(user, direction, gun.CameraRecoilScalarModified);
                         // TODO: Can't predict entity deletions.
@@ -303,7 +321,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
                     break;
                 case AmmoComponent newAmmo:
-                    MuzzleFlash(gunUid, newAmmo, worldAngle, user);
+                    MuzzleFlash(gunUid, newAmmo, worldAngle, user, HasComp<InfantryRoundComponent>(ent) ? infantryStyle : (byte) 0); // Mono
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, direction, gun.CameraRecoilScalarModified);
                     if (IsClientSide(ent!.Value))
@@ -312,6 +330,10 @@ public sealed partial class GunSystem : SharedGunSystem
                         RemoveShootable(ent.Value);
                     break;
                 case HitscanAmmoComponent:
+                    // Mono Start
+                    if (infantryStyle != 0 && HasComp<InfantryRoundComponent>(ent))
+                        MuzzleFlash(gunUid, (EntProtoId?) null, worldAngle, user, infantryStyle);
+                    // Mono End
                     Audio.PlayPredicted(gun.SoundGunshotModified, gunUid, user);
                     Recoil(user, direction, gun.CameraRecoilScalarModified);
                     break;
@@ -364,6 +386,17 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             return;
         }
+
+        // Mono Start
+        if (message.InfantryStyle != 0)
+        {
+            var origin = TryComp(user, out TransformComponent? shooter) && shooter.MapID == gunXform.MapID
+                ? TransformSystem.GetMapCoordinates(shooter)
+                : TransformSystem.ToMapCoordinates(coordinates);
+            _infantryShots.AddMuzzleFlash(origin, message.Angle, message.InfantryStyle);
+            return;
+        }
+        // Mono End
 
         var ent = Spawn(message.Prototype, coordinates);
         TransformSystem.SetWorldRotationNoLerp(ent, message.Angle);

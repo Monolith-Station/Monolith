@@ -23,9 +23,9 @@ public sealed partial class ConveyorComponent : Component
     public float Speed = 2f;
 
     /// <summary>
-    ///     The current state of this conveyor
+    /// Mono - The current state of this conveyor
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    [DataField, ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public ConveyorState State;
 
     [ViewVariables, AutoNetworkedField]
