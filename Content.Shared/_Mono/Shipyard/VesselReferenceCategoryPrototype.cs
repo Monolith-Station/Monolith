@@ -15,5 +15,5 @@ public sealed partial class VesselReferenceCategoryPrototype : IPrototype
     public int Priority { get; private set; }
 
     [DataField("componentTypes")]
-    public List<string> ComponentTypes { get; private set; } = new();
+    public List<string>? ComponentTypes { get; private set; } = new();
 }

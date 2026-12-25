@@ -56,7 +56,7 @@
     armorPenetration: 0.4
 
 - type: entity
-  parent: WeaponPistolAnaconda
+  parent: [ WeaponPistolAnaconda, BaseC3PirateContrabandNoValue ] # Mono
   id: WeaponRevolverDragoon
   name: TPC Dragoon officer's revolver
   description: A heavy revolver, chambered in a replicating .500 magnum round. The Dragoon is a custom made revolver for the Grand Vizier of the PDV, meant to be a commanding presence in the hands of an experienced marshall.
