@@ -7,7 +7,8 @@
     radius: 190
     patrolStep: 6
     gridExtent: 76
-    parkBlocks: 3
+    streetlightSpacing: 15
+    parkBlocks: 1
     lawn: FloorPlanetGrassCrocus
     tree: FloraTree
     parkBench: WoodenBench
@@ -110,7 +111,7 @@
     bin: N14Trashbin
     paper: N14DecorFloorPaper3
     pantry: N14ClosetCabinetWood
-    dressings: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
+    dressings: [ Gauze1, Brutepack1, Ointment1, BrutepackAdvanced1, OintmentAdvanced1, Syringe, PillCanister ]
     bunk: BunkBarracks
     stool: Stool
     locker: N14ClosetGrey1
@@ -120,11 +121,11 @@
     tabletopGames: SpawnDistrictTabletop
     barware: SpawnDistrictBarware
     labEquipment: SpawnDistrictLabEquipment
-    researchDisk: SpawnDungeonLootRnDDisk
-    weaponCase: SpawnDungeonLootGunT2
+    researchDisk: ResearchDisk65000
+    weaponCase: SpawnDungeonLootGunT4
     ammunition: SpawnDungeonLootAmmoLethal
-    labSalvage: [ SpawnDungeonLootClutterScience, SpawnDungeonLootCircuitBoardScience, SpawnDungeonLootPartsEngi ]
-    surplusStock: [ SpawnDungeonLootArmoryClutter, SpawnDungeonLootClothesMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmorMercenary ]
+    labSalvage: [ LootSpawnerScienceMajor, SpawnDungeonLootCircuitBoardScience, SalvagePartsT3T4Spawner, SpawnDistrictResearchSample ]
+    surplusStock: [ SpawnDungeonLootArmoryRare, SpawnDungeonLootArmorMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmoryMelee ]
     reading: SpawnDistrictReading
     postalSupplies: SpawnDistrictPostalSupplies
     parcels: SpawnDistrictParcels

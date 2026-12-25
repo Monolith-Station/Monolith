@@ -76,6 +76,15 @@
     chance: 1
 
 - type: entity
+  parent: MarkerBase
+  id: SpawnDistrictResearchSample
+  components:
+  - type: RandomSpawner
+    prototypes: [ ArtifactFragment, AnomalyCoreGravityInert, AnomalyCorePyroclasticInert, ResearchDisk35000 ]
+    chance: 1
+    offset: 0
+
+- type: entity
   parent: SpawnDungeonLootFlatpacksScience
   id: SpawnDistrictLabEquipment
   components:

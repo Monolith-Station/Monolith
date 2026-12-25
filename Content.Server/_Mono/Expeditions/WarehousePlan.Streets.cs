@@ -203,6 +203,27 @@ internal sealed partial class WarehousePlan
         bool Clear(Vector2i tile) => Floors.GetValueOrDefault(tile) == style.Hardstand &&
             !Fixtures.ContainsKey(tile) && !occupied.Contains(tile);
 
+        var bank = -1;
+        for (var i = 5; i < length - 3; i++)
+        {
+            var center = start + along * i;
+            if (Floors.GetValueOrDefault(center) != style.Road)
+                continue;
+            for (var side = 0; side < 2; side++)
+            {
+                var outward = normal * (side == 0 ? bank : -bank);
+                var curb = center + outward * 2;
+                if (!Clear(curb) || !Clear(curb + outward) || !Clear(curb - along) || !Clear(curb + along) ||
+                    Floors.GetValueOrDefault(center + outward) != style.Road || occupied.Contains(curb + outward * 2) ||
+                    occupied.Contains(curb + outward * 3))
+                    continue;
+                Fixtures.Add(curb, style.LightPost);
+                bank = -bank;
+                i += Math.Clamp(district.StreetlightSpacing, 5, length) - 1;
+                break;
+            }
+        }
+
         for (var side = -1; side <= 1; side += 2)
         {
             var outward = normal * side;
@@ -252,11 +273,9 @@ internal sealed partial class WarehousePlan
                 var nearCorner = Road(curb + along * 3) || Road(curb - along * 3);
                 var park = Floors.GetValueOrDefault(curb + outward * 2) == district.Lawn;
                 next = i + random.Next(8, 17);
-                if (nearCorner || random.Next(5) == 0)
+                if (nearCorner)
                 {
-                    Fixtures.Add(curb, style.LightPost);
-                    if (!nearCorner)
-                        Fixtures.Add(curb + along, district.Bin);
+                    Fixtures.Add(curb, district.Bin);
                 }
                 else if (park || random.Next(3) != 0)
                 {
@@ -338,18 +357,7 @@ internal sealed partial class WarehousePlan
             }
         }
 
-        for (var i = 0; i < 4; i++)
-        {
-            if (i != block && random.Next(3) == 0)
-                continue;
-            var start = edge + along * random.Next(streets[i] + 8, streets[i + 1] - 7);
-            var center = start + outward * 8;
-            var extent = along.X == 0 ? new Vector2i(4, 6) : new Vector2i(6, 4);
-            if (!ClearPlot(center, extent.X, extent.Y))
-                continue;
-            Pave(center.X - extent.X, center.X + extent.X, center.Y - extent.Y, center.Y + extent.Y);
-            Terrace(district, center, along, outward, 5, 3);
-        }
+        Frontage(district, edge + along * streets[0], along, outward, streets[^1] - streets[0], 1);
     }
 
     private bool LinkRoad(FreightDistrictDunGen district, Vector2i start, Vector2i along, Vector2i outward, int length)

@@ -27,7 +27,10 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public int GridExtent = 76;
 
     [DataField]
-    public int ParkBlocks = 3;
+    public int StreetlightSpacing = 15;
+
+    [DataField]
+    public int ParkBlocks = 1;
 
     [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Lawn;
