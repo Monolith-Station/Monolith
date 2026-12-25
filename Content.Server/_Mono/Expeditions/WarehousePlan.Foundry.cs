@@ -1,0 +1,107 @@
+using Content.Shared._Mono.Expeditions;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private void Foundry(FreightDistrictDunGen district, Vector2i center)
+    {
+        const int width = 9;
+        const int depth = 7;
+        var flow = random.Next(2) == 0 ? 1 : -1;
+        var line = random.Next(2) == 0 ? 1 : -1;
+        var cross = random.Next(-1, 2);
+        var failed = random.Next(2) == 0 ? -1 : 1;
+        var dispatch = Pick(style.Storage);
+        var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
+            Pick(style.Workshop), district.GarageWall);
+        Roofs.Add(room.Bounds);
+
+        int X(int x) => center.X + x * flow;
+        int Y(int y) => center.Y + y * line;
+        Vector2i Tile(int x, int y) => At(X(x), Y(y));
+        void Put(int x, int y, EntProtoId item, EntProtoId? prop = null)
+        {
+            Place(room, X(x), Y(y), item);
+            if (prop is { } top)
+                Add(X(x), Y(y), top);
+        }
+
+        for (var x = -width - 2; x <= width + 2; x++)
+        for (var y = -depth - 2; y <= depth + 2; y++)
+        {
+            if (Math.Abs(x) > width || Math.Abs(y) > depth)
+            {
+                var walk = Math.Abs(x) == width + 2 || Math.Abs(y) == depth + 2 ||
+                           Math.Abs(y) <= 1 || x == cross || x == cross + 1;
+                Floors[Tile(x, y)] = walk ? style.Hardstand : style.Yard;
+            }
+            else if (Math.Abs(x) < width && Math.Abs(y) < depth)
+            {
+                if (Math.Abs(y) <= 1 || x == cross || x == cross + 1)
+                    Floors[Tile(x, y)] = style.Aisle;
+                else if (x <= -7)
+                    Floors[Tile(x, y)] = style.Receiving;
+                else if (x >= 7)
+                    Floors[Tile(x, y)] = dispatch;
+                else if (y is >= 2 and <= 4 || y is >= -4 and <= -2 && x <= -3)
+                    Floors[Tile(x, y)] = district.WorkPad;
+            }
+        }
+
+        var forward = Angle.FromDegrees(90 * flow);
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var end = X(side * width);
+            var edge = Y(side * depth);
+            for (var y = -1; y <= 1; y++)
+            {
+                Opening(room, end, Y(y), -side * flow, 0);
+                Gate(end, Y(y), side * flow, 0, true);
+            }
+            for (var x = cross; x <= cross + 1; x++)
+            {
+                Opening(room, X(x), edge, 0, -side * line);
+                Gate(X(x), edge, 0, side * line, true);
+            }
+
+            Window(end, Y(-4));
+            Window(X(side * 5), edge);
+            Fixtures.Add(Tile(side * (width + 1), 2), style.LightPost);
+            Contents.Add((Tile(side * (width - 1), -5), style.Lamp, Angle.FromDegrees(-90 * side * flow)));
+            Contents.Add((Tile(side * width, -2), style.DockSign, Angle.FromDegrees(90 * side * flow)));
+            Markings.Add((Tile(side * 7, 0), style.Loading, forward));
+            Markings.Add((Tile(side * 4, 0), style.Arrows, forward));
+        }
+
+        Put(-8, 3, Pick(style.Freight));
+        Put(-7, 3, Pick(style.Crates), style.Pallet);
+        Put(-8, 6, Pick(style.Crates));
+        Put(-6, 6, Pick(style.Racks), Raid?.Supplies ?? Pick(style.Parts));
+        Put(7, 3, Pick(style.Crates), style.Pallet);
+        Put(8, 3, style.Pallet);
+        Put(6, 6, Pick(style.Racks), Raid?.Supplies ?? Pick(style.Parts));
+        Put(7, 6, Pick(style.Crates));
+        Put(8, 6, Pick(style.Crates));
+
+        var bench = Pick(style.Benches);
+        for (var side = -1; side <= 1; side += 2)
+        {
+            Put(side * 5, 3, side == failed ? Pick(district.Wreckage) : style.Machine);
+            Put(side * 4, 3, bench, Pick(style.Parts));
+            Markings.Add((Tile(side * 5, 2), style.Stripe, line > 0 ? Angle.Zero : Angle.FromDegrees(180)));
+        }
+        Put(failed * 6, 3, style.Rubble);
+
+        Put(-5, -3, bench, style.Tools);
+        Put(-4, -3, bench, Raid?.Supplies ?? Pick(style.Parts));
+        Put(-7, -6, Pick(style.Cabinets));
+        Put(-6, -6, Pick(style.Racks), Pick(style.Parts));
+        Add(X(-6), Y(-7), style.WorkshopSign, line < 0);
+        Put(5, -3, bench, style.Monitor);
+        Put(6, -3, bench, Pick(style.Stationery));
+        Put(7, -6, Pick(style.Crates));
+        Put(8, -6, Pick(style.Freight));
+    }
+}

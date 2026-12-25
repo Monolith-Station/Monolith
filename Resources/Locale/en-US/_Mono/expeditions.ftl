@@ -1,4 +1,6 @@
 expedition-district-title = Freight district (shared)
+expedition-district-industrial = Industrial works (shared)
+expedition-district-evacuation = Evacuation zone (shared)
 expedition-district-orders = Shared contracts
 expedition-district-job = [bold]{$location}    ${$reward}[/bold]
     {$task}

@@ -28,7 +28,7 @@
         <!-- Mono Start -->
         <PanelContainer Name="DistrictPanel" Visible="False" SetWidth="310">
             <BoxContainer Orientation="Vertical" Margin="9" SeparationOverride="6">
-                <Label Text="{Loc 'expedition-district-title'}" StyleClasses="LabelHeading"/>
+                <Label Name="DistrictTitle" StyleClasses="LabelHeading"/>
                 <BoxContainer Name="DistrictRow" Orientation="Vertical" Visible="False">
                     <Label Name="DistrictBoarding"/>
                     <Label Name="DistrictTime"/>

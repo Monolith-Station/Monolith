@@ -20,6 +20,12 @@ public sealed partial class DungeonJob
         HashSet<Vector2i> reserved, Random random)
     {
         var salvage = _entManager.System<SalvageSystem>();
+        if (_prototype.Index(settings.Raid).Layers is not [DistrictRaidDunGen fallback])
+        {
+            LogDataError(typeof(SharedDistrictDunGen));
+            return Dungeon.Empty;
+        }
+        var raid = salvage.PreparedRaid(_gridUid) ?? fallback;
         if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
             settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
@@ -31,7 +37,6 @@ public sealed partial class DungeonJob
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
             settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero || settings.FuseTime <= TimeSpan.Zero ||
             settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin + settings.FreightDelay ||
-            _prototype.Index(settings.Raid).Layers is not [DistrictRaidDunGen raid] ||
             _prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
         {
             LogDataError(typeof(SharedDistrictDunGen));
@@ -41,7 +46,7 @@ public sealed partial class DungeonJob
         var radius = salvage.DistrictRadius(_gridUid, district.Radius);
         var result = await GenerateDistrict(position, district, reserved, random, raid, radius);
         if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
-            salvage.OpenDistrict(_gridUid, position, radius, settings, _contractSites);
+            salvage.OpenDistrict(_gridUid, position, radius, settings, raid.Layout, _contractSites);
         return result;
     }
 
@@ -71,7 +76,8 @@ public sealed partial class DungeonJob
     private async Task<Dungeon> GenerateDistrict(Vector2i position, FreightDistrictDunGen district, HashSet<Vector2i> reserved,
         Random random, DistrictRaidDunGen? raid = null, int? radius = null)
     {
-        if (district.Radius is < 200 or > 300 || district.PatrolStep is < 4 or > 8 ||
+        if (raid is { Layout: not DistrictLayout.Freight } && (raid.SpecialtyLots is < 1 or > 12 || raid.Supplies == null) ||
+            district.Radius is < 200 or > 300 || district.PatrolStep is < 4 or > 8 ||
             district.GridExtent is < 57 or > 120 || district.ParkBlocks is < 0 or > 4 ||
             district.Dressings.Count == 0 || district.Dishes.Count == 0 || district.Salvage.Count == 0 ||
             district.Stops.Count == 0 || district.Stops.Exists(stop => stop.Stock.Count == 0) ||
@@ -114,7 +120,7 @@ public sealed partial class DungeonJob
             return Dungeon.Empty;
         }
 
-        var plan = new WarehousePlan(position, style, random) { RadiusOverride = radius };
+        var plan = new WarehousePlan(position, style, random) { RadiusOverride = radius, Raid = raid };
         if (cqc != null)
             plan.BuildCqc(cqc);
         else

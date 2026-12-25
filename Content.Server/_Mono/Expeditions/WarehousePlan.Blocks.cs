@@ -7,8 +7,47 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    public DistrictRaidDunGen? Raid;
+
     private async Task Blocks(FreightDistrictDunGen district, int[] columns, int[] rows, Func<Task> suspend)
     {
+        if (Raid is { Layout: not DistrictLayout.Freight } raid)
+        {
+            var industrial = raid.Layout == DistrictLayout.Industrial;
+            var half = industrial ? new Vector2i(11, 9) : new Vector2i(10, 8);
+            var blocks = new[] { 0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15 };
+            random.Shuffle(blocks);
+            var placed = 0;
+            foreach (var block in blocks)
+            {
+                var x = block % 4;
+                var y = block / 4;
+                var min = new Vector2i(columns[x] + 4, rows[y] + 4) + half;
+                var max = new Vector2i(columns[x + 1] - 4, rows[y + 1] - 4) - half;
+                if (min.X > max.X || min.Y > max.Y)
+                    continue;
+
+                var first = random.Next(4);
+                for (var i = 0; i < 4; i++)
+                {
+                    var corner = (first + i) % 4;
+                    var center = new Vector2i(corner % 2 == 0 ? min.X : max.X, corner < 2 ? min.Y : max.Y);
+                    if (!ClearPlot(center, half.X, half.Y))
+                        continue;
+
+                    if (industrial)
+                        Foundry(district, center);
+                    else
+                        Tenements(district, center);
+                    placed++;
+                    break;
+                }
+                await suspend();
+                if (placed >= raid.SpecialtyLots)
+                    break;
+            }
+        }
+
         var plots = new List<(int Left, int Right, int Bottom, int Top)>();
         for (var x = 0; x < columns.Length - 1; x++)
         for (var y = 0; y < rows.Length - 1; y++)

@@ -1,0 +1,109 @@
+using Content.Shared._Mono.Expeditions;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private void Tenements(FreightDistrictDunGen district, Vector2i center)
+    {
+        for (var x = -10; x <= 10; x++)
+        for (var y = -8; y <= 8; y++)
+        {
+            var walk = Math.Abs(x) <= 1 || Math.Abs(x) >= 9 || Math.Abs(y) >= 7;
+            Floors.TryAdd(At(center.X + x, center.Y + y), walk ? style.Hardstand : style.Yard);
+        }
+
+        var dorm = random.Next(2) == 0 ? -1 : 1;
+        var back = random.Next(2) == 0 ? -1 : 1;
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var bunks = side == dorm;
+            var x = center.X + 5 * side;
+            var y = center.Y + random.Next(-1, 2);
+            var room = Shell(x - 3, x + 3, y - 4, y + 4, bunks ? district.Quarters : district.Canteen, district.HousingWall);
+            Roofs.Add(room.Bounds);
+
+            Vector2i Lot(int u, int v) => new(x + u * side, y + v * back);
+
+            void Open(int u, int v, int dx, int dy)
+            {
+                var tile = Lot(u, v);
+                Opening(room, tile.X, tile.Y, dx, dy);
+            }
+
+            void Prop(int u, int v, EntProtoId item, bool turn = false)
+            {
+                var tile = Lot(u, v);
+                Add(tile.X, tile.Y, item, turn);
+            }
+
+            void Put(int u, int v, EntProtoId item, EntProtoId? top = null)
+            {
+                var tile = Lot(u, v);
+                Place(room, tile.X, tile.Y, item);
+                if (top is { } prop)
+                    Add(tile.X, tile.Y, prop);
+            }
+
+            var entry = random.Next(-1, 2);
+            var alley = random.Next(-1, 1);
+            Open(entry, -4, 0, back);
+            Open(-entry, 4, 0, -back);
+            Open(-3, alley, side, 0);
+            if (!bunks)
+                Open(-3, alley + 1, side, 0);
+            Prop(entry, -4, style.OfficeDoor);
+            Prop(entry, -3, style.Mat);
+
+            for (var row = -2; row <= 2; row += 4)
+            {
+                var pane = Lot(3, row);
+                Window(pane.X, pane.Y);
+            }
+
+            if (bunks)
+            {
+                Put(0, 0, district.HousingWall);
+                Put(random.Next(2) == 0 ? -1 : 1, 0, district.HousingWall);
+                var bed = random.Next(2) == 0 ? district.Bunk : district.SingleBed;
+                Put(2, -2, bed);
+                Put(2, 2, bed);
+                Put(-2, -2, district.Dresser);
+                Put(2, 3, district.Footlocker);
+                if (random.Next(2) == 0)
+                    Put(-2, 2, bed);
+                else
+                    Put(-2, 2, style.EndTable, district.Towel);
+                Prop(-2, -3, style.Lamp, back > 0);
+                Prop(-2, 3, style.Lamp, back < 0);
+                Prop(1, 2, district.Paper);
+            }
+            else
+            {
+                for (var u = -2; u <= 2; u++)
+                for (var v = 1; v <= 3; v++)
+                    Floors[origin + Lot(u, v)] = district.Kitchen;
+
+                Put(-2, 3, district.Water);
+                Put(2, 1, district.Pantry);
+                Put(2, 2, district.Counter, Raid?.Supplies ?? district.Rations);
+                Put(2, 3, district.Counter, Raid?.Supplies ?? Pick(district.Dishes));
+                Put(2, -2, style.FoldingTable, Pick(style.Drinks));
+                var chair = Lot(2, -1);
+                Dungeon.CorridorExteriorTiles.Add(origin + chair);
+                Seat(room, chair.X, chair.Y, style.FoldingChair, back < 0);
+                Put(-2, -3, district.Bin);
+                Prop(-2, -4, style.NoticeBoard);
+                Prop(2, -3, style.Lamp, back > 0);
+                Prop(entry == 0 ? 1 : entry, 3, style.Lamp, back < 0);
+                Prop(1, -1, district.Paper);
+
+                var light = Lot(3, -5);
+                Fixtures.Add(At(light.X, light.Y), style.LightPost);
+                Prop(2, -5, style.Cone);
+                Prop(-2, 5, Pick(style.Refuse));
+            }
+        }
+    }
+}

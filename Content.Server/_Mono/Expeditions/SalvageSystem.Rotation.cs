@@ -11,13 +11,17 @@ public sealed partial class SalvageSystem
 {
     private EntityUid? _preparingDistrict;
     private Task? _districtGeneration;
+    private DistrictRaidDunGen? _pendingRaid;
     private int _radiusBonus;
+
+    internal DistrictRaidDunGen? PreparedRaid(EntityUid map) => map == _preparingDistrict ? _pendingRaid : null;
 
     private void ResetDistricts(RoundRestartCleanupEvent ev)
     {
         _district = null;
         _preparingDistrict = null;
         _districtGeneration = null;
+        _pendingRaid = null;
         _districtFlights.Clear();
         _districtEarnings.Clear();
         _retiredDistricts.Clear();
@@ -55,6 +59,9 @@ public sealed partial class SalvageSystem
 
             _preparingDistrict = null;
             _districtGeneration = null;
+            if (_pendingRaid != null && rule.Raids.Count > 0)
+                rule.NextRaid = (rule.NextRaid + 1) % rule.Raids.Count;
+            _pendingRaid = null;
             _mapSystem.SetPaused(pending, false);
             StartDistrict(pending, ready);
             return;
@@ -89,6 +96,15 @@ public sealed partial class SalvageSystem
             var config = _prototypeManager.Index(rule.District);
             if (config.Layers is not [SharedDistrictDunGen])
                 throw new InvalidOperationException($"{rule.District} isn't a shared district");
+
+            _pendingRaid = null;
+            if (rule.Raids.Count > 0)
+            {
+                var raid = rule.Raids[rule.NextRaid % rule.Raids.Count];
+                if (_prototypeManager.Index(raid).Layers is not [DistrictRaidDunGen layout])
+                    throw new InvalidOperationException($"{raid} isn't a district raid");
+                _pendingRaid = layout;
+            }
 
             var seed = _random.Next();
             var map = _mapSystem.CreateMap(out var id, runMapInit: false);

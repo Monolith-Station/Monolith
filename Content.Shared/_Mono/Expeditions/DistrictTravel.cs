@@ -1,9 +1,11 @@
+using Content.Shared._Mono.Expeditions;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.Salvage.Expeditions;
 
 [Serializable, NetSerializable]
-public record struct DistrictTravel(TimeSpan Deadline, TimeSpan BoardingEnds, TimeSpan Journey, bool Returning);
+public record struct DistrictTravel(TimeSpan Deadline, TimeSpan BoardingEnds, TimeSpan Journey, bool Returning,
+    DistrictLayout Layout);
 
 [Flags, Serializable, NetSerializable]
 public enum DistrictOrders : byte

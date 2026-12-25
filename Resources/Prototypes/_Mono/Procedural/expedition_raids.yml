@@ -4,6 +4,7 @@
   components:
   - type: DistrictRotationRule
     district: SharedDistrictRaid
+    raids: [ DistrictRaid, IndustrialRaid, EvacuationRaid ]
     biome: DistrictLowlands
     prepareAhead: 60
     retryDelay: 60
@@ -69,6 +70,42 @@
     northPatrol: SpawnDistrictHounds
     southPatrol: SpawnDistrictMagpies
     wanderers: [ SpawnDistrictDrifter, SpawnDistrictPoacher, SpawnDistrictScrapper ]
+
+- type: dungeonConfig
+  id: IndustrialRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Industrial
+    specialtyLots: 6
+    supplies: SpawnDistrictRepairStock
+    weather: [ MonoRain, MonoStorm, MonoStorm ]
+    drySeconds: 80, 180
+    rainSeconds: 100, 160
+    westPatrol: SpawnDistrictHounds
+    eastPatrol: SpawnDistrictMagpies
+    northPatrol: SpawnDistrictRooks
+    southPatrol: SpawnDistrictJackals
+    wanderers: [ SpawnDistrictScrapper, SpawnDistrictDrifter, SpawnDistrictPoacher ]
+
+- type: dungeonConfig
+  id: EvacuationRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Evacuation
+    specialtyLots: 7
+    supplies: SpawnDistrictEvacuationStock
+    weather: [ MonoLightRain, MonoLightRain, MonoRain ]
+    drySeconds: 160, 300
+    rainSeconds: 55, 105
+    westPatrol: SpawnDistrictRooks
+    eastPatrol: SpawnDistrictJackals
+    northPatrol: SpawnDistrictMagpies
+    southPatrol: SpawnDistrictHounds
+    wanderers: [ SpawnDistrictPoacher, SpawnDistrictScrapper, SpawnDistrictDrifter ]
 
 - type: npcFaction
   id: DistrictDrifter

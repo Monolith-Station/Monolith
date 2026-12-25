@@ -1,11 +1,29 @@
 using Content.Shared.Procedural;
 using Content.Shared.Weather;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Expeditions;
 
+[Serializable, NetSerializable]
+public enum DistrictLayout : byte
+{
+    Freight,
+    Industrial,
+    Evacuation,
+}
+
 public sealed partial class DistrictRaidDunGen : IDunGenLayer
 {
+    [DataField]
+    public DistrictLayout Layout;
+
+    [DataField]
+    public int SpecialtyLots;
+
+    [DataField]
+    public EntProtoId? Supplies;
+
     [DataField(required: true)]
     public ProtoId<DungeonConfigPrototype> District;
 

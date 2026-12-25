@@ -14,6 +14,11 @@ public sealed partial class DistrictRotationRuleComponent : Component
     [DataField(required: true)]
     public ProtoId<DungeonConfigPrototype> District;
 
+    [DataField]
+    public List<ProtoId<DungeonConfigPrototype>> Raids = new();
+
+    public int NextRaid;
+
     [DataField(required: true)]
     public ProtoId<BiomeTemplatePrototype> Biome;
 

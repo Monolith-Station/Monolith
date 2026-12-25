@@ -3,6 +3,7 @@ using Content.Client.Computer;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared._NF.CCVar; // Frontier
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Salvage;
@@ -72,6 +73,13 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     {
         // Mono Start
         _district = state.District;
+        DistrictTitle.Text = Loc.GetString(_district?.Layout switch
+        {
+            DistrictLayout.Freight => "expedition-district-title",
+            DistrictLayout.Industrial => "expedition-district-industrial",
+            DistrictLayout.Evacuation => "expedition-district-evacuation",
+            _ => "expedition-district-orders",
+        });
         _seconds = -1;
         PrivatePanel.Visible = _district is not { Returning: true };
         DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;

@@ -22,6 +22,7 @@ namespace Content.Server.Salvage;
 public sealed partial class SharedDistrictComponent : Component
 {
     public SharedDistrictDunGen Settings = default!;
+    public DistrictLayout Layout;
     public Vector2 Center;
     public int Radius;
     public TimeSpan Deadline;
@@ -54,11 +55,12 @@ public sealed partial class SalvageSystem
                 _timing.CurTime >= _nextDistrictOpening);
     }
 
-    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings,
+    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings, DistrictLayout layout,
         (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) sites)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;
+        district.Layout = layout;
         district.Center = center;
         district.Radius = radius;
         district.Sites = sites;
@@ -264,7 +266,7 @@ public sealed partial class SalvageSystem
         }
 
         return new DistrictTravel(district.Deadline, district.BoardingEnds,
-            district.Settings.Startup + district.Settings.Travel, returning);
+            district.Settings.Startup + district.Settings.Travel, returning, district.Layout);
     }
 
     private void OnDistrictConsoleOpened(EntityUid uid, SalvageExpeditionConsoleComponent console, BoundUIOpenedEvent args)
