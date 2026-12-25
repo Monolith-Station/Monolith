@@ -166,8 +166,9 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         // Fire the actual weapons
-        FireWeapons((EntityUid)component.ConnectedServer, args.Selected, args.Coordinates, server);
-        if ((component.NextLog == null || component.NextLog < _timing.CurTime) && args.Selected.Any())
+        if (args.Selected.Count > 0)
+            FireWeapons((EntityUid)component.ConnectedServer, args.Selected, args.Coordinates, server);
+        if (args.Selected.Count > 0 && (component.NextLog == null || component.NextLog < _timing.CurTime))
         {
             var firePos = _transform.ToMapCoordinates(GetCoordinates(args.Coordinates)).Position;
             var ourPos = _transform.GetWorldPosition(grid.Value);
@@ -189,7 +190,8 @@ public sealed partial class FireControlSystem : EntitySystem
             component.NextLog = _timing.CurTime + component.LogSpacing;
         }
 
-        UpdateUi(uid, component);
+        if (args.Selected.Count > 0)
+            UpdateUi(uid, component);
 
         // Raise an event to track the cursor position even when not firing
         var fireEvent = new FireControlConsoleFireEvent(args.Coordinates, args.Selected);
