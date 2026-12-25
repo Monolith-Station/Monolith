@@ -76,7 +76,7 @@ public sealed partial class HangarFloorSystem : EntitySystem
         var previous = handle.GetTransform();
         _visibleGrids.Clear();
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent, TransformComponent>();
-        while (grids.MoveNext(out var uid, out var deck, out var grid, out var xform))
+        while (grids.MoveNext(out var uid, out _, out var grid, out var xform))
         {
             if (xform.MapID != args.MapId)
                 continue;
@@ -112,8 +112,7 @@ public sealed partial class HangarFloorSystem : EntitySystem
                 if (!visible.Intersects(area))
                     continue;
 
-                var tint = deck.BlockedTiles.Contains(indices) ? new Color(255, 175, 105) : Color.White;
-                handle.DrawTextureRect(texture, area, tint);
+                handle.DrawTextureRect(texture, area);
                 if (_visibleGrids.Count < 2)
                     continue;
 
