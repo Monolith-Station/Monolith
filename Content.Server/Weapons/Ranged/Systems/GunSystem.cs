@@ -302,9 +302,9 @@ public sealed partial class GunSystem : SharedGunSystem
             gun.ProjectileSpeedModified,
             offset); // Mono - add offset
 
-        if (HasComp<FireControllableComponent>(gunUid)) {
+        // Mono
+        if (gun.PhaseProjectiles && HasComp<FireControllableComponent>(gunUid))
             EnsureComp<ProjectileGridPhaseComponent>(uid);
-        }
     }
 
     /// <summary>
