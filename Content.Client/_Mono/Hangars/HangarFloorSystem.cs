@@ -8,6 +8,7 @@ using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 
 namespace Content.Client._Mono.Hangars;
 
@@ -76,7 +77,7 @@ public sealed partial class HangarFloorSystem : EntitySystem
         var previous = handle.GetTransform();
         _visibleGrids.Clear();
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent, TransformComponent>();
-        while (grids.MoveNext(out var uid, out _, out var grid, out var xform))
+        while (grids.MoveNext(out var uid, out var deck, out var grid, out var xform))
         {
             if (xform.MapID != args.MapId)
                 continue;
@@ -113,14 +114,17 @@ public sealed partial class HangarFloorSystem : EntitySystem
                     continue;
 
                 handle.DrawTextureRect(texture, area);
-                if (_visibleGrids.Count < 2)
+                if (_visibleGrids.Count < 2 || deck.BlockedTiles.Contains(indices))
                     continue;
 
                 foreach (var anchored in _maps.GetAnchoredEntities((uid, grid), indices))
                 {
                     if (!TryComp<SpriteComponent>(anchored, out var component) || !component.AddToTree ||
-                        component.Color.A == 0 || !NearShip(uid, matrix.TransformBox(area).Enlarged(0.5f)))
+                        component.Color.A == 0)
                         continue;
+
+                    if (!CoveredByShip(uid, matrix, area, definition.TileId))
+                        break;
 
                     _underlay.Add(((anchored, component), component.Color));
                 }
@@ -152,12 +156,30 @@ public sealed partial class HangarFloorSystem : EntitySystem
             _sprites.SetColor(entity.AsNullable(), Color.Transparent);
     }
 
-    private bool NearShip(EntityUid owner, Box2 area)
+    private bool CoveredByShip(EntityUid owner, Matrix3x2 world, Box2 area, ushort deck)
     {
+        area = area.Enlarged(-PhysicsConstants.LinearSlop);
         foreach (var grid in _visibleGrids)
         {
-            if (grid.Owner != owner && _transform.GetInvWorldMatrix(grid.Owner).TransformBox(area).Intersects(grid.Comp.LocalAABB))
-                return true;
+            if (grid.Owner == owner)
+                continue;
+
+            var local = (world * _transform.GetInvWorldMatrix(grid.Owner)).TransformBox(area);
+            if (!local.Intersects(grid.Comp.LocalAABB))
+                continue;
+
+            var tiles = _maps.GetLocalTilesIntersecting(grid.Owner, grid.Comp, local);
+            while (tiles.MoveNext(out var tile))
+            {
+                if (tile.Tile.TypeId == deck)
+                    continue;
+
+                var lower = (Vector2) tile.GridIndices * grid.Comp.TileSize;
+                var cell = new Box2(lower, lower + Vector2.One * grid.Comp.TileSize);
+                var toDeck = _transform.GetWorldMatrix(grid.Owner) * _transform.GetInvWorldMatrix(owner);
+                if (cell.Intersects(local) && toDeck.TransformBox(cell).Intersects(area))
+                    return true;
+            }
         }
         return false;
     }
