@@ -22,7 +22,7 @@ public sealed partial class ServerHangarDeckSystem : HangarDeckSystem
 
     protected override bool EnableContacts(EntityUid grid) => _native && _contacts.Enable(grid, BuildMask);
     protected override void DisableContacts(EntityUid grid) => _contacts.Disable(grid);
-    protected override void InvalidateObstacle(EntityUid grid, Vector2i tile) => _contacts.InvalidateTile(grid, tile);
+    protected override void InvalidateContactTile(EntityUid grid, Vector2i tile) => _contacts.InvalidateTile(grid, tile);
 
     private void OnSplit(ref PostGridSplitEvent args)
     {

@@ -31,7 +31,7 @@ public abstract partial class HangarDeckSystem : EntitySystem
 
     protected virtual bool EnableContacts(EntityUid grid) => false;
     protected virtual void DisableContacts(EntityUid grid) { }
-    protected virtual void InvalidateObstacle(EntityUid grid, Vector2i tile) { }
+    protected virtual void InvalidateContactTile(EntityUid grid, Vector2i tile) { }
 
     public override void Initialize()
     {
@@ -182,13 +182,27 @@ public abstract partial class HangarDeckSystem : EntitySystem
 
     private void OnTilesChanged(Entity<HangarDeckComponent> ent, ref TileChangedEvent args)
     {
-        if (ent.Comp.Index is not { Initialized: true } index || !_tiles.TryGetDefinition(DeckTileId, out var deck))
+        if (ent.Comp.Index is not { } index || !_tiles.TryGetDefinition(DeckTileId, out var deck))
             return;
 
+        Vector2i? lastInvalidated = null;
         foreach (var change in args.Changes)
         {
-            if ((change.OldTile.TypeId == deck.TileId) != (change.NewTile.TypeId == deck.TileId))
+            if ((change.OldTile.TypeId == deck.TileId) == (change.NewTile.TypeId == deck.TileId))
+                continue;
+
+            if (index.Initialized)
                 index.Pending.Add(change.GridIndices);
+
+            if (!ent.Comp.NativeContacts || change.EmptyChanged)
+                continue;
+
+            var chunk = _maps.GridTileToChunkIndices(args.Entity.Comp, change.GridIndices);
+            if (chunk == change.ChunkIndex || chunk == lastInvalidated)
+                continue;
+
+            InvalidateContactTile(ent.Owner, change.GridIndices);
+            lastInvalidated = chunk;
         }
     }
 

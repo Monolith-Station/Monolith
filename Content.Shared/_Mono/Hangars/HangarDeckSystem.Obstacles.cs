@@ -50,7 +50,7 @@ public abstract partial class HangarDeckSystem
             index.Pending.Add(tile.GridIndices);
         if (deck.NativeContacts)
         {
-            InvalidateObstacle(uid, tile.GridIndices);
+            InvalidateContactTile(uid, tile.GridIndices);
             return;
         }
         if (!TryComp<HangarContactCacheComponent>(uid, out var cache) || cache.NeedsFullScan)
