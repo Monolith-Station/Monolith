@@ -22,6 +22,10 @@ public sealed partial class SharedDistrictComponent : Component
     public TimeSpan BoardingEnds;
     public bool Warned;
     public bool Closed;
+    public DistrictOrders Orders;
+    public Dictionary<DistrictOrders, EntityUid> Manifests = new();
+    public Vector2i? FreightDesk;
+    public TimeSpan FreightDue;
 }
 
 public sealed partial class SalvageSystem
@@ -37,7 +41,8 @@ public sealed partial class SalvageSystem
             (!TryComp<SharedDistrictComponent>(_district, out var current) || current.Deadline <= _timing.CurTime);
     }
 
-    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings)
+    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings,
+        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) sites)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;
@@ -45,6 +50,12 @@ public sealed partial class SalvageSystem
         district.Radius = radius;
         district.Deadline = _timing.CurTime + settings.Duration;
         district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
+        if (sites.Lab is { } lab)
+            IssueOrder(map, district, DistrictOrders.Lab, lab, settings.ResearchManifest);
+        if (sites.Surplus is { } surplus)
+            IssueOrder(map, district, DistrictOrders.Surplus, surplus, settings.SurplusManifest);
+        district.FreightDesk = sites.Freight;
+        district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
         RefreshDistrictConsoles();
     }
@@ -73,6 +84,9 @@ public sealed partial class SalvageSystem
         }
 
         var left = district.Deadline - _timing.CurTime;
+        if (left > TimeSpan.Zero)
+            UpdateOrders(map, district);
+
         if (left <= TimeSpan.Zero)
         {
             _district = null;

@@ -5,6 +5,15 @@ namespace Content.Shared.Salvage.Expeditions;
 [Serializable, NetSerializable]
 public record struct DistrictTravel(TimeSpan Deadline, TimeSpan BoardingEnds, TimeSpan Journey, bool Returning);
 
+[Flags, Serializable, NetSerializable]
+public enum DistrictOrders : byte
+{
+    None = 0,
+    Lab = 1,
+    Surplus = 2,
+    Freight = 4,
+}
+
 [Serializable, NetSerializable]
 public sealed class DistrictTravelMessage(DistrictTravel trip) : BoundUserInterfaceMessage
 {

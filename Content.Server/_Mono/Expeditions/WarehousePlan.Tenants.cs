@@ -70,6 +70,7 @@ internal sealed partial class WarehousePlan
                 Put(-edge, front, district.Locker);
                 Put(-edge, rear, Pick(style.Filing));
                 Put(-edge, rear - 1, Pick(style.Desks), district.ResearchDisk);
+                LabDesk = origin + Lot(-edge, rear - 1);
                 if (edge >= 4)
                     Sit(1 - edge, rear - 1, Pick(style.Chairs), -side);
                 for (var x = 1; x < edge; x++)
@@ -104,6 +105,7 @@ internal sealed partial class WarehousePlan
                 Put(-edge, 0, Pick(style.Racks), Pick(district.SurplusStock));
                 for (var x = 0; x < edge; x++)
                     Put(x, 0, district.Counter, x == 0 ? Pick(style.Stationery) : x == edge - 1 ? Pick(district.SurplusStock) : (EntProtoId?) null);
+                SurplusDesk = origin + Lot(1, 0);
                 Put(0, rear, Pick(style.Racks), district.WeaponCase);
                 Put(-1, rear, Pick(style.Cabinets));
                 Put(edge, rear, district.Locker);

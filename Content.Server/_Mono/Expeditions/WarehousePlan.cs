@@ -12,6 +12,9 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     private const int MaxAnnexDepth = 9;
 
     public Dungeon Dungeon = new();
+    public Vector2i? LabDesk;
+    public Vector2i? SurplusDesk;
+    public Vector2i? FreightDesk;
     public Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Floors = new();
     public Dictionary<Vector2i, EntProtoId> Fixtures = new();
     public List<(Vector2i Tile, EntProtoId Prototype, Angle Rotation)> Contents = new();
@@ -380,6 +383,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         if (receiving)
         {
             var desk = start + 1;
+            FreightDesk ??= At(desk, side * 2);
             Place(room, desk, side * 2, style.FoldingTable);
             Place(room, desk + 1, side * 2, style.FoldingTable);
             Add(desk, side * 2, Pick(style.Stationery));

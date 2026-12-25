@@ -10,6 +10,12 @@
             <Label Name="DistrictJourney"/>
             <Button Name="DistrictJump"/>
         </BoxContainer>
+        <BoxContainer Name="Orders" Orientation="Vertical" Visible="False" Margin="5 0 5 5">
+            <Label Name="OrdersTitle"/>
+            <Label Name="LabOrder" Text="{Loc 'expedition-district-lab'}"/>
+            <Label Name="SurplusOrder" Text="{Loc 'expedition-district-surplus'}"/>
+            <Label Name="FreightOrder" Text="{Loc 'expedition-district-freight'}"/>
+        </BoxContainer>
         <BoxContainer Name="OfferRow" Orientation="Horizontal">
             <!-- Mono End -->
             <Label Name="NextOfferLabel"

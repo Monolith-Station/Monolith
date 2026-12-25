@@ -304,7 +304,13 @@ public sealed partial class SalvageSystem
         // Mono
         if (_district != null || HasComp<SharedDistrictComponent>(Transform(component).MapUid))
         {
-            state.District = DistrictOffer(component.Owner, out _);
+            state.District = DistrictOffer(component.Owner, out var destination);
+            if (state.District is { } trip &&
+                TryComp<SharedDistrictComponent>(trip.Returning ? Transform(component).MapUid : destination, out var district))
+            {
+                state.Orders = district.Orders;
+                state.ContractReward = district.Settings.ContractReward;
+            }
             if (state.District is { Returning: true })
             {
                 state.Claimed = false;

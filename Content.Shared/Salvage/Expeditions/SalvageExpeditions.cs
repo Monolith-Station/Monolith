@@ -9,7 +9,11 @@ namespace Content.Shared.Salvage.Expeditions;
 [Serializable, NetSerializable]
 public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
 {
-    public DistrictTravel? District; // Mono
+    // Mono Start
+    public DistrictTravel? District;
+    public DistrictOrders Orders;
+    public int ContractReward;
+    // Mono End
     public TimeSpan NextOffer;
     public bool Claimed;
     public bool Cooldown;

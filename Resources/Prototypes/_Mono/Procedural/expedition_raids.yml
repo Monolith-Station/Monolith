@@ -11,6 +11,11 @@
     clearance: 12
     returnDistance: 1500
     lanes: 12
+    researchManifest: DistrictLabRecords
+    surplusManifest: DistrictSalesLedger
+    freightManifest: DistrictFreightManifest
+    freightDelay: 900
+    contractReward: 100000
 
 - type: dungeonConfig
   id: DistrictRaid

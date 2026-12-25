@@ -1,4 +1,11 @@
 expedition-district-title = Freight district (shared)
+expedition-district-orders = Recovery contracts (${$reward} each)     After extraction, click any expedition console with the folder.
+expedition-district-lab = Lab records (blue) - Research lab, north of the warehouse
+expedition-district-surplus = Sales ledger (red) - Surplus store, south of the warehouse
+expedition-district-freight = Freight manifest (yellow) - Warehouse receiving desk
+expedition-district-freight-arrived = New contract: Recover the freight manifest from the warehouse receiving desk.
+expedition-district-extract-first = Extract with the folder first!
+expedition-district-paid = Contract paid. ${$reward} received.
 expedition-district-launch = Launch
 expedition-district-return = Extract
 expedition-district-travel = Travel: {$seconds}s

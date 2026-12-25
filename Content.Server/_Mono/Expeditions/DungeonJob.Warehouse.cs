@@ -12,6 +12,8 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
+    private (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) _contractSites;
+
     private async Task<Dungeon> GenerateSharedDistrict(Vector2i position, SharedDistrictDunGen settings,
         HashSet<Vector2i> reserved, Random random)
     {
@@ -19,7 +21,8 @@ public sealed partial class DungeonJob
         if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
             settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
-            settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin ||
+            settings.ContractReward <= 0 || settings.FreightDelay < TimeSpan.Zero ||
+            settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin + settings.FreightDelay ||
             _prototype.Index(settings.Raid).Layers is not [DistrictRaidDunGen raid] ||
             _prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
         {
@@ -29,7 +32,7 @@ public sealed partial class DungeonJob
 
         var result = await GenerateRaid(position, raid, reserved, random);
         if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
-            salvage.OpenDistrict(_gridUid, position, district.Radius, settings);
+            salvage.OpenDistrict(_gridUid, position, district.Radius, settings, _contractSites);
         return result;
     }
 
@@ -167,6 +170,7 @@ public sealed partial class DungeonJob
 
         if (raid != null && district != null)
         {
+            _contractSites = (plan.LabDesk, plan.SurplusDesk, plan.FreightDesk);
             var gridTransform = _xformQuery.Comp(_gridUid);
             if (gridTransform.MapUid == _gridUid)
                 _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);

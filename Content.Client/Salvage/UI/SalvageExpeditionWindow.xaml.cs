@@ -69,6 +69,14 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         _seconds = -1;
         OfferRow.Visible = Finish.Visible = _district is not { Returning: true };
         DistrictRow.Visible = _district != null && !state.Claimed;
+        Orders.Visible = DistrictRow.Visible && state.Orders != DistrictOrders.None;
+        if (Orders.Visible)
+        {
+            OrdersTitle.Text = Loc.GetString("expedition-district-orders", ("reward", state.ContractReward));
+            LabOrder.Visible = (state.Orders & DistrictOrders.Lab) != 0;
+            SurplusOrder.Visible = (state.Orders & DistrictOrders.Surplus) != 0;
+            FreightOrder.Visible = (state.Orders & DistrictOrders.Freight) != 0;
+        }
         if (_district is { } trip)
         {
             DistrictJump.Text = Loc.GetString(trip.Returning ? "expedition-district-return" : "expedition-district-launch");

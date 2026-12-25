@@ -28,4 +28,19 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public int Lanes;
+
+    [DataField(required: true)]
+    public EntProtoId ResearchManifest;
+
+    [DataField(required: true)]
+    public EntProtoId SurplusManifest;
+
+    [DataField(required: true)]
+    public EntProtoId FreightManifest;
+
+    [DataField(required: true)]
+    public TimeSpan FreightDelay;
+
+    [DataField(required: true)]
+    public int ContractReward;
 }
