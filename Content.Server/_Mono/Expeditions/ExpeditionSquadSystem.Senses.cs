@@ -88,6 +88,10 @@ public sealed partial class ExpeditionSquadSystem
         if (!args.DamageIncreased || !args.InterruptsDoAfters && args.Origin == null && args.ImpactDirection == null)
             return;
         soldier.UnderFireUntil = _timing.CurTime + soldier.ThreatMemory;
+        if (soldier.Contact.IsValid() && args.Origin != uid && (args.Origin != null || args.ImpactDirection != null) &&
+            TryComp<ExpeditionScavengerComponent>(uid, out var scavenger) && scavenger.Cautious &&
+            HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid))
+            WithdrawScavenger(soldier, scavenger, _timing.CurTime);
         if (soldier.Assault != null && Transform(uid).GridUid is { } grid)
         {
             soldier.ExposedAt = _transform.ToCoordinates(grid, _transform.GetMapCoordinates(uid));

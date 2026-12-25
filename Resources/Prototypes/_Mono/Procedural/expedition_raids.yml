@@ -251,6 +251,10 @@
       aimScale: 1.55
       leadFraction: 0.45
   - type: ExpeditionScavenger
+    cautious: true
+    spoilsCash: 10000
+    medicineReserve: 3
+    spareMagazines: 2
     avoidChance: 0.6
     avoidTime: 9
     interval: 3
@@ -325,6 +329,7 @@
       aimScale: 1.35
       leadFraction: 0.55
   - type: ExpeditionScavenger
+    cautious: false
     avoidChance: 0.25
     outfit:
       jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitCombatSuitMudland ]
