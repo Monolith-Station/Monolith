@@ -32,8 +32,14 @@ ends, half and broken pipes, radiator and thermomachine details come from
 Structures/Piping/Atmospherics (chromiumboy, Menshin and BasedUser, based
 on /tg/station; see the individual RSI credits). Pump and sensor overlays
 were repositioned and circulator light cutouts adjusted for the new pipes.
-Monolith also recentered the existing pump, gate, valve and sensor artwork
-and widened the inline pump indicators to fit the 5px pipe runs.
+Monolith recentered the existing manual valve, signal valve and sensor artwork.
+Pressure pumps, volume pumps, pressure regulators and passive gates now use
+native 5px /tg/station art from the same snapshot:
+- https://github.com/tgstation/tgstation/blob/master/icons/obj/machines/atmospherics/binary_devices.dmi
+- SHA-256: eb5d2df4cc8ab24a06b8add1e42b6c83296cf35da3ef1c06ae4b4e5162b8f2c5
+- States: pump_off/on, volpump_off/on, pvalve_off/on and passgate_off/on (-1).
+Monolith repositioned the frames for the five pipe lanes and retained the SS14
+blocked-volume warning on the new volume pump overlay.
 These adaptations remain CC BY-SA 3.0. Condenser ports use only the CC0
 SS14 condenser art by EmoGarbage404, edited by chromiumboy and Atakku,
 with Monolith's 5px adaptations also dedicated under CC0 1.0.
