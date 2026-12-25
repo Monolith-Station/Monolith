@@ -38,17 +38,24 @@ public sealed partial class GunSystem
             {
                 var parent = _transform.GetParentUid(uid);
                 if (_damageableQuery.HasComp(parent))
-                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection));
+                    AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection), gun.PhaseProjectiles); // Mono
                 else
                     AttemptShoot(uid, uid, gun);
 
-                // Mono
-                if (!gun.BurstActivated && _autoShootGunQuery.TryComp(uid, out var timed) && timed.ClearAimAfterBurst)
+                // Mono Start
+                if (!gun.BurstActivated && _autoShootGunQuery.TryComp(uid, out var timed))
                 {
-                    timed.ClearAimAfterBurst = false;
-                    if (!timed.Enabled && timed.RemainingTime <= TimeSpan.Zero)
-                        gun.ShootCoordinates = null;
+                    if (timed.RemainingTime <= TimeSpan.Zero)
+                        gun.PhaseProjectiles = false;
+
+                    if (timed.ClearAimAfterBurst)
+                    {
+                        timed.ClearAimAfterBurst = false;
+                        if (!timed.Enabled && timed.RemainingTime <= TimeSpan.Zero)
+                            gun.ShootCoordinates = null;
+                    }
                 }
+                // Mono End
             }
             else if (_autoShootGunQuery.TryComp(uid, out var autoShoot))
             {
@@ -68,6 +75,9 @@ public sealed partial class GunSystem
                 }
 
                 AttemptShoot(uid, uid, gun);
+
+                if (autoShoot.RemainingTime <= TimeSpan.Zero && !gun.BurstActivated)
+                    gun.PhaseProjectiles = false;
 
                 if (autoShoot.RemainingTime <= TimeSpan.Zero && !autoShoot.Enabled)
                 {
