@@ -13,7 +13,7 @@ namespace Content.Shared._Mono.Hangars;
 public record struct HangarImpactEvent(Fixture Hangar, Fixture Ship, Vector2 Point, Vector2 Normal,
     Vector2 HangarVelocity, Vector2 ShipVelocity);
 
-public sealed partial class HangarDeckSystem
+public abstract partial class HangarDeckSystem
 {
     private List<HangarImpactEvent> _impacts = new();
     private List<(EntityUid Grid, HangarDeckComponent Deck, Fixture Our, Fixture Other)> _checkContacts = new();

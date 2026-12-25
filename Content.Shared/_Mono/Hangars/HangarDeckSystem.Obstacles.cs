@@ -8,7 +8,7 @@ using Robust.Shared.Physics.Events;
 
 namespace Content.Shared._Mono.Hangars;
 
-public sealed partial class HangarDeckSystem
+public abstract partial class HangarDeckSystem
 {
     private void InitializeObstacles()
     {
@@ -38,7 +38,7 @@ public sealed partial class HangarDeckSystem
     private void DirtyObstacle(TransformComponent xform)
     {
         if (xform.GridUid is not { } uid || !TryComp<HangarDeckComponent>(uid, out var deck) ||
-            deck.NeedsFullScan || !TryComp<MapGridComponent>(uid, out var grid) ||
+            !TryComp<MapGridComponent>(uid, out var grid) ||
             !_tiles.TryGetDefinition(DeckTileId, out var definition))
             return;
 
@@ -46,9 +46,70 @@ public sealed partial class HangarDeckSystem
         if (tile.Tile.TypeId != definition.TileId)
             return;
 
+        if (deck.Index is { Initialized: true } index)
+            index.Pending.Add(tile.GridIndices);
+        if (deck.NativeContacts)
+        {
+            InvalidateObstacle(uid, tile.GridIndices);
+            return;
+        }
+        if (deck.NeedsFullScan)
+            return;
+
         var cell = new Box2i(tile.GridIndices, tile.GridIndices + Vector2i.One);
         deck.DirtyBounds = deck.DirtyBounds?.Union(cell) ?? cell;
         deck.NeedsPrune = true;
+    }
+
+    private void UpdateDeckIndex(Entity<MapGridComponent> grid, HangarDeckComponent deck, HangarDeckComponent.DeckIndex index)
+    {
+        if (index.Initialized && index.Pending.Count == 0)
+            return;
+        if (!_tiles.TryGetDefinition(DeckTileId, out var definition))
+            return;
+
+        var changed = false;
+        if (!index.Initialized)
+        {
+            var tiles = _maps.GetAllTiles(grid.Owner, grid.Comp);
+            while (tiles.MoveNext(out var tile))
+            {
+                if (tile.Value.Tile.TypeId == definition.TileId)
+                    index.Pending.Add(tile.Value.GridIndices);
+            }
+            index.Initialized = true;
+        }
+
+        var shrink = false;
+        foreach (var cell in index.Pending)
+        {
+            var present = _maps.GetTileRef(grid, cell).Tile.TypeId == definition.TileId;
+            if (present && index.Tiles.Add(cell))
+                IncludeTile(index, cell);
+            else if (!present && index.Tiles.Remove(cell) && index.Bounds is { } bounds)
+                shrink |= cell.X == bounds.Left || cell.X == bounds.Right - 1 ||
+                          cell.Y == bounds.Bottom || cell.Y == bounds.Top - 1;
+
+            changed |= present && HasSolidAnchor(grid, cell)
+                ? deck.BlockedTiles.Add(cell)
+                : deck.BlockedTiles.Remove(cell);
+        }
+        index.Pending.Clear();
+
+        if (shrink)
+        {
+            index.Bounds = null;
+            foreach (var cell in index.Tiles)
+                IncludeTile(index, cell);
+        }
+        if (changed)
+            Dirty(grid.Owner, deck);
+    }
+
+    private static void IncludeTile(HangarDeckComponent.DeckIndex index, Vector2i cell)
+    {
+        var area = new Box2i(cell, cell + Vector2i.One);
+        index.Bounds = index.Bounds?.Union(area) ?? area;
     }
 
     public bool HasSolidAnchor(Entity<MapGridComponent> grid, Vector2i cell)

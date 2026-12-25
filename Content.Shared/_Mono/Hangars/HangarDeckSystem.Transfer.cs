@@ -7,7 +7,7 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Shared._Mono.Hangars;
 
-public sealed partial class HangarDeckSystem
+public abstract partial class HangarDeckSystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     private List<Entity<MapGridComponent>> _passingShips = new();

@@ -13,10 +13,10 @@ using PhysicsTransform = Robust.Shared.Physics.Transform;
 
 namespace Content.Shared._Mono.Hangars;
 
-public sealed partial class HangarDeckSystem : EntitySystem
+public abstract partial class HangarDeckSystem : EntitySystem
 {
-    [Dependency] private ITileDefinitionManager _tiles = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] protected ITileDefinitionManager _tiles = default!;
+    [Dependency] protected SharedMapSystem _maps = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -27,6 +27,11 @@ public sealed partial class HangarDeckSystem : EntitySystem
     private HashSet<EntityUid> _refreshingContacts = new();
     private List<string> _removedFixtures = new();
     private List<Entity<MapGridComponent>> _nearbyGrids = new();
+    private List<EntityUid> _emptyDecks = new();
+
+    protected virtual bool EnableContacts(EntityUid grid) => false;
+    protected virtual void DisableContacts(EntityUid grid) { }
+    protected virtual void InvalidateObstacle(EntityUid grid, Vector2i tile) { }
 
     public override void Initialize()
     {
@@ -41,6 +46,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
         SubscribeLocalEvent<HangarDeckComponent, PreventCollideEvent>(OnPreventCollide);
         if (_net.IsServer)
         {
+            SubscribeLocalEvent<GridInitializeEvent>(OnGridInitialized);
             SubscribeLocalEvent<TileChangedEvent>(OnUnmarkedGridTilesChanged);
             SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
         }
@@ -108,6 +114,24 @@ public sealed partial class HangarDeckSystem : EntitySystem
                !floor.Tile.IsEmpty && floor.Tile.TypeId != deck;
     }
 
+    private void OnGridInitialized(GridInitializeEvent args) => EnsureDeck(args.EntityUid, args.Grid);
+
+    protected void EnsureDeck(EntityUid uid, MapGridComponent grid)
+    {
+        if (HasComp<HangarDeckComponent>(uid) || !_tiles.TryGetDefinition(DeckTileId, out var deck))
+            return;
+
+        var tiles = _maps.GetAllTiles(uid, grid);
+        while (tiles.MoveNext(out var tile))
+        {
+            if (tile.Value.Tile.TypeId != deck.TileId)
+                continue;
+
+            EnsureComp<HangarDeckComponent>(uid);
+            break;
+        }
+    }
+
     private void OnUnmarkedGridTilesChanged(ref TileChangedEvent args)
     {
         var uid = args.Entity.Owner;
@@ -127,12 +151,26 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
     private void OnStartup(Entity<HangarDeckComponent> ent, ref ComponentStartup args)
     {
-        ent.Comp.NeedsFullScan = true;
-        _refreshContacts.Add(ent.Owner);
+        if (_net.IsServer)
+        {
+            ent.Comp.Index = new();
+            ent.Comp.NativeContacts = EnableContacts(ent.Owner);
+        }
+
+        if (!ent.Comp.NativeContacts)
+        {
+            ent.Comp.NeedsFullScan = true;
+            _refreshContacts.Add(ent.Owner);
+        }
     }
 
     private void OnShutdown(Entity<HangarDeckComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.NativeContacts)
+        {
+            DisableContacts(ent.Owner);
+            return;
+        }
         if (!TerminatingOrDeleted(ent.Owner))
             _refreshContacts.Add(ent.Owner);
     }
@@ -149,10 +187,13 @@ public sealed partial class HangarDeckSystem : EntitySystem
             if (wasDeck == isDeck)
                 continue;
 
+            if (ent.Comp.Index is { Initialized: true } index)
+                index.Pending.Add(change.GridIndices);
+            if (ent.Comp.NativeContacts)
+                continue;
+
             if (wasDeck)
             {
-                if (_net.IsServer && ent.Comp.BlockedTiles.Remove(change.GridIndices))
-                    Dirty(ent);
                 ent.Comp.NeedsPrune = true;
                 if (change.NewTile.IsEmpty)
                     continue;
@@ -173,7 +214,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
     private void OnFixturesChanged(EntityUid uid, HangarDeckComponent deck, GridFixtureChangeEvent args)
     {
-        if (deck.NeedsFullScan)
+        if (deck.NativeContacts || deck.NeedsFullScan)
             return;
 
         deck.NeedsPrune = true;
@@ -201,11 +242,22 @@ public sealed partial class HangarDeckSystem : EntitySystem
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent>();
         while (grids.MoveNext(out var uid, out var deck, out var grid))
         {
+            if (deck.Index is { } index)
+            {
+                UpdateDeckIndex((uid, grid), deck, index);
+                if (index.Bounds is not { } bounds)
+                {
+                    _emptyDecks.Add(uid);
+                    continue;
+                }
+                CollectDeckObjects(uid, grid, (Box2) bounds);
+            }
+
+            if (deck.NativeContacts)
+                continue;
+
             if (deck.NeedsFullScan || deck.NeedsPrune)
                 UpdateCache((uid, grid), deck);
-
-            if (_net.IsServer && deck.DeckBounds is { } bounds)
-                CollectDeckObjects(uid, grid, (Box2) bounds);
 
             foreach (var fixture in deck.Split.Keys)
             {
@@ -215,6 +267,10 @@ public sealed partial class HangarDeckSystem : EntitySystem
                 }
             }
         }
+
+        foreach (var uid in _emptyDecks)
+            RemComp<HangarDeckComponent>(uid);
+        _emptyDecks.Clear();
 
         foreach (var (uid, deck, fixture, other) in _checkContacts)
         {
@@ -228,7 +284,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
     private void OnPreventCollide(Entity<HangarDeckComponent> ent, ref PreventCollideEvent args)
     {
-        if (args.Cancelled || !HasComp<MapGridComponent>(args.OtherEntity))
+        if (ent.Comp.NativeContacts || args.Cancelled || !HasComp<MapGridComponent>(args.OtherEntity))
             return;
 
         if ((ent.Comp.NeedsFullScan || ent.Comp.NeedsPrune) && TryComp<MapGridComponent>(ent.Owner, out var grid))
@@ -288,15 +344,6 @@ public sealed partial class HangarDeckSystem : EntitySystem
             ClearCache(deck);
         }
 
-        deck.DeckBounds = null;
-        if (_net.IsServer)
-        {
-            foreach (var (_, area) in deck.DeckFixtures.Values)
-            {
-                deck.DeckBounds = deck.DeckBounds?.Union(area) ?? area;
-            }
-        }
-
         deck.PendingFixtures.Clear();
         deck.NeedsFullScan = false;
         deck.NeedsPrune = false;
@@ -332,10 +379,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
                 if (_maps.GetTileRef(grid, index).Tile.TypeId == tile)
                 {
                     hasDeck = true;
-                    var blocked = HasSolidAnchor(grid, index);
-                    if (_net.IsServer && (blocked ? deck.BlockedTiles.Add(index) : deck.BlockedTiles.Remove(index)))
-                        Dirty(grid.Owner, deck);
-                    if (!blocked)
+                    if (!HasSolidAnchor(grid, index))
                         continue;
                 }
 

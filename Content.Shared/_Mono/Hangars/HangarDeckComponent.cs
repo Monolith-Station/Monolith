@@ -33,9 +33,22 @@ public sealed partial class HangarDeckComponent : Component
     internal HashSet<string> PendingFixtures = new();
 
     /// <summary>
-    /// Grid-local search bounds for ships passing over loose objects.
+    /// Set only for grids owned by the server's native contact provider.
     /// </summary>
-    internal Box2i? DeckBounds;
+    internal bool NativeContacts;
+
+    /// <summary>
+    /// Server-side deck membership, pickup area and pending radar changes, independent of fixtures.
+    /// </summary>
+    internal DeckIndex? Index;
+
+    internal sealed class DeckIndex
+    {
+        public HashSet<Vector2i> Tiles = new();
+        public HashSet<Vector2i> Pending = new();
+        public Box2i? Bounds;
+        public bool Initialized;
+    }
 
     internal bool NeedsFullScan = true;
     internal bool NeedsPrune;
