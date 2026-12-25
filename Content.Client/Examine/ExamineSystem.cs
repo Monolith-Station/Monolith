@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using Content.Client._Mono.Overlays; // Mono
 using Content.Client.Verbs;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
@@ -238,6 +239,12 @@ namespace Content.Client.Examine
             {
                 var itemName = FormattedMessage.EscapeText(Identity.Name(target, EntityManager, player));
                 var labelMessage = FormattedMessage.FromMarkupPermissive($"[bold]{itemName}[/bold]");
+                // Mono
+                if (EntityManager.System<ThermalScopeSystem>().GetStatus(target) is { } status && IsInDetailsRange(player, target))
+                {
+                    labelMessage.PushNewline();
+                    labelMessage.AddText(status);
+                }
                 var label = new RichTextLabel();
                 label.SetMessage(labelMessage);
                 hBox.AddChild(label);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Overlays; // Mono
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
 using Content.Shared.Input;
@@ -197,6 +198,10 @@ namespace Content.Client.Options.UI.Tabs
 
             AddHeader("ui-options-header-interaction-adv");
             AddButton(ContentKeyFunctions.ToggleUnderbarrel); // Mono
+            // Mono Start
+            AddButton(ThermalScopeSystem.PowerCommand);
+            AddButton(ThermalScopeSystem.PolarityCommand);
+            // Mono End
             AddButton(ContentKeyFunctions.SmartEquipBackpack);
             AddButton(ContentKeyFunctions.SmartEquipBelt);
             AddButton(ContentKeyFunctions.SmartEquipPocket1);
@@ -447,7 +452,10 @@ namespace Content.Client.Options.UI.Tabs
 
             var function = _currentlyRebinding.KeyControl.Function;
             var bindType = KeyBindingType.State;
-            if (ToggleFunctions.Contains(function))
+            // Mono
+            if (function.FunctionName is ThermalScopeSystem.PowerCommand or ThermalScopeSystem.PolarityCommand)
+                bindType = KeyBindingType.Command;
+            else if (ToggleFunctions.Contains(function))
             {
                 bindType = KeyBindingType.Toggle;
             }

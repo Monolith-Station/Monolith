@@ -4,17 +4,21 @@ using Content.Client._White.Overlays;
 using Content.Client.Hands.Systems;
 using Content.Shared._ES.Weapons.Ranged.Attachments.Components;
 using Content.Shared._Mono.Expeditions;
+using Content.Shared.Administration;
 using Content.Shared.Verbs;
-using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wieldable.Components;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
+using Robust.Shared.Console;
 using Robust.Shared.Containers;
 
 namespace Content.Client._Mono.Overlays;
 
 public sealed partial class ThermalScopeSystem : EntitySystem
 {
+    internal const string PowerCommand = "thermalsight";
+    internal const string PolarityCommand = "thermalpolarity";
+
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private ESGunAttachmentsSystem _attachments = default!;
     [Dependency] private ThermalVisionSystem _thermals = default!;
@@ -30,9 +34,30 @@ public sealed partial class ThermalScopeSystem : EntitySystem
     {
         base.Initialize();
         UpdatesBefore.Add(typeof(RMCCombatModeUISystem));
-        SubscribeLocalEvent<GunComponent, GetVerbsEvent<Verb>>(OnVerbs);
+        SubscribeLocalEvent<GetVerbsEvent<Verb>>(OnVerbs);
         SubscribeLocalEvent<ThermalScopeComponent, EntGotInsertedIntoContainerMessage>(OnScopeMoved);
         SubscribeLocalEvent<ThermalScopeComponent, EntGotRemovedFromContainerMessage>(OnScopeMoved);
+    }
+
+    internal void ToggleHeld(bool polarity)
+    {
+        if (_hands.GetActiveHandEntity() is not { } held || Scope(held) is not { } scope)
+            return;
+
+        if (polarity)
+            scope.LocalWhiteHot = !(scope.LocalWhiteHot ?? scope.WhiteHot);
+        else
+            scope.DisplayOff = !scope.DisplayOff;
+    }
+
+    internal string? GetStatus(EntityUid uid)
+    {
+        if (Scope(uid) is not { } scope)
+            return null;
+
+        var white = scope.LocalWhiteHot ?? scope.WhiteHot;
+        var mode = Loc.GetString(white ? "thermal-color-white-hot" : "thermal-color-black-hot");
+        return Loc.GetString(scope.DisplayOff ? "thermal-scope-status-off" : "thermal-scope-status-on", ("mode", mode));
     }
 
     private void OnScopeMoved(EntityUid uid, ThermalScopeComponent scope, ContainerModifiedMessage args)
@@ -63,9 +88,9 @@ public sealed partial class ThermalScopeSystem : EntitySystem
         return null;
     }
 
-    private void OnVerbs(Entity<GunComponent> gun, ref GetVerbsEvent<Verb> args)
+    private void OnVerbs(GetVerbsEvent<Verb> args)
     {
-        if (!args.CanInteract || !args.CanAccess || _hands.GetActiveHandEntity() != gun.Owner || Scope(gun.Owner) is not { } scope)
+        if (!args.CanInteract || !args.CanAccess || Scope(args.Target) is not { } scope)
             return;
 
         var enable = scope.DisplayOff;
@@ -99,4 +124,27 @@ public sealed partial class ThermalScopeSystem : EntitySystem
             _thermals.SetScope(null, false);
         }
     }
+}
+
+public abstract partial class ThermalSightCommand : LocalizedCommands
+{
+    [Dependency] private IEntitySystemManager _systems = default!;
+
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (_systems.TryGetEntitySystem<ThermalScopeSystem>(out var scopes))
+            scopes.ToggleHeld(Command == ThermalScopeSystem.PolarityCommand);
+    }
+}
+
+[AnyCommand]
+public sealed partial class ThermalSightPowerCommand : ThermalSightCommand
+{
+    public override string Command => ThermalScopeSystem.PowerCommand;
+}
+
+[AnyCommand]
+public sealed partial class ThermalSightPolarityCommand : ThermalSightCommand
+{
+    public override string Command => ThermalScopeSystem.PolarityCommand;
 }
