@@ -17,6 +17,8 @@ public sealed partial class DockingSystem
      * Handles the shuttle side of FTL docking.
      */
 
+    [Dependency] private HangarDeckSystem _hangars = default!; // Mono
+
     private const int DockRoundingDigits = 2;
 
     public Angle GetAngle(EntityUid uid, TransformComponent xform, EntityUid targetUid, TransformComponent targetXform)
@@ -369,23 +371,9 @@ public sealed partial class DockingSystem
                 while (localTiles.MoveNext(out var tile))
                 {
                     // Mono Start
-                    if (!isMap && tile.Tile.TypeId != deckTile)
+                    if ((!isMap && tile.Tile.TypeId != deckTile) || _hangars.HasSolidAnchor(gridEntity, tile.GridIndices))
                         return false;
                     // Mono End
-
-                    var anchoredEnumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
-
-                    while (anchoredEnumerator.MoveNext(out var anc))
-                    {
-                        if (!_physicsQuery.TryGetComponent(anc, out var physics) ||
-                            !physics.CanCollide ||
-                            !physics.Hard)
-                        {
-                            continue;
-                        }
-
-                        return false;
-                    }
                 }
             }
             // If it's not a map check it doesn't overlap the grid.

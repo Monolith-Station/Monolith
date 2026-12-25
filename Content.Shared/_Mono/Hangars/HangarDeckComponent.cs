@@ -33,5 +33,8 @@ public sealed partial class HangarDeckComponent : Component
 
     internal bool NeedsFullScan = true;
     internal bool NeedsPrune;
-    internal Box2i? LostDeckBounds;
+    /// <summary>
+    /// Tile replacements and anchored obstacle changes waiting for fixture reclassification.
+    /// </summary>
+    internal Box2i? DirtyBounds;
 }

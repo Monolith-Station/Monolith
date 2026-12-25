@@ -19,7 +19,8 @@ public sealed partial class HangarDeckSystem
             var start = area.Left;
             for (var x = area.Left; x <= area.Right; x++)
             {
-                if (x < area.Right && _maps.GetTileRef(grid, new Vector2i(x, y)).Tile.TypeId != deck)
+                var index = new Vector2i(x, y);
+                if (x < area.Right && (_maps.GetTileRef(grid, index).Tile.TypeId != deck || HasSolidAnchor(grid, index)))
                     continue;
 
                 if (x > start)

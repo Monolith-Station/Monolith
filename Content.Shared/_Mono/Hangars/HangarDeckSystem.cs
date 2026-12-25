@@ -31,6 +31,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
     public override void Initialize()
     {
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
+        InitializeObstacles();
         _transform.OnGlobalMoveEvent += OnMove;
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
         SubscribeLocalEvent<HangarDeckComponent, ComponentStartup>(OnStartup);
@@ -153,7 +154,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
                 var tile = change.GridIndices;
                 var cell = new Box2i(tile, tile + Vector2i.One);
-                ent.Comp.LostDeckBounds = ent.Comp.LostDeckBounds?.Union(cell) ?? cell;
+                ent.Comp.DirtyBounds = ent.Comp.DirtyBounds?.Union(cell) ?? cell;
                 _refreshContacts.Add(ent.Owner);
             }
             else if (!change.OldTile.IsEmpty)
@@ -213,7 +214,8 @@ public sealed partial class HangarDeckSystem : EntitySystem
         foreach (var (uid, deck, fixture, other) in _checkContacts)
         {
             if (fixture.Contacts.TryGetValue(other, out var contact) && !contact.Deleting &&
-                HasComp<MapGridComponent>(other.Owner) && ClearsOpening(uid, deck, fixture, other))
+                HasComp<MapGridComponent>(other.Owner) &&
+                (deck.PassableFixtures.Contains(fixture) || ClearsOpening(uid, deck, fixture, other)))
                 _physics.DestroyContact(contact);
         }
         _checkContacts.Clear();
@@ -252,7 +254,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
                     if (fixtures.Fixtures.TryGetValue(id, out var current))
                     {
                         if (ReferenceEquals(fixture, current) &&
-                            (deck.LostDeckBounds is not { } lost || !lost.Intersects(area)))
+                            (deck.DirtyBounds is not { } dirty || !dirty.Intersects(area)))
                             continue;
 
                         deck.PendingFixtures.Add(id);
@@ -293,7 +295,7 @@ public sealed partial class HangarDeckSystem : EntitySystem
         deck.PendingFixtures.Clear();
         deck.NeedsFullScan = false;
         deck.NeedsPrune = false;
-        deck.LostDeckBounds = null;
+        deck.DirtyBounds = null;
     }
 
     private static void ClearCache(HangarDeckComponent deck)
@@ -316,12 +318,18 @@ public sealed partial class HangarDeckSystem : EntitySystem
 
         Box2i? solid = null;
         var solidCount = 0;
+        var hasDeck = false;
         for (var y = area.Bottom; y < area.Top; y++)
         {
             for (var x = area.Left; x < area.Right; x++)
             {
-                if (_maps.GetTileRef(grid, new Vector2i(x, y)).Tile.TypeId == tile)
-                    continue;
+                var index = new Vector2i(x, y);
+                if (_maps.GetTileRef(grid, index).Tile.TypeId == tile)
+                {
+                    hasDeck = true;
+                    if (!HasSolidAnchor(grid, index))
+                        continue;
+                }
 
                 var cell = new Box2i(x, y, x + 1, y + 1);
                 solid = solid?.Union(cell) ?? cell;
@@ -329,13 +337,17 @@ public sealed partial class HangarDeckSystem : EntitySystem
             }
         }
 
-        if (solidCount == area.Area)
+        if (!hasDeck)
             return;
 
         deck.DeckFixtures.Add(id, (fixture, area));
         if (solid is not { } hull)
         {
             deck.PassableFixtures.Add(fixture);
+            foreach (var other in fixture.Contacts.Keys)
+            {
+                _checkContacts.Add((grid.Owner, deck, fixture, other));
+            }
             return;
         }
 
