@@ -515,7 +515,7 @@ public sealed partial class HTNSystem : EntitySystem
         var branchTraversal = component.Plan?.BranchTraversalRecord;
 
         var job = new HTNPlanJob(
-            0.02,
+            0.001, // Mono
             _prototypeManager,
             component.RootTask,
             component.Blackboard.ShallowClone(), branchTraversal, cancelToken.Token);

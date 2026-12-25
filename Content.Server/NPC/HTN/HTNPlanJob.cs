@@ -102,16 +102,23 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                     break;
                 case HTNPrimitiveTask primitive:
                     // Mono Start
-                    var check = PrimitiveConditionMet(primitive, _blackboard, appliedStates);
-                    bool valid;
-                    if (check.IsCompletedSuccessfully)
+                    await SuspendIfOutOfTime();
+                    var valid = false;
+                    if (PrimitiveConditionMet(primitive, _blackboard))
                     {
-                        valid = await check;
-                        await SuspendNow();
-                    }
-                    else
-                    {
-                        valid = await WaitAsyncTask(check);
+                        var check = primitive.Operator.Plan(_blackboard, Cancellation);
+                        var result = check.IsCompletedSuccessfully ? await check : await WaitAsyncTask(check);
+                        valid = result.Valid;
+                        if (valid)
+                        {
+                            _blackboard.ReadOnly = false;
+                            if (result.Effects != null)
+                            {
+                                foreach (var (key, value) in result.Effects)
+                                    _blackboard.SetValue(key, value);
+                            }
+                            appliedStates.Add(result.Effects);
+                        }
                     }
                     // Mono End
 
@@ -144,7 +151,8 @@ public sealed class HTNPlanJob : Job<HTNPlan>
         return new HTNPlan(finalPlan, branchTraversalRecord, appliedStates);
     }
 
-    private async Task<bool> PrimitiveConditionMet(HTNPrimitiveTask primitive, NPCBlackboard blackboard, List<Dictionary<string, object>?> appliedStates)
+    // Mono
+    private static bool PrimitiveConditionMet(HTNPrimitiveTask primitive, NPCBlackboard blackboard)
     {
         blackboard.ReadOnly = true;
 
@@ -155,23 +163,6 @@ public sealed class HTNPlanJob : Job<HTNPlan>
 
             return false;
         }
-
-        var (valid, effects) = await primitive.Operator.Plan(blackboard, Cancellation);
-
-        if (!valid)
-            return false;
-
-        blackboard.ReadOnly = false;
-
-        if (effects != null)
-        {
-            foreach (var (key, value) in effects)
-            {
-                blackboard.SetValue(key, value);
-            }
-        }
-
-        appliedStates.Add(effects);
 
         return true;
     }

@@ -121,9 +121,10 @@ namespace Content.Server.Destructible
                 if (threshold.Trigger is not DamageTrigger trigger)
                     continue;
 
-                foreach (var behavior in threshold.Behaviors)
+                // Mono
+                for (var i = 0; i < threshold.Behaviors.Count; i++)
                 {
-                    if (behavior is DoActsBehavior actBehavior &&
+                    if (threshold.Behaviors[i] is DoActsBehavior actBehavior &&
                         actBehavior.HasAct(ThresholdActs.Destruction | ThresholdActs.Breakage))
                     {
                         damageNeeded = Math.Min(damageNeeded.Float(), trigger.Damage);
