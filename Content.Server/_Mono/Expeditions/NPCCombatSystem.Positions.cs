@@ -76,8 +76,10 @@ public sealed partial class NPCCombatSystem
             return;
 
         var support = FindSupport(uid, soldier, contact, vision, out var busy);
+        var assault = soldier.Assault;
+        var rush = assault != null && (now < soldier.PressUntil || now >= soldier.EntryAt && now < soldier.EntryUntil);
         var hold = false;
-        if (busy && !retreat && !soldier.LaneBlocked)
+        if (assault == null && busy && !retreat && !soldier.LaneBlocked)
             return;
 
         soldier.NextMove = now + soldier.MoveInterval;
@@ -96,7 +98,7 @@ public sealed partial class NPCCombatSystem
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, contact.Position).Enlarged(margin),
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
         var blocked = soldier.LaneBlocked || FriendlyInLane(uid, soldier, origin, direction, distance);
-        if (!retreat && support is { } buddy && soldier.Squad is { } team)
+        if (!rush && !retreat && support is { } buddy && soldier.Squad is { } team)
         {
             if (now >= team.ManeuverUntil)
             {
@@ -117,11 +119,28 @@ public sealed partial class NPCCombatSystem
             }
             hold = team.Maneuver != ExpeditionManeuver.Bound || !soldier.Pursue || now < team.BoundUntil;
         }
-        var covered = TryCover(soldier, origin, contact, direction, out _);
-        if (!blocked && !retreat && covered && (hold || distance <= preferred || !soldier.Pursue) &&
+        if (assault != null && !retreat)
+        {
+            if (!rush && soldier.Squad is { Members.Count: > 1 } group && (busy || support != null))
+            {
+                if (now >= group.SwapAt)
+                {
+                    if (group.SwapAt != default)
+                        group.MovingPair ^= 1;
+                    group.SwapAt = now + assault.BoundTime;
+                }
+                hold = (group.Members.IndexOf(uid) & 1) != group.MovingPair;
+            }
+            if (rush || !hold && soldier.Pursue)
+                preferred = soldier.RetreatRange + soldier.StepTolerance;
+        }
+        var exposed = ExposedPosition(soldier, grid, origin);
+        var covered = !exposed && TryCover(soldier, origin, contact, direction, out _);
+        if (!rush && !blocked && !retreat && covered && (hold || distance <= preferred || !soldier.Pursue) &&
             !FireObstruction(uid, soldier.Contact, contact.MapId, origin, contact.Position - origin))
             return;
 
+        var mobile = assault != null && (!covered || rush);
         var best = blocked ? float.NegativeInfinity : Value(distance, covered) + soldier.StepTolerance;
         var move = Vector2.Zero;
         var close = Math.Clamp(distance - preferred, -step, step);
@@ -158,6 +177,14 @@ public sealed partial class NPCCombatSystem
 
             var aim = shot / range;
             var cost = travel * soldier.MoveCost;
+            if (mobile)
+            {
+                if (ExposedPosition(soldier, grid, candidate) || !TryComp<MapGridComponent>(grid, out var floor) ||
+                    !_map.TryGetTileRef(grid, floor, candidate, out var tile) || tile.Tile.IsEmpty)
+                    continue;
+                var lateral = MathF.Abs(Vector2.Dot(offset, side));
+                cost -= assault!.LateralValue * Math.Min(1, lateral / step);
+            }
             if (Value(range, true) - cost <= best || !CanStep(soldier, contact.MapId, origin, offset) ||
                 FriendlyInLane(uid, soldier, candidate, aim, range, soldier.PositionSpacing) ||
                 FireObstruction(uid, soldier.Contact, contact.MapId, candidate, shot) ||
@@ -215,7 +242,7 @@ public sealed partial class NPCCombatSystem
 
         if (Vector2.Dot(move, direction) > soldier.StepTolerance)
         {
-            if (support != null && soldier.Squad is { Maneuver: ExpeditionManeuver.Bound } bounding)
+            if (assault == null && support != null && soldier.Squad is { Maneuver: ExpeditionManeuver.Bound } bounding)
             {
                 bounding.BoundUntil = now + soldier.MoveInterval;
                 soldier.HoldUntil = bounding.BoundUntil + soldier.MoveInterval;
@@ -243,6 +270,12 @@ public sealed partial class NPCCombatSystem
             var crowding = Math.Max(0, soldier.RetreatRange - range);
             return (cover ? soldier.CoverValue : 0) - excess - crowding;
         }
+    }
+
+    internal bool ExposedPosition(ExpeditionSoldierComponent soldier, EntityUid grid, Vector2 position)
+    {
+        return _timing.CurTime < soldier.AvoidUntil && soldier.ExposedAt is { } point && point.EntityId == grid &&
+               Vector2.DistanceSquared(position, _transform.ToMapCoordinates(point).Position) < soldier.ReloadStep * soldier.ReloadStep;
     }
 
     internal void Withdraw(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid grid, Vector2 origin,
@@ -388,7 +421,7 @@ public sealed partial class NPCCombatSystem
                 var point = origin + offset;
                 var shot = contact.Position - point;
                 var range = shot.Length();
-                if (range <= vision && range > soldier.RetreatRange &&
+                if (range <= vision && range > soldier.RetreatRange && !ExposedPosition(soldier, grid, point) &&
                     _map.TryGetTileRef(grid, floor, point, out var tile) && !tile.Tile.IsEmpty &&
                     _map.TryGetTileRef(grid, floor, origin + offset * 0.5f, out var mid) && !mid.Tile.IsEmpty &&
                     CanStep(soldier, contact.MapId, origin, offset) &&
@@ -432,7 +465,7 @@ public sealed partial class NPCCombatSystem
                 var candidate = origin + offset;
                 var shot = contact.Position - candidate;
                 var aim = shot / distance;
-                if (Vector2.Dot(aim, sight) >= alignment ||
+                if (Vector2.Dot(aim, sight) >= alignment || ExposedPosition(soldier, grid, candidate) ||
                     !_map.TryGetTileRef(grid, floor, candidate, out var tile) || tile.Tile.IsEmpty ||
                     !_map.TryGetTileRef(grid, floor, origin + offset * 0.5f, out var midpoint) || midpoint.Tile.IsEmpty ||
                     !CanStep(soldier, contact.MapId, origin, offset) ||

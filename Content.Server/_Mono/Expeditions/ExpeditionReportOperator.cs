@@ -141,8 +141,14 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
             }
 
             if (soldier.FiringPosition is not { } peek ||
-                !peek.InRange(_entities.System<SharedTransformSystem>().GetMapCoordinates(xform), soldier.ReloadStep + soldier.StepTolerance) ||
-                !CanWalk(uid, peek))
+                !peek.InRange(_entities.System<SharedTransformSystem>().GetMapCoordinates(xform), soldier.ReloadStep + soldier.StepTolerance))
+                return HTNOperatorStatus.Finished;
+
+            var combat = _entities.System<NPCCombatSystem>();
+            if (combat.ExposedPosition(soldier, grid, peek.Position) &&
+                (soldier.HeardOnly || !combat.FindSearchAngle(uid, soldier, grid, out peek)))
+                return HTNOperatorStatus.Finished;
+            if (!CanWalk(uid, peek))
                 return HTNOperatorStatus.Finished;
 
             soldier.Search = ExpeditionSearch.Peek;

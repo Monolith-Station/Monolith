@@ -1,9 +1,14 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server.Speech;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Containers;
 using Content.Shared.Damage;
 using Content.Shared.Doors.Components;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Flash.Components;
+using Content.Shared.Hands.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.NightVision;
@@ -83,6 +88,12 @@ public sealed partial class ExpeditionSquadSystem
         if (!args.DamageIncreased || !args.InterruptsDoAfters && args.Origin == null && args.ImpactDirection == null)
             return;
         soldier.UnderFireUntil = _timing.CurTime + soldier.ThreatMemory;
+        if (soldier.Assault != null && Transform(uid).GridUid is { } grid)
+        {
+            soldier.ExposedAt = _transform.ToCoordinates(grid, _transform.GetMapCoordinates(uid));
+            soldier.AvoidUntil = _timing.CurTime + soldier.ManeuverInterval;
+            soldier.NextMove = _timing.CurTime;
+        }
         if (args.ImpactDirection is not { } travel || !float.IsFinite(travel.LengthSquared()) ||
             travel.LengthSquared() <= float.Epsilon || args.Origin == uid || soldier.Senses is not { } senses ||
             soldier.Contact.IsValid() || HasComp<ActorComponent>(uid) || !HasComp<ActiveNPCComponent>(uid) || !_mobs.IsAlive(uid))
@@ -109,6 +120,49 @@ public sealed partial class ExpeditionSquadSystem
         soldier.Search = ExpeditionSearch.None;
         soldier.IncomingUntil = now + soldier.MoveInterval;
         soldier.DefensiveUntil = now + soldier.ThreatMemory;
+    }
+
+    internal void WatchWeapon(ExpeditionSoldierComponent soldier, EntityUid target, bool acquired)
+    {
+        if (soldier.Assault is not { } assault)
+            return;
+        var held = TryComp<HandsComponent>(target, out var hands) ? hands.ActiveHandEntity ?? default : default;
+        if (acquired)
+            soldier.PressUntil = default;
+        else if (soldier.ObservedWeapon != held && HasComp<GunComponent>(soldier.ObservedWeapon))
+            soldier.PressUntil = _timing.CurTime + assault.PushTime;
+        soldier.ObservedWeapon = held;
+    }
+
+    private void OnMagazineRemoved(EntityUid gun, GunComponent component, EntRemovedFromContainerMessage args)
+    {
+        if (args.Container.ID != "gun_magazine" || Count<ExpeditionSoldierComponent>() == 0 || TerminatingOrDeleted(gun))
+            return;
+        var actor = Transform(gun).ParentUid;
+        if (!TryComp<HandsComponent>(actor, out var hands) || hands.ActiveHandEntity != gun ||
+            !EntityManager.System<ItemSlotsSystem>().TryGetSlot(gun, args.Container.ID, out var slot) ||
+            slot.EjectSound is not { } sound)
+            return;
+
+        var range = HearingRange(sound);
+        if (range <= 0 || !float.IsFinite(range))
+            return;
+        var origin = _transform.GetMapCoordinates(actor);
+        if (origin.MapId == MapId.Nullspace)
+            return;
+        _hearing.Clear();
+        _lookup.GetEntitiesInRange(origin, range, _hearing, LookupFlags.Dynamic | LookupFlags.Approximate);
+        foreach (var (uid, soldier) in _hearing)
+        {
+            if (soldier.Assault is not { } assault || soldier.Contact != actor || soldier.Senses is not { } senses ||
+                !HasComp<ActiveNPCComponent>(uid) || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
+                !_examine.InRangeUnOccluded(uid, actor, Math.Min(range, senses.Hearing)))
+                continue;
+            var attempt = new ListenAttemptEvent(actor);
+            RaiseLocalEvent(uid, attempt);
+            if (!attempt.Cancelled)
+                soldier.PressUntil = _timing.CurTime + assault.PushTime;
+        }
     }
 
     internal void HearShot(EntityUid? user, MapCoordinates origin, SoundSpecifier? sound)

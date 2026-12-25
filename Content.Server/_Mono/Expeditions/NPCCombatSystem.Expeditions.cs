@@ -80,7 +80,9 @@ public sealed partial class NPCCombatSystem
             threats.Add((target, _transform.ToCoordinates(grid, new MapCoordinates(origin.Position + offset, origin.MapId)), now + soldier.ThreatMemory));
 
         var score = 1f - settings.DistanceWeight * distance / vision;
-        if (soldier.Contact.IsValid() && soldier.Contact != target)
+        if (soldier.Assault is { } assault && soldier.FocusTarget == target && now < soldier.ReportUntil)
+            score = Math.Min(1, score + assault.FocusBonus);
+        else if (soldier.Contact.IsValid() && soldier.Contact != target)
             score *= 1f - settings.SwitchPenalty;
         if (BlockedShot(uid, soldier, target, origin.MapId, origin.Position, offset, distance))
             score *= settings.BlockedScore;
@@ -120,6 +122,7 @@ public sealed partial class NPCCombatSystem
         var offset = position - soldier.LastKnown.Position;
         var acquired = !tracking || soldier.Contact != target || (now - soldier.LastSample).TotalSeconds > 2 * UnoccludedCooldown;
         SampleAim(soldier, xform, position, now, acquired);
+        _squads.WatchWeapon(soldier, target, acquired);
         if (acquired)
         {
             var ready = now < soldier.AlertUntil && seen.MapId == soldier.LastKnown.MapId &&
@@ -172,7 +175,7 @@ public sealed partial class NPCCombatSystem
         }
         soldier.AlertUntil = now + soldier.MemoryLifetime;
         var preferred = soldier.HoldRange + bonus;
-        if (!acquired && !soldier.LaneBlocked && distance <= preferred + soldier.StepTolerance &&
+        if (soldier.Assault == null && !acquired && !soldier.LaneBlocked && distance <= preferred + soldier.StepTolerance &&
             Vector2.Dot(offset, position - origin) < -distance * soldier.StepTolerance &&
             Vector2.Dot(soldier.LastStep, position - origin) > distance * soldier.StepTolerance &&
             _steeringQuery.TryGetComponent(uid, out var step) && step.Status == SteeringStatus.Moving)

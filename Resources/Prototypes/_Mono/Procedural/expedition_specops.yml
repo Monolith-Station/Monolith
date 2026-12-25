@@ -37,13 +37,23 @@
     readyAimTime: 0.06
     aimTime: 0.12
     aimDeviation: 0.018
-    movingDeviation: 0.025
+    movingDeviation: 0.008
     settleTime: 0.4
     correctionInterval: 0.12
     trackingSpeed: 8
     maxLeadTime: 0.65
     variation: 0.05
-    combatInterval: 0.22
+    combatInterval: 0.18
+    moveInterval: 0.55
+    maneuverInterval: 3
+    calloutInterval: 3
+    flankChance: 0.35
+    holdChance: 0
+    assault:
+      lateralValue: 2.2
+      focusBonus: 0.4
+      pushTime: 1.6
+      boundTime: 1.4
     fuseMargin: 0.4
     throwbacks:
       ExGrenade: 5.5

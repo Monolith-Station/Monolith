@@ -358,6 +358,33 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionSquad? Squad;
     public int PatrolOrder = -1;
     public TimeSpan PatrolDeadline;
+
+    [DataField]
+    public ExpeditionAssault? Assault;
+
+    public EntityUid ObservedWeapon;
+    public EntityUid FocusTarget;
+    public TimeSpan PressUntil;
+    public TimeSpan EntryAt;
+    public TimeSpan EntryUntil;
+    public EntityCoordinates? ExposedAt;
+    public TimeSpan AvoidUntil;
+}
+
+[DataDefinition]
+public sealed partial class ExpeditionAssault
+{
+    [DataField(required: true)]
+    public float LateralValue;
+
+    [DataField(required: true)]
+    public float FocusBonus;
+
+    [DataField(required: true)]
+    public TimeSpan PushTime;
+
+    [DataField(required: true)]
+    public TimeSpan BoundTime;
 }
 
 [DataDefinition]
@@ -416,6 +443,8 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
     public TimeSpan ManeuverUntil;
     public EntityUid Mover;
     public TimeSpan BoundUntil;
+    public int MovingPair;
+    public TimeSpan SwapAt;
     public int FlankSide;
     public TimeSpan NextThrow;
     public List<EntityUid> Members = new();

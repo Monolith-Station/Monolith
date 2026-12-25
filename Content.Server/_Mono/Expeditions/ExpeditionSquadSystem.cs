@@ -51,6 +51,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, Content.Shared.Damage.DamageChangedEvent>(OnImpact);
         SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
+        SubscribeLocalEvent<GunComponent, Robust.Shared.Containers.EntRemovedFromContainerMessage>(OnMagazineRemoved);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad, after: [typeof(LoadoutSystem)]);
     }
 
@@ -395,6 +396,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             Remember(listener);
             if (call == ExpeditionCall.Contact && position is { } report)
             {
+                listener.FocusTarget = soldier.Contact;
                 listener.Report = report;
                 listener.Observer = origin;
                 listener.ReportUntil = now + listener.ReportLifetime;
@@ -420,7 +422,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             }
             else if (call == ExpeditionCall.Reload && listener.HoldUntil < soldier.ReloadEnd)
                 listener.HoldUntil = soldier.ReloadEnd;
-            else if (maneuver && listener.HoldUntil < soldier.NextMove)
+            else if (maneuver && listener.Assault == null && listener.HoldUntil < soldier.NextMove)
                 listener.HoldUntil = soldier.NextMove;
         }
 

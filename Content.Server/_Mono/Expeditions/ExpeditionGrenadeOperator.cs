@@ -475,6 +475,15 @@ public sealed partial class ExpeditionSquadSystem
         return false;
     }
 
+    private static void PrepareEntry(ExpeditionSoldierComponent soldier, TimeSpan flash)
+    {
+        if (soldier.Assault is not { } assault)
+            return;
+        soldier.EntryAt = flash;
+        soldier.EntryUntil = flash + assault.PushTime;
+        soldier.NextMove = flash;
+    }
+
     private bool LaunchGrenade(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid item,
         ActiveTimerTriggerComponent timer, EntityCoordinates destination, EntityCoordinates? bank = null)
     {
@@ -484,8 +493,12 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         _landings.Add((item, destination, hold));
+        var entry = soldier.GrenadeItem == item && soldier.Assault != null &&
+                    HasComp<Content.Shared.Flash.Components.FlashOnTriggerComponent>(item);
         if (soldier.GrenadeItem == item)
             soldier.GrenadeItem = default;
+        if (entry)
+            PrepareEntry(soldier, hold);
         if (soldier.HoldUntil < hold)
             soldier.HoldUntil = hold;
         if (soldier.Squad is { } squad)
@@ -494,8 +507,17 @@ public sealed partial class ExpeditionSquadSystem
                 squad.NextThrow = now + grenade.Interval;
             foreach (var member in squad.Members)
             {
-                if (TryComp<ExpeditionSoldierComponent>(member, out var ally) && ally.HoldUntil < hold)
+                if (!TryComp<ExpeditionSoldierComponent>(member, out var ally))
+                    continue;
+                if (ally.HoldUntil < hold)
                     ally.HoldUntil = hold;
+                if (!entry || member == uid || ally.Assault == null || !ally.Contact.IsValid() ||
+                    !_mobs.IsAlive(member) || HasComp<ActorComponent>(member) || ally.ReloadEnd > now ||
+                    !ally.LastKnown.InRange(_transform.ToMapCoordinates(destination), ally.FlankDistance) ||
+                    !_examine.InRangeUnOccluded(uid, member, soldier.StepDistance + soldier.FlankDistance))
+                    continue;
+                PrepareEntry(ally, hold);
+                entry = false;
             }
         }
         return true;
