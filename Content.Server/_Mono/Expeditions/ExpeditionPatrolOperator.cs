@@ -25,6 +25,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public TimeSpan HoldUntil;
     public bool Watching;
     public TimeSpan NextCheck;
+    public TimeSpan LastPassCheck;
     public ExpeditionRoam? Roam;
 
     public EntityCoordinates Destination(int rank, int count, float spacing)
@@ -37,6 +38,17 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
         var offset = (Vector2) (route[previous] - route[Index]);
         var position = (Vector2) route[Index] + new Vector2(0.5f);
         return new EntityCoordinates(Grid, position + Vector2.Normalize(offset) * behind);
+    }
+
+    public bool StraightAhead()
+    {
+        if (Roam != null || route.Count < 3)
+            return false;
+
+        var incoming = route[Index] - route[(Index - direction + route.Count) % route.Count];
+        var outgoing = route[(Index + direction + route.Count) % route.Count] - route[Index];
+        return incoming.X * outgoing.Y == incoming.Y * outgoing.X &&
+               incoming.X * outgoing.X + incoming.Y * outgoing.Y > 0;
     }
 
     public void Advance(TimeSpan resume, bool reverse, bool watch = false)
@@ -123,6 +135,15 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
             return HTNOperatorStatus.Continuing;
         }
 
+        var watch = WatchEvery > 0 && (patrol.Order + 1) % WatchEvery == 0;
+        if (!watch && patrol.Order > 0 && soldier.PatrolOrder == patrol.Order && patrol.LastPassCheck != now &&
+            patrol.StraightAhead())
+        {
+            patrol.LastPassCheck = now;
+            if (Together(squad, patrol, passing: true))
+                patrol.Advance(now, false);
+        }
+
         if (soldier.PatrolOrder != patrol.Order || !_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering))
         {
             if (soldier.PatrolOrder == -1 && _entities.System<GunSystem>().TryGetGun(uid, out var gun))
@@ -162,7 +183,6 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
                 patrol.NextCheck = now + CheckInterval;
                 if (Together(squad, patrol))
                 {
-                    var watch = WatchEvery > 0 && (patrol.Order + 1) % WatchEvery == 0;
                     patrol.Advance(watch ? now + WatchTime : now, false, watch);
                 }
             }
@@ -178,18 +198,28 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
         return HTNOperatorStatus.Continuing;
     }
 
-    private bool Together(ExpeditionSquad squad, ExpeditionPatrol patrol)
+    private bool Together(ExpeditionSquad squad, ExpeditionPatrol patrol, bool passing = false)
     {
         foreach (var member in squad.Members)
         {
             if (!_entities.HasComponent<ActiveNPCComponent>(member) ||
                 !_entities.TryGetComponent<ExpeditionSoldierComponent>(member, out var other) ||
-                other.Squad != squad || _entities.GetComponent<TransformComponent>(member).ParentUid != patrol.Grid)
+                other.Squad != squad || !_entities.TryGetComponent<TransformComponent>(member, out var transform) ||
+                transform.ParentUid != patrol.Grid)
                 continue;
 
             if (other.PatrolOrder != patrol.Order ||
-                !_entities.TryGetComponent<NPCSteeringComponent>(member, out var steering) ||
-                steering.Status != SteeringStatus.InRange)
+                !_entities.TryGetComponent<NPCSteeringComponent>(member, out var steering))
+                return false;
+
+            if (passing)
+            {
+                if (!steering.DirectMove || steering.Status == SteeringStatus.NoPath ||
+                    steering.Coordinates.EntityId != patrol.Grid ||
+                    Vector2.DistanceSquared(transform.LocalPosition, steering.Coordinates.Position) > Tolerance * Tolerance)
+                    return false;
+            }
+            else if (steering.Status != SteeringStatus.InRange)
                 return false;
         }
 
