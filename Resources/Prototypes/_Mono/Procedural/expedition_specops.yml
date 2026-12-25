@@ -200,8 +200,7 @@
     laneWidth: 0.7
 
 - type: startingGear
-  id: ExpeditionMarsocGearBase
-  abstract: true
+  id: ExpeditionMarsocFenghuangGear
   equipment:
     jumpsuit: ClothingUniformTsfmcMopp
     back: ClothingBackpackERTLeader
@@ -215,10 +214,6 @@
     pocket2: DoubleEmergencyOxygenTankFilled
     belt: ClothingBeltWebbingsNormalTSFMC
     neck: ClothingNeckIFFCyan
-
-- type: startingGear
-  id: ExpeditionMarsocFenghuangGear
-  parent: ExpeditionMarsocGearBase
   inhand: [ WeaponLMGMR8B ]
   storage:
     back:
@@ -234,7 +229,19 @@
 
 - type: startingGear
   id: ExpeditionMarsocShenzhenGear
-  parent: ExpeditionMarsocGearBase
+  equipment:
+    jumpsuit: ClothingUniformTsfmcMopp
+    back: ClothingBackpackERTLeader
+    eyes: ClothingEyesHudNfsd
+    ears: ClothingHeadsetAltTsfmcMarsoc
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitM86Mk4
+    shoes: ClothingShoesBootsMagAdv
+    id: MarsocPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsNormalTSFMC
+    neck: ClothingNeckIFFCyan
   inhand: [ WeaponAMRShenzhen ]
   storage:
     back:
@@ -248,8 +255,7 @@
     - PinpointerUniversal
 
 - type: startingGear
-  id: ExpeditionTarkhanGearBase
-  abstract: true
+  id: ExpeditionTarkhanBreacherGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitNfsdTacCream
     back: ClothingBackpackPDVTarkhan
@@ -263,10 +269,6 @@
     pocket2: DoubleEmergencyOxygenTankFilled
     belt: ClothingBeltWebbingsPDVTarkhan
     neck: ClothingNeckIFFOrange
-
-- type: startingGear
-  id: ExpeditionTarkhanBreacherGear
-  parent: ExpeditionTarkhanGearBase
   inhand: [ WeaponRifleMolot ]
   storage:
     back:
@@ -280,7 +282,19 @@
 
 - type: startingGear
   id: ExpeditionTarkhanMolotGear
-  parent: ExpeditionTarkhanGearBase
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsdTacCream
+    back: ClothingBackpackPDVTarkhan
+    eyes: ClothingEyesNightVisionGoggles
+    ears: ClothingHeadsetAltVanguardCommand
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitTarkhan
+    shoes: ClothingShoesBootsMagAshen
+    id: PDVTarkhanPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsPDVTarkhan
+    neck: ClothingNeckIFFOrange
   inhand: [ WeaponRifleMolot ]
   storage:
     back:
@@ -294,7 +308,19 @@
 
 - type: startingGear
   id: ExpeditionTarkhanWsprGear
-  parent: ExpeditionTarkhanGearBase
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsdTacCream
+    back: ClothingBackpackPDVTarkhan
+    eyes: ClothingEyesNightVisionGoggles
+    ears: ClothingHeadsetAltVanguardCommand
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitTarkhan
+    shoes: ClothingShoesBootsMagAshen
+    id: PDVTarkhanPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsPDVTarkhan
+    neck: ClothingNeckIFFOrange
   inhand: [ WeaponRifleWSPRTarkhan ]
   storage:
     back:
