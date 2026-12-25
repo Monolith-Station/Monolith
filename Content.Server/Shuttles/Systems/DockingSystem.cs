@@ -20,6 +20,7 @@ namespace Content.Server.Shuttles.Systems
     public sealed partial class DockingSystem : SharedDockingSystem
     {
         [Dependency] private SharedMapSystem _mapSystem = default!;
+        [Dependency] private ITileDefinitionManager _tileDefinitions = default!; // Mono
         [Dependency] private DoorSystem _doorSystem = default!;
         [Dependency] private EntityLookupSystem _lookup = default!;
         [Dependency] private PathfindingSystem _pathfinding = default!;

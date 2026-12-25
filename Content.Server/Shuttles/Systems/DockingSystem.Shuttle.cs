@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Hangars; // Mono
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -348,6 +349,10 @@ public sealed partial class DockingSystem
     private bool ValidSpawn(Entity<MapGridComponent> gridEntity, Matrix3x2 matty, Angle angle, FixturesComponent shuttleFixturesComp, bool isMap)
     {
         var transform = new Transform(Vector2.Transform(Vector2.Zero, matty), angle);
+        // Mono Start
+        var deckTile = !isMap && HasComp<HangarDeckComponent>(gridEntity.Owner) &&
+            _tileDefinitions.TryGetDefinition(HangarDeckSystem.DeckTileId, out var deck) ? deck.TileId : -1;
+        // Mono End
 
         // Because some docking bounds are tight af need to check each chunk individually
         foreach (var fix in shuttleFixturesComp.Fixtures.Values)
@@ -357,12 +362,17 @@ public sealed partial class DockingSystem
             aabb = aabb.Enlarged(-0.01f);
 
             // If it's a map check no hard collidable anchored entities overlap
-            if (isMap)
+            if (isMap || deckTile >= 0) // Mono
             {
-                var localTiles = _mapSystem.GetLocalTilesEnumerator(gridEntity.Owner, gridEntity.Comp, aabb);
+                var localTiles = _mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb); // Mono
 
                 while (localTiles.MoveNext(out var tile))
                 {
+                    // Mono Start
+                    if (!isMap && tile.Tile.TypeId != deckTile)
+                        return false;
+                    // Mono End
+
                     var anchoredEnumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
 
                     while (anchoredEnumerator.MoveNext(out var anc))
