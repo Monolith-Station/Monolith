@@ -44,8 +44,9 @@ public sealed partial class ThermalVisionOverlay : Overlay
     private IRenderHandle? _heatHandle;
     private Vector2 _heatScale;
 
-    public override bool RequestScreenTexture => _drawScene;
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV | OverlaySpace.WorldSpace;
+    private bool _drawScope;
+    public override bool RequestScreenTexture => _drawScene || _drawScope;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV | OverlaySpace.WorldSpace | OverlaySpace.ScreenSpace;
 
     public ThermalVisionComponent? Comp;
 
@@ -68,14 +69,20 @@ public sealed partial class ThermalVisionOverlay : Overlay
         if (args.Viewport.Eye is not { } eye || _player.LocalEntity == null)
             return false;
 
+        _drawScope = false;
+        _drawScene = false;
         if (args.Space == OverlaySpace.WorldSpaceBelowFOV)
         {
-            _drawScene = true;
-            return PrepareScope(args);
+            PrepareScope(args);
+            return false;
         }
 
+        if (args.Space == OverlaySpace.ScreenSpace)
+            return Scope is { Readout: true } && ScopeBounds(args.Viewport) != Vector4.Zero;
+
+        _drawScope = ScopeBounds(args.Viewport) != Vector4.Zero;
         if (Comp is not { } comp)
-            return false;
+            return _drawScope;
 
         _overlays.TryGetOverlay(out _nightVision);
         _drawScene = comp.DrawOverlay && _nightVision == null && _lighting.DrawLighting && eye.DrawLight;
@@ -106,12 +113,15 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
-        if (args.Space == OverlaySpace.WorldSpaceBelowFOV)
+        if (args.Space == OverlaySpace.ScreenSpace)
         {
-            DrawScope(args, cache);
+            DrawReadout(args);
             return;
         }
+
+        var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
+        if (_drawScope)
+            DrawScope(args, cache);
 
         if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _drawScene && ScreenTexture == null)
             return;
@@ -168,7 +178,6 @@ public sealed partial class ThermalVisionOverlay : Overlay
         }
         finally
         {
-            _readoutOrigin = null;
             _heatHandle = null;
             _signatures.Clear();
         }
@@ -209,8 +218,6 @@ public sealed partial class ThermalVisionOverlay : Overlay
                 overrideDirection: signature.Sprite.EnableDirectionOverride ? signature.Sprite.DirectionOverride : null,
                 sprite: signature.Sprite);
         }
-
-        DrawReadout();
     }
 
     protected override void DisposeBehavior()
@@ -224,6 +231,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
     private sealed class HeatTarget : IDisposable
     {
         public IRenderTexture? Target;
+        public Vector2i LensSize;
         public uint ScopeFrame;
         public Vector4 ScopeBounds;
 

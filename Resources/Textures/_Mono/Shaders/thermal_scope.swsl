@@ -7,7 +7,6 @@ uniform highp vec2 CENTER;
 uniform highp vec2 LENS_SIZE;
 uniform highp vec4 SCOPE_COLOR;
 uniform bool SHARED_HEAT;
-uniform bool READOUT;
 uniform bool CHEVRON;
 
 highp float sight(highp vec2 offset)
@@ -41,11 +40,10 @@ highp vec4 scopeImage(highp vec2 pixel)
         return vec4(vec3(0.012), 1.0);
 
     highp float cell = sensorCell();
-    highp vec2 sampleOffset = sensorPixel(delta, cell);
-    highp float backdrop = thermalBackdrop((CENTER + sampleOffset) * SCREEN_PIXEL_SIZE, cell);
-    if (READOUT && delta.y > 0.0 && edge.y < 21.0 && edge.x < 66.0)
-        sampleOffset = delta;
-    highp vec2 sensor = SHARED_HEAT ? (CENTER + sampleOffset) * SCREEN_PIXEL_SIZE : sampleOffset / LENS_SIZE + 0.5;
+    highp vec2 samplePixel = sensorPixel(pixel, cell);
+    highp vec2 uv = samplePixel * SCREEN_PIXEL_SIZE;
+    highp float backdrop = thermalBackdrop(uv, cell);
+    highp vec2 sensor = SHARED_HEAT ? uv : (samplePixel - CENTER) / LENS_SIZE + 0.5;
     highp float heat = zTextureSpec(HEAT_TEXTURE, clamp(sensor, 0.0, 1.0)).a;
     return vec4(SCOPE_COLOR.rgb * thermalValue(backdrop, max(heat, sight(delta))), 1.0);
 }

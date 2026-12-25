@@ -19,9 +19,6 @@ public sealed partial class ThermalVisionOverlay
     private static ProtoId<ShaderPrototype> ScopeShader = "ThermalScope";
     private ShaderInstance? _scopeShader;
     private VectorFont? _font;
-    private Vector2 _center;
-    private Vector2? _readoutOrigin;
-    private Vector2i _lensSize;
     private (int Resolution, bool White) _lastMode;
     private string _mode = string.Empty;
     private string _resolution = string.Empty;
@@ -38,18 +35,26 @@ public sealed partial class ThermalVisionOverlay
         return cache.ScopeFrame == _timing.CurFrame ? cache.ScopeBounds : Vector4.Zero;
     }
 
-    private bool PrepareScope(in OverlayDrawArgs args)
+    private void PrepareScope(in OverlayDrawArgs args)
     {
-        if (Scope == null || args.Viewport.Eye != _eye.CurrentEye || _input.MouseScreenPosition.Window == WindowId.Invalid)
-            return false;
+        if (Scope is not { } scope || args.Viewport.Eye != _eye.CurrentEye || _input.MouseScreenPosition.Window == WindowId.Invalid)
+            return;
 
         var mouse = _eye.PixelToMap(_input.MouseScreenPosition);
         if (mouse.MapId != args.MapId)
-            return false;
+            return;
 
-        _center = Vector2.Transform(mouse.Position, args.Viewport.GetWorldToLocalMatrix());
+        var point = Vector2.Transform(mouse.Position, args.Viewport.GetWorldToLocalMatrix());
         var size = args.Viewport.RenderTarget.Size;
-        return _center.X >= 0 && _center.Y >= 0 && _center.X < size.X && _center.Y < size.Y;
+        if (point.X < 0 || point.Y < 0 || point.X >= size.X || point.Y >= size.Y)
+            return;
+
+        var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
+        var center = new Vector2(MathF.Floor(point.X) + 0.5f, size.Y - MathF.Floor(point.Y) - 0.5f);
+        var lens = Vector2.Clamp((Vector2) scope.Size * (size.Y * 0.001f), Vector2.One, size);
+        cache.LensSize = new Vector2i((int) lens.X | 1, (int) lens.Y | 1);
+        cache.ScopeBounds = new Vector4(center, cache.LensSize.X * 0.5f + 4f, cache.LensSize.Y * 0.5f + 4f);
+        cache.ScopeFrame = _timing.CurFrame;
     }
 
     private void DrawScope(in OverlayDrawArgs args, HeatTarget cache)
@@ -58,36 +63,30 @@ public sealed partial class ThermalVisionOverlay
             return;
 
         var viewport = args.Viewport.RenderTarget.Size;
-        _lensSize = (Vector2i) Vector2.Clamp((Vector2) scope.Size * (viewport.Y * 0.001f), Vector2.One, viewport);
-        var origin = _center - (Vector2) _lensSize * 0.5f;
+        var center = new Vector2(cache.ScopeBounds.X, cache.ScopeBounds.Y);
+        var origin = new Vector2(center.X, viewport.Y - center.Y) - (Vector2) cache.LensSize * 0.5f;
         var shared = Comp != null && GetPulseOpacity(Comp) > 0f;
-        var size = shared ? viewport : _lensSize;
-        var offset = shared ? Vector2.Zero : origin;
-        _readoutOrigin = scope.Readout ? origin - offset : null;
-        var heat = RenderHeat(args, cache, eye, size, offset);
-        var center = new Vector2(_center.X, viewport.Y - _center.Y);
+        var size = shared ? viewport : cache.LensSize;
+        var heat = RenderHeat(args, cache, eye, size, shared ? Vector2.Zero : origin);
         _scopeShader ??= _prototypes.Index(ScopeShader).InstanceUnique();
         _scopeShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _scopeShader.SetParameter("HEAT_TEXTURE", heat.Texture);
         _scopeShader.SetParameter("CENTER", center);
-        _scopeShader.SetParameter("LENS_SIZE", (Vector2) _lensSize);
+        _scopeShader.SetParameter("LENS_SIZE", (Vector2) cache.LensSize);
         _scopeShader.SetParameter("SHARED_HEAT", shared);
         _scopeShader.SetParameter("SENSOR_RESOLUTION", scope.SensorResolution);
         _scopeShader.SetParameter("WHITE_HOT", WhiteHot);
         _scopeShader.SetParameter("SCOPE_COLOR", scope.Color);
-        _scopeShader.SetParameter("READOUT", scope.Readout);
         _scopeShader.SetParameter("CHEVRON", scope.Reticle == ScopeReticle.Chevron);
         var handle = args.WorldHandle;
         handle.UseShader(_scopeShader);
         handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);
-        cache.ScopeBounds = new Vector4(center, _lensSize.X * 0.5f + 4f, _lensSize.Y * 0.5f + 4f);
-        cache.ScopeFrame = _timing.CurFrame;
     }
 
-    private void DrawReadout()
+    private void DrawReadout(in OverlayDrawArgs args)
     {
-        if (_readoutOrigin is not { } origin || Scope is not { } scope)
+        if (args.ViewportControl is not { } control || Scope is not { } scope)
             return;
 
         if (_lastMode != (scope.SensorResolution, WhiteHot))
@@ -97,10 +96,21 @@ public sealed partial class ThermalVisionOverlay
             _resolution = scope.SensorResolution.ToString();
         }
 
-        _font ??= new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 8);
-        var screen = _heatHandle!.DrawingHandleScreen;
-        screen.SetTransform(Matrix3x2.Identity);
-        screen.DrawString(_font, origin + new Vector2(8, 16), _mode);
-        screen.DrawString(_font, origin + new Vector2(_lensSize.X - 32, 16), _resolution);
+        _font ??= new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 11);
+        var screen = args.ScreenHandle;
+        var bounds = ScopeBounds(args.Viewport);
+        var center = new Vector2(bounds.X, args.Viewport.RenderTarget.Size.Y - bounds.Y);
+        var matrix = control.GetLocalToScreenMatrix();
+        var left = Vector2.Transform(center + new Vector2(4 - bounds.Z, 4 - bounds.W), matrix);
+        var right = Vector2.Transform(center + new Vector2(bounds.Z - 4, 4 - bounds.W), matrix);
+        var width = screen.GetDimensions(_font, _resolution, 1f).X;
+        var color = WhiteHot ? scope.Color : Color.Black;
+        var shadow = WhiteHot ? Color.Black : scope.Color;
+        var modePos = new Vector2(MathF.Round(left.X) + 10, MathF.Round(left.Y) + 21);
+        var resolutionPos = new Vector2(MathF.Round(right.X - width) - 10, modePos.Y);
+        screen.DrawString(_font, modePos + Vector2.One, _mode, shadow);
+        screen.DrawString(_font, resolutionPos + Vector2.One, _resolution, shadow);
+        screen.DrawString(_font, modePos, _mode, color);
+        screen.DrawString(_font, resolutionPos, _resolution, color);
     }
 }
