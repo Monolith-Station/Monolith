@@ -98,7 +98,7 @@ public sealed partial class PathfindingSystem
         // Still run even when paused.
         var remaining = ChunkTickLimit;
         var waiting = 0;
-        while (remaining > 0 && waiting < _dirtyGrids.Count && _stopwatch.ElapsedMilliseconds < 2)
+        while (remaining > 0 && waiting < _dirtyGrids.Count && _stopwatch.Elapsed.TotalMilliseconds < 2)
         {
             var pathfinding = _dirtyGrids.Dequeue();
             var (uid, comp) = pathfinding;
