@@ -70,6 +70,7 @@ internal sealed partial class WarehousePlan
             Window(X(side * 5), edge);
             Fixtures.Add(Tile(side * (width + 1), 2), style.LightPost);
             Contents.Add((Tile(side * (width - 1), -5), style.Lamp, Angle.FromDegrees(-90 * side * flow)));
+            Add(X(side * 3), Y(6), style.Lamp, line < 0);
             Contents.Add((Tile(side * width, -2), style.DockSign, Angle.FromDegrees(90 * side * flow)));
             Markings.Add((Tile(side * 7, 0), style.Loading, forward));
             Markings.Add((Tile(side * 4, 0), style.Arrows, forward));
@@ -93,6 +94,21 @@ internal sealed partial class WarehousePlan
             Markings.Add((Tile(side * 5, 2), style.Stripe, line > 0 ? Angle.Zero : Angle.FromDegrees(180)));
         }
         Put(failed * 6, 3, style.Rubble);
+        if (random.Next(2) == 0)
+        {
+            var heading = Angle.FromDegrees(90 * failed * flow);
+            Markings.Add((Tile(5 * failed, 4), district.SkidStart, heading));
+            Markings.Add((Tile(6 * failed, 4), district.SkidEnd, heading));
+            Add(X(6 * failed), Y(5), district.CableOffcut);
+            Add(X(4 * failed), Y(4), Pick(style.Packing));
+        }
+        else
+        {
+            Markings.Add((Tile(6 * failed, 2), district.Spill, forward));
+            Markings.Add((Tile(6 * failed, 1), Pick(style.Grime), forward));
+            Add(X(7 * failed), Y(2), style.Cone);
+            Add(X(4 * failed), Y(2), style.Cone);
+        }
 
         Put(-5, -3, bench, style.Tools);
         Put(-4, -3, bench, Raid?.Supplies ?? Pick(style.Parts));

@@ -77,7 +77,13 @@ internal sealed partial class WarehousePlan
                     Put(-2, 2, style.EndTable, district.Towel);
                 Prop(-2, -3, style.Lamp, back > 0);
                 Prop(-2, 3, style.Lamp, back < 0);
-                Prop(1, 2, district.Paper);
+                if (random.Next(2) == 0)
+                {
+                    Prop(1, 2, district.Paper);
+                    Prop(1, 1, Pick(style.OfficeClutter));
+                }
+                else
+                    Prop(-1, -2, district.Towel);
             }
             else
             {
@@ -97,7 +103,17 @@ internal sealed partial class WarehousePlan
                 Prop(-2, -4, style.NoticeBoard);
                 Prop(2, -3, style.Lamp, back > 0);
                 Prop(entry == 0 ? 1 : entry, 3, style.Lamp, back < 0);
-                Prop(1, -1, district.Paper);
+                if (random.Next(2) == 0)
+                {
+                    Markings.Add((origin + Lot(1, -2), district.Spill, Angle.Zero));
+                    var cup = entry == 1 ? Lot(0, -2) : Lot(1, -3);
+                    Contents.Add((origin + cup, district.CanteenCup, Angle.FromDegrees(90 * side)));
+                }
+                else
+                {
+                    Prop(-1, 2, Pick(style.Packing));
+                    Prop(1, 1, district.Paper);
+                }
 
                 var light = Lot(3, -5);
                 Fixtures.Add(At(light.X, light.Y), style.LightPost);

@@ -142,6 +142,7 @@ internal sealed partial class WarehousePlan
         await suspend();
         foreach (var y in rows)
             Sidewalk(district, At(west, y), right, up, east - west, occupied);
+        Crossroads(district, columns, rows, occupied);
     }
 
     private async Task RoadEdges(FreightDistrictDunGen district, int edge, int end, HashSet<Vector2i> occupied,
