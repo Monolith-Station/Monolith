@@ -246,7 +246,7 @@ public sealed partial class DockingSystem
                     // Check if there's no intersecting grids (AKA oh god it's docking at cargo).
                     grids.Clear();
                     _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
-                    if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid))
+                    if (BerthBlocked(grids, targetGrid, shuttleUid, spawnPosition.Position, targetWorldAngle, shuttleFixturesComp)) // Mono
                     {
                         continue;
                     }
@@ -345,7 +345,8 @@ public sealed partial class DockingSystem
                 while (localTiles.MoveNext(out var tile))
                 {
                     // Mono Start
-                    if ((!isMap && tile.Tile.TypeId != deckTile) || _hangars.HasSolidAnchor(gridEntity, tile.GridIndices))
+                    if ((!isMap && tile.Tile.TypeId != deckTile) ||
+                        _hangars.HasSolidAnchor(gridEntity, tile.GridIndices, requireMovementBlock: !isMap))
                         return false;
                     // Mono End
                 }

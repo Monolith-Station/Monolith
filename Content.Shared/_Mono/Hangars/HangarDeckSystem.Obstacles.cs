@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
+using Content.Shared.Physics;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -118,14 +119,27 @@ public abstract partial class HangarDeckSystem
         index.Bounds = index.Bounds?.Union(area) ?? area;
     }
 
-    public bool HasSolidAnchor(Entity<MapGridComponent> grid, Vector2i cell)
+    public bool HasSolidAnchor(Entity<MapGridComponent> grid, Vector2i cell, bool requireMovementBlock = true)
     {
         var anchored = _maps.GetAnchoredEntities(grid, cell);
         while (anchored.MoveNext(out var uid))
         {
-            if (TryComp<PhysicsComponent>(uid, out var physics) && physics.CanCollide && physics.Hard &&
-                !TerminatingOrDeleted(uid.Value))
+            if (!TryComp<PhysicsComponent>(uid, out var physics) || !physics.CanCollide || !physics.Hard ||
+                TerminatingOrDeleted(uid.Value))
+                continue;
+
+            if (!requireMovementBlock)
                 return true;
+
+            if ((physics.CollisionLayer & (int) CollisionGroup.MobMask) == 0 ||
+                !TryComp<FixturesComponent>(uid, out var fixtures))
+                continue;
+
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                if (fixture.Hard && (fixture.CollisionLayer & (int) CollisionGroup.MobMask) != 0)
+                    return true;
+            }
         }
         return false;
     }
