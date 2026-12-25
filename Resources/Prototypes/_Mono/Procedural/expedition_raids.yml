@@ -24,7 +24,7 @@
     returnDistance: 1500
     lanes: 12
     reinforcements: SpawnDistrictVultures
-    reinforcementChance: 0.5
+    reinforcementChance: 0.25
     reinforcementSeconds: 480, 1080
     reinforcementRetry: 60
     reinforcementClearance: 36
@@ -271,7 +271,7 @@
   suffix: District, vulture
   components:
   - type: Loadout
-    prototypes: [ DistrictAKM, DistrictMalandro ]
+    prototypes: [ DistrictPrometheus ]
   - type: ExpeditionSoldier
     dressing: BrutepackAdvanced1
     dressingCount: 4
@@ -304,7 +304,7 @@
   suffix: District, vulture gunner
   components:
   - type: Loadout
-    prototypes: [ DistrictKeyboard, DistrictAKM ]
+    prototypes: [ DistrictRatel ]
   - type: ExpeditionSoldier
     suppressionRounds: 7
     suppressionRange: 14
@@ -316,10 +316,22 @@
   suffix: District, vulture scout
   components:
   - type: Loadout
-    prototypes: [ DistrictEnfield, DistrictAKM ]
+    prototypes: [ DistrictVulcan ]
   - type: ExpeditionSoldier
     burstSize: 1
     holdRange: 9
+
+- type: startingGear
+  id: DistrictPrometheus
+  inhand: [ WeaponRiflePrometheus ]
+
+- type: startingGear
+  id: DistrictRatel
+  inhand: [ WeaponLMGRatel ]
+
+- type: startingGear
+  id: DistrictVulcan
+  inhand: [ WeaponRifleVulcan ]
 
 - type: startingGear
   id: DistrictAKM
