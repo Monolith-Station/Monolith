@@ -17,7 +17,7 @@ public sealed partial class WeatherPrototype : IPrototype
 
     // Mono
     [DataField]
-    public int BloodWash;
+    public int PuddleWash;
 
     /// <summary>
     /// Sound to play on the affected areas.

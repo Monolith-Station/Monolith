@@ -1,6 +1,5 @@
 - type: reagent
   id: Blood
-  washableBlood: true # Mono
   name: reagent-name-blood
   group: Biological
   desc: reagent-desc-blood
@@ -128,7 +127,6 @@
 
 - type: reagent
   id: ZombieBlood
-  washableBlood: true # Mono
   name: reagent-name-zombie-blood
   group: Biological
   desc: reagent-desc-zombie-blood

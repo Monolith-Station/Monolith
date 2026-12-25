@@ -1,9 +1,6 @@
 using Content.Server.Weather;
 using Content.Shared._Goob.Footprints;
-using Content.Shared._Mono.Clothing;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Chemistry.Reagent;
-using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Weather;
 using Robust.Shared.Map;
@@ -40,8 +37,8 @@ public sealed partial class RainWashSystem : EntitySystem
             {
                 foreach (var (id, data) in weather.Weather)
                 {
-                    if (data.State == WeatherState.Running && _prototypes.TryIndex(id, out var proto) && proto.BloodWash > 0)
-                        _rain[uid] = (data, proto.BloodWash);
+                    if (data.State == WeatherState.Running && _prototypes.TryIndex(id, out var proto) && proto.PuddleWash > 0)
+                        _rain[uid] = (data, proto.PuddleWash);
                 }
             }
             if (_rain.Count == 0)
@@ -103,22 +100,7 @@ public sealed partial class RainWashSystem : EntitySystem
         if (!_solutions.TryGetSolution(uid, name, out var source, out var liquid))
             return;
 
-        FixedPoint2 remaining = rain.Amount;
-        var bloodLeft = false;
-        for (var i = liquid.Contents.Count - 1; i >= 0; i--)
-        {
-            var (reagent, quantity) = liquid.Contents[i];
-            if (!_prototypes.Index<ReagentPrototype>(reagent.Prototype).WashableBlood)
-                continue;
-
-            var removed = liquid.RemoveReagent(reagent, remaining);
-            remaining -= removed;
-            bloodLeft |= removed < quantity;
-        }
-        if (remaining == rain.Amount)
-            return;
-        if (!bloodLeft && puddle != null)
-            RemComp<ShotSplatterComponent>(uid);
+        liquid.RemoveSolution(rain.Amount);
         _solutions.UpdateChemicals(source.Value);
     }
 }

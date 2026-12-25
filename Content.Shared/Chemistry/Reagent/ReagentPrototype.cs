@@ -25,10 +25,6 @@ namespace Content.Shared.Chemistry.Reagent
     [DataDefinition]
     public sealed partial class ReagentPrototype : IPrototype, IInheritingPrototype
     {
-        // Mono
-        [DataField]
-        public bool WashableBlood;
-
         [ViewVariables]
         [IdDataField]
         public string ID { get; private set; } = default!;

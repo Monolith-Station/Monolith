@@ -56,7 +56,7 @@
 
 - type: weather
   id: Rain
-  bloodWash: 5 # Mono
+  puddleWash: 5 # Mono
   sprite:
     sprite: /Textures/Effects/weather.rsi
     state: rain
@@ -129,7 +129,7 @@
 
 - type: weather
   id: Storm
-  bloodWash: 8 # Mono
+  puddleWash: 8 # Mono
   sprite:
     sprite: /Textures/Effects/weather.rsi
     state: storm
