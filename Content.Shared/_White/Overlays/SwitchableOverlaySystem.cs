@@ -93,6 +93,7 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
         args.State = new SwitchableVisionOverlayComponentState
         {
             Color = component.Color,
+            BlackHot = component is ThermalVisionComponent { BlackHot: true }, // Mono
             IsActive = component.IsActive,
             FlashDurationMultiplier = component.FlashDurationMultiplier,
             ActivateSound = component.ActivateSound,
@@ -107,6 +108,9 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             return;
 
         component.Color = state.Color;
+        // Mono
+        if (component is ThermalVisionComponent thermal)
+            thermal.BlackHot = state.BlackHot;
         component.FlashDurationMultiplier = state.FlashDurationMultiplier;
         component.ActivateSound = state.ActivateSound;
         component.DeactivateSound = state.DeactivateSound;

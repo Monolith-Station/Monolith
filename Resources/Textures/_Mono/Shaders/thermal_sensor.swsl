@@ -1,0 +1,37 @@
+uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D HEAT_TEXTURE;
+uniform highp int SENSOR_RESOLUTION;
+uniform bool WHITE_HOT;
+
+highp float sensorCell()
+{
+    if (SENSOR_RESOLUTION <= 0)
+        return 1.0;
+    return max(1.0, 1.0 / (SCREEN_PIXEL_SIZE.y * float(SENSOR_RESOLUTION)));
+}
+
+highp vec2 sensorPixel(highp vec2 pixel, highp float cell)
+{
+    return cell > 1.0 ? (floor(pixel / cell) + 0.5) * cell : pixel;
+}
+
+highp float thermalBackdrop(highp vec2 uv, highp float cell)
+{
+    highp vec2 stepUv = SCREEN_PIXEL_SIZE * cell;
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, uv).rgb * 0.5;
+    scene += (zTextureSpec(SCREEN_TEXTURE, uv + stepUv).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv - stepUv).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(stepUv.x, -stepUv.y)).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(-stepUv.x, stepUv.y)).rgb) * 0.125;
+    highp float gray = zGrayscale(scene);
+    return 0.018 + 0.32 * gray / (0.24 + gray);
+}
+
+highp float thermalValue(highp float backdrop, highp float signal)
+{
+    highp float value = mix(backdrop, 0.99, clamp(signal, 0.0, 1.0));
+    if (WHITE_HOT)
+        return value;
+    highp float inverted = 1.0 - sqrt(value);
+    return inverted * inverted;
+}

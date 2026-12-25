@@ -1,12 +1,11 @@
 light_mode unshaded;
 blend_mode mix;
 
-uniform sampler2D SCREEN_TEXTURE;
-uniform sampler2D HEAT_TEXTURE;
+#include "/Textures/_Mono/Shaders/thermal_sensor.swsl"
+
 uniform highp vec2 CENTER;
 uniform highp vec2 LENS_SIZE;
-uniform highp float CELL;
-uniform bool WHITE_HOT;
+uniform bool SHARED_HEAT;
 uniform bool READOUT;
 uniform bool CHEVRON;
 
@@ -40,23 +39,14 @@ highp vec4 scopeImage(highp vec2 pixel)
     if (margin < 0.0)
         return vec4(vec3(0.012), 1.0);
 
-    highp vec2 sampleOffset = (floor(delta / CELL) + 0.5) * CELL;
-    highp vec2 uv = (CENTER + sampleOffset) * SCREEN_PIXEL_SIZE;
-    highp vec2 stepUv = SCREEN_PIXEL_SIZE * CELL;
-    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, uv).rgb * 0.5;
-    scene += (zTextureSpec(SCREEN_TEXTURE, uv + stepUv).rgb
-        + zTextureSpec(SCREEN_TEXTURE, uv - stepUv).rgb
-        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(stepUv.x, -stepUv.y)).rgb
-        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(-stepUv.x, stepUv.y)).rgb) * 0.125;
-    highp float gray = zGrayscale(scene);
-    highp float backdrop = 0.018 + 0.32 * gray / (0.24 + gray);
+    highp float cell = sensorCell();
+    highp vec2 sampleOffset = sensorPixel(delta, cell);
+    highp float backdrop = thermalBackdrop((CENTER + sampleOffset) * SCREEN_PIXEL_SIZE, cell);
     if (READOUT && delta.y > 0.0 && edge.y < 21.0 && edge.x < 66.0)
         sampleOffset = delta;
-    highp vec2 sensor = clamp(sampleOffset / LENS_SIZE + 0.5, 0.0, 1.0);
-    highp float heat = zTextureSpec(HEAT_TEXTURE, sensor).a;
-    highp float value = mix(backdrop, 0.99, heat);
-    value = mix(value, 1.0, sight(delta));
-    return vec4(vec3(WHITE_HOT ? value : 1.0 - value), 1.0);
+    highp vec2 sensor = SHARED_HEAT ? (CENTER + sampleOffset) * SCREEN_PIXEL_SIZE : sampleOffset / LENS_SIZE + 0.5;
+    highp float heat = zTextureSpec(HEAT_TEXTURE, clamp(sensor, 0.0, 1.0)).a;
+    return vec4(vec3(thermalValue(backdrop, max(heat, sight(delta)))), 1.0);
 }
 
 void fragment()

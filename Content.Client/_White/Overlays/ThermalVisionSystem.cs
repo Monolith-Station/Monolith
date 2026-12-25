@@ -1,4 +1,5 @@
 using Content.Client.Overlays;
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared._White.Overlays;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -81,15 +82,25 @@ public sealed partial class ThermalVisionSystem : EquipmentHudSystem<ThermalVisi
     {
         _thermalOverlay.Comp = comp;
 
-        switch (comp)
-        {
-            case not null when !_overlayMan.HasOverlay<ThermalVisionOverlay>():
-                _overlayMan.AddOverlay(_thermalOverlay);
-                break;
-            case null:
-                _overlayMan.RemoveOverlay(_thermalOverlay);
-                break;
-        }
+        UpdateRegistration();
+    }
+
+    internal void SetScope(ThermalScopeComponent? scope, bool whiteHot)
+    {
+        _thermalOverlay.WhiteHot = whiteHot;
+        if (_thermalOverlay.Scope == scope)
+            return;
+
+        _thermalOverlay.Scope = scope;
+        UpdateRegistration();
+    }
+
+    private void UpdateRegistration()
+    {
+        if (_thermalOverlay.Comp == null && _thermalOverlay.Scope == null)
+            _overlayMan.RemoveOverlay(_thermalOverlay);
+        else if (!_overlayMan.HasOverlay<ThermalVisionOverlay>())
+            _overlayMan.AddOverlay(_thermalOverlay);
     }
     // Mono End
 }

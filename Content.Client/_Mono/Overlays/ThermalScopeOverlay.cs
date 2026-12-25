@@ -1,61 +1,44 @@
 using System.Numerics;
-using Content.Client.Stealth;
 using Content.Shared._Mono.Expeditions;
-using Content.Shared.Body.Components;
-using Content.Shared.Chemistry.Components;
-using Content.Shared.Stealth.Components;
-using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.ResourceManagement;
-using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
-namespace Content.Client._Mono.Overlays;
+namespace Content.Client._White.Overlays;
 
-public sealed partial class ThermalScopeOverlay : Overlay
+public sealed partial class ThermalVisionOverlay
 {
-    [Dependency] private IClyde _clyde = default!;
     [Dependency] private IEyeManager _eye = default!;
-    [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IInputManager _input = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IResourceCache _resources = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    private static ProtoId<ShaderPrototype> Shader = "ThermalScope";
-    private TransformSystem _transform;
-    private SpriteSystem _sprites;
-    private StealthSystem _stealth;
-    private ContainerSystem _containers;
-    private IRenderTexture? _heat;
-    private ShaderInstance? _shader;
+    private static ProtoId<ShaderPrototype> ScopeShader = "ThermalScope";
+    private ShaderInstance? _scopeShader;
     private VectorFont? _font;
-    private Action _drawHeat;
-    private IRenderHandle? _handle;
-    private List<Signature> _signatures = new();
-    private Vector2 _scale;
     private Vector2 _center;
+    private Vector2? _readoutOrigin;
+    private Vector2i _lensSize;
     private (int Resolution, bool White) _lastMode;
     private string _mode = string.Empty;
     private string _resolution = string.Empty;
 
-    public ThermalScopeComponent? Scope;
-    public bool WhiteHot;
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-    public override bool RequestScreenTexture => Scope != null;
+    internal ThermalScopeComponent? Scope;
+    internal bool WhiteHot;
 
-    public ThermalScopeOverlay()
+    internal Vector4 ScopeBounds(IClydeViewport viewport)
     {
-        IoCManager.InjectDependencies(this);
-        _transform = _entities.System<TransformSystem>();
-        _sprites = _entities.System<SpriteSystem>();
-        _stealth = _entities.System<StealthSystem>();
-        _containers = _entities.System<ContainerSystem>();
-        _drawHeat = DrawHeat;
+        if (Scope == null)
+            return Vector4.Zero;
+
+        var cache = _targets.GetForViewport(viewport, static _ => new HeatTarget());
+        return cache.ScopeFrame == _timing.CurFrame ? cache.ScopeBounds : Vector4.Zero;
     }
 
-    protected override bool BeforeDraw(in OverlayDrawArgs args)
+    private bool PrepareScope(in OverlayDrawArgs args)
     {
         if (Scope == null || args.Viewport.Eye != _eye.CurrentEye || _input.MouseScreenPosition.Window == WindowId.Invalid)
             return false;
@@ -69,79 +52,41 @@ public sealed partial class ThermalScopeOverlay : Overlay
         return _center.X >= 0 && _center.Y >= 0 && _center.X < size.X && _center.Y < size.Y;
     }
 
-    protected override void Draw(in OverlayDrawArgs args)
+    private void DrawScope(in OverlayDrawArgs args, HeatTarget cache)
     {
         if (Scope is not { } scope || ScreenTexture == null || args.Viewport.Eye is not { } eye)
             return;
 
-        var height = args.Viewport.RenderTarget.Size.Y;
-        var size = (Vector2i) Vector2.Clamp((Vector2) scope.Size * (height * 0.001f), Vector2.One, (Vector2) args.Viewport.RenderTarget.Size);
-        if (_heat?.Size != size)
-        {
-            _heat?.Dispose();
-            _heat = _clyde.CreateRenderTarget(size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
-                name: "scope-heat");
-        }
-
-        var origin = _center - (Vector2) size * 0.5f;
-        var matrix = args.Viewport.GetWorldToLocalMatrix();
-        var bounds = new Box2(origin, origin + size);
-        _signatures.Clear();
-        var bodies = _entities.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
-        while (bodies.MoveNext(out var uid, out var body, out var sprite, out var xform))
-        {
-            if (xform.MapID != args.MapId || !body.ThermalVisibility || !sprite.Visible)
-                continue;
-
-            var position = _transform.GetWorldPosition(xform);
-            if (!matrix.TransformBox(_sprites.GetLocalBounds((uid, sprite)).Translated(position)).Intersects(bounds) ||
-                _entities.HasComponent<SmokeAffectedComponent>(uid) || _containers.TryGetOuterContainer(uid, xform, out _) ||
-                _entities.TryGetComponent(uid, out StealthComponent? stealth) && _stealth.GetVisibility(uid, stealth) <= 0.5f)
-                continue;
-
-            _signatures.Add(new Signature(uid, sprite, Vector2.Transform(position, matrix) - origin,
-                _transform.GetWorldRotation(xform) + eye.Rotation));
-        }
-
-        _handle = args.RenderHandle;
-        _scale = args.Viewport.RenderScale / eye.Zoom;
-        try
-        {
-            args.RenderHandle.RenderInRenderTarget(_heat, _drawHeat, Color.Transparent);
-        }
-        finally
-        {
-            _handle = null;
-            _signatures.Clear();
-        }
-
-        _shader ??= _prototypes.Index(Shader).InstanceUnique();
-        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _shader.SetParameter("HEAT_TEXTURE", _heat.Texture);
-        _shader.SetParameter("CENTER", new Vector2(_center.X, height - _center.Y));
-        _shader.SetParameter("LENS_SIZE", (Vector2) size);
-        _shader.SetParameter("CELL", MathF.Max(1f, height / (float) Math.Max(1, scope.SensorResolution)));
-        _shader.SetParameter("WHITE_HOT", WhiteHot);
-        _shader.SetParameter("READOUT", scope.Readout);
-        _shader.SetParameter("CHEVRON", scope.Reticle == ScopeReticle.Chevron);
+        var viewport = args.Viewport.RenderTarget.Size;
+        _lensSize = (Vector2i) Vector2.Clamp((Vector2) scope.Size * (viewport.Y * 0.001f), Vector2.One, viewport);
+        var origin = _center - (Vector2) _lensSize * 0.5f;
+        var shared = Comp != null && GetPulseOpacity(Comp) > 0f;
+        var size = shared ? viewport : _lensSize;
+        var offset = shared ? Vector2.Zero : origin;
+        _readoutOrigin = scope.Readout ? origin - offset : null;
+        var heat = RenderHeat(args, cache, eye, size, offset);
+        var center = new Vector2(_center.X, viewport.Y - _center.Y);
+        _scopeShader ??= _prototypes.Index(ScopeShader).InstanceUnique();
+        _scopeShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _scopeShader.SetParameter("HEAT_TEXTURE", heat.Texture);
+        _scopeShader.SetParameter("CENTER", center);
+        _scopeShader.SetParameter("LENS_SIZE", (Vector2) _lensSize);
+        _scopeShader.SetParameter("SHARED_HEAT", shared);
+        _scopeShader.SetParameter("SENSOR_RESOLUTION", scope.SensorResolution);
+        _scopeShader.SetParameter("WHITE_HOT", WhiteHot);
+        _scopeShader.SetParameter("READOUT", scope.Readout);
+        _scopeShader.SetParameter("CHEVRON", scope.Reticle == ScopeReticle.Chevron);
         var handle = args.WorldHandle;
-        handle.UseShader(_shader);
+        handle.UseShader(_scopeShader);
         handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);
+        cache.ScopeBounds = new Vector4(center, _lensSize.X * 0.5f + 4f, _lensSize.Y * 0.5f + 4f);
+        cache.ScopeFrame = _timing.CurFrame;
     }
 
-    private void DrawHeat()
+    private void DrawReadout()
     {
-        var screen = _handle!.DrawingHandleScreen;
-        screen.SetTransform(Matrix3x2.Identity);
-        foreach (var signature in _signatures)
-        {
-            _handle.DrawEntity(signature.Uid, signature.Position, _scale, signature.Rotation,
-                overrideDirection: signature.Sprite.EnableDirectionOverride ? signature.Sprite.DirectionOverride : null,
-                sprite: signature.Sprite);
-        }
-
-        if (Scope is not { Readout: true } scope || _heat == null)
+        if (_readoutOrigin is not { } origin || Scope is not { } scope)
             return;
 
         if (_lastMode != (scope.SensorResolution, WhiteHot))
@@ -152,17 +97,9 @@ public sealed partial class ThermalScopeOverlay : Overlay
         }
 
         _font ??= new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 8);
+        var screen = _heatHandle!.DrawingHandleScreen;
         screen.SetTransform(Matrix3x2.Identity);
-        screen.DrawString(_font, new Vector2(8, 16), _mode);
-        screen.DrawString(_font, new Vector2(_heat.Size.X - 32, 16), _resolution);
+        screen.DrawString(_font, origin + new Vector2(8, 16), _mode);
+        screen.DrawString(_font, origin + new Vector2(_lensSize.X - 32, 16), _resolution);
     }
-
-    protected override void DisposeBehavior()
-    {
-        _heat?.Dispose();
-        _shader?.Dispose();
-        base.DisposeBehavior();
-    }
-
-    private record struct Signature(EntityUid Uid, SpriteComponent Sprite, Vector2 Position, Angle Rotation);
 }

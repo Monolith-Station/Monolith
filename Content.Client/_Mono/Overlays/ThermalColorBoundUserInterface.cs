@@ -11,13 +11,13 @@ public sealed class ThermalColorBoundUserInterface(EntityUid owner, Enum uiKey) 
     {
         base.Open();
         _window = this.CreateWindow<ThermalColorWindow>();
-        _window.OnApply += color => SendMessage(new SetThermalColorMessage(color));
+        _window.OnApply += (color, blackHot) => SendMessage(new SetThermalColorMessage(color, blackHot));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
         if (state is ThermalColorUiState color)
-            _window?.SetColor(color.Color);
+            _window?.SetColor(color.Color, color.BlackHot);
     }
 }

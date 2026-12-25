@@ -12,6 +12,7 @@ uniform highp float[3] BLUR_OFFSET;
 uniform highp float[3] BLUR_WEIGHT;
 
 // Mono Start
+uniform highp vec4 SCOPE;
 uniform highp float THERMAL_RADIUS;
 uniform highp float THERMAL_OPACITY;
 
@@ -55,7 +56,7 @@ void fragment()
     // Mix the mask over top of the rendered view
     highp float blackout = border * 0.5;
     COLOR = vec4(0.0, 0.0, 0.0, blackout);
-    if (lens > 0.0) {
+    if (lens > 0.0 && !insideScope(FRAGCOORD.xy, SCOPE)) {
         highp vec4 phosphor = readPhosphor(UV);
         highp float signal = clamp(phosphor.a * lens, 0.0, 1.0);
         highp float opacity = signal + blackout * (1.0 - signal);

@@ -23,6 +23,9 @@ public sealed partial class ThermalVisionComponent : SwitchableVisionOverlayComp
     /// </summary>
     [DataField]
     public int SensorResolution;
+
+    [DataField]
+    public bool BlackHot;
     // Mono End
 }
 

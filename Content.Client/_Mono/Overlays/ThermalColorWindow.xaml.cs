@@ -9,29 +9,40 @@ namespace Content.Client._Mono.Overlays;
 public sealed partial class ThermalColorWindow : FancyWindow
 {
     private Color _current;
+    private bool _blackHot;
     private StyleBoxFlat _preview = new() { BorderColor = Color.Gray, BorderThickness = new Thickness(1) };
 
-    public event Action<Color>? OnApply;
+    public event Action<Color, bool>? OnApply;
 
     public ThermalColorWindow()
     {
         RobustXamlLoader.Load(this);
         ColorPreview.PanelOverride = _preview;
         ColorSelector.OnColorChanged += UpdatePreview;
-        ApplyButton.OnPressed += _ => OnApply?.Invoke(ColorSelector.Color.WithAlpha(1f));
+        WhiteHot.OnPressed += _ => SetMode(false);
+        BlackHot.OnPressed += _ => SetMode(true);
+        ApplyButton.OnPressed += _ => OnApply?.Invoke(ColorSelector.Color.WithAlpha(1f), BlackHot.Pressed);
     }
 
-    public void SetColor(Color color)
+    public void SetColor(Color color, bool blackHot)
     {
         _current = color.WithAlpha(1f);
+        _blackHot = blackHot;
         ColorSelector.Color = _current;
-        UpdatePreview(_current);
+        SetMode(blackHot);
+    }
+
+    private void SetMode(bool blackHot)
+    {
+        WhiteHot.Pressed = !blackHot;
+        BlackHot.Pressed = blackHot;
+        UpdatePreview(ColorSelector.Color);
     }
 
     private void UpdatePreview(Color color)
     {
         var opaque = color.WithAlpha(1f);
         _preview.BackgroundColor = opaque;
-        ApplyButton.Disabled = opaque == _current;
+        ApplyButton.Disabled = opaque == _current && BlackHot.Pressed == _blackHot;
     }
 }
