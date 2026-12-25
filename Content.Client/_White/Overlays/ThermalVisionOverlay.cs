@@ -54,6 +54,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
 
+        _occluders = _entity.System<OccluderSystem>();
         _sprites = _entity.System<SpriteSystem>();
         _container = _entity.System<ContainerSystem>();
         _transform = _entity.System<TransformSystem>();
@@ -157,7 +158,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
         handle.UseShader(null);
     }
 
-    private IRenderTexture RenderHeat(in OverlayDrawArgs args, HeatTarget cache, IEye eye, Vector2i size, Vector2 origin)
+    private IRenderTexture RenderHeat(in OverlayDrawArgs args, HeatTarget cache, IEye eye, Vector2i size, Vector2 origin, Box2? lens = null)
     {
         if (cache.Target?.Size != size)
         {
@@ -169,25 +170,34 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
         var matrix = args.Viewport.GetWorldToLocalMatrix();
         matrix.Translation -= origin;
-        CollectHeat(args.MapId, new Box2(Vector2.Zero, size), matrix, eye.Rotation);
+        CollectHeat(args.MapId, new Box2(Vector2.Zero, size), matrix, eye.Rotation, lens);
         _heatScale = args.Viewport.RenderScale / eye.Zoom;
+        PaintHeat(args, cache.Target, Color.Transparent);
+        return cache.Target;
+    }
+
+    private void PaintHeat(in OverlayDrawArgs args, IRenderTexture target, Color? clear)
+    {
         _heatHandle = args.RenderHandle;
         try
         {
-            args.RenderHandle.RenderInRenderTarget(cache.Target, _drawHeat, Color.Transparent);
+            args.RenderHandle.RenderInRenderTarget(target, _drawHeat, clear);
         }
         finally
         {
             _heatHandle = null;
             _signatures.Clear();
         }
-
-        return cache.Target;
     }
 
-    private void CollectHeat(MapId map, Box2 bounds, Matrix3x2 worldToViewport, Angle eyeRotation)
+    private void CollectHeat(MapId map, Box2 bounds, Matrix3x2 worldToViewport, Angle eyeRotation, Box2? lens)
     {
         _signatures.Clear();
+        _gogglesOnly.Clear();
+        var user = lens != null && _player.LocalEntity is { } viewer ? _transform.GetMapCoordinates(viewer) : MapCoordinates.Nullspace;
+        var sensorBounds = Scope is { SensorResolution: > 0 } sight
+            ? lens?.Enlarged(MathF.Ceiling(bounds.Height / sight.SensorResolution * 0.5f))
+            : lens;
         var entities = _entity.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
         while (entities.MoveNext(out var uid, out var body, out var sprite, out var xform))
         {
@@ -195,7 +205,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
                 continue;
 
             var position = _transform.GetWorldPosition(xform);
-            if (!worldToViewport.TransformBox(_sprites.GetLocalBounds((uid, sprite)).Translated(position)).Intersects(bounds))
+            var spriteBounds = worldToViewport.TransformBox(_sprites.GetLocalBounds((uid, sprite)).Translated(position));
+            if (!spriteBounds.Intersects(bounds))
                 continue;
 
             if (_entity.HasComponent<SmokeAffectedComponent>(uid) || _container.TryGetOuterContainer(uid, xform, out _))
@@ -204,8 +215,18 @@ public sealed partial class ThermalVisionOverlay : Overlay
             if (_entity.TryGetComponent(uid, out StealthComponent? stealth) && _stealth.GetVisibility(uid, stealth) <= 0.5f)
                 continue;
 
+            var signatures = _signatures;
+            if (lens is { } window && sensorBounds is { } area && area.Intersects(spriteBounds) && Scope is { } scope &&
+                !VisibleToSight(scope, user, map, position))
+            {
+                if (Comp == null || window.Contains(spriteBounds))
+                    continue;
+
+                signatures = _gogglesOnly;
+            }
+
             var rotation = _transform.GetWorldRotation(xform) + eyeRotation;
-            _signatures.Add(new HeatSignature(uid, sprite, Vector2.Transform(position, worldToViewport), rotation));
+            signatures.Add(new HeatSignature(uid, sprite, Vector2.Transform(position, worldToViewport), rotation));
         }
     }
 

@@ -4,6 +4,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -18,6 +19,9 @@ public sealed partial class ThermalVisionOverlay
 
     private static ProtoId<ShaderPrototype> ScopeShader = "ThermalScope";
     private ShaderInstance? _scopeShader;
+    private OccluderSystem _occluders;
+    private List<RayCastResults> _walls = new();
+    private List<HeatSignature> _gogglesOnly = new();
     private VectorFont? _font;
     private (int Resolution, bool White) _lastMode;
     private string _mode = string.Empty;
@@ -57,6 +61,35 @@ public sealed partial class ThermalVisionOverlay
         cache.ScopeFrame = _timing.CurFrame;
     }
 
+    private bool VisibleToSight(ThermalScopeComponent scope, MapCoordinates user, MapId map, Vector2 target)
+    {
+        if (user.MapId != map)
+            return false;
+
+        var delta = user.Position - target;
+        var distance = delta.Length();
+        if (distance < 0.001f)
+            return true;
+
+        var ray = new Ray(target, delta / distance);
+        if (scope.MaxWalls <= 0 || distance > scope.WallRange)
+            return _occluders.IntersectRay(map, ray, distance) == null;
+
+        _occluders.IntersectRay(_walls, map, ray, distance);
+        if (_walls.Count == 0)
+            return true;
+        if (_walls.Count > scope.MaxWalls)
+            return false;
+
+        foreach (var wall in _walls)
+        {
+            if (wall.Distance <= scope.WallProximity)
+                return true;
+        }
+
+        return false;
+    }
+
     private void DrawScope(in OverlayDrawArgs args, HeatTarget cache)
     {
         if (Scope is not { } scope || ScreenTexture == null || args.Viewport.Eye is not { } eye)
@@ -67,7 +100,9 @@ public sealed partial class ThermalVisionOverlay
         var origin = new Vector2(center.X, viewport.Y - center.Y) - (Vector2) cache.LensSize * 0.5f;
         var shared = Comp != null && GetPulseOpacity(Comp) > 0f;
         var size = shared ? viewport : cache.LensSize;
-        var heat = RenderHeat(args, cache, eye, size, shared ? Vector2.Zero : origin);
+        var offset = shared ? Vector2.Zero : origin;
+        var lens = Box2.FromDimensions(origin - offset, cache.LensSize);
+        var heat = RenderHeat(args, cache, eye, size, offset, lens);
         _scopeShader ??= _prototypes.Index(ScopeShader).InstanceUnique();
         _scopeShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _scopeShader.SetParameter("HEAT_TEXTURE", heat.Texture);
@@ -82,6 +117,12 @@ public sealed partial class ThermalVisionOverlay
         handle.UseShader(_scopeShader);
         handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);
+
+        if (shared && _gogglesOnly.Count > 0)
+        {
+            (_signatures, _gogglesOnly) = (_gogglesOnly, _signatures);
+            PaintHeat(args, heat, null);
+        }
     }
 
     private void DrawReadout(in OverlayDrawArgs args)

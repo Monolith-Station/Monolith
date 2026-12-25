@@ -5,7 +5,10 @@
   description: A thermal scope with a square display.
   components:
   - type: ThermalScope
-    size: 412, 412
+    size: 336, 336
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
     sensorResolution: 384
     reticle: Brackets
     whiteHot: false
@@ -18,7 +21,10 @@
   description: A thermal scope with a wide display and a chevron reticle.
   components:
   - type: ThermalScope
-    size: 570, 356
+    size: 466, 291
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
     sensorResolution: 640
     reticle: Chevron
     whiteHot: true

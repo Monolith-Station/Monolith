@@ -5,7 +5,10 @@
   description: Magazine-fed AMR, utilizing electromagnets to fire 13.4x92mm DU-APFSDS rounds with extreme velocity.
   components:
   - type: ThermalScope
-    size: 570, 356
+    size: 466, 291
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
     sensorResolution: 640
     reticle: Chevron
     color: "#93DBFF"

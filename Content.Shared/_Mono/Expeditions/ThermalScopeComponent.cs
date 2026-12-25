@@ -14,6 +14,24 @@ public sealed partial class ThermalScopeComponent : Component
     [DataField(required: true)]
     public int SensorResolution;
 
+    /// <summary>
+    /// Maximum number of occluders between the user and a heat signature. Zero requires clear sight.
+    /// </summary>
+    [DataField(required: true)]
+    public int MaxWalls;
+
+    /// <summary>
+    /// Maximum user-to-target distance in meters when the target is behind cover.
+    /// </summary>
+    [DataField(required: true)]
+    public float WallRange;
+
+    /// <summary>
+    /// Maximum distance in meters from the target to the nearest occluder along the sightline.
+    /// </summary>
+    [DataField(required: true)]
+    public float WallProximity;
+
     [DataField(required: true)]
     public ScopeReticle Reticle;
 

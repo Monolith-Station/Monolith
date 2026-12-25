@@ -5,7 +5,10 @@
   description: A proposed next-gen "rifle" for TSF standard infantry. Chambered in 5.56x45mm rifle rounds, its RPM is incredible - but with great firerate comes great fire control...
   components:
   - type: ThermalScope
-    size: 412, 412
+    size: 336, 336
+    maxWalls: 1
+    wallRange: 10
+    wallProximity: 1
     sensorResolution: 384
     reticle: Brackets
     color: "#87FFAC"
