@@ -1,0 +1,171 @@
+using Content.Shared._Mono.Expeditions;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private void Cordon(FreightDistrictDunGen district, Vector2i center)
+    {
+        const int width = 9;
+        const int depth = 7;
+        var mirror = random.Next(2) == 0 ? 1 : -1;
+        var line = random.Next(2) == 0 ? 1 : -1;
+        var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
+            style.Aisle, district.ClinicWall);
+        Roofs.Add(room.Bounds);
+
+        int X(int x) => center.X + x * mirror;
+        int Y(int y) => center.Y + y * line;
+        Vector2i Tile(int x, int y) => At(X(x), Y(y));
+        void Prop(int x, int y, EntProtoId item, bool turn = false) => Add(X(x), Y(y), item, turn);
+        void Put(int x, int y, EntProtoId item, EntProtoId? top = null)
+        {
+            Place(room, X(x), Y(y), item);
+            if (top is { } prop)
+                Prop(x, y, prop);
+        }
+
+        void Pane(int x, int y)
+        {
+            Window(X(x), Y(y));
+            Reserve(room, Tile(x, y));
+        }
+
+        void Chair(int x, int y, EntProtoId item, bool turn)
+        {
+            Dungeon.CorridorExteriorTiles.Add(Tile(x, y));
+            Seat(room, X(x), Y(y), item, turn);
+        }
+
+        for (var x = -width - 2; x <= width + 2; x++)
+        for (var y = -depth - 2; y <= depth + 2; y++)
+        {
+            if (Math.Abs(x) > width || Math.Abs(y) > depth)
+            {
+                var walk = Math.Abs(x) == width + 2 || Math.Abs(y) == depth + 2 ||
+                           y < -depth && x is >= -6 and <= 5 || y > depth && Math.Abs(x) <= 3 ||
+                           x > width && y is >= -5 and <= -3;
+                Floors[Tile(x, y)] = walk ? style.Hardstand : style.Yard;
+            }
+            else if (Math.Abs(x) < width && Math.Abs(y) < depth)
+            {
+                if (y < -1 && x < -2)
+                    Floors[Tile(x, y)] = district.Reception;
+                else if (y < -1 && x > 2 || y >= 0 && x < -2)
+                    Floors[Tile(x, y)] = district.Ward;
+                else if (y >= 0 && x > 3)
+                    Floors[Tile(x, y)] = district.Surgery;
+            }
+        }
+
+        for (var x = 0; x <= 1; x++)
+        {
+            Opening(room, X(x), Y(-depth), 0, line);
+            Gate(X(x), Y(-depth), 0, -line, true);
+            Gate(X(x), Y(-1), 0, -line, true);
+            Reserve(room, Tile(x, -1));
+        }
+        Opening(room, X(0), Y(depth), 0, -line);
+        Gate(X(0), Y(depth), 0, line, true);
+        Opening(room, X(width), Y(-4), -mirror, 0);
+        Gate(X(width), Y(-4), mirror, 0, true);
+
+        Pane(-4, -depth);
+        Pane(5, -depth);
+        Pane(-1, depth);
+        Prop(-1, -depth, district.MedicalSign, line < 0);
+        Prop(2, depth, style.DockSign, line > 0);
+        Prop(-2, -6, style.Lamp, line > 0);
+        Prop(3, -6, style.Lamp, line > 0);
+        Prop(1, 6, style.Lamp, line < 0);
+        Fixtures.Add(Tile(-6, -8), style.LightPost);
+        Fixtures.Add(Tile(3, 8), style.LightPost);
+        Prop(-2, -8, style.Cone);
+        Prop(3, -8, style.Cone);
+        Prop(2, -9, style.Cone);
+        var abandoned = random.Next(2) == 0;
+        if (abandoned)
+        {
+            Prop(4, -5, district.Paper);
+            Prop(2, -5, Pick(style.OfficeClutter));
+            Prop(1, -4, district.Paper);
+        }
+        else
+        {
+            Prop(-5, -5, district.CanteenCup);
+            Markings.Add((Tile(-6, -5), district.Spill, Angle.Zero));
+        }
+        Markings.Add((Tile(0, -8), style.Arrows, Angle.FromDegrees(line > 0 ? 0 : 180)));
+        Markings.Add((Tile(0, 8), style.Loading, Angle.FromDegrees(line > 0 ? 0 : 180)));
+
+        for (var x = -width + 1; x < width; x++)
+        {
+            if (x is 0 or 1)
+                continue;
+
+            if (x is -5 or -4 or 4 or 5)
+                Pane(x, -1);
+            else
+                Put(x, -1, district.Partition);
+        }
+        Prop(-3, -1, style.NoticeBoard, line < 0);
+        Prop(-7, -2, style.Lamp, line < 0);
+        Prop(7, -2, style.Lamp, line < 0);
+        Prop(2, 0, style.Lamp, line > 0);
+        Markings.Add((Tile(0, -3), district.FirstAidMark, Angle.Zero));
+        Markings.Add((Tile(3, -4), district.IntakeBay, Angle.Zero));
+
+        Chair(-8, -6, mirror == line ? style.SofaLeft : style.SofaRight, line > 0);
+        Chair(-7, -6, style.SofaMiddle, line > 0);
+        Chair(-6, -6, mirror == line ? style.SofaRight : style.SofaLeft, line > 0);
+        Put(-5, -6, style.EndTable);
+        Put(-8, -2, district.Bin);
+        Put(4, -4, district.Counter);
+        Prop(4, -4, style.Monitor, line < 0);
+        Put(5, -4, district.Counter, Pick(style.Stationery));
+        Put(6, -4, district.Counter);
+        Chair(5, -3, district.EvacuationChair, line < 0);
+        WashStation(room, district, X(7), Y(-6), line);
+        Dungeon.CorridorExteriorTiles.Add(Tile(7, -6));
+
+        for (var y = 0; y < depth; y++)
+        {
+            if (y is 1 or 5)
+            {
+                Passage(room, X(-2), Y(y), district.OpenCurtain, true);
+                Passage(room, X(3), Y(y), district.GlassDoor, true);
+                Reserve(room, Tile(-2, y));
+                Reserve(room, Tile(3, y));
+            }
+            else
+            {
+                Put(-2, y, district.Partition);
+                if (y is 2 or 4)
+                    Pane(3, y);
+                else
+                    Put(3, y, district.Partition);
+            }
+        }
+
+        for (var x = -width + 1; x < width; x++)
+        {
+            if (x <= -3 || x >= 4)
+                Put(x, 3, district.Partition);
+        }
+
+        for (var y = 1; y <= 5; y += 4)
+        {
+            var bedRow = y == 1 ? 0 : 6;
+            Pane(-width, y == 1 ? 2 : 4);
+            Contents.Add((Tile(-8, y), style.Lamp, Angle.FromDegrees(90 * mirror)));
+            Contents.Add((Tile(8, y), style.Lamp, Angle.FromDegrees(-90 * mirror)));
+            Put(-6, bedRow, district.Bed, y == 1 ? district.BedSheet : (EntProtoId?) null);
+            Put(6, bedRow, district.Bed, district.BedSheet);
+        }
+        Put(-5, 0, district.InstrumentTable, Raid?.Supplies ?? Pick(district.Dressings));
+        Put(5, 6, district.InstrumentTable, Raid?.Supplies ?? Pick(district.Dressings));
+        Put(-5, 6, district.InstrumentTable, district.Towel);
+        Put(5, 0, district.InstrumentTable);
+    }
+}

@@ -13,8 +13,7 @@ internal sealed partial class WarehousePlan
     {
         if (Raid is { Layout: not DistrictLayout.Freight } raid)
         {
-            var industrial = raid.Layout == DistrictLayout.Industrial;
-            var half = industrial ? new Vector2i(11, 9) : new Vector2i(10, 8);
+            var half = raid.Layout == DistrictLayout.Evacuation ? new Vector2i(10, 8) : new Vector2i(11, 9);
             var blocks = new[] { 0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15 };
             random.Shuffle(blocks);
             var placed = 0;
@@ -35,10 +34,18 @@ internal sealed partial class WarehousePlan
                     if (!ClearPlot(center, half.X, half.Y))
                         continue;
 
-                    if (industrial)
-                        Foundry(district, center);
-                    else
-                        Tenements(district, center);
+                    switch (raid.Layout)
+                    {
+                        case DistrictLayout.Industrial:
+                            Foundry(district, center);
+                            break;
+                        case DistrictLayout.Evacuation:
+                            Tenements(district, center);
+                            break;
+                        case DistrictLayout.Cordon:
+                            Cordon(district, center);
+                            break;
+                    }
                     placed++;
                     break;
                 }

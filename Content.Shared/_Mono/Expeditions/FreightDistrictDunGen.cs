@@ -63,6 +63,21 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> SkidEnd;
 
     [DataField(required: true)]
+    public ProtoId<DecalPrototype> FirstAidMark;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> IntakeBay;
+
+    [DataField(required: true)]
+    public EntProtoId CanteenCup;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Spill;
+
+    [DataField(required: true)]
+    public EntProtoId CableOffcut;
+
+    [DataField(required: true)]
     public List<ProtoId<DecalPrototype>> Shrubs = new();
 
     [DataField(required: true)]

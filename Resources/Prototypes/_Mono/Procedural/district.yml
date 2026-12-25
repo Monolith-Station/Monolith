@@ -40,6 +40,11 @@
     stopLine: RMCDecalRoadStop1
     skidStart: RMCDecalRoadTiremark1
     skidEnd: RMCDecalRoadTiremark2
+    firstAidMark: StencilSymbolPlus
+    intakeBay: BoxGreyscale
+    canteenCup: PaperCup
+    spill: DirtMedium
+    cableOffcut: CableMVStack1
     shrubs: [ BushAOne, BushATwo, BushCOne, BushCTwo, BushDThree ]
     flowers: [ Flowerspv1, Flowerspv2, Flowersy1, Flowersy2, Flowersbr1, Grassa4, Grassb2 ]
     stops:

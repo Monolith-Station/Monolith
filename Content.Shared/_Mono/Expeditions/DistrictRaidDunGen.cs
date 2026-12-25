@@ -11,6 +11,7 @@ public enum DistrictLayout : byte
     Freight,
     Industrial,
     Evacuation,
+    Cordon,
 }
 
 public sealed partial class DistrictRaidDunGen : IDunGenLayer

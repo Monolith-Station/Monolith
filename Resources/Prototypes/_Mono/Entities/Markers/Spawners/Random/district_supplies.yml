@@ -25,3 +25,17 @@
     rarePrototypes: [ Flare, InflatableWallStack1, EmergencyMedipen ]
     rareChance: 0.12
     chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictTriageStock
+  name: triage supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
+    rarePrototypes: [ BrutepackAdvanced1, OintmentAdvanced1, EmergencyMedipen ]
+    rareChance: 0.2
+    chance: 1

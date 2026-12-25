@@ -4,7 +4,7 @@
   components:
   - type: DistrictRotationRule
     district: SharedDistrictRaid
-    raids: [ DistrictRaid, IndustrialRaid, EvacuationRaid ]
+    raids: [ DistrictRaid, IndustrialRaid, EvacuationRaid, CordonRaid ]
     biome: DistrictLowlands
     prepareAhead: 60
     retryDelay: 60
@@ -107,6 +107,24 @@
     northPatrol: SpawnDistrictMagpies
     southPatrol: SpawnDistrictHounds
     wanderers: [ SpawnDistrictPoacher, SpawnDistrictScrapper, SpawnDistrictDrifter ]
+
+- type: dungeonConfig
+  id: CordonRaid
+  reserveTiles: true
+  layers:
+  - !type:DistrictRaidDunGen
+    district: FreightDistrict
+    layout: Cordon
+    specialtyLots: 5
+    supplies: SpawnDistrictTriageStock
+    weather: [ MonoLightRain, MonoRain, MonoStorm ]
+    drySeconds: 90, 210
+    rainSeconds: 65, 130
+    westPatrol: SpawnDistrictMagpies
+    eastPatrol: SpawnDistrictHounds
+    northPatrol: SpawnDistrictJackals
+    southPatrol: SpawnDistrictRooks
+    wanderers: [ SpawnDistrictScrapper, SpawnDistrictPoacher, SpawnDistrictDrifter ]
 
 - type: npcFaction
   id: DistrictDrifter

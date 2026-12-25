@@ -84,6 +84,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
             DistrictLayout.Freight => "expedition-district-title",
             DistrictLayout.Industrial => "expedition-district-industrial",
             DistrictLayout.Evacuation => "expedition-district-evacuation",
+            DistrictLayout.Cordon => "expedition-district-cordon",
             _ => "expedition-district-orders",
         });
         _seconds = -1;
@@ -152,9 +153,11 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
             var mission = _salvage.GetMission(missionParams.MissionType, missionParams.Difficulty, missionParams.Seed);
 
             // Mission title
-            var missionStripe = new StripeBack()
+            // Mono
+            var missionStripe = new PanelContainer
             {
-                Margin = new Thickness(0f, -5f, 0f, 0f)
+                PanelOverride = new StyleBoxFlat(Color.FromHex("#404044")),
+                Margin = new Thickness(0f, 0f, 0f, 5f),
             };
 
             missionStripe.AddChild(new Label()
