@@ -65,7 +65,7 @@ public sealed partial class StrategicDepotSystem
 
         while (query.MoveNext(out var uid, out var machine, out var xform))
         {
-            if (xform.GridUid != grid || !_replacements.MatchesSite(uid, grid))
+            if (xform.GridUid != grid || !xform.Anchored || !_replacements.MatchesSite(uid, grid))
                 continue;
 
             if (machine.Interval <= 0f)

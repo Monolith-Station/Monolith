@@ -146,6 +146,9 @@ strategic-replacement-bound = [color=#edb96a]Site-locked: {$site}[/color]
 strategic-replacement-delivered = Replacement flatpack delivered.
 strategic-replacement-unavailable = This replacement isn't available anymore.
 strategic-replacement-wrong-site = This flatpack can only be unpacked at {$site}.
+strategic-equipment-move-not-owner = Only members of the controlling company can move this.
+strategic-equipment-move-wrong-site = This equipment can only be bolted down at its own outpost.
+strategic-equipment-unbolted = Bolt this down before using it.
 strategic-io-none = none
 strategic-io-amount = {$amount}u {$resource}
 

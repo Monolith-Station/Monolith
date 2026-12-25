@@ -125,6 +125,10 @@ public sealed partial class AnchorableSystem : EntitySystem
             return;
 
         var xform = Transform(uid);
+        // Mono Start
+        if (component.RecheckOnCompletion && (!xform.Anchored || !Valid(uid, args.User, used, false, component)))
+            return;
+        // Mono End
 
         RaiseLocalEvent(uid, new BeforeUnanchoredEvent(args.User, used));
         _transformSystem.Unanchor(uid, xform);
@@ -145,6 +149,11 @@ public sealed partial class AnchorableSystem : EntitySystem
             return;
 
         var xform = Transform(uid);
+        // Mono Start
+        if (component.RecheckOnCompletion && (xform.Anchored || !Valid(uid, args.User, used, true, component)))
+            return;
+        // Mono End
+
         if (TryComp<PhysicsComponent>(uid, out var anchorBody) &&
             !TileFree(xform.Coordinates, anchorBody))
         {

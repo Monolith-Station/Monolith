@@ -37,6 +37,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeMoving();
 
         SubscribeLocalEvent<StrategicIoMachineComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<StrategicStockpileTerminalComponent, InteractUsingEvent>(OnStockpileInteractUsing);
@@ -138,7 +139,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         outpost = null!;
 
         var xform = Transform(machine);
-        if (xform.GridUid is not { } g || !_replacements.MatchesSite(machine, g))
+        if (xform.GridUid is not { } g || !EquipmentInService(machine, xform) || !_replacements.MatchesSite(machine, g))
             return false;
 
         if (!TryComp(g, out StrategicOutpostComponent? op))
