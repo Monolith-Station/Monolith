@@ -19,6 +19,7 @@ public sealed partial class SalvageSystem
         _preparingDistrict = null;
         _districtGeneration = null;
         _districtFlights.Clear();
+        _districtEarnings.Clear();
         _retiredDistricts.Clear();
         _districtChildren.Clear();
         _districtCleanupOffset = 0;

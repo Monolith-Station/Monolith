@@ -106,6 +106,8 @@ internal sealed partial class WarehousePlan
                 for (var x = 0; x < edge; x++)
                     Put(x, 0, district.Counter, x == 0 ? Pick(style.Stationery) : x == edge - 1 ? Pick(district.SurplusStock) : (EntProtoId?) null);
                 SurplusDesk = origin + Lot(1, 0);
+                JammerFloor = origin + Lot(-2, rear);
+                Reserve(room, JammerFloor.Value);
                 Put(0, rear, Pick(style.Racks), district.WeaponCase);
                 Put(-1, rear, Pick(style.Cabinets));
                 Put(edge, rear, district.Locker);

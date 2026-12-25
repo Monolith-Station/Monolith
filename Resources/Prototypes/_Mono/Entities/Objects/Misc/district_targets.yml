@@ -72,6 +72,14 @@
   name: surplus signal jammer
   description: Blocks nearby radio transmissions.
   components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DisableDistrictJammerBehavior
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
   - type: RadioJammer
     selectedPowerLevel: 0
     settings:

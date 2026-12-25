@@ -30,7 +30,7 @@ public sealed partial class SharedDistrictComponent : Component
     public bool Closed;
     public DistrictOrders Orders;
     public Dictionary<DistrictOrders, EntityUid> Objectives = new();
-    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) Sites;
+    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) Sites;
     public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
     public DistrictRelief? Relief;
@@ -55,7 +55,7 @@ public sealed partial class SalvageSystem
     }
 
     internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings,
-        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight) sites)
+        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) sites)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;
@@ -270,7 +270,7 @@ public sealed partial class SalvageSystem
     private void OnDistrictConsoleOpened(EntityUid uid, SalvageExpeditionConsoleComponent console, BoundUIOpenedEvent args)
     {
         if (args.UiKey is SalvageConsoleUiKey.Expedition &&
-            (_district != null || HasComp<SharedDistrictComponent>(Transform(uid).MapUid)))
+            (_district != null || HasComp<SharedDistrictComponent>(Transform(uid).MapUid) || DistrictBalance(Transform(uid)) > 0))
             UpdateConsole((uid, console));
     }
 

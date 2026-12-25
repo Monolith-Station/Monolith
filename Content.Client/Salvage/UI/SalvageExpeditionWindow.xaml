@@ -1,40 +1,52 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                      Title="{Loc 'salvage-expedition-window-title'}"
-                      MinSize="800 360">
-    <BoxContainer Orientation="Vertical">
+                      Title="{Loc 'salvage-expedition-window-title'}">
+    <!-- Mono Start -->
+    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+        <BoxContainer Name="PrivatePanel" Orientation="Vertical" MinSize="800 360" HorizontalExpand="True">
+            <BoxContainer Orientation="Horizontal">
+                <!-- Mono End -->
+                <Label Name="NextOfferLabel"
+                       Text="{Loc 'salvage-expedition-window-next'}"
+                       Margin="5"></Label>
+                <ProgressBar Name="NextOfferBar"
+                             HorizontalExpand="True"
+                             MinValue="0"
+                             MaxValue="1"
+                             SetHeight="25"/>
+                <Label Name="NextOfferText" Text="0.00"
+                       Margin="5"/>
+            </BoxContainer>
+            <controls:HLine Color="#404040" Thickness="2" Margin="0 5 0 5"/>
+            <BoxContainer Name="Container"
+                          Orientation="Horizontal"
+                          Margin="5 0 5 0"/>
+            <Button Name="Finish"
+                    Text="{Loc 'salvage-expedition-window-finish'}"
+                    HorizontalAlignment="Right"/>
+        </BoxContainer>
         <!-- Mono Start -->
-        <BoxContainer Name="DistrictRow" Visible="False" Margin="5" SeparationOverride="12">
-            <Label Text="{Loc 'expedition-district-title'}"/>
-            <Label Name="DistrictTime" HorizontalExpand="True"/>
-            <Label Name="DistrictJourney"/>
-            <Button Name="DistrictJump"/>
-        </BoxContainer>
-        <BoxContainer Name="Orders" Orientation="Vertical" Visible="False" Margin="5 0 5 5">
-            <Label Name="OrdersTitle"/>
-            <Label Name="LabOrder" Text="{Loc 'expedition-district-lab'}"/>
-            <Label Name="SurplusOrder" Text="{Loc 'expedition-district-surplus'}"/>
-            <Label Name="FreightOrder" Text="{Loc 'expedition-district-freight'}"/>
-        </BoxContainer>
-        <BoxContainer Name="OfferRow" Orientation="Horizontal">
-            <!-- Mono End -->
-            <Label Name="NextOfferLabel"
-                   Text="{Loc 'salvage-expedition-window-next'}"
-                   Margin="5"></Label>
-            <ProgressBar Name="NextOfferBar"
-                         HorizontalExpand="True"
-                         MinValue="0"
-                         MaxValue="1"
-                         SetHeight="25"/>
-            <Label Name="NextOfferText" Text="0.00"
-                   Margin="5"/>
-        </BoxContainer>
-        <controls:HLine Color="#404040" Thickness="2" Margin="0 5 0 5"/>
-        <BoxContainer Name="Container"
-                      Orientation="Horizontal"
-                      Margin="5 0 5 0"/>
-        <Button Name="Finish"
-                Text="{Loc 'salvage-expedition-window-finish'}"
-                HorizontalAlignment="Right"/>
+        <PanelContainer Name="DistrictPanel" Visible="False" SetWidth="310">
+            <BoxContainer Orientation="Vertical" Margin="9" SeparationOverride="6">
+                <Label Text="{Loc 'expedition-district-title'}" StyleClasses="LabelHeading"/>
+                <BoxContainer Name="DistrictRow" Orientation="Vertical" Visible="False">
+                    <Label Name="DistrictBoarding"/>
+                    <Label Name="DistrictTime"/>
+                    <Label Name="DistrictJourney"/>
+                </BoxContainer>
+                <BoxContainer Name="Orders" Orientation="Vertical" Visible="False" SeparationOverride="7">
+                    <controls:HLine Color="#55555C" Thickness="1"/>
+                    <Label Name="OrdersTitle" StyleClasses="LabelSubHeading" Text="{Loc 'expedition-district-orders'}"/>
+                    <RichTextLabel Name="LabOrder" MaxWidth="292"/>
+                    <RichTextLabel Name="SurplusOrder" MaxWidth="292"/>
+                    <RichTextLabel Name="FreightOrder" MaxWidth="292"/>
+                </BoxContainer>
+                <Control VerticalExpand="True"/>
+                <Label Name="Pending" Visible="False"/>
+                <Button Name="Collect" Visible="False"/>
+                <Button Name="DistrictJump" Visible="False"/>
+            </BoxContainer>
+        </PanelContainer>
     </BoxContainer>
+    <!-- Mono End -->
 </controls:FancyWindow>

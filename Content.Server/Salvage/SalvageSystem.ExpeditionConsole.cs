@@ -259,7 +259,7 @@ public sealed partial class SalvageSystem
                 continue;
 
             // Mono
-            if (_district != null || HasComp<SharedDistrictComponent>(xform.MapUid))
+            if (_district != null || HasComp<SharedDistrictComponent>(xform.MapUid) || DistrictBalance(xform) > 0)
             {
                 UpdateConsole((uid, console));
                 continue;
@@ -301,12 +301,19 @@ public sealed partial class SalvageSystem
         }
         // End Frontier
 
-        // Mono
-        if (_district != null || HasComp<SharedDistrictComponent>(Transform(component).MapUid))
+        // Mono Start
+        var transform = Transform(component);
+        var balance = DistrictBalance(transform);
+        if (balance > 0)
+        {
+            state.DistrictPayout = (int) Math.Min(balance, _districtStacks.GetMaxCount("SpaceCash"));
+            state.CanCollect = transform.MapID == _gameTicker.DefaultMap;
+        }
+        if (_district != null || HasComp<SharedDistrictComponent>(transform.MapUid))
         {
             state.District = DistrictOffer(component.Owner, out var destination);
             if (state.District is { } trip &&
-                TryComp<SharedDistrictComponent>(trip.Returning ? Transform(component).MapUid : destination, out var district))
+                TryComp<SharedDistrictComponent>(trip.Returning ? transform.MapUid : destination, out var district))
             {
                 state.Orders = district.Orders;
                 var rewards = district.Settings.ContractRewards;
@@ -321,6 +328,7 @@ public sealed partial class SalvageSystem
             }
         }
 
+        // Mono End
         _ui.SetUiState(component.Owner, SalvageConsoleUiKey.Expedition, state);
     }
 

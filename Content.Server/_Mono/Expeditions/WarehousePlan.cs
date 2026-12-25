@@ -14,6 +14,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     public Dungeon Dungeon = new();
     public Vector2i? LabDesk;
     public Vector2i? SurplusDesk;
+    public Vector2i? JammerFloor;
     public Vector2i? FreightDesk;
     public Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Floors = new();
     public Dictionary<Vector2i, EntProtoId> Fixtures = new();

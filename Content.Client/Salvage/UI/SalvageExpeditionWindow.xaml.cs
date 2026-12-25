@@ -34,6 +34,8 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     public event Action? FinishMission; // Frontier
     // Mono Start
     public event Action<DistrictTravel>? Travel;
+    public event Action<int>? CollectReward;
+    private int _payout;
     private DistrictTravel? _district;
     private int _seconds = -1;
     // Mono End
@@ -45,6 +47,10 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     {
         RobustXamlLoader.Load(this);
         // Mono Start
+        DistrictPanel.PanelOverride = new StyleBoxFlat(new Color(30, 30, 34));
+        OrdersTitle.FontColorOverride = StyleNano.NanoGold;
+        Pending.FontColorOverride = StyleNano.NanoGold;
+        Collect.OnPressed += _ => CollectReward?.Invoke(_payout);
         DistrictJump.OnPressed += _ =>
         {
             if (_district is { } trip)
@@ -67,17 +73,24 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         // Mono Start
         _district = state.District;
         _seconds = -1;
-        OfferRow.Visible = Finish.Visible = _district is not { Returning: true };
-        DistrictRow.Visible = _district != null && !state.Claimed;
+        PrivatePanel.Visible = _district is not { Returning: true };
+        DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;
+        _payout = state.DistrictPayout;
+        DistrictPanel.Visible = DistrictRow.Visible || _payout > 0;
+        Collect.Visible = _payout > 0 && state.CanCollect;
+        Pending.Visible = _payout > 0 && !state.CanCollect;
+        if (Collect.Visible)
+            Collect.Text = Loc.GetString("expedition-contract-collect", ("reward", _payout));
+        if (Pending.Visible)
+            Pending.Text = Loc.GetString("expedition-contract-pending", ("reward", _payout));
         Orders.Visible = DistrictRow.Visible && state.Orders != DistrictOrders.None;
         if (Orders.Visible)
         {
-            OrdersTitle.Text = Loc.GetString("expedition-district-orders");
             SetOrder(LabOrder, DistrictOrders.North, state.NorthReward);
             SetOrder(SurplusOrder, DistrictOrders.South, state.SouthReward);
             SetOrder(FreightOrder, DistrictOrders.Warehouse, state.WarehouseReward);
 
-            void SetOrder(Label label, DistrictOrders site, int reward)
+            void SetOrder(RichTextLabel label, DistrictOrders site, int reward)
             {
                 var order = state.Orders & site;
                 label.Visible = order != DistrictOrders.None;
@@ -95,7 +108,14 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
                     DistrictOrders.Disarm => "expedition-district-disarm",
                     _ => throw new ArgumentOutOfRangeException(nameof(order)),
                 });
-                label.Text = Loc.GetString("expedition-district-job", ("reward", reward), ("task", task));
+                var location = Loc.GetString(site switch
+                {
+                    DistrictOrders.North => "expedition-contract-north",
+                    DistrictOrders.South => "expedition-contract-south",
+                    _ => "expedition-contract-warehouse",
+                });
+                label.SetMessage(FormattedMessage.FromMarkupPermissive(Loc.GetString("expedition-district-job",
+                    ("location", location), ("reward", reward), ("task", task))));
             }
         }
         if (_district is { } trip)
@@ -351,9 +371,10 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         _seconds = seconds;
         var boarding = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((trip.BoardingEnds - now).TotalSeconds)));
         var remaining = $"{seconds / 60:00}:{seconds % 60:00}";
-        DistrictTime.Text = trip.Returning
-            ? Loc.GetString("expedition-district-exit-time", ("time", remaining))
-            : Loc.GetString("expedition-district-entry-time", ("time", remaining), ("boarding", $"{boarding.Minutes:00}:{boarding.Seconds:00}"));
+        DistrictTime.Text = Loc.GetString("expedition-district-exit-time", ("time", remaining));
+        DistrictBoarding.Visible = !trip.Returning;
+        if (!trip.Returning)
+            DistrictBoarding.Text = Loc.GetString("expedition-district-entry-time", ("boarding", $"{boarding.Minutes:00}:{boarding.Seconds:00}"));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

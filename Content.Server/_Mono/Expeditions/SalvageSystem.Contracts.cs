@@ -1,6 +1,7 @@
 using Content.Server._Mono.Expeditions;
+using Content.Server.Destructible;
+using Content.Server.Destructible.Thresholds.Behaviors;
 using Content.Server.Power.EntitySystems;
-using Content.Shared.Destructible;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -40,6 +41,15 @@ public sealed partial class DistrictTargetComponent : Component
     public bool Unlocked;
 }
 
+[Serializable, DataDefinition]
+public sealed partial class DisableDistrictJammerBehavior : IThresholdBehavior
+{
+    public void Execute(EntityUid owner, DestructibleSystem system, EntityUid? cause = null)
+    {
+        system.EntityManager.System<SalvageSystem>().DisableDistrictJammer(owner, cause);
+    }
+}
+
 public sealed partial class SalvageSystem
 {
     [Dependency] private SharedAppearanceSystem _districtAppearance = default!;
@@ -49,6 +59,7 @@ public sealed partial class SalvageSystem
     [Dependency] private SharedToolSystem _districtTools = default!;
 
     private DistrictOrders _previousOrders;
+    private Dictionary<EntityUid, long> _districtEarnings = new();
 
     private void InitializeContracts()
     {
@@ -57,7 +68,7 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, InteractUsingEvent>(OnDeliverManifest);
         SubscribeLocalEvent<DistrictTargetComponent, InteractHandEvent>(OnTargetHand);
         SubscribeLocalEvent<DistrictTargetComponent, InteractUsingEvent>(OnTargetTool);
-        SubscribeLocalEvent<DistrictTargetComponent, DestructionEventArgs>(OnTargetDestroyed);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, CollectDistrictRewardMessage>(OnCollectDistrictReward);
     }
 
     private void SelectOrders(EntityUid map, SharedDistrictComponent district)
@@ -132,7 +143,7 @@ public sealed partial class SalvageSystem
             DistrictOrders.Freight => (district.Sites.Freight, config.FreightManifest),
             DistrictOrders.Relay => (district.Sites.Lab, config.Relay),
             DistrictOrders.Override => (district.Sites.Lab, config.Override),
-            DistrictOrders.Jammer => (district.Sites.Surplus, config.Jammer),
+            DistrictOrders.Jammer => (district.Sites.Jammer, config.Jammer),
             DistrictOrders.Safe => (district.Sites.Surplus, config.Safe),
             DistrictOrders.Disarm => (district.Sites.Freight, config.Charge),
             _ => throw new ArgumentOutOfRangeException(nameof(order)),
@@ -343,10 +354,11 @@ public sealed partial class SalvageSystem
             _popupSystem.PopupEntity(Loc.GetString("expedition-charge-tools"), uid, args.User);
     }
 
-    private void OnTargetDestroyed(EntityUid uid, DistrictTargetComponent target, DestructionEventArgs args)
+    internal void DisableDistrictJammer(EntityUid uid, EntityUid? cause)
     {
-        if (target.Order == DistrictOrders.Jammer && ActiveOrder(uid, target) is { } district)
-            CompleteOrder(uid, target, district, null);
+        if (TryComp<DistrictTargetComponent>(uid, out var target) && target.Order == DistrictOrders.Jammer &&
+            ActiveOrder(uid, target) is { } district)
+            CompleteOrder(uid, target, district, cause);
     }
 
     private void CompleteOrder(EntityUid uid, DistrictTargetComponent target, SharedDistrictComponent district, EntityUid? user)
@@ -354,11 +366,47 @@ public sealed partial class SalvageSystem
         if (!district.Objectives.Remove(target.Order))
             return;
         district.Orders &= ~target.Order;
-        if (user != null)
+        if (target.Order != DistrictOrders.Jammer)
             QueueDel(uid);
-        PayOrder(user ?? uid, district.Settings.ContractRewards[target.Order], user);
+
+        var reward = district.Settings.ContractRewards[target.Order];
+        if (target.Order == DistrictOrders.Safe && user is { } looter)
+            PayOrder(looter, reward, looter);
+        else if (user is { } winner && district.Passengers.TryGetValue(winner, out var ship) &&
+                 !TerminatingOrDeleted(ship) && Transform(ship).MapUid == _district)
+        {
+            _districtEarnings[ship] = _districtEarnings.GetValueOrDefault(ship) + reward;
+            if (Exists(winner))
+                _popupSystem.PopupEntity(Loc.GetString("expedition-contract-earned", ("reward", reward)), winner, winner);
+        }
         if (target.Order != DistrictOrders.Relay)
             RefreshDistrictConsoles();
+    }
+
+    private long DistrictBalance(TransformComponent console)
+    {
+        return console.GridUid is { } ship ? _districtEarnings.GetValueOrDefault(ship) : 0;
+    }
+
+    private void OnCollectDistrictReward(EntityUid uid, SalvageExpeditionConsoleComponent console, CollectDistrictRewardMessage args)
+    {
+        var xform = Transform(uid);
+        if (xform.GridUid is not { } ship || xform.MapID != _gameTicker.DefaultMap ||
+            !_districtEarnings.TryGetValue(ship, out var balance) || balance <= 0 ||
+            !this.IsPowered(uid, EntityManager) || !_mobState.IsAlive(args.Actor) ||
+            Transform(args.Actor).GridUid != ship || !_districtInteraction.InRangeUnobstructed(args.Actor, uid))
+            return;
+
+        var amount = (int) Math.Min(balance, _districtStacks.GetMaxCount("SpaceCash"));
+        if (amount <= 0 || args.Amount != amount)
+            return;
+
+        _districtEarnings.Remove(ship);
+        if (PayOrder(args.Actor, amount, args.Actor))
+            balance -= amount;
+        if (balance > 0)
+            _districtEarnings[ship] = balance;
+        RefreshDistrictConsoles(ship);
     }
 
     private void OnDeliverManifest(EntityUid uid, SalvageExpeditionConsoleComponent console, InteractUsingEvent args)

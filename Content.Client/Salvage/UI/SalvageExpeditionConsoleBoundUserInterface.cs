@@ -28,7 +28,10 @@ public sealed class SalvageExpeditionConsoleBoundUserInterface : BoundUserInterf
             });
         };
         _window.FinishMission += () => SendMessage(new FinishSalvageMessage());
-        _window.Travel += trip => SendMessage(new DistrictTravelMessage(trip)); // Mono
+        // Mono Start
+        _window.Travel += trip => SendMessage(new DistrictTravelMessage(trip));
+        _window.CollectReward += amount => SendMessage(new CollectDistrictRewardMessage(amount));
+        // Mono End
         // End Frontier
     }
 
