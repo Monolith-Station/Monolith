@@ -22,6 +22,12 @@ public sealed partial class ThermalScopeComponent : Component
 
     [DataField]
     public bool Readout = true;
+
+    [DataField]
+    public Color Color = Color.White;
+
+    public bool DisplayOff;
+    public bool? LocalWhiteHot;
 }
 
 public enum ScopeReticle : byte

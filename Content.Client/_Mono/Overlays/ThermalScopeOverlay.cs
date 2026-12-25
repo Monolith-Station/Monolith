@@ -74,6 +74,7 @@ public sealed partial class ThermalVisionOverlay
         _scopeShader.SetParameter("SHARED_HEAT", shared);
         _scopeShader.SetParameter("SENSOR_RESOLUTION", scope.SensorResolution);
         _scopeShader.SetParameter("WHITE_HOT", WhiteHot);
+        _scopeShader.SetParameter("SCOPE_COLOR", scope.Color);
         _scopeShader.SetParameter("READOUT", scope.Readout);
         _scopeShader.SetParameter("CHEVRON", scope.Reticle == ScopeReticle.Chevron);
         var handle = args.WorldHandle;
@@ -92,7 +93,7 @@ public sealed partial class ThermalVisionOverlay
         if (_lastMode != (scope.SensorResolution, WhiteHot))
         {
             _lastMode = (scope.SensorResolution, WhiteHot);
-            _mode = Loc.GetString(WhiteHot ? "thermal-scope-whot" : "thermal-scope-bhot");
+            _mode = Loc.GetString(WhiteHot ? "thermal-color-white-hot" : "thermal-color-black-hot");
             _resolution = scope.SensorResolution.ToString();
         }
 
