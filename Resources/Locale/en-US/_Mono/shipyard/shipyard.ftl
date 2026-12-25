@@ -24,3 +24,6 @@ shipyard-preview-data-label = Ship data:
 shipyard-preview-tile-count = Tile count: {$count}
 
 shipyard-preview-exit = Exit preview
+
+shipyard-repair-failed = No repairs made, refunded ${$refund}.
+shipyard-repair-partial = Some repairs failed, paid ${$price}, refunded ${$refund}.

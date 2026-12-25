@@ -1,0 +1,813 @@
+- type: entity
+  abstract: true
+  id: PlumbingMachineBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Sprite
+    noRot: false
+  - type: Clickable
+  - type: Appearance
+  - type: PlumbingConnector
+    deployable: true
+  - type: InteractionOutline
+  - type: Plungeable
+    drainSound: /Audio/Effects/Fluids/slosh.ogg
+  - type: GuideHelp
+    guides: [ Plumbing ]
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: -0.25,-0.25,0.25,0.25
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: RCDDeconstructable
+    cost: 2
+    delay: 2
+    fx: EffectRCDDeconstruct2
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingTank
+  name: plumbing tank
+  description: Stores up to 2000u of reagents. Use tanks to buffer reagents between production stages or just store large amounts of reagents.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: tank
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingInlet
+    solutionName: tank
+  - type: PlumbingOutlet
+    solutionName: tank
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 2000
+        canReact: false
+  - type: ExaminableSolution
+    solution: tank
+  - type: PlumbingConnector
+    inlets: North
+    outlets: TSouth
+  - type: NodeContainer
+    nodes:
+      inlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingInput
+  name: plumbing input
+  description: A small tank you pour reagents into. Other machines pull from this. Connects in all directions.
+  components:
+  - type: CollideOnAnchor
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: manifold
+      map: [ "enum.PlumbingVisualLayers.Manifold" ]
+      visible: false
+    - state: pipe_input
+  - type: RefillableSolution
+    solution: input
+    preventTransferOut: true
+  - type: PlumbingOutlet
+    solutionName: input
+  - type: SolutionContainerManager
+    solutions:
+      input:
+        maxVol: 100
+        canReact: false
+  - type: ExaminableSolution
+    solution: input
+  - type: PlumbingConnector
+    outlets: Fourway
+  - type: NodeContainer
+    nodes:
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: input
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 75
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingSink
+  name: plumbing sink
+  description: A sink connected to the plumbing network. Draw reagents from it with a container, or dump reagents into it to send them down the drain. Connects in all directions.
+  components:
+  - type: Sprite
+    sprite: Structures/Furniture/sink.rsi
+    drawdepth: FloorObjects
+    layers:
+    - sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+      state: manifold
+      map: [ "enum.PlumbingVisualLayers.Manifold" ]
+      visible: false
+    - state: sink_wide
+      offset: 0,-0.25
+  - type: Rotatable
+    rotateWhileAnchored: false
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingInlet
+    solutionName: output
+    inletNames:
+    - inletNorth
+    - inletEast
+    - inletWest
+  - type: DrainableSolution
+    solution: output
+  - type: PlumbingOutlet
+    solutionName: drain
+  - type: DumpableSolution
+    solution: drain
+  - type: SolutionContainerManager
+    solutions:
+      output:
+        maxVol: 100
+        canReact: false
+      drain:
+        maxVol: 100
+        canReact: false
+  - type: ExaminableSolution
+    solution: output
+  - type: PlumbingConnector
+    inlets: TNorth
+    outlets: South
+  - type: NodeContainer
+    nodes:
+      inletNorth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: North
+      inletEast: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: East
+      inletWest: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: West
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: output
+      - !type:SpillBehavior
+        solution: drain
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingOutput
+  name: plumbing output
+  description: A small tank that pulls reagents from the network. Draw from it with a container. Connects in all directions.
+  components:
+  - type: CollideOnAnchor
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: manifold
+      map: [ "enum.PlumbingVisualLayers.Manifold" ]
+      visible: false
+    - state: pipe_output
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingInlet
+    solutionName: output
+    inletNames:
+    - inletNorth
+    - inletEast
+    - inletSouth
+    - inletWest
+  - type: DrainableSolution
+    solution: output
+  - type: SolutionContainerManager
+    solutions:
+      output:
+        maxVol: 100
+        canReact: false
+  - type: ExaminableSolution
+    solution: output
+  - type: PlumbingConnector
+    inlets: Fourway
+  - type: NodeContainer
+    nodes:
+      inletNorth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: North
+      inletEast: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: East
+      inletSouth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: South
+      inletWest: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: West
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: output
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 75
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingReactor
+  name: plumbing reactor
+  description: Pulls target reagents in up to configured quantities from its inlet and triggers reactions. Requires power.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: reaction_chamber
+      map: [ "enum.PlumbingVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.PlumbingVisuals.Running:
+        enum.PlumbingVisualLayers.Base:
+          True: { state: reaction_chamber_on }
+          False: { state: reaction_chamber }
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingReactor
+    maxTargets: 16
+    maxTemperature: 1000
+    heatTransferPower: 500
+    temperatureTolerance: 0.5
+    outputLimit: 30
+    bufferSolutionName: buffer
+    outputSolutionName: output
+    inletName: inlet
+  - type: PlumbingOutlet
+    solutionName: output
+  - type: SolutionContainerManager
+    solutions:
+      buffer:
+        maxVol: 100
+        canReact: false
+      output:
+        maxVol: 100
+        canReact: false
+  - type: ExaminableSolution
+    solution: output
+  - type: PlumbingConnector
+    inlets: North
+    outlets: South
+  - type: NodeContainer
+    nodes:
+      inlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: UserInterface
+    interfaces:
+      enum.PlumbingReactorUiKey.Key:
+        type: PlumbingReactorBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PlumbingReactorUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: ApcPowerReceiver
+    powerLoad: 750
+  - type: ExtensionCableReceiver
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: buffer
+      - !type:SpillBehavior
+        solution: output
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 150
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingSmartDispenser
+  name: plumbing smart dispenser
+  description: Pulls in all reagents from its inlets and stores up to 200u of each type. Use a labeled container to fill it automatically or an unlabeled container for manual dispensing. Requires power.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/smartfridge.rsi
+    granularLayersRendering: true
+    layers:
+    - state: smartfridge
+      renderingStrategy: SnapToCardinals
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: smartfridge_door
+      renderingStrategy: SnapToCardinals
+      map: ["enum.StorageVisualLayers.Door"]
+      shader: unshaded
+  - type: PointLight
+    radius: 1.2
+    energy: 3.0
+    color: "#9dc5c9"
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingInlet
+    solutionName: fridge
+    inletNames:
+    - inletNorth
+    - inletEast
+    - inletSouth
+    - inletWest
+  - type: PlumbingSmartDispenser
+    solutionName: fridge
+    maxPerReagent: 200
+  - type: SolutionContainerManager
+    solutions:
+      fridge:
+        maxVol: 50000
+        canReact: false
+  - type: ExaminableSolution
+    solution: fridge
+  - type: PlumbingConnector
+    inlets: Fourway
+  - type: NodeContainer
+    nodes:
+      inletNorth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: North
+      inletEast: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: East
+      inletSouth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: South
+      inletWest: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: West
+  - type: UserInterface
+    interfaces:
+      enum.PlumbingSmartDispenserUiKey.Key:
+        type: PlumbingSmartDispenserBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PlumbingSmartDispenserUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: ExtensionCableReceiver
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:SpillBehavior
+        solution: fridge
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 200
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingPillPress
+  name: plumbing pill press
+  description: Pulls in reagents and presses them into pills or patches at a configurable dosage. Has optional mixing inlets for ratio-controlled mixing. Requires power.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: pill_press_off
+      map: [ "enum.PlumbingVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.PlumbingVisuals.Running:
+        enum.PlumbingVisualLayers.Base:
+          True: { state: pill_press }
+          False: { state: pill_press_off }
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingPillPress
+    pill: Pill
+    patch: PlumbingPatch
+    outputLimit: 30
+    outputOffset: 0,-0.3
+    inletRatioEast: 50
+    bufferSolutionName: buffer
+    dosage: 10
+  - type: PlumbingInlet
+    solutionName: buffer
+  - type: SolutionContainerManager
+    solutions:
+      buffer:
+        maxVol: 20
+        canReact: false
+      stagingEast:
+        maxVol: 20
+        canReact: false
+      stagingWest:
+        maxVol: 20
+        canReact: false
+  - type: ExaminableSolution
+    solution: buffer
+  - type: PlumbingConnector
+    inlets: North
+    mixing: Lateral
+  - type: NodeContainer
+    nodes:
+      inlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+      mixingInletEast: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Mixing
+        mask: East
+      mixingInletWest: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Mixing
+        mask: West
+  - type: UserInterface
+    interfaces:
+      enum.PlumbingPillPressUiKey.Key:
+        type: PlumbingPillPressBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PlumbingPillPressUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: ExtensionCableReceiver
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: buffer
+      - !type:SpillBehavior
+        solution: stagingEast
+      - !type:SpillBehavior
+        solution: stagingWest
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 150
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingFilter
+  name: plumbing filter
+  description: Routes up to four selected reagents to the side outlet. All others pass straight through.
+  components:
+  - type: CollideOnAnchor
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: filter
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingInlet
+    solutionName: buffer
+  - type: PlumbingFilter
+    filterNodeName: outletFilter
+    maxReagents: 4
+  - type: PlumbingOutlet
+    solutionName: buffer
+  - type: SolutionContainerManager
+    solutions:
+      buffer:
+        maxVol: 40
+        canReact: false
+  - type: ExaminableSolution
+    solution: buffer
+  - type: PlumbingConnector
+    inlets: North
+    outlets: SWBend
+  - type: NodeContainer
+    nodes:
+      inlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+      outletFilter: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+        mask: West
+      outletPassthrough: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+        mask: South
+  - type: UserInterface
+    interfaces:
+      enum.PlumbingFilterUiKey.Key:
+        type: PlumbingFilterBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PlumbingFilterUiKey.Key
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: buffer
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 125
+
+- type: entity
+  parent: PlumbingFilter
+  id: PlumbingFilterFlipped
+  name: mirrored plumbing filter
+  suffix: Flipped
+  description: Routes up to four selected reagents to the side outlet. All others pass straight through.
+  components:
+  - type: CollideOnAnchor
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    layers:
+    - state: filterF
+  - type: PlumbingConnector
+    inlets: South
+    outlets: NWBend
+  - type: NodeContainer
+    nodes:
+      inlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+      outletFilter: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+        mask: West
+      outletPassthrough: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+        mask: North
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingSynthesizer
+  name: plumbing synthesizer
+  description: Generates basic reagents using a replaceable power cell. Recharges the cell while connected to station power.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Piping/Plumbing/plumbers.rsi
+    noRot: false
+    layers:
+    - state: synthesizer
+    - state: synthesizer_overlay
+      map: [ "enum.PlumbingVisualLayers.Overlay" ]
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.PlumbingVisuals.Running:
+        enum.PlumbingVisualLayers.Overlay:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+    clickSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -2
+  - type: PlumbingSynthesizer
+    bufferSolutionName: buffer
+    chargeRate: 5
+    generatableReagents:
+      Iron: 2
+      Carbon: 2
+      Copper: 2
+      Hydrogen: 2
+      Oxygen: 0
+      Sugar: 2
+      Silicon: 5
+      Phosphorus: 5
+  - type: PlumbingOutlet
+    solutionName: buffer
+  - type: SolutionContainerManager
+    solutions:
+      buffer:
+        maxVol: 10
+        canReact: false
+  - type: ExaminableSolution
+    solution: buffer
+  - type: PlumbingConnector
+    outlets: TSouth
+  - type: NodeContainer
+    nodes:
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: UserInterface
+    interfaces:
+      enum.PlumbingSynthesizerUiKey.Key:
+        type: PlumbingSynthesizerBoundUserInterface
+  - type: ActivatableUI
+    key: enum.PlumbingSynthesizerUiKey.Key
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMedium
+        whitelist:
+          tags: [ PowerCell ]
+  - type: ContainerContainer
+    containers:
+      cell_slot: !type:ContainerSlot
+  - type: ApcPowerReceiver
+    powerLoad: 6
+  - type: ExtensionCableReceiver
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: buffer
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 200
+
+- type: entity
+  parent: PlumbingMachineBase
+  id: PlumbingDrain
+  name: plumbing drain
+  description: A floor drain that absorbs puddles and routes them into the plumbing network instead of disposing them.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: Objects/Specific/Janitorial/drain.rsi
+    layers:
+    - state: icon
+    - map: [ "enum.SolutionContainerLayers.Fill" ]
+      state: fill-1
+      visible: false
+  - type: CollideOnAnchor
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: AmbientSound
+    enabled: false
+    volume: -8
+    range: 8
+    sound:
+      path: /Audio/Ambience/Objects/drain.ogg
+  - type: Drain
+    unitsDestroyedPerSecond: 0
+  - type: DumpableSolution
+    solution: drainBuffer
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    fillBaseName: fill-
+    solutionName: drainBuffer
+  - type: PlumbingOutlet
+    solutionName: drainBuffer
+  - type: SolutionContainerManager
+    solutions:
+      drainBuffer:
+        maxVol: 400
+  - type: PlumbingConnector
+    outlets: Fourway
+  - type: NodeContainer
+    nodes:
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
+  - type: ExaminableSolution
+    solution: drainBuffer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpillBehavior
+        solution: drainBuffer
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: StaticPrice
+    price: 150

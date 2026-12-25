@@ -11,26 +11,18 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
     : BoundUserInterface(owner, uiKey), IBuiPreTickUpdate
 {
     private StrategicControlWindow? _window;
-    private InputCoalescer<float> _fp;
-    private InputCoalescer<float> _ap;
-    private InputCoalescer<float> _pp;
-    private bool _tradeDirty;
+    private StrategicControlSetTradeMessage? _pendingTrade;
     private bool _isOwner;
+    private string? _company;
 
-    private bool _buy;
-    private bool _sell;
-    private readonly Dictionary<StrategicResource, int> _prices = new()
-    {
-        { StrategicResource.Fuel, 0 },
-        { StrategicResource.Munitions, 0 },
-        { StrategicResource.Parts, 0 },
-    };
+    private StrategicControlSetTradeMessage PendingTrade => _pendingTrade ??= new();
 
     protected override void Open()
     {
         base.Open();
 
         _window = this.CreateWindow<StrategicControlWindow>();
+        _window.OnRename += message => SendMessage(message);
         _window.OnClaim += () => SendMessage(new StrategicControlClaimMessage());
         _window.OnRelinquish += () => SendMessage(new StrategicControlRelinquishMessage());
         _window.OnTransfer += id => SendMessage(new StrategicControlTransferMessage { CompanyId = id });
@@ -38,29 +30,19 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         _window.OnInstall += (kind, count) => SendMessage(new StrategicControlInstallMessage { Kind = kind, ExpectedCount = count });
         _window.OnSound += sound => EntMan.System<SharedAudioSystem>().PlayGlobal(sound, Filter.Local(), false);
 
-        _window.FuelPriceChanged += val =>
-        {
-            _fp.Set(val);
-            _tradeDirty = true;
-        };
-        _window.AmmoPriceChanged += val =>
-        {
-            _ap.Set(val);
-            _tradeDirty = true;
-        };
-        _window.PartPriceChanged += val =>
-        {
-            _pp.Set(val);
-            _tradeDirty = true;
-        };
+        _window.FuelPriceChanged += val => PendingTrade.ResourcePrices[StrategicResource.Fuel] = (int)val;
+        _window.AmmoPriceChanged += val => PendingTrade.ResourcePrices[StrategicResource.Munitions] = (int)val;
+        _window.PartPriceChanged += val => PendingTrade.ResourcePrices[StrategicResource.Parts] = (int)val;
 
         _window.TradeTogglesChanged += (buy, sell) =>
         {
-            _buy = buy;
-            _sell = sell;
-            _tradeDirty = true;
+            if (buy.HasValue)
+                PendingTrade.BuyEnabled = buy;
+            if (sell.HasValue)
+                PendingTrade.SellEnabled = sell;
         };
 
+        _window.OnShopPrice += message => SendMessage(message);
         _window.OnShopOfferToggled += (id, enabled) =>
             SendMessage(new StrategicControlSetShopOfferMessage
             {
@@ -77,37 +59,12 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
 
     void IBuiPreTickUpdate.PreTickUpdate()
     {
-        if (_fp.CheckIsModified(out var fp))
-        {
-            _prices[StrategicResource.Fuel] = (int)fp;
-            _tradeDirty = true;
-        }
-
-        if (_ap.CheckIsModified(out var ap))
-        {
-            _prices[StrategicResource.Munitions] = (int)ap;
-            _tradeDirty = true;
-        }
-
-        if (_pp.CheckIsModified(out var pp))
-        {
-            _prices[StrategicResource.Parts] = (int)pp;
-            _tradeDirty = true;
-        }
-
-        if (!_tradeDirty)
+        if (_pendingTrade is not { } trade)
             return;
 
-        _tradeDirty = false;
-        if (!_isOwner)
-            return;
-
-        SendMessage(new StrategicControlSetTradeMessage
-        {
-            BuyEnabled = _buy,
-            SellEnabled = _sell,
-            ResourcePrices = new Dictionary<StrategicResource, int>(_prices),
-        });
+        _pendingTrade = null;
+        if (_isOwner)
+            SendMessage(trade);
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
@@ -117,15 +74,9 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         if (message is not StrategicControlUpdateMessage s)
             return;
 
-        if (!_isOwner && s.IsOwner)
-        {
-            _prices[StrategicResource.Fuel] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel);
-            _prices[StrategicResource.Munitions] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions);
-            _prices[StrategicResource.Parts] = s.ResourcePrices.GetValueOrDefault(StrategicResource.Parts);
-
-            _buy = s.BuyEnabled;
-            _sell = s.SellEnabled;
-        }
+        if (_isOwner != s.IsOwner || _company != s.Owner?.Id)
+            _pendingTrade = null;
+        _company = s.Owner?.Id;
 
         _isOwner = s.IsOwner;
         _window?.UpdateState(s);

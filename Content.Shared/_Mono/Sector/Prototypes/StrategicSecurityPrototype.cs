@@ -16,6 +16,9 @@ public sealed partial class StrategicSecurityPrototype : IPrototype
     public int Slots;
 
     [DataField(required: true)]
+    public int RenameCostPerRadius;
+
+    [DataField(required: true)]
     public Dictionary<StrategicInterlock, StrategicDefense> Defenses = new();
 
     [DataField(required: true)]

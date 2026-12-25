@@ -1,4 +1,4 @@
-using Content.Shared._Mono.ShipRepair.Components;
+using System.Numerics;
 using Content.Shared.DoAfter;
 using Robust.Shared.Serialization;
 
@@ -17,38 +17,50 @@ public record struct ShipRepairStoreQueryEvent(bool Repairable = true);
 public record struct ShipRepairReinstateQueryEvent(bool Repairable = true, bool Handled = false);
 
 [Serializable, NetSerializable]
-public sealed partial class ShipRepairDoAfterEvent : SimpleDoAfterEvent
-{
-    public Vector2i TargetGridIndices;
-    public int Cost;
-    // if we're repairing an entity, store what we're repairing
-    public List<int>? RepairId = null;
+public record struct ShipRepairTarget(int Id, int ProtoIndex, NetEntity? Original, int Cost);
 
-    [NonSerialized]
-    public EntityUid? TargetGrid = null;
+[Serializable, NetSerializable]
+public sealed partial class ShipRepairDoAfterEvent : DoAfterEvent
+{
+    public NetEntity TargetGrid;
+    public uint Revision;
+    public Vector2i TargetGridIndices;
+    public Vector2 LocalClick;
+    public int CurrentTile;
+    public int StoredTile;
+    public int Cost;
+    public List<ShipRepairTarget>? Targets;
+
+    public override DoAfterEvent Clone() => new ShipRepairDoAfterEvent
+    {
+        TargetGrid = TargetGrid,
+        Revision = Revision,
+        TargetGridIndices = TargetGridIndices,
+        LocalClick = LocalClick,
+        CurrentTile = CurrentTile,
+        StoredTile = StoredTile,
+        Cost = Cost,
+        Targets = Targets == null ? null : new(Targets),
+    };
 
     public override bool IsDuplicate(DoAfterEvent other)
     {
-        if (other is not ShipRepairDoAfterEvent cast)
+        if (other is not ShipRepairDoAfterEvent repair || TargetGrid != repair.TargetGrid
+            || Revision != repair.Revision || TargetGridIndices != repair.TargetGridIndices)
             return false;
 
-        return TargetGridIndices == cast.TargetGridIndices && RepairId == cast.RepairId;
-    }
-}
+        if (Targets == null || repair.Targets == null)
+            return Targets == null && repair.Targets == null;
 
-[Serializable, NetSerializable]
-public sealed partial class RepairEntityMessage : EntityEventArgs
-{
-    public NetEntity Grid;
-    public Vector2i Indices;
-    public int SpecId;
-    public ShipRepairEntitySpecifier NewSpec;
+        foreach (var target in Targets)
+        {
+            foreach (var pending in repair.Targets)
+            {
+                if (target.Id == pending.Id)
+                    return true;
+            }
+        }
 
-    public RepairEntityMessage(NetEntity grid, Vector2i indices, int specId, ShipRepairEntitySpecifier newSpec)
-    {
-        Grid = grid;
-        Indices = indices;
-        SpecId = specId;
-        NewSpec = newSpec;
+        return false;
     }
 }

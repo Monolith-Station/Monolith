@@ -64,6 +64,13 @@
                     </ScrollContainer>
                     <ScrollContainer Name="ManagementScroll" VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4" Margin="0 0 3 0">
+                            <BoxContainer Name="RenameRow" Orientation="Vertical" Visible="False" SeparationOverride="2">
+                                <BoxContainer Orientation="Horizontal">
+                                    <LineEdit Name="NewName" PlaceHolder="{Loc strategic-control-name-hint}" HorizontalExpand="True"/>
+                                    <Button Name="RenameButton" Text="{Loc strategic-control-rename}" StyleClasses="ButtonSquare"/>
+                                </BoxContainer>
+                                <Label Name="RenameError" Visible="False" StyleClasses="LabelSubText" FontColorOverride="#e4b457"/>
+                            </BoxContainer>
                             <BoxContainer Name="SecurityRack" Orientation="Vertical" Visible="False" SeparationOverride="3">
                                 <controls:StripeBack HasMargins="False">
                                     <BoxContainer Orientation="Horizontal" Margin="5 2">
@@ -81,23 +88,24 @@
                                 <CheckBox Name="BuyCheck" Text="{Loc strategic-control-buy-enabled}"/>
                                 <CheckBox Name="SellCheck" Text="{Loc strategic-control-sell-enabled}"/>
                             </BoxContainer>
+                            <Label Text="{Loc strategic-control-price}" StyleClasses="LabelKeyText"/>
                             <GridContainer Name="PriceGrid" Columns="4" HorizontalExpand="True">
                                 <Label Text="{Loc strategic-resource-fuel}" MinWidth="80" VerticalAlignment="Center"/>
-                                <LineEdit Name="FuelPriceLabel" SetWidth="70" Margin="0 0 4 0"/>
+                                <LineEdit Name="FuelPriceLabel" SetWidth="92" Margin="0 0 4 0"/>
                                 <Slider Name="FuelPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000" VerticalAlignment="Center"/>
                                 <BoxContainer Name="FuelSteps" Orientation="Horizontal" SeparationOverride="0">
                                     <Button Name="FuelPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>
                                     <Button Name="FuelPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
                                 </BoxContainer>
                                 <Label Text="{Loc strategic-resource-munitions}" MinWidth="80" VerticalAlignment="Center"/>
-                                <LineEdit Name="AmmoPriceLabel" SetWidth="70" Margin="0 0 4 0"/>
+                                <LineEdit Name="AmmoPriceLabel" SetWidth="92" Margin="0 0 4 0"/>
                                 <Slider Name="AmmoPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000" VerticalAlignment="Center"/>
                                 <BoxContainer Name="AmmoSteps" Orientation="Horizontal" SeparationOverride="0">
                                     <Button Name="AmmoPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>
                                     <Button Name="AmmoPriceIncrease" Text="+100" StyleClasses="ButtonSquare" SetWidth="48"/>
                                 </BoxContainer>
                                 <Label Text="{Loc strategic-resource-parts}" MinWidth="80" VerticalAlignment="Center"/>
-                                <LineEdit Name="PartPriceLabel" SetWidth="70" Margin="0 0 4 0"/>
+                                <LineEdit Name="PartPriceLabel" SetWidth="92" Margin="0 0 4 0"/>
                                 <Slider Name="PartPriceSlider" HorizontalExpand="True" MinValue="0" MaxValue="5000" VerticalAlignment="Center"/>
                                 <BoxContainer Name="PartSteps" Orientation="Horizontal" SeparationOverride="0">
                                     <Button Name="PartPriceDecrease" Text="-100" StyleClasses="ButtonSquare" SetWidth="48"/>

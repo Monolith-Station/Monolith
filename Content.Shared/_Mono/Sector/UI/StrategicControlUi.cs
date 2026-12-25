@@ -19,6 +19,8 @@ public sealed class StrategicControlShopOfferDto
     public string Name = string.Empty;
     public Dictionary<StrategicResource, int> Resources = new();
     public int CashCost;
+    public int? MinOwnerPrice;
+    public int? OwnerPrice;
     public bool Enabled;
 }
 
@@ -45,12 +47,60 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
     public Dictionary<StrategicResource, int> Pools = new();
     public Vector2 WorldPos;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public uint OwnershipRevision;
     public ProtoId<CompanyPrototype>[] DrydockExtraCompanies = [];
     public bool IsOwner;
+    public int RenameFee;
+    public Guid RenameQuote;
 }
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlClaimMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlShopPriceMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public uint OwnershipRevision;
+    public int? ExpectedOwnerPrice;
+    public int? OwnerPrice;
+}
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlRenameMessage : BoundUserInterfaceMessage
+{
+    public Guid Quote;
+    public int Fee;
+    public string Name = string.Empty;
+    public string Previous = string.Empty;
+    public ProtoId<CompanyPrototype>? Owner;
+
+    public static string? GetNameError(string name, string current)
+    {
+        if (name is not { Length: >= 2 and <= 24 })
+            return "strategic-control-name-length";
+
+        var separator = true;
+        foreach (var c in name)
+        {
+            if (c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9')
+                separator = false;
+            else if (c is not (' ' or '-'))
+                return "strategic-control-name-invalid";
+            else if (separator)
+                return "strategic-control-name-separator";
+            else
+                separator = true;
+        }
+
+        if (separator)
+            return "strategic-control-name-separator";
+
+        return string.Equals(current, name, StringComparison.OrdinalIgnoreCase)
+            ? "strategic-control-name-unchanged"
+            : null;
+    }
+}
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlRelinquishMessage : BoundUserInterfaceMessage;
@@ -78,8 +128,8 @@ public sealed class StrategicControlInstallMessage : BoundUserInterfaceMessage
 [Serializable, NetSerializable]
 public sealed class StrategicControlSetTradeMessage : BoundUserInterfaceMessage
 {
-    public bool BuyEnabled;
-    public bool SellEnabled;
+    public bool? BuyEnabled;
+    public bool? SellEnabled;
     public Dictionary<StrategicResource, int> ResourcePrices = new();
 }
 

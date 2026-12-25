@@ -36,7 +36,9 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<StrategicControlClaimMessage>(OnClaim);
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
             subs.Event<StrategicControlSetTradeMessage>(OnSetTrade);
+            subs.Event<StrategicControlRenameMessage>(OnRename);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
+            subs.Event<StrategicControlShopPriceMessage>(OnSetShopPrice);
             subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
             subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
         });
@@ -124,6 +126,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
         var session = capture != null && capture.Operator == actor && capture.Terminal == terminal ? capture : null;
         var duration = capture?.Duration ?? config.CaptureDuration(outpost);
 
+        var canSetPrice = isOwner && outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null;
         var shop = new List<StrategicControlShopOfferDto>();
         foreach (var offerId in outpost.ShopOffers)
         {
@@ -135,16 +138,25 @@ public sealed partial class StrategicControlSystem : EntitySystem
                 OfferId = offer.ID,
                 Name = entProto.Name,
                 Resources = new Dictionary<StrategicResource, int>(offer.ResourceCost),
-                CashCost = offer.CashCost,
+                CashCost = _depot.GetShopPrice(outpost, offer),
+                MinOwnerPrice = canSetPrice && offer.CanSetOwnerPrice ? _depot.MinShopPrice(outpost, offer) : null,
+                OwnerPrice = canSetPrice && outpost.ShopPrices.TryGetValue(offerId, out var price) ? price : null,
                 Enabled = !outpost.DisabledShopOffers.Contains(offerId),
             });
         }
+
+        var fee = isOwner && outpost.ClaimStart == null && outpost.Control == SectorControl.Controlled
+            ? RenameFee(outpost) : 0;
+        if (fee > 0 && outpost.RenameQuote == Guid.Empty)
+            outpost.RenameQuote = Guid.NewGuid();
 
         var challenge = session is { ChallengeSent: false } ? session.Challenge : null;
 
         _ui.ServerSendUiMessage(terminal, StrategicControlUiKey.Key, new StrategicControlUpdateMessage
         {
             OutpostName = MetaData(grid).EntityName,
+            RenameFee = fee,
+            RenameQuote = fee > 0 ? outpost.RenameQuote : Guid.Empty,
             Claimant = outpost.ClaimingCompany,
             Owner = outpost.Owner,
             Control = outpost.Control,
@@ -165,6 +177,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
             WorldPos = worldPos,
             ShopOffers = shop,
+            OwnershipRevision = outpost.OwnershipRevision,
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.ToArray(),
             IsOwner = isOwner,
         }, actor);

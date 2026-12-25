@@ -1,0 +1,14 @@
+light_mode unshaded;
+
+#include "/Textures/_Mono/Shaders/goggle_aperture.swsl"
+
+uniform highp vec2 VIEW_SIZE;
+uniform highp float VIEW_RADIUS;
+uniform highp float SPACING;
+uniform highp int CIRCLE_COUNT;
+
+void fragment()
+{
+    highp float occlusion = goggleOcclusion(VIEW_SIZE, UV * VIEW_SIZE, VIEW_RADIUS, SPACING, CIRCLE_COUNT);
+    COLOR = vec4(1.0, 1.0, 1.0, 1.0 - smoothstep(0.9, 1.0, occlusion));
+}

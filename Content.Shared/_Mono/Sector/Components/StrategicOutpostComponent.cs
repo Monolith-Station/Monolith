@@ -18,6 +18,11 @@ public sealed partial class StrategicOutpostComponent : Component
     [DataField, AutoNetworkedField]
     public int SectorRadius = 2;
 
+    public Guid RenameQuote;
+    public uint StockAccessRevision;
+    public uint ControlRevision;
+    public uint OwnershipRevision;
+
     [DataField, AutoNetworkedField]
     public Dictionary<StrategicResource, int> Pools = new();
 
@@ -58,6 +63,14 @@ public sealed partial class StrategicOutpostComponent : Component
 
     [DataField, AutoNetworkedField]
     public HashSet<ProtoId<Prototypes.StrategicShopOfferPrototype>> DisabledShopOffers = [];
+
+    public Dictionary<ProtoId<Prototypes.StrategicShopOfferPrototype>, int> ShopPrices = new();
+
+    [DataField]
+    public List<ProtoId<Drydock.DrydockLoadingListPrototype>> LoadingLists = [];
+
+    [DataField]
+    public HashSet<ProtoId<Drydock.DrydockLoadingOfferPrototype>> DisabledLoadingOffers = [];
 
     [DataField, AutoNetworkedField]
     public List<ProtoId<CompanyPrototype>> DrydockExtraCompanies = [];

@@ -40,21 +40,19 @@ public partial struct ReagentId : IEquatable<ReagentId>
         return (Data != null) ? Data : new List<ReagentData>();
     }
 
+    // Mono
     public bool Equals(ReagentId other)
     {
         if (Prototype != other.Prototype)
             return false;
 
-        if (Data == null)
-            return other.Data == null;
+        if (ReferenceEquals(Data, other.Data))
+            return true;
 
-        if (other.Data == null)
+        if (Data == null || other.Data == null || Data.Count != other.Data.Count)
             return false;
 
-        if (Data.Except(other.Data).Any() || other.Data.Except(Data).Any() || Data.Count != other.Data.Count)
-            return false;
-
-        return true;
+        return Data.Count == 0 || !Data.Except(other.Data).Any() && !other.Data.Except(Data).Any();
     }
 
     public bool Equals(string prototype, List<ReagentData>? otherData = null)
@@ -73,9 +71,10 @@ public partial struct ReagentId : IEquatable<ReagentId>
         return obj is ReagentId other && Equals(other);
     }
 
+    // Mono
     public override int GetHashCode()
     {
-        return HashCode.Combine(Prototype, Data);
+        return HashCode.Combine(Prototype, Data?.Count);
     }
 
     public string ToString(FixedPoint2 quantity)

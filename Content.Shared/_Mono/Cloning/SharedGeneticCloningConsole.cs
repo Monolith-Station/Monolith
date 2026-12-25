@@ -17,16 +17,18 @@ public sealed class GeneticCloningConsoleBoundUserInterfaceState : BoundUserInte
     public readonly ClonerStatus CloningStatus;
     public readonly bool ClonerConnected;
     public readonly bool ClonerInRange;
+    public NetEntity? Database { get; }
     public readonly string? DatabaseName;
     public readonly List<GeneticRecordEntry> Records;
 
-    public GeneticCloningConsoleBoundUserInterfaceState(string? clonerBodyInfo, bool mindPresent, ClonerStatus cloningStatus, bool clonerConnected, bool clonerInRange, string? databaseName, List<GeneticRecordEntry> records)
+    public GeneticCloningConsoleBoundUserInterfaceState(string? clonerBodyInfo, bool mindPresent, ClonerStatus cloningStatus, bool clonerConnected, bool clonerInRange, NetEntity? database, string? databaseName, List<GeneticRecordEntry> records)
     {
         ClonerBodyInfo = clonerBodyInfo;
         MindPresent = mindPresent;
         CloningStatus = cloningStatus;
         ClonerConnected = clonerConnected;
         ClonerInRange = clonerInRange;
+        Database = database;
         DatabaseName = databaseName;
         Records = records;
     }
@@ -53,8 +55,11 @@ public sealed class GeneticCloningConsoleCloneRecordMessage : BoundUserInterface
 {
     public readonly int Id;
 
-    public GeneticCloningConsoleCloneRecordMessage(int id)
+    public NetEntity Database { get; }
+
+    public GeneticCloningConsoleCloneRecordMessage(NetEntity database, int id)
     {
+        Database = database;
         Id = id;
     }
 }
@@ -64,8 +69,11 @@ public sealed class GeneticCloningConsoleDeleteRecordMessage : BoundUserInterfac
 {
     public readonly int Id;
 
-    public GeneticCloningConsoleDeleteRecordMessage(int id)
+    public NetEntity Database { get; }
+
+    public GeneticCloningConsoleDeleteRecordMessage(NetEntity database, int id)
     {
+        Database = database;
         Id = id;
     }
 }

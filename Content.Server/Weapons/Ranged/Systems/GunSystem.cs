@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.FireControl;
+using Content.Server._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Server.Cargo.Systems;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Weapons.Ranged.Components;
@@ -49,6 +50,8 @@ public sealed partial class GunSystem : SharedGunSystem
 
     [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!; // Mono
     [Dependency] private EntityQuery<HitscanBasicDamageComponent> _hitscanDamageQuery = default!; // Mono
+
+    [Dependency] private InfantryShotVisualsSystem _shotVisuals = default!; // Mono
 
     private const float DamagePitchVariation = 0.05f;
 
@@ -110,12 +113,19 @@ public sealed partial class GunSystem : SharedGunSystem
             : _transform.ToCoordinates(fromMap);
 
         // get gun's fromEnt-relative velocity
-        var gunVelocity = Vector2.Zero;
-        gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
+        // Mono Start
+        var gunVelocity = Physics.GetMapLinearVelocity(gunUid);
+        if (grid != null && _physQuery.TryComp(gridUid, out var gridBody))
+            gunVelocity -= Physics.GetLinearVelocity(gridUid, fromEnt.Position, gridBody);
+        // Mono End
 
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
         var shotProjectiles = new List<EntityUid>(ammo.Count);
+        // Mono Start
+        byte muzzleProfile = 0;
+        var visualStyle = throwItems ? (byte) 0 : _shotVisuals.ResolveShot(gunUid, out muzzleProfile);
+        // Mono End
 
         var offset = -1f; // Mono
         foreach (var (ent, shootable) in ammo)
@@ -201,6 +211,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         void CreateAndFireProjectiles(EntityUid ammoEnt, float offset = 0f, EntProtoId? muzzle = null, SoundSpecifier? sound = null)
         {
+            var muzzleStyle = muzzleProfile != 0 && HasComp<InfantryRoundComponent>(ammoEnt) ? muzzleProfile : (byte) 0; // Mono
             if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
             {
                 var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
@@ -209,28 +220,32 @@ public sealed partial class GunSystem : SharedGunSystem
                 var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
                     mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
 
-                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates);
+                _shotVisuals.ApplyShot(ammoEnt, visualStyle, secondaryPellet: true); // Mono
+                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt); // Mono
                 shotProjectiles.Add(ammoEnt);
 
                 for (var i = 1; i < ammoSpreadComp.Count; i++)
                 {
                     var newuid = Spawn(ammoSpreadComp.Proto, fromEnt);
-                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates);
+                    _shotVisuals.ApplyShot(newuid, visualStyle, secondaryPellet: i != ammoSpreadComp.Count / 2); // Mono
+                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt); // Mono
                     shotProjectiles.Add(newuid);
                 }
             }
             else
             {
+                _shotVisuals.ApplyShot(ammoEnt, visualStyle); // Mono
                 ShootOrThrow(ammoEnt, mapDirection, gunVelocity, gun, gunUid, user, offset, fromCoordinates);
                 shotProjectiles.Add(ammoEnt);
             }
-            MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user);
+            MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user, muzzleStyle); // Mono
             Audio.PlayPredicted(sound ?? gun.SoundGunshotModified, gunUid, user);
         }
     }
 
+    // Mono
     private void ShootOrThrow(EntityUid uid, Vector2 mapDirection, Vector2 gunVelocity, GunComponent gun, EntityUid gunUid, EntityUid? user,
-                              float offset = 0f, EntityCoordinates? fromCoordinates = null) // Mono - add offset and fromCoordinates
+                              float offset = 0f, EntityCoordinates? fromCoordinates = null, EntityUid? spreadSource = null) // Mono - add offset and fromCoordinates
     {
         if (gun.Target is { } target && !TerminatingOrDeleted(target))
         {
@@ -276,6 +291,7 @@ public sealed partial class GunSystem : SharedGunSystem
             predicted.ClientEnt = user;
         }
 
+        projectileComp.SpreadSource = spreadSource;
         projectileComp.Damage *= damageModifier.Modifier;
 
         ShootProjectile(uid,

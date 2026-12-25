@@ -1,17 +1,17 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Charges.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using System.Numerics;
 
 namespace Content.Shared._Mono.ShipRepair;
 
-public abstract partial class SharedShipRepairSystem : EntitySystem
+public abstract partial class SharedShipRepairSystem
 {
-    private List<DoAfterId> _toRemoveIds = new();
-
     private void InitTool()
     {
         SubscribeLocalEvent<ShipRepairToolComponent, AfterInteractEvent>(OnAfterInteract);
@@ -20,247 +20,260 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
 
     private void OnAfterInteract(Entity<ShipRepairToolComponent> ent, ref AfterInteractEvent args)
     {
-        if (!args.CanReach)
+        if (args.Handled || !_transform.IsValid(args.ClickLocation)
+            || !_interaction.TryGetUsedEntity(args.User, out var used) || used != ent.Owner
+            || !TryResolveGrid(args.ClickLocation, out var grid, out var local))
             return;
 
-        var ourXform = Transform(ent);
-        var clickPos = args.ClickLocation;
-        var clickWorld = _transform.ToWorldPosition(clickPos);
-        var grids = new List<Entity<MapGridComponent>>();
-        _map.FindGridsIntersecting(ourXform.MapID, Box2.CenteredAround(clickWorld, new Vector2(1.5f, 1.5f)), ref grids, false, false);
-        if (grids.Count == 0 && ourXform.GridUid == null)
+        var indices = _map.LocalToTile(grid, grid.Comp, local);
+        if (args.Target is { } target &&
+            (Transform(target).GridUid is { } targetGrid && targetGrid != grid.Owner ||
+             !args.CanReach && !_map.IsAnchored(grid, indices, target)))
             return;
 
-        var targetGrid = ourXform.GridUid == null ? grids[0] : (ourXform.GridUid.Value, Comp<MapGridComponent>(ourXform.GridUid.Value));
+        if (!CanReachRepairTarget(args.User, grid, indices, local.Position))
+            return;
 
-        if (TryComp<ShipRepairRestrictComponent>(targetGrid, out var restrict)
-            && _whitelist.IsWhitelistFail(restrict.ToolWhitelist, ent))
+        if (!CanRepairGrid(grid, ent))
         {
             _popup.PopupClient(Loc.GetString("ship-repair-tool-fail-whitelist"), ent, args.User, PopupType.MediumCaution);
             return;
         }
 
-        if (!TryComp<ShipRepairDataComponent>(targetGrid, out var repairData))
+        if (!TryComp<ShipRepairDataComponent>(grid, out var data))
         {
             _popup.PopupClient(Loc.GetString("ship-repair-tool-no-data"), ent, args.User, PopupType.MediumCaution);
             return;
         }
 
-        var gridIndices = _map.CoordinatesToTile(targetGrid, targetGrid.Comp, clickPos);
-
-        if (!TryGetChunk(repairData, gridIndices, out var chunk))
+        if (!TryGetChunk(data, indices, out var chunk))
             return;
 
-        // first try repair tile if we can
-        if (ent.Comp.EnableTileRepair)
+        var plan = new ShipRepairDoAfterEvent
         {
-            var relativeIndices = GetRelativeIndices(gridIndices, repairData.ChunkSize);
-            var index = relativeIndices.X + relativeIndices.Y * repairData.ChunkSize;
-
-            var storedTile = chunk.Tiles[index];
-            var currentTile = _map.GetTileRef(targetGrid, targetGrid.Comp, gridIndices).Tile;
-
-            if (storedTile != currentTile.TypeId)
-            {
-                StartRepair(ent, args.User, targetGrid, gridIndices, ent.Comp.TileRepairTime * ent.Comp.RepairTimeMultiplier, ent.Comp.TileRepairCost);
-                return; // do not attempt anything else
-            }
-        }
-
-        var alreadyExists = false;
-        var notEnoughCharges = false;
-        var mostCharges = 0;
-        var totalCost = 0;
-        var totalDelay = 0f;
-        List<int> repairIds = [];
-        // try entity repair if we haven't done tile repair
-        if (ent.Comp.EnableEntityRepair)
-        {
-            foreach (var (id, spec) in chunk.Entities)
-            {
-                // just fail the repair if it doesn't have the comp
-                if (!_proto.TryIndex(repairData.EntityPalette[spec.ProtoIndex], out var entProto)
-                    || !entProto.TryGetComponent<ShipRepairableComponent>(out var repairable, Factory)
-                    || entProto.TryGetComponent<ShipRepairableRestrictComponent>(out var entRestrict, Factory)
-                        && _whitelist.IsWhitelistFail(entRestrict.ToolWhitelist, ent)
-                )
-                    continue;
-
-                var delay = repairable.RepairTime * ent.Comp.RepairTimeMultiplier;
-                var cost = repairable.RepairCost;
-
-                // only consider it if it's close enough
-                if ((spec.LocalPosition - clickPos.Position).Length() > ent.Comp.EntitySearchRadius)
-                    continue;
-
-                var needsRepair = true;
-                var origUid = spec.OriginalEntity == null ? (EntityUid?)null : GetEntity(spec.OriginalEntity.Value);
-                if (origUid != null && !TerminatingOrDeleted(origUid))
-                {
-                    var ev = new ShipRepairReinstateQueryEvent(true);
-                    RaiseLocalEvent(origUid.Value, ref ev);
-
-                    if (!ev.Handled)
-                    {
-                        // if it's still on a grid, don't repair, else delete it
-                        var origXform = Transform(origUid.Value);
-                        if (origXform.GridUid != null)
-                        {
-                            alreadyExists = true;
-                            continue;
-                        }
-                        else if (_net.IsServer)
-                        {
-                            QueueDel(origUid); // Big PVS does not want us to predict this
-                        }
-                    }
-                    needsRepair = ev.Repairable;
-                }
-
-                // try repair another if we're already trying to repair this entity
-                if (TryComp<DoAfterComponent>(args.User, out var doAfterComp))
-                {
-                    var hasIdentical = false;
-                    _toRemoveIds.Clear();
-                    foreach (var doAfterId in ent.Comp.DoAfters)
-                    {
-                        if (!doAfterComp.DoAfters.TryGetValue(doAfterId.Index, out var doAfter)
-                            || doAfter.Args.Event is not ShipRepairDoAfterEvent repairEv)
-                        {
-                            _toRemoveIds.Add(doAfterId);
-                            continue;
-                        }
-
-                        if (repairEv.RepairId is not { } repairList)
-                            continue;
-
-                        foreach (var repairId in repairList)
-                        {
-                            if (repairEv.TargetGridIndices == gridIndices && repairId == id)
-                            {
-                                hasIdentical = true;
-                                break;
-                            }
-                        }
-
-                        if (hasIdentical)
-                            break;
-                    }
-                    foreach (var remove in _toRemoveIds)
-                        ent.Comp.DoAfters.Remove(remove);
-
-                    if (hasIdentical)
-                        continue;
-                }
-
-                var enough = !_charges.HasInsufficientCharges(ent, cost);
-                notEnoughCharges |= !enough;
-                if (needsRepair && enough)
-                {
-                    totalCost += cost;
-                    totalDelay += delay;
-                    repairIds.Add(id);
-                    continue;
-                }
-
-                if (cost > mostCharges)
-                    mostCharges = cost;
-            }
-        }
-        if (notEnoughCharges)
-            _popup.PopupClient(Loc.GetString("ship-repair-tool-insufficient-ammo", ("cost", mostCharges)), ent, args.User);
-        else if (alreadyExists && _net.IsServer && ent.Comp.CheckPreExistingEntities) // else we show it once or twice depending on whether it's in PVS
-            _popup.PopupEntity(Loc.GetString("ship-repair-tool-entity-exists"), ent, args.User, PopupType.SmallCaution);
-
-        if (repairIds.Count != 0)
-        {
-            totalDelay /= (float)Math.Pow(repairIds.Count, ent.Comp.MultiRepairPower);
-            StartRepair(ent, args.User, targetGrid, gridIndices, totalDelay, totalCost, repairIds);
-        }
-    }
-
-    private void StartRepair(Entity<ShipRepairToolComponent> tool, EntityUid user, Entity<MapGridComponent> grid, Vector2i tileIndices, float delay, int cost, List<int>? repairId = null)
-    {
-        var ev = new ShipRepairDoAfterEvent
-        {
-            TargetGridIndices = tileIndices,
-            RepairId = repairId,
-            Cost = cost,
-            TargetGrid = grid
+            TargetGrid = GetNetEntity(grid),
+            Revision = data.Revision,
+            TargetGridIndices = indices,
+            LocalClick = local.Position,
+            CurrentTile = _map.GetTileRef(grid, indices).Tile.TypeId,
+            StoredTile = GetStoredTile(chunk, indices, data.ChunkSize),
         };
 
-        var args = new DoAfterArgs(EntityManager, user, delay, ev, tool)
+        // first try repair tile if we can
+        float delay;
+        if (NeedsTile(ent.Comp, plan))
         {
+            plan.Cost = ent.Comp.TileRepairCost;
+            delay = ent.Comp.TileRepairTime;
+        }
+        else if (!SelectEntities(ent, args.User, grid, data, chunk, plan, out delay))
+            return;
+
+        if (plan.Cost < 0 || _charges.HasInsufficientCharges(ent, plan.Cost))
+        {
+            _popup.PopupClient(Loc.GetString("ship-repair-tool-insufficient-ammo", ("cost", plan.Cost)), ent, args.User);
+            return;
+        }
+
+        var doAfter = new DoAfterArgs(EntityManager, args.User, delay * ent.Comp.RepairTimeMultiplier, plan, ent, used: ent)
+        {
+            NeedHand = true,
             BreakOnMove = true,
             BreakOnDamage = true,
             MovementThreshold = 0.5f,
-            // only block if we're trying the exact same
-            DuplicateCondition = DuplicateConditions.SameEvent
+            DuplicateCondition = DuplicateConditions.SameEvent,
+            CancelDuplicate = false,
         };
 
-        if (_doAfter.TryStartDoAfter(args, out var id))
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return;
+
+        args.Handled = true;
+        _audio.PlayPredicted(ent.Comp.RepairSound, ent, args.User);
+        // we don't need to spawn it on server, however this makes serverside failures make the effect anyway
+        if (_net.IsClient && _timing.IsFirstTimePredicted)
         {
-            tool.Comp.DoAfters.Add(id.Value);
-            _audio.PlayPredicted(tool.Comp.RepairSound, tool, user);
-            // we don't need to spawn it on server, however this makes serverside failures make the effect anyway
-            if (_net.IsClient && _timing.IsFirstTimePredicted)
-            {
-                // needed so it doesn't fall off if in space
-                var effect = Spawn(tool.Comp.ConstructEffect, new EntityCoordinates(grid, Vector2.Zero));
-                _parent.SetForceParent(effect, new EntityCoordinates(grid, _map.TileCenterToVector(grid, tileIndices)));
-            }
+            // needed so it doesn't fall off if in space
+            var effect = SpawnAttachedTo(ent.Comp.ConstructEffect, new EntityCoordinates(grid, Vector2.Zero));
+            _parent.SetForceParent(effect, _map.GridTileToLocal(grid, grid.Comp, indices));
         }
+    }
+
+    private static bool NeedsTile(ShipRepairToolComponent tool, ShipRepairDoAfterEvent plan)
+    {
+        return tool.EnableTileRepair && plan.StoredTile != Tile.Empty.TypeId && plan.StoredTile != plan.CurrentTile;
+    }
+
+    private bool SelectEntities(Entity<ShipRepairToolComponent> tool, EntityUid user, Entity<MapGridComponent> grid,
+        ShipRepairDataComponent data, ShipRepairChunk chunk, ShipRepairDoAfterEvent plan, out float delay)
+    {
+        delay = 0f;
+        if (!tool.Comp.EnableEntityRepair || plan.CurrentTile == Tile.Empty.TypeId)
+            return false;
+
+        var alreadyExists = false;
+        long requested = 0;
+        TryComp<LimitedChargesComponent>(tool, out var charges);
+        for (var id = 0; id < chunk.NextUid; id++)
+        {
+            if (!chunk.Entities.TryGetValue(id, out var spec)
+                || !TryGetCandidate(tool, grid, data, chunk, plan, spec, ref alreadyExists, out var repairable, out _))
+                continue;
+
+            var cost = repairable.RepairCost;
+            requested += cost;
+            if (cost > int.MaxValue - plan.Cost || charges != null && _charges.HasInsufficientCharges(tool, plan.Cost + cost, charges))
+                continue;
+
+            plan.Cost += cost;
+            delay += repairable.RepairTime;
+            plan.Targets ??= new();
+            plan.Targets.Add(new ShipRepairTarget(id, spec.ProtoIndex, spec.OriginalEntity, cost));
+        }
+
+        if (requested > plan.Cost)
+            _popup.PopupClient(Loc.GetString("ship-repair-tool-insufficient-ammo", ("cost", requested)), tool, user);
+        else if (plan.Targets == null && alreadyExists && _net.IsServer && tool.Comp.CheckPreExistingEntities)
+            _popup.PopupEntity(Loc.GetString("ship-repair-tool-entity-exists"), tool, user, PopupType.SmallCaution);
+
+        if (plan.Targets == null)
+            return false;
+
+        delay /= MathF.Pow(plan.Targets.Count, tool.Comp.MultiRepairPower);
+        return true;
+    }
+
+    private bool TryGetCandidate(Entity<ShipRepairToolComponent> tool, Entity<MapGridComponent> grid,
+        ShipRepairDataComponent data, ShipRepairChunk chunk, ShipRepairDoAfterEvent plan, ShipRepairEntitySpecifier spec,
+        ref bool alreadyExists, [NotNullWhen(true)] out ShipRepairableComponent? repairable, out EntityUid? remove)
+    {
+        repairable = null;
+        remove = null;
+        var radius = tool.Comp.EntitySearchRadius;
+        if (Vector2.DistanceSquared(spec.LocalPosition, plan.LocalClick) > radius * radius
+            || _map.LocalToTile(grid, grid.Comp, new EntityCoordinates(grid, spec.LocalPosition)) != plan.TargetGridIndices
+            || !TryGetPrototype(data, spec, out var proto)
+            || !proto.TryComp(out repairable, Factory) || repairable.RepairCost < 0
+            || !CanRepairPrototype(tool, proto))
+            return false;
+
+        if (CanReinstate(spec, out remove) && !HasConflict(grid, plan.TargetGridIndices, chunk, spec, proto))
+            return true;
+
+        alreadyExists = true;
+        return false;
     }
 
     private void OnRepairDoAfter(Entity<ShipRepairToolComponent> ent, ref ShipRepairDoAfterEvent args)
     {
-        ent.Comp.DoAfters.Remove(args.DoAfter.Id);
-
-        if (args.Cancelled || args.Handled)
+        if (_net.IsClient || args.Cancelled || args.Handled || args.Used != ent.Owner
+            || !IsLive(args.User) || !IsLive(ent) || !_interaction.TryGetUsedEntity(args.User, out var used) || used != ent.Owner
+            || !TryGetEntity(args.TargetGrid, out var uid) || !IsLive(uid.Value)
+            || !TryComp<MapGridComponent>(uid, out var component) || !TryComp<ShipRepairDataComponent>(uid, out var data)
+            || data.Revision != args.Revision || !CanRepairGrid(uid.Value, ent))
             return;
 
-        if (args.TargetGrid is not { } targetGrid || !TryComp<ShipRepairDataComponent>(targetGrid, out var repairData))
+        Entity<MapGridComponent> grid = (uid.Value, component);
+        var indices = args.TargetGridIndices;
+        if (!TryGetChunk(data, indices, out var chunk) || GetStoredTile(chunk, indices, data.ChunkSize) != args.StoredTile
+            || _map.GetTileRef(grid, indices).Tile.TypeId != args.CurrentTile
+            || !CanReachRepairTarget(args.User, grid, indices, args.LocalClick))
             return;
 
-        if (!TryGetChunk(repairData, args.TargetGridIndices, out var chunk))
-            return;
-
-        if (_charges.HasInsufficientCharges(ent, args.Cost))
+        if (args.Cost < 0 || _charges.HasInsufficientCharges(ent, args.Cost))
         {
             _popup.PopupEntity(Loc.GetString("ship-repair-tool-insufficient-ammo", ("cost", args.Cost)), ent, args.User);
             return;
         }
 
-        if (args.RepairId != null)
+        if (args.Targets == null)
         {
-            foreach (var id in args.RepairId)
+            if (!NeedsTile(ent.Comp, args) || args.Cost != ent.Comp.TileRepairCost
+                || !TryRepairTile(grid, indices, args.StoredTile))
+                return;
+
+            _charges.UseCharges(ent, args.Cost);
+        }
+        else if (!TryRepairEntities(ent, grid, data, chunk, args))
+            return;
+
+        args.Handled = true;
+    }
+
+    private bool TryRepairEntities(Entity<ShipRepairToolComponent> tool, Entity<MapGridComponent> grid,
+        ShipRepairDataComponent data, ShipRepairChunk chunk, ShipRepairDoAfterEvent plan)
+    {
+        if (!tool.Comp.EnableEntityRepair || plan.CurrentTile == Tile.Empty.TypeId || NeedsTile(tool.Comp, plan)
+            || plan.Targets is not { Count: > 0 } targets)
+            return false;
+
+        var batch = new (EntityUid? Remove, EntityUid Spawned)[targets.Count];
+        var previous = -1;
+        var cost = 0;
+        var alreadyExists = false;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var target = targets[i];
+            if (target.Id <= previous || !chunk.Entities.TryGetValue(target.Id, out var spec)
+                || spec.ProtoIndex != target.ProtoIndex || spec.OriginalEntity != target.Original
+                || !TryGetCandidate(tool, grid, data, chunk, plan, spec, ref alreadyExists, out var repairable, out batch[i].Remove)
+                || repairable.RepairCost != target.Cost || target.Cost > int.MaxValue - cost)
+                return false;
+
+            cost += target.Cost;
+            previous = target.Id;
+        }
+
+        if (cost != plan.Cost)
+            return false;
+
+        var committed = false;
+        try
+        {
+            for (var i = 0; i < targets.Count; i++)
             {
-                if (_net.IsClient || !chunk.Entities.TryGetValue(id, out var spec))
-                    return;
+                var target = targets[i];
+                var spec = chunk.Entities[target.Id];
+                if (!TrySpawnRepair(grid, spec, data.EntityPalette[target.ProtoIndex], out batch[i].Spawned))
+                    return false;
+            }
 
-                // this is technically copypaste code but it's different each time
-                var origUid = spec.OriginalEntity == null ? (EntityUid?)null : GetEntity(spec.OriginalEntity.Value);
-                if (origUid != null && !TerminatingOrDeleted(origUid.Value) && ent.Comp.CheckPreExistingEntities)
+            if (!IsLive(grid) || !IsLive(tool) || data.Deleted || data.Revision != plan.Revision
+                || _charges.HasInsufficientCharges(tool, cost))
+                return false;
+
+            for (var i = 0; i < targets.Count; i++)
+            {
+                var spec = chunk.Entities[targets[i].Id];
+                if (spec.OriginalEntity != targets[i].Original || !IsInstalled(grid, spec, batch[i].Spawned))
+                    return false;
+            }
+
+            var key = GetRepairChunkIndices(plan.TargetGridIndices, data.ChunkSize);
+            _charges.UseCharges(tool, cost);
+            for (var i = 0; i < targets.Count; i++)
+                RecordRepair(data, key, targets[i].Id, GetNetEntity(batch[i].Spawned));
+            Dirty(grid, data);
+            committed = true;
+        }
+        finally
+        {
+            if (!committed)
+            {
+                foreach (var entry in batch)
                 {
-                    var ev = new ShipRepairReinstateQueryEvent(true);
-                    RaiseLocalEvent(origUid.Value, ref ev);
-                    // abort if we can't repair now
-                    if (!ev.Handled || !ev.Repairable)
-                        return;
+                    if (entry.Spawned.IsValid() && IsLive(entry.Spawned))
+                        QueueDel(entry.Spawned);
                 }
-
-                ReinstateEntity((targetGrid, repairData), spec);
-
-                var dirtMsg = new RepairEntityMessage(GetNetEntity(targetGrid), args.TargetGridIndices, id, spec);
-                RaiseNetworkEvent(dirtMsg);
             }
         }
-        else
+
+        foreach (var entry in batch)
         {
-            TryRepairTileTile((targetGrid, repairData), args.TargetGridIndices);
+            if (entry.Remove is { } original)
+                QueueDel(original);
         }
 
-        _charges.UseCharges(ent, args.Cost);
-        args.Handled = true;
+        return true;
     }
 }

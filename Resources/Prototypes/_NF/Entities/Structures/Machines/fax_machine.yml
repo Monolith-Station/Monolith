@@ -190,7 +190,7 @@
   #categories: [ HideSpawnMenu ] # Mono - comment out
   components:
   - type: FaxMachine
-    name: "Phaethon Imperial Hideout"
+    name: "Phaethon Dynasty Hideout"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]

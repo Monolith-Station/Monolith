@@ -8,6 +8,15 @@ public enum AcceptCryoUiButton
 {
     Deny,
     Accept,
+    Persist,
+}
+
+[Serializable, NetSerializable]
+public sealed class CryoSleepState(bool canPersist, bool bed, string? unavailableReason) : EuiStateBase
+{
+    public bool CanPersist = canPersist;
+    public bool Bed = bed;
+    public string? UnavailableReason = unavailableReason;
 }
 
 [Serializable, NetSerializable]

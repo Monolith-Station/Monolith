@@ -101,15 +101,21 @@ public sealed partial class BankSystem
             : Task.FromResult(false);
     }
 
-    internal Task<bool> TryPayLoadoutAsync(ICommonSession session, PlayerPreferences prefs,
-        HumanoidCharacterProfile profile, int amount, Func<bool> accept, Action deliver)
+    internal async Task<bool> TryPayLoadoutAsync(ICommonSession session, PlayerPreferences prefs,
+        HumanoidCharacterProfile profile, int amount, Func<bool> accept, Action? rollback = null)
     {
-        if (amount <= 0)
-            return Task.FromResult(false);
+        if (amount <= 0 || !ReferenceEquals(prefs.SelectedCharacter, profile))
+            return false;
+
+        await _prefsManager.WaitForProfileWrites(session.UserId, default);
+        if (!ReferenceEquals(_prefsManager.GetPreferencesOrNull(session.UserId), prefs) ||
+            !_playerManager.TryGetSessionById(session.UserId, out var current) || current != session)
+            return false;
 
         var savings = (int) Math.Clamp(_coins.GetMonoCoinsBalance(session.UserId) ?? 0L, 0L, amount);
         var payment = PreparePayment(session, prefs, profile, savings - amount, -savings);
-        return payment == null ? Task.FromResult(false) : SettleAsync(payment, null, accept, deliver);
+        return payment != null && await SettleAsync(payment, null,
+            () => ReferenceEquals(_prefsManager.GetPreferencesOrNull(session.UserId), prefs) && accept(), rollback);
     }
 
     private bool TrySettleNow(Payment? payment)
@@ -129,7 +135,7 @@ public sealed partial class BankSystem
         return result.IsCompletedSuccessfully && result.GetAwaiter().GetResult();
     }
 
-    private async Task<bool> SettleAsync(Payment first, Payment? second, Func<bool>? accept, Action? deliver = null)
+    private async Task<bool> SettleAsync(Payment first, Payment? second, Func<bool>? accept, Action? rollback = null)
     {
         using (var firstLock = _prefsManager.TryLockBankAccount(first.User, first.Change.Slot))
         using (var secondLock = second == null ? null : _prefsManager.TryLockBankAccount(second.User, second.Change.Slot))
@@ -170,6 +176,8 @@ public sealed partial class BankSystem
             }
             finally
             {
+                if (!committed)
+                    rollback?.Invoke();
                 if (transaction != null)
                 {
                     var release = ReleaseSettlementAsync(transaction);
@@ -187,7 +195,6 @@ public sealed partial class BankSystem
             }
         }
 
-        deliver?.Invoke();
         return true;
     }
 

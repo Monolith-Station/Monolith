@@ -42,12 +42,12 @@ namespace Content.Server.Database
 
         Task SaveSelectedCharacterIndexAsync(NetUserId userId, int index);
 
-        Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot);
+        Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot, Guid? expectedKey = null); // Mono
 
         Task SaveAdminOOCColorAsync(NetUserId userId, Color color);
 
         // Single method for two operations for transaction.
-        Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot);
+        Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey); // Mono
         Task<PlayerPreferences?> GetPlayerPreferencesAsync(NetUserId userId, CancellationToken cancel);
         #endregion
 
@@ -60,8 +60,7 @@ namespace Content.Server.Database
         #region Strategic // Mono
         Task<List<SectorPersistentPoi>> GetSectorPersistentPoisAsync(string serverId, CancellationToken cancel = default);
         Task UpsertSectorPersistentPoiAsync(SectorPersistentPoi row, CancellationToken cancel = default);
-        Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default);
-        Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default);
+        Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default); // Mono
         #endregion
 
         #region User Ids
@@ -396,18 +395,21 @@ namespace Content.Server.Database
 
         #region Wayfarer Safety Deposit Box
 
-        Task<WayfarerSafetyDepositBox> PurchaseSafetyDepositBox(Guid ownerUserId, int characterIndex, string ownerName, string boxSize, CancellationToken cancel = default);
+        // Mono
+        Task<WayfarerSafetyDepositBox> ReserveSafetyDepositBox(Guid ownerUserId, int characterIndex, string ownerName, string boxSize, CancellationToken cancel = default);
+        Task<bool> CompleteSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, int? issueRound, CancellationToken cancel = default);
+        Task<bool> CancelSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, CancellationToken cancel = default);
         Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(Guid ownerUserId, int characterIndex, CancellationToken cancel = default);
         Task<WayfarerSafetyDepositBox?> GetSafetyDepositBox(Guid boxId, CancellationToken cancel = default);
         // Mono Start
         Task<List<SafetyDepositBoxSummary>> GetPlayerSafetyDepositBoxSummaries(Guid ownerUserId, int? beforeId, CancellationToken cancel = default);
         Task<SafetyDepositBoxSummary?> GetSafetyDepositBoxSummary(Guid boxId, CancellationToken cancel = default);
         // Mono End
-        Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default);
-        Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default);
-        Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default);
+        // Mono
+        Task<bool> DepositSafetyDepositBoxItems(Guid boxId, Guid owner, int characterIndex, string prototype, int roundId,
+            List<string> entityDataList, string? nickname, CancellationToken cancel = default);
+        Task<bool> TryWithdrawSafetyDepositBox(WayfarerSafetyDepositBox snapshot, int roundId, Guid? replacementId, CancellationToken cancel = default);
         Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default);
-        Task DeleteSafetyDepositBox(Guid boxId, CancellationToken cancel = default);
 
         #endregion
     }
@@ -519,17 +521,19 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.SaveSelectedCharacterIndexAsync(userId, index));
         }
 
-        public Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot)
+        // Mono Start
+        public Task SaveCharacterSlotAsync(NetUserId userId, ICharacterProfile? profile, int slot, Guid? expectedKey = null)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.SaveCharacterSlotAsync(userId, profile, slot));
+            return RunDbCommand(() => _db.SaveCharacterSlotAsync(userId, profile, slot, expectedKey));
         }
 
-        public Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
+        public Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot, Guid expectedKey)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.DeleteSlotAndSetSelectedIndex(userId, deleteSlot, newSlot));
+            return RunDbCommand(() => _db.DeleteSlotAndSetSelectedIndex(userId, deleteSlot, newSlot, expectedKey));
         }
+        // Mono End
 
         public Task SaveAdminOOCColorAsync(NetUserId userId, Color color)
         {
@@ -573,16 +577,11 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.UpsertSectorPersistentPoiAsync(row, cancel));
         }
 
-        public Task<int> WipeSectorPersistentPoiAsync(string serverId, string persistenceKey, CancellationToken cancel = default)
+        // Mono
+        public Task<(int Pois, int Characters)> WipeSectorPersistentPoiAsync(string serverId, string? persistenceKey, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.WipeSectorPersistentPoiAsync(serverId, persistenceKey, cancel));
-        }
-
-        public Task<int> WipeAllSectorPersistentPoiAsync(string serverId, CancellationToken cancel = default)
-        {
-            DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.WipeAllSectorPersistentPoiAsync(serverId, cancel));
         }
 
         public Task AssignUserIdAsync(string name, NetUserId userId)
@@ -1217,10 +1216,25 @@ namespace Content.Server.Database
 
         #region Wayfarer Safety Deposit Box
 
-        public Task<WayfarerSafetyDepositBox> PurchaseSafetyDepositBox(Guid ownerUserId, int characterIndex, string ownerName, string boxSize, CancellationToken cancel = default)
+        // Mono
+        public Task<WayfarerSafetyDepositBox> ReserveSafetyDepositBox(Guid ownerUserId, int characterIndex, string ownerName, string boxSize, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.PurchaseSafetyDepositBox(ownerUserId, characterIndex, ownerName, boxSize, cancel));
+            return RunDbCommand(() => _db.ReserveSafetyDepositBox(ownerUserId, characterIndex, ownerName, boxSize, cancel));
+        }
+
+        // Mono
+        public Task<bool> CompleteSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, int? issueRound, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.CompleteSafetyDepositBoxPurchase(reservation, issueRound, cancel));
+        }
+
+        // Mono
+        public Task<bool> CancelSafetyDepositBoxPurchase(WayfarerSafetyDepositBox reservation, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.CancelSafetyDepositBoxPurchase(reservation, cancel));
         }
 
         public Task<List<WayfarerSafetyDepositBox>> GetPlayerSafetyDepositBoxes(Guid ownerUserId, int characterIndex, CancellationToken cancel = default)
@@ -1249,34 +1263,25 @@ namespace Content.Server.Database
         }
         // Mono End
 
-        public Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default)
+        // Mono
+        public Task<bool> DepositSafetyDepositBoxItems(Guid boxId, Guid owner, int characterIndex, string prototype, int roundId,
+            List<string> entityDataList, string? nickname, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.DepositSafetyDepositBoxItems(boxId, entityDataList, cancel));
+            return RunDbCommand(() => _db.DepositSafetyDepositBoxItems(boxId, owner, characterIndex, prototype, roundId, entityDataList, nickname, cancel));
         }
 
-        public Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default)
+        // Mono
+        public Task<bool> TryWithdrawSafetyDepositBox(WayfarerSafetyDepositBox snapshot, int roundId, Guid? replacementId, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.UpdateSafetyDepositBoxNickname(boxId, nickname, cancel));
-        }
-
-        public Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default)
-        {
-            DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.ClearSafetyDepositBoxItems(boxId, roundId, cancel));
+            return RunDbCommand(() => _db.TryWithdrawSafetyDepositBox(snapshot, roundId, replacementId, cancel));
         }
 
         public Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.DeleteStaleSafetyDepositBoxes(daysStale, cancel));
-        }
-
-        public Task DeleteSafetyDepositBox(Guid boxId, CancellationToken cancel = default)
-        {
-            DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.DeleteSafetyDepositBox(boxId, cancel));
         }
 
         #endregion

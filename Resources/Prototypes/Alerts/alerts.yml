@@ -18,6 +18,7 @@
     - category: Piloting
     - alertType: Corporeal
     - alertType: Stun
+    - alertType: Knockdown # Mono
     - category: Breathing # Vox gang not calling this oxygen
     - category: Pressure
     - alertType: Bleed
@@ -134,6 +135,7 @@
 
 - type: alert
   id: Walking
+  clientHandled: true # Mono
   icons:
   - sprite: /Textures/Interface/Alerts/walking.rsi
     state: walking

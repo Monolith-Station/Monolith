@@ -108,7 +108,7 @@
             - PowerCell
 
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseFactionGearCaelestinusT1 ] # Mono
   id: ClothingModsuitSecurity
   name: MD-MOD CDW-20 "Soldat" hardsuit control unit # Mono
   description: A robust MODsuit worn by Caelestinus, equipped with 12 gauge knuckle-dusters. # Mono
@@ -174,7 +174,7 @@
             - PowerCell
 
 - type: entity
-  parent: ClothingModsuitBase
+  parent: [ ClothingModsuitBase, BaseFactionGearCaelestinusT0 ] # Mono
   id: ClothingModsuitHeadOfSecurity
   name: MD-MOD CDW-50 "Bulwark" hardsuit control unit # Mono
   description: The pinnacle of Caelestinus' MODsuit development program, the Bulwark is equipped with 4 gauge knuckle-dusters for blowing a hole right through whatever stands between Caelestinus and independence. # Mono

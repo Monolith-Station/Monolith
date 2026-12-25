@@ -17,6 +17,7 @@
   id: ComputerStrategicStockpileTerminal
   parent: [BaseStructureDisableToolUse, BaseComputer]
   name: strategic stockpile terminal
+  description: Click with cash inhand to deposit.
   components:
   - type: StrategicStockpileTerminal
   - type: ActivatableUI
@@ -41,6 +42,7 @@
     companyLockCost: 150000
     selfDestructCost: 5000
     breakLockCost: 500000
+    reactorRefitPartsCost: 15
     breakLockMaterials:
       Plasteel: 300
       Silver: 150

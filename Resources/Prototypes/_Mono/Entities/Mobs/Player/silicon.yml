@@ -70,13 +70,13 @@
 - type: dataset
   id: PDVCoreNameset
   values:
-  - Imperial Overseer
-  - Imperial Positronic
-  - Imperial Grid
-  - Imperial Hivemind
+  - Phaethon Overseer
+  - Phaethon Positronic
+  - Phaethon Grid
+  - Phaethon Hivemind
   - PDVAI.sh
-  - Imperial Cat
-  - Imperial Instance
+  - Phaethon Cat
+  - Phaethon Instance
 
 # Xenoborg mothercore names
 - type: dataset
@@ -308,7 +308,6 @@
       - BorgModuleOperative
       - BorgModuleRedactedWeapon
       - BorgModuleEsword
-      - BorgModuleJetpackADM
       - BorgModuleAdvancedTool
       - BorgModuleConstruction
       - BorgModuleCable

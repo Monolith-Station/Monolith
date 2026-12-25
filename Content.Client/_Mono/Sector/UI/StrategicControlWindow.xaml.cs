@@ -20,6 +20,9 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private const float PriceStep = 100f;
 
+    private StrategicControlUpdateMessage? _quote;
+    private bool _confirming;
+    public event Action<StrategicControlRenameMessage>? OnRename;
     public event Action? OnClaim;
     public event Action? OnRelinquish;
     public event Action<string>? OnTransfer;
@@ -29,8 +32,9 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public event Action<float>? FuelPriceChanged;
     public event Action<float>? AmmoPriceChanged;
     public event Action<float>? PartPriceChanged;
-    public event Action<bool, bool>? TradeTogglesChanged;
+    public event Action<bool?, bool?>? TradeTogglesChanged;
     public event Action<string, bool>? OnShopOfferToggled;
+    public event Action<StrategicControlShopPriceMessage>? OnShopPrice;
     public event Action<string>? OnAddDrydockCompany;
     public event Action<string>? OnRemoveDrydockCompany;
 
@@ -42,7 +46,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private bool _suppressSliderEvents;
     private bool _suppressShop;
-    private bool _pricesSeeded;
+    private LineEdit? _editingPrice;
     private string? _shopFingerprint;
     private string? _companyFingerprint;
 
@@ -51,6 +55,28 @@ public sealed partial class StrategicControlWindow : FancyWindow
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
+        NewName.OnTextChanged += _ => ResetRename(showError: true);
+        RenameButton.OnPressed += _ =>
+        {
+            if (RenameButton.Disabled || _quote is not { RenameFee: > 0 } quote)
+                return;
+            if (!_confirming)
+            {
+                _confirming = true;
+                RenameButton.Text = Loc.GetString("strategic-control-confirm", ("fee", quote.RenameFee));
+                return;
+            }
+
+            OnRename?.Invoke(new StrategicControlRenameMessage
+            {
+                Quote = quote.RenameQuote,
+                Owner = quote.Owner,
+                Previous = quote.OutpostName,
+                Name = NewName.Text,
+                Fee = quote.RenameFee,
+            });
+            ResetRename();
+        };
         ClaimButton.OnPressed += _ => OnClaim?.Invoke();
         RelinquishButton.OnPressed += _ => OnRelinquish?.Invoke();
         TransferButton.OnPressed += _ =>
@@ -70,9 +96,9 @@ public sealed partial class StrategicControlWindow : FancyWindow
         Puzzle.OnSound += Play;
 
         BuyCheck.OnToggled += args =>
-            TradeTogglesChanged?.Invoke(args.Pressed, SellCheck.Pressed);
+            TradeTogglesChanged?.Invoke(args.Pressed, null);
         SellCheck.OnToggled += args =>
-            TradeTogglesChanged?.Invoke(BuyCheck.Pressed, args.Pressed);
+            TradeTogglesChanged?.Invoke(null, args.Pressed);
 
         WirePrice(FuelPriceLabel,
             FuelPriceSlider,
@@ -98,8 +124,26 @@ public sealed partial class StrategicControlWindow : FancyWindow
         CompanyOption.OnItemSelected += args => CompanyOption.Select(args.Id);
     }
 
+    private void ResetRename(bool showError = false)
+    {
+        _confirming = false;
+        RenameButton.Text = Loc.GetString("strategic-control-rename");
+        var error = StrategicControlRenameMessage.GetNameError(NewName.Text, _quote?.OutpostName ?? string.Empty);
+        RenameButton.Disabled = error != null;
+        RenameError.Visible = showError && error != null;
+        if (showError && error != null)
+            RenameError.Text = Loc.GetString(error);
+    }
+
+    private static float Price(float position) => position <= 4000 ? position : 4000 + (position - 4000) * 996;
+
     private void WirePrice(LineEdit label, Slider slider, Button decrease, Button increase, Action<float> onChanged)
     {
+        label.OnTextChanged += _ =>
+        {
+            if (label.Editable && label.HasKeyboardFocus())
+                _editingPrice = label;
+        };
         label.OnFocusExit += _ => CommitText(label, slider, onChanged);
         label.OnTextEntered += _ => CommitText(label, slider, onChanged);
 
@@ -108,7 +152,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
             if (_suppressSliderEvents)
                 return;
 
-            var value = MathF.Round(slider.Value);
+            var value = MathF.Round(Price(slider.Value));
             if (!label.HasKeyboardFocus())
                 label.Text = ((int)value).ToString();
             onChanged(value);
@@ -120,10 +164,16 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private void CommitText(LineEdit label, Slider slider, Action<float> onChanged)
     {
-        if (!label.Editable || !float.TryParse(label.Text, out var num))
+        if (!label.Editable || _editingPrice != label)
             return;
+        _editingPrice = null;
+        if (!int.TryParse(label.Text, out var num))
+        {
+            label.Text = MathF.Round(Price(slider.Value)).ToString();
+            return;
+        }
 
-        num = Math.Clamp(num, slider.MinValue, slider.MaxValue);
+        num = Math.Clamp(num, 0, 1000000);
         SetSliderSilent(slider, num);
         label.Text = ((int)num).ToString();
         onChanged(num);
@@ -131,7 +181,8 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private void Nudge(Slider slider, LineEdit label, float delta, Action<float> onChanged)
     {
-        var value = Math.Clamp(MathF.Round(slider.Value + delta), slider.MinValue, slider.MaxValue);
+        var current = int.TryParse(label.Text, out var parsed) ? parsed : Price(slider.Value);
+        var value = Math.Clamp(MathF.Round(current + delta), 0, 1000000);
         SetSliderSilent(slider, value);
         label.Text = ((int)value).ToString();
         onChanged(value);
@@ -140,20 +191,33 @@ public sealed partial class StrategicControlWindow : FancyWindow
     private void SetSliderSilent(Slider slider, float value)
     {
         _suppressSliderEvents = true;
-        slider.Value = value;
+        slider.Value = value <= 4000 ? value : 4000 + (value - 4000) / 996;
         _suppressSliderEvents = false;
     }
 
     private void SetPriceRow(LineEdit label, Slider slider, float price)
     {
-        if (!label.HasKeyboardFocus())
-            label.Text = ((int)price).ToString();
+        if (label.Editable && (_editingPrice == label || slider.Grabbed))
+            return;
 
-        SetSliderSilent(slider, Math.Clamp(price, slider.MinValue, slider.MaxValue));
+        var text = ((int)price).ToString();
+        if (label.Text != text)
+            label.Text = text;
+        SetSliderSilent(slider, price);
     }
 
     public void UpdateState(StrategicControlUpdateMessage state)
     {
+        RenameRow.Visible = state.RenameFee > 0;
+        if (_quote?.RenameQuote != state.RenameQuote || _quote?.RenameFee != state.RenameFee ||
+            _quote?.OutpostName != state.OutpostName || _quote?.Owner != state.Owner)
+        {
+            NewName.Text = string.Empty;
+            ResetRename();
+        }
+        if (_quote?.Owner != state.Owner || !state.IsOwner)
+            _editingPrice = null;
+        _quote = state;
         NameLabel.SetMessage(state.OutpostName, Color.FromHex("#d4ebd9"));
         OwnerLabel.SetMessage(CompanyName(state.Owner), Color.FromHex("#b2e5b5"));
         ClaimMeter.Value = state.ClaimProgress;
@@ -172,9 +236,6 @@ public sealed partial class StrategicControlWindow : FancyWindow
         UpdateCapture(state);
         RebuildCompanyList(state);
 
-        if (_pricesSeeded && state.IsOwner)
-            return;
-
         BuyCheck.Disabled = SellCheck.Disabled = !state.IsOwner;
         PriceGrid.Columns = state.IsOwner ? 4 : 2;
         FuelPriceLabel.Editable = AmmoPriceLabel.Editable = PartPriceLabel.Editable = state.IsOwner;
@@ -186,7 +247,6 @@ public sealed partial class StrategicControlWindow : FancyWindow
         SetPriceRow(FuelPriceLabel, FuelPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Fuel));
         SetPriceRow(AmmoPriceLabel, AmmoPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Munitions));
         SetPriceRow(PartPriceLabel, PartPriceSlider, state.ResourcePrices.GetValueOrDefault(StrategicResource.Parts));
-        _pricesSeeded = state.IsOwner;
     }
 
     private string CompanyName(ProtoId<CompanyPrototype>? id) => _prototypes.TryIndex(id, out var company)
@@ -294,7 +354,8 @@ public sealed partial class StrategicControlWindow : FancyWindow
 
     private void RebuildShopOffers(StrategicControlUpdateMessage state)
     {
-        var fp = string.Join("|", state.ShopOffers.Select(o => $"{o.OfferId}:{o.Enabled}:{state.IsOwner}"));
+        var fp = $"{state.OwnershipRevision}:{state.IsOwner}:" + string.Join("|", state.ShopOffers.Select(o =>
+            $"{o.OfferId}:{o.Enabled}:{o.CashCost}:{o.MinOwnerPrice}:{o.OwnerPrice}"));
         if (fp == _shopFingerprint && ShopOfferList.ChildCount == state.ShopOffers.Count)
             return;
 
@@ -320,7 +381,44 @@ public sealed partial class StrategicControlWindow : FancyWindow
                 OnShopOfferToggled?.Invoke(offerId, args.Pressed);
             };
 
-            ShopOfferList.AddChild(check);
+            var row = new BoxContainer { SeparationOverride = 4, HorizontalExpand = true };
+            row.AddChild(check);
+            if (offer.MinOwnerPrice != null)
+            {
+                var entry = new LineEdit
+                {
+                    Text = offer.OwnerPrice?.ToString() ?? string.Empty,
+                    SetWidth = 85,
+                    ToolTip = Loc.GetString("strategic-control-shop-price-tip"),
+                };
+                var apply = new Button
+                {
+                    Text = Loc.GetString("strategic-control-shop-price-apply"),
+                    StyleClasses = { "ButtonSquare" },
+                };
+                void ApplyPrice()
+                {
+                    int? price = null;
+                    if (!string.IsNullOrWhiteSpace(entry.Text))
+                    {
+                        if (!int.TryParse(entry.Text, out var value))
+                            return;
+                        price = value;
+                    }
+                    OnShopPrice?.Invoke(new StrategicControlShopPriceMessage
+                    {
+                        OfferId = offerId,
+                        OwnershipRevision = state.OwnershipRevision,
+                        ExpectedOwnerPrice = offer.OwnerPrice,
+                        OwnerPrice = price,
+                    });
+                }
+                apply.OnPressed += _ => ApplyPrice();
+                entry.OnTextEntered += _ => ApplyPrice();
+                row.AddChild(entry);
+                row.AddChild(apply);
+            }
+            ShopOfferList.AddChild(row);
         }
     }
 

@@ -9,6 +9,8 @@
             <Label Name="Status" HorizontalExpand="True" ClipText="True"/>
             <Button Name="Rotate" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-rotate}"/>
             <Button Name="Remove" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-remove}"/>
+            <Button Name="KeepContents" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-keep}"/>
+            <Button Name="DiscardContents" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-discard}" ToolTip="{Loc loadout-inventory-discard-tip}"/>
             <Button Name="Cancel" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-cancel}"/>
             <Button Name="Reset" StyleClasses="ButtonSquare" Text="{Loc loadout-inventory-reset}" ToolTip="{Loc loadout-inventory-reset-tip}"/>
         </BoxContainer>
@@ -52,6 +54,7 @@
                     <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                         <BoxContainer Name="Offers" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2"/>
                     </ScrollContainer>
+                    <Label Name="UplinkBalance" Align="Right" Margin="3 1" Visible="False"/>
                     <Label Name="Subtotal" Align="Right" Margin="3 1"/>
                 </BoxContainer>
             </BoxContainer>

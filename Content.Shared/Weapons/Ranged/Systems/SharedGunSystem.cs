@@ -569,20 +569,22 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         var targetVelocity = gunVelocity + direction.Normalized() * speed;
         Physics.SetLinearVelocity(uid, targetVelocity, body: physics);
+        var projectile = _projQuery.CompOrNull(uid) ?? EnsureComp<ProjectileComponent>(uid);
+        Projectiles.SetShooter(uid, projectile, user ?? gunUid);
+        projectile.Weapon = gunUid;
+
+        TransformSystem.SetWorldRotation(uid, direction.ToWorldAngle() + projectile.Angle);
+
         // Mono
-        if (offset != 0f)
+        if (_netManager.IsServer)
+            projectile.LaunchOffset = targetVelocity * offset * _lastFrameTime;
+        else if (offset != 0f)
         {
             var bulletXform = Transform(uid);
             var offsetVec = targetVelocity * offset * _lastFrameTime;
             offsetVec = (-TransformSystem.GetWorldRotation(bulletXform.ParentUid)).RotateVec(offsetVec);
             TransformSystem.SetCoordinates(uid, bulletXform.Coordinates.Offset(offsetVec));
         }
-
-        var projectile = _projQuery.CompOrNull(uid) ?? EnsureComp<ProjectileComponent>(uid);
-        Projectiles.SetShooter(uid, projectile, user ?? gunUid);
-        projectile.Weapon = gunUid;
-
-        TransformSystem.SetWorldRotation(uid, direction.ToWorldAngle() + projectile.Angle);
     }
 
     // Mono - handle hitscan
@@ -724,7 +726,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         RemCompDeferred<AmmoComponent>(uid);
     }
 
-    protected void MuzzleFlash(EntityUid gun, AmmoComponent component, Angle worldAngle, EntityUid? user = null)
+    protected void MuzzleFlash(EntityUid gun, AmmoComponent component, Angle worldAngle, EntityUid? user = null, byte infantryStyle = 0) // Mono
     {
         var attemptEv = new GunMuzzleFlashAttemptEvent();
         RaiseLocalEvent(gun, ref attemptEv);
@@ -736,25 +738,29 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (TryComp<GunComponent>(gun, out var gunComp) && gunComp.MuzzleFlash != null)
             sprite = gunComp.MuzzleFlash;
 
-        if (sprite == null)
+        // Mono Start
+        if (sprite == null && infantryStyle == 0)
             return;
 
-        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite, worldAngle);
+        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite?.Id ?? string.Empty, worldAngle, infantryStyle);
+        // Mono End
         CreateEffect(gun, ev, user);
     }
 
     // mono
-    protected void MuzzleFlash(EntityUid gun, EntProtoId? muzzle, Angle worldAngle, EntityUid? user = null)
+    protected void MuzzleFlash(EntityUid gun, EntProtoId? muzzle, Angle worldAngle, EntityUid? user = null, byte infantryStyle = 0) // Mono
     {
         var attemptEv = new GunMuzzleFlashAttemptEvent();
         RaiseLocalEvent(gun, ref attemptEv);
         if (attemptEv.Cancelled)
             return;
 
-        if (muzzle == null)
+        // Mono Start
+        if (muzzle == null && infantryStyle == 0)
             return;
 
-        var ev = new MuzzleFlashEvent(GetNetEntity(gun), muzzle, worldAngle);
+        var ev = new MuzzleFlashEvent(GetNetEntity(gun), muzzle?.Id ?? string.Empty, worldAngle, infantryStyle);
+        // Mono End
         CreateEffect(gun, ev, user);
     }
 

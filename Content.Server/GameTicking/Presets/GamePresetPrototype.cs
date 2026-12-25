@@ -25,6 +25,10 @@ namespace Content.Server.GameTicking.Presets
         [DataField("showInVote")]
         public bool ShowInVote;
 
+        // Mono
+        [DataField]
+        public bool DisablePoiSaving;
+
         [DataField("minPlayers")]
         public int? MinPlayers;
 

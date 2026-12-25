@@ -20,7 +20,9 @@
   abstract: true
   components:
   - type: Contraband
-    allowedDepartments: [ Antag ]
+    hideCarryStatus: false
+    severity: Class3Pirate
+  # allowedDepartments: [ Antag ] # being PDV shouldn't make you "in the clear" to carry it
 
 - type: entity
   parent: BaseFactionGearPDVT0
@@ -28,7 +30,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear1
     turnInValues:
       FederationMilitaryCredit: 10
 
@@ -38,7 +39,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear2
     turnInValues:
       FederationMilitaryCredit: 30
 
@@ -48,9 +48,16 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear3
     turnInValues:
       FederationMilitaryCredit: 45
+
+- type: entity
+  parent: BaseFactionGearPDVT1
+  id: BaseFactionGearPDVT1Hidden
+  abstract: true
+  components:
+  - type: Contraband
+    hideValues: true
 
 #endregion
 
@@ -62,6 +69,8 @@
   abstract: true
   components:
   - type: Contraband
+    hideCarryStatus: false
+    severity: FactionGearTSFMC
     allowedDepartments: [ Security ]
 
 - type: entity
@@ -70,7 +79,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear1
     turnInValues:
       Doubloon: 10
 
@@ -80,7 +88,6 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear2
     turnInValues:
       Doubloon: 30
 
@@ -90,12 +97,90 @@
   abstract: true
   components:
   - type: Contraband
-    severity: FactionGear3
     turnInValues:
       Doubloon: 45
 
 #endregion
 
+#region CST
+
+- type: entity
+  parent: BaseFactionGearT0
+  id: BaseFactionGearCaelestinusT0
+  abstract: true
+  components:
+  - type: Contraband
+    severity: FactionGearCaelestinus
+    allowedDepartments: [ Frontier ]
+
+- type: entity
+  parent: BaseFactionGearCaelestinusT0
+  id: BaseFactionGearCaelestinusT1
+  abstract: true
+  components:
+  - type: Contraband
+    turnInValues:
+      FederationMilitaryCredit: 10
+      Doubloon: 10
+
+- type: entity
+  parent: BaseFactionGearCaelestinusT0
+  id: BaseFactionGearCaelestinusT2
+  abstract: true
+  components:
+  - type: Contraband
+    turnInValues:
+      FederationMilitaryCredit: 30
+      Doubloon: 30
+
+- type: entity
+  parent: BaseFactionGearCaelestinusT0
+  id: BaseFactionGearCaelestinusT3
+  abstract: true
+  components:
+  - type: Contraband
+    turnInValues:
+      FederationMilitaryCredit: 45
+      Doubloon: 45
+
+#endregion
+
+#region SDR/USSP
+
+- type: entity
+  parent: BaseFactionGearT0
+  id: BaseFactionGearSDR
+  abstract: true
+  components:
+  - type: Contraband
+    severity: FactionGearSDR
+    allowedDepartments: [ UnionOfSovietSocialistPlanets ]
+
+#endregion
+#region MMC
+
+- type: entity
+  parent: BaseFactionGearT0
+  id: BaseFactionGearMieyo
+  abstract: true
+  components:
+  - type: Contraband
+    severity: FactionGearMieyo
+    allowedDepartments: [ MieyoManufacturingConcern ]
+
+#endregion
+#region VG
+
+- type: entity
+  parent: BaseFactionGearT0
+  id: BaseFactionGearViper
+  abstract: true
+  components:
+  - type: Contraband
+    severity: FactionGearViper
+    allowedDepartments: [ ViperGroup ]
+
+#endregion
 #region non-faction
 
 - type: entity

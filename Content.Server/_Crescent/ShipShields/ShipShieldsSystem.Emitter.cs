@@ -29,12 +29,12 @@ public partial class ShipShieldsSystem
     }
 
 
+    // Mono
     private void OnRemoved(Entity<ShipShieldEmitterComponent> owner, ref ComponentRemove remove)
     {
-        var parent = Transform(owner.Owner).GridUid;
-        if (parent is null)
-            return;
-        UnshieldEntity(parent.Value, null);
+        if (Transform(owner.Owner).GridUid is { } grid &&
+            TryComp<ShipShieldedComponent>(grid, out var active) && active.Source == owner.Owner)
+            UnshieldEntity(grid, active);
     }
 
     private void OnShieldDeflectedHitscan(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanEvent args)

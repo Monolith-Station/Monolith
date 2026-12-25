@@ -54,6 +54,10 @@
   name: loadout-group-contractor-outerclothing
   loadouts:
   - USSPClothingL10
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
   - TsfmcClothingOuterArmorBPVestLight
   - TsfmcClothingOuterArmorBPVestMedium
 #  subgroups:

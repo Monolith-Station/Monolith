@@ -1,6 +1,6 @@
 - type: entity
   name: U.I Smart Pistol MK5 (.55 SAM)
-  parent: [BaseWeaponPistol]
+  parent: [BaseWeaponPistol, BaseC3SyndicateContraband]
   id: WeaponPistolUllmanSmartMagnumMK5
   description: A prototype smart pistol developed by Ullman Industries that uses .55 Smart Action Magnum, designed for precision and adaptability in combat situations. It features advanced targeting systems and a sleek design.
   components:
@@ -115,9 +115,9 @@
 
 - type: entity
   name: UGR Damocles (9x19mm)
-  parent: BaseWeaponPistol
+  parent: [ BaseWeaponPistol, BaseC3SyndicateContrabandUnredeemable ]
   id: WeaponPistolDamocles
-  description: The Damocles holds a fearsome level of firepower, giving its holder an unwritten position as the ringleader of the underworld of the Perseus Arm. However, its reliance on the officially discontinued machine pistol magazine makes it unsustainable in prolonged firefights. Looking at it now, you can't tell if the blood is real or simply painted on in order to look more intimidating. 
+  description: The Damocles holds a fearsome level of firepower, giving its holder an unwritten position as the ringleader of the underworld of the Perseus Arm. However, its reliance on the officially discontinued machine pistol magazine makes it unsustainable in prolonged firefights. Looking at it now, you can't tell if the blood is real or simply painted on in order to look more intimidating.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Pistols/damocles.rsi
@@ -155,5 +155,94 @@
     fireRate: 7
     damageModifier: 1.4
   - type: Tag
-    tags: 
+    tags:
     - Unstashable
+
+# Cyborg Pistols
+
+- type: entity
+  name: MA Mk-58-M (.45 ACP)
+  parent: BaseWeaponPistol
+  id: WeaponBorgPistolMk58
+  description: Modification the Mark 58 Offensive Handgun, the most abundant sidearm in the entire galaxy. Commonly called a Corporate War fragment, it was used until the bitter end. Uses .45 ACP ammo. Retrofitted for use by Cyborgs.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Pistols/mk58.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - map: ["gripAttachment"] # Mono
+    - map: ["barrelAttachment"] # Mono
+      offset: 0.5620, 0 # Lowered by 0.0005 to prevent the gap
+  - type: Clothing
+    sprite: Objects/Weapons/Guns/Pistols/mk58.rsi
+  - type: Gun
+    fireRate: 5
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_DV/Weapons/Guns/Gunshots/universal.ogg
+  - type: PirateBountyItem # Frontier
+    id: WeaponPistolMk58 # Frontier
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine45_ACPPistolFMJ
+        insertSound: /Audio/Weapons/Guns/MagIn/pistol_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/pistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine45_ACPPistolFMJ
+          - Magazine45_ACPPistolHighCapacityFMJ
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge45_ACPFMJ
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge45_ACPFMJ
+
+- type: entity
+  name: LWC PT-45A-M viper (9x19mm)
+  parent: BaseWeaponPistol
+  id: WeaponBorgPistolViper
+  description: A small, easily concealable, but somewhat underpowered gun. Retrofitted with a fully automatic receiver. Uses 9x19mm ammo. The blueprint is nowhere to be found, but for unknown reasons this model of pistol has become so common that making new ones is no longer required. Modified and installed into a cyborg module
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Pistols/viper.rsi
+    layers: # Mono
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+    - map: ["gripAttachment"]
+    - map: ["barrelAttachment"]
+      offset: 0.5620, 0
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine9x19mmPistolFMJ
+        insertSound: /Audio/Weapons/Guns/MagIn/pistol_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/pistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine9x19mmPistolFMJ
+          - Magazine9x19mmPistolHighCapacityFMJ
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge9x19mmFMJ
+        priority: 1
+        whitelist:
+          tags:
+          - Cartridge9x19mmFMJ
+  - type: Gun # Mono change - Sound for viper
+    soundGunshot:
+      path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/viper_fire.ogg
