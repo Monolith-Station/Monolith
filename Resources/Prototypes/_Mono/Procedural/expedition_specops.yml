@@ -259,7 +259,7 @@
   equipment:
     jumpsuit: ClothingUniformTsfmcMopp
     back: ClothingBackpackERTLeader
-    eyes: ClothingEyesHudNfsd
+    eyes: ClothingEyesGlassesSecurity
     ears: ClothingHeadsetAltTsfmcMarsoc
     gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterHardsuitM86Mk4
@@ -286,7 +286,7 @@
   equipment:
     jumpsuit: ClothingUniformTsfmcMopp
     back: ClothingBackpackERTLeader
-    eyes: ClothingEyesHudNfsd
+    eyes: ClothingEyesGlassesSecurity
     ears: ClothingHeadsetAltTsfmcMarsoc
     gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterHardsuitM86Mk4
@@ -313,7 +313,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitNfsdTacCream
     back: ClothingBackpackPDVTarkhan
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: ClothingEyesGlassesSunglasses
     ears: ClothingHeadsetAltVanguardCommand
     gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterHardsuitTarkhan
@@ -339,7 +339,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitNfsdTacCream
     back: ClothingBackpackPDVTarkhan
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: ClothingEyesGlassesSunglasses
     ears: ClothingHeadsetAltVanguardCommand
     gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterHardsuitTarkhan
@@ -365,7 +365,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitNfsdTacCream
     back: ClothingBackpackPDVTarkhan
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: ClothingEyesGlassesSunglasses
     ears: ClothingHeadsetAltVanguardCommand
     gloves: ClothingHandsGlovesTacticalCombatBlack
     outerClothing: ClothingOuterHardsuitTarkhan

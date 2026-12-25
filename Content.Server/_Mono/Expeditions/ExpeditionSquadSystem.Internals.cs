@@ -72,15 +72,20 @@ public sealed partial class ExpeditionSquadSystem
                Breathable(soldier, tank.Air, Math.Min(tank.Air.Pressure, tank.OutputPressure));
     }
 
-    private void CheckAir(EntityUid uid, ExpeditionSoldierComponent soldier, InternalsComponent internals)
+    private void ReadyHelmet(EntityUid uid)
     {
         if (_inventory.TryGetSlotEntity(uid, "outerClothing", out var suit) &&
             HasComp<PressureProtectionComponent>(suit) && TryComp<ToggleableClothingComponent>(suit, out var toggle) &&
             _clothing.GetAttachedToggleStatus(suit.Value, toggle) == ToggleableClothingAttachedStatus.NoneToggled)
         {
             RaiseLocalEvent(suit.Value, new ToggleClothingEvent { Performer = uid });
+            EnableVision(uid, "head");
         }
+    }
 
+    private void CheckAir(EntityUid uid, ExpeditionSoldierComponent soldier, InternalsComponent internals)
+    {
+        ReadyHelmet(uid);
         if (internals.BreathTools.Count == 0)
             return;
         var air = _atmos.GetContainingMixture(uid);

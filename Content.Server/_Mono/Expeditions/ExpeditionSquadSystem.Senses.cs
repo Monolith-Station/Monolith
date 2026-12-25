@@ -260,9 +260,23 @@ public sealed partial class ExpeditionSquadSystem
 
     private void ReadyVision(EntityUid uid)
     {
-        if (!HasComp<ActorComponent>(uid) && _inventory.TryGetSlotEntity(uid, "eyes", out var eyes) &&
-            TryComp<NightVisionComponent>(eyes, out var goggles))
-            _nightVision.SetEnabled((eyes.Value, goggles), true, uid);
+        if (HasComp<ActorComponent>(uid))
+            return;
+
+        ReadyHelmet(uid);
+        EnableVision(uid, "eyes");
+    }
+
+    private void EnableVision(EntityUid uid, string slot)
+    {
+        if (_inventory.TryGetSlotEntity(uid, slot, out var gear) && TryComp<NightVisionComponent>(gear, out var vision))
+            _nightVision.SetEnabled((gear.Value, vision), true, uid);
+    }
+
+    private bool HasNightVision(EntityUid uid, string slot)
+    {
+        return _inventory.TryGetSlotEntity(uid, slot, out var gear) && TryComp<NightVisionComponent>(gear, out var vision) &&
+               vision.Enabled;
     }
 
     internal bool Blinded(EntityUid uid)
@@ -281,7 +295,7 @@ public sealed partial class ExpeditionSquadSystem
 
         var position = _transform.GetMapCoordinates(target);
         if (position.InRange(_transform.GetMapCoordinates(uid), senses.NightRange) ||
-            _inventory.TryGetSlotEntity(uid, "eyes", out var eyes) && TryComp<NightVisionComponent>(eyes, out var goggles) && goggles.Enabled)
+            HasNightVision(uid, "eyes") || HasNightVision(uid, "head"))
             return true;
 
         var now = _timing.CurTime;
