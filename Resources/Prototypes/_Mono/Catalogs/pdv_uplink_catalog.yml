@@ -1141,7 +1141,7 @@
   description: uplink-pirate-panzero-desc
   productEntity: WeaponLauncherPanzero
   cost:
-    Doubloon: 10
+    Doubloon: 20
   categories:
   - UplinkPirateWeapons
   conditions:
