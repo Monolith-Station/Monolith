@@ -122,7 +122,7 @@
     barware: SpawnDistrictBarware
     labEquipment: SpawnDistrictLabEquipment
     researchDisk: ResearchDisk65000
-    weaponCase: SpawnDungeonLootGunT4
+    weaponCase: SpawnDistrictWeaponCase
     ammunition: SpawnDungeonLootAmmoLethal
     labSalvage: [ LootSpawnerScienceMajor, SpawnDungeonLootCircuitBoardScience, SalvagePartsT3T4Spawner, SpawnDistrictResearchSample ]
     surplusStock: [ SpawnDungeonLootArmoryRare, SpawnDungeonLootArmorMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmoryMelee ]

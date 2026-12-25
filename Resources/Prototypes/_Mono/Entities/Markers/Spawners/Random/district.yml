@@ -92,6 +92,17 @@
     chance: 1
 
 - type: entity
+  parent: SpawnDungeonLootGunT4
+  id: SpawnDistrictWeaponCase
+  components:
+  - type: RandomSpawner
+    prototypes: [ SpawnDungeonLootGunT4 ]
+    chance: 1
+    offset: 0
+    rarePrototypes: [ GunAttachmentOpticThermalSquare, GunAttachmentOpticThermalWide ]
+    rareChance: 0.15
+
+- type: entity
   parent: MarkerBase
   id: SpawnDistrictTabletop
   name: tabletop game spawner

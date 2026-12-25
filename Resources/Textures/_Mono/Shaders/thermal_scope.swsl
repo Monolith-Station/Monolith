@@ -1,0 +1,65 @@
+light_mode unshaded;
+blend_mode mix;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D HEAT_TEXTURE;
+uniform highp vec2 CENTER;
+uniform highp vec2 LENS_SIZE;
+uniform highp float CELL;
+uniform bool WHITE_HOT;
+uniform bool READOUT;
+uniform bool CHEVRON;
+
+highp float sight(highp vec2 offset)
+{
+    highp vec2 p = vec2(abs(offset.x), -offset.y);
+    highp vec2 q = abs(p);
+    if (CHEVRON) {
+        if (q.x < 7.5 && abs(p.y - q.x) < 0.9)
+            return 1.0;
+        if (q.x > 14.0 && q.x < 159.0 && (q.y < 0.65 || (q.x < 110.0 && q.y < 4.0 && abs(mod(q.x + 13.0, 26.0) - 13.0) < 0.65)))
+            return 1.0;
+        if (p.y > 10.0 && p.y < 80.0 && q.x <= p.y * 0.32 && abs(mod(p.y + 9.5, 19.0) - 9.5) < 0.65)
+            return 1.0;
+    } else {
+        highp float outer = max(q.x, q.y);
+        highp float inner = min(q.x, q.y);
+        if (outer < 1.5 || (outer > 12.0 && outer < 51.0 && inner < 0.65) || (abs(outer - 22.0) < 0.65 && inner > 12.0))
+            return 1.0;
+    }
+    return 0.0;
+}
+
+highp vec4 scopeImage(highp vec2 pixel)
+{
+    highp vec2 delta = pixel - CENTER;
+    highp vec2 edge = LENS_SIZE * 0.5 - abs(delta);
+    highp float margin = min(edge.x, edge.y);
+    if (margin < -4.0)
+        return vec4(0.0);
+    if (margin < 0.0)
+        return vec4(vec3(0.012), 1.0);
+
+    highp vec2 sampleOffset = (floor(delta / CELL) + 0.5) * CELL;
+    highp vec2 uv = (CENTER + sampleOffset) * SCREEN_PIXEL_SIZE;
+    highp vec2 stepUv = SCREEN_PIXEL_SIZE * CELL;
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, uv).rgb * 0.5;
+    scene += (zTextureSpec(SCREEN_TEXTURE, uv + stepUv).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv - stepUv).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(stepUv.x, -stepUv.y)).rgb
+        + zTextureSpec(SCREEN_TEXTURE, uv + vec2(-stepUv.x, stepUv.y)).rgb) * 0.125;
+    highp float gray = zGrayscale(scene);
+    highp float backdrop = 0.018 + 0.32 * gray / (0.24 + gray);
+    if (READOUT && delta.y > 0.0 && edge.y < 21.0 && edge.x < 66.0)
+        sampleOffset = delta;
+    highp vec2 sensor = clamp(sampleOffset / LENS_SIZE + 0.5, 0.0, 1.0);
+    highp float heat = zTextureSpec(HEAT_TEXTURE, sensor).a;
+    highp float value = mix(backdrop, 0.99, heat);
+    value = mix(value, 1.0, sight(delta));
+    return vec4(vec3(WHITE_HOT ? value : 1.0 - value), 1.0);
+}
+
+void fragment()
+{
+    COLOR = scopeImage(FRAGCOORD.xy);
+}
