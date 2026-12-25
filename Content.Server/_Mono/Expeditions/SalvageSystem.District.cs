@@ -3,12 +3,15 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Salvage.Expeditions;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Expeditions;
+using Content.Shared.Chat;
+using Content.Shared.Humanoid;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 
 namespace Content.Server.Salvage;
 
@@ -27,6 +30,7 @@ public sealed partial class SharedDistrictComponent : Component
     public Vector2i? FreightDesk;
     public TimeSpan FreightDue;
     public HashSet<EntityUid> Arrivals = new();
+    public Dictionary<EntityUid, EntityUid> Passengers = new();
 }
 
 public sealed partial class SalvageSystem
@@ -66,6 +70,34 @@ public sealed partial class SalvageSystem
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
         RefreshDistrictConsoles();
+    }
+
+    private void RecordArrival(SharedDistrictComponent district, EntityUid ship)
+    {
+        district.Arrivals.Add(ship);
+        var passengers = AllEntityQuery<HumanoidAppearanceComponent, TransformComponent>();
+        while (passengers.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == ship)
+                district.Passengers[uid] = ship;
+        }
+    }
+
+    private void WarnDistrictCrew(EntityUid ship, EntityUid map)
+    {
+        if (!TryComp<SharedDistrictComponent>(map, out var district))
+            return;
+
+        foreach (var (passenger, arrival) in district.Passengers)
+        {
+            if (arrival != ship || !TryComp<TransformComponent>(passenger, out var xform) ||
+                xform.MapUid != map || xform.GridUid == ship)
+                continue;
+
+            var text = Loc.GetString("expedition-district-crew-ashore");
+            _chat.ChatMessageToManyFiltered(Filter.BroadcastGrid(ship), ChatChannel.Radio, text, text, ship, false, true, null);
+            return;
+        }
     }
 
     private void RefreshDistrictConsoles(EntityUid? ship = null)
@@ -181,6 +213,8 @@ public sealed partial class SalvageSystem
         }
         if (!TryDistrictJump((ship, shuttle, grid), destination, trip.Value.Returning, out var error))
             Deny(error);
+        else if (trip.Value.Returning && Transform(ship).MapUid is { } map)
+            WarnDistrictCrew(ship, map);
 
         void Deny(string key)
         {

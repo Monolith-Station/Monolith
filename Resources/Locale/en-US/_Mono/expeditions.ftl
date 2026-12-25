@@ -12,6 +12,7 @@ expedition-district-travel = Travel: {$seconds}s
 expedition-district-entry-time = Launches close in {$boarding}     Expedition ends in {$time}
 expedition-district-exit-time = Expedition ends in {$time}
 expedition-district-warning = 5min left in the district. Get your crew back aboard!
+expedition-district-crew-ashore = Someone you brought to the district is still off the ship!
 expedition-district-extract = No more inbound flights. Extract at the expedition console!
 expedition-district-ended = The expedition's over. You can still extract at the expedition console.
 expedition-district-unavailable = This ship can't launch right now.

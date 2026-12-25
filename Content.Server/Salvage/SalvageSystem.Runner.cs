@@ -101,7 +101,7 @@ public sealed partial class SalvageSystem
     {
         // Mono
         if (TryComp<SharedDistrictComponent>(args.MapUid, out var district))
-            district.Arrivals.Add(args.Entity);
+            RecordArrival(district, args.Entity);
 
         // Mono
         if (_districtFlights.Remove(args.Entity))
