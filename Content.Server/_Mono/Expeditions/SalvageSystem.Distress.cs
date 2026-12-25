@@ -33,15 +33,6 @@ public sealed partial class SalvageSystem
             return;
         }
 
-        district.NextDistress[ship] = now + district.Settings.DistressCooldown;
-        var offset = Vector2.Transform(grid.LocalAABB.Center, _transform.GetWorldMatrix(ship)) - district.Center;
-        var centerRadius = district.Radius * 0.25f;
-        var bearing = offset.LengthSquared() <= centerRadius * centerRadius
-            ? "center"
-            : MathF.Abs(offset.X) >= MathF.Abs(offset.Y)
-                ? (offset.X >= 0f ? "east" : "west")
-                : (offset.Y >= 0f ? "north" : "south");
-        var text = Loc.GetString("expedition-district-distress-alert", ("bearing", bearing));
         var ships = new HashSet<EntityUid>();
         var consoles = EntityQueryEnumerator<SalvageExpeditionConsoleComponent, TransformComponent>();
         while (consoles.MoveNext(out var other, out _, out var transform))
@@ -67,8 +58,22 @@ public sealed partial class SalvageSystem
                 recipients.AddPlayer(user.PlayerSession);
         }
 
-        if (recipients.Count > 0)
-            _chat.ChatMessageToManyFiltered(recipients, ChatChannel.Radio, text, text, EntityUid.Invalid, false, false, null);
+        if (recipients.Count == 0)
+        {
+            _popupSystem.PopupEntity(Loc.GetString("expedition-district-distress-no-recipients"), uid, actor, PopupType.MediumCaution);
+            return;
+        }
+
+        var offset = Vector2.Transform(grid.LocalAABB.Center, _transform.GetWorldMatrix(ship)) - district.Center;
+        var centerRadius = district.Radius * 0.25f;
+        var bearing = offset.LengthSquared() <= centerRadius * centerRadius
+            ? "center"
+            : MathF.Abs(offset.X) >= MathF.Abs(offset.Y)
+                ? (offset.X >= 0f ? "east" : "west")
+                : (offset.Y >= 0f ? "north" : "south");
+        var text = Loc.GetString("expedition-district-distress-alert", ("bearing", bearing));
+        _chat.ChatMessageToManyFiltered(recipients, ChatChannel.Radio, text, text, EntityUid.Invalid, false, false, null);
+        district.NextDistress[ship] = now + district.Settings.DistressCooldown;
         Log.Info($"{ToPrettyString(actor)} sent a district distress call from {ToPrettyString(ship)}.");
         _popupSystem.PopupEntity(Loc.GetString("expedition-district-distress-sent"), uid, actor);
     }

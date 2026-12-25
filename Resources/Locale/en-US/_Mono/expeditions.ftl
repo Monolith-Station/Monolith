@@ -47,6 +47,7 @@ expedition-district-return = Extract
 expedition-district-distress = Send distress call
 expedition-district-distress-tooltip = Other expedition crews will hear which side of the district you're on.
 expedition-district-distress-cooldown = The transmitter's still cooling down!
+expedition-district-distress-no-recipients = No other crews in range!
 expedition-district-distress-sent = Distress call sent.
 expedition-district-distress-alert =
     { $bearing ->
