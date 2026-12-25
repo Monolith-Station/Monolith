@@ -81,7 +81,7 @@ uplink-pirate-implanter-freelance-name = Vanguard Implanter
 uplink-pirate-implanter-freelance-desc = Implants an Vanguard radio, allowing covert communication without a headset.
 
 uplink-pirate-emag-name = Cryptographic Sequencer
-uplink-pirate-emag-desc = A multipurpose hacking device that can configure the ways some machines work.
+uplink-pirate-emag-desc = A multipurpose hacking device that can configure the ways some machines work. Its inner workings are archaic, well-documented and unlikely to work on modern machines.
 
 uplink-pirate-access-breaker-name = Authentication Disruptor
 uplink-pirate-access-breaker-desc = A device that overrides the access reader on a machine or door, letting you access it freely.
@@ -148,7 +148,7 @@ uplink-pirate-energy-sword-name = Energy Sword
 uplink-pirate-energy-sword-desc = Make your mark, leave no witnesses. One of few successfully jailbroken TSF energy weapons.
 
 uplink-pirate-python-name = Python
-uplink-pirate-python-desc = A brutally simple, effective, and loud revolver. Comes loaded with .357 magnum rounds.
+uplink-pirate-python-desc = A rugged revolver which has stood the test of time. Features a two-tap burst pattern, capable of a full revolution in just over a second. Shockingly powerful for its small frame.
 
 uplink-pirate-viper-name = Viper
 uplink-pirate-viper-desc = A small, easily concealable, but somewhat underpowered gun. Retrofitted with a fully automatic receiver. Uses pistol magazines (9x19mm FMJ).
@@ -159,32 +159,35 @@ uplink-pirate-kanabou-desc = A weapon for those who wish to forgo subtlety. Part
 uplink-pirate-ak-name = AKM
 uplink-pirate-ak-desc = An iconic weapon of war. Uses 7.62x39mm ammo.
 
+uplink-pirate-panzero-name = MANPAT "Panzero" AT
+uplink-pirate-panzero-desc = A disposable anti-tank launcher. Annihilates blasphemous constructs.
+
 uplink-pirate-laser-gun-name = Retro laser blaster
 uplink-pirate-laser-gun-desc = A civilian grade weapon using light amplified by the stimulated emission of radiation.
 
-uplink-pirate-c20-name = C-20r Bundle
-uplink-pirate-c20-desc = A 9x19mm light SMG, packaged with a few mags.
+uplink-pirate-c20-name = C-20r
+uplink-pirate-c20-desc = The signature submachine gun of the Vanguard, though whether it has stood the test of time has yet to be seen.
 
 uplink-pirate-vympel-name = Vympel
-uplink-pirate-vympel-desc = A cheap 5.56x45mm bullpup rifle.
+uplink-pirate-vympel-desc = A cheap 5.56x45mm bullpup rifle. Accurate and versatile.
 
 uplink-pirate-sultan-pulsar-name = Sultan's Pulsar
-uplink-pirate-sultan-pulsar-desc = A 4 gauge shotgun with an incredibly tight spread.
+uplink-pirate-sultan-pulsar-desc = A 4 gauge shotgun with an incredibly tight spread. Perfect for a long day of heretic-hunting.
 
-uplink-pirate-atreides-name = Atreides bundle
-uplink-pirate-atreides-desc = A 5.7x28mm one-handed light SMG, packaged with some magazines.
+uplink-pirate-atreides-name = Atreides
+uplink-pirate-atreides-desc = An infamous 5.7x28mm submachine gun. Rends the armour the heretics try to hide their forfeit lives behind.
 
-uplink-pirate-bulldog-name = Bulldog Bundle
-uplink-pirate-bulldog-desc = An automatic 12 gauge shotgun, packaged with a few drums.
+uplink-pirate-bulldog-name = Bulldog
+uplink-pirate-bulldog-desc = A fully-automatic 12-gauge shotgun. Mauls heretics in front of it like no other.
 
 uplink-pirate-m90-name = M-90
-uplink-pirate-m90-desc = A compact bullpup 7.62x51mm battle rifle engineered to fire at the rate of an assault rifle.
+uplink-pirate-m90-desc = A compact bullpup 7.62x51mm battle rifle engineered to fire at the rate of an assault rifle. Designed to enact the Sultan's vengeance.
 
 uplink-pirate-mla73-name = MLA-73
-uplink-pirate-mla73-desc = A subsonic, accurate SMG firing 6.35x40mm caseless, effective against armour. Also accepts 9x19mm in a pinch.
+uplink-pirate-mla73-desc = An accurate PDW with an integrated silencer, designed for the Vanguard's assassins. Fires 6.35x40mm caseless.
 
 uplink-pirate-vt7-name = VT7 HF Blade
-uplink-pirate-vt7-desc = A high quality HF blade.
+uplink-pirate-vt7-desc = A high-quality blade for tearing enemies of the Sultan limb from limb, just as He did to the Council.
 
 uplink-pirate-desword-name = Double-Bladed Energy Sword
 uplink-pirate-desword-desc = A two-handed variant of the Energy Sword.
@@ -196,10 +199,10 @@ uplink-pirate-hawk-name = HAWK-4 I.S
 uplink-pirate-hawk-desc = The Sultanate's innovation on the Anaconda. The assassin's sidearm of choice, cleaving through armour and delivering heavy punishment with each pull of the trigger.
 
 uplink-pirate-wspr-name = WSPR
-uplink-pirate-wspr-desc = A counter to the TSFMC's Annie. Uses the same 7.62x39mm ammo.
+uplink-pirate-wspr-desc = The Phaethon Dynasty's attempt to recreate the TSFMC's Annie. Rapidly fires bursts of divine retribution. Uses 7.62x39mm ammo.
 
 uplink-pirate-burner-name = Burner Heavy Rifle
-uplink-pirate-burner-desc = A destructive 12.7x99mm rifle. Supports HE ammo. Horribly destructive.
+uplink-pirate-burner-desc = A powerful 12.7x99mm rifle. Supports high-explosive ammo. Horribly destructive.
 
 uplink-pirate-basilisk-name = Basilisk DEW
 uplink-pirate-basilisk-desc = A reverse-engineered radiation rifle. Immune to EMP and its beams are not visible to the naked eye.
@@ -287,10 +290,10 @@ uplink-pirate-combat-hardsuit-name = SCAF Tacsuit
 uplink-pirate-combat-hardsuit-desc = Basic protective gear of PDV military groups.
 
 uplink-pirate-cv32-hardsuit-name = CV-32 Combat Hardsuit
-uplink-pirate-cv32-hardsuit-desc = A hardsuit equipped with exceptional ballistic shielding, though it is quite lacking in every other field.
+uplink-pirate-cv32-hardsuit-desc = A hardsuit equipped with generalist protective plating.
 
 uplink-pirate-cv53-tacsuit-name = CV-53 Combat Tacsuit
-uplink-pirate-cv53-tacsuit-desc = A tacsuit equipped with an in-built shield generator as well as extraordinary environmental and laser shielding. However, the shield itself is weak to lasers and the armour is weak to ballistics.
+uplink-pirate-cv53-tacsuit-desc = A tacsuit trading some plating for manoeuvrability and special heat-absorbent pads .
 
 uplink-pirate-cv82-tacsuit-name = CV-82 Combat Tacsuit
 uplink-pirate-cv82-tacsuit-desc = A nimble tacsuit equipped with in-built movement prediction allowing it to speed up its user's movement.
@@ -423,7 +426,7 @@ uplink-pdv-t4-saturn-voucher-name = PDV Saturn LPC [T4]
 uplink-pdv-t4-saturn-voucher-desc = A small card that authorizes the procurement of the Saturn.
 
 uplink-HardBomb-PDV-name = PDV "Adam" Bunker Buster
-uplink-HardBomb-PDV-desc = The PDV's answer to not enough boom
+uplink-HardBomb-PDV-desc = A high-power explosive device.
 
 # MARK: Materials
 
