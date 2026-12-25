@@ -40,8 +40,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Floors[At(x, y)] = Math.Abs(x - cross) <= 1 ? style.Road : style.Aisle;
 
         Roofs.Add(new Box2i(At(-width, -limit), At(width + 1, limit + 1)));
-        Bay(-width, cross - 2, depth, -1);
-        Bay(cross + 2, width, depth, 1);
+        Bay(-width, cross - 2, depth, -1, district);
+        Bay(cross + 2, width, depth, 1, district);
         _officeFloor = random.Next(style.Office.Count);
         for (var side = -1; side <= 1; side += 2)
         {
@@ -286,7 +286,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         Add(x, y, style.Window);
     }
 
-    private void Bay(int left, int right, int depth, int outside)
+    private void Bay(int left, int right, int depth, int outside, FreightDistrictDunGen? district)
     {
         var room = Shell(left, right, -depth, depth, Pick(style.Storage));
         var dock = random.Next(left + 6, right - 5);
@@ -320,7 +320,14 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             }
 
             Add(dock + staging * 2, side * depth, style.DockSign);
-            Markings.Add((At(dock, side * (depth - 2)), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
+            if (district == null)
+                Markings.Add((At(dock, side * (depth - 2)), style.Loading, side > 0 ? Angle.Zero : Angle.FromDegrees(180)));
+            else if (receiving == side + 1 || receiving == side + 2)
+            {
+                for (var i = 0; i < district.LoadingText.Count; i++)
+                    Markings.Add((At(dock + i - 1, side * (depth - 3)), district.LoadingText[i], Angle.Zero));
+            }
+
             Stacks(room, left + 1, dock - 2, side, depth, receiving == side + 1);
             Stacks(room, dock + 2, right - 1, side, depth, receiving == side + 2);
             var row = side * (depth - 1);

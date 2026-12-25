@@ -72,24 +72,17 @@ internal sealed partial class WarehousePlan
             Contents.Add((Tile(side * (width - 1), -5), style.Lamp, Angle.FromDegrees(-90 * side * flow)));
             Add(X(side * 3), Y(6), style.Lamp, line < 0);
             Contents.Add((Tile(side * width, -2), style.DockSign, Angle.FromDegrees(90 * side * flow)));
-            Markings.Add((Tile(side * 7, 0), style.Loading, forward));
         }
 
-        var label = Tile(flow > 0 ? -6 : -5, -1);
-        for (var i = 0; i < district.LoadingText.Count; i++)
-            Markings.Add((label + new Vector2i(i - 1, 0), district.LoadingText[i], Angle.Zero));
-        Markings.Add((label + new Vector2i(2, 0), district.BayNumbers[bay], Angle.Zero));
-        Markings.Add((Tile(6, 0), district.StandClear, Angle.Zero));
+        Markings.Add((Tile(-5, 0), district.BayNumbers[bay], Angle.Zero));
         for (var x = -7; x <= 7; x++)
         {
             if (x == cross || x == cross + 1)
                 continue;
-            if (x > -4)
-                Markings.Add((Tile(x, -1), district.LaneLine, Angle.FromDegrees(line > 0 ? 180 : 0)));
+            Markings.Add((Tile(x, -1), district.LaneLine, Angle.FromDegrees(line > 0 ? 180 : 0)));
             if (x != 6 * failed)
                 Markings.Add((Tile(x, 1), district.LaneLine, Angle.FromDegrees(line > 0 ? 0 : 180)));
         }
-        Markings.Add((Tile(-7 * failed, 2), district.LoadingBox, Angle.Zero));
 
         Put(-8, 3, Pick(style.Freight));
         Put(-7, 3, Pick(style.Crates), style.Pallet);
@@ -106,7 +99,6 @@ internal sealed partial class WarehousePlan
         {
             Put(side * 5, 3, side == failed ? Pick(district.Wreckage) : style.Machine);
             Put(side * 4, 3, bench, Pick(style.Parts));
-            Markings.Add((Tile(side * 5, 2), style.Stripe, line > 0 ? Angle.Zero : Angle.FromDegrees(180)));
         }
         Put(failed * 6, 3, style.Rubble);
         if (random.Next(2) == 0)
