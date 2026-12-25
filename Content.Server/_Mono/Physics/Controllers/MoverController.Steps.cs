@@ -17,17 +17,31 @@ public sealed partial class MoverController
         "Full server movement and piloting input passes.");
 
     private bool _tickInputs;
+    private bool _rosterChanged;
     private int _steps;
     private int _remainingSteps;
 
     private void InitializeMovementSteps()
     {
+        SubscribeLocalEvent<ActiveInputMoverComponent, ComponentStartup>(OnActiveMoverStartup);
+        SubscribeLocalEvent<ActiveInputMoverComponent, ComponentRemove>(OnActiveMoverRemove);
+
         if (!_movementConfig.IsCVarRegistered(TickInputs))
             _movementConfig.RegisterCVar(TickInputs, true, CVar.SERVERONLY);
 
         Subs.CVar<bool>(_movementConfig, TickInputs, value => _tickInputs = value, true);
         Subs.CVar(_movementConfig, CVars.TargetMinimumTickrate, UpdateMovementSteps, true);
         Subs.CVar(_movementConfig, CVars.NetTickrate, UpdateMovementSteps);
+    }
+
+    private void OnActiveMoverStartup(Entity<ActiveInputMoverComponent> ent, ref ComponentStartup args)
+    {
+        _rosterChanged = true;
+    }
+
+    private void OnActiveMoverRemove(Entity<ActiveInputMoverComponent> ent, ref ComponentRemove args)
+    {
+        _rosterChanged = true;
     }
 
     private void UpdateMovementSteps(int value)
@@ -39,16 +53,22 @@ public sealed partial class MoverController
 
     private bool ContinueMovementStep(float frameTime)
     {
-        if (_remainingSteps == 0 || PhysicsSystem.EffectiveCurTime == Timing.CurTime)
-        {
+        var first = _remainingSteps == 0 || PhysicsSystem.EffectiveCurTime == Timing.CurTime;
+        if (first)
             _remainingSteps = _tickInputs && PhysicsSystem.EffectiveCurTime != null ? Math.Max(0, _steps - 1) : 0;
+        else
+            _remainingSteps--;
+
+        if (first || _rosterChanged)
+        {
+            _rosterChanged = false;
+            UsedMobMovement.Clear();
             _pilotInputs.Clear();
             if (PhysicsSystem.MetricsEnabled)
                 _inputPasses.Inc();
             return false;
         }
 
-        _remainingSteps--;
         foreach (var ent in _moversToUpdate)
         {
             var uid = ent.Owner;

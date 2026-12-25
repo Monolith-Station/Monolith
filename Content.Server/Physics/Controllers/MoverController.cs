@@ -99,6 +99,7 @@ public sealed partial class MoverController : SharedMoverController
 
     protected override void UpdateMoverStatus(Entity<InputMoverComponent?, MovementRelayTargetComponent?> ent)
     {
+        _rosterChanged = true; // Mono
         // Track that we aren't in a loop of movement relayers
         _seenMovers.Clear();
         while (true)
@@ -287,34 +288,22 @@ public sealed partial class MoverController : SharedMoverController
     // Mono: make ShuttleInput
     public ShuttleInput GetPilotVelocityInput(PilotComponent component)
     {
-        if (!Timing.InSimulation)
+        // Mono Start
+        if (!Timing.InSimulation || Timing.CurTick > component.LastInputTick)
         {
             // Outside of simulation we'll be running client predicted movement per-frame.
             // So return a full-length vector as if it's a full tick.
             // Physics system will have the correct time step anyways.
-            ResetSubtick(component);
-            ApplyTick(component, 1f);
-            return new ShuttleInput(component.CurTickStrafeMovement, component.CurTickRotationMovement, component.CurTickBraking);
+            return GetPilotInput(component.HeldButtons, 1f);
         }
 
-        float remainingFraction;
-
-        if (Timing.CurTick > component.LastInputTick)
-        {
-            component.CurTickStrafeMovement = Vector2.Zero;
-            component.CurTickRotationMovement = 0f;
-            component.CurTickBraking = 0f;
-            remainingFraction = 1;
-        }
-        else
-        {
-            remainingFraction = (ushort.MaxValue - component.LastInputSubTick) / (float)ushort.MaxValue;
-        }
-
-        ApplyTick(component, remainingFraction);
-
-        // Logger.Info($"{curDir}{walk}{sprint}");
-        return new ShuttleInput(component.CurTickStrafeMovement, component.CurTickRotationMovement, component.CurTickBraking);
+        var remaining = (ushort.MaxValue - component.LastInputSubTick) / (float) ushort.MaxValue;
+        var input = GetPilotInput(component.HeldButtons, remaining);
+        input.Strafe += component.CurTickStrafeMovement;
+        input.Rotation += component.CurTickRotationMovement;
+        input.Brakes += component.CurTickBraking;
+        return input;
+        // Mono End
     }
 
     private void ResetSubtick(PilotComponent component)
@@ -339,7 +328,12 @@ public sealed partial class MoverController : SharedMoverController
         {
             var fraction = (subTick - pilot.LastInputSubTick) / (float)ushort.MaxValue;
 
-            ApplyTick(pilot, fraction);
+            // Mono Start
+            var input = GetPilotInput(pilot.HeldButtons, fraction);
+            pilot.CurTickStrafeMovement += input.Strafe;
+            pilot.CurTickRotationMovement += input.Rotation;
+            pilot.CurTickBraking += input.Brakes;
+            // Mono End
             pilot.LastInputSubTick = subTick;
         }
 
@@ -357,60 +351,19 @@ public sealed partial class MoverController : SharedMoverController
         pilot.HeldButtons = buttons;
     }
 
-    private static void ApplyTick(PilotComponent component, float fraction)
+    // Mono Start
+    private static ShuttleInput GetPilotInput(ShuttleButtons buttons, float fraction)
     {
-        var x = 0;
-        var y = 0;
-        var rot = 0;
-        int brake;
-
-        if ((component.HeldButtons & ShuttleButtons.StrafeLeft) != 0x0)
-        {
-            x -= 1;
-        }
-
-        if ((component.HeldButtons & ShuttleButtons.StrafeRight) != 0x0)
-        {
-            x += 1;
-        }
-
-        component.CurTickStrafeMovement.X += x * fraction;
-
-        if ((component.HeldButtons & ShuttleButtons.StrafeUp) != 0x0)
-        {
-            y += 1;
-        }
-
-        if ((component.HeldButtons & ShuttleButtons.StrafeDown) != 0x0)
-        {
-            y -= 1;
-        }
-
-        component.CurTickStrafeMovement.Y += y * fraction;
-
-        if ((component.HeldButtons & ShuttleButtons.RotateLeft) != 0x0)
-        {
-            rot -= 1;
-        }
-
-        if ((component.HeldButtons & ShuttleButtons.RotateRight) != 0x0)
-        {
-            rot += 1;
-        }
-
-        component.CurTickRotationMovement += rot * fraction;
-
-        if ((component.HeldButtons & ShuttleButtons.Brake) != 0x0)
-        {
-            brake = 1;
-        }
-        else
-        {
-            brake = 0;
-        }
-
-        component.CurTickBraking += brake * fraction;
+        var x = ((buttons & ShuttleButtons.StrafeRight) != 0 ? 1 : 0) -
+                ((buttons & ShuttleButtons.StrafeLeft) != 0 ? 1 : 0);
+        var y = ((buttons & ShuttleButtons.StrafeUp) != 0 ? 1 : 0) -
+                ((buttons & ShuttleButtons.StrafeDown) != 0 ? 1 : 0);
+        var rotation = ((buttons & ShuttleButtons.RotateRight) != 0 ? 1 : 0) -
+                       ((buttons & ShuttleButtons.RotateLeft) != 0 ? 1 : 0);
+        var brake = (buttons & ShuttleButtons.Brake) != 0 ? fraction : 0f;
+        return new ShuttleInput(new Vector2(x, y) * fraction, rotation * fraction, brake);
     }
+    // Mono End
 
     #region mono
     //
