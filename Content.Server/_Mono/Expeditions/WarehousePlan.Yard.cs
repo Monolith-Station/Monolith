@@ -8,10 +8,44 @@ internal sealed partial class WarehousePlan
     {
         var freight = random.Next(2) == 0 ? 1 : -1;
         var entry = random.Next(2) == 0 ? 1 : -1;
+        var fenceX = edge + 12;
         for (var side = -1; side <= 1; side += 2)
         {
             Hardstand(edge, side, hall, side == freight);
-            Driveway(end, cross, side, side == entry);
+            Driveway(end, cross, side, side == entry, fenceX);
+        }
+
+        var fenceY = end + 9;
+        for (var x = -fenceX; x <= fenceX; x++)
+        for (var y = -fenceY; y <= fenceY; y++)
+        {
+            var tile = At(x, y);
+            Floors.TryAdd(tile, style.Yard);
+            if (Math.Abs(x) == fenceX && Math.Abs(y) > 1 && Math.Abs(Math.Abs(y) - hall) > 1)
+                Fixtures.Add(tile, style.Fence);
+        }
+
+        for (var dx = -1; dx <= 1; dx += 2)
+        for (var dy = -1; dy <= 1; dy += 2)
+        {
+            var x = dx * (edge + 5);
+            var y = dy * (end + 2);
+            for (var i = -3; i <= 3; i++)
+            for (var j = -5; j <= 4; j++)
+                Floors[At(x + dx * i, y + dy * j)] = style.Hardstand;
+            for (var row = -1; row <= 1; row += 2)
+            {
+                var rack = y + dy * row * 3;
+                for (var i = 0; i < 3; i++)
+                {
+                    var at = x + dx * i;
+                    Fixtures.Add(At(at, rack), Pick(style.Racks));
+                    Add(at, rack, i == 0 ? style.Tools : Pick(style.Parts));
+                }
+                Fixtures.Add(At(x - 2 * dx, rack), Pick(style.Freight));
+            }
+            Stage(x + dx, y, dx, dy, dx == freight);
+            Add(x - 2 * dx, y, style.Cone);
         }
     }
 
@@ -147,14 +181,6 @@ internal sealed partial class WarehousePlan
         Markings.Add((At(X(5), 0), style.Stop, Angle.FromDegrees(90 * side)));
         for (var row = -1; row <= 1; row += 2)
         {
-            for (var x = 6; x <= 12; x++)
-                Fixtures.Add(At(X(x), row * length), style.Fence);
-            for (var y = 3; y < length; y++)
-            {
-                if (Math.Abs(y - hall) > 2)
-                    Fixtures.Add(At(X(12), row * y), style.Fence);
-            }
-
             Fixtures.Add(At(X(2), row * 2), style.LightPost);
             Fixtures.Add(At(X(13), row * (hall + 2)), style.LightPost);
             Markings.Add((At(X(8), row * hall), style.Arrows, Angle.FromDegrees(90 * row * side)));
@@ -214,12 +240,20 @@ internal sealed partial class WarehousePlan
         Add(x + dx * 3, y, Pick(style.Packing));
     }
 
-    private void Driveway(int end, int cross, int side, bool entry)
+    private void Driveway(int end, int cross, int side, bool entry, int fenceX)
     {
         var direction = random.Next(2) == 0 ? 1 : -1;
         int X(int offset) => cross + direction * offset;
         int Y(int offset) => side * (end + offset);
         var right = entry ? 7 : 13;
+        for (var x = 1 - fenceX; x < fenceX; x++)
+        {
+            var offset = (x - cross) * direction;
+            if (Math.Abs(offset) <= 1 || Math.Abs(offset - 10) <= 1 ||
+                offset == 3 || offset == right || entry && offset is >= 4 and <= 6)
+                continue;
+            Fixtures.Add(At(x, Y(9)), style.Fence);
+        }
         var floor = Pick(entry ? style.Office : style.Workshop);
         for (var x = -4; x <= 15; x++)
         for (var y = 1; y <= 12; y++)
@@ -251,8 +285,8 @@ internal sealed partial class WarehousePlan
             var y = Y(3 + 6 * i);
             var angle = Angle.FromDegrees(90 * direction * (1 - 2 * i));
             Contents.Add((At(X(i == 0 ? 4 : right - 1), Y(6)), style.Lamp, angle));
-            Fixtures.Add(At(X(-2), y), style.LightPost);
-            Add(X(2), y, style.Cone);
+            Fixtures.Add(At(X(-2), Y(i == 0 ? 3 : 8)), style.LightPost);
+            Add(X(2), Y(i == 0 ? 3 : 8), style.Cone);
             Markings.Add((At(X(10 * i), Y(8 - i * 6)), entry ? style.Stop : style.Arrows,
                 side == 1 - 2 * i ? Angle.FromDegrees(180) : Angle.Zero));
             if (entry)
@@ -262,7 +296,7 @@ internal sealed partial class WarehousePlan
                 Window(X(4), y);
                 Window(X(6), y);
                 Add(X(5), y, style.OfficeDoor);
-                Fixtures.Add(At(X(12), y), style.LightPost);
+                Fixtures.Add(At(X(12), Y(i == 0 ? 3 : 8)), style.LightPost);
             }
             else
             {
