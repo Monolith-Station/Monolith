@@ -1,0 +1,24 @@
+- type: tile
+  id: FloorHangarDeck
+  parent: FloorSteel
+  name: tiles-hangar-deck
+  sprite: /Textures/_Mono/Tiles/hangar/plating.png
+  gridSprite: /Textures/_Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi/blank.png
+  variants: 1
+  placementVariants: [1.0]
+  baseTurf: Lattice
+  itemDrop: SheetPlasteel1
+
+- type: rcd
+  id: HangarDeck
+  name: rcd-component-hangar-deck
+  category: PlatingTiles
+  sprite: /Textures/_Mono/Tiles/hangar/plating.png
+  mode: ConstructTile
+  prototype: FloorHangarDeck
+  cost: 3
+  delay: 0.5
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1

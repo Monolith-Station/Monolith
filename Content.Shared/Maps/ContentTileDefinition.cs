@@ -37,6 +37,11 @@ namespace Content.Shared.Maps
         public string Name { get; private set; } = "";
         [DataField("sprite")] public ResPath? Sprite { get; private set; }
 
+        // Mono Start
+        [DataField] private ResPath? _gridSprite;
+        ResPath? ITileDefinition.Sprite => _gridSprite ?? Sprite;
+        // Mono End
+
         [DataField("edgeSprites")] public Dictionary<Direction, ResPath> EdgeSprites { get; private set; } = new();
 
         [DataField("edgeSpritePriority")] public int EdgeSpritePriority { get; private set; } = 0;

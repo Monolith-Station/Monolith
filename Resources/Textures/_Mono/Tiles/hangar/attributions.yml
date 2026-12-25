@@ -1,0 +1,4 @@
+- files: ["plating.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from CM-SS13 commit 3f7726a500da0bb8502dd612454c70bb975c4dc2, extracted by RMC-14. Copied unchanged."
+  source: "https://github.com/RMC-14/RMC-14/blob/master/Resources/Textures/_RMC14/Tiles/floors/plating.png"

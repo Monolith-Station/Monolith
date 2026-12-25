@@ -395,6 +395,7 @@
     - BaseAPC
     - AirAlarm
     - MachineFrame
+    - HangarDeck
     - Plating # Not mono, taken in for prettiness
     - PlatingCornerNE
     - PlatingCornerNW
