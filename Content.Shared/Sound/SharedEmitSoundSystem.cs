@@ -186,7 +186,7 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
         component.NextSound = Timing.CurTime + EmitSoundOnCollideComponent.CollideCooldown;
         var sound = component.Sound;
 
-        if (_netMan.IsServer && sound != null)
+        if (_netMan.IsServer && sound != null && TryUseCollisionSoundBudget(uid, component.GridBurstLimit)) // Mono
         {
             _audioSystem.PlayPvs(_audioSystem.ResolveSound(sound), uid, AudioParams.Default.WithVolume(volume));
         }
