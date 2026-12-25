@@ -14,13 +14,14 @@ public partial class BaseShuttleControl
     }
 
     private static void DrawHangarDeck(DrawingHandleScreen handle, Matrix3x2 gridToView,
-        RadarGridCacheSystem.Hull hull, Color iffColor)
+        RadarGridCacheSystem.Hull hull, Color iffColor, Color background)
     {
         if (hull.Hangar is not { } mesh)
             return;
 
         var previous = handle.GetTransform();
         handle.SetTransform(gridToView * previous);
+        DrawHangarVertices(handle, DrawPrimitiveTopology.TriangleList, mesh.Fill, background);
         DrawHangarVertices(handle, DrawPrimitiveTopology.TriangleList, mesh.Fill, iffColor.WithAlpha(0.21f));
 
         if (Vector2.TransformNormal(Vector2.UnitX, gridToView).LengthSquared() >= 4f)
@@ -62,30 +63,55 @@ public partial class BaseShuttleControl
         mesh.Fill.Clear();
         mesh.Stripes.Clear();
         const int size = RadarGridCacheSystem.PatchSize;
+        bool HasTile(int x, int y)
+        {
+            const int mask = size - 1;
+            var shift = BitOperations.Log2((uint) size);
+            var patch = new Vector2i(x >> shift, y >> shift);
+            var bit = (y & mask) * size + (x & mask);
+            return patches.TryGetValue(patch, out var bits) && (bits & (1UL << bit)) != 0;
+        }
+
+        bool SameRow(int left, int right, int y)
+        {
+            if (HasTile(left - 1, y) || HasTile(right, y))
+                return false;
+            for (var x = left; x < right; x++)
+            {
+                if (!HasTile(x, y))
+                    return false;
+            }
+            return true;
+        }
+
         foreach (var (patch, tiles) in patches)
         {
             var origin = patch * size;
-            if (tiles == ulong.MaxValue)
+            for (var bits = tiles; bits != 0; bits &= bits - 1)
             {
-                AddHangarPattern(mesh, new Box2i(origin, origin + new Vector2i(size, size)), tileSize);
-                continue;
-            }
-
-            for (var y = 0; y < size; y++)
-            {
-                var row = (byte) (tiles >> (y * size));
-                for (var x = 0; x < size; x++)
+                var index = BitOperations.TrailingZeroCount(bits);
+                var x = origin.X + index % size;
+                var y = origin.Y + index / size;
+                if (((x - y) & 1) == 0 && !HasTile(x - 1, y - 1))
                 {
-                    if ((row & (1 << x)) == 0)
-                        continue;
-
-                    var left = x;
-                    while (x + 1 < size && (row & (1 << (x + 1))) != 0)
-                        x++;
-
-                    var area = new Box2i(origin + new Vector2i(left, y), origin + new Vector2i(x + 1, y + 1));
-                    AddHangarPattern(mesh, area, tileSize);
+                    var length = 1;
+                    while (HasTile(x + length, y + length))
+                        length++;
+                    mesh.Stripes.Add(new Vector2(x, y) * tileSize);
+                    mesh.Stripes.Add(new Vector2(x + length, y + length) * tileSize);
                 }
+
+                if (HasTile(x - 1, y))
+                    continue;
+                var right = x + 1;
+                while (HasTile(right, y))
+                    right++;
+                if (SameRow(x, right, y - 1))
+                    continue;
+                var top = y + 1;
+                while (SameRow(x, right, top))
+                    top++;
+                AddHangarQuad(mesh.Fill, new Box2i(x, y, right, top), tileSize);
             }
         }
     }
@@ -100,23 +126,5 @@ public partial class BaseShuttleControl
         fill.Add(bl);
         fill.Add(tr);
         fill.Add(new Vector2(tr.X, bl.Y));
-    }
-
-    private static void AddHangarPattern(HangarRadarMesh mesh, Box2i area, ushort tileSize)
-    {
-        AddHangarQuad(mesh.Fill, area, tileSize);
-        const int spacing = 2;
-        var first = (area.Bottom - area.Right) / spacing * spacing;
-        var last = area.Top - area.Left;
-        for (var offset = first; offset < last; offset += spacing)
-        {
-            var left = Math.Max(area.Left, area.Bottom - offset);
-            var right = Math.Min(area.Right, area.Top - offset);
-            if (left >= right)
-                continue;
-
-            mesh.Stripes.Add(new Vector2(left, left + offset) * tileSize);
-            mesh.Stripes.Add(new Vector2(right, right + offset) * tileSize);
-        }
     }
 }

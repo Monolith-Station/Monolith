@@ -438,9 +438,9 @@ public partial class BaseShuttleControl : MapGridControl
 
             hangarChanged |= SetHangarPatch(hull, patch, hangarTiles);
 
-            _geometry.BuildFill(gridData, min, max, tileSize);
+            _geometry.BuildFill(gridData, min, max, tileSize, hangarTile); // Mono
             _geometry.BuildEdges(gridData, tileSize, new Box2i(min, max));
-            if (gridData.EdgeIndex == 0)
+            if (gridData.EdgeIndex == 0 && hangarTiles == 0) // Mono
                 hull.Patches.Remove(patch);
         }
         hull.Dirty.Clear();
@@ -494,15 +494,17 @@ public partial class BaseShuttleControl : MapGridControl
             }
         }
 
-        public void BuildFill(GridDrawData gridData, Vector2i min, Vector2i max, float tileSize)
+        // Mono Start
+        public void BuildFill(GridDrawData gridData, Vector2i min, Vector2i max, float tileSize, int skipTile = -1)
         {
-            BuildPatchFill(_gridTileList, gridData, min, max, tileSize);
+            BuildPatchFill(_gridTileList, gridData, min, max, tileSize, skipTile);
         }
+        // Mono End
 
         public void BuildEdges(GridDrawData gridData, float tileSize, Box2i? patch = null)
         {
             gridData.EdgeIndex = gridData.Vertices.Count;
-            if (gridData.EdgeIndex == 0)
+            if (_gridTileList.Count == 0) // Mono
                 return;
             _edges.Clear();
 
