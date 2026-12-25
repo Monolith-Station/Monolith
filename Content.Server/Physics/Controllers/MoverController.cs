@@ -28,7 +28,11 @@ public sealed partial class MoverController : SharedMoverController
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrusterSystem _thruster = default!;
 
-    private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
+    // Mono Start
+    private List<(EntityUid Shuttle, EntityUid Pilot)> _shuttlePilots = [];
+    private List<EntityUid> _stalePilots = [];
+    private Dictionary<(EntityUid Shuttle, EntityUid Pilot), GetShuttleInputsEvent> _pilotInputs = new();
+    // Mono End
 
     [Dependency] private EntityQuery<ActiveInputMoverComponent> _activeQuery = default!;
     [Dependency] private EntityQuery<DroneConsoleComponent> _droneQuery = default!;
@@ -44,6 +48,7 @@ public sealed partial class MoverController : SharedMoverController
     {
         base.Initialize();
 
+        InitializeMovementSteps(); // Mono
         SubscribeLocalEvent<ActiveInputMoverComponent, EntityPausedEvent>(OnEntityPaused);
         SubscribeLocalEvent<InputMoverComponent, EntityUnpausedEvent>(OnEntityUnpaused);
 
@@ -160,6 +165,7 @@ public sealed partial class MoverController : SharedMoverController
         if (Paused(args.ShuttleUid) || !CanPilot(args.ShuttleUid) || !HasComp<PhysicsComponent>(args.ShuttleUid))
             return;
 
+        args.TickInputSource = entity.Comp; // Mono
         var input = GetPilotVelocityInput(entity.Comp);
         // don't slow down the ship if we're just looking at the console with zero input
         if (input.Brakes == 0f && input.Rotation == 0f && input.Strafe.LengthSquared() == 0f)
@@ -186,6 +192,10 @@ public sealed partial class MoverController : SharedMoverController
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
     {
         base.UpdateBeforeSolve(prediction, frameTime);
+        // Mono Start
+        if (ContinueMovementStep(frameTime))
+            return;
+        // Mono End
 
         // We use _seenMovers here as well as in UpdateMoverStatus—this means we
         // cannot have any events get fired while we use it in this while loop.
@@ -215,9 +225,10 @@ public sealed partial class MoverController : SharedMoverController
             HandleMobMovement(ent, frameTime);
         }
 
-        HandleShuttlePilot(frameTime);
-
+        // Mono Start
+        HandleShuttlePilot();
         HandleShuttleMovement(frameTime);
+        // Mono End
         return;
 
         // When we insert a chain of relay sources we have to flip its ordering
@@ -473,23 +484,41 @@ public sealed partial class MoverController : SharedMoverController
         var shuttleQuery = EntityQueryEnumerator<PilotedShuttleComponent, ShuttleComponent, PhysicsComponent>();
         while (shuttleQuery.MoveNext(out var uid, out var piloted, out var shuttle, out var body))
         {
-            var inputs = new List<ShuttleInput>();
+            // Mono Start
+            var count = 0;
+            var linearInput = Vector2.Zero;
+            var angularInput = 0f;
+            var brakeInput = 0f;
             // query all our pilots for input
-            var toRemove = new List<EntityUid>();
+            _stalePilots.Clear();
+            // Mono End
 
             var angularMul = 0f;
             var accelMul = 0f;
             var setMaxVel = (float?)0f;
             foreach (var pilot in piloted.InputSources)
             {
-                var inputsEv = new GetShuttleInputsEvent(frameTime, uid);
-                RaiseLocalEvent(pilot, ref inputsEv);
+                // Mono Start
+                if (!_pilotInputs.TryGetValue((uid, pilot), out var inputsEv) ||
+                    inputsEv.TickInputSource is not { Deleted: false } || !CanPilot(uid))
+                {
+                    inputsEv = new GetShuttleInputsEvent(frameTime, uid);
+                    RaiseLocalEvent(pilot, ref inputsEv);
+                    if (inputsEv.TickInputSource != null && _remainingSteps > 0)
+                        _pilotInputs[(uid, pilot)] = inputsEv;
+                }
+                // Mono End
 
                 if (!inputsEv.GotInput)
-                    toRemove.Add(pilot);
-                else if (inputsEv.Input != null)
+                    _stalePilots.Add(pilot); // Mono
+                else if (inputsEv.Input is { } inp) // Mono
                 {
-                    inputs.Add(inputsEv.Input.Value);
+                    // Mono Start
+                    count++;
+                    linearInput += inp.Strafe.LengthSquared() > 1 ? inp.Strafe.Normalized() : inp.Strafe;
+                    angularInput += MathHelper.Clamp(inp.Rotation, -1f, 1f);
+                    brakeInput += MathF.Min(inp.Brakes, 1f);
+                    // Mono End
                     angularMul += inputsEv.AngularMul;
                     accelMul += inputsEv.AccelMul;
                     if (setMaxVel != null && inputsEv.SetMaxVelocity != null)
@@ -499,15 +528,14 @@ public sealed partial class MoverController : SharedMoverController
                 }
             }
 
-            foreach (var remUid in toRemove)
+            foreach (var remUid in _stalePilots) // Mono
             {
                 piloted.InputSources.Remove(remUid);
             }
 
             shuttle.LastThrust = Vector2.Zero;
 
-            var count = inputs.Count;
-            piloted.ActiveSources = count;
+            piloted.ActiveSources = count; // Mono
             if (count == 0)
             {
                 _thruster.DisableLinearThrusters(shuttle);
@@ -518,16 +546,7 @@ public sealed partial class MoverController : SharedMoverController
             PhysicsSystem.SetSleepingAllowed(uid, body, false);
 
             // get the averaged input from all controllers
-            var linearInput = Vector2.Zero;
-            var angularInput = 0f;
-            var brakeInput = 0f;
-            foreach (var inp in inputs)
-            {
-                linearInput += inp.Strafe.LengthSquared() > 1 ? inp.Strafe.Normalized() : inp.Strafe;
-                angularInput += MathHelper.Clamp(inp.Rotation, -1f, 1f);
-                brakeInput += MathF.Min(inp.Brakes, 1f);
-            }
-            linearInput /= count;
+            linearInput /= count; // Mono
             angularInput /= count;
             brakeInput /= count;
 
@@ -542,9 +561,10 @@ public sealed partial class MoverController : SharedMoverController
             shuttle.AngularMultiplier = angularMul;
             shuttle.AccelerationMultiplier = accelMul;
 
-            var shuttleNorthAngle = _transform.GetWorldRotation(uid);
-
+            // Mono Start
             var xform = Transform(uid);
+            var shuttleNorthAngle = _transform.GetWorldRotation(xform);
+            // Mono End
 
             // handle movement: brake
             if (brakeInput > 0f)
@@ -643,19 +663,12 @@ public sealed partial class MoverController : SharedMoverController
                 var totalForce = GetDirectionThrust(linearInput, shuttle, body, xform);
 
                 // Won't just do cardinal directions.
-                foreach (DirectionFlag dir in Enum.GetValues(typeof(DirectionFlag)))
+                // Mono Start
+                // Brain no worky but I just want cardinals
+                ReadOnlySpan<DirectionFlag> cardinals = [DirectionFlag.South, DirectionFlag.East, DirectionFlag.North, DirectionFlag.West];
+                foreach (var dir in cardinals)
                 {
-                    // Brain no worky but I just want cardinals
-                    switch (dir)
-                    {
-                        case DirectionFlag.South:
-                        case DirectionFlag.East:
-                        case DirectionFlag.North:
-                        case DirectionFlag.West:
-                            break;
-                        default:
-                            continue;
-                    }
+                    // Mono End
 
                     if ((dir & dockFlag) == 0x0)
                         _thruster.DisableLinearThrustDirection(shuttle, dir);
@@ -713,9 +726,11 @@ public sealed partial class MoverController : SharedMoverController
         }
     }
 
-    private void HandleShuttlePilot(float frameTime)
+    // Mono Start
+    private void HandleShuttlePilot()
     {
-        var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
+        _shuttlePilots.Clear();
+        // Mono End
 
         // We just mark off their movement and the shuttle itself does its own movement
         var activePilotQuery = EntityQueryEnumerator<PilotComponent, InputMoverComponent>();
@@ -737,27 +752,15 @@ public sealed partial class MoverController : SharedMoverController
                 !shuttleComponent.Enabled)
                 continue;
 
-            if (!newPilots.TryGetValue(gridId.Value, out var pilots))
-            {
-                pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
-                newPilots[gridId.Value] = pilots;
-            }
-
-            pilots.Item2.Add((uid, pilot, mover, xform));
+            // Mono Start
+            _shuttlePilots.Add((gridId.Value, uid));
         }
-
-        _shuttlePilots = newPilots;
-
 
         // Collate all of the linear / angular velocites for a shuttle
         // then do the movement input once for it.
-        foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
-        {
-            foreach (var (pilotUid, _, _, _) in pilots)
-            {
-                AddPilot(shuttleUid, pilotUid);
-            }
-        }
+        foreach (var (shuttleUid, pilotUid) in _shuttlePilots)
+            AddPilot(shuttleUid, pilotUid);
+        // Mono End
     }
 
     /// <summary>
