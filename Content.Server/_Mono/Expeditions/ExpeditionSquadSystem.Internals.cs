@@ -1,5 +1,6 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Systems;
+using Content.Shared._Mono.PersonalShield;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Atmos.EntitySystems;
@@ -7,6 +8,7 @@ using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.NPC;
 using Content.Shared.Slippery;
 using Robust.Shared.Map.Components;
@@ -74,8 +76,11 @@ public sealed partial class ExpeditionSquadSystem
 
     private void ReadyHelmet(EntityUid uid)
     {
-        if (_inventory.TryGetSlotEntity(uid, "outerClothing", out var suit) &&
-            HasComp<PressureProtectionComponent>(suit) && TryComp<ToggleableClothingComponent>(suit, out var toggle) &&
+        if (!_inventory.TryGetSlotEntity(uid, "outerClothing", out var suit))
+            return;
+        if (TryComp<PersonalShieldComponent>(suit, out var shield) && shield.Runtime.Offline <= 0 && shield.Runtime.Shatter <= 0)
+            EntityManager.System<ItemToggleSystem>().TryActivate(suit.Value, uid, predicted: false);
+        if (HasComp<PressureProtectionComponent>(suit) && TryComp<ToggleableClothingComponent>(suit, out var toggle) &&
             _clothing.GetAttachedToggleStatus(suit.Value, toggle) == ToggleableClothingAttachedStatus.NoneToggled)
         {
             RaiseLocalEvent(suit.Value, new ToggleClothingEvent { Performer = uid });

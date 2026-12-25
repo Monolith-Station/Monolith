@@ -35,10 +35,17 @@
   components:
   - type: HTN
     planCooldown: 0.25
+    blackboard:
+      NavInteract: !type:Bool
+        true
+      VisionRadius: !type:Single
+        14
+      AggroVisionRadius: !type:Single
+        14
   - type: ExpeditionSoldier
     slingSlot: suitstorage
-    forceRatio: 5
-    withdrawRange: 9
+    forceRatio: 1.5
+    withdrawRange: 12
     reloadTime: 0.8
     readyAimTime: 0.06
     aimTime: 0.12

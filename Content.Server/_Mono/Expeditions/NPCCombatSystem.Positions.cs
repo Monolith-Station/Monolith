@@ -22,6 +22,8 @@ public sealed partial class NPCCombatSystem
     {
         var now = _timing.CurTime;
         soldier.NextMove = now + soldier.CombatInterval;
+        var assault = soldier.Assault;
+        var outnumbered = false;
         var fallingBack = _squads.ShouldWithdraw(uid, soldier) || now < soldier.DefensiveUntil;
         if (!fallingBack && soldier.Threats.Count >= soldier.ForceRatio)
         {
@@ -43,12 +45,18 @@ public sealed partial class NPCCombatSystem
                         allies++;
                 }
             }
-            fallingBack = enemies >= allies * soldier.ForceRatio;
+            if (enemies >= allies * soldier.ForceRatio)
+            {
+                outnumbered = assault != null;
+                fallingBack = !outnumbered;
+            }
         }
         if (fallingBack && now >= soldier.DefensiveUntil)
             soldier.DefensiveUntil = now + soldier.ManeuverInterval;
-        var assault = soldier.Assault;
-        var rush = !fallingBack && assault != null && (now < soldier.PressUntil || now >= soldier.EntryAt && now < soldier.EntryUntil);
+        var rush = !fallingBack && assault != null && (!outnumbered && now < soldier.PressUntil ||
+            now >= soldier.EntryAt && now < soldier.EntryUntil);
+        var standoff = outnumbered && !rush;
+        var minimum = standoff ? Math.Max(soldier.RetreatRange, Math.Min(soldier.WithdrawRange, vision - soldier.StepTolerance)) : soldier.RetreatRange;
         if (_steeringQuery.TryGetComponent(uid, out var active))
         {
             soldier.ReconsiderAt = now + soldier.MoveInterval;
@@ -74,7 +82,7 @@ public sealed partial class NPCCombatSystem
         }
         soldier.Refuge = null;
 
-        var retreat = distance < soldier.RetreatRange;
+        var retreat = distance < minimum;
         if (!retreat && now < soldier.HoldUntil &&
             (!soldier.LaneBlocked || soldier.GrenadeItem.IsValid() && _squads.CanThrow(uid, soldier, out _, preparing: true)))
             return;
@@ -100,7 +108,7 @@ public sealed partial class NPCCombatSystem
         _lookup.GetEntitiesIntersecting(xform.MapID, Box2.FromTwoPoints(origin, contact.Position).Enlarged(margin),
             _lane, LookupFlags.Dynamic | LookupFlags.Approximate);
         var blocked = soldier.LaneBlocked || FriendlyInLane(uid, soldier, origin, direction, distance);
-        if (!rush && !retreat && support is { } buddy && soldier.Squad is { } team)
+        if (!rush && !standoff && !retreat && support is { } buddy && soldier.Squad is { } team)
         {
             if (now >= team.ManeuverUntil)
             {
@@ -121,7 +129,9 @@ public sealed partial class NPCCombatSystem
             }
             hold = team.Maneuver != ExpeditionManeuver.Bound || !soldier.Pursue || now < team.BoundUntil;
         }
-        if (assault != null && !retreat)
+        if (standoff)
+            preferred = minimum;
+        else if (assault != null && !retreat)
         {
             if (!rush && soldier.Squad is { Members.Count: > 1 } group && (busy || support != null))
             {
@@ -270,7 +280,7 @@ public sealed partial class NPCCombatSystem
         float Value(float range, bool cover)
         {
             var excess = hold ? 0 : Math.Max(0, range - preferred);
-            var crowding = Math.Max(0, soldier.RetreatRange - range);
+            var crowding = Math.Max(0, minimum - range);
             return (cover ? soldier.CoverValue : 0) - excess - crowding;
         }
     }
