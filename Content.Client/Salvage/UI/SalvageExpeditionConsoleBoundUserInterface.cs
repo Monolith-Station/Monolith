@@ -28,6 +28,7 @@ public sealed class SalvageExpeditionConsoleBoundUserInterface : BoundUserInterf
             });
         };
         _window.FinishMission += () => SendMessage(new FinishSalvageMessage());
+        _window.Travel += trip => SendMessage(new DistrictTravelMessage(trip)); // Mono
         // End Frontier
     }
 

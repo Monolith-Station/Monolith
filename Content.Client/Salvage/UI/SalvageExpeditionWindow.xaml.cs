@@ -32,6 +32,11 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
 
     public event Action<ushort>? ClaimMission;
     public event Action? FinishMission; // Frontier
+    // Mono Start
+    public event Action<DistrictTravel>? Travel;
+    private DistrictTravel? _district;
+    private int _seconds = -1;
+    // Mono End
     private bool _claimed;
     private bool _cooldown;
     private TimeSpan _nextOffer;
@@ -39,6 +44,18 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     public SalvageExpeditionWindow()
     {
         RobustXamlLoader.Load(this);
+        // Mono Start
+        DistrictJump.OnPressed += _ =>
+        {
+            if (_district is { } trip)
+                Travel?.Invoke(trip);
+        };
+        Finish.OnPressed += _ =>
+        {
+            Finish.Disabled = true;
+            FinishMission?.Invoke();
+        };
+        // Mono End
         _cfgManager = IoCManager.Resolve<IConfigurationManager>();
         _timing = IoCManager.Resolve<IGameTiming>();
         _prototype = IoCManager.Resolve<IPrototypeManager>();
@@ -47,6 +64,18 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
 
     public void UpdateState(SalvageExpeditionConsoleState state)
     {
+        // Mono Start
+        _district = state.District;
+        _seconds = -1;
+        OfferRow.Visible = Finish.Visible = _district is not { Returning: true };
+        DistrictRow.Visible = _district != null && !state.Claimed;
+        if (_district is { } trip)
+        {
+            DistrictJump.Text = Loc.GetString(trip.Returning ? "expedition-district-return" : "expedition-district-launch");
+            DistrictJourney.Text = Loc.GetString("expedition-district-travel", ("seconds", Math.Ceiling(trip.Journey.TotalSeconds)));
+            UpdateDistrictClock(trip);
+        }
+        // Mono End
         _claimed = state.Claimed;
         _cooldown = state.Cooldown;
         _nextOffer = state.NextOffer;
@@ -278,19 +307,33 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         }
 
         // Frontier
-        Finish.OnPressed += _ =>
-        {
-            Finish.Disabled = true;
-            FinishMission?.Invoke();
-        };
-
         Finish.Disabled = !state.CanFinish;
         // Frontier
+    }
+
+    // Mono
+    private void UpdateDistrictClock(DistrictTravel trip)
+    {
+        var now = _timing.CurTime;
+        var seconds = (int) Math.Max(0, Math.Ceiling((trip.Deadline - now).TotalSeconds));
+        DistrictJump.Disabled = !trip.Returning && now >= trip.BoardingEnds;
+        if (_seconds == seconds)
+            return;
+        _seconds = seconds;
+        var boarding = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((trip.BoardingEnds - now).TotalSeconds)));
+        var remaining = $"{seconds / 60:00}:{seconds % 60:00}";
+        DistrictTime.Text = trip.Returning
+            ? Loc.GetString("expedition-district-exit-time", ("time", remaining))
+            : Loc.GetString("expedition-district-entry-time", ("time", remaining), ("boarding", $"{boarding.Minutes:00}:{boarding.Seconds:00}"));
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+
+        // Mono
+        if (_district is { } trip)
+            UpdateDistrictClock(trip);
 
         if (_claimed)
         {

@@ -10,7 +10,13 @@ public sealed partial class DistrictRaidDunGen : IDunGenLayer
     public ProtoId<DungeonConfigPrototype> District;
 
     [DataField]
-    public ProtoId<WeatherPrototype>? Weather;
+    public List<ProtoId<WeatherPrototype>> Weather = new();
+
+    [DataField]
+    public Vector2i DrySeconds;
+
+    [DataField]
+    public Vector2i RainSeconds;
 
     [DataField(required: true)]
     public EntProtoId WestPatrol;

@@ -719,6 +719,12 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the arrival
         if (comp.LinkedShuttle.HasValue)
             return;
+        // Mono
+        if (!EntityManager.System<Content.Server.Salvage.SalvageSystem>().CheckDistrictLanding(uid, comp))
+        {
+            comp.StateTime = StartEndTime.FromCurTime(_gameTiming, 1f);
+            return;
+        }
         var xform = _xformQuery.GetComponent(uid);
         var body = _physicsQuery.GetComponent(uid);
         DoTheDinosaur(xform);

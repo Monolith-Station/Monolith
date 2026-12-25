@@ -1,0 +1,168 @@
+using System.Numerics;
+using Content.Server.Power.EntitySystems;
+using Content.Server.Salvage.Expeditions;
+using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Expeditions;
+using Content.Shared.Parallax.Biomes;
+using Content.Shared.Popups;
+using Content.Shared.Salvage.Expeditions;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Station.Components;
+using Robust.Shared.Map.Components;
+
+namespace Content.Server.Salvage;
+
+[RegisterComponent]
+public sealed partial class SharedDistrictComponent : Component
+{
+    public SharedDistrictDunGen Settings = default!;
+    public Vector2 Center;
+    public int Radius;
+    public TimeSpan Deadline;
+    public TimeSpan BoardingEnds;
+    public bool Warned;
+    public bool Closed;
+}
+
+public sealed partial class SalvageSystem
+{
+    private EntityUid? _district;
+    private TimeSpan _nextDistrictCheck;
+
+    internal bool CanOpenDistrict(EntityUid map)
+    {
+        return TryComp<MapComponent>(map, out var world) && world.MapId != _gameTicker.DefaultMap &&
+            HasComp<BiomeComponent>(map) && !HasComp<SalvageExpeditionComponent>(map) &&
+            !HasComp<SharedDistrictComponent>(map) && !HasComp<FTLDestinationComponent>(map) &&
+            (!TryComp<SharedDistrictComponent>(_district, out var current) || current.Deadline <= _timing.CurTime);
+    }
+
+    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings)
+    {
+        var district = AddComp<SharedDistrictComponent>(map);
+        district.Settings = settings;
+        district.Center = center;
+        district.Radius = radius;
+        district.Deadline = _timing.CurTime + settings.Duration;
+        district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
+        _district = map;
+        RefreshDistrictConsoles();
+    }
+
+    private void RefreshDistrictConsoles(EntityUid? ship = null)
+    {
+        var consoles = EntityQueryEnumerator<SalvageExpeditionConsoleComponent, TransformComponent>();
+        while (consoles.MoveNext(out var uid, out var console, out var xform))
+        {
+            if (ship == null || ship == xform.GridUid)
+                UpdateConsole((uid, console));
+        }
+    }
+
+    private void UpdateDistrict()
+    {
+        if (_district is not { } map || _timing.CurTime < _nextDistrictCheck)
+            return;
+
+        _nextDistrictCheck = _timing.CurTime + TimeSpan.FromSeconds(1);
+        if (!TryComp<SharedDistrictComponent>(map, out var district) || TerminatingOrDeleted(map))
+        {
+            _district = null;
+            RefreshDistrictConsoles();
+            return;
+        }
+
+        var left = district.Deadline - _timing.CurTime;
+        if (left <= TimeSpan.Zero)
+        {
+            _district = null;
+            Announce(map, Loc.GetString("expedition-district-ended"));
+            RefreshDistrictConsoles();
+        }
+        else if (!district.Closed && _timing.CurTime >= district.BoardingEnds)
+        {
+            district.Closed = true;
+            Announce(map, Loc.GetString("expedition-district-extract"));
+            RefreshDistrictConsoles();
+        }
+        else if (!district.Warned && !district.Closed && left <= TimeSpan.FromMinutes(5))
+        {
+            district.Warned = true;
+            Announce(map, Loc.GetString("expedition-district-warning"));
+        }
+    }
+
+    private DistrictTravel? DistrictOffer(EntityUid console, out EntityUid destination)
+    {
+        destination = default;
+        var xform = Transform(console);
+        if (xform.MapUid is not { } map || xform.GridUid is not { } ship || !HasComp<ShuttleComponent>(ship))
+            return null;
+
+        bool returning;
+        if (TryComp<SharedDistrictComponent>(map, out var district))
+        {
+            if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home))
+                return null;
+            destination = home.Value;
+            returning = true;
+        }
+        else
+        {
+            if (xform.MapID != _gameTicker.DefaultMap || _district is not { } active ||
+                !TryComp(active, out district) || _timing.CurTime >= district.BoardingEnds ||
+                !TryComp<SalvageExpeditionDataComponent>(_station.GetOwningStation(console), out var data) || data.Claimed)
+                return null;
+            destination = active;
+            returning = false;
+        }
+
+        return new DistrictTravel(district.Deadline, district.BoardingEnds,
+            district.Settings.Startup + district.Settings.Travel, returning);
+    }
+
+    private void OnDistrictConsoleOpened(EntityUid uid, SalvageExpeditionConsoleComponent console, BoundUIOpenedEvent args)
+    {
+        if (args.UiKey is SalvageConsoleUiKey.Expedition &&
+            (_district != null || HasComp<SharedDistrictComponent>(Transform(uid).MapUid)))
+            UpdateConsole((uid, console));
+    }
+
+    private void OnDistrictTravel(EntityUid uid, SalvageExpeditionConsoleComponent console, DistrictTravelMessage args)
+    {
+        var trip = DistrictOffer(uid, out var destination);
+        if (trip == null || args.Trip != trip || !this.IsPowered(uid, EntityManager) ||
+            Transform(uid).GridUid is not { } ship || !TryComp<ShuttleComponent>(ship, out var shuttle) ||
+            !TryComp<MapGridComponent>(ship, out var grid) || !TryComp<MapComponent>(destination, out var target) ||
+            target.MapPaused || TerminatingOrDeleted(destination) || EntityManager.IsQueuedForDeletion(destination))
+        {
+            UpdateConsole((uid, console));
+            return;
+        }
+
+        if (!trip.Value.Returning)
+        {
+            var station = _station.GetOwningStation(uid);
+            if (!TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed ||
+                !TryComp<StationDataComponent>(station, out var owner) || _station.GetLargestGrid((station.Value, owner)) != ship ||
+                !shuttle.Enabled)
+            {
+                Deny("expedition-district-unavailable");
+                return;
+            }
+        }
+
+        if (!_shuttle.CanFTL(ship, out var reason))
+        {
+            _popupSystem.PopupEntity(reason, uid, args.Actor, PopupType.MediumCaution);
+            return;
+        }
+        if (!TryDistrictJump((ship, shuttle, grid), destination, trip.Value.Returning, out var error))
+            Deny(error);
+
+        void Deny(string key)
+        {
+            _popupSystem.PopupEntity(Loc.GetString(key), uid, args.Actor, PopupType.MediumCaution);
+        }
+    }
+}

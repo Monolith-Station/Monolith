@@ -1,3 +1,16 @@
+expedition-district-title = Freight district (shared)
+expedition-district-launch = Launch
+expedition-district-return = Extract
+expedition-district-travel = Travel: {$seconds}s
+expedition-district-entry-time = Launches close in {$boarding}     Expedition ends in {$time}
+expedition-district-exit-time = Expedition ends in {$time}
+expedition-district-warning = 5min left in the district. Get your crew back aboard!
+expedition-district-extract = No more inbound flights. Extract at the expedition console!
+expedition-district-ended = The expedition's over. You can still extract at the expedition console.
+expedition-district-unavailable = This ship can't launch right now.
+expedition-district-docked = Undock before launching!
+expedition-district-blocked = No clear landing sites. Try again shortly.
+
 salvage-dungeon-mod-freight-warehouse = Freight Warehouse
 salvage-faction-expedition-patrol = Mercenary Patrol
 expedition-squad-contact = Contact, {$direction}!

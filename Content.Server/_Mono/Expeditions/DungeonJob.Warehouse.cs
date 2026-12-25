@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Light.EntitySystems;
 using Content.Server.Parallax;
-using Content.Server.Weather;
+using Content.Server.Salvage;
 using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Procedural;
@@ -12,6 +12,27 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
+    private async Task<Dungeon> GenerateSharedDistrict(Vector2i position, SharedDistrictDunGen settings,
+        HashSet<Vector2i> reserved, Random random)
+    {
+        var salvage = _entManager.System<SalvageSystem>();
+        if (!salvage.CanOpenDistrict(_gridUid) || settings.Lanes is < 2 or > 64 || settings.Clearance <= 0 ||
+            settings.ReturnDistance <= 0 || settings.Startup <= TimeSpan.Zero || settings.ExitMargin <= TimeSpan.Zero ||
+            settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
+            settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin ||
+            _prototype.Index(settings.Raid).Layers is not [DistrictRaidDunGen raid] ||
+            _prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
+        {
+            LogDataError(typeof(SharedDistrictDunGen));
+            return Dungeon.Empty;
+        }
+
+        var result = await GenerateRaid(position, raid, reserved, random);
+        if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
+            salvage.OpenDistrict(_gridUid, position, district.Radius, settings);
+        return result;
+    }
+
     private async Task<Dungeon> GenerateRaid(Vector2i position, DistrictRaidDunGen raid, HashSet<Vector2i> reserved, Random random)
     {
         if (_prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
@@ -147,8 +168,8 @@ public sealed partial class DungeonJob
         if (raid != null && district != null)
         {
             var gridTransform = _xformQuery.Comp(_gridUid);
-            if (raid.Weather is { } weather && gridTransform.MapUid == _gridUid)
-                _entManager.System<WeatherSystem>().SetWeather(gridTransform.MapID, _prototype.Index(weather), null);
+            if (gridTransform.MapUid == _gridUid)
+                _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);
 
             var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
             foreach (var side in new[] { Direction.West, Direction.East, Direction.North, Direction.South })

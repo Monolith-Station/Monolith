@@ -6,6 +6,18 @@ namespace Content.Server.Parallax;
 
 public sealed partial class BiomeSystem
 {
+    internal bool IsDistrictTerrain(EntityUid map, MapGridComponent grid, EntityUid uid)
+    {
+        if (!_biomeQuery.TryGetComponent(map, out var biome) || !_xformQuery.TryGetComponent(uid, out var xform) ||
+            !xform.Anchored || xform.GridUid != map)
+            return false;
+
+        var tile = _mapSystem.LocalToTile(map, grid, xform.Coordinates);
+        var chunk = SharedMapSystem.GetChunkIndices(tile, ChunkSize) * ChunkSize;
+        return biome.LoadedEntities.TryGetValue(chunk, out var loaded) &&
+            loaded.TryGetValue(uid, out var original) && original == tile;
+    }
+
     internal void ReserveDistrict(EntityUid uid, MapGridComponent grid, ICollection<Vector2i> footprint)
     {
         if (!_biomeQuery.TryGetComponent(uid, out var biome))

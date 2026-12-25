@@ -51,6 +51,10 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ComponentInit>(OnSalvageConsoleInit);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, EntParentChangedMessage>(OnSalvageConsoleParent);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, ClaimSalvageMessage>(OnSalvageClaimMessage);
+        // Mono Start
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, DistrictTravelMessage>(OnDistrictTravel);
+        SubscribeLocalEvent<SalvageExpeditionConsoleComponent, BoundUIOpenedEvent>(OnDistrictConsoleOpened);
+        // Mono End
         SubscribeLocalEvent<SalvageExpeditionDataComponent, ExpeditionSpawnCompleteEvent>(OnExpeditionSpawnComplete); // Frontier: more gracefully handle expedition generation failures
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, FinishSalvageMessage>(OnSalvageFinishMessage); // Frontier: For early finish
 
@@ -121,6 +125,7 @@ public sealed partial class SalvageSystem
     // Mono
     private void OnOutboundFtlRemoved(Entity<FTLComponent> ent, ref ComponentRemove args)
     {
+        _districtFlights.Remove(ent.Owner);
         var map = ent.Comp.TargetCoordinates.EntityId;
         if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.OutboundShuttle != ent.Owner
             || expedition.Stage != ExpeditionStage.Added || !TerminatingOrDeleted(ent) && Transform(ent).MapUid == map)
@@ -174,6 +179,7 @@ public sealed partial class SalvageSystem
     {
         var currentTime = _timing.CurTime;
         _salvageQueue.Process();
+        UpdateDistrict(); // Mono
 
         foreach (var (job, cancelToken) in _salvageJobs.ToArray())
         {

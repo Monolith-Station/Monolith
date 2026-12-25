@@ -99,6 +99,13 @@ public sealed partial class SalvageSystem
 
     private void OnFTLCompleted(ref FTLCompletedEvent args)
     {
+        // Mono
+        if (_districtFlights.Remove(args.Entity))
+        {
+            RefreshDistrictConsoles(args.Entity);
+            return;
+        }
+
         if (!TryComp<SalvageExpeditionComponent>(args.MapUid, out var component))
             return;
 

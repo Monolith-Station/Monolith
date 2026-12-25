@@ -3,7 +3,15 @@
                       Title="{Loc 'salvage-expedition-window-title'}"
                       MinSize="800 360">
     <BoxContainer Orientation="Vertical">
-        <BoxContainer Orientation="Horizontal">
+        <!-- Mono Start -->
+        <BoxContainer Name="DistrictRow" Visible="False" Margin="5" SeparationOverride="12">
+            <Label Text="{Loc 'expedition-district-title'}"/>
+            <Label Name="DistrictTime" HorizontalExpand="True"/>
+            <Label Name="DistrictJourney"/>
+            <Button Name="DistrictJump"/>
+        </BoxContainer>
+        <BoxContainer Name="OfferRow" Orientation="Horizontal">
+            <!-- Mono End -->
             <Label Name="NextOfferLabel"
                    Text="{Loc 'salvage-expedition-window-next'}"
                    Margin="5"></Label>

@@ -28,6 +28,10 @@ public sealed partial class SalvageSystem
 
     private void OnSalvageClaimMessage(EntityUid uid, SalvageExpeditionConsoleComponent component, ClaimSalvageMessage args)
     {
+        // Mono
+        if (HasComp<SharedDistrictComponent>(Transform(uid).MapUid))
+            return;
+
         var station = _station.GetOwningStation(uid);
 
         // Frontier
@@ -59,6 +63,9 @@ public sealed partial class SalvageSystem
             if (!TryComp<StationDataComponent>(station, out var stationData))
                 return;
             if (_station.GetLargestGrid((station!.Value, stationData)) is not { Valid: true } grid)
+                return;
+            // Mono
+            if (HasComp<SharedDistrictComponent>(Transform(grid).MapUid))
                 return;
             if (!TryComp<MapGridComponent>(grid, out var gridComp))
                 return;
@@ -244,12 +251,19 @@ public sealed partial class SalvageSystem
         var state = GetState(component);
 
         var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var uiComp, out var xform))
+        while (query.MoveNext(out var uid, out var console, out var uiComp, out var xform)) // Mono
         {
             var station = _station.GetOwningStation(uid, xform);
 
             if (station != stationUid)
                 continue;
+
+            // Mono
+            if (_district != null || HasComp<SharedDistrictComponent>(xform.MapUid))
+            {
+                UpdateConsole((uid, console));
+                continue;
+            }
 
             // Frontier: if we have a lingering FTL component, we cannot start a new mission
             if (!TryComp<StationDataComponent>(station, out var stationData) ||
@@ -286,6 +300,17 @@ public sealed partial class SalvageSystem
             state.Cooldown = true; //Hack: disable buttons
         }
         // End Frontier
+
+        // Mono
+        if (_district != null || HasComp<SharedDistrictComponent>(Transform(component).MapUid))
+        {
+            state.District = DistrictOffer(component.Owner, out _);
+            if (state.District is { Returning: true })
+            {
+                state.Claimed = false;
+                state.Missions = [];
+            }
+        }
 
         _ui.SetUiState(component.Owner, SalvageConsoleUiKey.Expedition, state);
     }

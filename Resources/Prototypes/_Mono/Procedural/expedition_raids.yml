@@ -1,10 +1,26 @@
 - type: dungeonConfig
+  id: SharedDistrictRaid
+  reserveTiles: true
+  layers:
+  - !type:SharedDistrictDunGen
+    raid: DistrictRaid
+    duration: 1800
+    startup: 5.5
+    travel: 50
+    exitMargin: 90
+    clearance: 12
+    returnDistance: 1500
+    lanes: 12
+
+- type: dungeonConfig
   id: DistrictRaid
   reserveTiles: true
   layers:
   - !type:DistrictRaidDunGen
     district: FreightDistrict
-    weather: MonoRain
+    weather: [ MonoLightRain, MonoRain, MonoRain, MonoStorm ]
+    drySeconds: 100, 240
+    rainSeconds: 70, 150
     westPatrol: SpawnDistrictJackals
     eastPatrol: SpawnDistrictRooks
     northPatrol: SpawnDistrictHounds
@@ -117,6 +133,10 @@
   components:
   - type: ExpeditionSoldier
     slingSlot: suitstorage
+    dressing: Gauze1
+    dressingCount: 3
+    mesh: Ointment1
+    meshCount: 2
     pursue: false
     withdrawDamage: 0.22
     memoryLifetime: 10
