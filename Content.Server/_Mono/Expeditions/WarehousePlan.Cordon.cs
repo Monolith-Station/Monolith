@@ -88,7 +88,7 @@ internal sealed partial class WarehousePlan
         if (abandoned)
         {
             Prop(4, -5, district.Paper);
-            Prop(2, -5, Pick(style.OfficeClutter));
+            Prop(3, -5, Pick(style.OfficeClutter));
             Prop(1, -4, district.Paper);
         }
         else
@@ -115,6 +115,15 @@ internal sealed partial class WarehousePlan
         Prop(2, 0, style.Lamp, line > 0);
         Markings.Add((Tile(0, -3), district.FirstAidMark, Angle.Zero));
         Markings.Add((Tile(3, -4), district.IntakeBay, Angle.Zero));
+        Markings.Add((Tile(7, -5), district.Drain, Angle.Zero));
+        Markings.Add((Tile(7, -4), district.StandClear, Angle.Zero));
+        for (var y = -5; y <= 5; y++)
+        {
+            if (y is -1 or 0 or 1 or 5)
+                continue;
+            Markings.Add((Tile(-1, y), district.TriageLine, Angle.FromDegrees(mirror > 0 ? 0 : 180)));
+            Markings.Add((Tile(2, y), district.TriageLine, Angle.FromDegrees(mirror > 0 ? 180 : 0)));
+        }
 
         Chair(-8, -6, mirror == line ? style.SofaLeft : style.SofaRight, line > 0);
         Chair(-7, -6, style.SofaMiddle, line > 0);

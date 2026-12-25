@@ -64,6 +64,15 @@ internal sealed partial class WarehousePlan
 
         for (var side = -1; side <= 1; side += 2)
         {
+            var facing = side > 0 ? Angle.FromDegrees(180) : Angle.Zero;
+            for (var i = -10; i <= 10; i++)
+            {
+                if (Math.Abs(i) < 3)
+                    continue;
+                Markings.Add((At(cx + i, cy + side), district.GalleryLine, facing));
+                if (Math.Abs(i) <= 7)
+                    Markings.Add((At(cx + side, cy + i), district.GalleryLine, facing - Angle.FromDegrees(90)));
+            }
             for (var offset = -1; offset <= 1; offset++)
             {
                 Opening(room, cx + offset, cy + side * 9, 0, -side);

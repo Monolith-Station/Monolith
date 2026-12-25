@@ -80,6 +80,7 @@ public sealed partial class DungeonJob
             district.Radius is < 200 or > 300 || district.PatrolStep is < 4 or > 8 ||
             district.GridExtent is < 57 or > 120 || district.ParkBlocks is < 0 or > 4 ||
             district.Dressings.Count == 0 || district.Dishes.Count == 0 || district.Salvage.Count == 0 ||
+            district.LoadingText.Count != 3 || raid is { Layout: DistrictLayout.Industrial } && district.BayNumbers.Count < raid.SpecialtyLots ||
             district.Stops.Count == 0 || district.Stops.Exists(stop => stop.Stock.Count == 0) ||
             district.Veins.Count == 0 || district.Wreckage.Count == 0 ||
             district.LabSalvage.Count == 0 || district.SurplusStock.Count == 0 ||
@@ -165,7 +166,8 @@ public sealed partial class DungeonJob
         foreach (var (tile, decal, rotation) in plan.Markings)
         {
             var coords = _maps.GridTileToLocal(_gridUid, _grid, tile).Offset(-_grid.TileSizeHalfVector);
-            _decals.TryAddDecal(decal, coords, out _, rotation: rotation, cleanable: style.Grime.Contains(decal));
+            Color? tint = district != null && district.MarkingColors.TryGetValue(decal, out var color) ? color : null;
+            _decals.TryAddDecal(decal, coords, out _, tint, rotation, cleanable: style.Grime.Contains(decal));
             await SuspendDungeon();
             if (!ValidateResume())
                 return Dungeon.Empty;

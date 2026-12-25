@@ -115,6 +115,8 @@ internal sealed partial class WarehousePlan
                         Put(alternate ? 2 - edge : -3, alternate ? front : 0, Pick(style.Desks), Pick(district.LabSalvage));
                     }
                 }
+                Markings.Add((origin + Lot(-2, 0), district.StandClear, Facing(side)));
+                Markings.Add((origin + Lot(1, rear), district.Drain, Facing(-back)));
                 AddContent(1 - edge, rear, district.Paper);
                 break;
 
@@ -132,6 +134,12 @@ internal sealed partial class WarehousePlan
                 JammerFloor = origin + Lot(-2, rear);
                 Reserve(room, JammerFloor.Value);
                 Markings.Add((origin + Lot(-2, rear - 1), style.Stripe, counterFacing));
+                Markings.Add((origin + Lot(-1, -1), district.LoadingBox, Angle.Zero));
+                if (depth >= 4)
+                {
+                    Markings.Add((origin + Lot(-1, 1), district.Scuff, counterFacing));
+                    Markings.Add((origin + Lot(2, 1), district.Drain, counterFacing));
+                }
                 Put(0, rear, Pick(style.Racks), district.WeaponCase);
                 Put(-1, rear, Pick(style.Cabinets));
                 Put(edge, rear, district.Locker);

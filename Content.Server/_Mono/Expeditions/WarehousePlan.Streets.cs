@@ -143,6 +143,54 @@ internal sealed partial class WarehousePlan
         foreach (var y in rows)
             Sidewalk(district, At(west, y), right, up, east - west, occupied);
         Crossroads(district, columns, rows, occupied);
+        await suspend();
+        await Thresholds(district, occupied, suspend);
+    }
+
+    private async Task Thresholds(FreightDistrictDunGen district, HashSet<Vector2i> occupied, Func<Task> suspend)
+    {
+        bool Clear(Vector2i tile) => Floors.GetValueOrDefault(tile) == style.Hardstand &&
+            !occupied.Contains(tile) && !Fixtures.ContainsKey(tile) && !Dungeon.CorridorExteriorTiles.Contains(tile);
+
+        for (var i = 0; i < Contents.Count; i++)
+        {
+            if (i % 512 == 0)
+                await suspend();
+
+            var (tile, item, rotation) = Contents[i];
+            var freight = item == style.Shutter || item == style.OpenShutter;
+            if (!freight && item != district.GlassDoor && item != style.WorkshopDoor && item != style.OfficeDoor)
+                continue;
+
+            var normal = Math.Abs(Math.Sin(rotation.Theta)) > 0.5 ? new Vector2i(1, 0) : new Vector2i(0, 1);
+            if (!Clear(tile + normal))
+                normal = -normal;
+            var step = tile + normal;
+            if (!Clear(step))
+                continue;
+
+            var facing = Angle.FromDegrees(normal.X != 0 ? 90 * normal.X : normal.Y > 0 ? 180 : 0);
+            occupied.Add(step);
+            Markings.Add((step, district.Threshold, facing));
+            var approach = step + normal;
+            if (!Clear(approach) || !freight && random.Next(3) != 0)
+                continue;
+            var tangent = new Vector2i(-normal.Y, normal.X);
+            var drain = step + tangent * 2;
+            if (freight && Clear(drain) && Fixtures.ContainsKey(drain - normal))
+            {
+                occupied.Add(drain);
+                Markings.Add((drain, district.Drain, facing));
+            }
+            occupied.Add(approach);
+            Markings.Add((approach, freight ? district.Scuff : Pick(style.Grime), facing));
+            var trail = approach + normal + (random.Next(2) == 0 ? tangent : -tangent);
+            if (Clear(trail))
+            {
+                occupied.Add(trail);
+                Markings.Add((trail, Pick(style.Grime), facing));
+            }
+        }
     }
 
     private async Task RoadEdges(FreightDistrictDunGen district, int edge, int end, HashSet<Vector2i> occupied,

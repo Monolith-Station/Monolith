@@ -69,6 +69,39 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> IntakeBay;
 
     [DataField(required: true)]
+    public ProtoId<DecalPrototype> GalleryLine;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> TriageLine;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> LaneLine;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> StandClear;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> LoadingBox;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Drain;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Scuff;
+
+    [DataField(required: true)]
+    public ProtoId<DecalPrototype> Threshold;
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> BayNumbers = new();
+
+    [DataField(required: true)]
+    public List<ProtoId<DecalPrototype>> LoadingText = new();
+
+    [DataField]
+    public Dictionary<ProtoId<DecalPrototype>, Color> MarkingColors = new();
+
+    [DataField(required: true)]
     public EntProtoId CanteenCup;
 
     [DataField(required: true)]

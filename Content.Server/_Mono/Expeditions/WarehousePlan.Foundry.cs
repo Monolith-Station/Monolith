@@ -5,7 +5,7 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Foundry(FreightDistrictDunGen district, Vector2i center)
+    private void Foundry(FreightDistrictDunGen district, Vector2i center, int bay)
     {
         const int width = 9;
         const int depth = 7;
@@ -76,6 +76,26 @@ internal sealed partial class WarehousePlan
             Markings.Add((Tile(side * 4, 0), style.Arrows, forward));
         }
 
+        var label = Tile(-6, -1);
+        for (var i = 0; i < district.LoadingText.Count; i++)
+            Markings.Add((label + new Vector2i(i - 1, 0), district.LoadingText[i], Angle.Zero));
+        Markings.Add((Tile(-4, -1), district.BayNumbers[bay], Angle.Zero));
+        Markings.Add((Tile(6, 0), district.StandClear, Angle.Zero));
+        for (var x = -7; x <= 7; x++)
+        {
+            if (x == cross || x == cross + 1)
+                continue;
+            if (x > -4)
+                Markings.Add((Tile(x, -1), district.LaneLine, Angle.FromDegrees(line > 0 ? 180 : 0)));
+            if (x != 6 * failed)
+                Markings.Add((Tile(x, 1), district.LaneLine, Angle.FromDegrees(line > 0 ? 0 : 180)));
+        }
+        Markings.Add((Tile(-7, 4), district.LoadingBox, Angle.Zero));
+        Markings.Add((Tile(7, 4), district.LoadingBox, Angle.Zero));
+        Markings.Add((Tile(-4, -4), district.Drain, Angle.Zero));
+        Markings.Add((Tile(5, -4), district.Drain, Angle.Zero));
+        Markings.Add((Tile(5 * failed, 5), district.Scuff, forward));
+
         Put(-8, 3, Pick(style.Freight));
         Put(-7, 3, Pick(style.Crates), style.Pallet);
         Put(-8, 6, Pick(style.Crates));
@@ -99,6 +119,7 @@ internal sealed partial class WarehousePlan
             var heading = Angle.FromDegrees(90 * failed * flow);
             Markings.Add((Tile(5 * failed, 4), district.SkidStart, heading));
             Markings.Add((Tile(6 * failed, 4), district.SkidEnd, heading));
+            Markings.Add((Tile(6 * failed, 1), district.Scuff, forward));
             Add(X(6 * failed), Y(5), district.CableOffcut);
             Add(X(4 * failed), Y(4), Pick(style.Packing));
         }

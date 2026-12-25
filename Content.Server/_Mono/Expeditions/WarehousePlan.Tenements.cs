@@ -55,6 +55,10 @@ internal sealed partial class WarehousePlan
                 Open(-3, alley + 1, side, 0);
             Prop(entry, -4, style.OfficeDoor);
             Prop(entry, -3, style.Mat);
+            var lip = Angle.FromDegrees(back > 0 ? 0 : 180);
+            Markings.Add((origin + Lot(entry, -5), district.Threshold, lip));
+            Markings.Add((origin + Lot(-entry, 5), district.Threshold, lip + Angle.FromDegrees(180)));
+            Markings.Add((origin + Lot(-4, alley), district.Threshold, Angle.FromDegrees(-90 * side)));
 
             for (var row = -2; row <= 2; row += 4)
             {
@@ -91,6 +95,9 @@ internal sealed partial class WarehousePlan
                 for (var v = 1; v <= 3; v++)
                     Floors[origin + Lot(u, v)] = district.Kitchen;
 
+                Markings.Add((origin + Lot(-2, 2), district.Drain, lip));
+                Markings.Add((origin + Lot(-4, alley + 1), district.Threshold, Angle.FromDegrees(-90 * side)));
+                Markings.Add((origin + Lot(-1, 1), district.IntakeBay, Angle.Zero));
                 Put(-2, 3, district.Water);
                 Put(2, 1, district.Pantry);
                 Put(2, 2, district.Counter, Raid?.Supplies ?? district.Rations);

@@ -37,7 +37,7 @@ internal sealed partial class WarehousePlan
                     switch (raid.Layout)
                     {
                         case DistrictLayout.Industrial:
-                            Foundry(district, center);
+                            Foundry(district, center, placed);
                             break;
                         case DistrictLayout.Evacuation:
                             Tenements(district, center);

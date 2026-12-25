@@ -42,6 +42,27 @@
     skidEnd: RMCDecalRoadTiremark2
     firstAidMark: StencilSymbolPlus
     intakeBay: BoxGreyscale
+    galleryLine: TrimlineSouth
+    triageLine: TrimlineEast
+    laneLine: TrimlineNorth
+    standClear: StandClear
+    loadingBox: Box
+    drain: VentSmall
+    scuff: Damaged
+    threshold: ConcreteTrimLineN
+    bayNumbers: [ StencilNumber1, StencilNumber2, StencilNumber3, StencilNumber4, StencilNumber5, StencilNumber6, StencilNumber7, StencilNumber8, StencilNumber9 ]
+    loadingText: [ FloorTextLoading1, FloorTextLoading2, FloorTextLoading3 ]
+    markingColors:
+      TrimlineSouth: '#97764FF0'
+      TrimlineEast: '#B94D3CED'
+      TrimlineNorth: '#F3C551E0'
+      StencilSymbolPlus: '#D74133'
+      BoxGreyscale: '#C45040'
+      Damaged: '#BAB1A487'
+      StandClear: '#FFF1BDC8'
+      FloorTextLoading1: '#E9DAACD8'
+      FloorTextLoading2: '#E9DAACD8'
+      FloorTextLoading3: '#E9DAACD8'
     canteenCup: PaperCup
     spill: DirtMedium
     cableOffcut: CableMVStack1
