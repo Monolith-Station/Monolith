@@ -1,0 +1,20 @@
+- type: loadout
+  id: ViperGroupRankCommander1
+  name: Viper Commander
+  components:
+  - type: ChatRank
+    rank: vg-commander1
+
+- type: loadout
+  id: ViperGroupRankCommander2
+  name: Viper Deputy-Commander
+  components:
+  - type: ChatRank
+    rank: vg-commander2
+
+- type: loadout
+  id: ViperGroupRankCommander3
+  name: Vipers Handler
+  components:
+  - type: ChatRank
+    rank: vg-commander3

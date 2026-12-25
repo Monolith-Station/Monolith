@@ -1,0 +1,34 @@
+- type: loadoutGroup
+  id: ViperGroupRanksInfanteer
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ViperGroupRankInfanteer1
+  - ViperGroupRankInfanteer2
+  fallbacks:
+  - ViperGroupRankInfanteer1
+
+- type: loadoutGroup
+  id: ViperGroupRanksLieutenant
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ViperGroupRankLieutenant1
+  - ViperGroupRankLieutenant2
+  - ViperGroupRankLieutenant3
+  fallbacks:
+  - ViperGroupRankLieutenant2
+
+- type: loadoutGroup
+  id: ViperGroupRanksCommander
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - ViperGroupRankCommander1
+  - ViperGroupRankCommander2
+  - ViperGroupRankCommander3
+  fallbacks:
+  - ViperGroupRankCommander2
