@@ -85,6 +85,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     // Temporary caches.
     private List<EntityUid> _entityList = new();
     private HashSet<Entity<IComponent>> _entitySet = new();
+    private HashSet<Entity<NpcFactionMemberComponent>> _nearbyFactions = new(); // Mono
     private List<EntityPrototype.ComponentRegistryEntry> _compTypes = new();
 
     public override void Initialize()
@@ -98,13 +99,27 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     }
 
     /// <summary>
-    /// Runs the UtilityQueryPrototype and returns the best-matching entities.
+    /// Mono - Runs the UtilityQueryPrototype and returns the best-matching entities.
     /// </summary>
     /// <param name="bestOnly">Should we only return the entity with the best score.</param>
     public UtilityResult GetEntities(
         NPCBlackboard blackboard,
         string proto,
         bool bestOnly = true)
+    {
+        var results = new Dictionary<EntityUid, float>();
+        Evaluate(blackboard, proto, bestOnly, results);
+        return new UtilityResult(results);
+    }
+
+    // Mono
+    public EntityUid GetHighest(NPCBlackboard blackboard, string proto)
+    {
+        return Evaluate(blackboard, proto, true, null);
+    }
+
+    // Mono
+    private EntityUid Evaluate(NPCBlackboard blackboard, string proto, bool bestOnly, Dictionary<EntityUid, float>? results)
     {
         // TODO: PickHostilesop or whatever needs to juse be UtilityQueryOperator
 
@@ -131,15 +146,17 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         if (ents.Count == 0)
         {
             _entPool.Return(ents);
-            return UtilityResult.Empty;
+            return EntityUid.Invalid;
         }
 
-        var results = new Dictionary<EntityUid, float>();
+        var best = EntityUid.Invalid;
+        var bestScore = float.NaN;
+        var count = 0;
         var highestScore = 0f;
 
         foreach (var ent in ents)
         {
-            if (results.Count > weh.Limit)
+            if (count > weh.Limit)
                 break;
 
             var score = 1f;
@@ -165,13 +182,18 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 continue;
 
             highestScore = MathF.Max(score, highestScore);
-            results.Add(ent, score);
+            if (!best.IsValid() || score.CompareTo(bestScore) > 0)
+            {
+                best = ent;
+                bestScore = score;
+            }
+            count++;
+            results?.Add(ent, score);
         }
 
-        var result = new UtilityResult(results);
         blackboard.Remove<EntityUid>(NPCBlackboard.UtilityTarget);
         _entPool.Return(ents);
-        return result;
+        return best;
     }
 
     private float GetScore(IUtilityCurve curve, float conScore)
@@ -530,10 +552,13 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case NearbyHostilesQuery:
             {
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
+                // Mono Start
+                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, _nearbyFactions))
                 {
                     entities.Add(ent);
                 }
+                _nearbyFactions.Clear();
+                // Mono End
                 break;
             }
             // Mono - TODO: consider factions

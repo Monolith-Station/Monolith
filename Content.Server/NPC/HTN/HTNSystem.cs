@@ -385,8 +385,7 @@ public sealed partial class HTNSystem : EntitySystem
             {
                 foreach (var service in currentTask.Services)
                 {
-                    var serviceResult = _utility.GetEntities(blackboard, service.Prototype);
-                    var res = serviceResult.GetHighest();
+                    var res = _utility.GetHighest(blackboard, service.Prototype); // Mono
                     blackboard.SetValue(service.Key, res);
                     // Mono
                     if (service.CoordinatesKey != null)
