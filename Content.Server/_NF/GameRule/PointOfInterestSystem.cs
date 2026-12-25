@@ -32,6 +32,7 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SectorPoiPersistenceSystem _persistence = default!;
+    [Dependency] private StrategicReplacementSystem _replacements = default!; // Mono
 
     [Dependency] private NFPowerSolarSystem _solar = default!;
 
@@ -288,7 +289,10 @@ public sealed partial class PointOfInterestSystem : EntitySystem
 
         EntityManager.AddComponents(loadedGrid.Value, proto.AddComponents);
         if (restored)
+        {
             _solar.RestoreGridTracking(loadedGrid.Value);
+            _replacements.RegisterRestoredLayout(loadedGrid.Value, proto.GridPath); // Mono
+        }
 
         // Rename warp points after set up if needed
         if (proto.NameWarp)

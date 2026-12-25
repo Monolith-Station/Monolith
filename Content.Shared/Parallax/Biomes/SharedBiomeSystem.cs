@@ -348,6 +348,14 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         }
 
         var biomeLayer = (BiomeEntityLayer) layer!.Source;
+        // Mono Start
+        if (biomeLayer.Entities.Count == 1)
+        {
+            entity = biomeLayer.Entities[0];
+            return true;
+        }
+        // Mono End
+
         var noiseValue = layer.Noise!.GetNoise(indices.X, indices.Y, layer.Index);
         entity = Pick(biomeLayer.Entities, (noiseValue + 1f) / 2f);
         return true;
@@ -434,7 +442,12 @@ public abstract partial class SharedBiomeSystem : EntitySystem
                     if (decalValue < decalLayer.Threshold)
                         continue;
 
-                    decals.Add((Pick(decalLayer.Decals, (noise.GetNoise(indices.X, indices.Y, x + y * decalLayer.Divisions) + 1f) / 2f), index));
+                    // Mono Start
+                    var decal = decalLayer.Decals.Count == 1
+                        ? decalLayer.Decals[0]
+                        : Pick(decalLayer.Decals, (noise.GetNoise(indices.X, indices.Y, x + y * decalLayer.Divisions) + 1f) / 2f);
+                    decals.Add((decal, index));
+                    // Mono End
                 }
             }
 
