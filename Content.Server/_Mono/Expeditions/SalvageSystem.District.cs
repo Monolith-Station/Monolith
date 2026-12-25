@@ -164,8 +164,7 @@ public sealed partial class SalvageSystem
             if (old == _district || old == _preparingDistrict || previous.Deadline > _timing.CurTime)
                 continue;
 
-            ReturnDistrictShips(old);
-            if (!DistrictOccupied(old, previous))
+            if (!ReturnDistrictShips(old))
                 QueueDel(old);
         }
 
@@ -180,11 +179,28 @@ public sealed partial class SalvageSystem
         }
 
         var left = district.Deadline - _timing.CurTime;
-        if (left > TimeSpan.Zero)
-            UpdateOrders(map, district);
+        if (left <= TimeSpan.Zero)
+        {
+            _lastDistrictArrivals = district.Arrivals.Count;
+            _district = null;
+            district.Orders = DistrictOrders.None;
+            Announce(map, Loc.GetString("expedition-district-ended"));
+            if (!ReturnDistrictShips(map))
+                QueueDel(map);
+            RefreshDistrictConsoles();
+            return;
+        }
 
-        if (left <= district.Settings.Startup)
+        UpdateOrders(map, district);
+        var departure = district.Deadline - district.Settings.Startup;
+        if (_timing.CurTime >= departure)
+        {
             ReturnDistrictShips(map);
+            if (_nextDistrictCheck > district.Deadline)
+                _nextDistrictCheck = district.Deadline;
+        }
+        else if (_nextDistrictCheck > departure)
+            _nextDistrictCheck = departure;
 
         if (_timing.CurTime >= district.BoardingEnds && !DistrictOccupied(map, district))
         {
@@ -192,14 +208,6 @@ public sealed partial class SalvageSystem
             _lastDistrictArrivals = district.Arrivals.Count;
             _district = null;
             QueueDel(map);
-            RefreshDistrictConsoles();
-        }
-        else if (left <= TimeSpan.Zero)
-        {
-            _lastDistrictArrivals = district.Arrivals.Count;
-            _district = null;
-            district.Orders = DistrictOrders.None;
-            Announce(map, Loc.GetString("expedition-district-ended"));
             RefreshDistrictConsoles();
         }
         else if (!district.Closed && _timing.CurTime >= district.BoardingEnds)
@@ -225,7 +233,7 @@ public sealed partial class SalvageSystem
         bool returning;
         if (TryComp<SharedDistrictComponent>(map, out var district))
         {
-            if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home))
+            if (district.Deadline <= _timing.CurTime || !_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home))
                 return null;
             destination = home.Value;
             returning = true;

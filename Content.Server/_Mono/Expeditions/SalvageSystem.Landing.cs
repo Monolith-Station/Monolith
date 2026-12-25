@@ -30,23 +30,28 @@ public sealed partial class SalvageSystem
     private List<Entity<MapGridComponent>> _landingGrids = new();
     private HashSet<EntityUid> _landingObjects = new();
 
-    private void ReturnDistrictShips(EntityUid map)
+    private bool ReturnDistrictShips(EntityUid map)
     {
-        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
-            _mapSystem.IsPaused(home.Value) || EntityManager.IsQueuedForDeletion(home.Value))
-            return;
-
+        var pending = false;
         var ships = AllEntityQuery<ShuttleComponent, MapGridComponent, TransformComponent>();
         while (ships.MoveNext(out var uid, out var shuttle, out var grid, out var xform))
         {
-            if (uid == map || xform.MapUid != map || HasComp<FTLComponent>(uid) ||
-                _districtFlights.ContainsKey(uid) || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+            if (uid == map || xform.MapUid != map || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
+
+            pending = true;
+            if (HasComp<FTLComponent>(uid) || _districtFlights.ContainsKey(uid))
+                continue;
+
+            if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
+                _mapSystem.IsPaused(home.Value) || EntityManager.IsQueuedForDeletion(home.Value))
+                return true;
 
             _districtDocking.UndockDocks(uid);
             if (TryDistrictJump((uid, shuttle, grid), home.Value, true, out _))
                 WarnDistrictCrew(uid, map);
         }
+        return pending;
     }
 
     private bool TryDistrictJump(Entity<ShuttleComponent, MapGridComponent> ship, EntityUid destination,
@@ -103,7 +108,8 @@ public sealed partial class SalvageSystem
             return true;
 
         var grid = Comp<MapGridComponent>(ship);
-        if (!TerminatingOrDeleted(flight.Target) && !EntityManager.IsQueuedForDeletion(flight.Target) &&
+        if ((flight.Returning || flight.District.Deadline > _timing.CurTime) &&
+            !TerminatingOrDeleted(flight.Target) && !EntityManager.IsQueuedForDeletion(flight.Target) &&
             FindDistrictLanding(ship, grid, flight, ftl.VisualizerEntity, out var target))
         {
             ftl.TargetCoordinates = target;
