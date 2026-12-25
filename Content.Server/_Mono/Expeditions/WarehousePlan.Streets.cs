@@ -170,26 +170,18 @@ internal sealed partial class WarehousePlan
                 continue;
 
             var facing = Angle.FromDegrees(normal.X != 0 ? 90 * normal.X : normal.Y > 0 ? 180 : 0);
-            occupied.Add(step);
-            Markings.Add((step, district.Threshold, facing));
-            var approach = step + normal;
-            if (!Clear(approach) || !freight && random.Next(3) != 0)
-                continue;
             var tangent = new Vector2i(-normal.Y, normal.X);
-            var drain = step + tangent * 2;
-            if (freight && Clear(drain) && Fixtures.ContainsKey(drain - normal))
+            var approach = step + normal;
+            occupied.Add(step);
+            if (freight && Floors.GetValueOrDefault(tile - tangent) == style.Plate &&
+                Floors.GetValueOrDefault(tile + tangent) == style.Plate && Clear(approach))
             {
-                occupied.Add(drain);
-                Markings.Add((drain, district.Drain, facing));
+                occupied.Add(approach);
+                Markings.Add((step, district.SkidStart, facing));
+                Markings.Add((approach, district.SkidEnd, facing));
             }
-            occupied.Add(approach);
-            Markings.Add((approach, freight ? district.Scuff : Pick(style.Grime), facing));
-            var trail = approach + normal + (random.Next(2) == 0 ? tangent : -tangent);
-            if (Clear(trail))
-            {
-                occupied.Add(trail);
-                Markings.Add((trail, Pick(style.Grime), facing));
-            }
+            else
+                Markings.Add((step, district.Threshold, facing));
         }
     }
 

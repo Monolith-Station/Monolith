@@ -126,7 +126,7 @@ internal sealed partial class WarehousePlan
         return false;
     }
 
-    private async Task Weathering(Func<Task> suspend)
+    private async Task Weathering(bool scatterGrime, Func<Task> suspend)
     {
         var marked = new HashSet<Vector2i>();
         foreach (var marking in Markings)
@@ -158,7 +158,7 @@ internal sealed partial class WarehousePlan
                 continue;
             }
 
-            if (floor == style.Verge || floor == style.Plating || floor == style.Road ||
+            if (!scatterGrime || floor == style.Verge || floor == style.Plating || floor == style.Road ||
                 random.NextSingle() >= style.GrimeChance || marked.Contains(tile) || Fixtures.ContainsKey(tile) ||
                 Dungeon.RoomExteriorTiles.Contains(tile) || Dungeon.CorridorExteriorTiles.Contains(tile))
                 continue;

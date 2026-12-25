@@ -73,13 +73,12 @@ internal sealed partial class WarehousePlan
             Add(X(side * 3), Y(6), style.Lamp, line < 0);
             Contents.Add((Tile(side * width, -2), style.DockSign, Angle.FromDegrees(90 * side * flow)));
             Markings.Add((Tile(side * 7, 0), style.Loading, forward));
-            Markings.Add((Tile(side * 4, 0), style.Arrows, forward));
         }
 
-        var label = Tile(-6, -1);
+        var label = Tile(flow > 0 ? -6 : -5, -1);
         for (var i = 0; i < district.LoadingText.Count; i++)
             Markings.Add((label + new Vector2i(i - 1, 0), district.LoadingText[i], Angle.Zero));
-        Markings.Add((Tile(-4, -1), district.BayNumbers[bay], Angle.Zero));
+        Markings.Add((label + new Vector2i(2, 0), district.BayNumbers[bay], Angle.Zero));
         Markings.Add((Tile(6, 0), district.StandClear, Angle.Zero));
         for (var x = -7; x <= 7; x++)
         {
@@ -90,11 +89,7 @@ internal sealed partial class WarehousePlan
             if (x != 6 * failed)
                 Markings.Add((Tile(x, 1), district.LaneLine, Angle.FromDegrees(line > 0 ? 0 : 180)));
         }
-        Markings.Add((Tile(-7, 4), district.LoadingBox, Angle.Zero));
-        Markings.Add((Tile(7, 4), district.LoadingBox, Angle.Zero));
-        Markings.Add((Tile(-4, -4), district.Drain, Angle.Zero));
-        Markings.Add((Tile(5, -4), district.Drain, Angle.Zero));
-        Markings.Add((Tile(5 * failed, 5), district.Scuff, forward));
+        Markings.Add((Tile(-7 * failed, 2), district.LoadingBox, Angle.Zero));
 
         Put(-8, 3, Pick(style.Freight));
         Put(-7, 3, Pick(style.Crates), style.Pallet);
@@ -116,10 +111,9 @@ internal sealed partial class WarehousePlan
         Put(failed * 6, 3, style.Rubble);
         if (random.Next(2) == 0)
         {
-            var heading = Angle.FromDegrees(90 * failed * flow);
-            Markings.Add((Tile(5 * failed, 4), district.SkidStart, heading));
-            Markings.Add((Tile(6 * failed, 4), district.SkidEnd, heading));
-            Markings.Add((Tile(6 * failed, 1), district.Scuff, forward));
+            var heading = Angle.FromDegrees(line > 0 ? 180 : 0);
+            Markings.Add((Tile(6 * failed, 1), district.SkidEnd, heading));
+            Markings.Add((Tile(6 * failed, 2), district.SkidStart, heading));
             Add(X(6 * failed), Y(5), district.CableOffcut);
             Add(X(4 * failed), Y(4), Pick(style.Packing));
         }
