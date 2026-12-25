@@ -83,10 +83,15 @@ public sealed partial class HangarDeckSystem : EntitySystem
                 return;
         }
 
+        AttachToShip(args.Sender, xform, ship);
+    }
+
+    private void AttachToShip(EntityUid uid, TransformComponent xform, EntityUid ship)
+    {
         xform.GridTraversal = false;
         try
         {
-            _transform.SetParent(args.Sender, xform, ship);
+            _transform.SetParent(uid, xform, ship);
         }
         finally
         {
@@ -195,6 +200,9 @@ public sealed partial class HangarDeckSystem : EntitySystem
             if (deck.NeedsFullScan || deck.NeedsPrune)
                 UpdateCache((uid, grid), deck);
 
+            if (_net.IsServer && deck.DeckBounds is { } bounds)
+                CollectDeckObjects(uid, grid, (Box2) bounds);
+
             foreach (var (fixture, full, solid) in deck.Mixed.Values)
             {
                 if (fixture.Shape is not PolygonShape shape)
@@ -289,6 +297,15 @@ public sealed partial class HangarDeckSystem : EntitySystem
         else
         {
             ClearCache(deck);
+        }
+
+        deck.DeckBounds = null;
+        if (_net.IsServer)
+        {
+            foreach (var (_, area) in deck.DeckFixtures.Values)
+            {
+                deck.DeckBounds = deck.DeckBounds?.Union(area) ?? area;
+            }
         }
 
         deck.PendingFixtures.Clear();

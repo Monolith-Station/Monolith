@@ -31,6 +31,11 @@ public sealed partial class HangarDeckComponent : Component
     /// </summary>
     internal HashSet<string> PendingFixtures = new();
 
+    /// <summary>
+    /// Grid-local search bounds for ships passing over loose objects.
+    /// </summary>
+    internal Box2i? DeckBounds;
+
     internal bool NeedsFullScan = true;
     internal bool NeedsPrune;
     internal Box2i? LostDeckBounds;
