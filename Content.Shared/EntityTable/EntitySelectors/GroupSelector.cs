@@ -1,5 +1,5 @@
-using Content.Shared.Random.Helpers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random; // Mono
 
 namespace Content.Shared.EntityTable.EntitySelectors;
 
@@ -15,14 +15,21 @@ public sealed partial class GroupSelector : EntityTableSelector
         IEntityManager entMan,
         IPrototypeManager proto)
     {
-        var children = new Dictionary<EntityTableSelector, float>(Children.Count);
+        // Mono Start
+        double total = 0;
+        foreach (var child in Children)
+            total += child.Weight;
+
+        var roll = rand.NextFloat() * (float) total;
+        var accumulated = 0f;
         foreach (var child in Children)
         {
-            children.Add(child, child.Weight);
+            accumulated += child.Weight;
+            if (accumulated >= roll)
+                return child.GetSpawns(rand, entMan, proto);
         }
 
-        var pick = SharedRandomExtensions.Pick(children, rand);
-
-        return pick.GetSpawns(rand, entMan, proto);
+        throw new InvalidOperationException("Invalid weighted pick");
+        // Mono End
     }
 }

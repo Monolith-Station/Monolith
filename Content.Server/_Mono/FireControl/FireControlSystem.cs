@@ -543,7 +543,7 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2), phaseProjectiles: true);
         return true;
     }
 

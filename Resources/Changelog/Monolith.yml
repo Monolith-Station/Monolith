@@ -28489,3 +28489,28 @@ Entries:
   id: 3036
   time: '2026-12-25T07:58:24.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5066
+- author: kasature90
+  changes:
+    - type: Remove
+      message: >-
+        Signal-fired shipguns nolonger ignores your grid's collisions like GCS
+        fired ones.
+  id: 3037
+  time: '2026-12-25T13:27:34.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5303
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        You can now buy replacement for strategic machines/computers if the
+        original is lost in a previous round. They'll only work on the POI
+        they're replacements for. Strategic control consoles will work on any
+        POI other than the own though if that other POI has the console missing
+        fully (no repair data available).
+    - type: Tweak
+      message: >-
+        You can now move strategic consoles/machines if you're part of the
+        controlling company.
+  id: 3038
+  time: '2026-12-25T16:04:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5304

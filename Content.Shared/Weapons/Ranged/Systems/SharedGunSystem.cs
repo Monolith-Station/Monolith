@@ -38,7 +38,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
@@ -153,7 +152,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
     }
 
-    private void OnShootRequest(RequestShootEvent msg, EntitySessionEventArgs args)
+    protected void OnShootRequest(RequestShootEvent msg, EntitySessionEventArgs args) // Mono
     {
         var user = args.SenderSession.AttachedEntity;
 
@@ -170,6 +169,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (ent.Owner != GetEntity(msg.Gun))
             return;
 
+        ent.Comp.PhaseProjectiles = false; // Mono
         ent.Comp.ShootCoordinates = GetCoordinates(msg.Coordinates);
         // Goob edit start
         var potentialTarget = GetEntity(msg.Target);
@@ -177,50 +177,6 @@ public abstract partial class SharedGunSystem : EntitySystem
             ent.Comp.Target = potentialTarget;
         // Goob edit end
         AttemptShoot(user.Value, ent, ent.Comp);
-    }
-
-    public List<(EntityUid Entity, ProjectileComponent Component)>? ShootRequested(
-        NetEntity gun,
-        NetCoordinates coordinates,
-        NetEntity? target,
-        List<int>? shot,
-        ICommonSession session)
-    {
-        var gunUid = GetEntity(gun);
-        var user = session.AttachedEntity;
-
-        if (user == null ||
-            !_combatMode.IsInCombatMode(user) ||
-            !TryGetGun(user.Value, out var ent))
-        {
-            return null;
-        }
-
-        if (ent.Owner != gunUid)
-            return null;
-
-        ent.Comp.ShootCoordinates = GetCoordinates(coordinates);
-        ent.Comp.Target = GetEntity(target);
-
-        AttemptShoot(user.Value, ent, ent.Comp);
-
-        // Check if shooting was successful by checking if ammo was consumed
-        // This is a workaround since AttemptShoot returns void
-        if (ent.Comp.ShotCounter == 0)
-            return null;
-
-        var projectiles = new List<(EntityUid Entity, ProjectileComponent Component)>();
-        if (shot != null)
-        {
-            foreach (var id in shot)
-            {
-                var entity = new EntityUid(id);
-                if (_projQuery.TryComp(entity, out var projectile))
-                    projectiles.Add((entity, projectile));
-            }
-        }
-
-        return projectiles;
     }
 
     private void OnStopShootRequest(RequestStopShootEvent ev, EntitySessionEventArgs args)
@@ -303,6 +259,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             return;
 
         gun.ShotCounter = 0;
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = null;
         if (!gun.LockOnTargetBurst || !gun.BurstActivated) // Goob edit
             gun.Target = null;
@@ -320,8 +277,9 @@ public abstract partial class SharedGunSystem : EntitySystem
     /// <summary>
     /// Attempts to shoot at the target coordinates. Resets the shot counter after every shot.
     /// </summary>
-    public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates)
+    public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, bool phaseProjectiles = false) // Mono
     {
+        gun.PhaseProjectiles = phaseProjectiles; // Mono
         gun.ShootCoordinates = toCoordinates;
         AttemptShoot(user, gunUid, gun);
         gun.ShotCounter = 0;
@@ -332,6 +290,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, EntityUid target)
     {
         gun.Target = target;
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = toCoordinates;
         AttemptShoot(user, gunUid, gun);
         gun.ShotCounter = 0;
@@ -343,6 +302,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     public void AttemptShoot(EntityUid gunUid, GunComponent gun)
     {
         var coordinates = new EntityCoordinates(gunUid, gun.DefaultDirection);
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = coordinates;
         AttemptShoot(gunUid, gunUid, gun);
         gun.ShotCounter = 0;
@@ -351,8 +311,9 @@ public abstract partial class SharedGunSystem : EntitySystem
     /// <summary>
     /// Mono - attempts to shoot at the target coordinates for specified duration, or refreshes duration if already shooting.
     /// </summary>
-    public void AttemptShots(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, TimeSpan duration)
+    public void AttemptShots(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, TimeSpan duration, bool phaseProjectiles = false)
     {
+        gun.PhaseProjectiles = phaseProjectiles; // Mono
         gun.ShootCoordinates = toCoordinates;
         var autoShoot = EnsureComp<AutoShootGunComponent>(gunUid);
         if (autoShoot.RemainingTime < duration)
