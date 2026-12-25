@@ -6,7 +6,8 @@
   components:
   - type: ExpeditionSquadSpawner
     members: [ MobExpeditionMarsocBreacher, MobExpeditionMarsocSuppressor, MobExpeditionMarsocSuppressor, MobExpeditionMarsocMarksman ]
-    discipline: PositionsOnly
+    discipline: Open
+    callsigns: [ expedition-slate-one, expedition-slate-two, expedition-slate-three, expedition-slate-four ]
     radios: true
     faction: TSFMC
     keepAwake: true
@@ -19,7 +20,8 @@
   components:
   - type: ExpeditionSquadSpawner
     members: [ MobExpeditionTarkhanBreacher, MobExpeditionTarkhanRifleman, MobExpeditionTarkhanRifleman, MobExpeditionTarkhanSuppressor ]
-    discipline: PositionsOnly
+    discipline: Open
+    callsigns: [ expedition-rook-one, expedition-rook-two, expedition-rook-three, expedition-rook-four ]
     radios: true
     faction: PirateNF
     keepAwake: true
@@ -49,8 +51,13 @@
     holdRange: 8
     retreatRange: 3
     pursue: true
+    contactLines: [ expedition-specops-contact, expedition-specops-visual, expedition-specops-hostile ]
+    reloadLines: [ expedition-specops-reload, expedition-specops-mag ]
+    blockedLines: [ expedition-specops-masked, expedition-specops-hold ]
+    flankLines: [ expedition-specops-flank, expedition-specops-offset ]
+    advanceLines: [ expedition-specops-bound, expedition-specops-advance ]
     training:
-    - discipline: PositionsOnly
+    - discipline: Open
       reactionDelay: 0
       burstScale: 1
       spreadLimit: 0.4
@@ -62,6 +69,11 @@
   parent: MobExpeditionSpecOpsBase
   abstract: true
   components:
+  - type: LanguageSpeaker
+    currentLanguage: SolCommon
+  - type: LanguageKnowledge
+    speaks: [ SolCommon ]
+    understands: [ SolCommon ]
   - type: NpcFactionMember
     factions: [ TSFMC ]
   - type: ExpeditionSoldier
@@ -129,6 +141,11 @@
   parent: MobExpeditionSpecOpsBase
   abstract: true
   components:
+  - type: LanguageSpeaker
+    currentLanguage: Freespeak
+  - type: LanguageKnowledge
+    speaks: [ Freespeak ]
+    understands: [ Freespeak ]
   - type: NpcFactionMember
     factions: [ PirateNF ]
   - type: ExpeditionSoldier

@@ -19,6 +19,9 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
     public bool Radios;
 
     [DataField]
+    public List<LocId>? Callsigns;
+
+    [DataField]
     public float PatrolRange;
 
     [DataField]

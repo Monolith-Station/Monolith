@@ -306,6 +306,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan GearReady;
     public TimeSpan NextCallout;
     public TimeSpan NextManeuver;
+    public LocId? Callsign;
     public LocId? LastCallout;
     public TimeSpan HoldUntil;
     public TimeSpan ReportUntil;

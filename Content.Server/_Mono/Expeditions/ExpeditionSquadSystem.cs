@@ -190,6 +190,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         if (marker.Iff is { } iff)
             Equip(uid, iff, "neck");
 
+        if (marker.Callsigns is { } callsigns && index < callsigns.Count)
+            soldier.Callsign = callsigns[index];
+
         Join(uid, soldier, squad);
         return squad;
     }
@@ -362,6 +365,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         var text = position is { } at
             ? Loc.GetString(line, ("direction", ContentLocalizationManager.FormatDirection((at.Position - origin.Position).GetDir()).ToLowerInvariant()))
             : Loc.GetString(line);
+        if (soldier.Callsign is { } callsign)
+            text = Loc.GetString("expedition-squad-transmission", ("callsign", Loc.GetString(callsign)), ("message", text));
+
         _speaking = uid;
         _spoken = false;
         try
