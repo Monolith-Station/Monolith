@@ -1,10 +1,12 @@
 using System.Numerics;
+using Content.Server._Mono.Expeditions;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Salvage.Expeditions;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Chat;
 using Content.Shared.Humanoid;
+using Content.Shared.Mind.Components;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Salvage.Expeditions;
@@ -37,13 +39,16 @@ public sealed partial class SalvageSystem
 {
     private EntityUid? _district;
     private TimeSpan _nextDistrictCheck;
+    private TimeSpan _nextDistrictOpening;
+    private int _lastDistrictArrivals;
 
     internal bool CanOpenDistrict(EntityUid map)
     {
         return TryComp<MapComponent>(map, out var world) && world.MapId != _gameTicker.DefaultMap &&
             HasComp<BiomeComponent>(map) && !HasComp<SalvageExpeditionComponent>(map) &&
             !HasComp<SharedDistrictComponent>(map) && !HasComp<FTLDestinationComponent>(map) &&
-            (map == _preparingDistrict || _district == null && _preparingDistrict == null);
+            (map == _preparingDistrict || _district == null && _preparingDistrict == null &&
+                _timing.CurTime >= _nextDistrictOpening);
     }
 
     internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings,
@@ -69,6 +74,7 @@ public sealed partial class SalvageSystem
         district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
+        _lastDistrictArrivals = 0;
         RefreshDistrictConsoles();
     }
 
@@ -110,12 +116,64 @@ public sealed partial class SalvageSystem
         }
     }
 
+    private bool DistrictOccupied(EntityUid map, SharedDistrictComponent district)
+    {
+        foreach (var flight in _districtFlights.Values)
+        {
+            if (flight.District == district)
+                return true;
+        }
+
+        var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var grid, out _, out var xform))
+        {
+            if (grid != map && xform.MapUid == map)
+                return true;
+        }
+
+        foreach (var passenger in district.Passengers.Keys)
+        {
+            if (TryComp<TransformComponent>(passenger, out var transform) && transform.MapUid == map)
+                return true;
+        }
+
+        var minds = AllEntityQuery<MindContainerComponent, TransformComponent>();
+        while (minds.MoveNext(out var mind, out var mindXform))
+        {
+            if (mindXform.MapUid == map && mind.HasMind)
+                return true;
+        }
+
+        var people = AllEntityQuery<HumanoidAppearanceComponent, TransformComponent>();
+        while (people.MoveNext(out var uid, out _, out var personXform))
+        {
+            if (personXform.MapUid == map && !HasComp<ExpeditionSoldierComponent>(uid))
+                return true;
+        }
+
+        return false;
+    }
+
     private void UpdateDistrict()
     {
-        if (_district is not { } map || _timing.CurTime < _nextDistrictCheck)
+        if (_timing.CurTime < _nextDistrictCheck)
             return;
 
         _nextDistrictCheck = _timing.CurTime + TimeSpan.FromSeconds(1);
+        var retiring = EntityQueryEnumerator<SharedDistrictComponent>();
+        while (retiring.MoveNext(out var old, out var previous))
+        {
+            if (old == _district || old == _preparingDistrict || previous.Deadline > _timing.CurTime)
+                continue;
+
+            ReturnDistrictShips(old);
+            if (!DistrictOccupied(old, previous))
+                QueueDel(old);
+        }
+
+        if (_district is not { } map)
+            return;
+
         if (!TryComp<SharedDistrictComponent>(map, out var district) || TerminatingOrDeleted(map))
         {
             _district = null;
@@ -127,9 +185,22 @@ public sealed partial class SalvageSystem
         if (left > TimeSpan.Zero)
             UpdateOrders(map, district);
 
-        if (left <= TimeSpan.Zero)
+        if (left <= district.Settings.Startup)
+            ReturnDistrictShips(map);
+
+        if (_timing.CurTime >= district.BoardingEnds && !DistrictOccupied(map, district))
         {
+            _nextDistrictOpening = district.Deadline;
+            _lastDistrictArrivals = district.Arrivals.Count;
             _district = null;
+            QueueDel(map);
+            RefreshDistrictConsoles();
+        }
+        else if (left <= TimeSpan.Zero)
+        {
+            _lastDistrictArrivals = district.Arrivals.Count;
+            _district = null;
+            district.Orders = DistrictOrders.None;
             Announce(map, Loc.GetString("expedition-district-ended"));
             RefreshDistrictConsoles();
         }

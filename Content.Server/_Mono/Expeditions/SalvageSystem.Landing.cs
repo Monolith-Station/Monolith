@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.PlanetMap;
 using Content.Shared.Body.Components;
 using Content.Shared.Shuttles.Components;
@@ -14,6 +15,8 @@ public sealed partial class SalvageSystem
 {
     [Dependency] private EntityLookupSystem _districtLookup = default!;
 
+    [Dependency] private DockingSystem _districtDocking = default!;
+
     private sealed class DistrictFlight(EntityUid target, SharedDistrictComponent district, bool returning, int lane)
     {
         public EntityUid Target = target;
@@ -26,6 +29,25 @@ public sealed partial class SalvageSystem
     private Dictionary<EntityUid, DistrictFlight> _districtFlights = new();
     private List<Entity<MapGridComponent>> _landingGrids = new();
     private HashSet<EntityUid> _landingObjects = new();
+
+    private void ReturnDistrictShips(EntityUid map)
+    {
+        if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value) ||
+            _mapSystem.IsPaused(home.Value) || EntityManager.IsQueuedForDeletion(home.Value))
+            return;
+
+        var ships = AllEntityQuery<ShuttleComponent, MapGridComponent, TransformComponent>();
+        while (ships.MoveNext(out var uid, out var shuttle, out var grid, out var xform))
+        {
+            if (uid == map || xform.MapUid != map || HasComp<FTLComponent>(uid) ||
+                _districtFlights.ContainsKey(uid) || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
+            _districtDocking.UndockDocks(uid);
+            if (TryDistrictJump((uid, shuttle, grid), home.Value, true, out _))
+                WarnDistrictCrew(uid, map);
+        }
+    }
 
     private bool TryDistrictJump(Entity<ShuttleComponent, MapGridComponent> ship, EntityUid destination,
         bool returning, out string error)

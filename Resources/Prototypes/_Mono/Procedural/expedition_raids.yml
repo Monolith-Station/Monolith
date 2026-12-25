@@ -5,7 +5,7 @@
   - type: DistrictRotationRule
     district: SharedDistrictRaid
     biome: DistrictLowlands
-    prepareAhead: 120
+    prepareAhead: 60
     retryDelay: 60
     radiusPerParty: 10
     mapLimit: 2

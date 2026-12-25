@@ -20,6 +20,8 @@ public sealed partial class SalvageSystem
         _districtGeneration = null;
         _districtFlights.Clear();
         _nextDistrictCheck = TimeSpan.Zero;
+        _nextDistrictOpening = TimeSpan.Zero;
+        _lastDistrictArrivals = 0;
         _radiusBonus = 0;
     }
 
@@ -43,7 +45,7 @@ public sealed partial class SalvageSystem
                 return;
             }
 
-            if (_district != null)
+            if (_district != null || _timing.CurTime < _nextDistrictOpening)
                 return;
 
             _preparingDistrict = null;
@@ -56,7 +58,10 @@ public sealed partial class SalvageSystem
         if (!_mapSystem.TryGetMap(_gameTicker.DefaultMap, out var home) || TerminatingOrDeleted(home.Value))
             return;
 
-        var parties = 0;
+        if (_nextDistrictOpening - _timing.CurTime > rule.PrepareAhead)
+            return;
+
+        var parties = _lastDistrictArrivals;
         if (TryComp<SharedDistrictComponent>(_district, out var active))
         {
             if (active.Deadline - _timing.CurTime > rule.PrepareAhead)
