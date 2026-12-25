@@ -17,6 +17,8 @@
   - Corvette
   engine:
   - AME
+  addComponents:
+    - type: ShipShieldDisabledGrid
 
 - type: gameMap
   id: KortikR
@@ -26,8 +28,6 @@
   stations:
     KortikR:
       stationProto: StandardFrontierVessel
-      gridComponents:
-      - type: ShipShieldDisabledGrid
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Kortik-R PDV{1}'
