@@ -40,8 +40,6 @@
   - type: VoiceMask
   - type: UserInterface
     interfaces:
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
       enum.VoiceMaskUIKey.Key:
         type: VoiceMaskBoundUserInterface
 
@@ -84,8 +82,6 @@
   - type: VoiceMask
   - type: UserInterface
     interfaces:
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
       enum.VoiceMaskUIKey.Key:
         type: VoiceMaskBoundUserInterface
 
@@ -130,8 +126,6 @@
   - type: VoiceMask
   - type: UserInterface
     interfaces:
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
       enum.VoiceMaskUIKey.Key:
         type: VoiceMaskBoundUserInterface
 
@@ -176,8 +170,6 @@
   - type: VoiceMask
   - type: UserInterface
     interfaces:
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
       enum.VoiceMaskUIKey.Key:
         type: VoiceMaskBoundUserInterface
 
@@ -202,8 +194,6 @@
     singleUser: true
   - type: UserInterface
     interfaces:
-      enum.RadarConsoleUiKey.Key:
-        type: RadarConsoleBoundUserInterface
   - type: PressureProtection
     highPressureMultiplier: 0.08
     lowPressureMultiplier: 1000
@@ -224,7 +214,7 @@
   - type: VoiceMask
   - type: UserInterface
     interfaces:
-      enum.ChameleonUiKey.Key:
-        type: ChameleonBoundUserInterface
+      enum.RadarConsoleUiKey.Key:
+        type: RadarConsoleBoundUserInterface
       enum.VoiceMaskUIKey.Key:
         type: VoiceMaskBoundUserInterface
