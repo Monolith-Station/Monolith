@@ -7,9 +7,11 @@ using Content.Server.NPC.HTN.Preconditions;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared._RMC14.Wieldable.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
@@ -90,6 +92,29 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
 
         return !entities.TryGetComponent<WieldableComponent>(gun, out var wieldable) || wieldable.Wielded ||
                entities.System<SharedWieldableSystem>().TryWield(gun, wieldable, owner);
+    }
+
+    internal static void Lower(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier, float? travel = null)
+    {
+        if (entities.HasComponent<ActorComponent>(owner) || !entities.System<MobStateSystem>().IsAlive(owner) ||
+            entities.System<SharedHandsSystem>().GetActiveItem(owner) is not { } gun ||
+            !entities.HasComponent<GunComponent>(gun) || !entities.TryGetComponent<WieldableComponent>(gun, out var wield) ||
+            !wield.Wielded || !entities.TryGetComponent<SpeedModifiedOnWieldComponent>(gun, out var penalty) ||
+            penalty.SprintModifier >= 1f)
+            return;
+
+        if (travel is { } distance)
+        {
+            if (distance <= soldier.StepDistance || !entities.TryGetComponent<MovementSpeedModifierComponent>(owner, out var speed))
+                return;
+
+            var delay = entities.TryGetComponent<WieldDelayComponent>(gun, out var raise) ? raise.ModifiedDelay : TimeSpan.Zero;
+            var savedDistance = distance * (1 - penalty.SprintModifier);
+            if (savedDistance <= speed.CurrentSprintSpeed * (delay + soldier.ReadyAimTime).TotalSeconds)
+                return;
+        }
+
+        entities.System<SharedWieldableSystem>().TryUnwield(gun, wield, owner);
     }
 
     public static void Stow(IEntityManager entities, EntityUid owner, ExpeditionSoldierComponent soldier, EntityUid gun)

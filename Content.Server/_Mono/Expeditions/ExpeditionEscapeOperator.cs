@@ -191,6 +191,7 @@ public sealed partial class ExpeditionSquadSystem
                 return true;
             if (EscapeRoute(grid, floor, soldier, here, heading, hot, cloud, BreathingSafely(uid, soldier, false), gap, out var destination))
             {
+                ExpeditionWeaponOperator.Lower(EntityManager, uid, soldier);
                 var move = steering.Register(uid, destination);
                 move.DirectMove = true;
                 move.ArriveOnLineOfSight = false;

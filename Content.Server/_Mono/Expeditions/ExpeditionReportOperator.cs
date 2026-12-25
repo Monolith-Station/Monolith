@@ -251,6 +251,11 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
         }
 
         _entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering);
+        if (soldier.Assault != null && soldier.Search == ExpeditionSearch.Approach &&
+            steering is { Status: SteeringStatus.Moving } && steering.Coordinates.EntityId == grid &&
+            Vector2.DistanceSquared(xform.LocalPosition, steering.Coordinates.Position) <= soldier.RetreatRange * soldier.RetreatRange)
+            ExpeditionWeaponOperator.Watch(_entities, uid, soldier);
+
         if (soldier.Search == ExpeditionSearch.Approach && soldier.ChargeItem.IsValid() &&
             (steering == null || steering.Status == SteeringStatus.NoPath ||
              steering is { Status: SteeringStatus.Moving, DirectMove: false, CurrentPath.Count: > 0 } &&
@@ -291,6 +296,17 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     private void Move(EntityUid uid, EntityUid grid, ExpeditionSoldierComponent soldier, MapCoordinates destination, bool direct)
     {
         var coordinates = _entities.System<SharedTransformSystem>().ToCoordinates(grid, destination);
+        if (soldier.Assault != null)
+        {
+            if (soldier.Search == ExpeditionSearch.Approach && _timing.CurTime >= soldier.UnderFireUntil &&
+                _timing.CurTime >= soldier.SuppressUntil)
+            {
+                var distance = Vector2.Distance(_entities.GetComponent<TransformComponent>(uid).LocalPosition, coordinates.Position);
+                ExpeditionWeaponOperator.Lower(_entities, uid, soldier, distance - soldier.RetreatRange);
+            }
+            else if (soldier.Search is ExpeditionSearch.Peek or ExpeditionSearch.Angle or ExpeditionSearch.CheckCorner)
+                ExpeditionWeaponOperator.Watch(_entities, uid, soldier);
+        }
         var steering = _entities.System<NPCSteeringSystem>().Register(uid, coordinates);
         steering.DirectMove = direct;
         steering.ArriveOnLineOfSight = !soldier.Pursue && soldier.Refuge == null &&
@@ -303,6 +319,8 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     private void Watch(EntityUid uid, ExpeditionSoldierComponent soldier, Vector2 position)
     {
         _entities.System<NPCSteeringSystem>().Unregister(uid);
+        if (soldier.Assault != null)
+            ExpeditionWeaponOperator.Watch(_entities, uid, soldier);
         _entities.System<RotateToFaceSystem>().TryFaceCoordinates(uid, position);
         soldier.RecheckAt = _timing.CurTime + soldier.MoveInterval + soldier.AimTime;
         soldier.Search = ExpeditionSearch.Watch;

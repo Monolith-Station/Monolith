@@ -108,7 +108,8 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
         var squad = soldier.Squad;
-        if (squad?.Patrol is not { } patrol || _entities.GetComponent<TransformComponent>(uid).ParentUid != patrol.Grid)
+        var transform = _entities.GetComponent<TransformComponent>(uid);
+        if (squad?.Patrol is not { } patrol || transform.ParentUid != patrol.Grid)
             return HTNOperatorStatus.Failed;
 
         var now = _timing.CurTime;
@@ -126,9 +127,9 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
                 foreach (var leader in squad.Members)
                 {
                     if (!_entities.HasComponent<ActiveNPCComponent>(leader) ||
-                        !_entities.TryGetComponent<TransformComponent>(leader, out var transform) || transform.ParentUid != patrol.Grid)
+                        !_entities.TryGetComponent<TransformComponent>(leader, out var leaderTransform) || leaderTransform.ParentUid != patrol.Grid)
                         continue;
-                    roam.Select(leader, transform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
+                    roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
                     break;
                 }
             }
@@ -164,6 +165,11 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
                 count++;
             }
             var destination = patrol.Destination(rank, Math.Max(1, count), Spacing);
+            if (soldier.Assault != null && now >= soldier.AlertUntil && now >= soldier.UnderFireUntil)
+            {
+                var distance = Vector2.Distance(transform.LocalPosition, destination.Position);
+                ExpeditionWeaponOperator.Lower(_entities, uid, soldier, distance - Tolerance);
+            }
             steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
             steering.DirectMove = patrol.Roam == null && _entities.System<InteractionSystem>().InRangeUnobstructed(uid,
                 destination, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
@@ -180,6 +186,8 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
         {
             if (now >= patrol.NextCheck)
             {
+                if (watch && soldier.Assault != null)
+                    ExpeditionWeaponOperator.Watch(_entities, uid, soldier);
                 patrol.NextCheck = now + CheckInterval;
                 if (Together(squad, patrol))
                 {
