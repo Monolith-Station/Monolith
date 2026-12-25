@@ -293,7 +293,7 @@ uplink-pirate-cv32-hardsuit-name = CV-32 Combat Hardsuit
 uplink-pirate-cv32-hardsuit-desc = A hardsuit equipped with generalist protective plating.
 
 uplink-pirate-cv53-tacsuit-name = CV-53 Combat Tacsuit
-uplink-pirate-cv53-tacsuit-desc = A tacsuit trading some plating for manoeuvrability and special heat-absorbent pads .
+uplink-pirate-cv53-tacsuit-desc = A tacsuit trading some plating for manoeuvrability and special heat-absorbent pads.
 
 uplink-pirate-cv82-tacsuit-name = CV-82 Combat Tacsuit
 uplink-pirate-cv82-tacsuit-desc = A nimble tacsuit equipped with in-built movement prediction allowing it to speed up its user's movement.
