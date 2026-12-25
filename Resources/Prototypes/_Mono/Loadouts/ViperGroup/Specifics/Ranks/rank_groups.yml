@@ -17,7 +17,6 @@
   loadouts:
   - ViperGroupRankLieutenant1
   - ViperGroupRankLieutenant2
-  - ViperGroupRankLieutenant3
   fallbacks:
   - ViperGroupRankLieutenant2
 
