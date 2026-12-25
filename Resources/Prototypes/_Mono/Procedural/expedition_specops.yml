@@ -1,7 +1,7 @@
 - type: entity
   id: SpawnExpeditionMarsoc
   name: MARSOC squad spawner
-  suffix: Admin
+  suffix: Admeme
   parent: SpawnExpeditionPatrol
   components:
   - type: ExpeditionSquadSpawner
@@ -14,7 +14,7 @@
 - type: entity
   id: SpawnExpeditionTarkhan
   name: Tarkhan squad spawner
-  suffix: Admin
+  suffix: Admeme
   parent: SpawnExpeditionPatrol
   components:
   - type: ExpeditionSquadSpawner
