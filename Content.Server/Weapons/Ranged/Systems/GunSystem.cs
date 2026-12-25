@@ -6,7 +6,6 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Weapons.Ranged.Components;
 using Content.Shared._Mono.Weapons.Ranged.Components;
-using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Projectiles;
@@ -283,14 +282,7 @@ public sealed partial class GunSystem : SharedGunSystem
             return;
         }
 
-        if (GunPrediction && user != null && TryComp<ActorComponent>(user, out var actor))
-        {
-            var predicted = EnsureComp<PredictedProjectileServerComponent>(uid);
-            predicted.Shooter = actor.PlayerSession;
-            predicted.ClientId = uid.Id;
-            predicted.ClientEnt = user;
-        }
-
+        // Mono - Infantry prediction is visual only. Keep server collisions for all guns.
         projectileComp.SpreadSource = spreadSource;
         projectileComp.Damage *= damageModifier.Modifier;
 
