@@ -221,7 +221,7 @@ internal sealed partial class WarehousePlan
     {
         int Row(int i) => y + i * side;
         var room = Shell(x - 4, x + 4, y - 3, y + 3, stop.Floor, stop.Wall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds);
         Opening(room, x - 1, Row(-3), 0, side);
         Opening(room, x + 2, Row(3), 0, -side);
         Add(x - 1, Row(-3), style.OfficeDoor);
@@ -264,7 +264,7 @@ internal sealed partial class WarehousePlan
                 Fixtures.Add(At(Col(i), y - 5), style.Fence);
         }
         var shed = Shell(Math.Min(Col(-2), Col(5)), Math.Max(Col(-2), Col(5)), y, y + 4, stop.Floor, stop.Wall);
-        Roofs.Add(shed.Bounds);
+        Cover(shed.Bounds);
         for (var i = 0; i <= 2; i++)
             Opening(shed, Col(i), y, 0, 1);
         Opening(shed, Col(5), y + 1, -side, 0);

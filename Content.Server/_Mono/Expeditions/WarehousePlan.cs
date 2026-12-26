@@ -31,6 +31,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         {
             _site = FreightSite.Warehouse;
             var radius = RadiusOverride ?? district.Radius;
+            if (Raid != null)
+                Chart = new DistrictChart { Origin = origin, Radius = radius, Layout = Raid.Layout };
             var area = radius * radius;
             Floors.EnsureCapacity(radius * 320);
             Fixtures.EnsureCapacity(area / 4);
@@ -48,7 +50,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         for (var y = -limit; y <= limit; y++)
             Floors[At(x, y)] = Math.Abs(x - cross) <= 1 ? style.Road : style.Aisle;
 
-        Roofs.Add(new Box2i(At(-width, -limit), At(width + 1, limit + 1)));
+        Cover(new Box2i(At(-width, -limit), At(width + 1, limit + 1)), DistrictPlace.Warehouse);
         Bay(-width, cross - 2, depth, -1, district);
         Bay(cross + 2, width, depth, 1, district);
         _officeFloor = random.Next(style.Office.Count);
@@ -473,7 +475,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
         var floor = office ? style.Office[_officeFloor++ % style.Office.Count] : Pick(style.Workshop);
         var room = Shell(left, right, Math.Min(front, back), Math.Max(front, back), floor);
-        Roofs.Add(new Box2i(At(left, Math.Min(front + side, back)), At(right + 1, Math.Max(front + side, back) + 1)));
+        Cover(new Box2i(At(left, Math.Min(front + side, back)), At(right + 1, Math.Max(front + side, back) + 1)));
         var door = random.Next(left + 2, right - 1);
         Opening(room, door, front, 0, side);
         Add(door, front, office ? style.OfficeDoor : style.WorkshopDoor);

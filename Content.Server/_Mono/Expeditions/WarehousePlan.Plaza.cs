@@ -41,7 +41,7 @@ internal sealed partial class WarehousePlan
     private void Arcade(FreightDistrictDunGen district, int cx, int cy)
     {
         var room = Shell(cx - 12, cx + 12, cy - 9, cy + 9, district.Concourse, district.CommercialWall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds, DistrictPlace.Plaza);
         for (var x = -13; x <= 13; x++)
         for (var y = -10; y <= 10; y++)
         {

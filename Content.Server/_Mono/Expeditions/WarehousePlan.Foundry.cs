@@ -16,7 +16,7 @@ internal sealed partial class WarehousePlan
         var dispatch = Pick(style.Storage);
         var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
             Pick(style.Workshop), district.GarageWall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds, DistrictPlace.Works);
 
         int X(int x) => center.X + x * flow;
         int Y(int y) => center.Y + y * line;

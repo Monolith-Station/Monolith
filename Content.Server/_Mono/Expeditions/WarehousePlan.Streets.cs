@@ -441,6 +441,7 @@ internal sealed partial class WarehousePlan
     private void Taper(Vector2i start, Vector2i along, Vector2i outward, int length)
     {
         Street(start, outward, along, length - 3);
+        Route(origin + start + outward * (length - 3), origin + start + outward * length, true);
         for (var lane = -1; lane <= 1; lane++)
         {
             var gravel = random.Next(2, 5);
@@ -460,6 +461,7 @@ internal sealed partial class WarehousePlan
             Floors.Add(At(i, j), distance <= 5 ? style.Yard : Math.Abs(i - x) <= 1 || Math.Abs(j - y) <= 1 ? style.Hardstand : district.Lawn);
         }
 
+        Chart?.Lots.Add(new DistrictLot(new Box2i(At(left, bottom), At(right + 1, top + 1)), DistrictPlace.Park));
         var picnicSide = random.Next(2) == 0 ? 1 : -1;
         for (var side = -1; side <= 1; side += 2)
         {
@@ -527,6 +529,7 @@ internal sealed partial class WarehousePlan
 
     private void Street(Vector2i start, Vector2i along, Vector2i normal, int length)
     {
+        Route(origin + start, origin + start + along * length);
         for (var i = -3; i <= length + 3; i++)
         for (var lane = -3; lane <= 3; lane++)
         {
@@ -684,7 +687,7 @@ internal sealed partial class WarehousePlan
         var room = Shell(left + Math.Min(0, extension.X), 2 * center.X - left + Math.Max(0, extension.X),
             bottom + Math.Min(0, extension.Y), 2 * center.Y - bottom + Math.Max(0, extension.Y),
             floor, flat ? district.HousingWall : garage || workshop ? district.GarageWall : district.CommercialWall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds, Business(tenant));
         Vector2i AtLot(int x, int y) => center + along * x + back * y;
         var rotation = Angle.FromDegrees(back.X != 0 ? 90 * back.X : back.Y > 0 ? 180 : 0);
         void Put(int x, int y, EntProtoId item, EntProtoId? top = null)

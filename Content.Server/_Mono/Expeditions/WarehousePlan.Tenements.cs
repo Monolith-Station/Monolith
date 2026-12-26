@@ -24,7 +24,7 @@ internal sealed partial class WarehousePlan
             var x = center.X + 5 * side;
             var y = center.Y + random.Next(-1, 2);
             var room = Shell(x - 3, x + 3, y - 4, y + 4, bunks ? district.Quarters : district.Canteen, district.HousingWall);
-            Roofs.Add(room.Bounds);
+            Cover(room.Bounds, bunks ? DistrictPlace.Shelter : DistrictPlace.Building);
 
             Vector2i Lot(int u, int v) => new(x + u * side, y + v * back);
 

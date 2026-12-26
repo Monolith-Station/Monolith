@@ -133,6 +133,7 @@ internal sealed partial class WarehousePlan
             for (var i = from + 2; i <= to - 2; i++)
             for (var lane = 0; lane < lanes; lane++)
                 Floors[Tile(candidate + lane, i)] = style.Road;
+            Route(Tile(candidate, from), Tile(candidate, to), true);
             cut = candidate;
             return true;
         }

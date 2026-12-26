@@ -15,7 +15,7 @@ internal sealed partial class WarehousePlan
         var top = Math.Max(front, back);
         Pave(x - width - 2, x + width + 2, bottom - 2, top + 2);
         var room = Shell(x - width, x + width, bottom, top, floor, wall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds, _site == FreightSite.Clinic ? DistrictPlace.Clinic : DistrictPlace.Camp);
         Opening(room, x - 2, front, 0, side);
         Opening(room, x + 2, back, 0, -side);
         Add(x - 2, front, door);

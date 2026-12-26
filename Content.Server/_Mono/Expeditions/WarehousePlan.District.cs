@@ -88,6 +88,7 @@ internal sealed partial class WarehousePlan
         }
 
         var start = junction + direction * length;
+        Route(origin + junction, origin + start, true);
         var run = Math.Abs(direction.X == 0 ? end.Y - start.Y : end.X - start.X);
         var first = start + direction * (run / 3) + lateral * random.Next(-5, 6);
         var second = end - direction * (run / 4) + lateral * random.Next(-9, 10);
@@ -102,6 +103,7 @@ internal sealed partial class WarehousePlan
         var longest = Math.Max(Vector2.Distance(start, first), Math.Max(Vector2.Distance(first, second), Vector2.Distance(second, end)));
         var steps = 4 * (int) MathF.Ceiling(longest);
         var middle = start;
+        var last = start;
         Vector2i? previous = null;
         for (var i = 0; i <= steps; i++)
         {
@@ -116,6 +118,11 @@ internal sealed partial class WarehousePlan
                 continue;
 
             previous = center;
+            if ((center - last).LengthSquared >= 36)
+            {
+                Route(origin + last, origin + center, true);
+                last = center;
+            }
             if (patrolStep > 0 && PatrolRoute is { } route &&
                 (route.Count == 0 || (origin + center - route[^1]).LengthSquared >= patrolStep * patrolStep))
                 route.Add(origin + center);
@@ -128,6 +135,7 @@ internal sealed partial class WarehousePlan
                 Floors.TryAdd(At(center.X + x, center.Y + y), surface);
         }
 
+        Route(origin + last, origin + end, true);
         return middle;
     }
 

@@ -11,6 +11,12 @@ internal sealed partial class WarehousePlan
         var fenceX = edge + 12;
         for (var side = -1; side <= 1; side += 2)
         {
+            var ring = side * (edge - 1);
+            var row = side * (end - 1);
+            Route(At(ring, 0), At(side * (edge + 15), 0));
+            Route(At(cross, side * (hall + 2)), At(cross, side * (end + 12)));
+            Route(At(1 - edge, row), At(edge - 1, row));
+            Route(At(ring, 1 - end), At(ring, end - 1));
             Hardstand(edge, side, hall, side == freight);
             Driveway(end, cross, side, side == entry, fenceX);
         }
@@ -273,7 +279,7 @@ internal sealed partial class WarehousePlan
         Markings.Add((At(X(5), Y(11)), style.Arrows, Angle.FromDegrees(direction * (entry ? -90 : 90))));
         var bottom = Math.Min(Y(3), Y(9));
         var left = Math.Min(X(3), X(right));
-        Roofs.Add(new Box2i(At(left, bottom), At(left + right - 2, bottom + 7)));
+        Cover(new Box2i(At(left, bottom), At(left + right - 2, bottom + 7)));
         for (var y = 3; y <= 9; y++)
         {
             Fixtures.Add(At(X(3), Y(y)), style.Wall);

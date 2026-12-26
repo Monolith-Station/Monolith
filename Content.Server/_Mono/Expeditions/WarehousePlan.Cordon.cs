@@ -13,7 +13,7 @@ internal sealed partial class WarehousePlan
         var line = random.Next(2) == 0 ? 1 : -1;
         var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
             style.Aisle, district.ClinicWall);
-        Roofs.Add(room.Bounds);
+        Cover(room.Bounds, DistrictPlace.Hospital);
 
         int X(int x) => center.X + x * mirror;
         int Y(int y) => center.Y + y * line;
