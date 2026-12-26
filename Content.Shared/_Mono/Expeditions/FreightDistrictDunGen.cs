@@ -299,6 +299,21 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     [DataField(required: true)]
     public EntProtoId Defibrillator;
 
+    [DataField(required: true)]
+    public EntProtoId OperatingTable;
+
+    [DataField(required: true)]
+    public EntProtoId Stretcher;
+
+    [DataField(required: true)]
+    public EntProtoId EmptyMedkit;
+
+    [DataField(required: true)]
+    public EntProtoId PatientCharts;
+
+    [DataField(required: true)]
+    public EntProtoId TheatreSign;
+
     [DataField]
     public int ResuscitationLots;
 

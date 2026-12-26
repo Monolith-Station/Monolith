@@ -51,11 +51,12 @@ internal sealed partial class WarehousePlan
             else if (Math.Abs(x) < width && Math.Abs(y) < depth)
             {
                 if (y < -1 && x < -2)
-                    Floors[Tile(x, y)] = district.Reception;
+                    Floors[Tile(x, y)] = district.Lounge;
                 else if (y < -1 && x > 2 || y >= 0 && x < -2)
                     Floors[Tile(x, y)] = district.Ward;
                 else if (y >= 0 && x > 3)
-                    Floors[Tile(x, y)] = district.Surgery;
+                    Floors[Tile(x, y)] = resuscitation && x is >= 5 and <= 7 && y is >= 2 and <= 4
+                        ? district.Treatment : district.Surgery;
             }
         }
 
@@ -116,9 +117,9 @@ internal sealed partial class WarehousePlan
         Markings.Add((Tile(0, -3), district.FirstAidMark, Angle.Zero));
         Markings.Add((Tile(7, -5), district.Drain, Angle.Zero));
         Markings.Add((Tile(7, -4), district.StandClear, Angle.Zero));
-        for (var y = -5; y <= 5; y++)
+        for (var y = -6; y <= 6; y++)
         {
-            if (y is -1 or 0 or 1 or 5)
+            if (y == -1)
                 continue;
             Markings.Add((Tile(-1, y), district.TriageLine, Angle.FromDegrees(mirror > 0 ? 0 : 180)));
             Markings.Add((Tile(2, y), district.TriageLine, Angle.FromDegrees(mirror > 0 ? 180 : 0)));
@@ -127,8 +128,18 @@ internal sealed partial class WarehousePlan
         Chair(-8, -6, mirror == line ? style.SofaLeft : style.SofaRight, line > 0);
         Chair(-7, -6, style.SofaMiddle, line > 0);
         Chair(-6, -6, mirror == line ? style.SofaRight : style.SofaLeft, line > 0);
-        Put(-5, -6, style.EndTable);
+        Put(-5, -6, style.EndTable, district.Reading);
+        Put(-4, -6, Pick(style.Plants));
+        Put(-8, -4, district.Water);
         Put(-8, -2, district.Bin);
+        Chair(-6, -2, district.Armchair, line < 0);
+        Chair(-5, -2, district.Armchair, line < 0);
+        Put(-4, -2, style.EndTable, district.PatientCharts);
+        Put(-3, -2, Pick(style.Plants));
+        Put(4, -2, Pick(style.Filing));
+        Put(5, -2, Pick(style.Filing));
+        Put(8, -2, district.MedicalLocker);
+        Put(4, -6, district.Stretcher);
         Put(4, -4, district.Counter);
         Prop(4, -4, style.Monitor, line < 0);
         Put(5, -4, district.Counter, Pick(style.Stationery));
@@ -137,6 +148,7 @@ internal sealed partial class WarehousePlan
         Chair(5, -3, district.EvacuationChair, line < 0);
         WashStation(room, district, X(7), Y(-6), line);
         Dungeon.CorridorExteriorTiles.Add(Tile(7, -6));
+        Prop(8, -6, district.Towel);
 
         for (var y = 0; y < depth; y++)
         {
@@ -157,24 +169,56 @@ internal sealed partial class WarehousePlan
             }
         }
 
-        for (var x = -width + 1; x < width; x++)
-        {
-            if (x <= -3 || x >= 4)
-                Put(x, 3, district.Partition);
-        }
-
         for (var y = 1; y <= 5; y += 4)
         {
-            var bedRow = y == 1 ? 0 : 6;
+            var row = y == 1 ? 0 : 6;
             Pane(-width, y == 1 ? 2 : 4);
             Contents.Add((Tile(-8, y), style.Lamp, Angle.FromDegrees(90 * mirror)));
             Contents.Add((Tile(8, y), style.Lamp, Angle.FromDegrees(-90 * mirror)));
-            Put(-6, bedRow, district.Bed, y == 1 ? district.BedSheet : (EntProtoId?) null);
-            Put(6, bedRow, district.Bed, district.BedSheet);
+            Put(-7, row, district.Bed, district.BedSheet);
+            Put(-6, row, district.InstrumentTable, y == 1 ? district.Towel : district.PatientCharts);
+            Put(-4, row, district.Bed, y == 1 && abandoned ? (EntProtoId?) null : district.BedSheet);
+            Chair(-3, row, district.Stool, false);
         }
-        Put(-5, 0, district.InstrumentTable, resuscitation ? (EntProtoId?) null : intakeStock);
-        Put(5, 6, district.InstrumentTable, Raid?.Supplies ?? Pick(district.Dressings));
-        Put(-5, 6, district.InstrumentTable, district.Towel);
-        Put(5, 0, district.InstrumentTable, resuscitation ? district.Defibrillator : (EntProtoId?) null);
+
+        Put(-8, 3, district.MedicalLocker);
+        Put(-7, 3, district.Counter);
+        Prop(-7, 3, style.Monitor, line < 0);
+        Put(-6, 3, district.Counter, abandoned ? district.Paper : district.CanteenCup);
+        Chair(-7, 4, district.EvacuationChair, line < 0);
+        Put(-3, 3, district.Partition);
+        Passage(room, X(-4), Y(3), district.OpenCurtain);
+        Passage(room, X(-5), Y(3), district.OpenCurtain);
+        Put(-8, 6, district.Bin);
+
+        WashStation(room, district, X(6), Y(6), -line);
+        Dungeon.CorridorExteriorTiles.Add(Tile(6, 6));
+        Prop(5, 6, district.Towel);
+        Put(8, 6, district.Bin);
+        Put(8, 0, district.MedicalLocker);
+        Put(6, 0, district.Counter, district.EmptyMedkit);
+        Put(7, 0, district.Counter, Raid?.Supplies ?? Pick(district.Dressings));
+        if (resuscitation)
+        {
+            Prop(3, 3, district.TheatreSign, line < 0);
+            Put(6, 3, district.OperatingTable);
+            Put(7, 3, district.InstrumentTable, district.Defibrillator);
+            Chair(6, 4, district.Stool, false);
+            Put(5, 0, district.Counter);
+            Prop(5, 0, style.Monitor, line > 0);
+        }
+        else
+        {
+            Put(4, 3, district.Partition);
+            Put(5, 3, district.Partition);
+            Passage(room, X(6), Y(3), district.OpenCurtain);
+            Put(7, 3, district.Partition);
+            Put(8, 3, district.Partition);
+            Put(5, 2, district.Bed, district.BedSheet);
+            Put(4, 2, district.InstrumentTable, intakeStock);
+            Put(5, 4, district.Bed, district.BedSheet);
+            Put(4, 6, district.Dresser);
+            Chair(7, 4, district.Stool, false);
+        }
     }
 }

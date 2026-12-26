@@ -154,6 +154,11 @@
     counterCross: N14TableCounterMetalCross
     instrumentTable: N14TableMetalGrate
     defibrillator: DistrictCordonDefibrillator
+    operatingTable: OperatingTable
+    stretcher: CheapRollerBed
+    emptyMedkit: Medkit
+    patientCharts: BoxFolderClipboard
+    theatreSign: SignSurgery
     resuscitationLots: 2
     sink: SinkWide
     bin: N14Trashbin
