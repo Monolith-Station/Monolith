@@ -24,3 +24,23 @@
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsTsfmc ]
+      
+# caelestinus
+
+- type: entity
+  parent: WindoorSecureSecurityLocked
+  id: WindoorSecureCaelestinusLocked
+  suffix: Caelestinus, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]
+      
+- type: entity
+  parent: WindoorSecurePlasma
+  id: PlasmaWindoorSecureCaelestinusLocked
+  suffix: Caelestinus, Locked, Plasma
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]

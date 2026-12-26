@@ -1,3 +1,4 @@
+# TSF apc
 - type: entity
   parent: BaseAPC
   id: APCBasicTSF
@@ -10,6 +11,20 @@
     maxAmount: 5000
   - type: AccessReader
     access: [["TsfmcEngineering"]]
+
+# caelestinus APC
+- type: entity
+  parent: BaseAPC
+  id: APCBasicCaelestinus
+  suffix: Basic, 50kJ, Caelestinus Locked
+  components:
+  - type: Battery
+    maxCharge: 50000
+    startingCharge: 50000
+  - type: BatteryDrinkerSource # EE IPCs
+    maxAmount: 5000
+  - type: AccessReader
+    access: [["Caelestinus"]]
 
 - type: entity
   id: LargeAPC
