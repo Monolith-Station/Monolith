@@ -291,15 +291,14 @@ public sealed partial class PathfindingSystem
         }
 
         var gridUid = ev.Component.GridUid;
-        var oldGridUid = ev.OldPosition.EntityId == ev.NewPosition.EntityId
-            ? gridUid
-            : _transform.GetGrid((ev.Entity.Owner, ev.Component));
-
-        if (oldGridUid != null && oldGridUid != gridUid)
+        // Mono Start
+        var oldOrigin = GetOrigin(ev.OldPosition.Position);
+        if ((ev.ParentChanged || oldOrigin != GetOrigin(ev.NewPosition.Position)) &&
+            TryComp<GridPathfindingComponent>(ev.OldPosition.EntityId, out var oldGrid))
         {
-            var aabb = _lookup.GetAABBNoContainer(ev.Sender, ev.OldPosition.Position, ev.OldRotation);
-            DirtyChunkArea(oldGridUid.Value, aabb);
+            QueueChunk((ev.OldPosition.EntityId, oldGrid), oldOrigin, true);
         }
+        // Mono End
 
         if (gridUid != null)
         {
