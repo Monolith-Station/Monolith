@@ -16,6 +16,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     public Vector2i? SurplusDesk;
     public Vector2i? JammerFloor;
     public Vector2i? FreightDesk;
+    public Vector2i? ChargeFloor;
     public Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Floors = new();
     public Dictionary<Vector2i, EntProtoId> Fixtures = new();
     public List<(Vector2i Tile, EntProtoId Prototype, Angle Rotation)> Contents = new();
@@ -399,7 +400,15 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         if (receiving)
         {
             var desk = start + 1;
-            FreightDesk ??= At(desk, side * 2);
+            if (FreightDesk == null)
+            {
+                FreightDesk = At(desk, side * 2);
+                if (Raid != null)
+                {
+                    ChargeFloor = At(start + 2, side * (y + 1));
+                    Reserve(room, ChargeFloor.Value);
+                }
+            }
             Place(room, desk, side * 2, style.FoldingTable);
             Place(room, desk + 1, side * 2, style.FoldingTable);
             Add(desk, side * 2, Pick(style.Stationery));

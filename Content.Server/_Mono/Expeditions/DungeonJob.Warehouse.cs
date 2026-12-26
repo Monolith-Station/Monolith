@@ -14,7 +14,7 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
-    private (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) _contractSites;
+    private (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) _contractSites;
 
     private async Task<Dungeon> GenerateSharedDistrict(Vector2i position, SharedDistrictDunGen settings,
         HashSet<Vector2i> reserved, Random random)
@@ -35,7 +35,7 @@ public sealed partial class DungeonJob
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
-            settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero || settings.FuseTime <= TimeSpan.Zero ||
+            settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero ||
             settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin + settings.FreightDelay ||
             _prototype.Index(raid.District).Layers is not [FreightDistrictDunGen district])
         {
@@ -210,7 +210,7 @@ public sealed partial class DungeonJob
 
         if (raid != null && district != null)
         {
-            _contractSites = (plan.LabDesk, plan.SurplusDesk, plan.FreightDesk, plan.JammerFloor);
+            _contractSites = (plan.LabDesk, plan.SurplusDesk, plan.FreightDesk, plan.JammerFloor, plan.ChargeFloor);
             var gridTransform = _xformQuery.Comp(_gridUid);
             if (gridTransform.MapUid == _gridUid)
                 _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);

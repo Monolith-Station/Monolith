@@ -31,7 +31,7 @@ public sealed partial class SharedDistrictComponent : Component
     public bool Closed;
     public DistrictOrders Orders;
     public Dictionary<DistrictOrders, EntityUid> Objectives = new();
-    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) Sites;
+    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) Sites;
     public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
     public DistrictRelief? Relief;
@@ -57,7 +57,7 @@ public sealed partial class SalvageSystem
     }
 
     internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings, DistrictLayout layout,
-        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer) sites)
+        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) sites)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;

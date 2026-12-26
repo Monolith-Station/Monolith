@@ -1,4 +1,6 @@
 using Content.Server._Mono.Expeditions;
+using Content.Server.Defusable.Components;
+using Content.Server.Defusable.Systems;
 using Content.Server.Destructible;
 using Content.Server.Destructible.Thresholds.Behaviors;
 using Content.Server.Power.EntitySystems;
@@ -14,8 +16,6 @@ using Content.Shared.Radio.Components;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
 using Content.Shared.Toggleable;
-using Content.Shared.Tools.Components;
-using Content.Shared.Tools.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -66,7 +66,7 @@ public sealed partial class SalvageSystem
     [Dependency] private SharedHandsSystem _districtHands = default!;
     [Dependency] private SharedStackSystem _districtStacks = default!;
     [Dependency] private SharedInteractionSystem _districtInteraction = default!;
-    [Dependency] private SharedToolSystem _districtTools = default!;
+    [Dependency] private DefusableSystem _defusable = default!;
     [Dependency] private ActionBlockerSystem _districtActions = default!;
 
     private DistrictOrders _previousOrders;
@@ -78,7 +78,7 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<DistrictTargetComponent, ExaminedEvent>(OnTargetExamined);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, InteractUsingEvent>(OnDeliverManifest);
         SubscribeLocalEvent<DistrictTargetComponent, InteractHandEvent>(OnTargetHand);
-        SubscribeLocalEvent<DistrictTargetComponent, InteractUsingEvent>(OnTargetTool);
+        SubscribeLocalEvent<DistrictTargetComponent, BombDefusedEvent>(OnChargeDefused);
         SubscribeLocalEvent<DistrictTargetComponent, ActivateInWorldEvent>(OnTargetActivate, before: [typeof(JammerSystem)]);
         SubscribeLocalEvent<DistrictTargetComponent, ComponentShutdown>(OnTargetShutdown);
         SubscribeLocalEvent<DistrictRelayOperatorComponent, MoveEvent>(OnRelayOperatorMoved);
@@ -163,7 +163,7 @@ public sealed partial class SalvageSystem
             DistrictOrders.Override => (district.Sites.Lab, config.Override),
             DistrictOrders.Jammer => (district.Sites.Jammer, config.Jammer),
             DistrictOrders.Safe => (district.Sites.Surplus, config.Safe),
-            DistrictOrders.Disarm => (district.Sites.Freight, config.Charge),
+            DistrictOrders.Disarm => (district.Sites.Charge, config.Charge),
             _ => throw new ArgumentOutOfRangeException(nameof(order)),
         };
         if (tile == null)
@@ -184,6 +184,8 @@ public sealed partial class SalvageSystem
 
         district.Objectives.Add(order, item);
         district.Orders |= order;
+        if (order == DistrictOrders.Disarm)
+            _defusable.TryStartCountdown(item, null, Comp<DefusableComponent>(item));
         return true;
     }
 
@@ -334,11 +336,6 @@ public sealed partial class SalvageSystem
                 break;
             case DistrictOrders.Safe when !target.Unlocked:
                 break;
-            case DistrictOrders.Disarm:
-                target.Ready = null;
-                _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, false);
-                _popupSystem.PopupEntity(Loc.GetString("expedition-charge-reset"), uid);
-                return;
             default:
                 return;
         }
@@ -403,7 +400,7 @@ public sealed partial class SalvageSystem
                 ready += district.Settings.OverrideWindow;
                 unlocked = true;
             }
-            if (now >= ready && target.Order is DistrictOrders.Relay or DistrictOrders.Override or DistrictOrders.Disarm)
+            if (now >= ready && target.Order is DistrictOrders.Relay or DistrictOrders.Override)
                 return;
             if (target.Order == DistrictOrders.Safe)
                 unlocked = true;
@@ -417,7 +414,6 @@ public sealed partial class SalvageSystem
             DistrictOrders.Safe => "expedition-safe-unlocked",
             DistrictOrders.Override when !unlocked => "expedition-override-wait",
             DistrictOrders.Override => "expedition-override-now",
-            DistrictOrders.Disarm => "expedition-charge-open",
             _ => null,
         };
         if (key != null)
@@ -426,7 +422,7 @@ public sealed partial class SalvageSystem
 
     private void OnTargetHand(EntityUid uid, DistrictTargetComponent target, InteractHandEvent args)
     {
-        if (args.Handled || ActiveOrder(uid, target) is not { } district)
+        if (args.Handled || target.Order == DistrictOrders.Disarm || ActiveOrder(uid, target) is not { } district)
             return;
 
         var reach = SharedInteractionSystem.InteractionRange;
@@ -498,9 +494,6 @@ public sealed partial class SalvageSystem
                 else
                     CompleteOrder(uid, target, district, args.User);
                 break;
-            case DistrictOrders.Disarm:
-                Tell(Loc.GetString("expedition-charge-tools"));
-                break;
             case DistrictOrders.Jammer:
                 Tell(Loc.GetString("expedition-jammer-smash"));
                 break;
@@ -509,27 +502,17 @@ public sealed partial class SalvageSystem
         void Tell(string text) => _popupSystem.PopupEntity(text, uid, args.User);
     }
 
-    private void OnTargetTool(EntityUid uid, DistrictTargetComponent target, InteractUsingEvent args)
+    private void OnChargeDefused(EntityUid uid, DistrictTargetComponent target, BombDefusedEvent args)
     {
-        if (args.Handled || target.Order != DistrictOrders.Disarm || ActiveOrder(uid, target) is not { } district ||
-            DistrictRewardShip(district, args.User) == null || !IsLiveContractEntity(args.Used) ||
-            _districtHands.GetActiveItem(args.User) != args.Used || !TryComp<ToolComponent>(args.Used, out var tool) ||
-            !CanUseContract(args.User, uid, args.Used))
+        if (target.Order != DistrictOrders.Disarm || ActiveOrder(uid, target) is not { } district)
             return;
 
-        args.Handled = true;
-        var now = _timing.CurTime;
-        AdvanceTarget(uid, target, district, now);
-        if (target.Ready > now && _districtTools.HasQuality(args.Used, SharedToolSystem.CutQuality, tool))
-            CompleteOrder(uid, target, district, args.User);
-        else if (target.Ready == null && _districtTools.HasQuality(args.Used, "Screwing", tool))
-        {
-            target.Ready = now + district.Settings.FuseTime;
-            _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, true);
-            _popupSystem.PopupEntity(Loc.GetString("expedition-charge-open", ("seconds", district.Settings.FuseTime.TotalSeconds)), uid);
-        }
-        else
-            _popupSystem.PopupEntity(Loc.GetString("expedition-charge-tools"), uid, args.User);
+        if (args.User is { } user && CompleteOrder(uid, target, district, user))
+            return;
+
+        RemoveOrder(district, target.Order, uid);
+        QueueDel(uid);
+        RefreshDistrictConsoles();
     }
 
     private void OnTargetActivate(Entity<DistrictTargetComponent> ent, ref ActivateInWorldEvent args)

@@ -127,19 +127,12 @@
           False: { visible: false }
 
 - type: entity
-  parent: BaseDistrictTarget
+  parent: SyndicateBomb
   id: DistrictScuttleCharge
   name: warehouse scuttling charge
-  description: One screw holds the cover over the wires.
+  description: A hardbomb bolted to the warehouse floor.
   components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Explosives/satchel_charge.rsi
-    layers:
-    - state: icon
-      map: [ "enum.ToggleableVisuals.Layer" ]
-  - type: GenericVisualizer
-    visuals:
-      enum.ToggleableVisuals.Enabled:
-        enum.ToggleableVisuals.Layer:
-          True: { state: active }
-          False: { state: icon }
+  - type: OnUseTimerTrigger
+    delay: 600
+    delayOptions: [600]
+  - type: CargoSellBlacklist

@@ -55,7 +55,6 @@
     safeTime: 30
     overrideDelay: 5
     overrideWindow: 3
-    fuseTime: 12
 
 - type: dungeonConfig
   id: DistrictRaid

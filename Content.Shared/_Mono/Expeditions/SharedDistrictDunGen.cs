@@ -98,7 +98,4 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public TimeSpan OverrideWindow;
-
-    [DataField(required: true)]
-    public TimeSpan FuseTime;
 }
