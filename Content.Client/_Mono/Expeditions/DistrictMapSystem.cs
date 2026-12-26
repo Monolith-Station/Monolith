@@ -31,6 +31,29 @@ public sealed partial class DistrictMapSystem : EntitySystem
         base.Shutdown();
     }
 
+    public override void FrameUpdate(float frameTime)
+    {
+        if (_chart == null)
+            return;
+
+        var remaining = _chart.Deadline - _timing.CurTime;
+        if (remaining <= TimeSpan.Zero || _owner != _players.LocalEntity)
+        {
+            Reset();
+            return;
+        }
+
+        if (_window is not { IsOpen: true })
+            return;
+        if (_host is not { IsOpen: true })
+        {
+            _window.Close();
+            return;
+        }
+
+        _window.Refresh((int) Math.Ceiling(remaining.TotalSeconds));
+    }
+
     public DistrictChart? LocalChart()
     {
         if (TryComp<TransformComponent>(_players.LocalEntity, out var xform) &&
@@ -50,7 +73,7 @@ public sealed partial class DistrictMapSystem : EntitySystem
 
     public bool ShowCached(BaseWindow host, TimeSpan deadline)
     {
-        var chart = LocalChart() ?? _chart;
+        var chart = LocalChart() ?? (_owner == _players.LocalEntity ? _chart : null);
         if (chart == null || chart.Deadline != deadline || deadline <= _timing.CurTime)
             return false;
         Show(host, chart);
@@ -70,12 +93,11 @@ public sealed partial class DistrictMapSystem : EntitySystem
         {
             _window?.Close();
             _host = host;
-            _host.OnClose += CloseMap;
         }
         if (_window == null)
         {
             _window = new DistrictMapWindow(this, chart);
-            _window.OnClose += Detach;
+            _window.OnClose += () => _host = null;
         }
         if (_window.IsOpen)
             _window.MoveToFront();
@@ -86,21 +108,12 @@ public sealed partial class DistrictMapSystem : EntitySystem
     public void CheckDeadline(BaseWindow host, TimeSpan? deadline)
     {
         if (host == _host && _chart?.Deadline != deadline)
-            CloseMap();
-    }
-
-    private void CloseMap() => _window?.Close();
-
-    private void Detach()
-    {
-        if (_host != null)
-            _host.OnClose -= CloseMap;
-        _host = null;
+            _host = null;
     }
 
     private void Reset()
     {
-        CloseMap();
+        _window?.Close();
         _window = null;
         _chart = null;
         _owner = null;
