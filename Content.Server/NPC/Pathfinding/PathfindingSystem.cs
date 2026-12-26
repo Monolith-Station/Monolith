@@ -345,6 +345,7 @@ namespace Content.Server.NPC.Pathfinding
             {
                 var node = path.Path[i];
                 distance += GetTileCost(request, lastNode, node);
+                lastNode = node; // Mono
             }
 
             return distance;
