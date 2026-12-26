@@ -209,34 +209,36 @@ internal sealed partial class WarehousePlan
             var east = e == style.Hardstand;
             var south = s == style.Hardstand;
             var west = w == style.Hardstand;
-            var decal = district.RoadEdge;
-            int angle;
-            if ((north || south) && (east || west))
+            var before = Markings.Count;
+            if (!east && !west)
             {
-                decal = district.RoadBend;
-                angle = north ? east ? 0 : 90 : east ? -90 : 180;
+                if (north)
+                    Markings.Add((tile, district.RoadEdge, Angle.Zero));
+                if (south)
+                    Markings.Add((tile, district.RoadEdge, Angle.FromDegrees(180)));
             }
-            else if (north || east || south || west)
-                angle = north ? 0 : east ? -90 : south ? 180 : 90;
-            else if (n == style.Road && e == style.Road && s == style.Road && w == style.Road)
+            if (!north && !south)
             {
-                decal = district.RoadCorner;
-                if (Floors.GetValueOrDefault(tile + up + right) == style.Hardstand)
-                    angle = 0;
-                else if (Floors.GetValueOrDefault(tile + up - right) == style.Hardstand)
-                    angle = 90;
-                else if (Floors.GetValueOrDefault(tile - up - right) == style.Hardstand)
-                    angle = 180;
-                else if (Floors.GetValueOrDefault(tile - up + right) == style.Hardstand)
-                    angle = -90;
-                else
-                    continue;
+                if (east)
+                    Markings.Add((tile, district.RoadEdge, Angle.FromDegrees(-90)));
+                if (west)
+                    Markings.Add((tile, district.RoadEdge, Angle.FromDegrees(90)));
             }
-            else
-                continue;
 
-            occupied.Add(tile);
-            Markings.Add((tile, decal, Angle.FromDegrees(angle)));
+            Corner(north && east, n == style.Road && e == style.Road, up + right, 0);
+            Corner(north && west, n == style.Road && w == style.Road, up - right, 90);
+            Corner(south && west, s == style.Road && w == style.Road, -up - right, 180);
+            Corner(south && east, s == style.Road && e == style.Road, -up + right, -90);
+            if (Markings.Count != before)
+                occupied.Add(tile);
+
+            void Corner(bool bend, bool junction, Vector2i diagonal, int angle)
+            {
+                if (bend)
+                    Markings.Add((tile, district.RoadBend, Angle.FromDegrees(angle)));
+                else if (junction && Floors.GetValueOrDefault(tile + diagonal) == style.Hardstand)
+                    Markings.Add((tile, district.RoadCorner, Angle.FromDegrees(angle)));
+            }
         }
     }
 
