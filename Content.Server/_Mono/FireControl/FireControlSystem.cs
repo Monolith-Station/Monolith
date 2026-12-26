@@ -208,6 +208,12 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
         }
 
+        foreach (var uid in server.Controlled)
+        {
+            if (TryComp<FireControllableComponent>(uid, out var controllable) && controllable.ControllingServer == component.ControllingServer)
+                controllable.ControllingServer = null;
+        }
+
         server.Controlled.Clear();
         server.UsedProcessingPower = 0;
 
@@ -273,7 +279,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private bool TryRegister(EntityUid controllable, FireControllableComponent? component = null)
     {
-        if (!Resolve(controllable, ref component))
+        if (!Resolve(controllable, ref component) || TerminatingOrDeleted(controllable) ||
+            EntityManager.IsQueuedForDeletion(controllable) || !Transform(controllable).Anchored)
             return false;
 
         var gridServer = TryGetGridServer(controllable);
@@ -543,7 +550,7 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2), phaseProjectiles: true);
         return true;
     }
 

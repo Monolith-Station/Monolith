@@ -6,6 +6,7 @@ using Content.Server._Mono.SlotMachine;
 using Content.Server.Administration.Logs;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.Station.Events;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
@@ -56,6 +57,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<PoiPipeGasComponent, NodeGroupsRebuilt>(RestorePipeGas);
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {

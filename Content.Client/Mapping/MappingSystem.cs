@@ -11,7 +11,7 @@ namespace Content.Client.Mapping;
 
 public sealed partial class MappingSystem : EntitySystem
 {
-    [Dependency] private IPlacementManager _placementMan = default!;
+    [Dependency] private PlacementSystem _placementMan = default!; // Mono
     [Dependency] private ITileDefinitionManager _tileMan = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
 
@@ -77,7 +77,7 @@ public sealed partial class MappingSystem : EntitySystem
 
             var tileIcon = contentTileDef.MapAtmosphere
                 ? _spaceIcon
-                : new Texture(contentTileDef.Sprite!.Value);
+                : new Texture(contentTileDef.PreviewSprite!.Value); // Mono
 
             action = new InstantActionComponent
             {

@@ -81,6 +81,12 @@
                                 <BoxContainer Name="ModuleRows" Orientation="Vertical" SeparationOverride="2"/>
                                 <RichTextLabel Name="RackHint" Modulate="#bbb9ac" Margin="4 0 3 3"/>
                             </BoxContainer>
+                            <BoxContainer Name="ReplacementSection" Orientation="Vertical" SeparationOverride="3" Visible="False">
+                                <controls:StripeBack HasMargins="False">
+                                    <Label Text="{Loc strategic-replacement-title}" StyleClasses="StatusFieldTitle" Margin="5 2"/>
+                                </controls:StripeBack>
+                                <BoxContainer Name="ReplacementRows" Orientation="Vertical" SeparationOverride="2" Margin="4 0"/>
+                            </BoxContainer>
                             <controls:StripeBack HasMargins="False">
                                 <Label Text="{Loc strategic-control-trade}" StyleClasses="StatusFieldTitle" Margin="5 2"/>
                             </controls:StripeBack>

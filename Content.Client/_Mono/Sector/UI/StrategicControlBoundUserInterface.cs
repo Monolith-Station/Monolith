@@ -43,6 +43,7 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         };
 
         _window.OnShopPrice += message => SendMessage(message);
+        _window.OnOrderReplacement += message => SendMessage(message);
         _window.OnShopOfferToggled += (id, enabled) =>
             SendMessage(new StrategicControlSetShopOfferMessage
             {

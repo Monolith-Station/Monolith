@@ -224,22 +224,23 @@
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
 
-- type: entity
-  id: BorgModuleMercenary
-  parent: [ BaseBorgModule, BaseProviderBorgModule ]
-  name: mercenary cyborg module
-  components:
-  - type: Sprite
-    layers:
-    - state: syndicate
-    - state: icon-syndicate
-  - type: ItemBorgModule
-    moduleId: Mercenary
-    items:
-    - Machete
-    - WeaponPistolMercenaryEchis
-  - type: BorgModuleIcon
-    icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
+# Transfered to _Mono
+#- type: entity
+#  id: BorgModuleMercenary
+#  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+#  name: mercenary cyborg module
+#  components:
+#  - type: Sprite
+#    layers:
+#    - state: syndicate
+#    - state: icon-syndicate
+#  - type: ItemBorgModule
+#    moduleId: Mercenary
+#    items:
+#    - Machete
+#    - WeaponPistolMercenaryEchis
+#  - type: BorgModuleIcon
+#    icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
 
 # cargo modules
 - type: entity
@@ -394,6 +395,7 @@
     items:
     - RCDRecharging
     - RPDRecharging # Goob
+    - RPLDRecharging
     - ShipRepairDeviceRecharging # Mono
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: rcd-module }
@@ -711,22 +713,23 @@
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: clowning-module }
 
 #syndicate modules
-- type: entity
-  id: BorgModuleSyndicateWeapon
-  parent: [ BaseBorgModule, BaseProviderBorgModule ]
-  name: weapon cyborg module
-  components:
-  - type: Sprite
-    layers:
-    - state: syndicate
-    - state: icon-syndicate
-  - type: ItemBorgModule
-    moduleId: Weapons # Frontier
-    items:
-    - WeaponPistolEchis
-    - EnergyDaggerLoud
-  - type: BorgModuleIcon
-    icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
+# Transfered to _Mono
+#- type: entity
+#  id: BorgModuleSyndicateWeapon
+#  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+#  name: weapon cyborg module
+#  components:
+#  - type: Sprite
+#    layers:
+#    - state: syndicate
+#    - state: icon-syndicate
+#  - type: ItemBorgModule
+#    moduleId: Weapons # Frontier
+#    items:
+#    - WeaponPistolEchis
+#    - EnergyDaggerLoud
+#  - type: BorgModuleIcon
+#    icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
 
 - type: entity
   id: BorgModuleOperative
