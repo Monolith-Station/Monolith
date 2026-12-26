@@ -28514,3 +28514,14 @@ Entries:
   id: 3038
   time: '2026-12-25T16:04:58.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5304
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        You can build actual tile hangars you can fly into now. Use plasteel on
+        lattice, or just RCD it. Anchored stuff with collisions will still
+        collide with ships if you put it on them, so you can even control access
+        with blast doors.
+  id: 3039
+  time: '2026-12-26T08:54:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5305
