@@ -138,6 +138,8 @@
     parlorTable: CivicParlorTable
     singleBed: Bed
     librarySign: SignLibrary
+    receptionSign: SignReception
+    warmLamp: AlwaysPoweredLightWarmWhite
     researchSign: SignScience
     surplusSign: SignArmory
     ward: FloorLino

@@ -100,6 +100,8 @@ internal sealed partial class WarehousePlan
     {
         var flank = loggia ? 11 : 12;
         var edge = flank - 1;
+        var workshop = shop == PlazaTenant.Workshop;
+        var cutCorner = shop is PlazaTenant.Bookshop or PlazaTenant.Gym;
         var outerEntry = shop is PlazaTenant.Gym or PlazaTenant.Workshop;
         var entry = outerEntry ? 9 : 5;
         var display = outerEntry ? 5 : 9;
@@ -134,11 +136,12 @@ internal sealed partial class WarehousePlan
         {
             Floors[Tile(x, y)] = shop switch
             {
-                PlazaTenant.Bookshop when x is >= 7 and <= 9 => district.ReadingRoom,
+                PlazaTenant.Bookshop when x is >= 7 and <= 9 && y <= 6 => district.ReadingRoom,
                 PlazaTenant.Bookshop => district.Parquet,
-                PlazaTenant.Gym when y == 8 || (x == 4 && y <= 5) => district.Boards,
-                PlazaTenant.Gym when x is >= 7 and <= 9 => district.Matting,
+                PlazaTenant.Gym when y == 8 || x == 4 => district.Boards,
+                PlazaTenant.Gym when x is >= 5 and <= 8 && y <= 5 => district.Matting,
                 PlazaTenant.Gym => district.Gym,
+                PlazaTenant.Office when y <= 5 && x >= 8 => district.Reception,
                 PlazaTenant.Office when y <= 5 => district.Parquet,
                 PlazaTenant.Office => district.Lounge,
                 PlazaTenant.Workshop when x >= 9 => style.Aisle,
@@ -146,15 +149,27 @@ internal sealed partial class WarehousePlan
             };
         }
 
-        for (var x = 3; x <= 11; x++)
+        if (cutCorner)
+        {
+            Floors[Tile(3, 3)] = district.Border;
+            Put(3, 3, Pick(style.Plants));
+            Pane(4, 4);
+        }
+        if (workshop && !loggia)
+            Put(11, 4, district.Partition);
+
+        for (var x = cutCorner ? 4 : 3; x <= 11; x++)
         {
             if (x == entry || x == entry + 1)
             {
                 Floors[Tile(x, 2)] = district.Concourse;
-                Floors[Tile(x, 3)] = district.Border;
-                Add(X(x), Y(3), district.GlassDoor);
+                if (workshop)
+                    Floors[Tile(x, 3)] = district.WorkPad;
+                var door = workshop ? 4 : 3;
+                Floors[Tile(x, door)] = district.Border;
+                Add(X(x), Y(door), district.GlassDoor);
             }
-            else if (x == display || x == display + 1)
+            else if (x == display || x == display + 1 || !outerEntry && x == 8)
                 Pane(x, 3);
             else
                 Put(x, 3, district.Partition);
@@ -169,11 +184,12 @@ internal sealed partial class WarehousePlan
                 Floors[Tile(3, y)] = district.Border;
                 Contents.Add((Tile(3, y), district.GlassDoor, sideAngle));
             }
+            else if (cutCorner && y <= 5 || shop == PlazaTenant.Office && y is (5 or 6))
+                Pane(3, y);
             else
                 Put(3, y, district.Partition);
         }
 
-        var workshop = shop == PlazaTenant.Workshop;
         var rearDoor = workshop ? style.WorkshopDoor : style.OfficeDoor;
         Opening(room, X(10), Y(9), 0, -dy);
         Floors[Tile(10, 9)] = workshop ? style.Plate : district.Border;
@@ -212,29 +228,38 @@ internal sealed partial class WarehousePlan
         else if (shop is PlazaTenant.Gym or PlazaTenant.Office)
             Pane(flank, 6);
 
-        Add(X(4), Y(2), style.Lamp, dy < 0);
-        Add(X(7), Y(8), style.Lamp, dy < 0);
+        var light = outerEntry ? style.Lamp : district.WarmLamp;
+        Add(X(4), Y(2), light, dy < 0);
+        if (workshop)
+            Contents.Add((Tile(7, 7), light, Angle.FromDegrees(-90 * dx)));
+        else
+            Add(X(7), Y(8), light, dy < 0);
         Contents.Add((Tile(2, 8), style.Lamp, Angle.FromDegrees(-90 * dx)));
-        Sit(2, 5, district.ParkBench, -1, 0);
-        if (dy > 0)
+        if (outerEntry)
         {
             Floors[Tile(7, 2)] = district.Market;
             Floors[Tile(8, 2)] = district.Market;
             Put(7, 2, district.Bin);
             Put(8, 2, district.Vending);
+            if (workshop)
+                Sit(2, 5, district.ParkBench, -1, 0);
+            else
+                Put(2, 4, district.Water);
         }
         else
         {
-            Floors[Tile(display, 2)] = district.Market;
-            Floors[Tile(display + 1, 2)] = district.Market;
-            Sit(display, 2, dx == dy ? district.BenchLeft : district.BenchRight);
-            Sit(display + 1, 2, dx == dy ? district.BenchRight : district.BenchLeft);
-            Put(8, 2, Pick(style.Plants));
+            Floors[Tile(9, 2)] = district.Market;
+            Floors[Tile(10, 2)] = district.Market;
+            Sit(9, 2, dx == dy ? district.BenchLeft : district.BenchRight);
+            Sit(10, 2, dx == dy ? district.BenchRight : district.BenchLeft);
+            if (shop == PlazaTenant.Office)
+                Put(2, 4, Pick(style.Plants));
         }
 
         Add(X(7), Y(3), shop switch
         {
             PlazaTenant.Bookshop => district.LibrarySign,
+            PlazaTenant.Office => district.ReceptionSign,
             PlazaTenant.Workshop => style.WorkshopSign,
             _ => style.NoticeBoard,
         });
@@ -244,51 +269,57 @@ internal sealed partial class WarehousePlan
             case PlazaTenant.Bookshop:
                 for (var x = 4; x <= 6; x++)
                     Put(x, 8, district.Bookshelf);
-                Put(4, 4, district.Bookshelf);
-                Put(4, 5, district.Bookshelf);
+                Put(6, 5, district.Bookshelf);
+                Put(6, 6, district.Bookshelf);
                 Put(8, 8, district.Bookshelf);
                 if (loggia)
                     Put(9, 8, district.Bookshelf);
                 else
                     Put(edge, 7, district.Bookshelf);
-                Put(8, 5, Pick(style.Desks), district.Reading);
-                Put(9, 5, Pick(style.Desks), Pick(style.Stationery));
-                Sit(8, 6, district.Armchair);
-                Sit(9, 6, district.Armchair);
+                Put(8, 5, district.ParlorTable, district.Reading);
+                Sit(7, 5, district.Armchair, 1, 0);
+                Sit(9, 5, district.Armchair, -1, 0);
+                Put(4, 5, Pick(style.Desks), Pick(style.Stationery));
                 break;
             case PlazaTenant.Gym:
-                Put(4, 4, district.Locker);
                 Put(4, 5, district.Locker);
-                Put(loggia ? 4 : edge, 8, district.Locker);
-                Put(5, 4, district.Water);
-                Put(6, 4, district.WeightRack);
+                Put(4, 8, district.Locker);
+                Put(9, 8, district.Locker);
+                Put(8, 4, district.WeightRack);
                 Put(5, 8, district.Counter, district.Towel);
                 Put(6, 8, district.Counter, district.Gloves);
                 Put(7, 6, district.WeightBench);
-                Put(7, 4, district.PunchingBag);
-                Put(8, 4, district.PunchingBag);
+                Put(5, 4, district.PunchingBag);
+                Put(6, 4, district.PunchingBag);
                 Sit(8, 8, district.ParkBench);
                 break;
             case PlazaTenant.Office:
                 Put(7, 5, Pick(style.Desks), style.Monitor, dy > 0);
-                Put(8, 5, Pick(style.Desks), Pick(style.Stationery));
+                Put(6, 5, Pick(style.Desks), Pick(style.Stationery));
                 Sit(7, 6, Pick(style.Chairs));
-                Put(5, 8, Pick(style.Desks), style.Monitor, dy < 0);
-                Put(6, 8, Pick(style.Desks), Pick(style.Stationery));
-                Sit(5, 7, Pick(style.Chairs), faceY: 1);
+                Sit(8, 4, dy == dx ? style.SofaRight : style.SofaLeft, faceY: 1);
+                Sit(9, 4, dy == dx ? style.SofaLeft : style.SofaRight, faceY: 1);
+                Put(6, 8, Pick(style.Desks), style.Monitor, dy < 0);
+                Put(5, 8, Pick(style.Desks), Pick(style.Stationery));
+                Sit(6, 7, Pick(style.Chairs), faceY: 1);
                 Put(4, 8, Pick(style.Filing));
                 Put(9, 8, Pick(style.Filing));
                 Put(edge, 4, Pick(style.Plants));
-                Put(4, 4, Pick(style.Amenities));
-                Add(X(6), Y(7), district.Paper);
+                Put(4, 4, district.CoatRack);
+                Add(X(5), Y(7), district.Paper);
                 break;
             case PlazaTenant.Workshop:
                 for (var y = 4; y <= 8; y++)
                 {
                     if (y == 6)
                         continue;
-                    Put(8, y, district.Partition);
-                    if (y != 4)
+                    if (y == 5)
+                        Pane(8, y);
+                    else
+                        Put(8, y, district.Partition);
+                    if (loggia && y == 5)
+                        Put(7, 8, Pick(style.Racks), Pick(style.Parts));
+                    else if (y != 4)
                         Put(loggia ? 9 : edge, y, Pick(style.Racks), Pick(style.Parts));
                 }
 
@@ -296,10 +327,10 @@ internal sealed partial class WarehousePlan
                 Put(6, 4, Pick(style.Racks), Pick(style.Parts));
                 for (var x = 4; x <= 6; x++)
                     Put(x, 8, Pick(style.Benches), x == 5 ? style.Tools : Pick(style.Parts));
-                Put(4, 4, Pick(style.Cabinets));
-                Put(4, 5, Pick(style.Crates));
-                Put(7, 4, Pick(style.Tires));
-                Put(7, 5, style.Machine);
+                Put(4, 4, Pick(style.Tires));
+                Put(4, 5, Pick(style.Cabinets));
+                Put(7, 4, style.Machine);
+                Put(7, 5, Pick(style.Crates));
                 break;
         }
     }
