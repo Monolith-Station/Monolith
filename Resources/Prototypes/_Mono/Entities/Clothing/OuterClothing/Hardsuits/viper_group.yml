@@ -18,14 +18,14 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.67
+        Blunt: 0.5
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.67
-        Radiation: 0.5
+        Radiation: 0.34
         Caustic: 0.5
   - type: StaminaDamageResistance # Mono - Stamres
-    coefficient: 0.5
+    coefficient: 0.34
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
@@ -61,15 +61,15 @@
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.75
+    damageCoefficient: 0.67
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.67
         Slash: 0.34
-        Piercing: 0.67
-        Heat: 0.4
-        Radiation: 0.25
+        Piercing: 0.6
+        Heat: 0.34
+        Radiation: 0.1
         Caustic: 0.1
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.67
@@ -251,17 +251,14 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.88
+        Blunt: 0.67
+        Slash: 0.67
         Piercing: 0.67
-        Heat: 0.84
+        Heat: 0.8
         Radiation: 0.5
         Caustic: 0.5
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.67
-  - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
   - type: HeldSpeedModifier
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing

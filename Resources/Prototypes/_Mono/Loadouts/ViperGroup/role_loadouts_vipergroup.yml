@@ -28,6 +28,8 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - CivGunCaseSpecial # Mono
+  - ViperGroupRanksInfanteer
+  canCustomizeName: true
 
 - type: roleLoadout
   id: JobVGLieutenant
@@ -59,6 +61,8 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - CivGunCaseSpecial # Mono
+  - ViperGroupRanksLieutenant
+  canCustomizeName: true
 
 - type: roleLoadout
   id: JobVGCommander
@@ -90,3 +94,5 @@
   - ContractorBureaucracy
   - NFSpeciesSpecific
   - CivGunCaseSpecial # Mono
+  - ViperGroupRanksCommander
+  canCustomizeName: true

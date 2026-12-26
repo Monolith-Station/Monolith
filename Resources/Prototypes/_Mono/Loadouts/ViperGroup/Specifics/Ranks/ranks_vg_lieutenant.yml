@@ -1,0 +1,13 @@
+- type: loadout
+  id: ViperGroupRankLieutenant1
+  name: Viper 1st Lt.
+  components:
+  - type: ChatRank
+    rank: vg-lieutenant1
+
+- type: loadout
+  id: ViperGroupRankLieutenant2
+  name: Viper 2nd Lt.
+  components:
+  - type: ChatRank
+    rank: vg-lieutenant2
