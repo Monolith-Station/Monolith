@@ -20,6 +20,7 @@ public sealed partial class WeldableSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WeldableComponent, MapInitEvent>(OnMapInit); // Mono
         SubscribeLocalEvent<WeldableComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<WeldableComponent, WeldFinishedEvent>(OnWeldFinished);
         SubscribeLocalEvent<LayerChangeOnWeldComponent, WeldableChangedEvent>(OnWeldChanged);
@@ -32,6 +33,14 @@ public sealed partial class WeldableSystem : EntitySystem
     {
         return _query.Resolve(uid, ref component, false) && component.IsWelded;
     }
+
+    // Mono Start
+    private void OnMapInit(Entity<WeldableComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.IsWelded)
+            UpdateAppearance(ent, ent.Comp);
+    }
+    // Mono End
 
     private void OnExamine(EntityUid uid, WeldableComponent component, ExaminedEvent args)
     {

@@ -80,9 +80,6 @@
     isWelded: true
     time: 2
     fuel: 1
-  - type: Appearance
-    appearanceDataInit:
-      enum.WeldableVisuals.IsWelded: !type:Bool true
   - type: ContainerFill
     containers:
       entity_storage: [FoodTinBeans]
