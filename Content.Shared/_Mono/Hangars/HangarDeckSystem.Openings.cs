@@ -11,7 +11,7 @@ namespace Content.Shared._Mono.Hangars;
 
 [ByRefEvent]
 public record struct HangarImpactEvent(Fixture Hangar, Fixture Ship, Vector2 Point, Vector2 Normal,
-    Vector2 HangarVelocity, Vector2 ShipVelocity);
+    Vector2 HangarVelocity, Vector2 ShipVelocity, Vector2 HangarPoint, Vector2 ShipPoint);
 
 public abstract partial class HangarDeckSystem
 {
@@ -119,7 +119,12 @@ public abstract partial class HangarDeckSystem
                     continue;
 
                 if (closing > 0)
-                    _impacts.Add(new(fixture, other, PhysicsTransform.Mul(host, point), worldNormal, hangarVelocity, shipVelocity));
+                {
+                    var hangarPoint = run.Enlarged(-PhysicsConstants.PolygonRadius).ClosestPoint(point);
+                    var hullPoint = box.Enlarged(-PhysicsConstants.PolygonRadius).ClosestPoint(shipPoint);
+                    _impacts.Add(new(fixture, other, PhysicsTransform.Mul(host, point), worldNormal,
+                        hangarVelocity, shipVelocity, hangarPoint, hullPoint));
+                }
                 StopAtHull(uid, other.Owner, point, shipPoint, worldNormal, closing);
             }
         }
@@ -160,12 +165,14 @@ public abstract partial class HangarDeckSystem
         var armB = _transform.GetWorldRotation(ship).RotateVec(shipPoint - b.LocalCenter);
         var torqueA = Vector2Helpers.Cross(armA, normal);
         var torqueB = Vector2Helpers.Cross(armB, normal);
-        var inverse = a.InvMass + b.InvMass + torqueA * torqueA * a.InvI + torqueB * torqueB * b.InvI;
+        var invIA = a.InvMass > 0f ? a.InvI : 0f;
+        var invIB = b.InvMass > 0f ? b.InvI : 0f;
+        var inverse = a.InvMass + b.InvMass + torqueA * torqueA * invIA + torqueB * torqueB * invIB;
         if (inverse <= 0)
             return;
 
         var acceleration = Vector2.Dot(a.Force * a.InvMass - b.Force * b.InvMass, normal) +
-                           torqueA * a.Torque * a.InvI - torqueB * b.Torque * b.InvI;
+                           torqueA * a.Torque * invIA - torqueB * b.Torque * invIB;
         var speed = closing + acceleration * _stepTime;
         if (speed <= 0)
             return;
