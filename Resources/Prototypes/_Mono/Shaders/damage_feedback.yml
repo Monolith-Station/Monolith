@@ -1,0 +1,37 @@
+- type: damageFeedback
+  id: Default
+  defaultBlood: Blood
+  syntheticContainers: [Silicon, Inorganic, StructuralInorganic]
+  sensorTint: "#e7f6f4"
+  sensorFailureDuration: 0.5
+  impactDuration: 0.28
+  fullImpactDamage: 0.18
+  deathDuration: 1.25
+  revivalDuration: 2.2
+  silenceDuration: 2
+  hearingFade: 0.65
+  deathGain: 0.08
+  criticalGain: 0.32
+  breathing:
+    path: /Audio/Internals/internals_breathing.ogg
+    params:
+      loop: true
+      volume: -13
+      pitch: 1.2
+
+- type: shader
+  id: MonoDamageFeedback
+  kind: source
+  path: /Textures/_Mono/Shaders/damage_feedback.swsl
+  params:
+    tintStrength: 0.9
+    pulseRate: 1.42
+    pulseTravel: 0.095
+    impactTravel: 0.21
+    sensorStrength: 0.9
+    trackingShift: 0.047
+    trackingBend: 0.045
+    channelShift: 0.011
+    flashStrength: 0.09
+    shakeStrength: 0.004
+    blurPixels: 2.5
