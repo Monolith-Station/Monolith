@@ -252,7 +252,7 @@ public sealed partial class PathfindingSystem
     {
         var xform = Transform(ev.BodyUid);
 
-        if (xform.GridUid == null)
+        if (xform.GridUid == null || xform.GridUid == ev.BodyUid) // Mono
             return;
 
         // Mono Start
@@ -275,7 +275,7 @@ public sealed partial class PathfindingSystem
     {
         var xform = Transform(ev.Body);
 
-        if (xform.GridUid == null)
+        if (xform.GridUid == null || xform.GridUid == ev.Body.Owner) // Mono
             return;
 
         var aabb = _lookup.GetAABBNoContainer(ev.Body, xform.Coordinates.Position, xform.LocalRotation);
@@ -285,7 +285,7 @@ public sealed partial class PathfindingSystem
     private void OnBodyTypeChange(ref PhysicsBodyTypeChangedEvent ev)
     {
         if (TryComp(ev.Entity, out TransformComponent? xform) &&
-            xform.GridUid != null)
+            xform.GridUid != null && xform.GridUid != ev.Entity) // Mono
         {
             var aabb = _lookup.GetAABBNoContainer(ev.Entity, xform.Coordinates.Position, xform.LocalRotation);
             DirtyChunkArea(xform.GridUid.Value, aabb);
