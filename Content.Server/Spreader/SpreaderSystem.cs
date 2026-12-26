@@ -5,6 +5,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Maps;
 using Content.Shared.Spreader;
 using Content.Shared.Tag;
+using Microsoft.Extensions.ObjectPool; // Mono
 using Robust.Shared.Collections;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -33,6 +34,25 @@ public sealed partial class SpreaderSystem : EntitySystem
     /// </summary>
     private Dictionary<ProtoId<EdgeSpreaderPrototype>, int> _prototypeUpdates = new();
     private Dictionary<ProtoId<EdgeSpreaderPrototype>, bool> _prototypeSpacedSpread = new();
+
+    // Mono Start
+    private DefaultObjectPool<SpreadBuffer> _spreadBuffers = new(new DefaultPooledObjectPolicy<SpreadBuffer>());
+
+    private sealed class SpreadBuffer : IResettable
+    {
+        public List<(MapGridComponent Grid, TileRef Tile)> FreeTiles = [];
+        public List<EntityUid> Neighbors = [];
+        public ValueList<(EntityUid Entity, MapGridComponent Grid, Vector2i Indices, AtmosDirection OurDir, AtmosDirection OtherDir)> Tiles;
+
+        public bool TryReset()
+        {
+            FreeTiles.Clear();
+            Neighbors.Clear();
+            Tiles.Clear();
+            return true;
+        }
+    }
+    // Mono End
 
     private EntityQuery<ActiveEdgeSpreaderComponent> _activeQuery;
     private EntityQuery<AirtightComponent> _airtightQuery;
@@ -162,6 +182,11 @@ public sealed partial class SpreaderSystem : EntitySystem
 
             foreach (var (spreadProto, spreadQueue) in spreaderGrid.SpreadQueues)
             {
+                // Mono Start
+                if (spreadQueue.Count == 0)
+                    continue;
+
+                // Mono End
                 var spacedSpread = _prototypeSpacedSpread[spreadProto];
                 var updates = _prototypeUpdates[spreadProto];
                 var count = spreadQueue.Count;
@@ -190,33 +215,42 @@ public sealed partial class SpreaderSystem : EntitySystem
 
     private void Spread(Entity<EdgeSpreaderComponent> ent, Entity<MapGridComponent> grid, TransformComponent xform, bool spreadSpaced, ref int updates)
     {
-        GetNeighbors(ent, grid, xform, spreadSpaced, out var freeTiles, out var neighbors);
-
-        var ev = new SpreadNeighborsEvent()
+        // Mono Start
+        var buffer = _spreadBuffers.Get();
+        try
         {
-            NeighborFreeTiles = freeTiles,
-            Neighbors = neighbors,
-            Updates = updates
-        };
+            GetNeighbors(ent, grid, xform, spreadSpaced, buffer);
+            var ev = new SpreadNeighborsEvent
+            {
+                NeighborFreeTiles = buffer.FreeTiles,
+                Neighbors = buffer.Neighbors,
+                Updates = updates
+            };
 
-        RaiseLocalEvent(ent, ref ev);
-        updates = ev.Updates;
+            RaiseLocalEvent(ent, ref ev);
+            updates = ev.Updates;
+        }
+        finally
+        {
+            _spreadBuffers.Return(buffer);
+        }
+        // Mono End
     }
 
     /// <summary>
-    /// Gets the neighboring node data for the specified entity and the specified node group.
+    /// Mono - Gets the neighboring node data for the specified entity and the specified node group.
     /// </summary>
-    private void GetNeighbors(Entity<EdgeSpreaderComponent> ent, Entity<MapGridComponent> grid, TransformComponent xform, bool spreadSpaced, out List<(MapGridComponent, TileRef)> freeTiles, out List<EntityUid> neighbors)
+    private void GetNeighbors(Entity<EdgeSpreaderComponent> ent, Entity<MapGridComponent> grid, TransformComponent xform, bool spreadSpaced, SpreadBuffer buffer)
     {
-        freeTiles = [];
-        neighbors = [];
+        var freeTiles = buffer.FreeTiles;
+        var neighbors = buffer.Neighbors;
         // TODO remove occupiedTiles -- its currently unused and just slows this method down.
 
         var tile = _map.TileIndicesFor(grid, xform.Coordinates);
         var blockedAtmosDirs = AtmosDirection.Invalid;
 
         // Due to docking ports they may not necessarily be opposite directions.
-        var neighborTiles = new ValueList<(EntityUid entity, MapGridComponent grid, Vector2i Indices, AtmosDirection OtherDir, AtmosDirection OurDir)>();
+        ref var neighborTiles = ref buffer.Tiles; // Mono
 
         // Check if anything on our own tile blocking that direction.
         var ourEnts = _map.GetAnchoredEntitiesEnumerator(grid, grid, tile);
