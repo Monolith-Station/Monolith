@@ -130,7 +130,7 @@ internal sealed partial class WarehousePlan
 
         Put(-5, -3, bench, toolBenchStock);
         var repairStock = Raid?.Supplies ?? Pick(style.Parts);
-        Put(-4, -3, bench, stripFrame ? null : repairStock);
+        Put(-4, -3, bench, stripFrame ? (EntProtoId?) null : repairStock);
         Put(-7, -6, Pick(style.Cabinets));
         Put(-6, -6, district.IndustrialRack, Pick(style.Parts));
         Add(X(-6), Y(-7), style.WorkshopSign, line < 0);
