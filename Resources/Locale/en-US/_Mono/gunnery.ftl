@@ -87,3 +87,4 @@ gunnery-server-examine-detail = The server is using [color={$valueColor}]{$usedP
 gunnery-server-examine-pacifist-grid = [color=crimson]The grid it's anchored to can't use ship weapons![/color]
 
 gunnery-hardpoint-examine-detail = It requires a [color={$sizeColor}]{$size}[/color] [color={$typeColor}]{$type}[/color] hardpoint under it to function.
+gunnery-hardpoint-not-mounted = This weapon needs a compatible hardpoint!

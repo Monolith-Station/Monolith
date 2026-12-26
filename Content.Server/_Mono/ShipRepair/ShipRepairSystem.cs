@@ -49,6 +49,12 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
                 !TrySpawnRepair((grid, map), current, proto, out var spawned))
                 return null;
 
+            if (!HasRequiredMount(spawned))
+            {
+                QueueDel(spawned);
+                return null;
+            }
+
             RecordRepair(grid.Comp, key, id, GetNetEntity(spawned));
             Dirty(grid);
             return spawned;
