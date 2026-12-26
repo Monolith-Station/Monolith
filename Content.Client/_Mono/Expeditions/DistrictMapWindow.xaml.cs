@@ -12,14 +12,16 @@ public sealed partial class DistrictMapWindow : FancyWindow
 {
     private DistrictMapSystem _system;
     private DistrictMapControl _map;
+    private DistrictChart _chart;
     private int _seconds = -1;
-    private (Vector2i? Tile, int Distance, int Bearing)? _readout;
+    private (string? Sector, Vector2i? Tile, int Distance, int Bearing)? _readout;
 
     internal DistrictMapWindow(DistrictMapSystem system, DistrictChart chart)
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
         _system = system;
+        _chart = chart;
         _map = new DistrictMapControl(system, chart);
         ChartHost.AddChild(_map);
         District.Text = Loc.GetString(chart.Layout switch
@@ -48,17 +50,27 @@ public sealed partial class DistrictMapWindow : FancyWindow
         Locate.Visible = player != null;
         Clear.Visible = _system.Waypoint != null;
         var target = _system.Waypoint ?? player;
-        var tile = target == null ? (Vector2i?) null : target.Value.Floored();
+        var sector = target is { } position ? _chart.Sector(position) : null;
         var delta = target.GetValueOrDefault() - player.GetValueOrDefault();
         var distance = player != null && Clear.Visible ? (int) MathF.Round(delta.Length()) : -1;
         var bearing = distance > 0 ? ((int) MathF.Round(MathF.Atan2(delta.X, delta.Y) * 180f / MathF.PI) + 360) % 360 : 0;
-        if (_readout == (tile, distance, bearing))
+        var tile = distance < 0 ? target?.Floored() : null;
+        if (_readout == (sector, tile, distance, bearing))
             return;
-        _readout = (tile, distance, bearing);
-        Readout.Text = distance >= 0
-            ? Loc.GetString("district-map-bearing", ("distance", distance), ("bearing", $"{bearing:000}"))
-            : tile is { } point
+        _readout = (sector, tile, distance, bearing);
+        if (distance >= 0)
+        {
+            Readout.Text = sector == null
+                ? Loc.GetString("district-map-bearing", ("distance", distance), ("bearing", $"{bearing:000}"))
+                : Loc.GetString("district-map-bearing-sector", ("sector", sector), ("distance", distance), ("bearing", $"{bearing:000}"));
+        }
+        else if (tile is { } point)
+        {
+            Readout.Text = sector == null
                 ? Loc.GetString("district-map-grid", ("x", point.X), ("y", point.Y))
-                : string.Empty;
+                : Loc.GetString("district-map-sector", ("sector", sector), ("x", point.X), ("y", point.Y));
+        }
+        else
+            Readout.Text = string.Empty;
     }
 }

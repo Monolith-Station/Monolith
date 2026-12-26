@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Numerics;
+using System.Text;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._Mono.Expeditions;
 using Robust.Client.Graphics;
@@ -13,13 +15,24 @@ internal sealed partial class DistrictMapControl : MapGridControl
     private DistrictMapSystem _system;
     private DistrictChart _chart;
     private Font _font;
-    private Dictionary<DistrictPlace, (string Text, Vector2 Size)> _names = new();
+    private Dictionary<DistrictPlace, (string Text, Vector2 Size, float Scale)> _names = new();
+    private string?[] _hoverNames;
     private List<UIBox2> _occupied = new();
     private List<Vector2> _lines = new();
     private float _labelScale;
     private string _north = Loc.GetString("district-map-north");
-    private string _scale = Loc.GetString("district-map-scale", ("meters", 50));
-    private int _meters = 50;
+    private (string Text, float Width) _scale10 = (Loc.GetString("district-map-scale", ("meters", 10)), 0f);
+    private (string Text, float Width) _scale50 = (Loc.GetString("district-map-scale", ("meters", 50)), 0f);
+    private (string Text, float Width) _scale100 = (Loc.GetString("district-map-scale", ("meters", 100)), 0f);
+    private (string Text, Vector2 Size)[] _columns = new (string, Vector2)[DistrictChart.SectorCount];
+    private (string Text, Vector2 Size)[] _rows = new (string, Vector2)[DistrictChart.SectorCount];
+    private Vector2? _cursor;
+    private int _hoverLabelIndex = -1;
+    private (string Text, Vector2 Size) _hoverLabel;
+    private float _rowInkHeight;
+    private float _rowTextOffset;
+    private Color _grid = new(52, 60, 53);
+    private Color _gridText = new(169, 179, 161);
     private Color _street = new(178, 170, 144);
     private Color _path = new(137, 132, 116);
     private Color _signal = new(126, 241, 203);
@@ -35,7 +48,30 @@ internal sealed partial class DistrictMapControl : MapGridControl
         _font = new VectorFont(IoCManager.Resolve<IResourceCache>().GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 10);
         Draggable = true;
         SetSize = new Vector2(648, 500);
+        for (var i = 0; i < DistrictChart.SectorCount; i++)
+        {
+            _columns[i].Text = DistrictChart.SectorColumns[i].ToString();
+            _rows[i].Text = (i + 1).ToString(CultureInfo.InvariantCulture);
+        }
+        _hoverNames = new string?[chart.Lots.Count];
+        for (var i = 0; i < chart.Lots.Count; i++)
+        {
+            var (bounds, place) = chart.Lots[i];
+            if (place == DistrictPlace.Building)
+                continue;
+            if (!_names.TryGetValue(place, out var name))
+            {
+                name = (Loc.GetString($"district-map-{place.ToString().ToLowerInvariant()}"), Vector2.Zero, 0f);
+                _names.Add(place, name);
+            }
+            var sector = chart.Sector(bounds.Center);
+            _hoverNames[i] = sector == null
+                ? name.Text
+                : Loc.GetString("district-map-place-sector", ("place", name.Text), ("sector", sector));
+        }
     }
+
+    private Vector2 Gutter => new Vector2(28f, 22f) * UIScale;
 
     public void Fit()
     {
@@ -59,6 +95,11 @@ internal sealed partial class DistrictMapControl : MapGridControl
         base.KeyBindDown(args);
         if (args.Handled || args.Function != EngineKeyFunctions.UIClick || _draggin)
             return;
+        if (args.RelativePixelPosition.X < Gutter.X || args.RelativePixelPosition.Y < Gutter.Y)
+        {
+            args.Handle();
+            return;
+        }
         var relative = (args.RelativePixelPosition - PixelSize / 2f) / MinimapScale;
         _system.Waypoint = _chart.Origin + Offset + new Vector2(relative.X, -relative.Y);
         args.Handle();
@@ -68,36 +109,67 @@ internal sealed partial class DistrictMapControl : MapGridControl
     {
         var range = ActualRadarRange;
         base.MouseWheel(args);
+        _cursor = args.RelativePixelPosition;
         var cursor = args.RelativePixelPosition - PixelSize / 2f;
         Offset += new Vector2(cursor.X, -cursor.Y) * ((range - ActualRadarRange) / ScaledMinimapRadius);
         args.Handle();
     }
 
+    protected override void MouseMove(GUIMouseMoveEventArgs args)
+    {
+        base.MouseMove(args);
+        _cursor = args.RelativePixelPosition;
+    }
+
+    protected override void MouseExited()
+    {
+        base.MouseExited();
+        _cursor = null;
+    }
+
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
-        if (PixelSize.X <= 0 || PixelSize.Y <= 0)
+        var gutter = Gutter;
+        if (PixelSize.X <= gutter.X || PixelSize.Y <= gutter.Y)
             return;
         if (_labelScale != UIScale)
         {
-            _names.Clear();
+            _hoverLabelIndex = -1;
             _labelScale = UIScale;
+            var digit = _font.GetCharMetrics(new Rune('8'), UIScale);
+            var ascent = _font.GetAscent(UIScale);
+            _rowInkHeight = digit?.Height ?? _font.GetLineHeight(UIScale);
+            _rowTextOffset = (digit?.BearingY ?? ascent) - ascent - _rowInkHeight / 2f;
+            _scale10.Width = handle.GetDimensions(_font, _scale10.Text, UIScale).X;
+            _scale50.Width = handle.GetDimensions(_font, _scale50.Text, UIScale).X;
+            _scale100.Width = handle.GetDimensions(_font, _scale100.Text, UIScale).X;
+            for (var i = 0; i < DistrictChart.SectorCount; i++)
+            {
+                _columns[i].Size = handle.GetDimensions(_font, _columns[i].Text, UIScale);
+                _rows[i].Size = handle.GetDimensions(_font, _rows[i].Text, UIScale);
+            }
         }
-        handle.DrawRect(PixelSizeBox, _ink);
+        var plot = new UIBox2(gutter, PixelSize);
         var scale = MinimapScale;
-        var meters = WorldRange < 110f ? 10 : WorldRange < 500f ? 50 : 100;
-        if (_meters != meters)
+        var sectorStep = DistrictChart.SectorSize * scale;
+        var gridStart = Screen(_chart.Origin) - new Vector2(DistrictChart.SectorExtent * scale);
+        var gridEnd = gridStart + new Vector2(sectorStep * DistrictChart.SectorCount);
+        var visibleStart = Vector2.Max(plot.TopLeft, gridStart);
+        var visibleEnd = Vector2.Min(plot.BottomRight, gridEnd);
+        var gridVisible = visibleStart.X < visibleEnd.X && visibleStart.Y < visibleEnd.Y;
+        handle.DrawRect(PixelSizeBox, _ink);
+        if (gridVisible)
         {
-            _scale = Loc.GetString("district-map-scale", ("meters", meters));
-            _meters = meters;
+            for (var i = 0; i <= DistrictChart.SectorCount; i++)
+            {
+                var edge = gridStart + new Vector2(i * sectorStep);
+                if (edge.X >= visibleStart.X && edge.X <= visibleEnd.X)
+                    handle.DrawLine(new Vector2(edge.X, visibleStart.Y), new Vector2(edge.X, visibleEnd.Y), _grid);
+                if (edge.Y >= visibleStart.Y && edge.Y <= visibleEnd.Y)
+                    handle.DrawLine(new Vector2(visibleStart.X, edge.Y), new Vector2(visibleEnd.X, edge.Y), _grid);
+            }
         }
-        var step = meters * scale;
-        var center = Screen(_chart.Origin);
-        var grid = new Color(41, 49, 44);
-        for (var x = center.X % step; x < PixelSize.X; x += step)
-            handle.DrawLine(new Vector2(x, 0), new Vector2(x, PixelSize.Y), grid);
-        for (var y = center.Y % step; y < PixelSize.Y; y += step)
-            handle.DrawLine(new Vector2(0, y), new Vector2(PixelSize.X, y), grid);
 
         _lines.Clear();
         foreach (var point in _chart.Paths)
@@ -112,11 +184,25 @@ internal sealed partial class DistrictMapControl : MapGridControl
             handle.DrawRect(new UIBox2(Vector2.Min(a, b) - half, Vector2.Max(a, b) + half), _street);
         }
 
-        foreach (var (bounds, place) in _chart.Lots)
+        var hovering = !_draggin && _cursor is { } mouse && plot.Contains(mouse);
+        var cursor = _cursor.GetValueOrDefault();
+        var hovered = -1;
+        var hoverArea = float.PositiveInfinity;
+        for (var i = 0; i < _chart.Lots.Count; i++)
         {
+            var (bounds, place) = _chart.Lots[i];
             var rect = new UIBox2(Screen(bounds.TopLeft), Screen(bounds.BottomRight));
-            if (!rect.Intersects(PixelSizeBox))
+            if (!rect.Intersects(plot))
                 continue;
+            if (hovering && _hoverNames[i] != null && rect.Contains(cursor, false))
+            {
+                var area = rect.Width * rect.Height;
+                if (area < hoverArea)
+                {
+                    hoverArea = area;
+                    hovered = i;
+                }
+            }
             var color = place switch
             {
                 DistrictPlace.Warehouse or DistrictPlace.Laboratory or DistrictPlace.Surplus => _pin,
@@ -130,14 +216,13 @@ internal sealed partial class DistrictMapControl : MapGridControl
             handle.DrawRect(rect, color, false);
         }
 
+        if (hovered >= 0)
+        {
+            var bounds = _chart.Lots[hovered].Bounds;
+            handle.DrawRect(new UIBox2(Screen(bounds.TopLeft), Screen(bounds.BottomRight)), _text, false);
+        }
+
         _occupied.Clear();
-        var padding = new Vector2(8f * UIScale);
-        var ruler = new Vector2(padding.X, PixelSize.Y - padding.Y);
-        handle.DrawLine(ruler, ruler + new Vector2(step, 0), _text);
-        handle.DrawString(_font, ruler - new Vector2(0, 19f * UIScale), _scale, UIScale, _text, TextOutline.Default);
-        handle.DrawString(_font, padding, _north, UIScale, _text, TextOutline.Default);
-        _occupied.Add(UIBox2.FromDimensions(Vector2.Zero, new Vector2(32, 32) * UIScale));
-        _occupied.Add(UIBox2.FromDimensions(ruler - new Vector2(0, 20f * UIScale), new Vector2(step, 22f * UIScale)));
         if (Player is { } position)
             Mark(handle, position, _signal, true);
         if (_system.Waypoint is { } waypoint)
@@ -147,18 +232,64 @@ internal sealed partial class DistrictMapControl : MapGridControl
             Mark(handle, waypoint, _pin, false);
         }
 
+        var topRail = new UIBox2(0, 0, PixelSize.X, gutter.Y);
+        var leftRail = new UIBox2(0, gutter.Y, gutter.X, PixelSize.Y);
+        handle.DrawRect(topRail, _ink);
+        handle.DrawRect(leftRail, _ink);
+        handle.DrawLine(new Vector2(gutter.X, gutter.Y), new Vector2(PixelSize.X, gutter.Y), _grid);
+        handle.DrawLine(new Vector2(gutter.X, gutter.Y), new Vector2(gutter.X, PixelSize.Y), _grid);
+        handle.DrawString(_font, new Vector2(9f, 3f) * UIScale, _north, UIScale, _text, TextOutline.Default);
+        if (gridVisible)
+            DrawHeadings(handle, gridStart, visibleStart, visibleEnd, sectorStep, gutter);
+
+        _occupied.Add(topRail);
+        _occupied.Add(leftRail);
+        var padding = 8f * UIScale;
+        var ruler = new Vector2(gutter.X + padding, PixelSize.Y - padding);
+        var meters = WorldRange < 110f ? 10 : WorldRange < 500f ? 50 : 100;
+        var rulerStep = meters * scale;
+        var (rulerText, rulerWidth) = meters == 10 ? _scale10 : meters == 50 ? _scale50 : _scale100;
+        handle.DrawLine(ruler, ruler + new Vector2(rulerStep, 0), _text);
+        handle.DrawString(_font, ruler - new Vector2(0, 19f * UIScale), rulerText, UIScale, _text, TextOutline.Default);
+        _occupied.Add(UIBox2.FromDimensions(ruler - new Vector2(UIScale, 20f * UIScale),
+            new Vector2(Math.Max(rulerStep, rulerWidth) + 2f * UIScale, 22f * UIScale)));
+
+        if (hovered >= 0 && !LabelHovered(handle, hovered, plot, padding))
+            hovered = -1;
+
         for (var tier = 0; tier < 3; tier++)
         {
             if (tier == 2 && WorldRange > 125f)
                 break;
-            foreach (var (bounds, place) in _chart.Lots)
+            for (var i = 0; i < _chart.Lots.Count; i++)
             {
-                if (place == DistrictPlace.Building || tier != (place <= DistrictPlace.Plaza ? 0 : place <= DistrictPlace.Park ? 1 : 2))
+                var (bounds, place) = _chart.Lots[i];
+                if (i == hovered || place == DistrictPlace.Building || tier != (place <= DistrictPlace.Plaza ? 0 : place <= DistrictPlace.Park ? 1 : 2))
                     continue;
                 var point = Screen(bounds.Center);
-                if (PixelSizeBox.Contains(point.Floored()))
-                    LabelSite(handle, point, place);
+                if (plot.Contains(point))
+                {
+                    var label = SiteLabel(handle, place);
+                    DrawLabel(handle, point - label.Size / 2f, label, place <= DistrictPlace.Surplus ? _pin : _text);
+                }
             }
+        }
+    }
+
+    private void DrawHeadings(DrawingHandleScreen handle, Vector2 start, Vector2 visibleStart, Vector2 visibleEnd, float step, Vector2 gutter)
+    {
+        var gap = 2f * UIScale;
+        for (var i = 0; i < DistrictChart.SectorCount; i++)
+        {
+            var a = Vector2.Max(visibleStart, start + new Vector2(i * step));
+            var b = Vector2.Min(visibleEnd, start + new Vector2((i + 1) * step));
+            var mid = (a + b) / 2f;
+            var (column, columnSize) = _columns[i];
+            var (row, rowSize) = _rows[i];
+            if (b.X - a.X >= columnSize.X + gap)
+                handle.DrawString(_font, (new Vector2(mid.X, gutter.Y / 2f) - columnSize / 2f).Floored(), column, UIScale, _gridText);
+            if (b.Y - a.Y >= _rowInkHeight + gap)
+                handle.DrawString(_font, new Vector2((gutter.X - rowSize.X) / 2f, mid.Y + _rowTextOffset).Floored(), row, UIScale, _gridText);
         }
     }
 
@@ -174,25 +305,52 @@ internal sealed partial class DistrictMapControl : MapGridControl
         _occupied.Add(new UIBox2(center - gap, center + gap));
     }
 
-    private void LabelSite(DrawingHandleScreen handle, Vector2 center, DistrictPlace place)
+    private (string Text, Vector2 Size) SiteLabel(DrawingHandleScreen handle, DistrictPlace place)
     {
-        if (!_names.TryGetValue(place, out var label))
+        var label = _names[place];
+        if (label.Scale != UIScale)
         {
-            var name = Loc.GetString($"district-map-{place.ToString().ToLowerInvariant()}");
-            _names[place] = label = (name, handle.GetDimensions(_font, name, UIScale));
+            label.Size = handle.GetDimensions(_font, label.Text, UIScale);
+            label.Scale = UIScale;
+            _names[place] = label;
         }
+        return (label.Text, label.Size);
+    }
+
+    private bool LabelHovered(DrawingHandleScreen handle, int index, UIBox2 plot, float padding)
+    {
+        if (_hoverNames[index] is not { } text)
+            return false;
+        if (_hoverLabelIndex != index)
+        {
+            _hoverLabel = (text, handle.GetDimensions(_font, text, UIScale));
+            _hoverLabelIndex = index;
+        }
+        var bounds = _chart.Lots[index].Bounds;
+        var width = _hoverLabel.Size.X;
+        var left = plot.Left + padding;
+        var right = plot.Right - padding - width;
+        var x = Math.Clamp(Screen(bounds.Center).X - width / 2f, left, Math.Max(left, right));
+        return DrawLabel(handle, new Vector2(x, Screen(bounds.TopLeft).Y - padding - _hoverLabel.Size.Y), _hoverLabel, _pin)
+            || DrawLabel(handle, new Vector2(x, Screen(bounds.BottomRight).Y + padding), _hoverLabel, _pin)
+            || DrawLabel(handle, new Vector2(right, plot.Bottom - padding - _hoverLabel.Size.Y), _hoverLabel, _pin)
+            || DrawLabel(handle, new Vector2(right, plot.Top + padding), _hoverLabel, _pin);
+    }
+
+    private bool DrawLabel(DrawingHandleScreen handle, Vector2 position, (string Text, Vector2 Size) label, Color color)
+    {
         var inset = new Vector2(3f, 1f) * UIScale;
-        var half = label.Size / 2f + inset;
-        var box = new UIBox2(center - half, center + half);
+        var box = new UIBox2(position - inset, position + label.Size + inset);
         if (box.Left < 0 || box.Top < 0 || box.Right > PixelSize.X || box.Bottom > PixelSize.Y)
-            return;
+            return false;
         foreach (var taken in _occupied)
         {
             if (box.Intersects(taken))
-                return;
+                return false;
         }
         _occupied.Add(box);
         handle.DrawRect(box, _ink.WithAlpha(0.86f));
-        handle.DrawString(_font, box.TopLeft + inset, label.Text, UIScale, place <= DistrictPlace.Surplus ? _pin : _text);
+        handle.DrawString(_font, position, label.Text, UIScale, color);
+        return true;
     }
 }
