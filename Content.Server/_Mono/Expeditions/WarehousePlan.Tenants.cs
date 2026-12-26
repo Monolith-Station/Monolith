@@ -109,8 +109,8 @@ internal sealed partial class WarehousePlan
                     if (edge >= 5)
                     {
                         Put(benchX + 2 * benchStep, benchY, Pick(style.Benches), Pick(district.LabSalvage));
-                        Put(3, rear, district.InstrumentTable, Pick(district.LabSalvage));
-                        Put(4, rear, district.InstrumentTable, Pick(district.LabSalvage));
+                        Put(3, rear - 1, district.InstrumentTable, Pick(district.LabSalvage));
+                        Put(4, rear - 1, district.InstrumentTable, Pick(district.LabSalvage));
                         Put(alternate ? 1 - edge : -3, alternate ? front : -1, Pick(style.Desks), Pick(style.Stationery));
                         Put(alternate ? 2 - edge : -3, alternate ? front : 0, Pick(style.Desks), Pick(district.LabSalvage));
                     }
@@ -157,8 +157,8 @@ internal sealed partial class WarehousePlan
                     if (edge >= 5)
                     {
                         Put(3, displayRow, Pick(style.Racks), Pick(district.SurplusStock));
-                        Put(3, rear, Pick(style.Benches), district.WeaponCase);
-                        Put(4, rear, Pick(style.Benches), Pick(style.Parts));
+                        Put(3, rear - 1, Pick(style.Benches), district.WeaponCase);
+                        Put(4, rear - 1, Pick(style.Benches), Pick(style.Parts));
                         Put(-3, 0, Pick(style.Racks), Pick(district.SurplusStock));
                         Put(-3, 1, Pick(style.Racks), Pick(district.SurplusStock));
                     }

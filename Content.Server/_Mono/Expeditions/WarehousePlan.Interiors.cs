@@ -1,0 +1,385 @@
+using Content.Shared._Mono.Expeditions;
+using Content.Shared.Maps;
+using Content.Shared.Procedural;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Expeditions;
+
+internal sealed partial class WarehousePlan
+{
+    private void FurnishInterior(FreightDistrictDunGen district, DungeonRoom room, Vector2i center, Vector2i side,
+        Vector2i back, int width, int depth, Tenant tenant)
+    {
+        var edge = width - 1;
+        var front = 1 - depth;
+        var rear = depth - 1;
+        var alternate = ((center.X ^ center.Y) & 4) != 0;
+        Vector2i Lot(int x, int y) => center + side * x + back * y;
+        Angle Facing(Vector2i dir) => Angle.FromDegrees(dir.X != 0 ? 90 * dir.X : dir.Y > 0 ? 180 : 0);
+
+        void Lay(int left, int bottom, int right, int top, ProtoId<ContentTileDefinition> finish)
+        {
+            for (var x = left; x <= right; x++)
+            for (var y = bottom; y <= top; y++)
+                Floors[origin + Lot(x, y)] = finish;
+        }
+
+        void Put(int x, int y, EntProtoId item, EntProtoId? top = null)
+        {
+            var tile = Lot(x, y);
+            Place(room, tile.X, tile.Y, item);
+            if (top is { } prop)
+                Contents.Add((origin + tile, prop, prop == style.Monitor ? Facing(back) : Angle.Zero));
+        }
+
+        void Face(int x, int y, EntProtoId item, Vector2i direction)
+        {
+            var tile = origin + Lot(x, y);
+            Reserve(room, tile);
+            Dungeon.CorridorExteriorTiles.Add(tile);
+            Contents.Add((tile, item, Facing(direction)));
+        }
+
+        void TwoTop(int x, int y, EntProtoId table, EntProtoId top, EntProtoId chair)
+        {
+            Put(x, y, table, top);
+            Face(x - 1, y, chair, side);
+            Face(x + 1, y, chair, -side);
+        }
+
+        if (tenant is Tenant.Flat or Tenant.Studio)
+        {
+            var studio = tenant == Tenant.Studio;
+            var large = edge >= 5 && rear >= 3;
+            var corner = edge >= 4 && rear >= 3;
+            var run = large ? 3 : 2;
+            var mug = Pick(style.Drinks);
+            var plate = Pick(district.Dishes);
+            var plant = Pick(style.Plants);
+            var desk = edge >= 4 ? Pick(style.Desks) : style.EndTable;
+            var easyChair = edge >= 4 && random.Next(2) == 0 ? district.LoungeChair : district.Armchair;
+            var crosswise = large && random.Next(2) == 0;
+            var rug = large && random.Next(2) == 0 ? district.ReadingRoom : studio ? district.Study : district.Lounge;
+            Contents.Add((origin + Lot(-2, front), style.Mat, Facing(back)));
+            if (large && edge >= 6)
+                Put(1, front, Pick(style.Plants));
+            if (large && edge >= 7)
+                Put(studio ? -edge : edge, studio ? front : rear, Pick(style.Plants));
+
+            var sign = studio ? -1 : 1;
+            var wall = front * sign;
+            var end = edge * sign;
+            if (studio)
+                Lay(-edge, rear - (corner ? 2 : 1), run - edge, rear, district.Kitchen);
+            else
+                Lay(edge - run, front, edge, front + (corner ? 2 : 1), district.Kitchen);
+            if (corner)
+            {
+                Put(end, wall, district.Counter);
+                Put(end, wall + sign, district.Counter, district.Microwave);
+                Put(end, wall + 2 * sign, district.Fridge);
+                Put(end - sign, wall, district.Counter, plate);
+                Put(end - 2 * sign, wall, district.Counter);
+                if (large)
+                    Put(end - 3 * sign, wall, district.Counter, district.Coffee);
+            }
+            else
+            {
+                Put(end, wall, district.Fridge);
+                Put(end - sign, wall, district.Counter, edge == 3 ? plate : district.Microwave);
+                Put(end - 2 * sign, wall, district.Counter, edge == 3 ? district.Microwave : plate);
+            }
+
+            if (studio)
+            {
+                Lay(edge - (large ? 2 : 1), 0, edge, rear - 1, rug);
+                if (edge >= 4 || rear >= 3)
+                    Put(edge == 4 ? -edge : -3, front, district.CoatRack);
+                Put(edge, front, plant);
+                Put(2, front, desk, district.Reading);
+                if (rear >= 3 || edge >= 4 && alternate)
+                    Face(2, front + 1, easyChair, -back);
+                else
+                    Face(1, front, easyChair, side);
+                if (edge >= 4)
+                {
+                    Put(3, front, desk, large ? Pick(district.Dishes) : (EntProtoId?) null);
+                    Put(edge, rear, district.LinenHamper);
+                }
+                if (corner)
+                    Put(edge, -1, district.Dresser);
+                if (large)
+                {
+                    Put(edge - 1, -1, district.Bookshelf);
+                    Put(edge - 1, 1, district.SingleBed);
+                    if (crosswise)
+                        TwoTop(1 - edge, -1, district.ParlorTable, mug, district.Chair);
+                    else
+                    {
+                        Put(-edge, -1, district.ParlorTable, mug);
+                        Face(1 - edge, -1, district.Chair, -side);
+                        Face(-edge, 0, district.Chair, -back);
+                    }
+                }
+                else
+                {
+                    Put(edge, 0, district.SingleBed);
+                    Put(-edge, 0, district.ParlorTable, mug);
+                    Face(-edge, -1, district.Chair, back);
+                    if (edge >= 4 && !corner)
+                        Face(1 - edge, 0, district.Chair, -side);
+                }
+                Put(edge, 1, district.Nightstand);
+                return;
+            }
+
+            Lay(-edge, 1, -1, rear, rug);
+            var screen = edge >= 5 ? -3 : -2;
+            for (var x = -edge; x <= screen; x++)
+                Put(x, 0, district.HousingWall);
+            Face(-edge, rear, district.Bunk, -back);
+            Put(1 - edge, rear, district.Nightstand);
+            Put(-edge, front, plant);
+            if (edge >= 4)
+                Put(-3, front, district.CoatRack);
+            if (corner)
+                Put(-edge, 1, district.Dresser);
+            if (large)
+            {
+                Put(1 - edge, 1, district.LinenHamper);
+                Put(-1, rear, district.Bookshelf);
+                TwoTop(1 - edge, -1, desk, district.Reading, easyChair);
+                Put(edge - 2, 0, district.ParlorTable, mug);
+                Face(edge - 3, 0, district.Chair, side);
+                Face(edge - 1, 1, district.Chair, crosswise ? -back : -side);
+                if (crosswise)
+                {
+                    Put(edge - 1, 0, district.ParlorTable, Pick(district.Dishes));
+                    Face(edge, 0, district.Chair, -side);
+                }
+                else
+                {
+                    Put(edge - 2, 1, district.ParlorTable, Pick(district.Dishes));
+                    Face(edge - 1, 0, district.Chair, -side);
+                }
+            }
+            else
+            {
+                Put(-1, rear, desk, district.Reading);
+                if (rear >= 3 && alternate)
+                    Face(-1, rear - 1, easyChair, back);
+                else
+                    Face(0, rear, easyChair, -side);
+                TwoTop(edge - 1, 0, district.ParlorTable, mug, district.Chair);
+            }
+            return;
+        }
+
+        if (tenant == Tenant.Bookshop)
+        {
+            var till = front + 2;
+            var longTable = edge >= 4 && rear >= 3;
+            var plant = Pick(style.Plants);
+            Lay(-edge, front, edge, rear, district.Boards);
+            for (var x = -edge; x <= 0; x++)
+            {
+                if (x != -2 && (rear > 2 || x != 1 - edge))
+                    Put(x, rear, district.Bookshelf);
+            }
+            if (longTable)
+            {
+                for (var x = -2; x <= (edge >= 5 ? 0 : -1); x++)
+                    Put(x, rear - 3, district.Bookshelf);
+            }
+            if (!longTable || edge >= 5)
+            {
+                for (var y = 0; y < rear - 1; y++)
+                    Put(edge, longTable ? y + 2 : y, district.Bookshelf);
+            }
+
+            Put(-edge, till, district.Counter, style.Monitor);
+            Put(1 - edge, till, district.Counter, Pick(style.Stationery));
+            Face(-edge, till + 1, district.Stool, -back);
+            if (longTable)
+            {
+                Lay(edge - 2, front + 1, edge, front + 3, district.ReadingRoom);
+                Put(edge, front, plant);
+                Put(edge, front + 2, district.ParlorTable, district.Reading);
+                Put(edge, front + 3, district.ParlorTable);
+                Face(edge - 1, front + 2, district.Armchair, side);
+                Face(edge - 1, front + 3, district.Armchair, side);
+                Put(-edge, front, district.CoatRack);
+            }
+            else
+            {
+                Lay(1, front, 3, front + 1, district.ReadingRoom);
+                Put(-edge, front, plant);
+                TwoTop(2, front, district.ParlorTable, district.Reading, district.Armchair);
+                if (edge >= 5)
+                {
+                    Put(edge - 1, front, district.Bookshelf);
+                    Put(edge, front, district.Bookshelf);
+                }
+            }
+            return;
+        }
+
+        var order = Pick(district.Dishes);
+        var setting = Pick(district.Dishes);
+        var wood = Pick(style.Desks);
+        var drink = Pick(style.Drinks);
+        var greenery = Pick(style.Plants);
+        if (edge >= 7)
+            Put(-3, front, random.Next(2) == 0 ? district.CoatRack : district.Water);
+
+        if (tenant == Tenant.Cafe)
+        {
+            Lay(-edge, 0, -1, rear, district.Kitchen);
+            Put(-edge, rear, district.Fridge);
+            for (var x = 1 - edge; x <= -2; x++)
+                Put(x, rear, district.Counter, x == 1 - edge ? district.Groceries : (EntProtoId?) null);
+            Put(-1, rear, district.Counter, setting);
+            Put(0, rear, district.Pantry);
+            Put(-edge, 0, district.Counter, order);
+            for (var x = 1 - edge; x < -2; x++)
+                Put(x, 0, district.Counter, edge >= 5 && x == -3 ? Pick(district.Dishes) : (EntProtoId?) null);
+            Put(-2, 0, district.Counter, district.Coffee);
+            if (rear >= 3)
+                Put(-2, 1, district.Counter, Pick(district.Dishes));
+
+            var teal = edge >= 5 && random.Next(2) == 0;
+            var windowSeat = teal ? district.Armchair : district.LoungeChair;
+            var lounge = teal ? district.LoungeChair : district.Armchair;
+            var patio = edge >= 4 && rear >= 3 && alternate;
+            if (rear >= 4)
+            {
+                var row = patio ? front + 2 : front + 1;
+                Put(1, row, wood, drink);
+                Put(2, row, wood, Pick(style.Drinks));
+                Face(1, row + 1, windowSeat, -back);
+                Face(2, row + 1, windowSeat, -back);
+                if (patio)
+                    Face(3, row, windowSeat, -side);
+                else
+                    Face(random.Next(1, 3), front, windowSeat, back);
+            }
+            else
+                TwoTop(2, patio ? front + 2 : front, wood, drink, windowSeat);
+
+            if (edge == 3)
+            {
+                Lay(1, front, edge, rear - 2, district.Study);
+                TwoTop(2, rear - 2, district.ParlorTable, district.Coffee, lounge);
+            }
+            else
+            {
+                Lay(edge - 1, rear - 2, edge, rear, district.ReadingRoom);
+                Put(edge, rear - 1, district.ParlorTable, district.Coffee);
+                Face(edge, rear, lounge, -back);
+                Face(edge, rear - 2, lounge, back);
+            }
+            if (rear == 2)
+                Put(-edge, front, greenery);
+            else
+            {
+                var table = Pick(style.Desks);
+                var cup = Pick(style.Drinks);
+                if (edge >= 5)
+                    TwoTop(1 - edge, front, table, cup, district.Chair);
+                else if (edge == 4)
+                {
+                    Put(-edge, front, table, cup);
+                    Face(1 - edge, front, district.Chair, -side);
+                }
+                else
+                {
+                    Put(-edge, front + 1, table, cup);
+                    Face(-edge, front, district.Chair, back);
+                }
+                if (patio)
+                    Put(-edge, -1, greenery);
+                else
+                    Put(edge, edge == 3 ? 0 : front, greenery);
+            }
+            if (edge >= 6)
+            {
+                Put(edge - 2, rear, Pick(style.Plants));
+                if (rear >= 3)
+                {
+                    Put(edge - 2, -1, Pick(style.Desks), Pick(district.Dishes));
+                    Face(edge - 2, -2, district.Chair, back);
+                    Face(edge - 2, 0, district.Chair, -back);
+                }
+            }
+            return;
+        }
+
+        var bar = -edge + (edge >= 5 ? 3 : 2);
+        var start = edge >= 5 ? front + 2 : 0;
+        Lay(-edge, start, bar, rear, district.Kitchen);
+        Put(-edge, rear, district.Fridge);
+        Put(-edge, rear - 1, district.Stove);
+        Put(-edge, rear - 2, district.Counter, district.Groceries);
+        if (rear >= 4)
+        {
+            Put(-edge, rear - 3, district.Counter, order);
+            Put(0, rear, Pick(style.Plants));
+        }
+        for (var y = start; y <= rear; y++)
+            Put(bar, y, district.Counter, y == rear ? district.Coffee : y == start ? district.Rations : (EntProtoId?) null);
+        if (edge >= 5)
+            Put(bar - 1, random.Next(2) == 0 ? start : rear, district.Counter, Pick(district.Dishes));
+        Face(bar + 1, 1, district.Stool, -side);
+        if (edge != 4)
+            Face(bar + 1, 0, district.Stool, -side);
+        else if (rear > 2)
+            Face(bar + 1, 2, district.Stool, -side);
+        if (start < 0)
+            Face(bar + 1, -1, district.Stool, -side);
+        Put(-edge, front, greenery);
+        if (edge >= 6)
+            Put(edge, front, Pick(style.Plants));
+
+        if (edge == 3)
+        {
+            Lay(2, front, edge, front + 2, district.Booth);
+            Put(edge, front + 1, wood, setting);
+            Face(edge, front, district.Chair, back);
+            Face(edge, front + 2, district.Chair, -back);
+            Put(-edge, rear == 2 ? -1 : 0, district.Counter, drink);
+            if (rear >= 3)
+            {
+                Put(edge, rear - 2, Pick(style.Desks), Pick(style.Drinks));
+                Face(edge, rear - 1, district.Chair, -back);
+            }
+            return;
+        }
+
+        var leftFirst = side.X * back.Y > side.Y * back.X;
+        var near = leftFirst ? district.BenchLeft : district.BenchRight;
+        var far = leftFirst ? district.BenchRight : district.BenchLeft;
+        var aisleSeat = edge - 3;
+        var wallSeat = edge - 1;
+        void Booth(int y, EntProtoId meal, EntProtoId cup)
+        {
+            Face(aisleSeat, y, near, side);
+            Face(aisleSeat, y + 1, far, side);
+            Face(wallSeat, y, far, -side);
+            Face(wallSeat, y + 1, near, -side);
+            Put(edge - 2, y, wood, meal);
+            Put(edge - 2, y + 1, wood, cup);
+        }
+
+        var doubleBooth = rear >= 4 && edge >= 6;
+        var first = doubleBooth ? -2 : -1;
+        var carpetEnd = doubleBooth ? 2 : rear == 2 ? 0 : 1;
+        Lay(aisleSeat, rear == 2 ? front : first, edge, carpetEnd, district.Booth);
+        Booth(first, setting, drink);
+        if (rear >= 3)
+            TwoTop(2, front, Pick(style.Desks), Pick(style.Drinks), district.Chair);
+        if (doubleBooth)
+            Booth(1, Pick(district.Dishes), Pick(style.Drinks));
+        else if (edge >= 6 && rear >= 3)
+            TwoTop(edge - 1, rear - 1, Pick(style.Desks), Pick(district.Dishes), district.Chair);
+    }
+}
