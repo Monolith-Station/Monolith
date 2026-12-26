@@ -1,11 +1,8 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Medical.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
@@ -32,7 +29,7 @@ internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline)
     public MapCoordinates Watch;
 }
 
-public sealed partial class ExpeditionRescueOperator : HTNOperator
+public sealed partial class ExpeditionRescueOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
 
@@ -57,11 +54,10 @@ public sealed partial class ExpeditionRescueOperator : HTNOperator
     [DataField(required: true)]
     public float DragDistance;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (_entities.System<ExpeditionSquadSystem>().FindCasualty(uid, this) != null, null);
+        return _entities.System<ExpeditionSquadSystem>().FindCasualty(uid, this) != null;
     }
 
     public override void Startup(NPCBlackboard blackboard)

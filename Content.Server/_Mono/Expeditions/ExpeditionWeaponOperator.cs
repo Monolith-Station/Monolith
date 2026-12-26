@@ -1,10 +1,7 @@
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Movement.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.Preconditions;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._RMC14.Wieldable.Components;
@@ -46,7 +43,7 @@ public sealed partial class ExpeditionArmedPrecondition : HTNPrecondition
     }
 }
 
-public sealed partial class ExpeditionWeaponOperator : HTNOperator
+public sealed partial class ExpeditionWeaponOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -130,14 +127,13 @@ public sealed partial class ExpeditionWeaponOperator : HTNOperator
         }
     }
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         if (TopOff <= 0)
-            return (true, null);
+            return true;
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(owner);
-        return (CanTopOff(owner, soldier), null);
+        return CanTopOff(owner, soldier);
     }
 
     private bool CanTopOff(EntityUid owner, ExpeditionSoldierComponent soldier)

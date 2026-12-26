@@ -1,12 +1,9 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Doors.Systems;
 using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Interaction;
@@ -17,7 +14,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
 
-public sealed partial class ExpeditionReportOperator : HTNOperator
+public sealed partial class ExpeditionReportOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -25,12 +22,11 @@ public sealed partial class ExpeditionReportOperator : HTNOperator
     [DataField]
     public bool ReturnFromCover;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (ReturnFromCover || _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
-                (soldier.AlertUntil > _timing.CurTime || soldier.Covering?.Deadline > _timing.CurTime), null);
+        return ReturnFromCover || _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
+               (soldier.AlertUntil > _timing.CurTime || soldier.Covering?.Deadline > _timing.CurTime);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

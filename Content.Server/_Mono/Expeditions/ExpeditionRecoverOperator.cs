@@ -1,12 +1,9 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Examine;
 using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Hands.EntitySystems;
@@ -17,7 +14,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
 
-public sealed partial class ExpeditionRecoverOperator : HTNOperator
+public sealed partial class ExpeditionRecoverOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -28,13 +25,12 @@ public sealed partial class ExpeditionRecoverOperator : HTNOperator
     [DataField(required: true)]
     public TimeSpan Retry;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        return (Available(uid, soldier) && _entities.System<ExamineSystem>().InRangeUnOccluded(uid,
-            soldier.DroppedGun, blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(_entities), _entities)), null);
+        return Available(uid, soldier) && _entities.System<ExamineSystem>().InRangeUnOccluded(uid,
+            soldier.DroppedGun, blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(_entities), _entities));
     }
 
     private bool Available(EntityUid uid, ExpeditionSoldierComponent soldier)

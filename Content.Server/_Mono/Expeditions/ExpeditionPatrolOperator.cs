@@ -1,11 +1,8 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
@@ -67,7 +64,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     }
 }
 
-public sealed partial class ExpeditionPatrolOperator : HTNOperator
+public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -94,13 +91,12 @@ public sealed partial class ExpeditionPatrolOperator : HTNOperator
     [DataField(required: true)]
     public TimeSpan WatchTime;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
-                soldier.Squad?.Patrol is { } patrol &&
-                _entities.GetComponent<TransformComponent>(uid).ParentUid == patrol.Grid, null);
+        return _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
+               soldier.Squad?.Patrol is { } patrol &&
+               _entities.GetComponent<TransformComponent>(uid).ParentUid == patrol.Grid;
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

@@ -1,10 +1,7 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Examine;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared.Damage;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Hands.Components;
@@ -56,18 +53,17 @@ public sealed partial class ExpeditionGrenade
     public TimeSpan Interval;
 }
 
-public sealed partial class ExpeditionGrenadeOperator : HTNOperator
+public sealed partial class ExpeditionGrenadeOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        return (soldier.GrenadeItem.IsValid() &&
-                _entities.System<ExpeditionSquadSystem>().CanThrow(uid, soldier, out _), null);
+        return soldier.GrenadeItem.IsValid() &&
+               _entities.System<ExpeditionSquadSystem>().CanThrow(uid, soldier, out _);
     }
 
     public override void Startup(NPCBlackboard blackboard)

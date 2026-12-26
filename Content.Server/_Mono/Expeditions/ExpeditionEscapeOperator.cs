@@ -1,12 +1,9 @@
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared._ES.TileFires;
 using Content.Shared.Atmos.Components;
@@ -28,17 +25,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
 
-public sealed partial class ExpeditionEscapeOperator : HTNOperator
+public sealed partial class ExpeditionEscapeOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        return (_entities.System<ExpeditionSquadSystem>().Escape(uid, soldier, false), null);
+        return _entities.System<ExpeditionSquadSystem>().Escape(uid, soldier, false);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

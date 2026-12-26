@@ -1,9 +1,6 @@
-using System.Threading;
-using System.Threading.Tasks;
 using Content.Server.Medical.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
-using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -14,7 +11,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
 
-public sealed partial class ExpeditionTreatOperator : HTNOperator
+public sealed partial class ExpeditionTreatOperator : ExpeditionOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -25,11 +22,10 @@ public sealed partial class ExpeditionTreatOperator : HTNOperator
     [DataField(required: true)]
     public TimeSpan Retry;
 
-    public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
-        CancellationToken cancelToken)
+    protected override bool CanPlan(NPCBlackboard blackboard)
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
-        return (_entities.System<ExpeditionSquadSystem>().NeedsTreatment(uid, MinDamage, out _), null);
+        return _entities.System<ExpeditionSquadSystem>().NeedsTreatment(uid, MinDamage, out _);
     }
 
     public override void Startup(NPCBlackboard blackboard)
