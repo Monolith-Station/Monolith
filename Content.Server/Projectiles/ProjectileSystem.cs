@@ -15,16 +15,15 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
     [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-
-    // Mono
+    // Mono Start
     public override void Initialize()
     {
         base.Initialize();
+        _sweep = new ProjectileSweep(this, EntityManager);
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
         SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
     }
+    // Mono End
 
     public override DamageSpecifier? ProjectileCollide(Entity<ProjectileComponent, PhysicsComponent> projectile, EntityUid target, MapCoordinates? collisionCoordinates, bool predicted = false)
     {
