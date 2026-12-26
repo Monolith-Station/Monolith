@@ -255,6 +255,17 @@ public sealed partial class PathfindingSystem
         if (xform.GridUid == null)
             return;
 
+        // Mono Start
+        if (xform.ParentUid == xform.GridUid &&
+            _fixturesQuery.TryGetComponent(ev.BodyUid, out var fixtures) && !IsBodyRelevant(fixtures) &&
+            TryComp<GridPathfindingComponent>(xform.GridUid, out var grid) &&
+            grid.Chunks.TryGetValue(GetOrigin(xform.LocalPosition), out var chunk) &&
+            !chunk.SampledBodies.Contains(ev.BodyUid))
+        {
+            return;
+        }
+        // Mono End
+
         // This will also rebuild on door open / closes which I think is good?
         var aabb = _lookup.GetAABBNoContainer(ev.BodyUid, xform.Coordinates.Position, xform.LocalRotation);
         DirtyChunkArea(xform.GridUid.Value, aabb);
@@ -424,6 +435,7 @@ public sealed partial class PathfindingSystem
         var tileEntities = new ValueList<EntityUid>();
         var available = new HashSet<EntityUid>(); // Mono
         var chunkPolys = chunk.BufferPolygons;
+        chunk.SampledBodies.Clear(); // Mono
 
         for (var i = 0; i < chunkPolys.Length; i++)
         {
@@ -472,6 +484,7 @@ public sealed partial class PathfindingSystem
                     }
 
                     tileEntities.Add(ent);
+                    chunk.SampledBodies.Add(ent); // Mono
                 }
 
                 for (var subX = 0; subX < SubStep; subX++)
