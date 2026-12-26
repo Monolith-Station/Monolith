@@ -16,6 +16,16 @@
   - PDVClothingJumpsuitInfantryCrocus
 
 - type: loadoutGroup
+  id: PDVNeck
+  name: loadout-group-contractor-neck
+  hidden: false
+  minLimit: 1
+  loadouts:
+  - PDVClothingNeckWearableCameraPDV
+  - PDVClothingNeckIFFMercenary
+  - PDVClothingNeckIFFJammer
+
+- type: loadoutGroup
   id: PDVCommanderMisc
   name: loadout-group-contractor-misc
   minLimit: 1

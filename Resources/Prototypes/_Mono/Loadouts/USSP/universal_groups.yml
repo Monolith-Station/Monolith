@@ -172,6 +172,8 @@
   loadouts:
   - ContractorCDDogtags
   - ContractorClothingNeckStethoscope
+  - USSPClothingNeckIFFUSSPRed
+  - USSPClothingNeckIFFFreeport
   - ContractorClothingNeckIFFRed
 
 - type: loadoutGroup
