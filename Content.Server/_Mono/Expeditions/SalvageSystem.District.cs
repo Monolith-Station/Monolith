@@ -22,6 +22,8 @@ namespace Content.Server.Salvage;
 public sealed partial class SharedDistrictComponent : Component
 {
     public SharedDistrictDunGen Settings = default!;
+    public DistrictChart Chart = default!;
+    public Dictionary<EntityUid, TimeSpan> NextChartRequest = new();
     public DistrictLayout Layout;
     public Vector2 Center;
     public int Radius;
@@ -56,14 +58,15 @@ public sealed partial class SalvageSystem
                 _timing.CurTime >= _nextDistrictOpening);
     }
 
-    internal void OpenDistrict(EntityUid map, Vector2 center, int radius, SharedDistrictDunGen settings, DistrictLayout layout,
+    internal void OpenDistrict(EntityUid map, SharedDistrictDunGen settings, DistrictChart chart,
         (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) sites)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;
-        district.Layout = layout;
-        district.Center = center;
-        district.Radius = radius;
+        district.Chart = chart;
+        district.Layout = chart.Layout;
+        district.Center = chart.Origin;
+        district.Radius = chart.Radius;
         district.Sites = sites;
         if (map != _preparingDistrict)
             StartDistrict(map, district);
@@ -73,6 +76,8 @@ public sealed partial class SalvageSystem
     {
         var settings = district.Settings;
         district.Deadline = _timing.CurTime + settings.Duration;
+        district.Chart.Deadline = district.Deadline;
+        AddComp<DistrictChartComponent>(map).Chart = district.Chart;
         district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
@@ -277,6 +282,20 @@ public sealed partial class SalvageSystem
         if (args.UiKey is SalvageConsoleUiKey.Expedition &&
             (_district != null || HasComp<SharedDistrictComponent>(Transform(uid).MapUid) || DistrictBalance(Transform(uid)) > 0))
             UpdateConsole((uid, console));
+    }
+
+    private void OnDistrictChart(EntityUid uid, SalvageExpeditionConsoleComponent console, RequestDistrictChartMessage args)
+    {
+        var now = _timing.CurTime;
+        if (args.UiKey is not SalvageConsoleUiKey.Expedition || _district is not { } map ||
+            !TryComp<SharedDistrictComponent>(map, out var district) || args.Deadline != district.Deadline ||
+            now >= district.Deadline || now < district.NextChartRequest.GetValueOrDefault(args.Actor) ||
+            Transform(uid).MapID != _gameTicker.DefaultMap || !this.IsPowered(uid, EntityManager) ||
+            !_districtInteraction.InRangeAndAccessible(args.Actor, uid))
+            return;
+
+        district.NextChartRequest[args.Actor] = now + TimeSpan.FromSeconds(1);
+        _ui.ServerSendUiMessage(uid, SalvageConsoleUiKey.Expedition, new DistrictChartMessage(district.Chart), args.Actor);
     }
 
     private void OnDistrictTravel(EntityUid uid, SalvageExpeditionConsoleComponent console, DistrictTravelMessage args)

@@ -316,6 +316,7 @@ public sealed partial class SalvageSystem
                 TryComp<SharedDistrictComponent>(active, out var district) && _timing.CurTime < district.Deadline)
             {
                 state.ContractDistrict = district.Layout;
+                state.ChartDeadline = district.Deadline;
                 state.Orders = district.Orders;
                 var rewards = district.Settings.ContractRewards;
                 state.NorthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.North);

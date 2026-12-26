@@ -25,6 +25,18 @@ public enum DistrictOrders : byte
 }
 
 [Serializable, NetSerializable]
+public sealed class RequestDistrictChartMessage(TimeSpan deadline) : BoundUserInterfaceMessage
+{
+    public TimeSpan Deadline = deadline;
+}
+
+[Serializable, NetSerializable]
+public sealed class DistrictChartMessage(DistrictChart chart) : BoundUserInterfaceMessage
+{
+    public DistrictChart Chart = chart;
+}
+
+[Serializable, NetSerializable]
 public sealed class DistrictTravelMessage(DistrictTravel trip) : BoundUserInterfaceMessage
 {
     public DistrictTravel Trip = trip;

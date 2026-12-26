@@ -13,6 +13,7 @@ public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
     // Mono Start
     public DistrictTravel? District;
     public DistrictLayout? ContractDistrict;
+    public TimeSpan? ChartDeadline;
     public DistrictOrders Orders;
     public int NorthReward;
     public int SouthReward;

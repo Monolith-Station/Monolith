@@ -15,6 +15,7 @@ namespace Content.Server.Procedural.DungeonJob;
 public sealed partial class DungeonJob
 {
     private (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) _contractSites;
+    private DistrictChart? _districtChart;
 
     private async Task<Dungeon> GenerateSharedDistrict(Vector2i position, SharedDistrictDunGen settings,
         HashSet<Vector2i> reserved, Random random)
@@ -45,8 +46,8 @@ public sealed partial class DungeonJob
 
         var radius = salvage.DistrictRadius(_gridUid, district.Radius);
         var result = await GenerateDistrict(position, district, reserved, random, raid, radius);
-        if (result != Dungeon.Empty && salvage.CanOpenDistrict(_gridUid))
-            salvage.OpenDistrict(_gridUid, position, radius, settings, raid.Layout, _contractSites);
+        if (result != Dungeon.Empty && _districtChart != null && salvage.CanOpenDistrict(_gridUid))
+            salvage.OpenDistrict(_gridUid, settings, _districtChart, _contractSites);
         return result;
     }
 
@@ -211,6 +212,7 @@ public sealed partial class DungeonJob
         if (raid != null && district != null)
         {
             _contractSites = (plan.LabDesk, plan.SurplusDesk, plan.FreightDesk, plan.JammerFloor, plan.ChargeFloor);
+            _districtChart = plan.Chart;
             var gridTransform = _xformQuery.Comp(_gridUid);
             if (gridTransform.MapUid == _gridUid)
                 _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);
