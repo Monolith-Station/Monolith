@@ -529,7 +529,7 @@
     - HandheldHealthAnalyzerUnpowered
     - BorgHypo
     - CyborgDexalinPlusVial
-    - CyborgEpinephrinePlusVial
+    - CyborgEpinephrinesVial
     - CyborgBicaridineVial
     - CyborgBruizineVial
     - CyborgPuncturaseVial
@@ -537,10 +537,11 @@
     - CyborgDermalineVial
     - CyborgLeporazineVial
     - CyborgDiphenhydramineVial
+    - CyborgTricordrazineVial
     - CyborgSalineVial
     - CyborgTranexamicAcidVial
     - CyborgArithrazineVial
-    - CyborgDesoxyephedrinePlusVial # Mono changes stop
+    - CyborgDesoxyephedrineVial # Mono changes stop
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-diagnosis-module }
 
