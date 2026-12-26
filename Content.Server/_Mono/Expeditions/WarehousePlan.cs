@@ -79,7 +79,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             }
         }
 
-        await Verge(suspend);
+        await Verge(district == null, suspend);
         await Weathering(district == null, suspend);
         foreach (var roof in Roofs)
         {

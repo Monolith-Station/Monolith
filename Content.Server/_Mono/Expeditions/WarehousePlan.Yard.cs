@@ -74,7 +74,7 @@ internal sealed partial class WarehousePlan
         }
     }
 
-    private async Task Verge(Func<Task> suspend)
+    private async Task Verge(bool erodePaving, Func<Task> suspend)
     {
         var processed = 0;
         var edge = new List<Vector2i>();
@@ -107,7 +107,7 @@ internal sealed partial class WarehousePlan
                 var at = tile + new Vector2i(x, y);
                 if (Floors.TryGetValue(at, out var floor))
                 {
-                    if (distance < radius && (floor == style.Yard || floor == style.Hardstand && !ByRoad(at)))
+                    if (erodePaving && distance < radius && (floor == style.Yard || floor == style.Hardstand && !ByRoad(at)))
                         Floors[at] = style.Verge;
                     continue;
                 }
