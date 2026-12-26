@@ -101,8 +101,10 @@ internal sealed partial class WarehousePlan
             {
                 Place(ward, Col(width - 1), Row(row), district.Bed);
                 Add(Col(width - 1), Row(row), district.BedSheet);
-                Place(ward, Col(width - 2), Row(row), district.InstrumentTable);
-                Add(Col(width - 2), Row(row), row == 3 ? Pick(district.Dressings) : district.MedicalLoot);
+                var instruments = Row(row == 3 ? 2 : 8);
+                Place(ward, Col(width - 1), instruments, district.InstrumentTable);
+                Add(Col(width - 1), instruments, row == 3 ? Pick(district.Dressings) : district.MedicalLoot);
+                Passage(ward, Col(width - 3), Row(row), district.OpenCurtain, true);
                 Seat(ward, Col(width - 1), Row(row == 3 ? 4 : 6), district.Stool, false);
                 Add(Col(width - 3), Row(row + dx), district.Paper);
             }
@@ -121,8 +123,6 @@ internal sealed partial class WarehousePlan
             Add(Col(7), Row(9), Pick(district.Dressings));
             Seat(ward, Col(5), Row(4), district.Chair, side < 0);
             Place(ward, Col(5), Row(6), district.Bin);
-            Add(Col(width - 1), Row(2), district.OpenCurtain);
-            Add(Col(width - 1), Row(8), district.OpenCurtain);
             Place(ward, Col(1), Row(5), district.Counter);
             Add(Col(1), Row(5), dx < 0 ? style.Monitor : style.Supplies);
         }
