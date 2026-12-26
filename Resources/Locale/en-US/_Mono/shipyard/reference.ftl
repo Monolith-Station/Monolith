@@ -136,16 +136,16 @@ vessel-reference-hullmod-ShipImprovedShieldPerformanceGrid = Hardened Shields
 vessel-reference-hullmod-description-ShipImprovedShieldPerformanceGrid = Shields on this shuttle are about 25% more durable.
 
 vessel-reference-hullmod-ShipRadarCrossSectionReducedGrid = Stealth Coating
-vessel-reference-hullmod-description-ShipRadarCrossSectionReducedGrid = A coating of radiation absorbent material on the vessel cuts its effective radar cross section in half. Making the vessel far stealthier.
+vessel-reference-hullmod-description-ShipRadarCrossSectionReducedGrid = A coating of radiation absorbent material on the vessel cuts its effective radar cross section in half, making the vessel far stealthier.
 
 vessel-reference-hullmod-ShipRadarEmissionReductionGrid = Automated EMCON Suite
-vessel-reference-hullmod-description-ShipRadarEmissionReductionGrid = Shuttle systems automatically control your vessel's active radar emissions to make your emissions harder to pick up
+vessel-reference-hullmod-description-ShipRadarEmissionReductionGrid = Shuttle systems automatically tune the vessel's active radar emissions, making your emissions harder to pick up.
 
 vessel-reference-hullmod-ShipThermalSignatureReductionGrid = Insulated Thruster Assembly
-vessel-reference-hullmod-description-ShipThermalSignatureReductionGrid = The vessel's thrusters have been given additional insulation to significantly reduce your perceived infrared signature.
+vessel-reference-hullmod-description-ShipThermalSignatureReductionGrid = The vessel's thrusters have been given additional insulation to significantly reduce it's perceived infrared signature.
 
 vessel-reference-hullmod-ShipImprovedThrustPowerGrid = Overclocked Injector
-vessel-reference-hullmod-description-ShipImprovedThrustPowerGrid = A overclocked injector component allows the thrusters on this vessel to be 25% more effective.
+vessel-reference-hullmod-description-ShipImprovedThrustPowerGrid = An overclocked injector component allows the thrusters on this vessel to be 25% more effective.
 
 vessel-reference-hullmod-ShipImprovedTurnRateGrid = Thrust Vectoring
 vessel-reference-hullmod-description-ShipImprovedTurnRateGrid = Various optimizations to thruster and gyroscopic systems allow this vessel to turn 25% faster than usual.
