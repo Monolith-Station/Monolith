@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Content.Shared._Mono.Expeditions;
 using Robust.Shared.Prototypes;
@@ -68,7 +69,7 @@ internal sealed partial class WarehousePlan
                 Street(new Vector2i(west, y), right, up, east - west);
         }
         await suspend();
-        District(district, west, east, south, north);
+        await District(district, west, east, south, north, suspend);
         await suspend();
 
         var seam = random.Next(district.Veins.Count);
@@ -100,8 +101,20 @@ internal sealed partial class WarehousePlan
             Park(district, columns[x] + 4, columns[x + 1] - 4, rows[y] + 4, rows[y + 1] - 4);
         }
 
+        await suspend();
+        if (RuntimeFeature.IsDynamicCodeCompiled)
+        {
+            RuntimeHelpers.PrepareMethod(((Delegate) TerraceWing).Method.MethodHandle);
+            await suspend();
+            RuntimeHelpers.PrepareMethod(((Delegate) FurnishTenant).Method.MethodHandle);
+            await suspend();
+            RuntimeHelpers.PrepareMethod(((Delegate) Shopfront).Method.MethodHandle);
+            await suspend();
+        }
+
         Landmark(district, Tenant.Research, rows[3], 1);
         Landmark(district, Tenant.Surplus, rows[1], -1);
+        await suspend();
         Plaza(district, columns, rows);
         await suspend();
         await Blocks(district, columns, rows, suspend);

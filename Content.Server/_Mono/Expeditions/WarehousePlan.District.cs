@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Threading.Tasks;
 using Content.Shared._Mono.Expeditions;
 
 namespace Content.Server._Mono.Expeditions;
@@ -9,7 +10,7 @@ internal sealed partial class WarehousePlan
     public List<Vector2i>? PatrolRoute;
     public int? RadiusOverride;
 
-    private void District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge)
+    private async Task District(FreightDistrictDunGen district, int west, int east, int southEdge, int northEdge, Func<Task> suspend)
     {
         var radius = RadiusOverride ?? district.Radius;
         var step = district.PatrolStep;
@@ -51,6 +52,7 @@ internal sealed partial class WarehousePlan
                 Clinic(center, district);
             else
                 Camp(center, district);
+            await suspend();
         }
 
         if ((patrol[0] - patrol[^1]).LengthSquared < step * step / 2)
