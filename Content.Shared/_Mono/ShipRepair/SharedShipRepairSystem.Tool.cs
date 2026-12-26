@@ -245,7 +245,8 @@ public abstract partial class SharedShipRepairSystem
             for (var i = 0; i < targets.Count; i++)
             {
                 var spec = chunk.Entities[targets[i].Id];
-                if (spec.OriginalEntity != targets[i].Original || !IsInstalled(grid, spec, batch[i].Spawned))
+                if (spec.OriginalEntity != targets[i].Original || !IsInstalled(grid, spec, batch[i].Spawned) ||
+                    !HasRequiredMount(batch[i].Spawned))
                     return false;
             }
 

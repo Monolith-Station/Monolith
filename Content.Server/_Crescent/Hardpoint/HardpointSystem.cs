@@ -3,12 +3,9 @@ using Content.Server._Mono.SpaceArtillery;
 using Content.Server._Mono.SpaceArtillery.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Shared._Crescent.Hardpoints;
-using Content.Shared.Construction.Components;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
-using Robust.Shared.Physics;
-using Robust.Shared.Timing;
 
 namespace Content.Server._Crescent.Hardpoint;
 
@@ -18,18 +15,19 @@ namespace Content.Server._Crescent.Hardpoint;
 public class HardpointSystem : SharedHardpointSystem
 {
     [Dependency] private FireControlSystem _fcsSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private DeviceLinkSystem _signalSystem = default!;
     [Dependency] private SharedGunSystem _gun = default!;
-    [Dependency] private EntityLookupSystem _lookupSystem = default!;
     // Explosions can cause a lot of lookups and events to fire. So we time-limit it based on grids
-    private const float UpdateDelay = 60f;
-    private float InternalTimer = 0f;
-    private HashSet<EntityUid> QueuedGrids = new();
+    // Mono Start
+    private const float UpdateDelay = 0.25f;
+    private float _refreshDelay;
+    private HashSet<EntityUid> _queuedGrids = new();
+    private HashSet<EntityUid> _refreshingGrids = new();
+    // Mono End
     /// <inheritdoc/>
     public override void Initialize()
     {
-        SubscribeLocalEvent<FixturesComponent, AnchorStateChangedEvent>(OnFixtureAnchor);
+        SubscribeLocalEvent<FireControllableComponent, AnchorStateChangedEvent>(OnControllableAnchor); // Mono
         SubscribeLocalEvent<HardpointComponent, HardpointCannonAnchoredEvent>(OnCannonAnchor);
         SubscribeLocalEvent<HardpointComponent, HardpointCannonDeanchoredEvent>(OnCannonDeanchor);
         SubscribeLocalEvent<HardpointFixedMountComponent, SignalReceivedEvent>(OnSignalReceived);
@@ -56,25 +54,29 @@ public class HardpointSystem : SharedHardpointSystem
             _gun.SetEnabled(hard.anchoring.Value, autoShoot, !autoShoot.Enabled);
     }
 
-    public void OnFixtureAnchor(EntityUid uid, FixturesComponent comp, ref AnchorStateChangedEvent args)
+    // Mono Start
+    private void OnControllableAnchor(EntityUid uid, FireControllableComponent comp, ref AnchorStateChangedEvent args)
     {
-        if (args.Transform.GridUid is null)
-            return;
-        QueueHardpointRefresh(args.Transform.GridUid.Value);
+        if (args.Transform.GridUid is { } grid)
+            QueueHardpointRefresh(grid);
     }
 
-    public void QueueHardpointRefresh(EntityUid grid)
+    private void QueueHardpointRefresh(EntityUid grid)
     {
-        if (QueuedGrids.Contains(grid))
+        if (TerminatingOrDeleted(grid) || !HasComp<FireControlGridComponent>(grid))
             return;
-        QueuedGrids.Add(grid);
+
+        if (_queuedGrids.Count == 0)
+            _refreshDelay = UpdateDelay;
+        _queuedGrids.Add(grid);
     }
+    // Mono End
 
 
     public void OnCannonAnchor(EntityUid uid, HardpointComponent comp, ref HardpointCannonAnchoredEvent args)
     {
         // This is just for turret-cannons!
-        if (!TryComp<FireControllableComponent>(args.cannonUid, out var compx))
+        if (!HasComp<FireControllableComponent>(args.cannonUid)) // Mono
             return;
         QueueHardpointRefresh(args.gridUid);
     }
@@ -82,7 +84,7 @@ public class HardpointSystem : SharedHardpointSystem
     public void OnCannonDeanchor(EntityUid uid, HardpointComponent comp, ref HardpointCannonDeanchoredEvent args)
     {
         // This is just for turret-cannons!
-        if (!TryComp<FireControllableComponent>(args.CannonUid, out var compx))
+        if (!HasComp<FireControllableComponent>(args.CannonUid)) // Mono
             return;
         QueueHardpointRefresh(args.gridUid);
     }
@@ -91,28 +93,17 @@ public class HardpointSystem : SharedHardpointSystem
     {
         base.Update(frameTime);
 
-        if (!_gameTiming.IsFirstTimePredicted)
+        // Mono Start
+        if (_queuedGrids.Count == 0 || (_refreshDelay -= frameTime) > 0f)
             return;
 
-        if (!_gameTiming.IsFirstTimePredicted)
-            return;
-
-        InternalTimer += frameTime;
-        if (InternalTimer < UpdateDelay)
-            return;
-        InternalTimer = 0;
-        foreach(var grid in QueuedGrids)
+        (_queuedGrids, _refreshingGrids) = (_refreshingGrids, _queuedGrids);
+        foreach (var grid in _refreshingGrids)
         {
-            if (TerminatingOrDeleted(grid))
-            {
-                QueuedGrids.Remove(grid);
-                continue;
-            }
-            HashSet<Entity<HardpointComponent>> lookupList = new();
-            if (!TryComp<FireControlGridComponent>(grid, out var gridFireControlComp))
-                return;
-            _fcsSystem.RefreshControllables(grid);
+            if (!TerminatingOrDeleted(grid) && TryComp<FireControlGridComponent>(grid, out var fireControl))
+                _fcsSystem.RefreshControllables(grid, fireControl);
         }
-        QueuedGrids.Clear();
+        _refreshingGrids.Clear();
+        // Mono End
     }
 }
