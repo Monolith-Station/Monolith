@@ -487,6 +487,12 @@ public sealed partial class PathfindingSystem
                     chunk.SampledBodies.Add(ent); // Mono
                 }
 
+                // Mono Start
+                if (tileEntities.Count == 0 && chunk.Polygons[GetIndex(x, y)] is [var current] &&
+                    current.Data.Equals(new PathfindingData(flags, 0, 0, 0f)))
+                    continue;
+                // Mono End
+
                 for (var subX = 0; subX < SubStep; subX++)
                 {
                     for (var subY = 0; subY < SubStep; subY++)
@@ -709,6 +715,10 @@ public sealed partial class PathfindingSystem
             {
                 var index = x * ChunkSize + y;
                 var polys = bufferPolygons[index];
+                // Mono
+                if (polys.Count == 0)
+                    continue;
+
                 var existing = chunkPolys[index];
 
                 var isEquivalent = true;
@@ -730,8 +740,13 @@ public sealed partial class PathfindingSystem
                         ePoly.Data.Damage = poly.Data.Damage;
                     }
 
+                    // Mono Start
                     if (isEquivalent)
+                    {
+                        polys.Clear();
                         continue;
+                    }
+                    // Mono End
                 }
 
                 ClearTilePolys(existing);
@@ -756,7 +771,7 @@ public sealed partial class PathfindingSystem
             for (var y = 0; y < ChunkSize; y++)
             {
                 var index = GetIndex(x, y);
-                var tile = chunkPolys[index];
+                var tile = chunk.BufferPolygons[index]; // Mono
 
                 for (byte i = 0; i < tile.Count; i++)
                 {
