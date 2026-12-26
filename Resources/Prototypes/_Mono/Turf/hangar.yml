@@ -8,6 +8,12 @@
   placementVariants: [1.0]
   baseTurf: Lattice
   itemDrop: SheetPlasteel1
+  isSubfloor: true
+  deconstructTools: [ Axing ]
+  deconstructTimeMultiplier: 5
+  friction: 1.5
+  heatCapacity: 10000
+  flammability: 2
 
 - type: rcd
   id: HangarDeck
