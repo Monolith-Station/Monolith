@@ -22,7 +22,7 @@ public sealed partial class PuddleSystem
             return;
         }
 
-        if (solution.GetTotalPrototypeQuantity(GetEvaporatingReagents(solution)) > FixedPoint2.Zero)
+        if (GetEvaporatingVolume(solution) > FixedPoint2.Zero) // Mono
         {
             var evaporation = AddComp<EvaporationComponent>(uid);
             evaporation.NextTick = _timing.CurTime + EvaporationCooldown;
@@ -57,18 +57,32 @@ public sealed partial class PuddleSystem
                      !_solutionContainerSystem.TryGetSolution(uid, FootprintComponent.SolutionName, out source, out puddleSolution))
                 continue;
 
-            var speeds = GetEvaporationSpeeds(puddleSolution);
-            if (puddle == null && speeds.Count == 0)
+            // Mono Start
+            var amount = evaporation.EvaporationAmount * EvaporationCooldown.TotalSeconds;
+            if (puddleSolution.Contents.Count == 1)
             {
-                RemCompDeferred<EvaporationComponent>(uid);
-                continue;
+                var speed = _prototypeManager.Index<ReagentPrototype>(puddleSolution.Contents[0].Reagent.Prototype).EvaporationSpeed;
+                if (speed > FixedPoint2.Zero)
+                    puddleSolution.RemoveSolution(amount * speed);
+                else if (puddle == null)
+                {
+                    RemCompDeferred<EvaporationComponent>(uid);
+                    continue;
+                }
             }
+            else
+            {
+                var speeds = GetEvaporationSpeeds(puddleSolution);
+                if (puddle == null && speeds.Count == 0)
+                {
+                    RemCompDeferred<EvaporationComponent>(uid);
+                    continue;
+                }
 
-            foreach ((string evaporatingReagent, FixedPoint2 evaporatingSpeed) in speeds)
-            {
-                var reagentTick = evaporation.EvaporationAmount * EvaporationCooldown.TotalSeconds * evaporatingSpeed;
-                puddleSolution.SplitSolutionWithOnly(reagentTick, evaporatingReagent);
+                foreach (var (reagent, speed) in speeds)
+                    puddleSolution.SplitSolutionWithOnly(amount * speed, reagent);
             }
+            // Mono End
 
             // Despawn if we're done
             if (puddleSolution.Volume == FixedPoint2.Zero)
