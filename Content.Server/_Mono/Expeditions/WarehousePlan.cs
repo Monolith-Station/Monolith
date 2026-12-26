@@ -27,7 +27,15 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     public async Task Generate(FreightDistrictDunGen? district, Func<Task> suspend)
     {
         if (district != null)
+        {
             _site = FreightSite.Warehouse;
+            var radius = RadiusOverride ?? district.Radius;
+            var area = radius * radius;
+            Floors.EnsureCapacity(radius * 320);
+            Fixtures.EnsureCapacity(area / 4);
+            Contents.EnsureCapacity(area / 10);
+            Markings.EnsureCapacity(radius * 32);
+        }
 
         var width = random.Next(16, 21);
         var depth = random.Next(6, 9);
