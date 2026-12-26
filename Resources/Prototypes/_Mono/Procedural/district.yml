@@ -41,7 +41,6 @@
     skidStart: RMCDecalRoadTiremark1
     skidEnd: RMCDecalRoadTiremark2
     firstAidMark: StencilSymbolPlus
-    intakeBay: BoxGreyscale
     galleryLine: TrimlineSouth
     triageLine: TrimlineEast
     laneLine: TrimlineNorth
@@ -57,7 +56,6 @@
       TrimlineEast: '#B94D3CED'
       TrimlineNorth: '#F3C551E0'
       StencilSymbolPlus: '#D74133'
-      BoxGreyscale: '#C45040'
       Damaged: '#BAB1A487'
       StandClear: '#FFF1BDC8'
       FloorTextLoading1: '#E9DAACD8'

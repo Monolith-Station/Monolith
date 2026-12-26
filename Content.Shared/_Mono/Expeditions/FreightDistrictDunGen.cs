@@ -66,9 +66,6 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> FirstAidMark;
 
     [DataField(required: true)]
-    public ProtoId<DecalPrototype> IntakeBay;
-
-    [DataField(required: true)]
     public ProtoId<DecalPrototype> GalleryLine;
 
     [DataField(required: true)]

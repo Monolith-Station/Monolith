@@ -99,7 +99,6 @@ internal sealed partial class WarehousePlan
 
                 Markings.Add((origin + Lot(-2, 2), district.Drain, lip));
                 Markings.Add((origin + Lot(-4, alley + 1), district.Threshold, Angle.FromDegrees(-90 * side)));
-                Markings.Add((origin + Lot(-1, 1), district.IntakeBay, Angle.Zero));
                 Put(-2, 3, district.Water);
                 var cacheInPantry = supplies != null && !cacheInBunks;
                 Put(2, 1, cacheInPantry ? district.EvacuationCabinet : district.Pantry);
