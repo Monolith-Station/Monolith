@@ -1,0 +1,17 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Resizable="False" Title="{Loc 'district-map-title'}">
+    <BoxContainer Orientation="Vertical" Margin="5" SeparationOverride="5">
+        <BoxContainer Orientation="Horizontal" Margin="4 0" SeparationOverride="8">
+            <Label Name="District" StyleClasses="LabelSubHeading" HorizontalExpand="True"/>
+            <Label Name="Remaining"/>
+        </BoxContainer>
+        <Control Name="ChartHost" SetSize="648 500"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+            <Label Name="Readout" HorizontalExpand="True" Margin="4 0"/>
+            <Button Name="Clear" Text="{Loc 'district-map-clear'}" Visible="False"/>
+            <Button Name="Locate" Text="{Loc 'district-map-position'}" Visible="False"/>
+            <Button Name="Fit" Text="{Loc 'district-map-overview'}"/>
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

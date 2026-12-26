@@ -28,7 +28,10 @@
         <!-- Mono Start -->
         <PanelContainer Name="DistrictPanel" Visible="False" SetWidth="310">
             <BoxContainer Orientation="Vertical" Margin="9" SeparationOverride="6">
-                <Label Name="DistrictTitle" StyleClasses="LabelHeading"/>
+                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                    <Label Name="DistrictTitle" StyleClasses="LabelHeading" HorizontalExpand="True"/>
+                    <Button Name="Chart" Text="{Loc 'district-map-short'}" Visible="False"/>
+                </BoxContainer>
                 <BoxContainer Name="DistrictRow" Orientation="Vertical" Visible="False">
                     <Label Name="DistrictBoarding"/>
                     <Label Name="DistrictTime"/>

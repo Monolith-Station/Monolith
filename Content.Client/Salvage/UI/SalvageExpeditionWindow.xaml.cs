@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Mono.Expeditions; // Mono
 using Content.Client.Computer;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
@@ -34,6 +35,9 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     public event Action<ushort>? ClaimMission;
     public event Action? FinishMission; // Frontier
     // Mono Start
+    private DistrictMapSystem _maps;
+    private TimeSpan? _chartDeadline;
+    public event Action<TimeSpan>? RequestChart;
     public event Action<DistrictTravel>? Travel;
     public event Action<DistrictTravel>? Distress;
     public event Action<int>? CollectReward;
@@ -49,6 +53,12 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     {
         RobustXamlLoader.Load(this);
         // Mono Start
+        _maps = IoCManager.Resolve<IEntityManager>().System<DistrictMapSystem>();
+        Chart.OnPressed += _ =>
+        {
+            if (_chartDeadline is { } deadline && !_maps.ShowCached(this, deadline))
+                RequestChart?.Invoke(deadline);
+        };
         DistrictPanel.PanelOverride = new StyleBoxFlat(new Color(30, 30, 34));
         OrdersTitle.FontColorOverride = StyleNano.NanoGold;
         Pending.FontColorOverride = StyleNano.NanoGold;
@@ -75,10 +85,20 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         _salvage = IoCManager.Resolve<IEntityManager>().EntitySysManager.GetEntitySystem<SharedSalvageSystem>();
     }
 
+    // Mono
+    public void ShowChart(DistrictChart chart)
+    {
+        if (chart.Deadline == _chartDeadline)
+            _maps.Show(this, chart);
+    }
+
     public void UpdateState(SalvageExpeditionConsoleState state)
     {
         // Mono Start
         _district = state.District;
+        _chartDeadline = state.ChartDeadline;
+        Chart.Visible = _chartDeadline != null;
+        _maps.CheckDeadline(this, _chartDeadline);
         DistrictTitle.Text = Loc.GetString(state.ContractDistrict switch
         {
             DistrictLayout.Freight => "expedition-district-title",

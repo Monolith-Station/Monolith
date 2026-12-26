@@ -63,6 +63,8 @@
                 <RichTextLabel Name="ShuttleDeedLabel" Access="Public"/>
             </ContainerButton>
             <!-- End Frontier -->
+            <!-- Mono -->
+            <Button Name="DistrictMap" Visible="False" HorizontalAlignment="Left" Text="{Loc 'district-map-title'}"/>
         </BoxContainer>
         <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True">
             <BoxContainer Orientation="Vertical"
