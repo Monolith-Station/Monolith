@@ -147,7 +147,7 @@ public sealed partial class DrainSystem : SharedDrainSystem
             }
 
             // Remove a bit from the buffer
-            if (drain.UnitsDestroyedPerSecond > 0) // Mono
+            if (drain.UnitsDestroyedPerSecond > 0 && (initialVolume != 0 || drainSolution.Contents.Count != 0)) // Mono
                 _solutionContainerSystem.SplitSolution(drain.Solution.Value, (drain.UnitsDestroyedPerSecond * _updateInterval));
 
             // This will ensure that UnitsPerSecond is per second...
