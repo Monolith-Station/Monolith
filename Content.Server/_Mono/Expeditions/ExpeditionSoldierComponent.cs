@@ -358,6 +358,12 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid ReloadGun;
     public EntityUid ReloadMagazine;
     public TimeSpan ReloadEnd;
+
+    /// <summary>
+    /// The paused district job will issue this soldier's gear after map init.
+    /// </summary>
+    internal bool DeferEquipment;
+
     public ExpeditionSquad? Squad;
     public int PatrolOrder = -1;
     public TimeSpan PatrolDeadline;

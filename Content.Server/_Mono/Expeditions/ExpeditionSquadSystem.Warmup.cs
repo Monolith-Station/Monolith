@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Pathfinding;
@@ -8,11 +9,40 @@ using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Server._Mono.Expeditions;
 
 public sealed partial class ExpeditionSquadSystem
 {
+    private bool _preparedRecruit = !RuntimeFeature.IsDynamicCodeCompiled;
+
+    private async Task PrepareRecruit(EntProtoId recruit, Func<Task> suspend)
+    {
+        const BindingFlags flags = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.Instance;
+        foreach (var entry in _prototypes.Index(recruit).Components.Values)
+        {
+            if (entry.Component is not ISerializationGenerated generated)
+                continue;
+
+            var type = generated.GetType();
+            foreach (var method in type.GetMethods(flags))
+            {
+                if (method.Name != nameof(ISerializationGenerated.Copy) || method.IsAbstract || method.ContainsGenericParameters ||
+                    method.GetParameters() is not [{ ParameterType: var target }, ..])
+                    continue;
+
+                if (target == typeof(object).MakeByRefType() || target == type.MakeByRefType())
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+            }
+
+            await suspend();
+        }
+
+        _preparedRecruit = true;
+    }
+
     private static void PrepareCombat()
     {
         if (!RuntimeFeature.IsDynamicCodeCompiled)

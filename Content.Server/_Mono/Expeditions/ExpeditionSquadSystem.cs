@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Content.Server.Chat.Systems;
 using Content.Server.Interaction;
 using Content.Server.Radio;
+using Content.Server.Salvage.Expeditions;
 using Content.Server.Speech;
 using Content.Shared.Chat;
 using Content.Shared.Clothing;
@@ -9,6 +10,7 @@ using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
 using Content.Shared.Maps;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
@@ -78,12 +80,26 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         soldier.ApproachBias = _random.NextFloat(-soldier.ApproachSpread, soldier.ApproachSpread);
         if (soldier.Senses is { } senses)
             _stepRange = Math.Max(_stepRange, Math.Max(senses.WalkingRange, senses.RunningRange));
+        if (soldier.DeferEquipment)
+            return;
+
+        IssueOutfit(ent);
+        PackExplosives(ent);
+        ReadyEquipment(ent);
+    }
+
+    private void IssueOutfit(Entity<ExpeditionSoldierComponent> ent)
+    {
         if (TryComp<ExpeditionScavengerComponent>(ent, out var scavenger))
             OutfitScavenger(ent, scavenger);
+    }
+
+    private void ReadyEquipment(Entity<ExpeditionSoldierComponent> ent)
+    {
         PackEquipment(ent);
         ReadyVision(ent);
-        if (soldier.Assault != null)
-            ExpeditionWeaponOperator.Watch(EntityManager, ent, soldier);
+        if (ent.Comp.Assault != null)
+            ExpeditionWeaponOperator.Watch(EntityManager, ent, ent.Comp);
     }
 
     private List<EntityCoordinates> SquadPositions(Entity<ExpeditionSquadSpawnerComponent> marker, TransformComponent xform)
@@ -176,6 +192,14 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             return;
         }
 
+        var stage = marker.KeepAwake && map.MapInitialized && !HasComp<SalvageExpeditionComponent>(grid);
+        if (stage && !_preparedRecruit)
+        {
+            await PrepareRecruit(marker.Members[0], suspend);
+            if (map.Deleted || mapGrid.Deleted || TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid))
+                return;
+        }
+
         var positions = ClearPositions(grid, mapGrid, start, marker.Members.Count, marker.SpawnRadius, marker.Formation);
         if (positions.Count < marker.Members.Count)
             Log.Warning($"Only {positions.Count} clear positions for {patrol} at {start}.");
@@ -184,16 +208,82 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         for (var i = 0; i < positions.Count; i++)
         {
             await suspend();
-            if (TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid))
+            if (map.Deleted || mapGrid.Deleted || TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid))
                 return;
 
-            squad = SpawnMember(marker, i, positions[i], squad);
+            if (!stage || !map.MapPaused)
+            {
+                squad = SpawnMember(marker, i, positions[i], squad);
+                if (squad == null)
+                    return;
+                continue;
+            }
+
+            var member = SpawnRecruit(marker.Members[i], positions[i]);
+            try
+            {
+                await suspend();
+                if (!CanIssueGear(grid, map, member))
+                    break;
+                IssueOutfit(member);
+
+                await suspend();
+                if (!CanIssueGear(grid, map, member))
+                    break;
+                PackExplosives(member);
+
+                await suspend();
+                if (!CanIssueGear(grid, map, member))
+                    break;
+                ReadyEquipment(member);
+                member.Comp.DeferEquipment = false;
+            }
+            finally
+            {
+                if (member.Comp.DeferEquipment)
+                {
+                    member.Comp.DeferEquipment = false;
+                    if (!TerminatingOrDeleted(member) && !ClaimedRecruit(member))
+                        QueueDel(member);
+                }
+            }
+
+            squad = Enlist(marker, i, member, squad);
             if (squad == null)
                 return;
         }
 
-        if (squad != null && marker.PatrolRange > 0)
+        if (squad != null && marker.PatrolRange > 0 && !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid))
             AssignPatrol(squad, grid, start, 1, marker.PatrolRange);
+    }
+
+    private bool ClaimedRecruit(EntityUid uid)
+    {
+        return HasComp<ActorComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind;
+    }
+
+    private bool CanIssueGear(EntityUid grid, MapComponent map, Entity<ExpeditionSoldierComponent> member)
+    {
+        return !map.Deleted && map.MapPaused && !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
+               !member.Comp.Deleted && !TerminatingOrDeleted(member) && !EntityManager.IsQueuedForDeletion(member) &&
+               Paused(member) && Transform(member).GridUid == grid && !ClaimedRecruit(member);
+    }
+
+    private Entity<ExpeditionSoldierComponent> SpawnRecruit(EntProtoId<ExpeditionSoldierComponent> prototype,
+        EntityCoordinates position)
+    {
+        var point = _transform.ToMapCoordinates(position);
+        var uid = EntityManager.CreateEntityUninitialized(prototype.Id, point,
+            rotation: _transform.GetWorldRotation(position.EntityId));
+        if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier))
+        {
+            Del(uid);
+            throw new InvalidOperationException($"Missing {nameof(ExpeditionSoldierComponent)} on {prototype}");
+        }
+
+        soldier.DeferEquipment = true;
+        EntityManager.InitializeAndStartEntity(uid, point.MapId);
+        return (uid, soldier);
     }
 
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
@@ -227,7 +317,13 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     private ExpeditionSquad? SpawnMember(ExpeditionSquadSpawnerComponent marker, int index, EntityCoordinates position, ExpeditionSquad? squad)
     {
         var uid = SpawnAtPosition(marker.Members[index].Id, position);
-        var soldier = Comp<ExpeditionSoldierComponent>(uid);
+        return Enlist(marker, index, (uid, Comp<ExpeditionSoldierComponent>(uid)), squad);
+    }
+
+    private ExpeditionSquad? Enlist(ExpeditionSquadSpawnerComponent marker, int index, Entity<ExpeditionSoldierComponent> member,
+        ExpeditionSquad? squad)
+    {
+        var (uid, soldier) = member;
         if (squad == null)
         {
             var training = marker.Discipline == ExpeditionDiscipline.Random && soldier.Training.Count > 0

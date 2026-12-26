@@ -18,15 +18,23 @@ public sealed partial class ExpeditionSquadSystem
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private ActionBlockerSystem _actions = default!;
 
-    private void PackEquipment(Entity<ExpeditionSoldierComponent> ent)
+    private void PackExplosives(Entity<ExpeditionSoldierComponent> ent)
     {
-        if (!_inventory.TryGetSlotEntity(ent, ent.Comp.RigSlot, out var rig) || !HasComp<StorageComponent>(rig))
+        if (ent.Comp.Grenade == null && ent.Comp.Charge == null ||
+            !_inventory.TryGetSlotEntity(ent, ent.Comp.RigSlot, out var rig) || !HasComp<StorageComponent>(rig))
             return;
 
         if (ent.Comp.Grenade is { } grenade)
             ent.Comp.GrenadeItem = Pack(ent, rig.Value, grenade.Item);
         if (ent.Comp.Charge is { } charge && Transform(ent).GridUid is { } grid && IsBreachSite(grid, ent, issuing: true))
             ent.Comp.ChargeItem = Pack(ent, rig.Value, charge.Item);
+    }
+
+    private void PackEquipment(Entity<ExpeditionSoldierComponent> ent)
+    {
+        if (!_inventory.TryGetSlotEntity(ent, ent.Comp.RigSlot, out var rig) || !HasComp<StorageComponent>(rig))
+            return;
+
         if (ent.Comp.Sidearm is { } pistol)
             ent.Comp.SidearmItem = Pack(ent, rig.Value, pistol);
         if (ent.Comp.Dressing is { } dressing)
