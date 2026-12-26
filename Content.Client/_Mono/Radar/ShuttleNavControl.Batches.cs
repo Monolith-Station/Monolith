@@ -96,5 +96,6 @@ public partial class ShuttleNavControl
                 DrawGrid(handle, matrix, grid, color, 0.01f, true);
             _contacts.Add(new RadarContact(grid, body, iff, world, matrix, color, drawHull, drawLabel));
         }
+        FlushHullFills(handle);
     }
 }

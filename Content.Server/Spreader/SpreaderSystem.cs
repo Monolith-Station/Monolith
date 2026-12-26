@@ -10,7 +10,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Utility;
 using Robust.Shared.Timing;
 
 namespace Content.Server.Spreader;
@@ -325,9 +324,7 @@ public sealed partial class SpreaderSystem : EntitySystem
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
         while (anchored.MoveNext(out var entity))
         {
-            DebugTools.Assert(Transform(entity.Value).Anchored);
-            if (_spreaderQuery.HasComponent(entity) && !TerminatingOrDeleted(entity.Value))
-                EnsureComp<ActiveEdgeSpreaderComponent>(entity.Value);
+            ActivateNeighbor(entity.Value, gridUid); // Mono
         }
 
         foreach (var direction in _atmosDirections)
@@ -337,12 +334,21 @@ public sealed partial class SpreaderSystem : EntitySystem
 
             while (anchored.MoveNext(out var entity))
             {
-                DebugTools.Assert(Transform(entity.Value).Anchored);
-                if (_spreaderQuery.HasComponent(entity) && !TerminatingOrDeleted(entity.Value))
-                    EnsureComp<ActiveEdgeSpreaderComponent>(entity.Value);
+                ActivateNeighbor(entity.Value, gridUid); // Mono
             }
         }
     }
+
+    // Mono Start
+    private void ActivateNeighbor(EntityUid uid, EntityUid grid)
+    {
+        if (!_spreaderQuery.HasComponent(uid) || TerminatingOrDeleted(uid) ||
+            !TryComp(uid, out TransformComponent? xform) || !xform.Anchored || xform.GridUid != grid)
+            return;
+
+        EnsureComp<ActiveEdgeSpreaderComponent>(uid);
+    }
+    // Mono End
 
     public bool RequiresFloorToSpread(EntProtoId<EdgeSpreaderComponent> spreader)
     {

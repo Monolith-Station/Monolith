@@ -1,0 +1,4 @@
+- files: ["plating.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "BeeStation-Hornet contributors. Extracted the plating state from floors.dmi without changes."
+  source: "https://github.com/BeeStation/BeeStation-Hornet/blob/master/icons/turf/floors.dmi"

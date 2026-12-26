@@ -53,6 +53,7 @@ public sealed class NetworkConfiguratorBoundUserInterface : BoundUserInterface
                 break;
             case NetworkConfiguratorUiKey.Link:
                 _linkMenu = this.CreateWindow<NetworkConfiguratorLinkMenu>();
+                _linkMenu.OnLinkRow += message => SendMessage(message); // Mono
                 _linkMenu.OnLinkDefaults += args =>
                 {
                     SendMessage(new NetworkConfiguratorLinksSaveMessage(args));

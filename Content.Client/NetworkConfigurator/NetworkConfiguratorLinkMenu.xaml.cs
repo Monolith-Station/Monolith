@@ -26,6 +26,11 @@ public sealed partial class NetworkConfiguratorLinkMenu : FancyWindow
 
     private List<(string left, string right)>? _defaults;
 
+    // Mono Start
+    private DeviceLinkUserInterfaceState? _rowState;
+    public event Action<LinkRowMessage>? OnLinkRow;
+    // Mono End
+
     public event Action? OnClearLinks;
     public event Action<string, string>? OnToggleLink;
     public event Action<List<(string left, string right)>>? OnLinkDefaults;
@@ -53,6 +58,10 @@ public sealed partial class NetworkConfiguratorLinkMenu : FancyWindow
         ButtonOk.OnPressed += _ => Close();
         ButtonLinkDefault.OnPressed += _ => LinkDefaults();
         ButtonClear.OnPressed += _ => OnClearLinks?.Invoke();
+        // Mono Start
+        LinkRow.OnPressed += _ => ApplyRow(false);
+        LinkColumn.OnPressed += _ => ApplyRow(true);
+        // Mono End
     }
 
     public void UpdateState(DeviceLinkUserInterfaceState linkState)
@@ -91,7 +100,33 @@ public sealed partial class NetworkConfiguratorLinkMenu : FancyWindow
         ButtonLinkDefault.Disabled = _defaults == default;
         FromAddressLabel.Text = linkState.SourceAddress;
         ToAddressLabel.Text = linkState.SinkAddress;
+
+        // Mono Start
+        _rowState = linkState;
+        RowActions.Visible = linkState.RowCount > 1 || linkState.ColumnCount > 1;
+        if (!RowActions.Visible)
+            return;
+
+        var defaults = linkState.Links.Count == 0;
+        var available = !defaults || linkState.Defaults?.Exists(pair => _sinks.Exists(port => port.ID == pair.sink)) == true;
+        SetRowButton(LinkRow, linkState.RowCount, defaults ? "link-row-defaults" : "link-row-copy", available);
+        SetRowButton(LinkColumn, linkState.ColumnCount, defaults ? "link-column-defaults" : "link-column-copy", available);
     }
+
+    private static void SetRowButton(Button button, int count, string key, bool available)
+    {
+        button.Visible = count > 1;
+        button.Disabled = !available;
+        button.Text = Loc.GetString(key, ("count", count));
+        button.ToolTip = Loc.GetString(available ? "link-row-tooltip" : "link-row-no-defaults");
+    }
+
+    private void ApplyRow(bool column)
+    {
+        if (_rowState is { } state)
+            OnLinkRow?.Invoke(new LinkRowMessage(column, column ? state.ColumnCount : state.RowCount, state.Links.Count == 0));
+    }
+    // Mono End
 
     private void LinkDefaults()
     {

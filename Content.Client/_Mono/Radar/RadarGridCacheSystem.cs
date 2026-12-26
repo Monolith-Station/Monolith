@@ -1,4 +1,6 @@
 using Content.Client.Shuttles.UI;
+using Content.Shared._Mono.Hangars;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 
@@ -16,8 +18,12 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
     internal sealed class Hull
     {
         public GridDrawData Mesh = new();
+        public BaseShuttleControl.HangarRadarMesh? Hangar;
+        public Dictionary<Vector2i, ulong>? HangarPatches;
         public Dictionary<Vector2i, GridDrawData> Patches = new();
         public HashSet<Vector2i> Dirty = new();
+        public HashSet<Vector2i>? Blocked;
+        public bool RefreshBlocked = true;
         public TimeSpan LastDraw;
     }
 
@@ -25,6 +31,13 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
+        SubscribeLocalEvent<HangarDeckComponent, AfterAutoHandleStateEvent>(OnDeckState);
+    }
+
+    private void OnDeckState(Entity<HangarDeckComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (_hulls.TryGetValue(ent.Owner, out var hull))
+            hull.RefreshBlocked = true;
     }
 
     private void OnTileChanged(ref TileChangedEvent ev)
@@ -54,7 +67,26 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
         if (!_hulls.TryGetValue(grid.Owner, out var hull))
             _hulls.Add(grid.Owner, hull = new Hull());
         hull.LastDraw = _timing.CurTime;
-        if (hull.Dirty.Count == 0 && (hull.Mesh.LastBuild != grid.Comp.LastTileModifiedTick || hull.Patches.Count == 0))
+        if (hull.RefreshBlocked || hull.Blocked != null && !HasComp<HangarDeckComponent>(grid.Owner))
+        {
+            hull.RefreshBlocked = false;
+            var blocked = CompOrNull<HangarDeckComponent>(grid.Owner)?.BlockedTiles;
+            if (hull.Blocked != null || blocked is { Count: > 0 })
+            {
+                hull.Blocked ??= new();
+                if (blocked != null)
+                    hull.Blocked.SymmetricExceptWith(blocked);
+                foreach (var cell in hull.Blocked)
+                    hull.Dirty.Add(SharedMapSystem.GetChunkIndices(cell, PatchSize));
+
+                hull.Blocked.Clear();
+                if (blocked is { Count: > 0 })
+                    hull.Blocked.UnionWith(blocked);
+                else
+                    hull.Blocked = null;
+            }
+        }
+        if (hull.Patches.Count == 0 || hull.Dirty.Count == 0 && hull.Mesh.LastBuild != grid.Comp.LastTileModifiedTick)
         {
             hull.Dirty.UnionWith(hull.Patches.Keys);
             var tiles = _maps.GetAllTiles(grid.Owner, grid.Comp);

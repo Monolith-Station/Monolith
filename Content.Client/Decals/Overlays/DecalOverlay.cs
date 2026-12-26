@@ -29,12 +29,18 @@ namespace Content.Client.Decals.Overlays
             _prototypeManager = prototypeManager;
         }
 
+        // Mono Start
         protected override void Draw(in OverlayDrawArgs args)
+        {
+            var floors = _entManager.System<Content.Client._Mono.Hangars.HangarFloorSystem>();
+            DrawGrid(args, Grid.Owner, floors.GetFloor(Grid.Owner), false);
+        }
+
+        internal void DrawGrid(in OverlayDrawArgs args, EntityUid owner, HashSet<Vector2i>? floor, bool below)
         {
             if (args.MapId == MapId.Nullspace)
                 return;
-
-            var owner = Grid.Owner;
+            // Mono End
 
             if (!_entManager.TryGetComponent(owner, out DecalGridComponent? decalGrid) ||
                 !_entManager.TryGetComponent(owner, out TransformComponent? xform))
@@ -64,6 +70,10 @@ namespace Content.Client.Decals.Overlays
                     if (!gridAABB.Contains(decal.Coordinates))
                         continue;
 
+                    // Mono Start
+                    if (floor != null && floor.Contains((decal.Coordinates + new Vector2(0.5f)).Floored()) != below)
+                        continue;
+                    // Mono End
                     _decals.Add((id, decal));
                 }
             }
