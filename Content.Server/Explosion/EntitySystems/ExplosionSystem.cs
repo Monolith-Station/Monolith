@@ -319,7 +319,11 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             return;
 
         // Mono - MapCoordinates -> EntityCoordinates
-        QueueExplosion(gridPos!.Value, typeId, totalIntensity, slope, maxTileIntensity, uid, tileBreakScale, maxTileBreak, canCreateVacuum, addLog: false);
+        // Mono Start
+        var instigator = user != null && HasComp<Content.Server.Salvage.SharedDistrictComponent>(pos.MapUid) ? user : null;
+        QueueExplosion(gridPos!.Value, typeId, totalIntensity, slope, maxTileIntensity, uid, tileBreakScale, maxTileBreak,
+            canCreateVacuum, addLog: false, instigator: instigator);
+        // Mono End
 
         if (!addLog)
             return;
@@ -363,7 +367,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
     // Mono - MapCoordinates -> EntityCoordinates
     /// <summary>
-    ///     Queue an explosion, with a specified epicenter and set of starting tiles.
+    ///     Mono - Queue an explosion, with a specified epicenter and set of starting tiles.
     /// </summary>
     public void QueueExplosion(EntityCoordinates epicenter,
         string typeId,
@@ -374,7 +378,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        EntityUid? instigator = null)
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -401,6 +406,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
             // they are close enough to combine so just add total intensity and prevent queuing another one
             queued.TotalIntensity += totalIntensity;
+            if (queued.Instigator != instigator)
+                queued.Instigator = null;
             return;
         }
 
@@ -414,7 +421,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             TileBreakScale = tileBreakScale,
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
-            Cause = cause
+            Cause = cause,
+            Instigator = instigator
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -498,7 +506,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             visualEnt,
             queued.Cause,
             _map,
-            _damageableSystem);
+            _damageableSystem) { Instigator = queued.Instigator }; // Mono
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

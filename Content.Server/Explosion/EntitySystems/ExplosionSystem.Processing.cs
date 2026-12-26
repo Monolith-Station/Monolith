@@ -479,9 +479,15 @@ public sealed partial class ExplosionSystem
                 }
 
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, ignoreGlobalModifiers: true,
+                // Mono Start
+                var origin = _activeExplosion?.Instigator;
+                if (origin != null && (!TryComp<Content.Server.Salvage.DistrictTargetComponent>(entity, out var target) ||
+                    target.Order != Content.Shared.Salvage.Expeditions.DistrictOrders.Jammer))
+                    origin = null;
+                _damageableSystem.TryChangeDamage(entity, damage, ignoreResistances: true, ignoreGlobalModifiers: true, origin: origin,
                 // Mono: Explosion flag for plate protection
-                originFlag: DamageableSystem.DamageOriginFlag.Explosion);
+                    originFlag: DamageableSystem.DamageOriginFlag.Explosion);
+                // Mono End
 
             }
         }
@@ -697,6 +703,7 @@ sealed class Explosion
     public readonly EntityUid VisualEnt;
 
     public readonly EntityUid? Cause;
+    public EntityUid? Instigator; // Mono
 
     /// <summary>
     ///     Initialize a new instance for processing
@@ -952,4 +959,5 @@ public sealed class QueuedExplosion
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public EntityUid? Instigator; // Mono
 }
