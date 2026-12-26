@@ -343,7 +343,7 @@ public sealed partial class PathfindingSystem
     // Mono
     private void QueueChunk(Entity<GridPathfindingComponent> grid, Vector2i origin, bool defer)
     {
-        if (!grid.Comp.DirtyChunks.Add(origin))
+        if (grid.Comp.RetiringChunks != null || !grid.Comp.DirtyChunks.Add(origin))
             return;
 
         if (grid.Comp.RebuildOrder.Count == 0)
@@ -681,8 +681,7 @@ public sealed partial class PathfindingSystem
             poly.Neighbors.Clear(); // Mono
         }
         // If any paths have a ref to it let them know that the class is no longer a valid node.
-        poly.Data.Flags = PathfindingBreadcrumbFlag.Invalid;
-        poly.Neighbors.Clear();
+        poly.Data.Flags = PathfindingBreadcrumbFlag.Invalid; // Mono
     }
 
     private void ClearOldPolys(GridPathfindingChunk chunk)

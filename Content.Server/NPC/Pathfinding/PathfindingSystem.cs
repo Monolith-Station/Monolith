@@ -229,6 +229,10 @@ namespace Content.Server.NPC.Pathfinding
                 return false;
             }
 
+            // Mono
+            if (gridA.RetiringChunks != null || gridB.RetiringChunks != null)
+                return false;
+
             handle = _portalIndex++;
             var portal = new PathPortal(handle, coordsA, coordsB);
             _portals[handle] = portal;
@@ -428,6 +432,7 @@ namespace Content.Server.NPC.Pathfinding
             var gridUid = _transform.GetGrid(coordinates);
 
             if (!TryComp<GridPathfindingComponent>(gridUid, out var comp) ||
+                comp.RetiringChunks != null || // Mono
                 !TryComp(gridUid, out TransformComponent? xform))
             {
                 return null;

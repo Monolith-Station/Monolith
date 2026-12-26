@@ -11,8 +11,14 @@ public sealed partial class GridPathfindingComponent : Component
     [ViewVariables]
     public readonly HashSet<Vector2i> DirtyChunks = new();
 
-    // Mono
+    // Mono Start
     public Queue<Vector2i> RebuildOrder = new();
+
+    /// <summary>
+    /// Chunks left to invalidate when a district is being removed. No new paths or rebuilds can start.
+    /// </summary>
+    public Queue<Vector2i>? RetiringChunks;
+    // Mono End
 
     /// <summary>
     /// Mono - Next time the graph is allowed to update, even while the grid is paused.

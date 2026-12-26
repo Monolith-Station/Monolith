@@ -1,4 +1,5 @@
 using Content.Server._Mono.Expeditions;
+using Content.Server.NPC.Pathfinding;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -9,6 +10,8 @@ namespace Content.Server.Salvage;
 
 public sealed partial class SalvageSystem
 {
+    [Dependency] private PathfindingSystem _districtPaths = default!;
+
     private const int DistrictCleanupBatch = 48;
     private Queue<EntityUid> _retiredDistricts = new();
     private List<EntityUid> _districtChildren = new();
@@ -77,15 +80,20 @@ public sealed partial class SalvageSystem
                     _districtChildren.Add(child);
             }
 
+            var cleared = _districtPaths.ClearDistrictPaths(map);
             var stride = (_districtChildren.Count + DistrictCleanupBatch - 1) / DistrictCleanupBatch;
-            for (var i = _districtCleanupOffset; i < _districtChildren.Count; i += stride)
+            if (_districtCleanupOffset < stride)
             {
-                var child = _districtChildren[i];
-                if (TryComp(child, out TransformComponent? xform) && xform.ParentUid == map)
-                    QueueDel(child);
+                for (var i = _districtCleanupOffset; i < _districtChildren.Count; i += stride)
+                {
+                    var child = _districtChildren[i];
+                    if (TryComp(child, out TransformComponent? xform) && xform.ParentUid == map)
+                        QueueDel(child);
+                }
+                _districtCleanupOffset++;
             }
 
-            if (++_districtCleanupOffset < stride)
+            if (!cleared || _districtCleanupOffset < stride)
                 return;
 
             QueueDel(map);
