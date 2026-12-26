@@ -3,6 +3,7 @@ using Content.Server._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Server._KS14.Packet.Components;
 using Content.Server._KS14.Packet.Modules.Base;
 using Content.Server._KS14.Packet.States;
+using Content.Server._KS14.Raycast;
 using Content.Server.Ame.EntitySystems;
 using Content.Server.Atmos.Piping.Binary.EntitySystems;
 using Content.Server.Chat.Systems;
@@ -14,8 +15,10 @@ using Content.Server.Lathe;
 using Content.Server.Materials;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.VendingMachines;
+using Content.Server.Xenoarchaeology.Equipment;
 using Content.Shared._KS14.Packets.BUI;
 using Content.Shared._KS14.Packets.Widgets;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.GameTicking;
@@ -43,6 +46,10 @@ public sealed partial class PacketSystem : EntitySystem
     [Dependency] internal ChemMasterSystem ChemMasterSystem = default!;
     [Dependency] internal RadioSystem RadioSystem = default!;
     [Dependency] internal UserInterfaceSystem UserInterfaceSystem = default!;
+    [Dependency] internal ArtifactAnalyzerSystem ArtifactAnalyzerSystem = default!;
+    [Dependency] internal ItemSlotsSystem ItemSlots = default!;
+    [Dependency] internal SharedSolutionContainerSystem Solutions = default!;
+    [Dependency] internal RaycasterSystem RaycasterSystem = default!;
 
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
@@ -108,7 +115,8 @@ public sealed partial class PacketSystem : EntitySystem
     /// <param name="ev"></param>
     private void OnSave(Entity<PacketExecutorComponent> ent, ref SaveExecutorCommandMessage ev)
     {
-        ent.Comp.Command = ev.Command;
+        if (ev.Command.Length < ent.Comp.MaxCommandLength)
+            ent.Comp.Command = ev.Command;
     }
 
     /// <summary>
@@ -118,6 +126,9 @@ public sealed partial class PacketSystem : EntitySystem
     /// <param name="ev"></param>
     private void OnExecute(Entity<PacketExecutorComponent> ent, ref StartExecutionMessage ev)
     {
+        if (ev.Command.Length >= ent.Comp.MaxCommandLength)
+            return;
+
         ent.Comp.Command = ev.Command;
         TryExecute(ent.Comp.Command, ent, ev.Actor);
     }
@@ -188,6 +199,7 @@ public sealed partial class PacketSystem : EntitySystem
             new ExecutorBoundUserInterfaceState(
                 maxStatements,
                 maxMemory,
+                ent.Comp.MaxCommandLength,
                 command,
                 [.. ent.Comp.Widgets.Values]));
     }

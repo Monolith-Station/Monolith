@@ -36,6 +36,7 @@ public sealed partial class PacketSystem
     private List<Type> _methodTypes = [];
     private List<Type> _callTypes = [];
     private List<Type> _widgetTypes = [];
+    private List<Type> _globalTypes = [];
     private List<DeviceCallEntry> _classEntries = [];
 
     /// <summary>
@@ -47,6 +48,7 @@ public sealed partial class PacketSystem
         LoadType(ref _moduleTypes, typeof(PacketModule));
         LoadType(ref _callTypes, typeof(DeviceCall));
         LoadType(ref _widgetTypes, typeof(WidgetElement));
+        LoadType(ref _globalTypes, typeof(IPacketSerializable));
 
         _classEntries = [.. GeneratePacketClassEntries(_callTypes)];
     }

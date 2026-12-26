@@ -1,9 +1,5 @@
-using System.Linq;
 using Content.Shared._KS14.Packets.BUI;
-using Content.Shared._KS14.Packets.Widgets;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
-using Robust.Shared.Utility;
 
 namespace Content.Client._KS14.Packets.UI
 {
@@ -11,6 +7,8 @@ namespace Content.Client._KS14.Packets.UI
     {
         [ViewVariables]
         private ExecutorMenu? _menu;
+
+        private string? _lastSubmitted;
 
         public ExecutorBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
         {
@@ -26,35 +24,17 @@ namespace Content.Client._KS14.Packets.UI
             _menu.OnLoadButton += OnLoad;
             _menu.OnTerminateButton += OnTerminate;
 
-            _menu.Input.OnMouseExited += OnInputExit;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (_menu is not { } menu)
-                return;
-
-            SaveCode();
-            menu.ExecutorLog.TextRope = Rope.Leaf.Empty;
-
-            for (int i = menu.ExecutorTabs.Children.Count() - 1; i >= 0; i--)
-            {
-                var child = menu.ExecutorTabs.Children[i];
-                if (child.Name != "Executor")
-                    menu.ExecutorTabs.RemoveChild(child);
-            }
-
-            base.Dispose(disposing);
-        }
-
-        private void OnInputExit(GUIMouseHoverEventArgs args)
-        {
-            SaveCode();
+            _menu.Input.OnMouseExited += _ => SaveCode();
+            _menu.BeforeClose += SaveCode;
         }
 
         private void OnExecute()
         {
-            SendMessage(new StartExecutionMessage(Rope.Collapse(_menu?.Input.TextRope ?? Rope.Leaf.Empty)));
+            if (_menu is not { CanSave: true } menu)
+                return;
+
+            _lastSubmitted = menu.Source;
+            SendMessage(new StartExecutionMessage(menu.Source));
         }
 
         private void OnLoad()
@@ -106,7 +86,11 @@ namespace Content.Client._KS14.Packets.UI
 
         private void SaveCode()
         {
-            SendMessage(new SaveExecutorCommandMessage(Rope.Collapse(_menu?.Input.TextRope ?? Rope.Leaf.Empty)));
+            if (_menu is not { HasEdited: true, CanSave: true } menu || menu.Source == _lastSubmitted)
+                return;
+
+            _lastSubmitted = menu.Source;
+            SendMessage(new SaveExecutorCommandMessage(menu.Source));
         }
     }
 }

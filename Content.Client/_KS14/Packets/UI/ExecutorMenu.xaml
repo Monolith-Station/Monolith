@@ -2,6 +2,7 @@
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:packets="clr-namespace:Content.Client._KS14.Packets.UI"
     SetSize="1650, 635"
     Title="{Loc 'executor-menu-title'}">
     <TabContainer Name="ExecutorTabs" Access="Public">
@@ -24,6 +25,9 @@
                     </PanelContainer.PanelOverride>
                     <Label Name="DataLabel" VerticalAlignment="Top"></Label>
                 </PanelContainer>
+                <LineEdit Name="FilterText" SetSize="200, 30" Margin="5 0 0 75"
+                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                          PlaceHolder="{Loc 'executor-menu-filter'}"/>
             </PanelContainer>
             <PanelContainer Name="CodeInput"
                             SetSize="700, 550"
@@ -33,7 +37,16 @@
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#090909" />
                 </PanelContainer.PanelOverride>
-                <TextEdit Name="Input" Access="Public" Margin="10, 10, 10, 10"/>
+                <BoxContainer Orientation="Vertical" Margin="10">
+                    <Control VerticalExpand="True" RectClipContent="True">
+                        <TextEdit Name="Input" Access="Public" StyleIdentifier="PacketExecutorInput"/>
+                        <packets:ExecutorHighlight Name="Highlight" VerticalAlignment="Stretch" MouseFilter="Ignore"/>
+                    </Control>
+                    <BoxContainer>
+                        <Label Name="Diagnostic" HorizontalExpand="True" ClipText="True"/>
+                        <Label Name="PositionLabel"/>
+                    </BoxContainer>
+                </BoxContainer>
             </PanelContainer>
             <PanelContainer Name="CodeOutput"
                             SetSize="350, 550"
@@ -55,11 +68,12 @@
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#090909" />
             </PanelContainer.PanelOverride>
-                <Label VerticalAlignment="Top"
-                       HorizontalAlignment="Center"/>
-                <TextEdit Name="Definitions"
-                          Access="Public"
-                          Editable="False"/>
+                <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="10">
+                    <RichTextLabel Name="EmptyCalls"/>
+                    <ScrollContainer Name="CallScroll" VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="Definitions" Orientation="Vertical" SeparationOverride="8"/>
+                    </ScrollContainer>
+                </BoxContainer>
             </PanelContainer>
         </PanelContainer>
     </TabContainer>

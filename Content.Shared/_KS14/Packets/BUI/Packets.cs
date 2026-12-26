@@ -68,14 +68,16 @@ namespace Content.Shared._KS14.Packets.BUI
     {
         public int MaxStatements;
         public int MaxMemory;
+        public int MaxCommandLength;
 
         public string Command;
         public Widget[] Widgets;
 
-        public ExecutorBoundUserInterfaceState(int maxStatements, int maxMemory, string command, Widget[] widgets)
+        public ExecutorBoundUserInterfaceState(int maxStatements, int maxMemory, int maxCommandLength, string command, Widget[] widgets)
         {
             MaxStatements = maxStatements;
             MaxMemory = maxMemory;
+            MaxCommandLength = maxCommandLength;
             Command = command;
             Widgets = widgets;
         }

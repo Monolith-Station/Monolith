@@ -55,7 +55,7 @@ public sealed partial class PacketSystem
 
         try
         {
-            await engine.ExecuteAsync(command, cancellationToken: cts.Token);
+            await engine.ExecuteAsync(FormatReferences(command), cancellationToken: cts.Token);
         }
         catch (Exception e)
         {
@@ -97,6 +97,7 @@ public sealed partial class PacketSystem
         SetConstants(executor);
         LoadTypes(executor, _callTypes);
         LoadTypes(executor, _widgetTypes);
+        LoadTypes(executor, _globalTypes);
         LoadMethods(executor);
         InitializePorts(executor);
 
