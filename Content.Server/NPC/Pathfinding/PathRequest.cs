@@ -21,6 +21,7 @@ public abstract class PathRequest
     public List<PathPoly> Polys = new();
 
     public bool Started = false;
+    internal int PreviousExpansions; // Mono
 
     #region Pathfinding state
 
@@ -38,6 +39,18 @@ public abstract class PathRequest
     public readonly int CollisionMask;
 
     #endregion
+
+    // Mono Start
+    internal bool TrySeedFrontier(PathPoly origin)
+    {
+        if (PreviousExpansions > 0)
+            return CostSoFar.TryGetValue(origin, out var cost) && cost == 0f;
+
+        Frontier.Add((0f, origin));
+        CostSoFar[origin] = 0f;
+        return true;
+    }
+    // Mono End
 
     public PathRequest(EntityCoordinates start, PathFlags flags, int layer, int mask, CancellationToken cancelToken)
     {

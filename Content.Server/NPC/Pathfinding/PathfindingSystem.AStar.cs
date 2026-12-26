@@ -62,18 +62,22 @@ public sealed partial class PathfindingSystem
         }
 
         currentNode = startNode;
-        request.Frontier.Add((0.0f, startNode));
-        request.CostSoFar[startNode] = 0.0f;
-        var count = 0;
+        // Mono Start
+        if (!request.TrySeedFrontier(startNode))
+            return PathResult.NoPath;
+
+        var count = request.PreviousExpansions;
+        // Mono End
         var arrived = false;
 
         while (request.Frontier.Count > 0 && count < NodeLimit)
         {
             // Handle whether we need to pause if we've taken too long
-            if (count % 20 == 0 && count > 0 && request.Stopwatch.Elapsed > PathTime)
+            if (count % 20 == 0 && count > request.PreviousExpansions && request.Stopwatch.Elapsed > PathTime) // Mono
             {
                 // I had this happen once in testing but I don't think it should be possible?
                 DebugTools.Assert(request.Frontier.Count > 0);
+                request.PreviousExpansions = count; // Mono
                 return PathResult.Continuing;
             }
 
