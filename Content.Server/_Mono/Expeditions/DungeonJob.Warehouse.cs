@@ -167,7 +167,11 @@ public sealed partial class DungeonJob
         {
             var coords = _maps.GridTileToLocal(_gridUid, _grid, tile).Offset(-_grid.TileSizeHalfVector);
             Color? tint = district != null && district.MarkingColors.TryGetValue(decal, out var color) ? color : null;
-            _decals.TryAddDecal(decal, coords, out _, tint, rotation, cleanable: style.Grime.Contains(decal));
+            var trim = decal == style.Trim || district != null && (decal == district.LaneLine ||
+                decal == district.TriageLine || decal == district.GalleryLine || decal == district.RoadEdge ||
+                decal == district.RoadBend || decal == district.RoadCorner);
+            var layer = trim ? -1 : decal == style.Stripe ? 1 : 0;
+            _decals.TryAddDecal(decal, coords, out _, tint, rotation, layer, cleanable: style.Grime.Contains(decal));
             await SuspendDungeon();
             if (!ValidateResume())
                 return Dungeon.Empty;

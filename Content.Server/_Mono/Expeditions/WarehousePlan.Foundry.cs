@@ -75,13 +75,10 @@ internal sealed partial class WarehousePlan
         }
 
         Markings.Add((Tile(-5, 0), district.BayNumbers[bay], Angle.Zero));
-        for (var x = -7; x <= 7; x++)
+        for (var x = 1 - width; x < width; x++)
         {
-            if (x == cross || x == cross + 1)
-                continue;
             Markings.Add((Tile(x, -1), district.LaneLine, Angle.FromDegrees(line > 0 ? 180 : 0)));
-            if (x != 6 * failed)
-                Markings.Add((Tile(x, 1), district.LaneLine, Angle.FromDegrees(line > 0 ? 0 : 180)));
+            Markings.Add((Tile(x, 1), district.LaneLine, Angle.FromDegrees(line > 0 ? 0 : 180)));
         }
 
         Put(-8, 3, Pick(style.Freight));

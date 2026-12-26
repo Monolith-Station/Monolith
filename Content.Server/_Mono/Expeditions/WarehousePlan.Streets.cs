@@ -195,7 +195,7 @@ internal sealed partial class WarehousePlan
         {
             if (++processed % 1024 == 0)
                 await suspend();
-            if (floor != style.Road || occupied.Contains(tile) || Fixtures.ContainsKey(tile))
+            if (floor != style.Road || Fixtures.ContainsKey(tile))
                 continue;
             var local = tile - origin;
             if (Math.Abs(local.X) < edge - 1 && Math.Abs(local.Y) < end - 1)
