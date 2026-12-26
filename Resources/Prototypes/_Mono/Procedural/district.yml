@@ -187,4 +187,6 @@
     chair: ChairWood
     evacuationChair: CMChair
     industrialRack: MonoIndustrialSteelRack
+    foundrySalvageFrame: MachineFrameDestroyed
+    foundryWelder: WelderMini
     dishes: [ FoodPlate, FoodPlateSmall, FoodTinBeansTrash, FoodTinPeachesTrash, FoodPlateTin ]

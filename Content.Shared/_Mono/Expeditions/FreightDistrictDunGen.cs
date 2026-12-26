@@ -402,6 +402,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId IndustrialRack;
 
     [DataField(required: true)]
+    public EntProtoId FoundrySalvageFrame;
+
+    [DataField(required: true)]
+    public EntProtoId FoundryWelder;
+
+    [DataField(required: true)]
     public List<EntProtoId> Dishes = new();
 }
 

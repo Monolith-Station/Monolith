@@ -95,10 +95,21 @@ internal sealed partial class WarehousePlan
         Put(8, 6, Pick(style.Crates));
 
         var bench = Pick(style.Benches);
+        var stripFrame = bay % 2 == 1;
+        var toolBenchStock = style.Tools;
         for (var side = -1; side <= 1; side += 2)
         {
-            Put(side * 5, 3, side == failed ? Pick(district.Wreckage) : style.Machine);
-            Put(side * 4, 3, bench, Pick(style.Parts));
+            var machine = side == failed ? Pick(district.Wreckage) : style.Machine;
+            var parts = Pick(style.Parts);
+            if (stripFrame && side == failed)
+            {
+                machine = district.FoundrySalvageFrame;
+                toolBenchStock = parts;
+                parts = district.FoundryWelder;
+            }
+
+            Put(side * 5, 3, machine);
+            Put(side * 4, 3, bench, parts);
         }
         Put(failed * 6, 3, style.Rubble);
         if (random.Next(2) == 0)
@@ -117,8 +128,9 @@ internal sealed partial class WarehousePlan
             Add(X(4 * failed), Y(2), style.Cone);
         }
 
-        Put(-5, -3, bench, style.Tools);
-        Put(-4, -3, bench, Raid?.Supplies ?? Pick(style.Parts));
+        Put(-5, -3, bench, toolBenchStock);
+        var repairStock = Raid?.Supplies ?? Pick(style.Parts);
+        Put(-4, -3, bench, stripFrame ? null : repairStock);
         Put(-7, -6, Pick(style.Cabinets));
         Put(-6, -6, district.IndustrialRack, Pick(style.Parts));
         Add(X(-6), Y(-7), style.WorkshopSign, line < 0);
