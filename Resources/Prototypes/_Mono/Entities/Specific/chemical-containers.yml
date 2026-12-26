@@ -46,8 +46,6 @@
     sprite: _Mono/Objects/Specific/Chemistry/cyborgvial.rsi
     shape:
     - 0,0,0,0
-  - type: Spillable
-    solution: beaker
 
 - type: entity
   name: inaprovaline vial
@@ -216,7 +214,7 @@
     generated:
       reagents:
       - ReagentId: Saline
-        Quantity: .5
+        Quantity: 1
 
 - type: entity
   name: tranexamic acid vial
@@ -260,8 +258,8 @@
 - type: entity
   name: epinephrine vial
   parent: BaseCyborgVial
-  id: CyborgEpinephrinePlusVial
-  description: A small vial. Locked to epinephrine plus synthesis.
+  id: CyborgEpinephrineVial
+  description: A small vial. Locked to epinephrine synthesis.
   components:
   - type: SolutionRegeneration
     solution: beaker
@@ -273,12 +271,25 @@
 - type: entity
   name: desoxyephedrine vial
   parent: BaseCyborgVial
-  id: CyborgDesoxyephedrinePlusVial
-  description: A small vial. Locked to desoxyephedrine plus synthesis.
+  id: CyborgDesoxyephedrineVial
+  description: A small vial. Locked to desoxyephedrine synthesis.
   components:
   - type: SolutionRegeneration
     solution: beaker
     generated:
       reagents:
       - ReagentId: Desoxyephedrine
+        Quantity: .5
+
+- type: entity
+  name: tricordrazine vial
+  parent: BaseCyborgVial
+  id: CyborgTricordrazineVial
+  description: A small vial. Locked to tricordrazine synthesis.
+  components:
+  - type: SolutionRegeneration
+    solution: beaker
+    generated:
+      reagents:
+      - ReagentId: Tricordrazine
         Quantity: .5
