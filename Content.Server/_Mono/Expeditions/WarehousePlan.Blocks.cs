@@ -43,7 +43,7 @@ internal sealed partial class WarehousePlan
                             Tenements(district, center);
                             break;
                         case DistrictLayout.Cordon:
-                            Cordon(district, center);
+                            Cordon(district, center, placed < district.ResuscitationLots);
                             break;
                     }
                     placed++;

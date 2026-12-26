@@ -5,7 +5,7 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
-    private void Cordon(FreightDistrictDunGen district, Vector2i center)
+    private void Cordon(FreightDistrictDunGen district, Vector2i center, bool resuscitation)
     {
         const int width = 9;
         const int depth = 7;
@@ -132,7 +132,8 @@ internal sealed partial class WarehousePlan
         Put(4, -4, district.Counter);
         Prop(4, -4, style.Monitor, line < 0);
         Put(5, -4, district.Counter, Pick(style.Stationery));
-        Put(6, -4, district.Counter);
+        var intakeStock = Raid?.Supplies ?? Pick(district.Dressings);
+        Put(6, -4, district.Counter, resuscitation ? intakeStock : (EntProtoId?) null);
         Chair(5, -3, district.EvacuationChair, line < 0);
         WashStation(room, district, X(7), Y(-6), line);
         Dungeon.CorridorExteriorTiles.Add(Tile(7, -6));
@@ -171,9 +172,9 @@ internal sealed partial class WarehousePlan
             Put(-6, bedRow, district.Bed, y == 1 ? district.BedSheet : (EntProtoId?) null);
             Put(6, bedRow, district.Bed, district.BedSheet);
         }
-        Put(-5, 0, district.InstrumentTable, Raid?.Supplies ?? Pick(district.Dressings));
+        Put(-5, 0, district.InstrumentTable, resuscitation ? (EntProtoId?) null : intakeStock);
         Put(5, 6, district.InstrumentTable, Raid?.Supplies ?? Pick(district.Dressings));
         Put(-5, 6, district.InstrumentTable, district.Towel);
-        Put(5, 0, district.InstrumentTable);
+        Put(5, 0, district.InstrumentTable, resuscitation ? district.Defibrillator : (EntProtoId?) null);
     }
 }

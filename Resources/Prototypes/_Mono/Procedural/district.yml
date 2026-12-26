@@ -155,6 +155,8 @@
     counterIntersect: N14TableCounterMetalIntersect
     counterCross: N14TableCounterMetalCross
     instrumentTable: N14TableMetalGrate
+    defibrillator: DistrictCordonDefibrillator
+    resuscitationLots: 2
     sink: SinkWide
     bin: N14Trashbin
     paper: N14DecorFloorPaper3
