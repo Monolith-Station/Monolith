@@ -138,6 +138,7 @@ public sealed class GunPredictionCoverageTest : InteractionTest
     public async Task ShipShard(bool prediction)
     {
         await Configure(prediction);
+        await SpawnTarget("HardpointBallisticLight");
         var turret = await SpawnTarget("WeaponTurretShard");
         await Server.WaitAssertion(() =>
         {
