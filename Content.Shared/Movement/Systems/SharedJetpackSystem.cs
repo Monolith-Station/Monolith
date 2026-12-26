@@ -118,6 +118,11 @@ public abstract partial class SharedJetpackSystem : EntitySystem
 
     private void OnJetpackUserEntParentChanged(EntityUid uid, JetpackUserComponent component, ref EntParentChangedMessage args)
     {
+        // Mono Start
+        if ((MetaData(uid).Flags & MetaDataFlags.Detached) != 0)
+            return;
+        // Mono End
+
         // Frontier: note - comment from upstream, dead men tell no tales
         // No and no again! Do not attempt to activate the jetpack on a grid with gravity disabled. You will not be the first or the last to try this.
         // https://discord.com/channels/310555209753690112/310555209753690112/1270067921682694234
