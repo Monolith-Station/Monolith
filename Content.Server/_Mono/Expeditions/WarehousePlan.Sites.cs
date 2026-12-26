@@ -248,11 +248,6 @@ internal sealed partial class WarehousePlan
         var mess = Building(hall, front, -side, 10, 10, district.Canteen, district.CommercialWall, style.OfficeDoor, district.KitchenSign);
         Window(hall + 10, front - 5 * side);
         Window(hall - 10, front - 5 * side);
-        for (var row = 2; row <= 5; row++)
-            Floors[At(hall - 5, front - row * side)] = district.Kitchen;
-        for (var i = -8; i < -5; i++)
-            Floors[At(hall + i, front - 2 * side)] = district.Kitchen;
-        Floors[At(hall - 6, front - 5 * side)] = district.Kitchen;
         var table = Pick(style.Desks);
         for (var i = -8; i <= 4; i += 6)
         {
