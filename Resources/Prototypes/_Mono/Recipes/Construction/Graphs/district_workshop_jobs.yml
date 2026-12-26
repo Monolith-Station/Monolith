@@ -1,0 +1,19 @@
+- type: constructionGraph
+  id: DistrictTriageLightRepair
+  start: start
+  graph:
+  - node: start
+    entity: DistrictTriageLightBroken
+    edges:
+    - to: restored
+      conditions:
+      - !type:EntityAnchored
+        anchored: true
+      steps:
+      - material: Cable
+        amount: 1
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+  - node: restored
+    entity: DistrictTriageLightRestored

@@ -84,6 +84,12 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     [DataField(required: true)]
     public EntProtoId Charge;
 
+    [DataField]
+    public EntProtoId? TriageRepairPost;
+
+    [DataField]
+    public EntProtoId? MessRationLocker;
+
     [DataField(required: true)]
     public TimeSpan RelayTime;
 

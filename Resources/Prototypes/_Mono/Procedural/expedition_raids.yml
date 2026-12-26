@@ -50,6 +50,8 @@
     jammer: DistrictJammer
     safe: DistrictLockbox
     charge: DistrictScuttleCharge
+    triageRepairPost: DistrictTriageLightBroken
+    messRationLocker: DistrictMessRationLocker
     relayTime: 20
     relayRange: 4
     safeTime: 30

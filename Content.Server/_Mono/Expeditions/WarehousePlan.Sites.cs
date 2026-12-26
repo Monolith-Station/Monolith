@@ -7,6 +7,8 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    public SharedDistrictDunGen? Shared;
+
     private DungeonRoom Building(int x, int front, int side, int width, int depth,
         ProtoId<ContentTileDefinition> floor, EntProtoId wall, EntProtoId door, EntProtoId sign)
     {
@@ -288,11 +290,12 @@ internal sealed partial class WarehousePlan
         WashStation(mess, district, hall - 6, front - 9 * side, side);
         Add(hall - 7, front - 9 * side, Pick(district.Dishes));
         Place(mess, hall - 4, front - 9 * side, district.Counter);
-        Place(mess, hall - 1, front - 9 * side, district.Pantry);
+        Place(mess, hall - 1, front - 9 * side, Shared?.MessRationLocker ?? district.Pantry);
         Add(hall - 8, front - 2 * side, district.Paper);
         Add(hall + 4, front - 6 * side, Pick(style.OfficeClutter));
         Place(mess, hall - 3, front - 9 * side, district.Microwave);
-        Add(hall - 4, front - 9 * side, district.Rations);
+        if (Shared?.MessRationLocker == null)
+            Add(hall - 4, front - 9 * side, district.Rations);
         Place(mess, hall + 6, front - 8 * side, district.Locker);
         Place(mess, hall + 7, front - 8 * side, style.TrashCart);
         Add(hall + 7, front - 7 * side, style.Refuse[0]);
@@ -305,7 +308,7 @@ internal sealed partial class WarehousePlan
 
     private void TriageYard(FreightDistrictDunGen district, int x, int y, int side)
     {
-        ServiceYard(x, y, side);
+        ServiceYard(x, y, side, Shared?.TriageRepairPost);
         var facing = side > 0 ? Angle.Zero : Angle.FromDegrees(180);
         Markings.Add((At(x, y + 3 * side), style.Arrows, facing));
         for (var bay = 1; bay <= 3; bay += 2)
@@ -348,7 +351,7 @@ internal sealed partial class WarehousePlan
         return true;
     }
 
-    private void ServiceYard(int x, int y, int side)
+    private void ServiceYard(int x, int y, int side, EntProtoId? lightPost = null)
     {
         Pave(x - 5, x + 5, y + Math.Min(side * 11, side * 2), y + Math.Max(side * 11, side * 2));
         for (var i = -4; i <= 4; i++)
@@ -356,6 +359,6 @@ internal sealed partial class WarehousePlan
         Stage(x - 3, y + 6 * side, 1, side, true);
         Fixtures.Add(At(x + 3, y + 4 * side), style.TrashCart);
         Add(x + 3, y + 5 * side, Pick(style.Refuse));
-        Fixtures.Add(At(x - 4, y + 2 * side), style.LightPost);
+        Fixtures.Add(At(x - 4, y + 2 * side), lightPost ?? style.LightPost);
     }
 }
