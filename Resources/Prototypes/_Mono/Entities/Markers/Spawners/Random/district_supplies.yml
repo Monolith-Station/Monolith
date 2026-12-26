@@ -19,12 +19,10 @@
   components:
   - type: Sprite
     state: green
-  - type: RandomSpawner
+  - type: EntityTableSpawner
     offset: 0
-    prototypes: [ FoodSnackNutribrickMRE, FoodSnackEnergyMRE, Gauze1, Brutepack1, Ointment1 ]
-    rarePrototypes: [ Flare, InflatableWallStack1, EmergencyMedipen ]
-    rareChance: 0.12
-    chance: 1
+    table: !type:NestedSelector
+      tableId: DistrictEvacuationCacheStock
 
 - type: entity
   parent: MarkerBase

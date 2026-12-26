@@ -16,6 +16,8 @@ internal sealed partial class WarehousePlan
 
         var dorm = random.Next(2) == 0 ? -1 : 1;
         var back = random.Next(2) == 0 ? -1 : 1;
+        var supplies = Raid?.Supplies;
+        var cacheInBunks = random.Next(2) == 0;
         for (var side = -1; side <= 1; side += 2)
         {
             var bunks = side == dorm;
@@ -74,7 +76,7 @@ internal sealed partial class WarehousePlan
                 Put(2, -2, bed);
                 Put(2, 2, bed);
                 Put(-2, -2, district.Dresser);
-                Put(2, 3, district.Footlocker);
+                Put(2, 3, supplies != null && cacheInBunks ? district.EvacuationFootlocker : district.Footlocker);
                 if (random.Next(2) == 0)
                     Put(-2, 2, bed);
                 else
@@ -83,7 +85,7 @@ internal sealed partial class WarehousePlan
                 Prop(-2, 3, style.Lamp, back < 0);
                 if (random.Next(2) == 0)
                 {
-                    Prop(1, 2, district.Paper);
+                    Prop(1, 2, supplies != null && cacheInBunks ? district.EvacuationPacking : district.Paper);
                     Prop(1, 1, Pick(style.OfficeClutter));
                 }
                 else
@@ -99,9 +101,10 @@ internal sealed partial class WarehousePlan
                 Markings.Add((origin + Lot(-4, alley + 1), district.Threshold, Angle.FromDegrees(-90 * side)));
                 Markings.Add((origin + Lot(-1, 1), district.IntakeBay, Angle.Zero));
                 Put(-2, 3, district.Water);
-                Put(2, 1, district.Pantry);
-                Put(2, 2, district.Counter, Raid?.Supplies ?? district.Rations);
-                Put(2, 3, district.Counter, Raid?.Supplies ?? Pick(district.Dishes));
+                var cacheInPantry = supplies != null && !cacheInBunks;
+                Put(2, 1, cacheInPantry ? district.EvacuationCabinet : district.Pantry);
+                Put(2, 2, district.Counter, supplies ?? district.Rations);
+                Put(2, 3, district.Counter, supplies == null ? Pick(district.Dishes) : (EntProtoId?) null);
                 Put(2, -2, style.FoldingTable, Pick(style.Drinks));
                 var chair = Lot(2, -1);
                 Dungeon.CorridorExteriorTiles.Add(origin + chair);
@@ -118,7 +121,10 @@ internal sealed partial class WarehousePlan
                 }
                 else
                 {
-                    Prop(-1, 2, Pick(style.Packing));
+                    if (cacheInPantry)
+                        Prop(1, 2, district.EvacuationPacking);
+                    else
+                        Prop(-1, 2, Pick(style.Packing));
                     Prop(1, 1, district.Paper);
                 }
 

@@ -164,6 +164,9 @@
     stool: Stool
     locker: N14ClosetGrey1
     footlocker: N14CrateFootlocker
+    evacuationFootlocker: DistrictEvacuationFootlocker
+    evacuationCabinet: DistrictEvacuationCabinet
+    evacuationPacking: WarehouseCardboard
     vending: SpawnDistrictVendor
     arcadeCabinets: [ BlockGameArcade, SpaceVillainArcade ]
     tabletopGames: SpawnDistrictTabletop

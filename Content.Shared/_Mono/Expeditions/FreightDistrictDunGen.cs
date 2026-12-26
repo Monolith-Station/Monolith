@@ -333,6 +333,15 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Footlocker;
 
     [DataField(required: true)]
+    public EntProtoId EvacuationFootlocker;
+
+    [DataField(required: true)]
+    public EntProtoId EvacuationCabinet;
+
+    [DataField(required: true)]
+    public EntProtoId EvacuationPacking;
+
+    [DataField(required: true)]
     public EntProtoId Vending;
 
     [DataField(required: true)]
