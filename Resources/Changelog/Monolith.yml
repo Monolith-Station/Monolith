@@ -28525,3 +28525,12 @@ Entries:
   id: 3039
   time: '2026-12-26T08:54:05.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5305
+- author: kasature90
+  changes:
+    - type: Tweak
+      message: Improved ship hull collisions
+    - type: Fix
+      message: Fixed an issue with jetpack particles not showing.
+  id: 3040
+  time: '2026-12-26T12:33:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5314
