@@ -221,7 +221,7 @@
         true
   - type: MeleeChemicalInjector
     solution: melee
-    transferAmount: 2.5
+    transferAmount: 5
   - type: DoAfter
   - type: Stripping
   - type: Stamina
@@ -270,12 +270,5 @@
   - type: PlayerAccuracyModifier
     spreadMultiplier: 12
     maxSpreadAngle: 180
-  - type: BonusMeleeDamage
-    damageModifierSet:
-      coefficients:
-        Blunt: 0.5
-        Slash: 1
-        Piercing: 0.65 # spear is clunky
-        Heat: 0.5 # fire is scary (esword is op)
   #- type: CollectiveMind  # Part of the organ instead.
   #  channel: Letoferol
