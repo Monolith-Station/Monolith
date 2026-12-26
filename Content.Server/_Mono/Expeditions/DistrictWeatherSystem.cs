@@ -19,6 +19,7 @@ public sealed partial class DistrictWeatherComponent : Component
 public sealed partial class DistrictWeatherSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private WeatherSystem _weather = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -34,7 +35,8 @@ public sealed partial class DistrictWeatherSystem : EntitySystem
 
         var schedule = AddComp<DistrictWeatherComponent>(map);
         schedule.Settings = settings;
-        schedule.Next = _timing.CurTime + Delay(settings.DrySeconds) * _random.NextFloat();
+        var start = _timing.CurTime - _meta.GetPauseTime(map);
+        schedule.Next = start + Delay(settings.DrySeconds) * _random.NextFloat();
     }
 
     private TimeSpan Delay(Vector2i seconds) => TimeSpan.FromSeconds(_random.Next(seconds.X, seconds.Y + 1));
