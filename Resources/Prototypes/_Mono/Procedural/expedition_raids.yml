@@ -35,6 +35,12 @@
     surplusManifest: DistrictSalesLedger
     freightManifest: DistrictFreightManifest
     freightDelay: 900
+    dispatch:
+      sheet: DistrictWaybill
+      tag: DistrictClaimTag
+      crate: DistrictConsignment
+      items: 3
+      minDistance: 45
     contractRewards:
       Jammer: 60000
       Override: 75000

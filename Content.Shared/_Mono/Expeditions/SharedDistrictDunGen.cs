@@ -85,6 +85,9 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public EntProtoId Charge;
 
     [DataField]
+    public DistrictDispatch? Dispatch;
+
+    [DataField]
     public EntProtoId? TriageRepairPost;
 
     [DataField]
@@ -104,4 +107,23 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public TimeSpan OverrideWindow;
+}
+
+[DataDefinition]
+public sealed partial class DistrictDispatch
+{
+    [DataField(required: true)]
+    public EntProtoId Sheet;
+
+    [DataField(required: true)]
+    public EntProtoId Tag;
+
+    [DataField(required: true)]
+    public EntProtoId Crate;
+
+    [DataField(required: true)]
+    public int Items;
+
+    [DataField(required: true)]
+    public float MinDistance;
 }

@@ -34,6 +34,7 @@ public sealed partial class DungeonJob
             settings.ReinforcementSeconds.Y >= settings.Duration.TotalSeconds || settings.ReinforcementRetry <= TimeSpan.Zero ||
             settings.ReinforcementChance is < 0 or > 1 || settings.ReinforcementClearance <= 0 || settings.ScavengerLimit <= 0 ||
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
+            settings.Dispatch is { } dispatch && (dispatch.Items <= 0 || !float.IsFinite(dispatch.MinDistance) || dispatch.MinDistance < 0) ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
             settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero ||
@@ -177,6 +178,13 @@ public sealed partial class DungeonJob
             var layer = trim ? -1 : decal == style.Stripe ? 1 : 0;
             _decals.TryAddDecal(decal, coords, out _, tint, rotation, layer, cleanable: style.Grime.Contains(decal));
             await SuspendDungeon();
+            if (!ValidateResume())
+                return Dungeon.Empty;
+        }
+
+        if (shared?.Dispatch is { } dispatch && district != null)
+        {
+            await DispatchFreight(plan, district, dispatch);
             if (!ValidateResume())
                 return Dungeon.Empty;
         }
