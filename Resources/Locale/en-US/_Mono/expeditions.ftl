@@ -3,6 +3,7 @@ expedition-district-industrial = Industrial works (shared)
 expedition-district-evacuation = Evacuation zone (shared)
 expedition-district-cordon = Medical cordon (shared)
 expedition-district-orders = Shared contracts
+expedition-district-no-orders = No open contracts.
 expedition-district-job = [bold]{$location}    ${$reward}[/bold]
     {$task}
 expedition-contract-north = North lab

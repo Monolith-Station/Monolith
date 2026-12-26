@@ -37,6 +37,7 @@
                 <BoxContainer Name="Orders" Orientation="Vertical" Visible="False" SeparationOverride="7">
                     <controls:HLine Color="#55555C" Thickness="1"/>
                     <Label Name="OrdersTitle" StyleClasses="LabelSubHeading" Text="{Loc 'expedition-district-orders'}"/>
+                    <Label Name="NoOrders" Text="{Loc 'expedition-district-no-orders'}"/>
                     <RichTextLabel Name="LabOrder" MaxWidth="292"/>
                     <RichTextLabel Name="SurplusOrder" MaxWidth="292"/>
                     <RichTextLabel Name="FreightOrder" MaxWidth="292"/>

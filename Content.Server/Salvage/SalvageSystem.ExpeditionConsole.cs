@@ -311,10 +311,11 @@ public sealed partial class SalvageSystem
         }
         if (_district != null || HasComp<SharedDistrictComponent>(transform.MapUid))
         {
-            state.District = DistrictOffer(component.Owner, out var destination);
-            if (state.District is { } trip &&
-                TryComp<SharedDistrictComponent>(trip.Returning ? transform.MapUid : destination, out var district))
+            state.District = DistrictOffer(component.Owner, out _);
+            if (_district is { } active && (transform.MapUid == active || transform.MapID == _gameTicker.DefaultMap) &&
+                TryComp<SharedDistrictComponent>(active, out var district) && _timing.CurTime < district.Deadline)
             {
+                state.ContractDistrict = district.Layout;
                 state.Orders = district.Orders;
                 var rewards = district.Settings.ContractRewards;
                 state.NorthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.North);

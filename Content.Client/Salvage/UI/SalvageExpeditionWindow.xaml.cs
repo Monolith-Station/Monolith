@@ -79,7 +79,7 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     {
         // Mono Start
         _district = state.District;
-        DistrictTitle.Text = Loc.GetString(_district?.Layout switch
+        DistrictTitle.Text = Loc.GetString(state.ContractDistrict switch
         {
             DistrictLayout.Freight => "expedition-district-title",
             DistrictLayout.Industrial => "expedition-district-industrial",
@@ -92,14 +92,15 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;
         SendDistress.Visible = DistrictRow.Visible && _district is { Returning: true };
         _payout = state.DistrictPayout;
-        DistrictPanel.Visible = DistrictRow.Visible || _payout > 0;
+        Orders.Visible = state.ContractDistrict != null;
+        DistrictPanel.Visible = Orders.Visible || DistrictRow.Visible || _payout > 0;
         Collect.Visible = _payout > 0 && state.CanCollect;
         Pending.Visible = _payout > 0 && !state.CanCollect;
         if (Collect.Visible)
             Collect.Text = Loc.GetString("expedition-contract-collect", ("reward", _payout));
         if (Pending.Visible)
             Pending.Text = Loc.GetString("expedition-contract-pending", ("reward", _payout));
-        Orders.Visible = DistrictRow.Visible && state.Orders != DistrictOrders.None;
+        NoOrders.Visible = state.Orders == DistrictOrders.None;
         if (Orders.Visible)
         {
             SetOrder(LabOrder, DistrictOrders.North, state.NorthReward);

@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared.Salvage.Expeditions.Modifiers;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -11,6 +12,7 @@ public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
 {
     // Mono Start
     public DistrictTravel? District;
+    public DistrictLayout? ContractDistrict;
     public DistrictOrders Orders;
     public int NorthReward;
     public int SouthReward;
