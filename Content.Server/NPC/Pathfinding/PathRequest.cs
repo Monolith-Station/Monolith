@@ -14,6 +14,7 @@ public abstract class PathRequest
 {
     public EntityCoordinates Start;
 
+    internal CancellationToken Cancellation { get; } // Mono
     public Task<PathResult> Task => Tcs.Task;
     public readonly TaskCompletionSource<PathResult> Tcs;
 
@@ -44,7 +45,10 @@ public abstract class PathRequest
         Flags = flags;
         CollisionLayer = layer;
         CollisionMask = mask;
-        Tcs = new TaskCompletionSource<PathResult>(cancelToken);
+        // Mono Start
+        Cancellation = cancelToken;
+        Tcs = new TaskCompletionSource<PathResult>();
+        // Mono End
     }
 }
 

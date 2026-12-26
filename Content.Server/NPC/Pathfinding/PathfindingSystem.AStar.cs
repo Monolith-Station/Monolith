@@ -8,15 +8,15 @@ public sealed partial class PathfindingSystem
 {
     private PathResult UpdateAStarPath(AStarPathRequest request)
     {
+        // Mono Start
+        if (request.Cancellation.IsCancellationRequested)
+            return PathResult.NoPath;
+
         if (request.Start.Equals(request.End))
         {
             return PathResult.Path;
         }
-
-        if (request.Task.IsCanceled)
-        {
-            return PathResult.NoPath;
-        }
+        // Mono End
 
         // TODO: Need partial planning that uses best node.
         PathPoly? currentNode = null;

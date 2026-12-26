@@ -500,7 +500,10 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
-        steering.PathfindToken = new CancellationTokenSource();
+        // Mono Start
+        using var source = new CancellationTokenSource();
+        steering.PathfindToken = source;
+        // Mono End
 
         var flags = _pathfindingSystem.GetFlags(uid);
 
@@ -509,10 +512,17 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             xform.Coordinates,
             steering.Coordinates,
             steering.Range,
-            steering.PathfindToken.Token,
+            source.Token, // Mono
             flags);
 
+        // Mono Start
+        if (steering.PathfindToken != source)
+            return;
+
         steering.PathfindToken = null;
+        if (source.IsCancellationRequested)
+            return;
+        // Mono End
 
         if (result.Result == PathResult.NoPath)
         {

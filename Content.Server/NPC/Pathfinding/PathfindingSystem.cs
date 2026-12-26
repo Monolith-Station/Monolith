@@ -179,6 +179,17 @@ namespace Content.Server.NPC.Pathfinding
                 var path = _pathRequests[resultIndex];
                 var result = results[i];
 
+                // Mono Start
+                if (path.Cancellation.IsCancellationRequested)
+                {
+                    _pathRequests.RemoveAt(resultIndex);
+                    offset--;
+                    path.Polys.Clear();
+                    path.Tcs.SetCanceled(path.Cancellation);
+                    continue;
+                }
+                // Mono End
+
                 if (path.Task.Exception != null)
                 {
                     throw path.Task.Exception;
@@ -422,7 +433,10 @@ namespace Content.Server.NPC.Pathfinding
             PathFlags flags = PathFlags.None)
         {
             var path = await GetPath(uid, start, end, range, cancelToken);
-            RaiseLocalEvent(uid, path);
+            // Mono Start
+            if (!cancelToken.IsCancellationRequested)
+                RaiseLocalEvent(uid, path);
+            // Mono End
         }
 
         /// <summary>
@@ -515,6 +529,14 @@ namespace Content.Server.NPC.Pathfinding
             // We could maybe try an initial quick run to avoid forcing time-slicing over ticks.
             // For now it seems okay and it shouldn't block on 1 NPC anyway.
 
+            // Mono Start
+            if (request.Cancellation.IsCancellationRequested)
+            {
+                request.Tcs.SetCanceled(request.Cancellation);
+                return new PathResultEvent(PathResult.NoPath, request.Polys);
+            }
+            // Mono End
+
             if (safe)
             {
                 lock (_pathRequests)
@@ -527,14 +549,14 @@ namespace Content.Server.NPC.Pathfinding
                 _pathRequests.Add(request);
             }
 
-            await request.Task;
+            await ((Task) request.Task).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing); // Mono
 
             if (request.Task.Exception != null)
             {
                 throw request.Task.Exception;
             }
 
-            if (!request.Task.IsCompletedSuccessfully)
+            if (!request.Task.IsCompletedSuccessfully || request.Cancellation.IsCancellationRequested) // Mono
             {
                 return new PathResultEvent(PathResult.NoPath, new List<PathPoly>());
             }

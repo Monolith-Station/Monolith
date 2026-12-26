@@ -9,7 +9,7 @@ public sealed partial class PathfindingSystem
     // Mono
     private PathResult UpdateBFSPath(IRobustRandom random, BFSPathRequest request)
     {
-        if (request.Task.IsCanceled)
+        if (request.Cancellation.IsCancellationRequested) // Mono
         {
             return PathResult.NoPath;
         }
