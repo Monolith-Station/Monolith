@@ -220,9 +220,8 @@ public sealed partial class ExpeditionSquadSystem
             (!scavenger.Cautious || _examine.InRangeUnOccluded(uid, safe, scavenger.Reach) && CanDistinguish(uid, soldier, safe)) &&
             _interaction.InteractHand(uid, safe))
         {
-            if (_hands.GetActiveItem(uid) is { } cash && HasComp<CashComponent>(cash) &&
-                !_storage.Insert(pack.Value, cash, out _, user: uid, storageComp: bag))
-                _hands.TryDrop(uid, cash);
+            if (_hands.GetActiveItem(uid) is { } cash && HasComp<CashComponent>(cash))
+                StashLoot(cash);
             return;
         }
 
@@ -249,9 +248,15 @@ public sealed partial class ExpeditionSquadSystem
             }
         }
 
-        if (chosen.IsValid() && _hands.TryPickup(uid, chosen) &&
-            !_storage.Insert(pack.Value, chosen, out _, user: uid, storageComp: bag))
-            _hands.TryDrop(uid, chosen);
+        if (chosen.IsValid() && _hands.TryPickup(uid, chosen))
+            StashLoot(chosen);
+
+        void StashLoot(EntityUid item)
+        {
+            _storage.Insert(pack.Value, item, out _, user: uid, storageComp: bag);
+            if (_hands.GetActiveItem(uid) == item && !EntityManager.IsQueuedForDeletion(item))
+                _hands.TryDrop(uid, item);
+        }
     }
 
     private EntityUid ChooseScavengerLoot(EntityUid uid, ExpeditionSoldierComponent soldier, ExpeditionScavengerComponent scavenger,
