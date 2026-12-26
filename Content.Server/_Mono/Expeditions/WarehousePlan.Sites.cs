@@ -122,7 +122,7 @@ internal sealed partial class WarehousePlan
             Place(ward, Col(7), Row(9), district.Counter);
             Add(Col(7), Row(9), Pick(district.Dressings));
             Seat(ward, Col(5), Row(4), district.Chair, side < 0);
-            Place(ward, Col(5), Row(6), district.Bin);
+            Place(ward, Col(5), Row(6), district.LinenHamper);
             Place(ward, Col(1), Row(5), district.Counter);
             Add(Col(1), Row(5), dx < 0 ? style.Monitor : style.Supplies);
         }

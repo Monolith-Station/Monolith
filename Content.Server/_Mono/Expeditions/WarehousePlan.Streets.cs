@@ -857,7 +857,7 @@ internal sealed partial class WarehousePlan
         {
             Contents.Add((origin + entry + back, style.Mat, rotation));
             Face(edge, 1, tenant == Tenant.Studio ? district.SingleBed : district.Bunk, -along * mirror);
-            Put(edge, 2, tenant == Tenant.Studio ? district.Dresser : district.Locker);
+            Put(edge, 2, tenant == Tenant.Studio ? district.Nightstand : district.Locker);
             if (width < 6 || depth < 4)
                 Put(edge, 1 - depth, district.Pantry);
             Put(-edge, 1, style.EndTable, Pick(style.Drinks));
@@ -946,7 +946,7 @@ internal sealed partial class WarehousePlan
             Put(-edge, 1 - depth, Pick(style.Plants));
             if (cafe)
             {
-                Put(-edge, 0, style.EndTable, Pick(style.Drinks));
+                Put(-edge, 0, district.ParlorTable, Pick(style.Drinks));
                 Face(-edge, -1, district.Armchair, back);
                 Face(-edge, 1, district.Armchair, -back);
             }
@@ -1040,7 +1040,7 @@ internal sealed partial class WarehousePlan
                 Put(x * mirror, 0, district.Counter, x == 1 ? style.Monitor : Pick(style.Stationery));
             Put(-edge, 1, Pick(style.Filing));
             Put(-edge, 2, Pick(style.Filing));
-            Put(edge, 1 - depth, Pick(style.Plants));
+            Put(edge, 1 - depth, district.CoatRack);
             Face(mirror, 1, Pick(style.Chairs), -back);
             if (width >= 6 && depth >= 4)
             {

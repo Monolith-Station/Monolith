@@ -1,0 +1,124 @@
+- type: constructionGraph
+  id: CivicCoatRack
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: coatRack
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+  - node: coatRack
+    entity: CivicCoatRack
+    edges:
+    - to: start
+      conditions:
+      - !type:ContainerEmpty
+        container: storagebase
+        examineText: civic-fitting-examine-empty
+        guideStep: civic-fitting-guide-empty
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      steps:
+      - tool: Prying
+        doAfter: 2
+
+- type: constructionGraph
+  id: CivicNightstand
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: nightstand
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 3
+        doAfter: 2
+  - node: nightstand
+    entity: CivicNightstand
+    edges:
+    - to: start
+      conditions:
+      - !type:ContainerEmpty
+        container: storagebase
+        examineText: civic-fitting-examine-empty
+        guideStep: civic-fitting-guide-empty
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 3
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: constructionGraph
+  id: CivicLinenHamper
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: linenHamper
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: Steel
+        amount: 2
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 1
+  - node: linenHamper
+    entity: CivicLinenHamper
+    edges:
+    - to: start
+      conditions:
+      - !type:ContainerEmpty
+        container: storagebase
+        examineText: civic-fitting-examine-empty
+        guideStep: civic-fitting-guide-empty
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+- type: constructionGraph
+  id: CivicParlorTable
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: parlorTable
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 4
+        doAfter: 2
+  - node: parlorTable
+    entity: CivicParlorTable
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 4
+      steps:
+      - tool: Prying
+        doAfter: 3

@@ -225,6 +225,18 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Dresser;
 
     [DataField(required: true)]
+    public EntProtoId Nightstand;
+
+    [DataField(required: true)]
+    public EntProtoId CoatRack;
+
+    [DataField(required: true)]
+    public EntProtoId LinenHamper;
+
+    [DataField(required: true)]
+    public EntProtoId ParlorTable;
+
+    [DataField(required: true)]
     public EntProtoId SingleBed;
 
     [DataField(required: true)]

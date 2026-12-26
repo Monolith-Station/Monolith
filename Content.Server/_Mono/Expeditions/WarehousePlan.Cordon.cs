@@ -194,7 +194,7 @@ internal sealed partial class WarehousePlan
         WashStation(room, district, X(6), Y(6), -line);
         Dungeon.CorridorExteriorTiles.Add(Tile(6, 6));
         Prop(5, 6, district.Towel);
-        Put(8, 6, district.Bin);
+        Put(8, 6, district.LinenHamper);
         Put(8, 0, district.MedicalLocker);
         Put(6, 0, district.Counter, district.EmptyMedkit);
         Put(7, 0, district.Counter, Raid?.Supplies ?? Pick(district.Dressings));

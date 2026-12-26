@@ -1,0 +1,71 @@
+- type: construction
+  id: CivicCoatRack
+  name: coat rack
+  description: A freestanding rack for coats and spare uniforms.
+  graph: CivicCoatRack
+  startNode: start
+  targetNode: coatRack
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Furniture/coatrack.rsi
+    state: coatrack0
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}
+
+- type: construction
+  id: CivicNightstand
+  name: wooden nightstand
+  description: A low set of drawers for the things you keep by the bed.
+  graph: CivicNightstand
+  startNode: start
+  targetNode: nightstand
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
+    state: chestdrawerwood
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}
+
+- type: construction
+  id: CivicLinenHamper
+  name: linen hamper
+  description: A steel mesh hamper for sheets, towels, and cleaning rags.
+  graph: CivicLinenHamper
+  startNode: start
+  targetNode: linenHamper
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Furniture/linen_bin.rsi
+    state: linenbin_empty
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}
+
+- type: construction
+  id: CivicParlorTable
+  name: parlor table
+  description: A dark wood table with a narrow inlaid border.
+  graph: CivicParlorTable
+  startNode: start
+  targetNode: parlorTable
+  category: construction-category-furniture
+  icon:
+    sprite: _RMC14/Structures/Furniture/Tables/fancy_wood.rsi
+    state: full
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked {}

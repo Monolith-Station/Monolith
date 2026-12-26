@@ -132,6 +132,10 @@
     weightRack: N14FitnessWeightLifter
     groceries: FoodTinPeaches
     dresser: Dresser
+    nightstand: CivicNightstand
+    coatRack: CivicCoatRack
+    linenHamper: CivicLinenHamper
+    parlorTable: CivicParlorTable
     singleBed: Bed
     librarySign: SignLibrary
     researchSign: SignScience
