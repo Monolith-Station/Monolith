@@ -21,19 +21,19 @@
 - type: latheRecipePack
   id: MonoRogueWeaponsDynamicMelee
   recipes:
-  - EnergySwordRogue
-  - EnergyDaggerRogue
+  #- EnergySwordRogue
+  #- EnergyDaggerRogue
   - HeavyBallisticShield
   - TelescopicShield
-  - HFSwordVT7
+  #- HFSwordVT7
 
 - type: latheRecipePack
   id: MonoRogueWeaponsDynamicRanged
   recipes:
 #  - WeaponRifleWSPRRogue
-  - WeaponRifleVympelRogue
-  - WeaponSubMachineGunC20rRogue
-  - WeaponRevolverPythonRogue
+#  - WeaponRifleVympelRogue
+#  - WeaponSubMachineGunC20rRogue
+#  - WeaponRevolverPythonRogue
 #  - WeaponRifleM90Rogue
 #  - WeaponSubMachineGunAtreidesRogue
   - WeaponLauncherPanzeroRogue
@@ -41,7 +41,7 @@
 #  - WeaponSniperHristovRogue
 #  - WeaponSubMachineGunMla73Rogue
 #  - WeaponDEWBasilisk
-  - WeaponShotgunSultanPulsar
+#  - WeaponShotgunSultanPulsar
 #  - WeaponLightMachineGunL6Rogue
 #  - WeaponRifleBurnerRogue
 

@@ -20,7 +20,7 @@
   description: uplink-pirate-interdyne-defibrillator-desc
   productEntity: DefibrillatorSyndicate
   cost:
-    Doubloon: 50
+    Doubloon: 20
   categories:
   - UplinkPirateMedical
   conditions:
@@ -29,21 +29,21 @@
       tags:
       - PirateUplink
 
-- type: listing
-  id: UplinkPirateChemicalSynthesisKit
-  name: uplink-pirate-chemical-synthesis-kit-name
-  description: uplink-pirate-chemical-synthesis-kit-desc
-  icon: { sprite: /Textures/Objects/Storage/boxicons.rsi, state: vials }
-  productEntity: ChemicalSynthesisKit
-  cost:
-    Doubloon: 15
-  categories:
-  - UplinkPirateMedical
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateChemicalSynthesisKit
+#  name: uplink-pirate-chemical-synthesis-kit-name
+#  description: uplink-pirate-chemical-synthesis-kit-desc
+#  icon: { sprite: /Textures/Objects/Storage/boxicons.rsi, state: vials }
+#  productEntity: ChemicalSynthesisKit
+#  cost:
+#    Doubloon: 15
+#  categories:
+#  - UplinkPirateMedical
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
 - type: listing
   id: UplinkPDVVestineChemistryVial
@@ -346,35 +346,35 @@
       tags:
       - PirateUplink
 
-- type: listing
-  id: UplinkPirateHeadsetChameleon
-  name: uplink-pirate-chameleon-headset-name
-  description: uplink-pirate-chameleon-headset-desc
-  productEntity: ClothingHeadsetChameleon
-  cost:
-    Doubloon: 5
-  categories:
-  - UplinkPirateUtility
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateHeadsetChameleon
+#  name: uplink-pirate-chameleon-headset-name
+#  description: uplink-pirate-chameleon-headset-desc
+#  productEntity: ClothingHeadsetChameleon
+#  cost:
+#    Doubloon: 5
+#  categories:
+#  - UplinkPirateUtility
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
-- type: listing
-  id: UplinkPirateBackpackChameleon
-  name: uplink-pirate-chameleon-backpack-name
-  description: uplink-pirate-chameleon-backpack-desc
-  productEntity: ClothingBackpackChameleon
-  cost:
-    Doubloon: 5
-  categories:
-  - UplinkPirateUtility
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateBackpackChameleon
+#  name: uplink-pirate-chameleon-backpack-name
+#  description: uplink-pirate-chameleon-backpack-desc
+#  productEntity: ClothingBackpackChameleon
+#  cost:
+#    Doubloon: 5
+#  categories:
+#  - UplinkPirateUtility
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
 - type: listing
   id: UplinkPirateVoicemask
@@ -382,7 +382,7 @@
   description: uplink-pirate-voicemask-desc
   productEntity: ClothingMaskGasVoiceChameleon
   cost:
-    Doubloon: 20
+    Doubloon: 10
   categories:
   - UplinkPirateUtility
   conditions:
@@ -556,7 +556,7 @@
   productEntity: Emag
   icon: { sprite: Objects/Tools/emag.rsi, state: icon }
   cost:
-    Doubloon: 30
+    Doubloon: 5 # it's currently practically useless. re-buff if it becomes relevant
   categories:
   - UplinkPirateUtility
   conditions:
@@ -635,7 +635,7 @@
   description: uplink-syndicate-applicator-desc
   productEntity: NaniteApplicatorSyndicate
   cost:
-    Doubloon: 35
+    Doubloon: 10
   categories:
   - UplinkPirateUtility
   conditions:
@@ -812,20 +812,20 @@
       tags:
       - PirateUplink
 
-- type: listing
-  id: UplinkPirateMagazineSubsonic
-  name: uplink-subsonic-mag-name
-  description: uplink-subsonic-mag-desc
-  productEntity: Magazine762x39mmSubsonic
-  cost:
-    Doubloon: 4
-  categories:
-  - UplinkPirateAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateMagazineSubsonic
+#  name: uplink-subsonic-mag-name
+#  description: uplink-subsonic-mag-desc
+#  productEntity: Magazine762x39mmSubsonic
+#  cost:
+#    Doubloon: 4
+#  categories:
+#  - UplinkPirateAmmo
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
 - type: listing
   id: UplinkPirateBoxSubsonic
@@ -949,20 +949,20 @@
 
 #MARK: Weapons
 
-- type: listing
-  id: UplinkPirateEnergyCutlass
-  name: uplink-pirate-energy-cutlass-name
-  description: uplink-pirate-energy-cutlass-desc
-  productEntity: EnergyCutlass
-  cost:
-    Doubloon: 15
-  categories:
-  - UplinkPirateWeapons
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateEnergyCutlass
+#  name: uplink-pirate-energy-cutlass-name
+#  description: uplink-pirate-energy-cutlass-desc
+#  productEntity: EnergyCutlass
+#  cost:
+#    Doubloon: 15
+#  categories:
+#  - UplinkPirateWeapons
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
 - type: listing
   id: UplinkPirateEnergySword
@@ -970,7 +970,7 @@
   description: uplink-pirate-energy-sword-desc
   productEntity: EnergySword
   cost:
-    Doubloon: 30
+    Doubloon: 15
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -986,7 +986,7 @@
   productEntity: WeaponVT7
   icon: { sprite: _Mono/Objects/Weapons/Melee/murasama.rsi, state: icon }
   cost:
-     Doubloon: 60
+     Doubloon: 45
   categories:
    - UplinkPirateWeapons
   conditions:
@@ -999,10 +999,10 @@
   id: UplinkPirateC20
   name: uplink-pirate-c20-name
   description: uplink-pirate-c20-desc
-  productEntity: ClothingBackpackDuffelPDVFilledSMG
+  productEntity: WeaponSubMachineGunC20r
   icon: { sprite: Objects/Weapons/Guns/SMGs/c20r.rsi, state: icon }
   cost:
-    Doubloon: 15
+    Doubloon: 25
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1017,7 +1017,7 @@
   description: uplink-pirate-vympel-desc
   productEntity: WeaponRifleVympel
   cost:
-    Doubloon: 15
+    Doubloon: 25
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1032,7 +1032,7 @@
   description: uplink-pirate-sultan-pulsar-desc
   productEntity: WeaponShotgunSultanPulsar
   cost:
-    Doubloon: 15
+    Doubloon: 25
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1045,10 +1045,10 @@
   id: UplinkPirateAtreides
   name: uplink-pirate-atreides-name
   description: uplink-pirate-atreides-desc
-  productEntity: ClothingBackpackDuffelPDVFilledAtreides
+  productEntity: WeaponSubMachineGunAtreides
   icon: { sprite: Objects/Weapons/Guns/SMGs/atreides.rsi, state: icon }
   cost:
-    Doubloon: 45
+    Doubloon: 65
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1061,10 +1061,10 @@
   id: UplinkPirateBulldog
   name: uplink-pirate-bulldog-name
   description: uplink-pirate-bulldog-desc
-  productEntity: ClothingBackpackDuffelPDVFilledShotgun
+  productEntity: WeaponShotgunBulldog
   icon: { sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi, state: icon }
   cost:
-    Doubloon: 45
+    Doubloon: 100
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1079,7 +1079,7 @@
   description: uplink-pirate-mla73-desc
   productEntity: WeaponSubMachineGunMla73
   cost:
-    Doubloon: 45
+    Doubloon: 60
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1094,7 +1094,7 @@
   description: uplink-pirate-m90-desc
   productEntity: WeaponRifleM90
   cost:
-    Doubloon: 45
+    Doubloon: 90
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1110,7 +1110,7 @@
   productEntity: WeaponRevolverPython
   icon: { sprite: Objects/Weapons/Guns/Revolvers/python.rsi, state: icon }
   cost:
-    Doubloon: 10
+    Doubloon: 45
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1127,6 +1127,21 @@
   icon: { sprite: Objects/Weapons/Guns/Pistols/viper.rsi, state: icon }
   cost:
     Doubloon: 5 # you can just buy it with money at the PMCvend
+  categories:
+  - UplinkPirateWeapons
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
+  id: UplinkPiratePanzero
+  name: uplink-pirate-panzero-name
+  description: uplink-pirate-panzero-desc
+  productEntity: WeaponLauncherPanzero
+  cost:
+    Doubloon: 20
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1218,10 +1233,10 @@
   id: UplinkPirateWspr
   name: uplink-pirate-wspr-name
   description: uplink-pirate-wspr-desc
-  productEntity: ClothingBackpackDuffelPDVFilledWSPR
+  productEntity: WeaponRifleWSPR
   icon: { sprite: _Mono/Objects/Weapons/Guns/Rifles/wspr.rsi, state: icon }
   cost:
-    Doubloon: 45
+    Doubloon: 115
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1284,7 +1299,7 @@
   icon: { sprite: /Textures/Objects/Weapons/Guns/LMGs/l6.rsi, state: icon }
   productEntity: ClothingBackpackDuffelPDVFilledLMG
   cost:
-    Doubloon: 90
+    Doubloon: 150
   categories:
   - UplinkPirateWeapons
   conditions:
@@ -1324,26 +1339,26 @@
       tags:
       - PirateUplink
 
-- type: listing
-  id: UplinkPirateDesword
-  name: uplink-pirate-desword-name
-  description: uplink-pirate-desword-desc
-  productEntity: EnergySwordDouble
-  icon: { sprite: Objects/Weapons/Melee/e_sword_double.rsi, state: icon }
-  cost:
-    Doubloon: 75
-  categories:
-  - UplinkPirateWeapons
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
-  - !type:BuyerJobCondition
-    whitelist:
-      - PDVDenasvar
-      - PirateFirstMate
-      - PirateCaptain
+#- type: listing
+#  id: UplinkPirateDesword
+#  name: uplink-pirate-desword-name
+#  description: uplink-pirate-desword-desc
+#  productEntity: EnergySwordDouble
+#  icon: { sprite: Objects/Weapons/Melee/e_sword_double.rsi, state: icon }
+#  cost:
+#    Doubloon: 75
+#  categories:
+#  - UplinkPirateWeapons
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
+#  - !type:BuyerJobCondition
+#    whitelist:
+#      - PDVDenasvar
+#      - PirateFirstMate
+#      - PirateCaptain
 
 #MARK: Equipment
 

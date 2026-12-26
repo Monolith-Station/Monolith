@@ -25,7 +25,7 @@
     maxAngle: 40
     angleIncrease: 5
     angleDecay: 20
-    fireRate: 8
+    fireRate: 9
     soundGunshot:
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/mla_fire.ogg
   - type: ChamberMagazineAmmoProvider
@@ -138,7 +138,7 @@
     - state: mag-0
       map: ["enum.GunVisualLayers.Mag"]
   - type: Gun
-    fireRate: 8.5
+    fireRate: 9
     soundGunshot:
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/atreides_fire.ogg
     damageModifier: 1.1 # can't be used with a shield anymore.
