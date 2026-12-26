@@ -211,6 +211,7 @@ public sealed partial class DungeonJob
             if (gridTransform.MapUid == _gridUid)
                 _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);
 
+            var squads = _entManager.System<ExpeditionSquadSystem>();
             var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
             foreach (var side in new[] { Direction.West, Direction.East, Direction.North, Direction.South })
             {
@@ -224,7 +225,7 @@ public sealed partial class DungeonJob
                 var path = plan.CityRoute(side, district.PatrolStep);
                 roads.Routes.Add(path);
                 roads.Approaches.Add((side, path));
-                _entManager.SpawnAtPosition(patrol, _maps.GridTileToLocal(_gridUid, _grid, path[0]));
+                await squads.SpawnDistrictPatrol(_gridUid, _grid, path[0], patrol, SuspendDungeon);
                 await SuspendDungeon();
                 if (!ValidateResume())
                     return Dungeon.Empty;

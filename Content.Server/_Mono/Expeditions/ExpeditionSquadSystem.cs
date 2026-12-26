@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Content.Server.Chat.Systems;
 using Content.Server.Interaction;
 using Content.Server.Radio;
@@ -162,6 +163,37 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 ordered.Add(positions[fallback++]);
         }
         return ordered;
+    }
+
+    internal async Task SpawnDistrictPatrol(EntityUid grid, MapGridComponent mapGrid, Vector2i start,
+        EntProtoId patrol, Func<Task> suspend)
+    {
+        if (!TryComp<MapComponent>(grid, out var map) || !map.MapPaused ||
+            !_prototypes.Index(patrol).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
+            marker.Roam != null || marker.Members.Count < 2)
+        {
+            SpawnAtPosition(patrol, _map.GridTileToLocal(grid, mapGrid, start));
+            return;
+        }
+
+        var positions = ClearPositions(grid, mapGrid, start, marker.Members.Count, marker.SpawnRadius, marker.Formation);
+        if (positions.Count < marker.Members.Count)
+            Log.Warning($"Only {positions.Count} clear positions for {patrol} at {start}.");
+
+        ExpeditionSquad? squad = null;
+        for (var i = 0; i < positions.Count; i++)
+        {
+            await suspend();
+            if (TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid))
+                return;
+
+            squad = SpawnMember(marker, i, positions[i], squad);
+            if (squad == null)
+                return;
+        }
+
+        if (squad != null && marker.PatrolRange > 0)
+            AssignPatrol(squad, grid, start, 1, marker.PatrolRange);
     }
 
     private void OnSpawnSquad(Entity<ExpeditionSquadSpawnerComponent> ent, ref MapInitEvent args)
