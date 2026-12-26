@@ -34,6 +34,8 @@
     lawn: FloorPlanetGrassCrocus
     tree: FloraTree
     parkBench: WoodenBench
+    roadblocks: 3
+    roadblockBarrier: WoodenRoadBarrier
     roadEdge: RMCDecalRoadEdgeHorizontal1
     roadCorner: RMCDecalRoadEdgeCorner3
     roadBend: RMCDecalRoadEdgeCorner5

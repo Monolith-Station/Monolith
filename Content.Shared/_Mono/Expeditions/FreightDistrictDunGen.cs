@@ -44,6 +44,12 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     [DataField(required: true)]
     public EntProtoId ParkBench;
 
+    [DataField]
+    public int Roadblocks;
+
+    [DataField(required: true)]
+    public EntProtoId RoadblockBarrier;
+
     [DataField(required: true)]
     public ProtoId<DecalPrototype> RoadEdge;
 

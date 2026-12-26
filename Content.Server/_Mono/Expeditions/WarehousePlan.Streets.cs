@@ -136,6 +136,7 @@ internal sealed partial class WarehousePlan
             occupied.Add(item.Tile);
         foreach (var mark in Markings)
             occupied.Add(mark.Tile);
+        Roadblocks(district, occupied);
         await RoadEdges(district, edge, end, occupied, suspend);
         foreach (var x in columns)
             Sidewalk(district, At(x, south), up, right, north - south, occupied);
