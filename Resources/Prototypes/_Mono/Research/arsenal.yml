@@ -13,6 +13,7 @@
   - WeaponShotgunBigBuddy
   - WeaponShotgunJack
   - ClothingBackpackJack
+  - WeaponRifleIchordT2
   - WeaponRevolverMeLat
   technologyPrerequisites:
   - MercArmementSimple
@@ -38,6 +39,7 @@
   - WeaponRifleVulcanFCMC
   - WeaponShotgunKammererNF
   - WeaponSniperRepeater
+  - WeaponRifleIchordT1
   - WeaponPistolAnaconda
   technologyPrerequisites:
   - BasicParts
