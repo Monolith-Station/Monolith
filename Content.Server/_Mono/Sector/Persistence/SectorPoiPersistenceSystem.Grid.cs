@@ -15,6 +15,7 @@ using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
+using Content.Shared.Lathe;
 using Content.Shared.NodeContainer;
 using Content.Shared.Stacks;
 using Content.Shared.Station;
@@ -143,6 +144,7 @@ public sealed partial class SectorPoiPersistenceSystem
         provider.RegisterSerializer(new GridLinks<HashSet<(ProtoId<SourcePortPrototype>, ProtoId<SinkPortPrototype>)>>());
         provider.RegisterSerializer(new SkipRuntimeData<Dictionary<string, VendingMachineInventoryEntry>>());
         provider.RegisterSerializer(new SkipRuntimeData<Dictionary<string, VendingMachineLotData>>());
+        provider.RegisterSerializer(new SkipRuntimeData<List<LatheRecipeBatch>>());
         serializer.OnIsSerializeable += Filter;
         serializer.SerializeEntityRecursive(grid);
         if (serializer.GetCategory() != FileCategory.Grid)
