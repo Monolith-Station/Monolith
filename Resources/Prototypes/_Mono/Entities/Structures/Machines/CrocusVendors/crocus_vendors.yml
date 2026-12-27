@@ -121,7 +121,6 @@
       - id: Floodlight
         name: floodlight
       - id: PinpointerSyndicateCrocusBeacon
-        name: radio-uplink beacon pinpointer
       - id: RemoteSignallerAdvanced
         name: remote signaller
       - id: DefibrillatorCompact
@@ -308,7 +307,6 @@
       - id: Floodlight
         name: floodlight
       - id: PinpointerSyndicateCrocusBeacon
-        name: radio-uplink beacon pinpointer
       - id: RemoteSignallerAdvanced
         name: remote signaller
       - id: DefibrillatorCompact

@@ -1,10 +1,11 @@
 - type: entity
   id: PinpointerSyndicateCrocusBeacon
   parent: PinpointerSyndicateNuclear
-  name: radio-uplink beacon pinpointer
+  name: field relay pinpointer
   description: Tracks the active field relay on your floor.
   suffix: Crocus Beacons
   components:
+  - type: CrocusRelayTracker
   - type: Pinpointer
-    component: CrocusTarget
-    targetName: radio uplink beacon
+    component: null
+    targetName: field relay

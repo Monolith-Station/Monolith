@@ -74,6 +74,9 @@ public sealed partial class CrocusOperationsSystem
             return Loc.GetString("crocus-armed", ("team", Loc.GetString(bomber.Name)),
                 ("time", Math.Max(0, Math.Ceiling((detonation - Timing.CurTime).TotalSeconds))));
 
+        if (ops.Contested)
+            return Loc.GetString("crocus-contested");
+
         if (ops.OwnerTeam is not { } team)
             return Loc.GetString(ops.Mission == CrocusMission.Demolition ? "crocus-safe" : "crocus-neutral");
 

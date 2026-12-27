@@ -45,6 +45,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
         SubscribeLocalEvent<MindRoleComponent, GetBriefingEvent>(OnBriefing);
+        SubscribeLocalEvent<CrocusRelayTrackerComponent, MapInitEvent>(OnTrackerInit);
         SubscribeLocalEvent<CrocusTargetComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CrocusTargetComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<CrocusTargetComponent, InteractUsingEvent>(OnDeliver);
@@ -55,15 +56,10 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     {
         var rules = QueryActiveRules();
         if (!rules.MoveNext(out var uid, out _, out var ops, out _) ||
-            !_maps.TryGetMap(GameTicker.DefaultMap, out var map) || !TryComp<MapGridComponent>(map, out var grid))
+            !_maps.TryGetMap(GameTicker.DefaultMap, out var map) || !HasComp<MapGridComponent>(map))
             return;
 
         ops.Map = map.Value;
-        foreach (var id in _maps.GetAnchoredEntities(ops.Map, grid, ops.BreakerTile))
-        {
-            if (HasComp<ApcComponent>(id))
-                ops.Breaker = id;
-        }
 
         var beacons = EntityQueryEnumerator<SyndicateFOBComponent>();
         while (beacons.MoveNext(out var id, out _))
@@ -82,16 +78,65 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         StartMission(uid, ops);
     }
 
+    private void OnTrackerInit(Entity<CrocusRelayTrackerComponent> ent, ref MapInitEvent args)
+    {
+        var rules = QueryActiveRules();
+        if (rules.MoveNext(out _, out _, out var ops, out _) && ops.Target is { } target)
+            _pinpointers.SetTarget(ent, target);
+    }
+
+    private bool TryGetBreaker(CrocusOperationsComponent ops, [NotNullWhen(true)] out ApcComponent? apc)
+    {
+        if (TryComp(ops.Breaker, out apc) && !EntityManager.IsQueuedForDeletion(ops.Breaker) &&
+            Transform(ops.Breaker) is { Anchored: true } xform && xform.ParentUid == ops.Map &&
+            xform.LocalPosition.Floored() == ops.BreakerTile)
+            return true;
+
+        foreach (var id in _maps.GetAnchoredEntities(ops.Map, Comp<MapGridComponent>(ops.Map), ops.BreakerTile))
+        {
+            if (!TryComp(id, out apc) || EntityManager.IsQueuedForDeletion(id))
+                continue;
+
+            ops.Breaker = id;
+            return true;
+        }
+
+        apc = null;
+        return false;
+    }
+
     private void StartMission(EntityUid uid, CrocusOperationsComponent ops)
     {
-        if (ops.Remaining.Count == 0)
-            ops.Remaining.AddRange(ops.Sites.Keys);
+        var hasBreaker = TryGetBreaker(ops, out _);
+        if (!hasBreaker)
+            ops.Remaining.Remove(CrocusMission.Blackout);
 
+        if (ops.Remaining.Count == 0)
+        {
+            foreach (var mission in ops.Sites.Keys)
+            {
+                if (mission != CrocusMission.Blackout || hasBreaker)
+                    ops.Remaining.Add(mission);
+            }
+        }
+
+        if (ops.Remaining.Count == 0)
+        {
+            QueueDel(ops.Target);
+            ops.Target = null;
+            ops.Deadline = default;
+            return;
+        }
+
+        var previous = ops.Mission;
+        var deferPrevious = ops.Deadline != default && ops.Remaining.Count > 1 && ops.Remaining.Remove(previous);
         ops.Mission = RobustRandom.PickAndTake(ops.Remaining);
+        if (deferPrevious)
+            ops.Remaining.Add(previous);
+
         ops.Targets.Clear();
         ops.Targets.AddRange(ops.Sites[ops.Mission]);
         ops.Deadline = Timing.CurTime + ops.Duration;
-        ops.NextCheck = Timing.CurTime + TimeSpan.FromSeconds(1);
         ops.Delivered = 0;
         var stats = Comp<CrocusStatisticsComponent>(uid);
         stats.Tsf.HoldTime = stats.Pdv.HoldTime = TimeSpan.Zero;
@@ -104,6 +149,10 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         ops.Target = null;
         ops.Detonation = null;
         ops.OwnerTeam = null;
+        ops.Contested = false;
+        ops.NextCheck = ops.Mission is CrocusMission.Nanites or CrocusMission.Demolition
+            ? ops.Deadline
+            : Timing.CurTime + TimeSpan.FromSeconds(1);
         while (ops.Targets.Count > 0)
         {
             ops.Site = RobustRandom.PickAndTake(ops.Targets);
@@ -113,12 +162,9 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             var target = SpawnAtPosition(ops.Relay, new EntityCoordinates(map.Owner, ops.Site.Position));
             ops.Target = target;
             Comp<CrocusTargetComponent>(target).Rule = uid;
-            var pointers = EntityQueryEnumerator<PinpointerComponent>();
-            while (pointers.MoveNext(out var pointer, out var comp))
-            {
-                if (comp.Component == "CrocusTarget")
-                    _pinpointers.SetTarget(pointer, target, comp);
-            }
+            var pointers = EntityQueryEnumerator<CrocusRelayTrackerComponent, PinpointerComponent>();
+            while (pointers.MoveNext(out var pointer, out _, out var comp))
+                _pinpointers.SetTarget(pointer, target, comp);
 
             ChatManager.DispatchServerAnnouncement(Orders(uid, ops));
             return;
@@ -154,7 +200,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     private void OnActivate(Entity<CrocusTargetComponent> ent, ref ActivateInWorldEvent args)
     {
         if (args.Handled || !args.Complex || !IsCurrent(ent, out var ops) ||
-            ops.Mission is CrocusMission.Nanites or CrocusMission.Occupation ||
+            ops.Mission is CrocusMission.Nanites or CrocusMission.Occupation || ops.Detonation <= Timing.CurTime ||
             !TryComp<CrocusDeploymentComponent>(args.User, out var soldier) || !_mob.IsAlive(args.User) ||
             ops.OwnerTeam == soldier.Team)
             return;
@@ -163,6 +209,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, ops.CaptureTime,
             new CrocusRelayEvent(), ent.Owner, ent.Owner)
         {
+            MultiplyDelay = false,
             NeedHand = true,
             BreakOnMove = true,
             BreakOnDamage = true,
@@ -172,25 +219,33 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     private void OnCapture(Entity<CrocusTargetComponent> ent, ref CrocusRelayEvent args)
     {
         if (args.Cancelled || args.Handled || !IsCurrent(ent, out var ops) ||
-            !TryComp<CrocusDeploymentComponent>(args.User, out var soldier) || !_mob.IsAlive(args.User) ||
-            ops.OwnerTeam == soldier.Team)
+            args.DoAfter.StartTime < ent.Comp.LastCapture || ops.Detonation <= Timing.CurTime ||
+            !TryComp<CrocusDeploymentComponent>(args.User, out var soldier) || ops.OwnerTeam == soldier.Team ||
+            !HasComp<ActorComponent>(args.User) || !_mob.IsAlive(args.User))
             return;
 
         args.Handled = true;
+        ent.Comp.LastCapture = Timing.CurTime;
         if (ops.Mission == CrocusMission.Demolition)
         {
             if (ops.Detonation != null)
             {
                 ops.Detonation = null;
+                ops.NextCheck = ops.Deadline;
                 ops.OwnerTeam = null;
                 ChatManager.DispatchServerAnnouncement(Loc.GetString("crocus-disarmed", ("team", Loc.GetString(soldier.Team.Name))));
                 return;
             }
 
-            ops.Detonation = Timing.CurTime + ops.Fuse;
+            var detonation = Timing.CurTime + ops.Fuse;
+            ops.Detonation = detonation;
+            ops.NextCheck = detonation < ops.Deadline ? detonation : ops.Deadline;
         }
-        else if (ops.Mission == CrocusMission.Blackout && TryComp<ApcComponent>(ops.Breaker, out var apc))
+        else if (ops.Mission == CrocusMission.Blackout)
         {
+            if (!TryGetBreaker(ops, out var apc))
+                return;
+
             if (apc.MainBreakerEnabled != (soldier.Team == Comp<CrocusStatisticsComponent>(ent.Comp.Rule).Tsf))
                 _apc.ApcToggleBreaker(ops.Breaker, apc);
         }
@@ -202,6 +257,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     private CrocusTeamTotals? OccupyingTeam(CrocusOperationsComponent ops)
     {
         var target = Transform(ops.Target!.Value);
+        ops.Contested = false;
         CrocusTeamTotals? team = null;
         var soldiers = EntityQueryEnumerator<CrocusDeploymentComponent, ActorComponent, TransformComponent>();
         while (soldiers.MoveNext(out var uid, out var soldier, out _, out var xform))
@@ -211,7 +267,11 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 continue;
 
             if (team != null && team != soldier.Team)
+            {
+                ops.Contested = true;
                 return null;
+            }
+
             team = soldier.Team;
         }
 
@@ -231,7 +291,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             Award(ops, ops.OwnerTeam!, ops.DemolitionPoints);
             _explosions.TriggerExplosive(ops.Target.Value);
             ops.Target = null;
-            if (ops.Targets.Count == 0)
+            if (ops.Targets.Count == 0 || now >= ops.Deadline)
                 StartMission(uid, ops);
             else
                 NextTarget(uid, ops);
@@ -242,10 +302,20 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         {
             if (ops.Mission == CrocusMission.Occupation)
                 ops.OwnerTeam = OccupyingTeam(ops);
-            else if (ops.Mission == CrocusMission.Blackout && ops.OwnerTeam != null && TryComp<ApcComponent>(ops.Breaker, out var apc))
+            else if (ops.Mission == CrocusMission.Blackout)
             {
-                var stats = Comp<CrocusStatisticsComponent>(uid);
-                ops.OwnerTeam = apc.MainBreakerEnabled ? stats.Tsf : stats.Pdv;
+                if (!TryGetBreaker(ops, out var apc))
+                {
+                    ChatManager.DispatchServerAnnouncement(Loc.GetString("crocus-breaker-lost"));
+                    StartMission(uid, ops);
+                    return;
+                }
+
+                if (ops.OwnerTeam != null)
+                {
+                    var stats = Comp<CrocusStatisticsComponent>(uid);
+                    ops.OwnerTeam = apc.MainBreakerEnabled ? stats.Tsf : stats.Pdv;
+                }
             }
 
             if (ops.OwnerTeam is { } team)

@@ -29,6 +29,7 @@ public sealed partial class CrocusOperationsComponent : Component
     public TimeSpan NextCheck;
     public TimeSpan? Detonation;
     public CrocusTeamTotals? OwnerTeam;
+    public bool Contested;
     public int Delivered;
 }
 
@@ -53,4 +54,8 @@ public sealed partial class CrocusSite
 public sealed partial class CrocusTargetComponent : Component
 {
     public EntityUid Rule;
+    public TimeSpan LastCapture;
 }
+
+[RegisterComponent]
+public sealed partial class CrocusRelayTrackerComponent : Component;
