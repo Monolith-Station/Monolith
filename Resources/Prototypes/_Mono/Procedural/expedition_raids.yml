@@ -58,6 +58,11 @@
     charge: DistrictScuttleCharge
     triageRepairPost: DistrictTriageLightBroken
     messRationLocker: DistrictMessRationLocker
+    foundryPress: DistrictPressBroken
+    foundryNote: DistrictPressNote
+    foundrySpares: [ Screwdriver, CableMVStack1, PowerCellSmall ]
+    compressionBed: DistrictCordonCompressionBed
+    cordonNote: DistrictCordonNote
     relayTime: 20
     relayRange: 4
     safeTime: 30

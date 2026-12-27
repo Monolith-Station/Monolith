@@ -104,6 +104,10 @@ internal sealed partial class WarehousePlan
                 toolBenchStock = parts;
                 parts = district.FoundryWelder;
             }
+            else if (stripFrame && Shared?.FoundryPress is { } press)
+                machine = press;
+            else if (!stripFrame && side == failed && Shared?.FoundrySpares is { } spares && bay / 2 < spares.Count)
+                parts = spares[bay / 2];
 
             Put(side * 5, 3, machine);
             Put(side * 4, 3, bench, parts);
@@ -127,7 +131,7 @@ internal sealed partial class WarehousePlan
 
         Put(-5, -3, bench, toolBenchStock);
         var repairStock = Raid?.Supplies ?? Pick(style.Parts);
-        Put(-4, -3, bench, stripFrame ? (EntProtoId?) null : repairStock);
+        Put(-4, -3, bench, stripFrame ? Shared?.FoundryNote : repairStock);
         Put(-7, -6, Pick(style.Cabinets));
         Put(-6, -6, district.IndustrialRack, Pick(style.Parts));
         Add(X(-6), Y(-7), style.WorkshopSign, line < 0);

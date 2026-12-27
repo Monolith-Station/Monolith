@@ -93,6 +93,24 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     [DataField]
     public EntProtoId? MessRationLocker;
 
+    [DataField]
+    public EntProtoId? FoundryPress;
+
+    [DataField]
+    public EntProtoId? FoundryNote;
+
+    /// <summary>
+    /// One part on the bench next to the wreck in each odd-numbered works bay, in order.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> FoundrySpares = new();
+
+    [DataField]
+    public EntProtoId? CompressionBed;
+
+    [DataField]
+    public EntProtoId? CordonNote;
+
     [DataField(required: true)]
     public TimeSpan RelayTime;
 

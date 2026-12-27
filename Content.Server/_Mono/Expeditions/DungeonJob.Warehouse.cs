@@ -5,6 +5,7 @@ using Content.Server.Parallax;
 using Content.Server.Salvage;
 using Content.Shared.Light.Components;
 using Content.Shared._Mono.Expeditions;
+using Content.Shared.Paper;
 using Content.Shared.Procedural;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
@@ -49,6 +50,36 @@ public sealed partial class DungeonJob
         if (result != Dungeon.Empty && _districtChart != null && salvage.CanOpenDistrict(_gridUid))
             salvage.OpenDistrict(_gridUid, settings, _districtChart, _contractSites);
         return result;
+    }
+
+    private static string ShiftDirections(DistrictChart chart, FreightDistrictDunGen district)
+    {
+        var works = chart.Layout == DistrictLayout.Industrial;
+        var destination = works ? DistrictPlace.Works : DistrictPlace.Hospital;
+        var entries = new List<string>();
+        var number = 0;
+        foreach (var lot in chart.Lots)
+        {
+            if (lot.Place != destination)
+                continue;
+
+            number++;
+            if (!works && number > district.ResuscitationLots)
+                break;
+            if (chart.Sector(lot.Bounds.Center) is not { } sector)
+                continue;
+
+            entries.Add(works
+                ? Loc.GetString("district-press-bay", ("number", number), ("sector", sector))
+                : sector);
+        }
+
+        if (entries.Count == 0)
+            return string.Empty;
+
+        return works
+            ? Loc.GetString("district-press-directory", ("bays", string.Join("   ", entries)))
+            : Loc.GetString("cordon-compression-theatres", ("sectors", string.Join(", ", entries)));
     }
 
     private bool ValidRewards(SharedDistrictDunGen settings)
@@ -204,9 +235,24 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
+        var note = raid?.Layout switch
+        {
+            DistrictLayout.Industrial => shared?.FoundryNote,
+            DistrictLayout.Cordon => shared?.CordonNote,
+            _ => null,
+        };
+        string? directions = null;
         foreach (var (tile, item, rotation) in plan.Contents)
         {
             var entity = _entManager.SpawnAtPosition(item, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (item == note && plan.Chart != null && district != null &&
+                _entManager.TryGetComponent<PaperComponent>(entity, out var paper))
+            {
+                directions ??= ShiftDirections(plan.Chart, district);
+                if (directions.Length != 0)
+                    _entManager.System<PaperSystem>().SetContent((entity, paper), $"{paper.Content}\n\n{directions}");
+            }
+
             if (rotation != Angle.Zero)
                 _transform.SetLocalRotation(entity, rotation);
 

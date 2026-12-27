@@ -134,7 +134,8 @@ internal sealed partial class WarehousePlan
         Put(-8, -2, district.Bin);
         Chair(-6, -2, district.Armchair, line < 0);
         Chair(-5, -2, district.Armchair, line < 0);
-        Put(-4, -2, style.EndTable, district.PatientCharts);
+        var intake = resuscitation ? district.PatientCharts : Shared?.CordonNote ?? district.PatientCharts;
+        Put(-4, -2, style.EndTable, intake);
         Put(-3, -2, Pick(style.Plants));
         Put(4, -2, Pick(style.Filing));
         Put(5, -2, Pick(style.Filing));
@@ -214,7 +215,14 @@ internal sealed partial class WarehousePlan
             Passage(room, X(6), Y(3), district.OpenCurtain);
             Put(7, 3, district.Partition);
             Put(8, 3, district.Partition);
-            Put(5, 2, district.Bed, district.BedSheet);
+            if (Shared?.CompressionBed is { } cuff)
+            {
+                Put(5, 2, cuff);
+                Prop(4, 6, district.BedSheet);
+            }
+            else
+                Put(5, 2, district.Bed, district.BedSheet);
+
             Put(4, 2, district.InstrumentTable, intakeStock);
             Put(5, 4, district.Bed, district.BedSheet);
             Put(4, 6, district.Dresser);
