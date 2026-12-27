@@ -28689,3 +28689,26 @@ Entries:
   id: 3050
   time: '2026-12-27T04:01:22.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5274
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        The Ultra AC-2 and Scattershot S1 mech guns have been significantly
+        buffed.
+    - type: Tweak
+      message: Equipped armour no longer protects mech pilots.
+    - type: Tweak
+      message: >-
+        The Gygax now protects its pilot 8x less (90% resistance -> 20%
+        resistance), the Dark Gygax now protects its pilot 5x less (90%
+        resistance -> 50% resistance), the Mauler now protects its pilot 2x less
+        (90% resistance -> 80% resistance). Your Gygax will outlive you.
+    - type: Tweak
+      message: >-
+        The Gygax and Dark Gygax now move at 6m/s (133% speed of an unarmored
+        human).
+    - type: Tweak
+      message: Durand can no longer fly in zero gravity.
+  id: 3051
+  time: '2026-12-27T04:20:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4708
