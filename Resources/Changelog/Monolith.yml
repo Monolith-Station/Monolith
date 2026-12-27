@@ -28622,3 +28622,12 @@ Entries:
   id: 3045
   time: '2026-12-27T01:38:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5322
+- author: Mrrpip
+  changes:
+    - type: Fix
+      message: >-
+        Fixes TSF contractors spawning in locked areas on Camelot that they
+        cannot exit.
+  id: 3046
+  time: '2026-12-27T02:15:54.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5317
