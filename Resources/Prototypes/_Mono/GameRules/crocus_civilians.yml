@@ -4,8 +4,8 @@
   breakerTile: 4,6
   shelter: 3,6,10,13
   siren: CrocusEvacSiren
-  shelterSiren: 5.5,8.5
-  hospitalSiren: 15.5,56.5
+  shelterSiren: 7.5,12.5
+  hospitalSiren: 15.5,55.5
   bed: CrocusTriageBed
   triage: 15.5,52.5
   supplies:
@@ -26,8 +26,6 @@
       path: /Audio/Machines/alarm.ogg
       params:
         maxDistance: 24
-  - type: WallMount
-    arc: 360
   - type: Transform
     anchored: true
   - type: Physics
@@ -41,6 +39,7 @@
   - type: ExtensionCableReceiver
   - type: Sprite
     drawdepth: WallMountedItems
+    offset: 0,0.25
     sprite: _Goonstation/Structures/Wallmounts/evac_siren.rsi
     layers:
     - state: siren
