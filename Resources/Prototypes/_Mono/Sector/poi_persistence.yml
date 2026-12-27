@@ -61,6 +61,7 @@
   - PointDiskConsolePrinting
   - GeneratingAnomalyGenerator
   - ActiveTapeRecorder
+  - ActiveInstrument
   - PilotedShuttle
   - PausedPilotingRelay
   - FTL
@@ -69,6 +70,7 @@
     SolutionContainerManager: [SolutionContainerManager]
     ReagentDispenser: [ItemSlots]
     ItemPlacer: [PlaceableSurface]
+    Telephone: [ActiveListener]
   removeMissingReferences:
     DeviceNetwork: [deviceLists, configurators]
     DeviceList: [devices, configurators]
@@ -119,6 +121,8 @@
     Holopad: [hologram, user, controlLockoutOwner, controlLockoutEndTime, controlLockoutCoolDownEndTime]
     Docking: [dockedWith, dockJointId]
     Storage: [storedItems]
+    GeneralStationRecordConsole: [activeKey, filter]
+    CriminalRecordsConsole: [activeKey, filter, filterStatus]
     ResearchServer: [points]
     TechnologyDatabase: [unlockedTechnologies, unlockedRecipes, currentTechnologyCards]
     MaterialStorage: [storage]
@@ -166,7 +170,7 @@
     SpookySpeaker: [nextSpeakTime]
     PirateBountyRedemptionConsole: [lastRedeemAttempt]
     FaxMachine: [printingQueue, insertingTimeRemaining, printingTimeRemaining]
-    Telephone: [speaker, linkedTelephones, currentState, previousState, stateStartTime, nextRingToneTime, lastCallerId]
+    Telephone: [speaker, linkedTelephones, currentState, previousState, stateStartTime, nextRingToneTime, lastCallerId, muted]
     Jukebox: [audioStream, audioOffset]
     VinylPlayer: [soundEntity]
     StationRadioReceiver: [soundEntity]
