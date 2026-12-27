@@ -1,0 +1,39 @@
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: ClothingHeadsetShirase
+  result: ClothingHeadsetShirase
+  materials:
+    Steel: 250
+    Plastic: 250
+    Copper: 150
+    Gold: 100
+
+- type: latheRecipe
+  parent: AutosurgeonAdvHeartMMC
+  id: AutosurgeonMMCHibiki
+  result: AutosurgeonMMCHibikiFlatpack
+
+- type: latheRecipe
+  parent: AutosurgeonAdvHeartMMC
+  id: AutosurgeonMMCYuyo
+  result: AutosurgeonMMCYuyoFlatpack
+
+- type: latheRecipe
+  parent: AutosurgeonRightMantisBladeMMC
+  id: AutosurgeonMMCUroko
+  result: AutosurgeonMMCUrokoFlatpack
+
+- type: latheRecipe
+  parent: AutosurgeonRightMantisBladeMMC
+  id: AutosurgeonMMCIwao
+  result: AutosurgeonMMCIwaoFlatpack
+
+- type: latheRecipe
+  parent: AutosurgeonRightMantisBladeMMC
+  id: AutosurgeonMMCMusubi
+  result: AutosurgeonMMCMusubiFlatpack
+
+- type: latheRecipe
+  parent: AutosurgeonRightMantisBladeMMC
+  id: AutosurgeonMMCShirase
+  result: AutosurgeonMMCShiraseFlatpack
