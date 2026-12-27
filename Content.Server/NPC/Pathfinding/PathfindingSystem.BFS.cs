@@ -1,4 +1,3 @@
-using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
@@ -74,13 +73,29 @@ public sealed partial class PathfindingSystem
                 return PathResult.Continuing;
             }
 
+            // Mono Start
+            if (count == 20 && request.ExpansionLimit > request.CostSoFar.Count)
+            {
+                var limit = Math.Min(request.ExpansionLimit, NodeLimit);
+                var capacity = limit + Math.Max(count, limit / 4);
+                request.CostSoFar.EnsureCapacity(capacity);
+                request.CameFrom.EnsureCapacity(capacity);
+            }
+            // Mono End
+
             count++;
 
             // Actual pathfinding here
             (_, currentNode) = request.Frontier.Take();
 
+            var currentCost = request.CostSoFar[currentNode]; // Mono
             foreach (var neighbor in currentNode.Neighbors)
             {
+                // Mono Start
+                if (ReferenceEquals(currentNode, neighbor))
+                    continue;
+                // Mono End
+
                 var tileCost = GetTileCost(request, currentNode, neighbor);
 
                 if (tileCost.Equals(0f))
@@ -91,14 +106,12 @@ public sealed partial class PathfindingSystem
                 // f = g + h
                 // gScore is distance to the start node
                 // hScore is distance to the end node
-                var gScore = request.CostSoFar[currentNode] + tileCost;
-                if (request.CostSoFar.TryGetValue(neighbor, out var nextValue) && gScore >= nextValue)
-                {
+                // Mono Start
+                var gScore = currentCost + tileCost;
+                if (!TryVisit(request, currentNode, neighbor, gScore))
                     continue;
-                }
+                // Mono End
 
-                request.CameFrom[neighbor] = currentNode;
-                request.CostSoFar[neighbor] = gScore;
                 request.Frontier.Add((gScore, neighbor));
             }
         }
@@ -129,22 +142,6 @@ public sealed partial class PathfindingSystem
         else
             (currentNode, _) = random.Pick(request.CostSoFar);
 
-        var route = ReconstructPath(request.CameFrom, currentNode);
-        var path = new Queue<EntityCoordinates>(route.Count);
-
-        foreach (var node in route)
-        {
-            // Due to partial planning some nodes may have been invalidated.
-            if (!node.IsValid())
-            {
-                return PathResult.NoPath;
-            }
-
-            path.Enqueue(node.Coordinates);
-        }
-
-        DebugTools.Assert(route.Count > 0);
-        request.Polys = route;
-        return PathResult.Path;
+        return FinishPath(request, currentNode); // Mono
     }
 }

@@ -20,11 +20,13 @@ public sealed class PathPoly : IEquatable<PathPoly>
     [ViewVariables]
     public PathfindingData Data;
 
+    private int Hash { get; } // Mono
+
     [ViewVariables]
     private HashSet<PathPoly>? _neighbors; // Mono
 
     [ViewVariables]
-    public HashSet<PathPoly> Neighbors => _neighbors ??= []; // Mono
+    public HashSet<PathPoly> Neighbors => _neighbors ??= new(5); // Mono
 
     public bool HasNeighbors => _neighbors is { Count: > 0 }; // Mono
 
@@ -35,6 +37,7 @@ public sealed class PathPoly : IEquatable<PathPoly>
         TileIndex = tileIndex;
         Box = vertices;
         Data = data;
+        Hash = HashCode.Combine(graphUid, chunkOrigin, tileIndex, vertices); // Mono
     }
 
     public bool IsValid()
@@ -58,6 +61,11 @@ public sealed class PathPoly : IEquatable<PathPoly>
 
     public bool Equals(PathPoly? other)
     {
+        // Mono Start
+        if (ReferenceEquals(this, other))
+            return true;
+        // Mono End
+
         return other != null &&
                GraphUid.Equals(other.GraphUid) &&
                ChunkOrigin.Equals(other.ChunkOrigin) &&
@@ -73,6 +81,6 @@ public sealed class PathPoly : IEquatable<PathPoly>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(GraphUid, ChunkOrigin, TileIndex, Box);
+        return Hash; // Mono
     }
 }

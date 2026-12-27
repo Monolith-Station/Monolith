@@ -1,5 +1,4 @@
 using Content.Shared.NPC;
-using Robust.Shared.Map;
 using Robust.Shared.Utility;
 
 namespace Content.Server.NPC.Pathfinding;
@@ -96,8 +95,14 @@ public sealed partial class PathfindingSystem
                 break;
             }
 
+            var currentCost = request.CostSoFar[currentNode]; // Mono
             foreach (var neighbor in currentNode.Neighbors)
             {
+                // Mono Start
+                if (ReferenceEquals(currentNode, neighbor))
+                    continue;
+                // Mono End
+
                 var tileCost = GetTileCost(request, currentNode, neighbor);
 
                 if (tileCost.Equals(0f))
@@ -108,14 +113,12 @@ public sealed partial class PathfindingSystem
                 // f = g + h
                 // gScore is distance to the start node
                 // hScore is distance to the end node
-                var gScore = request.CostSoFar[currentNode] + tileCost;
-                if (request.CostSoFar.TryGetValue(neighbor, out var nextValue) && gScore >= nextValue)
-                {
+                // Mono Start
+                var gScore = currentCost + tileCost;
+                if (!TryVisit(request, currentNode, neighbor, gScore))
                     continue;
-                }
+                // Mono End
 
-                request.CameFrom[neighbor] = currentNode;
-                request.CostSoFar[neighbor] = gScore;
                 // pFactor is tie-breaker where the fscore is otherwise equal.
                 // See http://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html#breaking-ties
                 // There's other ways to do it but future consideration
@@ -133,22 +136,6 @@ public sealed partial class PathfindingSystem
             return PathResult.NoPath;
         }
 
-        var route = ReconstructPath(request.CameFrom, currentNode);
-        var path = new Queue<EntityCoordinates>(route.Count);
-
-        foreach (var node in route)
-        {
-            // Due to partial planning some nodes may have been invalidated.
-            if (!node.IsValid())
-            {
-                return PathResult.NoPath;
-            }
-
-            path.Enqueue(node.Coordinates);
-        }
-
-        DebugTools.Assert(route.Count > 0);
-        request.Polys = route;
-        return PathResult.Path;
+        return FinishPath(request, currentNode); // Mono
     }
 }
