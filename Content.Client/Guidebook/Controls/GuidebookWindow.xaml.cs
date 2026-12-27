@@ -37,6 +37,14 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
         {
             HandleFilter();
         };
+
+        // Mono Start - WizDen #46442
+        HomeButton.OnPressed += _ =>
+        {
+            if (Tree.SelectedItem?.Metadata is GuideEntry entry)
+                ShowGuide(entry);
+        };
+        // Mono End
     }
 
     public void HandleClick(string link)
@@ -61,7 +69,6 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
             var isRulesEntry = entry.RuleEntry;
             ReturnContainer.Visible = isRulesEntry;
-            HomeButton.OnPressed += _ => ShowGuide(entry);
         }
         else
             ClearSelectedGuide();
