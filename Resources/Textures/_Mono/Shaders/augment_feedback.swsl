@@ -3,71 +3,40 @@ light_mode unshaded;
 uniform highp vec4 levels;
 uniform highp vec4 transients;
 
-highp float trace(highp float distance, highp float width) {
-    return 1.0 - smoothstep(0.0, width, abs(distance));
-}
-
-highp float motes(highp vec2 uv, highp float depth, highp float clock, highp float scatter, highp float seed) {
-    highp vec2 extent = abs(uv * 2.0 - 1.0);
-    highp float lane = extent.x > extent.y ? uv.y + step(0.5, uv.x) : 2.0 + uv.x + step(0.5, uv.y);
-    lane *= 59.0;
-    highp float id = floor(lane) + seed;
-    highp float noise = fract(sin(id * 17.17) * 12451.3);
-    highp float speed = fract(sin(id * 41.33) * 2739.9);
-    highp float age = scatter > 0.0 ? clock - noise * 0.24 : fract(clock + noise);
-    highp float life = smoothstep(0.0, 0.07, age) * (1.0 - smoothstep(0.36, 0.97, age));
-    highp float pos = (0.04 + speed * (0.09 + scatter * 0.17)) * age;
-    highp float bend = age * (noise - 0.5) * 0.61;
-    highp float x = (fract(lane) - 0.5 - bend) * 13.0;
-    highp float y = (depth - pos) / (0.006 + 0.023 * speed);
-    highp float d = x * x + y * y;
-    return life * (0.32 + 0.68 * noise) * (exp(-d) + 0.27 * exp(-d * 0.13));
-}
-
 void fragment() {
-    highp vec2 p = abs(UV * 2.0 - 1.0);
-    highp float edge = max(p.x, p.y);
-    if (edge < 0.18 || (edge < 0.66 && transients.z <= 0.0)) discard;
-    highp float depth = 1.0 - edge;
-    highp float corner = smoothstep(0.32, 0.98, min(p.x, p.y));
-    highp vec3 light = vec3(0.0);
-    highp float shade = 0.0;
+    highp vec2 p = UV * 2.0 - 1.0;
+    highp float radius = length(p);
+    if (radius < 0.44) discard;
+
+    highp float falloff = smoothstep(0.48, 1.38, radius);
+    highp float charge = levels.x * falloff * 0.10;
+    highp vec3 light = vec3(0.23, 0.35, 0.40) * charge;
+    highp float opacity = charge;
+
     if (transients.z > 0.0) {
-        highp vec2 ray = UV * 2.0 - 1.0;
-        highp float radius = length(ray);
-        highp float t = 1.0 - transients.z;
-        highp float lane = atan(ray.y, ray.x) * 27.0;
-        highp float seed = fract(sin(floor(lane) * 113.7) * 117.28);
-        highp float front = radius - 0.32 - 1.12 * (1.0 - transients.z * transients.z);
-        highp float force = transients.z * (0.42 + 0.58 * transients.w) * smoothstep(0.26, 0.66, radius);
-        highp float speed = trace(fract(lane) - 0.5, 0.04 + seed * 0.09) * trace(front - 0.48 * seed, 0.12 + seed * 0.28);
-        highp float grit = motes(UV, depth, t, 1.0, 51.0);
-        light += vec3(0.94, 0.89, 0.78) * (speed * 0.67 + grit * 0.76 + trace(front, 0.14) * 0.13) * force;
-        shade += force * (trace(front + 0.12, 0.21) * 0.41 + edge * 0.16);
-    }
-    if (levels.x > 0.0) {
-        highp float charge = levels.x;
-        highp float phase = fract(TIME * 1.21);
-        highp float ripple = trace(depth - phase * 0.21, 0.018) * (1.0 - phase);
-        highp float dust = motes(UV, depth, -TIME * 1.26, 0.0, 37.0);
-        highp vec3 tint = mix(vec3(0.01, 0.54, 0.88), vec3(0.57, 1.0, 1.0), smoothstep(0.72, 0.81, charge));
-        light += tint * charge * (dust + corner * (ripple * 0.19 + exp(-22.0 * depth) * 0.25));
+        highp float recoil = transients.z;
+        highp float front = radius - mix(1.61, 0.46, recoil * recoil);
+        highp float pressure = recoil * (0.11 + 0.14 * transients.w) * smoothstep(0.44, 0.86, radius);
+        highp float flash = pressure * exp(-front * front * 9.0);
+        light += vec3(0.49, 0.46, 0.40) * flash;
+        opacity += flash + pressure * falloff;
     }
     if (levels.w > 0.0 || transients.y > 0.0) {
-        highp float beat = max(levels.w, transients.y);
-        highp float age = levels.w > 0.0 ? 1.0 - beat : beat;
-        highp float flow = motes(UV, depth, age, 1.0, 18.0);
-        highp vec3 tint = levels.w > 0.0 ? vec3(1.0, 0.33, 0.045) : vec3(1.0, 0.06, 0.04);
-        light += tint * (beat + levels.y * 0.45) * (flow + 0.51 * exp(-17.0 * depth));
+        highp float pulse = max(levels.w, transients.y);
+        highp float beat = smoothstep(0.0, 0.84, pulse);
+        highp float intake = (0.14 + 0.08 * levels.y) * smoothstep(0.49 + 0.26 * pulse, 1.34, radius);
+        highp float amount = beat * (levels.w > 0.0 ? intake : 0.36 * falloff);
+        light += (levels.w > 0.0 ? vec3(0.38, 0.18, 0.10) : vec3(0.16, 0.025, 0.018)) * amount;
+        opacity += amount;
     }
     if (levels.z != 0.0) {
-        highp float strength = abs(levels.z);
         highp float hit = transients.x;
-        highp float spray = motes(UV, depth, 1.0 - hit, 1.0, floor(strength * 100.0));
-        highp float glint = exp(-32.0 * depth) * hit * hit * 0.32;
-        highp vec3 tint = levels.z < 0.0 ? vec3(0.43, 0.78, 1.0) : vec3(1.0, 0.64, 0.12);
-        light += tint * (glint + spray * hit * (1.4 + strength) + hit * exp(-13.0 * depth) * 0.36);
+        highp float pulse = smoothstep(0.0, 0.88, hit);
+        highp float prime = 0.13 * falloff;
+        highp float block = (0.16 + 0.09 * levels.z) * smoothstep(0.48 + 0.37 * (1.0 - hit), 1.29, radius);
+        highp float amount = pulse * (levels.z < 0.0 ? prime : block);
+        light += (levels.z < 0.0 ? vec3(0.18, 0.31, 0.44) : vec3(0.50, 0.34, 0.14)) * amount;
+        opacity += amount;
     }
-    highp float alpha = min(0.91, max(light.r, max(light.g, light.b)) + shade);
-    COLOR = vec4(light / max(0.001, alpha), alpha);
+    COLOR = vec4(light / max(opacity, 0.001), min(opacity, 0.38));
 }

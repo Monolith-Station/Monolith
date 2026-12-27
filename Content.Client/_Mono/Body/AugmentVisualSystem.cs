@@ -200,9 +200,12 @@ public sealed partial class AugmentVisualSystem : EntitySystem
             {
                 var charge = heart.ChargeAt(now);
                 if (charge >= heart.Minimum)
-                    signal.X = charge / heart.Capacity;
+                {
+                    var age = (float) (now - heart.LastHit).TotalSeconds;
+                    signal.X = charge / heart.Capacity * Math.Clamp(1f - age * 1.5f, 0f, 1f);
+                }
             }
-            if (system.TryComp<DeferredTraumaComponent>(uid, out var debt) && debt.End > now)
+            if (system.TryComp<DeferredTraumaComponent>(uid, out var debt) && debt.Stored > 0 && debt.End > now)
             {
                 var load = debt.Stored.Float() / Math.Max(1f, debt.Capacity.Float());
                 var age = (float) (now - debt.Release).TotalSeconds;
