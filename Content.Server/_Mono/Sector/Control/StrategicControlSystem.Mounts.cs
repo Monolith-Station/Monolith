@@ -10,6 +10,7 @@ using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Maps;
+using Content.Shared.Pinpointer;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -20,6 +21,7 @@ namespace Content.Server._Mono.Sector.Control;
 public sealed partial class StrategicControlSystem
 {
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedNavMapSystem _navMap = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
@@ -143,7 +145,11 @@ public sealed partial class StrategicControlSystem
                     result.Slots.Add(new(pos, proto.ID, empty));
                 }
                 else if (HasComp<HardpointAnchorableOnlyComponent>(uid) || TryComp<PhysicsComponent>(uid, out var body) && body.CanCollide)
+                {
                     chunk.Blocked |= bit;
+                    if (_navMap.GetEntityType(uid) == NavMapChunkType.Wall)
+                        chunk.Walls |= bit;
+                }
             }
             result.Chunks[key] = chunk;
         }

@@ -41,7 +41,6 @@ public sealed partial class StrategicMountWindow : FancyWindow
         Refresh.OnPressed += _ => Request?.Invoke(new StrategicMountRequest());
         Place.Disabled = true;
         Place.OnPressed += _ => Submit(Models.SelectedId, -1);
-        Clearance.Text = Loc.GetString("strategic-mount-restricted", ("distance", _rules.Spacing));
         Upkeep.Text = Loc.GetString("strategic-mount-upkeep", ("cost", BankSystemExtensions.ToSpesoString(_rules.HourlyUpkeep)));
     }
 

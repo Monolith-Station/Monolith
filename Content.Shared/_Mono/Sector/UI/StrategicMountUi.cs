@@ -26,7 +26,7 @@ public sealed class StrategicMountLayout : BoundUserInterfaceMessage
     public int Capacity;
     public int Balance;
     public Vector2i Terminal;
-    public Dictionary<Vector2i, (ulong Floor, ulong Blocked)> Chunks = new();
+    public Dictionary<Vector2i, (ulong Floor, ulong Blocked, ulong Walls)> Chunks = new();
     public List<StrategicMountSlot> Slots = new();
     public List<StrategicMountGun> Guns = new();
 

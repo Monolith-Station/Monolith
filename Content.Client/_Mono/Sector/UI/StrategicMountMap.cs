@@ -11,6 +11,7 @@ public sealed class StrategicMountMap : Control
     private List<(Vector2 Origin, int Width, Color Tint)> _rows = new();
     private List<Vector2> _outlines = new();
     private List<Vector2> _hatching = new();
+    private List<Vector2> _extensionMarks = new();
     private List<Vector2> _screenLines = new();
     private StrategicMountLayout? _layout;
     private int _spacing;
@@ -35,32 +36,34 @@ public sealed class StrategicMountMap : Control
         _rows.Clear();
         _outlines.Clear();
         _hatching.Clear();
+        _extensionMarks.Clear();
         var rim = new HashSet<Vector2i>();
         var min = new Vector2(float.MaxValue);
         var max = new Vector2(float.MinValue);
         foreach (var (origin, chunk) in layout.Chunks)
         {
             var clear = chunk.Floor & ~chunk.Blocked;
-            var restricted = 0UL;
+            var obstructed = chunk.Blocked & ~chunk.Walls;
             for (var bits = chunk.Floor; bits != 0; bits &= bits - 1)
             {
                 var index = BitOperations.TrailingZeroCount(bits);
                 var tile = origin + new Vector2i(index % 8, index / 8);
-                var blocked = (chunk.Blocked & (1UL << index)) != 0;
-                if (blocked)
+                var bit = 1UL << index;
+                var wall = (chunk.Walls & bit) != 0;
+                if (wall)
                 {
                     _hatching.Add(tile + Vector2i.Up);
                     _hatching.Add(tile + Vector2i.Right);
                 }
-                else if (layout.Blocker(tile, spacing) != null)
-                    restricted |= 1UL << index;
+                else if ((clear & bit) != 0 && layout.Blocker(tile, spacing) != null)
+                    obstructed |= bit;
 
-                Edge(tile + Vector2i.Left, tile, tile + Vector2i.Up, blocked);
-                Edge(tile + Vector2i.Right, tile + Vector2i.Right, tile + Vector2i.One, blocked);
-                Edge(tile + Vector2i.Down, tile, tile + Vector2i.Right, blocked);
-                Edge(tile + Vector2i.Up, tile + Vector2i.Up, tile + Vector2i.One, blocked);
+                Edge(tile + Vector2i.Left, tile, tile + Vector2i.Up, wall);
+                Edge(tile + Vector2i.Right, tile + Vector2i.Right, tile + Vector2i.One, wall);
+                Edge(tile + Vector2i.Down, tile, tile + Vector2i.Right, wall);
+                Edge(tile + Vector2i.Up, tile + Vector2i.Up, tile + Vector2i.One, wall);
             }
-            clear &= ~restricted;
+            clear &= ~obstructed;
             for (var y = 0; y < 8; y++)
             {
                 var x = 0;
@@ -71,8 +74,8 @@ public sealed class StrategicMountMap : Control
                     var bit = StrategicMountLayout.Bit(tile);
                     if ((chunk.Floor & bit) == 0)
                         continue;
-                    var (mask, tint) = (chunk.Blocked & bit) != 0 ? (chunk.Blocked, new Color(13, 27, 20)) :
-                        (restricted & bit) != 0 ? (restricted, new Color(114, 63, 33)) : (clear, new Color(30, 78, 52));
+                    var (mask, tint) = (chunk.Walls & bit) != 0 ? (chunk.Walls, new Color(13, 27, 20)) :
+                        (obstructed & bit) != 0 ? (obstructed, new Color(114, 63, 33)) : (clear, new Color(30, 78, 52));
                     while (x < 8 && (mask & (bit << (x - start))) != 0)
                         x++;
                     _rows.Add((tile, x - start, tint));
@@ -83,17 +86,23 @@ public sealed class StrategicMountMap : Control
         }
         foreach (var tile in rim)
         {
-            if (layout.Blocker(tile, spacing) == null)
-                _rows.Add((tile, 1, new Color(39, 110, 127)));
+            if (layout.Blocker(tile, spacing) != null)
+                continue;
+            _rows.Add((tile, 1, new Color(25, 75, 94)));
+            var center = (Vector2) tile + new Vector2(0.5f);
+            _extensionMarks.Add(center - Vector2.UnitX * 0.3f);
+            _extensionMarks.Add(center + Vector2.UnitX * 0.3f);
+            _extensionMarks.Add(center - Vector2.UnitY * 0.3f);
+            _extensionMarks.Add(center + Vector2.UnitY * 0.3f);
         }
         _center = (min + max) / 2;
         _extent = Vector2.Max(Vector2.One, max - min + new Vector2(2));
 
-        void Edge(Vector2i neighbor, Vector2i start, Vector2i end, bool blocked)
+        void Edge(Vector2i neighbor, Vector2i start, Vector2i end, bool wall)
         {
             if (!layout.HasFloor(neighbor))
                 rim.Add(neighbor);
-            else if (!blocked || (layout.Chunks[StrategicMountLayout.Chunk(neighbor)].Blocked & StrategicMountLayout.Bit(neighbor)) != 0)
+            else if (!wall || (layout.Chunks[StrategicMountLayout.Chunk(neighbor)].Walls & StrategicMountLayout.Bit(neighbor)) != 0)
                 return;
             _outlines.Add(start);
             _outlines.Add(end);
@@ -142,6 +151,7 @@ public sealed class StrategicMountMap : Control
         if (scale >= 4 * UIScale)
             DrawLines(handle, _hatching, new Color(82, 153, 96), scale);
         DrawLines(handle, _outlines, new Color(136, 216, 141), scale);
+        DrawLines(handle, _extensionMarks, new Color(130, 221, 247), scale);
         var terminal = ToScreen((Vector2) _layout.Terminal + new Vector2(0.5f));
         handle.DrawCircle(terminal, 6 * UIScale, Color.Black);
         handle.DrawCircle(terminal, 4 * UIScale, Color.Cyan);
