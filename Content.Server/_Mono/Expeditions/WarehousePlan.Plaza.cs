@@ -141,7 +141,8 @@ internal sealed partial class WarehousePlan
                 PlazaTenant.Gym when y >= 7 && x <= 9 => district.Boards,
                 PlazaTenant.Gym when x is >= 5 and <= 8 && y <= 5 => district.Matting,
                 PlazaTenant.Gym => district.Gym,
-                PlazaTenant.Office when x is 8 or 9 => district.Lounge,
+                PlazaTenant.Office when x >= 8 && y <= 6 => district.Lounge,
+                PlazaTenant.Office when x is (8 or 9) && y == 8 => district.Lounge,
                 PlazaTenant.Office when x <= 7 && y <= 5 => district.Reception,
                 PlazaTenant.Office when x <= 6 && y >= 7 => district.Study,
                 PlazaTenant.Office => district.Parquet,
@@ -254,7 +255,13 @@ internal sealed partial class WarehousePlan
             Sit(9, 2, dx == dy ? district.BenchLeft : district.BenchRight);
             Sit(10, 2, dx == dy ? district.BenchRight : district.BenchLeft);
             if (shop == PlazaTenant.Office)
+            {
+                for (var y = 4; y <= 6; y++)
+                    Floors[Tile(2, y)] = district.Market;
                 Put(2, 4, Pick(style.Plants));
+                Sit(2, 5, style.FoldingChair, -1, 0);
+                Put(2, 6, style.EndTable);
+            }
         }
 
         Add(X(7), Y(3), shop switch
@@ -307,7 +314,9 @@ internal sealed partial class WarehousePlan
                 Put(7, 4, Pick(style.Filing));
                 Put(edge, 4, Pick(style.Plants));
                 Put(4, 4, district.CoatRack);
-                Add(X(5), Y(6), district.Paper);
+                Sit(8, 4, district.Armchair, faceY: 1);
+                Put(9, 4, style.EndTable, district.Paper);
+                Sit(9, 6, district.Armchair);
                 break;
             case PlazaTenant.Workshop:
                 for (var y = 4; y <= 8; y++)

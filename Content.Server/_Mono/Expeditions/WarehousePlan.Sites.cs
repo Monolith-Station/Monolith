@@ -264,6 +264,19 @@ internal sealed partial class WarehousePlan
             Seat(room, block + dx, front + 2 * side, district.Chair, side > 0);
             Add(block - 1, front + 5 * side, Pick(style.OfficeClutter));
             Add(block - dx, front + 3 * side, district.Paper);
+            if (width == 6)
+                Place(room, block + 3 * dx, front + side, district.CoatRack);
+            if (width == 6 && depth == 9)
+            {
+                for (var row = 5; row <= 6; row++)
+                    Put(room, block + 3 * dx, front + row * side);
+                for (var row = 6; row <= 7; row++)
+                for (var i = 4; i <= 5; i++)
+                    Floors[At(block + i * dx, front + row * side)] = district.Lounge;
+                Place(room, block + 5 * dx, front + 7 * side, style.EndTable);
+                Add(block + 5 * dx, front + 7 * side, district.Paper);
+                Seat(room, block + 5 * dx, front + 6 * side, district.Stool, side > 0);
+            }
             Finish(room);
         }
 
@@ -282,11 +295,12 @@ internal sealed partial class WarehousePlan
         var table = Pick(style.Desks);
         for (var i = 0; i < 3; i++)
         {
-            var row = i == 1 ? 3 : 4;
             var start = hall - 8 + i * 7;
             for (var j = 0; j <= 2; j++)
             {
-                var seat = start + j;
+                var windowTable = i == 2 && j == 2;
+                var row = i == 2 && !windowTable ? 5 : i == 0 ? 4 : 3;
+                var seat = start + j + (windowTable ? 1 : 0);
                 Place(mess, seat, Row(row), table);
                 Add(seat, Row(row), j == 1 ? Pick(style.Drinks) : Pick(district.Dishes));
                 Seat(mess, seat, Row(row - 1), district.Chair, side < 0);
@@ -310,6 +324,24 @@ internal sealed partial class WarehousePlan
         }
         Put(mess, hall, Row(7));
         Put(mess, hall, Row(9));
+        for (var row = 3; row <= 5; row++)
+        for (var i = -4; i <= -3; i++)
+            Floors[At(hall + i, Row(row))] = district.Kitchen;
+        for (var row = 4; row <= 5; row++)
+            Put(mess, hall - 2, Row(row));
+        Place(mess, hall - 3, Row(3), style.EndTable);
+        Place(mess, hall - 3, Row(4), style.EndTable);
+        Add(hall - 3, Row(4), district.Paper);
+
+        for (var row = 4; row <= 6; row++)
+        for (var i = 3; i <= 4; i++)
+            Floors[At(hall + i, Row(row))] = district.Lounge;
+        for (var i = 8; i <= 9; i++)
+            Floors[At(hall + i, Row(2))] = district.Lounge;
+        Place(mess, hall + 3, Row(5), style.EndTable);
+        Seat(mess, hall + 3, Row(4), district.Armchair, side < 0);
+        Seat(mess, hall + 3, Row(6), district.Stool, side > 0);
+
         Place(mess, hall - 9, Row(9), district.Fridge);
         Place(mess, hall - 9, front - 7 * side, district.Freezer);
         Place(mess, hall - 2, front - 9 * side, district.Stove);
@@ -320,7 +352,7 @@ internal sealed partial class WarehousePlan
         Place(mess, hall - 4, front - 9 * side, district.Counter);
         Place(mess, hall - 1, front - 9 * side, Shared?.MessRationLocker ?? district.Pantry);
         Add(hall - 8, front - 2 * side, district.Paper);
-        Add(hall + 4, front - 6 * side, Pick(style.OfficeClutter));
+        Add(hall + 3, Row(5), Pick(style.OfficeClutter));
         Place(mess, hall - 3, front - 9 * side, district.Microwave);
         if (Shared?.MessRationLocker == null)
             Add(hall - 4, front - 9 * side, district.Rations);

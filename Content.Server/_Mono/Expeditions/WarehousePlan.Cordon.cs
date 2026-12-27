@@ -50,7 +50,9 @@ internal sealed partial class WarehousePlan
             }
             else if (Math.Abs(x) < width && Math.Abs(y) < depth)
             {
-                if (y < -1 && x < -3)
+                if (y is >= -5 and <= -3 && x is >= -4 and <= -2)
+                    Floors[Tile(x, y)] = district.Reception;
+                else if (y < -1 && x < -3)
                     Floors[Tile(x, y)] = district.Lounge;
                 else if (y is >= -6 and <= -4 && x is >= 3 and <= 6 || y == -5 && x == 2)
                     Floors[Tile(x, y)] = district.Reception;
@@ -88,17 +90,11 @@ internal sealed partial class WarehousePlan
         Prop(3, -8, style.Cone);
         Prop(2, -9, style.Cone);
         var abandoned = random.Next(2) == 0;
+        Put(3, -2, style.FoldingTable, abandoned ? Pick(style.OfficeClutter) : district.Paper);
         if (abandoned)
-        {
-            Prop(5, -6, district.Paper);
-            Prop(3, -2, Pick(style.OfficeClutter));
-            Prop(6, -2, district.Paper);
-        }
+            Put(6, -2, style.EndTable, district.Paper);
         else
-        {
-            Prop(-5, -5, district.CanteenCup);
             Markings.Add((Tile(-6, -5), district.Spill, Angle.Zero));
-        }
         Markings.Add((Tile(0, -8), style.Arrows, Angle.FromDegrees(line > 0 ? 0 : 180)));
         Markings.Add((Tile(0, 8), style.Loading, Angle.FromDegrees(line > 0 ? 0 : 180)));
 
@@ -112,13 +108,11 @@ internal sealed partial class WarehousePlan
             else
                 Put(x, -1, _roomWall);
         }
-        for (var y = -4; y <= -2; y++)
-        {
-            Put(-3, y, _roomWall);
-            if (y > -4)
-                Put(2, y, _roomWall);
-        }
-        Prop(-3, -4, style.NoticeBoard, line < 0);
+        Put(-3, -2, _roomWall);
+        Put(-2, -2, _roomWall);
+        for (var y = -3; y <= -2; y++)
+            Put(2, y, _roomWall);
+        Prop(-3, -2, style.NoticeBoard, line < 0);
         Prop(-7, -2, style.Lamp, line < 0);
         Prop(7, -2, style.Lamp, line < 0);
         Prop(2, 0, style.Lamp, line > 0);
@@ -142,9 +136,13 @@ internal sealed partial class WarehousePlan
         Put(-8, -4, district.Water);
         Put(-8, -2, district.Bin);
         Chair(-7, -4, district.Armchair, line < 0);
-        Chair(-5, -2, district.Armchair, line < 0);
+        Chair(-6, -2, district.Armchair, line < 0);
+        Put(-8, -3, style.EndTable, abandoned ? district.Paper : district.CanteenCup);
         var intake = resuscitation ? district.PatientCharts : Shared?.CordonNote ?? district.PatientCharts;
-        Put(-5, -3, style.EndTable, intake);
+        Put(-4, -4, style.FoldingTable, district.Paper);
+        Put(-3, -4, style.FoldingTable, intake);
+        Chair(-4, -3, district.Chair, line < 0);
+        Chair(-3, -3, district.Chair, line < 0);
         Put(-4, -2, Pick(style.Plants));
         Put(4, -2, Pick(style.Filing));
         Put(5, -2, Pick(style.Filing));

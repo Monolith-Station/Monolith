@@ -70,8 +70,13 @@ internal sealed partial class WarehousePlan
 
             if (bunks)
             {
+                for (var u = -2; u <= -1; u++)
+                for (var v = 1; v <= 3; v++)
+                    Floors[origin + Lot(u, v)] = district.Booth;
+
                 Put(0, 0, _roomWall);
                 Put(random.Next(2) == 0 ? -1 : 1, 0, _roomWall);
+                Put(2, 0, _roomWall);
                 var bed = random.Next(2) == 0 ? district.Bunk : district.SingleBed;
                 Put(2, -2, bed);
                 Put(2, 2, bed);
@@ -81,6 +86,11 @@ internal sealed partial class WarehousePlan
                     Put(-2, 2, bed);
                 else
                     Put(-2, 2, style.EndTable, district.Towel);
+                Put(2, -3, district.CoatRack);
+                Put(2, -1, style.EndTable);
+                var stool = Lot(-1, 2);
+                Dungeon.CorridorExteriorTiles.Add(origin + stool);
+                Seat(room, stool.X, stool.Y, district.Stool, false);
                 Prop(-2, -3, style.Lamp, back > 0);
                 Prop(-2, 3, style.Lamp, back < 0);
                 if (random.Next(2) == 0)
@@ -95,21 +105,25 @@ internal sealed partial class WarehousePlan
             {
                 for (var u = -2; u <= 2; u++)
                 for (var v = 1; v <= 3; v++)
-                    if (v > 1 || u == -2 || u > 0)
-                        Floors[origin + Lot(u, v)] = district.Kitchen;
+                    Floors[origin + Lot(u, v)] = district.Kitchen;
 
                 Markings.Add((origin + Lot(-2, 1), district.Drain, lip));
                 Markings.Add((origin + Lot(-4, alley + 1), district.Threshold, Angle.FromDegrees(-90 * side)));
                 Put(-2, 2, district.Water);
+                Put(0, 2, style.EndTable);
                 Put(2, 0, _roomWall);
                 var cacheInPantry = supplies != null && !cacheInBunks;
                 Put(2, 1, cacheInPantry ? district.EvacuationCabinet : district.Pantry);
                 Put(2, 2, district.Counter, supplies ?? district.Rations);
                 Put(2, 3, district.Counter, supplies == null ? Pick(district.Dishes) : (EntProtoId?) null);
                 Put(2, -1, style.FoldingTable, Pick(style.Drinks));
-                var chair = Lot(2, -2);
+                Put(1, -1, style.FoldingTable);
+                var chair = Lot(1, 0);
                 Dungeon.CorridorExteriorTiles.Add(origin + chair);
-                Seat(room, chair.X, chair.Y, district.EvacuationChair, back > 0);
+                Seat(room, chair.X, chair.Y, district.EvacuationChair, back < 0);
+                var stool = Lot(0, -1);
+                Dungeon.CorridorExteriorTiles.Add(origin + stool);
+                Seat(room, stool.X, stool.Y, district.Stool, false);
                 Put(-2, -2, district.Bin);
                 Prop(-2, -4, style.NoticeBoard);
                 Prop(2, -3, style.Lamp, back > 0);
