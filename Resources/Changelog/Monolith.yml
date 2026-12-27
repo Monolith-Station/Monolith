@@ -28722,3 +28722,28 @@ Entries:
   id: 3052
   time: '2026-12-27T04:35:57.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5319
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed any active lathes/processors/centrifuges/etc making POIs fail to
+        save.
+    - type: Fix
+      message: >-
+        Fixed persistent POI doors not saving their electronics, and hopefully a
+        few other things too.
+    - type: Fix
+      message: >-
+        Fixed an issue with smartarmoy/fridge storages with persistent POI
+        saving.
+    - type: Fix
+      message: >-
+        Fixed persistent POI renames not updating warp point name for that
+        round.
+    - type: Tweak
+      message: >-
+        Capturing/holding POIs doesn't give FMC/DC now, you can have fun as solo
+        again lol.
+  id: 3053
+  time: '2026-12-27T09:32:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5326
