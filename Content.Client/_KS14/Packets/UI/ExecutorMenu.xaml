@@ -27,7 +27,7 @@
                     <PanelContainer.PanelOverride>
                         <gfx:StyleBoxFlat BackgroundColor="#090909" />
                     </PanelContainer.PanelOverride>
-                    <Label Name="DataLabel" VerticalAlignment="Top"></Label>
+                    <Label Name="DataLabel" VerticalAlignment="Top" Margin="5"></Label>
                 </PanelContainer>
             </PanelContainer>
             <PanelContainer Name="CodeInput"
