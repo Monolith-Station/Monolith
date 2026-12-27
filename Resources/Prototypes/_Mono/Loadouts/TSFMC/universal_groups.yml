@@ -299,6 +299,10 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
   - TsfmcClothingOuterHardsuitM86
   - TsfmcClothingOuterArmorBPVestLight
   - TsfmcClothingOuterArmorBPVestMedium

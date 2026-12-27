@@ -208,6 +208,12 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
         }
 
+        foreach (var uid in server.Controlled)
+        {
+            if (TryComp<FireControllableComponent>(uid, out var controllable) && controllable.ControllingServer == component.ControllingServer)
+                controllable.ControllingServer = null;
+        }
+
         server.Controlled.Clear();
         server.UsedProcessingPower = 0;
 
@@ -273,7 +279,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private bool TryRegister(EntityUid controllable, FireControllableComponent? component = null)
     {
-        if (!Resolve(controllable, ref component))
+        if (!Resolve(controllable, ref component) || TerminatingOrDeleted(controllable) ||
+            EntityManager.IsQueuedForDeletion(controllable) || !Transform(controllable).Anchored)
             return false;
 
         var gridServer = TryGetGridServer(controllable);
@@ -431,6 +438,25 @@ public sealed partial class FireControlSystem : EntitySystem
         }
     }
 
+    private void RotateShield(EntityUid shield, NetCoordinates coordinates, ShipShieldEmitterComponent emitter)
+    {
+        var coords = GetCoordinates(coordinates);
+        if (!coords.IsValid(EntityManager) || TerminatingOrDeleted(shield) || EntityManager.IsQueuedForDeletion(shield) ||
+            !TryComp<TransformComponent>(shield, out var transform) || transform.MapID == MapId.Nullspace)
+            return;
+
+        var target = _xform.ToMapCoordinates(coords);
+        if (target.MapId != transform.MapID)
+            return;
+
+        var direction = target.Position - _xform.GetWorldPosition(transform);
+        var lengthSquared = direction.LengthSquared();
+        if (!float.IsFinite(lengthSquared) || lengthSquared <= 0.01f)
+            return;
+
+        emitter.TargetRotation = Angle.FromWorldVec(-direction); //emitter shield update method will handle actual rotation
+    }
+
     /// <summary>
     /// Checks all controllables on a grid and unregisters any that don't belong.
     /// </summary>
@@ -524,7 +550,7 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2), phaseProjectiles: true);
         return true;
     }
 

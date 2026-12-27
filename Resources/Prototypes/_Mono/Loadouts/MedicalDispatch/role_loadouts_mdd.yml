@@ -1,9 +1,9 @@
 - type: roleLoadout
   id: JobMdMedic
   groups:
-  - ContractorHead
-  - ContractorNeck # Monolith: Misc slot
-  - ContractorMisc # Monolith: Misc slot
+  - MdMedicHead
+  - ContractorNeck
+  - MdMedicMisc
   - MdMedicJumpsuit
   - MdMedicGloves
   - MdMedicBackpack

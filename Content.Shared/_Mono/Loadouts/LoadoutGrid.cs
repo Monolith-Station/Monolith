@@ -18,12 +18,10 @@ public sealed class PackedItem
     public int Price { get; init; }
     public bool Purchased => Index is -1 or -2;
     public UplinkOffer? Offer { get; init; }
-    public bool Optional { get; init; }
     public bool Removed { get; internal set; }
     public bool RemovedWithParent { get; internal set; }
     public bool StartsInHand => !Purchased && OriginalGrid == null && OriginalSlot == null;
     public LoadoutGrid? Contents { get; internal set; }
-    public bool Locked { get; internal set; }
     public LoadoutPlacement? Position { get; internal set; }
     private IReadOnlyList<Box2i> _shape;
     private List<Vector2i>?[] _cells = new List<Vector2i>?[4];

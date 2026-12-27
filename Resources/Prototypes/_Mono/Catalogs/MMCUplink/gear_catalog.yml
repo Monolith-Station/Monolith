@@ -244,6 +244,20 @@
       - MMCUplink
 
 - type: listing
+  id: MMCRCDModuleMMC
+  productEntity: BorgModuleRCDMieyo
+  cost:
+    MMCIndustrialCredit: 40
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcTools
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
   id: MMCAccessBreakerMMC
   productEntity: AccessBreakerMMC
   cost:

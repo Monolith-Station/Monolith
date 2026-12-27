@@ -1118,7 +1118,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
                 return false;
             prototype ??= new() { MaxVolume = maxVol };
             prototype.Name = name;
-            (solutionId, solutionComp, _) = SpawnSolutionUninitialized(solutionSlot, name, maxVol, prototype);
+            (solutionId, solutionComp, _) = SpawnSolutionUninitialized(solutionSlot, name, container.NetSyncEnabled, prototype); // Mono
             existed = false;
             needsInit = true;
             Dirty(uid, container);
@@ -1173,15 +1173,16 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         return solution;
     }
 
-    private Entity<SolutionComponent, ContainedSolutionComponent> SpawnSolutionUninitialized(ContainerSlot container, string name, FixedPoint2 maxVol, Solution prototype)
+    // Mono
+    private Entity<SolutionComponent, ContainedSolutionComponent> SpawnSolutionUninitialized(ContainerSlot container, string name, bool netSync, Solution prototype)
     {
         var coords = new EntityCoordinates(container.Owner, Vector2.Zero);
         var uid = EntityManager.CreateEntityUninitialized(null, coords, null);
 
-        var solution = new SolutionComponent() { Solution = prototype };
+        var solution = new SolutionComponent { Solution = prototype, NetSyncEnabled = netSync };
         AddComp(uid, solution);
 
-        var relation = new ContainedSolutionComponent() { Container = container.Owner, ContainerName = name };
+        var relation = new ContainedSolutionComponent { Container = container.Owner, ContainerName = name, NetSyncEnabled = netSync };
         AddComp(uid, relation);
 
         MetaDataSys.SetEntityName(uid, $"solution - {name}");

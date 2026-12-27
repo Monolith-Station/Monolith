@@ -134,7 +134,6 @@
     understands:
     - Xeno
   - type: ThermalVision
-    lightRadius: 15
     activateSound: null
     deactivateSound: null
 

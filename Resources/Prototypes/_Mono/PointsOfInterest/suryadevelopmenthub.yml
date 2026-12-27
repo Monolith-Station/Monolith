@@ -36,6 +36,7 @@
         - type: StrategicOutpost
           claimDuration: 75
           passiveIncome: 1000
+          loadingLists: [DrydockStandard]
           shopOffers:
           - SuryaResearchSmall
           - SuryaResearch

@@ -108,6 +108,7 @@ public sealed partial class DrydockSystem
                 return "drydock-security-denied";
         }
 
+        InvalidateLegacyHull(hull);
         return null;
     }
 

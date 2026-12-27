@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Interaction;
 using Robust.Shared.Map;
@@ -69,11 +70,15 @@ public abstract partial class SharedShipRepairSystem
             || _map.GetTileRef(other, component, new MapCoordinates(center, map)).Tile.IsEmpty;
     }
 
-    private bool CanReach(EntityUid user, Entity<MapGridComponent> grid, Vector2i indices, Vector2 click)
+    private bool CanReachRepairTarget(EntityUid user, Entity<MapGridComponent> grid, Vector2i indices, Vector2 click)
     {
+        var location = new EntityCoordinates(grid, click);
+        if (_map.LocalToTile(grid, grid.Comp, location) != indices || !CanPlaceTile(grid, indices))
+            return false;
+
         var center = _map.GridTileToLocal(grid, grid.Comp, indices);
         bool OnTarget(EntityUid uid) => _map.IsAnchored(grid, indices, uid);
-        return _interaction.InRangeUnobstructed(user, new EntityCoordinates(grid, click), predicate: OnTarget)
+        return _interaction.InRangeUnobstructed(user, location, predicate: OnTarget)
             && _interaction.InRangeUnobstructed(user, center, predicate: OnTarget);
     }
 
@@ -173,6 +178,13 @@ public abstract partial class SharedShipRepairSystem
         }
 
         return false;
+    }
+
+    protected bool HasRequiredMount(EntityUid uid)
+    {
+        return !TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) ||
+            gun.anchoredTo is { } mount && IsLive(mount) && Transform(mount).Anchored &&
+            TryComp<HardpointComponent>(mount, out var hardpoint) && hardpoint.anchoring == uid;
     }
 
     protected virtual bool PrepareRepair(EntityUid uid, ShipRepairEntitySpecifier spec) => true;

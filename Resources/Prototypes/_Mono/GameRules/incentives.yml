@@ -1,0 +1,36 @@
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentiveTsfPdv
+  components:
+  - type: SectorControlIncentiveRule
+    injections: 
+      TSF:
+        company: TSF
+        amount: 
+          FederationMilitaryCredit: 20
+      PDV:
+        company: PDV
+        amount:
+          Doubloon: 20
+
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentiveTsf
+  components:
+  - type: SectorControlIncentiveRule
+    injections: 
+      TSF:
+        company: TSF
+        amount:
+          FederationMilitaryCredit: 20
+
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentivePdv
+  components:
+  - type: SectorControlIncentiveRule
+    injections: 
+      PDV:
+        company: PDV
+        amount: 
+          Doubloon: 20

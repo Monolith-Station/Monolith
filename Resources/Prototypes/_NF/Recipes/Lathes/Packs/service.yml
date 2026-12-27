@@ -33,6 +33,7 @@
   recipes:
   - CondimentDispenserCircuitboard
   - SlotMachineComputerCircuitboard
+  - CasinoConsoleComputerCircuitboard
 
 - type: latheRecipePack
   id: NFServiceBoards

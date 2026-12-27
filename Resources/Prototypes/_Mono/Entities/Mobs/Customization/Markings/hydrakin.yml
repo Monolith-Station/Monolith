@@ -1,0 +1,491 @@
+# Eyes
+- type: marking
+  id: HydrakinEyesMonoeye
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: monoeye
+  shader: unshaded
+
+- type: marking
+  id: HydrakinEyesPenta
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: penta_eyes
+  shader: unshaded
+
+- type: marking
+  id: HydrakinEyesStalker
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_eyes
+  shader: unshaded
+
+- type: marking
+  id: HydrakinEyesTwinLine
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: twin-line_eyes
+  shader: unshaded
+
+# Tails
+- type: marking
+  id: HydrakinTailThreeCrested
+  bodyPart: Tail
+  markingCategory: Tail
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: three-crested_tail
+
+- type: marking
+  id: HydrakinTailThreeCrestedPainted
+  bodyPart: Tail
+  markingCategory: Tail
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: three-crested_tail
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: three-crested_tail_paint
+
+- type: marking
+  id: HydrakinCybirdTail
+  bodyPart: Tail
+  markingCategory: Tail
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_tail
+
+- type: marking
+  id: HydrakinCybirdFins
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_fins
+
+#Tail-Glow
+- type: marking
+  id: HydrakinCybirdTailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_tail_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinCrestedTailGlow1
+  bodyPart: TailExtras
+  markingCategory: TailExtras
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: crested_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinFeathersTailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: feathers_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinNubTailGlow
+  bodyPart: TailExtras
+  markingCategory: TailExtras
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: nub_glow
+  shader: unshaded
+
+# Ears
+- type: marking
+  id: HydrakinEarsFlower
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: flower_ears
+
+- type: marking
+  id: HydrakinEarsFlowerPainted
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: flower_ears
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: flower_paint
+
+- type: marking
+  id: HydrakinEarsSpine
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: spine_ears
+
+- type: marking
+  id: HydrakinEarsSpinePainted
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: spine_ears
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: spine_paint
+
+# Arm feathers
+- type: marking
+  id: HydrakinLeftArmFeathersPainted
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: painted_left_arm_feathers
+
+- type: marking
+  id: HydrakinRightArmFeathersPainted
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: painted_right_arm_feathers
+
+- type: marking
+  id: HydrakinLeftArmFeathersStriped
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: striped_left_arm_feathers
+
+- type: marking
+  id: HydrakinRightArmFeathersStriped
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: striped_right_arm_feathers
+
+- type: marking
+  id: HydrakinLeftArmFeathersThick
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: thick_left_arm_feathers
+
+- type: marking
+  id: HydrakinRightArmFeathersThick
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: thick_right_arm_feathers
+
+# Halter markings
+- type: marking
+  id: HydrakinHalterHead
+  bodyPart: Head
+  markingCategory: HeadSide
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_head_paint
+
+- type: marking
+  id: HydrakinHalterChest
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_chest_paint
+
+- type: marking
+  id: HydrakinHalterLeftArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_left_arm_paint
+
+- type: marking
+  id: HydrakinHalterRightArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_right_arm_paint
+
+- type: marking
+  id: HydrakinHalterLeftLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_left_leg_paint
+
+- type: marking
+  id: HydrakinHalterRightLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: halter_right_leg_paint
+
+# Stalker markings
+- type: marking
+  id: HydrakinStalkerHead
+  bodyPart: Head
+  markingCategory: HeadSide
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_head_paint
+
+- type: marking
+  id: HydrakinStalkerChest
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_chest_paint
+
+- type: marking
+  id: HydrakinStalkerLeftArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_left_arm_paint
+
+- type: marking
+  id: HydrakinStalkerRightArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_right_arm_paint
+
+- type: marking
+  id: HydrakinStalkerLeftLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_left_leg_paint
+
+- type: marking
+  id: HydrakinStalkerRightLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: stalker_right_leg_paint
+
+# Vagrant markings
+- type: marking
+  id: HydrakinVagrantHead
+  bodyPart: Head
+  markingCategory: HeadSide
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_head_paint
+
+- type: marking
+  id: HydrakinVagrantChest
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_chest_paint
+
+- type: marking
+  id: HydrakinVagrantLeftArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_left_arm_paint
+
+- type: marking
+  id: HydrakinVagrantRightArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_right_arm_paint
+
+- type: marking
+  id: HydrakinVagrantLeftLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_left_leg_paint
+
+- type: marking
+  id: HydrakinVagrantRightLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: vagrant_right_leg_paint
+
+# Cyber markings
+- type: marking
+  id: HydrakinCyberLeftLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cyber_left_leg_upper
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cyber_left_leg_lower
+
+- type: marking
+  id: HydrakinCyberRightLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cyber_upper_leg
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cyber_lower_leg
+
+# Cybird markings
+- type: marking
+  id: HydrakinCybirdHead
+  bodyPart: Head
+  markingCategory: HeadSide
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_head
+
+- type: marking
+  id: HydrakinCybirdTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_torso
+
+- type: marking
+  id: HydrakinCybirdLeftArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_arm
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_hand
+
+- type: marking
+  id: HydrakinCybirdRightArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_arm
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_hand
+
+- type: marking
+  id: HydrakinCybirdLeftLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_upper_leg
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_lower_leg
+
+- type: marking
+  id: HydrakinCybirdRightLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_upper_leg
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_lower_leg
+
+- type: marking
+  id: HydrakinCybirdLeftRadiator
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_radiator
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_left_radiator_glow
+  shader: unshaded
+
+- type: marking
+  id: HydrakinCybirdRightRadiator
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [Hydrakin]
+  sprites:
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_radiator
+  - sprite: _Mono/Mobs/Customization/hydrakin_parts.rsi
+    state: cybird_right_radiator_glow
+  shader: unshaded

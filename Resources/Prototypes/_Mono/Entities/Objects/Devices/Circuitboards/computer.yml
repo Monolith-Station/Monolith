@@ -20,6 +20,15 @@
 
 - type: entity
   parent: BaseComputerCircuitboard
+  id: CasinoConsoleComputerCircuitboard
+  name: casino management console board
+  description: A computer board for a Lucky Sevens casino management console.
+  components:
+  - type: ComputerBoard
+    prototype: CasinoConsole
+
+- type: entity
+  parent: BaseComputerCircuitboard
   id: GunneryControlComputerCircuitboard
   name: gunnery control computer board
   description: A computer printed circuit board for a gunnery control computer.

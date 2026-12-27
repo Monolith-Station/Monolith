@@ -6,6 +6,10 @@
   components:
   - type: Computer
     board: SlotMachineComputerCircuitboard
+  - type: DeviceNetwork
+    deviceNetId: Private
+    examinableAddress: true
+    savableAddress: false
   - type: Sprite
     sprite: _Mono/Structures/Machines/slot_machine.rsi
     layers:
@@ -42,6 +46,8 @@
     interfaces:
       enum.SlotMachineUiKey.Key:
         type: SlotMachineBoundUserInterface
+      enum.SlotMachineUiKey.Reserve:
+        type: SlotReserveBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: ItemSlots

@@ -23,6 +23,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Sensors.Events;
 
 namespace Content.Server._Mono.FireControl;
@@ -51,6 +52,7 @@ public sealed partial class FireControlSystem : EntitySystem
         SubscribeLocalEvent<FireControlConsoleComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleRefreshServerMessage>(OnRefreshServer);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleFireMessage>(OnFire);
+        SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleShieldRotateMessage>(OnShieldRotate);
         SubscribeLocalEvent<FireControlConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
         SubscribeLocalEvent<FireControlConsoleComponent, ActivatableUIOpenAttemptEvent>(OnConsoleUIOpenAttempt);
 
@@ -137,6 +139,20 @@ public sealed partial class FireControlSystem : EntitySystem
         DoRefreshServer(uid, component);
     }
 
+    private void OnShieldRotate(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleShieldRotateMessage args)
+    {
+        if (Transform(uid).GridUid is not { } grid ||
+            !TryComp<ShipShieldedComponent>(grid, out var shipShield) ||
+            shipShield.Source is not { } source ||
+            !TryComp<ShipShieldEmitterComponent>(source, out var emitter) ||
+            !emitter.CanRotate || // see if its even omni directional in the first place
+            emitter.Shielded != grid || emitter.Shield != shipShield.Shield ||
+            Transform(source).GridUid != grid)
+            return;
+
+        RotateShield(shipShield.Shield, args.Coordinates, emitter); //pass it to other class since we handle physics logic there
+    }
+
     private void OnFire(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleFireMessage args)
     {
         if (component.ConnectedServer == null
@@ -150,8 +166,9 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         // Fire the actual weapons
-        FireWeapons((EntityUid)component.ConnectedServer, args.Selected, args.Coordinates, server);
-        if ((component.NextLog == null || component.NextLog < _timing.CurTime) && args.Selected.Any())
+        if (args.Selected.Count > 0)
+            FireWeapons((EntityUid)component.ConnectedServer, args.Selected, args.Coordinates, server);
+        if (args.Selected.Count > 0 && (component.NextLog == null || component.NextLog < _timing.CurTime))
         {
             var firePos = _transform.ToMapCoordinates(GetCoordinates(args.Coordinates)).Position;
             var ourPos = _transform.GetWorldPosition(grid.Value);
@@ -173,7 +190,8 @@ public sealed partial class FireControlSystem : EntitySystem
             component.NextLog = _timing.CurTime + component.LogSpacing;
         }
 
-        UpdateUi(uid, component);
+        if (args.Selected.Count > 0)
+            UpdateUi(uid, component);
 
         // Raise an event to track the cursor position even when not firing
         var fireEvent = new FireControlConsoleFireEvent(args.Coordinates, args.Selected);

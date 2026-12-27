@@ -159,6 +159,10 @@ public abstract partial class SharedProjectileSystem : EntitySystem
                 component.IgnoreResistances,
                 origin: component.Shooter,
                 tool: uid,
+                // Mono Start
+                impactDirection: direction,
+                spreadSource: component.SpreadSource,
+                // Mono End
                 armorPenetration: component.ArmorPenetration) ?? new DamageSpecifier();
         }
         else

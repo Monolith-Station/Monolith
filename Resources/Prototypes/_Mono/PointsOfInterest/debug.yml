@@ -38,6 +38,7 @@
           Parts: 1
           Fuel: 1
           Munitions: 1
+        loadingLists: [DrydockStandard, DrydockOrdnance, DrydockCherno, DrydockBorax]
         shopOffers:
         - DebugOffer1
         - DebugOffer2

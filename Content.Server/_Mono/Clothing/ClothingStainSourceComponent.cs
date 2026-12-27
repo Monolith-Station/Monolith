@@ -14,6 +14,18 @@ public sealed partial class ClothingStainSourceComponent : Component
     public string[] Slots = default!;
 
     /// <summary>
+    /// Exposed gear outside the layered torso slots.
+    /// </summary>
+    [DataField]
+    public string[] GearSlots = [];
+
+    /// <summary>
+    /// Time for fresh pigment to fade from a garment.
+    /// </summary>
+    [DataField(required: true)]
+    public TimeSpan StainLifetime;
+
+    /// <summary>
     /// Amount of wearer's blood needed to fully stain a layer
     /// </summary>
     [DataField(required: true)]

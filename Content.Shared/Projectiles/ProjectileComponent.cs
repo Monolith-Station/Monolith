@@ -116,6 +116,11 @@ public sealed partial class ProjectileComponent : Component
     /// </summary>
     public Vector2 LaunchOffset;
 
+    /// <summary>
+    /// Mono - First projectile of this spread, shared by pellets from the same shell.
+    /// </summary>
+    public EntityUid? SpreadSource;
+
     // Mono
     [DataField]
     public float LinearDampening = 0f;

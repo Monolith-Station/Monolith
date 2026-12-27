@@ -14,7 +14,7 @@ public sealed class SlotMachineBoundUserInterface(EntityUid owner, Enum uiKey) :
         base.Open();
         _window = this.CreateWindow<SlotMachineWindow>();
         _window.Configure(EntMan.GetComponent<SlotMachineComponent>(Owner), EntMan.System<SpriteSystem>());
-        _window.OnSpin += bet => SendMessage(new SlotMachineSpinMessage(bet));
+        _window.OnSpin += (bet, revision) => SendMessage(new SlotMachineSpinMessage(bet, revision));
         _window.OnCash += eject => SendMessage(new ItemSlotButtonPressedEvent(SlotMachineComponent.CashSlot, eject, !eject));
     }
 

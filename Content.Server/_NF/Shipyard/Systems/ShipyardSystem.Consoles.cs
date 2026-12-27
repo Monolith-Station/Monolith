@@ -4,6 +4,7 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Components;
 using Content.Server._NF.ShuttleRecords;
+using Content.Server._Mono.SlotMachine;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Events;
@@ -840,6 +841,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <returns>The reason that a shuttle should be blocked from sale, null otherwise.</returns>
     public string? FindDisableShipyardSaleObjects(EntityUid shuttle, ShipyardConsoleUiKey key, EntityQuery<ShipyardSellConditionComponent> disableSaleQuery, EntityQuery<TransformComponent> xformQuery)
     {
+        if (EntityManager.System<SlotMachineSystem>().HasCabinetFunds(shuttle))
+            return "casino-reserve-aboard";
+
         var xform = xformQuery.GetComponent(shuttle);
         var childEnumerator = xform.ChildEnumerator;
 

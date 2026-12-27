@@ -25,6 +25,9 @@ uplink-security-cash7500-desc = Cold, hard cash.
 uplink-security-cash10000-name = 10,000 Credits
 uplink-security-cash10000-desc = Cold, hard cash.
 
+uplink-security-research65000-name = Research Disk (65,000)
+uplink-security-research65000-desc = A disk containing 65,000 research points.
+
 uplink-security-thrusterkit-name = Thruster Upgrade Kit
 uplink-security-thrusterkit-desc = Contains 32 super capaciters. Perfect for upgrading eight thrusters.
 

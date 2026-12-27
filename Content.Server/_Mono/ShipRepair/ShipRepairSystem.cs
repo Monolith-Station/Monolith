@@ -1,3 +1,4 @@
+using Content.Server._Mono.Sector.Drydock;
 using Content.Server._NF.Shipyard;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
@@ -12,6 +13,7 @@ namespace Content.Server._Mono.ShipRepair;
 
 public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 {
+    [Dependency] private DrydockSystem _drydock = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private AtmosPipeLayersSystem _layers = default!;
     [Dependency] private PipeRestrictOverlapSystem _overlap = default!;
@@ -47,6 +49,12 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
                 !TrySpawnRepair((grid, map), current, proto, out var spawned))
                 return null;
 
+            if (!HasRequiredMount(spawned))
+            {
+                QueueDel(spawned);
+                return null;
+            }
+
             RecordRepair(grid.Comp, key, id, GetNetEntity(spawned));
             Dirty(grid);
             return spawned;
@@ -57,6 +65,9 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 
     protected override bool PrepareRepair(EntityUid uid, ShipRepairEntitySpecifier spec)
     {
+        if (!_drydock.PrepareRepairedEquipment(uid))
+            return false;
+
         if (spec.PipeLayer is not { } layer)
             return true;
 

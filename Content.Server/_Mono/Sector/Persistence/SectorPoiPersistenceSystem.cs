@@ -2,8 +2,11 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Content.Server._Mono.Sector.Depot;
+using Content.Server._Mono.SlotMachine;
+using Content.Server.Administration.Logs;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.Station.Events;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
@@ -14,9 +17,11 @@ using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.CCVar;
+using Content.Shared.Database;
 using Content.Shared.Stacks;
 using Robust.Shared.Asynchronous;
 using Robust.Shared.Configuration;
+using Robust.Shared.Console;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 
@@ -25,11 +30,16 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private SlotMachineSystem _slots = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _tasks = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
+    [Dependency] private IAdminLogManager _audit = default!;
+
     private Task _saves = Task.CompletedTask;
+    private bool _wipedAll;
     private Task<Dictionary<string, SectorPersistentPoi>?>? _loading;
     private Dictionary<string, EntityUid> _restoredGrids = new();
     private Dictionary<string, SectorPoiPayload> _payloads = new();
@@ -47,10 +57,13 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<PoiPipeGasComponent, NodeGroupsRebuilt>(RestorePipeGas);
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {
+            _spawnedKeys.Clear();
             _skipSave.Clear();
+            _wipedAll = false;
             _payloads.Clear();
             _migrations = null;
             _restoredGrids.Clear();
@@ -59,7 +72,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
     }
 
-    private string ServerId => _cfg.GetCVar(CCVars.ServerId);
+    internal string ServerId => _cfg.GetCVar(CCVars.ServerId);
 
     private async Task<Dictionary<string, SectorPersistentPoi>?> LoadAsync(string serverId)
     {
@@ -78,7 +91,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private (SectorPersistentPoi Row, SectorPoiPayload Payload)? GetState(string key)
     {
-        if (string.IsNullOrWhiteSpace(key) || _loading == null || _skipSave.Contains(key))
+        if (_wipedAll || string.IsNullOrWhiteSpace(key) || _loading == null || _skipSave.Contains(key))
             return null;
 
         if (!_loading.IsCompleted)
@@ -107,6 +120,10 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     hull.RepairProgress is < 0 or > 1 || !Enum.IsDefined(hull.Security)))
                 throw new JsonException("Missing or invalid stored hull data.");
 
+            ValidateLoading(payload);
+            SlotMachineSystem.ValidateCasino(payload.CasinoV1);
+            if (payload.CasinoV1 is { } casino && (row.Balance < 0 || casino.Owner != row.OwnerCompany))
+                throw new JsonException("Invalid POI casino treasury or owner.");
             _payloads.Add(key, payload);
             return (row, payload);
         }
@@ -133,9 +150,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     private void ApplyState(Entity<PersistentPoiComponent> ent)
     {
         var key = ent.Comp.PersistenceKey;
-        if (_loading == null || ent.Comp.ReadyToSave || string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) ||
+        if (_wipedAll || _loading == null || ent.Comp.ReadyToSave || string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) ||
             !TryComp(ent, out StrategicOutpostComponent? outpost))
             return;
+
+        if (HasComp<CasinoHouseComponent>(ent))
+        {
+            _skipSave.Add(key);
+            Log.Error($"Unexpected casino balance before POI restore for '{key}'. Preserving previous save.");
+            return;
+        }
 
         if (GetState(key) is not { } state)
         {
@@ -171,6 +195,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             }
         }
         ApplyEconomyOnly(ent, outpost, payload);
+        _slots.RestoreCasino(ent, payload.CasinoV1);
         ent.Comp.ReadyToSave = true;
         Dirty(ent, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
@@ -182,7 +207,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             return false;
 
         return HasComp<DrydockComponent>(uid) || (payload.Hulls.Count == 0 && payload.CompanyGuns.Count == 0 &&
-            payload.PersonalGuns.Count == 0 && payload.DrydockAuthorizedCompanies.Count == 0);
+            payload.PersonalGuns.Count == 0 && payload.DrydockAuthorizedCompanies.Count == 0 && payload.LoadingStockV1 == null);
     }
 
     private void ApplyEconomyOnly(EntityUid uid, StrategicOutpostComponent outpost, SectorPoiPayload payload)
@@ -194,6 +219,17 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         {
             if (!string.IsNullOrWhiteSpace(id) && _prototypes.HasIndex<StrategicShopOfferPrototype>(id))
                 outpost.DisabledShopOffers.Add(id);
+        }
+
+        outpost.ShopPrices.Clear();
+        if (payload.ShopPrices is { } prices)
+        {
+            foreach (var id in outpost.ShopOffers)
+            {
+                if (prices.TryGetValue(id.Id, out var price) && price is > 0 and <= StrategicShopOfferPrototype.MaxOwnerPrice &&
+                    _prototypes.TryIndex(id, out var offer) && offer.CanSetOwnerPrice)
+                    outpost.ShopPrices[id] = price;
+            }
         }
 
         outpost.DrydockExtraCompanies = ParseCompanies(payload.DrydockExtraCompanies);
@@ -221,6 +257,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 if (!string.IsNullOrWhiteSpace(owner) && guns != null)
                     drydock.PersonalGuns[owner] = RestoreGuns(guns);
             }
+            RestoreLoadingStock(drydock, payload.LoadingStockV1);
             drydock.StoredHulls.Clear();
 
             foreach (var h in payload.Hulls)
@@ -252,6 +289,8 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = Math.Clamp(h.PartsBaseline, 0, Math.Max(0, h.PartsCostFull)),
                 });
+                if (h.LoadingV1 != null)
+                    _loadingDock.SetLoading(drydock.StoredHulls[^1], h.LoadingV1);
             }
         }
     }
@@ -309,6 +348,50 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         }
     }
 
+    internal void Wipe(IConsoleShell shell, string? key)
+    {
+        var server = ServerId;
+        var actor = shell.Player?.UserId.ToString() ?? "server console";
+        var scope = key == null ? $"all POIs on '{server}'" : $"POI '{key.ReplaceLineEndings(" ")}' on '{server}'";
+        _audit.Add(LogType.AdminCommands, LogImpact.High, $"{actor} requested a wipe of {scope}.");
+        if (key == null)
+        {
+            _wipedAll = true;
+            _payloads.Clear();
+            _restoredGrids.Clear();
+        }
+        else
+        {
+            _skipSave.Add(key);
+            _payloads.Remove(key);
+            _restoredGrids.Remove(key);
+        }
+
+        _saves = WipeAsync(_saves);
+
+        async Task WipeAsync(Task previous)
+        {
+            (int Pois, int Characters) result;
+            try
+            {
+                await previous;
+                result = await _db.WipeSectorPersistentPoiAsync(server, key);
+                EntityManager.System<SectorCharacterCustodySystem>().Invalidate(server, key);
+            }
+            catch (Exception e)
+            {
+                _audit.Add(LogType.AdminCommands, LogImpact.High, $"{actor} failed to wipe {scope}: {e.GetType().Name}.");
+                Log.Error($"Failed to wipe {scope}: {e.GetType().Name}");
+                shell.WriteError(Loc.GetString("strategic-wipe-failed"));
+                return;
+            }
+
+            _audit.Add(LogType.AdminCommands, LogImpact.High,
+                $"{actor} wiped {scope}: {result.Pois} POIs, {result.Characters} stored characters.");
+            shell.WriteLine(Loc.GetString("strategic-wipe-result", ("pois", result.Pois), ("characters", result.Characters)));
+        }
+    }
+
     public void Flush()
     {
         if (_inRound)
@@ -320,6 +403,9 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
 
     private void SaveAll()
     {
+        if (_wipedAll || _ticker.CurrentPreset?.DisablePoiSaving == true)
+            return;
+
         var serverId = ServerId;
         var unique = new Dictionary<string, Entity<PersistentPoiComponent, StrategicOutpostComponent>>();
         var query = AllEntityQuery<PersistentPoiComponent, StrategicOutpostComponent>();
@@ -347,10 +433,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         _saves = Task.WhenAll(saves);
     }
 
-    private async Task SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site, Task previous)
+    private async Task<bool?> SaveAsync(string serverId, Entity<PersistentPoiComponent, StrategicOutpostComponent> site,
+        Task previous, PendingStorage? storage = null)
     {
         var (uid, poi, outpost) = site;
         var key = poi.PersistenceKey;
+        var committing = false;
         try
         {
             var row = new SectorPersistentPoi
@@ -372,7 +460,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             {
                 if (snapshot != null)
                 {
-                    payload.GridYaml = WriteGrid(snapshot);
+                    payload.GridYaml = WriteGrid(snapshot, storage?.Body.BerthKey);
                     if (string.IsNullOrWhiteSpace(payload.GridYaml))
                         throw new InvalidOperationException("Empty POI grid snapshot.");
                 }
@@ -381,12 +469,29 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             });
 
             await previous;
+            if (storage != null)
+            {
+                if (!CanCommitStorage(storage, uid))
+                    return false;
+
+                committing = true;
+                return await _db.StoreCharacterAsync(storage.Account, storage.ProfileCompany, row, storage.Body);
+            }
+
             await _db.UpsertSectorPersistentPoiAsync(row);
             Log.Info($"Saved persistent POI state for key '{key}'.");
+            return true;
         }
         catch (Exception e)
         {
+            if (storage != null)
+            {
+                Log.Error($"Failed to store an occupant at '{key}': {e.GetType().Name}.");
+                return committing ? null : false;
+            }
+
             Log.Error($"Sector POI save failed for '{key}'. Preserving previous save: {e}");
+            return false;
         }
     }
 
@@ -394,10 +499,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     {
         var payload = new SectorPoiPayload
         {
+            CasinoV1 = _slots.CaptureCasino(uid),
             Pools = ResourceDictToString(outpost.Pools),
             Defenses = outpost.Defenses.Select(kind => kind.ToString()).ToList(),
             ResourcePrices = ResourceDictToString(outpost.ResourcePrices),
             DisabledShopOffers = outpost.DisabledShopOffers.Select(p => p.Id).ToList(),
+            ShopPrices = outpost.ShopPrices.Count == 0 ? null : outpost.ShopPrices.ToDictionary(p => p.Key.Id, p => p.Value),
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.Select(p => p.Id).ToList(),
         };
 
@@ -408,6 +515,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         {
             payload.DrydockAuthorizedCompanies = drydock.AuthorizedCompanies.Select(p => p.Id).ToList();
             payload.CompanyGuns = new(drydock.CompanyGuns);
+            payload.LoadingStockV1 = CaptureLoadingStock(drydock);
             foreach (var (owner, guns) in drydock.PersonalGuns)
             {
                 if (guns.Count > 0)
@@ -431,12 +539,14 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     Security = h.Security,
                     RoundsStored = h.RoundsStored,
                     Hardpoints = new(h.Hardpoints),
+                    LoadingV1 = _loadingDock.GetLoading(h),
                     AccruedUpkeepParts = h.AccruedUpkeepParts,
                     PartsBaseline = h.PartsBaseline,
                 });
             }
         }
 
+        ValidateLoading(payload);
         return payload;
     }
 

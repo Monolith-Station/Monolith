@@ -810,6 +810,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("bank_balance");
 
+                    // Mono
+                    b.Property<Guid>("CharacterKey")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("character_key");
+
                     b.Property<string>("CharacterName")
                         .IsRequired()
                         .HasColumnType("TEXT")
@@ -909,6 +914,10 @@ namespace Content.Server.Database.Migrations.Sqlite
 
                     b.HasKey("Id")
                         .HasName("PK_profile");
+
+                    // Mono
+                    b.HasAlternateKey("CharacterKey")
+                        .HasName("ak_profile_character_key");
 
                     b.HasIndex("PreferenceId")
                         .HasDatabaseName("IX_profile_preference_id");
@@ -1096,6 +1105,77 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.HasIndex("StartDate");
 
                     b.ToTable("round", (string)null);
+                });
+
+            // Mono
+            modelBuilder.Entity("Content.Server.Database.SectorCharacterCustody", b =>
+                {
+                    b.Property<Guid>("CharacterKey")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("character_key");
+
+                    b.Property<Guid>("BerthKey")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("berth_key");
+
+                    b.Property<string>("BodyPayload")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("body_payload");
+
+                    b.Property<int?>("ClaimRound")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("claim_round");
+
+                    b.Property<Guid?>("ClaimToken")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("claim_token");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("PayloadVersion")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("payload_version");
+
+                    b.Property<string>("PersistenceKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("persistence_key");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("ServerId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("CharacterKey")
+                        .HasName("PK_sector_character_custody");
+
+                    b.HasIndex("ServerId", "PersistenceKey", "BerthKey")
+                        .IsUnique();
+
+                    b.ToTable("sector_character_custody", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.SectorPersistentPoi", b =>
@@ -2031,6 +2111,18 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasConstraintName("FK_round_server_server_id");
 
                     b.Navigation("Server");
+                });
+
+            // Mono
+            modelBuilder.Entity("Content.Server.Database.SectorCharacterCustody", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("Content.Server.Database.SectorCharacterCustody", "CharacterKey")
+                        .HasPrincipalKey("Content.Server.Database.Profile", "CharacterKey")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_sector_character_custody_profile_profile_id");
                 });
 
             modelBuilder.Entity("Content.Server.Database.ServerBan", b =>

@@ -18,6 +18,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using System.Linq;
+using System.Numerics; // Mono
 using static Content.Shared.Damage.DamageableSystem;
 
 namespace Content.Shared.Damage
@@ -147,14 +148,15 @@ namespace Content.Shared.Damage
         }
 
         /// <summary>
-        ///     If the damage in a DamageableComponent was changed, this function should be called.
+        ///     Mono - If the damage in a DamageableComponent was changed, this function should be called.
         /// </summary>
         /// <remarks>
         ///     This updates cached damage information, flags the component as dirty, and raises a damage changed event.
         ///     The damage changed event is used by other systems, such as damage thresholds.
         /// </remarks>
         public void DamageChanged(EntityUid uid, DamageableComponent component, DamageSpecifier? damageDelta = null,
-            bool interruptsDoAfters = true, EntityUid? origin = null, bool? canSever = null, float armorPenetration = 0f) // Shitmed Change
+            bool interruptsDoAfters = true, EntityUid? origin = null, bool? canSever = null, float armorPenetration = 0f, // Shitmed Change
+            Vector2? impactDirection = null, EntityUid? spreadSource = null)
         {
             component.Damage.GetDamagePerGroup(_prototypeManager, component.DamagePerGroup);
             component.TotalDamage = component.Damage.GetTotal();
@@ -165,7 +167,11 @@ namespace Content.Shared.Damage
                 var data = new DamageVisualizerGroupData(component.DamagePerGroup.Keys.Select(id => id.Id).ToList());
                 _appearance.SetData(uid, DamageVisualizerKeys.DamageUpdateGroups, data, appearance);
             }
-            RaiseLocalEvent(uid, new DamageChangedEvent(component, damageDelta, interruptsDoAfters, origin, canSever ?? true)); // Shitmed Change
+            RaiseLocalEvent(uid, new DamageChangedEvent(component, damageDelta, interruptsDoAfters, origin, canSever ?? true) // Shitmed Change
+            {
+                ImpactDirection = impactDirection,
+                SpreadSource = spreadSource,
+            });
         }
 
         // Mono: damage origin flags for if we can't or don't want to discern by UID
@@ -176,7 +182,7 @@ namespace Content.Shared.Damage
         }
 
         /// <summary>
-        ///     Applies damage specified via a <see cref="DamageSpecifier"/>.
+        ///     Mono - Applies damage specified via a <see cref="DamageSpecifier"/>.
         /// </summary>
         /// <remarks>
         ///     <see cref="DamageSpecifier"/> is effectively just a dictionary of damage types and damage values. This
@@ -193,7 +199,8 @@ namespace Content.Shared.Damage
             // Shitmed Change
             bool? canSever = true, bool? canEvade = false, float? partMultiplier = 1.00f, TargetBodyPart? targetPart = null, EntityUid? tool = null,
             // Mono: arg to ID indirect damage sources
-            DamageOriginFlag? originFlag = null)
+            DamageOriginFlag? originFlag = null,
+            Vector2? impactDirection = null, EntityUid? spreadSource = null)
         {
             if (!uid.HasValue || !_damageableQuery.Resolve(uid.Value, ref damageable, false))
             {
@@ -266,7 +273,8 @@ namespace Content.Shared.Damage
             }
 
             if (delta.DamageDict.Count > 0)
-                DamageChanged(uid.Value, damageable, delta, interruptsDoAfters, origin, canSever); // Shitmed Change
+                DamageChanged(uid.Value, damageable, delta, interruptsDoAfters, origin, canSever, // Shitmed Change
+                    impactDirection: impactDirection, spreadSource: spreadSource);
 
             return delta;
         }
@@ -562,6 +570,11 @@ namespace Content.Shared.Damage
         ///     Shitmed Change: Can this damage event sever parts?
         /// </summary>
         public readonly bool CanSever;
+
+        // Mono Start
+        public Vector2? ImpactDirection { get; init; }
+        public EntityUid? SpreadSource { get; init; }
+        // Mono End
 
         public DamageChangedEvent(DamageableComponent damageable, DamageSpecifier? damageDelta, bool interruptsDoAfters, EntityUid? origin, bool canSever = true) // Shitmed Change
         {
