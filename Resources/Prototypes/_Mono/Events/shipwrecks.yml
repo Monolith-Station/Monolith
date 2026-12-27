@@ -62,7 +62,8 @@
     - ShipGunClass
     - FireControllable
     - StationAnchor
-  disable:
+    - ShipyardConsole
+  machinery:
     components:
     - Apc
     - AmeShield
@@ -78,26 +79,28 @@
     - Thruster
     - AmmoLoader
   computers:
-    components: [Computer, ShuttleConsole, ShipyardConsole, RadarConsole, FireControlConsole]
+    components: [Computer, ShuttleConsole, RadarConsole, FireControlConsole]
   fragile:
     components: [Machine, Door, PoweredLight, VendingMachine, EntityStorage, Airtight]
   wreckage:
-    Thruster: RustedThruster
-    ThrusterLarge: RustedThrusterLarge
-    SolarPanel: SolarPanelBroken
-    SolarPanelUranium: SolarPanelUraniumBroken
-  tilesPerImpact: 90
-  impactRadius: 3.9
-  rockChance: 0.65
+    Thruster: [RustedThruster, MachineFrame, MachineFrameDestroyed]
+    ThrusterLarge: [MachineFrame2x2, UnfinishedMachineFrame2x2]
+    SolarPanel: [SolarPanelBroken]
+    SolarPanelUranium: [SolarPanelUraniumBroken]
+  destruction: { min: 5, max: 100 }
+  tilesPerImpact: 45
+  minImpactRadius: 1.5
+  maxImpactRadius: 5.5
+  rockChance: 0.95
   rockTiles: { min: 12, max: 25 }
   rockEdgeChance: 0.4
   girderChance: 0.6
-  wallDamageChance: 0.17
+  wallDamageChance: 0.45
   rustChance: 0.65
   frameChance: 0.55
-  fragileDamageChance: 0.32
-  grimeChance: 0.56
-  debrisChance: 0.17
+  fragileDamageChance: 0.7
+  grimeChance: 0.95
+  debrisChance: 0.32
   cacheRolls: 2
   capitalCacheRolls: 3
   minMobs: 2

@@ -26,13 +26,18 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public List<ProtoId<DecalPrototype>> Grime = new();
     [DataField(required: true)] public List<ProtoId<DecalPrototype>> Scars = new();
     [DataField(required: true)] public EntityWhitelist Strip = new();
-    [DataField(required: true)] public EntityWhitelist Disable = new();
+    [DataField(required: true)] public EntityWhitelist Machinery = new();
     [DataField(required: true)] public EntityWhitelist Computers = new();
     [DataField(required: true)] public EntityWhitelist Fragile = new();
-    [DataField(required: true)] public Dictionary<EntProtoId, EntProtoId> Wreckage = new();
+    [DataField(required: true)] public Dictionary<EntProtoId, List<EntProtoId>> Wreckage = new();
 
+    /// <summary>
+    /// Percent chance of losing machinery outside an impact. Rolled once per wreck and used to scale hull damage and debris.
+    /// </summary>
+    [DataField(required: true)] public MinMax Destruction;
     [DataField(required: true)] public int TilesPerImpact;
-    [DataField(required: true)] public float ImpactRadius;
+    [DataField(required: true)] public float MinImpactRadius;
+    [DataField(required: true)] public float MaxImpactRadius;
     [DataField(required: true)] public float RockChance;
     [DataField(required: true)] public MinMax RockTiles;
     [DataField(required: true)] public float RockEdgeChance;
