@@ -168,9 +168,9 @@
     drawdepth: Overdoors
     offset: 0,1.7
   - type: BarricadeBlock
-    bidirectional: true
+    bidirectional: false
     omnidirectional: true
-    passthroughdistance: 0.4
+    passthroughdistance: 1
     blocking: 40
   - type: ExtendDescription
     descriptionList:
@@ -459,10 +459,21 @@
         basalt_20: ""
         basalt_21: ""
         basalt_23: ""
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 1000
+        layer:
+        - HalfWallLayer
+        - Opaque
+        - BulletImpassable
   - type: BarricadeBlock
-    bidirectional: true
+    bidirectional: false
     omnidirectional: true
-    passthroughdistance: 0.7
+    passthroughdistance: 1
     blocking: 60
   - type: ExtendDescription
     descriptionList:
