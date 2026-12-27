@@ -112,6 +112,7 @@
     weightBench: N14FitnessWeightsBench1
     punchingBag: N14FitnessPunchingBag
     bookshelf: DistrictBookcase
+    displayShelf: N14Bookshelf
     concourse: RMCFloorHybrisaBeigeBigLight
     border: RMCFloorHybrisaDarkGrey
     market: RMCFloorHybrisaBlueSupermart

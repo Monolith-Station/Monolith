@@ -284,24 +284,25 @@ internal sealed partial class WarehousePlan
             var last = rear - 1;
             var far = (width - 1) * mirror;
             var divider = depth + 2;
+            var jambX = !stock && !clinic && width == 5 ? 0 : -1;
             var surface = clinic ? district.Ward : stock ? style.Receiving : district.Boards;
             var common = clinic ? district.Reception : stock ? district.WorkPad : lounge ? district.Booth : district.Study;
             for (var x = 1 - width; x < width; x++)
             {
                 if (x != 2 && x != 3)
                     Put(x * mirror, depth, partition);
-                if (x < 0 && x != -2)
+                if (x <= jambX && x != -2)
                     Put(x * mirror, divider, partition);
                 for (var y = depth + 1; y < rear; y++)
-                    Floors[origin + Lot(x * mirror, y)] = y < divider ? passage : x < 0 ? surface : common;
+                    Floors[origin + Lot(x * mirror, y)] = y < divider ? passage : x <= jambX ? surface : common;
             }
             Door(-2 * mirror, divider, serviceDoor, back);
             for (var y = divider + 1; y < rear; y++)
             {
                 if (y == last - 1)
-                    Door(-mirror, y, serviceDoor, along);
+                    Door(jambX * mirror, y, serviceDoor, along);
                 else
-                    Put(-mirror, y, partition);
+                    Put(jambX * mirror, y, partition);
             }
             var loading = Lot(-width * mirror, depth + 1);
             Opening(room, loading.X, loading.Y, along.X * mirror, along.Y * mirror);
@@ -310,7 +311,10 @@ internal sealed partial class WarehousePlan
             Opening(room, garden.X, garden.Y, -back.X, -back.Y);
             Door(mirror, rear, serviceDoor, back);
             FacingItem(0, depth + 1, style.Lamp, back);
-            FacingItem(-far, divider + 1, style.Lamp, along * mirror);
+            if (!stock && !clinic && wing == 6)
+                FacingItem(-far + mirror, divider + 1, style.Lamp, back);
+            else
+                FacingItem(-far, divider + 1, style.Lamp, along * mirror);
             FacingItem(2 * mirror, last, style.Lamp, -back);
             for (var y = divider; y <= last - 1; y++)
             {
@@ -319,12 +323,27 @@ internal sealed partial class WarehousePlan
             }
             var office = Lot(-3 * mirror, rear);
             Window(office.X, office.Y);
-            Put(-far, last, clinic ? district.MedicalLocker : stock ? Pick(style.Crates) : Pick(style.Filing));
-            Put(-far, last - 1, clinic ? district.InstrumentTable : stock ? Pick(style.Racks) : Pick(style.Desks),
-                clinic ? Pick(district.Dressings) : stock ? district.Parcels : style.Monitor);
-            if (width >= 6)
-                Put(-far + mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
-                    stock ? Pick(style.Parts) : Pick(style.Stationery));
+            if (stock || clinic)
+            {
+                Put(-far, last, clinic ? district.MedicalLocker : Pick(style.Crates));
+                Put(-far, last - 1, clinic ? district.InstrumentTable : Pick(style.Racks),
+                    clinic ? Pick(district.Dressings) : district.Parcels);
+                if (width >= 6)
+                    Put(-far + mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
+                        stock ? Pick(style.Parts) : Pick(style.Stationery));
+            }
+            else
+            {
+                Put((jambX - 1) * mirror, last, Pick(style.Filing));
+                var desk = Pick(style.Desks);
+                Put(-far, last - 1, desk);
+                Contents.Add((origin + Lot(-far, last - 1), style.Monitor, Facing(-back)));
+                Put(-far + mirror, last - 1, width >= 6 ? Pick(style.Desks) : desk,
+                    width >= 6 ? Pick(style.Stationery) : district.Paper);
+                FacingItem(-far, last - 2, district.Chair, back);
+                if (tenant == Tenant.Bookshop)
+                    Put(far - 2 * mirror, last - 2, district.DisplayShelf);
+            }
             if (wing >= 8)
                 Put(-far, divider + 2, stock ? Pick(style.Crates) : district.Bookshelf);
 
@@ -375,6 +394,10 @@ internal sealed partial class WarehousePlan
             _ => 0,
         };
         var crossDoor = tenant is Tenant.Office or Tenant.Tailor ? -mirror * (hall + 1) : 0;
+        var residential = tenant is Tenant.Flat or Tenant.Studio;
+        var bayWidth = width - hall;
+        var workday = wing >= 10 && (linkedLeft || linkedRight) && (industrial || residential) &&
+            bayWidth is 4 or 5 && !CornerShop(center, along, width);
         for (var x = 1 - width; x < width; x++)
         {
             if (x != jamb)
@@ -416,7 +439,7 @@ internal sealed partial class WarehousePlan
             Floors[origin + Lot(x, y)] = passage;
 
         if (hall > 1)
-            FacingItem(mirror, rear - 1, style.Lamp, -back);
+            FacingItem(workday && residential && bayWidth == 5 ? -mirror : mirror, rear - 1, style.Lamp, -back);
 
         for (var side = -1; side <= 1; side += 2)
         {
@@ -425,7 +448,26 @@ internal sealed partial class WarehousePlan
             var front = depth + 3;
             var last = rear - 1;
             var door = random.Next(front + 1, last);
-            if (side != openSide)
+            var split = front + (utility ? 4 : 3);
+            var access = split + bayWidth - 3;
+            if (workday && side != openSide)
+            {
+                var returnRow = front + bayWidth - 1;
+                for (var x = hall + (split < returnRow ? 1 : 0); x < width; x++)
+                    Put(x * side, split, partition);
+                for (var y = Math.Min(returnRow, split); y < rear; y++)
+                {
+                    if (y != split && y != access)
+                        Put(hall * side, y, partition);
+                }
+                Door(hall * side, access, serviceDoor, along);
+            }
+            else if (workday)
+            {
+                Put(far, split, partition);
+                Put(far - side, split, partition);
+            }
+            else if (side != openSide)
             {
                 for (var y = front; y < rear; y++)
                 {
@@ -445,9 +487,18 @@ internal sealed partial class WarehousePlan
                 _ => utility ? district.Boards : district.Lounge,
             };
             var inset = side == openSide ? 0 : 1;
+            var bayFloor = industrial ? style.Receiving : utility ? floor : district.Study;
+            var nookFloor = residential && utility ? district.Booth : floor;
             for (var x = hall + inset; x < width; x++)
             for (var y = depth + 2 + inset; y < rear; y++)
-                Floors[origin + Lot(x * side, y)] = floor;
+                Floors[origin + Lot(x * side, y)] = !workday || y < front ? floor :
+                    side == openSide ? x == hall || y == split - 2 ? passage : floor :
+                    y <= split ? bayFloor : nookFloor;
+            if (workday && side != openSide)
+            {
+                for (var y = front; y <= access; y++)
+                    Floors[origin + Lot(side * hall, y)] = passage;
+            }
             FacingItem(far, front, style.Lamp, -along * side);
             var window = Lot(side * (hall + 1), rear);
             Window(window.X, window.Y);
@@ -496,7 +547,10 @@ internal sealed partial class WarehousePlan
                 else
                 {
                     Put(far, front + 1, tenant == Tenant.Florist ? Pick(style.Plants) : district.Bookshelf);
-                    Put(far, front + 2, style.EndTable, district.Reading);
+                    if (workday && residential)
+                        Put((width - 3) * mirror, bayWidth == 4 ? last : last - 1, style.EndTable, district.Reading);
+                    else
+                        Put(far, front + 2, style.EndTable, district.Reading);
                 }
             }
 
@@ -504,13 +558,14 @@ internal sealed partial class WarehousePlan
             {
                 case Tenant.Flat or Tenant.Studio when !utility:
                     FacingItem(far, last, district.SingleBed, -back);
-                    Put(far, last - 1, district.Dresser);
+                    Put(workday ? far - side : far, workday ? last : last - 1, district.Dresser);
                     break;
                 case Tenant.Flat or Tenant.Studio or Tenant.Diner or Tenant.Cafe when utility:
                     Put(far, last, district.Fridge);
                     Put(far, last - 1, district.Counter, district.Coffee);
                     if (width - hall > 3)
-                        Put(far - side, last, tenant == Tenant.Diner ? district.Stove : district.Pantry);
+                        Put(workday ? far : far - side, workday ? split - 1 : last,
+                            tenant == Tenant.Diner ? district.Stove : district.Pantry);
                     break;
                 case Tenant.Diner or Tenant.Cafe or Tenant.Bookshop when !utility:
                     Put(far, last, style.EndTable, tenant == Tenant.Bookshop ? district.Reading : Pick(style.Drinks));
@@ -519,7 +574,8 @@ internal sealed partial class WarehousePlan
                     break;
                 case Tenant.Garage or Tenant.Workshop:
                     Put(far, last, utility ? Pick(style.Racks) : Pick(style.Benches), utility ? Pick(style.Parts) : style.Tools);
-                    Put(far, last - 1, utility ? Pick(style.Crates) : Pick(style.Cabinets));
+                    Put(far, workday && !utility ? last - 2 : last - 1,
+                        utility ? Pick(style.Crates) : Pick(style.Cabinets));
                     if (!utility)
                         FacingItem(far - side, last, style.Stool, along * side);
                     break;

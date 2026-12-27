@@ -258,6 +258,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Bookshelf;
 
     [DataField(required: true)]
+    public EntProtoId DisplayShelf;
+
+    [DataField(required: true)]
     public EntProtoId LibrarySign;
 
     [DataField(required: true)]
