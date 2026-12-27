@@ -8,110 +8,220 @@
   militaryYards: [Security, BlackMarket, Ussp, Viper, Syndicate, Mieyo, Sr]
   militaryClasses: [Mercenary, Fighter, Corvette, Pursuit, Patrol, Brawler, MissileCarrier]
   capitalClasses: [Capital, Destroyer, Cruiser]
+  rareFactionLootChance: 0.05
   factionLoot:
     Security:
-    - ClothingBeltWebbingsBigTSFMC
-    - ClothingEyesTSFOfficerGlasses
-    - ClothingOuterHardsuitM82c
-    - ClothingOuterHardsuitM82b
-    - ClothingOuterHardsuitM86
-    - ClothingHandsGlovesMopp
-    - ClothingBeltSheathFilledNavy
-    - HoloprojectorFieldTSF
-    - PortableRecharger
-    - Demag
-    - EnergyShieldNfsd
-    - WeaponRifleLecter
-    - WeaponRifleAnnie
-    - WeaponRifleMR8C
-    - WeaponDEWCalico
-    - WeaponEnergyRevolver
+      common:
+      - ClothingBeltWebbingsBigTSFMC
+      - ClothingBackpackDuffelTsfmc
+      - ClothingHeadHatUtilityTsfmc
+      - ClothingOuterWinterTSF
+      - ClothingUniformTSFMCEngi
+      - ClothingUniformTsfmcMopp
+      - ClothingHandsGlovesMopp
+      - ClothingEyesHudDiagnostic
+      - ClothingHeadHelmetMercenaryBlack
+      - ClothingOuterArmorBPVestMedium
+      - CrowbarPocket
+      - PortableRecharger
+      - ForensicScanner
+      - MotionDetector
+      - MedicatedSuture
+      - RegenerativeMesh
+      - NanolaminateFoamGrenade
+      - Magazine68x52mmCaseless
+      - BoxMagazine45_ACPSubMachineGunFMJ
+      - WeaponRevolverInspector
+      - WeaponLaserPistolNF
+      - WeaponSubMachineGunDrozd
+      rare:
+      - ClothingOuterHardsuitM82c
+      - ClothingOuterHardsuitM82b
+      - ClothingOuterHardsuitM86
+      - HoloprojectorFieldTSF
+      - Demag
+      - EnergyShieldNfsd
+      - WeaponRifleAnnie
+      - WeaponRifleMR8C
+      - WeaponDEWCalico
+      - WeaponEnergyRevolver
     BlackMarket:
-    - ClothingHeadHelmetCombatPDV
-    - ClothingShoesBootsMagPDVAdvanced
-    - ClothingOuterHardsuitPirateScaf
-    - ClothingOuterHardsuitPDVMedic
-    - ClothingOuterHardsuitAshen
-    - ClothingBeltPDVInfantry
-    - ClothingOuterArmorBPVestLightPDV
-    - DefibrillatorSyndicate
-    - NaniteApplicatorSyndicate
-    - RadioJammer
-    - JetpackBlackFilled
-    - TelescopicShield
-    - WeaponPistolHawk4
-    - WeaponSubMachineGunC20r
-    - WeaponRifleVympel
-    - WeaponShotgunSultanPulsar
+      common:
+      - ClothingHeadHelmetCombatPDV
+      - ClothingBeltPDVInfantry
+      - ClothingOuterArmorBPVestLightPDV
+      - ClothingBackpackDuffelPDV
+      - ClothingUniformPDVInfantry
+      - ClothingMaskGasSyndicate
+      - ClothingOuterVestWeb
+      - ClothingHandsGlovesTacticalCombatBlack
+      - DefibrillatorSyndicate
+      - MedkitCombatFilled
+      - SyringeCaseAltFilled
+      - Implanter
+      - JetpackBlackFilled
+      - RadioJammer
+      - TelescopicShield
+      - SmokeGrenade
+      - GrenadeFlashBang
+      - EmpGrenadeNfsd
+      - AmmoBox762x39mmSubsonic
+      - BoxMagazine9x19mmSubMachineGunFMJ
+      - WeaponSubMachineGunAK220
+      - WeaponRifleAk
+      rare:
+      - ClothingOuterHardsuitPirateScaf
+      - ClothingOuterHardsuitPDVMedic
+      - ClothingOuterHardsuitAshen
+      - ClothingShoesBootsMagAshen
+      - NaniteApplicatorSyndicate
+      - WeaponPistolHawk4
+      - WeaponSubMachineGunC20r
+      - WeaponRifleVympel
+      - WeaponShotgunSultanPulsar
+      - WeaponVT7
     Ussp:
-    - ClothingHeadHelmetCombatUSSP
-    - ClothingHeadHelmetHeavyUSSP
-    - ClothingHeadHatUSSPCommissarCap
-    - ClothingOuterCoatUSSP
-    - ClothingOuterHardsuitUsspL10
-    - ClothingOuterHardsuitUsspL10A
-    - ClothingOuterHardsuitUsspL27
-    - ClothingOuterHardsuitUsspM10
-    - ClothingModsuitUSSPZastavnikPowerCell
-    - SeismicCharge
-    - GrenadeShrapnel
-    - WeaponRifleAK502
-    - WeaponRifleAK410
-    - WeaponRifleSVS
-    - WeaponDP29
-    - WeaponRevolverMateba
+      common:
+      - ClothingHeadHelmetCombatUSSP
+      - ClothingHeadHelmetHeavyUSSP
+      - ClothingHeadHatUshanka
+      - ClothingOuterCoatUSSP
+      - ClothingUniformUSSP
+      - ClothingBackpackDuffelUSSP
+      - ClothingBackpackSatchelUSSP
+      - ClothingBeltMilitaryWebbingMed
+      - ClothingBeltWebbingsBigRangerGreen
+      - ClothingEyesBallisticGogglesGreen
+      - ClothingEyesHudMedical
+      - ClothingMaskGasSecurity
+      - CombatKnife
+      - EmergencyMedipen
+      - TearGasGrenade
+      - GrenadeShrapnel
+      - BoxMagazineDP29
+      - AmmoBox23x75mmBuckshot
+      - BoxMagazine762x39mmFMJ
+      - BoxMagazine762x54mmRFMJ
+      - WeaponSniperMosin
+      - WeaponRifleSVS
+      rare:
+      - ClothingOuterHardsuitUsspL10
+      - ClothingOuterHardsuitUsspL27
+      - ClothingOuterHardsuitUsspM10
+      - ClothingModsuitUSSPZastavnikPowerCell
+      - SeismicCharge
+      - WeaponRifleAK502
+      - WeaponRifleAK410
+      - WeaponShotgunBigLeady
+      - WeaponDP29
+      - WeaponRevolverMateba
     Viper:
-    - ClothingNeckViperGroupMantle
-    - ClothingUniformJumpsuitViperGroupUniform
-    - ClothingUniformJumpsuitViperGroupTurtleneck
-    - ClothingOuterHardsuitViperGroupInitiate
-    - ClothingOuterHardsuitViperGroupStandard
-    - ClothingOuterHardsuitViperGroupMedic
-    - ClothingOuterHardsuitViperGroupJuggernaut
-    - ClothingEyesBallisticGogglesRed
-    - ClothingBeltWebbingsBigBlack
-    - ClothingOuterArmorBPVestHeavy
-    - KukriKnife
-    - WeaponPistolViperPMC
-    - WeaponSubMachineGunKnallstock
-    - WeaponSubMachineGunTypewriterPMC
-    - WeaponRiflePrometheus
-    - WeaponShotgunHelepolis
+      common:
+      - ClothingNeckViperGroupMantle
+      - ClothingUniformJumpsuitViperGroupUniform
+      - ClothingUniformJumpsuitViperGroupTurtleneck
+      - ClothingEyesBallisticGogglesRed
+      - ClothingEyesBallisticGlassesRed
+      - ClothingBeltWebbingsBigBlack
+      - ClothingBeltBandolier
+      - ClothingOuterArmorBPVestHeavy
+      - ClothingOuterArmorBPVestStabproof
+      - ClothingBalaclavaSkiMaskBlack
+      - ClothingShoesBootsCombatFilled
+      - KukriKnife
+      - Machete
+      - BoxMagazine9x19mmFMJ
+      - BoxMagazineNovaliteC1
+      - AmmoBox12_gaugeSlug
+      - WeaponPistolPollock
+      - WeaponPistolViperPMC
+      - WeaponShotgunSawn
+      - WeaponRifleGestio
+      - WeaponRifleNovaliteC1
+      - WeaponShotgunKammererPMC
+      rare:
+      - ClothingOuterHardsuitViperGroupInitiate
+      - ClothingOuterHardsuitViperGroupStandard
+      - ClothingOuterHardsuitViperGroupMedic
+      - ClothingOuterHardsuitViperGroupJuggernaut
+      - WeaponSubMachineGunKnallstock
+      - WeaponSubMachineGunTypewriterPMC
+      - WeaponRiflePrometheus
+      - WeaponRifleVulcanFCMC
+      - WeaponShotgunHelepolis
+      - WeaponEnergyGunPMC
     Mieyo:
-    - ClothingOuterHardsuitMieyoMining
-    - ClothingOuterHardsuitMieyoCombat
-    - ClothingUniformMMCCargos
-    - ClothingShoesBootsMagSecurity
-    - MotionDetectorMMC
-    - NaniteApplicatorMMC
-    - ShipRepairDeviceMMC
-    - RCDMMC
-    - RPDMMC
-    - AccessBreakerMMC
-    - WeaponMieyoHFBlade
-    - WeaponPistolKuosame
-    - WeaponSubMachineGunMasamune
-    - WeaponSubMachineGunSakura
-    - WeaponRifleOsaka
-    - WeaponShotgunMayonaka
+      common:
+      - ClothingUniformMMCCargos
+      - ClothingUniformMMCWarm
+      - ClothingUniformMMCJumpsuit
+      - ClothingShoesBootsMagSecurity
+      - MotionDetectorMMC
+      - PowerDrill
+      - HolofanProjector
+      - RCDMMCEmpty
+      - RPDMMCEmpty
+      - RCDAmmo
+      - ShipRepairDeviceAmmo
+      - AdvancedCapacitorStockPart
+      - NanoManipulatorStockPart
+      - AdvancedMatterBinStockPart
+      - PowerCellMedium
+      - SheetIridite1
+      - SheetPlastitanium1
+      - MagazineSmart
+      - Magazine57x28mmPistolFMJ
+      - AmmoBox556x45mmFMJ
+      - WeaponPistolKuosame
+      - WeaponSubMachineGunMasamune
+      rare:
+      - ClothingOuterHardsuitMieyoMining
+      - ClothingOuterHardsuitMieyoCombat
+      - NaniteApplicatorMMC
+      - ShipRepairDeviceMMC
+      - AccessBreakerMMC
+      - Hypospray
+      - WeaponMieyoHFBlade
+      - WeaponSubMachineGunSakura
+      - WeaponRifleOsaka
+      - WeaponShotgunMayonaka
     Sr:
-    - ClothingOuterHardsuitSecurity
-    - ClothingOuterHardsuitSecurityRed
-    - ClothingOuterHardsuitWarden
-    - ClothingModsuitSecurity
-    - ClothingOuterArmorBPVestPolyvalent
-    - ClothingBeltSecurityWebbingFilled
-    - ClothingEyesHudSecurity
-    - ClothingHandsGlovesCombat
-    - WeaponPistolCaelestinusGalactica
-    - WeaponSubMachineGunFirestarter
-    - WeaponRifleIroh
-    - WeaponRifleJackdaw
-    - WeaponRiflePebble
-    - WeaponSniperRepeater
-    - WeaponShotgunEnforcer
-    - WeaponDisablerSMG
-    Syndicate: [SyndicateJawsOfLife, WeaponPistolViper, SyndiHypo]
+      common:
+      - ClothingOuterArmorBPVestPolyvalent
+      - ClothingOuterCoatNfsdBomber
+      - ClothingOuterCoatNfsdLongCoat
+      - ClothingUniformJumpsuitMilitaryColorDarkGreen
+      - ClothingUniformJumpsuitSecGuard
+      - ClothingMaskNeckGaiterRed
+      - ClothingBeltAssault
+      - ClothingBeltWebbingsNormalBlack
+      - ClothingBackpackDuffelSecurity
+      - ClothingEyesHudSecurity
+      - ClothingEyesGlassesSecurityPrescription
+      - ClothingHandsGlovesCombat
+      - ClothingShoesBootsJackFilled
+      - Magazine635x40mmCaseless
+      - BoxMagazine46x30mmSubMachineGunFMJ
+      - BoxMagazine762x51mmFMJ
+      - AmmoBox357_magnumFMJ
+      - AmmoBox12_gaugeBuckshot
+      - WeaponPistolMk58
+      - WeaponRifleLeeEnfield
+      - WeaponRifleM1Garand
+      - WeaponSniperRepeater
+      rare:
+      - ClothingOuterHardsuitSecurity
+      - ClothingModsuitSecurity
+      - ClothingBeltSecurityWebbingFilled
+      - WeaponPistolCaelestinusGalactica
+      - WeaponSubMachineGunFirestarter
+      - WeaponRifleIroh
+      - WeaponRifleJackdaw
+      - WeaponRiflePebble
+      - WeaponShotgunEnforcer
+      - WeaponDisablerSMG
+    Syndicate:
+      common: [SyndicateJawsOfLife, WeaponPistolViper, SyndiHypo]
   valuables:
   - MiningDrillDiamond
   - WelderExperimental
@@ -121,6 +231,22 @@
   - BluespaceOre1
   - JawsOfLife
   - ArtifactFragment1
+  - AdvancedMineralScanner
+  - HandHeldMassScanner
+  - AnomalyScanner
+  - JetpackMiniFilled
+  - Fulton
+  - FireExtinguisherBluespace
+  - MedkitAdvancedFilled
+  - DefibrillatorCompact
+  - PowerCellHigh
+  - SuperCapacitorStockPart
+  - SuperMatterBinStockPart
+  - PicoManipulatorStockPart
+  - TreasureDatadiskEncrypted
+  - TreasureCPUSupercharged
+  - TreasureCoinGold
+  - TreasureSampleTube
   salvage:
   - SalvagePartsT3Spawner
   - SalvagePartsT4Spawner

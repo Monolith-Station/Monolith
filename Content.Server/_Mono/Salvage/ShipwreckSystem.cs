@@ -465,7 +465,10 @@ public sealed partial class ShipwreckSystem : EntitySystem
         for (var i = 0; i < rolls && valuables.Count > 0; i++)
             AddLoot(_random.PickAndTake(valuables));
         if (config.FactionLoot.TryGetValue(vessel.Group, out var loot))
-            AddLoot(_random.Pick(loot));
+        {
+            var rare = loot.Rare.Count > 0 && _random.Prob(config.RareFactionLootChance);
+            AddLoot(_random.Pick(rare ? loot.Rare : loot.Common));
+        }
 
         var infestation = _random.Pick(config.Infestations);
         var mobs = Math.Min(config.MaxMobs, config.MinMobs + floor.Count / config.TilesPerMob);

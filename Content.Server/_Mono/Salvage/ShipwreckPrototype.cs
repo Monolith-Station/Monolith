@@ -17,7 +17,8 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public HashSet<ShipyardConsoleUiKey> MilitaryYards = new();
     [DataField(required: true)] public HashSet<VesselClass> MilitaryClasses = new();
     [DataField(required: true)] public HashSet<VesselClass> CapitalClasses = new();
-    [DataField(required: true)] public Dictionary<ShipyardConsoleUiKey, List<EntProtoId>> FactionLoot = new();
+    [DataField(required: true)] public Dictionary<ShipyardConsoleUiKey, WreckLootPool> FactionLoot = new();
+    [DataField(required: true)] public float RareFactionLootChance;
     [DataField(required: true)] public List<EntProtoId> Valuables = new();
     [DataField(required: true)] public List<EntProtoId> Salvage = new();
     [DataField(required: true)] public List<EntProtoId> Debris = new();
@@ -56,6 +57,13 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public int MaxMobs;
     [DataField(required: true)] public int TilesPerSalvage;
     [DataField(required: true)] public int MaxSalvage;
+}
+
+[DataDefinition]
+public sealed partial class WreckLootPool
+{
+    [DataField(required: true)] public List<EntProtoId> Common = new();
+    [DataField] public List<EntProtoId> Rare = new();
 }
 
 public enum WreckTier : byte
