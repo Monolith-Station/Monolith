@@ -56,6 +56,11 @@ public sealed partial class PowerCellSystem
         var canDraw = !args.Ejected && HasCharge(uid, float.MinValue);
         var canUse = !args.Ejected && HasActivatableCharge(uid, component);
 
+        // Mono Start - WizDen #45016
+        if (component.ShowUsableCharge && canUse != component.CanUse)
+            _sharedAppearanceSystem.SetData(uid, PowerCellSlotVisuals.CanUse, canUse);
+        // Mono End
+
         if (!canDraw)
         {
             var ev = new PowerCellSlotEmptyEvent();
