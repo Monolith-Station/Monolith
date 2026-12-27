@@ -28644,3 +28644,16 @@ Entries:
   id: 3047
   time: '2026-12-27T02:18:37.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5310
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        TSFMC and PDV now receive FMC/DC for successfully holding strategic
+        locations.
+    - type: Fix
+      message: >-
+        Apocalypse now properly automatically declares total war at the 1 hour
+        mark.
+  id: 3048
+  time: '2026-12-27T02:24:52.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5321
