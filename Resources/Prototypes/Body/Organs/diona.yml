@@ -86,7 +86,7 @@
     slotId: stomach
   - type: Stomach
   - type: Metabolizer
-    maxReagents: 6
+    maxReagents: 3 # Mono: 6 -> 3
     metabolizerTypes: [ Plant ]
     removeEmpty: true
     groups:

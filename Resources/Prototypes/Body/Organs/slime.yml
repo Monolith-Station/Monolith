@@ -12,7 +12,7 @@
     slotId: core
   - type: Brain
   - type: Metabolizer
-    maxReagents: 6
+    maxReagents: 3 # Mono: 6 -> 3
     metabolizerTypes: [ Slime ]
     removeEmpty: true
     groups:

@@ -102,7 +102,7 @@
     state: glare_dampeners
   - type: Heart
   - type: Metabolizer
-    maxReagents: 6
+    maxReagents: 4
     metabolizerTypes: [Human]
     groups:
     - id: Medicine
