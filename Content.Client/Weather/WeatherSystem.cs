@@ -1,10 +1,12 @@
 using System.Numerics;
+using Content.Shared.CCVar; // Mono - WizDen #45880
 using Content.Shared.Light.Components;
 using Content.Shared.Weather;
 using Robust.Client.Audio;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration; // Mono - WizDen #45880
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -21,9 +23,15 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
     [Dependency] private MapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    // Mono Start - WizDen #45880
+    [Dependency] private IConfigurationManager _cfg = default!;
+    private float _weatherGain;
+    // Mono End
+
     public override void Initialize()
     {
         base.Initialize();
+        Subs.CVar(_cfg, CCVars.AmbienceVolume, value => _weatherGain = value, true); // Mono - WizDen #45880
         SubscribeLocalEvent<WeatherComponent, ComponentHandleState>(OnWeatherHandleState);
     }
 
@@ -119,7 +127,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
         var alpha = GetPercent(weather, uid);
         alpha *= SharedAudioSystem.VolumeToGain(weatherProto.Sound.Params.Volume);
-        _audio.SetGain(weather.Stream, alpha, comp);
+        _audio.SetGain(weather.Stream, alpha * _weatherGain, comp); // Mono - WizDen #45880
         comp.Occlusion = occlusion;
     }
 
