@@ -28613,3 +28613,12 @@ Entries:
   id: 3044
   time: '2026-12-26T21:51:32.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5299
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Handheld computers (i.e. overwatch, mass scanner, crew monitor, station
+        map) can now be used quickly in a bag.
+  id: 3045
+  time: '2026-12-27T01:38:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5322
