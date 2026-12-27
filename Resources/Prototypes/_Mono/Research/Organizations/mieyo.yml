@@ -140,6 +140,11 @@
   recipeUnlocks:
   - AutosurgeonRightMantisBladeMMC
   - AutosurgeonLeftMantisBladeMMC
+  - AutosurgeonMMCUroko
+  - AutosurgeonMMCIwao
+  - AutosurgeonMMCMusubi
+  - AutosurgeonMMCShirase
+  - ClothingHeadsetShirase
   technologyPrerequisites:
   - UniversalMaterialResearchT2
   position: -5, -15
@@ -167,6 +172,8 @@
   cost: 75000
   recipeUnlocks:
   - AutosurgeonAdvHeartMMC
+  - AutosurgeonMMCHibiki
+  - AutosurgeonMMCYuyo
   technologyPrerequisites:
   - UniversalMaterialResearchT3
   - MieyoBionicsT2

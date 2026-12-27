@@ -1,0 +1,179 @@
+using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
+using Content.Shared._Mono.Body;
+using Content.Shared._Mono.Engineering;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Actions;
+using Content.Shared.Damage;
+using Content.Shared.Effects;
+using Content.Shared.FixedPoint;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Player;
+using Content.Shared.Interaction;
+using Content.Shared.Popups;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
+
+namespace Content.Server._Mono.Body;
+
+public enum CirculatoryMode : byte
+{
+    Blood,
+    Oxygen,
+    Perfusion,
+}
+
+[RegisterComponent]
+public sealed partial class CirculatoryLinkComponent : Component
+{
+    [DataField(required: true)] public SoundSpecifier DisconnectSound = default!;
+    [DataField(required: true)] public EntProtoId LinkAction;
+    [DataField(required: true)] public EntProtoId ModeAction;
+    [DataField(required: true)] public FixedPoint2 BloodRate;
+    [DataField(required: true)] public FixedPoint2 OxygenRate;
+    [DataField(required: true)] public FixedPoint2 ChemicalRate;
+    [DataField(required: true)] public float DonorReserve;
+    [DataField(required: true)] public float Range;
+    [DataField(required: true)] public TimeSpan Interval;
+    public CirculatoryMode Mode;
+    public bool Configuring;
+    public EntityUid? LinkId;
+    public EntityUid? ModeId;
+    public EntityUid? Recipient;
+    public TimeSpan NextTick;
+}
+
+public sealed partial class CirculatoryLinkSystem : EntitySystem
+{
+    [Dependency] private MieyoModeSystem _modes = default!;
+    [Dependency] private SharedColorFlashEffectSystem _flash = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private IGameTiming _clock = default!;
+    [Dependency] private BloodstreamSystem _blood = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+
+    public override void Initialize()
+    {
+        SubscribeLocalEvent<CirculatoryLinkComponent, MapInitEvent>(OnInit);
+        SubscribeLocalEvent<CirculatoryLinkComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<CirculatoryLinkComponent, CirculatoryLinkEvent>(OnLink);
+        SubscribeLocalEvent<CirculatoryLinkComponent, CycleCirculatoryModeEvent>(OnMode);
+        SubscribeLocalEvent<CirculatoryLinkComponent, MieyoModesEvent>(OnModes);
+        SubscribeLocalEvent<CirculatoryLinkComponent, MieyoSelectedEvent>(OnSelected);
+    }
+
+    private void OnInit(Entity<CirculatoryLinkComponent> ent, ref MapInitEvent args)
+    {
+        _actions.AddAction(ent, ref ent.Comp.LinkId, ent.Comp.LinkAction);
+        _actions.AddAction(ent, ref ent.Comp.ModeId, ent.Comp.ModeAction);
+    }
+
+    private void OnShutdown(Entity<CirculatoryLinkComponent> ent, ref ComponentShutdown args)
+    {
+        _actions.RemoveAction(ent.Comp.LinkId);
+        _actions.RemoveAction(ent.Comp.ModeId);
+    }
+
+    private void OnMode(Entity<CirculatoryLinkComponent> ent, ref CycleCirculatoryModeEvent args)
+    {
+        if (args.Handled)
+            return;
+        args.Handled = true;
+        ent.Comp.Configuring = true;
+        _modes.Open(ent.Owner, ent.Owner);
+    }
+
+    private void OnModes(Entity<CirculatoryLinkComponent> ent, ref MieyoModesEvent args)
+    {
+        if (!ent.Comp.Configuring || args.User != ent.Owner)
+            return;
+        args.Options.AddRange([MieyoMode.Blood, MieyoMode.Oxygen, MieyoMode.Chemicals]);
+        if (ent.Comp.Recipient != null)
+            args.Options.Add(MieyoMode.Disconnect);
+        args.Active = ent.Comp.Mode switch
+        {
+            CirculatoryMode.Blood => MieyoMode.Blood,
+            CirculatoryMode.Oxygen => MieyoMode.Oxygen,
+            _ => MieyoMode.Chemicals,
+        };
+    }
+
+    private void OnSelected(Entity<CirculatoryLinkComponent> ent, ref MieyoSelectedEvent args)
+    {
+        ent.Comp.Configuring = false;
+        if (args.Mode == MieyoMode.Disconnect)
+        {
+            Stop(ent);
+            return;
+        }
+        ent.Comp.Mode = args.Mode switch
+        {
+            MieyoMode.Oxygen => CirculatoryMode.Oxygen,
+            MieyoMode.Chemicals => CirculatoryMode.Perfusion,
+            _ => CirculatoryMode.Blood,
+        };
+        _popup.PopupEntity(Loc.GetString(ent.Comp.Mode switch
+        {
+            CirculatoryMode.Blood => "mmc-link-blood",
+            CirculatoryMode.Oxygen => "mmc-link-oxygen",
+            _ => "mmc-link-perfusion",
+        }), ent, ent);
+    }
+
+    private void OnLink(Entity<CirculatoryLinkComponent> ent, ref CirculatoryLinkEvent args)
+    {
+        if (args.Handled || args.Target == ent.Owner || !HasComp<BloodstreamComponent>(args.Target))
+            return;
+        args.Handled = true;
+        if (ent.Comp.Recipient != null)
+        {
+            Stop(ent);
+            return;
+        }
+        ent.Comp.Recipient = args.Target;
+        _flash.RaiseEffect(Color.Aquamarine, [ent.Owner, args.Target], Filter.Pvs(ent.Owner));
+        ent.Comp.NextTick = _clock.CurTime + ent.Comp.Interval;
+        _actions.SetToggled(ent.Comp.LinkId, true);
+        _popup.PopupEntity(Loc.GetString("mmc-link-start", ("donor", ent.Owner), ("patient", args.Target)), args.Target);
+    }
+
+    private void Stop(Entity<CirculatoryLinkComponent> ent)
+    {
+        ent.Comp.Recipient = null;
+        _audio.PlayPvs(ent.Comp.DisconnectSound, ent.Owner);
+        _actions.SetToggled(ent.Comp.LinkId, false);
+        _popup.PopupEntity(Loc.GetString("mmc-link-stop"), ent, ent);
+    }
+
+    public override void Update(float frameTime)
+    {
+        var query = EntityQueryEnumerator<CirculatoryLinkComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Recipient is not { } target || comp.NextTick > _clock.CurTime)
+                continue;
+            comp.NextTick = _clock.CurTime + comp.Interval;
+            if (!Exists(target) || !_blocker.CanInteract(uid, target) ||
+                !_interaction.InRangeUnobstructed(uid, target, comp.Range) || !Transfer(uid, target, comp))
+                Stop((uid, comp));
+        }
+    }
+
+    private bool Transfer(EntityUid uid, EntityUid target, CirculatoryLinkComponent comp)
+    {
+        if (comp.Mode != CirculatoryMode.Oxygen)
+            return _blood.TransferCirculatoryFluid(uid, target, comp);
+        var healing = new DamageSpecifier();
+        healing.DamageDict["Asphyxiation"] = -comp.OxygenRate;
+        var delta = _damage.TryChangeDamage(target, healing, ignoreResistances: true, ignoreGlobalModifiers: true);
+        if (delta == null || delta.GetTotal() >= 0)
+            return false;
+        _damage.TryChangeDamage(uid, -delta, ignoreResistances: true, ignoreGlobalModifiers: true);
+        return true;
+    }
+}
