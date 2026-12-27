@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Interaction;
 using Robust.Shared.Map;
@@ -177,6 +178,13 @@ public abstract partial class SharedShipRepairSystem
         }
 
         return false;
+    }
+
+    protected bool HasRequiredMount(EntityUid uid)
+    {
+        return !TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) ||
+            gun.anchoredTo is { } mount && IsLive(mount) && Transform(mount).Anchored &&
+            TryComp<HardpointComponent>(mount, out var hardpoint) && hardpoint.anchoring == uid;
     }
 
     protected virtual bool PrepareRepair(EntityUid uid, ShipRepairEntitySpecifier spec) => true;

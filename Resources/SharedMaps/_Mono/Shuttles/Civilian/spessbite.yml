@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 297.0.1
+  engineVersion: 298.0.3
   forkId: ""
   forkVersion: ""
-  time: 12/05/2026 09:39:30
+  time: 12/23/2026 15:08:51
   entityCount: 391
 maps: []
 grids:
@@ -42,6 +42,41 @@ entities:
     - type: Transform
       parent: invalid
       pos: -0.515625,-0.765625
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: Roof
+      data:
+        -1,1: 128
+        0,1: 3
+        0,0: 506381244361019151
+        -1,0: 13889313322888650976
+        0,-1: 1085102592572198663
+        -1,-1: 17940362863842488544
+    - type: ShipGridLock
+      locked: False
+    - type: Fixtures
+      fixtures: {}
+    - type: GridPathfinding
+    - type: BecomesStation
+      id: Spessbite
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: DetectionRangeMultiplier
+    - type: RadiationGridResistance
+    - type: Broadphase
+    - type: GridSensors
+      datalinkCodes: []
+    - type: SpreaderGrid
+      spreadQueues:
+        MetalFoam: []
+        Puddle: []
+        Kudzu: []
+        Smoke: []
+        ESTileFire: []
     - type: MapGrid
       chunks:
         0,0:
@@ -60,29 +95,10 @@ entities:
           ind: -1,-1
           tiles: AwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAACAAAAAAAAEAAAAAAAAAIAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAARAAAAAAAAAgAAAAAAAAYAAAAAAAAGAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAABwAAAAAAAAIAAAAAAAAQAAAAAAAAAgAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAAACAAAAAAAAAAAAAAAAAAIAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAABEAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAQAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAQAAAAAAAABgAAAAAAABAAAAAAAAAAAAAAAAAAAgAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAABAAAAAAAAAGAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
-    - type: Broadphase
-    - type: Physics
-      linearDamping: 0.05
-      fixedRotation: False
-      bodyType: Dynamic
-      bodyStatus: InAir
-      angularDamping: 0.05
-    - type: Fixtures
-      fixtures: {}
+    - type: ThermalSignature
     - type: OccluderTree
-    - type: SpreaderGrid
-      spreadQueues:
-        ESTileFire: []
-        MetalFoam: []
-        Kudzu: []
-        Smoke: []
-        Puddle: []
     - type: Shuttle
       dampingModifier: 0.25
-    - type: GridPathfinding
-    - type: Gravity
-      gravityShakeSound: !type:SoundPathSpecifier
-        path: /Audio/Effects/alert.ogg
     - type: DecalGrid
       chunkCollection:
         version: 2
@@ -388,6 +404,11 @@ entities:
             cleanable: True
           decals:
             91: 3.7356534,-5.3833365
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: ExplosionAirtightGrid
+    - type: GasTileOverlay
     - type: GridAtmosphere
       version: 2
       data:
@@ -453,28 +474,7 @@ entities:
           -1,-3:
             0: 16384
         chunkSize: 4
-    - type: GasTileOverlay
-    - type: RadiationGridResistance
-    - type: BecomesStation
-      id: Spessbite
-    - type: ShipGridLock
-      locked: False
-    - type: Roof
-      data:
-        -1,1: 128
-        0,1: 3
-        0,0: 506381244361019151
-        -1,0: 13889313322888650976
-        0,-1: 1085102592572198663
-        -1,-1: 17940362863842488544
-    - type: ThermalSignature
-    - type: ExplosionAirtightGrid
-    - type: GridSensors
-      datalinkCodes: []
-    - type: DetectionRangeMultiplier
     - type: GridSplitNode
-    - type: ChunkContainer
-      chunkEntities: []
 - proto: AirAlarm
   entities:
   - uid: 2
@@ -1021,10 +1021,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerShuttle
   entities:
   - uid: 102
@@ -1032,10 +1032,10 @@ entities:
     - type: Transform
       parent: 1
       pos: -0.5,7.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerTabletopStationRecords
   entities:
   - uid: 103
@@ -1044,10 +1044,10 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -1.5,6.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: ComputerWallmountWithdrawBankATM
   entities:
   - uid: 104
@@ -1056,10 +1056,10 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,-3.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: ApcPowerReceiver
+      powerLoad: 5
 - proto: DarkCatwalkMono
   entities:
   - uid: 105
@@ -1242,11 +1242,11 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 3.5,-4.5
+    - type: AtmosPipeColor
+      color: '#0055AAFF'
     - type: GasMixer
       inletTwoConcentration: 0.22000003
       inletOneConcentration: 0.78
-    - type: AtmosPipeColor
-      color: '#0055AAFF'
 - proto: GasPassiveVent
   entities:
   - uid: 130
@@ -1658,43 +1658,43 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 2.5,0.5
+    - type: AtmosPipeColor
+      color: '#0055AAFF'
     - type: DeviceNetwork
       deviceLists:
       - 2
-    - type: AtmosPipeColor
-      color: '#0055AAFF'
   - uid: 181
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,-2.5
+    - type: AtmosPipeColor
+      color: '#0055AAFF'
     - type: DeviceNetwork
       deviceLists:
       - 5
-    - type: AtmosPipeColor
-      color: '#0055AAFF'
   - uid: 182
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 2.5,-5.5
+    - type: AtmosPipeColor
+      color: '#0055AAFF'
     - type: DeviceNetwork
       deviceLists:
       - 4
-    - type: AtmosPipeColor
-      color: '#0055AAFF'
   - uid: 183
     components:
     - type: Transform
       parent: 1
       pos: 0.5,7.5
+    - type: AtmosPipeColor
+      color: '#0055AAFF'
     - type: DeviceNetwork
       deviceLists:
       - 3
-    - type: AtmosPipeColor
-      color: '#0055AAFF'
 - proto: GasVentScrubber
   entities:
   - uid: 184
@@ -1703,51 +1703,51 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 2.5,1.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 2
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 2
   - uid: 185
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 1.5,-5.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 4
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 4
   - uid: 186
     components:
     - type: Transform
       parent: 1
       pos: -0.5,7.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 3
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 3
   - uid: 187
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,-1.5
-    - type: DeviceNetwork
-      deviceLists:
-      - 5
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
       color: '#990000FF'
+    - type: DeviceNetwork
+      deviceLists:
+      - 5
 - proto: GravityGeneratorMini
   entities:
   - uid: 188
@@ -1830,15 +1830,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,-5.5
-- proto: HardpointBallisticLight
+- proto: HardpointBallisticMedium
   entities:
-  - uid: 200
+  - uid: 30
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -3.5,6.5
-  - uid: 201
+  - uid: 32
     components:
     - type: Transform
       parent: 1

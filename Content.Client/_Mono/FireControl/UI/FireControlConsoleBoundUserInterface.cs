@@ -23,7 +23,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<FireControlWindow>();
-        _window.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
+        _window.Weapons.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
 
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
@@ -32,13 +32,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
             SendMessage(new SensorsSetLockMessage { Target = net });
 
         _window.OnLock += msg => SendMessage(msg);
-        _window.OnRadarTrack += msg => SendMessage(msg);
+        _window.Weapons.OnRadarTrack += enabled => SendMessage(new SensorsSetRadarTrackMessage { Enabled = enabled });
         _window.Radar.OnLockTarget += net =>
             SendMessage(new SensorsSetLockMessage { Target = net });
         _window.Radar.OnClearLock += () =>
             SendMessage(new SensorsSetLockMessage { Target = null });
 
-        _window.OnServerRefresh += OnRefreshServer;
+        _window.Weapons.OnServerRefresh += OnRefreshServer;
 
         _window.Radar.OnRadarClick += coords =>
         {
@@ -93,7 +93,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         if (_window?.Radar is FireControlNavControl navControl)
         {
             navControl.SetConsole(Owner);
-            navControl.UpdateControllables(Owner, castState.FireControllables);
+            navControl.UpdateControllables(castState.FireControllables);
             navControl.SetRadarLockState(castState.NavState.Lock);
         }
     }
