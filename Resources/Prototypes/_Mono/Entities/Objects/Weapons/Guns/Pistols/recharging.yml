@@ -113,5 +113,5 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 75
+        Piercing: 70
     armorPenetration: 0.20
