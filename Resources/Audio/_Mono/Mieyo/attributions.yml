@@ -1,0 +1,59 @@
+- files: ["position.ogg", "danger.ogg", "rally.ogg", "medical.ogg", "contact.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Original synthesized Shirase notification sounds for Monolith."
+  source: "https://github.com/Monolith-Station/Monolith"
+
+- files: ["pulse.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/weapons/sonic_jackhammer.ogg, effects/magic/repulse.ogg, vehicles/mecha/mech_charge_attack.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["ready.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/modsuit/magnetic_harness.ogg, items/modsuit/loader_charge.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["lock.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/modsuit/springlock.ogg, machines/piston/piston_raise.ogg, vehicles/mecha/mech_shield_deflect.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["release.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from machines/piston/piston_lower.ogg, effects/servostep.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["adapt.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/modsuit/springlock.ogg, items/modsuit/magnetic_harness.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["block.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from vehicles/mecha/mech_shield_deflect.ogg, items/modsuit/magnetic_harness.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["bypass.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from effects/heart_beat.ogg, items/syringeproj.ogg, items/modsuit/loader_charge.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["debt.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from effects/heart_beat.ogg, machines/piston/piston_lower.ogg, machines/synth/synth_no.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["connect.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/syringeproj.ogg, items/modsuit/magnetic_harness.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["disconnect.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from items/weapons/kinetic_reload.ogg, machines/pda_button/pda_button1.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
+
+- files: ["selector.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "/tg/station contributors. Cut, pitch-shifted and layered from machines/pda_button/pda_button1.ogg, machines/pda_button/pda_button2.ogg."
+  source: "https://github.com/tgstation/tgstation/tree/master/sound"
