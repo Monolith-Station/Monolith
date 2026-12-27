@@ -39,8 +39,8 @@ public partial class RCDSystem
             if (id == null)
                 return -1;
             var proto = _protoManager.Index(id.Value);
-            if (CheckPlanTile(plan, (grid, map), i) == PlanTileState.Complete ||
-                queue != null && AlreadyQueued(queue, settings, plan.Tiles[i], proto, direction, plan.Layer))
+            var covered = queue == null ? null : QueuedCoverage(queue, settings, plan.Tiles[i], proto, direction, plan.Layer);
+            if (covered ?? CheckPlanTile(plan, (grid, map), i) == PlanTileState.Complete)
             {
                 plan.Covered |= 1UL << i;
                 continue;
@@ -50,14 +50,21 @@ public partial class RCDSystem
         return cost;
     }
 
-    private static bool AlreadyQueued(WorkQueueComponent queue, WorkPlannerComponent settings, Vector2i tile,
+    private bool? QueuedCoverage(WorkQueueComponent queue, WorkPlannerComponent settings, Vector2i tile,
         RCDPrototype recipe, Direction direction, AtmosPipeLayer? layer)
     {
-        foreach (var batch in queue.Batches)
+        for (var i = queue.Batches.Count - 1; i >= 0; i--)
         {
+            var batch = queue.Batches[i];
             var index = batch.Tiles.IndexOf(tile);
             if (index < 0)
                 continue;
+            if (recipe.Mode == RcdMode.ConstructTile)
+            {
+                if (batch.Recipe is { } previous && _protoManager.Index(previous) is { Mode: RcdMode.ConstructTile } floor)
+                    return floor.Prototype == recipe.Prototype;
+                continue;
+            }
             var id = batch.Recipe;
             var facing = batch.Direction;
             if (settings.Straight != null)
@@ -69,7 +76,7 @@ public partial class RCDSystem
             if (id?.Id == recipe.ID && (recipe.Rotation != RcdRotation.User || facing == direction))
                 return true;
         }
-        return false;
+        return null;
     }
 
     public PlanTileState CheckPlanTile(WorkPlanComponent plan, Entity<MapGridComponent> grid, int index)
