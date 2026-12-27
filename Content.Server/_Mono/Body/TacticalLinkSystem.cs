@@ -24,6 +24,7 @@ public sealed partial class TacticalLinkSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ProximityDetectionSystem _proximity = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private RadioSystem _radio = default!;
@@ -47,6 +48,7 @@ public sealed partial class TacticalLinkSystem : EntitySystem
     {
         if (!ent.Comp.Advanced)
             return;
+        SetHeadsetAction(ent, false);
         _actions.AddAction(ent, ref ent.Comp.ActionId, ent.Comp.Action);
         if (ent.Comp.SettingsAction is { } settings)
             _actions.AddAction(ent, ref ent.Comp.SettingsId, settings);
@@ -56,6 +58,21 @@ public sealed partial class TacticalLinkSystem : EntitySystem
     {
         _actions.RemoveAction(ent.Comp.ActionId);
         _actions.RemoveAction(ent.Comp.SettingsId);
+        if (ent.Comp.Advanced && !TerminatingOrDeleted(ent))
+            SetHeadsetAction(ent, true);
+    }
+
+    private void SetHeadsetAction(EntityUid user, bool enabled)
+    {
+        if (!_inventory.TryGetSlotEntity(user, "ears", out var headset) || TerminatingOrDeleted(headset.Value) ||
+            !TryComp<TacticalLinkComponent>(headset, out var link) || link.Advanced)
+            return;
+
+        link.Configuring = false;
+        if (enabled)
+            _actions.AddAction(user, ref link.ActionId, link.Action, headset.Value);
+        else
+            _actions.RemoveAction(link.ActionId);
     }
 
     private EncryptionKeyHolderComponent? Keys(EntityUid user) =>
