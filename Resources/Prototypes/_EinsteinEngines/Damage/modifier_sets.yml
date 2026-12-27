@@ -2,7 +2,7 @@
   id: IPC
   coefficients:
     Poison: 0
-    Cold: 1.5 # Monolith
-    Heat: 1.5
-    Shock: 2.5
-    Radiation: 1.75 # Monolith: Die for your sins
+    Cold: 1.2 # Monolith
+    Heat: 1.2
+    Shock: 2
+    Radiation: 1.5 # Monolith: Die for your sins
