@@ -59,7 +59,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
 
     private DrawVertexUV2D[] _quad = new DrawVertexUV2D[4];
 
-    private void Strip(DrawingHandleWorld handle, Vector2 start, Vector2 offset, float radius)
+    private void Strip(DrawingHandleWorld handle, Vector2 start, Vector2 offset, float radius, float alpha = 1f)
     {
         var normal = Vector2.Normalize(new Vector2(-offset.Y, offset.X)) * radius;
         var quad = _quad;
@@ -67,7 +67,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
         quad[1] = new(start + normal, new Vector2(0, 1));
         quad[2] = new(start + offset - normal, new Vector2(1, -1));
         quad[3] = new(start + offset + normal, new Vector2(1, 1));
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, Texture.White, quad);
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, Texture.White, quad, Color.White.WithAlpha(alpha));
     }
 
     private sealed class Pressure(AugmentVisualSystem system) : Overlay
@@ -159,7 +159,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
                     _flow[index] = shader;
                 }
                 handle.UseShader(_flow[index]);
-                system.Strip(handle, from, offset, 0.28f);
+                system.Strip(handle, from, offset, 0.15f, flow.Transferring ? 1f : 0.58f);
             }
             handle.UseShader(null);
         }

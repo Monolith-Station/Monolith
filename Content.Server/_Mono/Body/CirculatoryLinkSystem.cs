@@ -5,11 +5,9 @@ using Content.Shared._Mono.Engineering;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
-using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Player;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Prototypes;
@@ -40,7 +38,6 @@ public sealed partial class CirculatoryLinkComponent : Component
 public sealed partial class CirculatoryLinkSystem : EntitySystem
 {
     [Dependency] private MieyoModeSystem _modes = default!;
-    [Dependency] private SharedColorFlashEffectSystem _flash = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private IGameTiming _clock = default!;
@@ -115,6 +112,7 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
         if (TryComp<CirculatoryFlowComponent>(ent, out var flow) && flow.Mode != ent.Comp.Mode)
         {
             flow.Mode = ent.Comp.Mode;
+            flow.Transferring = false;
             Dirty(ent.Owner, flow);
         }
         _popup.PopupEntity(Loc.GetString(ent.Comp.Mode switch
@@ -140,7 +138,6 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
         flow.Recipient = args.Target;
         flow.Mode = ent.Comp.Mode;
         Dirty(ent.Owner, flow);
-        _flash.RaiseEffect(Color.Aquamarine, [ent.Owner, args.Target], Filter.Pvs(ent.Owner));
         ent.Comp.NextTick = _clock.CurTime + ent.Comp.Interval;
         _actions.SetToggled(ent.Comp.LinkId, true);
         _popup.PopupEntity(Loc.GetString("mmc-link-start", ("donor", ent.Owner), ("patient", args.Target)), args.Target);
@@ -163,9 +160,19 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             if (comp.Recipient is not { } target || comp.NextTick > _clock.CurTime)
                 continue;
             comp.NextTick = _clock.CurTime + comp.Interval;
-            if (!Exists(target) || !_blocker.CanInteract(uid, target) ||
-                !_interaction.InRangeUnobstructed(uid, target, comp.Range) || !Transfer(uid, target, comp))
+            if (!HasComp<BloodstreamComponent>(target) || !HasComp<BloodstreamComponent>(uid) ||
+                !_blocker.CanInteract(uid, target) || !_interaction.InRangeUnobstructed(uid, target, comp.Range) ||
+                !TryComp<CirculatoryFlowComponent>(uid, out var flow))
+            {
                 Stop((uid, comp));
+                continue;
+            }
+
+            var transferring = Transfer(uid, target, comp);
+            if (flow.Transferring == transferring)
+                continue;
+            flow.Transferring = transferring;
+            Dirty(uid, flow);
         }
     }
 

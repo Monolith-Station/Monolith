@@ -28,4 +28,5 @@ public sealed partial class CirculatoryFlowComponent : Component
 {
     [AutoNetworkedField] public EntityUid Recipient;
     [AutoNetworkedField] public CirculatoryMode Mode;
+    [AutoNetworkedField] public bool Transferring;
 }
