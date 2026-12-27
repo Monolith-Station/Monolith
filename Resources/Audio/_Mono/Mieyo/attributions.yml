@@ -5,7 +5,7 @@
 
 - files: ["rally.ogg"]
   license: "CC-BY-NC-SA-3.0"
-  copyright: "Trimmed, levelled and sequenced from short_beep2.ogg and short_beep3.ogg, added to Monolith by starch."
+  copyright: "Trimmed, filtered and levelled short_beep2.ogg and short_beep3.ogg, added to Monolith by starch. Lowered the pitch of the second beep."
   source: "https://github.com/Monolith-Station/Monolith/tree/e307713ceec0ce45231b7972a0e38a19d8de6787/Resources/Audio/_Mono/Effects/Computer"
 
 - files: ["pulse.ogg"]
