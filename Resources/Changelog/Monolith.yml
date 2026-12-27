@@ -28754,3 +28754,10 @@ Entries:
   id: 3054
   time: '2026-12-27T09:41:56.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5329
+- author: kasature90
+  changes:
+    - type: Add
+      message: Shared shuttle/gunnery consoles can be made now.
+  id: 3055
+  time: '2026-12-27T11:13:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5330
