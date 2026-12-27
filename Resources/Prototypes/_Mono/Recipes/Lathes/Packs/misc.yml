@@ -11,3 +11,8 @@
   - BodyScannerComputerCircuitboard
   - MedicalScannerMachineCircuitboard
   - CloningConsoleComputerCircuitboard
+
+- type: latheRecipePack
+  id: MonoPacketBoards
+  recipes:
+  - ComputerExecutorCircuitboard

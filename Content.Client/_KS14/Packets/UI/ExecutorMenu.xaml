@@ -3,37 +3,38 @@
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:packets="clr-namespace:Content.Client._KS14.Packets.UI"
-    SetSize="1650, 635"
+    SetSize="1580, 635"
     Title="{Loc 'executor-menu-title'}">
     <TabContainer Name="ExecutorTabs" Access="Public">
         <PanelContainer Name="Executor">
-            <PanelContainer Name="CodeControl" SetSize="230, 550" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top">
-                <PanelContainer Name="Buttons" SetSize="200, 50" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="15, 0, 0, 125">
-                    <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#090909" />
-                    </PanelContainer.PanelOverride>
-                    <Button Name="ExecuteButton" SetSize="60, 30" Margin="5 0 0 0" TextAlign="Fill" HorizontalAlignment="Left" VerticalAlignment="Center" Text="EXEC"></Button>
-                    <Button Name="LoadButton" SetSize="60, 30" Margin="0 0 5 0" TextAlign="Center" HorizontalAlignment="Right" VerticalAlignment="Center" Text="UPDT"></Button>
-                    <Button Name="TerminateButton" SetSize="60, 30" Text="KILL" TextAlign="Center" HorizontalAlignment="Center" VerticalAlignment="Center"></Button>
-                </PanelContainer>
+            <PanelContainer Name="CodeControl" Margin="0 10 0 0" SetSize="230, 550" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <BoxContainer Orientation="Vertical" SetWidth="200" SeparationOverride="20"
+                              HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                    <PanelContainer Name="Buttons" SetHeight="50">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                        </PanelContainer.PanelOverride>
+                        <Button Name="ExecuteButton" SetSize="60, 30" Margin="5 0 0 0" TextAlign="Fill" HorizontalAlignment="Left" VerticalAlignment="Center" Text="EXEC"></Button>
+                        <Button Name="LoadButton" SetSize="60, 30" Margin="0 0 5 0" TextAlign="Center" HorizontalAlignment="Right" VerticalAlignment="Center" Text="UPDT"></Button>
+                        <Button Name="TerminateButton" SetSize="60, 30" Text="KILL" TextAlign="Center" HorizontalAlignment="Center" VerticalAlignment="Center"></Button>
+                    </PanelContainer>
+                    <LineEdit Name="FilterText" SetHeight="30" PlaceHolder="{Loc 'executor-menu-filter'}" />
+                </BoxContainer>
                 <PanelContainer Name="Data"
                                 SetSize="200, 350"
                                 VerticalAlignment="Top"
-                                Margin="5 0 0 0">
+                                HorizontalAlignment="Center">
                     <PanelContainer.PanelOverride>
                         <gfx:StyleBoxFlat BackgroundColor="#090909" />
                     </PanelContainer.PanelOverride>
                     <Label Name="DataLabel" VerticalAlignment="Top"></Label>
                 </PanelContainer>
-                <LineEdit Name="FilterText" SetSize="200, 30" Margin="5 0 0 75"
-                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                          PlaceHolder="{Loc 'executor-menu-filter'}"/>
             </PanelContainer>
             <PanelContainer Name="CodeInput"
                             SetSize="700, 550"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"
-                            Margin="-355 10 0 0">
+                            Margin="-415 10 0 0">
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#090909" />
                 </PanelContainer.PanelOverride>

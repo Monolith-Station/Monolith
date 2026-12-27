@@ -4,6 +4,8 @@
   name: executor
   description: Computer for executing packet commands. Made for heavy-duty automation.
   components:
+  - type: Computer
+    board: ComputerExecutorCircuitboard
   - type: ActivatableUI
     key: enum.ExecutorUiKey.Key
     singleUser: true

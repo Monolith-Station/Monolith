@@ -33,8 +33,8 @@ public sealed class ExecutorMenuTests : GameTest
             var cards = window.FindControl<BoxContainer>("Definitions");
             var filter = window.FindControl<LineEdit>("FilterText");
             Assert.That(cards.ChildCount, Is.EqualTo(2));
-            var content = cards.GetChild(0);
-            var header = (RichTextLabel) content.GetChild(0);
+            var content = cards.GetChild(0).GetChild(0);
+            var header = (RichTextLabel) content.GetChild(0).GetChild(0);
             var inputs = (RichTextLabel) content.GetChild(1);
             var outputs = (RichTextLabel) content.GetChild(2);
             Assert.That(header.GetFormattedMessage().ToString(), Is.EqualTo("ReadSensor"));

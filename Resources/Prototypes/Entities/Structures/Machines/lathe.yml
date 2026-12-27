@@ -333,6 +333,7 @@
     - NFServiceBoardsStatic # Frontier
     - NFSalvageBoardsStatic # Frontier
     dynamicPacks:
+    - MonoPacketBoards # Mono
     - MonoCloningBoards # Mono
     - MonoEconomyLatheBoards # Mono
     - EngineeringBoards
