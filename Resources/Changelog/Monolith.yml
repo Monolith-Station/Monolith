@@ -28777,3 +28777,10 @@ Entries:
   id: 3057
   time: '2026-12-27T11:54:04.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5328
+- author: tonotom1
+  changes:
+    - type: Fix
+      message: Kunai always-on lights fixed to be normal powered lights
+  id: 3058
+  time: '2026-12-27T11:55:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5327
