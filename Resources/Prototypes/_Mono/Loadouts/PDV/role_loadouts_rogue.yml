@@ -49,9 +49,9 @@
   - PDVBelt
   - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
-  - RogueFirearmCommander
+  - RogueFirearm
   - RogueSidearm
-  - RogueCommandMag
+  - RogueMag
   - RoguePistolMag
   #- FactionArmorPlates
   canCustomizeName: true
@@ -79,9 +79,9 @@
   - PDVBelt
   - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
-  - RogueFirearmCommander
+  - RogueFirearm
   - RogueSidearm
-  - RogueCommandMag
+  - RogueMag
   #- FactionArmorPlates
   canCustomizeName: true
 
@@ -133,9 +133,9 @@
   - PDVBelt
   - MercenaryEars
 #  - ContractorEncryptionKey #Added universal key to headset
-  - RogueFirearmCommander
+  - RogueFirearm
   - RogueSidearm
-  - RogueCommandMag
+  - RogueMag
   - RoguePistolMag
   #- FactionArmorPlates
   canCustomizeName: true

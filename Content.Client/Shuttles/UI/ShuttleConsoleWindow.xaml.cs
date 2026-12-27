@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.FireControl.UI; // Mono
 using Content.Client._Mono.Sensors.UI;
 using Content.Client.Computer;
 using Content.Client.UserInterface.Controls;
@@ -30,6 +31,15 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
     public event Action<List<NetEntity>, bool>? ToggleFTLLockRequest;
 
     public SensorsControl Sensors => SensorsContainer; // Mono
+
+    // Mono Start
+    internal GunneryWeaponsPanel? GunneryWeapons => NavContainer.GunneryWeapons;
+    internal event Action<BoundUserInterfaceMessage>? GunneryMessage
+    {
+        add => NavContainer.GunneryMessage += value;
+        remove => NavContainer.GunneryMessage -= value;
+    }
+    // Mono End
 
     public ShuttleConsoleWindow()
     {
@@ -154,6 +164,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         _mode = mode;
         ClearModes(mode);
         SetupMode(_mode);
+        UpdateGunnerySidebar(); // Mono
     }
 
     public enum ShuttleConsoleMode : byte
@@ -167,6 +178,10 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
 
     public void UpdateState(EntityUid owner, ShuttleBoundUserInterfaceState cState)
     {
+        // Mono Start
+        NavContainer.UpdateGunnery(owner, cState);
+        UpdateGunnerySidebar();
+        // Mono End
         var coordinates = _entManager.GetCoordinates(cState.NavState.Coordinates);
         NavContainer.SetShuttle(coordinates?.EntityId);
         NavContainer.SetConsole(owner);

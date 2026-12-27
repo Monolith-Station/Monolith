@@ -6,7 +6,7 @@ using Robust.Shared.Input;
 
 namespace Content.Client._Mono.FireControl.UI;
 
-public sealed partial class FireControlWindow
+public sealed partial class GunneryWeaponsPanel
 {
     [Dependency] private IInputManager _input = default!;
 
@@ -84,7 +84,7 @@ public sealed partial class FireControlWindow
         UpdateSelection(slot);
     }
 
-    private void CancelGroupEdit()
+    internal void CancelGroupEdit()
     {
         SaveGroupButton.Pressed = false;
         ClearGroupButton.Pressed = false;

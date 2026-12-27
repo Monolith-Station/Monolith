@@ -7,6 +7,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Shared._Mono.ShipRepair;
 
@@ -75,6 +76,8 @@ public abstract partial class SharedShipRepairSystem
             return;
         }
 
+        if(HasComp<ShipIncreasedRepairSpeedGridComponent>(grid)) //faster repairs hullmod
+            delay *= 0.25f;
         var doAfter = new DoAfterArgs(EntityManager, args.User, delay * ent.Comp.RepairTimeMultiplier, plan, ent, used: ent)
         {
             NeedHand = true,
@@ -245,7 +248,8 @@ public abstract partial class SharedShipRepairSystem
             for (var i = 0; i < targets.Count; i++)
             {
                 var spec = chunk.Entities[targets[i].Id];
-                if (spec.OriginalEntity != targets[i].Original || !IsInstalled(grid, spec, batch[i].Spawned))
+                if (spec.OriginalEntity != targets[i].Original || !IsInstalled(grid, spec, batch[i].Spawned) ||
+                    !HasRequiredMount(batch[i].Spawned))
                     return false;
             }
 

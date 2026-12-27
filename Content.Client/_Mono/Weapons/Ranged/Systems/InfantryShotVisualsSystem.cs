@@ -5,6 +5,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -94,7 +95,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
             Clear();
             _map = origin.MapId;
         }
-        if (_map == MapId.Nullspace || _eye.MainViewport == null)
+        if (_map == MapId.Nullspace || _eye.MainViewport is not Control viewport)
         {
             if (_shots.Count != 0 || _flashes.Count != 0 || _flights.Count != 0)
                 Clear();
@@ -113,7 +114,8 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
         _flashes.Clear();
         var lastFrame = _clock - frameTime;
         var maxStep = Math.Clamp(frameTime * 90f, 0.35f, 1.8f);
-        var bounds = _eye.GetWorldViewbounds();
+        UIBox2 bounds = viewport.GlobalPixelRect;
+        var worldToScreen = _eye.MainViewport.GetWorldToScreenMatrix();
         foreach (var muzzle in _muzzles)
         {
             var life = muzzle.FlashLife(_clock);
@@ -122,7 +124,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
 
             var point = muzzle.Origin.Position + muzzle.Direction * (muzzle.Profile.MuzzleLength * muzzle.Scale * 0.3f);
             var lightPosition = new MapCoordinates(point, _map);
-            if (!bounds.Contains(point) || (eye.DrawFov && !_occluders.InRangeUnoccluded(origin, lightPosition, 0f, false)))
+            if (!bounds.Contains(Vector2.Transform(point, worldToScreen)) || (eye.DrawFov && !_occluders.InRangeUnoccluded(origin, lightPosition, 0f, false)))
                 continue;
 
             var brightness = life * muzzle.Strength;
@@ -145,7 +147,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
                 continue;
 
             var point = _transform.GetWorldPosition(xform);
-            if (!bounds.Contains(point))
+            if (!bounds.Contains(Vector2.Transform(point, worldToScreen)))
                 continue;
 
             checkedCount++;

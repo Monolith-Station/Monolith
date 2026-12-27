@@ -151,7 +151,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsConsoleRefresh(EntityUid uid, FireControlConsoleComponent component, SensorsConsoleRefreshEvent args)
     {
-        UpdateUi(uid, component);
+        if (!component.SharedWithShuttle)
+            UpdateUi(uid, component);
     }
 
     private void Disconnect(EntityUid server, FireControlServerComponent? component = null)
@@ -206,6 +207,12 @@ public sealed partial class FireControlSystem : EntitySystem
             // Clear the invalid reference
             component.ControllingServer = null;
             return;
+        }
+
+        foreach (var uid in server.Controlled)
+        {
+            if (TryComp<FireControllableComponent>(uid, out var controllable) && controllable.ControllingServer == component.ControllingServer)
+                controllable.ControllingServer = null;
         }
 
         server.Controlled.Clear();
@@ -273,7 +280,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private bool TryRegister(EntityUid controllable, FireControllableComponent? component = null)
     {
-        if (!Resolve(controllable, ref component))
+        if (!Resolve(controllable, ref component) || TerminatingOrDeleted(controllable) ||
+            EntityManager.IsQueuedForDeletion(controllable) || !Transform(controllable).Anchored)
             return false;
 
         var gridServer = TryGetGridServer(controllable);
