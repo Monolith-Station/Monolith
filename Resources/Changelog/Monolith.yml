@@ -28747,3 +28747,10 @@ Entries:
   id: 3053
   time: '2026-12-27T09:32:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5326
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed gridsplitting not working.
+  id: 3054
+  time: '2026-12-27T09:41:56.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5329
