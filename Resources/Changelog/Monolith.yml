@@ -28797,3 +28797,19 @@ Entries:
   id: 3059
   time: '2026-12-27T11:56:16.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5324
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Derelicts are actually now generated from shipyard instead of being the
+        same premapped dozen-ish ships from Frontier. You can find literally
+        almost any ship in shipyard, so you might have a chance of getting very
+        happy.
+    - type: Add
+      message: >-
+        Derelicts now have their deed somewhere so you can lock them or sell
+        them or whatever. It'll be in the shuttle console, but if it doesn't
+        exist it just generates somewhere else. Fun adventure.
+  id: 3060
+  time: '2026-12-27T12:43:58.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5332
