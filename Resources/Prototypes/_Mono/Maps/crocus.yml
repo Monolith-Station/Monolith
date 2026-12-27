@@ -15,6 +15,10 @@
           CrocusDockworker: [ 0, 12 ]
           PdvInfantry: [ 0, -1 ]
           TsfInfantry: [ 0, -1 ]
+      - type: PopulationJobSlots
+        job: CrocusDockworker
+        playersPerSlot: 10
+        minSlots: 1
       - type: ExtraStationInformation
         icon: /Textures/_Mono/Logo/icon/icon-256x256.png
         stationSubtext: 'frontier-lobby-crocus-subtext'
