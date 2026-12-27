@@ -11,7 +11,8 @@
     icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: booster }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
-      path: /Audio/Effects/thudswoosh.ogg
+      path: /Audio/_Mono/Mieyo/pulse.ogg
+      params: { volume: -2 }
     event: !type:KineticPulseEvent
 
 - type: entity
@@ -26,7 +27,8 @@
     icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: skeletal_bracing }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
-      path: /Audio/Effects/metal_thud1.ogg
+      path: /Audio/_Mono/Mieyo/lock.ogg
+      params: { volume: -3 }
     event: !type:LockTraumaEvent
 
 - type: entity
@@ -40,8 +42,8 @@
     icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: yuyo }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
-      path: /Audio/Items/Defib/defib_charge.ogg
-      params: { volume: -8 }
+      path: /Audio/_Mono/Mieyo/bypass.ogg
+      params: { volume: -4 }
     event: !type:DeferTraumaEvent
 
 - type: entity
@@ -61,13 +63,13 @@
     icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
-      path: /Audio/Effects/guardian_inject.ogg
-      params: { volume: -8 }
+      path: /Audio/_Mono/Mieyo/connect.ogg
+      params: { volume: -2 }
     event: !type:CirculatoryLinkEvent
 
 - type: entity
   id: ActionMMCMusubiMode
-  name: Configure Musubi
+  name: Configure Akaito
   description: Choose blood, oxygen or chemical transfer, or disconnect the patient.
   categories: [ HideSpawnMenu ]
   components:
@@ -75,7 +77,7 @@
     icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi-mode }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
-      path: /Audio/Items/pen_click.ogg
+      path: /Audio/_Mono/Mieyo/selector.ogg
       params: { volume: -6 }
     event: !type:CycleCirculatoryModeEvent
 

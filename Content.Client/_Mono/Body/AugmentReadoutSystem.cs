@@ -77,8 +77,12 @@ public sealed partial class AugmentReadoutSystem : EntitySystem
                 if (plate.DisabledUntil > now)
                     _lines.Add((system.Loc.GetString("mmc-hud-offline", ("time", Math.Ceiling((plate.DisabledUntil - now).TotalSeconds))), Color.OrangeRed));
                 else if (plate.Hits > 0 && plate.Expires > now && plate.Type is { } type)
+                {
                     _lines.Add((system.Loc.GetString("mmc-hud-uroko", ("type", system._prototypes.Index(type).LocalizedName),
                         ("percent", MathF.Round(plate.Hits * plate.Step * 100)), ("time", Math.Ceiling((plate.Expires - now).TotalSeconds))), Color.LightSteelBlue));
+                    if (plate.Blocked > 0)
+                        _lines.Add((system.Loc.GetString("mmc-hud-deflected", ("amount", plate.Blocked.Float())), Color.Gold));
+                }
             }
             if (system.TryComp<TraumaLockedComponent>(user, out var locked) && locked.Until > now)
                 _lines.Add((system.Loc.GetString("mmc-hud-iwao", ("time", (locked.Until - now).TotalSeconds)), Color.Gold));

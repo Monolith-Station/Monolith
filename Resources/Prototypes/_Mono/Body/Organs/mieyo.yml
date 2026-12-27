@@ -1,7 +1,7 @@
 - type: entity
   parent: OrganHumanHeart
   id: OrganHeartMMCHibiki
-  name: MMC EVT-003 "Hibiki" replacement heart
+  name: MMC EVT-003 "Raijin" replacement heart
   description: A cardiac pump with a bank of piezoelectric dampers. It charges up big pulses by tanking impacts.
   components:
   - type: Cybernetics
@@ -14,7 +14,7 @@
       action: ActionMMCHibiki
       impactEffect: BulletImpactEffectKinetic
       readySound:
-        path: /Audio/Items/Defib/defib_ready.ogg
+        path: /Audio/_Mono/Mieyo/ready.ogg
         params: { volume: -10 }
       minimum: 15
       capacity: 60
@@ -29,7 +29,7 @@
 - type: entity
   parent: OrganHumanHeart
   id: OrganHeartMMCYuyo
-  name: MMC EVT-004 "Yuyo" bypass gate
+  name: MMC EVT-004 "Enma" bypass gate
   description: An emergency bypass keeps the patient on their feet long enough to seek medical attention.
   components:
   - type: Cybernetics
@@ -41,7 +41,7 @@
     - type: TraumaReservoir
       action: ActionMMCYuyo
       releaseSound:
-        path: /Audio/Effects/double_beep.ogg
+        path: /Audio/_Mono/Mieyo/debt.ogg
         params: { volume: -8 }
       capacity: 100
       fraction: 0.75
@@ -51,7 +51,7 @@
 - type: entity
   parent: BaseSubdermalAugment
   id: OrganMMCUroko
-  name: MMC SBR-114 "Uroko" adaptive plating
+  name: MMC SBR-114 "Kintsugi" adaptive plating
   description: A sheet of overlapping scales that stiffen in response to repeated impacts of the same kind. Susceptible to EMPs.
   components:
   - type: Sprite
@@ -61,8 +61,12 @@
     onAdd:
     - type: AdaptivePlating
       engageSound:
-        path: /Audio/Effects/metal_thud2.ogg
-        params: { volume: -10, pitch: 1.4 }
+        path: /Audio/_Mono/Mieyo/adapt.ogg
+        params: { volume: -2 }
+      deflectSound:
+        path: /Audio/_Mono/Mieyo/block.ogg
+        params: { volume: -7 }
+      soundInterval: 0.2
       step: 0.08
       limit: 4
       memory: 5
@@ -70,7 +74,7 @@
 - type: entity
   parent: BaseSubdermalAugment
   id: OrganMMCIwao
-  name: MMC SBR-126 "Iwao" trauma lock
+  name: MMC SBR-126 "Fudo" trauma lock
   description: A set of electrically actuated braces and subdermal shock pads.
   components:
   - type: Sprite
@@ -80,7 +84,7 @@
     - type: TraumaLock
       action: ActionMMCIwao
       releaseSound:
-        path: /Audio/Items/hiss.ogg
+        path: /Audio/_Mono/Mieyo/release.ogg
         params: { volume: -8 }
       duration: 2.5
       resistance: 0.8
@@ -90,7 +94,7 @@
 - type: entity
   parent: BaseSupplementaryAugment
   id: OrganMMCMusubi
-  name: MMC CVS-32 "Musubi" circulatory coupler
+  name: MMC CVS-32 "Akaito" circulatory coupler
   description: A compact field transfusion pump with a retractable cannula.
   components:
   - type: Sprite
@@ -103,7 +107,7 @@
     - type: CirculatoryLink
       linkAction: ActionMMCMusubi
       disconnectSound:
-        path: /Audio/Items/Defib/defib_safety_off.ogg
+        path: /Audio/_Mono/Mieyo/disconnect.ogg
         params: { volume: -6 }
       modeAction: ActionMMCMusubiMode
       bloodRate: 5
@@ -132,10 +136,10 @@
       settingsAction: ActionMMCShiraseSettings
       handheldChannel: Handheld
       sounds:
-        Position: { path: /Audio/_Mono/Effects/Computer/short_beep2.ogg, params: { volume: -3 } }
-        Danger: { path: /Audio/Machines/twobeep.ogg, params: { volume: -7 } }
-        Rally: { path: /Audio/_Mono/Effects/Computer/high_beep.ogg, params: { volume: -8 } }
-        Medical: { path: /Audio/_Mono/Effects/Computer/high_beep_series.ogg, params: { volume: -7 } }
-        Contact: { path: /Audio/Items/locator_beep.ogg, params: { volume: -11 } }
+        Position: { path: /Audio/_Mono/Mieyo/position.ogg, params: { volume: -8 } }
+        Danger: { path: /Audio/_Mono/Mieyo/danger.ogg, params: { volume: -7 } }
+        Rally: { path: /Audio/_Mono/Mieyo/rally.ogg, params: { volume: -8 } }
+        Medical: { path: /Audio/_Mono/Mieyo/medical.ogg, params: { volume: -8 } }
+        Contact: { path: /Audio/_Mono/Mieyo/contact.ogg, params: { volume: -8 } }
       lifetime: 8
       advanced: true

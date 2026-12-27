@@ -18,6 +18,10 @@ public sealed partial class AdaptivePlatingComponent : Component
     [DataField(required: true), AutoNetworkedField] public TimeSpan Memory;
     [AutoNetworkedField] public ProtoId<DamageTypePrototype>? Type;
     [AutoNetworkedField] public int Hits;
+    [AutoNetworkedField] public FixedPoint2 Blocked;
+    [DataField(required: true)] public SoundSpecifier DeflectSound = default!;
+    [DataField(required: true)] public TimeSpan SoundInterval;
+    public TimeSpan NextSound;
     [AutoNetworkedField] public TimeSpan Expires;
     [AutoNetworkedField] public TimeSpan DisabledUntil;
 }
@@ -80,6 +84,7 @@ public sealed partial class DeferredTraumaComponent : Component
     public override bool SendOnlyToOwner => true;
     public DamageSpecifier Debt = new();
     [AutoNetworkedField] public FixedPoint2 Stored;
+    [AutoNetworkedField] public TimeSpan LastIntake;
     [AutoNetworkedField] public FixedPoint2 Capacity;
     [AutoNetworkedField] public TimeSpan Release;
     [AutoNetworkedField] public TimeSpan End;
@@ -88,6 +93,9 @@ public sealed partial class DeferredTraumaComponent : Component
 }
 
 public sealed partial class KineticPulseEvent : WorldTargetActionEvent;
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class TraumaBypassActiveComponent : Component;
 public sealed partial class LockTraumaEvent : InstantActionEvent;
 public sealed partial class DeferTraumaEvent : InstantActionEvent;
 public sealed partial class CirculatoryLinkEvent : EntityTargetActionEvent;

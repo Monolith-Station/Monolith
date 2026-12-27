@@ -13,17 +13,17 @@
   - type: TacticalLink
     action: ActionMMCShiraseHeadset
     sounds:
-      Position: { path: /Audio/_Mono/Effects/Computer/short_beep2.ogg, params: { volume: -3 } }
-      Danger: { path: /Audio/Machines/twobeep.ogg, params: { volume: -7 } }
-      Rally: { path: /Audio/_Mono/Effects/Computer/high_beep.ogg, params: { volume: -8 } }
-      Medical: { path: /Audio/_Mono/Effects/Computer/high_beep_series.ogg, params: { volume: -7 } }
-      Contact: { path: /Audio/Items/locator_beep.ogg, params: { volume: -11 } }
+      Position: { path: /Audio/_Mono/Mieyo/position.ogg, params: { volume: -8 } }
+      Danger: { path: /Audio/_Mono/Mieyo/danger.ogg, params: { volume: -7 } }
+      Rally: { path: /Audio/_Mono/Mieyo/rally.ogg, params: { volume: -8 } }
+      Medical: { path: /Audio/_Mono/Mieyo/medical.ogg, params: { volume: -8 } }
+      Contact: { path: /Audio/_Mono/Mieyo/contact.ogg, params: { volume: -8 } }
     lifetime: 5
 
 - type: entity
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCHibiki
-  name: MMC autosurgeon (EVT-003 Hibiki)
+  name: MMC autosurgeon (EVT-003 Raijin)
   description: Replaces the heart with a kinetic pulse driver.
   components:
   - type: AutoSurgeon
@@ -34,7 +34,7 @@
 - type: entity
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCYuyo
-  name: MMC autosurgeon (EVT-004 Yuyo)
+  name: MMC autosurgeon (EVT-004 Enma)
   description: Replaces the heart with an emergency bypass pump capable of delaying physical trauma.
   components:
   - type: AutoSurgeon
@@ -45,7 +45,7 @@
 - type: entity
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCUroko
-  name: MMC autosurgeon (SBR-114 Uroko)
+  name: MMC autosurgeon (SBR-114 Kintsugi)
   description: Installs subdermal plating capable of adapting to repeated similar strikes.
   components:
   - type: AutoSurgeon
@@ -56,8 +56,8 @@
 - type: entity
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCIwao
-  name: MMC autosurgeon (SBR-126 Iwao)
-  description: Installs a subdermal trauma lock capable of locking the user from both moving and taking harm.
+  name: MMC autosurgeon (SBR-126 Fudo)
+  description: Installs a subdermal trauma lock that holds the wearer in place and absorbs most physical damage.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -67,8 +67,8 @@
 - type: entity
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCMusubi
-  name: MMC autosurgeon (CVS-32 Musubi)
-  description: Installs a circulatory coupler in the chest capable of linking various circulation systems between 2 separate users (that both have the implant).
+  name: MMC autosurgeon (CVS-32 Akaito)
+  description: Installs a circulatory coupler in the chest. Only the donor needs one.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -101,7 +101,7 @@
 - type: entity
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCHibikiFlatpack
-  name: MMC autosurgeon (EVT-003 Hibiki) flatpack
+  name: MMC autosurgeon (EVT-003 Raijin) flatpack
   components:
   - type: Flatpack
     entity: AutosurgeonMMCHibiki
@@ -109,7 +109,7 @@
 - type: entity
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCYuyoFlatpack
-  name: MMC autosurgeon (EVT-004 Yuyo) flatpack
+  name: MMC autosurgeon (EVT-004 Enma) flatpack
   components:
   - type: Flatpack
     entity: AutosurgeonMMCYuyo
@@ -117,7 +117,7 @@
 - type: entity
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCUrokoFlatpack
-  name: MMC autosurgeon (SBR-114 Uroko) flatpack
+  name: MMC autosurgeon (SBR-114 Kintsugi) flatpack
   components:
   - type: Flatpack
     entity: AutosurgeonMMCUroko
@@ -125,7 +125,7 @@
 - type: entity
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCIwaoFlatpack
-  name: MMC autosurgeon (SBR-126 Iwao) flatpack
+  name: MMC autosurgeon (SBR-126 Fudo) flatpack
   components:
   - type: Flatpack
     entity: AutosurgeonMMCIwao
@@ -133,7 +133,7 @@
 - type: entity
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCMusubiFlatpack
-  name: MMC autosurgeon (CVS-32 Musubi) flatpack
+  name: MMC autosurgeon (CVS-32 Akaito) flatpack
   components:
   - type: Flatpack
     entity: AutosurgeonMMCMusubi

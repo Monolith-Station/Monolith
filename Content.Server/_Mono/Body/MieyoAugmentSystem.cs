@@ -72,6 +72,7 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
         if (dominant is not { } hit)
             return;
 
+        comp.Blocked = FixedPoint2.Zero;
         if (now >= comp.Expires)
             comp.Hits = 0;
         if (comp.Hits > 0 && comp.Type != hit)
@@ -85,11 +86,13 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
         {
             ev.Damage = new DamageSpecifier(ev.Damage);
             ev.Damage.DamageDict[hit] = max * Math.Max(0f, 1f - comp.Step * comp.Hits);
+            comp.Blocked = max - ev.Damage.DamageDict[hit];
         }
-        if (comp.Hits == 0)
+        if (now >= comp.NextSound)
         {
-            _audio.PlayEntity(comp.EngageSound, uid, uid);
-            _flash.RaiseEffect(Color.LightSteelBlue, [uid], Filter.Pvs(uid));
+            comp.NextSound = now + comp.SoundInterval;
+            _audio.PlayEntity(comp.Hits == 0 ? comp.EngageSound : comp.DeflectSound, uid, uid);
+            _flash.RaiseEffect(comp.Hits == 0 ? Color.LightSteelBlue : Color.Gold, [uid], Filter.Pvs(uid));
         }
         comp.Type = hit;
         comp.Hits = Math.Min(comp.Limit, comp.Hits + 1);
@@ -125,7 +128,7 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
             return;
         }
         EnsureComp<TraumaLockedComponent>(ent).Until = _clock.CurTime + ent.Comp.Duration;
-        _flash.RaiseEffect(Color.Gold, [ent.Owner], Filter.Pvs(ent.Owner));
+        _flash.RaiseEffect(Color.LightCyan, [ent.Owner], Filter.Pvs(ent.Owner));
         _actions.SetUseDelay(ent.Comp.ActionId, null);
         _actions.SetToggled(ent.Comp.ActionId, true);
         _popup.PopupEntity(Loc.GetString("mmc-lock-engaged", ("user", ent.Owner)), ent);

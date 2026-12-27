@@ -49,6 +49,8 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
             return;
         args.Handled = true;
         var debt = AddComp<DeferredTraumaComponent>(ent);
+        EnsureComp<TraumaBypassActiveComponent>(ent);
+        debt.LastIntake = _clock.CurTime;
         debt.Release = _clock.CurTime + ent.Comp.Duration;
         debt.NextTick = debt.Release;
         debt.Remaining = ent.Comp.RepaymentSeconds;
@@ -82,6 +84,7 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
         if (ev.Damage != incoming)
         {
             debt.Stored = debt.Debt.GetTotal();
+            debt.LastIntake = _clock.CurTime;
             Dirty(uid, debt);
         }
     }
@@ -95,6 +98,7 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
                 continue;
             if (debt.NextTick == debt.Release)
             {
+                RemComp<TraumaBypassActiveComponent>(uid);
                 if (TryComp<TraumaReservoirComponent>(uid, out var heart))
                 {
                     _actions.SetToggled(heart.ActionId, false);
