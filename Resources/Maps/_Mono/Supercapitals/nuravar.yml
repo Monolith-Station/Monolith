@@ -4,7 +4,7 @@ meta:
   engineVersion: 299.3.2
   forkId: ""
   forkVersion: ""
-  time: 12/27/2026 17:03:47
+  time: 12/27/2026 17:34:31
   entityCount: 5879
 maps: []
 grids:
@@ -14271,12 +14271,6 @@ entities:
       pos: 10.5,5.5
 - proto: ComputerGunneryConsole
   entities:
-  - uid: 368
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 16.5,58.5
   - uid: 5279
     components:
     - type: Transform
@@ -31703,6 +31697,14 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,26.5
+- proto: StationAdminBankATMBlackMarket
+  entities:
+  - uid: 368
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 16.5,58.5
 - proto: StationAiUploadComputer
   entities:
   - uid: 1261
