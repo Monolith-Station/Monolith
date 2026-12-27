@@ -2,7 +2,6 @@ using System.Numerics;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.Buckle;
 using Content.Shared.Humanoid;
-using Content.Shared.Sprite;
 using Content.Shared.Standing;
 using Content.Shared.Weather;
 using Robust.Client.GameObjects;
@@ -37,7 +36,6 @@ public sealed partial class CrocusWinterSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<CrocusWinterComponent, ComponentStartup>(OnWinter);
         SubscribeLocalEvent<CrocusWinterComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<RandomSpriteComponent, ComponentStartup>(OnTree);
         SubscribeLocalEvent<HumanoidAppearanceComponent, MoveEvent>(OnMove);
         SubscribeLocalEvent<HumanoidAppearanceComponent, ComponentShutdown>(OnOwnerShutdown);
     }
@@ -63,23 +61,6 @@ public sealed partial class CrocusWinterSystem : EntitySystem
 
         _overlays.RemoveOverlay<SnowOverlay>();
         _strides.Clear();
-    }
-
-    private void OnTree(Entity<RandomSpriteComponent> ent, ref ComponentStartup args)
-    {
-        if (_levels.Count == 0 || _settings.SnowyPines.Length == 0 || MetaData(ent.Owner).EntityPrototype is not { } prototype ||
-            !_settings.Pines.Contains(prototype.ID) || Transform(ent.Owner).MapUid is not { } map ||
-            !_levels.ContainsKey(map) || !TryComp<SpriteComponent>(ent.Owner, out var sprite))
-            return;
-
-        Entity<SpriteComponent?> tree = (ent.Owner, sprite);
-        var pines = _settings.SnowyPines;
-        var index = (int) ((uint) GetNetEntity(ent.Owner).Id % pines.Length);
-        var layer = _sprites.LayerMapReserve(tree, "crocusSnow");
-        _sprites.LayerSetSprite(tree, layer, pines[index]);
-        _sprites.LayerSetOffset(tree, layer, _settings.PineOffset);
-        _sprites.LayerSetVisible(tree, layer, true);
-        _sprites.LayerSetVisible(tree, "random", false);
     }
 
     private void OnOwnerShutdown(Entity<HumanoidAppearanceComponent> ent, ref ComponentShutdown args)

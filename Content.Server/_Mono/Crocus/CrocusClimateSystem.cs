@@ -1,4 +1,5 @@
 using Content.Server._CE.ZLevels.Core;
+using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Server.GameTicking.Rules;
 using Content.Shared._CE.ZLevels.Core.Components;
@@ -10,6 +11,7 @@ using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Random.Helpers;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -30,9 +32,32 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<BeforeEntityReadEvent>(OnBeforeEntityRead);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ResetVote());
         SubscribeLocalEvent<RoundStartingEvent>(_ => _starting = true);
         SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
+    }
+
+    protected override void Added(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, GameRuleAddedEvent args)
+    {
+        climate.Winter = RobustRandom.Prob(climate.WinterChance);
+    }
+
+    private void OnBeforeEntityRead(BeforeEntityReadEvent args)
+    {
+        if (GameTicker.RunLevel != GameRunLevel.PreRoundLobby || GameTicker.CurrentPreset?.ID != "MonoCrocus")
+            return;
+
+        var rules = QueryAllRules();
+        while (rules.MoveNext(out var uid, out var climate, out var rule))
+        {
+            if (!climate.Winter || !GameTicker.IsGameRuleAdded(uid, rule))
+                continue;
+
+            foreach (var (tree, snowy) in _prototypes.Index(CrocusWinterPrototype.Settings).SnowTrees)
+                args.RenamedPrototypes.TryAdd(tree.Id, snowy.Id);
+            return;
+        }
     }
 
     private void OnRoundStarted(RoundStartedEvent args)
@@ -50,7 +75,6 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         ChatManager.DispatchServerAnnouncement(Loc.GetString(day ? "crocus-climate-sunrise" : "crocus-climate-sunset"));
 
         climate.Network = network.Owner;
-        climate.Winter = RobustRandom.Prob(climate.WinterChance);
         climate.Forecast = climate.Forecasts[RobustRandom.Pick(climate.Weights)];
         climate.Phase = RobustRandom.Next(climate.Forecast.Sequence.Count);
         foreach (var map in network.Comp.ZLevels.Values)

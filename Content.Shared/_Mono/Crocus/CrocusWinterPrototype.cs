@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared.Maps;
 using Content.Shared.Weather;
 using Robust.Shared.GameStates;
@@ -21,9 +20,7 @@ public sealed partial class CrocusWinterPrototype : IPrototype
     [DataField(required: true)] public float WinterTemperature;
     [DataField(required: true)] public EntProtoId DockworkerCoat;
     [DataField(required: true)] public Dictionary<ProtoId<ContentTileDefinition>, ProtoId<ContentTileDefinition>> SnowTiles = new();
-    [DataField(required: true)] public HashSet<EntProtoId> Pines = new();
-    [DataField(required: true)] public SpriteSpecifier.Rsi[] SnowyPines = [];
-    [DataField(required: true)] public Vector2 PineOffset;
+    [DataField(required: true)] public Dictionary<EntProtoId, EntProtoId> SnowTrees = new();
     [DataField(required: true)] public SpriteSpecifier.Rsi Footprint = default!;
     [DataField(required: true)] public Color FootprintColor;
     [DataField(required: true)] public float StepDistance;

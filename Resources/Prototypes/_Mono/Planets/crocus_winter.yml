@@ -8,17 +8,9 @@
     FloorPlanetRedGrassCrocus: FloorPlanetSnowCrocus
     FloorPlanetGrassCrocusNoEdge: FloorPlanetSnowCrocusNoEdge
     FloorPlanetRedGrassCrocusNoEdge: FloorPlanetSnowCrocusNoEdge
-  pines:
-  - FloraTreeCrocusPine
-  - FloraTreeCrocusPineRed
-  snowyPines:
-  - sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
-    state: treeconifer01
-  - sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
-    state: treeconifer02
-  - sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
-    state: treeconifer03
-  pineOffset: 0,-0.55
+  snowTrees:
+    FloraTreeCrocusPine: FloraTreeCrocusPineSnow
+    FloraTreeCrocusPineRed: FloraTreeCrocusPineRedSnow
   footprint:
     sprite: _CorvaxNext/Effects/footprint.rsi
     state: foot
