@@ -1,6 +1,8 @@
 shipyard-direction-message = Your {$shipName} is relatively located {$distance} meter(s) to the {$direction}!
 
 ship-access-denied = You need the ship's deed to access this.
+shipwreck-deed-examine = There's a ship LPC here with the wreck's deed on it.
+shipwreck-deed-recover = Recover ship deed
 ship-voucher-cooldown-active = Voucher cooldown still active for {NATURALFIXED($remainingTime, 1)} minutes!
 
 voucher-current-redemptions = This voucher has [color=yellow]{$count}[/color] redemptions left.
