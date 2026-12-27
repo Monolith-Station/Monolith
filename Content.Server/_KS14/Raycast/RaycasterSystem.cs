@@ -1,3 +1,7 @@
+// Mono Start
+using Content.Server.Power.Components;
+using Content.Shared._Mono.Sensors;
+// Mono End
 using Content.Shared.Physics;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
@@ -19,7 +23,22 @@ public sealed partial class RaycasterSystem : EntitySystem
         if (position.MapId == MapId.Nullspace)
             return [];
 
-        var rotation = _transform.GetWorldRotation(ent) - Math.PI / 2;
+        // Mono Start
+        Angle rotation;
+        if (TryComp<ShipSensorComponent>(ent, out var sensor))
+        {
+            if (!sensor.Enabled || TryComp<ApcPowerReceiverComponent>(ent, out var receiver) && !receiver.Powered)
+                return [];
+
+            rotation = Angle.FromDegrees(sensor.ArcOffset);
+            if (sensor.GridRelativeArc)
+                rotation += _transform.GetWorldRotation(Transform(ent).GridUid ?? ent.Owner);
+        }
+        else
+        {
+            rotation = _transform.GetWorldRotation(ent) - Math.PI / 2;
+        }
+        // Mono End
         amount = Math.Clamp(amount, 0, ent.Comp.MaxRaycastAmount);
         distance = Math.Clamp(distance, 0, ent.Comp.MaxRange);
         angle = Math.Clamp(angle, 0, ent.Comp.MaxAngle);

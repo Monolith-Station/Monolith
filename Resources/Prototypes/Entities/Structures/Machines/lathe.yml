@@ -60,7 +60,7 @@
       output: null
   - type: TechnologyDatabase
   - type: PacketNetwork # KS14
-    frequency: LatheFrequency
+    frequency: IndustrialFrequency
   - type: MaterialStorageMagnetPickup # Frontier
     range: 1.50 # Mono
   # <Mono>

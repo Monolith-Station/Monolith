@@ -99,6 +99,8 @@
     key: enum.ApcUiKey.Key
   - type: Machine
     board: APCElectronics
+  - type: PacketNetwork
+    frequency: PowerFrequency
   - type: PowerNetworkBattery
     maxSupply: 60000
     maxChargeRate: 20000

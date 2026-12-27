@@ -107,7 +107,7 @@
   - type: Appearance
   - type: WiresVisuals
   - type: PacketNetwork # KS14
-    frequency: VendFrequency
+    frequency: IndustrialFrequency
   - type: LanguageSpeaker # Einstein Engines - Languages
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:

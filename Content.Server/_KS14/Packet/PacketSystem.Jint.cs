@@ -44,11 +44,14 @@ public sealed partial class PacketSystem
         return true;
     }
 
-    private async void ExecuteCommand(string command, Entity<PacketExecutorComponent> executor)
+    private async void ExecuteCommand(string command, Entity<PacketExecutorComponent> executor, bool reset = true)
     {
-        executor.Comp.ListeningPorts.Clear(); // Dispose ports to init them again.
-        if (TryComp<PacketNetworkComponent>(executor, out var receiver))
-            ReloadFrequencies((executor, receiver));
+        if (reset)
+        {
+            executor.Comp.ListeningPorts.Clear(); // Dispose ports to init them again.
+            if (TryComp<PacketNetworkComponent>(executor, out var receiver))
+                ReloadFrequencies((executor, receiver));
+        }
 
         var engine = EnsureEngine(executor);
         var cts = EnsureToken(engine);
@@ -107,7 +110,10 @@ public sealed partial class PacketSystem
     private CancellationTokenSource EnsureToken(Engine engine)
     {
         if (_engineCts.TryGetValue(engine, out var cts))
-            return cts;
+            if (cts.IsCancellationRequested)
+                _engineCts.Remove(engine);
+            else
+                return cts;
 
         cts = new CancellationTokenSource();
         _engineCts.Add(engine, cts);

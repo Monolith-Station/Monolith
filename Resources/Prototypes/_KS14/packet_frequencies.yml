@@ -1,14 +1,7 @@
 - type: packetFrequency
-  id: VendFrequency
+  id: IndustrialFrequency
   minFrequency: 250
-  maxFrequency: 350
-  listeningFrequencies:
-  - ExecutorFrequency
-
-- type: packetFrequency
-  id: LatheFrequency
-  minFrequency: 350
-  maxFrequency: 650
+  maxFrequency: 750
   listeningFrequencies:
   - ExecutorFrequency
 
@@ -16,13 +9,6 @@
   id: TransmissionFrequency
   minFrequency: 650
   maxFrequency: 700
-  listeningFrequencies:
-  - ExecutorFrequency
-
-- type: packetFrequency
-  id: ConveyorFrequency
-  minFrequency: 700
-  maxFrequency: 750
   listeningFrequencies:
   - ExecutorFrequency
 
@@ -46,6 +32,22 @@
   maxFrequency: 2650
   listeningFrequencies:
   - ExecutorFrequency
+
+# Mono Start
+- type: packetFrequency
+  id: ShuttleFrequency
+  minFrequency: 2650
+  maxFrequency: 3150
+  listeningFrequencies:
+  - ExecutorFrequency
+
+- type: packetFrequency
+  id: ResearchFrequency
+  minFrequency: 3150
+  maxFrequency: 3650
+  listeningFrequencies:
+  - ExecutorFrequency
+# Mono End
 
 - type: packetFrequency
   id: ExecutorFrequency

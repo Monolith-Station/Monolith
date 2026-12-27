@@ -74,7 +74,7 @@ public sealed partial class PacketSystem
         var value = _random.Next((int) Math.Pow(16, 4));
         var address = "0x" + value.ToString("X");
 
-        if (_packetEntities.ContainsKey(address))
+        if (_packetEntities.ContainsKey(address) || _networks.ContainsKey(address))
         {
             return GenerateAddress(); // There is 1/10³⁵⁰⁰⁰⁰⁰ chance that this causes stack overflow btw.
         }

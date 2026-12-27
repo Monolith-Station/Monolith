@@ -72,9 +72,12 @@ public sealed partial class PacketSystem : EntitySystem
         SubscribeLocalEvent<PacketExecutorComponent, WidgetButtonClickedMessage>(OnWidgetButton);
         SubscribeLocalEvent<PacketExecutorComponent, ExecutorRequestCallsInfoMessage>(OnDeviceCallsRequest);
 
+        SubscribeLocalEvent<PacketExecutorComponent, ComponentRemove>(OnDelete);
+
         SubscribeLocalEvent<PacketExecutorComponent, SignalReceivedEvent>(OnExecutorSignal);
 
         SubscribeLocalEvent<PacketNetworkComponent, MapInitEvent>(OnPacketInit);
+        SubscribeLocalEvent<PacketNetworkComponent, ComponentRemove>(OnDeviceDelete);
 
         SubscribeLocalEvent<FrequenciesPaperComponent, MapInitEvent>(OnFrequencyPaperInit);
 
@@ -223,6 +226,17 @@ public sealed partial class PacketSystem : EntitySystem
     private void OnCleanup(RoundRestartCleanupEvent ev)
     {
         Dispose();
+    }
+
+    private void OnDelete(Entity<PacketExecutorComponent> ent, ref ComponentRemove ev)
+    {
+        DisposeEngine(ent);
+        _executorEntities.Remove(ent);
+    }
+
+    private void OnDeviceDelete(Entity<PacketNetworkComponent> ent, ref ComponentRemove ev)
+    {
+        _packetEntities.Remove(ent.Comp.Address);
     }
 
     private void Dispose()

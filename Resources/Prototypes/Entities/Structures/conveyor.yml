@@ -73,7 +73,7 @@
     repairTime: 1
     repairCost: 10
   - type: PacketNetwork # KS14
-    frequency: ConveyorFrequency
+    frequency: IndustrialFrequency
 
 - type: entity
   id: ConveyorBeltAssembly

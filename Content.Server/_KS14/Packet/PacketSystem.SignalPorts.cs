@@ -52,12 +52,11 @@ public sealed partial class PacketSystem
         if (!ent.Comp.ListeningPorts.TryGetValue(port, out var func))
             return;
 
-        var engine = EnsureEngine(ent);
-        engine.Invoke(func);
+        ExecuteCommand(func + "();", ent, false);
     }
 
     private void InvokeAction(string func, Entity<PacketExecutorComponent> ent)
     {
-        ExecuteCommand(func + "();", ent);
+        ExecuteCommand(func + "();", ent, false);
     }
 }

@@ -73,6 +73,8 @@
     enabled: false
     requirePower: false
   - type: Turbine
+  - type: PacketNetwork # Mono - turbine control and state queries
+    frequency: PowerFrequency
   - type: DeviceNetwork
     deviceNetId: Wireless
     receiveFrequencyId: BasicDevice
