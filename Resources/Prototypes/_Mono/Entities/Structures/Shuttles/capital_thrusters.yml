@@ -115,3 +115,27 @@
   components:
   - type: Sprite
     sprite: _Mono/Structures/Shuttles/thrustersecurity_large.rsi
+
+- type: entity
+  parent: RustedThruster
+  id: RustedThrusterLarge
+  name: rusted large thruster
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Shuttles/thruster_large.rsi
+    state: base
+    offset: 0.5,-0.5
+    color: "#B98869"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-1.45,1.45,0.45"
+        density: 60
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: ShipRepairable
+    repairTo: ThrusterLarge
+    repairTime: 15
+    repairCost: 15

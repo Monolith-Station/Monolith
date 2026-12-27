@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.ShipRepair;
 using Content.Server.Decals;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -22,7 +23,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Mono.Salvage;
 
-public sealed class ShipwreckSystem : EntitySystem
+public sealed partial class ShipwreckSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -34,6 +35,8 @@ public sealed class ShipwreckSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityStorageSystem _storage = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ShipRepairSystem _repair = default!;
 
     private enum Damage : byte
     {
@@ -42,6 +45,7 @@ public sealed class ShipwreckSystem : EntitySystem
         Plating,
         Lattice,
         Breach,
+        Sand,
         Rock,
     }
 
@@ -100,10 +104,11 @@ public sealed class ShipwreckSystem : EntitySystem
                 RemComp<ShipGridLockComponent>(uid);
                 RemComp<GridFillComponent>(uid);
                 var damage = PlanDamage(config, grid.Value);
-                StripShip(config, grid.Value, damage);
+                var occupied = new HashSet<Vector2i>();
+                var console = StripShip(config, grid.Value, damage, occupied);
                 ApplyDamage(config, grid.Value, damage);
                 _map.InitializeMap(map.Value.Owner);
-                if (!Populate(config, vessel, grid.Value))
+                if (!Populate(config, vessel, grid.Value, occupied, console))
                     continue;
 
                 if (!_shuttles.TryFTLProximity(uid, target))
@@ -161,10 +166,14 @@ public sealed class ShipwreckSystem : EntitySystem
             edge.RemoveAll(damage.ContainsKey);
             if (edge.Count > 0)
             {
-                foreach (var (pos, _) in Blast(_random.Pick(edge), config.RockRadius))
+                var center = _random.Pick(edge);
+                var deposit = GrowDeposit(center, config.RockTiles.Next(_random));
+                foreach (var pos in deposit)
                 {
                     hull.Add(pos);
-                    damage[pos] = Damage.Rock;
+                    damage[pos] = pos == center || IsInterior(deposit, pos) || _random.Prob(config.RockEdgeChance)
+                        ? Damage.Rock
+                        : Damage.Sand;
                 }
             }
         }
@@ -177,6 +186,25 @@ public sealed class ShipwreckSystem : EntitySystem
 
         RemoveFragments(hull, damage);
         return damage;
+    }
+
+    private HashSet<Vector2i> GrowDeposit(Vector2i start, int size)
+    {
+        var deposit = new HashSet<Vector2i>();
+        var frontier = new List<Vector2i> { start };
+        while (deposit.Count < size)
+        {
+            var pos = _random.PickAndTake(frontier);
+            if (!deposit.Add(pos))
+                continue;
+
+            frontier.Add(pos + Vector2i.Left);
+            frontier.Add(pos + Vector2i.Right);
+            frontier.Add(pos + Vector2i.Up);
+            frontier.Add(pos + Vector2i.Down);
+        }
+
+        return deposit;
     }
 
     private static bool IsInterior(HashSet<Vector2i> hull, Vector2i pos)
@@ -227,16 +255,21 @@ public sealed class ShipwreckSystem : EntitySystem
         }
     }
 
-    private void StripShip(ShipwreckPrototype config, Entity<MapGridComponent> grid, Dictionary<Vector2i, Damage> damage)
+    private EntityUid? StripShip(ShipwreckPrototype config, Entity<MapGridComponent> grid,
+        Dictionary<Vector2i, Damage> damage, HashSet<Vector2i> occupied)
     {
+        EntityUid? console = null;
+        var strip = new List<EntityUid>();
         var remove = new List<EntityUid>();
-        var replacements = new Dictionary<Vector2i, (EntProtoId Id, Angle Rotation)>();
+        var replacements = new Dictionary<Vector2i, (EntProtoId Id, Angle Rotation, Box2? Bounds)>();
         var children = Transform(grid).ChildEnumerator;
         while (children.MoveNext(out var uid))
         {
             var pos = _map.LocalToTile(grid, grid.Comp, Transform(uid).Coordinates);
             var severity = damage.GetValueOrDefault(pos);
-            if (severity >= Damage.Lattice || _whitelist.IsValid(config.Strip, uid))
+            if (_whitelist.IsValid(config.Strip, uid))
+                strip.Add(uid);
+            else if (severity >= Damage.Lattice)
                 remove.Add(uid);
             else if (_tags.HasTag(uid, "Wall"))
             {
@@ -244,37 +277,88 @@ public sealed class ShipwreckSystem : EntitySystem
                 {
                     remove.Add(uid);
                     if (_random.Prob(config.GirderChance))
-                        replacements[pos] = ("Girder", Angle.Zero);
+                        replacements[pos] = ("Girder", Angle.Zero, null);
                 }
                 else if (severity == Damage.Scorched && _random.Prob(config.RustChance))
                 {
                     remove.Add(uid);
-                    replacements[pos] = ("WallReinforcedRust", Angle.Zero);
+                    replacements[pos] = ("WallReinforcedRust", Angle.Zero, null);
                 }
             }
+            else if (console == null && severity < Damage.Plating && HasComp<ShuttleConsoleComponent>(uid))
+                console = uid;
             else if (_whitelist.IsValid(config.Computers, uid))
             {
                 remove.Add(uid);
-                replacements[pos] = ("ComputerBroken", Transform(uid).LocalRotation);
+                replacements[pos] = ("ComputerBroken", Transform(uid).LocalRotation, null);
             }
             else if (_whitelist.IsValid(config.Disable, uid))
             {
                 remove.Add(uid);
                 if (MetaData(uid).EntityPrototype is { } proto &&
                     _prototypes.EnumerateParents(proto, true).FirstOrDefault(p => config.Wreckage.ContainsKey(p.ID)) is { } match)
-                    replacements[pos] = (config.Wreckage[match.ID], Transform(uid).LocalRotation);
+                {
+                    var xform = Transform(uid);
+                    Box2? bounds = HasComp<ThrusterComponent>(uid)
+                        ? _lookup.GetAABBNoContainer(uid, xform.LocalPosition, xform.LocalRotation)
+                        : null;
+                    replacements[pos] = (config.Wreckage[match.ID], xform.LocalRotation, bounds);
+                }
                 else if (_random.Prob(config.FrameChance))
-                    replacements[pos] = ("MachineFrameDestroyed", Transform(uid).LocalRotation);
+                    replacements[pos] = ("MachineFrameDestroyed", Transform(uid).LocalRotation, null);
             }
             else if (_whitelist.IsValid(config.Fragile, uid) &&
                      (severity >= Damage.Plating || _random.Prob(config.FragileDamageChance)))
                 remove.Add(uid);
         }
 
+        foreach (var uid in strip)
+            Del(uid);
+
+        _repair.GenerateRepairData(grid);
+
         foreach (var uid in remove)
             Del(uid);
+
+        PlaceWreckage(grid, damage, replacements, occupied);
+        return console;
+    }
+
+    private void PlaceWreckage(Entity<MapGridComponent> grid, Dictionary<Vector2i, Damage> damage,
+        Dictionary<Vector2i, (EntProtoId Id, Angle Rotation, Box2? Bounds)> replacements, HashSet<Vector2i> occupied)
+    {
+        var footprint = new List<Vector2i>();
+        Predicate<Vector2i> blocked = pos => occupied.Contains(pos) || damage.GetValueOrDefault(pos) >= Damage.Lattice ||
+                                           _map.GetTileRef(grid, pos).Tile.IsEmpty || IsBlocked(grid, pos);
         foreach (var (pos, replacement) in replacements)
+        {
+            footprint.Clear();
+            if (replacement.Bounds is { } bounds)
+            {
+                foreach (var tile in _map.GetLocalTilesIntersecting(grid, grid.Comp, bounds, ignoreEmpty: false))
+                    footprint.Add(tile.GridIndices);
+            }
+            else
+                footprint.Add(pos);
+
+            if (footprint.Count == 0 || footprint.Exists(blocked))
+                continue;
+
+            occupied.UnionWith(footprint);
             SpawnAttachedTo(replacement.Id, _map.GridTileToLocal(grid, grid.Comp, pos), rotation: replacement.Rotation);
+        }
+    }
+
+    private bool IsBlocked(Entity<MapGridComponent> grid, Vector2i pos)
+    {
+        foreach (var uid in _map.GetAnchoredEntities(grid, pos))
+        {
+            if (_tags.HasTag(uid, "Window") || _tags.HasTag(uid, "Wall") ||
+                TryComp<PhysicsComponent>(uid, out var body) && body.Hard && (body.CollisionLayer & (int) CollisionGroup.MobMask) != 0)
+                return true;
+        }
+
+        return false;
     }
 
     private void ApplyDamage(ShipwreckPrototype config, Entity<MapGridComponent> grid, Dictionary<Vector2i, Damage> damage)
@@ -285,7 +369,7 @@ public sealed class ShipwreckSystem : EntitySystem
         var changes = new List<(Vector2i, Tile)>(damage.Count);
         foreach (var (pos, severity) in damage)
         {
-            if (severity == Damage.Rock)
+            if (severity is Damage.Rock or Damage.Sand)
                 changes.Add((pos, _tiles.GetVariantTile(rock, _random)));
         }
 
@@ -306,7 +390,10 @@ public sealed class ShipwreckSystem : EntitySystem
             var pos = tile.GridIndices;
             var severity = damage.GetValueOrDefault(pos);
             if (severity == Damage.Rock)
-                Spawn(_random.Pick(config.Rocks), _map.GridTileToLocal(grid, grid.Comp, pos));
+                SpawnAttachedTo(_random.Pick(config.Rocks), _map.GridTileToLocal(grid, grid.Comp, pos));
+            else if (severity == Damage.Sand)
+                _decals.TryAddDecal(_random.Pick(config.Rubble), new EntityCoordinates(grid, pos), out _,
+                    rotation: _random.NextAngle().RoundToCardinalAngle(), cleanable: true);
             else if (severity != Damage.Lattice && (severity != Damage.None || _random.Prob(config.GrimeChance)))
             {
                 var decal = _random.Pick(severity == Damage.None ? config.Grime : config.Scars);
@@ -315,10 +402,10 @@ public sealed class ShipwreckSystem : EntitySystem
         }
     }
 
-    private bool Populate(ShipwreckPrototype config, VesselPrototype vessel, Entity<MapGridComponent> grid)
+    private bool Populate(ShipwreckPrototype config, VesselPrototype vessel, Entity<MapGridComponent> grid,
+        HashSet<Vector2i> occupied, EntityUid? console)
     {
         var open = new List<Vector2i>();
-        var bodies = GetEntityQuery<PhysicsComponent>();
         var lattice = _prototypes.Index<ContentTileDefinition>("Lattice").TileId;
         var floor = new HashSet<Vector2i>();
         foreach (var tile in _map.GetAllTiles(grid, grid.Comp))
@@ -327,16 +414,7 @@ public sealed class ShipwreckSystem : EntitySystem
                 continue;
             floor.Add(tile.GridIndices);
 
-            var blocked = false;
-            foreach (var uid in _map.GetAnchoredEntities(grid, tile.GridIndices))
-            {
-                if (!bodies.TryComp(uid, out var body) || !body.Hard || (body.CollisionLayer & (int) CollisionGroup.MobMask) == 0)
-                    continue;
-                blocked = true;
-                break;
-            }
-
-            if (!blocked)
+            if (!occupied.Contains(tile.GridIndices) && !IsBlocked(grid, tile.GridIndices))
                 open.Add(tile.GridIndices);
         }
 
@@ -347,7 +425,13 @@ public sealed class ShipwreckSystem : EntitySystem
         var interior = open.FindLastIndex(p => IsInterior(floor, p));
         if (interior >= 0)
             (open[interior], open[^1]) = (open[^1], open[interior]);
-        var crate = Spawn("CrateGenericSteel", NextSpot());
+        var crate = SpawnAttachedTo("CrateGenericSteel", NextSpot());
+        var fallback = AddComp<WreckDeedComponent>(crate);
+        fallback.Grid = grid;
+        fallback.Console = console;
+        if (console is { } helm)
+            AddComp<WreckDeedComponent>(helm).Grid = grid;
+
         var valuables = new List<EntProtoId>(config.Valuables);
         var rolls = Tier(config, vessel) == WreckTier.Capital ? config.CapitalCacheRolls : config.CacheRolls;
         for (var i = 0; i < rolls && valuables.Count > 0; i++)
@@ -358,16 +442,16 @@ public sealed class ShipwreckSystem : EntitySystem
         var infestation = _random.Pick(config.Infestations);
         var mobs = Math.Min(config.MaxMobs, config.MinMobs + floor.Count / config.TilesPerMob);
         for (var i = 0; i < mobs && open.Count > 0; i++)
-            Spawn(_random.Pick(infestation), NextSpot());
+            SpawnAttachedTo(_random.Pick(infestation), NextSpot());
 
         var salvage = Math.Min(config.MaxSalvage, 1 + floor.Count / config.TilesPerSalvage);
         for (var i = 0; i < salvage && open.Count > 0; i++)
-            Spawn(_random.Pick(config.Salvage), NextSpot());
+            SpawnAttachedTo(_random.Pick(config.Salvage), NextSpot());
 
         foreach (var tile in open)
         {
             if (_random.Prob(config.DebrisChance))
-                Spawn(_random.Pick(config.Debris), _map.GridTileToLocal(grid, grid.Comp, tile));
+                SpawnAttachedTo(_random.Pick(config.Debris), _map.GridTileToLocal(grid, grid.Comp, tile));
         }
         return true;
 
@@ -380,7 +464,7 @@ public sealed class ShipwreckSystem : EntitySystem
 
         void AddLoot(EntProtoId id)
         {
-            _storage.Insert(Spawn(id, Transform(crate).Coordinates), crate);
+            _storage.Insert(SpawnAttachedTo(id, Transform(crate).Coordinates), crate);
         }
     }
 }

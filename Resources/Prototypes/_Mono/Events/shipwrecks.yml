@@ -37,6 +37,7 @@
   - [MobCarpSalvage, MobCarpSalvage, MobSharkSalvage]
   debris: [ScrapSteel, ScrapTube, ScrapGlass, Cobweb1, Cobweb2, SalvageSpawnerScrapCommon, DecalSpawnerBloodSplatters, ScrapCamera, ScrapHelmet, SalvageHumanCorpse]
   rocks: [AsteroidRock, AsteroidRock, AsteroidRock, AsteroidRock, AsteroidRockQuartz, AsteroidRockGold]
+  rubble: [Rock06, Rock07]
   grime: [Dirt, DirtMedium, DirtHeavy, DirtHeavyMonotile, Rust, DirtHeavy, Damaged]
   scars: [burnt1, burnt2, burnt3, burnt4, Damaged, Rust]
   strip:
@@ -57,13 +58,14 @@
     - StorageFill
     - EntityTableContainerFill
     - Hardpoint
-    - Apc
-    - AmeShield
-  disable:
-    components:
-    - StationAnchor
+    - Gun
     - ShipGunClass
     - FireControllable
+    - StationAnchor
+  disable:
+    components:
+    - Apc
+    - AmeShield
     - FireControlServer
     - ShipShieldEmitter
     - ShipSensor
@@ -75,20 +77,20 @@
     - PowerNetworkBattery
     - Thruster
     - AmmoLoader
-    - Gun
   computers:
     components: [Computer, ShuttleConsole, ShipyardConsole, RadarConsole, FireControlConsole]
   fragile:
     components: [Machine, Door, PoweredLight, VendingMachine, EntityStorage, Airtight]
   wreckage:
     Thruster: RustedThruster
-    ThrusterLarge: RustedThruster
+    ThrusterLarge: RustedThrusterLarge
     SolarPanel: SolarPanelBroken
     SolarPanelUranium: SolarPanelUraniumBroken
   tilesPerImpact: 90
   impactRadius: 3.9
   rockChance: 0.65
-  rockRadius: 2.6
+  rockTiles: { min: 12, max: 25 }
+  rockEdgeChance: 0.4
   girderChance: 0.6
   wallDamageChance: 0.17
   rustChance: 0.65

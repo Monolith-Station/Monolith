@@ -1,6 +1,7 @@
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Decals;
+using Content.Shared.Destructible.Thresholds;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 
@@ -21,6 +22,7 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public List<EntProtoId> Debris = new();
     [DataField(required: true)] public List<List<EntProtoId>> Infestations = new();
     [DataField(required: true)] public List<EntProtoId> Rocks = new();
+    [DataField(required: true)] public List<ProtoId<DecalPrototype>> Rubble = new();
     [DataField(required: true)] public List<ProtoId<DecalPrototype>> Grime = new();
     [DataField(required: true)] public List<ProtoId<DecalPrototype>> Scars = new();
     [DataField(required: true)] public EntityWhitelist Strip = new();
@@ -32,7 +34,8 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public int TilesPerImpact;
     [DataField(required: true)] public float ImpactRadius;
     [DataField(required: true)] public float RockChance;
-    [DataField(required: true)] public float RockRadius;
+    [DataField(required: true)] public MinMax RockTiles;
+    [DataField(required: true)] public float RockEdgeChance;
     [DataField(required: true)] public float GirderChance;
     [DataField(required: true)] public float WallDamageChance;
     [DataField(required: true)] public float FrameChance;
