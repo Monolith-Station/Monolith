@@ -1,4 +1,5 @@
 # Mono edit
+store-category-piratebundles = Bundles
 store-category-pirateequipment = Equipment
 store-category-pirateweapons = Weapons
 store-category-piratemedical = Medical

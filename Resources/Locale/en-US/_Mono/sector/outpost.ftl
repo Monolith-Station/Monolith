@@ -59,7 +59,7 @@ strategic-mount-option = {$name} ({$points}pts)
 strategic-mount-extend = Extend hull and install hardpoint
 strategic-mount-off-grid = Pick a tile on the hull or along its edge.
 strategic-mount-obstructed-tile = A ship or object is in the way!
-strategic-mount-points = {$used}/{$total} points (based off tiles above {$pressure}kPa)
+strategic-mount-points = {$used}/{$total} points (based on tiles above {NATURALFIXED($pressure, 3)}kPa)
 strategic-mount-select = Pick a tile or an empty hardpoint.
 strategic-mount-tile = Tile {$x}, {$y}
 strategic-mount-upkeep = Upkeep: {$cost}/h per hardpoint
@@ -149,7 +149,7 @@ strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
-strategic-io-examine = [color=#c2c9bd]Per {$seconds}s cycle:[/color]
+strategic-io-examine = [color=#c2c9bd]Per {NATURALFIXED($seconds, 2)}s cycle:[/color]
     Input: [color=#edb96a]{$inputs}[/color]
     Output: [color=#a6deac]{$outputs}[/color]
 strategic-io-running = Status: [color=#a6deac]Running[/color]
@@ -171,5 +171,5 @@ strategic-io-amount = {$amount}u {$resource}
 strategic-stockpile-balance-label = Balance:
 strategic-stockpile-passive-label = Income:
 strategic-stockpile-pools-label = Stock:
-strategic-stockpile-passive-value = { $amount } / { $time }s
+strategic-stockpile-passive-value = { $amount } / { NATURALFIXED($time, 2) }s
 strategic-stockpile-pools-value = { $fuel }F / { $munitions }M / { $parts }P
