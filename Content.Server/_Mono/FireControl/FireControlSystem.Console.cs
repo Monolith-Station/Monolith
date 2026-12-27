@@ -8,7 +8,6 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
-using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
@@ -240,8 +239,7 @@ public sealed partial class FireControlSystem : EntitySystem
             && SharedGunneryAllowed(uid) && Transform(uid).Anchored && this.IsPowered(uid, EntityManager);
     }
 
-    private bool SharedGunneryAllowed(EntityUid uid) =>
-        Transform(uid).GridUid is { } grid && !HasComp<CrewedShuttleComponent>(grid);
+    private bool SharedGunneryAllowed(EntityUid uid) => _crewedShuttle.AllowsSharedGunnery(Transform(uid).GridUid);
 
     private void OnConsoleUIOpenAttempt(
         EntityUid uid,
@@ -251,12 +249,8 @@ public sealed partial class FireControlSystem : EntitySystem
         if (component.SharedWithShuttle)
             return;
 
-        var shuttle = _transform.GetParentUid(uid);
-        var uiOpen = _crewedShuttle.AnyShuttleConsoleActiveByPlayer(shuttle, args.User);
-        var forceOne = HasComp<CrewedShuttleComponent>(shuttle) && !HasComp<AdvancedPilotComponent>(args.User);
-
         // Crewed shuttles should not allow people to have both gunnery and shuttle consoles open.
-        if (uiOpen && forceOne)
+        if (_crewedShuttle.AnyShuttleConsoleActiveByPlayer(Transform(uid).GridUid, args.User))
         {
             args.Cancel();
             _popup.PopupClient(Loc.GetString("shuttle-console-crewed"), args.User);
