@@ -1,7 +1,12 @@
-- files: ["position.ogg", "danger.ogg", "rally.ogg", "medical.ogg", "contact.ogg"]
+- files: ["position.ogg", "danger.ogg", "medical.ogg", "contact.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Original synthesized Shirase notification sounds for Monolith."
-  source: "https://github.com/Monolith-Station/Monolith"
+  copyright: "Citadel Station RP and NEV-CITRP contributors. Trimmed, sequenced, levelled and converted to mono. Position: 2beep.ogg; danger: 2beephigh.ogg; medical: 2beep.ogg and 2beepmid.ogg; contact: 2beeplow.ogg."
+  source: "https://github.com/Eclipse-Station/NEV-CITRP/tree/master/sound/machines"
+
+- files: ["rally.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Trimmed, levelled and sequenced from short_beep2.ogg and short_beep3.ogg, added to Monolith by starch."
+  source: "https://github.com/Monolith-Station/Monolith/tree/e307713ceec0ce45231b7972a0e38a19d8de6787/Resources/Audio/_Mono/Effects/Computer"
 
 - files: ["pulse.ogg"]
   license: "CC-BY-SA-3.0"
