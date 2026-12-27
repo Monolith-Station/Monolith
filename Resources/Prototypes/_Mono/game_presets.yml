@@ -240,8 +240,8 @@
   supportedMaps: CrocusMapPool
   minPlayers: 30
   rules:
-  - PDVObjectivesCrocus
-  - TSFObjectivesCrocus
+  - CrocusClimate
+  - CrocusOperations
   - RoundEndRuleHour1
   - CrocusAnnouncementMinuteRoundStart
   - CrocusAnnouncementMinute10m

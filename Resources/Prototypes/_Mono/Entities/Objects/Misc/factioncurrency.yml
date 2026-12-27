@@ -89,6 +89,6 @@
         friction: 0.2
   - type: ExtendDescription
     descriptionList:
-    - description: This is a potential objective for PDV infantry in the area!
+    - description: Either side can turn this in at the field relay during a nanite raid.
       color: "#4f94ad"
       requireDetailRange: false

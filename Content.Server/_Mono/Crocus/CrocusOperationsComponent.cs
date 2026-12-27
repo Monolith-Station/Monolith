@@ -1,0 +1,56 @@
+using System.Numerics;
+using Robust.Shared.Prototypes;
+
+namespace Content.Server._Mono.Crocus;
+
+[RegisterComponent]
+public sealed partial class CrocusOperationsComponent : Component
+{
+    [DataField(required: true)] public EntProtoId Relay;
+    [DataField(required: true)] public EntProtoId Canister;
+    [DataField(required: true)] public TimeSpan Duration;
+    [DataField(required: true)] public TimeSpan HoldInterval;
+    [DataField(required: true)] public TimeSpan CaptureTime;
+    [DataField(required: true)] public TimeSpan Fuse;
+    [DataField(required: true)] public int DemolitionPoints;
+    [DataField(required: true)] public int ShipmentSize;
+    [DataField(required: true)] public float Radius;
+    [DataField(required: true)] public Vector2i BreakerTile;
+    [DataField(required: true)] public Dictionary<CrocusMission, List<CrocusSite>> Sites = new();
+
+    public EntityUid Map;
+    public EntityUid Breaker;
+    public EntityUid? Target;
+    public List<CrocusMission> Remaining = new();
+    public List<CrocusSite> Targets = new();
+    public CrocusMission Mission;
+    public CrocusSite Site = default!;
+    public TimeSpan Deadline;
+    public TimeSpan NextCheck;
+    public TimeSpan? Detonation;
+    public CrocusTeamTotals? OwnerTeam;
+    public int Delivered;
+}
+
+public enum CrocusMission : byte
+{
+    Radio,
+    Occupation,
+    Nanites,
+    Blackout,
+    Demolition,
+}
+
+[DataDefinition]
+public sealed partial class CrocusSite
+{
+    [DataField(required: true)] public LocId Name;
+    [DataField(required: true)] public Vector2 Position;
+    [DataField] public int Level;
+}
+
+[RegisterComponent, UnsavedComponent]
+public sealed partial class CrocusTargetComponent : Component
+{
+    public EntityUid Rule;
+}
