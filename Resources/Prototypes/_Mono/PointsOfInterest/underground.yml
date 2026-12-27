@@ -48,7 +48,7 @@
         nameOverride: TSF Cargo Monitoring
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
-      - type: MaximumVisualRange
+      - type: MaximumDetectionRange
         range: 3000
       components:
         - type: StationNameSetup

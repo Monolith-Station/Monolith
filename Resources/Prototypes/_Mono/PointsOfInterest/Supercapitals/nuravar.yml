@@ -67,7 +67,7 @@
         - HideLabelAlways
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
-      - type: MaximumVisualRange
+      - type: MaximumDetectionRange
         range: 6000
       - type: DeleteNearbyDrones # this is fine now, because it stops functioning past 30km
         distance: 1200

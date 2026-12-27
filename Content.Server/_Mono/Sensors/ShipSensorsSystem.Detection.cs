@@ -160,7 +160,7 @@ public sealed partial class ShipSensorsSystem
             if (!seenByArsFirm && !seenByArsWeak && !seenByEsm && !seenByIr && !seenByVisual)
                 continue;
 
-            if (TryComp<MaximumVisualRangeComponent>(otherUid, out var maxVisualComp) && dist > maxVisualComp.Range)
+            if (TryComp<MaximumDetectionRangeComponent>(otherUid, out var maxVisualComp) && dist > maxVisualComp.Range)
                 continue;
 
             var level = DetectionLevel.Undetected;
