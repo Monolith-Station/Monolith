@@ -38,6 +38,10 @@ public sealed partial class SalvageSystem
         if (!TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed) // Moved up before the active expedition count
             return;
 
+        // Mono
+        if (data.Cooldown)
+            return;
+
         var activeExpeditionCount = 0;
         var expeditionQuery = AllEntityQuery<SalvageExpeditionDataComponent, MetaDataComponent>();
         while (expeditionQuery.MoveNext(out var expeditionUid, out _, out _))
