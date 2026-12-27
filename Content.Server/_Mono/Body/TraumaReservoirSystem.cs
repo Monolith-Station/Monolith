@@ -62,7 +62,8 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
 
     private void OnHit(EntityUid uid, DeferredTraumaComponent debt, DamageModifyEvent ev)
     {
-        if (_clock.CurTime >= debt.Release || !TryComp<TraumaReservoirComponent>(uid, out var heart))
+        if (_clock.CurTime >= debt.Release || !TryComp<TraumaReservoirComponent>(uid, out var heart) ||
+            !TryComp<DamageableComponent>(uid, out var body))
             return;
         var room = heart.Capacity - debt.Debt.GetTotal();
         if (room <= 0)
@@ -70,7 +71,7 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
         var incoming = ev.Damage;
         foreach (var (type, amount) in incoming.DamageDict)
         {
-            if (amount <= 0 || !MieyoAugmentSystem.Physical(type))
+            if (amount <= 0 || !MieyoAugmentSystem.Physical(type) || !body.Damage.DamageDict.ContainsKey(type))
                 continue;
             var stored = FixedPoint2.Min(room, amount * heart.Fraction);
             if (stored <= 0)
@@ -111,15 +112,20 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
                 RemCompDeferred<DeferredTraumaComponent>(uid);
                 continue;
             }
-            var tick = debt.Remaining <= 1 ? debt.Debt : debt.Debt / (float) debt.Remaining;
             debt.NextTick += TimeSpan.FromSeconds(1);
+            if (!TryComp<DamageableComponent>(uid, out var body))
+                continue;
+            var tick = debt.Remaining <= 1 ? debt.Debt : debt.Debt / (float) debt.Remaining;
+            foreach (var (type, amount) in tick.DamageDict)
+                body.Damage.DamageDict[type] = body.Damage.DamageDict.GetValueOrDefault(type) + amount;
+            if (tick.AnyPositive())
+                _damage.DamageChanged(uid, body, tick, interruptsDoAfters: false, canSever: false);
             debt.Debt -= tick;
             if (--debt.Remaining <= 0 || debt.Debt.GetTotal() <= 0)
             {
                 _popup.PopupEntity(Loc.GetString("mmc-trauma-clear"), uid, uid);
                 RemCompDeferred<DeferredTraumaComponent>(uid);
             }
-            _damage.TryChangeDamage(uid, tick, ignoreResistances: true, interruptsDoAfters: false, ignoreGlobalModifiers: true, canSever: false);
         }
     }
 }
