@@ -160,8 +160,7 @@ public sealed partial class ShipSensorsSystem
             if (!seenByArsFirm && !seenByArsWeak && !seenByEsm && !seenByIr && !seenByVisual)
                 continue;
 
-            var distance = _xform.GetWorldPosition(gridUid) - _xform.GetWorldPosition(otherUid);
-            if (TryComp<MaximumVisualRangeComponent>(otherUid, out var maxVisualComp) && distance.Length() > maxVisualComp.Range)
+            if (TryComp<MaximumVisualRangeComponent>(otherUid, out var maxVisualComp) && dist > maxVisualComp.Range)
                 continue;
 
             var level = DetectionLevel.Undetected;
