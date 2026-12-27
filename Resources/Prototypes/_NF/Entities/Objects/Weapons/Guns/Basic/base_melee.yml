@@ -5,11 +5,11 @@
   - type: Sprite
   - type: MeleeRequiresWield
   - type: MeleeWeapon
-    attackRate: .85
+    attackRate: 1.15
     damage:
       types:
-       Slash: 10
-       Piercing: 5
+       Slash: 22
+       Piercing: 6
     angle: 0
     wideAnimationRotation: -135
     animation: WeaponArcThrust

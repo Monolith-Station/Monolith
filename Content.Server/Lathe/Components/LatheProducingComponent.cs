@@ -12,6 +12,8 @@ public sealed partial class LatheProducingComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan StartTime;
 
+    public TimeSpan? PowerLostAt; // Mono
+
     /// <summary>
     /// How long it takes to produce the recipe.
     /// </summary>
@@ -23,5 +25,11 @@ public sealed partial class LatheProducingComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public EntityUid? Actor;
+
+    /// <summary>
+    /// Mono - How much materials will we make and consume.
+    /// </summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public int BulkMaterialPrintMultiplier;
 }
 

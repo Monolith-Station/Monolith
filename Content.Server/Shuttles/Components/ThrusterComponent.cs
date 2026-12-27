@@ -5,7 +5,7 @@ using Content.Shared.Damage;
 using Content.Shared.DeviceLinking; // Frontier
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Shuttles.Components
 {
@@ -30,6 +30,14 @@ namespace Content.Server.Shuttles.Components
 
         [DataField("baseThrust"), ViewVariables(VVAccess.ReadWrite)]
         public float BaseThrust = 100f;
+
+        /// <summary>
+        /// Scale the burn loop pitch with effective thrust, including part upgrades.
+        /// </summary>
+        [DataField] // Mono
+        public bool PitchByThrust = true;
+
+        public byte BurnPitch = 100; // Mono
 
         [DataField("thrusterType")]
         public ThrusterType Type = ThrusterType.Linear;
@@ -66,8 +74,8 @@ namespace Content.Server.Shuttles.Components
         public TimeSpan NextFire = TimeSpan.Zero;
 
         // Frontier: upgradeable parts, togglable thrust
-        [DataField("machinePartThrust", customTypeSerializer: typeof(PrototypeIdSerializer<MachinePartPrototype>))]
-        public string MachinePartThrust = "Capacitor";
+        [DataField]
+        public ProtoId<MachinePartPrototype> MachinePartThrust = "Capacitor";
 
         [DataField("partRatingThrustMultiplier")]
         public float PartRatingThrustMultiplier = 1.25f; // Mono: 1.15->1.25 (frontier: 1.5->1.15)
@@ -80,14 +88,14 @@ namespace Content.Server.Shuttles.Components
         /// <summary>
         ///     Frontier - Make linkable to buttons
         /// </summary>
-        [DataField("onPort", customTypeSerializer: typeof(PrototypeIdSerializer<SinkPortPrototype>))] // Frontier
-        public string OnPort = "On"; // Frontier
+        [DataField] // Frontier
+        public ProtoId<SinkPortPrototype> OnPort = "On"; // Frontier
 
-        [DataField("offPort", customTypeSerializer: typeof(PrototypeIdSerializer<SinkPortPrototype>))] // Frontier
-        public string OffPort = "Off"; // Frontier
+        [DataField] // Frontier
+        public ProtoId<SinkPortPrototype> OffPort = "Off"; // Frontier
 
-        [DataField("togglePort", customTypeSerializer: typeof(PrototypeIdSerializer<SinkPortPrototype>))] // Frontier
-        public string TogglePort = "Toggle"; // Frontier
+        [DataField] // Frontier
+        public ProtoId<SinkPortPrototype> TogglePort = "Toggle"; // Frontier
         // End Frontier: upgradeable parts, togglable thrust
 
         // Mono

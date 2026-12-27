@@ -36,6 +36,11 @@
   result: Magazine57mmHE
 
 - type: latheRecipe
+  parent: BaseShipgunAmmoRecipe
+  id: Magazine57mmSACLOSAmmoRecipe
+  result: Magazine57mmSACLOS
+
+- type: latheRecipe
   parent: BaseMediumShipgunAmmoRecipe
   id: 90mmMagazineHEAmmoRecipe
   result: 90mmMagazineHE

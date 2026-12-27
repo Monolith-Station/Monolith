@@ -1,9 +1,11 @@
 using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Shared._Mono.Projectiles;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Power;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.TargetSeekingAlert;
 
@@ -15,6 +17,7 @@ namespace Content.Server._Mono.TargetSeekingAlert;
 public sealed partial class TargetSeekerAlertSystem : EntitySystem
 {
     [Dependency] private AudioSystem _audioSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PowerReceiverSystem _powerReceiverSystem = default!;
 
     private EntityQuery<TargetSeekerAlertComponent> _alertQuery = new();
@@ -95,14 +98,13 @@ public sealed partial class TargetSeekerAlertSystem : EntitySystem
             break;
         }
 
-        if ((bestSound == null ||
-            newSoundKey == null) ^
-            alertEntity.Comp.ActiveAlertSoundKey == newSoundKey)
+        if (alertEntity.Comp.ActiveAlertSoundKey == newSoundKey)
             return;
 
         alertEntity.Comp.ActiveAlertSoundKey = newSoundKey;
-        if (alertEntity.Comp.Audio is { } currentAlertAudio)
-            _audioSystem.Stop(currentAlertAudio);
+        alertEntity.Comp.Audio = _audioSystem.Stop(alertEntity.Comp.Audio);
+        if (bestSound == null)
+            return;
 
         // Entity<T> isn't real
         // the reason ambient audio system isn't used is because it can get muted by player via settings
@@ -113,14 +115,16 @@ public sealed partial class TargetSeekerAlertSystem : EntitySystem
 
     private void OnAlerterStartedBeingTargeted(Entity<TargetSeekerAlertComponent> alertEntity, ref TargetSeekerAlertStartedBeingTargetedEvent args)
     {
-        if (alertEntity.Comp.TargetGainSound is { } gainSound)
-            _audioSystem.PlayPvs(gainSound, alertEntity.Owner);
+        if (!args.Seeker.Comp1.ExposesTracking || alertEntity.Comp.TargetGainSound is not { } gainSound ||
+            _timing.CurTime < alertEntity.Comp.NextTargetTone)
+            return;
+        alertEntity.Comp.NextTargetTone = _timing.CurTime + TimeSpan.FromSeconds(0.75);
+        _audioSystem.PlayPvs(gainSound, alertEntity.Owner);
     }
 
     private void OnAlerterDeactivated(Entity<TargetSeekerAlertComponent> alertEntity, ref TargetSeekerAlertDeactivatedEvent args)
     {
-        if (alertEntity.Comp.Audio is { } alertAudio)
-            _audioSystem.Stop(alertAudio);
+        alertEntity.Comp.Audio = _audioSystem.Stop(alertEntity.Comp.Audio);
 
         alertEntity.Comp.ActiveAlertSoundKey = null;
     }

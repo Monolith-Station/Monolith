@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Content.Shared._Mono.FireControl;
 
 /// <summary>
@@ -6,6 +8,12 @@ namespace Content.Shared._Mono.FireControl;
 [RegisterComponent]
 public sealed partial class FireControlConsoleComponent : Component
 {
+    /// <summary>
+    /// Exposes gunnery through the shuttle console's Nav screen instead of its own interface.
+    /// </summary>
+    [DataField]
+    public bool SharedWithShuttle;
+
     [ViewVariables]
     public EntityUid? ConnectedServer = null;
 
@@ -21,4 +29,22 @@ public sealed partial class FireControlConsoleComponent : Component
 
     [DataField]
     public float LogGridLookupRange = 1024f;
+
+    [ViewVariables]
+    public EntityUid? LockedTarget;
+
+    [DataField]
+    public bool RadarTrackEnabled;
+
+    [ViewVariables]
+    public float LockQuality;
+
+    [ViewVariables]
+    public TimeSpan? CoastUntil;
+
+    [ViewVariables]
+    public Vector2 CoastPos;
+
+    [ViewVariables]
+    public Vector2 CoastVel;
 }

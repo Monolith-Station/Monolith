@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "license": "Custom",
+  "copyright": "CEV-Eris contributors, armor-chest from https://github.com/discordia-space/CEV-Eris/blob/master/icons/obj/surgery.dmi, extracted unchanged. Licensed under AGPL-3.0-or-later. See https://github.com/discordia-space/CEV-Eris/blob/master/COPYING.",
+  "size": { "x": 32, "y": 32 },
+  "states": [{ "name": "icon" }]
+}

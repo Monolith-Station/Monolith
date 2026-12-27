@@ -7,5 +7,13 @@ round-end-system-shuttle-recalled-announcement = The Monolithic Emission has rec
 round-end-system-shuttle-sender-announcement = Sector
 round-end-system-round-restart-eta-announcement = Restarting the round in {$time} {$units}...
 
-eta-units-minutes = minutes
-eta-units-seconds = seconds
+# Mono Start
+eta-units-minutes = {$time ->
+    [one] minute
+    *[other] minutes
+}
+eta-units-seconds = {$time ->
+    [one] second
+    *[other] seconds
+}
+# Mono End

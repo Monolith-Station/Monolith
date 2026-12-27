@@ -28,7 +28,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IInputManager _inputs = default!;
-    [Dependency] private IMapManager _mapManager = default!;
+    private SharedMapSystem Maps => _entManager.System<SharedMapSystem>();
     [Dependency] private IEntityManager _entManager = default!; // Frontier
     private readonly DetectionSystem _detection; // Mono
     private readonly PlanetTerrainSystem _planetTerrain; // Mono
@@ -138,7 +138,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
         {
             if (args.Function == EngineKeyFunctions.UIClick)
             {
-                var mapUid = _mapManager.GetMapEntityId(ViewingMap);
+                var mapUid = Maps.GetMapOrInvalid(ViewingMap);
 
                 var beaconsOnly = EntManager.TryGetComponent(mapUid, out FTLDestinationComponent? destComp) &&
                                   destComp.BeaconsOnly;
@@ -316,7 +316,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
         DrawParallax(handle);
 
-        var viewedMapUid = _mapManager.GetMapEntityId(ViewingMap);
+        var viewedMapUid = Maps.GetMapOrInvalid(ViewingMap);
         var matty = Matrix3Helpers.CreateInverseTransform(Offset, Angle.Zero);
         var realTime = _timing.RealTime;
         var viewBox = new Box2(Offset - WorldRangeVector, Offset + WorldRangeVector);
@@ -464,10 +464,8 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
             // Force drawing it at this point.
             // Mono
-            var iffText = hideLabel ?
-                detectionLevel == DetectionLevel.PartialDetected ?
-                    Loc.GetString($"shuttle-console-signature-infrared")
-                    : _detection.HandleUnknownMassLabel(grid.Owner)
+            var iffText = hideLabel
+                ? _detection.GetSignatureLabel(grid.Owner, _console ?? grid.Owner)
                 : _shuttles.GetIFFLabel(grid, self: true, component: iffComp);
 
             if (string.IsNullOrEmpty(iffText))

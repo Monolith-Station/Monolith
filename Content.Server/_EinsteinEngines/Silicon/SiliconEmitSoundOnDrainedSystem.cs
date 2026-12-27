@@ -24,6 +24,7 @@ public sealed partial class EmitSoundOnCritSystem : EntitySystem
         spamComp.MaxInterval = component.MaxInterval;
         spamComp.PopUp = component.PopUp;
         spamComp.Sound = component.Sound;
+        Dirty(uid, spamComp); // Mono
         _emitSound.SetEnabled((uid, spamComp), true);
     }
 

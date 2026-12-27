@@ -77,7 +77,7 @@
     stateAlertDict:
       Alive: BorgHealth
       Dead: BorgDead
-    showOverlays: false
+    showOverlays: true # Mono
   - type: Stamina
     critThreshold: 120
   - type: Destructible
@@ -133,7 +133,7 @@
     enabled: false
     radius: 3.5
     softness: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
 
 - type: entity
@@ -493,7 +493,7 @@
     enabled: false
     radius: 3.5
     softness: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
   - type: FootstepModifier
     footstepSoundCollection:

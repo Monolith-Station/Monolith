@@ -621,6 +621,7 @@
     - Trash
     - CannotSuicide
     - VimPilot
+    - Mothroach
   - type: MovementAlwaysTouching
   - type: PressureImmunity
   - type: CanEscapeInventory
@@ -715,7 +716,20 @@
         dataset: MothroachExamined
         ghostDataset: MothroachGhostExamined
         speechChance: 0.15
-
+  - type: ActionGrant
+    actions:
+    - ActionMothroachSwarm
+    - ActionMothroachCall
+  - type: MouseSwarm
+    sprite: /Textures/Mobs/Animals/mothroach/mothroach.rsi
+    state: mothroach
+  - type: MobCallSource
+    range: 20
+    maxRespondingMobs: 5
+    whitelist:
+      tags:
+      - Mothroach
+  - type: MobCallable
 # Note that the mallard duck is actually a male drake mallard, with the brown duck being the female variant of the same species, however ss14 lacks sex specific textures
 # The white duck is more akin to a pekin or call duck.
 
@@ -1636,8 +1650,10 @@
       types:
         Blunt: 5
         Piercing: 4
-      groups:
-        Burn: 3
+        Heat: 0.75
+        Shock: 0.75
+        Cold: 0.75
+        Caustic: 0.75
     clumsySound:
       path: /Audio/Animals/monkey_scream.ogg
   - type: contextualSpeech
@@ -1858,8 +1874,10 @@
       types:
         Blunt: 2
         Piercing: 7
-      groups:
-        Burn: 3
+        Heat: 0.75
+        Shock: 0.75
+        Cold: 0.75
+        Caustic: 0.75
     clumsySound:
       path: /Audio/Voice/Reptilian/reptilian_scream.ogg
   - type: contextualSpeech
@@ -2149,6 +2167,18 @@
         dataset: MouseExamined
         ghostDataset: MouseGhostExamined
         speechChance: 0.15
+  - type: ActionGrant
+    actions:
+    - ActionMouseSwarm
+    - ActionMouseCall
+  - type: MouseSwarm
+  - type: MobCallSource
+    range: 20
+    maxRespondingMobs: 5
+    whitelist:
+      tags:
+      - Mouse
+  - type: MobCallable
 
 - type: entity
   parent: MobMouse
@@ -2210,6 +2240,8 @@
   - type: Item
     size: Tiny
     heldPrefix: 1
+  - type: MouseSwarm # Goobstation
+    state: mouse-1
 
 - type: entity
   parent: MobMouse
@@ -2239,6 +2271,8 @@
   - type: Item
     size: Tiny
     heldPrefix: 2
+  - type: MouseSwarm # Goobstation
+    state: mouse-2
 
 - type: entity
   name: cancer mouse
@@ -2641,8 +2675,10 @@
     angle: 0
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 5
+      types:
+        Blunt: 1.66
+        Slash: 1.67
+        Piercing: 1.67
   - type: Item
     size: Normal
   - type: OnUseTimerTrigger
@@ -2816,9 +2852,13 @@
     damage:
       types:
         Poison: -0.07
-      groups:
-        Brute: -0.07
-        Burn: -0.07
+        Blunt: -0.02
+        Slash: -0.02
+        Piercing: -0.03
+        Heat: -0.01
+        Shock: -0.02
+        Cold: -0.02
+        Caustic: -0.02
   - type: NightVision # Gen 3 wide-quadtube
     relayOverlay: false
     goggleEffect: true

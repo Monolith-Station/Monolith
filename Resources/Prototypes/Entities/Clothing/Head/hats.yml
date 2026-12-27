@@ -16,7 +16,7 @@
   parent: ClothingHeadBase
   id: ClothingHeadHatCapVizier
   name: vizier cap
-  description: The cap worn by the Vizier to denote his official status in the Phaethon dynasty above the rest of the Imperials.
+  description: The cap worn by the Vizier to denote his official status in the Phaethon Dynasty above the rest of the Vanguard.
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/browncap.rsi

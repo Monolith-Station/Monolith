@@ -24,6 +24,6 @@ public sealed partial class StaminaDamageResistanceSystem : EntitySystem
         args.Msg.PushNewline();
         // Mono - fix floating point error stuff guh
         args.Msg.AddMarkupOrThrow(Loc.GetString("armor-examine-stamina",
-            ("num", MathF.Round((1f - ent.Comp.Coefficient) * 100, 1)))); // behold my line of 4 )
+            ("num", Math.Round((1f - ent.Comp.Coefficient) * 100, 1)))); // behold my line of 4 )
     }
 }

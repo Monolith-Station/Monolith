@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chemistry.TileReactions;
 using Content.Server.DoAfter;
@@ -15,6 +16,7 @@ using Content.Shared.Database;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
+using Content.Shared._Mono.Clothing; // Mono
 using Content.Shared.Fluids.Components;
 using Content.Shared.Friction;
 using Content.Shared.IdentityManagement;
@@ -59,14 +61,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
 
-    [ValidatePrototypeId<ReagentPrototype>]
-    private const string Blood = "Blood";
+    private static readonly ProtoId<ReagentPrototype> Blood = "Blood";
 
-    [ValidatePrototypeId<ReagentPrototype>]
-    private const string Slime = "Slime";
+    private static readonly ProtoId<ReagentPrototype> Slime = "Slime";
 
-    [ValidatePrototypeId<ReagentPrototype>]
-    private const string CopperBlood = "CopperBlood";
+    private static readonly ProtoId<ReagentPrototype> CopperBlood = "CopperBlood";
 
     private static string[] _standoutReagents = [Blood, Slime, CopperBlood];
 
@@ -97,6 +96,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         SubscribeLocalEvent<EvaporationComponent, MapInitEvent>(OnEvaporationMapInit);
 
         InitializeTransfers();
+        InitializeClothingStains(); // Mono
     }
 
     // Mono - logic substantially modified
@@ -258,9 +258,19 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         _popups.PopupEntity(Loc.GetString("puddle-component-slipped-touch-reaction", ("puddle", entity.Owner)),
             args.Slipped, args.Slipped, PopupType.SmallCaution);
 
+        // Mono Start - Goobstation #2836
         // Take 15% of the puddle solution
-        var splitSol = _solutionContainerSystem.SplitSolution(entity.Comp.Solution.Value, solution.Volume * 0.15f);
+        var splitSol = solution.SplitSolution(solution.Volume * 0.15f);
         _reactive.DoEntityReaction(args.Slipped, splitSol, ReactionMethod.Touch);
+
+        // after we've had the puddle interact with skin, add back reagents that aren't supposed to stick
+        foreach (var reagent in splitSol.Contents)
+        {
+            if (!_prototypeManager.Index(reagent.Reagent.Prototype).SticksToSkin)
+                solution.AddReagent(reagent);
+        }
+        _solutionContainerSystem.UpdateChemicals(entity.Comp.Solution.Value);
+        // Mono End
     }
 
     /// <inheritdoc/>
@@ -340,7 +350,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             return;
 
         // Ensure we actually have the component
-        EnsureComp<TileFrictionModifierComponent>(entity);
+        var friction = EnsureComp<TileFrictionModifierComponent>(entity); // Mono
 
         // This is the base amount of reagent needed before a puddle can be considered slippery. Is defined based on
         // the sprite threshold for a puddle larger than 5 pixels.
@@ -365,7 +375,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (solution.Volume <= smallPuddleThreshold)
         {
             _stepTrigger.SetActive(entity, false, comp);
-            _tile.SetModifier(entity, 1f);
+            _tile.SetModifier(entity, 1f, friction); // Mono
             return;
         }
 
@@ -402,7 +412,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // This is based of the total volume and not just the slippery volume because there is a default
         // slippery for all reagents even if they aren't technically slippery.
         slipComp.SlipData.RequiredSlipSpeed = (float)(slipStepTrigger / solution.Volume);
-        _stepTrigger.SetRequiredTriggerSpeed(entity, slipComp.SlipData.RequiredSlipSpeed);
+        _stepTrigger.SetRequiredTriggerSpeed(entity, slipComp.SlipData.RequiredSlipSpeed, comp); // Mono
 
         // Divide these both by only total amount of slippery reagents.
         // A puddle with 10 units of lube vs a puddle with 10 of lube and 20 catchup should stun and launch forward the same amount.
@@ -417,7 +427,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         // Lower tile friction based on how slippery it is, lets items slide across a puddle of lube
         slipComp.SlipData.SlipFriction = (float)(puddleFriction/solution.Volume);
-        _tile.SetModifier(entity, slipComp.SlipData.SlipFriction);
+        _tile.SetModifier(entity, slipComp.SlipData.SlipFriction, friction); // Mono
 
         Dirty(entity, slipComp);
     }
@@ -443,10 +453,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
     }
 
+    // Mono
     private void OnAnchorChanged(Entity<PuddleComponent> entity, ref AnchorStateChangedEvent args)
     {
-        if (!args.Anchored)
-            QueueDel(entity);
+        if (args.Anchored || args.Reanchoring &&
+            (HasComp<ShotSplatterComponent>(entity) || HasComp<RunoffPuddleComponent>(entity)))
+            return;
+
+        QueueDel(entity);
     }
 
     /// <summary>
@@ -583,6 +597,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             }
 
             targets.Add(owner);
+            _clothingStains.OnSplash(owner, splitSolution); // Mono
             _reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
             _popups.PopupEntity(
                 Loc.GetString("spill-land-spilled-on-other", ("spillable", uid),
@@ -669,8 +684,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // Get normalized co-ordinate for spill location and spill it in the centre
         // TODO: Does SnapGrid or something else already do this?
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridId, mapGrid, tileRef.GridIndices);
-        var puddleQuery = GetEntityQuery<PuddleComponent>();
-        var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>();
+        var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>(); // Mono
 
         while (anchored.MoveNext(out var ent))
         {
@@ -681,7 +695,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
                 continue;
             }
 
-            if (!puddleQuery.TryGetComponent(ent, out var puddle))
+            if (!_puddleQuery.TryGetComponent(ent, out var puddle)) // Mono
                 continue;
 
             if (TryAddSolution(ent.Value, solution, sound, puddleComponent: puddle))
@@ -694,12 +708,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
 
         var coords = _map.GridTileToLocal(gridId, mapGrid, tileRef.GridIndices);
-        puddleUid = EntityManager.SpawnEntity("Puddle", coords);
-        EnsureComp<PuddleComponent>(puddleUid);
-        if (TryAddSolution(puddleUid, solution, sound))
+        // Mono Start
+        puddleUid = SpawnAttachedTo("Puddle", coords);
+        var newPuddle = EnsureComp<PuddleComponent>(puddleUid);
+        if (TryAddSolution(puddleUid, solution, sound, puddleComponent: newPuddle))
         {
             EnsureComp<ActiveEdgeSpreaderComponent>(puddleUid);
         }
+        // Mono End
 
         return true;
     }
@@ -731,11 +747,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             return false;
 
         var anc = _map.GetAnchoredEntitiesEnumerator(tile.GridUid, grid, tile.GridIndices);
-        var puddleQuery = GetEntityQuery<PuddleComponent>();
 
         while (anc.MoveNext(out var ent))
         {
-            if (!puddleQuery.HasComponent(ent.Value))
+            if (!_puddleQuery.HasComponent(ent.Value)) // Mono
                 continue;
 
             puddleUid = ent.Value;

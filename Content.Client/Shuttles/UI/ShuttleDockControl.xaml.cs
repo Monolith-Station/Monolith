@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Shuttles.Systems;
+using Content.Shared._Mono.Hangars; // Mono
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -18,7 +19,7 @@ namespace Content.Client.Shuttles.UI;
 public sealed partial class ShuttleDockControl : BaseShuttleControl
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IMapManager _mapManager = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
     private readonly DockingSystem _dockSystem;
     private readonly SharedShuttleSystem _shuttles;
     private readonly SharedTransformSystem _xformSystem;
@@ -36,6 +37,8 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
     public DockingInterfaceState? DockState = null;
 
     private List<Entity<MapGridComponent>> _grids = new();
+    // Mono
+    private List<(Entity<MapGridComponent> Grid, Matrix3x2 World, Matrix3x2 View, Color Color)> _visibleGrids = new();
 
     private readonly HashSet<DockingPortState> _drawnDocks = new();
     private readonly Dictionary<DockingPortState, Button> _dockButtons = new();
@@ -119,8 +122,9 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
         // Draw nearby grids
         var controlBounds = PixelSizeBox;
+        GridData.Clear(); // Mono
         _grids.Clear();
-        _mapManager.FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
+        _systems.GetEntitySystem<SharedMapSystem>().FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
 
         // offset the dotted-line position to the bounds.
         Vector2? viewedDockPos = _viewedState != null ? MidPointVector : null;
@@ -136,6 +140,10 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         var viewedDockType = _viewedState?.DockType ?? DockType.None; // Frontier: cache dock type
         var viewedReceiveOnly = _viewedState?.ReceiveOnly ?? true; // Frontier: cache receive only
 
+        // Mono Start
+        _visibleGrids.Clear();
+        var drawDecks = false;
+        // Mono End
         foreach (var grid in _grids)
         {
             EntManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
@@ -152,7 +160,25 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
             // this has no detection logic but this is probably fine
             var color = hideColor ? Color.White : _shuttles.GetIFFColor(grid.Owner, grid.Owner == GridEntity, component: iffComp);
 
-            DrawGrid(handle, curGridToView, grid, color);
+            // Mono Start
+            _visibleGrids.Add((grid, curGridToWorld, curGridToView, color));
+            drawDecks |= EntManager.HasComponent<HangarDeckComponent>(grid.Owner);
+        }
+
+        if (drawDecks)
+        {
+            foreach (var entry in _visibleGrids)
+                DrawGrid(handle, entry.View, entry.Grid, entry.Color, drawFill: true);
+            FlushHullFills(handle);
+        }
+
+        foreach (var (grid, curGridToWorld, curGridToView, color) in _visibleGrids)
+        {
+            if (drawDecks)
+                DrawGridMesh(handle, curGridToView, GridData[grid.Owner], color, false);
+            else
+                DrawGrid(handle, curGridToView, grid, color);
+            // Mono End
 
             // Draw any docks on that grid
             if (!DockState.Docks.TryGetValue(EntManager.GetNetEntity(grid), out var gridDocks))
@@ -318,25 +344,20 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
             }
         }
 
-        // Draw the dock's collision
-        var invertedPosition = Vector2.Zero;
-        invertedPosition.Y = -invertedPosition.Y;
         var rotation = Matrix3Helpers.CreateRotation(-_angle.Value + MathF.PI);
-        var ourDockConnection = new UIBox2(
-            ScalePosition(Vector2.Transform(new Vector2(-0.2f, -0.7f), rotation)),
-            ScalePosition(Vector2.Transform(new Vector2(0.2f, -0.5f), rotation)));
+        var connPosA = ScalePosition(Vector2.Transform(new Vector2(-0.2f, -0.7f), rotation));
+        var connPosB = ScalePosition(Vector2.Transform(new Vector2(0.2f, -0.5f), rotation));
+        var ourDockConnection = new UIBox2(Vector2.Min(connPosA, connPosB), Vector2.Max(connPosA, connPosB));
 
-        var ourDock = new UIBox2(
-            ScalePosition(Vector2.Transform(new Vector2(-0.5f, 0.5f), rotation)),
-            ScalePosition(Vector2.Transform(new Vector2(0.5f, -0.5f), rotation)));
+        var dockPosA = ScalePosition(Vector2.Transform(new Vector2(-0.5f, 0.5f), rotation));
+        var dockPosB = ScalePosition(Vector2.Transform(new Vector2(0.5f, -0.5f), rotation));
+        var ourDock = new UIBox2(Vector2.Min(dockPosA, dockPosB), Vector2.Max(dockPosA, dockPosB));
 
-        var dockColor = _viewedState?.HighlightedRadarColor ?? Color.Magenta; // Frontier - use ViewedState
+        var dockColor = _viewedState?.HighlightedRadarColor ?? Color.Magenta;
         var connectionColor = Color.Pink;
 
         handle.DrawRect(ourDockConnection, connectionColor.WithAlpha(0.2f));
         handle.DrawRect(ourDockConnection, connectionColor, filled: false);
-
-        // Draw the dock itself
         handle.DrawRect(ourDock, dockColor.WithAlpha(0.2f));
         handle.DrawRect(ourDock, dockColor, filled: false);
     }

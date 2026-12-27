@@ -1,7 +1,6 @@
 using Content.Client.IconSmoothing;
 using Content.Shared._Mono.ShipRepair;
 using Content.Shared._Mono.ShipRepair.Components;
-using Content.Shared.DrawDepth;
 using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Robust.Shared.Map;
@@ -18,6 +17,11 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
     private readonly Dictionary<GhostPosData, EntityUid> _activeGhosts = new();
 
     private readonly HashSet<GhostPosData> _visibleGhosts = new();
+
+    private List<Entity<MapGridComponent>> _grids = new();
+    private List<GhostPosData> _toRemove = new();
+    private List<Entity<ShipRepairToolComponent>> _heldTools = new();
+    private List<Entity<ShipRepairToolComponent>> _entityTools = new();
 
     private Color ghostColor = new Color(255, 128, 0, 128);
 
@@ -44,10 +48,16 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             return;
         }
 
-        float maxRange = 0f;
+        _heldTools.Clear();
+        var maxRange = 0f;
         foreach (var hand in _hands.EnumerateHands(player.Value))
-            if (_toolQuery.TryComp(hand.HeldEntity, out var tool) && tool.GhostRenderRadius > maxRange)
-                maxRange = tool.GhostRenderRadius;
+        {
+            if (hand.HeldEntity is not { } uid || !_toolQuery.TryComp(uid, out var tool) || tool.GhostRenderRadius <= 0f)
+                continue;
+
+            _heldTools.Add((uid, tool));
+            maxRange = MathF.Max(maxRange, tool.GhostRenderRadius);
+        }
 
         if (maxRange <= 0f)
         {
@@ -62,18 +72,37 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 
         // find all grids in range so it displays for nearby grids and not just our own
         var searchBox = Box2.CenteredAround(playerMapPos.Position, new Vector2(maxRange * 2, maxRange * 2));
-        var grids = new List<Entity<MapGridComponent>>();
-        _mapMan.FindGridsIntersecting(playerMapPos.MapId, searchBox, ref grids, true, false);
+        _grids.Clear();
+        _map.FindGridsIntersecting(playerMapPos.MapId, searchBox, ref _grids, true, false);
 
-        var shiftVec = new Vector2(maxRange, maxRange);
-
-        // might be a bit evil performance-wise but not sure how to do it otherwise
-        foreach (var grid in grids)
+        foreach (var grid in _grids)
         {
-            if (!_dataQuery.TryComp(grid, out var data))
+            if (!_dataQuery.TryComp(grid, out var data) || !IsLive(grid))
                 continue;
 
-            var localPos = _transform.WithEntityId(_transform.ToCoordinates(playerMapPos), grid);
+            var tileRange = 0f;
+            var entityRange = 0f;
+            _entityTools.Clear();
+            foreach (var tool in _heldTools)
+            {
+                if (!CanRepairGrid(grid, tool))
+                    continue;
+
+                if (tool.Comp.EnableTileRepair)
+                    tileRange = MathF.Max(tileRange, tool.Comp.GhostRenderRadius);
+                if (!tool.Comp.EnableEntityRepair)
+                    continue;
+
+                entityRange = MathF.Max(entityRange, tool.Comp.GhostRenderRadius);
+                _entityTools.Add(tool);
+            }
+
+            var range = MathF.Max(tileRange, entityRange);
+            if (range <= 0f)
+                continue;
+
+            var shiftVec = new Vector2(range);
+            var localPos = _transform.ToCoordinates(grid.Owner, playerMapPos);
 
             // search for all chunks we should look in in a square
             var minTile = _map.LocalToTile(grid, grid, localPos.Offset(-shiftVec));
@@ -91,27 +120,14 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
                         continue;
 
                     // process entity ghosts
-                    foreach (var (specId, spec) in chunk.Entities)
-                    {
-                        var origUid = spec.OriginalEntity == null ? (EntityUid?)null : GetEntity(spec.OriginalEntity.Value);
-                        // this will get trolled by PVS but hope repairable entities aren't too often on the same grid but at a far position
-                        if (origUid != null && !TerminatingOrDeleted(origUid) && Transform(origUid.Value).GridUid == grid.Owner)
-                            continue;
-
-                        var specCoords = new EntityCoordinates(grid, spec.LocalPosition);
-                        var specMapPos = _transform.ToMapCoordinates(specCoords);
-
-                        // check if it's actually in range
-                        if (specMapPos.MapId != playerMapPos.MapId
-                            || (specMapPos.Position - playerMapPos.Position).LengthSquared() > maxRange * maxRange
-                        )
-                            continue;
-
-                        _visibleGhosts.Add(new((grid, data, grid.Comp), chunkIndices, specId, false));
-                    }
+                    if (entityRange > 0f)
+                        FindEntityGhosts(grid, data, chunkIndices, chunk, localPos.Position, entityRange);
 
                     // process tile ghosts
-                    for (int i = 0; i < chunk.Tiles.Length; i++)
+                    if (tileRange <= 0f)
+                        continue;
+
+                    for (var i = 0; i < chunk.Tiles.Length; i++)
                     {
                         var storedTileId = chunk.Tiles[i];
                         if (storedTileId == Tile.Empty.TypeId)
@@ -121,34 +137,25 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
                         var ry = i / data.ChunkSize;
                         var tileIndices = chunkIndices * data.ChunkSize + new Vector2i(rx, ry);
 
-                        // all good, no ghost
-                        var currentTile = _map.GetTileRef(grid, grid, tileIndices).Tile;
-                        if (currentTile.TypeId == storedTileId)
-                            continue;
-
                         var tileLocal = _map.TileCenterToVector(grid, tileIndices);
-                        var tileCoords = new EntityCoordinates(grid, tileLocal);
-                        var tileMapPos = _transform.ToMapCoordinates(tileCoords);
-
-                        // check out of range
-                        if (tileMapPos.MapId != playerMapPos.MapId
-                            || (tileMapPos.Position - playerMapPos.Position).LengthSquared() > maxRange * maxRange
-                        )
+                        if (Vector2.DistanceSquared(tileLocal, localPos.Position) > tileRange * tileRange
+                            || _map.GetTileRef(grid, tileIndices).Tile.TypeId == storedTileId
+                            || _grids.Count > 1 && !CanPlaceTile(grid, tileIndices))
                             continue;
 
-                        _visibleGhosts.Add(new((grid, data, grid.Comp), chunkIndices, i, true));
+                        _visibleGhosts.Add(new((grid, data, grid.Comp), chunkIndices, i, true, data.Revision));
                     }
                 }
             }
         }
 
         // check which ghosts went out of range
-        var toRemove = new List<GhostPosData>();
-        foreach (var key in _activeGhosts.Keys)
-            if (!_visibleGhosts.Contains(key))
-                toRemove.Add(key);
+        _toRemove.Clear();
+        foreach (var (key, uid) in _activeGhosts)
+            if (!_visibleGhosts.Contains(key) || !IsLive(uid))
+                _toRemove.Add(key);
 
-        foreach (var key in toRemove)
+        foreach (var key in _toRemove)
         {
             QueueDel(_activeGhosts[key]);
             _activeGhosts.Remove(key);
@@ -159,7 +166,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             if (_activeGhosts.ContainsKey(key))
                 continue;
 
-            var (grid, chunkIdx, id, isTile) = key;
+            var (grid, chunkIdx, id, isTile, _) = key;
 
             if (grid.Comp1.Chunks.TryGetValue(chunkIdx, out var chunk))
             {
@@ -170,7 +177,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
                     var ry = id / grid.Comp1.ChunkSize;
                     var tileIndices = chunkIdx * grid.Comp1.ChunkSize + new Vector2i(rx, ry);
 
-                    SpawnTileGhost(key, tileIndices, (ushort)tileId);
+                    SpawnTileGhost(key, tileIndices, tileId);
                 }
                 else if (chunk.Entities.TryGetValue(id, out var spec))
                 {
@@ -181,21 +188,50 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
         }
     }
 
+    private void FindEntityGhosts(Entity<MapGridComponent> grid, ShipRepairDataComponent data, Vector2i chunkIndices,
+        ShipRepairChunk chunk, Vector2 player, float range)
+    {
+        foreach (var (id, spec) in chunk.Entities)
+        {
+            var distance = Vector2.DistanceSquared(spec.LocalPosition, player);
+            if (distance > range * range || IsInstalled(grid, spec) || !CanReinstate(spec, out _)
+                || !TryGetPrototype(data, spec, out var proto) || !proto.HasComp<ShipRepairableComponent>(Factory))
+                continue;
+
+            foreach (var tool in _entityTools)
+            {
+                var radius = tool.Comp.GhostRenderRadius;
+                if (distance > radius * radius || !CanRepairPrototype(tool, proto))
+                    continue;
+
+                var indices = _map.LocalToTile(grid, grid.Comp, new EntityCoordinates(grid, spec.LocalPosition));
+                if ((_grids.Count == 1 || CanPlaceTile(grid, indices)) && !HasConflict(grid, indices, chunk, spec, proto))
+                    _visibleGhosts.Add(new((grid, data, grid.Comp), chunkIndices, id, false, data.Revision));
+                break;
+            }
+        }
+    }
+
     private void ClearGhosts()
     {
         foreach (var uid in _activeGhosts.Values)
             QueueDel(uid);
 
         _activeGhosts.Clear();
+        _visibleGhosts.Clear();
+        _toRemove.Clear();
+        _grids.Clear();
+        _heldTools.Clear();
+        _entityTools.Clear();
     }
 
     private void SpawnEntityGhost(GhostPosData key, ShipRepairEntitySpecifier spec, EntProtoId protoId)
     {
         if (_proto.TryIndex(protoId, out var proto)
-            && proto.TryGetComponent<SpriteComponent>(out var specSprite, Factory))
+            && proto.TryComp<SpriteComponent>(out var specSprite, Factory))
         {
             // needed so it doesn't fall off if offgrid
-            var ghost = Spawn(RepairGhostId, new EntityCoordinates(key.Grid, Vector2.Zero));
+            var ghost = SpawnAttachedTo(RepairGhostId, new EntityCoordinates(key.Grid, Vector2.Zero));
             _parent.SetForceParent(ghost, new EntityCoordinates(key.Grid, spec.LocalPosition));
             _transform.SetLocalRotationNoLerp(ghost, spec.Rotation);
 
@@ -203,13 +239,7 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             AddComp(ghost, sprite);
             var ent = (ghost, sprite);
 
-            // evil hacks to not trip debug asserts
-            var old = specSprite.Owner;
-            specSprite.Owner = ghost;
-            _sprite.CopySprite((ghost, specSprite), ent);
-            specSprite.Owner = old;
-
-            if (proto.TryGetComponent<IconSmoothComponent>(out var specSmooth, Factory))
+            if (proto.TryComp<IconSmoothComponent>(out var specSmooth, Factory))
             {
                 var smooth = _serialization.CreateCopy(specSmooth, notNullableOverride: true);
                 AddComp(ghost, smooth);
@@ -232,13 +262,13 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
         }
     }
 
-    private void SpawnTileGhost(GhostPosData key, Vector2i indices, ushort tileId)
+    private void SpawnTileGhost(GhostPosData key, Vector2i indices, int tileId)
     {
         if (_tileDefs.TryGetDefinition(tileId, out var def)
             && def is ContentTileDefinition tileDef)
         {
             var localPos = _map.TileCenterToVector((key.Grid, key.Grid.Comp2), indices);
-            var ghost = Spawn(RepairGhostId, new EntityCoordinates(key.Grid, Vector2.Zero));
+            var ghost = SpawnAttachedTo(RepairGhostId, new EntityCoordinates(key.Grid, Vector2.Zero));
             _parent.SetForceParent(ghost, new EntityCoordinates(key.Grid, localPos));
 
             var sprite = EnsureComp<SpriteComponent>(ghost);
@@ -262,5 +292,5 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
         }
     }
 
-    private record struct GhostPosData(Entity<ShipRepairDataComponent, MapGridComponent> Grid, Vector2i ChunkIndices, int Id, bool IsTile);
+    private record struct GhostPosData(Entity<ShipRepairDataComponent, MapGridComponent> Grid, Vector2i ChunkIndices, int Id, bool IsTile, uint Revision);
 }

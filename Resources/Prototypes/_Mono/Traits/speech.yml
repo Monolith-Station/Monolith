@@ -166,3 +166,16 @@
   - Azaziba
   languagesUnderstood:
   - Azaziba
+
+- type: trait
+  id: MonoAsher
+  name: language-Asher-name
+  description: language-Asher-description
+  category: LanguageTraits
+  cost: 1
+  components:
+  - type: LanguageSpeaker
+  languagesSpoken:
+  - Asher
+  languagesUnderstood:
+  - Asher

@@ -14,9 +14,19 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
+    // Mono Start
+    private PipeConnectionLayer[] _directions = Enum.GetValues<PipeConnectionLayer>();
+    private string[,] _keys = new string[PipeDirectionHelpers.PipeDirections, (int)AtmosPipeLayer.Quinary + 1];
+    // Mono End
+
     public override void Initialize()
     {
         base.Initialize();
+
+        // Mono
+        for (var d = 0; d < _directions.Length; d++)
+        for (var i = 0; i < _keys.GetLength(1); i++)
+            _keys[d, i] = _directions[d].ToString() + i;
 
         SubscribeLocalEvent<PipeAppearanceComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<PipeAppearanceComponent, AppearanceChangeEvent>(OnAppearanceChanged, after: [typeof(SubFloorHideSystem)]);
@@ -27,38 +37,28 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
         if (!TryComp(uid, out SpriteComponent? sprite))
             return;
 
-        var numberOfPipeLayers = GetNumberOfPipeLayers(uid, out _);
-
-        foreach (var layerKey in Enum.GetValues<PipeConnectionLayer>())
+        // Mono
+        var count = GetConnectorSlots(uid, out var first);
+        for (var d = 0; d < _directions.Length; d++)
+        for (var slot = 0; slot < count; slot++)
         {
-            for (byte i = 0; i < numberOfPipeLayers; i++)
-            {
-                var layerName = layerKey.ToString() + i.ToString();
-                var layer = _sprite.LayerMapReserve((uid, sprite), layerName);
-                _sprite.LayerSetRsi((uid, sprite), layer, component.Sprite[i].RsiPath);
-                _sprite.LayerSetRsiState((uid, sprite), layer, component.Sprite[i].RsiState);
-                _sprite.LayerSetDirOffset((uid, sprite), layer, ToOffset(layerKey));
-            }
+            var layer = _sprite.LayerMapReserve((uid, sprite), _keys[d, slot]);
+            var spec = component.Sprite[first + slot];
+            _sprite.LayerSetRsi((uid, sprite), layer, spec.RsiPath, spec.RsiState);
+            _sprite.LayerSetDirOffset((uid, sprite), layer, ToOffset(_directions[d]));
         }
     }
 
-    private void HideAllPipeConnection(Entity<SpriteComponent> entity, AtmosPipeLayersComponent? atmosPipeLayers, int numberOfPipeLayers)
+    // Mono
+    private int GetConnectorSlots(EntityUid uid, out int first)
     {
-        var sprite = entity.Comp;
+        var count = GetNumberOfPipeLayers(uid, out var layers);
+        first = 0;
+        if (layers == null || layers.PipeLayersLocked)
+            return count;
 
-        foreach (PipeConnectionLayer layerKey in Enum.GetValues(typeof(PipeConnectionLayer)))
-        {
-            for (byte i = 0; i < numberOfPipeLayers; i++)
-            {
-                var layerName = layerKey.ToString() + i.ToString();
-
-                if (!_sprite.LayerMapTryGet(entity.AsNullable(), layerName, out var key, false))
-                    continue;
-
-                var layer = sprite[key];
-                layer.Visible = false;
-            }
-        }
+        first = (int)layers.CurrentPipeLayer;
+        return 1;
     }
 
     private void OnAppearanceChanged(EntityUid uid, PipeAppearanceComponent component, ref AppearanceChangeEvent args)
@@ -73,19 +73,17 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
             return;
         }
 
-        var numberOfPipeLayers = GetNumberOfPipeLayers(uid, out var atmosPipeLayers);
-
-        if (!_appearance.TryGetData<int>(uid, PipeVisuals.VisualState, out var worldConnectedDirections, args.Component))
-        {
-            HideAllPipeConnection((uid, args.Sprite), atmosPipeLayers, numberOfPipeLayers);
-            return;
-        }
+        // Mono
+        var count = GetConnectorSlots(uid, out var first);
+        _appearance.TryGetData<int>(uid, PipeVisuals.VisualState, out var worldConnectedDirections, args.Component);
 
         if (!_appearance.TryGetData<Color>(uid, PipeColorVisuals.Color, out var color, args.Component))
             color = Color.White;
 
-        for (byte i = 0; i < numberOfPipeLayers; i++)
+        // Mono
+        for (var slot = 0; slot < count; slot++)
         {
+            var i = first + slot;
             // Extract the cardinal pipe orientations for the current pipe layer
             // '15' is the four bit mask that is used to extract the pipe orientations of interest from 'worldConnectedDirections'
             // Fun fact: a collection of four bits is called a 'nibble'! They aren't natively supported :(
@@ -94,21 +92,23 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
             // Transform the connected directions to local-coordinates
             var connectedDirections = pipeLayerConnectedDirections.RotatePipeDirection(-Transform(uid).LocalRotation);
 
-            foreach (var layerKey in Enum.GetValues<PipeConnectionLayer>())
+            for (var d = 0; d < _directions.Length; d++)
             {
-                var layerName = layerKey.ToString() + i.ToString();
-
-                if (!_sprite.LayerMapTryGet((uid, args.Sprite), layerName, out var key, false))
+                if (!_sprite.LayerMapTryGet((uid, args.Sprite), _keys[d, slot], out var key, false))
                     continue;
 
                 var layer = args.Sprite[key];
-                var dir = (PipeDirection)layerKey;
+                var dir = (PipeDirection)_directions[d];
                 var visible = connectedDirections.HasDirection(dir);
 
                 layer.Visible &= visible;
 
                 if (!visible)
                     continue;
+
+                var spec = component.Sprite[i];
+                if (layer.ActualRsi?.Path != spec.RsiPath)
+                    _sprite.LayerSetRsi((uid, args.Sprite), key, spec.RsiPath, spec.RsiState);
 
                 layer.Color = color;
             }

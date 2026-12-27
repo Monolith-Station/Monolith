@@ -56,8 +56,13 @@ public sealed partial class CryoSleepSystem
         if (!force && (mind.CurrentEntity is not { Valid: true } ghost || !HasComp<GhostComponent>(ghost)))
             return ReturnToBodyStatus.NotAGhost;
 
-        var cryopod = storedBody!.Value.Cryopod;
-        var body = storedBody.Value.Body;
+        var cryopod = storedBody.Cryopod;
+        var body = storedBody.Body;
+        if (!TryComp<TransformComponent>(body, out var xform) || xform.ParentUid != _storageMap)
+        {
+            ResetCryosleepState(id.Value);
+            return ReturnToBodyStatus.BodyMissing;
+        }
         if (!Exists(cryopod) || Deleted(cryopod) || !TryComp<CryoSleepComponent>(cryopod, out var cryoComp))
         {
             var fallbackQuery = EntityQueryEnumerator<CryoSleepFallbackComponent, CryoSleepComponent>();
@@ -83,6 +88,7 @@ public sealed partial class CryoSleepSystem
         }
 
         _storedBodies.Remove(id.Value);
+        storedBody.Expiration.Cancel();
         _mind.ControlMob(id.Value, body);
         // Force the mob to sleep
         var sleep = EnsureComp<SleepingComponent>(body);
@@ -102,12 +108,12 @@ public sealed partial class CryoSleepSystem
     /// </summary>
     public void ResetCryosleepState(NetUserId id)
     {
-        var body = _storedBodies.GetValueOrDefault(id, null);
+        if (!_storedBodies.Remove(id, out var stored))
+            return;
 
-        if (body != null && _storedBodies.Remove(id) && Transform(body!.Value.Body).ParentUid == _storageMap)
-        {
-            QueueDel(body.Value.Body);
-        }
+        stored.Expiration.Cancel();
+        if (TryComp<TransformComponent>(stored.Body, out var xform) && xform.ParentUid == _storageMap)
+            QueueDel(stored.Body);
     }
 
     public bool HasCryosleepingBody(NetUserId id)

@@ -1,0 +1,21 @@
+<PanelContainer xmlns="https://spacestation14.io"
+                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
+    <PanelContainer.PanelOverride>
+        <gfx:StyleBoxFlat BorderThickness="3" BorderColor="#45433a" BackgroundColor="#101210"/>
+    </PanelContainer.PanelOverride>
+    <BoxContainer Orientation="Vertical" Margin="6 5" SeparationOverride="5">
+        <BoxContainer Orientation="Horizontal" Margin="4 2" SeparationOverride="4">
+            <Label Name="TitleLabel" StyleClasses="StatusFieldTitle" FontColorOverride="#ffd182" HorizontalExpand="True" VerticalAlignment="Center"/>
+            <Label Name="Countdown" StyleClasses="LabelHeading" Align="Right" MinWidth="60"/>
+        </BoxContainer>
+        <RichTextLabel Name="Instructions" Margin="4 0"/>
+        <WrapContainer Name="TargetRow" Justification="Center" SeparationOverride="12"/>
+        <GridContainer Name="Board" HorizontalAlignment="Center" HSeparationOverride="1" VSeparationOverride="1"/>
+        <Label Name="Readout" Align="Center" FontColorOverride="#98e2ac"/>
+        <Label Name="Direction" Align="Center" FontColorOverride="#ebba65"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <Button Name="Undo" Text="{Loc strategic-control-undo}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+            <Button Name="Reset" Text="{Loc strategic-control-reset}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+        </BoxContainer>
+    </BoxContainer>
+</PanelContainer>

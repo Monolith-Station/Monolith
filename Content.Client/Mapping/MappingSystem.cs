@@ -11,7 +11,7 @@ namespace Content.Client.Mapping;
 
 public sealed partial class MappingSystem : EntitySystem
 {
-    [Dependency] private IPlacementManager _placementMan = default!;
+    [Dependency] private PlacementSystem _placementMan = default!; // Mono
     [Dependency] private ITileDefinitionManager _tileMan = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
 
@@ -77,7 +77,7 @@ public sealed partial class MappingSystem : EntitySystem
 
             var tileIcon = contentTileDef.MapAtmosphere
                 ? _spaceIcon
-                : new Texture(contentTileDef.Sprite!.Value);
+                : new Texture(contentTileDef.PreviewSprite!.Value); // Mono
 
             action = new InstantActionComponent
             {
@@ -131,6 +131,13 @@ public sealed partial class MappingSystem : EntitySystem
 
         args.Handled = true;
 
+        if (args.Eraser)
+        {
+            _placementMan.Clear();
+            _placementMan.ToggleEraser();
+            return;
+        }
+
         _placementMan.BeginPlacing(new()
         {
             EntityType = args.EntityType,
@@ -138,8 +145,5 @@ public sealed partial class MappingSystem : EntitySystem
             TileType = args.TileId != null ? _tileMan[args.TileId].TileId : (ushort) 0,
             PlacementOption = args.PlacementOption,
         });
-
-        if (_placementMan.Eraser != args.Eraser)
-            _placementMan.ToggleEraser();
     }
 }

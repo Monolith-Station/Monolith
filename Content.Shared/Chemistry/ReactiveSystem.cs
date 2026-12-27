@@ -35,6 +35,11 @@ public sealed partial class ReactiveSystem : EntitySystem
     public void ReactionEntity(EntityUid uid, ReactionMethod method, ReagentPrototype proto,
         ReagentQuantity reagentQuantity, Solution? source)
     {
+        // Mono Start
+        var reaction = new ReactionEntityEvent(method, proto, reagentQuantity, source);
+        RaiseLocalEvent(uid, ref reaction);
+        // Mono End
+
         if (!TryComp(uid, out ReactiveComponent? reactive))
             return;
 

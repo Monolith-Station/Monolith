@@ -75,6 +75,15 @@
     qualities:
     - Applicating
   - type: GravityAffected # gravrefactor
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -4
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryUnanchorable
@@ -168,6 +177,15 @@
   - type: Repairable
     qualities:
     - Applicating
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -4
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryCartridge
@@ -273,6 +291,15 @@
   - type: Repairable
     qualities:
     - Applicating
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -4
+    pitchScale: 0.92
+    pitchPerMeter: -0.004
+    minPitchScale: 0.78
+    maxDistance: 48
+    rolloffFactor: 0.3
 
 - type: entity
   id: BallisticArtilleryMagazine
@@ -421,3 +448,31 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+
+- type: entity
+  id: GunHullAudioHeavy
+  abstract: true
+  components:
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -3
+    pitchScale: 0.86
+    pitchPerMeter: -0.003
+    minPitchScale: 0.72
+    maxDistance: 64
+    rolloffFactor: 0.25
+
+- type: entity
+  id: GunHullAudioSuperheavy
+  abstract: true
+  components:
+  - type: GunHullAudio
+    playOnLoopStart: true
+    playOnShot: true
+    volume: -2
+    pitchScale: 0.78
+    pitchPerMeter: -0.0025
+    minPitchScale: 0.64
+    maxDistance: 80
+    rolloffFactor: 0.2

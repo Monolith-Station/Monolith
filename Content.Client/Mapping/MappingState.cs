@@ -42,10 +42,9 @@ public sealed partial class MappingState : GameplayStateBase
     [Dependency] private IEntityNetworkManager _entityNetwork = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private ILogManager _log = default!;
-    [Dependency] private IMapManager _mapMan = default!;
     [Dependency] private MappingManager _mapping = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    private PlacementSystem _placement = default!; // Mono
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -203,6 +202,7 @@ public sealed partial class MappingState : GameplayStateBase
 
         _entityMenuController = UserInterfaceManager.GetUIController<EntityMenuUIController>();
 
+        _placement = _entityManager.System<PlacementSystem>(); // Mono
         _decal = _entityManager.System<DecalPlacementSystem>();
         _sprite = _entityManager.System<SpriteSystem>();
         _transform = _entityManager.System<TransformSystem>();
@@ -460,7 +460,7 @@ public sealed partial class MappingState : GameplayStateBase
                 textures.Add(_sprite.Frame0(decal.Sprite));
                 break;
             case ContentTileDefinition tile:
-                if (tile.Sprite?.ToString() is { } sprite)
+                if (tile.PreviewSprite?.ToString() is { } sprite) // Mono
                     textures.Add(_resources.GetResource<TextureResource>(sprite).Texture);
                 break;
         }
@@ -791,7 +791,7 @@ public sealed partial class MappingState : GameplayStateBase
         {
             var mapPos = _transform.ToMapCoordinates(coords);
 
-            if (_mapMan.TryFindGridAt(mapPos, out var gridUid, out var grid) &&
+            if (_entityManager.System<SharedMapSystem>().TryFindGridAt(mapPos, out var gridUid, out var grid) &&
                 _entityManager.System<SharedMapSystem>().TryGetTileRef(gridUid, grid, coords, out var tileRef) &&
                 _allPrototypesDict.TryGetValue(_entityManager.System<TurfSystem>().GetContentTileDefinition(tileRef), out button))
             {

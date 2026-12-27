@@ -6,9 +6,11 @@ using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Destructible;
 using Content.Shared.Examine;
 using Content.Shared.Popups;
+using Content.Shared.Weapons.Ranged.Systems; // Mono
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
+using Robust.Shared.Network; // Mono
 
 namespace Content.Shared._Crescent.Hardpoints;
 
@@ -20,25 +22,32 @@ public class SharedHardpointSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private EntityManager _entMan = default!;
+    [Dependency] private INetManager _net = default!; // Mono
 
     //used for logging, don't touch this
     private ISawmill _sawmill = default!;
     /// <inheritdoc/>
     public override void Initialize()
     {
-        SubscribeLocalEvent<HardpointAnchorableOnlyComponent, AnchorStateChangedEvent>(OnAnchorChange);
-        SubscribeLocalEvent<HardpointAnchorableOnlyComponent, MapInitEvent>(OnMapLoad);
-        SubscribeLocalEvent<HardpointComponent, AnchorStateChangedEvent>(OnHardpointAnchor);
-        SubscribeLocalEvent<HardpointAnchorableOnlyComponent, ComponentRemove>(OnShipgunRemove);
+        // Mono Start
+        if (_net.IsServer)
+        {
+            SubscribeLocalEvent<HardpointAnchorableOnlyComponent, AnchorStateChangedEvent>(OnAnchorChange);
+            SubscribeLocalEvent<HardpointAnchorableOnlyComponent, MapInitEvent>(OnMapLoad);
+            SubscribeLocalEvent<HardpointComponent, AnchorStateChangedEvent>(OnHardpointAnchor);
+            SubscribeLocalEvent<HardpointComponent, MapInitEvent>(OnHardpointMapInit);
+            SubscribeLocalEvent<HardpointAnchorableOnlyComponent, ComponentShutdown>(OnShipgunRemove);
+            SubscribeLocalEvent<HardpointComponent, ComponentShutdown>(OnHardpointRemove);
+        }
+        // Mono End
         SubscribeLocalEvent<HardpointAnchorableOnlyComponent, ExaminedEvent>(OnExamined);
-        // TODO: ACCOUNT FOR REMOVING IT IN ADMIN MODE
+        SubscribeLocalEvent<HardpointAnchorableOnlyComponent, AttemptShootEvent>(OnAttemptShoot); // Mono
         _sawmill = IoCManager.Resolve<ILogManager>().GetSawmill("crescent.hardpoints");
     }
 
     public void OnMapLoad(EntityUid uid, HardpointAnchorableOnlyComponent comp, ref MapInitEvent args)
     {
-        if (Transform(uid).MapUid == null)
+        if (!Transform(uid).Anchored) // Mono
             return;
         if (TryAnchorToHardpoint(uid, comp))
             return;
@@ -49,7 +58,7 @@ public class SharedHardpointSystem : EntitySystem
     {
         //this is here to prevent this code from running at the start of the round OR when you spawn a new ship.
         //otherwise, targeting computers do not see turrets. only sometimes.
-        if (_entMan.GetComponent<MetaDataComponent>(uid).EntityLifeStage != EntityLifeStage.MapInitialized)
+        if (args.Anchored && MetaData(uid).EntityLifeStage != EntityLifeStage.MapInitialized) // Mono
             return;
         //_sawmill.Debug("ON ANCHOR CHANGE RAN" + args.Anchored.ToString());
         //LOGIC:
@@ -72,80 +81,127 @@ public class SharedHardpointSystem : EntitySystem
             {
                 //_transformSystem.Unanchor(uid); //if it's not / we dont have a hardpoint under it, kick that shit out
                 //play sound effect
-                _popup.PopupPredicted(Loc.GetString("WARNING! This weapon is not mounted on a compatible hardpoint and will not function!"), uid, null);
+                _popup.PopupEntity(Loc.GetString("gunnery-hardpoint-not-mounted"), uid); // Mono
                 return;
             }
         }
 
-        //else, if we UNanchored
-        if (component.anchoredTo == null || TerminatingOrDeleted(uid)) //this should literally never happen
+        UnlinkGun(uid, component); // Mono
+    }
+
+    // Mono Start
+    private void OnHardpointAnchor(EntityUid target, HardpointComponent comp, ref AnchorStateChangedEvent args)
+    {
+        if (!args.Anchored)
+            ReleaseGun(target, comp, unanchor: !args.Reanchoring && !TerminatingOrDeleted(target));
+        else if (MetaData(target).EntityLifeStage == EntityLifeStage.MapInitialized)
+            TryLinkGunOnTile(target, comp);
+    }
+
+    private void OnHardpointMapInit(EntityUid uid, HardpointComponent component, ref MapInitEvent args)
+    {
+        TryLinkGunOnTile(uid, component);
+    }
+
+    private void OnAttemptShoot(Entity<HardpointAnchorableOnlyComponent> ent, ref AttemptShootEvent args)
+    {
+        if (ent.Comp.anchoredTo == null || !Transform(ent).Anchored)
+            args.Cancelled = true;
+    }
+
+    private void TryLinkGunOnTile(EntityUid uid, HardpointComponent hardpoint)
+    {
+        if (!TryGetAnchoredTile(uid, out var grid, out var tile) || IsOccupied(uid, hardpoint))
+            return;
+
+        foreach (var gun in _mapSystem.GetAnchoredEntities(grid, tile))
         {
+            if (!IsLive(gun) || !TryComp<HardpointAnchorableOnlyComponent>(gun, out var weapon) ||
+                weapon.anchoredTo != null || !TypesCompatible(hardpoint.CompatibleTypes, weapon.CompatibleTypes) ||
+                !SizeCompatible(hardpoint.CompatibleSizes, weapon.CompatibleSizes))
+                continue;
+
+            AnchorEntityToHardpoint(gun, uid, weapon, hardpoint, grid);
+            return;
+        }
+    }
+
+    private void OnHardpointRemove(EntityUid uid, HardpointComponent component, ComponentShutdown args)
+    {
+        ReleaseGun(uid, component, unanchor: !TerminatingOrDeleted(uid));
+    }
+
+    private void ReleaseGun(EntityUid mount, HardpointComponent hardpoint, bool unanchor)
+    {
+        if (hardpoint.anchoring is not { } gun)
+            return;
+
+        if (!TryComp<HardpointAnchorableOnlyComponent>(gun, out var weapon) || weapon.anchoredTo != mount)
+        {
+            hardpoint.anchoring = null;
+            if (!TerminatingOrDeleted(mount))
+                Dirty(mount, hardpoint);
             return;
         }
 
-        var gridUid = Transform(component.anchoredTo.Value).GridUid;
-        if (gridUid is null)
-            return;
-
-        Deanchor(uid, component.anchoredTo.Value, gridUid.Value, component); //otherwise, kick that shit out
-        _transformSystem.Unanchor(uid);
-
+        UnlinkGun(gun, weapon);
+        if (unanchor && weapon.anchoredTo == null && IsLive(gun) &&
+            TryComp(gun, out TransformComponent? xform) && xform.Anchored)
+            _transformSystem.Unanchor(gun, xform);
     }
 
-    public void OnHardpointAnchor(EntityUid target, HardpointComponent comp, ref AnchorStateChangedEvent args)
+    private void UnlinkGun(EntityUid gun, HardpointAnchorableOnlyComponent weapon)
     {
-        if (args.Anchored || comp.anchoring is null || TerminatingOrDeleted(target))
+        if (weapon.anchoredTo is not { } mount)
             return;
-        _transformSystem.Unanchor(comp.anchoring.Value);
+
+        weapon.anchoredTo = null;
+        if (!TerminatingOrDeleted(gun))
+            Dirty(gun, weapon);
+
+        if (!TryComp<HardpointComponent>(mount, out var hardpoint) || hardpoint.anchoring != gun)
+            return;
+
+        hardpoint.anchoring = null;
+        if (!TerminatingOrDeleted(mount))
+            Dirty(mount, hardpoint);
+
+        var grid = Transform(mount).GridUid ?? Transform(gun).GridUid;
+        if (grid is { } gridUid && IsLive(gridUid))
+            RaiseLocalEvent(mount, new HardpointCannonDeanchoredEvent { CannonUid = gun, gridUid = gridUid });
     }
 
-    public void Deanchor(EntityUid target, EntityUid anchor, EntityUid grid, HardpointAnchorableOnlyComponent component)
+    private bool IsLive(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
+
+    private bool IsOccupied(EntityUid mount, HardpointComponent hardpoint)
     {
-        //_sawmill.Debug("DEANCHOR RAN");
-        if (component.anchoredTo is null)
-        {
-            //_sawmill.Debug($"SharedHardpointSystem had a anchored entity that wasn't attached to a hardpoint!");
-            return;
-        }
-        var hardpointComp = Comp<HardpointComponent>(component.anchoredTo.Value);
-        var hardpointUid = component.anchoredTo.Value;
-        hardpointComp.anchoring = null;
-        HardpointCannonDeanchoredEvent arg = new();
-        arg.CannonUid = target;
-        arg.gridUid = grid;
-        RaiseLocalEvent(hardpointUid, arg);
-        component.anchoredTo = null;
-        DirtyEntity(target);
-        DirtyEntity(anchor);
-        //Dirty(arg.CannonUid, component);
+        return hardpoint.anchoring is { } gun && IsLive(gun) &&
+            TryComp<HardpointAnchorableOnlyComponent>(gun, out var weapon) && weapon.anchoredTo == mount;
     }
+
+    private bool TryGetAnchoredTile(EntityUid uid, out Entity<MapGridComponent> grid, out Vector2i tile)
+    {
+        grid = default;
+        tile = default;
+        var xform = Transform(uid);
+        if (!IsLive(uid) || !xform.Anchored || xform.GridUid is not { } gridUid || !IsLive(gridUid) ||
+            !TryComp<MapGridComponent>(gridUid, out var map) || !_transformSystem.TryGetGridTilePosition((uid, xform), out tile, map))
+            return false;
+
+        grid = (gridUid, map);
+        return true;
+    }
+    // Mono End
 
     /// <summary>
-    /// this is used for when shipguns are destroyed, but this ALSO runs when the grid is deleted.
+    /// Mono - this is used for when shipguns are destroyed, but this ALSO runs when the grid is deleted.
     /// </summary>
     /// <param name="uid"></param>
     /// <param name="component"></param>
     /// <param name="args"></param>
-    public void OnShipgunRemove(EntityUid uid, HardpointAnchorableOnlyComponent component, ComponentRemove args)
+    private void OnShipgunRemove(EntityUid uid, HardpointAnchorableOnlyComponent component, ComponentShutdown args)
     {
-        if (component.anchoredTo is null || TerminatingOrDeleted(uid))
-        {
-            return;
-        }
-        var gridUid = Transform(component.anchoredTo.Value).GridUid;
-        if (gridUid is null)
-            return;
-        var hardpointComp = Comp<HardpointComponent>(component.anchoredTo.Value);
-        var hardpointUid = component.anchoredTo.Value;
-        hardpointComp.anchoring = null;
-        HardpointCannonDeanchoredEvent arg = new();
-        arg.CannonUid = uid;
-        arg.gridUid = gridUid.Value;
-        RaiseLocalEvent(hardpointUid, arg);
-        component.anchoredTo = null;
-        DirtyEntity(uid);
-        DirtyEntity(hardpointUid);
-        //Dirty(arg.CannonUid, component);
+        UnlinkGun(uid, component);
     }
 
 
@@ -160,27 +216,29 @@ public class SharedHardpointSystem : EntitySystem
     public bool TryAnchorToHardpoint(EntityUid uid, HardpointAnchorableOnlyComponent component)
     {
         //_sawmill.Debug("TRY ANCHOR TO HARDPOINT RAN");
-        var gridUid = Transform(uid).GridUid;
-        if (gridUid is null)
+        // Mono Start
+        if (!TryGetAnchoredTile(uid, out var grid, out var tile))
             return false;
-        if (!TryComp<MapGridComponent>(gridUid, out var gridComp))
-            return false;
-        if (!_transformSystem.TryGetGridTilePosition(uid, out var indice, gridComp))
-        {
-            return false;
-        }
 
-        foreach (var entity in _mapSystem.GetAnchoredEntities(new Entity<MapGridComponent>(gridUid.Value, gridComp), indice))
+        foreach (var entity in _mapSystem.GetAnchoredEntities(grid, tile))
         {
+            // Mono End
             if (!TryComp<HardpointComponent>(entity, out var hardComp))
                 continue;
-            if (hardComp.anchoring is not null)
+            if (!TypesCompatible(hardComp.CompatibleTypes, component.CompatibleTypes))
                 continue;
-            if ((hardComp.CompatibleTypes & component.CompatibleTypes) == 0)
+            if (!SizeCompatible(hardComp.CompatibleSizes, component.CompatibleSizes))
                 continue;
-            if (hardComp.CompatibleSizes < component.CompatibleSizes)
+            // Mono Start
+            if (!IsLive(entity))
                 continue;
-            AnchorEntityToHardpoint(uid, entity, component, hardComp, gridUid.Value);
+            if (component.anchoredTo == entity && hardComp.anchoring == uid)
+                return true;
+            if (IsOccupied(entity, hardComp))
+                continue;
+            UnlinkGun(uid, component);
+            AnchorEntityToHardpoint(uid, entity, component, hardComp, grid);
+            // Mono End
             return true;
         }
 
@@ -224,6 +282,15 @@ public class SharedHardpointSystem : EntitySystem
             case weaponTypes.Missile:
                 typeColor = Color.Lime;
                 break;
+            case weaponTypes.Hybrid:
+                typeColor = Color.Orange;
+                break;
+            case weaponTypes.Composite:
+                typeColor = Color.YellowGreen;
+                break;
+            case weaponTypes.Synergy:
+                typeColor = Color.Cyan;
+                break;
             case weaponTypes.Universal:
                 typeColor = Color.White;
                 break;
@@ -242,8 +309,19 @@ public class SharedHardpointSystem : EntitySystem
         arg.cannonUid = target;
         arg.gridUid = grid;
         RaiseLocalEvent(anchor, arg);
-        DirtyEntity(target);
-        DirtyEntity(anchor);
-        //Dirty(target, targetComp);
+        // Mono Start
+        Dirty(target, targetComp);
+        Dirty(anchor, hardpoint);
+        // Mono End
+    }
+
+    public static bool TypesCompatible(weaponTypes mount, weaponTypes weapon)
+    {
+        return (mount & weapon) != 0;
+    }
+
+    public static bool SizeCompatible(weaponSizes mount, weaponSizes weapon)
+    {
+        return mount >= weapon;
     }
 }

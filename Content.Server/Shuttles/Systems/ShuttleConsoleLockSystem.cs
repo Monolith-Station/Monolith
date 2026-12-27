@@ -104,7 +104,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Adds verbs for console interaction (unlock/lock, guest access, reset guest access)
+    /// Mono - Adds verbs for console interaction (unlock/lock, guest access, reset guest access)
     /// </summary>
     private void AddUnlockVerb(EntityUid uid,
         ShuttleConsoleLockComponent component,
@@ -123,6 +123,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
 
         // Get the effective lock state for use throughout this method
         var effectiveLocked = GetEffectiveLockState(uid, component);
+        var hasDeedAccess = !effectiveLocked && hasIdOrVoucher && HasDeedAccess(uid, args.User, idCards, vouchers);
 
         if (hasIdOrVoucher)
         {
@@ -142,11 +143,11 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         // Add reset guest access verb for deed holders when console is unlocked
-        if (!effectiveLocked && hasIdOrVoucher && HasDeedAccess(uid, args.User, component))
+        if (hasDeedAccess)
         {
             AlternativeVerb resetVerb = new()
             {
-                Act = () => TryResetGuestAccess(uid, args.User, component),
+                Act = () => TryResetGuestAccess(uid, args.User),
                 Text = Loc.GetString("shuttle-console-verb-reset-guest-access"),
                 Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/refresh.svg.192dpi.png")),
                 Priority = 5,
@@ -157,7 +158,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
 
         // Add guest access verb for users without deed access when console is unlocked
         // This includes cyborgs (who don't have ID cards) and users with ID cards that don't have the correct deed
-        if (!effectiveLocked && (isCyborg || (hasIdOrVoucher && !HasDeedAccess(uid, args.User, component))))
+        if (!effectiveLocked && (isCyborg || (hasIdOrVoucher && !hasDeedAccess)))
         {
             AlternativeVerb guestVerb = new()
             {
@@ -171,13 +172,13 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         }
 
         // Add ship access toggle verbs for deed holders when console is unlocked
-        if (!effectiveLocked && hasIdOrVoucher && HasDeedAccess(uid, args.User, component))
+        if (hasDeedAccess)
         {
             var shipAccessEnabled = IsShipAccessEnabled(uid);
 
             AlternativeVerb shipAccessVerb = new()
             {
-                Act = () => TryToggleShipAccess(uid, args.User, component, !shipAccessEnabled),
+                Act = () => TryToggleShipAccess(uid, args.User, !shipAccessEnabled),
                 Text = shipAccessEnabled
                     ? Loc.GetString("shuttle-console-verb-unlock-ship")
                     : Loc.GetString("shuttle-console-verb-lock-ship"),
@@ -363,6 +364,24 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         return true;
     }
 
+    // Mono Start
+    private bool HasBoundVoucher(EntityUid voucher, EntityUid grid)
+    {
+        return TryComp<ShuttleDeedComponent>(voucher, out var deed) &&
+               deed.DeedHolder == voucher && deed.ShuttleUid == grid;
+    }
+
+    private bool MatchesVoucherLock(EntityUid voucher, EntityUid? grid, string shuttleId)
+    {
+        if (grid is { } uid && uid.ToString() == shuttleId && HasBoundVoucher(voucher, uid))
+            return true;
+
+        // Check if this deed was purchased with this specific voucher and matches the shuttle ID
+        return TryComp<ShuttleDeedComponent>(grid, out var deed) && deed.PurchasedWithVoucher &&
+               deed.ShuttleUid?.ToString() == shuttleId && deed.PurchaseVoucherUid == voucher.ToString();
+    }
+    // Mono End
+
     /// <summary>
     /// Tries to unlock the console with the given voucher
     /// </summary>
@@ -402,30 +421,10 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             return true;
         }
 
-        // Get the voucher's UID
-        var voucherUid = voucher.ToString();
-        var deedFound = false;
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
-
-        while (query.MoveNext(out var entity, out var deed))
+        // Mono
+        if (!MatchesVoucherLock(voucher, gridUid, shuttleId))
         {
-            var deedShuttleId = deed.ShuttleUid?.ToString();
-
-            // Check if this deed was purchased with this specific voucher and matches the shuttle ID
-            if (!deed.PurchasedWithVoucher ||
-                deed.ShuttleUid == null ||
-                shuttleId == null ||
-                deedShuttleId != shuttleId ||
-                deed.PurchaseVoucherUid != voucherUid)
-                continue;
-            deedFound = true;
-            Log.Debug("Found matching voucher-purchased deed for shuttle console {0}", console);
-            break;
-        }
-
-        if (!deedFound)
-        {
-            Log.Debug("No matching voucher-purchased deed found for shuttle console {0}", console);
+            Log.Debug("No matching voucher deed found for shuttle console {0}", console);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg"), voucher);
             return false;
         }
@@ -476,31 +475,10 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         if (string.IsNullOrEmpty(shuttleId))
             return false;
 
-        // Get the voucher's UID
-        var voucherUid = voucher.ToString();
-        var deedFound = false;
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
-
-        while (query.MoveNext(out var entity, out var deed))
+        // Mono
+        if (!MatchesVoucherLock(voucher, gridUid, shuttleId))
         {
-            var deedShuttleId = deed.ShuttleUid?.ToString();
-
-            // Check if this deed was purchased with this specific voucher and matches the shuttle ID
-            if (!deed.PurchasedWithVoucher ||
-                deed.ShuttleUid == null ||
-                shuttleId == null ||
-                deedShuttleId != shuttleId ||
-                deed.PurchaseVoucherUid != voucherUid)
-                continue;
-
-            deedFound = true;
-            Log.Debug("Found matching voucher-purchased deed for shuttle console {0}", console);
-            break;
-        }
-
-        if (!deedFound)
-        {
-            Log.Debug("No matching voucher-purchased deed found for shuttle console {0}", console);
+            Log.Debug("No matching voucher deed found for shuttle console {0}", console);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg"), voucher);
             return false;
         }
@@ -856,9 +834,13 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Checks if a user has deed access to the ship this console is on.
+    /// Mono - Checks if a user has deed access to the ship this console is on.
     /// </summary>
-    private bool HasDeedAccess(EntityUid console, EntityUid user, ShuttleConsoleLockComponent lockComp)
+    private bool HasDeedAccess(
+        EntityUid console,
+        EntityUid user,
+        List<EntityUid>? idCards = null,
+        List<EntityUid>? vouchers = null)
     {
         // Get the grid the console is on
         var consoleTransform = Transform(console);
@@ -872,7 +854,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             return false;
 
         // Find all accessible ID cards for the user
-        var idCards = FindAccessibleIdCards(user);
+        idCards ??= FindAccessibleIdCards(user);
 
         // Check if any ID card has deed access for this ship
         foreach (var cardUid in idCards)
@@ -884,13 +866,19 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             }
         }
 
+        foreach (var voucher in vouchers ?? FindAccessibleVouchers(user))
+        {
+            if (HasBoundVoucher(voucher, gridUid))
+                return true;
+        }
+
         return false;
     }
 
     /// <summary>
-    /// Resets guest access for the ship.
+    /// Mono - Resets guest access for the ship.
     /// </summary>
-    private void TryResetGuestAccess(EntityUid console, EntityUid user, ShuttleConsoleLockComponent lockComp)
+    private void TryResetGuestAccess(EntityUid console, EntityUid user)
     {
         // Get the grid the console is on
         var consoleTransform = Transform(console);
@@ -904,7 +892,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             return;
 
         // Verify user has deed access
-        if (!HasDeedAccess(console, user, lockComp))
+        if (!HasDeedAccess(console, user))
         {
             Popup.PopupEntity(Loc.GetString("shuttle-console-reset-guest-access-denied"), console, user);
             return;
@@ -987,12 +975,12 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
     }
 
     /// <summary>
-    /// Attempts to toggle ship access for the grid
+    /// Mono - Attempts to toggle ship access for the grid
     /// </summary>
-    private void TryToggleShipAccess(EntityUid consoleUid, EntityUid user, ShuttleConsoleLockComponent component, bool enable)
+    private void TryToggleShipAccess(EntityUid consoleUid, EntityUid user, bool enable)
     {
         // Only allow deed holders to toggle ship access
-        if (!HasDeedAccess(consoleUid, user, component))
+        if (!HasDeedAccess(consoleUid, user))
         {
             Popup.PopupEntity(Loc.GetString("shuttle-console-access-denied"), consoleUid, user);
             return;

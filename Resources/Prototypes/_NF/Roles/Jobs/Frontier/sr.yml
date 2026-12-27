@@ -15,9 +15,9 @@
   assignedCompany: Colonial
   icon: "JobIconHeadOfSecurity" # Mono
   requireAdminNotify: true
-  supervisors: job-supervisors-centcom
+  supervisors: job-supervisors-nobody
   weight: 170
-  displayWeight: 60 # Top
+  displayWeight: 100 # Top
   canBeAntag: false
   accessGroups:
   - GeneralAccess

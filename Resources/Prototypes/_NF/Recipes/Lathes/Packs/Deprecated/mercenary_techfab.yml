@@ -175,6 +175,9 @@
   - WeaponLaserCannon
   - WeaponXrayCannon
 #Mono start
+  - BorgModuleWeaponSmg
+  - BorgModuleWeaponShotgun
+  - BorgModuleWeaponLaser
   - WeaponLMGRatel
   - WeaponSniperRepeater
   - WeaponShotgunBigBuddy
@@ -186,6 +189,7 @@
   - WeaponSubMachineGunWt550
   - WeaponSubMachineGunVector9x19mm
   - WeaponSubMachineGunVector45_ACP
+  - WeaponPistolAnaconda
  # - WeaponSubMachineGunFirestarter
   - WeaponSubMachineGunWt550
   - WeaponRifleNtsfLtr

@@ -82,6 +82,27 @@
     powerLoad: 60000
   - type: Appearance
   - type: ShipShieldEmitter
+    powerUpSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/shield_on.ogg
+      params: { volume: -8 }
+    powerDownSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/shield_off.ogg
+      params: { volume: -6 }
+    overloadSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/overload.ogg
+      params: { volume: -4 }
+    strainSound:
+      path: /Audio/_Mono/Effects/Alerts/alarm_small_04.ogg
+      params: { volume: -10 }
+    lightImpactSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/impact_1.ogg
+      params: { volume: -15 }
+    mediumImpactSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/impact_2.ogg
+      params: { volume: -15 }
+    heavyImpactSound:
+      path: /Audio/_Mono/Effects/Machines/Shield/impact_3.ogg
+      params: { volume: -15 }
     damageLimit: 60000
     damageOverloadTimePunishment: 40
     healPerSecond: 600 # Base is 250
@@ -91,14 +112,6 @@
     unpoweredBonus: 7 # Base is 6
     shieldColor: "#FF3333"
     collisionResistanceMultiplier: 1.0
-    powerUpSound: !type:SoundPathSpecifier
-        path: "/Audio/Effects/teleport_arrival.ogg"
-        params:
-          pitch: 0.5
-    powerDownSound: !type:SoundPathSpecifier
-        path: "/Audio/Effects/teleport_departure.ogg"
-        params:
-          pitch: 0.5
   - type: Machine
     board: MachineShieldMS500Circuitboard
   - type: Construction
@@ -204,6 +217,13 @@
   - type: ShipRepairable
     repairTime: 30
     repairCost: 300
+  - type: Anchorable
+    flags: 
+    - None
+  - type: Machine
+    board: Null
+  - type: DisableToolUse
+    prying: true
 
 - type: entity
   id: ShieldGeneratorPOIBio
@@ -213,7 +233,6 @@
   suffix: POI ONLY
   components:
   - type: ShipShieldEmitter
-    damageLimit: 150000
     healPerSecond: 650
     damageExp: 1
     baseDraw: 80000
@@ -275,6 +294,21 @@
     - description: This one is an experimental prototype haphazardly rushed out due to the sudden Letoferol outbreak in the sector. It will require increasing amounts of power the longer it is kept active, meaning you eventually must decide between feeding it even more power or living without it.
       color: "#4f94ad"
       requireDetailRange: false
+
+- type: entity
+  id: ShieldGeneratorPOIMinor
+  parent: [BaseStructureDisableToolUse, ShieldGeneratorMedium]
+  name: OR-250 "Refurb" Outpost Shield Generator
+  description: A decomissioned MS-250 Aegis, salvaged and given second life via extensive compensatory systems integrations. Unsuitable for the rigors of mobile deployment, but affordable and still full of life left for light-duty station coverage.
+  suffix: Unanchorable, POI ONLY
+  components:
+  - type: Anchorable
+    flags: 
+    - None
+  - type: Machine
+    board: Null
+  - type: DisableToolUse
+    prying: true
 
 # TSF capital shield - inbetween POI and MS-500, meant for flyssa
 - type: entity
@@ -550,3 +584,184 @@
   - type: ShipRepairable
     repairTime: 20
     repairCost: 125
+
+# DIRECTIONAL SHIELDS
+
+# Low-End
+- type: entity
+  id: ShieldGeneratorDirectionalSmall
+  parent: ShieldGeneratorBase
+  name: DS-50 "Lid" Directional Shield Generator
+  description: A weak frontal shield emitter, optimized for low power draw over performance. Has a 90 degree shield arc.
+  components:
+  - type: ShipShieldEmitter
+    damageLimit: 65000 #equivalent to a ms-100, just not a 360 degree shield
+    healPerSecond: 500
+    damageExp: 1.05
+    baseDraw: 10000
+    maxDraw: 30000
+    unpoweredBonus: 3
+    damageOverloadTimePunishment: 80
+    shieldColor: "#FFFF00"
+    collisionResistanceMultiplier: 1.0
+    shieldArc: 90
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    snapCardinals: true
+    layers:
+    - state: control
+    - state: control_on
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      visible: false
+      color: "#FFFF00"
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:ExplodeBehavior
+      - !type:SpawnGasBehavior
+        gasMixture:
+          volume: 1000
+          moles:
+          - 194 # oxygen
+          - 0 # nitrogen
+          - 0 # carbon dioxide
+          - 6 # plasma
+          temperature: 752.48
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 4000
+    intensitySlope: 4
+    totalIntensity: 300
+  - type: ApcPowerReceiver
+    powerLoad: 7500 # less than half of a ms-100
+  - type: PointLight
+    enabled: false
+    castShadows: true
+    radius: 2
+    energy: 1.5
+    color: "#FFFF00"
+  - type: Machine
+    board: MachineShieldDS50Circuitboard
+  - type: Construction
+    graph: Machine
+    node: machine
+    containers:
+    - machine_board
+    - machine_parts
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: PirateBountyItem
+    id: ShipShield
+  - type: ShipRepairable
+    repairTime: 10
+    repairCost: 75
+
+#Medium
+
+- type: entity
+  id: ShieldGeneratorOmniDirectionalMedium
+  parent: ShieldGeneratorBase
+  name: DS-150 "Buckler" Directional Shield Generator
+  description: A durable directional shield emitter that is very strong, but has a low arc and turn speed to compensate.
+  components:
+  - type: ShipShieldEmitter
+    damageLimit: 200000 #better than a ms-250
+    healPerSecond: 750 #equivalent to a ms-250
+    damageExp: 1.05
+    baseDraw: 20000
+    maxDraw: 60000
+    unpoweredBonus: 5
+    damageOverloadTimePunishment: 75
+    shieldColor: "#E6E6FA"
+    collisionResistanceMultiplier: 1.0
+    shieldArc: 65
+    canRotate: true
+    rotationSpeed: 0.33 #quite slow
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    snapCardinals: true
+    layers:
+    - state: control
+    - state: control_on
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      visible: false
+      color: "#E6E6FA"
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:ExplodeBehavior
+      - !type:SpawnGasBehavior
+        gasMixture:
+          volume: 1000
+          moles:
+          - 194 # oxygen
+          - 0 # nitrogen
+          - 0 # carbon dioxide
+          - 6 # plasma
+          temperature: 752.48
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Explosive
+    explosionType: Default
+    maxIntensity: 4000
+    intensitySlope: 4
+    totalIntensity: 300
+  - type: ApcPowerReceiver
+    powerLoad: 7500 # less than half of a ms-100
+  - type: PointLight
+    enabled: false
+    castShadows: true
+    radius: 2
+    energy: 1.5
+    color: "#E6E6FA"
+  - type: Machine
+    board: MachineShieldDS150Circuitboard
+  - type: Construction
+    graph: Machine
+    node: machine
+    containers:
+    - machine_board
+    - machine_parts
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+  - type: PirateBountyItem
+    id: ShipShield
+  - type: ShipRepairable
+    repairTime: 10
+    repairCost: 75

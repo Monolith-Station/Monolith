@@ -1,0 +1,22 @@
+light_mode unshaded;
+
+void fragment() {
+    highp float depth = 1.0 - UV.y;
+    highp float strain = 1.0 - MODULATE.a;
+    highp vec2 cell = vec2(depth * 2.75, UV.x * 1.35);
+    cell.y += 0.5 * mod(floor(cell.x), 2.0);
+    highp vec2 seam = abs(fract(cell) - 0.5);
+    highp float lattice = smoothstep(0.40, 0.49, max(seam.x, seam.y));
+    highp float id = dot(floor(cell), vec2(2.17, 0.73));
+    highp float sweep = 0.5 + 0.5 * sin(TIME * 1.8 - UV.x * 0.59);
+    highp float pulse = sweep * sweep * sweep * sweep;
+    highp float flicker = 0.5 + 0.5 * sin(TIME * 9.0 + id + sin(id * 4.0));
+    highp float rim = 1.0 - smoothstep(0.014, 0.061, depth);
+    highp float echo = 1.0 - smoothstep(0.0, 0.022, abs(depth - 0.13));
+    highp float fade = (1.0 - depth) * (1.0 - depth);
+    highp float field = fade * (0.13 + 0.09 * flicker + 0.32 * lattice + pulse * 0.19);
+    highp float alpha = (field + rim * 0.62 + echo * 0.19) * (1.0 - strain * flicker * 0.85);
+    highp vec3 tint = mix(MODULATE.rgb, vec3(1.0), rim * (0.14 + 0.25 * pulse));
+    COLOR = vec4(tint, min(1.0, alpha) * sqrt(MODULATE.a));
+    MODULATE = vec4(1.0);
+}

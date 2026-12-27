@@ -116,8 +116,7 @@ namespace Content.Client.Lobby.UI
 
         private bool _isDirty;
 
-        [ValidatePrototypeId<GuideEntryPrototype>]
-        private const string DefaultSpeciesGuidebook = "Species";
+        private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
 
         public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
 
@@ -1352,7 +1351,7 @@ namespace Content.Client.Lobby.UI
 
             var guidebookController = UserInterfaceManager.GetUIController<GuidebookUIController>();
             var species = Profile?.Species ?? SharedHumanoidAppearanceSystem.DefaultSpecies;
-            var page = DefaultSpeciesGuidebook;
+            var page = DefaultSpeciesGuidebook.Id;
             if (_prototypeManager.HasIndex<GuideEntryPrototype>(species))
                 page = species;
 
@@ -1532,11 +1531,8 @@ namespace Content.Client.Lobby.UI
                             Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
                             loadout = loadout?.Clone();
 
-                            if (loadout == null)
-                            {
-                                loadout = new RoleLoadout(roleLoadoutProto.ID);
-                                loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
-                            }
+                            loadout ??= new RoleLoadout(roleLoadoutProto.ID); // Mono
+                            loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
 
                             OpenLoadout(job, loadout, roleLoadoutProto);
                         };
@@ -1552,7 +1548,7 @@ namespace Content.Client.Lobby.UI
             UpdateJobPriorities();
         }
 
-        private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
+        private void OpenLoadout(JobPrototype jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto) // Mono
         {
             _loadoutWindow?.Dispose();
             _loadoutWindow = null;
@@ -1561,40 +1557,17 @@ namespace Content.Client.Lobby.UI
             if (collection == null || _playerManager.LocalSession == null || Profile == null)
                 return;
 
-            JobOverride = jobProto;
-            var session = _playerManager.LocalSession;
-
-            _loadoutWindow = new LoadoutWindow(Profile, roleLoadout, roleLoadoutProto, _playerManager.LocalSession, collection)
+            _loadoutWindow = new LoadoutWindow(Profile, roleLoadout, roleLoadoutProto, _playerManager.LocalSession, collection, jobProto);
+            _loadoutWindow.OnLoadoutChanged += equipped =>
             {
-                Title = jobProto?.LocalizedName + " loadout", // Mono - replace the "-" with a space in "-loadout", change to LocalizedName from ID
+                Profile = Profile?.WithLoadout(roleLoadout);
+                if (equipped)
+                    ReloadPreview();
+                else
+                    SetDirty();
             };
 
-            // Refresh the buttons etc.
-            _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
             _loadoutWindow.OpenCenteredLeft();
-
-            _loadoutWindow.OnNameChanged += name =>
-            {
-                roleLoadout.EntityName = name;
-                Profile = Profile.WithLoadout(roleLoadout);
-                SetDirty();
-            };
-
-            _loadoutWindow.OnLoadoutPressed += (loadoutGroup, loadoutProto) =>
-            {
-                roleLoadout.AddLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-                _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-                Profile = Profile?.WithLoadout(roleLoadout);
-                ReloadPreview();
-            };
-
-            _loadoutWindow.OnLoadoutUnpressed += (loadoutGroup, loadoutProto) =>
-            {
-                roleLoadout.RemoveLoadout(loadoutGroup, loadoutProto, _prototypeManager);
-                _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
-                Profile = Profile?.WithLoadout(roleLoadout);
-                ReloadPreview();
-            };
 
             JobOverride = jobProto;
             ReloadPreview();
@@ -2104,13 +2077,13 @@ namespace Content.Client.Lobby.UI
             }
             var hairMarking = Profile.Appearance.HairStyleId switch
             {
-                HairStyles.DefaultHairStyle => new List<Marking>(),
+                var id when id == HairStyles.DefaultHairStyle.Id => new List<Marking>(),
                 _ => new() { new(Profile.Appearance.HairStyleId, new List<Color>() { Profile.Appearance.HairColor }) },
             };
 
             var facialHairMarking = Profile.Appearance.FacialHairStyleId switch
             {
-                HairStyles.DefaultFacialHairStyle => new List<Marking>(),
+                var id when id == HairStyles.DefaultFacialHairStyle.Id => new List<Marking>(),
                 _ => new() { new(Profile.Appearance.FacialHairStyleId, new List<Color>() { Profile.Appearance.FacialHairColor }) },
             };
 

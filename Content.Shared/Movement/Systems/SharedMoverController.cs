@@ -38,7 +38,6 @@ public abstract partial class SharedMoverController : VirtualController
 {
     [Dependency] private   IConfigurationManager _configManager = default!;
     [Dependency] protected IGameTiming Timing = default!;
-    [Dependency] private   IMapManager _mapManager = default!;
     [Dependency] private   ITileDefinitionManager _tileDefinitionManager = default!;
     [Dependency] private   ActionBlockerSystem _blocker = default!;
     [Dependency] private   EntityLookupSystem _lookup = default!;
@@ -381,11 +380,7 @@ public abstract partial class SharedMoverController : VirtualController
 
     public void SetWishDir(Entity<InputMoverComponent> mover, Vector2 wishDir)
     {
-        if (mover.Comp.WishDir.Equals(wishDir))
-            return;
-
-        mover.Comp.WishDir = wishDir;
-        Dirty(mover);
+        mover.Comp.WishDir = wishDir; // Mono - WizDen #47313
     }
 
     public void LerpRotation(EntityUid uid, InputMoverComponent mover, float frameTime)

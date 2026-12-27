@@ -11,8 +11,10 @@
   id: Sevastopol
   parent: BasePOI
   name: 'Sevastopol Data Storage Center'
-  minimumDistance: 3500
-  maximumDistance: 7500
+  minimumDistance: 0
+  maximumDistance: 1000
+  posX: 5000
+  posY: 2000
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/sevastopol.yml
   addComponents:

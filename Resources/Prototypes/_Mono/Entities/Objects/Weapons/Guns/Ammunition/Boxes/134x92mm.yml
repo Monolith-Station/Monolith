@@ -48,8 +48,7 @@
   suffix: Big (30)
   components:
   - type: Item
-    shape:
-    - 0,0,1,1
+    size: Normal
   - type: BallisticAmmoProvider
     capacity: 30
     proto: CartridgeShenzhen

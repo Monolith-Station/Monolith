@@ -25,10 +25,7 @@
   - SecurityGuard
   - DirectorOfCare
   - MdMedic
-  - Chemist # Mono start
-  - MedicalDoctor
-  - Paramedic
-  - MedicalIntern
+  - CaelestinusSteward # Mono
 
 - type: department
   id: Antag

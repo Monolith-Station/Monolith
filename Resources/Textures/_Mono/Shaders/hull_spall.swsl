@@ -1,0 +1,75 @@
+light_mode unshaded;
+
+uniform highp float life;
+uniform highp float strength;
+uniform highp float electrical;
+uniform highp float seed;
+
+highp float chip(highp float n) {
+    return fract(sin(n * 41.37 + seed * 3.13) * 17451.73);
+}
+
+highp vec4 discharge(highp vec2 p) {
+    highp float t = life;
+    highp float r = length(p);
+    highp float pulse = floor(t * 19.0);
+    highp float flash = max(1.0 - smoothstep(0.025, 0.18, t), 0.86 * (1.0 - smoothstep(0.015, 0.105, abs(t - 0.34))));
+    highp float contact = (1.0 - smoothstep(0.015, 0.23, r)) * flash;
+    highp float sector = atan(p.y, p.x + 0.0001) * 1.27324;
+    highp float id = floor(sector);
+    highp float branch = chip(id + pulse * 13.0);
+    highp float zig = abs(fract(r * 9.0 + branch) - 0.5);
+    highp float bend = 0.27 * zig + 0.13 * abs(fract(r * 25.0 + branch) - 0.5);
+    highp float gap = abs(fract(sector) - 0.15 - branch * 0.4 - bend) * r;
+    highp float reach = (0.12 + 0.43 * branch) * (0.65 + 0.35 * strength);
+    highp float arc = (1.0 - smoothstep(0.002, 0.02, gap)) * (1.0 - smoothstep(reach * 0.5, reach, r)) * flash;
+    highp float fringe = (1.0 - smoothstep(0.0, 0.065, gap)) * (1.0 - smoothstep(0.0, reach, r)) * flash;
+
+    highp float flight = max(0.0, t - 0.31);
+    highp vec2 d = p - vec2(0.83 * flight * flight, 0.0);
+    highp float lane = atan(d.y, d.x + 0.0001) * 4.45634;
+    highp float speed = chip(floor(lane) + 51.0);
+    highp float delay = 0.31 * step(0.5, chip(floor(lane) + 21.0));
+    highp float age = (t - delay) * 1.45;
+    highp float head = (0.26 + 0.47 * speed) * age * (2.0 - age);
+    highp float behind = head - length(d);
+    highp float width = abs(fract(lane) - 0.22 - 0.56 * chip(floor(lane))) * length(d);
+    highp float spray = (1.0 - smoothstep(0.018, 0.081, width)) * (1.0 - smoothstep(0.016, 0.095, abs(behind - 0.025)));
+    spray *= smoothstep(0.0, 0.045, age) * (1.0 - smoothstep(0.38 + speed * 0.26, 1.0, age));
+    highp float hot = clamp(contact + arc + spray * (1.0 - smoothstep(0.0, 0.05, abs(behind))), 0.0, 1.0);
+    highp vec3 blue = mix(vec3(0.018, 0.21, 1.0), vec3(0.11, 0.69, 1.0), spray);
+    return vec4(mix(blue, vec3(0.84, 0.98, 1.0), hot), clamp(contact + arc + fringe * 0.58 + spray, 0.0, 1.0));
+}
+
+highp vec4 spall(highp vec2 p) {
+    highp float t = life;
+    highp float tail = 1.0 - t;
+    highp float cut = abs(p.y) * (1.0 + 4.0 * abs(p.x));
+    highp float tracer = (1.0 - smoothstep(0.003, 0.038, cut)) * (1.0 - smoothstep(0.15, 0.94, abs(p.x)));
+    tracer *= 1.0 - smoothstep(0.0, 0.28, t);
+
+    p.y += 0.16 * t * t;
+    highp float r = length(p);
+    highp float a = atan(p.y, p.x + 0.0001);
+    highp float spread = 0.68;
+    highp float sector = a * 12.0 / spread;
+    highp float id = floor(sector);
+    highp float speed = chip(id);
+    highp float offset = 0.2 + 0.6 * chip(id + 28.0);
+    highp float width = abs(fract(sector) - offset) * r * spread;
+    highp float front = (0.2 + 0.74 * speed) * (1.0 - tail * tail);
+    highp float streak = (1.0 - smoothstep(0.024, 0.095, width)) * (1.0 - smoothstep(0.02, 0.075, abs(r - front)));
+    streak *= (1.0 - smoothstep(spread * 0.7, spread, abs(a))) * (1.0 - smoothstep(0.45 + 0.4 * speed, 1.0, t));
+    highp float core = (1.0 - smoothstep(0.0, 0.16, r)) * tail * tail;
+    highp vec3 metal = mix(vec3(1.0, 0.25, 0.035), vec3(1.0, 0.86, 0.42), speed);
+    highp float alpha = clamp(tracer + streak * (0.65 + 0.35 * strength) + core, 0.0, 1.0);
+    return vec4(mix(metal, vec3(1.0), clamp(tracer + core, 0.0, 1.0)), alpha);
+}
+
+void fragment() {
+    highp vec2 p = UV * 2.0 - 1.0;
+    if (electrical > 0.5)
+        COLOR = discharge(p);
+    else
+        COLOR = spall(p);
+}

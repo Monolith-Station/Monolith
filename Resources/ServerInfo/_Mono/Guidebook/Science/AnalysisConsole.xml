@@ -1,0 +1,22 @@
+<Document>
+  # Analysis Console
+  <Box>
+    <GuideEntityEmbed Entity="MachineArtifactAnalyzer" Caption="Analyzer"/>
+    <GuideEntityEmbed Entity="ComputerAnalysisConsole" Caption="Analysis console"/>
+  </Box>
+  1. Use a network configurator to link the console to a single analyzer.
+
+  2. Place an artifact on the pad, then click a node on the graph to see its class, durability, triggers and effect.
+
+  3. Follow the lines down from a gray (locked) node to see which nodes to unlock first. Purple nodes are active, while green ones are unlocked but no longer active.
+
+  4. Once you've unlocked a node, pick a research server with [bold]Server[/bold] and press [bold]Extract points[/bold]. This won't lower the artifact's sale value.
+
+  ## Research points
+  Each node is worth 80% more for every distinct prerequisite, up to four. Unlocking the whole graph gives you a 25% bonus, including on points you've already collected, so remember to extract again when you're done.
+
+  ## Upgrades
+  The analyzer uses the average tier of its manipulators. Each full tier above basic lets you see a node's triggers with one more required node still locked, but you can't skip that node.
+
+  While there's an artifact on the pad, each capacitor tier draws 25% less power than the one before it.
+</Document>

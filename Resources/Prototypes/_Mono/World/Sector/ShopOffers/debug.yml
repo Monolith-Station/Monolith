@@ -1,0 +1,35 @@
+- type: strategicShopOffer
+  id: DebugOffer1
+  product: Skub
+  cashCost: 0
+  resourceCost:
+    Parts: 1
+    Fuel: 0
+    Munitions: 0
+
+- type: strategicShopOffer
+  id: DebugOffer2
+  product: Skub
+  cashCost: 5000
+  resourceCost:
+    Parts: 1
+    Fuel: 0
+    Munitions: 0
+
+- type: strategicShopOffer
+  id: DebugOffer3
+  product: Skub
+  cashCost: 5000
+  resourceCost:
+    Parts: 1
+    Fuel: 1
+    Munitions: 1
+
+- type: strategicShopOffer
+  id: DebugOffer4
+  product: Skub
+  cashCost: 5000
+  resourceCost:
+    Parts: 0
+    Fuel: 0
+    Munitions: 0

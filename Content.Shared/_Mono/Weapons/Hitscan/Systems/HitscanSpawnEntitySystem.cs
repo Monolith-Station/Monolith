@@ -29,8 +29,16 @@ public sealed partial class HitscanSpawnEntitySystem : EntitySystem
 
         foreach (var hitEntity in args.HitEntities)
         {
-            if (HasComp<ShipShieldComponent>(hitEntity))
-                continue; // if we don't do this, it'll spawn the entity in the centre of the ship if it hits a shield. which, with the prometheus, basically 1-taps a ton of ships who put their critical components in the centre like Mercury.
+            if (TryComp<ShipShieldComponent>(hitEntity, out var shield)){
+                if (shield.Source is { } source){
+                    if (HasComp<HitscanBasicDamageComponent>(ent.Owner))
+                        continue;
+                    var ev = new ShieldDeflectedHitscanEvent(new DamageSpecifier(), args.FromCoordinates,
+                        args.ShotDirection * args.DistanceTried, ent.Comp.SpawnedEntity); //make shield register the damage of the hitscan's explosion like it does for projectiles
+                    RaiseLocalEvent(source, ref ev); // raise on emitter, not shield cause our damage logic is there
+                    continue;
+                }
+            }
             Spawn(ent.Comp.SpawnedEntity, Transform(hitEntity).Coordinates);
         }
     }

@@ -71,6 +71,8 @@
   startingInventory:
 # Sniper
     WeaponRifleLeeEnfield: 4294967295
+    WeaponRifleM1Garand: 4294967295
+    WeaponRiflePebble: 4294967295
 # Rifles
     WeaponRifleVulcanFCMC: 4294967295
     WeaponRiflePrometheus: 4294967295
