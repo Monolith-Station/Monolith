@@ -11,6 +11,23 @@ highp float ecg(highp float cycle) {
     return 0.15 * trace(cycle - 0.14, 0.06) - 0.21 * trace(cycle - 0.31, 0.04) + trace(cycle - 0.37, 0.036) - 0.42 * trace(cycle - 0.425, 0.049) + 0.23 * trace(cycle - 0.65, 0.11);
 }
 
+highp float motes(highp vec2 uv, highp float depth, highp float clock, highp float scatter, highp float seed) {
+    highp vec2 extent = abs(uv * 2.0 - 1.0);
+    highp float lane = extent.x > extent.y ? uv.y + step(0.5, uv.x) : 2.0 + uv.x + step(0.5, uv.y);
+    lane *= 59.0;
+    highp float id = floor(lane) + seed;
+    highp float noise = fract(sin(id * 17.17) * 12451.3);
+    highp float speed = fract(sin(id * 41.33) * 2739.9);
+    highp float age = scatter > 0.0 ? clock - noise * 0.24 : fract(clock + noise);
+    highp float life = smoothstep(0.0, 0.07, age) * (1.0 - smoothstep(0.36, 0.97, age));
+    highp float pos = (0.04 + speed * (0.09 + scatter * 0.17)) * age;
+    highp float bend = age * (noise - 0.5) * 0.61;
+    highp float x = (fract(lane) - 0.5 - bend) * 13.0;
+    highp float y = (depth - pos) / (0.006 + 0.023 * speed);
+    highp float d = x * x + y * y;
+    return life * (0.32 + 0.68 * noise) * (exp(-d) + 0.27 * exp(-d * 0.13));
+}
+
 void fragment() {
     highp vec2 p = abs(UV * 2.0 - 1.0);
     highp float edge = max(p.x, p.y);
@@ -36,12 +53,9 @@ void fragment() {
         highp float charge = levels.x;
         highp float phase = fract(TIME * 1.21);
         highp float ripple = trace(depth - phase * 0.21, 0.018) * (1.0 - phase);
-        highp float shaft = p.y + 0.46 * (1.0 - p.x);
-        highp float bar = trace(p.x - 0.962, 0.016) * step(0.23, fract(shaft * 38.0));
-        highp float fill = smoothstep(0.96 - charge * 0.72, 0.975 - charge * 0.72, shaft);
-        highp float arc = trace(p.x - 0.985 + 0.036 * pow(1.0 - p.y, 2.0), 0.005);
+        highp float dust = motes(UV, depth, -TIME * 1.26, 0.0, 37.0);
         highp vec3 tint = mix(vec3(0.01, 0.54, 0.88), vec3(0.57, 1.0, 1.0), smoothstep(0.72, 0.81, charge));
-        light += tint * (charge * (ripple * 0.34 + exp(-18.0 * depth) * 0.47) * corner + fill * (bar * 0.8 + arc * 0.44));
+        light += tint * charge * (dust + corner * (ripple * 0.19 + exp(-22.0 * depth) * 0.25));
     }
     if (levels.y != 0.0 || transients.y > 0.0) {
         highp float load = abs(levels.y);
@@ -60,25 +74,13 @@ void fragment() {
     if (levels.z > 0.0) {
         highp float strength = levels.z;
         highp float hit = transients.x;
-        highp float row = (1.0 - p.x) * 22.0;
-        highp float pitch = p.y * 12.0 + floor(row) * 0.5;
-        highp float bevel = abs(fract(pitch) - 0.5);
-        highp float tile = fract(row + 0.29 * bevel);
-        highp float plate = smoothstep(0.01, 0.10, tile) * (1.0 - smoothstep(0.43, 0.48, bevel));
-        highp float shine = trace(row - 5.0 * (1.0 - hit) + bevel, 0.64) * hit;
-        highp float area = (1.0 - smoothstep(0.4 + strength * 1.6, 1.5 + strength * 1.6 + hit * 2.7, row)) * (0.38 + 0.62 * corner);
-        highp float rim = trace(tile - 0.17, 0.12) * (0.4 + strength * 0.6);
-        light += vec3(0.43, 0.72, 1.0) * area * plate * (0.16 + rim + shine) * min(1.0, strength * 4.0);
-        shade += area * plate * strength * 0.41;
+        highp float spray = motes(UV, depth, 1.0 - hit, 1.0, floor(strength * 100.0));
+        highp float glint = exp(-32.0 * depth) * hit * hit * 0.32;
+        light += vec3(0.43, 0.78, 1.0) * (glint + spray * hit * (0.85 + strength));
     }
     if (levels.w > 0.0) {
-        highp float angle = p.x + p.y - 1.76 - 0.21 * (1.0 - levels.w);
-        highp float hazard = step(0.5, fract((p.x - p.y) * 18.0));
-        highp float band = trace(angle, 0.049);
-        highp float seam = trace(angle + 0.06, 0.008);
-        highp float jaw = trace(p.x - 0.97 + 0.12 * max(0.0, p.y - 0.62), 0.012) * smoothstep(0.20, 0.22, p.y);
-        light += vec3(1.0, 0.51, 0.04) * levels.w * (band * hazard + seam + jaw + 0.29 * exp(-18.0 * depth));
-        shade += levels.w * (band * (1.0 - hazard) + 0.26 * corner * smoothstep(0.8, 1.0, edge));
+        highp float embers = motes(UV, depth, TIME * 1.63, 0.0, 73.0);
+        light += vec3(1.0, 0.46, 0.065) * levels.w * (embers + 0.15 * exp(-24.0 * depth));
     }
     highp float alpha = min(0.91, max(light.r, max(light.g, light.b)) + shade);
     COLOR = vec4(light / max(0.001, alpha), alpha);

@@ -1,23 +1,35 @@
 light_mode unshaded;
 
+highp float sparkSeed(highp float n) {
+    return fract(sin(n * 83.71 + 19.4) * 14567.3);
+}
+
 void fragment() {
     highp vec2 p = UV * 2.0 - 1.0;
-    highp vec2 q = abs(p);
+    highp float radius = length(p);
+    if (radius > 1.0 || radius < 0.19) discard;
+    highp float heat = 0.0;
+    highp float core = 0.0;
     highp float release = 1.0 - MODULATE.a;
-    highp float bevel = max(max(q.x, q.y), (q.x + q.y) * 0.7071) - release * 0.20;
-    highp float corner = min(q.x, q.y);
-    highp float shoulder = abs(q.x - q.y);
-    highp float jaw = min(corner, shoulder * 0.7071);
-    highp float aa = max(fwidth(bevel), 0.014);
-    highp float cut = 1.0 - smoothstep(0.14, 0.18, jaw);
-    highp float plate = (1.0 - smoothstep(0.064, 0.064 + aa, abs(bevel - 0.72))) * cut;
-    highp float rim = 1.0 - smoothstep(0.0, 0.025 + aa, abs(bevel - 0.63));
-    highp float tooth = (1.0 - smoothstep(0.0, 0.037 + aa, jaw)) * (1.0 - smoothstep(0.0, 0.11, abs(bevel - 0.60)));
-    highp float vent = step(0.46, fract(jaw * 18.0 + 0.25)) * plate;
-    highp float sweep = 0.5 + 0.5 * cos(atan(p.y, p.x) * 4.0 - TIME * 6.0);
-    highp float heat = exp(-11.0 * abs(bevel - 0.66)) * (0.2 + 0.44 * sweep);
-    highp vec3 gold = vec3(1.0, 0.47, 0.045);
-    highp vec3 metal = mix(vec3(0.09, 0.06, 0.04), gold, vent);
-    highp vec3 light = mix(gold, metal, plate) + vec3(1.0, 0.88, 0.54) * (tooth + rim * sweep);
-    COLOR = vec4(light, min(1.0, plate + heat + tooth + rim * (0.23 + cut)));
+    for (int i = 0; i < 23; i++) {
+        highp float id = float(i);
+        highp float clock = TIME * (1.2 + 0.83 * sparkSeed(id)) + sparkSeed(id + 35.0);
+        highp float t = fract(clock);
+        highp float seed = sparkSeed(id * 2.71 + floor(clock));
+        highp float angle = id * 2.39996 + seed * 0.81;
+        highp vec2 dir = vec2(cos(angle), sin(angle));
+        highp vec2 drift = vec2(0.0, 0.26 * t * t);
+        highp float travel = 0.32 + (0.26 + 0.34 * seed) * t + release * 0.21;
+        highp vec2 delta = p - dir * travel - drift;
+        highp vec2 tangent = normalize(dir + vec2(0.0, t * 0.68));
+        highp float along = dot(delta, tangent);
+        highp float across = dot(delta, vec2(-tangent.y, tangent.x));
+        highp float d = length(vec2(along / (0.043 + 0.089 * seed), across / 0.033));
+        highp float life = smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.34, 1.0, t));
+        core += life * (1.0 - smoothstep(0.0, 1.0, d));
+        heat += life * exp(-1.08 * d);
+    }
+    highp float fade = smoothstep(0.19, 0.32, radius) * (1.0 - smoothstep(0.84, 1.0, radius));
+    highp vec3 tint = mix(vec3(1.0, 0.22, 0.018), vec3(1.0, 0.95, 0.66), min(1.0, core * 1.6));
+    COLOR = vec4(tint, fade * min(1.0, core + heat * 0.83));
 }

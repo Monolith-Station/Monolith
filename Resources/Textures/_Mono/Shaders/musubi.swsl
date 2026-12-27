@@ -13,11 +13,12 @@ void fragment() {
     highp float strand = sin(x * 10.0 - TIME * 3.0) * arc * 0.19;
     highp float dist = abs(abs(path) - abs(strand));
     highp float width = max(0.065, fwidth(y) * 0.7);
-    highp float wire = 1.0 - smoothstep(0.0, width + packet * 0.12, dist);
+    highp float droplets = 1.0 - smoothstep(0.0, 0.27, abs(fract(flow * 3.0) - 0.5));
+    highp float wire = (1.0 - smoothstep(0.0, width + packet * 0.12, dist)) * (0.16 + 0.84 * droplets);
     highp float glow = exp(-6.5 * dist);
     highp float endcap = length(vec2(min(x, 1.0 - x) * 4.0, y));
     highp float contact = 1.0 - smoothstep(0.0, 0.46, endcap);
     highp vec3 tint = mode < 0.5 ? vec3(1.0, 0.075, 0.13) : (mode < 1.5 ? vec3(0.04, 0.72, 1.0) : vec3(0.45, 1.0, 0.11));
     highp vec3 filament = mix(tint, vec3(1.0), clamp(packet + contact + wire * 0.22, 0.0, 1.0));
-    COLOR = vec4(filament, min(1.0, contact + glow * (0.32 + packet) + wire * 0.77));
+    COLOR = vec4(filament, min(1.0, contact + glow * (0.13 + packet + 0.31 * droplets) + wire * 0.89));
 }

@@ -121,7 +121,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
     private sealed class Hardware(AugmentVisualSystem system) : Overlay
     {
         public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-        private ShaderInstance? _braces;
+        private ShaderInstance? _sparks;
         private ShaderInstance?[] _flow = new ShaderInstance?[3];
 
         protected override void Draw(in OverlayDrawArgs args)
@@ -138,8 +138,8 @@ public sealed partial class AugmentVisualSystem : EntitySystem
                 var point = transform.GetWorldPosition(xform);
                 if (!bounds.Contains(point))
                     continue;
-                _braces ??= system.Shader("MieyoClamp");
-                handle.UseShader(_braces);
+                _sparks ??= system.Shader("MieyoSparks");
+                handle.UseShader(_sparks);
                 handle.DrawRect(Box2.CenteredAround(point, new Vector2(2.1f)), Color.White.WithAlpha(Math.Clamp((float) (locked.Until - now).TotalSeconds * 5, 0, 1)));
             }
             var links = system.EntityQueryEnumerator<CirculatoryFlowComponent, TransformComponent>();
@@ -166,7 +166,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
 
         protected override void DisposeBehavior()
         {
-            _braces?.Dispose();
+            _sparks?.Dispose();
             foreach (var shader in _flow)
                 shader?.Dispose();
         }
@@ -203,8 +203,9 @@ public sealed partial class AugmentVisualSystem : EntitySystem
             if (system.TryComp<AdaptivePlatingComponent>(uid, out var plate) && plate.Expires > now && plate.Hits > 0)
             {
                 var left = (float) (plate.Expires - now).TotalSeconds;
-                signal.Z = plate.Hits / (float) Math.Max(1, plate.Limit) * Math.Min(1, left * 3);
-                hit = Math.Clamp(1 - ((float) plate.Memory.TotalSeconds - left) * 2.2f, 0, 1);
+                hit = Math.Clamp(1 - ((float) plate.Memory.TotalSeconds - left) * 1.8f, 0, 1);
+                if (hit > 0)
+                    signal.Z = plate.Hits / (float) Math.Max(1, plate.Limit);
             }
             if (system.TryComp<TraumaLockedComponent>(uid, out var locked))
                 signal.W = Math.Clamp((float) (locked.Until - now).TotalSeconds * 6, 0, 1);

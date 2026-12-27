@@ -9,7 +9,7 @@
   path: /Textures/_Mono/Shaders/augment_feedback.swsl
 
 - type: shader
-  id: MieyoClamp
+  id: MieyoSparks
   kind: source
   path: /Textures/_Mono/Shaders/iwao.swsl
 
