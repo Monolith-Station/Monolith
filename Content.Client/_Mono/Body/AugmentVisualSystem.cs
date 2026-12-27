@@ -57,10 +57,12 @@ public sealed partial class AugmentVisualSystem : EntitySystem
 
     private ShaderInstance Shader(string id) => _prototypes.Index<ShaderPrototype>(id).InstanceUnique();
 
-    private static void Strip(DrawingHandleWorld handle, Vector2 start, Vector2 offset, float radius)
+    private DrawVertexUV2D[] _quad = new DrawVertexUV2D[4];
+
+    private void Strip(DrawingHandleWorld handle, Vector2 start, Vector2 offset, float radius)
     {
         var normal = Vector2.Normalize(new Vector2(-offset.Y, offset.X)) * radius;
-        Span<DrawVertexUV2D> quad = stackalloc DrawVertexUV2D[4];
+        var quad = _quad;
         quad[0] = new(start - normal, new Vector2(0, -1));
         quad[1] = new(start + normal, new Vector2(0, 1));
         quad[2] = new(start + offset - normal, new Vector2(1, -1));
@@ -104,7 +106,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
                 shader.SetParameter("power", wave.Power);
                 shader.SetParameter("cutoff", wave.Cosine);
                 handle.UseShader(shader);
-                Strip(handle, center.Position, axis * wave.Range, wave.Range);
+                system.Strip(handle, center.Position, axis * wave.Range, wave.Range);
             }
             handle.UseShader(null);
         }
@@ -157,7 +159,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
                     _flow[index] = shader;
                 }
                 handle.UseShader(_flow[index]);
-                Strip(handle, from, offset, 0.28f);
+                system.Strip(handle, from, offset, 0.28f);
             }
             handle.UseShader(null);
         }
