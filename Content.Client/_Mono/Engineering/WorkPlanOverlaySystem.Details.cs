@@ -29,6 +29,9 @@ public sealed partial class WorkPlanOverlaySystem
     {
         public override OverlaySpace Space => OverlaySpace.ScreenSpace;
         private Font _font = new VectorFont(resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 10);
+        private Font _gauge = new VectorFont(resources.GetResource<FontResource>("/Fonts/_Mono/ChakraPetch/ChakraPetch-SemiBold.ttf"), 12);
+        private Dictionary<int, (string Text, Vector2 Size)> _lengths = new();
+        private Color _phosphor = Color.FromHex("#86FF95");
         private List<(string Text, Color Color)> _lines = new();
         private List<EntProtoId> _objects = new();
         private List<string> _parts = new();
@@ -49,6 +52,14 @@ public sealed partial class WorkPlanOverlaySystem
                 !system.TryComp<MapGridComponent>(grid, out var map) || system.Transform(grid).MapID != args.MapId ||
                 !system.TryComp<WorkPlannerComponent>(plan.Tool, out var tool))
                 return;
+            if (!plan.Ready && system._dimensions is { } draft && draft.Grid == grid)
+            {
+                var transform = system._transform.GetWorldMatrix(grid) * viewport.GetWorldToScreenMatrix();
+                var center = Vector2.Transform(draft.Bounds.Center, transform);
+                var side = draft.Side * draft.Bounds.Size * 0.5f;
+                DrawLength(args, center, Vector2.TransformNormal(new Vector2(0, side.Y), transform), (int) draft.Bounds.Width);
+                DrawLength(args, center, Vector2.TransformNormal(new Vector2(side.X, 0), transform), (int) draft.Bounds.Height);
+            }
             system.TryComp<WorkQueueComponent>(user, out var queue);
             if (!plan.Ready && queue == null)
                 return;
@@ -98,6 +109,30 @@ public sealed partial class WorkPlanOverlaySystem
                 handle.DrawString(_font, pos, line.Text, line.Color);
                 pos.Y += height;
             }
+        }
+
+        private void DrawLength(in OverlayDrawArgs args, Vector2 center, Vector2 offset, int length)
+        {
+            if (offset.LengthSquared() < 1f)
+                return;
+            var handle = args.ScreenHandle;
+            if (!_lengths.TryGetValue(length, out var label))
+            {
+                var text = system.Loc.GetString("mmc-plan-length", ("length", length));
+                label = (text, handle.GetDimensions(_gauge, text, 1f));
+                _lengths.Add(length, label);
+            }
+            var normal = Vector2.Normalize(offset);
+            var margin = 9f + Vector2.Dot(Vector2.Abs(normal), label.Size) * 0.5f;
+            var delta = offset + normal * margin;
+            var pos = center + delta - label.Size * 0.5f;
+            var lower = (Vector2) args.ViewportBounds.TopLeft;
+            var upper = (Vector2) args.ViewportBounds.BottomRight - label.Size;
+            if (pos.X < lower.X || pos.Y < lower.Y || pos.X > upper.X || pos.Y > upper.Y)
+                pos = center - delta - label.Size * 0.5f;
+            pos = Vector2.Clamp(pos, lower, Vector2.Max(lower, upper));
+            handle.DrawString(_gauge, pos + Vector2.One, label.Text, Color.Black);
+            handle.DrawString(_gauge, pos, label.Text, _phosphor);
         }
 
         private void AddCurrent(WorkPlanComponent plan, WorkPlannerComponent tool, EntityUid grid)

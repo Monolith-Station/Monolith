@@ -37,6 +37,7 @@ mmc-plan-mode = {$mode}: {$prompt}
 mmc-nanites-direct = Direct repair
 mmc-nanites-spread = Spread repair
 mmc-nanites-coat = Protective coating
+mmc-plan-length = {$length}m
 mmc-plan-line = Plan line
 mmc-plan-perimeter = Plan perimeter
 mmc-plan-fill = Plan area

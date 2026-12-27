@@ -2,3 +2,5 @@
   id: MieyoWorkPlan
   kind: source
   path: /Textures/_Mono/Shaders/work_plan.swsl
+  params:
+    style: 0

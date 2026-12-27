@@ -22,6 +22,8 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
     [Dependency] private WorkPlanSystem _plans = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
+    private (EntityUid Grid, Box2 Bounds, Vector2 Side)? _dimensions;
+
     public override void Initialize()
     {
         _overlays.AddOverlay(new PlanOverlay(this));
@@ -40,16 +42,19 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
         private static ProtoId<ShaderPrototype> ShaderId = "MieyoWorkPlan";
         private ShaderInstance? _shader;
         private ShaderInstance Shader => _shader ??= system._prototypes.Index(ShaderId).Instance();
+        private ShaderInstance? _draftShader;
+        private ShaderInstance? _coatingShader;
         private List<Vector2i> _preview = new();
-        private Color _queued = Color.FromHex("#BAADDE");
-        private Color _draft = Color.FromHex("#91DBC8");
-        private Color _ready = Color.FromHex("#70F593");
-        private Color _anchor = Color.FromHex("#FFCD76");
-        private Color _coating = Color.FromHex("#6DE7F5");
+        private Color _queued = Color.FromHex("#AE93FF");
+        private Color _draft = Color.FromHex("#46FF79");
+        private Color _ready = Color.FromHex("#51FF87");
+        private Color _anchor = Color.FromHex("#FFCA58");
+        private Color _coating = Color.FromHex("#6DE7F57A");
         private Color _invalid = Color.FromHex("#FF6652");
 
         protected override void Draw(in OverlayDrawArgs args)
         {
+            system._dimensions = null;
             if (system._player.LocalEntity is not { } user || system.Transform(user).MapID != args.MapId)
                 return;
             if (system.TryComp<NaniteOverlayEyeComponent>(user, out var eye))
@@ -93,14 +98,19 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
                     }
                 }
             }
-            for (var i = 0; i < tiles.Count; i++)
+            if (!plan.Ready && !plan.Executing && plan.Tiles.Count > 0 && invalid == null)
+                DrawDraft(handle, grid, map, tiles, plan.Pattern);
+            else
             {
-                if (plan.IsComplete(i))
-                    continue;
-                var center = system._map.GridTileToLocal(grid, map, tiles[i]).Position;
-                var color = i == plan.Index && (plan.Executing || !plan.Ready && plan.Tiles.Count != 0)
-                    ? _anchor : plan.Ready ? _ready : _draft;
-                handle.DrawRect(Box2.CenteredAround(center, new Vector2(1.14f)), color);
+                for (var i = 0; i < tiles.Count; i++)
+                {
+                    if (plan.IsComplete(i))
+                        continue;
+                    var center = system._map.GridTileToLocal(grid, map, tiles[i]).Position;
+                    var color = i == plan.Index && (plan.Executing || !plan.Ready && plan.Tiles.Count != 0)
+                        ? _anchor : plan.Ready ? _ready : _draft;
+                    handle.DrawRect(Box2.CenteredAround(center, new Vector2(1.14f)), color);
+                }
             }
             if (invalid is { } tile)
             {
@@ -109,6 +119,46 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
             }
             handle.UseShader(null);
             handle.SetTransform(Matrix3x2.Identity);
+        }
+
+        private void DrawDraft(DrawingHandleWorld handle, EntityUid grid, MapGridComponent map, List<Vector2i> tiles, WorkPattern pattern)
+        {
+            var start = (Vector2) tiles[0];
+            var min = start;
+            var max = start;
+            foreach (var tile in tiles)
+            {
+                min = Vector2.Min(min, tile);
+                max = Vector2.Max(max, tile);
+            }
+            var size = max - min + Vector2.One;
+            var bounds = new Box2(min * map.TileSize, (max + Vector2.One) * map.TileSize);
+            var dir = new Vector2(start.X == min.X ? 1 : -1, start.Y == max.Y ? -1 : 1);
+            var turn = pattern switch
+            {
+                WorkPattern.HorizontalFirst => 1f,
+                WorkPattern.VerticalFirst => -1f,
+                _ => 0f,
+            };
+            if (size.X == 1 || size.Y == 1)
+                turn = 0;
+            var side = new Vector2(turn > 0 ? dir.X : -dir.X, turn < 0 ? dir.Y : -dir.Y);
+            system._dimensions = (grid, bounds, side);
+            if (_draftShader == null)
+            {
+                _draftShader = Shader.Duplicate();
+                _draftShader.SetParameter("style", 1);
+            }
+            _draftShader.SetParameter("footprint", new Vector4(size, dir.X, dir.Y));
+            _draftShader.SetParameter("turn", turn);
+            handle.UseShader(_draftShader);
+            handle.DrawRect(bounds.Enlarged(0.18f * map.TileSize), _draft);
+        }
+
+        protected override void DisposeBehavior()
+        {
+            _draftShader?.Dispose();
+            _coatingShader?.Dispose();
         }
 
         private void DrawCoatings(DrawingHandleWorld handle, EntityUid user, int range)
@@ -123,7 +173,12 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
                     continue;
                 if (!drawing)
                 {
-                    handle.UseShader(Shader);
+                    if (_coatingShader == null)
+                    {
+                        _coatingShader = Shader.Duplicate();
+                        _coatingShader.SetParameter("style", 2);
+                    }
+                    handle.UseShader(_coatingShader);
                     drawing = true;
                 }
                 handle.SetTransform(system._transform.GetWorldMatrix(uid));
