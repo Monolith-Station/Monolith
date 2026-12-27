@@ -28894,3 +28894,29 @@ Entries:
   id: 3066
   time: '2026-12-27T20:23:11.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5340
+- author: SuperGDPWYL
+  changes:
+    - type: Remove
+      message: >-
+        PDV Helios Fortress has been found and completely destroyed in a
+        retaliatory strike. It now only features in Hyperwar (with a unique
+        description).
+    - type: Add
+      message: >-
+        Added a new mobile base for the PDV, Mothership Nuravar. Pinpointers are
+        purchaseable by PDV only in their uplinks.
+    - type: Tweak
+      message: PDV radio implants are now rolelocked.
+    - type: Tweak
+      message: The Underground Black Market now features stealth hullmods.
+    - type: Fix
+      message: The CreditFlow's bank account names are now up to date.
+    - type: Fix
+      message: The PDV station admin console no longer refers to the black market.
+    - type: Fix
+      message: Fax machine names are now up to date.
+    - type: Remove
+      message: TSF radio implants are no longer purchaseable.
+  id: 3067
+  time: '2026-12-27T21:19:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5337
