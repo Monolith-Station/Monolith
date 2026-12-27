@@ -242,6 +242,5 @@
   rules:
   - CrocusClimate
   - CrocusOperations
-  - RoundEndRuleHour1
   - CrocusAnnouncementMinuteRoundStart
   - CrocusAnnouncementMinute10m

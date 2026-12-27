@@ -5,9 +5,11 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Pinpointer;
+using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Roles;
+using Content.Server.RoundEnd;
 using Content.Server.Thief.Components;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.DoAfter;
@@ -35,6 +37,8 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     [Dependency] private ExplosionSystem _explosions = default!;
     [Dependency] private MobStateSystem _mob = default!;
     [Dependency] private PinpointerSystem _pinpointers = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -55,9 +59,14 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     private void OnStarted(RoundStartedEvent args)
     {
         var rules = QueryActiveRules();
-        if (!rules.MoveNext(out var uid, out _, out var ops, out _) ||
-            !_maps.TryGetMap(GameTicker.DefaultMap, out var map) || !HasComp<MapGridComponent>(map))
+        if (!rules.MoveNext(out var uid, out _, out var ops, out _))
             return;
+
+        if (!_maps.TryGetMap(GameTicker.DefaultMap, out var map) || !HasComp<MapGridComponent>(map))
+        {
+            ops.NextCheck = ops.Deadline = GameTicker.RoundStartTimeSpan + ops.RoundDuration;
+            return;
+        }
 
         ops.Map = map.Value;
 
@@ -107,6 +116,13 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
 
     private void StartMission(EntityUid uid, CrocusOperationsComponent ops)
     {
+        var roundEnd = GameTicker.RoundStartTimeSpan + ops.RoundDuration;
+        if (Timing.CurTime >= roundEnd)
+        {
+            _roundEnd.EndRound();
+            return;
+        }
+
         var hasBreaker = TryGetBreaker(ops, out _);
         if (!hasBreaker)
             ops.Remaining.Remove(CrocusMission.Blackout);
@@ -124,7 +140,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         {
             QueueDel(ops.Target);
             ops.Target = null;
-            ops.Deadline = default;
+            ops.NextCheck = ops.Deadline = roundEnd;
             return;
         }
 
@@ -137,6 +153,9 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         ops.Targets.Clear();
         ops.Targets.AddRange(ops.Sites[ops.Mission]);
         ops.Deadline = Timing.CurTime + ops.Duration;
+        if (ops.Deadline > roundEnd)
+            ops.Deadline = roundEnd;
+
         ops.Delivered = 0;
         var stats = Comp<CrocusStatisticsComponent>(uid);
         stats.Tsf.HoldTime = stats.Pdv.HoldTime = TimeSpan.Zero;
@@ -170,6 +189,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             return;
         }
 
+        ops.NextCheck = ops.Deadline;
         Log.Warning($"No available Crocus sites for {ops.Mission}.");
     }
 
@@ -197,6 +217,15 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             StartMission(ent.Comp.Rule, ops);
     }
 
+    private bool TooLateToArm(EntityUid target, EntityUid user, CrocusOperationsComponent ops, TimeSpan armedAt)
+    {
+        if (ops.Mission != CrocusMission.Demolition || ops.Detonation != null || armedAt + ops.Fuse <= ops.Deadline)
+            return false;
+
+        _popup.PopupEntity(Loc.GetString("crocus-fuse-too-late"), target, user);
+        return true;
+    }
+
     private void OnActivate(Entity<CrocusTargetComponent> ent, ref ActivateInWorldEvent args)
     {
         if (args.Handled || !args.Complex || !IsCurrent(ent, out var ops) ||
@@ -206,6 +235,9 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             return;
 
         args.Handled = true;
+        if (TooLateToArm(ent, args.User, ops, Timing.CurTime + ops.CaptureTime))
+            return;
+
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, ops.CaptureTime,
             new CrocusRelayEvent(), ent.Owner, ent.Owner)
         {
@@ -225,6 +257,9 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             return;
 
         args.Handled = true;
+        if (TooLateToArm(ent, args.User, ops, Timing.CurTime))
+            return;
+
         ent.Comp.LastCapture = Timing.CurTime;
         if (ops.Mission == CrocusMission.Demolition)
         {
@@ -237,9 +272,8 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 return;
             }
 
-            var detonation = Timing.CurTime + ops.Fuse;
-            ops.Detonation = detonation;
-            ops.NextCheck = detonation < ops.Deadline ? detonation : ops.Deadline;
+            ops.NextCheck = Timing.CurTime + ops.Fuse;
+            ops.Detonation = ops.NextCheck;
         }
         else if (ops.Mission == CrocusMission.Blackout)
         {
@@ -281,12 +315,17 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     protected override void ActiveTick(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, float frameTime)
     {
         var now = Timing.CurTime;
-        if (ops.NextCheck > now || ops.Deadline == default || GameTicker.RunLevel != GameRunLevel.InRound)
+        if ((ops.NextCheck > now && ops.Deadline > now && ops.EvacuationAt > now) ||
+            ops.Deadline == default || GameTicker.RunLevel != GameRunLevel.InRound)
             return;
 
-        var tick = TimeSpan.FromSeconds(1);
-        ops.NextCheck += tick;
-        if (ops.Target != null && ops.Mission == CrocusMission.Demolition && ops.Detonation <= now && ops.Detonation <= ops.Deadline)
+        if (now >= ops.EvacuationAt)
+        {
+            ops.EvacuationAt = TimeSpan.MaxValue;
+            _civilians.CallEvacuation(uid);
+        }
+
+        if (ops.Target != null && ops.Mission == CrocusMission.Demolition && ops.Detonation <= now)
         {
             Award(ops, ops.OwnerTeam!, ops.DemolitionPoints);
             _explosions.TriggerExplosive(ops.Target.Value);
@@ -298,8 +337,10 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             return;
         }
 
-        if (ops.Target != null && ops.Mission is not (CrocusMission.Demolition or CrocusMission.Nanites))
+        if (ops.NextCheck <= now && ops.Target != null && ops.Mission is not (CrocusMission.Demolition or CrocusMission.Nanites))
         {
+            var tick = TimeSpan.FromSeconds(1);
+            ops.NextCheck += tick;
             if (ops.Mission == CrocusMission.Occupation)
                 ops.OwnerTeam = OccupyingTeam(ops);
             else if (ops.Mission == CrocusMission.Blackout)

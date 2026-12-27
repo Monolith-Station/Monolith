@@ -11,6 +11,6 @@ crocus-civilian-operational = operational
 crocus-civilian-sounded = This siren's already sounded.
 crocus-civilian-no-power = The siren has no power!
 crocus-civilian-admitted = Patient admitted.
-crocus-civilian-evacuate = Last pickup! Get to the rail shelter northwest of the docks.
+crocus-civilian-evacuate = Last pickup in {$minutes}min! Get to the rail shelter northwest of the docks.
 crocus-civilian-report = [bold]Civilian relief[/bold] | Rail shelter: {$power}
     Sirens: {$sirens}/2 | Admitted: {$patients} | Dockworkers at pickup: {$evacuated}

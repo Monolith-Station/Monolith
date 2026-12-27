@@ -14,7 +14,7 @@
     MedkitFilled: 3.5,12.5
   minimumDamage: 25
   keepPowered: 300
-  evacuationCall: 3300
+  evacuationLeadTime: 300
 
 - type: entity
   id: CrocusEvacSiren

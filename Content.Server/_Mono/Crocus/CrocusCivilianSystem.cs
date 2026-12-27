@@ -22,7 +22,6 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Timer = Robust.Shared.Timing.Timer;
 
 namespace Content.Server._Mono.Crocus;
 
@@ -60,6 +59,9 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
             return;
 
         var site = _prototypes.Index(civilians.Site);
+        var ops = Comp<CrocusOperationsComponent>(rule);
+        ops.EvacuationAt = _ticker.RoundStartTimeSpan + ops.RoundDuration - site.EvacuationLeadTime;
+
         foreach (var uid in _map.GetAnchoredEntities(map.Value, grid, site.BreakerTile))
         {
             if (!TryComp<ApcComponent>(uid, out var apc))
@@ -77,8 +79,6 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
             Comp<CrocusTriageComponent>(bed).Rule = rule;
             foreach (var (item, pos) in site.Supplies)
                 SpawnAtPosition(item, new EntityCoordinates(map.Value, pos));
-
-            Timer.Spawn(site.EvacuationCall, () => CallEvacuation(rule, args.RoundId));
             return;
         }
 
@@ -90,19 +90,27 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
         return _minds.TryGetMind(mob, out var mind, out _) && _jobs.MindHasJobWithId(mind, site.Job);
     }
 
-    private void CallEvacuation(EntityUid rule, int roundId)
+    public void CallEvacuation(EntityUid rule)
     {
-        if (_ticker.RoundId != roundId || _ticker.RunLevel != GameRunLevel.InRound ||
-            !TryComp<CrocusCivilianComponent>(rule, out var civilians) || !HasComp<ActiveGameRuleComponent>(rule))
+        if (!TryComp<CrocusCivilianComponent>(rule, out var civilians))
             return;
 
         var site = _prototypes.Index(civilians.Site);
-        var message = Loc.GetString("crocus-civilian-evacuate");
+        var minutes = site.EvacuationLeadTime.TotalMinutes;
+        var pickup = Loc.GetString("crocus-civilian-evacuate", ("minutes", minutes));
+        var stats = Comp<CrocusStatisticsComponent>(rule);
+        var ceasefire = Loc.GetString("crocus-ceasefire", ("minutes", minutes),
+            ("tsf", stats.Tsf.Score), ("pdv", stats.Pdv.Score));
         var actors = EntityQueryEnumerator<ActorComponent>();
         while (actors.MoveNext(out var mob, out var actor))
         {
-            if (_mob.IsAlive(mob) && IsCivilian(mob, site))
-                _chat.DispatchServerMessage(actor.PlayerSession, message);
+            if (!_mob.IsAlive(mob))
+                continue;
+
+            if (HasComp<CrocusDeploymentComponent>(mob))
+                _chat.DispatchServerMessage(actor.PlayerSession, ceasefire);
+            else if (IsCivilian(mob, site))
+                _chat.DispatchServerMessage(actor.PlayerSession, pickup);
         }
     }
 

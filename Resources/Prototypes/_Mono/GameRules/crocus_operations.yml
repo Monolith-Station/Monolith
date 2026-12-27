@@ -2,12 +2,15 @@
   parent: BaseGameRule
   id: CrocusOperations
   components:
+  - type: RoundEndTimeRule
+    endAt: 0
   - type: CrocusStatistics
   - type: CrocusCivilian
     site: Jianghui
   - type: CrocusOperations
     relay: CrocusFieldRelay
     canister: TSFNaniteCanisterLarge
+    roundDuration: 3600
     duration: 720
     holdInterval: 60
     captureTime: 6

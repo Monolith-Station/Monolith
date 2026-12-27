@@ -8,6 +8,7 @@ public sealed partial class CrocusOperationsComponent : Component
 {
     [DataField(required: true)] public EntProtoId Relay;
     [DataField(required: true)] public EntProtoId Canister;
+    [DataField(required: true)] public TimeSpan RoundDuration;
     [DataField(required: true)] public TimeSpan Duration;
     [DataField(required: true)] public TimeSpan HoldInterval;
     [DataField(required: true)] public TimeSpan CaptureTime;
@@ -26,6 +27,7 @@ public sealed partial class CrocusOperationsComponent : Component
     public CrocusMission Mission;
     public CrocusSite Site = default!;
     public TimeSpan Deadline;
+    public TimeSpan EvacuationAt = TimeSpan.MaxValue;
     public TimeSpan NextCheck;
     public TimeSpan? Detonation;
     public CrocusTeamTotals? OwnerTeam;

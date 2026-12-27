@@ -20,5 +20,5 @@ public sealed partial class CrocusCivilianSitePrototype : IPrototype
     [DataField(required: true)] public Dictionary<EntProtoId, Vector2> Supplies = new();
     [DataField(required: true)] public int MinimumDamage;
     [DataField(required: true)] public TimeSpan KeepPowered;
-    [DataField(required: true)] public TimeSpan EvacuationCall;
+    [DataField(required: true)] public TimeSpan EvacuationLeadTime;
 }
