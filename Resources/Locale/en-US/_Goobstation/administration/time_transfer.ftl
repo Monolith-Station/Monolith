@@ -4,6 +4,8 @@ time-transfer-panel-time = Time
 time-transfer-panel-add-time = Add time 
 time-transfer-panel-set-time = Set time
 time-transfer-panel-set-time-confirm = Confirm
+# Mono
+time-transfer-panel-warning-no-perms = You don't have permission to transfer playtime.
 time-transfer-panel-warning-no-player = Player not selected
 time-transfer-panel-warning-no-job = Role not selected
 time-transfer-panel-warning-group-no-time = Group time is empty
