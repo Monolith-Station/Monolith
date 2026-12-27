@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Mono.Engineering;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Charges.Components;
 using Content.Shared.DoAfter;
@@ -7,6 +8,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Shared._Mono.ShipRepair;
 
@@ -16,6 +18,8 @@ public abstract partial class SharedShipRepairSystem
     {
         SubscribeLocalEvent<ShipRepairToolComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<ShipRepairToolComponent, ShipRepairDoAfterEvent>(OnRepairDoAfter);
+        SubscribeLocalEvent<ShipRepairToolComponent, SealBreachEvent>(OnSeal);
+        SubscribeLocalEvent<ShipRepairToolComponent, ApplyHullSealEvent>(OnSealFinished);
     }
 
     private void OnAfterInteract(Entity<ShipRepairToolComponent> ent, ref AfterInteractEvent args)
@@ -75,6 +79,8 @@ public abstract partial class SharedShipRepairSystem
             return;
         }
 
+        if(HasComp<ShipIncreasedRepairSpeedGridComponent>(grid)) //faster repairs hullmod
+            delay *= 0.25f;
         var doAfter = new DoAfterArgs(EntityManager, args.User, delay * ent.Comp.RepairTimeMultiplier, plan, ent, used: ent)
         {
             NeedHand = true,
@@ -85,11 +91,17 @@ public abstract partial class SharedShipRepairSystem
             CancelDuplicate = false,
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
+        if (!_doAfter.TryStartDoAfter(doAfter, out var job))
             return;
 
+        if (TryComp<WorkPlanComponent>(args.User, out var order) && order.Dispatch && order.Tool == ent.Owner)
+        {
+            order.Job = job;
+            _audio.PlayPvs(ent.Comp.RepairSound, ent);
+        }
+        else
+            _audio.PlayPredicted(ent.Comp.RepairSound, ent, args.User);
         args.Handled = true;
-        _audio.PlayPredicted(ent.Comp.RepairSound, ent, args.User);
         // we don't need to spawn it on server, however this makes serverside failures make the effect anyway
         if (_net.IsClient && _timing.IsFirstTimePredicted)
         {
@@ -256,6 +268,16 @@ public abstract partial class SharedShipRepairSystem
                 RecordRepair(data, key, targets[i].Id, GetNetEntity(batch[i].Spawned));
             Dirty(grid, data);
             committed = true;
+            foreach (var entity in _map.GetAnchoredEntities(grid, plan.TargetGridIndices))
+            {
+                if (!TryComp<TemporaryHullSealComponent>(entity, out var seal) || seal.Revision != plan.Revision)
+                    continue;
+                foreach (var target in targets)
+                {
+                    if (target.ProtoIndex == seal.OriginalIndex)
+                        QueueDel(entity);
+                }
+            }
         }
         finally
         {

@@ -142,6 +142,9 @@ public abstract partial class SharedShipRepairSystem
             var meta = MetaData(uid);
             if (meta.NetEntity == spec.OriginalEntity)
                 continue;
+            if (TryComp<TemporaryHullSealComponent>(uid, out var seal) && seal.OriginalIndex == spec.ProtoIndex &&
+                TryComp<ShipRepairDataComponent>(grid, out var data) && data.Revision == seal.Revision)
+                continue;
 
             var same = meta.EntityPrototype?.ID == proto.ID
                 || TryComp<ShipRepairableComponent>(uid, out var repairable) && repairable.RepairTo?.Id == proto.ID;

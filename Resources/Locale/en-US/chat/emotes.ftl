@@ -21,6 +21,10 @@ chat-emote-name-weh = Weh
 chat-emote-name-hew = Hew
 chat-emote-name-chirp = Chirp
 chat-emote-name-beep = Beep
+# Mono Start
+chat-emote-name-whirr = Whirr
+chat-emote-name-boop = Boop
+# Mono End
 chat-emote-name-chime = Chime
 chat-emote-name-buzztwo = Buzz Two
 chat-emote-name-ping = Ping
@@ -57,6 +61,10 @@ chat-emote-msg-weh = wehs!
 chat-emote-msg-hew = hews!
 chat-emote-msg-chirp = chirps!
 chat-emote-msg-beep = beeps.
+# Mono Start
+chat-emote-msg-whirr = whirrs.
+chat-emote-msg-boop = boops.
+# Mono End
 chat-emote-msg-chime = chimes.
 chat-emote-msg-buzzestwo = buzzes twice.
 chat-emote-msg-ping = pings.

@@ -84,7 +84,7 @@
 - type: jobIcon
   parent: JobIconHeadOfPersonnel
   id: JobIconStationRepresentative
-  jobName: job-name-station-representative
+  jobName: job-name-sr
 #  allowSelection: false # Frontier: no impersonating command staff, literally 1984 - Mono Revert
 
 - type: jobIcon
@@ -93,7 +93,7 @@
   icon:
     sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: stationtrafficcontroller
-  jobName: job-name-station-traffic-controller
+  jobName: job-name-stc
 #  allowSelection: false # Frontier: no impersonating command staff, literally 1984 - Mono Revert
 
 - type: jobIcon
@@ -102,7 +102,7 @@
   icon:
     sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: valet
-  jobName: job-name-valet
+  jobName: job-name-caelestinus-minuteman
 
 # NFSD positions
 
@@ -136,7 +136,7 @@
   icon:
     sprite: /Textures/_NF/Interface/Misc/job_icons.rsi
     state: nfsddetective
-  jobName: job-name-detective-nf
+  jobName: job-name-nf-detective
 
 - type: jobIcon
   parent: JobIcon

@@ -131,6 +131,7 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("ghostRoleRaffleDecider");
             _prototypeManager.RegisterIgnore("pointOfInterest"); // Frontier: worldgen-related, server-only
             _prototypeManager.RegisterIgnore("packetFrequency"); // KS14
+            _prototypeManager.RegisterIgnore("shipwreck"); // Mono
 
             _componentFactory.GenerateNetIds();
             _adminManager.Initialize();

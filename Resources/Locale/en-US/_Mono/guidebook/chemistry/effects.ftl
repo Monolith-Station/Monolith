@@ -9,8 +9,14 @@ health-scale-display =
 reagent-effect-guidebook-health-scale =
     { $chance ->
         [1] Multiplies existing { $changes }
-       *[other] Has a { $chance }% chance to multiply existing { $changes }
+       *[other] multiply existing { $changes }
     }
+
+reagent-effect-guidebook-movespeed-split-modifier =
+    { $chance ->
+        [1] Sets
+        *[other] set
+    } walking speed to {NATURALFIXED($walkspeed, 3)}x and sprint speed to {NATURALFIXED($sprintspeed, 3)}x for at least {NATURALFIXED($time, 3)}s
 
 reagent-effect-guidebook-claws-growth =
     { $chance ->
@@ -20,6 +26,6 @@ reagent-effect-guidebook-claws-growth =
 
 reagent-effect-guidebook-claws-growth-suppression =
     { $chance ->
-        [1] Supresses
-        *[other] supress
-    } claws growth.
+        [1] Suppresses
+        *[other] suppress
+    } claw growth

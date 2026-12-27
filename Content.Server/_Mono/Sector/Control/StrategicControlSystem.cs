@@ -25,6 +25,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializeMounts();
         Subs.BuiEvents<StrategicControlTerminalComponent>(StrategicControlUiKey.Key,
             subs =>
         {
@@ -32,6 +33,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<BoundUIClosedEvent>(OnClosed);
             subs.Event<StrategicControlInterlockMessage>(OnInterlock);
             subs.Event<StrategicControlInstallMessage>(OnInstall);
+            subs.Event<StrategicMountRequest>(OnMountRequest);
             subs.Event<StrategicControlTransferMessage>(OnTransfer);
             subs.Event<StrategicControlClaimMessage>(OnClaim);
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
@@ -54,6 +56,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
         _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
 
+        TickMountUpkeep();
         var query = EntityQueryEnumerator<StrategicControlTerminalComponent, UserInterfaceComponent>();
         while (query.MoveNext(out var uid, out _, out var ui))
         {
@@ -74,6 +77,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
     private void OnClosed(Entity<StrategicControlTerminalComponent> ent, ref BoundUIClosedEvent args)
     {
+        _mountViews.Remove((ent.Owner, args.Actor));
         if (_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost) &&
             outpost.Capture is { } capture && capture.Terminal == ent.Owner && capture.Operator == args.Actor)
             _depot.CancelClaim(grid, outpost);

@@ -397,7 +397,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         var msg = new FormattedMessage();
             msg.AddMarkupOrThrow(
             Loc.GetString((component.IsClothing ? "blocking-fraction-armor" : "blocking-fraction"),
-            ("value", MathF.Round(fraction * 100, 1)))
+            ("value", Math.Round(fraction * 100, 1))) // Mono
         );
 
         AppendCoefficients(modifier, msg);
@@ -416,7 +416,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             msg.PushNewline();
             msg.AddMarkupOrThrow(Robust.Shared.Localization.Loc.GetString("blocking-coefficient-value",
                 ("type", coefficient.Key),
-                ("value", MathF.Round(coefficient.Value * 100, 1))
+                ("value", Math.Round(coefficient.Value * 100, 1)) // Mono
             ));
         }
 
@@ -425,7 +425,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             msg.PushNewline();
             msg.AddMarkupOrThrow(Robust.Shared.Localization.Loc.GetString("blocking-reduction-value",
                 ("type", flat.Key),
-                ("value", flat.Value)
+                ("value", Math.Round(flat.Value, 2)) // Mono
             ));
         }
     }
