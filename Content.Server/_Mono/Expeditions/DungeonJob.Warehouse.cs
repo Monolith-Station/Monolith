@@ -242,7 +242,7 @@ public sealed partial class DungeonJob
                 var path = plan.CityRoute(side, district.PatrolStep);
                 roads.Routes.Add(path);
                 roads.Approaches.Add((side, path));
-                await squads.SpawnDistrictPatrol(_gridUid, _grid, path[0], patrol, SuspendDungeon);
+                await squads.SpawnDistrictPatrol(_gridUid, _grid, path, patrol, SuspendDungeon);
                 await SuspendDungeon();
                 if (!ValidateResume())
                     return Dungeon.Empty;

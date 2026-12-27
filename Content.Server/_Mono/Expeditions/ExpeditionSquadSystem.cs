@@ -115,7 +115,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     }
 
     private List<EntityCoordinates> ClearPositions(EntityUid grid, MapGridComponent mapGrid, Vector2i center, int count, int radius,
-        List<Vector2i>? formation = null)
+        List<Vector2i>? formation = null, Vector2i? column = null)
     {
         var positions = new List<EntityCoordinates>(count);
         var preferred = formation?.Count == count ? new EntityCoordinates?[count] : null;
@@ -124,7 +124,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         var visited = new HashSet<Vector2i> { center };
         var occupants = new HashSet<Entity<MobStateComponent>>();
         pending.Enqueue((center, 0));
-        ReadOnlySpan<Vector2i> neighbors = [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)];
+        ReadOnlySpan<Vector2i> neighbors = column is { } direction
+            ? [direction]
+            : [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)];
         while (filled < count && pending.TryDequeue(out var next))
         {
             var tile = _map.GetTileRef(grid, mapGrid, next.Tile);
@@ -167,6 +169,8 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 pending.Enqueue((neighbor, next.Steps + 1));
             }
         }
+        if (column != null && filled < count)
+            return ClearPositions(grid, mapGrid, center, count, radius, formation);
         if (preferred == null)
             return positions;
         var ordered = new List<EntityCoordinates>(count);
@@ -181,9 +185,10 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         return ordered;
     }
 
-    internal async Task SpawnDistrictPatrol(EntityUid grid, MapGridComponent mapGrid, Vector2i start,
+    internal async Task SpawnDistrictPatrol(EntityUid grid, MapGridComponent mapGrid, List<Vector2i> route,
         EntProtoId patrol, Func<Task> suspend)
     {
+        var start = route[0];
         if (!TryComp<MapComponent>(grid, out var map) || !map.MapPaused ||
             !_prototypes.Index(patrol).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
             marker.Roam != null || marker.Members.Count < 2)
@@ -200,7 +205,24 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 return;
         }
 
-        var positions = ClearPositions(grid, mapGrid, start, marker.Members.Count, marker.SpawnRadius, marker.Formation);
+        var formation = marker.Formation;
+        Vector2i? column = null;
+        if (stage && formation == null && marker.PatrolRange > 0)
+        {
+            var rear = route[^1] - start;
+            var length = Math.Abs(rear.X) + Math.Abs(rear.Y);
+            var spacing = Math.Min(marker.SpawnRadius, length) / (marker.Members.Count - 1);
+            if (spacing > 0 && (rear.X == 0 || rear.Y == 0))
+            {
+                column = rear / length;
+                var step = column.Value * spacing;
+                formation = new List<Vector2i>(marker.Members.Count);
+                for (var i = 0; i < marker.Members.Count; i++)
+                    formation.Add(step * i);
+            }
+        }
+
+        var positions = ClearPositions(grid, mapGrid, start, marker.Members.Count, marker.SpawnRadius, formation, column);
         if (positions.Count < marker.Members.Count)
             Log.Warning($"Only {positions.Count} clear positions for {patrol} at {start}.");
 
