@@ -28824,3 +28824,12 @@ Entries:
   id: 3061
   time: '2026-12-27T13:07:55.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5334
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Ported more fixes from Wizden. No features or gameplay changes here,
+        just fixes.
+  id: 3062
+  time: '2026-12-27T13:24:02.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5333
