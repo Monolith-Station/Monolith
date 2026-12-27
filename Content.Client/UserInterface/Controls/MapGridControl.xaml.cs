@@ -82,8 +82,17 @@ public partial class MapGridControl : LayoutContainer
     protected Vector2 MidPointVector => new Vector2(MidPoint, MidPoint);
 
     protected int MidPoint => SizeFull / 2;
-    protected int SizeFull => (int)((UIDisplayRadius + MinimapMargin) * 2 * UIScale);
-    protected int ScaledMinimapRadius => (int)(UIDisplayRadius * UIScale);
+    // Mono Start
+    protected int DisplayRadius { get; private set; } = UIDisplayRadius;
+    protected int SizeFull => (int)((DisplayRadius + MinimapMargin) * 2 * UIScale);
+    protected int ScaledMinimapRadius => (int)(DisplayRadius * UIScale);
+
+    protected void SetDisplayRadius(int radius)
+    {
+        DisplayRadius = radius;
+        SetSize = new Vector2((radius + MinimapMargin) * 2);
+    }
+    // Mono End
     protected float MinimapScale => WorldRange != 0 ? ScaledMinimapRadius / WorldRange : 0f;
 
     public event Action<float>? WorldRangeChanged;

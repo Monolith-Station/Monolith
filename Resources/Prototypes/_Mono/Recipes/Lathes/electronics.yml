@@ -18,6 +18,11 @@
   id: GunneryControlComputerCircuitboard
   result: GunneryControlComputerCircuitboard
 
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: ShuttleGunneryConsoleCircuitboard
+  result: ShuttleGunneryConsoleCircuitboard
+
 # - type: latheRecipe
 #   parent: BaseGoldCircuitboardRecipe
 #   id: MachineShieldMS225Circuitboard

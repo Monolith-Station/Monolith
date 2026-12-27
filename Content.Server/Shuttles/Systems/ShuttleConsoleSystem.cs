@@ -469,8 +469,13 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
+            // Mono Start
+            var gunnery = fcc is { SharedWithShuttle: true }
+                ? _fireControl.BuildSharedGunnery(consoleUid, fcc)
+                : null;
             _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
-                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState));
+                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState, gunnery));
+            // Mono End
         }
     }
 

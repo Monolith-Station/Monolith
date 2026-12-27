@@ -4,6 +4,7 @@
 using Content.Server._Mono.Sensors;
 using Content.Server._Mono.Ships.Systems;
 using Content.Server.Administration.Logs;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
@@ -11,6 +12,7 @@ using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Power;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged;
@@ -21,7 +23,6 @@ using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
-using System.Linq;
 using System.Numerics;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Sensors.Events;
@@ -50,6 +51,7 @@ public sealed partial class FireControlSystem : EntitySystem
 
         SubscribeLocalEvent<FireControlConsoleComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<FireControlConsoleComponent, ComponentShutdown>(OnComponentShutdown);
+        SubscribeLocalEvent<FireControlConsoleComponent, AnchorStateChangedEvent>(OnConsoleAnchorChanged);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleRefreshServerMessage>(OnRefreshServer);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleFireMessage>(OnFire);
         SubscribeLocalEvent<FireControlConsoleComponent, FireControlConsoleShieldRotateMessage>(OnShieldRotate);
@@ -83,6 +85,17 @@ public sealed partial class FireControlSystem : EntitySystem
     private void OnPowerChanged(EntityUid uid, FireControlConsoleComponent component, PowerChangedEvent args)
     {
         if (args.Powered)
+            TryRegisterConsole(uid, component);
+        else
+            UnregisterConsole(uid, component);
+    }
+
+    private void OnConsoleAnchorChanged(EntityUid uid, FireControlConsoleComponent component, ref AnchorStateChangedEvent args)
+    {
+        if (!component.SharedWithShuttle)
+            return;
+
+        if (Transform(uid).Anchored)
             TryRegisterConsole(uid, component);
         else
             UnregisterConsole(uid, component);
@@ -136,12 +149,13 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnRefreshServer(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleRefreshServerMessage args)
     {
-        DoRefreshServer(uid, component);
+        if (CanUseConsole(uid, component, args))
+            DoRefreshServer(uid, component);
     }
 
     private void OnShieldRotate(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleShieldRotateMessage args)
     {
-        if (Transform(uid).GridUid is not { } grid ||
+        if (!CanUseConsole(uid, component, args) || Transform(uid).GridUid is not { } grid ||
             !TryComp<ShipShieldedComponent>(grid, out var shipShield) ||
             shipShield.Source is not { } source ||
             !TryComp<ShipShieldEmitterComponent>(source, out var emitter) ||
@@ -155,14 +169,15 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnFire(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleFireMessage args)
     {
-        if (component.ConnectedServer == null
+        if (!CanUseConsole(uid, component, args)
+            || component.ConnectedServer == null
             || !TryComp<FireControlServerComponent>(component.ConnectedServer, out var server)
             || !server.Consoles.Contains(uid))
             return;
 
         var xform = Transform(uid);
         var grid = xform.GridUid;
-        if (grid == null)
+        if (grid == null || (component.SharedWithShuttle && server.ConnectedGrid != grid))
             return;
 
         // Fire the actual weapons
@@ -200,14 +215,42 @@ public sealed partial class FireControlSystem : EntitySystem
 
     public void OnUIOpened(EntityUid uid, FireControlConsoleComponent component, BoundUIOpenedEvent args)
     {
+        if (component.SharedWithShuttle)
+        {
+            if (!Equals(args.UiKey, ShuttleConsoleUiKey.Key))
+                return;
+
+            if (component.ConnectedServer == null)
+                TryRegisterConsole(uid, component);
+
+            _shuttleConsoleSystem.RefreshSharedConsole(uid);
+            return;
+        }
+
         UpdateUi(uid, component);
     }
+
+    private bool CanUseConsole(EntityUid uid, FireControlConsoleComponent component, BoundUserInterfaceMessage args)
+    {
+        if (!component.SharedWithShuttle)
+            return Equals(args.UiKey, FireControlConsoleUiKey.Key);
+
+        return Equals(args.UiKey, ShuttleConsoleUiKey.Key)
+            && TryComp<PilotComponent>(args.Actor, out var pilot) && pilot.Console == uid
+            && SharedGunneryAllowed(uid) && Transform(uid).Anchored && this.IsPowered(uid, EntityManager);
+    }
+
+    private bool SharedGunneryAllowed(EntityUid uid) =>
+        Transform(uid).GridUid is { } grid && !HasComp<CrewedShuttleComponent>(grid);
 
     private void OnConsoleUIOpenAttempt(
         EntityUid uid,
         FireControlConsoleComponent component,
         ActivatableUIOpenAttemptEvent args)
     {
+        if (component.SharedWithShuttle)
+            return;
+
         var shuttle = _transform.GetParentUid(uid);
         var uiOpen = _crewedShuttle.AnyShuttleConsoleActiveByPlayer(shuttle, args.User);
         var forceOne = HasComp<CrewedShuttleComponent>(shuttle) && !HasComp<AdvancedPilotComponent>(args.User);
@@ -222,18 +265,27 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsEmcon(EntityUid uid, FireControlConsoleComponent component, SensorsSetEmconMessage args)
     {
+        if (component.SharedWithShuttle)
+            return;
+
         _sensors.TrySetEmcon(uid, args);
         UpdateUi(uid, component);
     }
 
     private void OnSensorsArc(EntityUid uid, FireControlConsoleComponent component, SensorsSetArcMessage args)
     {
+        if (component.SharedWithShuttle)
+            return;
+
         _sensors.TrySetArc(uid, args);
         UpdateUi(uid, component);
     }
 
     private void OnSensorsDatalink(EntityUid uid, FireControlConsoleComponent component, SensorsSetDatalinkMessage args)
     {
+        if (component.SharedWithShuttle)
+            return;
+
         _sensors.TrySetDatalink(uid, args);
         UpdateUi(uid, component);
     }
@@ -270,7 +322,9 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private bool TryRegisterConsole(EntityUid console, FireControlConsoleComponent? consoleComponent = null)
     {
-        if (!Resolve(console, ref consoleComponent))
+        if (!Resolve(console, ref consoleComponent) ||
+            (consoleComponent.SharedWithShuttle && (!SharedGunneryAllowed(console) ||
+                !Transform(console).Anchored || !this.IsPowered(console, EntityManager))))
             return false;
 
         // Clear any existing invalid connection first
@@ -301,10 +355,16 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsLock(EntityUid uid, FireControlConsoleComponent component, SensorsSetLockMessage args)
     {
+        if (!CanUseConsole(uid, component, args))
+            return;
+
         if (args.Target is not { } net)
         {
             component.LockedTarget = null;
-            UpdateUi(uid, component);
+            if (component.SharedWithShuttle)
+                RaiseLocalEvent(uid, new SensorsConsoleRefreshEvent());
+            else
+                UpdateUi(uid, component);
             return;
         }
 
@@ -325,14 +385,15 @@ public sealed partial class FireControlSystem : EntitySystem
         }
 
         RaiseLocalEvent(uid, new SensorsConsoleRefreshEvent());
-        UpdateUi(uid, component);
     }
 
     private void OnSensorsTrack(EntityUid uid, FireControlConsoleComponent component, SensorsSetRadarTrackMessage args)
     {
+        if (!CanUseConsole(uid, component, args))
+            return;
+
         component.RadarTrackEnabled = args.Enabled;
         RaiseLocalEvent(uid, new SensorsConsoleRefreshEvent());
-        UpdateUi(uid, component);
     }
 
     private void UpdateUi(EntityUid uid, FireControlConsoleComponent? component = null)
@@ -340,42 +401,50 @@ public sealed partial class FireControlSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        var navState = _shuttleConsoleSystem.GetNavState(uid, _shuttleConsoleSystem.GetAllDocks());
-
-        List<FireControllableEntry> controllables = new();
-        if (component.ConnectedServer != null && TryComp<FireControlServerComponent>(component.ConnectedServer, out var server))
+        if (component.SharedWithShuttle)
         {
-            if (!server.Consoles.Contains(uid))
-                return;
-
-            foreach (var controllable in server.Controlled)
-            {
-                var controlled = new FireControllableEntry();
-                controlled.NetEntity = EntityManager.GetNetEntity(controllable);
-                controlled.Coordinates = GetNetCoordinates(Transform(controllable).Coordinates);
-                controlled.Name = MetaData(controllable).EntityName;
-                TryComp<FireControllableComponent>(controllable, out var fcComp);
-                controlled.IgnoresLos = fcComp != null && fcComp.IgnoreLos;
-
-                var (ammoCount, hasManualReload) = GetWeaponAmmunitionInfo(controllable);
-                controlled.AmmoCount = ammoCount;
-                controlled.HasManualReload = hasManualReload;
-
-                controllables.Add(controlled);
-            }
+            if (_ui.IsUiOpen(uid, ShuttleConsoleUiKey.Key))
+                _shuttleConsoleSystem.UpdateSharedGunnery(uid, BuildSharedGunnery(uid, component));
+            return;
         }
 
+        var navState = _shuttleConsoleSystem.GetNavState(uid, _shuttleConsoleSystem.GetAllDocks());
         var sensorsState = _sensors.BuildBuiState(uid);
         navState.Sensors = sensorsState;
         navState.Lock = _radarLock.BuildLockState(uid, component);
 
-        var state = new FireControlConsoleBoundInterfaceState(
-            component.ConnectedServer != null,
-            controllables.ToArray(),
-            navState,
-            sensorsState);
+        var weapons = BuildWeapons(uid, component);
+        _ui.SetUiState(uid, FireControlConsoleUiKey.Key,
+            new FireControlConsoleBoundInterfaceState(weapons.Connected, weapons.Weapons, navState, sensorsState));
+    }
 
-        _ui.SetUiState(uid, FireControlConsoleUiKey.Key, state);
+    internal GunneryWeaponsState? BuildSharedGunnery(EntityUid uid, FireControlConsoleComponent component)
+    {
+        if (!component.SharedWithShuttle || !SharedGunneryAllowed(uid))
+            return null;
+
+        return BuildWeapons(uid, component);
+    }
+
+    private GunneryWeaponsState BuildWeapons(EntityUid uid, FireControlConsoleComponent component)
+    {
+        if (!TryComp<FireControlServerComponent>(component.ConnectedServer, out var server) ||
+            !server.Consoles.Contains(uid) ||
+            (component.SharedWithShuttle && server.ConnectedGrid != Transform(uid).GridUid))
+            return new GunneryWeaponsState(false, []);
+
+        var controllables = new FireControllableEntry[server.Controlled.Count];
+        var index = 0;
+        foreach (var controllable in server.Controlled)
+        {
+            var (ammoCount, hasManualReload) = GetWeaponAmmunitionInfo(controllable);
+            TryComp<FireControllableComponent>(controllable, out var fcComp);
+            controllables[index++] = new FireControllableEntry(GetNetEntity(controllable),
+                GetNetCoordinates(Transform(controllable).Coordinates), MetaData(controllable).EntityName,
+                ammoCount, hasManualReload, fcComp?.IgnoreLos ?? false);
+        }
+
+        return new GunneryWeaponsState(true, controllables);
     }
 
     /// <summary>

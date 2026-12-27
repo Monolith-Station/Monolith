@@ -3,6 +3,7 @@
   recipes:
 #  - ShieldControlComputerCircuitboard
   - GunneryControlComputerCircuitboard
+  - ShuttleGunneryConsoleCircuitboard
 #  - MachineShieldMS225Circuitboard
   - MachineDriveCTLA25Circuitboard
   - MachineDriveCTLA25sCircuitboard

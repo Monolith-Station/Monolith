@@ -41,6 +41,17 @@
       prototype: ComputerTabletopGunneryConsole
 
 - type: entity
+  parent: BaseComputerCircuitboard
+  id: ShuttleGunneryConsoleCircuitboard
+  name: shuttle gunnery console board
+  description: A printed circuit board for a combined shuttle helm and gunnery console.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: ComputerShuttleGunnery
+
+- type: entity
   parent: StationAiUploadCircuitboard
   id: StationAiUploadCircuitboardUnlocked
   suffix: Unlocked

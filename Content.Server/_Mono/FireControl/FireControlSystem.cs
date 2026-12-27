@@ -151,7 +151,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsConsoleRefresh(EntityUid uid, FireControlConsoleComponent component, SensorsConsoleRefreshEvent args)
     {
-        UpdateUi(uid, component);
+        if (!component.SharedWithShuttle)
+            UpdateUi(uid, component);
     }
 
     private void Disconnect(EntityUid server, FireControlServerComponent? component = null)

@@ -1,0 +1,23 @@
+- type: entity
+  parent: ComputerShuttle
+  id: ComputerShuttleGunnery
+  name: shuttle gunnery console
+  description: A shuttle helm with a built-in gunnery station. Needs a gunnery control server to operate ship weapons.
+  components:
+  - type: Computer
+    board: ShuttleGunneryConsoleCircuitboard
+  - type: FireControlConsole
+    sharedWithShuttle: true
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/shuttle_gunnery_console.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerScreen"]
+      state: shuttle_gunnery
+    - map: ["computerLayerKeys"]
+      state: gunnery_keys
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      sprite: Structures/Machines/computers.rsi
+      state: generic_panel_open
+      visible: false
