@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
 
-internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen style, Random random)
+internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen style, Random random, int wallSeed = 0)
 {
     private const int MaxAnnexDepth = 9;
 
@@ -24,12 +24,20 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     public List<(Vector2i Tile, ProtoId<DecalPrototype> Decal, Angle Rotation)> Markings = new();
     private int _officeFloor;
     private int _roomStart;
+    private Random _wallRandom = new(wallSeed);
+    private HashSet<EntProtoId> _walls = new();
+    private EntProtoId? _warehouseWall;
+    private EntProtoId _roomWall;
+
+    private EntProtoId PickWall(List<EntProtoId> walls) =>
+        walls.Count == 0 ? style.Wall : walls[_wallRandom.Next(walls.Count)];
 
     public async Task Generate(FreightDistrictDunGen? district, Func<Task> suspend)
     {
         if (district != null)
         {
             _site = FreightSite.Warehouse;
+            _warehouseWall = PickWall(district.IndustrialWalls);
             var radius = RadiusOverride ?? district.Radius;
             if (Raid != null)
                 Chart = new DistrictChart { Origin = origin, Radius = radius, Layout = Raid.Layout };
@@ -83,7 +91,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         await Weathering(district == null, suspend);
         foreach (var roof in Roofs)
         {
-            TrimFloors(roof, district);
+            TrimFloors(roof);
             await suspend();
         }
         Dungeon.CorridorTiles.EnsureCapacity(Floors.Count - Dungeon.AllTiles.Count);
@@ -107,14 +115,12 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         Dungeon.RefreshAllTiles();
     }
 
-    private void TrimFloors(Box2i roof, FreightDistrictDunGen? district)
+    private void TrimFloors(Box2i roof)
     {
         int FinishAt(Vector2i tile)
         {
             if (!Floors.TryGetValue(tile, out var floor) ||
-                Fixtures.TryGetValue(tile, out var fixture) && (fixture == style.Wall || district != null &&
-                    (fixture == district.Partition || fixture == district.HousingWall || fixture == district.CommercialWall ||
-                     fixture == district.ClinicWall || fixture == district.GarageWall)))
+                Fixtures.TryGetValue(tile, out var fixture) && _walls.Contains(fixture))
                 return -1;
 
             return style.TrimFloors.IndexOf(floor);
@@ -156,8 +162,6 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         var right = Angle.FromDegrees(90);
         var left = Angle.FromDegrees(-90);
         var reverse = Angle.FromDegrees(180);
-        bool Wall(EntProtoId id) => id == district.HousingWall || id == district.CommercialWall ||
-            id == district.Partition || id == district.ClinicWall || id == district.GarageWall;
 
         return (north == counter, south == counter, east == counter, west == counter) switch
         {
@@ -170,7 +174,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             (true, false, false, true) => (district.CounterBend, reverse),
             (true, false, true, false) => (district.CounterBend, right),
             (false, true, false, true) => (district.CounterBend, left),
-            (false, false, false, false) when !Wall(north) && !Wall(south) && (Wall(east) || Wall(west)) => (counter, right),
+            (false, false, false, false) when !_walls.Contains(north) && !_walls.Contains(south) &&
+                (_walls.Contains(east) || _walls.Contains(west)) => (counter, right),
             (true, _, false, false) or (_, true, false, false) => (counter, right),
             _ => (counter, Angle.Zero),
         };
@@ -228,6 +233,8 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         EntProtoId? wall = null)
     {
         _roomStart = Contents.Count;
+        _roomWall = wall ?? _warehouseWall ?? style.Wall;
+        _walls.Add(_roomWall);
         var bounds = new Box2i(At(left, bottom), At(right + 1, top + 1));
         var room = new DungeonRoom(new(), bounds.Center, bounds, new()) { Site = _site };
         for (var x = left; x <= right; x++)
@@ -237,7 +244,7 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
             Floors[tile] = floor;
             if (x == left || x == right || y == bottom || y == top)
             {
-                Fixtures[tile] = wall ?? style.Wall;
+                Fixtures[tile] = _roomWall;
                 room.Exterior.Add(tile);
             }
             else

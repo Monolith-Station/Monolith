@@ -154,7 +154,7 @@ public sealed partial class DungeonJob
             return Dungeon.Empty;
         }
 
-        var plan = new WarehousePlan(position, style, random) { Raid = raid, Shared = shared };
+        var plan = new WarehousePlan(position, style, random, _seed) { Raid = raid, Shared = shared };
         if (shared != null && district != null)
             plan.RadiusOverride = _entManager.System<SalvageSystem>().DistrictRadius(_gridUid, district.Radius);
 

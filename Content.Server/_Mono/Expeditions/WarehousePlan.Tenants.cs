@@ -76,7 +76,7 @@ internal sealed partial class WarehousePlan
                         Window(pane.X, pane.Y);
                     }
                     else if (y != 0)
-                        Put(-1, y, district.Partition);
+                        Put(-1, y, _roomWall);
                 }
                 AddContent(-1, 0, district.GlassDoor, side.X == 0 ? Angle.Zero : Angle.FromDegrees(90));
                 for (var y = -1; y <= 1; y++)
@@ -254,7 +254,7 @@ internal sealed partial class WarehousePlan
                 for (var y = front + 1; y <= rear; y++)
                 {
                     if (y != 0)
-                        Put(0, y, district.Partition);
+                        Put(0, y, _roomWall);
                 }
                 AddContent(0, 0, style.OfficeDoor, side.X == 0 ? Angle.Zero : Angle.FromDegrees(90));
                 Put(-1, rear, Pick(style.Filing));

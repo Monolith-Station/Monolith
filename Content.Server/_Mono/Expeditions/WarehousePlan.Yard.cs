@@ -282,8 +282,8 @@ internal sealed partial class WarehousePlan
         Cover(new Box2i(At(left, bottom), At(left + right - 2, bottom + 7)));
         for (var y = 3; y <= 9; y++)
         {
-            Fixtures.Add(At(X(3), Y(y)), style.Wall);
-            Fixtures.Add(At(X(right), Y(y)), style.Wall);
+            Fixtures.Add(At(X(3), Y(y)), _warehouseWall ?? style.Wall);
+            Fixtures.Add(At(X(right), Y(y)), _warehouseWall ?? style.Wall);
         }
 
         for (var i = 0; i < 2; i++)

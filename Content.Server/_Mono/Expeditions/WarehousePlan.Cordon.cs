@@ -12,7 +12,7 @@ internal sealed partial class WarehousePlan
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var line = random.Next(2) == 0 ? 1 : -1;
         var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
-            style.Aisle, district.ClinicWall);
+            style.Aisle, PickWall(district.ClinicWalls));
         Cover(room.Bounds, DistrictPlace.Hospital);
 
         int X(int x) => center.X + x * mirror;
@@ -108,7 +108,7 @@ internal sealed partial class WarehousePlan
             if (x is -5 or -4 or 4 or 5)
                 Pane(x, -1);
             else
-                Put(x, -1, district.Partition);
+                Put(x, -1, _roomWall);
         }
         Prop(-3, -1, style.NoticeBoard, line < 0);
         Prop(-7, -2, style.Lamp, line < 0);
@@ -162,11 +162,11 @@ internal sealed partial class WarehousePlan
             }
             else
             {
-                Put(-2, y, district.Partition);
+                Put(-2, y, _roomWall);
                 if (y is 2 or 4)
                     Pane(3, y);
                 else
-                    Put(3, y, district.Partition);
+                    Put(3, y, _roomWall);
             }
         }
 
@@ -187,7 +187,7 @@ internal sealed partial class WarehousePlan
         Prop(-7, 3, style.Monitor, line < 0);
         Put(-6, 3, district.Counter, abandoned ? district.Paper : district.CanteenCup);
         Chair(-7, 4, district.EvacuationChair, line < 0);
-        Put(-3, 3, district.Partition);
+        Put(-3, 3, _roomWall);
         Passage(room, X(-4), Y(3), district.OpenCurtain);
         Passage(room, X(-5), Y(3), district.OpenCurtain);
         Put(-8, 6, district.Bin);
@@ -210,11 +210,11 @@ internal sealed partial class WarehousePlan
         }
         else
         {
-            Put(4, 3, district.Partition);
-            Put(5, 3, district.Partition);
+            Put(4, 3, _roomWall);
+            Put(5, 3, _roomWall);
             Passage(room, X(6), Y(3), district.OpenCurtain);
-            Put(7, 3, district.Partition);
-            Put(8, 3, district.Partition);
+            Put(7, 3, _roomWall);
+            Put(8, 3, _roomWall);
             if (Shared?.CompressionBed is { } cuff)
             {
                 Put(5, 2, cuff);

@@ -136,7 +136,7 @@ internal sealed partial class WarehousePlan
             Lay(-edge, 1, -1, rear, rug);
             var screen = edge >= 5 ? -3 : -2;
             for (var x = -edge; x <= screen; x++)
-                Put(x, 0, district.HousingWall);
+                Put(x, 0, _roomWall);
             Face(-edge, rear, district.Bunk, -back);
             Put(1 - edge, rear, district.Nightstand);
             Put(-edge, front, plant);

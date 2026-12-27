@@ -15,7 +15,7 @@ internal sealed partial class WarehousePlan
         var failed = random.Next(2) == 0 ? -1 : 1;
         var dispatch = Pick(style.Storage);
         var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
-            Pick(style.Workshop), district.GarageWall);
+            Pick(style.Workshop), PickWall(district.FoundryWalls));
         Cover(room.Bounds, DistrictPlace.Works);
 
         int X(int x) => center.X + x * flow;

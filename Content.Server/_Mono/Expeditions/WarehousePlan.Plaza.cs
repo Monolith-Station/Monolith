@@ -40,7 +40,7 @@ internal sealed partial class WarehousePlan
 
     private void Arcade(FreightDistrictDunGen district, int cx, int cy)
     {
-        var room = Shell(cx - 12, cx + 12, cy - 9, cy + 9, district.Concourse, district.CommercialWall);
+        var room = Shell(cx - 12, cx + 12, cy - 9, cy + 9, district.Concourse, PickWall(district.CommercialWalls));
         Cover(room.Bounds, DistrictPlace.Plaza);
         for (var x = -13; x <= 13; x++)
         for (var y = -10; y <= 10; y++)
@@ -156,7 +156,7 @@ internal sealed partial class WarehousePlan
             Pane(4, 4);
         }
         if (workshop && !loggia)
-            Put(11, 4, district.Partition);
+            Put(11, 4, _roomWall);
 
         for (var x = cutCorner ? 4 : 3; x <= 11; x++)
         {
@@ -172,7 +172,7 @@ internal sealed partial class WarehousePlan
             else if (x == display || x == display + 1 || !outerEntry && x == 8)
                 Pane(x, 3);
             else
-                Put(x, 3, district.Partition);
+                Put(x, 3, _roomWall);
         }
 
         var sideAngle = Angle.FromDegrees(90);
@@ -187,7 +187,7 @@ internal sealed partial class WarehousePlan
             else if (cutCorner && y <= 5 || shop == PlazaTenant.Office && y is (5 or 6))
                 Pane(3, y);
             else
-                Put(3, y, district.Partition);
+                Put(3, y, _roomWall);
         }
 
         var rearDoor = workshop ? style.WorkshopDoor : style.OfficeDoor;
@@ -219,7 +219,7 @@ internal sealed partial class WarehousePlan
                     Contents.Add((Tile(flank, y), workshop ? rearDoor : district.GlassDoor, sideAngle));
                 }
                 else
-                    Put(flank, y, district.CommercialWall);
+                    Put(flank, y, _roomWall);
             }
 
             Put(12, 8, district.Bin);
@@ -316,7 +316,7 @@ internal sealed partial class WarehousePlan
                     if (y == 5)
                         Pane(8, y);
                     else
-                        Put(8, y, district.Partition);
+                        Put(8, y, _roomWall);
                     if (loggia && y == 5)
                         Put(7, 8, Pick(style.Racks), Pick(style.Parts));
                     else if (y != 4)

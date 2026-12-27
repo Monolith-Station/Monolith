@@ -184,11 +184,12 @@ internal sealed partial class WarehousePlan
                     var depth = random.Next(3, Math.Min(5, length - 4) + 1);
                     var wing = 2 * (length - depth - 1);
                     Pave(center.X - dx, center.X + dx, center.Y - dy, center.Y + dy);
+                    var rowWall = PickWall(district.TerraceWalls);
                     for (var shop = 0; shop < count; shop++)
                     {
                         var lot = center + along * ((2 * shop + 1) * width - half) - back * (wing / 2);
                         Terrace(district, lot, along, back, width, depth, wing,
-                            linkedLeft: shop > 0, linkedRight: shop < count - 1);
+                            linkedLeft: shop > 0, linkedRight: shop < count - 1, rowWall: rowWall);
                     }
                     placed = true;
                     break;
@@ -248,7 +249,7 @@ internal sealed partial class WarehousePlan
         var hall = width >= 6 ? 2 : 1;
         var jamb = 2 * mirror;
         var industrial = tenant is Tenant.Garage or Tenant.Workshop;
-        var partition = tenant is Tenant.Flat or Tenant.Studio ? district.HousingWall : district.Partition;
+        var partition = _roomWall;
         var serviceDoor = industrial ? style.WorkshopDoor : style.OfficeDoor;
         var passage = industrial ? style.Aisle : tenant is Tenant.Flat or Tenant.Studio ? district.Parquet : district.Concourse;
         Vector2i Lot(int x, int y) => center + along * x + back * y;

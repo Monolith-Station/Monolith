@@ -23,7 +23,7 @@ internal sealed partial class WarehousePlan
             var bunks = side == dorm;
             var x = center.X + 5 * side;
             var y = center.Y + random.Next(-1, 2);
-            var room = Shell(x - 3, x + 3, y - 4, y + 4, bunks ? district.Quarters : district.Canteen, district.HousingWall);
+            var room = Shell(x - 3, x + 3, y - 4, y + 4, bunks ? district.Quarters : district.Canteen, PickWall(district.HousingWalls));
             Cover(room.Bounds, bunks ? DistrictPlace.Shelter : DistrictPlace.Building);
 
             Vector2i Lot(int u, int v) => new(x + u * side, y + v * back);
@@ -70,8 +70,8 @@ internal sealed partial class WarehousePlan
 
             if (bunks)
             {
-                Put(0, 0, district.HousingWall);
-                Put(random.Next(2) == 0 ? -1 : 1, 0, district.HousingWall);
+                Put(0, 0, _roomWall);
+                Put(random.Next(2) == 0 ? -1 : 1, 0, _roomWall);
                 var bed = random.Next(2) == 0 ? district.Bunk : district.SingleBed;
                 Put(2, -2, bed);
                 Put(2, 2, bed);

@@ -655,7 +655,7 @@ internal sealed partial class WarehousePlan
     private bool _restocking;
 
     private void Terrace(FreightDistrictDunGen district, Vector2i center, Vector2i along, Vector2i back, int width, int depth,
-        int wing = 0, Tenant? landmark = null, bool linkedLeft = false, bool linkedRight = false)
+        int wing = 0, Tenant? landmark = null, bool linkedLeft = false, bool linkedRight = false, EntProtoId? rowWall = null)
     {
         if (_remaining == 0)
         {
@@ -700,7 +700,8 @@ internal sealed partial class WarehousePlan
         var extension = back * wing;
         var room = Shell(left + Math.Min(0, extension.X), 2 * center.X - left + Math.Max(0, extension.X),
             bottom + Math.Min(0, extension.Y), 2 * center.Y - bottom + Math.Max(0, extension.Y),
-            floor, flat ? district.HousingWall : garage || workshop ? district.GarageWall : district.CommercialWall);
+            floor, rowWall ?? PickWall(flat ? district.HousingWalls :
+                garage || workshop ? district.IndustrialWalls : district.CommercialWalls));
         Cover(room.Bounds, Business(tenant));
         Vector2i AtLot(int x, int y) => center + along * x + back * y;
         var rotation = Angle.FromDegrees(back.X != 0 ? 90 * back.X : back.Y > 0 ? 180 : 0);
@@ -844,7 +845,7 @@ internal sealed partial class WarehousePlan
             for (var x = 0; x < width; x++)
             {
                 if (x != 2)
-                    Put(x * mirror, 0, district.Partition);
+                    Put(x * mirror, 0, _roomWall);
             }
             Put(edge, 1 - depth, workshop ? Pick(style.Cabinets) : district.Dresser);
             Put(mirror, -1, district.Counter, workshop ? Pick(style.Parts) : district.Towel);

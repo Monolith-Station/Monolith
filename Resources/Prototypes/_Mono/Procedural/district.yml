@@ -99,11 +99,12 @@
     wreckage: [ ScrapGeneratorFrame, ScrapCanister1, ScrapCanister2, ScrapFirelock1, ScrapCloset, ScrapFaxMachine ]
     miningKit: SpawnDistrictMiningKit
     surplus: CrateMaterialRandom
-    clinicWall: WallSolid
-    partition: WallConcrete
-    housingWall: WallWood
-    commercialWall: WallConcrete
-    garageWall: WallSolid
+    clinicWalls: [ WallSolid, WallConcrete ]
+    housingWalls: [ WallWood, WallBrick ]
+    commercialWalls: [ WallBrick, WallConcrete, WallSolid ]
+    terraceWalls: [ WallBrick, WallSolid ]
+    industrialWalls: [ WallConcrete, WallSolid ]
+    foundryWalls: [ WallConcrete, WallSolid, WallSolid, WallReinforced ]
     workPad: FloorGrayConcreteMono
     trail: FloorPlanetDirtCrocusNoEdge
     gym: FloorGym

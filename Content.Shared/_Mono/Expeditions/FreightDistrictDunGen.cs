@@ -141,16 +141,22 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Surplus;
 
     [DataField(required: true)]
-    public EntProtoId ClinicWall;
+    public List<EntProtoId> ClinicWalls = new();
 
     [DataField(required: true)]
-    public EntProtoId Partition;
+    public List<EntProtoId> HousingWalls = new();
 
     [DataField(required: true)]
-    public EntProtoId HousingWall;
+    public List<EntProtoId> CommercialWalls = new();
 
     [DataField(required: true)]
-    public EntProtoId CommercialWall;
+    public List<EntProtoId> TerraceWalls = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> IndustrialWalls = new();
+
+    [DataField(required: true)]
+    public List<EntProtoId> FoundryWalls = new();
 
     [DataField(required: true)]
     public ProtoId<ContentTileDefinition> WorkPad;
@@ -265,9 +271,6 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId SurplusSign;
-
-    [DataField(required: true)]
-    public EntProtoId GarageWall;
 
     [DataField(required: true)]
     public ProtoId<ContentTileDefinition> Ward;
