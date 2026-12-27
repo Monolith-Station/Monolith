@@ -1,4 +1,4 @@
-using Content.Server._Crescent.ShipShields.Components;
+using Content.Shared._Mono.Ships.Components.Hullmods; // Mono
 using Content.Shared._Crescent.ShipShields;
 using Content.Server.Power.Components;
 using Content.Shared.Projectiles;
@@ -39,15 +39,20 @@ public partial class ShipShieldsSystem
 
     private void OnShieldDeflectedHitscan(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedHitscanEvent args)
     { // Mono - for hitscan damage
-        var damage = args.Damage.GetTotal().Float(); // Mono
-        component.Damage += damage;
+        var totalDamage = 0f;
+        totalDamage += args.Damage.GetTotal().Float();
         // Mono
         ExplosiveComponent? explosion = null;
         if (args.SpawnedEntity is { } spawned && _prototypeManager.TryIndex(spawned, out var proto) &&
             proto.TryComp<ExplosiveComponent>(out explosion, Factory) && _prototypeManager.TryIndex(explosion.ExplosionType, out var type))
-            component.Damage += explosion.TotalIntensity * (float) type.DamagePerIntensity.GetTotal();
+                totalDamage += explosion.TotalIntensity * (float) type.DamagePerIntensity.GetTotal();
 
-        _impactEffects.ShieldHit(component, damage, args.Origin, args.Offset, explosion);
+        if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded))
+            totalDamage *= 0.8f;
+
+        component.Damage += totalDamage;
+
+        _impactEffects.ShieldHit(component, totalDamage, args.Origin, args.Offset, explosion);
     }
 
     private void OnShieldDeflected(EntityUid uid, ShipShieldEmitterComponent component, ShieldDeflectedEvent args)
@@ -64,7 +69,15 @@ public partial class ShipShieldsSystem
 
         if (TryComp<ExplosiveComponent>(args.Deflected, out var exp) && _prototypeManager.TryIndex(exp.ExplosionType, out var type))
         {
-            component.Damage += exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
+            var explosionDamage = exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
+            if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded))
+                explosionDamage *= 0.8f;
+            component.Damage += explosionDamage;
+        }
+
+        if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded)){
+            damage *= 0.8f;
+            direct *= 0.8f;
         }
 
         component.Damage += direct; // Mono
