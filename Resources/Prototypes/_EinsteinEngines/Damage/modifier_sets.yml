@@ -3,6 +3,10 @@
   coefficients:
     Poison: 0
     Cold: 1.2 # Monolith
-    Heat: 1.2
-    Shock: 2
-    Radiation: 1.5 # Monolith: Die for your sins
+    Heat: 1.2 # Monolith
+    Shock: 1.5 # Monolith
+  # Radiation: 0.5 # RIP
+    Blunt: 0.9 # Monolith: not spaceproof
+    Slash: 0.9 # Monolith: not spaceproof
+    Piercing: 0.9 # Monolith: not spaceproof
+  
