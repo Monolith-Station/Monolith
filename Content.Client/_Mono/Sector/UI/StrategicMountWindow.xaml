@@ -1,0 +1,49 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      xmlns:ui="clr-namespace:Content.Client._Mono.Sector.UI"
+                      Title="{Loc strategic-mount-title}" SetSize="880 560" MinSize="740 430">
+    <PanelContainer Margin="0 8 0 2">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#252525" BackgroundColor="#181818"/>
+        </PanelContainer.PanelOverride>
+        <BoxContainer Margin="8" SeparationOverride="8">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4">
+                <BoxContainer>
+                    <RichTextLabel Name="Budget" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
+                    <Button Name="Refresh" Text="{Loc strategic-mount-refresh}" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+                <ui:StrategicMountMap Name="Plan" VerticalExpand="True"/>
+                <WrapContainer SeparationOverride="12" Justification="Center">
+                    <Label Text="{Loc strategic-mount-clear}" FontColorOverride="#91dda8"/>
+                    <Label Text="{Loc strategic-mount-obstructed}" FontColorOverride="#aaafae"/>
+                    <Label Name="Clearance" FontColorOverride="#efa36d"/>
+                    <Label Text="{Loc strategic-mount-edge}" FontColorOverride="#6bc6dd"/>
+                    <Label Text="{Loc strategic-mount-terminal}" FontColorOverride="#00ffff"/>
+                </WrapContainer>
+            </BoxContainer>
+            <BoxContainer Orientation="Vertical" SetWidth="352" SeparationOverride="6">
+                <PanelContainer>
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#232925" BorderThickness="1" BorderColor="#424b42"/>
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Margin="8 5" Orientation="Vertical">
+                        <Label Name="Balance" Modulate="#b2e5b5"/>
+                        <Label Name="Upkeep" StyleClasses="LabelSubText"/>
+                    </BoxContainer>
+                </PanelContainer>
+                <Label Name="Selection" Modulate="#edb96a" Margin="0 6 0 0"/>
+                <OptionButton Name="Models" Filterable="True"/>
+                <Label Name="Cost"/>
+                <controls:ConfirmButton Name="Place" Text="{Loc strategic-mount-place}" StyleClasses="ButtonSquare"/>
+                <RichTextLabel Name="Problem" Modulate="#f2a17b"/>
+                <BoxContainer Name="Stock" Orientation="Vertical" Visible="False" VerticalExpand="True" SeparationOverride="4">
+                    <Label Text="{Loc drydock-refit-company}"/>
+                    <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="Guns" Orientation="Vertical" SeparationOverride="3" HorizontalExpand="True"/>
+                    </ScrollContainer>
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>
