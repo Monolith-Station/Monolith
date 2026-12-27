@@ -126,10 +126,12 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
-    // Mono
+    // Mono Start
     private void OnOutboundFtlRemoved(Entity<FTLComponent> ent, ref ComponentRemove args)
     {
         _districtFlights.Remove(ent.Owner);
+        RefreshMissionButtons(ent.Owner);
+
         var map = ent.Comp.TargetCoordinates.EntityId;
         if (!TryComp<SalvageExpeditionComponent>(map, out var expedition) || expedition.OutboundShuttle != ent.Owner
             || expedition.Stage != ExpeditionStage.Added || !TerminatingOrDeleted(ent) && Transform(ent).MapUid == map)
@@ -137,6 +139,26 @@ public sealed partial class SalvageSystem
 
         QueueDel(map);
     }
+
+    private void RefreshMissionButtons(EntityUid grid)
+    {
+        if (TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid) ||
+            _station.GetOwningStation(grid) is not { } station ||
+            !TryComp<SalvageExpeditionDataComponent>(station, out var data) || data.Claimed || data.Cooldown ||
+            !TryComp<StationDataComponent>(station, out var stationData) || _station.GetLargestGrid((station, stationData)) != grid)
+            return;
+
+        var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var console, out var ui, out var xform))
+        {
+            if (!_ui.TryGetUiState<SalvageExpeditionConsoleState>((uid, ui), SalvageConsoleUiKey.Expedition, out var state) ||
+                !state.Cooldown || state.Missions.Count == 0 || _station.GetOwningStation(uid, xform) != station)
+                continue;
+
+            UpdateConsole((uid, console));
+        }
+    }
+    // Mono End
 
     private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
     {
