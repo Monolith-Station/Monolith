@@ -32,6 +32,20 @@
         - /Maps/_Mono/Crocus/jianghui_industrial_4.yml
         - /Maps/_Mono/Crocus/jianghui_industrial_5.yml
         zLevelsComponentOverrides:
+        - type: CrocusFire
+          grass:
+          - FloorPlanetGrassCrocus
+          - FloorPlanetGrassCrocusNoEdge
+          - FloorPlanetRedGrassCrocus
+          - FloorPlanetRedGrassCrocusNoEdge
+          minBurnTime: 30
+          maxBurnTime: 60
+          patchTime: 8
+          scorchTime: 120
+          rainStrength:
+            MonoLightRain: 0.8
+            MonoRain: 4
+            MonoStorm: 12
         - type: MapAtmosphere
           space: False
           mixture:

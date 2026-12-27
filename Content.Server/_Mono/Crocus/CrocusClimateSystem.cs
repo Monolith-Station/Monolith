@@ -1,0 +1,151 @@
+using Content.Server._CE.ZLevels.Core;
+using Content.Server.GameTicking.Events;
+using Content.Server.GameTicking.Rules;
+using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Weather;
+using Content.Shared._Mono.Crocus;
+using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Components;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
+using Content.Shared.Random.Helpers;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+
+namespace Content.Server._Mono.Crocus;
+
+public readonly record struct CrocusSeasonEvent(EntityUid Map, bool Winter);
+
+public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateComponent>
+{
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private CEZLevelsSystem _levels = default!;
+    [Dependency] private CEWeatherSystem _weather = default!;
+    [Dependency] private SharedLightCycleSystem _lights = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ResetVote());
+        SubscribeLocalEvent<RoundStartingEvent>(_ => _starting = true);
+        SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
+    }
+
+    private void OnRoundStarted(RoundStartedEvent args)
+    {
+        var rules = QueryActiveRules();
+        if (GameTicker.CurrentPreset?.ID != "MonoCrocus" || !rules.MoveNext(out _, out var climate, out _) ||
+            !_maps.TryGetMap(GameTicker.DefaultMap, out var main) || !_levels.TryGetMapNetwork(main.Value, out var network))
+        {
+            ResetVote();
+            return;
+        }
+
+        var day = ResolveDay();
+        ResetVote();
+        ChatManager.DispatchServerAnnouncement(Loc.GetString(day ? "crocus-climate-sunrise" : "crocus-climate-sunset"));
+
+        climate.Network = network.Owner;
+        climate.Winter = RobustRandom.Prob(climate.WinterChance);
+        climate.Forecast = climate.Forecasts[RobustRandom.Pick(climate.Weights)];
+        climate.Phase = RobustRandom.Next(climate.Forecast.Sequence.Count);
+        foreach (var map in network.Comp.ZLevels.Values)
+        {
+            if (map is not { } mapUid || TerminatingOrDeleted(mapUid))
+                continue;
+
+            RaiseLocalEvent(new CrocusSeasonEvent(mapUid, climate.Winter));
+            var cycle = EnsureComp<LightCycleComponent>(mapUid);
+            cycle.Duration = day ? climate.DayDuration : climate.NightDuration;
+            cycle.MinLightLevel = climate.MinimumLight;
+            cycle.MinLevel = climate.MinimumColor;
+            if (TryComp<SunShadowCycleComponent>(mapUid, out var shadows))
+                shadows.Duration = cycle.Duration;
+            _lights.SetOffset((mapUid, cycle), day ? climate.DayOffset : climate.NightOffset);
+        }
+
+        ApplyFront(climate, network);
+    }
+
+    private void ApplyFront(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network)
+    {
+        var forecast = climate.Forecast!;
+        var front = climate.Fronts[forecast.Sequence[climate.Phase]];
+        var weather = climate.Winter ? front.Snow : front.Rain;
+        _weather.SetWeather((network.Owner, network.Comp), weather is { } id ? _prototypes.Index(id) : null, null);
+        foreach (var map in network.Comp.ZLevels.Values)
+        {
+            if (!TryComp<LightCycleComponent>(map, out var cycle) || cycle.OriginalColor == front.Ambient)
+                continue;
+
+            cycle.OriginalColor = front.Ambient;
+            Dirty(map.Value, cycle);
+        }
+
+        if (forecast.Sequence.Count > 1)
+        {
+            climate.Phase = (climate.Phase + 1) % forecast.Sequence.Count;
+            climate.NextFront = Timing.CurTime + TimeSpan.FromSeconds(forecast.Duration.Next(RobustRandom));
+        }
+
+        if (front.Lightning && !climate.Winter)
+            ScheduleFlash(climate, network.Owner);
+        else
+        {
+            RemComp<CrocusLightningComponent>(network.Owner);
+            climate.NextThunder = null;
+        }
+    }
+
+    private void ScheduleFlash(CrocusClimateComponent climate, EntityUid network)
+    {
+        var strike = Timing.CurTime + TimeSpan.FromSeconds(climate.FlashInterval.Next(RobustRandom));
+        var thunder = strike + TimeSpan.FromSeconds(climate.ThunderDelay.Next(RobustRandom));
+        if (thunder >= climate.NextFront)
+        {
+            climate.NextThunder = null;
+            return;
+        }
+
+        var flash = EnsureComp<CrocusLightningComponent>(network);
+        flash.Strike = strike;
+        flash.Duration = climate.FlashDuration;
+        flash.Flash = climate.FlashColor;
+        Dirty(network, flash);
+        climate.NextThunder = thunder;
+    }
+
+    protected override void ActiveTick(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, float frameTime)
+    {
+        var now = Timing.CurTime;
+        if (climate.NextFront <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var network))
+            ApplyFront(climate, (climate.Network.Value, network));
+
+        if (climate.NextThunder <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var region))
+        {
+            PlayThunder(climate, region);
+            ScheduleFlash(climate, climate.Network.Value);
+        }
+    }
+
+    private void PlayThunder(CrocusClimateComponent climate, CEZMapNetworkComponent region)
+    {
+        var levels = region.ZLevelByEntity;
+        var listeners = Filter.Empty().AddWhereAttachedEntity(player =>
+            Transform(player).MapUid is { } map && levels.ContainsKey(map));
+        _audio.PlayGlobal(climate.Thunder, listeners, false);
+    }
+
+    protected override void Ended(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, GameRuleEndedEvent args)
+    {
+        if (!TryComp<CEZMapNetworkComponent>(climate.Network, out var network))
+            return;
+
+        RemComp<CrocusLightningComponent>(climate.Network.Value);
+        _weather.SetWeather((climate.Network.Value, network), null, null);
+    }
+}
