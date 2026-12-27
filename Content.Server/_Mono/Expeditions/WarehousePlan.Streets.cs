@@ -815,7 +815,16 @@ internal sealed partial class WarehousePlan
                 for (var y = 3 - depth; y <= rear; y++)
                 {
                     var tile = origin + AtLot(x * mirror, y);
-                    if ((x < -3 && y >= 0) || (x >= width - 2 && y <= 0))
+                    if (screened)
+                    {
+                        Floors[tile] = (x is >= -3 and <= -1 && y <= 0) || x == 2 || (y == 1 && x < 3)
+                            ? style.Aisle
+                            : x >= 3 ? (y > 1 ? district.WorkPad : style.Receiving)
+                            : x < -3 && y <= 0 ? style.Receiving
+                            : x is 0 or 1 && y <= 0 ? district.WorkPad
+                            : floor;
+                    }
+                    else if ((x < -3 && y >= 0) || (x >= width - 2 && y <= 0))
                         Floors[tile] = style.Receiving;
                     else if ((y == 1 && x is >= -3 and <= 2) || (y > 1 && x == 2))
                         Floors[tile] = style.Aisle;
@@ -827,8 +836,8 @@ internal sealed partial class WarehousePlan
 
                 if (screened)
                 {
-                    Put(edge, 1, _roomWall);
-                    Put(edge - mirror, 1, _roomWall);
+                    for (var x = 3; x < width; x++)
+                        Put(x * mirror, 1, _roomWall);
                 }
             }
 
@@ -838,8 +847,8 @@ internal sealed partial class WarehousePlan
                 var benchY = rear;
                 if (workBay)
                 {
-                    benchX = x == 0 ? edge : x < 0 ? 0 : mirror;
-                    benchY = x == 0 ? rear - 1 : 0;
+                    benchX = x == 0 ? edge : x < 0 || screened ? 0 : mirror;
+                    benchY = x == 0 ? rear - 1 : x > 0 && screened ? 2 : 0;
                 }
                 Put(benchX, benchY, Pick(style.Benches), x == 0 ? style.Tools : Pick(style.Parts));
             }
@@ -854,8 +863,29 @@ internal sealed partial class WarehousePlan
             }
             Markings.Add((origin + AtLot(-2 * mirror, 0), style.Loading, rotation));
             Put(edge, workBay ? rear : 1, style.Machine);
-            Put(edge, 0, Pick(style.Racks), Pick(style.Parts));
+            var partsBay = screened && width >= 7;
+            Put(partsBay ? 4 * mirror : edge, partsBay ? -1 : 0, Pick(style.Racks), Pick(style.Parts));
             Put(edge - mirror, 0, Pick(style.Crates));
+            if (screened)
+            {
+                Put(0, -1, style.EndTable);
+                Face(mirror, 0, district.Stool, -along * mirror);
+                Put(-edge, 1, district.CoatRack);
+                if (width >= 7)
+                {
+                    Put(edge - 2 * mirror, rear - 1, style.EndTable, district.Paper);
+                    if (depth >= 5)
+                        Face(edge - mirror, rear - 1, style.FoldingChair, -along * mirror);
+                }
+                else if (depth >= 5)
+                    Put(edge, 2, style.EndTable, district.Paper);
+            }
+            else if (workBay && width >= 7)
+            {
+                Put(-4 * mirror, 1, district.CoatRack);
+                Put(3 * mirror, rear, style.EndTable, district.Paper);
+                Face(3 * mirror, 1, style.FoldingChair, back);
+            }
         }
         else if (tenant == Tenant.Grocer)
         {
@@ -911,17 +941,43 @@ internal sealed partial class WarehousePlan
             var rear = depth - 1;
             var corner = CornerShop(center, along, width);
             var compactRack = depth == 3 && !corner;
+            var stockroom = workshop && (width >= 6 && depth >= 4 || !corner && (width >= 6 || width == 5 && depth >= 4));
+            var screen = 3 - width;
             for (var x = 1 - width; x < width; x++)
             for (var y = 0; y <= rear; y++)
             {
-                var aisle = x == 2 || y == 0 && x <= 0;
+                var aisle = x == 2 || y == 0 && (stockroom ? x > screen + (depth == 3 ? 1 : 0) && x < 2 : x <= 0);
                 Floors[origin + AtLot(x * mirror, y)] = workshop
-                    ? aisle ? style.Aisle : x > 2 ? style.Receiving : district.WorkPad
+                    ? aisle ? style.Aisle : x > 2 ? style.Receiving : stockroom && x < screen && y <= 1
+                        ? district.Boards : district.WorkPad
                     : y > 0 && x <= 0 ? district.Study : district.Boards;
             }
 
-            Put(workshop ? mirror : 0, workshop ? 1 : 0, _roomWall);
-            var pane = AtLot(mirror, 0);
+            if (stockroom)
+            {
+                for (var x = 3; x < width; x++)
+                {
+                    if (x != 4)
+                        Put(x * mirror, 0, _roomWall);
+                }
+                var stockEntry = width == 5 ? 1 : rear;
+                for (var y = 1; y < rear; y++)
+                {
+                    if (y != stockEntry)
+                        Put(3 * mirror, y, _roomWall);
+                }
+                var stockDoor = AtLot(3 * mirror, stockEntry);
+                Passage(room, stockDoor.X, stockDoor.Y, style.WorkshopDoor, along.X != 0);
+
+                if (width == 5 && Fixtures.ContainsKey(origin + AtLot(3 * mirror, depth)))
+                    Put(3 * mirror, rear, _roomWall);
+                Put(screen * mirror, 0, _roomWall);
+                if (width != 6 || depth != 4)
+                    Put(screen * mirror, 1, width == 6 && depth == 3 ? district.CoatRack : _roomWall);
+            }
+            else
+                Put(workshop ? mirror : 0, workshop ? 1 : 0, _roomWall);
+            var pane = AtLot((stockroom ? 4 : 1) * mirror, 0);
             Reserve(room, origin + pane);
             Window(pane.X, pane.Y);
             Put(edge, 1 - depth, workshop ? Pick(style.Cabinets) : district.Dresser);
@@ -929,8 +985,8 @@ internal sealed partial class WarehousePlan
             if (width >= 6)
             {
                 Put(0, -1, district.Counter, Pick(style.Stationery));
-                Put(compactRack ? edge : -edge, compactRack ? 0 : rear - 1,
-                    Pick(style.Racks), workshop ? style.Tools : district.Towel);
+                Put(!compactRack ? -edge : stockroom ? mirror : edge,
+                    !compactRack ? rear - 1 : stockroom ? 1 : 0, Pick(style.Racks), workshop ? style.Tools : district.Towel);
                 Put(-edge + 2 * mirror, rear, Pick(style.Cabinets));
                 Put(edge, 1, workshop ? Pick(style.Racks) : district.Dresser);
             }
@@ -940,7 +996,10 @@ internal sealed partial class WarehousePlan
                 Put(edge, -1, bench, workshop ? Pick(style.Parts) : district.Towel);
                 Put(edge, -2, bench, workshop ? style.Tools : Pick(style.Stationery));
                 if (width >= 5)
-                    Put(edge, 2, Pick(style.Filing));
+                {
+                    var narrowStockroom = stockroom && width == 5;
+                    Put(narrowStockroom ? mirror : edge, narrowStockroom ? rear - 1 : 2, Pick(style.Filing));
+                }
             }
             var surface = Pick(style.Desks);
             Put(-edge, 0, surface);
@@ -962,6 +1021,29 @@ internal sealed partial class WarehousePlan
                 Put(-edge, 1 - depth, Pick(style.Freight));
             else
                 Face(-edge, 1 - depth, district.LoungeChair, along * mirror);
+
+            if (stockroom)
+            {
+                if (depth == 3)
+                {
+                    Put(0, rear, style.EndTable, district.Paper);
+                    Face(-mirror, rear, district.Stool, -back);
+                    if (width > 6)
+                        Put((screen + 1) * mirror, 0, district.CoatRack);
+                }
+                else
+                {
+                    Put(0, benchRow, style.EndTable, district.Paper);
+                    Face(0, benchRow - 1, style.FoldingChair, back);
+                    Face(-mirror, benchRow - 1, district.Stool, back);
+                    Put(screen * mirror, -1, district.CoatRack);
+                    if (width >= 7)
+                    {
+                        Put(3 * mirror, -1, style.EndTable);
+                        Face(4 * mirror, -1, district.Armchair, -along * mirror);
+                    }
+                }
+            }
         }
         else
         {
@@ -983,25 +1065,65 @@ internal sealed partial class WarehousePlan
                 var archiveExit = AtLot(-mirror, rear - 1);
                 Passage(room, archiveExit.X, archiveExit.Y, district.GlassDoor, along.X != 0);
 
-                for (var x = -1; x <= 2; x++)
-                for (var y = -1; y <= 0; y++)
-                    Floors[origin + AtLot(x * mirror, y)] = district.Reception;
+                for (var x = -1; x < width; x++)
+                for (var y = -1; y <= rear; y++)
+                {
+                    if (x < 2 && y <= 0 || x == 2 && y == -1 && width >= 6)
+                        Floors[origin + AtLot(x * mirror, y)] = district.Reception;
+                    else if (x == 2 || x == 3 && y == rear)
+                        Floors[origin + AtLot(x * mirror, y)] = style.Aisle;
+                    else if (y >= 1 && x != -1)
+                        Floors[origin + AtLot(x * mirror, y)] = width >= 7 && x >= 4 && y >= 2
+                            ? district.ReadingRoom : district.Study;
+                }
+
+                Put(-2 * mirror, 1, style.EndTable, district.Paper);
+                if (depth >= 5)
+                    Face(-2 * mirror, 2, style.FoldingChair, -back);
+                if (width == 5)
+                {
+                    Put(edge, -1, style.EndTable);
+                    Face(3 * mirror, -1, district.Armchair, along * mirror);
+                }
+                else
+                {
+                    Put(mirror, 2, style.EndTable, district.Paper);
+                    Face(mirror, 1, district.Chair, back);
+                    if (width >= 7)
+                    {
+                        for (var x = depth == 4 ? 6 : 5; x < width; x++)
+                            Put(x * mirror, 1, _roomWall);
+                        Put(4 * mirror, rear, style.EndTable, district.Paper);
+                        Face(5 * mirror, rear, style.FoldingChair, -along * mirror);
+                    }
+                }
             }
 
             for (var x = 0; x <= 2; x++)
             {
                 var bend = records && width == 5 && x == 2;
-                Put(bend ? 0 : x * mirror, bend ? 1 : 0, district.Counter,
+                Put(bend ? 0 : x * mirror, records && !bend ? -1 : 0, district.Counter,
                     x == 1 ? style.Monitor : Pick(style.Stationery));
             }
-            var files = records && width >= 7 ? -4 * mirror : -edge;
-            Put(files, 1, Pick(style.Filing));
-            Put(files, 2, Pick(style.Filing));
+            if (!records && width >= 5)
+            {
+                Put(edge, rear - 1, Pick(style.Filing));
+                if (depth == 3)
+                    Put(edge, 0, Pick(style.Filing));
+                else
+                    Put(edge - mirror, rear - 1, Pick(style.Filing));
+            }
+            else
+            {
+                var files = width >= 7 ? -4 * mirror : -edge;
+                Put(files, 1, Pick(style.Filing));
+                Put(files, 2, Pick(style.Filing));
+            }
             Put(edge, 1 - depth, district.CoatRack);
-            Face(mirror, 1, Pick(style.Chairs), -back);
+            Face(mirror, records ? 0 : 1, Pick(style.Chairs), -back);
             if (width >= 6 && depth >= 4)
             {
-                Put(0, 1, district.Counter, Pick(style.Stationery));
+                Put(0, records ? 0 : 1, district.Counter, Pick(style.Stationery));
                 var worktop = Pick(style.Desks);
                 Put(records ? edge - mirror : edge, -1, worktop, Pick(style.Stationery));
                 Put(edge, records ? -1 : 0, worktop, Pick(style.Drinks));
@@ -1009,9 +1131,9 @@ internal sealed partial class WarehousePlan
             }
             Put(-edge, 1 - depth, Pick(style.Amenities));
             Put(-edge, -1, style.EndTable, Pick(style.Drinks));
-            Put(edge, depth - 1, Pick(style.Filing));
-            Put(0, depth - 1, district.Counter, Pick(style.Stationery));
-            Put(-mirror, depth - 1, district.Counter, Pick(style.Drinks));
+            Put(edge, records && width == 5 ? 2 : rear, Pick(style.Filing));
+            Put(0, rear, district.Counter, Pick(style.Stationery));
+            Put(-mirror, rear, district.Counter, Pick(style.Drinks));
             if (random.Next(2) == 0)
             {
                 Face(mirror, 1 - depth, district.Chair, back);
@@ -1028,8 +1150,7 @@ internal sealed partial class WarehousePlan
                 var desk = Pick(style.Desks);
                 var station = records ? 3 * mirror : -edge + mirror;
                 Put(station, records ? 1 : 0, desk, style.Monitor);
-                var turn = records && width == 5;
-                Put(!records ? station + mirror : turn ? station : 2 * mirror, records && !turn ? 1 : 0, desk, Pick(style.Stationery));
+                Put(station + mirror, records ? 1 : 0, desk, Pick(style.Stationery));
                 Face(station, records ? 2 : 1, Pick(style.Chairs), -back);
             }
             var paper = AtLot(-mirror, -1);

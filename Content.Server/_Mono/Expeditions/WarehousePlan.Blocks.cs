@@ -450,6 +450,13 @@ internal sealed partial class WarehousePlan
             var door = random.Next(front + 1, last);
             var split = front + (utility ? 4 : 3);
             var access = split + bayWidth - 3;
+            var office = tenant switch
+            {
+                Tenant.Flat or Tenant.Studio or Tenant.Diner or Tenant.Cafe or Tenant.Florist or Tenant.Grocer => false,
+                Tenant.PostOffice => !utility,
+                Tenant.Bookshop => utility,
+                _ => !industrial,
+            };
             if (workday && side != openSide)
             {
                 var returnRow = front + bayWidth - 1;
@@ -472,7 +479,7 @@ internal sealed partial class WarehousePlan
                 for (var y = front; y < rear; y++)
                 {
                     if (y != door)
-                        Put(side * hall, y, partition);
+                        Put(side * hall, y, office && bayWidth == 3 && y == front ? style.Filing[0] : partition);
                 }
                 Door(side * hall, door, serviceDoor, along);
             }
@@ -592,6 +599,8 @@ internal sealed partial class WarehousePlan
                     Put(far, last - 1, utility ? district.Freezer : Pick(style.Crates));
                     break;
                 default:
+                    if (bayWidth >= 4)
+                        Put(far - 2 * side, last, style.Filing[0]);
                     var surface = Pick(style.Desks);
                     Put(far, last, surface, utility ? Pick(style.Stationery) : style.Monitor);
                     Put(far, last - 1, surface, utility ? district.Reading : Pick(style.Drinks));
