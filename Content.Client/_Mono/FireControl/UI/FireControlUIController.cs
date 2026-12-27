@@ -1,4 +1,5 @@
 using Content.Client.Gameplay;
+using Content.Client.Shuttles.UI;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared.Input;
 using Robust.Client.Input;
@@ -52,11 +53,17 @@ public sealed partial class FireControlUIController : UIController, IOnStateChan
             if (!front.Visible)
                 continue;
 
-            if (front is not FireControlWindow window || !window.Radar.VisibleInTree)
+            var weapons = front switch
+            {
+                FireControlWindow gunnery => gunnery.Weapons,
+                ShuttleConsoleWindow shuttle => shuttle.GunneryWeapons,
+                _ => null,
+            };
+            if (weapons is not { VisibleInTree: true })
                 return false;
 
             if (state == BoundKeyState.Down && UIManager.KeyboardFocused == null)
-                window.ActivateGroup(slot, IsSaveShortcut(GroupKeys[slot]));
+                weapons.ActivateGroup(slot, IsSaveShortcut(GroupKeys[slot]));
 
             return true;
         }

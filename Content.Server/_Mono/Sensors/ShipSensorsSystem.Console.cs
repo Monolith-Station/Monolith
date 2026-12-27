@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.Ships.Systems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
@@ -14,6 +15,12 @@ namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    [Dependency] private CrewedShuttleSystem _crewRules = default!;
+
+    private bool HasUsableFireControl(EntityUid consoleUid) =>
+        TryComp<FireControlConsoleComponent>(consoleUid, out var console) &&
+        (!console.SharedWithShuttle || _crewRules.AllowsSharedGunnery(Transform(consoleUid).GridUid));
+
     private void RefreshOpenConsoles()
     {
         var fcQuery = EntityQueryEnumerator<FireControlConsoleComponent>();
@@ -83,7 +90,7 @@ public sealed partial class ShipSensorsSystem
 
         var state = new SensorsBuiState
         {
-            FireControl = HasComp<FireControlConsoleComponent>(consoleUid),
+            FireControl = HasUsableFireControl(consoleUid),
             DatalinkCodes = sensors.DatalinkCodes.ToList()
         };
 
@@ -291,7 +298,7 @@ public sealed partial class ShipSensorsSystem
 
         if (msg.AutoTrack is { } auto)
         {
-            if (auto && (!sens.CanAutoTrack || !HasComp<FireControlConsoleComponent>(consoleUid)))
+            if (auto && (!sens.CanAutoTrack || !HasUsableFireControl(consoleUid)))
                 return false;
 
             sens.TrackingConsole = auto ? consoleUid : null;
