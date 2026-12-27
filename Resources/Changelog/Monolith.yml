@@ -28833,3 +28833,26 @@ Entries:
   id: 3062
   time: '2026-12-27T13:24:02.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5333
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: The Iroh no longer has a damage modifier.
+    - type: Tweak
+      message: >-
+        The Firestarter's damage has been reduced to 0.85x, and it now has
+        reduced accuracy.
+    - type: Tweak
+      message: >-
+        Adjudicator's resistance has been reduced to 70% and it no longer has a
+        medHUD or high-tier NVGs.
+    - type: Tweak
+      message: IPCs now have 10% brute-resistance.
+    - type: Tweak
+      message: IPC shock weakness reduced to 150% (was 200%).
+    - type: Tweak
+      message: >-
+        IPCs no longer have a radiation modifier. They are the same as humans in
+        this regard now.
+  id: 3063
+  time: '2026-12-27T13:25:29.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5335
