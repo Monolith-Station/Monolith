@@ -28712,3 +28712,13 @@ Entries:
   id: 3051
   time: '2026-12-27T04:20:00.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4708
+- author: pizzay30tyd
+  changes:
+    - type: Tweak
+      message: >-
+        The PDV Tethys has received a coat of radar absorbent material and its
+        radars updated to be harder to pick up via Passive Radar. (Check the
+        U.REF menu to look at its new hullmods)
+  id: 3052
+  time: '2026-12-27T04:35:57.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5319
