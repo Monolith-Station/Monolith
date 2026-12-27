@@ -31,6 +31,7 @@ public sealed partial class TraumaLockComponent : Component
 {
     [DataField(required: true)] public EntProtoId Action;
     [DataField(required: true)] public TimeSpan Duration;
+    [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true)] public SoundSpecifier ReleaseSound = default!;
     [DataField(required: true)] public float Resistance;
     [DataField(required: true)] public float StaminaCost;
@@ -50,6 +51,7 @@ public sealed partial class KineticHeartComponent : Component
     public override bool SendOnlyToOwner => true;
     [DataField(required: true)] public EntProtoId Action;
     [DataField(required: true)] public SoundSpecifier ReadySound = default!;
+    [DataField(required: true)] public SoundSpecifier PulseSound = default!;
     [DataField(required: true)] public EntProtoId ImpactEffect;
     [DataField(required: true), AutoNetworkedField] public float Capacity;
     [DataField(required: true), AutoNetworkedField] public float Minimum;
@@ -74,6 +76,7 @@ public sealed partial class TraumaReservoirComponent : Component
     [DataField(required: true)] public float Fraction;
     [DataField(required: true)] public TimeSpan Duration;
     [DataField(required: true)] public int RepaymentSeconds;
+    [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true)] public SoundSpecifier ReleaseSound = default!;
     public EntityUid? ActionId;
 }

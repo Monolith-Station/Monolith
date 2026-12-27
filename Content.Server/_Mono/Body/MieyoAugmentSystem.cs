@@ -135,6 +135,7 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
             return;
         }
         EnsureComp<TraumaLockedComponent>(ent).Until = _clock.CurTime + ent.Comp.Duration;
+        _audio.PlayPvs(ent.Comp.EngageSound, ent.Owner);
         _flash.RaiseEffect(Color.LightCyan, [ent.Owner], Filter.Pvs(ent.Owner));
         _actions.SetUseDelay(ent.Comp.ActionId, null);
         _actions.SetToggled(ent.Comp.ActionId, true);
@@ -230,6 +231,7 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
         args.Handled = true;
         comp.Charge = 0;
         Dirty(ent);
+        _audio.PlayPvs(comp.PulseSound, ent.Owner);
         axis = Vector2.Normalize(axis);
         _flash.RaiseEffect(Color.Cyan, [ent.Owner], Filter.Pvs(ent.Owner));
         var point = Transform(ent.Owner).Coordinates;

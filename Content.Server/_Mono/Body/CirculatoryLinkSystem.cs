@@ -18,7 +18,9 @@ namespace Content.Server._Mono.Body;
 [RegisterComponent]
 public sealed partial class CirculatoryLinkComponent : Component
 {
+    [DataField(required: true)] public SoundSpecifier ConnectSound = default!;
     [DataField(required: true)] public SoundSpecifier DisconnectSound = default!;
+    [DataField(required: true)] public SoundSpecifier SelectorSound = default!;
     [DataField(required: true)] public EntProtoId LinkAction;
     [DataField(required: true)] public EntProtoId ModeAction;
     [DataField(required: true)] public FixedPoint2 BloodRate;
@@ -77,6 +79,7 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             return;
         args.Handled = true;
         ent.Comp.Configuring = true;
+        _audio.PlayPvs(ent.Comp.SelectorSound, ent.Owner);
         _modes.Open(ent.Owner, ent.Owner);
     }
 
@@ -134,6 +137,7 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             return;
         }
         ent.Comp.Recipient = args.Target;
+        _audio.PlayPvs(ent.Comp.ConnectSound, ent.Owner);
         var flow = EnsureComp<CirculatoryFlowComponent>(ent);
         flow.Recipient = args.Target;
         flow.Mode = ent.Comp.Mode;

@@ -13,6 +13,9 @@
     - type: KineticHeart
       action: ActionMMCHibiki
       impactEffect: BulletImpactEffectKinetic
+      pulseSound:
+        path: /Audio/_Mono/Mieyo/pulse.ogg
+        params: { volume: -2 }
       readySound:
         path: /Audio/_Mono/Mieyo/ready.ogg
         params: { volume: -10 }
@@ -40,6 +43,9 @@
     onAdd:
     - type: TraumaReservoir
       action: ActionMMCYuyo
+      engageSound:
+        path: /Audio/_Mono/Mieyo/bypass.ogg
+        params: { volume: -4 }
       releaseSound:
         path: /Audio/_Mono/Mieyo/debt.ogg
         params: { volume: -8 }
@@ -83,6 +89,9 @@
     onAdd:
     - type: TraumaLock
       action: ActionMMCIwao
+      engageSound:
+        path: /Audio/_Mono/Mieyo/lock.ogg
+        params: { volume: -3 }
       releaseSound:
         path: /Audio/_Mono/Mieyo/release.ogg
         params: { volume: -8 }
@@ -106,6 +115,12 @@
     onAdd:
     - type: CirculatoryLink
       linkAction: ActionMMCMusubi
+      connectSound:
+        path: /Audio/_Mono/Mieyo/connect.ogg
+        params: { volume: -2 }
+      selectorSound:
+        path: /Audio/_Mono/Mieyo/selector.ogg
+        params: { volume: -6 }
       disconnectSound:
         path: /Audio/_Mono/Mieyo/disconnect.ogg
         params: { volume: -6 }

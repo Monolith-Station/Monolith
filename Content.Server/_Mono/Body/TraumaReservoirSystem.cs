@@ -56,6 +56,7 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
         debt.Remaining = ent.Comp.RepaymentSeconds;
         debt.End = debt.Release + TimeSpan.FromSeconds(debt.Remaining);
         debt.Capacity = ent.Comp.Capacity;
+        _audio.PlayPvs(ent.Comp.EngageSound, ent.Owner);
         _flash.RaiseEffect(Color.OrangeRed, [ent.Owner], Filter.Pvs(ent.Owner));
         _actions.SetToggled(ent.Comp.ActionId, true);
     }
