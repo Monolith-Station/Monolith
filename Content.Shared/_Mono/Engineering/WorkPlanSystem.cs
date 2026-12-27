@@ -156,6 +156,7 @@ public sealed partial class WorkPlanSystem : EntitySystem
         var queue = EnsureComp<WorkQueueComponent>(user);
         queue.Batches.Add(plan.Snapshot());
         plan.Tiles = new();
+        plan.Covered = 0;
         plan.Ready = false;
         Dirty(user, queue);
         Dirty(user, plan);
@@ -259,9 +260,10 @@ public sealed partial class WorkPlanSystem : EntitySystem
             return;
         }
         plan.Tiles = tiles;
+        TryComp<WorkQueueComponent>(user, out var queued);
         var cost = 0;
         if (TryComp<RCDComponent>(uid, out var rcd))
-            cost = _rcd.GetPlanCost((uid, rcd), plan, tool);
+            cost = _rcd.GetPlanCost((uid, rcd), plan, tool, queued);
         else if (TryComp<ShipRepairToolComponent>(uid, out var srd))
         {
             foreach (var cell in tiles)
@@ -283,7 +285,7 @@ public sealed partial class WorkPlanSystem : EntitySystem
         plan.Ready = true;
         plan.Cost = cost;
         var count = tiles.Count;
-        if (TryComp<WorkQueueComponent>(user, out var queued))
+        if (queued != null)
         {
             foreach (var batch in queued.Batches)
             {

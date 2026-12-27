@@ -83,7 +83,7 @@ public sealed partial class WorkPlanOverlaySystem
                 if (queue != null)
                 {
                     foreach (var batch in queue.Batches)
-                        Add(plan.Tool, tool, grid, batch.Tiles, batch.Recipe, batch.Direction, batch.Layer, _saved);
+                        Add(plan.Tool, tool, grid, batch.Tiles, batch.Recipe, batch.Direction, batch.Layer, batch.Covered, _saved);
                 }
                 if (!plan.Executing && plan.Ready)
                     AddCurrent(plan, tool, grid);
@@ -139,11 +139,11 @@ public sealed partial class WorkPlanOverlaySystem
         {
             var index = plan.Tiles.IndexOf(_tile);
             if (index >= 0 && !plan.IsComplete(index))
-                Add(plan.Tool, tool, grid, plan.Tiles, plan.Recipe, plan.Direction, plan.Layer, _active);
+                Add(plan.Tool, tool, grid, plan.Tiles, plan.Recipe, plan.Direction, plan.Layer, plan.Covered, _active);
         }
 
         private void Add(EntityUid uid, WorkPlannerComponent tool, EntityUid grid, List<Vector2i> tiles,
-            ProtoId<RCDPrototype>? recipe, Direction direction, AtmosPipeLayer? layer, Color color)
+            ProtoId<RCDPrototype>? recipe, Direction direction, AtmosPipeLayer? layer, ulong covered, Color color)
         {
             var index = tiles.IndexOf(_tile);
             if (index < 0)
@@ -168,7 +168,10 @@ public sealed partial class WorkPlanOverlaySystem
                 var level = layer is { } value ? system._layers.GetPipeLayerName(value) : system.Loc.GetString("rpd-pipe-layer-free");
                 name = system.Loc.GetString("mmc-hover-layer", ("name", name), ("layer", level));
             }
-            _lines.Add((system.Loc.GetString("mmc-hover-cost", ("name", name), ("cost", proto.Cost)), color));
+            var text = (covered & (1UL << index)) != 0
+                ? system.Loc.GetString("mmc-hover-covered", ("name", name))
+                : system.Loc.GetString("mmc-hover-cost", ("name", name), ("cost", proto.Cost));
+            _lines.Add((text, color));
         }
 
         private void AddRepair(EntityUid uid, EntityUid grid, Color color)

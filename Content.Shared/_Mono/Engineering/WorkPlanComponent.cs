@@ -46,6 +46,8 @@ public sealed partial class WorkPlanComponent : Component
     [AutoNetworkedField] public List<Vector2i> Tiles = new();
     [AutoNetworkedField] public int Index;
     [AutoNetworkedField] public ulong Completed;
+    /// <summary>Tiles covered by existing construction or an earlier batch when the cost was quoted.</summary>
+    [AutoNetworkedField] public ulong Covered;
     public bool StepSucceeded;
     public bool IsComplete(int index) => (Completed & (1UL << index)) != 0;
     public bool Finished => Completed == (ulong.MaxValue >> (64 - Tiles.Count));
@@ -64,7 +66,7 @@ public sealed partial class WorkPlanComponent : Component
     [AutoNetworkedField] public AtmosPipeLayer? Layer;
     public uint Revision;
 
-    public WorkBatch Snapshot() => new(Tiles, Pattern, Recipe, Direction, Layer, Revision, Cost);
+    public WorkBatch Snapshot() => new(Tiles, Pattern, Recipe, Direction, Layer, Revision, Cost, Covered);
 
     public void Load(WorkBatch batch)
     {
@@ -75,6 +77,7 @@ public sealed partial class WorkPlanComponent : Component
         Layer = batch.Layer;
         Revision = batch.Revision;
         Cost = batch.Cost;
+        Covered = batch.Covered;
         Index = 0;
         Completed = 0;
         Ready = true;
@@ -84,7 +87,7 @@ public sealed partial class WorkPlanComponent : Component
 
 [Serializable, NetSerializable]
 public sealed record WorkBatch(List<Vector2i> Tiles, WorkPattern Pattern, ProtoId<RCDPrototype>? Recipe,
-    Direction Direction, AtmosPipeLayer? Layer, uint Revision, int Cost);
+    Direction Direction, AtmosPipeLayer? Layer, uint Revision, int Cost, ulong Covered);
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WorkQueueComponent : Component

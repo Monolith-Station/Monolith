@@ -28,6 +28,7 @@ mmc-hover-cost = {$name}  /  {$cost} { $cost ->
     [one] charge
    *[other] charges
 }
+mmc-hover-covered = {$name}  /  Already covered
 mmc-hover-layer = {$name}  /  {$layer}
 mmc-hover-rotation = {$name}  {$angle}°
 mmc-hover-unavailable = Repair data unavailable.

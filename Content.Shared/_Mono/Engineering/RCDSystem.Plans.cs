@@ -23,7 +23,7 @@ public partial class RCDSystem
         return true;
     }
 
-    public int GetPlanCost(Entity<RCDComponent> tool, WorkPlanComponent plan, WorkPlannerComponent settings)
+    public int GetPlanCost(Entity<RCDComponent> tool, WorkPlanComponent plan, WorkPlannerComponent settings, WorkQueueComponent? queue)
     {
         if (plan.Recipe is not { } recipe || plan.Grid is not { } grid || !TryComp<MapGridComponent>(grid, out var map))
             return -1;
@@ -31,16 +31,45 @@ public partial class RCDSystem
             (!tool.Comp.AvailablePrototypes.Contains(straight) || !tool.Comp.AvailablePrototypes.Contains(bend)))
             return -1;
         var cost = 0;
+        plan.Covered = 0;
         for (var i = 0; i < plan.Tiles.Count; i++)
         {
-            if (CheckPlanTile(plan, (grid, map), i) == PlanTileState.Complete)
-                continue;
-            var id = settings.Straight == null ? recipe : RouteDirection(plan.Tiles, i, out _) ? settings.Bend : settings.Straight;
+            var direction = plan.Direction;
+            var id = settings.Straight == null ? recipe : RouteDirection(plan.Tiles, i, out direction) ? settings.Bend : settings.Straight;
             if (id == null)
                 return -1;
-            cost += _protoManager.Index(id.Value).Cost;
+            var proto = _protoManager.Index(id.Value);
+            if (CheckPlanTile(plan, (grid, map), i) == PlanTileState.Complete ||
+                queue != null && AlreadyQueued(queue, settings, plan.Tiles[i], proto, direction, plan.Layer))
+            {
+                plan.Covered |= 1UL << i;
+                continue;
+            }
+            cost += proto.Cost;
         }
         return cost;
+    }
+
+    private static bool AlreadyQueued(WorkQueueComponent queue, WorkPlannerComponent settings, Vector2i tile,
+        RCDPrototype recipe, Direction direction, AtmosPipeLayer? layer)
+    {
+        foreach (var batch in queue.Batches)
+        {
+            var index = batch.Tiles.IndexOf(tile);
+            if (index < 0)
+                continue;
+            var id = batch.Recipe;
+            var facing = batch.Direction;
+            if (settings.Straight != null)
+            {
+                if (batch.Layer != layer)
+                    continue;
+                id = RouteDirection(batch.Tiles, index, out facing) ? settings.Bend : settings.Straight;
+            }
+            if (id?.Id == recipe.ID && (recipe.Rotation != RcdRotation.User || facing == direction))
+                return true;
+        }
+        return false;
     }
 
     public PlanTileState CheckPlanTile(WorkPlanComponent plan, Entity<MapGridComponent> grid, int index)
