@@ -36,13 +36,13 @@ public sealed partial class LoadoutShopPrototype : IPrototype
         ICommonSession? session, IDependencyCollection collection)
     {
         var prototypes = collection.Resolve<IPrototypeManager>();
+        if (!job.SetPreference || job.JobEntity != null || loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) ||
+            !prototypes.TryIndex(loadout.Role, out var role) || !role.AllowInventoryPurchases)
+            return new LoadoutOffers(0);
+
         var factory = collection.Resolve<IComponentFactory>();
         var shop = prototypes.Index(DefaultShop);
         var offers = new LoadoutOffers(shop.MaxPurchases);
-        if (!job.SetPreference || job.JobEntity != null || loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) ||
-            !prototypes.TryIndex(loadout.Role, out var role))
-            return offers;
-
         var seen = new HashSet<EntProtoId>();
         foreach (var item in shop.DirectOffers)
             AddOffer(shop, item);
