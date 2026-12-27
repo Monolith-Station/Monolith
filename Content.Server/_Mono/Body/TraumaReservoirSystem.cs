@@ -117,10 +117,7 @@ public sealed partial class TraumaReservoirSystem : EntitySystem
             if (!TryComp<DamageableComponent>(uid, out var body))
                 continue;
             var tick = debt.Remaining <= 1 ? debt.Debt : debt.Debt / (float) debt.Remaining;
-            foreach (var (type, amount) in tick.DamageDict)
-                body.Damage.DamageDict[type] = body.Damage.DamageDict.GetValueOrDefault(type) + amount;
-            if (tick.AnyPositive())
-                _damage.DamageChanged(uid, body, tick, interruptsDoAfters: false, canSever: false);
+            _damage.ApplyDeferredTrauma((uid, body), tick);
             debt.Debt -= tick;
             if (--debt.Remaining <= 0 || debt.Debt.GetTotal() <= 0)
             {
