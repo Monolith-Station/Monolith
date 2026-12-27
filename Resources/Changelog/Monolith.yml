@@ -28866,3 +28866,12 @@ Entries:
   id: 3064
   time: '2026-12-27T19:43:41.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5336
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a lot of minor one line issues you might notice on UIs or
+        whatever.
+  id: 3065
+  time: '2026-12-27T20:10:46.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5339
