@@ -37,11 +37,6 @@
     - Snout
     - HeadTop
     - HeadSide
-  - type: VoiceMask
-  - type: UserInterface
-    interfaces:
-      enum.VoiceMaskUIKey.Key:
-        type: VoiceMaskBoundUserInterface
 
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
@@ -79,11 +74,6 @@
     - Snout
     - HeadTop
     - HeadSide
-  - type: VoiceMask
-  - type: UserInterface
-    interfaces:
-      enum.VoiceMaskUIKey.Key:
-        type: VoiceMaskBoundUserInterface
 
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons]
@@ -123,11 +113,6 @@
     - Snout
     - HeadTop
     - HeadSide
-  - type: VoiceMask
-  - type: UserInterface
-    interfaces:
-      enum.VoiceMaskUIKey.Key:
-        type: VoiceMaskBoundUserInterface
 
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons]
@@ -167,11 +152,6 @@
     - Snout
     - HeadTop
     - HeadSide
-  - type: VoiceMask
-  - type: UserInterface
-    interfaces:
-      enum.VoiceMaskUIKey.Key:
-        type: VoiceMaskBoundUserInterface
 
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons]
@@ -209,10 +189,3 @@
     - Snout
     - HeadTop
     - HeadSide
-  - type: VoiceMask
-  - type: UserInterface
-    interfaces:
-      enum.RadarConsoleUiKey.Key:
-        type: RadarConsoleBoundUserInterface
-      enum.VoiceMaskUIKey.Key:
-        type: VoiceMaskBoundUserInterface
