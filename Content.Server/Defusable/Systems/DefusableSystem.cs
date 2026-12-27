@@ -278,6 +278,10 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
 
     public bool ActivateWireCut(EntityUid user, Wire wire, DefusableComponent comp)
     {
+        // Mono
+        if (EntityManager.IsQueuedForDeletion(wire.Owner))
+            return false;
+
         // if you cut the wire it just defuses the bomb
 
         if (comp.Activated)
