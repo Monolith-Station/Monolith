@@ -39,8 +39,10 @@ internal sealed partial class WarehousePlan
             }
             else if (Math.Abs(x) < width && Math.Abs(y) < depth)
             {
-                if (Math.Abs(y) <= 1 || x == cross || x == cross + 1)
+                if (Math.Abs(y) <= 1 || x == cross || x == cross + 1 || y == -5 && x is >= -7 and <= 4)
                     Floors[Tile(x, y)] = style.Aisle;
+                else if (x >= 5 && (y is >= -5 and <= -3 || y == -6 && x <= 6))
+                    Floors[Tile(x, y)] = district.Study;
                 else if (x <= -7)
                     Floors[Tile(x, y)] = style.Receiving;
                 else if (x >= 7)
@@ -69,7 +71,8 @@ internal sealed partial class WarehousePlan
             Window(end, Y(-4));
             Window(X(side * 5), edge);
             Fixtures.Add(Tile(side * (width + 1), 2), style.LightPost);
-            Contents.Add((Tile(side * (width - 1), -5), style.Lamp, Angle.FromDegrees(-90 * side * flow)));
+            Contents.Add((Tile(side * (width - 1), side > 0 ? -3 : -5), style.Lamp,
+                Angle.FromDegrees(-90 * side * flow)));
             Add(X(side * 3), Y(6), style.Lamp, line < 0);
             Contents.Add((Tile(side * width, -2), style.DockSign, Angle.FromDegrees(90 * side * flow)));
         }
@@ -135,8 +138,15 @@ internal sealed partial class WarehousePlan
         Put(-7, -6, Pick(style.Cabinets));
         Put(-6, -6, district.IndustrialRack, Pick(style.Parts));
         Add(X(-6), Y(-7), style.WorkshopSign, line < 0);
-        Put(5, -3, bench, style.Monitor);
+        for (var x = 3; x <= 6; x++)
+            Put(x, -2, _roomWall);
+        Put(3, -3, _roomWall);
+        Put(3, -4, _roomWall);
+        Put(5, -3, bench);
+        Add(X(5), Y(-3), style.Monitor, line < 0);
         Put(6, -3, bench, Pick(style.Stationery));
+        Dungeon.CorridorExteriorTiles.Add(Tile(5, -4));
+        Seat(room, X(5), Y(-4), district.Chair, line > 0);
         Put(7, -6, Pick(style.Crates));
         Put(8, -6, Pick(style.Freight));
     }

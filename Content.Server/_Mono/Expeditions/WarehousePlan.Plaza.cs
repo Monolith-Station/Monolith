@@ -138,12 +138,13 @@ internal sealed partial class WarehousePlan
             {
                 PlazaTenant.Bookshop when x is >= 7 and <= 9 && y <= 6 => district.ReadingRoom,
                 PlazaTenant.Bookshop => district.Parquet,
-                PlazaTenant.Gym when y == 8 || x == 4 => district.Boards,
+                PlazaTenant.Gym when y >= 7 && x <= 9 => district.Boards,
                 PlazaTenant.Gym when x is >= 5 and <= 8 && y <= 5 => district.Matting,
                 PlazaTenant.Gym => district.Gym,
-                PlazaTenant.Office when y <= 5 && x >= 8 => district.Reception,
-                PlazaTenant.Office when y <= 5 => district.Parquet,
-                PlazaTenant.Office => district.Lounge,
+                PlazaTenant.Office when x is 8 or 9 => district.Lounge,
+                PlazaTenant.Office when x <= 7 && y <= 5 => district.Reception,
+                PlazaTenant.Office when x <= 6 && y >= 7 => district.Study,
+                PlazaTenant.Office => district.Parquet,
                 PlazaTenant.Workshop when x >= 9 => style.Aisle,
                 _ => district.WorkPad,
             };
@@ -282,31 +283,31 @@ internal sealed partial class WarehousePlan
                 Put(4, 5, Pick(style.Desks), Pick(style.Stationery));
                 break;
             case PlazaTenant.Gym:
-                Put(4, 5, district.Locker);
+                Put(8, 8, district.Locker);
                 Put(4, 8, district.Locker);
                 Put(9, 8, district.Locker);
                 Put(8, 4, district.WeightRack);
                 Put(5, 8, district.Counter, district.Towel);
                 Put(6, 8, district.Counter, district.Gloves);
-                Put(7, 6, district.WeightBench);
-                Put(5, 4, district.PunchingBag);
-                Put(6, 4, district.PunchingBag);
-                Sit(8, 8, district.ParkBench);
+                Put(8, 5, district.WeightBench);
+                Put(5, 5, district.PunchingBag);
+                Put(7, 4, district.PunchingBag);
+                Sit(9, 7, district.ParkBench, -1, 0);
                 break;
             case PlazaTenant.Office:
                 Put(7, 5, Pick(style.Desks), style.Monitor, dy > 0);
                 Put(6, 5, Pick(style.Desks), Pick(style.Stationery));
                 Sit(7, 6, Pick(style.Chairs));
-                Sit(8, 4, dy == dx ? style.SofaRight : style.SofaLeft, faceY: 1);
-                Sit(9, 4, dy == dx ? style.SofaLeft : style.SofaRight, faceY: 1);
-                Put(6, 8, Pick(style.Desks), style.Monitor, dy < 0);
-                Put(5, 8, Pick(style.Desks), Pick(style.Stationery));
-                Sit(6, 7, Pick(style.Chairs), faceY: 1);
-                Put(4, 8, Pick(style.Filing));
-                Put(9, 8, Pick(style.Filing));
+                Sit(8, 8, dy == dx ? style.SofaLeft : style.SofaRight);
+                Sit(9, 8, dy == dx ? style.SofaRight : style.SofaLeft);
+                Put(5, 8, Pick(style.Desks), style.Monitor, dy < 0);
+                Put(6, 8, Pick(style.Desks), Pick(style.Stationery));
+                Sit(5, 7, Pick(style.Chairs), faceY: 1);
+                Put(4, 5, Pick(style.Filing));
+                Put(7, 4, Pick(style.Filing));
                 Put(edge, 4, Pick(style.Plants));
                 Put(4, 4, district.CoatRack);
-                Add(X(5), Y(7), district.Paper);
+                Add(X(5), Y(6), district.Paper);
                 break;
             case PlazaTenant.Workshop:
                 for (var y = 4; y <= 8; y++)
@@ -324,12 +325,12 @@ internal sealed partial class WarehousePlan
                 }
 
                 Put(5, 4, Pick(style.Racks), Pick(style.Parts));
-                Put(6, 4, Pick(style.Racks), Pick(style.Parts));
+                Put(6, 6, Pick(style.Racks), Pick(style.Parts));
                 for (var x = 4; x <= 6; x++)
                     Put(x, 8, Pick(style.Benches), x == 5 ? style.Tools : Pick(style.Parts));
                 Put(4, 4, Pick(style.Tires));
-                Put(4, 5, Pick(style.Cabinets));
-                Put(7, 4, style.Machine);
+                Put(7, 4, Pick(style.Cabinets));
+                Put(5, 6, style.Machine);
                 Put(7, 5, Pick(style.Crates));
                 break;
         }

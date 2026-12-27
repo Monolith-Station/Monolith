@@ -570,7 +570,7 @@ internal sealed partial class WarehousePlan
                 case Tenant.Diner or Tenant.Cafe or Tenant.Bookshop when !utility:
                     Put(far, last, style.EndTable, tenant == Tenant.Bookshop ? district.Reading : Pick(style.Drinks));
                     FacingItem(far - side, last, district.Armchair, along * side);
-                    Put(far, last - 1, tenant == Tenant.Bookshop ? district.Bookshelf : district.Water);
+                    Put(far - 2 * side, last, tenant == Tenant.Bookshop ? district.Bookshelf : district.Water);
                     break;
                 case Tenant.Garage or Tenant.Workshop:
                     Put(far, last, utility ? Pick(style.Racks) : Pick(style.Benches), utility ? Pick(style.Parts) : style.Tools);

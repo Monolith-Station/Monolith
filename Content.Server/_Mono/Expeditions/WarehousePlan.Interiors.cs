@@ -271,11 +271,14 @@ internal sealed partial class WarehousePlan
             var till = front + 2;
             var longTable = edge >= 4 && rear >= 3;
             var stockroom = longTable && !CornerShop(center, side, width);
+            var compact = !longTable && edge <= 5 && (edge >= 4 || rear >= 3) && !CornerShop(center, side, width);
             var plant = Pick(style.Plants);
             Lay(-edge, front, edge, rear, district.Boards);
             for (var x = -edge; x <= (stockroom ? -1 : 0); x++)
             {
-                if (x != -2 && (rear > 2 || x != 1 - edge))
+                if (compact && x == -edge)
+                    Put(-1, rear - 2, district.Bookshelf);
+                else if (x != -2 && (rear > 2 || x != 1 - edge))
                     Put(x, rear, district.Bookshelf);
             }
             if (stockroom)
@@ -314,8 +317,9 @@ internal sealed partial class WarehousePlan
             }
             if (!longTable || edge >= 5)
             {
+                var displayEdge = compact && edge >= 4 ? 3 : edge;
                 for (var y = 0; y < rear - 1; y++)
-                    Put(edge, longTable ? y + 2 : y, district.Bookshelf);
+                    Put(displayEdge, longTable ? y + 2 : y, district.Bookshelf);
             }
 
             Put(edge == 4 ? edge : 3, rear - 1, district.DisplayShelf);
@@ -341,7 +345,9 @@ internal sealed partial class WarehousePlan
             }
             else
             {
-                Lay(1, front, 3, front + 1, district.ReadingRoom);
+                Lay(1, front, 3, compact ? rear - 2 : front + 1, district.ReadingRoom);
+                if (compact)
+                    Lay(-edge, till, 1 - edge, rear, district.Study);
                 Put(-edge, front, plant);
                 TwoTop(2, front, district.ParlorTable, district.Reading, district.Armchair);
                 if (edge >= 5)

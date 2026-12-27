@@ -535,7 +535,20 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
     {
         var depth = Math.Abs(back - front);
         var space = Math.Abs(far - door);
+        var districtOffice = _warehouseWall.HasValue && _site == FreightSite.Warehouse;
         var length = space >= 5 ? 3 : 2;
+        if (districtOffice && depth >= 8 && space >= 5)
+        {
+            void Put(int x, int y) => Place(room, x, y, _roomWall);
+            Put(door - step, front + 2 * side);
+            Put(door - step, front + 3 * side);
+            var runner = style.Office[(_officeFloor + 1) % style.Office.Count];
+            for (var row = 2; row < depth - 1; row++)
+                Floors[At(door, front + row * side)] = runner;
+            for (var x = far; x != near + step; x += step)
+                Floors[At(x, back - 2 * side)] = runner;
+        }
+
         var left = step == side;
         Seat(room, far, front + side, left ? style.SofaLeft : style.SofaRight, side > 0);
         if (length == 3)
@@ -557,9 +570,20 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         {
             Place(room, x, desk, surface);
             Place(room, x + step, desk, surface);
-            Seat(room, x, desk + side, chair, side < 0);
-            Add(x, desk, style.Monitor, side > 0);
-            Add(x + step, desk, x == far ? style.Supplies : Pick(style.Stationery));
+            var across = districtOffice && depth == 6;
+            if (across)
+            {
+                var seat = At(x + 2 * step, desk);
+                Reserve(room, seat);
+                Contents.Add((seat, chair, Angle.FromDegrees(-90 * step)));
+                Contents.Add((At(x + step, desk), style.Monitor, Angle.FromDegrees(90 * step)));
+            }
+            else
+            {
+                Seat(room, x, desk + side, chair, side < 0);
+                Add(x, desk, style.Monitor, side > 0);
+            }
+            Add(across ? x : x + step, desk, x == far ? style.Supplies : Pick(style.Stationery));
             if (depth >= 7 && Math.Abs(x - door) >= 4)
             {
                 Place(room, x + 2 * step, desk, surface);
@@ -572,19 +596,21 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
         if (depth >= 7 && Math.Abs(near - door) >= 3)
         {
-            var meeting = front + 4 * side;
-            Place(room, near, meeting, surface);
-            Place(room, near - step, meeting, surface);
-            Seat(room, near, meeting - side, chair, side > 0);
-            Seat(room, near, meeting + side, chair, side < 0);
-            Seat(room, near - step, meeting - side, chair, side > 0);
-            Add(near, meeting, Pick(style.Drinks));
-            Add(near - step, meeting, Pick(style.Stationery));
+            var meeting = front + (districtOffice && depth == 7 ? 3 : 4) * side;
+            var end = districtOffice ? near - step : near;
+            Place(room, end, meeting, surface);
+            Place(room, end - step, meeting, surface);
+            Seat(room, end, meeting - side, chair, side > 0);
+            Seat(room, end, meeting + side, chair, side < 0);
+            Seat(room, end - step, meeting - side, chair, side > 0);
+            Add(end, meeting, Pick(style.Drinks));
+            Add(end - step, meeting, Pick(style.Stationery));
         }
         else
         {
-            Place(room, near, back - 2 * side, surface);
-            Add(near, back - 2 * side, Pick(style.Stationery));
+            var reference = back - (districtOffice ? 3 : 2) * side;
+            Place(room, near, reference, surface);
+            Add(near, reference, Pick(style.Stationery));
         }
 
         for (var x = far; x != near + step; x += step)
@@ -597,6 +623,9 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
 
     private void Workshop(DungeonRoom room, int far, int near, int door, int front, int back, int step, int side)
     {
+        var depth = Math.Abs(back - front);
+        var space = Math.Abs(far - door);
+        var screened = _warehouseWall.HasValue && _site == FreightSite.Warehouse && depth >= 8 && space >= 5;
         var bench = Pick(style.Benches);
         var rack = Pick(style.Racks);
         for (var x = far; x != door - step; x += step)
@@ -615,10 +644,18 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         if (Math.Abs(near - door) > 1)
             Place(room, near, back - side, Pick(style.Cabinets));
 
-        if (Math.Abs(back - front) >= 7)
+        if (depth >= 7)
         {
-            var island = far + Math.Min(2, Math.Abs(far - door) - 2) * step;
-            var mid = front + 4 * side;
+            var island = far + Math.Min(2, space - 2) * step;
+            var mid = front + (screened ? 5 : 4) * side;
+            if (screened)
+            {
+                void Put(int x, int y) => Place(room, x, y, _roomWall);
+                Put(island, front + 3 * side);
+                Put(island + step, front + 3 * side);
+                for (var x = far; x != near; x += step)
+                    Floors[At(x, mid + side)] = style.Aisle;
+            }
             for (var i = 0; i < 2; i++)
             {
                 var x = island + i * step;
@@ -633,6 +670,6 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         Place(room, far, front + side, Pick(style.Freight));
         StackRow(room, Math.Min(far, far + step), front + side * 2);
         Add(far + 2 * step, front + side * 2, style.Pallet);
-        Add(far + step, back - 2 * side, Pick(style.Packing));
+        Add(screened ? far : far + step, screened ? front + 4 * side : back - 2 * side, Pick(style.Packing));
     }
 }
