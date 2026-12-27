@@ -7,6 +7,20 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    private void LooseFiles(Vector2i tile)
+    {
+        var scraps = style.OfficeClutter;
+        var index = Math.Abs(tile.X - tile.Y) % scraps.Count;
+        Add(tile.X, tile.Y, scraps[index]);
+    }
+
+    private bool CornerShop(Vector2i center, Vector2i along, int width)
+    {
+        var road = along * (width + 4);
+        return Floors.GetValueOrDefault(origin + center + road) == style.Road ||
+               Floors.GetValueOrDefault(origin + center - road) == style.Road;
+    }
+
     private void FurnishInterior(FreightDistrictDunGen district, DungeonRoom room, Vector2i center, Vector2i side,
         Vector2i back, int width, int depth, Tenant tenant)
     {
@@ -179,14 +193,44 @@ internal sealed partial class WarehousePlan
         {
             var till = front + 2;
             var longTable = edge >= 4 && rear >= 3;
+            var stockroom = longTable && !CornerShop(center, side, width);
             var plant = Pick(style.Plants);
             Lay(-edge, front, edge, rear, district.Boards);
-            for (var x = -edge; x <= 0; x++)
+            for (var x = -edge; x <= (stockroom ? -1 : 0); x++)
             {
                 if (x != -2 && (rear > 2 || x != 1 - edge))
                     Put(x, rear, district.Bookshelf);
             }
-            if (longTable)
+            if (stockroom)
+            {
+                var archive = rear - 2;
+                Lay(-edge, archive, 0, rear, district.Study);
+                for (var x = -edge; x <= 0; x++)
+                {
+                    if (x == -2)
+                    {
+                        var door = Lot(x, archive);
+                        Passage(room, door.X, door.Y, style.OfficeDoor, back.X != 0);
+                    }
+                    else
+                        Put(x, archive, _roomWall);
+                }
+                var doorToAisle = Lot(0, rear - 1);
+                Passage(room, doorToAisle.X, doorToAisle.Y, district.GlassDoor, side.X != 0);
+                Put(0, rear, _roomWall);
+                Put(-1, archive - 2, district.Bookshelf);
+                Put(0, archive - 2, district.Bookshelf);
+                Put(0, archive - 1, district.Bookshelf);
+                if (edge >= 5)
+                    Put(1, archive - 2, district.Bookshelf);
+                var slips = Lot(-3, archive + 1);
+                Add(slips.X, slips.Y, district.Paper);
+                LooseFiles(Lot(-edge, archive + 1));
+                LooseFiles(Lot(-1, archive - 1));
+                LooseFiles(Lot(-1, archive - 3));
+                LooseFiles(Lot(edge - 1, till + 2));
+            }
+            else if (longTable)
             {
                 for (var x = -2; x <= (edge >= 5 ? 0 : -1); x++)
                     Put(x, rear - 3, district.Bookshelf);
@@ -202,12 +246,15 @@ internal sealed partial class WarehousePlan
             Face(-edge, till + 1, district.Stool, -back);
             if (longTable)
             {
-                Lay(edge - 2, front + 1, edge, front + 3, district.ReadingRoom);
+                Lay(edge - 2, front + 1, edge, stockroom ? till + 2 : till + 1, district.ReadingRoom);
                 Put(edge, front, plant);
-                Put(edge, front + 2, district.ParlorTable, district.Reading);
-                Put(edge, front + 3, district.ParlorTable);
-                Face(edge - 1, front + 2, district.Armchair, side);
-                Face(edge - 1, front + 3, district.Armchair, side);
+                Put(edge, till, district.ParlorTable, district.Reading);
+                Put(edge, till + 1, district.ParlorTable);
+                Face(edge - 1, till, district.Armchair, side);
+                if (stockroom)
+                    Face(edge, till + 2, district.Armchair, -back);
+                else
+                    Face(edge - 1, till + 1, district.Armchair, side);
                 Put(-edge, front, district.CoatRack);
             }
             else
