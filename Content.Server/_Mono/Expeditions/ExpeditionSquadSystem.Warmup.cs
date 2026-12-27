@@ -68,9 +68,15 @@ public sealed partial class ExpeditionSquadSystem
                     continue;
 
                 RuntimeHelpers.PrepareMethod(method.MethodHandle);
-                if (method.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType is { ContainsGenericParameters: false } state &&
-                    state.GetMethod(nameof(IAsyncStateMachine.MoveNext), flags) is { } move)
-                    RuntimeHelpers.PrepareMethod(move.MethodHandle);
+                if (method.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType is not { ContainsGenericParameters: false } state)
+                    continue;
+
+                var map = state.GetInterfaceMap(typeof(IAsyncStateMachine));
+                for (var i = 0; i < map.InterfaceMethods.Length; i++)
+                {
+                    if (map.InterfaceMethods[i].Name == nameof(IAsyncStateMachine.MoveNext))
+                        RuntimeHelpers.PrepareMethod(map.TargetMethods[i].MethodHandle);
+                }
             }
         }
     }
