@@ -132,7 +132,11 @@ public sealed class SensorsControlTest
             fire.OnUIOpened(console, component, new BoundUIOpenedEvent(key, console, server));
             Assert.That(ui.TryGetUiState<FireControlConsoleBoundInterfaceState>(console, key, out var before));
             var aim = map.GridCoords.Offset(new System.Numerics.Vector2(18, 7));
-            entities.EventBus.RaiseLocalEvent(console, new FireControlConsoleFireMessage([], entities.GetNetCoordinates(aim)));
+            entities.EventBus.RaiseLocalEvent(console, new FireControlConsoleFireMessage([], entities.GetNetCoordinates(aim))
+            {
+                UiKey = key,
+                Actor = server,
+            });
             Assert.That(fire.GetConsolePosition(console), Is.EqualTo(aim));
             Assert.That(ui.TryGetUiState<FireControlConsoleBoundInterfaceState>(console, key, out var after));
             Assert.That(after, Is.SameAs(before));
