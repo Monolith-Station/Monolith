@@ -108,9 +108,6 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
 
     private void OnPowerChanged(Entity<CrocusEvacSirenComponent> ent, ref PowerChangedEvent args)
     {
-        if (ent.Comp.Sounded)
-            _appearance.SetData(ent, SwitchVisuals.Visuals, args.Powered);
-
         if (!TryComp<CrocusCivilianComponent>(ent.Comp.Rule, out var civilians) || civilians.ShelterSiren != ent.Owner)
             return;
 

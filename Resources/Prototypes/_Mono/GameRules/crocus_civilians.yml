@@ -19,7 +19,7 @@
 - type: entity
   id: CrocusEvacSiren
   name: evacuation siren
-  description: A one-shot evacuation alarm wired into the local power grid.
+  description: A one-shot siren, red on standby and green once the call goes out.
   components:
   - type: CrocusEvacSiren
     sound:
@@ -41,19 +41,26 @@
   - type: ExtensionCableReceiver
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: Structures/Wallmounts/air_monitors.rsi
+    sprite: _Goonstation/Structures/Wallmounts/evac_siren.rsi
     layers:
-    - state: fire0
-    - state: fire_off
-      map: [ "alarm" ]
+    - state: siren
+    - state: siren
+      shader: unshaded
+      color: "#ffffff60"
+    - state: ready
+      map: [ "indicator" ]
+      visible: false
       shader: unshaded
   - type: Appearance
   - type: GenericVisualizer
     visuals:
+      enum.PowerDeviceVisuals.Powered:
+        indicator:
+          True: { visible: true }
+          False: { visible: false }
       enum.SwitchVisuals.Visuals:
-        alarm:
-          True: { state: fire_on }
-          False: { state: fire_off }
+        indicator:
+          True: { state: sounded }
 
 - type: entity
   id: CrocusTriageBed

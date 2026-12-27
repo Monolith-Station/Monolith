@@ -1,7 +1,7 @@
 crocus-civilian-briefing =
     Civilian relief (optional)
     Rail shelter northwest of the docks: {$power}. Reset the LAPC south of the radio room and keep power on for the last {$minutes}min.
-    Sound the sirens in the radio room and the hospital lobby. ({$sirens}/2)
+    Sound the yellow sirens in the radio room and the hospital lobby. ({$sirens}/2)
     Buckle the badly wounded into the triage bed in the central hospital lobby. Admitted: {$patients}.
     Be alive in the rail shelter at final pickup.
 crocus-civilian-offline = no power
