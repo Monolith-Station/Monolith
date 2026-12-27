@@ -28676,3 +28676,16 @@ Entries:
   id: 3049
   time: '2026-12-27T04:00:49.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5323
+- author: tonotom1
+  changes:
+    - type: Fix
+      message: Caelestinus biodome electrical connection fixed
+    - type: Tweak
+      message: Caelestinus received basic starting materials
+    - type: Tweak
+      message: >-
+        Basic starting material prefills now include cloth. Enjoy carpeting your
+        shit.
+  id: 3050
+  time: '2026-12-27T04:01:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5274
