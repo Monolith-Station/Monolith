@@ -28657,3 +28657,22 @@ Entries:
   id: 3048
   time: '2026-12-27T02:24:52.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5321
+- author: DoubleHypercube
+  changes:
+    - type: Remove
+      message: IPCs are no longer space proof.
+    - type: Tweak
+      message: IPCs now take 1.5x radiation damage (from 0.5x).
+    - type: Tweak
+      message: IPCs now take 1.2x cold/heat damage (from 0.2x/1.5x).
+    - type: Tweak
+      message: IPCs now take 50% less shock damage (2.5x -> 2x).
+    - type: Tweak
+      message: >-
+        IPCs have slightly higher slowdown thresholds (30% 60 -> 80, 50% 90 ->
+        95).
+    - type: Tweak
+      message: IPCs now have their movement speed affected by temperature.
+  id: 3049
+  time: '2026-12-27T04:00:49.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5323
