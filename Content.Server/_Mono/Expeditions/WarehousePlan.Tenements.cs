@@ -95,36 +95,38 @@ internal sealed partial class WarehousePlan
             {
                 for (var u = -2; u <= 2; u++)
                 for (var v = 1; v <= 3; v++)
-                    Floors[origin + Lot(u, v)] = district.Kitchen;
+                    if (v > 1 || u == -2 || u > 0)
+                        Floors[origin + Lot(u, v)] = district.Kitchen;
 
-                Markings.Add((origin + Lot(-2, 2), district.Drain, lip));
+                Markings.Add((origin + Lot(-2, 1), district.Drain, lip));
                 Markings.Add((origin + Lot(-4, alley + 1), district.Threshold, Angle.FromDegrees(-90 * side)));
-                Put(-2, 3, district.Water);
+                Put(-2, 2, district.Water);
+                Put(2, 0, _roomWall);
                 var cacheInPantry = supplies != null && !cacheInBunks;
                 Put(2, 1, cacheInPantry ? district.EvacuationCabinet : district.Pantry);
                 Put(2, 2, district.Counter, supplies ?? district.Rations);
                 Put(2, 3, district.Counter, supplies == null ? Pick(district.Dishes) : (EntProtoId?) null);
-                Put(2, -2, style.FoldingTable, Pick(style.Drinks));
-                var chair = Lot(2, -1);
+                Put(2, -1, style.FoldingTable, Pick(style.Drinks));
+                var chair = Lot(2, -2);
                 Dungeon.CorridorExteriorTiles.Add(origin + chair);
-                Seat(room, chair.X, chair.Y, district.EvacuationChair, back < 0);
-                Put(-2, -3, district.Bin);
+                Seat(room, chair.X, chair.Y, district.EvacuationChair, back > 0);
+                Put(-2, -2, district.Bin);
                 Prop(-2, -4, style.NoticeBoard);
                 Prop(2, -3, style.Lamp, back > 0);
-                Prop(entry == 0 ? 1 : entry, 3, style.Lamp, back < 0);
+                Prop(-2, 3, style.Lamp, back < 0);
                 if (random.Next(2) == 0)
                 {
                     Markings.Add((origin + Lot(1, -2), district.Spill, Angle.Zero));
-                    var cup = entry == 1 ? Lot(0, -2) : Lot(1, -3);
+                    var cup = Lot(0, -2);
                     Contents.Add((origin + cup, district.CanteenCup, Angle.FromDegrees(90 * side)));
                 }
                 else
                 {
                     if (cacheInPantry)
-                        Prop(1, 2, district.EvacuationPacking);
+                        Prop(-1, 2, district.EvacuationPacking);
                     else
                         Prop(-1, 2, Pick(style.Packing));
-                    Prop(1, 1, district.Paper);
+                    Prop(-1, 1, district.Paper);
                 }
 
                 var light = Lot(3, -5);
