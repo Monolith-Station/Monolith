@@ -43,6 +43,7 @@ public sealed class StrategicStockpileBuyMessage : BoundUserInterfaceMessage
 {
     public string OfferId = string.Empty;
     public int Amount = 1;
+    public int ExpectedCashCost;
 }
 
 [Serializable, NetSerializable]

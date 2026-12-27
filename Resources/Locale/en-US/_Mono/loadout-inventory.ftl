@@ -41,8 +41,7 @@ loadout-inventory-limit = Remove some items before buying more!
 loadout-inventory-billing = No refunds!
 loadout-inventory-detail = {$name}
     {$description}
-loadout-inventory-fixed = {$name} (fixed slot)
-    {$description}
+loadout-inventory-labelled = {$name} ({$label})
 loadout-inventory-slot-shoes = Shoes
 loadout-inventory-slot-jumpsuit = Uniform
 loadout-inventory-slot-outerClothing = Suit

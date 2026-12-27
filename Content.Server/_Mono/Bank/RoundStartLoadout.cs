@@ -9,6 +9,7 @@ namespace Content.Server.Station.Systems;
 public sealed class RoundStartLoadout
 {
     internal EntityUid? Mob;
+    internal bool SinglePayment;
     internal Func<Func<bool>, Action, Task>? Equip;
 }
 

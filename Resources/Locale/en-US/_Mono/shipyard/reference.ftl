@@ -95,6 +95,8 @@ vessel-reference-unit-meters = { $value } m
 vessel-reference-no-selection = Select a vessel
 vessel-reference-price = Price
 vessel-reference-class = Class
+vessel-reference-hullmods = Hullmods
+vessel-reference-hullmod-description-label = Hullmod Description
 vessel-reference-size = Size class
 vessel-reference-equipment = Equipment
 vessel-reference-equipment-none = None listed
@@ -124,7 +126,11 @@ vessel-reference-category-shields = Emitters
 vessel-reference-category-guns = Armaments
 vessel-reference-category-hardpoints = Hardpoints
 vessel-reference-category-ftl = Drives
+vessel-reference-category-hullmods = Hullmods
 vessel-reference-category-other = Other
+
+vessel-reference-hullmod-ShipShieldDisabledGrid = Shield Shunt
+vessel-reference-hullmod-description-ShipShieldDisabledGrid = Prevents the vessel from utilizing shield emitters.
 
 unitref-command-description = Open the unit reference window, optionally open to a vessel by ID.
 unitref-command-help = Usage: { $command } [vessel ID]

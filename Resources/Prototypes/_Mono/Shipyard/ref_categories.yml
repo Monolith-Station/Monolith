@@ -41,3 +41,9 @@
   priority: 20
   componentTypes:
   - FTLDrive
+
+- type: vesselReferenceCategory
+  id: Hullmods
+  name: vessel-reference-category-hullmods
+  priority: 25
+

@@ -1,7 +1,7 @@
 #old drozd sprite SMG
 - type: entity
   name: HWM CAW-20 "Firestarter" (4.6x30mm)
-  parent: [BaseWeaponSubMachineGun, BaseGunWieldable]
+  parent: [BaseWeaponSubMachineGun, BaseGunWieldable, BaseFactionGearCaelestinusT1]
   id: WeaponSubMachineGunFirestarter
   description: An excellent fully-automatic SMG wielded by Caelestinus. Flings a hailstorm of bullets in the name of justice.
   components:

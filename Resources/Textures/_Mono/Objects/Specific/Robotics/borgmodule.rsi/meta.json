@@ -8,6 +8,12 @@
   "copyright": "Created by Honestly101 (Github) for Monolith., Xenoborg modules sprites by Samuka-C (github)",
   "states": [
     {
+      "name": "icon-rcd-mieyo"
+    },
+    {
+      "name": "engineering"
+    },
+    {
       "name": "icon-mercenary"
     },
     {

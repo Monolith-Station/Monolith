@@ -666,7 +666,7 @@ namespace Content.Server.GameTicking
                 listOfPlayerInfoFinal.Length,
                 listOfPlayerInfoFinal,
                 sound
-            );
+            ) { OutpostChanges = textEv.OutpostChanges }; // Mono
             RaiseNetworkEvent(roundEndMessageEvent);
             RaiseLocalEvent(roundEndMessageEvent);
 
@@ -1314,6 +1314,7 @@ namespace Content.Server.GameTicking
     public sealed class RoundEndTextAppendEvent
     {
         private bool _doNewLine;
+        public string OutpostChanges = string.Empty; // Mono
 
         /// <summary>
         ///     Text to display in the round end summary screen.
