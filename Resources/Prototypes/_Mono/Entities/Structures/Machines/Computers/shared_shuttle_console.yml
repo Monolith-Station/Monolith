@@ -1,7 +1,7 @@
 - type: entity
   parent: ComputerShuttle
   id: ComputerShuttleGunnery
-  name: shuttle gunnery console
+  name: shuttle-gunnery console
   description: A shuttle console with a built-in gunnery station.
   components:
   - type: Computer
