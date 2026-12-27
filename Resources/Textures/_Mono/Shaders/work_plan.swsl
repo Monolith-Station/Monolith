@@ -1,0 +1,15 @@
+light_mode unshaded;
+
+void fragment() {
+    highp vec2 p = abs(UV - vec2(0.5));
+    highp float edge = max(p.x, p.y);
+    highp float rim = abs(edge - 0.409);
+    highp float glow = 1.0 - smoothstep(0.0, 0.09, rim);
+    highp float line = 1.0 - smoothstep(0.008, 0.026, rim);
+    highp float corner = smoothstep(0.23, 0.26, min(p.x, p.y));
+    highp float scan = 0.5 + 0.5 * sin(UV.y * 67.0 - TIME * 3.0);
+    highp float sweep = 1.0 - smoothstep(0.0, 0.11, abs(fract(TIME * 0.42) * 1.4 - 0.2 - UV.y));
+    highp float fill = (0.08 + scan * 0.08 + sweep * 0.14) * (1.0 - smoothstep(0.39, 0.42, edge));
+    highp float frame = glow * glow * 0.36 + line * (0.28 + corner * 0.45);
+    COLOR = vec4(vec3(1.0 + glow * 0.3 + corner * line * 0.55), min(1.0, fill + frame));
+}
