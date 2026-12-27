@@ -23,6 +23,6 @@ public sealed class RadioMessageCall : DeviceCall
         if (!entityMan.HasComponent<RadioSpeakerComponent>(entity))
             return;
 
-        packetSystem.RadioSystem.SendRadioMessage(entity, Channel, Message, entity);
+        packetSystem.RadioSystem.SendRadioMessage(entity, message: Message, channel: Channel, radioSource: entity);
     }
 }

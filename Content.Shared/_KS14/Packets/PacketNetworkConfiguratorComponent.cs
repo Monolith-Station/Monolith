@@ -16,8 +16,13 @@ public sealed partial class PacketNetworkConfiguratorComponent : Component
     public List<String> Addresses = new();
 
     /// <summary>
-    /// Probe & List mode: Current frequency it listens to.
-    /// If frequency doesn't match with packet network device - denies it.
+    /// Load all round frequencies without scanning a frequency paper.
+    /// </summary>
+    [DataField]
+    public bool AutoLoadFrequencies;
+
+    /// <summary>
+    /// Frequencies available for selection in probe and save modes.
     /// </summary>
     [DataField]
     public List<int> Frequencies = [];

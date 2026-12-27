@@ -1,10 +1,21 @@
+using System.Linq;
+using System.Numerics;
 using Content.Client._KS14.Packets.UI;
 using Content.IntegrationTests.Fixtures;
+using Content.Server._KS14.Packet;
+using Content.Server._KS14.Packet.Components;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Shared._KS14.Packets;
 using Content.Shared._KS14.Packets.BUI;
+using Content.Shared.Atmos.Components;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Input;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._KS14.Packets;
@@ -50,6 +61,67 @@ public sealed class ExecutorMenuTests : GameTest
             window.UpdateDefinitions([]);
             window.Close();
         });
+    }
+
+    [Test]
+    public async Task ExecutePacketCallFromClient()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid actor = default;
+        EntityUid executor = default;
+        EntityUid pump = default;
+        string script = null;
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            maps.SetTile(map.Grid, new Vector2i(-1, 0), map.Tile.Tile);
+            maps.SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+            actor = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 0.5f)));
+            executor = SEntMan.SpawnAttachedTo("ComputerExecutor", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            pump = SEntMan.SpawnAttachedTo("GasPressurePump", map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
+            Server.System<PowerReceiverSystem>().SetNeedsPower(executor, false);
+            SEntMan.GetComponent<ApcPowerReceiverComponent>(executor).Powered = true;
+            var receiver = SEntMan.GetComponent<PacketNetworkComponent>(pump);
+            var frequency = Server.System<PacketSystem>().GetFrequency(receiver.Frequency);
+            SEntMan.GetComponent<PacketExecutorComponent>(executor).MemoryAllocation = 8 * 1024 * 1024;
+            script = $$"""
+                const pump = new GasPumpCall();
+                pump.TransferRate = 73.5;
+                pump.Enabled = true;
+                call({{frequency}}, '{{receiver.Address}}', pump);
+                log('packet-client-executed');
+                """;
+            Assert.That(Server.PlayerMan.SetAttachedEntity(ServerSession, actor), Is.True);
+        });
+
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+            Assert.That(Server.System<SharedUserInterfaceSystem>().TryOpenUi(executor, ExecutorUiKey.Key, actor), Is.True));
+        await Pair.RunTicksSync(5);
+        ExecutorMenu window = null;
+        Button execute = null;
+        ScreenCoordinates buttonCenter = default;
+        await Client.WaitAssertion(() =>
+        {
+            var windows = Client.ResolveDependency<IUserInterfaceManager>().WindowRoot.Children.OfType<ExecutorMenu>().ToArray();
+            Assert.That(windows, Has.Length.EqualTo(1), "Expected one open executor window on the client.");
+            window = windows[0];
+            window.Input.InsertAtCursor(script);
+            execute = window.FindControl<Button>("ExecuteButton");
+            buttonCenter = new ScreenCoordinates(execute.GlobalPixelPosition + execute.PixelSize / 2, execute.Window?.Id ?? default);
+        });
+        await Client.DoGuiEvent(execute, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Down, buttonCenter, true, default, default));
+        await Client.DoGuiEvent(execute, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Up, buttonCenter, true, default, default));
+        await Pair.RunTicksSync(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            var state = SEntMan.GetComponent<GasPressurePumpComponent>(pump);
+            Assert.That(state.TargetPressure, Is.EqualTo(73.5f));
+            Assert.That(state.Enabled, Is.True);
+        });
+        await Client.WaitAssertion(() =>
+            Assert.That(Rope.Collapse(window.ExecutorLog.TextRope), Does.Contain("[@]: packet-client-executed")));
     }
 
     [Test]

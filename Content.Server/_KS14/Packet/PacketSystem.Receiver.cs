@@ -152,7 +152,7 @@ public sealed partial class PacketSystem
     }
 
     /// <summary>
-    /// Checks if receiver is listening for sender and if receiver has same grid as sender (Assuming receiver is in local state)
+    /// Cross-grid delivery requires both a global receiver and an opted-in executor.
     /// </summary>
     /// <param name="receiver"></param>
     /// <param name="sender"></param>
@@ -163,13 +163,13 @@ public sealed partial class PacketSystem
             || !receiver.Comp.ListeningFrequencies.Contains(sender.Comp.Frequency))
             return false;
 
-        if (receiver.Comp.IsGlobal)
-            return true;
-
         var receiverTransform = Transform(receiver);
         var senderTransform = Transform(sender);
+        if (receiverTransform.GridUid == senderTransform.GridUid && receiverTransform.MapID == senderTransform.MapID)
+            return true;
 
-        return receiverTransform.GridUid == senderTransform.GridUid;
+        return receiver.Comp.IsGlobal &&
+               (!TryComp<PacketExecutorComponent>(sender.Owner, out var executor) || executor.AllowCrossGrid);
     }
 
     public int GetFrequency(ProtoId<PacketFrequencyPrototype> freqProto)

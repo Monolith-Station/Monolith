@@ -1,5 +1,6 @@
 using Content.Server._KS14.Packet.Components;
 using Content.Server.Chat.Systems;
+using Content.Server.GameTicking.Events;
 using Content.Shared._KS14.Packets;
 using Content.Shared.Chat;
 using Content.Shared.Interaction;
@@ -23,9 +24,34 @@ public sealed partial class PacketNetworkConfiguratorSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStart, after: [typeof(PacketSystem)]);
+        SubscribeLocalEvent<PacketNetworkConfiguratorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<PacketNetworkConfiguratorComponent, UseInHandEvent>(OnUse);
         SubscribeLocalEvent<PacketNetworkConfiguratorComponent, AfterInteractEvent>(OnInteract);
         SubscribeLocalEvent<PacketNetworkConfiguratorComponent, GetVerbsEvent<AlternativeVerb>>(OnAltInteract);
+    }
+
+    private void OnRoundStart(RoundStartingEvent args)
+    {
+        // Configurators on preloaded maps may initialize before frequencies are randomized.
+        var query = AllEntityQuery<PacketNetworkConfiguratorComponent>();
+        while (query.MoveNext(out var uid, out var configurator))
+            AutoLoadFrequencies((uid, configurator));
+    }
+
+    private void OnMapInit(Entity<PacketNetworkConfiguratorComponent> ent, ref MapInitEvent args)
+    {
+        AutoLoadFrequencies(ent);
+    }
+
+    private void AutoLoadFrequencies(Entity<PacketNetworkConfiguratorComponent> ent)
+    {
+        if (!ent.Comp.AutoLoadFrequencies || _packetSystem._frequencies.Count == 0)
+            return;
+
+        LoadFrequencies(ent.Comp);
+        if (ent.Comp.ActiveFrequency == -1)
+            SwitchFrequency(ent);
     }
 
     private void SwitchMode(Entity<PacketNetworkConfiguratorComponent> ent, EntityUid user)
@@ -176,14 +202,17 @@ public sealed partial class PacketNetworkConfiguratorSystem : EntitySystem
 
     private void ReadFrequencies(Entity<PacketNetworkConfiguratorComponent> ent, EntityUid user)
     {
-        foreach (var frequency in _packetSystem._frequencies)
-        {
-            if (!ent.Comp.Frequencies.Contains(frequency.Value))
-                ent.Comp.Frequencies.Add(frequency.Value);
-        }
-
+        LoadFrequencies(ent.Comp);
         _sharedPopupSystem.PopupEntity(Loc.GetString("packet-configurator-frequency-save"), ent, user);
-
         Dirty(ent);
+    }
+
+    private void LoadFrequencies(PacketNetworkConfiguratorComponent configurator)
+    {
+        foreach (var frequency in _packetSystem._frequencies.Values)
+        {
+            if (!configurator.Frequencies.Contains(frequency))
+                configurator.Frequencies.Add(frequency);
+        }
     }
 }

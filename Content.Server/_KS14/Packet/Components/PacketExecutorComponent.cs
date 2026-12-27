@@ -14,6 +14,12 @@ namespace Content.Server._KS14.Packet.Components;
 public sealed partial class PacketExecutorComponent : Component
 {
     /// <summary>
+    /// Allow sending to global receivers on other grids.
+    /// </summary>
+    [DataField]
+    public bool AllowCrossGrid;
+
+    /// <summary>
     /// Modules that will be loaded when engine initializes.
     /// <see cref="PacketModule"/>
     /// </summary>

@@ -20,10 +20,15 @@ public sealed class SolutionState : DeviceCall
         if (!entityMan.TryGetComponent<SolutionComponent>(entity, out var solution))
             return;
 
+        var contents = solution.Solution.Contents;
+
+        Reagents = new ProtoId<ReagentPrototype>[contents.Count];
+        Quantity = new float[contents.Count];
+
         for (var i = 0; i < solution.Solution.Contents.Count; i++)
         {
-            Quantity[i] = solution.Solution.Contents[i].Quantity.Float();
-            Reagents[i] = solution.Solution.Contents[i].Reagent.Prototype;
+            Quantity[i] = contents[i].Quantity.Float();
+            Reagents[i] = contents[i].Reagent.Prototype;
         }
     }
 }
