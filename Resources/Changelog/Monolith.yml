@@ -28813,3 +28813,14 @@ Entries:
   id: 3060
   time: '2026-12-27T12:43:58.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5332
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can build hardpoints on persistent POIs now.
+    - type: Tweak
+      message: >-
+        Asteroid clusters don't spawn drones now, since the beacons are
+        persistent now.
+  id: 3061
+  time: '2026-12-27T13:07:55.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5334
