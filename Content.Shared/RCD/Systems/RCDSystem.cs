@@ -272,6 +272,16 @@ public partial class RCDSystem : EntitySystem
         if (args.Event?.DoAfter?.Args == null)
             return;
 
+        // Mono Start
+        var user = args.Event.User;
+        if (TryComp<WorkPlanComponent>(user, out var plan) && plan.Tool == uid && plan.Executing &&
+            (!_interaction.TryGetUsedEntity(user, out var used) || used != uid))
+        {
+            args.Cancel();
+            return;
+        }
+        // Mono End
+
         // Exit if the RCD prototype has changed
         if (component.ProtoId != args.Event.StartingProtoId)
         {
