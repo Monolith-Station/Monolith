@@ -28875,3 +28875,22 @@ Entries:
   id: 3065
   time: '2026-12-27T20:10:46.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5339
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added like 7 new implants for MMC.
+    - type: Add
+      message: >-
+        MMC tools are integrated with beautiful planning into eachother now.
+        Press alt+z or whatever you rebound that to while holding the
+        SRD/RCD/RPD/nanite applicator, you won't regret it. I hope.
+    - type: Add
+      message: >-
+        No more fake implants you cant remove like mantis blades or dermal
+        armor, they actually have slots now. Steal it from dead PDV steal steal
+        steal
+    - type: Tweak
+      message: The MMC RCD is now like twice as fast for walls.
+  id: 3066
+  time: '2026-12-27T20:23:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5340
