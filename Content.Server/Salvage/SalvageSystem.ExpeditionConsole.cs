@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis; // Mono
 using Content.Shared.Popups;
 using Content.Shared.Station.Components;
 using Content.Shared.Shuttles.Components;
@@ -161,6 +162,15 @@ public sealed partial class SalvageSystem
         UpdateConsoles(station.Value, data); // Frontier: add station
     }
 
+    // Mono
+    private bool TryGetActiveExpedition([NotNullWhen(true)] EntityUid? map, EntityUid? station, ushort mission,
+        [NotNullWhen(true)] out SalvageExpeditionComponent? expedition)
+    {
+        return TryComp(map, out expedition) && expedition.Station == station && mission != 0 &&
+            expedition.MissionParams.Index == mission && !TerminatingOrDeleted(map.Value) &&
+            !EntityManager.IsQueuedForDeletion(map.Value);
+    }
+
     // Frontier: early expedition end
     private void OnSalvageFinishMessage(EntityUid entity, SalvageExpeditionConsoleComponent component, FinishSalvageMessage e)
     {
@@ -176,6 +186,12 @@ public sealed partial class SalvageSystem
             UpdateConsoles(station.Value, data);
             return;
         }
+
+        // Mono Start
+        var map = xform.MapUid;
+        if (!TryGetActiveExpedition(map, station, data.ActiveMission, out var expedition))
+            return;
+        // Mono End
 
         // Frontier: check if any player characters or friendly ghost roles are outside
         var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
@@ -214,11 +230,6 @@ public sealed partial class SalvageSystem
         data.CanFinish = false;
         UpdateConsoles(station.Value, data);
 
-        var map = Transform(entity).MapUid;
-
-        if (!TryComp<SalvageExpeditionComponent>(map, out var expedition))
-            return;
-
         // Mono Start
         var departTime = 20;
         if (TryComp<FTLComponent>(xform.GridUid, out var ftl) && ftl.State == FTLState.Cooldown)
@@ -252,7 +263,7 @@ public sealed partial class SalvageSystem
 
     private void UpdateConsoles(EntityUid stationUid, SalvageExpeditionDataComponent component)
     {
-        var state = GetState(component);
+        SalvageExpeditionConsoleState? state = null; // Mono
 
         var query = AllEntityQuery<SalvageExpeditionConsoleComponent, UserInterfaceComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var console, out var uiComp, out var xform)) // Mono
@@ -263,11 +274,14 @@ public sealed partial class SalvageSystem
                 continue;
 
             // Mono
-            if (_district != null || HasComp<SharedDistrictComponent>(xform.MapUid) || DistrictBalance(xform) > 0)
+            if (component.CanFinish || _district != null || HasComp<SharedDistrictComponent>(xform.MapUid) ||
+                DistrictBalance(xform) > 0)
             {
                 UpdateConsole((uid, console));
                 continue;
             }
+
+            state ??= GetState(component); // Mono
 
             // Frontier: if we have a lingering FTL component, we cannot start a new mission
             if (!TryComp<StationDataComponent>(station, out var stationData) ||
@@ -307,6 +321,9 @@ public sealed partial class SalvageSystem
 
         // Mono Start
         var transform = Transform(component);
+        if (state.CanFinish && !TryGetActiveExpedition(transform.MapUid, station, state.ActiveMission, out _))
+            state.CanFinish = false;
+
         var balance = DistrictBalance(transform);
         if (balance > 0)
         {
