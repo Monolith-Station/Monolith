@@ -48,6 +48,8 @@
         nameOverride: TSF Cargo Monitoring
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
+      - type: MaximumVisualRange
+        range: 3000
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Underground Black Market'

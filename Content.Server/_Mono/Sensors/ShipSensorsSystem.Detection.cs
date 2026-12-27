@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Detection;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Sensors;
 
@@ -157,6 +158,10 @@ public sealed partial class ShipSensorsSystem
             var seenByVisual = visualRange > 0f && dist <= visualRange;
 
             if (!seenByArsFirm && !seenByArsWeak && !seenByEsm && !seenByIr && !seenByVisual)
+                continue;
+
+            var distance = _xform.GetWorldPosition(gridUid) - _xform.GetWorldPosition(otherUid);
+            if (TryComp<MaximumVisualRangeComponent>(otherUid, out var maxVisualComp) && distance.Length() > maxVisualComp.Range)
                 continue;
 
             var level = DetectionLevel.Undetected;

@@ -10,7 +10,7 @@
   parent: [BaseMobilePOI, BaseRepairablePOI]
   name: 'PDV Mothership Nuravar'
   minimumDistance: 23000
-  maximumDistance: 30000
+  maximumDistance: 28000
   spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoRogueUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraPdv ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/Supercapitals/nuravar.yml
@@ -23,9 +23,9 @@
   - type: WorldGenDistanceCarver
     distanceThresholds:
     # drones no droning
-    - maxDistance: 5000
+    - maxDistance: 1750
       prob: 0.0
-    - maxDistance: 6500
+    - maxDistance: 3000
       prob: 0.3
   - type: PDVBase # for pinpointers
 
@@ -67,6 +67,10 @@
         - HideLabelAlways
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
+      - type: MaximumVisualRange
+        range: 6000
+      - type: DeleteNearbyDrones # this is fine now, because it stops functioning past 30km
+        distance: 1200
       components:
         - type: StationNameSetup
           mapNameTemplate: 'PDV Mothership Nuravar'
