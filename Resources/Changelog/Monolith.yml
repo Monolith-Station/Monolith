@@ -28761,3 +28761,10 @@ Entries:
   id: 3055
   time: '2026-12-27T11:13:58.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5330
+- author: kasature90
+  changes:
+    - type: Add
+      message: Redid damage overlays. I got bribed with spritework to make this.
+  id: 3056
+  time: '2026-12-27T11:52:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5244
