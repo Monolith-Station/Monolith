@@ -35,7 +35,6 @@ public sealed partial class NavScreen
         if (panel.Visible != enabled)
         {
             panel.Visible = enabled;
-            radar.SetCompact(enabled);
             radar.UpdateSelectedWeapons(enabled ? panel.SelectedWeapons : null);
             radar.LockMode = enabled && panel.LockMode;
             radar.DefaultCursorShape = enabled ? CursorShape.Crosshair : CursorShape.Arrow;
@@ -48,10 +47,8 @@ public sealed partial class NavScreen
 
     private void InitializeGunnery(EntityUid owner)
     {
-        var panel = new GunneryWeaponsPanel { Visible = false };
+        var panel = new GunneryWeaponsPanel { Visible = false, Margin = new Thickness(0), MouseFilter = MouseFilterMode.Stop };
         GunneryWeapons = panel;
-        AddChild(panel);
-        panel.SetPositionInParent(0);
         panel.SetupWeaponGroups(_entManager.GetNetEntity(owner));
 
         var radar = new FireControlNavControl(256f)

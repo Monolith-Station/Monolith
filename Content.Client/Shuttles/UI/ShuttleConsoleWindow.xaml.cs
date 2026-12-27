@@ -164,6 +164,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         _mode = mode;
         ClearModes(mode);
         SetupMode(_mode);
+        UpdateGunnerySidebar(); // Mono
     }
 
     public enum ShuttleConsoleMode : byte
@@ -177,7 +178,10 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
 
     public void UpdateState(EntityUid owner, ShuttleBoundUserInterfaceState cState)
     {
-        NavContainer.UpdateGunnery(owner, cState); // Mono
+        // Mono Start
+        NavContainer.UpdateGunnery(owner, cState);
+        UpdateGunnerySidebar();
+        // Mono End
         var coordinates = _entManager.GetCoordinates(cState.NavState.Coordinates);
         NavContainer.SetShuttle(coordinates?.EntityId);
         NavContainer.SetConsole(owner);

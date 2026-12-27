@@ -131,11 +131,6 @@ public sealed class FireControlNavControl : ShuttleNavControl
         _selectedWeapons = selectedWeapons;
     }
 
-    internal void SetCompact(bool compact)
-    {
-        SetDisplayRadius(compact ? 166 : UIDisplayRadius);
-    }
-
     protected override void VisibilityChanged(bool newVisible)
     {
         base.VisibilityChanged(newVisible);
