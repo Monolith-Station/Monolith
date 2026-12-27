@@ -92,6 +92,9 @@ uplink-pirate-jaws-desc = A normal jaws-of-life illegally modified past restrict
 uplink-pirate-thruster-kit-name = Thruster Upgrade Kit
 uplink-pirate-thruster-kit-desc = Contains 32 super capaciters. Perfect for upgrading eight thrusters.
 
+uplink-pirate-pdv-pinpointer-name = PDV Nuravar Pinpointer
+uplink-pirate-pdv-pinpointer-desc = Leads the way back home. Acidifies itself after two minutes.
+
 uplink-pirate-comms-computer-circuitboard-name = PDV communications computer board
 uplink-pirate-comms-computer-circuitboard-desc = A computer printed circuit board for an PDV communications console.
 
