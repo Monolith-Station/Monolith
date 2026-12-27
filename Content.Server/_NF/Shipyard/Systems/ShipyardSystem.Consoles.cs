@@ -142,7 +142,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         if (!_prototypeManager.TryIndex<VesselPrototype>(args.Vessel, out var vessel))
         {
-            ConsolePopup(player, Loc.GetString("shipyard-console-invalid-vessel", ("vessel", args.Vessel)));
+            ConsolePopup(player, Loc.GetString("shipyard-console-invalid-vessel"));
             PlayDenySound(player, shipyardConsoleUid, component);
             return;
         }
@@ -211,7 +211,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 if (remainingTime > TimeSpan.Zero)
                 {
                     denied = true;
-                    ConsolePopup(player, Loc.GetString("ship-voucher-cooldown-active", ("remainingTime", Math.Round(remainingTime.TotalMinutes))));
+                    ConsolePopup(player, Loc.GetString("ship-voucher-cooldown-active", ("remainingTime", Math.Ceiling(remainingTime.TotalMinutes))));
                     return false;
                 }
                 voucher.NextBuyAt = _timing.CurTime + voucher.Cooldown;
@@ -1185,13 +1185,11 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         {
             // Calculate remaining time
             var timeRemaining = cooldown.NextUnassignTime - currentTime;
-            var hoursRemaining = (int)timeRemaining.TotalHours;
-            var minutesRemaining = (int)timeRemaining.TotalMinutes % 60;
+            var minutesRemaining = Math.Ceiling(timeRemaining.TotalMinutes);
 
             // Display cooldown message
             var cooldownMessage = Loc.GetString(
                 "shipyard-console-unassign-cooldown",
-                ("hours", hoursRemaining),
                 ("minutes", minutesRemaining)
             );
             ConsolePopup(player, cooldownMessage);
