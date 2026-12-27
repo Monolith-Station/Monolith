@@ -1,6 +1,8 @@
 using Content.Shared._Mono.Engineering;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.RCD.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
@@ -8,44 +10,64 @@ namespace Content.Shared.RCD.Systems;
 
 public partial class RCDSystem
 {
-    public bool CapturePlan(Entity<RCDComponent> tool, WorkPlanComponent plan)
+    public bool CapturePlan(Entity<RCDComponent> tool, WorkPlanComponent plan, EntityCoordinates? anchor = null)
     {
         UpdateCachedPrototype(tool, tool.Comp);
         if (tool.Comp.CachedPrototype.Mode is not (RcdMode.ConstructObject or RcdMode.ConstructTile))
             return false;
         plan.Recipe = tool.Comp.ProtoId;
         plan.Layer = tool.Comp.PipeLayer;
+        if (tool.Comp.IsRpd && plan.Layer == null && anchor is { } click && TryGetMapGridData(click, out var grid))
+            plan.Layer = GetPipeLayer(tool.Comp, grid.Value);
         plan.Direction = tool.Comp.ConstructionDirection;
         return true;
     }
 
     public int GetPlanCost(Entity<RCDComponent> tool, WorkPlanComponent plan, WorkPlannerComponent settings)
     {
-        if (plan.Recipe is not { } recipe)
+        if (plan.Recipe is not { } recipe || plan.Grid is not { } grid || !TryComp<MapGridComponent>(grid, out var map))
             return -1;
-        if (settings.Straight is not { } straight || settings.Bend is not { } bend)
-            return _protoManager.Index(recipe).Cost * plan.Tiles.Count;
-        if (!tool.Comp.AvailablePrototypes.Contains(straight) || !tool.Comp.AvailablePrototypes.Contains(bend))
+        if (settings.Straight is { } straight && settings.Bend is { } bend &&
+            (!tool.Comp.AvailablePrototypes.Contains(straight) || !tool.Comp.AvailablePrototypes.Contains(bend)))
             return -1;
         var cost = 0;
         for (var i = 0; i < plan.Tiles.Count; i++)
-            cost += _protoManager.Index(RouteDirection(plan.Tiles, i, out _) ? bend : straight).Cost;
+        {
+            if (CheckPlanTile(plan, (grid, map), i) == PlanTileState.Complete)
+                continue;
+            var id = settings.Straight == null ? recipe : RouteDirection(plan.Tiles, i, out _) ? settings.Bend : settings.Straight;
+            if (id == null)
+                return -1;
+            cost += _protoManager.Index(id.Value).Cost;
+        }
         return cost;
     }
 
-    public bool AlreadyBuilt(WorkPlanComponent plan, Entity<MapGridComponent> grid, Vector2i tile)
+    public PlanTileState CheckPlanTile(WorkPlanComponent plan, Entity<MapGridComponent> grid, int index)
     {
-        if (plan.Recipe is not { } id || plan.Pattern is WorkPattern.HorizontalFirst or WorkPattern.VerticalFirst)
-            return false;
+        var tile = plan.Tiles[index];
+        if (plan.Pattern is WorkPattern.HorizontalFirst or WorkPattern.VerticalFirst)
+        {
+            var bend = RouteDirection(plan.Tiles, index, out var direction);
+            var ports = bend ? PipeDirection.SWBend : PipeDirection.Longitudinal;
+            var check = new RpdPlanCheck(grid, tile, plan.Layer ?? AtmosPipeLayer.Primary,
+                ports.RotatePipeDirection(direction.ToAngle().Theta));
+            RaiseLocalEvent(ref check);
+            return check.State;
+        }
+        if (plan.Recipe is not { } id)
+            return PlanTileState.Blocked;
         var recipe = _protoManager.Index(id);
         if (recipe.Mode == RcdMode.ConstructTile)
-            return _turf.GetContentTileDefinition(_mapSystem.GetTileRef(grid.Owner, grid.Comp, tile)).ID == recipe.Prototype;
+            return _turf.GetContentTileDefinition(_mapSystem.GetTileRef(grid.Owner, grid.Comp, tile)).ID == recipe.Prototype
+                ? PlanTileState.Complete : PlanTileState.Pending;
         foreach (var anchored in _mapSystem.GetAnchoredEntities(grid, tile))
         {
-            if (MetaData(anchored).EntityPrototype?.ID == recipe.Prototype)
-                return true;
+            if (MetaData(anchored).EntityPrototype?.ID == recipe.Prototype &&
+                (recipe.Rotation != RcdRotation.User || Transform(anchored).LocalRotation.GetDir() == plan.Direction))
+                return PlanTileState.Complete;
         }
-        return false;
+        return PlanTileState.Pending;
     }
 
     public bool PreparePlanStep(Entity<RCDComponent> tool, WorkPlanComponent plan, WorkPlannerComponent settings)
@@ -118,4 +140,17 @@ public partial class RCDSystem
         }
         return true;
     }
+}
+
+public enum PlanTileState : byte
+{
+    Pending,
+    Complete,
+    Blocked,
+}
+
+[ByRefEvent]
+public record struct RpdPlanCheck(Entity<MapGridComponent> Grid, Vector2i Tile, AtmosPipeLayer Layer, PipeDirection Ports)
+{
+    public PlanTileState State;
 }

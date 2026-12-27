@@ -234,7 +234,7 @@ public sealed partial class WorkPlanSystem : EntitySystem
             return;
         if (plan.Tiles.Count == 0)
         {
-            if (TryComp<RCDComponent>(uid, out var device) && !_rcd.CapturePlan((uid, device), plan))
+            if (TryComp<RCDComponent>(uid, out var device) && !_rcd.CapturePlan((uid, device), plan, args.ClickLocation))
             {
                 _popup.PopupEntity(Loc.GetString("mmc-plan-construction"), user, user);
                 return;
@@ -451,30 +451,39 @@ public sealed partial class WorkPlanSystem : EntitySystem
             var tile = plan.Tiles[index];
             if (srd != null)
             {
-                var cost = _repair.EstimateRepair((plan.Tool, srd), grid.Owner, tile, out var revision);
+                var cost = _repair.EstimateRepair((plan.Tool, srd), grid.Owner, tile, out var revision, out var pending, out _, null);
                 if (revision != plan.Revision || cost < 0)
                 {
                     Stop(user, plan);
                     return;
                 }
-                if (cost == 0)
+                if (!pending)
                 {
                     plan.Index = index;
                     Advance(user, plan);
                     return;
                 }
             }
-            if (rcd != null && _rcd.AlreadyBuilt(plan, grid, tile))
+            if (rcd != null)
             {
-                plan.Index = index;
-                Advance(user, plan);
-                return;
+                var state = _rcd.CheckPlanTile(plan, grid, index);
+                if (state == PlanTileState.Complete)
+                {
+                    plan.Index = index;
+                    Advance(user, plan);
+                    return;
+                }
+                if (state == PlanTileState.Blocked)
+                {
+                    reason = "mmc-plan-blocked";
+                    continue;
+                }
             }
             if (!Connected(grid, tile) || !_repair.CanReachPlanTile(user, grid, tile))
                 continue;
             reason = "mmc-plan-blocked";
-            if (_charges.IsEmpty(plan.Tool))
-                break;
+            if (rcd != null && _charges.IsEmpty(plan.Tool))
+                continue;
             plan.Index = index;
             if (rcd != null && !_rcd.PreparePlanStep((plan.Tool, rcd), plan, tool))
                 continue;

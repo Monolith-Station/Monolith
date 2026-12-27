@@ -142,7 +142,7 @@ public sealed partial class WorkPlanOverlaySystem
                 return;
             _objects.Clear();
             _parts.Clear();
-            var cost = system._repair.EstimateRepair((uid, srd), grid, _tile, out _, out var floor, _objects);
+            var cost = system._repair.EstimateRepair((uid, srd), grid, _tile, out _, out _, out var floor, _objects);
             if (floor is { } tile && system._tileDefs.TryGetDefinition(tile, out var def) && def is ContentTileDefinition tileDef)
                 _parts.Add(system.Loc.GetString(tileDef.Name));
             foreach (var id in _objects)

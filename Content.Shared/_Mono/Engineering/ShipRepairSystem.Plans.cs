@@ -20,11 +20,12 @@ public abstract partial class SharedShipRepairSystem
     }
 
     public int EstimateRepair(Entity<ShipRepairToolComponent> tool, EntityUid gridId, Vector2i tile, out uint revision) =>
-        EstimateRepair(tool, gridId, tile, out revision, out _, null);
+        EstimateRepair(tool, gridId, tile, out revision, out _, out _, null);
 
     public int EstimateRepair(Entity<ShipRepairToolComponent> tool, EntityUid gridId, Vector2i tile, out uint revision,
-        out int? floor, List<EntProtoId>? objects)
+        out bool pending, out int? floor, List<EntProtoId>? objects)
     {
+        pending = false;
         floor = null;
         revision = 0;
         if (!TryComp<ShipRepairDataComponent>(gridId, out var data) || !TryComp<MapGridComponent>(gridId, out var map) ||
@@ -42,7 +43,8 @@ public abstract partial class SharedShipRepairSystem
         };
         if (NeedsTile(tool.Comp, plan))
             floor = plan.StoredTile;
-        var cost = floor != null ? tool.Comp.TileRepairCost : 0;
+        pending = floor != null;
+        var cost = pending ? tool.Comp.TileRepairCost : 0;
         if (!tool.Comp.EnableEntityRepair)
             return cost;
         var exists = false;
@@ -50,6 +52,7 @@ public abstract partial class SharedShipRepairSystem
         {
             if (TryGetCandidate(tool, (gridId, map), data, chunk, plan, spec, ref exists, out var repairable, out _))
             {
+                pending = true;
                 cost += repairable.RepairCost;
                 objects?.Add(data.EntityPalette[spec.ProtoIndex]);
             }
