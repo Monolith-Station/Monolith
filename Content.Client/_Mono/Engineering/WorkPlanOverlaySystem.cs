@@ -41,11 +41,12 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
         private ShaderInstance? _shader;
         private ShaderInstance Shader => _shader ??= system._prototypes.Index(ShaderId).Instance();
         private List<Vector2i> _preview = new();
-        private Color _queued = Color.FromHex("#BC91FF");
-        private Color _draft = Color.FromHex("#42CEFF");
-        private Color _ready = Color.FromHex("#51FFC4");
-        private Color _anchor = Color.FromHex("#FFBC56");
-        private Color _coating = Color.FromHex("#62F7FF");
+        private Color _queued = Color.FromHex("#BAADDE");
+        private Color _draft = Color.FromHex("#91DBC8");
+        private Color _ready = Color.FromHex("#70F593");
+        private Color _anchor = Color.FromHex("#FFCD76");
+        private Color _coating = Color.FromHex("#6DE7F5");
+        private Color _invalid = Color.FromHex("#FF6652");
 
         protected override void Draw(in OverlayDrawArgs args)
         {
@@ -104,7 +105,7 @@ public sealed partial class WorkPlanOverlaySystem : EntitySystem
             if (invalid is { } tile)
             {
                 var center = system._map.GridTileToLocal(grid, map, tile).Position;
-                handle.DrawRect(Box2.CenteredAround(center, new Vector2(1.14f)), Color.Red);
+                handle.DrawRect(Box2.CenteredAround(center, new Vector2(1.14f)), _invalid);
             }
             handle.UseShader(null);
             handle.SetTransform(Matrix3x2.Identity);

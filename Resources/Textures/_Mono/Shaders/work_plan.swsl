@@ -2,14 +2,17 @@ light_mode unshaded;
 
 void fragment() {
     highp vec2 p = abs(UV - vec2(0.5));
-    highp float edge = max(p.x, p.y);
-    highp float rim = abs(edge - 0.409);
-    highp float glow = 1.0 - smoothstep(0.0, 0.09, rim);
-    highp float line = 1.0 - smoothstep(0.008, 0.026, rim);
-    highp float corner = smoothstep(0.23, 0.26, min(p.x, p.y));
-    highp float scan = 0.5 + 0.5 * sin(UV.y * 67.0 - TIME * 3.0);
-    highp float sweep = 1.0 - smoothstep(0.0, 0.11, abs(fract(TIME * 0.42) * 1.4 - 0.2 - UV.y));
-    highp float fill = (0.08 + scan * 0.08 + sweep * 0.14) * (1.0 - smoothstep(0.39, 0.42, edge));
-    highp float frame = glow * glow * 0.36 + line * (0.28 + corner * 0.45);
-    COLOR = vec4(vec3(1.0 + glow * 0.3 + corner * line * 0.55), min(1.0, fill + frame));
+    highp vec2 pixel = fwidth(UV);
+    highp float px = clamp(max(pixel.x, pixel.y), 0.006, 0.048);
+    highp float major = max(p.x, p.y);
+    highp float minor = min(p.x, p.y);
+    highp float bracket = length(vec2(major - 0.39, max(0.0, 0.27 - minor)));
+    highp float datum = length(vec2(minor, max(0.0, major - 0.054)));
+    highp float distance = min(bracket, datum) / px;
+    highp float stroke = 1.0 - smoothstep(0.23, 1.22, distance);
+    highp float glow = exp(-0.17 * distance * distance);
+    highp float weight = major < 0.18 ? 0.68 : 1.0;
+    highp vec3 phosphor = mix(MODULATE.rgb, vec3(1.0), 0.20 * stroke);
+    COLOR = vec4(phosphor, weight * (0.72 * stroke + 0.24 * glow) * MODULATE.a);
+    MODULATE = vec4(1.0);
 }
