@@ -157,7 +157,7 @@
   - MonoChimeraSTCShuttleSpawnerSchedulerTier2
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
-  - HeliosBiodome
+# - HeliosBiodome # no more helios
   - SectorControlIncentivePdv
   - StarSystemKyphrus
 
