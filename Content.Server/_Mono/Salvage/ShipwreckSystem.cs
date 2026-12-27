@@ -54,7 +54,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
         var candidates = new Dictionary<VesselPrototype, float>();
         var paths = new HashSet<ResPath>();
         var groups = _prototypes.EnumeratePrototypes<VesselPrototype>()
-            .Where(v => v.LimitActive != 0 && (config.CivilianYards.Contains(v.Group) || config.FactionLoot.ContainsKey(v.Group)))
+            .Where(v => v.LimitActive != 0 && (config.CivilianYards.Contains(v.Group) || config.MilitaryYards.Contains(v.Group)))
             .Where(v => paths.Add(v.ShuttlePath))
             .GroupBy(v => Tier(config, v));
 
@@ -77,7 +77,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
             vessel.Category == VesselSize.Large && vessel.LimitActive > 0)
             return WreckTier.Capital;
 
-        return config.FactionLoot.ContainsKey(vessel.Group) || config.MilitaryClasses.Overlaps(vessel.Classes)
+        return config.MilitaryYards.Contains(vessel.Group) || config.MilitaryClasses.Overlaps(vessel.Classes)
             ? WreckTier.Military
             : WreckTier.Civilian;
     }

@@ -5,15 +5,112 @@
     Military: 15
     Capital: 0.5
   civilianYards: [Shipyard, Expedition, Medical, Scrap]
+  militaryYards: [Security, BlackMarket, Ussp, Viper, Syndicate, Mieyo, Sr]
   militaryClasses: [Mercenary, Fighter, Corvette, Pursuit, Patrol, Brawler, MissileCarrier]
   capitalClasses: [Capital, Destroyer, Cruiser]
   factionLoot:
-    Security: [ClothingBeltWebbingsBigTSFMC, ClothingEyesTSFOfficerGlasses, ClothingOuterHardsuitM82c]
-    BlackMarket: [ClothingHeadHelmetCombatPDV, ClothingShoesBootsMagPDVAdvanced, ClothingOuterHardsuitPirateScaf]
-    Ussp: [ClothingHeadHelmetCombatUSSP, ClothingOuterHardsuitUsspL27]
-    Viper: [ClothingNeckViperGroupMantle, ClothingOuterHardsuitViperGroupStandard]
-    Mieyo: [ClothingOuterHardsuitMieyoMining, WeaponMieyoHFBlade]
-    Sr: [WeaponPistolCaelestinusGalactica]
+    Security:
+    - ClothingBeltWebbingsBigTSFMC
+    - ClothingEyesTSFOfficerGlasses
+    - ClothingOuterHardsuitM82c
+    - ClothingOuterHardsuitM82b
+    - ClothingOuterHardsuitM86
+    - ClothingHandsGlovesMopp
+    - ClothingBeltSheathFilledNavy
+    - HoloprojectorFieldTSF
+    - PortableRecharger
+    - Demag
+    - EnergyShieldNfsd
+    - WeaponRifleLecter
+    - WeaponRifleAnnie
+    - WeaponRifleMR8C
+    - WeaponDEWCalico
+    - WeaponEnergyRevolver
+    BlackMarket:
+    - ClothingHeadHelmetCombatPDV
+    - ClothingShoesBootsMagPDVAdvanced
+    - ClothingOuterHardsuitPirateScaf
+    - ClothingOuterHardsuitPDVMedic
+    - ClothingOuterHardsuitAshen
+    - ClothingBeltPDVInfantry
+    - ClothingOuterArmorBPVestLightPDV
+    - DefibrillatorSyndicate
+    - NaniteApplicatorSyndicate
+    - RadioJammer
+    - JetpackBlackFilled
+    - TelescopicShield
+    - WeaponPistolHawk4
+    - WeaponSubMachineGunC20r
+    - WeaponRifleVympel
+    - WeaponShotgunSultanPulsar
+    Ussp:
+    - ClothingHeadHelmetCombatUSSP
+    - ClothingHeadHelmetHeavyUSSP
+    - ClothingHeadHatUSSPCommissarCap
+    - ClothingOuterCoatUSSP
+    - ClothingOuterHardsuitUsspL10
+    - ClothingOuterHardsuitUsspL10A
+    - ClothingOuterHardsuitUsspL27
+    - ClothingOuterHardsuitUsspM10
+    - ClothingModsuitUSSPZastavnikPowerCell
+    - SeismicCharge
+    - GrenadeShrapnel
+    - WeaponRifleAK502
+    - WeaponRifleAK410
+    - WeaponRifleSVS
+    - WeaponDP29
+    - WeaponRevolverMateba
+    Viper:
+    - ClothingNeckViperGroupMantle
+    - ClothingUniformJumpsuitViperGroupUniform
+    - ClothingUniformJumpsuitViperGroupTurtleneck
+    - ClothingOuterHardsuitViperGroupInitiate
+    - ClothingOuterHardsuitViperGroupStandard
+    - ClothingOuterHardsuitViperGroupMedic
+    - ClothingOuterHardsuitViperGroupJuggernaut
+    - ClothingEyesBallisticGogglesRed
+    - ClothingBeltWebbingsBigBlack
+    - ClothingOuterArmorBPVestHeavy
+    - KukriKnife
+    - WeaponPistolViperPMC
+    - WeaponSubMachineGunKnallstock
+    - WeaponSubMachineGunTypewriterPMC
+    - WeaponRiflePrometheus
+    - WeaponShotgunHelepolis
+    Mieyo:
+    - ClothingOuterHardsuitMieyoMining
+    - ClothingOuterHardsuitMieyoCombat
+    - ClothingUniformMMCCargos
+    - ClothingShoesBootsMagSecurity
+    - MotionDetectorMMC
+    - NaniteApplicatorMMC
+    - ShipRepairDeviceMMC
+    - RCDMMC
+    - RPDMMC
+    - AccessBreakerMMC
+    - WeaponMieyoHFBlade
+    - WeaponPistolKuosame
+    - WeaponSubMachineGunMasamune
+    - WeaponSubMachineGunSakura
+    - WeaponRifleOsaka
+    - WeaponShotgunMayonaka
+    Sr:
+    - ClothingOuterHardsuitSecurity
+    - ClothingOuterHardsuitSecurityRed
+    - ClothingOuterHardsuitWarden
+    - ClothingModsuitSecurity
+    - ClothingOuterArmorBPVestPolyvalent
+    - ClothingBeltSecurityWebbingFilled
+    - ClothingEyesHudSecurity
+    - ClothingHandsGlovesCombat
+    - WeaponPistolCaelestinusGalactica
+    - WeaponSubMachineGunFirestarter
+    - WeaponRifleIroh
+    - WeaponRifleJackdaw
+    - WeaponRiflePebble
+    - WeaponSniperRepeater
+    - WeaponShotgunEnforcer
+    - WeaponDisablerSMG
     Syndicate: [SyndicateJawsOfLife, WeaponPistolViper, SyndiHypo]
   valuables:
   - MiningDrillDiamond

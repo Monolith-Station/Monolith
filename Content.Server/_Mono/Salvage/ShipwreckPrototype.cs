@@ -14,6 +14,7 @@ public sealed partial class ShipwreckPrototype : IPrototype
 
     [DataField(required: true)] public Dictionary<WreckTier, float> Weights = new();
     [DataField(required: true)] public HashSet<ShipyardConsoleUiKey> CivilianYards = new();
+    [DataField(required: true)] public HashSet<ShipyardConsoleUiKey> MilitaryYards = new();
     [DataField(required: true)] public HashSet<VesselClass> MilitaryClasses = new();
     [DataField(required: true)] public HashSet<VesselClass> CapitalClasses = new();
     [DataField(required: true)] public Dictionary<ShipyardConsoleUiKey, List<EntProtoId>> FactionLoot = new();
