@@ -199,7 +199,10 @@ public sealed class CMAutomatedVendorBui : BoundUserInterface
             {
                 var entry = section.Entries[entryIndex];
                 var uiEntry = (CMAutomatedVendorEntry) uiSection.Entries.GetChild(entryIndex);
-                var disabled = sectionDisabled || entry.Amount <= 0;
+                // Mono Start
+                var remaining = entry.RemainingChoices(user);
+                var disabled = sectionDisabled || entry.Amount <= 0 || remaining <= 0;
+                // Mono End
                 if (section.TakeAll is { } takeAllId)
                 {
                     var takeAll = user?.TakeAll;
@@ -225,7 +228,7 @@ public sealed class CMAutomatedVendorBui : BoundUserInterface
                 }
                 else
                 {
-                    uiEntry.Amount.Text = entry.Amount.ToString();
+                    uiEntry.Amount.Text = (remaining ?? entry.Amount).ToString(); // Mono
                 }
 
                 uiEntry.Amount.Modulate = disabled ? Color.Red : Color.White;
