@@ -1,0 +1,18 @@
+light_mode unshaded;
+
+void fragment() {
+    highp vec2 p = UV * 2.0 - 1.0;
+    highp vec2 q = abs(p);
+    highp float r = length(p);
+    highp float aa = max(fwidth(r), 0.014);
+    highp float arc = (1.0 - smoothstep(0.0, 0.045 + aa, abs(r - 0.63))) * smoothstep(0.12, 0.21, min(q.x, q.y));
+    highp float bearing = 1.0 - smoothstep(0.0, 0.041 + aa, min(q.x, q.y));
+    bearing *= smoothstep(0.41, 0.48, r) * (1.0 - smoothstep(0.75, 0.88, r));
+    highp float sweep = pow(max(0.0, cos(atan(p.y, p.x) - TIME * 4.0)), 8.0);
+    highp float core = 1.0 - smoothstep(0.055, 0.055 + aa, abs(q.x + q.y - 0.255));
+    highp float halo = exp(-9.0 * abs(r - 0.63));
+    highp float signal = max(core, max(arc, bearing));
+    highp vec3 tint = mix(vec3(0.008, 0.017, 0.025), vec3(1.0), signal);
+    tint += vec3(1.0) * sweep * (arc + 0.39 * halo);
+    COLOR = vec4(tint, min(1.0, signal + halo * 0.6 + 0.35 * (1.0 - smoothstep(0.2, 0.62, r))));
+}

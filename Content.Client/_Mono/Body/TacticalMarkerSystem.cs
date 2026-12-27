@@ -9,12 +9,14 @@ using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mono.Body;
 
 public sealed partial class TacticalMarkerSystem : EntitySystem
 {
     [Dependency] private IGameTiming _clock = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IResourceCache _resources = default!;
@@ -108,6 +110,8 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
     {
         private Font _font = new VectorFont(resources.GetResource<FontResource>("/Fonts/_Mono/ChakraPetch/ChakraPetch-SemiBold.ttf"), 11);
         public override OverlaySpace Space => OverlaySpace.ScreenSpace;
+        private static ProtoId<ShaderPrototype> ReticleId = "MieyoReticle";
+        private ShaderInstance? _reticle;
 
         protected override void Draw(in OverlayDrawArgs args)
         {
@@ -161,10 +165,12 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
                 var remaining = (float) (marker.Expires - system._clock.CurTime).TotalSeconds;
                 var age = (float) ev.Lifetime.TotalSeconds - remaining;
                 color = color.WithAlpha(Math.Clamp(remaining, 0f, 1f));
-                if (age < 0.5f)
-                    handle.DrawCircle(screen, 6 + age * 32, color.WithAlpha(1 - age * 2), false);
-                handle.DrawCircle(screen, 6, color, false);
-                var offset = screen.X + marker.Width + 10 > upper.X ? -marker.Width - 10 : 10;
+                _reticle ??= system._prototypes.Index(ReticleId).Instance();
+                var radius = new Vector2(18 + 24 * MathF.Pow(Math.Clamp(1 - age * 2, 0, 1), 2));
+                handle.UseShader(_reticle);
+                handle.DrawRect(new UIBox2(screen - radius, screen + radius), color);
+                handle.UseShader(null);
+                var offset = screen.X + marker.Width + 17 > upper.X ? -marker.Width - 17 : 17;
                 var textPos = screen + new Vector2(offset, -9);
                 handle.DrawString(_font, textPos + Vector2.One, marker.Label, Color.Black.WithAlpha(color.A));
                 handle.DrawString(_font, textPos, marker.Label, color);

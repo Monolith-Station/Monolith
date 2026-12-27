@@ -14,8 +14,8 @@ public sealed partial class AdaptivePlatingComponent : Component
     public override bool SendOnlyToOwner => true;
     [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true), AutoNetworkedField] public float Step;
-    [DataField(required: true)] public int Limit;
-    [DataField(required: true)] public TimeSpan Memory;
+    [DataField(required: true), AutoNetworkedField] public int Limit;
+    [DataField(required: true), AutoNetworkedField] public TimeSpan Memory;
     [AutoNetworkedField] public ProtoId<DamageTypePrototype>? Type;
     [AutoNetworkedField] public int Hits;
     [AutoNetworkedField] public TimeSpan Expires;

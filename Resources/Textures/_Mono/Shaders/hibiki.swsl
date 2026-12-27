@@ -1,0 +1,56 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform bool maskFov;
+uniform highp vec4 hiddenColor;
+uniform highp float phase;
+uniform highp float power;
+uniform highp float cutoff;
+
+highp float ridge(highp float x, highp float width) {
+    return 1.0 - smoothstep(0.0, width, abs(x));
+}
+
+void fragment() {
+    highp float r = max(0.0001, length(UV));
+    highp vec2 pixel = vec2(dFdx(r), dFdy(r));
+    highp float aa = max(0.005, abs(pixel.x) + abs(pixel.y));
+    highp float facing = UV.x / r;
+    highp float side = facing - cutoff;
+    if (side < 0.0 || r > 1.0) discard;
+    highp float t = clamp(phase, 0.0, 1.0);
+    highp float front = 0.055 + 1.17 * (1.0 - (1.0 - t) * (1.0 - t));
+    highp float d = r - front;
+    highp float envelope = smoothstep(0.0, 0.028, side) * (1.0 - smoothstep(0.89, 1.0, r)) * (1.0 - smoothstep(0.50, 1.0, t));
+    if (d > 0.14 || d < -0.74 || envelope < 0.002) discard;
+    highp float a = atan(UV.y, UV.x);
+    highp float ripple = sin(a * 31.0 + r * 8.0) * sin(a * 17.0 - t * 9.0);
+    highp float delta = d + ripple * 0.012 * r;
+    highp float crest = ridge(delta, aa + 0.011);
+    highp float compression = ridge(delta - 0.008, 0.103);
+    highp float wake = ridge(delta + 0.099, 0.125);
+    highp float echo = ridge(delta + 0.076 + 0.09 * t, aa + 0.008) * (0.6 + 0.4 * ripple);
+    echo += power * ridge(delta + 0.16 + 0.22 * t, aa + 0.006) * 0.58;
+    highp float lane = a * 19.0;
+    highp float seed = fract(sin(floor(lane) * 47.17 + 8.9) * 4371.13);
+    highp float trail = ridge(fract(lane) - 0.5, 0.09 + aa * 6.0) * ridge(d + seed * 0.41 + 0.09, 0.07 + seed * 0.19);
+    highp float rail = ridge(side - 0.019, 0.014) * ridge(d + 0.18, 0.32);
+    highp float strength = (0.48 + power * 0.52) * envelope;
+    highp float shove = (compression - 0.67 * wake + 0.24 * echo) * strength;
+    highp vec2 move = pixel * (shove * 0.052 / max(0.00001, dot(pixel, pixel)));
+    move = clamp(move, vec2(-10.0), vec2(10.0)) * SCREEN_PIXEL_SIZE;
+    highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 sampleAt = coord + move * 1.21;
+    if (any(lessThan(sampleAt, SCREEN_PIXEL_SIZE)) || any(greaterThan(sampleAt, vec2(1.0) - SCREEN_PIXEL_SIZE))) discard;
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, coord + move).rgb;
+    highp vec3 redSide = zTextureSpec(SCREEN_TEXTURE, coord + move * 0.69).rgb;
+    highp vec3 blueSide = zTextureSpec(SCREEN_TEXTURE, sampleAt).rgb;
+    if (maskFov && (length(scene - hiddenColor.rgb) < 0.015 || length(redSide - hiddenColor.rgb) < 0.015 || length(blueSide - hiddenColor.rgb) < 0.015)) discard;
+    scene.r = redSide.r;
+    scene.b = blueSide.b;
+    highp vec3 steel = mix(vec3(0.03, 0.39, 0.62), vec3(0.13, 0.94, 1.0), power);
+    highp vec3 light = steel * (compression * 0.39 + echo * 0.68 + trail * 0.77 + rail * 0.82);
+    light += vec3(0.86, 1.0, 1.0) * crest * (0.86 + power * 0.57);
+    light += vec3(0.90, 0.48, 0.14) * trail * smoothstep(0.7, 1.0, power) * seed;
+    COLOR = vec4(scene * (1.0 - 0.46 * strength * wake) + strength * light, 1.0);
+}

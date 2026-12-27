@@ -1,0 +1,85 @@
+light_mode unshaded;
+
+uniform highp vec4 levels;
+uniform highp vec4 transients;
+
+highp float trace(highp float distance, highp float width) {
+    return 1.0 - smoothstep(0.0, width, abs(distance));
+}
+
+highp float ecg(highp float cycle) {
+    return 0.15 * trace(cycle - 0.14, 0.06) - 0.21 * trace(cycle - 0.31, 0.04) + trace(cycle - 0.37, 0.036) - 0.42 * trace(cycle - 0.425, 0.049) + 0.23 * trace(cycle - 0.65, 0.11);
+}
+
+void fragment() {
+    highp vec2 p = abs(UV * 2.0 - 1.0);
+    highp float edge = max(p.x, p.y);
+    if (edge < 0.66 && transients.z <= 0.0) discard;
+    highp float depth = 1.0 - edge;
+    highp float corner = smoothstep(0.32, 0.98, min(p.x, p.y));
+    highp vec3 light = vec3(0.0);
+    highp float shade = 0.0;
+    if (transients.z > 0.0) {
+        highp vec2 ray = UV * 2.0 - 1.0;
+        highp float radius = length(ray);
+        highp float t = 1.0 - transients.z;
+        highp float lane = atan(ray.y, ray.x) * 27.0;
+        highp float seed = fract(sin(floor(lane) * 113.7) * 117.28);
+        highp float front = radius - 0.19 - 1.44 * t;
+        highp float force = transients.z * (0.42 + 0.58 * transients.w) * smoothstep(0.12, 0.34, radius);
+        highp float speed = trace(fract(lane) - 0.5, 0.06 + seed * 0.14) * trace(front - 0.66 * seed, 0.22 + seed * 0.29);
+        highp float ring = trace(front, 0.035) + 0.34 * trace(front + 0.092, 0.018);
+        light += vec3(0.38, 0.92, 1.0) * (speed + ring * 0.62 + trace(front, 0.17) * 0.22) * force;
+        shade += force * (trace(front + 0.07, 0.12) * 0.45 + edge * 0.24);
+    }
+    if (levels.x > 0.0) {
+        highp float charge = levels.x;
+        highp float phase = fract(TIME * 1.21);
+        highp float ripple = trace(depth - phase * 0.21, 0.018) * (1.0 - phase);
+        highp float shaft = p.y + 0.46 * (1.0 - p.x);
+        highp float bar = trace(p.x - 0.962, 0.016) * step(0.23, fract(shaft * 38.0));
+        highp float fill = smoothstep(0.96 - charge * 0.72, 0.975 - charge * 0.72, shaft);
+        highp float arc = trace(p.x - 0.985 + 0.036 * pow(1.0 - p.y, 2.0), 0.005);
+        highp vec3 tint = mix(vec3(0.01, 0.54, 0.88), vec3(0.57, 1.0, 1.0), smoothstep(0.72, 0.81, charge));
+        light += tint * (charge * (ripple * 0.34 + exp(-18.0 * depth) * 0.47) * corner + fill * (bar * 0.8 + arc * 0.44));
+    }
+    if (levels.y != 0.0 || transients.y > 0.0) {
+        highp float load = abs(levels.y);
+        highp float dir = levels.y > 0.0 ? 1.0 : -1.0;
+        highp float phase = fract((1.0 - p.x) * 2.6 - TIME * dir * 1.28);
+        highp float beat = ecg(phase);
+        highp float line = p.y - 0.94 + beat * (0.04 + 0.057 * load);
+        highp float scope = smoothstep(0.32, 0.84, p.x) * min(1.0, load * 3.5);
+        highp float pulse = max(0.0, ecg(fract(TIME * 1.28)));
+        highp float blood = exp(-13.0 * depth) * load * (0.31 + pulse * 0.43);
+        highp float dump = trace(depth - 0.31 * (1.0 - transients.y), 0.046) * transients.y;
+        highp vec3 tint = levels.y > 0.0 ? vec3(1.0, 0.52, 0.08) : vec3(1.0, 0.075, 0.045);
+        light += tint * (blood + dump * 0.8 + scope * (trace(line, 0.006) * 0.78 + trace(line, 0.022) * 0.21));
+        shade += blood * 0.47;
+    }
+    if (levels.z > 0.0) {
+        highp float strength = levels.z;
+        highp float hit = transients.x;
+        highp float row = (1.0 - p.x) * 22.0;
+        highp float pitch = p.y * 12.0 + floor(row) * 0.5;
+        highp float bevel = abs(fract(pitch) - 0.5);
+        highp float tile = fract(row + 0.29 * bevel);
+        highp float plate = smoothstep(0.01, 0.10, tile) * (1.0 - smoothstep(0.43, 0.48, bevel));
+        highp float shine = trace(row - 5.0 * (1.0 - hit) + bevel, 0.64) * hit;
+        highp float area = (1.0 - smoothstep(0.4 + strength * 1.6, 1.5 + strength * 1.6 + hit * 2.7, row)) * (0.38 + 0.62 * corner);
+        highp float rim = trace(tile - 0.17, 0.12) * (0.4 + strength * 0.6);
+        light += vec3(0.43, 0.72, 1.0) * area * plate * (0.16 + rim + shine) * min(1.0, strength * 4.0);
+        shade += area * plate * strength * 0.41;
+    }
+    if (levels.w > 0.0) {
+        highp float angle = p.x + p.y - 1.76 - 0.21 * (1.0 - levels.w);
+        highp float hazard = step(0.5, fract((p.x - p.y) * 18.0));
+        highp float band = trace(angle, 0.049);
+        highp float seam = trace(angle + 0.06, 0.008);
+        highp float jaw = trace(p.x - 0.97 + 0.12 * max(0.0, p.y - 0.62), 0.012) * smoothstep(0.20, 0.22, p.y);
+        light += vec3(1.0, 0.51, 0.04) * levels.w * (band * hazard + seam + jaw + 0.29 * exp(-18.0 * depth));
+        shade += levels.w * (band * (1.0 - hazard) + 0.26 * corner * smoothstep(0.8, 1.0, edge));
+    }
+    highp float alpha = min(0.91, max(light.r, max(light.g, light.b)) + shade);
+    COLOR = vec4(light / max(0.001, alpha), alpha);
+}

@@ -17,13 +17,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Body;
 
-public enum CirculatoryMode : byte
-{
-    Blood,
-    Oxygen,
-    Perfusion,
-}
-
 [RegisterComponent]
 public sealed partial class CirculatoryLinkComponent : Component
 {
@@ -75,6 +68,8 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
 
     private void OnShutdown(Entity<CirculatoryLinkComponent> ent, ref ComponentShutdown args)
     {
+        if (!TerminatingOrDeleted(ent.Owner))
+            RemCompDeferred<CirculatoryFlowComponent>(ent);
         _actions.RemoveAction(ent.Comp.LinkId);
         _actions.RemoveAction(ent.Comp.ModeId);
     }
@@ -117,6 +112,11 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             MieyoMode.Chemicals => CirculatoryMode.Perfusion,
             _ => CirculatoryMode.Blood,
         };
+        if (TryComp<CirculatoryFlowComponent>(ent, out var flow) && flow.Mode != ent.Comp.Mode)
+        {
+            flow.Mode = ent.Comp.Mode;
+            Dirty(ent.Owner, flow);
+        }
         _popup.PopupEntity(Loc.GetString(ent.Comp.Mode switch
         {
             CirculatoryMode.Blood => "mmc-link-blood",
@@ -136,6 +136,10 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             return;
         }
         ent.Comp.Recipient = args.Target;
+        var flow = EnsureComp<CirculatoryFlowComponent>(ent);
+        flow.Recipient = args.Target;
+        flow.Mode = ent.Comp.Mode;
+        Dirty(ent.Owner, flow);
         _flash.RaiseEffect(Color.Aquamarine, [ent.Owner, args.Target], Filter.Pvs(ent.Owner));
         ent.Comp.NextTick = _clock.CurTime + ent.Comp.Interval;
         _actions.SetToggled(ent.Comp.LinkId, true);
@@ -145,6 +149,7 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
     private void Stop(Entity<CirculatoryLinkComponent> ent)
     {
         ent.Comp.Recipient = null;
+        RemComp<CirculatoryFlowComponent>(ent);
         _audio.PlayPvs(ent.Comp.DisconnectSound, ent.Owner);
         _actions.SetToggled(ent.Comp.LinkId, false);
         _popup.PopupEntity(Loc.GetString("mmc-link-stop"), ent, ent);

@@ -1,4 +1,5 @@
 using Content.Server._Mono.Body;
+using Content.Shared._Mono.Body;
 using Content.Server.Body.Components;
 using Content.Shared.FixedPoint;
 

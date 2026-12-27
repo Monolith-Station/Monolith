@@ -222,7 +222,10 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
         Dirty(ent);
         axis = Vector2.Normalize(axis);
         _flash.RaiseEffect(Color.Cyan, [ent.Owner], Filter.Pvs(ent.Owner));
-        Spawn(comp.ImpactEffect, new Robust.Shared.Map.MapCoordinates(origin.Position + axis, origin.MapId));
+        var point = Transform(ent.Owner).Coordinates;
+        var local = (-_transform.GetWorldRotation(point.EntityId)).RotateVec(axis);
+        RaiseNetworkEvent(new KineticWaveEvent(GetNetCoordinates(point), local, comp.Range, comp.ConeCosine,
+            charge / comp.Capacity), Filter.Pvs(ent.Owner));
         foreach (var target in _lookup.GetEntitiesInRange(origin, comp.Range, LookupFlags.Dynamic | LookupFlags.Sundries))
         {
             if (target == ent.Owner || Transform(target).Anchored || HasComp<TraumaLockedComponent>(target))
