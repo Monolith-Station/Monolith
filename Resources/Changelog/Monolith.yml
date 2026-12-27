@@ -28784,3 +28784,16 @@ Entries:
   id: 3058
   time: '2026-12-27T11:55:12.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5327
+- author: tonotom1
+  changes:
+    - type: Tweak
+      message: >-
+        Sellsword, Spessbite, Stubby, Medicus, and Sandbox received more
+        flexible hardpoint types, enabling more shipmodding
+    - type: Tweak
+      message: Replaced frontal L85 on Medicus with AK570
+    - type: Tweak
+      message: Sellsword received additional side thrust and a Lid 50 shield
+  id: 3059
+  time: '2026-12-27T11:56:16.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5324
