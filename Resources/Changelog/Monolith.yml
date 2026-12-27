@@ -28856,3 +28856,13 @@ Entries:
   id: 3063
   time: '2026-12-27T13:25:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5335
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Ported a few of those really minor Wizden QOL PRs or whatever that don't
+        really do anything for gameplay, I want stuff to look a little less
+        dated to some people.
+  id: 3064
+  time: '2026-12-27T19:43:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5336
