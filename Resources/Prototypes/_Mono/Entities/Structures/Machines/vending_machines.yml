@@ -426,3 +426,94 @@
   id: VendingMachineCustomPOI #Doubt it will see that much use
   parent: [BaseStructureDisableAnchoring, VendingMachineCustom]
   suffix: POI
+
+#POI versions of other vends
+- type: entity
+  id: VendingMachineRoboticsPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineRobotics]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineCondimentsPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCondiments]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineBoozeSyndicatePOI #Yes, its just a reskinned booze-o-mat, but someone may want to use it
+  parent: [BaseStructureDisableAnchoring, VendingMachineBoozeSyndicate]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineClothingPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineClothing]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineWinterPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineWinter]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineCoffeePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCoffee]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineCola]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaBlackPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineColaBlack]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineColaRedPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineColaRed]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSpaceUpPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSpaceUp]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSodaPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSoda]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineStarkistPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineStarkist]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineShamblersJuicePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineShamblersJuice]
+  suffix: POI
+
+- type: entity
+  id: VendingMachinePwrGamePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachinePwrGame]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineDrGibbPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineDrGibb]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineSmitePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineSmite]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineDinnerwarePOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineDinnerware]
+  suffix: POI
+
+- type: entity
+  id: VendingMachineMagivendPOI
+  parent: [BaseStructureDisableAnchoring, VendingMachineMagivend]
+  suffix: POI
