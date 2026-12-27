@@ -9,7 +9,7 @@
   path: /Textures/_Mono/Shaders/augment_feedback.swsl
 
 - type: shader
-  id: MieyoSparks
+  id: MieyoLock
   kind: source
   path: /Textures/_Mono/Shaders/iwao.swsl
 
@@ -19,6 +19,6 @@
   path: /Textures/_Mono/Shaders/musubi.swsl
 
 - type: shader
-  id: MieyoReticle
+  id: MieyoBypass
   kind: source
-  path: /Textures/_Mono/Shaders/shirase.swsl
+  path: /Textures/_Mono/Shaders/bypass.swsl

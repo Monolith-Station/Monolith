@@ -1,5 +1,7 @@
 using System.Numerics;
+using Content.Client.Graphics;
 using Content.Shared._Mono.Body;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared;
@@ -23,13 +25,20 @@ public sealed partial class AugmentVisualSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private const int MaxWaves = 6;
-    private const float Lifetime = 0.54f;
+    private const float Lifetime = 0.34f;
+    [Dependency] private SpriteSystem _sprites = default!;
+    private static ProtoId<ShaderPrototype> LockShader = "MieyoLock";
+    private static ProtoId<ShaderPrototype> BypassShader = "MieyoBypass";
     private record struct Wave(EntityCoordinates Origin, KineticWaveEvent Data, TimeSpan Start);
     private List<Wave> _waves = new(MaxWaves);
 
     public override void Initialize()
     {
         SubscribeNetworkEvent<KineticWaveEvent>(OnWave);
+        SubscribeLocalEvent<TraumaLockedComponent, ComponentInit>((uid, _, _) => SetEffect(uid, LockShader, true));
+        SubscribeLocalEvent<TraumaLockedComponent, ComponentRemove>((uid, _, _) => SetEffect(uid, LockShader, false));
+        SubscribeLocalEvent<TraumaBypassActiveComponent, ComponentStartup>((uid, _, _) => SetEffect(uid, BypassShader, true));
+        SubscribeLocalEvent<TraumaBypassActiveComponent, ComponentShutdown>((uid, _, _) => SetEffect(uid, BypassShader, false));
         _overlays.AddOverlay(new Pressure(this));
         _overlays.AddOverlay(new Hardware(this));
         _overlays.AddOverlay(new Feedback(this));
@@ -40,6 +49,22 @@ public sealed partial class AugmentVisualSystem : EntitySystem
         _overlays.RemoveOverlay<Pressure>();
         _overlays.RemoveOverlay<Hardware>();
         _overlays.RemoveOverlay<Feedback>();
+    }
+
+    private void SetEffect(EntityUid uid, ProtoId<ShaderPrototype> id, bool enabled)
+    {
+        if (TerminatingOrDeleted(uid) || !TryComp<SpriteComponent>(uid, out var sprite))
+            return;
+        if (!enabled)
+        {
+            _sprites.RemovePostShader((uid, sprite), id.Id);
+            return;
+        }
+        _sprites.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(id.Id, _prototypes.Index(id).Instance())
+        {
+            Before = ContentPostShaderIds.BeforeOutlines,
+            After = ContentPostShaderIds.AfterBaseEffects,
+        });
     }
 
     private void OnWave(KineticWaveEvent ev)
@@ -121,7 +146,6 @@ public sealed partial class AugmentVisualSystem : EntitySystem
     private sealed class Hardware(AugmentVisualSystem system) : Overlay
     {
         public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-        private ShaderInstance? _sparks;
         private ShaderInstance?[] _flow = new ShaderInstance?[3];
 
         protected override void Draw(in OverlayDrawArgs args)
@@ -129,19 +153,6 @@ public sealed partial class AugmentVisualSystem : EntitySystem
             var handle = args.WorldHandle;
             var transform = system._transform;
             var bounds = args.WorldAABB.Enlarged(2);
-            var now = system._clock.CurTime;
-            var locks = system.EntityQueryEnumerator<TraumaLockedComponent, TransformComponent>();
-            while (locks.MoveNext(out _, out var locked, out var xform))
-            {
-                if (locked.Until <= now || xform.MapID != args.MapId)
-                    continue;
-                var point = transform.GetWorldPosition(xform);
-                if (!bounds.Contains(point))
-                    continue;
-                _sparks ??= system.Shader("MieyoSparks");
-                handle.UseShader(_sparks);
-                handle.DrawRect(Box2.CenteredAround(point, new Vector2(2.1f)), Color.White.WithAlpha(Math.Clamp((float) (locked.Until - now).TotalSeconds * 5, 0, 1)));
-            }
             var links = system.EntityQueryEnumerator<CirculatoryFlowComponent, TransformComponent>();
             while (links.MoveNext(out _, out var flow, out var donor))
             {
@@ -166,7 +177,6 @@ public sealed partial class AugmentVisualSystem : EntitySystem
 
         protected override void DisposeBehavior()
         {
-            _sparks?.Dispose();
             foreach (var shader in _flow)
                 shader?.Dispose();
         }
@@ -196,19 +206,21 @@ public sealed partial class AugmentVisualSystem : EntitySystem
             {
                 var load = debt.Stored.Float() / Math.Max(1f, debt.Capacity.Float());
                 var age = (float) (now - debt.Release).TotalSeconds;
-                signal.Y = age < 0 ? 0.3f + 0.7f * load : -load * (float) ((debt.End - now) / (debt.End - debt.Release));
-                if (age >= 0)
-                    release = Math.Max(0, 1 - age * 1.7f);
+                if (age < 0)
+                {
+                    signal.W = Math.Clamp(1 - (float) (now - debt.LastIntake).TotalSeconds * 2.6f, 0, 1);
+                    signal.Y = signal.W * load;
+                }
+                else
+                    release = Math.Max(0, 1 - age * 2.4f);
             }
             if (system.TryComp<AdaptivePlatingComponent>(uid, out var plate) && plate.Expires > now && plate.Hits > 0)
             {
                 var left = (float) (plate.Expires - now).TotalSeconds;
                 hit = Math.Clamp(1 - ((float) plate.Memory.TotalSeconds - left) * 1.8f, 0, 1);
                 if (hit > 0)
-                    signal.Z = plate.Hits / (float) Math.Max(1, plate.Limit);
+                    signal.Z = plate.Blocked > 0 ? plate.Hits / (float) Math.Max(1, plate.Limit) : -1f;
             }
-            if (system.TryComp<TraumaLockedComponent>(uid, out var locked))
-                signal.W = Math.Clamp((float) (locked.Until - now).TotalSeconds * 6, 0, 1);
             var recoil = 0f;
             var energy = 0f;
             foreach (var (origin, wave, start) in system._waves)
