@@ -23,6 +23,21 @@
   id: ShuttleGunneryConsoleCircuitboard
   result: ShuttleGunneryConsoleCircuitboard
 
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardTSFN
+  result: ShuttleGunneryConsoleCircuitboardTSFN
+
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardKPV63RWR
+  result: ShuttleGunneryConsoleCircuitboardKPV63RWR
+
+- type: latheRecipe
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardANALR67RWR
+  result: ShuttleGunneryConsoleCircuitboardANALR67RWR
+
 # - type: latheRecipe
 #   parent: BaseGoldCircuitboardRecipe
 #   id: MachineShieldMS225Circuitboard

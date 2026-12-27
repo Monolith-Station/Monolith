@@ -10,6 +10,9 @@
 #  - MachineShieldMS225Circuitboard
   - GunneryControlComputerCircuitboard
   - ShuttleGunneryConsoleCircuitboard
+  - ShuttleGunneryConsoleCircuitboardTSFN
+  - ShuttleGunneryConsoleCircuitboardKPV63RWR
+  - ShuttleGunneryConsoleCircuitboardANALR67RWR
   - MachineGCSLowCircuitboard
   - MachineGCSMediumCircuitboard
   - MachineGCSHighCircuitboard
