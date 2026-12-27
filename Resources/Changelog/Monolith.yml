@@ -28768,3 +28768,12 @@ Entries:
   id: 3056
   time: '2026-12-27T11:52:37.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5244
+- author: FloatingMouse
+  changes:
+    - type: Add
+      message: 357 FMJ and Empty Magazines
+    - type: Tweak
+      message: Wayward HCLM now has a better description, stats and now uses magazines.
+  id: 3057
+  time: '2026-12-27T11:54:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5328
