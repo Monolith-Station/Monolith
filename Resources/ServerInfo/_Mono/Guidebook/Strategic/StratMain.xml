@@ -4,8 +4,6 @@
   Some POIs are able to be taken over by groups, such as player companies or factions. [bold]Inviduals with no allegiance can't take these, however.[/bold]
   You can see them on the STRAT tab in the shuttle console.
 
-  [bold][color=red]Every 15 minutes, the TSFMC and PDV receive [/color][color=gold]20 FMC/DC[/color][color=red] per strategic location under their control.[/color][/bold]
-
   <Box>
     <GuideEntityEmbed Entity="ComputerStrategicControlTerminal"/>
     <GuideEntityEmbed Entity="ComputerStrategicStockpileTerminal"/>

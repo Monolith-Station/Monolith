@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Content.Server._Mono.Construction;
 using Content.Server._Mono.Sector.Depot;
 using Content.Server._Mono.SlotMachine;
 using Content.Server.Administration.Logs;
@@ -58,6 +59,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<PersistentPoiComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<PoiPipeGasComponent, NodeGroupsRebuilt>(RestorePipeGas);
+        SubscribeLocalEvent<ConstructionPartsLoadedComponent, MapInitEvent>((uid, comp, _) => RemCompDeferred(uid, comp));
         SubscribeLocalEvent<StationPostInitEvent>(OnStationPostInit);
         SubscribeLocalEvent<LoadingMapsEvent>(_ =>
         {
