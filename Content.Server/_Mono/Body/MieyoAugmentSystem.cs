@@ -37,6 +37,7 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<DermalArmorComponent, DamageModifyEvent>(OnDermalHit, after: [typeof(InventorySystem)]);
         SubscribeLocalEvent<AdaptivePlatingComponent, DamageModifyEvent>(OnPlateHit, after: [typeof(InventorySystem)]);
         SubscribeLocalEvent<AdaptivePlatingComponent, EmpPulseEvent>(OnPlateEmp);
         SubscribeLocalEvent<TraumaLockComponent, MapInitEvent>(OnLockInit);
@@ -51,6 +52,12 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
     }
 
     internal static bool Physical(ProtoId<DamageTypePrototype> type) => type.Id is "Blunt" or "Slash" or "Piercing";
+
+    private void OnDermalHit(EntityUid uid, DermalArmorComponent comp, DamageModifyEvent ev)
+    {
+        ev.Damage = DamageSpecifier.ApplyModifierSet(ev.Damage,
+            DamageSpecifier.PenetrateArmor(comp.Modifiers, ev.ArmorPenetration));
+    }
 
     private void OnPlateHit(EntityUid uid, AdaptivePlatingComponent comp, DamageModifyEvent ev)
     {

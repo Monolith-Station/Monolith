@@ -30,16 +30,14 @@
     state: armor-chest
   - type: Organ
     onAdd:
-    - type: DamageProtectionBuff
+    - type: DermalArmor
       modifiers:
-        dermal:
-          id: DermalArmorCybernetics
-          coefficients:
-            Shock: 1.25
-            Heat: 1.1
-            Piercing: 0.85
-            Blunt: 0.9
-            Slash: 0.9
+        coefficients:
+          Shock: 1.25
+          Heat: 1.1
+          Piercing: 0.85
+          Blunt: 0.9
+          Slash: 0.9
 
 - type: entity
   parent: BaseSupplementaryAugment

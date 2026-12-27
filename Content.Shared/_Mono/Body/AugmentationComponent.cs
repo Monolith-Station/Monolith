@@ -1,4 +1,5 @@
 using Content.Shared.Body.Part;
+using Content.Shared.Damage;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._Mono.Body;
@@ -24,6 +25,13 @@ public sealed partial class RightForearmAugmentComponent : Component;
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SubdermalAugmentComponent : Component;
+
+[RegisterComponent]
+public sealed partial class DermalArmorComponent : Component
+{
+    /// <summary>Protection and vulnerabilities supplied by the implanted plates.</summary>
+    [DataField(required: true)] public DamageModifierSet Modifiers = default!;
+}
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class MusculoskeletalAugmentComponent : Component;
