@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Sector.Persistence;
+using Content.Server.Construction.Components;
 using Content.Server.Doors.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Lathe;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Speech.Components;
 using Content.Server.StationRecords.Components;
 using Content.Server.Telephone;
@@ -11,6 +13,7 @@ using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Instruments;
 using Content.Shared.Lathe;
@@ -83,7 +86,7 @@ public sealed class SectorPoiPersistenceTest
     }
 
     [Test]
-    public async Task RestoresDoorElectronics()
+    public async Task RestoresInstalledPartsWithoutRefillingStorage()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var map = await pair.CreateTestMap(initialized: false);
@@ -97,22 +100,35 @@ public sealed class SectorPoiPersistenceTest
         await server.WaitAssertion(() =>
         {
             var station = StartPoi(pair, map);
-            EntityUid Board(EntityUid door) => containers.GetContainer(door, "board").ContainedEntities.Single();
+            EntityUid Part(EntityUid owner, string slot) => containers.GetContainer(owner, slot).ContainedEntities.Single();
 
             Place(pair, map, "AirlockGlass", 0);
             Place(pair, map, "AirlockHeavyUSSPLocked", 1);
             var custom = Place(pair, map, "Windoor", 2);
-            entities.DeleteEntity(Board(custom));
+            entities.DeleteEntity(Part(custom, "board"));
             Assert.That(entities.TrySpawnInContainer("DoorElectronicsExternal", custom, "board", out _), Is.True);
-            var board = Board(custom);
-            readers.SetAccesses(board, entities.GetComponent<AccessReaderComponent>(board), ["USSP"]);
+            var board = Part(custom, "board");
+            var reader = entities.GetComponent<AccessReaderComponent>(board);
+            readers.SetAccesses(board, reader, ["USSP"]);
+            reader.LoggingDisabled = true;
 
             var empty = Place(pair, map, "Airlock", 3);
-            entities.DeleteEntity(Board(empty));
+            entities.DeleteEntity(Part(empty, "board"));
             var locker = Place(pair, map, "SuitStorageCE", 4);
             Assert.That(containers.GetContainer(locker, "entity_storage").Count, Is.Positive);
-            var cleared = Board(Place(pair, map, "AirlockHeavyUSSPLocked", 5));
+            var cleared = Part(Place(pair, map, "AirlockHeavyUSSPLocked", 5), "board");
             readers.SetAccesses(cleared, entities.GetComponent<AccessReaderComponent>(cleared), []);
+            var intercom = Place(pair, map, "IntercomCommon", 6);
+            Assert.That(containers.GetContainer(intercom, "key_slots").Count, Is.Positive);
+            var substation = Place(pair, map, "SubstationWallBasic", 7);
+            entities.DeleteEntity(Part(substation, "powercell"));
+            Assert.That(entities.TrySpawnInContainer("PowerCellMedium", substation, "powercell", out _), Is.True);
+            server.System<BatterySystem>().SetCharge(Part(substation, "powercell"), 42);
+            var machine = entities.GetComponent<MachineComponent>(Place(pair, map, "CentrifugeLatheMini", 8));
+            entities.DeleteEntity(machine.BoardContainer.ContainedEntities.Single());
+            var remaining = machine.PartContainer.Count;
+            var computer = Place(pair, map, "ComputerTabletopStationRecords", 9);
+            entities.DeleteEntity(Part(computer, "board"));
 
             SavePoi(pair);
             var grid = ReloadPoi(pair, map, station);
@@ -126,8 +142,9 @@ public sealed class SectorPoiPersistenceTest
 
             var locked = Restored(1);
             var windoor = Restored(2);
-            var electronics = entities.GetComponent<MetaDataComponent>(Board(windoor));
-            Assert.That(electronics.EntityPrototype!.ID, Is.EqualTo("DoorElectronicsExternal"));
+            var installed = Part(windoor, "board");
+            Assert.That(entities.GetComponent<MetaDataComponent>(installed).EntityPrototype!.ID, Is.EqualTo("DoorElectronicsExternal"));
+            Assert.That(entities.GetComponent<AccessReaderComponent>(installed).LoggingDisabled, Is.True);
             Assert.That(doors.HasAccess(locked, user), Is.False);
             Assert.That(doors.HasAccess(windoor, user), Is.False);
             Assert.That(doors.HasAccess(Restored(5), user), Is.True);
@@ -140,6 +157,19 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(containers.GetContainer(boardless, "board").Count, Is.Zero);
             Assert.That(doors.HasAccess(boardless, user), Is.False);
             Assert.That(containers.GetContainer(Restored(4), "entity_storage").Count, Is.Zero);
+            var radio = Restored(6);
+            var radioBoard = Part(radio, "board");
+            Assert.That(entities.GetComponent<MetaDataComponent>(radioBoard).EntityPrototype!.ID, Is.EqualTo("IntercomElectronics"));
+            Assert.That(containers.GetContainer(radio, "key_slots").Count, Is.Zero);
+            var cell = Part(Restored(7), "powercell");
+            Assert.That(entities.GetComponent<MetaDataComponent>(cell).EntityPrototype!.ID, Is.EqualTo("PowerCellMedium"));
+            var charge = new GetChargeEvent();
+            entities.EventBus.RaiseLocalEvent(cell, ref charge);
+            Assert.That(charge.CurrentCharge, Is.EqualTo(42));
+            var restored = entities.GetComponent<MachineComponent>(Restored(8));
+            Assert.That(restored.PartContainer.Count, Is.EqualTo(remaining));
+            Assert.That(restored.BoardContainer.Count, Is.Zero);
+            Assert.That(containers.GetContainer(Restored(9), "board").Count, Is.Zero);
         });
         await pair.CleanReturnAsync();
     }
@@ -159,6 +189,11 @@ public sealed class SectorPoiPersistenceTest
             entities.GetComponent<StrategicOutpostComponent>(map.Grid).Balance = 1234;
 
             var centrifuge = Place(pair, map, "CentrifugeLatheMini", 0);
+            var machine = entities.GetComponent<MachineComponent>(centrifuge);
+            var board = machine.BoardContainer.ContainedEntities.Single();
+            entities.GetComponent<MachineBoardComponent>(board).Flatpackable = true;
+            var partCount = machine.PartContainer.Count;
+            Assert.That(partCount, Is.Positive);
             var lathe = entities.GetComponent<LatheComponent>(centrifuge);
             lathe.Loop = true;
             ProtoId<LatheRecipePrototype> recipe = "UraniumCentrifugeProcessingMini";
@@ -200,6 +235,10 @@ public sealed class SectorPoiPersistenceTest
 
             EntityUid Restored(int x) => maps.GetAnchoredEntities(grid, new Vector2i(x, 0)).Single();
 
+            var restoredMachine = entities.GetComponent<MachineComponent>(Restored(0));
+            var restoredBoard = restoredMachine.BoardContainer.ContainedEntities.Single();
+            Assert.That(entities.GetComponent<MachineBoardComponent>(restoredBoard).Flatpackable, Is.True);
+            Assert.That(restoredMachine.PartContainer.Count, Is.EqualTo(partCount));
             var restoredLathe = entities.GetComponent<LatheComponent>(Restored(0));
             Assert.That(restoredLathe.Loop, Is.True);
             Assert.That(restoredLathe.Queue, Is.Empty);
