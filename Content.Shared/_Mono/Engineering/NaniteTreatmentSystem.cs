@@ -67,6 +67,7 @@ public sealed partial class NaniteTreatmentSystem : EntitySystem
         SubscribeLocalEvent<NaniteTreatmentComponent, ExaminedEvent>(OnExamineTool);
         if (_net.IsServer)
         {
+            SubscribeLocalEvent<NaniteTreatmentComponent, DoAfterAttemptEvent<SharedToolSystem.ToolDoAfterEvent>>(OnAttempt);
             SubscribeLocalEvent<NaniteTreatmentComponent, MieyoModesEvent>(OnModes);
             SubscribeLocalEvent<NaniteTreatmentComponent, MieyoSelectedEvent>(OnSelected);
             SubscribeLocalEvent<NaniteCoatingComponent, DamageChangedEvent>(OnDamaged);
@@ -132,6 +133,41 @@ public sealed partial class NaniteTreatmentSystem : EntitySystem
         }
         var fuel = tool.Mode == NaniteMode.Coat ? tool.CoatingFuel : ent.Comp.FuelCost;
         _tools.UseTool(args.Used, args.User, ent.Owner, ent.Comp.DoAfterDelay, "Applicating", new ApplyNanitesEvent { Mode = tool.Mode }, fuel);
+    }
+
+    private void OnAttempt(Entity<NaniteTreatmentComponent> tool, ref DoAfterAttemptEvent<SharedToolSystem.ToolDoAfterEvent> args)
+    {
+        var job = args.Event;
+        if (args.Cancelled || job.Target is not { } target)
+            return;
+        if (job.WrappedEvent is RepairFinishedEvent)
+        {
+            if (tool.Comp.Mode != NaniteMode.Direct || !TryComp<DamageableComponent>(target, out var damage) || damage.TotalDamage <= 0)
+                args.Cancel();
+            return;
+        }
+        if (job.WrappedEvent is not ApplyNanitesEvent treatment)
+            return;
+        if (treatment.Mode != tool.Comp.Mode || !TryComp<RepairableComponent>(target, out var repair) || !Eligible(target, repair))
+        {
+            args.Cancel();
+            return;
+        }
+        if (treatment.Mode == NaniteMode.Coat)
+        {
+            if (HasComp<NaniteCoatingComponent>(target))
+                args.Cancel();
+            return;
+        }
+        if (_clock.CurTime < args.DoAfter.StartTime + job.Args.Delay)
+            return;
+        var origin = Transform(target);
+        foreach (var item in _lookup.GetEntitiesInRange<RepairableComponent>(origin.Coordinates, tool.Comp.Radius, LookupFlags.Static))
+        {
+            if (CanSpread(job.User, origin, item))
+                return;
+        }
+        args.Cancel();
     }
 
     private void OnApply(Entity<RepairableComponent> ent, ref ApplyNanitesEvent args)
