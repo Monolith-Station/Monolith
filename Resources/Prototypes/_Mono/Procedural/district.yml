@@ -100,9 +100,9 @@
     miningKit: SpawnDistrictMiningKit
     surplus: CrateMaterialRandom
     clinicWalls: [ WallSolid, WallConcrete ]
-    housingWalls: [ WallWood, WallBrick ]
-    commercialWalls: [ WallBrick, WallConcrete, WallSolid ]
-    terraceWalls: [ WallBrick, WallSolid ]
+    housingWalls: [ WallWood ]
+    commercialWalls: [ WallConcrete, WallSolid ]
+    terraceWalls: [ WallSolid ]
     industrialWalls: [ WallConcrete, WallSolid ]
     foundryWalls: [ WallConcrete, WallSolid, WallSolid, WallReinforced ]
     workPad: FloorGrayConcreteMono
