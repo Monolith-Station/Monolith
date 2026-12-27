@@ -43,8 +43,8 @@
 - type: entity
   parent: BaseComputerCircuitboard
   id: ShuttleGunneryConsoleCircuitboard
-  name: shuttle gunnery console board
-  description: A printed circuit board for a combined shuttle helm and gunnery console.
+  name: shuttle-gunnery console board
+  description: A printed circuit board for a combined shuttle and gunnery console.
   components:
   - type: Sprite
     state: cpu_command

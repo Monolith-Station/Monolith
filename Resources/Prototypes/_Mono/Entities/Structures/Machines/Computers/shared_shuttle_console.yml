@@ -2,7 +2,7 @@
   parent: ComputerShuttle
   id: ComputerShuttleGunnery
   name: shuttle gunnery console
-  description: A shuttle helm with a built-in gunnery station. Needs a gunnery control server to operate ship weapons.
+  description: A shuttle console with a built-in gunnery station.
   components:
   - type: Computer
     board: ShuttleGunneryConsoleCircuitboard
