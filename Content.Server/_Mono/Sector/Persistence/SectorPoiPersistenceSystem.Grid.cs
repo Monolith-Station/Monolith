@@ -12,10 +12,14 @@ using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Access.Components;
 using Content.Shared.Construction.Components;
+using Content.Shared.Containers;
 using Content.Shared.Decals;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DoAfter;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Electronics;
 using Content.Shared.Instruments;
 using Content.Shared.Lathe;
 using Content.Shared.NodeContainer;
@@ -175,6 +179,7 @@ public sealed partial class SectorPoiPersistenceSystem
     private void CaptureEquipment(EntitySerializer serializer)
     {
         var nodes = GetEntityQuery<NodeContainerComponent>();
+        var readers = GetEntityQuery<AccessReaderComponent>();
         var machines = GetEntityQuery<MachineComponent>();
         var parts = GetEntityQuery<MachinePartComponent>();
         var stacks = GetEntityQuery<StackComponent>();
@@ -182,6 +187,9 @@ public sealed partial class SectorPoiPersistenceSystem
         {
             if (nodes.TryComp(uid, out var container))
                 CapturePipeGas(entity, container);
+
+            if (TryGetDoorSlot(uid, readers, out var slot))
+                CaptureDoorBoard(entity, slot);
 
             if (!machines.TryComp(uid, out var machine) || machine.Board == null || machine.PartContainer == null ||
                 machine.BoardContainer.ContainedEntities.Count != 1 ||
@@ -214,6 +222,66 @@ public sealed partial class SectorPoiPersistenceSystem
 
             if (replacements != null)
                 GetOrAddComponent(entity, "Machine")["restoredParts"] = replacements;
+        }
+    }
+
+    private bool TryGetDoorSlot(EntityUid uid, EntityQuery<AccessReaderComponent> readers, [NotNullWhen(true)] out BaseContainer? slot)
+    {
+        slot = null;
+        return readers.TryComp(uid, out var reader) && reader.ContainerAccessProvider is { } id &&
+            HasComp<DoorComponent>(uid) && TryComp<ContainerManagerComponent>(uid, out var manager) &&
+            manager.Containers.TryGetValue(id, out slot);
+    }
+
+    private void CaptureDoorBoard(MappingDataNode entity, BaseContainer slot)
+    {
+        var data = GetOrAddComponent(entity, "PoiDoorBoard");
+        if (slot.ContainedEntities is not [var board] || !HasComp<DoorElectronicsComponent>(board) ||
+            Prototype(board) is not { } proto || !TryComp<AccessReaderComponent>(board, out var reader))
+            return;
+
+        data["board"] = new ValueDataNode(proto.ID);
+        if (reader.AccessLists.Count != 0)
+            data["access"] = _serialization.WriteValue(reader.AccessLists, notNullableOverride: true);
+        if (reader.DenyTags.Count != 0)
+            data["denyTags"] = _serialization.WriteValue(reader.DenyTags, notNullableOverride: true);
+        if (!reader.Enabled)
+            data["enabled"] = new ValueDataNode("false");
+    }
+
+    private void RestoreDoorBoards(LoadResult result)
+    {
+        var readers = GetEntityQuery<AccessReaderComponent>();
+        foreach (var uid in result.Entities)
+        {
+            if (!TryGetDoorSlot(uid, readers, out var slot) || slot.Count != 0)
+                continue;
+
+            EntProtoId? board;
+            if (TryComp<PoiDoorBoardComponent>(uid, out var saved))
+            {
+                board = saved.Board;
+                RemComp<PoiDoorBoardComponent>(uid);
+            }
+            else if (Prototype(uid) is { } proto && proto.TryComp<ContainerFillComponent>(out var fill, Factory) &&
+                     fill.Containers.TryGetValue(slot.ID, out var boards) && boards is [var original])
+                board = original;
+            else
+                continue;
+
+            if (board == null || ResolveSavedEntity(board.Value.Id) is not { } electronics ||
+                !electronics.HasComp<DoorElectronicsComponent>(Factory) || !electronics.HasComp<AccessReaderComponent>(Factory) ||
+                !TrySpawnInContainer(electronics.ID, uid, slot.ID, out var installed))
+                continue;
+
+            if (saved == null)
+                continue;
+
+            var reader = readers.GetComponent(installed.Value);
+            reader.AccessLists = saved.Access;
+            reader.DenyTags = saved.DenyTags;
+            reader.Enabled = saved.Enabled;
+            Dirty(installed.Value, reader);
         }
     }
 
@@ -356,6 +424,7 @@ public sealed partial class SectorPoiPersistenceSystem
             if (fallback != null)
                 ResetInvalidVariants(restored, fallback);
 
+            RestoreDoorBoards(result);
             grid = restored;
             _restoredGrids[key] = restored.Owner;
             Log.Info($"Restored persisted grid for POI '{key}'.");
