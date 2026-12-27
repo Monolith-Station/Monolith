@@ -55,7 +55,7 @@
     armorPenetration: 0.15
     damage:
       types:
-        Piercing: 15
+        Piercing: 11
         Structural: 50 # 350 dmg on each burst
 
 - type: entity
