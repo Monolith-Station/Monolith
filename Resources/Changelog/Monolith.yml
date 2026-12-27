@@ -28631,3 +28631,16 @@ Entries:
   id: 3046
   time: '2026-12-27T02:15:54.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5317
+- author: deltarune2103
+  changes:
+    - type: Add
+      message: Added Tricordrazine vial to Advanced Hypospray module.
+    - type: Tweak
+      message: Buffed Spray Painter capacity from 15 to 60.
+    - type: Tweak
+      message: Buffed Saline vial to generate more liquid. 0.5u -> 1u per second.
+    - type: Fix
+      message: Fixed being able to spill liquid from cyborg vials.
+  id: 3047
+  time: '2026-12-27T02:18:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5310
