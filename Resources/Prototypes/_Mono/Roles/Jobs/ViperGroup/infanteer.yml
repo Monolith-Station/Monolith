@@ -26,8 +26,6 @@
     - type: NpcFactionMember
       factions:
       - VG
-    - type: ChatRank
-      rank: vg-infanteer
     - type: RadioOnCryosleep
       radioChannel: Viper
   accessGroups:
