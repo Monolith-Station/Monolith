@@ -5,6 +5,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    temporary: true
     checkCanAccess: false
     range: 0
     useDelay: 6
@@ -22,6 +23,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    temporary: true
     checkCanInteract: false
     checkConsciousness: true
     icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: skeletal_bracing }
@@ -38,6 +40,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    temporary: true
     useDelay: 75
     icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: yuyo }
     itemIconStyle: NoItem
@@ -53,6 +56,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
+    temporary: true
     useDelay: 1
     range: 1.5
     canTargetSelf: false
@@ -74,6 +78,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    temporary: true
     icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi-mode }
     itemIconStyle: NoItem
     sound: !type:SoundPathSpecifier
@@ -88,6 +93,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
+    temporary: true
     range: 16
     checkCanAccess: false
     useDelay: 0.4
@@ -101,6 +107,7 @@
   description: Share a position on a headset channel. Adjust the channel on your headset.
   components:
   - type: WorldTargetAction
+    temporary: false
     icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
     useDelay: 2
 
@@ -111,6 +118,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
+    temporary: true
     useDelay: 0.5
     icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
     itemIconStyle: NoItem
