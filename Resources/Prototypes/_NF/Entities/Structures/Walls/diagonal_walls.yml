@@ -79,7 +79,6 @@
         layer:
         - WallLayer
   - type: Occluder
-    enabled: false
     polygon:
     - "-0.5,-0.5"
     - "0.5,0.5"
@@ -119,7 +118,6 @@
         layer:
         - WallLayer
   - type: Occluder
-    enabled: false
     polygon:
     - "-0.5,-0.5"
     - "0.5,0.5"
