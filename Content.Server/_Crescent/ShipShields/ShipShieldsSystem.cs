@@ -13,11 +13,11 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using System.Numerics;
-using Content.Server._Crescent.ShipShields.Components;
 using Content.Shared.Interaction; // Mono
 using Content.Server._Mono.Grid; // Mono
 using Robust.Shared.Player; // Mono
 using Robust.Shared.Audio; // Mono
+using Content.Shared._Mono.Ships.Components.Hullmods; // Mono
 
 
 namespace Content.Server._Crescent.ShipShields;
