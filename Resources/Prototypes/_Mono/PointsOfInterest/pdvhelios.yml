@@ -117,7 +117,7 @@
           factions:
           - PirateNF
         - type: ExtraStationInformation
-          icon: /Textures/_NF/Interface/Pirate/piratelogo.png
+          icon: /Textures/_Mono/Interface/Misc/LateJoin/shamshir.png
           stationSubtext: 'frontier-lobby-pirate-subtext'
           stationDescription: 'frontier-lobby-pirate-description'
         - type: StationJobs
