@@ -1,4 +1,5 @@
-district-press-feed = Feed in loose scrap or pull a generator frame over and use an empty hand.
+district-press-feed = Feed in loose scrap or pull a generator frame over and use an empty hand. The slow stroke makes less noise.
+district-press-slow-stroke = Run a slow stroke
 district-press-busy = Someone's using the press!
 district-press-directory = [bold]WORKS / BAY DIRECTORY[/bold]
     {$bays}

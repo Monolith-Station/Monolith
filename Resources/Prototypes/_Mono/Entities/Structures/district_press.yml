@@ -111,6 +111,12 @@
       path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
       params:
         maxDistance: 20
+    slowDelay: 8
+    slowStroke:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -8
+        maxDistance: 8
 
 - type: entity
   parent: Paper
