@@ -249,6 +249,8 @@ public sealed partial class DungeonJob
 
         var stock = plan.Stores?.Stock;
         var containers = stock == null ? null : new Dictionary<Vector2i, EntityUid>(stock.Count);
+        var cords = plan.BellCords;
+        var caches = cords == null ? null : new Dictionary<Vector2i, EntityUid>(cords.Count);
         foreach (var (tile, fixture) in plan.Fixtures)
         {
             var (prototype, rotation) = district != null && fixture == district.Counter
@@ -257,6 +259,8 @@ public sealed partial class DungeonJob
             var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
             if (stock != null && stock.TryGetValue(tile, out var source))
                 containers!.Add(source, entity);
+            if (cords != null && cords.TryGetValue(tile, out var bell))
+                caches!.Add(bell, entity);
             if (cqc != null && prototype == style.Wall)
                 _entManager.EnsureComponent<ExpeditionPracticeWallComponent>(entity);
             if (rotation != Angle.Zero)
@@ -278,6 +282,9 @@ public sealed partial class DungeonJob
             var entity = _entManager.SpawnAtPosition(item, _maps.GridTileToLocal(_gridUid, _grid, tile));
             if (containers != null && containers.Remove(tile, out var container))
                 StockDistrictContainer(container, entity);
+            if (caches != null && item == shared?.MusterBell && caches.Remove(tile, out var cache) &&
+                _entManager.HasComponent<DistrictMusterComponent>(entity) && _entManager.HasComponent<EntityStorageComponent>(cache))
+                _entManager.EnsureComponent<DistrictBellCordComponent>(cache).Bell = entity;
             if (item == note && plan.Chart != null && district != null &&
                 _entManager.TryGetComponent<PaperComponent>(entity, out var paper))
             {

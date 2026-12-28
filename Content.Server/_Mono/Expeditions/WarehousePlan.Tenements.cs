@@ -5,6 +5,8 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    internal Dictionary<Vector2i, Vector2i>? BellCords;
+
     private void Tenements(FreightDistrictDunGen district, Vector2i center)
     {
         for (var x = -10; x <= 10; x++)
@@ -18,6 +20,8 @@ internal sealed partial class WarehousePlan
         var back = random.Next(2) == 0 ? -1 : 1;
         var supplies = Raid?.Supplies;
         var cacheInBunks = random.Next(2) == 0;
+        Vector2i bellTile = default;
+        Vector2i cacheTile = default;
         for (var side = -1; side <= 1; side += 2)
         {
             var bunks = side == dorm;
@@ -83,9 +87,14 @@ internal sealed partial class WarehousePlan
                 var dispatch = cacheInBunks ? Shared?.BunkDispatch : Shared?.PantryDispatch;
                 Put(-2, -2, district.Dresser, supplies == null ? null : dispatch);
                 if (Shared?.MusterBell is { } bell)
+                {
                     Prop(0, 0, bell, back < 0);
+                    bellTile = origin + Lot(0, 0);
+                }
 
                 Put(2, 3, supplies != null && cacheInBunks ? district.EvacuationFootlocker : district.Footlocker);
+                if (cacheInBunks)
+                    cacheTile = origin + Lot(2, 3);
                 if (random.Next(2) == 0)
                     Put(-2, 2, bed);
                 else
@@ -118,6 +127,8 @@ internal sealed partial class WarehousePlan
                 Put(2, 0, _roomWall);
                 var cacheInPantry = supplies != null && !cacheInBunks;
                 Put(2, 1, cacheInPantry ? district.EvacuationCabinet : district.Pantry);
+                if (cacheInPantry)
+                    cacheTile = origin + Lot(2, 1);
                 Put(2, 2, district.Counter, supplies ?? district.Rations);
                 Put(2, 3, district.Counter, supplies == null ? Pick(district.Dishes) : (EntProtoId?) null);
                 Put(2, -1, style.FoldingTable, Pick(style.Drinks));
@@ -153,5 +164,8 @@ internal sealed partial class WarehousePlan
                 Prop(-2, 5, Pick(style.Refuse));
             }
         }
+
+        if (supplies != null && Shared?.MusterBell != null)
+            (BellCords ??= new()).Add(cacheTile, bellTile);
     }
 }
