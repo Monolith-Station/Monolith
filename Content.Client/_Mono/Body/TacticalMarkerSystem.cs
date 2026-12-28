@@ -1,8 +1,10 @@
 using System.Numerics;
 using Content.Shared._Mono.Body;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.ProximityDetection.Systems;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
@@ -85,7 +87,11 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
         if (_sample > now)
             return;
         _sample = now + TimeSpan.FromSeconds(0.25);
-        var held = _hands.GetActiveItem(user);
+
+        EntityUid? held = default!;
+        if (HasComp<HandsComponent>(user))
+            held = _hands.GetActiveItem(user);
+
         if (_detector != held)
         {
             _detector = held;
