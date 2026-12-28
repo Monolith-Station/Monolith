@@ -221,12 +221,13 @@ internal sealed partial class WarehousePlan(Vector2i origin, WarehouseDunGen sty
         }
     }
 
-    private void Gate(int x, int y, int dx, int dy, bool open)
+    private void Gate(int x, int y, int dx, int dy, bool open, bool stripe = true)
     {
         var rotation = Angle.FromDegrees(dx != 0 ? dx * 90 : dy > 0 ? 180 : 0);
         Floors[At(x, y)] = style.Plate;
         Contents.Add((At(x, y), open ? style.OpenShutter : style.Shutter, rotation));
-        Markings.Add((At(x - dx, y - dy), style.Stripe, rotation));
+        if (stripe)
+            Markings.Add((At(x - dx, y - dy), style.Stripe, rotation));
     }
 
     private DungeonRoom Shell(int left, int right, int bottom, int top, ProtoId<ContentTileDefinition> floor,

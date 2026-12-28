@@ -606,16 +606,13 @@ internal sealed partial class WarehousePlan
         var screen = hatch && rear > 2;
         var longReturn = screen && edge >= 6;
         var lunchCounter = screen && edge >= 5;
+        var pairedStools = edge == 4 && rear >= 4;
         var stove = screen ? (edge >= 5 ? start + 1 : start) : rear - 1;
         if (lunchCounter)
             Lay(-edge, front, edge, rear, district.Parquet);
-        Lay(-edge, start, bar, rear, district.Kitchen);
-        if (hatch)
-        {
+        Lay(-edge, edge == 4 && screen ? start - 1 : start, bar, rear, district.Kitchen);
+        if (hatch && !pairedStools)
             Lay(bar + 1, start, bar + 1, start, district.Kitchen);
-            if (edge == 4 && screen)
-                Lay(-edge, start - 1, bar - 1, start - 1, district.Kitchen);
-        }
         Put(-edge, screen ? stove - 1 : rear, district.Fridge);
         Put(-edge, stove, district.Stove);
         Put(-edge, rear - 2, district.Counter, district.Groceries);
@@ -658,7 +655,7 @@ internal sealed partial class WarehousePlan
                     Face(bar + 1, y, district.Stool, -side);
             }
         }
-        else if (hatch)
+        else if (hatch && !pairedStools)
         {
             if (edge == 4 && screen)
                 Face(bar + 1, start - 1, district.Stool, back);
@@ -716,8 +713,8 @@ internal sealed partial class WarehousePlan
         var doubleBooth = rear >= 4 && edge >= 6;
         var backedBooth = lunchCounter && edge == 5 && rear == 4;
         var first = doubleBooth ? -2 : -1;
-        var carpetEnd = doubleBooth ? 2 : rear == 2 ? 0 : 1;
-        Lay(aisleSeat, rear == 2 ? front : first, backedBooth ? wallSeat : edge, carpetEnd, district.Booth);
+        var carpetEnd = doubleBooth ? 2 : rear == 2 || edge == 4 ? 0 : 1;
+        Lay(aisleSeat, rear == 2 ? front : first, backedBooth || edge == 4 ? wallSeat : edge, carpetEnd, district.Booth);
         Booth(first, setting, drink);
         if (backedBooth)
         {
@@ -788,8 +785,6 @@ internal sealed partial class WarehousePlan
             return;
         }
 
-        Lay(bar + 1, start + 1, 0, rear - 1, district.Border);
-        Lay(edge - 1, rear - 2, edge, rear, district.Reception);
         Put(edge, rear - 3, _roomWall);
         Put(edge, rear - 1, style.EndTable);
         Face(edge, rear - 2, district.Armchair, back);

@@ -1191,8 +1191,6 @@ internal sealed partial class WarehousePlan
             {
                 for (var x = 1 - width; x < -1; x++)
                 {
-                    for (var y = 1; y <= rear; y++)
-                        Floors[origin + AtLot(x * mirror, y)] = district.Study;
                     if (x != -3)
                         Put(x * mirror, 0, _roomWall);
                 }
@@ -1203,17 +1201,9 @@ internal sealed partial class WarehousePlan
                 var archiveExit = AtLot(-mirror, rear - 1);
                 Passage(room, archiveExit.X, archiveExit.Y, district.GlassDoor, along.X != 0);
 
-                for (var x = -1; x < width; x++)
-                for (var y = -1; y <= rear; y++)
-                {
-                    if (x < 2 && y <= 0 || x == 2 && y == -1 && width >= 6)
-                        Floors[origin + AtLot(x * mirror, y)] = district.Reception;
-                    else if (x == 2 || x == 3 && y == rear)
-                        Floors[origin + AtLot(x * mirror, y)] = style.Aisle;
-                    else if (y >= 1 && x != -1)
-                        Floors[origin + AtLot(x * mirror, y)] = width >= 7 && x >= 4 && y >= 2
-                            ? district.ReadingRoom : district.Study;
-                }
+                for (var x = 1 - width; x < width; x++)
+                for (var y = 0; y <= rear; y++)
+                    Floors[origin + AtLot(x * mirror, y)] = y == 0 ? district.Boards : district.Study;
 
                 Put(-2 * mirror, 1, style.EndTable, district.Paper);
                 if (depth >= 5)
@@ -1239,13 +1229,8 @@ internal sealed partial class WarehousePlan
             else if (meetingOffice)
             {
                 for (var x = 1 - width; x < width; x++)
-                for (var y = -1; y <= rear; y++)
-                {
-                    Floors[origin + AtLot(x * mirror, y)] = y >= 2 && x >= 4 ? district.ReadingRoom :
-                        x == 2 && y >= 1 || x == 3 && (y <= 1 || y == rear) ? style.Aisle :
-                        x < 0 && y >= rear - 1 ? district.Study :
-                        x >= 4 || x < -2 ? district.Boards : district.Reception;
-                }
+                for (var y = 0; y <= rear; y++)
+                    Floors[origin + AtLot(x * mirror, y)] = y >= 2 && x >= 4 ? district.Study : district.Boards;
 
                 for (var x = 4; x < width; x++)
                 {
@@ -1262,7 +1247,6 @@ internal sealed partial class WarehousePlan
                     Put(3 * mirror, y, _roomWall);
                 var meetingDoor = AtLot(4 * mirror, rear);
                 Passage(room, meetingDoor.X, meetingDoor.Y, district.GlassDoor, along.X != 0);
-                Floors[origin + meetingDoor] = district.Matting;
 
                 Put(5 * mirror, 2, style.EndTable);
                 Face(4 * mirror, 2, district.Armchair, along * mirror);

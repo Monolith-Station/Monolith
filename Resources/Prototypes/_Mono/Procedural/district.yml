@@ -44,7 +44,6 @@
     skidEnd: RMCDecalRoadTiremark2
     firstAidMark: StencilSymbolPlus
     galleryLine: TrimlineSouth
-    triageLine: TrimlineEast
     laneLine: TrimlineNorth
     standClear: StandClear
     loadingBox: Box
@@ -55,7 +54,6 @@
     loadingText: [ FloorTextLoading1, FloorTextLoading2, FloorTextLoading3 ]
     markingColors:
       TrimlineSouth: '#97764FF0'
-      TrimlineEast: '#B94D3CED'
       TrimlineNorth: '#F3C551E0'
       StencilSymbolPlus: '#D74133'
       Damaged: '#BAB1A487'

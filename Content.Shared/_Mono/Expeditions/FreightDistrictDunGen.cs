@@ -75,9 +75,6 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public ProtoId<DecalPrototype> GalleryLine;
 
     [DataField(required: true)]
-    public ProtoId<DecalPrototype> TriageLine;
-
-    [DataField(required: true)]
     public ProtoId<DecalPrototype> LaneLine;
 
     [DataField(required: true)]
