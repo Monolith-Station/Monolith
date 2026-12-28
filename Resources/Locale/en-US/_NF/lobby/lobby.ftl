@@ -37,7 +37,7 @@ monolith-lobby-tsf-industry-subtext = The center of TSF civilian operations.
 monolith-lobby-tsf-industry-description = The "Stellar Blessing" is a small colony vessel filled with prospecting civilians looking to make a living. Spawn here as a civilian and make said living, while obeying your government's authority.
 
 frontier-lobby-pirate-subtext = The hideout of a theocratic insurgent group.
-frontier-lobby-pirate-description = Helios Fortress is a bastion hidden deep within the Outer Cloud with its transponder disabled, and is the hideout of the theocratic insurgent group known as the Phaethon Dynasty Vanguard.
+frontier-lobby-pirate-description = Helios Fortress is a bastion hosting the Phaethon Dynasty Vanguard within the Colossus Sector, ready for a bloody fight against the heretics of the Trans-Solarian Federation.
    It serves as the center of operations from which the PDV conducts their relentless inquisition, hunting down the heretics who besmirch their Sultan.
    It has become infamous as the site of several grisly recorded executions which the Vanguard claims responsibility for.
 

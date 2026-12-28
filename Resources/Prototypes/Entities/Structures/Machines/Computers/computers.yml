@@ -792,7 +792,7 @@
   parent: BaseComputerAiAccess
   id: ComputerComms
   name: caelestinus communications computer # Mono
-  description: A computer used by Caelestinus to set the sector-wide DEFCON level and to make announcements. # Mono
+  description: A computer used by Caelestinus to make announcements. # Mono
   components:
   - type: Sprite
     layers:
@@ -809,7 +809,8 @@
   - type: AccessReader
     access: [["CaelestinusCommand"]] # Mono
   - type: CommunicationsConsole
-    title: comms-console-announcement-title-station
+    title: comms-console-announcement-title-caelestinus # Mono
+    color: "#279659" # Mono
     global: true #SR WILL NOT BE IGNORED
     canShuttle: false # Mono: lol, lmao even
   - type: DeviceNetwork

@@ -25,6 +25,7 @@
   - type: InteractionOutline
   - type: MovedByPressure
   - type: EmitSoundOnCollide
+    gridBurstLimit: 6 # Mono
     sound:
       collection: WeakHit
   - type: EmitSoundOnLand

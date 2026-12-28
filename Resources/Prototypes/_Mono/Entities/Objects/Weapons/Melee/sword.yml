@@ -113,7 +113,7 @@
 
 - type: entity
   name: mieyo high-frequency blade
-  parent: Katana
+  parent: [ Katana, BaseFactionGearMieyo ]
   id: WeaponMieyoHFBlade
   description: A high-frequency blade. It's manufactured to an ungodly level of precision.
   components:

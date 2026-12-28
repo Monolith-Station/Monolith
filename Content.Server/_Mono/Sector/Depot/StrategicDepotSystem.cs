@@ -1,4 +1,5 @@
 using Content.Server._Mono.Maintenance;
+using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.Bank;
 using Content.Server.Popups;
 using Content.Shared._Mono.Company;
@@ -26,6 +27,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private MachineMaintenanceSystem _maintenance = default!;
+    [Dependency] private StrategicReplacementSystem _replacements = default!;
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
@@ -35,6 +37,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeMoving();
 
         SubscribeLocalEvent<StrategicIoMachineComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<StrategicStockpileTerminalComponent, InteractUsingEvent>(OnStockpileInteractUsing);
@@ -100,6 +103,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
             ("seconds", machine.Interval),
             ("inputs", machine.Inputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Inputs)),
             ("outputs", machine.Outputs.Count == 0 ? Loc.GetString("strategic-io-none") : FormatResources(machine.Outputs))));
+        args.PushMarkup(Loc.GetString(IsMachineRunning(ent, machine) ? "strategic-io-running" : "strategic-io-stopped"));
     }
 
     public override void Update(float frameTime)
@@ -135,7 +139,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         outpost = null!;
 
         var xform = Transform(machine);
-        if (xform.GridUid is not { } g)
+        if (xform.GridUid is not { } g || !EquipmentInService(machine, xform) || !_replacements.MatchesSite(machine, g))
             return false;
 
         if (!TryComp(g, out StrategicOutpostComponent? op))
@@ -199,14 +203,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
                 if (hand.HeldEntity is not { } held)
                     continue;
 
-                if (!TryComp<StackComponent>(held, out var stack))
-                    continue;
-
-                var proto = MetaData(held).EntityPrototype?.ID;
-                if (proto == null || (proto != "SpaceCash" && !proto.StartsWith("SpaceCash")))
-                    continue;
-
-                if (stack.Count < cost)
+                if (!TryComp<StackComponent>(held, out var stack) || !IsSpendableCash(held, stack) || stack.Count < cost)
                     continue;
 
                 _stacks.SetCount(held, stack.Count - cost, stack);

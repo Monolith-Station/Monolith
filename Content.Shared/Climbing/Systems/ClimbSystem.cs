@@ -12,6 +12,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
+using Content.Shared._Mono.Traits; // Mono
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -207,7 +208,12 @@ public sealed partial class ClimbSystem : VirtualController
         if (ev.Cancelled)
             return false;
 
-        var args = new DoAfterArgs(EntityManager, user, comp.ClimbDelay, new ClimbDoAfterEvent(),
+        //Mono: Climb mult
+        var climbDelay = comp.ClimbDelay;
+        if (user == entityToMove && TryComp<ClimbDoAfterMultiplierComponent>(user, out var climbMod))
+            climbDelay *= climbMod.ClimbMultiplier;
+
+        var args = new DoAfterArgs(EntityManager, user, climbDelay, new ClimbDoAfterEvent(), //Mono: comp.ClimbDelay >> var climbDelay
             entityToMove,
             target: climbable,
             used: entityToMove)

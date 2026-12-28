@@ -101,8 +101,10 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
         var ev = new ModifyClothingSlowdownEvent(component.WalkModifier, component.SprintModifier);
         RaiseLocalEvent(args.User, ref ev);
 
-        var walkModifierPercentage = MathF.Round((1.0f - ev.WalkModifier) * 100f, 1);
-        var sprintModifierPercentage = MathF.Round((1.0f - ev.RunModifier) * 100f, 1);
+        // Mono Start
+        var walkModifierPercentage = Math.Round((1.0f - ev.WalkModifier) * 100f, 1);
+        var sprintModifierPercentage = Math.Round((1.0f - ev.RunModifier) * 100f, 1);
+        // Mono End
         // DeltaV End - Introduce ClothingSlowResistance to Species
 
         if (walkModifierPercentage == 0.0f && sprintModifierPercentage == 0.0f)
@@ -110,22 +112,24 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
 
         var msg = new FormattedMessage();
 
-        if (MathHelper.CloseTo(walkModifierPercentage, sprintModifierPercentage, 0.5f))
+        // Mono Start
+        if (walkModifierPercentage == sprintModifierPercentage)
         {
             if (walkModifierPercentage < 0.0f)
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-equal-examine", ("walkSpeed", (int) MathF.Abs(walkModifierPercentage)), ("runSpeed", (int) MathF.Abs(sprintModifierPercentage))));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-equal-examine", ("walkSpeed", Math.Abs(walkModifierPercentage))));
             else
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-equal-examine", ("walkSpeed", (int) walkModifierPercentage), ("runSpeed", (int) sprintModifierPercentage)));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-equal-examine", ("walkSpeed", walkModifierPercentage)));
         }
+        // Mono End
         else
         {
             if (sprintModifierPercentage < 0.0f)
             {
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-run-examine", ("runSpeed", (int) MathF.Abs(sprintModifierPercentage))));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-run-examine", ("runSpeed", Math.Abs(sprintModifierPercentage)))); // Mono
             }
             else if (sprintModifierPercentage > 0.0f)
             {
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-run-examine", ("runSpeed", (int) sprintModifierPercentage)));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-run-examine", ("runSpeed", sprintModifierPercentage))); // Mono
             }
             if (walkModifierPercentage != 0.0f && sprintModifierPercentage != 0.0f)
             {
@@ -133,11 +137,11 @@ public sealed partial class ClothingSpeedModifierSystem : EntitySystem
             }
             if (walkModifierPercentage < 0.0f)
             {
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-walk-examine", ("walkSpeed", (int) MathF.Abs(walkModifierPercentage))));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-increase-walk-examine", ("walkSpeed", Math.Abs(walkModifierPercentage)))); // Mono
             }
             else if (walkModifierPercentage > 0.0f)
             {
-                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-walk-examine", ("walkSpeed", (int) walkModifierPercentage)));
+                msg.AddMarkupOrThrow(Loc.GetString("clothing-speed-decrease-walk-examine", ("walkSpeed", walkModifierPercentage))); // Mono
             }
         }
 

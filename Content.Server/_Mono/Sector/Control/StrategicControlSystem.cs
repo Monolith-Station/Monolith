@@ -25,6 +25,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializeMounts();
         Subs.BuiEvents<StrategicControlTerminalComponent>(StrategicControlUiKey.Key,
             subs =>
         {
@@ -32,12 +33,15 @@ public sealed partial class StrategicControlSystem : EntitySystem
             subs.Event<BoundUIClosedEvent>(OnClosed);
             subs.Event<StrategicControlInterlockMessage>(OnInterlock);
             subs.Event<StrategicControlInstallMessage>(OnInstall);
+            subs.Event<StrategicMountRequest>(OnMountRequest);
             subs.Event<StrategicControlTransferMessage>(OnTransfer);
             subs.Event<StrategicControlClaimMessage>(OnClaim);
             subs.Event<StrategicControlRelinquishMessage>(OnRelinquish);
             subs.Event<StrategicControlSetTradeMessage>(OnSetTrade);
             subs.Event<StrategicControlRenameMessage>(OnRename);
             subs.Event<StrategicControlSetShopOfferMessage>(OnSetShopOffer);
+            subs.Event<StrategicControlShopPriceMessage>(OnSetShopPrice);
+            subs.Event<StrategicControlReplacementMessage>(OnOrderReplacement);
             subs.Event<StrategicControlAddDrydockCompanyMessage>(OnAddDrydockCompany);
             subs.Event<StrategicControlRemoveDrydockCompanyMessage>(OnRemoveDrydockCompany);
         });
@@ -52,6 +56,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
         _nextUiRefresh = _timing.CurTime + TimeSpan.FromSeconds(0.5);
 
+        TickMountUpkeep();
         var query = EntityQueryEnumerator<StrategicControlTerminalComponent, UserInterfaceComponent>();
         while (query.MoveNext(out var uid, out _, out var ui))
         {
@@ -72,6 +77,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
 
     private void OnClosed(Entity<StrategicControlTerminalComponent> ent, ref BoundUIClosedEvent args)
     {
+        _mountViews.Remove((ent.Owner, args.Actor));
         if (_depot.TryGetOutpostFromMachine(ent.Owner, out var grid, out var outpost) &&
             outpost.Capture is { } capture && capture.Terminal == ent.Owner && capture.Operator == args.Actor)
             _depot.CancelClaim(grid, outpost);
@@ -125,6 +131,7 @@ public sealed partial class StrategicControlSystem : EntitySystem
         var session = capture != null && capture.Operator == actor && capture.Terminal == terminal ? capture : null;
         var duration = capture?.Duration ?? config.CaptureDuration(outpost);
 
+        var canSetPrice = isOwner && outpost.Control == SectorControl.Controlled && outpost.ClaimStart == null;
         var shop = new List<StrategicControlShopOfferDto>();
         foreach (var offerId in outpost.ShopOffers)
         {
@@ -136,7 +143,9 @@ public sealed partial class StrategicControlSystem : EntitySystem
                 OfferId = offer.ID,
                 Name = entProto.Name,
                 Resources = new Dictionary<StrategicResource, int>(offer.ResourceCost),
-                CashCost = offer.CashCost,
+                CashCost = _depot.GetShopPrice(outpost, offer),
+                MinOwnerPrice = canSetPrice && offer.CanSetOwnerPrice ? _depot.MinShopPrice(outpost, offer) : null,
+                OwnerPrice = canSetPrice && outpost.ShopPrices.TryGetValue(offerId, out var price) ? price : null,
                 Enabled = !outpost.DisabledShopOffers.Contains(offerId),
             });
         }
@@ -173,6 +182,8 @@ public sealed partial class StrategicControlSystem : EntitySystem
             Pools = new Dictionary<StrategicResource, int>(outpost.Pools),
             WorldPos = worldPos,
             ShopOffers = shop,
+            Replacements = canSetPrice ? _replacements.GetOffers(grid) : [],
+            OwnershipRevision = outpost.OwnershipRevision,
             DrydockExtraCompanies = outpost.DrydockExtraCompanies.ToArray(),
             IsOwner = isOwner,
         }, actor);

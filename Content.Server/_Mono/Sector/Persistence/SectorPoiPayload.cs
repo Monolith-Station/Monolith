@@ -22,6 +22,9 @@ public sealed class SectorPoiPayload
     [JsonPropertyName("disabledShopOffers")]
     public List<string> DisabledShopOffers { get; set; } = [];
 
+    [JsonPropertyName("shopPrices"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? ShopPrices { get; set; }
+
     [JsonPropertyName("drydockExtraCompanies")]
     public List<string> DrydockExtraCompanies { get; set; } = [];
 

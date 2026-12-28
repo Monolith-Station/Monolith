@@ -1,18 +1,15 @@
 using System.Linq;
-using Content.Shared.Access.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Prototypes;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clothing.Components;
-using Content.Shared.Containers;
 using Content.Shared.Hands.Components;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Roles;
-using Content.Shared.PDA;
 using Content.Shared.Store.Components;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
@@ -82,7 +79,7 @@ public sealed class LoadoutInventory
             foreach (var selection in selected)
             {
                 if (prototypes.TryIndex(selection.Prototype, out var option))
-                    result.AddGear(option, prototypes.Index(group).MinLimit == 0);
+                    result.AddGear(option);
             }
         }
         if (prototypes.TryIndex(job.StartingGear, out var gear))
@@ -129,18 +126,18 @@ public sealed class LoadoutInventory
         }
     }
 
-    public void AddGear(IEquipmentLoadout gear, bool optional = false)
+    public void AddGear(IEquipmentLoadout gear)
     {
         if (gear is LoadoutPrototype option && _prototypes.TryIndex(option.StartingGear, out var starting))
-            AddGear(starting, optional);
+            AddGear(starting);
 
         foreach (var (slot, id) in gear.Equipment)
         {
             if (Slots.ContainsKey(slot))
-                AddItem(id, slot, null, optional);
+                AddItem(id, slot, null);
         }
         foreach (var id in gear.Inhand)
-            AddItem(id, null, null, optional);
+            AddItem(id, null, null);
         foreach (var (slot, contents) in gear.Storage)
         {
             if (contents == null)
@@ -153,15 +150,15 @@ public sealed class LoadoutInventory
                     _expandedSupplies = true;
                     foreach (var entry in fill.Contents)
                     for (var i = 0; i < entry.Amount; i++)
-                        AddItem(entry.PrototypeId!.Value, null, slot, optional);
+                        AddItem(entry.PrototypeId!.Value, null, slot);
                     continue;
                 }
-                AddItem(id, null, slot, optional);
+                AddItem(id, null, slot);
             }
         }
     }
 
-    private void AddItem(EntProtoId id, string? slot, string? storage, bool optional, PackedItem? parent = null)
+    private void AddItem(EntProtoId id, string? slot, string? storage, PackedItem? parent = null)
     {
         if (!_prototypes.TryIndex(id, out var proto))
             return;
@@ -172,9 +169,6 @@ public sealed class LoadoutInventory
             OriginalSlot = slot,
             OriginalGrid = storage,
             Parent = parent,
-            Optional = optional,
-            Locked = proto.TryComp<PdaComponent>(out _, _factory) || proto.TryComp<IdCardComponent>(out _, _factory) ||
-                     proto.TryComp<StoreComponent>(out _, _factory) && slot != null,
         };
         Items.Add(item);
         if (item.Storage == null || item.Storage.Grid.Count == 0)
@@ -198,7 +192,7 @@ public sealed class LoadoutInventory
                 if (entry.PrototypeId is not { } id || entry.SpawnProbability != 1 || entry.GroupId != null)
                     continue;
                 for (var i = 0; i < entry.Amount && Items.Count < MaxPlacements; i++)
-                    AddItem(id, null, grid.Key, grid.Owner.Optional, grid.Owner);
+                    AddItem(id, null, grid.Key, grid.Owner);
             }
         }
 
@@ -209,37 +203,21 @@ public sealed class LoadoutInventory
                 requested.TryAdd((placement.Item, placement.Index), placement);
         }
 
-        var required = new HashSet<string> { "id" };
         foreach (var item in Items)
         {
-            if (item.OriginalSlot is { } original && Slots[original].DependsOn is { } dependency)
-                required.Add(dependency);
-        }
-        foreach (var item in Items)
-        {
-            if (item.OriginalSlot is not { } slot)
-                continue;
-            item.Locked |= required.Contains(slot) || Grids.ContainsKey(slot) || !item.Optional;
-            if (item.Locked || !requested.ContainsKey((item.Prototype.ID, item.Index)))
+            var hasRequest = requested.TryGetValue((item.Prototype.ID, item.Index), out var target);
+            if (hasRequest && target == item.At("discard"))
+                MarkRemoved(item, false);
+            else if (hasRequest && item.Parent?.Removed == true && target == item.At($"discard:{item.OriginalGrid}"))
+                MarkRemoved(item, true);
+            else if (!hasRequest && item.OriginalSlot is { } slot)
                 EquipDefault(item, slot);
         }
 
         foreach (var item in Items)
         {
-            if (item.StartsInHand && requested.TryGetValue((item.Prototype.ID, item.Index), out var target))
+            if (!item.Removed && requested.TryGetValue((item.Prototype.ID, item.Index), out var target))
                 TryMove(item, target);
-        }
-        foreach (var item in Items)
-        {
-            if (!item.StartsInHand && !item.Locked && requested.TryGetValue((item.Prototype.ID, item.Index), out var target))
-                TryMove(item, target);
-        }
-
-        for (var n = Items.Count - 1; n >= 0; n--)
-        {
-            var item = Items[n];
-            if (requested.TryGetValue((item.Prototype.ID, item.Index), out var target) && target == item.At("discard") && CanRemove(item))
-                ApplyDiscard(item, requested);
         }
 
         foreach (var item in Items)
@@ -280,7 +258,7 @@ public sealed class LoadoutInventory
                 item.Position = item.At(hand);
                 break;
             }
-            if (item.Position == null && !item.Locked)
+            if (item.Position == null)
                 Stow(item);
         }
     }
@@ -330,7 +308,8 @@ public sealed class LoadoutInventory
     public PackedItem CreatePurchase(UplinkOffer offer) =>
         new(_prototypes.Index(offer.Product), -2, _factory, _items) { Offer = offer };
 
-    public bool CanBuy(UplinkOffer offer) => Uplink != null && offer.Price <= Uplink.Budget - UplinkSpent &&
+    public bool CanBuy(UplinkOffer offer) => Uplink != null && JobRadio is { Removed: false } &&
+        offer.Price <= Uplink.Budget - UplinkSpent &&
         (offer.Stock == int.MaxValue || Items.Count(item => item.Offer == offer) < offer.Stock);
 
     private bool AutoPack(PackedItem item, LoadoutGrid grid, bool edited = false)
@@ -368,7 +347,7 @@ public sealed class LoadoutInventory
 
     public bool CanMove(PackedItem item, LoadoutPlacement target, PackedItem? ignore = null)
     {
-        if (item.Removed || item.Locked || item.Offer is { } offer && item.Position == null && !CanBuy(offer) ||
+        if (item.Removed || item.Offer is { } offer && item.Position == null && !CanBuy(offer) ||
             string.IsNullOrEmpty(target.Slot) || target.Rotation is < -1 or > 3)
             return false;
         if (target.InGrid)
@@ -379,7 +358,7 @@ public sealed class LoadoutInventory
                    (!Held.TryGetValue(target.Slot, out var held) || held == item || held == ignore) &&
                    (item.Item.PickupStatic || !item.Prototype.TryComp<PhysicsComponent>(out var physics, _factory) || physics.BodyType != BodyType.Static);
 
-        return target.Slot != "id" && Slots.TryGetValue(target.Slot, out var slot) &&
+        return (target.Slot != "id" || item.OriginalSlot == "id") && Slots.TryGetValue(target.Slot, out var slot) &&
                (!Equipped.TryGetValue(slot.Name, out var other) || other == item || other == ignore) &&
                (slot.DependsOn == null || Equipped.ContainsKey(slot.DependsOn)) &&
                _inventory.FitsSlot(slot, item.Clothing, item.Item) &&
@@ -453,26 +432,7 @@ public sealed class LoadoutInventory
         item.Position = null;
     }
 
-    public bool CanRemove(PackedItem item)
-    {
-        if (item.Purchased)
-            return item.Position != null;
-        return !item.Removed && (item.Optional || item.Contents != null && item.Prototype.ID.StartsWith("Box", StringComparison.Ordinal)) &&
-               CanDiscard(item);
-    }
-
-    private bool CanDiscard(PackedItem item)
-    {
-        if (item.Locked || item.Purchased || item.Prototype.TryComp<StoreComponent>(out _, _factory) ||
-            item.Contents != null && (item.Prototype.TryComp<EntityTableContainerFillComponent>(out _, _factory) ||
-                                      item.Prototype.TryComp<ContainerFillComponent>(out _, _factory)))
-            return false;
-        if (!item.Prototype.TryComp<StorageFillComponent>(out var fill, _factory))
-            return true;
-        return item.Contents != null && fill.Contents.All(entry => entry.PrototypeId != null && entry.SpawnProbability == 1 &&
-            entry.GroupId == null && entry.MaxAmount <= entry.Amount) &&
-            fill.Contents.Sum(entry => entry.Amount) == Items.Count(child => child.Parent == item);
-    }
+    public bool CanRemove(PackedItem item) => item.Purchased ? item.Position != null : !item.Removed;
 
     private void MarkRemoved(PackedItem item, bool withParent)
     {
@@ -481,30 +441,6 @@ public sealed class LoadoutInventory
         item.RemovedWithParent = withParent;
         if (item.Parent?.Contents is { } parent)
             parent.Edited = true;
-    }
-
-    private void ApplyDiscard(PackedItem root, Dictionary<(string, int), LoadoutPlacement> requested)
-    {
-        var group = new List<PackedItem> { root };
-        for (var i = 0; i < group.Count; i++)
-        {
-            var parent = group[i];
-            if (parent.Contents is not { } grid)
-                continue;
-            if (grid.Occupied.Count != 0)
-                return;
-            foreach (var child in Items)
-            {
-                if (child.Parent != parent || child.Removed || child.Position != null)
-                    continue;
-                if (!requested.TryGetValue((child.Prototype.ID, child.Index), out var marker) ||
-                    marker != child.At($"discard:{grid.Key}") || !CanDiscard(child))
-                    return;
-                group.Add(child);
-            }
-        }
-        foreach (var item in group)
-            MarkRemoved(item, item != root);
     }
 
     public bool TryRemove(PackedItem item, bool contents)
@@ -535,18 +471,35 @@ public sealed class LoadoutInventory
                 if (child.Removed || !(child.Position is { InGrid: true } pos && pos.Slot == grid.Key ||
                                       child.Position == null && child.Parent == parent))
                     continue;
-                if (contents && child.Parent == parent && CanDiscard(child))
+                if (contents && child.Parent == parent)
                     discard.Add(child);
                 else
                     keep.Add(child);
             }
         }
-        return EditPresets(() =>
+        if (!EditPresets(() =>
         {
             foreach (var removed in discard)
                 MarkRemoved(removed, removed != item);
-            return keep.OrderByDescending(child => child.Area).All(child => !child.Locked && Stow(child));
-        });
+            foreach (var child in keep.OrderByDescending(child => child.Area))
+            {
+                Unplace(child);
+                if (!Stow(child) && child.Purchased)
+                    return false;
+            }
+            return true;
+        }))
+            return false;
+
+        if (JobRadio?.Removed == true)
+        {
+            for (var i = Items.Count - 1; i >= 0; i--)
+            {
+                if (Items[i].Offer != null)
+                    TryRemove(Items[i], false);
+            }
+        }
+        return true;
     }
 
     public bool TryRestore(PackedItem item)
@@ -556,8 +509,7 @@ public sealed class LoadoutInventory
         return EditPresets(() =>
         {
             item.Removed = false;
-            if (!Stow(item))
-                return false;
+            Stow(item);
             var parents = new Queue<PackedItem>();
             parents.Enqueue(item);
             while (parents.TryDequeue(out var parent))
@@ -566,8 +518,7 @@ public sealed class LoadoutInventory
                              .OrderByDescending(child => child.Area))
                 {
                     child.Removed = child.RemovedWithParent = false;
-                    if (!Stow(child))
-                        return false;
+                    Stow(child);
                     if (child.Contents != null)
                         parents.Enqueue(child);
                 }

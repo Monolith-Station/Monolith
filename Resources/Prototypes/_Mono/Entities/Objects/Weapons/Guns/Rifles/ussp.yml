@@ -1,6 +1,6 @@
 - type: entity
   name: NCI AK-502 (7.62x39mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearSDR ]
   id: WeaponRifleAK502
   description: A standard-issue USSP combat rifle. Uses 7.62x39mm ammo. It has an Erebus railmount attached to the carryhandle for optics.
   components:

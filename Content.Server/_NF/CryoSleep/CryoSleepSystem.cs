@@ -21,6 +21,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
@@ -44,6 +45,7 @@ using Content.Server.Ghost;
 using Content.Shared.Roles;
 using Content.Server._NF.Shuttles.Components;
 using Content.Server._Mono.CryoSleep.Components;
+using Content.Server._Mono.Sector.Persistence;
 
 namespace Content.Server._NF.CryoSleep;
 
@@ -82,6 +84,7 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         SubscribeLocalEvent<CryoSleepComponent, ComponentStartup>(OnInit);
         SubscribeLocalEvent<CryoSleepComponent, GetVerbsEvent<InteractionVerb>>(AddInsertOtherVerb);
         SubscribeLocalEvent<CryoSleepComponent, GetVerbsEvent<AlternativeVerb>>(AddAlternativeVerbs);
+        SubscribeLocalEvent<CryoSleepComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<CryoSleepComponent, SuicideEvent>(OnSuicide);
         SubscribeLocalEvent<CryoSleepComponent, ExaminedEvent>(OnExamine);
         SubscribeLocalEvent<CryoSleepComponent, DestructionEventArgs>((e,c,_) => EjectBody(e, c));
@@ -138,6 +141,15 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
             };
             args.Verbs.Add(verb);
         }
+    }
+
+    private void OnInteractHand(Entity<CryoSleepComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled || IsOccupied(ent.Comp) || !_actionBlocker.CanMove(args.User) ||
+            !EntityManager.System<SectorCharacterCustodySystem>().StorageEnabled)
+            return;
+
+        args.Handled = InsertBody(args.User, ent.Comp, false);
     }
 
     private void AddAlternativeVerbs(EntityUid uid, CryoSleepComponent component, GetVerbsEvent<AlternativeVerb> args)
@@ -252,7 +264,8 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
 
         if (success && session != null)
         {
-            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value,  cryopod, this), session);
+            _euiManager.OpenEui(new CryoSleepEui(toInsert.Value, cryopod, this,
+                EntityManager.System<SectorCharacterCustodySystem>()), session);
         }
 
         if (success)
@@ -517,6 +530,9 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
 
         return true;
     }
+
+    internal bool ContainsBody(EntityUid pod, EntityUid body) =>
+        TryComp<CryoSleepComponent>(pod, out var comp) && comp.BodyContainer.ContainedEntity == body;
 
     private bool IsOccupied(CryoSleepComponent component)
     {

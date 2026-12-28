@@ -1,6 +1,6 @@
 - type: entity
   name: HWL FG.J "Iroh" (5.56x45mm)
-  parent: BaseWeaponRifle
+  parent: [ BaseWeaponRifle, BaseFactionGearCaelestinusT2 ]
   id: WeaponRifleIroh
   description: A premium, finely-tuned rifle. Accurate and fast-firing, this bastion of independence is the pride and joy of Caelestinus. Outfitted with Erebus rails on the handguard and carryhandle, and a threaded barrel for attachments.
   components:
@@ -25,7 +25,6 @@
     angleDecay: 20
     fireRate: 8.4
     selectedMode: FullAuto
-    damageModifier: 1.1 # Brings it up to 212DPS. Meant to be equivalent to M-90 and Dragonfang faction-wise, and I'm not interested in introducing another Battle Rifle That Makes The T2 AR Obsolete. Nerf this to Annie/WSPR level if M-90/Dragonfang get nerfed.
     availableModes:
     - SemiAuto
     - FullAuto
@@ -164,12 +163,14 @@
 
 - type: entity
   name: CS CAWS-25 "Jackdaw" (6.35x40mm)
-  parent: [BaseWeaponRifle, BaseGunWieldable]
+  parent: [BaseWeaponRifle, BaseGunWieldable, BaseFactionGearCaelestinusT3]
   id: WeaponRifleJackdaw
   description: For anything standing in the way of Caelestinus' hopes and dreams, the beginning of the end is heralded by the song of a Jackdaw. Unloads an entire magazine of 6.35x40mm caseless at an alarming rate when the trigger is even as much as lightly tapped. Crystalline-looking iron sights provide heavy magnification when aiming down sights. Don't drop it.
   components:
   - type: Item
     size: Large
+  - type: InfantryGunVisuals
+    integratedSuppressor: true
   - type: HeldSpeedModifier # balancing reasons more than anything
     sprintModifier: 0.8
     walkModifier: 0.8

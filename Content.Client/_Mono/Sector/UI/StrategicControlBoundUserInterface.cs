@@ -11,6 +11,7 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
     : BoundUserInterface(owner, uiKey), IBuiPreTickUpdate
 {
     private StrategicControlWindow? _window;
+    private StrategicMountWindow? _mounts;
     private StrategicControlSetTradeMessage? _pendingTrade;
     private bool _isOwner;
     private string? _company;
@@ -22,6 +23,17 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
         base.Open();
 
         _window = this.CreateWindow<StrategicControlWindow>();
+        _window.MountButton.OnPressed += _ =>
+        {
+            if (_mounts == null)
+            {
+                _mounts = this.CreateDisposableControl<StrategicMountWindow>();
+                _mounts.Request += message => SendMessage(message);
+            }
+            if (!_mounts.IsOpen)
+                _mounts.OpenCentered();
+            SendMessage(new StrategicMountRequest());
+        };
         _window.OnRename += message => SendMessage(message);
         _window.OnClaim += () => SendMessage(new StrategicControlClaimMessage());
         _window.OnRelinquish += () => SendMessage(new StrategicControlRelinquishMessage());
@@ -42,6 +54,8 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
                 PendingTrade.SellEnabled = sell;
         };
 
+        _window.OnShopPrice += message => SendMessage(message);
+        _window.OnOrderReplacement += message => SendMessage(message);
         _window.OnShopOfferToggled += (id, enabled) =>
             SendMessage(new StrategicControlSetShopOfferMessage
             {
@@ -70,11 +84,15 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
     {
         base.ReceiveMessage(message);
 
+        if (message is StrategicMountLayout layout)
+            _mounts?.UpdateLayout(layout);
         if (message is not StrategicControlUpdateMessage s)
             return;
 
         if (_isOwner != s.IsOwner || _company != s.Owner?.Id)
             _pendingTrade = null;
+        if (!s.IsOwner || s.Control != SectorControl.Controlled || s.Relinquishing || _company != s.Owner?.Id)
+            _mounts?.Close();
         _company = s.Owner?.Id;
 
         _isOwner = s.IsOwner;

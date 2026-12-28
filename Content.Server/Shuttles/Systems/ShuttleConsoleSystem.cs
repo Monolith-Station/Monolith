@@ -30,8 +30,8 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors.Events;
-using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Destructible;
+using Content.Shared.Emp;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Player; // Mono
@@ -208,12 +208,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         ShuttleConsoleComponent component,
         ActivatableUIOpenAttemptEvent args)
     {
-        var shuttle = _transform.GetParentUid(uid);
-        var uiOpen = _crewedShuttle.AnyGunneryConsoleActiveByPlayer(shuttle, args.User);
-        var forceOne = HasComp<CrewedShuttleComponent>(shuttle) && !HasComp<AdvancedPilotComponent>(args.User);
-
         // Crewed shuttles should not allow people to have both gunnery and shuttle consoles open.
-        if (uiOpen && forceOne)
+        if (_crewedShuttle.AnyGunneryConsoleActiveByPlayer(Transform(uid).GridUid, args.User)) // Mono
         {
             args.Cancel();
             _popup.PopupClient(Loc.GetString("shuttle-console-crewed"), args.User);
@@ -238,7 +234,9 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
-        HandleParking(uid, component); // Mono
+
+        if (!HasComp<EmpDisabledComponent>(uid) && !args.Powered) // Monolith - Don't park the ship on EMP!
+            HandleParking(uid, component); // Mono
     }
 
     private bool TryPilot(EntityUid user, EntityUid uid)
@@ -459,15 +457,19 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         var sensorsState = _sensors.BuildBuiState(consoleUid);
         navState.Sensors = sensorsState;
 
-        if (TryComp<FireControlConsoleComponent>(consoleUid, out var fcc))
-            navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
-        else
-            navState.Lock = null;
-
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
+            // Mono Start
+            TryComp<FireControlConsoleComponent>(consoleUid, out var fcc);
+            var gunnery = fcc is { SharedWithShuttle: true }
+                ? _fireControl.BuildSharedGunnery(consoleUid, fcc)
+                : null;
+            if (fcc != null && (!fcc.SharedWithShuttle || gunnery != null))
+                navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
+
             _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
-                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState));
+                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState, gunnery));
+            // Mono End
         }
     }
 

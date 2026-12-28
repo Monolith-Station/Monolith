@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Engineering; // Mono
 using Content.Shared.Access.Components;
 using Content.Shared.Atmos.Components; // Mono
 using Content.Shared.Administration.Logs;
@@ -258,14 +259,28 @@ public partial class RCDSystem : EntitySystem
 
         args.Handled = true;
 
-        if (!_doAfter.TryStartDoAfter(doAfterArgs))
+        // Mono Start
+        if (!_doAfter.TryStartDoAfter(doAfterArgs, out var job))
             QueueDel(effect);
+        else if (TryComp<WorkPlanComponent>(user, out var plan) && plan.Dispatch && plan.Tool == uid)
+            plan.Job = job;
+        // Mono End
     }
 
     private void OnDoAfterAttempt(EntityUid uid, RCDComponent component, DoAfterAttemptEvent<RCDDoAfterEvent> args)
     {
         if (args.Event?.DoAfter?.Args == null)
             return;
+
+        // Mono Start
+        var user = args.Event.User;
+        if (TryComp<WorkPlanComponent>(user, out var plan) && plan.Tool == uid && plan.Executing &&
+            (!_interaction.TryGetUsedEntity(user, out var used) || used != uid))
+        {
+            args.Cancel();
+            return;
+        }
+        // Mono End
 
         // Exit if the RCD prototype has changed
         if (component.ProtoId != args.Event.StartingProtoId)
@@ -323,7 +338,19 @@ public partial class RCDSystem : EntitySystem
         // Mono End
 
         // Play audio and consume charges
-        _audio.PlayPredicted(component.SuccessSound, uid, args.User);
+        // Mono Start
+        if (TryComp<WorkPlanComponent>(args.User, out var plan) && plan.Executing && plan.Tool == uid)
+        {
+            if (_net.IsServer)
+            {
+                if (plan.Dispatch || plan.Job == args.DoAfter.Id)
+                    plan.StepSucceeded = true;
+                _audio.PlayPvs(component.SuccessSound, uid);
+            }
+        }
+        else
+            _audio.PlayPredicted(component.SuccessSound, uid, args.User);
+        // Mono End
         _charges.UseCharges(uid, args.Cost);
     }
 

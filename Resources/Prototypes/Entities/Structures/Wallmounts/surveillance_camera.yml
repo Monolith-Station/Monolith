@@ -79,13 +79,13 @@
     thresholds:
       - trigger:
           !type:DamageTrigger
-          damage: 200
+          damage: 800
         behaviors:
           - !type:DoActsBehavior
             acts: [ "Destruction" ]
       - trigger:
           !type:DamageTrigger
-          damage: 100
+          damage: 400
         behaviors:
           - !type:DoActsBehavior
             acts: [ "Destruction" ]
@@ -95,6 +95,10 @@
               params:
                 volume: -8
   # Mono
+  - type: RCDDeconstructable
+    cost: 2
+    delay: 1
+    fx: EffectRCDDeconstruct2
   - type: ShipRepairable
     repairTime: 2
     repairCost: 2

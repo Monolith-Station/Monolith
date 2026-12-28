@@ -1,3 +1,4 @@
+using Content.Client._Mono.Overlays; // Mono
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.GameObjects;
@@ -42,6 +43,14 @@ public sealed partial class StatusIconOverlay : Overlay
         var scaleMatrix = Matrix3Helpers.CreateScale(new Vector2(1, 1));
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
 
+        // Mono Start
+        var size = args.Viewport.Size;
+        var aperture = VisionAperture.ForHud(OverlayManager, size.Y);
+        var worldToLens = aperture != null
+            ? args.Viewport.GetWorldToLocalMatrix() * Matrix3x2.CreateTranslation((Vector2) size * -0.5f)
+            : default;
+        // Mono End
+
         var query = _entity.AllEntityQueryEnumerator<StatusIconComponent, SpriteComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var comp, out var sprite, out var xform, out var meta))
         {
@@ -54,6 +63,11 @@ public sealed partial class StatusIconOverlay : Overlay
 
             if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
                 continue;
+
+            // Mono Start
+            if (aperture is { } lens && !lens.Contains(Vector2.Transform(worldPos, worldToLens), size.Y))
+                continue;
+            // Mono End
 
             var icons = _statusIcon.GetStatusIcons(uid, meta);
             if (icons.Count == 0)
@@ -111,12 +125,20 @@ public sealed partial class StatusIconOverlay : Overlay
 
                 }
 
+                // Mono Start
+                var position = new Vector2(xOffset, yOffset);
+                if (aperture is { } iconLens && !iconLens.Contains(
+                    Box2.FromDimensions(position, texture.Size / (float) EyeManager.PixelsPerMeter), matty * worldToLens, size.Y))
+                {
+                    continue;
+                }
+                // Mono End
+
                 if (proto.IsShaded)
                     handle.UseShader(null);
                 else
                     handle.UseShader(_unshadedShader);
 
-                var position = new Vector2(xOffset, yOffset);
                 handle.DrawTexture(texture, position);
             }
 

@@ -1,6 +1,6 @@
 - type: entity
   name: MMC VC/30 "Mayonaka" (12 gauge)
-  parent: [BaseWeaponShotgun, BaseGunWieldable]
+  parent: [BaseWeaponShotgun, BaseGunWieldable, BaseFactionGearMieyo]
   id: WeaponShotgunMayonaka
   description: A compact semi-automatic shotgun for MMC security forces and staff. Can fit in a bag easily, but suffers from a low tube size.
   components:

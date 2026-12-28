@@ -41,6 +41,41 @@
       prototype: ComputerTabletopGunneryConsole
 
 - type: entity
+  parent: BaseComputerCircuitboard
+  id: ShuttleGunneryConsoleCircuitboard
+  name: shuttle-gunnery console board
+  description: A printed circuit board for a combined shuttle and gunnery console.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: ComputerShuttleGunnery
+
+- type: entity
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardTSFN
+  name: shuttle-gunnery console board (TSFN VWS)
+  components:
+  - type: ComputerBoard
+    prototype: ComputerShuttleGunneryTSFNVWS
+
+- type: entity
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardKPV63RWR
+  name: shuttle-gunnery console board (KPV-63 RWR)
+  components:
+  - type: ComputerBoard
+    prototype: ComputerShuttleGunneryKPV63RWR
+
+- type: entity
+  parent: ShuttleGunneryConsoleCircuitboard
+  id: ShuttleGunneryConsoleCircuitboardANALR67RWR
+  name: shuttle-gunnery console board (AN/ALR-67 RWR)
+  components:
+  - type: ComputerBoard
+    prototype: ComputerShuttleGunneryANALR67RWR
+
+- type: entity
   parent: StationAiUploadCircuitboard
   id: StationAiUploadCircuitboardUnlocked
   suffix: Unlocked

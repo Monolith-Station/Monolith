@@ -5,6 +5,8 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  # Mono
+  - type: InfantryGunVisuals
   - type: Sprite
   - type: Item
     size: Huge
@@ -126,6 +128,7 @@
     zeroVisible: true
   - type: Appearance
   - type: Gun # Mono change - Sound for L6 saw
+    damageModifier: 1.1 # Mono
     soundGunshot:
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/l6_fire.ogg
 

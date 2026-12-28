@@ -1,6 +1,10 @@
 using System.Linq;
 using Content.Server.Power.Generator;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.Sector.Persistence;
+using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Materials;
 using Content.Shared.Weapons.Ranged.Components;
@@ -61,7 +65,35 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool UnloadMachine(LoadPlan plan, LoadKey key, LoadTarget target, int limit, out string error)
+    private bool CanRefitReactor(EntityUid terminal, LoadingContext context) =>
+        context.Outpost is { Control: SectorControl.Controlled, ClaimStart: null, Owner: { } owner } &&
+        owner.Id == context.ActorCompany &&
+        TryComp<PersistentPoiComponent>(Transform(terminal).GridUid, out var poi) && poi.ReadyToSave;
+
+    private static bool ReactorCleared(MachineState machine) =>
+        machine.Staged == null && machine.Cells.All(cell => cell.Part == null);
+
+    private bool PlanReactorRefit(LoadPlan plan, LoadKey key)
+    {
+        if (key is not { Kind: EngineeringReactor, Path: "refit" } ||
+            !EngineeringPrototype(key.Host, out var host) || !host.TryComp<NuclearReactorComponent>(out var reactor, Factory))
+            return false;
+
+        var hostKey = key with { Path = "0" };
+        var index = plan.Hull.Engineering.FindIndex(machine => machine.Key == hostKey);
+        if (index < 0 || plan.Hull.Engineering[index] is not { Present: true, Melted: true } original || !ReactorCleared(original))
+            return false;
+
+        var machine = original.CopyForPlanning();
+        machine.Melted = false;
+        machine.Gas = null;
+        machine.Temperature = Atmospherics.T20C;
+        machine.Insertion = reactor.ControlRodInsertion;
+        plan.Hull.Engineering[index] = machine;
+        return true;
+    }
+
+    private bool UnloadMachine(LoadPlan plan, LoadKey key, LoadTarget target, int limit, bool canRefit, out string error)
     {
         error = "drydock-supply-unsupported";
         var hostKey = key.Kind == EngineeringReactor ? key with { Path = "0" } : key;
@@ -81,18 +113,26 @@ public sealed partial class DrydockSystem
                 item = new StoredSupply(Canister: machine.Canister);
                 machine.Canister = null;
                 break;
-            case EngineeringReactor when !machine.Melted:
-                if (key.Path == "stage" && machine.Staged != null)
+            case EngineeringReactor:
+                PartState part;
+                if (key.Path == "stage" && machine.Staged is { } staged)
                 {
-                    item = new StoredSupply(Part: machine.Staged);
+                    part = staged;
                     machine.Staged = null;
-                    break;
                 }
-                var cell = machine.Cells.FindIndex(c => c.X == target.X && c.Y == target.Y);
-                if (cell < 0 || key != EngineeringCellKey(hostKey, target.X, target.Y) || machine.Cells[cell].Part is not { Melted: false } part)
+                else
+                {
+                    var cell = machine.Cells.FindIndex(c => c.X == target.X && c.Y == target.Y);
+                    if (cell < 0 || key != EngineeringCellKey(hostKey, target.X, target.Y) || machine.Cells[cell].Part is not { } installed)
+                        return false;
+                    part = installed;
+                    machine.Cells[cell] = machine.Cells[cell] with { Part = null };
+                }
+                if ((machine.Melted || part.Melted) && !canRefit || target.Discard != part.Melted)
                     return false;
+                if (part.Melted)
+                    return true;
                 item = new StoredSupply(Part: part);
-                machine.Cells[cell] = machine.Cells[cell] with { Part = null };
                 break;
             case EngineeringSolid:
                 return UnloadSolid(plan.Rack, machine, host, limit, out error);
@@ -240,13 +280,48 @@ public sealed partial class DrydockSystem
             var limit = SupplyLimit(context.Dock, context.Hull.Personal);
             var plan = Draft(context);
             error = "drydock-supply-unsupported";
-            var removed = entry.Target.Kind == "Gun" ? UnloadAmmo(plan, entry.Key) :
-                UnloadMachine(plan, entry.Key, entry.Target, limit, out error);
-            if (removed && plan.Rack.SupplyCount > limit)
+            var canRefit = CanRefitReactor(ent.Owner, context);
+            var repairParts = entry.Target.ReactorRefitParts;
+            bool removed;
+            if (repairParts is { } parts)
+            {
+                var available = context.Outpost.Pools.GetValueOrDefault(StrategicResource.Parts);
+                if (!canRefit || parts <= 0 || parts != ent.Comp.ReactorRefitPartsCost)
+                    removed = false;
+                else if (available < parts)
+                {
+                    _popup.PopupEntity(Loc.GetString("drydock-reactor-refit-parts", ("parts", parts)), ent.Owner, args.Actor);
+                    Log.Info($"{ToPrettyString(args.Actor)} couldn't refit {entry.Target.Host}: {available}/{parts} Parts.");
+                    PlayDenySound(args.Actor, ent.Owner, ent.Comp);
+                    SendLoadout(ent.Owner, args.Actor, args.HullId);
+                    return;
+                }
+                else
+                    removed = PlanReactorRefit(plan, entry.Key);
+            }
+            else
+            {
+                removed = entry.Target.Kind == "Gun" ? UnloadAmmo(plan, entry.Key) :
+                    UnloadMachine(plan, entry.Key, entry.Target, limit, canRefit, out error);
+            }
+            if (removed && plan.Rack.SupplyCount > limit && plan.Rack.SupplyCount > rack.SupplyCount)
                 error = "drydock-supply-full";
             else if (removed && CommitStock(ent.Owner, context, plan))
             {
-                Log.Info($"{ToPrettyString(args.Actor)} unloaded {entry.Target.Host} into stock at {ToPrettyString(ent.Owner)}.");
+                if (repairParts is { } cost)
+                {
+                    context.Outpost.Pools[StrategicResource.Parts] -= cost;
+                    Dirty(Transform(ent.Owner).GridUid!.Value, context.Outpost);
+                    _popup.PopupEntity(Loc.GetString("drydock-reactor-refit-done"), ent.Owner, args.Actor);
+                    Log.Info($"{ToPrettyString(args.Actor)} refitted {entry.Target.Host} at {ToPrettyString(ent.Owner)} for {cost} Parts.");
+                }
+                else if (entry.Target.Discard)
+                {
+                    _popup.PopupEntity(Loc.GetString("drydock-reactor-discard-done"), ent.Owner, args.Actor);
+                    Log.Info($"{ToPrettyString(args.Actor)} scrapped a melted part from {entry.Target.Host} at {ToPrettyString(ent.Owner)}.");
+                }
+                else
+                    Log.Info($"{ToPrettyString(args.Actor)} unloaded {entry.Target.Host} into stock at {ToPrettyString(ent.Owner)}.");
                 PlayConfirmSound(args.Actor, ent.Owner, ent.Comp);
                 SendLoadout(ent.Owner, args.Actor, args.HullId);
                 return;
