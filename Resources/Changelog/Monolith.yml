@@ -28975,3 +28975,28 @@ Entries:
   id: 3072
   time: '2026-12-28T09:59:35.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5349
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        MARSOC/Tarkhan are now considered to be equivalent to 2 players for the
+        Hyperwar autobalancer.
+  id: 3073
+  time: '2026-12-28T10:00:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5220
+- author: thoughtlessuser
+  changes:
+    - type: Fix
+      message: Nuravar Batch Fix II
+  id: 3074
+  time: '2026-12-28T10:02:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5348
+- author: NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Packets and Executors that allow you to execute code for interacting
+        with devices.
+  id: 3075
+  time: '2026-12-28T11:06:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4993
