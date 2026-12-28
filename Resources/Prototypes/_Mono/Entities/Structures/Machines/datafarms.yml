@@ -38,9 +38,14 @@
   - type: ExtensionCableReceiver
   - type: LightningTarget
     priority: 1
+
+- type: entity
+  id: BaseDataFarmService
+  abstract: true
+  components:
   - type: MachineMaintenance
-    serviceInterval: 1200
-    serviceIntervalVariance: 300
+    serviceInterval: 4200
+    serviceIntervalVariance: 1200
     wearOnUse: false
   - type: ActivatableUI
     key: enum.MachineMaintenanceUiKey.Key
@@ -54,7 +59,7 @@
 
 - type: entity
   id: BaseDataFarm
-  parent: BaseDataFarmIndestructible
+  parent: [BaseDataFarmIndestructible, BaseDataFarmService]
   name: base datafarm
   abstract: true
   components:
@@ -116,6 +121,10 @@
 
 - type: entity
   id: DatafarmResearchFaction
+  parent: [DatafarmResearchFactionBase, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 35 PPS
@@ -130,6 +139,10 @@
 
 - type: entity
   id: DatafarmResearchFaction200
+  parent: [DatafarmResearchFactionBase200, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase200
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 200 PPS

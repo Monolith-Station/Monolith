@@ -24,14 +24,35 @@
   parent: [AirSensorVoxBase, AirSensor]
   id: AirSensorVox
 
+# Mono
 - type: entity
   parent: [AirSensorVoxBase, GasVentPump]
   id: GasVentPumpVox
+  placement:
+    mode: AlignAtmosPipeLayers
+  components:
+  - type: AtmosPipeLayers
+    alternativePrototypes:
+      Primary: GasVentPumpVox
+      Secondary: GasVentPumpVoxAlt1
+      Tertiary: GasVentPumpVoxAlt2
+      Quaternary: GasVentPumpVoxAlt3
+      Quinary: GasVentPumpVoxAlt4
 
+# Mono
 - type: entity
   parent: [AirSensorVoxBase, GasVentScrubber]
   id: GasVentScrubberVox
+  placement:
+    mode: AlignAtmosPipeLayers
   components:
+  - type: AtmosPipeLayers
+    alternativePrototypes:
+      Primary: GasVentScrubberVox
+      Secondary: GasVentScrubberVoxAlt1
+      Tertiary: GasVentScrubberVoxAlt2
+      Quaternary: GasVentScrubberVoxAlt3
+      Quinary: GasVentScrubberVoxAlt4
   - type: GasVentScrubber
     wideNet: true # Air alarm with auto mode overrides filters with hardcoded defaults so default to widenet
     filterGases:

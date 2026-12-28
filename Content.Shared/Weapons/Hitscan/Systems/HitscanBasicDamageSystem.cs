@@ -40,6 +40,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
                 dmg,
                 origin: args.Gun,
                 tool: ent.Owner, // Mono - we need this
+                impactDirection: args.ShotDirection, // Mono
                 armorPenetration: ent.Comp.ArmorPenetration,
                 ignoreResistances: ent.Comp.IgnoreResistances); // Mono - AP
 

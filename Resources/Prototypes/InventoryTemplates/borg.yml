@@ -8,12 +8,12 @@
     strippingWindowPos: 0,0
     displayName: Head
     offset: 0.015625, -0.09375
-  - name: neck
-    slotTexture: neck
-    slotFlags: NECK
+  - name: misc
+    slotTexture: misc
+    slotFlags: MISC
     uiWindowPos: 2,0
     strippingWindowPos: 2,0
-    displayName: Neck
+    displayName: Misc
 
 - type: inventoryTemplate
   id: borgShort
@@ -25,12 +25,12 @@
     strippingWindowPos: 0,0
     displayName: Head
     offset: 0.015625, -0.1875
-  - name: neck
-    slotTexture: neck
-    slotFlags: NECK
+  - name: misc
+    slotTexture: misc
+    slotFlags: MISC
     uiWindowPos: 2,0
     strippingWindowPos: 2,0
-    displayName: Neck
+    displayName: Misc
 
 - type: inventoryTemplate
   id: borgTall
@@ -42,12 +42,12 @@
     strippingWindowPos: 0,0
     displayName: Head
     offset: 0.015625, 0
-  - name: neck
-    slotTexture: neck
-    slotFlags: NECK
+  - name: misc
+    slotTexture: misc
+    slotFlags: MISC
     uiWindowPos: 2,0
     strippingWindowPos: 2,0
-    displayName: Neck
+    displayName: Misc
 
 # taller than tall
 - type: inventoryTemplate
@@ -60,9 +60,9 @@
     strippingWindowPos: 0,0
     displayName: Head
     offset: 0, 0.09375
-  - name: neck
-    slotTexture: neck
-    slotFlags: NECK
+  - name: misc
+    slotTexture: misc
+    slotFlags: MISC
     uiWindowPos: 2,0
     strippingWindowPos: 2,0
-    displayName: Neck
+    displayName: Misc

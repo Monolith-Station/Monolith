@@ -1,4 +1,3 @@
-#Company branded
 - type: entity
   parent: NFClothingBackpack
   id: ClothingBackpackDrakeIndustries
@@ -7,3 +6,12 @@
   components:
   - type: Sprite
     sprite: _Mono/Clothing/Back/Backpacks/di.rsi
+
+- type: entity
+  parent: NFClothingBackpack
+  id: ClothingBackpackATU
+  name: armoured trauma unit backpack
+  description: A backpack for members of a trauma team.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Back/Backpacks/atu.rsi

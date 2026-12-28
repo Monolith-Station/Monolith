@@ -4,10 +4,10 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WF.SafetyDepositBox.BUI;
 
 /// <summary>
-/// State of the safety deposit console UI
+/// Mono - State of the safety deposit console UI
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class SafetyDepositConsoleState : BoundUserInterfaceState
+public sealed class SafetyDepositConsoleState : BoundUserInterfaceMessage
 {
     /// <summary>
     /// List of boxes owned by the current user.

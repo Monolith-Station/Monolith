@@ -333,6 +333,7 @@
       tags:
         - Mop
     - type: CleansForensics
+      stainRemoval: 255 # Mono
     - type: Fiber
       fiberColor: fibers-white
     - type: DnaSubstanceTrace

@@ -58,6 +58,10 @@ namespace Content.Shared.Chemistry.Reaction
                 var list = dict.GetOrNew(reagent);
                 list.Add(reaction);
             }
+            // Mono Start
+            foreach (var list in dict.Values)
+                list.Sort();
+            // Mono End
             _reactionsSingle = dict.ToFrozenDictionary();
 
             dict.Clear();
@@ -149,6 +153,10 @@ namespace Content.Shared.Chemistry.Reaction
                 }
             }
 
+            // Mono
+            if (attempt.MaxUnits is { } limit)
+                lowestUnitReactions = FixedPoint2.Min(lowestUnitReactions, limit);
+
             if (reaction.Quantized)
                 lowestUnitReactions = (int) lowestUnitReactions;
 
@@ -224,23 +232,20 @@ namespace Content.Shared.Chemistry.Reaction
         }
 
         /// <summary>
-        ///     Performs all chemical reactions that can be run on a solution.
+        /// Mono - Performs all chemical reactions that can be run on a solution.
         ///     Removes the reactants from the solution, then returns a solution with all products.
         ///     WARNING: Does not trigger reactions between solution and new products.
         /// </summary>
-        private bool ProcessReactions(Entity<SolutionComponent> soln, SortedSet<ReactionPrototype> reactions, ReactionMixerComponent? mixerComponent)
+        private bool ProcessReactions(Entity<SolutionComponent> soln, List<ReactionPrototype> first,
+            ref SortedSet<ReactionPrototype>? reactions, ReactionMixerComponent? mixerComponent)
         {
-            HashSet<ReactionPrototype> toRemove = new();
             List<string>? products = null;
 
             // attempt to perform any applicable reaction
-            foreach (var reaction in reactions)
+            foreach (var reaction in (IEnumerable<ReactionPrototype>?) reactions ?? first)
             {
                 if (!CanReact(soln, reaction, mixerComponent, out var unitReactions))
-                {
-                    toRemove.Add(reaction);
                     continue;
-                }
 
                 products = PerformReaction(soln, reaction, unitReactions);
                 break;
@@ -258,34 +263,46 @@ namespace Content.Shared.Chemistry.Reaction
             foreach (var product in products)
             {
                 if (_reactions.TryGetValue(product, out var reactantReactions))
-                    reactions.UnionWith(reactantReactions);
+                    (reactions ??= new(first)).UnionWith(reactantReactions); // Mono
             }
 
             return true;
         }
 
         /// <summary>
-        ///     Continually react a solution until no more reactions occur, with a volume constraint.
+        ///     Mono - Continually react a solution until no more reactions occur, with a volume constraint.
         /// </summary>
-        public void FullyReactSolution(Entity<SolutionComponent> soln, ReactionMixerComponent? mixerComponent = null)
+        public bool FullyReactSolution(Entity<SolutionComponent> soln, ReactionMixerComponent? mixerComponent = null)
         {
             // construct the initial set of reactions to check.
-            SortedSet<ReactionPrototype> reactions = new();
+            // Mono Start
+            List<ReactionPrototype>? first = null;
+            SortedSet<ReactionPrototype>? reactions = null;
             foreach (var reactant in soln.Comp.Solution.Contents)
             {
-                if (_reactionsSingle.TryGetValue(reactant.Reagent.Prototype, out var reactantReactions))
-                    reactions.UnionWith(reactantReactions);
+                if (!_reactionsSingle.TryGetValue(reactant.Reagent.Prototype, out var reactantReactions))
+                    continue;
+
+                if (first == null)
+                    first = reactantReactions;
+                else if (first != reactantReactions)
+                    (reactions ??= new(first)).UnionWith(reactantReactions);
             }
+
+            if (first == null)
+                return false;
+            // Mono End
 
             // Repeatedly attempt to perform reactions, ending when there are no more applicable reactions, or when we
             // exceed the iteration limit.
             for (var i = 0; i < MaxReactionIterations; i++)
             {
-                if (!ProcessReactions(soln, reactions, mixerComponent))
-                    return;
+                if (!ProcessReactions(soln, first, ref reactions, mixerComponent)) // Mono
+                    return i != 0;
             }
 
             Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
+            return true;
         }
     }
 
@@ -301,5 +318,7 @@ namespace Content.Shared.Chemistry.Reaction
         public readonly ReactionPrototype Reaction = Reaction;
         public readonly Entity<SolutionComponent> Solution = Solution;
         public bool Cancelled = false;
+        // Mono
+        public FixedPoint2? MaxUnits;
     }
 }

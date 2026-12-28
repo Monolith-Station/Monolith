@@ -15,7 +15,8 @@ public partial record struct LoadoutPlacement(
     [property: DataField] int X = 0,
     [property: DataField] int Y = 0)
 {
-    public bool Purchased => Index == -1;
+    public bool Purchased => Index is -1 or -2;
+    public bool Uplink => Index == -2;
     public bool InGrid => Rotation >= 0;
 }
 
@@ -23,6 +24,22 @@ public sealed partial class RoleLoadout
 {
     [DataField]
     public List<LoadoutPlacement> InventoryLayout = new();
+
+    public bool HasSupplyBoxes(IPrototypeManager prototypes)
+    {
+        foreach (var group in SelectedLoadouts.Values)
+        foreach (var selection in group)
+        {
+            if (!prototypes.TryIndex(selection.Prototype, out var option))
+                continue;
+            if (ContainsBoxes(option) || prototypes.TryIndex(option.StartingGear, out var gear) && ContainsBoxes(gear))
+                return true;
+        }
+        return false;
+
+        static bool ContainsBoxes(IEquipmentLoadout gear) =>
+            gear.Storage.Values.Any(items => items != null && items.Any(LoadoutInventory.IsSupplyBox));
+    }
 
     private void ValidateInventory(HumanoidCharacterProfile profile, ICommonSession? session, IDependencyCollection collection)
     {

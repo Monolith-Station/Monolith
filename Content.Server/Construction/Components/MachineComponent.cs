@@ -21,6 +21,12 @@ public sealed partial class MachineComponent : Component
     /// </summary
     [DataField]
     public Dictionary<ProtoId<MachinePartPrototype>, EntProtoId> PartOverrides = new();
+
+    /// <summary>
+    /// Mono - Installed replacements by part type, consumed when a saved POI rebuilds its machine.
+    /// </summary>
+    [DataField]
+    public Dictionary<string, List<string>>? RestoredParts;
 }
 
 // Frontier: maintain upgradeable machine parts

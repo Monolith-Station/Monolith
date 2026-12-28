@@ -20,44 +20,56 @@ public enum MaintenanceResult : byte
 [Serializable, NetSerializable]
 public readonly record struct MaintenanceSweep(
     TimeSpan Start,
-    float Target,
+    double Phase,
     float Duration,
-    bool Reverse,
-    int Hits,
-    int Required,
-    MaintenanceResult Result)
+    TimeSpan ResponseTimeout)
 {
-    public float HalfWidth => 0.085f - Hits * 0.006f;
+    public double PhaseAt(TimeSpan time)
+        => (Phase + Math.Max(0, (time - Start).TotalSeconds) / Duration) % 2;
 
     public float Cursor(TimeSpan time, out bool movingLeft)
     {
-        var phase = (float) (Math.Max(0, (time - Start).TotalSeconds) / Duration % 2);
-        movingLeft = Reverse ^ (phase >= 1);
-        var position = 1f - Math.Abs(1f - phase);
-        return Reverse ? 1f - position : position;
+        var phase = PhaseAt(time);
+        movingLeft = phase >= 1;
+        return (float) (1 - Math.Abs(1 - phase));
     }
 
-    public MaintenanceResult Evaluate(TimeSpan time)
+    public MaintenanceResult Evaluate(TimeSpan time, float fill)
     {
-        var offset = Cursor(time, out var movingLeft) - Target;
-        if (Math.Abs(offset) <= HalfWidth)
+        if (Cursor(time, out var movingLeft) <= fill)
             return MaintenanceResult.Hit;
 
-        return (offset < 0) ^ movingLeft ? MaintenanceResult.Early : MaintenanceResult.Late;
+        return movingLeft ? MaintenanceResult.Early : MaintenanceResult.Late;
     }
 }
 
 [Serializable, NetSerializable]
-public sealed class MachineMaintenanceState : BoundUserInterfaceState
+public sealed class MachineMaintenanceOpenState(uint revision) : BoundUserInterfaceState
 {
+    public uint Revision = revision;
+}
+
+[Serializable, NetSerializable]
+public sealed class MachineMaintenanceReadyMessage(uint revision) : BoundUserInterfaceMessage
+{
+    public uint Revision = revision;
+}
+
+[Serializable, NetSerializable]
+public sealed class MachineMaintenanceState : BoundUserInterfaceMessage
+{
+    public uint Revision;
     public int Condition;
     public int MinutesLeft;
-    public bool HasWrench;
+    public bool Offline;
+    public float Fill;
     public MaintenanceSweep? Sweep;
+    public MaintenanceResult Result;
 }
 
 [Serializable, NetSerializable]
 public sealed class MachineMaintenancePressMessage : BoundUserInterfaceMessage
 {
-    public TimeSpan Start;
+    public uint Revision;
+    public TimeSpan Sample;
 }

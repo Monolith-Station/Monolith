@@ -19,4 +19,7 @@ public sealed partial class RatOverwatchWatchingComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? Console;
+
+    // Mono
+    public EntityUid? Camera;
 }

@@ -12,6 +12,8 @@ public sealed partial class LatheProducingComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan StartTime;
 
+    public TimeSpan? PowerLostAt; // Mono
+
     /// <summary>
     /// How long it takes to produce the recipe.
     /// </summary>

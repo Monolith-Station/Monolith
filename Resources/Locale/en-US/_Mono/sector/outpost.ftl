@@ -1,3 +1,36 @@
+strategic-sleep = Sleep until another round
+strategic-sleep-this-round = Sleep for this round
+strategic-sleep-bed-title = Sleep in this bed
+strategic-sleep-bed = Cross-round sleep keeps your gear. If another company captures this outpost, you'll die.
+strategic-sleep-pod = Cross-round sleep keeps your gear. You can only wake here while your company holds the outpost.
+strategic-sleep-failed = Couldn't put you to sleep.
+strategic-sleep-pending = Couldn't confirm storage. Ask an admin for help.
+strategic-sleep-block-disabled = Cross-round sleep is disabled.
+strategic-sleep-block-login = Your connection isn't authenticated.
+strategic-sleep-block-lobby = Cross-round sleep is disabled.
+strategic-sleep-block-character = Spawn normally as a saved character to sleep across rounds.
+strategic-sleep-block-company = Spawn with a company from character setup or a job that assigns one.
+strategic-sleep-block-items = This character has unclaimed one-time gear. Claim it before sleeping across rounds.
+strategic-sleep-block-preset = This round's mode doesn't save outposts.
+strategic-sleep-block-outpost = This berth isn't on a persistent outpost.
+strategic-sleep-block-anchor = Anchor this berth to the outpost before sleeping across rounds.
+strategic-sleep-block-owner = Your company must control this outpost before you can sleep here across rounds.
+strategic-sleep-block-save = This outpost can't save right now.
+strategic-sleep-block-berth = This berth can't take you for cross-round sleep right now.
+strategic-sleep-block-stored = This character already has a sleep request or a stored body.
+strategic-return-wake = Wake up at {$site}
+strategic-return-away = You can't wake up at your outpost right now.
+strategic-return-locked = This character's asleep. Pick another character.
+strategic-return-forfeit = Spawn at {$site} and give up your sleeping body and gear
+strategic-return-failed = Couldn't join with this character. Reopen the spawn menu to check availability.
+strategic-return-lobby = This character's asleep. Open the spawn menu to choose where to wake up.
+
+strategic-wipe-description = Delete a POI's saved state, stored characters and gear on this server.
+strategic-wipe-help = Usage: strategic_wipe <persistenceKey>
+strategic-wipe-all-description = Delete all saved POIs, stored characters and gear on this server.
+strategic-wipe-result = Deleted POI saves: {$pois}. Stored characters deleted with their gear: {$characters}.
+strategic-wipe-failed = POI wipe failed! Saving is paused for the affected POIs until next round.
+
 strategic-control-title = Strategic Control
 strategic-control-claim = Claim - {$seconds}s ({$count} interlocks)
 strategic-control-claim-open = Claim - {$seconds}s
@@ -20,6 +53,22 @@ strategic-control-bank = Treasury: {$balance}
 strategic-control-rack-hint = Paid from the outpost treasury. Interlocks run in installation order and are lost on capture or release.
 strategic-control-rack-changed = Installation rejected. Check available slots and module limits.
 strategic-control-insufficient = Insufficient funds in the outpost treasury.
+strategic-mount-title = Outpost hardpoints
+strategic-mount-refresh = Refresh
+strategic-mount-option = {$name} ({$points}pts)
+strategic-mount-extend = Extend hull and install hardpoint
+strategic-mount-off-grid = Pick a tile on the hull or along its edge.
+strategic-mount-obstructed-tile = A ship or object is in the way!
+strategic-mount-points = {$used}/{$total} points (based on tiles above {NATURALFIXED($pressure, 3)}kPa)
+strategic-mount-select = Pick a tile or an empty hardpoint.
+strategic-mount-tile = Tile {$x}, {$y}
+strategic-mount-upkeep = Upkeep: {$cost}/h per hardpoint
+strategic-mount-cost = {$points} points | {$cost}
+strategic-mount-place = Install hardpoint
+strategic-mount-blocked = Pick a clear floor tile!
+strategic-mount-close = Too close to another hardpoint!
+strategic-mount-budget = Not enough points!
+strategic-mount-stale = Layout or gun stock changed, check your selection!
 strategic-control-module = {$name}   {$count}/{$max}    {$seconds} s
 strategic-control-at-limit = At limit
 strategic-control-install = Install?
@@ -54,8 +103,23 @@ strategic-control-scuttled = { $count ->
    *[other] {$count} stored hulls self-destructed on capture!
 }
 strategic-control-trade = Stockpile Trade
-strategic-control-buy-enabled = Allow buying
-strategic-control-sell-enabled = Allow selling
+strategic-control-buy-enabled = Buy from outpost
+strategic-control-sell-enabled = Sell to outpost
+strategic-control-price = Cost per unit ($)
+strategic-stockpile-deposit = Click with cash inhand to deposit.
+strategic-control-use-stockpile = Click the stockpile terminal with cash inhand to deposit.
+strategic-stockpile-deposit-failed = Can't deposit that cash here!
+strategic-stockpile-deposit-credit = The terminal only takes real credits!
+strategic-stockpile-treasury-full = The treasury can't hold that much cash!
+strategic-control-rename = Rename
+strategic-control-confirm = Pay ${$fee} from treasury
+strategic-control-name-hint = Enter new name
+strategic-control-name-length = Must be between 2 and 24 characters long!
+strategic-control-name-invalid = Use only A-Z, a-z, 0-9, spaces and hyphens.
+strategic-control-name-separator = Use single spaces or hyphens between words.
+strategic-control-name-unchanged = It already has that name!
+strategic-control-name-stale = The name or fee changed. Check the quote again.
+strategic-control-renamed = Renamed to {$name} for ${$fee}.
 strategic-control-pools = Fuel: {$fuel}u, Munitions: {$munitions}u, Parts: {$parts}u
 strategic-control-no-company = You are not assigned to a company.
 strategic-control-not-owner = You do not control this outpost.
@@ -67,7 +131,7 @@ strategic-stockpile-passive = Passive income: {$amount} cr / {$time}s
 strategic-stockpile-buy = Buy
 strategic-stockpile-stack = {$name} ×{$count}
 strategic-stockpile-bank = Treasury
-strategic-stockpile-deposit-hint = Click with credits to deposit.
+strategic-stockpile-deposit-hint = Click with cash inhand to deposit.
 strategic-stockpile-withdraw = Withdraw
 strategic-stockpile-owner-only = Withdrawal restricted to controlling company.
 strategic-stockpile-cash-deposited = Deposited {$amount} cr. Treasury: {$balance}.
@@ -78,19 +142,34 @@ strategic-stockpile-insufficient-funds = Outpost cannot afford this purchase.
 strategic-stockpile-insufficient-stock = Not enough stock.
 strategic-stockpile-cannot-afford = You need {$cost} credits in hand.
 strategic-stockpile-bought = Bought {$amount} {$resource} for {$cost} cr.
+strategic-stockpile-purchase-done = Bought {$item} for ${$cost}.
+strategic-stockpile-price-stale = The price changed. Check it and try again.
 strategic-stockpile-deposited = Sold {$amount} {$resource} for {$paid} cr.
 
 strategic-resource-fuel = fuel
 strategic-resource-munitions = munitions
 strategic-resource-parts = parts
-strategic-io-examine = Per {$seconds}s cycle:
-    Input: {$inputs}
-    Output: {$outputs}
+strategic-io-examine = [color=#c2c9bd]Per {NATURALFIXED($seconds, 2)}s cycle:[/color]
+    Input: [color=#edb96a]{$inputs}[/color]
+    Output: [color=#a6deac]{$outputs}[/color]
+strategic-io-running = Status: [color=#a6deac]Running[/color]
+strategic-io-stopped = Status: [color=#edb96a]Not running[/color]
+
+strategic-replacement-title = Emergency replacements
+strategic-replacement-destination = For {$site} only
+strategic-replacement-buy = Buy ${$price}
+strategic-replacement-bound = [color=#edb96a]Site-locked: {$site}[/color]
+strategic-replacement-delivered = Replacement flatpack delivered.
+strategic-replacement-unavailable = This replacement isn't available anymore.
+strategic-replacement-wrong-site = This flatpack can only be unpacked at {$site}.
+strategic-equipment-move-not-owner = Only members of the controlling company can move this.
+strategic-equipment-move-wrong-site = This equipment can only be bolted down at its own outpost.
+strategic-equipment-unbolted = Bolt this down before using it.
 strategic-io-none = none
 strategic-io-amount = {$amount}u {$resource}
 
 strategic-stockpile-balance-label = Balance:
 strategic-stockpile-passive-label = Income:
 strategic-stockpile-pools-label = Stock:
-strategic-stockpile-passive-value = { $amount } / { $time }s
+strategic-stockpile-passive-value = { $amount } / { NATURALFIXED($time, 2) }s
 strategic-stockpile-pools-value = { $fuel }F / { $munitions }M / { $parts }P

@@ -1,0 +1,28 @@
+<ui:SprayPainterDecals xmlns="https://spacestation14.io"
+                       xmlns:ui="clr-namespace:Content.Client._Mono.SprayPainter.UI"
+                       Orientation="Vertical" SeparationOverride="4">
+    <Label Text="{Loc 'mono-spray-decal-help'}" />
+    <BoxContainer>
+        <LineEdit Name="Search" PlaceHolder="{Loc 'mono-spray-decal-search'}" HorizontalExpand="True" VerticalAlignment="Center" />
+        <Label Name="Selected" Margin="6 0" VerticalAlignment="Center" />
+        <ui:SprayPaintPreview Name="Preview" SetSize="52 52" />
+    </BoxContainer>
+    <ScrollContainer VerticalExpand="True">
+        <GridContainer Name="Previews" Columns="11" />
+    </ScrollContainer>
+    <BoxContainer>
+        <CheckBox Name="Snap" Text="{Loc 'mono-spray-decal-snap'}" />
+        <SpinBox Name="Rotation" HorizontalExpand="True" />
+        <Label Text="{Loc 'mono-spray-decal-degrees'}" />
+        <Button Name="Left" Text="{Loc 'mono-spray-decal-left'}" />
+        <Button Name="Reset" Text="{Loc 'mono-spray-decal-reset'}" />
+        <Button Name="Right" Text="{Loc 'mono-spray-decal-right'}" />
+    </BoxContainer>
+    <ColorSelectorSliders Name="Tint" IsAlphaVisible="True" />
+    <BoxContainer>
+        <Button Name="ApplyTint" Text="{Loc 'mono-spray-decal-tint'}" HorizontalExpand="True" />
+        <Button Name="ClearTint" Text="{Loc 'mono-spray-decal-clear'}" />
+        <Button Name="Palette" Text="{Loc 'mono-spray-decal-palette'}" />
+        <Button Name="Sample" ToggleMode="True" Text="{Loc 'mono-spray-decal-sample'}" />
+    </BoxContainer>
+</ui:SprayPainterDecals>

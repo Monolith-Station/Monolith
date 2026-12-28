@@ -37,6 +37,13 @@ public sealed class FireControlConsoleBoundInterfaceState : BoundUserInterfaceSt
 }
 
 [Serializable, NetSerializable]
+public sealed class GunneryWeaponsState(bool connected, FireControllableEntry[] weapons)
+{
+    public bool Connected = connected;
+    public FireControllableEntry[] Weapons = weapons;
+}
+
+[Serializable, NetSerializable]
 public enum FireControlConsoleUiKey : byte
 {
     Key,
@@ -56,6 +63,16 @@ public sealed class FireControlConsoleFireMessage : BoundUserInterfaceMessage
     public FireControlConsoleFireMessage(List<NetEntity> selected, NetCoordinates coordinates)
     {
         Selected = selected;
+        Coordinates = coordinates;
+    }
+}
+
+[Serializable, NetSerializable]
+public sealed class FireControlConsoleShieldRotateMessage : BoundUserInterfaceMessage
+{
+    public NetCoordinates Coordinates;
+    public FireControlConsoleShieldRotateMessage(NetCoordinates coordinates)
+    {
         Coordinates = coordinates;
     }
 }

@@ -312,6 +312,90 @@
       - MMCUplink
 
 - type: listing
+  id: MMCAutosurgeonMMCHibikiFlatpack
+  productEntity: AutosurgeonMMCHibikiFlatpack
+  cost:
+    MMCIndustrialCredit: 1000
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCYuyoFlatpack
+  productEntity: AutosurgeonMMCYuyoFlatpack
+  cost:
+    MMCIndustrialCredit: 1000
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCUrokoFlatpack
+  productEntity: AutosurgeonMMCUrokoFlatpack
+  cost:
+    MMCIndustrialCredit: 200
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCIwaoFlatpack
+  productEntity: AutosurgeonMMCIwaoFlatpack
+  cost:
+    MMCIndustrialCredit: 200
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCMusubiFlatpack
+  productEntity: AutosurgeonMMCMusubiFlatpack
+  cost:
+    MMCIndustrialCredit: 200
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCShiraseFlatpack
+  productEntity: AutosurgeonMMCShiraseFlatpack
+  cost:
+    MMCIndustrialCredit: 200
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
   id: MMCAutosurgeonLeftMantisBladeMieyoFlatpack
   productEntity: AutosurgeonLeftMantisBladeMieyoFlatpack
   cost:

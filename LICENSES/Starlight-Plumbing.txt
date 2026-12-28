@@ -1,0 +1,84 @@
+Monolith: liquid reagent plumbing and RPLD
+
+Adapted from FeralCreature's work for the Starlight project:
+https://github.com/ss14Starlight/space-station-14
+
+MIT: #2932 (7f56ee49baa), #3315 (697df1f3677), #3316 (3fb5564b2f3),
+#3321 (e2cb73cc96f), #3359 (8885cba8876) and #3734 (85b10cc2f2c).
+Patch item: Rinary1 #351 and redmushie #2877 at 8885cba8876 (MIT).
+
+MIT grants for the earlier code:
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976494908
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976174315
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3976506809
+https://github.com/ss14Starlight/space-station-14/issues/3499#issuecomment-3977246905
+
+These notices cover the adapted plumbing sources under _Mono, RPLD,
+chemistry, guidebook, localization and prototype integration.
+
+Assets under Resources/Textures/_Mono: CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Structures/Piping/Plumbing: TGStation via Starlight.
+Objects/Tools/rpld.rsi: Starlight recolor of CEV-Eris RPD sprites.
+Interface/Radial/RPLD: Starlight, including TGStation plumbing imagery.
+Objects/Specific/Medical/plumbing_patch.rsi: bandaid state extracted
+from Starlight medical.rsi, credited to Paradise Station and Starlight.
+Original RSI notices retained. Guide text adapted from Starlight.
+
+# Mono: Duct and connector artwork (CC BY-SA 3.0)
+
+Sources relative to Resources/Textures:
+- Starlight 8885cba887625e1db111aee21439ee1a04ba7a6e:
+  _Starlight/Structures/Piping/Plumbing/fluid_ducts.rsi (TGStation),
+  _Starlight/Structures/Piping/Plumbing/plumbers.rsi (TGStation)
+  and _Starlight/Interface/Radial/RPLD (Starlight, TGStation).
+- Structures/Piping/Atmospherics/pipe.rsi: pipeFourway and pipeTJunction,
+  https://github.com/tgstation/tgstation at commit
+  57cd1d59ca019dd0e7811ac451f295f818e573da, edited by chromiumboy.
+- Markers/arrow.rsi: mono by Space Wizards Federation.
+
+Adaptations under _Mono/Structures/Piping/Plumbing:
+- fluid_ducts.rsi: ductBend is the original Starlight sheet. ductFourway
+  and ductTJunction use the corresponding scaled atmos junction centers.
+  ductOpen uses the south flange of pipeFourway. ductConnector adds the
+  edge of Starlight's ductConnector. previewLink is a scaled gold version
+  of the flange. storageStraight, storageBend, storageTjunction and
+  storageFourway use the matching Starlight states, tinted blue with
+  rotated flanges and the same junction centers on the T and four-way.
+  storageBendSmall and storageFourwaySmall are centered inventory crops
+  of storageBend and storageFourway with shorter arms. The four-way uses
+  nearest-neighbor scaling for the hub and arms.
+- plumbers.rsi: manifold is the center of Starlight's storageFourway.
+  ductConnector and outletConnector combine the open flange with a
+  cropped, scaled and recolored mono arrow facing inward and outward,
+  respectively. ductConnector_connected and outletConnector_connected
+  use the same arrows with the connected flange instead.
+  filter and filterF replace the permanent outlet arrows and their
+  shadows with panel crops from other directions of the same state.
+
+_Mono/Interface/Radial/RPLD: category_ducts, duct_straight, duct_bend,
+duct_tjunction and duct_fourway are cropped, centered and recolored
+Starlight icons with the same flanges and corresponding junction centers.
+
+MIT License
+
+Copyright (c) 2017-2026 Space Wizards Federation
+Copyright (c) 2024-2026 Starlight
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

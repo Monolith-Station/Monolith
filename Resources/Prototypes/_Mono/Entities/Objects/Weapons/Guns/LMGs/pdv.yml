@@ -39,6 +39,9 @@
   id: WeaponRifleWSPRTarkhan
   description: A WSPR adapted into a 7.62x51mm GPMG for Tarkhans, somehow still integrally suppressed. An Erebus railmount is present on the top of the reciever for optics.
   components:
+  - type: InfantryGunVisuals
+    style: Heavy
+    integratedSuppressor: true
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Rifles/wspr_tarkhan.rsi
     layers:

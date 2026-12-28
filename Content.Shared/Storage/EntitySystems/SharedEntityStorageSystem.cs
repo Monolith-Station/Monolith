@@ -274,7 +274,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
                 break;
         }
 
-        TakeGas(uid, component);
+        // Mono
+        if (LifeStage(uid) >= EntityLifeStage.MapInitialized)
+            TakeGas(uid, component);
         ModifyComponents(uid, component);
         if (_net.IsClient && _timing.IsFirstTimePredicted)
             _audio.PlayPvs(component.CloseSound, uid);

@@ -36,7 +36,7 @@ public sealed partial class GhostRoleWhitelistAddCommand : LocalizedCommands
         var ghostRole = new ProtoId<GhostRolePrototype>(args[1].Trim());
         if (!_prototypes.TryIndex(ghostRole, out var ghostRolePrototype))
         {
-            shell.WriteError(Loc.GetString("cmd-ghostrolewhitelist-ghost-role-does-not-exist", ("ghost-role", ghostRole.Id)));
+            shell.WriteError(Loc.GetString("cmd-ghostrolewhitelist-ghostrole-does-not-exist", ("ghostRole", ghostRole.Id)));
             shell.WriteLine(Help);
             return;
         }
@@ -48,10 +48,10 @@ public sealed partial class GhostRoleWhitelistAddCommand : LocalizedCommands
             var isWhitelisted = await _db.IsGhostRoleWhitelisted(guid, ghostRole);
             if (isWhitelisted)
             {
-                shell.WriteLine(Loc.GetString("cmd-ghostrolewhitelist-already-whitelisted",
+                shell.WriteLine(Loc.GetString("cmd-ghostrolewhitelistadd-already-whitelisted",
                     ("player", player),
-                    ("ghostRoleId", ghostRole.Id),
-                    ("ghostRoleName", ghostRolePrototype.Name)));
+                    ("ghostRole", ghostRole.Id),
+                    ("ghostRoleName", Loc.GetString(ghostRolePrototype.Name))));
                 return;
             }
 
@@ -59,7 +59,7 @@ public sealed partial class GhostRoleWhitelistAddCommand : LocalizedCommands
             shell.WriteLine(Loc.GetString("cmd-ghostrolewhitelistadd-added",
                 ("player", player),
                 ("ghostRoleId", ghostRole.Id),
-                ("ghostRoleName", ghostRolePrototype.Name)));
+                ("ghostRoleName", Loc.GetString(ghostRolePrototype.Name))));
             return;
         }
 
@@ -79,7 +79,7 @@ public sealed partial class GhostRoleWhitelistAddCommand : LocalizedCommands
         {
             return CompletionResult.FromHintOptions(
                 _prototypes.EnumeratePrototypes<GhostRolePrototype>().Select(p => p.ID),
-                Loc.GetString("cmd-ghostrolewhitelist-hint-job"));
+                Loc.GetString("cmd-ghostrolewhitelist-hint-ghostrole"));
         }
 
         return CompletionResult.Empty;
@@ -164,7 +164,7 @@ public sealed partial class RemoveGhostRoleWhitelistCommand : LocalizedCommands
         var ghostRole = new ProtoId<GhostRolePrototype>(args[1].Trim());
         if (!_prototypes.TryIndex(ghostRole, out var ghostRolePrototype))
         {
-            shell.WriteError(Loc.GetString("cmd-ghostrolewhitelist-job-does-not-exist", ("ghostRole", ghostRole)));
+            shell.WriteError(Loc.GetString("cmd-ghostrolewhitelist-ghostrole-does-not-exist", ("ghostRole", ghostRole.Id)));
             shell.WriteLine(Help);
             return;
         }
@@ -179,7 +179,7 @@ public sealed partial class RemoveGhostRoleWhitelistCommand : LocalizedCommands
                 shell.WriteError(Loc.GetString("cmd-ghostrolewhitelistremove-was-not-whitelisted",
                     ("player", player),
                     ("ghostRoleId", ghostRole.Id),
-                    ("ghostRoleName", ghostRolePrototype.Name)));
+                    ("ghostRoleName", Loc.GetString(ghostRolePrototype.Name))));
                 return;
             }
 
@@ -187,7 +187,7 @@ public sealed partial class RemoveGhostRoleWhitelistCommand : LocalizedCommands
             shell.WriteLine(Loc.GetString("cmd-ghostrolewhitelistremove-removed",
                 ("player", player),
                 ("ghostRoleId", ghostRole.Id),
-                ("ghostRoleName", ghostRolePrototype.Name)));
+                ("ghostRoleName", Loc.GetString(ghostRolePrototype.Name))));
             return;
         }
 

@@ -90,9 +90,8 @@
       - !type:GibBehavior { }
   - type: SlowOnDamage
     speedModifierThresholds:
-      60: 0.7
-      90: 0.5
-      120: 0.3
+      80: 0.7 # Mono
+      95: 0.5 # Mono
   - type: SiliconDownOnDead
   - type: Inventory
     templateId: ipc

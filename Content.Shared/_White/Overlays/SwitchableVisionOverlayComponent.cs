@@ -52,5 +52,4 @@ public sealed class SwitchableVisionOverlayComponentState : IComponentState
     public SoundSpecifier? ActivateSound;
     public SoundSpecifier? DeactivateSound;
     public EntProtoId? ToggleAction;
-    public float LightRadius;
 }

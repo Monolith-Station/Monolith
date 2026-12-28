@@ -17,4 +17,20 @@ public sealed partial class StrategicShopOfferPrototype : IPrototype
 
     [DataField]
     public int CashCost;
+
+    public const int MaxOwnerPrice = 1000000;
+    public bool CanSetOwnerPrice
+    {
+        get
+        {
+            if (CashCost <= 0)
+                return false;
+            foreach (var amount in ResourceCost.Values)
+            {
+                if (amount > 0)
+                    return true;
+            }
+            return false;
+        }
+    }
 }
