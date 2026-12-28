@@ -28955,3 +28955,12 @@ Entries:
   id: 3070
   time: '2026-12-28T03:02:03.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5342
+- author: chaoticevilizardwizard
+  changes:
+    - type: Add
+      message: Damage overlay strength slider
+    - type: Tweak
+      message: Default damage shader isnt satanic anymore
+  id: 3071
+  time: '2026-12-28T07:50:14.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5346
