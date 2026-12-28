@@ -120,7 +120,7 @@
   name: mono-chimera-tsf-title
   description: mono-chimera-tsf-description
   showInVote: true
-  minPlayers: 30
+  minPlayers: 20
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -144,7 +144,7 @@
   name: mono-chimera-pdv-title
   description: mono-chimera-pdv-description
   showInVote: true
-  minPlayers: 30
+  minPlayers: 20
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -191,7 +191,7 @@
   description: mono-allatonce-description
   showInVote: true # we ball
   # weight: 0.25 # requires 80% votes
-  minPlayers: 30
+  minPlayers: 20
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -201,7 +201,7 @@
   - SmugglingEventScheduler
   - FrontierRoundstartVariation
   - MonoChimeraSTCShuttleSpawnerSchedulerApocalypse
-  - MonoAISTCShuttleSpawnerSchedulerApocalypse
+  #- MonoAISTCShuttleSpawnerSchedulerApocalypse
   #- MonoAsakimSTCShuttleSpawnerSchedulerApocalypse
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
@@ -218,7 +218,7 @@
   autobalancerEnabled: true
   respawnMultiplier: 0.5
   supportedMaps: HyperwarMapPool
-  minPlayers: 30
+  minPlayers: 20
   rules:
   - NFAdventure
   - Hyperwar
@@ -238,7 +238,7 @@
   respawnMultiplier: 0.25
   autobalancerEnabled: true
   supportedMaps: CrocusMapPool
-  minPlayers: 30
+  minPlayers: 20
   rules:
   - PDVObjectivesCrocus
   - TSFObjectivesCrocus
