@@ -214,9 +214,13 @@ public sealed partial class SalvageSystem
         {
             if (IsManifestOrder(order))
             {
-                if (!IsLiveContractEntity(item) || Transform(item).MapUid != map ||
-                    !TryComp<DistrictManifestComponent>(item, out var proof) || proof.Original != item || proof.Reward <= 0)
+                if (!IsLiveContractEntity(item) || !TryComp<DistrictManifestComponent>(item, out var proof) ||
+                    proof.Original != item || proof.Reward <= 0)
                     RemoveOrder(district, order, item);
+                else if (Transform(item).MapUid == map)
+                    district.Orders |= order;
+                else
+                    district.Orders &= ~order;
                 continue;
             }
 
