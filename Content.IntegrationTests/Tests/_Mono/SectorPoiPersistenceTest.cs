@@ -1,6 +1,10 @@
 using System.Linq;
 using Content.IntegrationTests.Pair;
+using Content.Server._Mono.Sector.Control;
+using Content.Server._Mono.Sector.Depot;
+using Content.Server._Mono.Sector.Drydock;
 using Content.Server._Mono.Sector.Persistence;
+using Content.Server._NF.PublicTransit;
 using Content.Server.Construction.Components;
 using Content.Server.Database;
 using Content.Server.Doors.Systems;
@@ -8,13 +12,17 @@ using Content.Server.GameTicking;
 using Content.Server.Lathe;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Power.EntitySystems;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Speech.Components;
 using Content.Server.StationRecords.Components;
 using Content.Server.Telephone;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
+using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
+using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
+using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.CCVar;
@@ -29,6 +37,7 @@ using Content.Shared.MagicMirror;
 using Content.Shared.Power;
 using Content.Shared.Preferences;
 using Content.Shared.Research.Prototypes;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.SmartFridge;
 using Content.Shared.Station;
 using Content.Shared.StationRecords;
@@ -46,10 +55,10 @@ namespace Content.IntegrationTests.Tests._Mono;
 [TestFixture]
 public sealed class SectorPoiPersistenceTest
 {
-    private static StationConfig StartPoi(TestPair pair, TestMapData map)
+    private static StationConfig StartPoi(TestPair pair, TestMapData map, StationConfig station = null)
     {
         var server = pair.Server;
-        var station = new StationConfig();
+        station ??= new StationConfig();
         station.gridComponents.Add("PersistentPoi", new(new PersistentPoiComponent
         {
             PersistenceKey = Guid.NewGuid().ToString("N"),
@@ -316,7 +325,8 @@ public sealed class SectorPoiPersistenceTest
             for (var x = -2; x <= 7; x++)
             for (var y = -2; y <= 2; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
-            var normal = entities.GetComponent<NuclearReactorComponent>(Place(pair, map, "NuclearReactorNormal", 0));
+            var host = Place(pair, map, "NuclearReactorNormal", 0);
+            var normal = entities.GetComponent<NuclearReactorComponent>(host);
             var small = entities.GetComponent<NuclearReactorComponent>(Place(pair, map, "NuclearReactorSmall", 6));
             Array.Clear(normal.ComponentGrid);
             Array.Clear(small.ComponentGrid);
@@ -330,11 +340,16 @@ public sealed class SectorPoiPersistenceTest
             entities.DeleteEntity(rod);
             normal.ComponentGrid[1, 5] = fuel;
             normal.ControlRodInsertion = 0.75f;
+            Assert.That(entities.TrySpawnInContainer("UraniumReactorFuelRod", host, "part_slot", out var staged), Is.True);
+            entities.GetComponent<ReactorPartComponent>(staged!.Value).MeltHealth = 74;
             SavePoi(pair);
             var grid = ReloadPoi(pair, map, station);
             NuclearReactorComponent Restored(int x) => entities.GetComponent<NuclearReactorComponent>(
                 maps.GetAnchoredEntities(grid, new Vector2i(x, 0)).Single());
             var reactor = Restored(0);
+            var stagedRod = server.System<SharedContainerSystem>().GetContainer(
+                maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(), "part_slot").ContainedEntities.Single();
+            Assert.That(entities.GetComponent<ReactorPartComponent>(stagedRod).MeltHealth, Is.EqualTo(74));
             var restored = reactor.ComponentGrid[1, 5];
             Assert.That(restored?.ProtoId.Id, Is.EqualTo("UraniumReactorFuelRod"));
             Assert.That(restored!.Temperature, Is.EqualTo(451));
@@ -344,6 +359,175 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(reactor.VisualData.Keys, Is.EquivalentTo(new[] { new Vector2i(1, 5) }));
             Assert.That(reactor.ComponentGrid.OfType<ReactorPartComponent>().Count(), Is.EqualTo(1));
             Assert.That(Restored(6).ComponentGrid.OfType<ReactorPartComponent>(), Is.Empty);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CaptureChangesIffButKeepsDrydockLocks()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true });
+        var map = await pair.CreateTestMap(initialized: false);
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var depot = server.System<StrategicDepotSystem>();
+        var dock = server.System<DrydockSystem>();
+        var shuttles = server.System<ShuttleSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var station = new StationConfig();
+            station.gridComponents.Add("Drydock", new(new DrydockComponent { DeedPrototype = "ShuttleDeed" }));
+            StartPoi(pair, map, station);
+            var grid = map.Grid;
+            var site = entities.GetComponent<StrategicOutpostComponent>(grid);
+            var store = entities.GetComponent<DrydockComponent>(grid);
+            var tsf = server.ProtoMan.Index<CompanyPrototype>("TSF").Color;
+            var viper = server.ProtoMan.Index<CompanyPrototype>("TheViperGroup").Color;
+            shuttles.SetIFFColor(grid, Color.Salmon);
+            shuttles.SetIFFReadOnly(grid, true);
+            depot.ResetClaim(site, "TSF");
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsf));
+            Assert.That(shuttles.GetIFFColor(grid, self: true), Is.EqualTo(IFFComponent.SelfColor));
+            Place(pair, map, "ComputerStrategicDrydockTerminal", 0);
+            store.StoredHulls.Add(new StoredHullRecord { Vessel = "Shiv", DepositorCompany = "TSF", Security = DrydockSecurity.Company });
+            store.StoredHulls.Add(new StoredHullRecord { Vessel = "Shiv", DepositorCompany = "FormerCompany", Security = DrydockSecurity.Company });
+            depot.CompleteControlChange(grid, site, "TheViperGroup");
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viper));
+            SavePoi(pair);
+            grid = ReloadPoi(pair, map, station);
+            site = entities.GetComponent<StrategicOutpostComponent>(grid);
+            store = entities.GetComponent<DrydockComponent>(grid);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viper));
+            Assert.That(store.StoredHulls.Select(h => h.DepositorCompany?.Id), Is.EqualTo(new[] { "TSF", "FormerCompany" }));
+            var maps = server.System<SharedMapSystem>();
+            var terminal = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<DrydockTerminalComponent>);
+            var config = entities.GetComponent<DrydockTerminalComponent>(terminal);
+            var actor = entities.SpawnAttachedTo("MobHuman", server.Transform(terminal).Coordinates);
+            var company = entities.EnsureComponent<CompanyComponent>(actor);
+            company.CompanyName = "TheViperGroup";
+            server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
+            foreach (var hull in store.StoredHulls)
+            {
+                Assert.That(hull.Security, Is.EqualTo(DrydockSecurity.Company));
+                Assert.That(dock.ChangeSecurity(config, grid, store, actor, hull.Id, (DrydockSecurityAction) 8), Is.EqualTo("drydock-security-denied"));
+                Assert.That(dock.ChangeSecurity(config, grid, store, actor, hull.Id, DrydockSecurityAction.Remove), Is.EqualTo("drydock-security-denied"));
+                Assert.That(dock.TryLaunchHull(grid, store, hull.Id, actor, grid, 0, Guid.Empty, out var error, out _), Is.False);
+                Assert.That(error, Is.EqualTo("drydock-company-locked"));
+            }
+            depot.CompleteControlChange(grid, site, "TSF", transfer: true);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsf));
+            company.CompanyName = "TSF";
+            Assert.That(dock.ChangeSecurity(config, grid, store, actor, store.StoredHulls[0].Id, DrydockSecurityAction.Remove), Is.Null);
+            Assert.That(store.StoredHulls[0].Security, Is.EqualTo(DrydockSecurity.None));
+            Assert.That(store.StoredHulls[1].Security, Is.EqualTo(DrydockSecurity.Company));
+            depot.ResetClaim(site, null);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(Color.Salmon));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+            maps.DeleteMap(server.Transform(grid).MapID);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ControlAndCapacitySurviveRecaptureAndReload()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap(initialized: false);
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var depot = server.System<StrategicDepotSystem>();
+        var control = server.System<StrategicControlSystem>();
+        var transit = server.System<PublicTransitSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var station = new StationConfig();
+            station.gridComponents.Add("Drydock", new(new DrydockComponent { DeedPrototype = "ShuttleDeed" }));
+            station.gridComponents.Add("StrategicMaterialStorage", new(new StrategicMaterialStorageComponent()));
+            StartPoi(pair, map, station);
+            var grid = map.Grid;
+            var site = entities.GetComponent<StrategicOutpostComponent>(grid);
+            var actor = entities.SpawnAttachedTo(null, map.GridCoords);
+            depot.ResetClaim(site, "TSF");
+            site.ControlSince -= TimeSpan.FromHours(8);
+            depot.ResetClaim(site, "TheViperGroup");
+            Assert.That(depot.ControlSeconds(site), Is.Zero);
+            site.ControlSince -= TimeSpan.FromHours(2);
+            depot.ResetClaim(site, "TSF");
+            Assert.That(depot.ControlSeconds(site), Is.EqualTo(28800));
+            site.ControlSince -= TimeSpan.FromHours(4);
+            site.Balance = 100_000_000;
+            transit.SetBusStopOverride(grid, false);
+            var plan = control.Survey(grid, site, default, out _);
+            Assert.That(plan.Upgrades.Count, Is.EqualTo(5));
+            var budget = 0;
+            for (var i = 0; i < plan.Upgrades.Count; i++)
+            {
+                var offer = plan.Upgrades[i];
+                var balance = site.Balance;
+                budget += offer.Points;
+                plan.Capacity = budget - 1;
+                Assert.That(control.ChangeUpgrade(grid, site, actor, plan, i, false), Is.EqualTo("strategic-mount-budget"));
+                plan.Capacity = budget;
+                Assert.That(control.ChangeUpgrade(grid, site, actor, plan, i, false), Is.Null);
+                Assert.That(site.Balance, Is.EqualTo(balance - offer.Price));
+                Assert.That(plan.Used, Is.EqualTo(budget));
+            }
+            var purchase = new StrategicMountRequest { Machine = plan.Machines.Single(m => m.Prototype == "ComputerShipyardNfsd").Index };
+            Assert.That(control.PlaceMachine(grid, site, actor, plan, purchase), Is.Null);
+            var total = site.Balance;
+            SavePoi(pair);
+            grid = ReloadPoi(pair, map, station);
+            site = entities.GetComponent<StrategicOutpostComponent>(grid);
+            Assert.That(depot.ControlSeconds(site), Is.EqualTo(43200));
+            Assert.That(site.ControlSeconds["TheViperGroup"], Is.EqualTo(7200));
+            Assert.That(transit.GetBusStopOverride(grid), Is.False);
+            var yard = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<StrategicMachineComponent>);
+            var binding = entities.GetComponent<StrategicMachineComponent>(yard);
+            Assert.That(binding.Grid, Is.EqualTo(grid.Owner));
+            Assert.That(binding.Company, Is.EqualTo("TSF"));
+            Assert.That(entities.HasComponent<StrategicMovableEquipmentComponent>(yard), Is.True);
+            var dock = entities.GetComponent<DrydockComponent>(grid);
+            var material = entities.GetComponent<StrategicMaterialStorageComponent>(grid);
+            Assert.That(dock.MaxStoredHulls, Is.EqualTo(9));
+            Assert.That(dock.MaxPersonalHulls, Is.EqualTo(3));
+            Assert.That(dock.MaxCompanyGuns, Is.EqualTo(125));
+            Assert.That(dock.MaxPersonalGuns, Is.EqualTo(25));
+            Assert.That(material.MaxUnits, Is.EqualTo(2500));
+            plan = control.Survey(grid, site, default, out _);
+            Assert.That(plan.Used, Is.EqualTo(budget));
+            material.Materials["Steel"] = 2001;
+            var index = plan.Upgrades.FindIndex(m => m.Kind == "materials");
+            Assert.That(control.ChangeUpgrade(grid, site, yard, plan, index, true), Is.EqualTo("strategic-upgrade-in-use"));
+            material.Materials.Clear();
+            for (var i = 0; i < dock.MaxPersonalHulls; i++)
+                dock.StoredHulls.Add(new StoredHullRecord { Personal = true, OwnerCkey = "pilot" });
+            index = plan.Upgrades.FindIndex(m => m.Kind == "personal");
+            Assert.That(control.ChangeUpgrade(grid, site, yard, plan, index, true), Is.EqualTo("strategic-upgrade-in-use"));
+            dock.StoredHulls.Clear();
+            for (var i = 0; i < dock.MaxStoredHulls; i++)
+                dock.StoredHulls.Add(new StoredHullRecord());
+            index = plan.Upgrades.FindIndex(m => m.Kind == "berths");
+            Assert.That(control.ChangeUpgrade(grid, site, yard, plan, index, true), Is.EqualTo("strategic-upgrade-in-use"));
+            dock.StoredHulls.Clear();
+            var drydock = server.System<DrydockSystem>();
+            var company = drydock.GetRack(dock.CompanyGuns)!;
+            company.Guns.AddRange(Enumerable.Repeat(new LoadItem { Proto = "WeaponTurretDravon", Count = 1, Rounds = [] }, 101));
+            index = plan.Upgrades.FindIndex(m => m.Kind == "company");
+            Assert.That(control.ChangeUpgrade(grid, site, yard, plan, index, true), Is.EqualTo("strategic-upgrade-in-use"));
+            company.Guns.Clear();
+            var personal = drydock.GetRack(dock.PersonalGuns["pilot"] = new())!;
+            personal.Ammo.AddRange(Enumerable.Repeat(new LoadItem { Proto = "30mmCartridge", Count = 1, Rounds = [] }, 21));
+            index = plan.Upgrades.FindIndex(m => m.Kind == "equipment");
+            Assert.That(control.ChangeUpgrade(grid, site, yard, plan, index, true), Is.EqualTo("strategic-upgrade-in-use"));
+            personal.Ammo.Clear();
+            for (var i = 0; i < plan.Upgrades.Count; i++)
+                Assert.That(control.ChangeUpgrade(grid, site, yard, plan, i, true), Is.Null);
+            Assert.That(site.Balance, Is.EqualTo(total));
+            Assert.That(site.StationUpgrades, Is.Empty);
+            Assert.That(plan.Used, Is.Zero);
+            Assert.That(dock.MaxPersonalHulls, Is.EqualTo(2));
+            maps.DeleteMap(server.Transform(grid).MapID);
         });
         await pair.CleanReturnAsync();
     }
