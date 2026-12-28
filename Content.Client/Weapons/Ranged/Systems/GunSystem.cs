@@ -506,7 +506,7 @@ public sealed partial class GunSystem : SharedGunSystem
     public override void ShootProjectile(EntityUid uid,
         Vector2 direction,
         Vector2 gunVelocity,
-        EntityUid gunUid,
+        EntityUid? gunUid, // Mono - WizDen #36641
         EntityUid? user = null,
         float speed = 20f,
         float offset = 0f) // Mono

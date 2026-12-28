@@ -25,8 +25,10 @@ public sealed partial class CreateGas : EntityEffect
 
         return Loc.GetString("reagent-effect-guidebook-create-gas",
             ("chance", Probability),
-            ("moles", Multiplier),
-            ("gas", gasProto.Name));
+            // Mono Start
+            ("moles", Math.Round(Multiplier, 4)),
+            ("gas", Loc.GetString(gasProto.Name)));
+        // Mono End
     }
 
     public override LogImpact LogImpact => LogImpact.High;

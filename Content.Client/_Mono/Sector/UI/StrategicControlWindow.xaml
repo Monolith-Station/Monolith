@@ -55,6 +55,7 @@
                                 <OptionButton Name="RecipientOption" Filterable="True" HorizontalExpand="True"/>
                                 <controls:ConfirmButton Name="TransferButton" Text="{Loc strategic-control-transfer}" ToolTip="{Loc strategic-control-transfer-hint}" StyleClasses="ButtonSquare"/>
                             </WrapContainer>
+                            <Button Name="MountButton" Access="Public" Text="{Loc strategic-mount-title}" StyleClasses="ButtonSquare"/>
                             <controls:ConfirmButton Name="RelinquishButton" Text="{Loc strategic-control-relinquish}" ToolTip="{Loc strategic-control-release-hint}" StyleClasses="ButtonSquare"/>
                         </BoxContainer>
                         <RichTextLabel Name="CaptureStatus" Visible="False" Modulate="#edb96a" Margin="5 1"/>

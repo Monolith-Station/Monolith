@@ -1,12 +1,14 @@
-shipyard-direction-message = Your {$shipName} is relatively located {$distance} meter(s) to the {$direction}!
+shipyard-direction-message = Your {$shipName} is {$distance}m to the {$direction}.
 
 ship-access-denied = You need the ship's deed to access this.
-ship-voucher-cooldown-active = Voucher cooldown still active for {NATURALFIXED($remainingTime, 1)} minutes!
+shipwreck-deed-examine = There's a ship LPC here with the wreck's deed on it.
+shipwreck-deed-recover = Recover ship deed
+ship-voucher-cooldown-active = Wait {$remainingTime}min before using this voucher again.
 
 voucher-current-redemptions = This voucher has [color=yellow]{$count}[/color] redemptions left.
 voucher-infinite-redemptions = This voucher has [color=yellow]infinite[/color] redemptions.
-voucher-current-cooldown-seconds = This voucher is on cooldown for [color=yellow]{NATURALFIXED($cooldown, 1)}[/color] seconds.
-voucher-current-cooldown-minutes = This voucher is on cooldown for [color=yellow]{NATURALFIXED($cooldown, 1)}[/color] minutes.
+voucher-current-cooldown-seconds = This voucher is on cooldown for [color=yellow]{$cooldown}s[/color].
+voucher-current-cooldown-minutes = This voucher is on cooldown for [color=yellow]{NATURALFIXED($cooldown, 1)}min[/color].
 
 shipyard-repair-quote = Repair estimate
 shipyard-repair-details = Missing tiles: {$tiles} | Equipment: {$equipment}
