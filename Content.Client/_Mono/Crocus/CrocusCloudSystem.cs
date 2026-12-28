@@ -108,6 +108,12 @@ public sealed partial class CrocusCloudSystem : EntitySystem
         handle.UseShader(null);
     }
 
+    internal bool TryConfigureLightMask(ShaderInstance shader, EntityUid map, Matrix3x2 worldToMask, float overlap)
+    {
+        return GetClouds(map, out var depth) is { } clouds && depth == clouds.Comp.Level &&
+               TrySetPattern(shader, worldToMask, new Vector2(GetFront(clouds).X, overlap));
+    }
+
     public void ConfigureDeck(ShaderInstance shader, IClydeViewport viewport, EntityUid map, Color color)
     {
         var tint = new Vector3(color.R, color.G, color.B);
