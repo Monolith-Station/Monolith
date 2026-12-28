@@ -238,7 +238,7 @@
   respawnMultiplier: 0.25
   autobalancerEnabled: true
   supportedMaps: CrocusMapPool
-  minPlayers: 30
+  minPlayers: 0
   rules:
   - CrocusClimate
   - CrocusOperations
