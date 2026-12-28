@@ -66,4 +66,5 @@
           initialOffset: false
         - type: SunShadowCycle
         - type: CEZLevelRoof
+          bakedRoofs: true
         - type: SunShadow

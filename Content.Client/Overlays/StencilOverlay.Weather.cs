@@ -37,10 +37,14 @@ public sealed partial class StencilOverlay
                 var matty =  Matrix3x2.Multiply(matrix, invMatrix);
                 worldHandle.SetTransform(matty);
                 _entManager.TryGetComponent(grid.Owner, out RoofComponent? roofComp);
-                var covered = fog && _entManager.HasComponent<ImplicitRoofComponent>(grid.Owner); // Mono
+                // Mono Start
+                var covered = fog && _entManager.HasComponent<ImplicitRoofComponent>(grid.Owner);
+                var ignoreEmpty = covered || roofComp?.ZLevelData == null ||
+                                  roofComp.ZLevelData.Count == 0 && roofComp.ZLevelWeatherData is not { Count: > 0 } && roofComp.Data.Count == 0;
 
-                foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid, worldAABB))
+                foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid, worldAABB, ignoreEmpty))
                 {
+                    // Mono End
                     // Ignored tiles for stencil
                     if (!covered && _weather.CanWeatherAffect(grid.Owner, grid, tile, roofComp)) // Mono
                     {
