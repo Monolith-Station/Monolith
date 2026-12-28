@@ -41,6 +41,9 @@
   <Project Path="Content.Shared/Content.Shared.csproj" />
   <Project Path="Content.Tests/Content.Tests.csproj" />
   <Project Path="Content.Tools/Content.Tools.csproj" />
+  <Project Path="Content.XamlEditor/Content.XamlEditor.csproj">
+    <Build Solution="Release|*" Project="false" />
+  </Project>
   <Project Path="Content.YAMLLinter/Content.YAMLLinter.csproj" />
   <Project Path="Pow3r/Pow3r.csproj" />
   <Folder Name="/RobustToolbox/.github/workflows/">
