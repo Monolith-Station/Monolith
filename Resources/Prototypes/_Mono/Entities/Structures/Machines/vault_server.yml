@@ -2,8 +2,8 @@
   parent: BaseMachine
   id: DataChitStorageServer
   name: solarian data chit storage server
-  description: Contains approximately 500 data chits worth of confiscated data, often found within heavily armoured Solarian vaults. The Phaethon Dynasty would love to reclaim this.
-  suffix: 500 DC
+  description: Contains approximately 750 data chits worth of confiscated data, often found within heavily armoured Solarian vaults. The Phaethon Dynasty would love to reclaim this.
+  suffix: 750 DC
   components:
   - type: Sprite # pending a custom sprite
     sprite: _Mono/Structures/Machines/server.rsi
@@ -56,13 +56,13 @@
     injection:
       company: PDV
       amount:
-        Doubloon: 150 # less than 1/3rd of if it's brought to Helios
+        Doubloon: 250 # less than 1/3rd of if it's brought to Nuravar
   - type: StaticPrice
     price: 300000 # too significant a part of the vault for the TSF to try bring to Halcyon. also gives civilians more of a reason to raid the vault
   - type: Contraband
-    severity: FactionGear3
+    severity: FactionGearTSFMC
     turnInValues:
-      Doubloon: 500 # TSF better not let it get brought to Helios
+      Doubloon: 750 # TSF better not let it get brought to Nuravar
     allowedDepartments: [ Security ]
   - type: RadarBlip
     radarColor: "#D2B48C"

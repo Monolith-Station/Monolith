@@ -462,7 +462,7 @@
     - type: Contraband
       hideValues: true
       turnInValues:
-        Doubloon: 250
+        Doubloon: 400
     - type: Heretic
 
 - type: trait

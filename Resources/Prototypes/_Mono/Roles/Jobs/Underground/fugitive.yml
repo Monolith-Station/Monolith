@@ -39,7 +39,7 @@
         hideValues: true
         turnInValues:
           FederationMilitaryCredit: 150 # heresy
-          Doubloon: 250
+          Doubloon: 400
       - type: Heretic
   - !type:AddImplantSpecial
     implants: [ DeathRattleImplant, RadioImplant ]
