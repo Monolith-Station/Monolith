@@ -30,7 +30,7 @@
   parent: DistrictPressBase
   id: DistrictPressBroken
   suffix: Stripped
-  description: Someone's cut out the MV cable between the cell holder and the motor. The cover's hanging by one screw.
+  description: The cover's hanging by one screw and the motor's missing its MV cable.
   components:
   - type: Sprite
     layers:
@@ -46,7 +46,7 @@
   parent: DistrictPressBase
   id: DistrictPress
   suffix: Repaired
-  description: A steel die and a set of rollers for flattening wreckage into sheets. The bench shakes when it hits.
+  description: A noisy, cell-powered press for recycling scrap.
   components:
   - type: Construction
     graph: DistrictPressRepair
@@ -116,7 +116,7 @@
   parent: Paper
   id: DistrictPressNote
   name: scrap press repair sheet
-  description: A list of parts and tools with a bay index.
+  description: Repair steps and bay numbers for press parts.
   components:
   - type: Paper
     content: district-press-note

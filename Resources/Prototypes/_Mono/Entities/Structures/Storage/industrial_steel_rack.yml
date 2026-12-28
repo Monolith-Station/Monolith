@@ -2,7 +2,7 @@
   parent: Rack
   id: MonoIndustrialSteelRack
   name: industrial steel rack
-  description: Three open steel shelves for tools and spare parts.
+  description: Three open steel shelves for tools and spares.
   components:
   - type: Transform
     noRot: true

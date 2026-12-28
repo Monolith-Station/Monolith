@@ -31,7 +31,7 @@
   parent: BaseDistrictTarget
   id: DistrictRelay
   name: lab uplink
-  description: A satellite dish for uploading test results.
+  description: A satellite uplink for the lab's test results.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
@@ -49,7 +49,7 @@
   parent: BaseDistrictTarget
   id: DistrictDecoder
   name: lab decoder
-  description: A laptop used to decode the lab's files.
+  description: A laptop set up to decode the lab's files.
   components:
   - type: DistrictTarget
     readySound:
@@ -70,7 +70,7 @@
   parent: BaseDistrictTarget
   id: DistrictJammer
   name: surplus signal jammer
-  description: Blocks nearby radio transmissions.
+  description: Blocks nearby radio traffic.
   components:
   - type: Destructible
     thresholds:
@@ -104,7 +104,7 @@
   parent: BaseDistrictTarget
   id: DistrictLockbox
   name: surplus payroll case
-  description: A cash box with a time lock.
+  description: A cash box with a time lock and a burglar alarm.
   components:
   - type: DistrictTarget
     alarm:

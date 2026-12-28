@@ -2,7 +2,7 @@
   parent: BaseItem
   id: DistrictClaimTag
   name: claim tag
-  description: A punched strip of blue plastic. The delivery address is printed on the back.
+  description: A punched blue plastic tag with the delivery address on the back.
   components:
   - type: Sprite
     sprite: Objects/Misc/id_cards.rsi
@@ -23,7 +23,7 @@
   parent: BaseStructureDynamic
   id: DistrictConsignment
   name: cargo crate
-  description: A freight crate with a numbered seal and a slot for a claim tag.
+  description: A freight crate with a numbered seal and a claim tag slot.
   components:
   - type: Transform
     noRot: true

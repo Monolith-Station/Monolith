@@ -24,7 +24,7 @@
   id: CivicCoatRack
   parent: BaseCivicFittingStorage
   name: coat rack
-  description: A freestanding rack for coats and spare uniforms.
+  description: A standing rack for coats and spare uniforms.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/coatrack.rsi
@@ -80,7 +80,7 @@
   id: CivicNightstand
   parent: [BaseCivicFittingStorage, BaseBagOpenClose]
   name: wooden nightstand
-  description: A low set of drawers for the things you keep by the bed.
+  description: A low set of bedside drawers.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
@@ -138,7 +138,7 @@
   id: CivicLinenHamper
   parent: BaseCivicFittingStorage
   name: linen hamper
-  description: A steel mesh hamper for sheets, towels, and cleaning rags.
+  description: A steel mesh hamper for sheets, towels and rags.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/linen_bin.rsi

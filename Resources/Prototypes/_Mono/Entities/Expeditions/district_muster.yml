@@ -1,7 +1,7 @@
 - type: entity
   id: DistrictMusterBell
   name: muster bell
-  description: A spring-loaded bell for calling passengers to the bus. The stop tab's bent right up against the gears.
+  description: A wind-up bus bell with a bent stop tab.
   placement:
     mode: SnapgridCenter
     snap:
@@ -44,7 +44,7 @@
   parent: Paper
   id: DistrictBunkDispatch
   name: shelter supply slip
-  description: Lists the storage location for this shelter's emergency supplies.
+  description: Where to find this shelter's emergency supplies.
   components:
   - type: Paper
     content: district-muster-bunks

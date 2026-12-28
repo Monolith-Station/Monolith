@@ -2,7 +2,7 @@
   parent: GunAttachmentOpticErebus4x
   id: GunAttachmentOpticThermalSquare
   name: T4S 4x thermal scope (Erebus-HI railmount)
-  description: A thermal scope with a square display.
+  description: A square-screen thermal scope.
   components:
   - type: ThermalScope
     size: 336, 336
@@ -18,7 +18,7 @@
   parent: GunAttachmentOpticErebus4x
   id: GunAttachmentOpticThermalWide
   name: T4W 4x thermal scope (Erebus-HI railmount)
-  description: A thermal scope with a wide display and a chevron reticle.
+  description: A wide-screen thermal scope with a chevron reticle.
   components:
   - type: ThermalScope
     size: 466, 291

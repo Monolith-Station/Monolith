@@ -14,7 +14,7 @@
   parent: BaseDistrictRecords
   id: DistrictLabRecords
   name: lab records
-  description: A folder of lab results.
+  description: A blue folder of lab results.
   components:
   - type: Sprite
     layers:
@@ -26,7 +26,7 @@
   parent: BaseDistrictRecords
   id: DistrictSalesLedger
   name: surplus sales ledger
-  description: A record of the shop's gun sales.
+  description: A red ledger of the surplus store's gun sales.
   components:
   - type: Sprite
     layers:
@@ -38,7 +38,7 @@
   parent: BaseDistrictRecords
   id: DistrictFreightManifest
   name: freight manifest
-  description: A list of shipments received at the warehouse.
+  description: A yellow folder listing deliveries to the warehouse.
   components:
   - type: Sprite
     layers:

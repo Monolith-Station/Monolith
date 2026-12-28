@@ -2,7 +2,7 @@
   parent: Bed
   id: BunkBarracks
   name: barracks bunk
-  description: A steel bunk with a thin mattress and a wool blanket.
+  description: A thin mattress and wool blanket on a steel frame.
   components:
   - type: Sprite
     sprite: _CMSS13/Structures/Furniture/bunk_beds.rsi

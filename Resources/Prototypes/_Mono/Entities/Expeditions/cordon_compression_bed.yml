@@ -2,7 +2,7 @@
   id: DistrictCordonCompressionBed
   parent: [BaseStructure, PowerCellSlotSmallItem]
   name: cordon compression bed
-  description: A hospital bed with a cell-powered pressure cuff. Strap in a bleeding patient and run the cuff to slow blood loss.
+  description: A hospital bed with straps and a cell-powered pressure cuff to slow bleeding.
   components:
   - type: Transform
     noRot: true
@@ -72,7 +72,7 @@
   id: DistrictCordonCompressionCell
   parent: PowerCellSmall
   name: cordon power cell
-  description: A rechargeable small-capacity cell pulled from hospital equipment.
+  description: A rechargeable low-capacity cell for hospital equipment.
   suffix: Partial
   components:
   - type: Battery
@@ -86,7 +86,7 @@
   parent: Paper
   id: DistrictCordonNote
   name: triage equipment list
-  description: Power cell instructions and a list of operating theatres with defibrillators.
+  description: Defibrillator locations and power cell instructions.
   components:
   - type: Paper
     content: cordon-compression-log

@@ -1,12 +1,12 @@
 district-map-title = District map
 district-map-short = Map
-district-map-position = My position
+district-map-position = Locate me
 district-map-overview = Overview
 district-map-clear = Clear waypoint
 district-map-grid = X: {$x}   Y: {$y}
 district-map-sector = {$sector}    X: {$x}   Y: {$y}
 district-map-bearing = Waypoint: {$distance}m at {$bearing}°
-district-map-bearing-sector = Waypoint {$sector}: {$distance}m at {$bearing}°
+district-map-bearing-sector = Waypoint ({$sector}): {$distance}m at {$bearing}°
 district-map-place-sector = {$place} ({$sector})
 district-map-north = N
 district-map-scale = {$meters}m

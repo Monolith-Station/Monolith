@@ -2,7 +2,7 @@
   id: DistrictCordonDefibrillator
   parent: DefibrillatorEmpty
   name: cordon defibrillator
-  description: A hospital defibrillator that runs on a removable power cell.
+  description: Runs on a removable power cell.
   components:
   - type: StaticPrice
     price: 0

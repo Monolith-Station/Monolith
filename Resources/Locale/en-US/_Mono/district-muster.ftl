@@ -1,10 +1,10 @@
-district-muster-wind-hint = Wind the spring with an empty hand. The bell rings once after {$seconds}s.
-district-muster-busy = Someone's winding the bell.
-district-muster-stop-hint = The spring's wound! Push the stop tab with an empty hand to jam it.
-district-muster-wound = You've got {$seconds}s before the bell rings.
-district-muster-jammed = You bend the stop tab into the gears.
+district-muster-wind-hint = Wind it with an empty hand and it'll ring once after {$seconds}s.
+district-muster-busy = Someone's already winding it!
+district-muster-stop-hint = Jam the bell with an empty hand before it rings.
+district-muster-wound = Bell rings in {$seconds}s.
+district-muster-jammed = You jam the stop tab in the gears.
 district-muster-spent = The spring's spent.
 district-muster-bunks = [bold]SHELTER SUPPLIES[/bold]
-    Storage: footlocker by the bunks
+    Footlocker by the bunks
 district-muster-pantry = [bold]SHELTER SUPPLIES[/bold]
-    Storage: wooden cabinet in the canteen across the alley
+    Wooden cabinet in the canteen across the alley

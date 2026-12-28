@@ -1,1 +1,1 @@
-construction-examine-industrial-steel-rack-deconstruct = Use a [color=cyan]{ tool-quality-screwing-tool-name }[/color] to take the rack apart.
+construction-examine-industrial-steel-rack-deconstruct = Take it apart with a [color=cyan]{ tool-quality-screwing-tool-name }[/color].

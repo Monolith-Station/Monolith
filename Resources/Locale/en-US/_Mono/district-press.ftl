@@ -1,6 +1,6 @@
-district-press-feed = Feed it loose scrap by hand. For a generator frame, pull it up to the press and use an empty hand.
-district-press-busy = Someone's already working the press.
-district-press-directory = [bold]WORKS / BAY INDEX[/bold]
+district-press-feed = Feed in loose scrap or pull a generator frame over and use an empty hand.
+district-press-busy = Someone's using the press!
+district-press-directory = [bold]WORKS / BAY DIRECTORY[/bold]
     {$bays}
 district-press-bay = {$number} ({$sector})
 district-press-note = [bold]SCRAP PRESS / REPAIRS[/bold]
@@ -11,5 +11,5 @@ district-press-note = [bold]SCRAP PRESS / REPAIRS[/bold]
     Bay 3: MV cable
     Bay 5: power cell
 
-    Fit one length of MV cable, screw the cover down and insert the cell.
-    Supplied cell: 3 cycles.
+    Fit one length of MV cable, screw down the cover, then insert the cell.
+    Supplied cell: 3 cycles

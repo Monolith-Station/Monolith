@@ -37,7 +37,7 @@
 - type: entity
   parent: DistrictTriageLightBase
   id: DistrictTriageLightBroken
-  description: The housing's hanging open. Someone's pulled out the LV cable.
+  description: The housing's open and the LV cable's missing.
   suffix: Broken
   components:
   - type: Sprite
@@ -50,7 +50,7 @@
 - type: entity
   parent: DistrictTriageLightBase
   id: DistrictTriageLightRestored
-  description: A short light post with a fresh splice in the wiring.
+  description: A working light post with a fresh splice in the wiring.
   suffix: Repaired
   components:
   - type: Sprite

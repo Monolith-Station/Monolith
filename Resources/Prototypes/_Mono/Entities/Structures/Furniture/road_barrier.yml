@@ -2,7 +2,7 @@
   parent: BaseStructure
   id: WoodenRoadBarrier
   name: wooden road barrier
-  description: A pair of striped boards on wooden trestles.
+  description: Two striped boards on wooden trestles.
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/barriers.rsi

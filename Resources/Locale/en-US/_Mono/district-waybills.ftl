@@ -4,7 +4,7 @@ district-waybill-sheet = [bold]CARGO WAYBILL[/bold]
     {$entries}
 
     Delivery address: back of claim tag
-    Use the original tag on the matching crate seal.
+    Use the original claim tag on the matching seal.
     Damaging a sealed crate trips the alarm.
 district-waybill-freight = Freight district
 district-waybill-works = Industrial works

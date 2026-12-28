@@ -2,7 +2,7 @@
   parent: Paper
   id: DistrictWaybill
   name: cargo waybill
-  description: An orange copy listing crate seal numbers and claim tag pickup locations.
+  description: An orange sheet listing crate seal numbers and claim tag pickups.
   components:
   - type: Sprite
     layers:
