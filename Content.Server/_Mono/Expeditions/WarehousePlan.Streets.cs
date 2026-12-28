@@ -1200,6 +1200,7 @@ internal sealed partial class WarehousePlan
                 Passage(room, archiveEntry.X, archiveEntry.Y, style.OfficeDoor, back.X != 0);
                 var archiveExit = AtLot(-mirror, rear - 1);
                 Passage(room, archiveExit.X, archiveExit.Y, district.GlassDoor, along.X != 0);
+                Put(-mirror, rear, _roomWall);
 
                 for (var x = 1 - width; x < width; x++)
                 for (var y = 0; y <= rear; y++)
@@ -1277,9 +1278,12 @@ internal sealed partial class WarehousePlan
             }
             else
             {
-                var files = width >= 7 ? -4 * mirror : -edge;
+                var files = width >= 7 && depth != 4 ? -4 * mirror : -edge;
                 Put(files, 1, Pick(style.Filing));
-                Put(files, 2, Pick(style.Filing));
+                if (records && width == 5 && depth == 4)
+                    Put(0, rear, Pick(style.Filing));
+                else
+                    Put(files, 2, Pick(style.Filing));
             }
             Put(edge, 1 - depth, district.CoatRack);
             Face(mirror, records ? 0 : 1, Pick(style.Chairs), -back);
@@ -1294,8 +1298,8 @@ internal sealed partial class WarehousePlan
             Put(-edge, 1 - depth, Pick(style.Amenities));
             Put(-edge, -1, style.EndTable, Pick(style.Drinks));
             Put(meetingOffice ? -edge + 2 * mirror : edge, records && width == 5 ? 2 : rear, Pick(style.Filing));
-            Put(0, rear, district.Counter, Pick(style.Stationery));
-            Put(-mirror, rear, district.Counter, Pick(style.Drinks));
+            Put(records ? -2 * mirror : 0, rear, district.Counter, Pick(style.Stationery));
+            Put(records ? -3 * mirror : -mirror, rear, district.Counter, Pick(style.Drinks));
             if (random.Next(2) == 0)
             {
                 Face(mirror, 1 - depth, district.Chair, back);

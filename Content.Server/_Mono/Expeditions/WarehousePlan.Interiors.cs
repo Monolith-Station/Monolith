@@ -713,8 +713,8 @@ internal sealed partial class WarehousePlan
         var doubleBooth = rear >= 4 && edge >= 6;
         var backedBooth = lunchCounter && edge == 5 && rear == 4;
         var first = doubleBooth ? -2 : -1;
-        var carpetEnd = doubleBooth ? 2 : rear == 2 || edge == 4 ? 0 : 1;
-        Lay(aisleSeat, rear == 2 ? front : first, backedBooth || edge == 4 ? wallSeat : edge, carpetEnd, district.Booth);
+        var carpetEnd = doubleBooth ? 2 : rear == 2 ? 0 : 1;
+        Lay(aisleSeat, rear == 2 ? front : first, backedBooth ? wallSeat : edge, carpetEnd, district.Booth);
         Booth(first, setting, drink);
         if (backedBooth)
         {
@@ -785,6 +785,7 @@ internal sealed partial class WarehousePlan
             return;
         }
 
+        Lay(edge - 1, rear - 2, edge, rear, district.Reception);
         Put(edge, rear - 3, _roomWall);
         Put(edge, rear - 1, style.EndTable);
         Face(edge, rear - 2, district.Armchair, back);

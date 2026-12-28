@@ -12,7 +12,7 @@ internal sealed partial class WarehousePlan
         var mirror = random.Next(2) == 0 ? 1 : -1;
         var line = random.Next(2) == 0 ? 1 : -1;
         var room = Shell(center.X - width, center.X + width, center.Y - depth, center.Y + depth,
-            district.Surgery, PickWall(district.ClinicWalls));
+            district.Concourse, PickWall(district.ClinicWalls));
         Cover(room.Bounds, DistrictPlace.Hospital);
 
         int X(int x) => center.X + x * mirror;
@@ -38,12 +38,12 @@ internal sealed partial class WarehousePlan
             Seat(room, X(x), Y(y), item, turn);
         }
 
-        void SideChair(int x, int y, EntProtoId item)
+        void SideChair(int x, int y, EntProtoId item, bool inward = false)
         {
             var tile = Tile(x, y);
             Reserve(room, tile);
             Dungeon.CorridorExteriorTiles.Add(tile);
-            Contents.Add((tile, item, Angle.FromDegrees(-90 * mirror)));
+            Contents.Add((tile, item, Angle.FromDegrees((inward ? 90 : -90) * mirror)));
         }
 
         for (var x = -width - 2; x <= width + 2; x++)
@@ -56,8 +56,15 @@ internal sealed partial class WarehousePlan
                            x > width && y is >= -5 and <= -3;
                 Floors[Tile(x, y)] = walk ? style.Hardstand : style.Yard;
             }
-            else if (x > -width && x < -1 && y > -depth && y < -1)
-                Floors[Tile(x, y)] = district.Concourse;
+            else if (Math.Abs(x) < width && Math.Abs(y) < depth)
+            {
+                if (y < -1 && x <= -2)
+                    Floors[Tile(x, y)] = x <= -6 ? district.Lounge : district.Quarters;
+                else if (y >= 0 && x <= -3)
+                    Floors[Tile(x, y)] = district.Ward;
+                else if (y >= 0 && x >= 4 || y < -1 && x >= 3)
+                    Floors[Tile(x, y)] = district.Surgery;
+            }
         }
 
         for (var x = 0; x <= 1; x++)
@@ -111,7 +118,7 @@ internal sealed partial class WarehousePlan
         Put(-6, -2, _roomWall);
         for (var y = -3; y <= -2; y++)
             Put(2, y, _roomWall);
-        Prop(-3, -2, style.NoticeBoard, line < 0);
+        Prop(-3, -2, district.ReceptionSign, line < 0);
         Prop(-7, -2, style.Lamp, line < 0);
         Prop(7, -2, style.Lamp, line < 0);
         Prop(2, 0, style.Lamp, line > 0);
@@ -121,13 +128,15 @@ internal sealed partial class WarehousePlan
         Chair(-8, -6, mirror == line ? style.SofaLeft : style.SofaRight, line > 0);
         Chair(-7, -6, style.SofaMiddle, line > 0);
         Chair(-6, -6, mirror == line ? style.SofaRight : style.SofaLeft, line > 0);
-        Put(-5, -6, style.EndTable, district.Reading);
-        Put(-4, -6, Pick(style.Plants));
-        Put(-8, -4, district.Water);
+        Put(-1, 3, style.EndTable, district.Reading);
+        var plant = Pick(style.Plants);
+        Put(-1, 4, plant);
+        Put(-4, -6, plant);
+        Put(-8, -3, district.Water);
         Put(-8, -2, district.Bin);
-        Chair(-6, -4, district.Armchair, line < 0);
-        SideChair(-6, -3, district.Armchair);
-        Put(-8, -3, style.EndTable, abandoned ? district.Paper : district.CanteenCup);
+        SideChair(-1, 2, district.Armchair, inward: true);
+        Chair(-6, -3, district.Armchair, line < 0);
+        Put(-6, -4, district.ParlorTable, abandoned ? district.Paper : district.CanteenCup);
         var intake = resuscitation ? district.PatientCharts : Shared?.CordonNote ?? district.PatientCharts;
         Put(-4, -4, style.FoldingTable, district.Paper);
         Put(-3, -4, style.FoldingTable, intake);
@@ -146,7 +155,7 @@ internal sealed partial class WarehousePlan
         Put(6, -4, district.Counter, resuscitation ? intakeStock : (EntProtoId?) null);
         Chair(6, -3, district.EvacuationChair, line < 0);
         WashStation(room, district, X(7), Y(-6), line);
-        Dungeon.CorridorExteriorTiles.Add(Tile(7, -6));
+        Put(7, -6, district.Counter);
         Prop(8, -6, district.Towel);
         Put(8, -3, style.EndTable);
 
@@ -191,6 +200,10 @@ internal sealed partial class WarehousePlan
         Passage(room, X(-4), Y(3), district.OpenCurtain);
         Passage(room, X(-3), Y(3), district.OpenCurtain);
         Put(-8, 6, district.Bin);
+        Put(-8, 2, district.Nightstand);
+        Put(-5, 6, district.Nightstand);
+        Put(-8, 4, district.LinenHamper);
+        Put(-7, 4, plant);
 
         WashStation(room, district, X(6), Y(6), -line);
         Put(6, 6, district.Counter);
@@ -204,9 +217,10 @@ internal sealed partial class WarehousePlan
             Prop(3, 3, district.TheatreSign, line < 0);
             Put(6, 3, district.OperatingTable);
             Put(7, 3, district.InstrumentTable, district.Defibrillator);
-            Chair(6, 4, district.Stool, false);
+            Chair(5, 3, district.Stool, false);
             Put(5, 0, district.Counter);
             Prop(5, 0, style.Monitor, line > 0);
+            Put(8, 4, district.InstrumentTable);
         }
         else
         {
@@ -227,6 +241,9 @@ internal sealed partial class WarehousePlan
             Put(5, 4, district.Bed, district.BedSheet);
             Put(4, 6, district.Dresser);
             Chair(7, 4, district.Stool, false);
+            Put(4, 4, district.Nightstand);
+            Put(7, 2, district.InstrumentTable);
+            Put(8, 2, district.Dresser);
         }
     }
 }
