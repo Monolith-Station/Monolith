@@ -1,0 +1,13 @@
+# Mono Start
+- files:
+  - roof_red.png
+  license: "CC-BY-SA-4.0"
+  copyright: "Created by omsoyk (Discord). Cropped from the straight roof sprite."
+  source: "https://github.com/eris-webserv/Monolith/blob/94f8099b0b47377f9c80ba36af2d4a932ff61715/Resources/Textures/_CE/Structures/Architecture/Ladders/roof_red.rsi/straight.png"
+
+- files:
+  - roof_green.png
+  license: "CC-BY-SA-4.0"
+  copyright: "Created by omsoyk (Discord), recolored by TheShuEd. Cropped from the straight roof sprite."
+  source: "https://github.com/eris-webserv/Monolith/blob/94f8099b0b47377f9c80ba36af2d4a932ff61715/Resources/Textures/_CE/Structures/Architecture/Ladders/roof_green.rsi/straight.png"
+# Mono End

@@ -65,8 +65,7 @@
                             <Label Text="{Loc 'market-cart-prefix'}"
                                    StyleClasses="LabelKeyText" />
                             <Label Name="CartBalanceLabel"
-                                   HorizontalExpand="True"
-                                   Text="{Loc 'market-no-cart-found'}" />
+                                   HorizontalExpand="True" />
                             <Label Name="CartEntitiesCount" />
                         </BoxContainer>
                         <customControls:HSeparator StyleClasses="LowDivider"/>

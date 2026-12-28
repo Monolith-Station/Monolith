@@ -168,9 +168,9 @@
     drawdepth: Overdoors
     offset: 0,1.7
   - type: BarricadeBlock
-    bidirectional: true
+    bidirectional: false
     omnidirectional: true
-    passthroughdistance: 0.4
+    passthroughdistance: 1
     blocking: 40
   - type: ExtendDescription
     descriptionList:
@@ -389,6 +389,33 @@
         pine_2_red: ""
 
 - type: entity
+  id: CrocusSnowyPineVisuals
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_treesconifer.rsi
+    offset: 0,1.15
+    layers:
+    - state: treeconifer01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        treeconifer01: ""
+        treeconifer02: ""
+        treeconifer03: ""
+
+- type: entity
+  parent: [CrocusSnowyPineVisuals, FloraTreeCrocusPine]
+  id: FloraTreeCrocusPineSnow
+  suffix: Snowy
+
+- type: entity
+  parent: [CrocusSnowyPineVisuals, FloraTreeCrocusPineRed]
+  id: FloraTreeCrocusPineRedSnow
+  suffix: Red, Snowy
+
+- type: entity
   parent: CrocusStrippedTree
   id: FloraTreeCrocusDead
   name: crocus dead tree
@@ -432,10 +459,21 @@
         basalt_20: ""
         basalt_21: ""
         basalt_23: ""
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 1000
+        layer:
+        - HalfWallLayer
+        - Opaque
+        - BulletImpassable
   - type: BarricadeBlock
-    bidirectional: true
+    bidirectional: false
     omnidirectional: true
-    passthroughdistance: 0.7
+    passthroughdistance: 1
     blocking: 60
   - type: ExtendDescription
     descriptionList:

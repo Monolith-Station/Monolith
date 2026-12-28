@@ -504,6 +504,28 @@
       - PirateUplink
 
 - type: listing
+  id: UplinkPiratePDVPinpointer
+  name: uplink-pirate-pdv-pinpointer-name
+  description: uplink-pirate-pdv-pinpointer-desc
+  productEntity: PinpointerPDV
+  categories:
+  - UplinkPirateUtility
+  conditions:
+  - !type:BuyerJobCondition
+      whitelist:
+      - PirateCaptain
+      - PirateFirstMate
+      - PDVDenasvar
+      - Pirate
+      - PDVInfiltrator
+      - PDVTarkhan
+      - PdvBorg
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
   id: UplinkPirateRadioJammer
   name: uplink-pirate-radio-jammer-name
   description: uplink-pirate-radio-jammer-desc
@@ -608,6 +630,15 @@
   categories:
   - UplinkPirateUtility
   conditions:
+  - !type:BuyerJobCondition
+      whitelist:
+      - PirateCaptain
+      - PirateFirstMate
+      - PDVDenasvar
+      - Pirate
+      - PDVInfiltrator
+      - PDVTarkhan
+      - PdvBorg
   - !type:StoreWhitelistCondition
     whitelist:
       tags:

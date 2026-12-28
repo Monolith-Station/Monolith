@@ -33,6 +33,14 @@ public sealed partial class CCVars
         CVarDef.Create("accessibility.screen_shake_intensity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    ///     Monolith
+    ///     Damage overlay shader intensity slider controls the strength of the damage overlay shader.
+    ///     Goes from 0.1 (10%) to 2.0 (200%). Default is 1.0 (100%).
+    /// </summary>
+    public static readonly CVarDef<float> DamageOverlayIntensity =
+        CVarDef.Create("accessibility.damage_overlay_intensity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     ///     A generic toggle for various visual effects that are color sensitive.
     ///     As of 2/16/24, only applies to progress bar colors.
     /// </summary>

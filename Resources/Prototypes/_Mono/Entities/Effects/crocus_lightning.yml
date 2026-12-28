@@ -1,0 +1,26 @@
+- type: entity
+  id: CrocusLightningBolt
+  name: lightning bolt
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: _CP14/Effects/sky_lightning.rsi
+    drawdepth: Effects
+    noRot: true
+    offset: 0,2.75
+    layers:
+    - state: bombom
+      shader: unshaded
+  - type: PointLight
+    color: "#d1e5ff"
+    radius: 9
+    energy: 3
+    netsync: false
+  - type: LightFade
+    duration: 0.65
+  - type: TimedDespawn
+    lifetime: 1.1
+  - type: Tag
+    tags:
+    - HideContextMenu

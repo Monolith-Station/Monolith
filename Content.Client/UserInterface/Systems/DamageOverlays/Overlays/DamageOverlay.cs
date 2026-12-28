@@ -110,6 +110,7 @@ public sealed partial class DamageOverlay : Overlay
         var reduced = _config.GetCVar(CCVars.ReducedMotion) || Synthetic && _config.GetCVar(DCCVars.NoVisionFilters);
         var motion = reduced ? 0f : 1f;
         _shader.SetParameter("response", new Vector3(motion, _config.GetCVar(CCVars.ScreenShakeIntensity), _impact));
+        _shader.SetParameter("strength", _config.GetCVar(CCVars.DamageOverlayIntensity));/// Monolith
         var handle = args.WorldHandle;
         handle.UseShader(_shader);
         handle.DrawRect(args.WorldBounds, Color.White);

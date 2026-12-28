@@ -14,7 +14,11 @@ namespace Content.Shared.Construction.Steps
             if (string.IsNullOrEmpty(Name))
                 return;
 
-            examinedEvent.PushMarkup(Loc.GetString("construction-insert-arbitrary-entity", ("stepName", Name)));
+            // Mono Start
+            var loc = IoCManager.Resolve<ILocalizationManager>();
+            var name = loc.TryGetString(Name, out var localized) ? localized : Name;
+            examinedEvent.PushMarkup(loc.GetString("construction-insert-arbitrary-entity", ("stepName", name)));
+            // Mono End
         }
 
         public override ConstructionGuideEntry GenerateGuideEntry()

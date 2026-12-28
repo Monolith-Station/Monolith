@@ -45,8 +45,7 @@ public sealed class MarketConsoleBoundUserInterface : BoundUserInterface
 
         BankBalance = uiState.Balance;
 
-        _menu?.SetUiEnabled(uiState.Enabled);
-        _menu?.UpdateState(uiState);
+        _menu.UpdateState(uiState);
     }
 
     private void AddToCart(ButtonEventArgs args, int amount)

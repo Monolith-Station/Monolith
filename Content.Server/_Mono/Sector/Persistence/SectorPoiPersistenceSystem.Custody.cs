@@ -49,6 +49,30 @@ public sealed partial class SectorPoiPersistenceSystem
             : "strategic-sleep-block-berth";
     }
 
+    internal async Task<string?> CheckBerthOccupancy(EntityUid uid)
+    {
+        if (!TryComp<StoredBerthComponent>(uid, out var berth) ||
+            !TryComp<PersistentPoiComponent>(Transform(uid).ParentUid, out var poi))
+            return "strategic-sleep-block-berth";
+
+        var key = berth.BerthKey;
+        if (key == Guid.Empty)
+            return null;
+
+        var site = poi.PersistenceKey;
+        var server = ServerId;
+        try
+        {
+            await _saves;
+            return await _db.IsBerthOccupiedAsync(server, site, key) ? "strategic-sleep-block-occupied" : null;
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Failed to check berth occupancy at '{site}': {e.GetType().Name}.");
+            return "strategic-sleep-block-save";
+        }
+    }
+
     internal void Captured(EntityUid grid, string displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid ||

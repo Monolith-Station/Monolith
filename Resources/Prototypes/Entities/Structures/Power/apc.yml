@@ -94,6 +94,10 @@
   - type: Construction
     graph: APC
     node: apc
+  # Mono Start
+  - type: PacketNetwork
+    frequency: PowerFrequency
+  # Mono End
   - type: PowerNetworkBattery
     maxSupply: 15000 # Frontier: 10000<15000
     maxChargeRate: 5000

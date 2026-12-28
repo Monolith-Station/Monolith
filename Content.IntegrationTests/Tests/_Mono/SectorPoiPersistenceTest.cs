@@ -2,6 +2,7 @@ using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Sector.Persistence;
 using Content.Server.Construction.Components;
+using Content.Server.Database;
 using Content.Server.Doors.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Lathe;
@@ -10,24 +11,29 @@ using Content.Server.Speech.Components;
 using Content.Server.StationRecords.Components;
 using Content.Server.Telephone;
 using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Instruments;
 using Content.Shared.Lathe;
 using Content.Shared.MagicMirror;
 using Content.Shared.Power;
+using Content.Shared.Preferences;
 using Content.Shared.Research.Prototypes;
 using Content.Shared.SmartFridge;
 using Content.Shared.Station;
 using Content.Shared.StationRecords;
 using Content.Shared.Telephone;
+using Robust.Shared.Asynchronous;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Mono;
@@ -170,6 +176,72 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(restored.PartContainer.Count, Is.EqualTo(remaining));
             Assert.That(restored.BoardContainer.Count, Is.Zero);
             Assert.That(containers.GetContainer(Restored(9), "board").Count, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OccupiedPodStaysReservedUntilWake()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, DummyTicker = false });
+        var map = await pair.CreateTestMap(initialized: false);
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var persistence = server.System<SectorPoiPersistenceSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var tasks = server.ResolveDependency<ITaskManager>();
+
+        T Finish<T>(Task<T> task)
+        {
+            tasks.BlockWaitOnTask(task);
+            return task.GetAwaiter().GetResult();
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var station = StartPoi(pair, map);
+            var account = new NetUserId(Guid.NewGuid());
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCompany("HorizonEnergy");
+            Finish(db.InitPrefsAsync(account, profile, default));
+            var outpost = entities.GetComponent<StrategicOutpostComponent>(map.Grid);
+            outpost.Owner = profile.Company;
+            outpost.Control = SectorControl.Controlled;
+            var pod = Place(pair, map, "MachineCryoSleepPod", 0);
+            var berth = entities.GetComponent<StoredBerthComponent>(pod);
+            Place(pair, map, "MachineCryoSleepPod", 1);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(hands.TryPickup(body, tool), Is.True);
+            Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
+            Assert.That(Finish(persistence.CheckBerthOccupancy(pod)), Is.Null);
+            Assert.That(Finish(persistence.StoreOccupant(account, profile.CharacterKey, profile.Company, profile.Company,
+                (pod, berth), payload, () => true)), Is.True);
+
+            var grid = ReloadPoi(pair, map, station);
+            var stored = Finish(db.GetStoredCharacterAsync(account, profile.CharacterKey));
+            Assert.That(stored, Is.Not.Null);
+            var target = persistence.FindReturnBerth(stored!);
+            Assert.That(target, Is.Not.Null);
+            var other = maps.GetAnchoredEntities(grid, new Vector2i(1, 0)).Single();
+            Assert.That(Finish(persistence.CheckBerthOccupancy(other)), Is.Null);
+            const string occupied = "strategic-sleep-block-occupied";
+            Assert.That(Finish(persistence.CheckBerthOccupancy(target!.Berth)), Is.EqualTo(occupied));
+            var claim = new CharacterClaim(account, stored!, Guid.NewGuid(), 1);
+            var saved = Finish(db.ClaimCharacterAsync(claim));
+            Assert.That(saved, Is.Not.Null);
+            Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
+            Assert.That(persistence.TryStageBody(saved!, out var restored, out var job, out _), Is.True);
+            Assert.That(job, Is.EqualTo("Contractor"));
+            Assert.That(hands.TryGetActiveItem(restored, out var held), Is.True);
+            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("Crowbar"));
+            Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Handoff)), Is.True);
+            Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
+            Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Complete)), Is.True);
+            Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.Null);
+
+            maps.DeleteMap(server.Transform(grid).MapID);
         });
         await pair.CleanReturnAsync();
     }

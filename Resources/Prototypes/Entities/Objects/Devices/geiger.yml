@@ -14,6 +14,10 @@
           visible: false
     - type: Item
       sprite: Objects/Tools/geiger.rsi
+    # Mono Start
+    - type: PacketNetwork
+      frequency: AtmosFrequency
+    # Mono End
     - type: Geiger
       showControl: true
       showExamine: true

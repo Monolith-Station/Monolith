@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._Mono.Body; // Mono
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
@@ -153,12 +154,29 @@ public partial class SharedBodySystem
         BodyPartComponent? part = null,
         OrganComponent? organ = null)
     {
+        // Mono Start
         if (!Resolve(organId, ref organ, logMissing: false)
-            || !Resolve(partId, ref part, logMissing: false)
-            || !CanInsertOrgan(partId, slotId, part))
+            || !Resolve(partId, ref part, logMissing: false))
         {
             return false;
         }
+
+        if (TryComp<AugmentationComponent>(organId, out var augment))
+        {
+            if (!augment.Fits(part) || slotId != organ.SlotId || string.IsNullOrEmpty(slotId))
+                return false;
+
+            if (!CanInsertOrgan(partId, slotId, part))
+            {
+                if (!TryCreateOrganSlot(partId, slotId, out _, part))
+                    return false;
+
+                Dirty(partId, part);
+            }
+        }
+        else if (!CanInsertOrgan(partId, slotId, part))
+            return false;
+        // Mono End
 
         var containerId = GetOrganContainerId(slotId);
 
@@ -194,6 +212,11 @@ public partial class SharedBodySystem
         {
             return false;
         }
+
+        // Mono Start
+        if (!string.IsNullOrEmpty(organ.SlotId))
+            return InsertOrgan(partId, organId, organ.SlotId, part, organ);
+        // Mono End
 
         foreach (var slotId in part.Organs.Keys)
         {

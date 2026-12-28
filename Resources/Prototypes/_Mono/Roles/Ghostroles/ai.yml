@@ -15,14 +15,14 @@
 - type: ghostRole
   id: PDVAICore
   name: ghost-role-information-pdv-core
-  description: ghost-role-information-pdv-description
+  description: ghost-role-information-pdv-core-description
   rules: ghost-role-information-silicon-rules
   entityPrototype: StationAiBrainPDV
 
 # Xenoborg Mothercore
 - type: ghostRole
   id: XenoborgAICore
-  name: ghost-role-information-Xenoborg-core
-  description: ghost-role-information-Xenoborg-core-description
+  name: ghost-role-information-Xenoborg-Mothership
+  description: ghost-role-information-Xenoborg-Mothership-description
   rules: ghost-role-information-silicon-rules
   entityPrototype: StationAiBrainXenoborg

@@ -169,8 +169,14 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (ent.Owner != GetEntity(msg.Gun))
             return;
 
-        ent.Comp.PhaseProjectiles = false; // Mono
-        ent.Comp.ShootCoordinates = GetCoordinates(msg.Coordinates);
+        // Mono Start
+        var aim = GetCoordinates(msg.Coordinates);
+        if (aim.EntityId != user || !aim.IsValid(EntityManager) || !float.IsFinite(aim.Position.LengthSquared()))
+            return;
+
+        ent.Comp.PhaseProjectiles = false;
+        ent.Comp.ShootCoordinates = aim;
+        // Mono End
         // Goob edit start
         var potentialTarget = GetEntity(msg.Target);
         if (ent.Comp.Target == null || !ent.Comp.BurstActivated || !ent.Comp.LockOnTargetBurst)
@@ -522,7 +528,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         EntityUid? user = null,
         bool throwItems = false);
 
-    public virtual void ShootProjectile(EntityUid uid, Vector2 direction, Vector2 gunVelocity, EntityUid gunUid, EntityUid? user = null, float speed = 20f,
+    public virtual void ShootProjectile(EntityUid uid, Vector2 direction, Vector2 gunVelocity, EntityUid? gunUid, EntityUid? user = null, float speed = 20f, // Mono - WizDen #36641
                                         float offset = 0f) // Mono - add offset
     {
         var physics = _physQuery.CompOrNull(uid) ?? EnsureComp<PhysicsComponent>(uid);
@@ -531,8 +537,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         var targetVelocity = gunVelocity + direction.Normalized() * speed;
         Physics.SetLinearVelocity(uid, targetVelocity, body: physics);
         var projectile = _projQuery.CompOrNull(uid) ?? EnsureComp<ProjectileComponent>(uid);
-        Projectiles.SetShooter(uid, projectile, user ?? gunUid);
-        projectile.Weapon = gunUid;
+        Projectiles.SetSource(uid, projectile, user ?? gunUid, gunUid); // Mono - WizDen #36641
 
         TransformSystem.SetWorldRotation(uid, direction.ToWorldAngle() + projectile.Angle);
 
@@ -548,8 +553,10 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
     }
 
-    // Mono - handle hitscan
-    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid, EntityUid? user = null, EntityUid? target = null)
+    // Mono Start - handle hitscan
+    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid,
+        EntityUid? user = null, EntityUid? target = null, MapCoordinates? zDestination = null)
+    // Mono End
     {
         if (fromCoordinates is null)
             return;
@@ -561,6 +568,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             Gun = gunUid,
             Shooter = user,
             Target = target,
+            ZDestination = zDestination, // Mono
         };
         RaiseLocalEvent(uid, ref hitscanEv);
     }
