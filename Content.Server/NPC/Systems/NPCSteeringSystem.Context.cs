@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Expeditions; // Mono
 using Content.Server.Examine;
@@ -141,7 +140,7 @@ public sealed partial class NPCSteeringSystem
         var velLen = body.LinearVelocity.Length();
 
         var careAboutSpeed = steering.InRangeMaxSpeed != null;
-        var finalInRange = ourCoordinates.TryDistance(EntityManager, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range;
+        var finalInRange = ourCoordinates.TryDistance(EntityManager, _transform, destinationCoordinates, out var targetDistance) && inLos && targetDistance <= steering.Range; // Mono
         var velocityHigh = careAboutSpeed && velLen > steering.InRangeMaxSpeed!.Value;
         // if we're in range and we care about velocity, stop trying to move if we early return
         if (finalInRange && careAboutSpeed)
@@ -300,7 +299,7 @@ public sealed partial class NPCSteeringSystem
         // Stuck detection
         // Check if we have moved further than the movespeed * stuck time.
         else if (AntiStuck &&
-                 ourCoordinates.TryDistance(EntityManager, steering.LastStuckCoordinates, out var stuckDistance) &&
+                 ourCoordinates.TryDistance(EntityManager, _transform, steering.LastStuckCoordinates, out var stuckDistance) && // Mono
                  stuckDistance < NPCSteeringComponent.StuckDistance)
         {
             var stuckTime = _timing.CurTime - steering.LastStuckTime;
@@ -448,19 +447,27 @@ public sealed partial class NPCSteeringSystem
             return;
         }
 
-        if (!needsPath && steering.CurrentPath.Count > 0)
+        // Mono Start
+        if (!needsPath && steering.CurrentPath.TryPeek(out var first))
         {
-            needsPath = steering.CurrentPath.Count > 0 && (steering.CurrentPath.Peek().Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0;
+            needsPath = !first.IsValid();
 
             // If the target has sufficiently moved.
-            var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            var last = first;
+            if (steering.CurrentPath.Count > 1)
+            {
+                foreach (var node in steering.CurrentPath)
+                    last = node;
+            }
 
-            if (lastNode.TryDistance(EntityManager, steering.Coordinates, out var lastDistance) &&
+            var lastNode = GetCoordinates(last);
+            if (lastNode.TryDistance(EntityManager, _transform, steering.Coordinates, out var lastDistance) &&
                 lastDistance > steering.RepathRange)
             {
                 needsPath = true;
             }
         }
+        // Mono End
 
         // Request the new path.
         if (needsPath)
