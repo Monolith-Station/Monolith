@@ -189,7 +189,6 @@
 
 - type: roleLoadout
   id: JobPdvInfantry
-  allowInventoryPurchases: false
   groups:
   - PDVInfantryHead
   - PDVInfantryJumpsuit

@@ -22,10 +22,6 @@ public sealed partial class RoleLoadoutPrototype : IPrototype
     [DataField]
     public bool CanCustomizeName = true; // Set to True - Mono
 
-    // Mono
-    [DataField]
-    public bool AllowInventoryPurchases = true;
-
     /// <summary>
     /// Should we use a random name for this loadout?
     /// </summary>

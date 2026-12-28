@@ -90,7 +90,7 @@
 
 - type: loadoutShop
   id: Salvage
-  jobs: [Contractor, MMCEmployee]
+  jobs: [Contractor, CrocusDockworker, MMCEmployee]
   commonFills:
   - CrateSalvageEquipment
   - CrateEmergencyFire
@@ -103,7 +103,7 @@
 
 - type: loadoutShop
   id: Electrical
-  jobs: [MMCEmployee, MMCLiason, TsfEngineer]
+  jobs: [CrocusDockworker, MMCEmployee, MMCLiason, TsfEngineer]
   commonFills:
   - ToolboxElectricalFilled
   - LockerWeldingSuppliesFilled
