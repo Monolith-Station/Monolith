@@ -4,7 +4,9 @@ using Content.Client._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Client.Gameplay;
 using Content.Client.Items;
 using Content.Client.Projectiles;
+using Content.Client.Viewport; // Mono
 using Content.Client.Weapons.Ranged.Components;
+using Content.Shared._CE.ZLevels.Core.Components; // Mono
 using Content.Shared.Camera;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -244,12 +246,25 @@ public sealed partial class GunSystem : SharedGunSystem
             return;
         }
 
+        // Mono Start
+        var targetPos = mousePos;
+        var lookingUp = TryComp<CEZLevelViewerComponent>(entity, out var viewer) && viewer.LookUp;
+        if (lookingUp && _eyeManager.MainViewport is ScalingViewport viewport &&
+            viewport.TryGetLookUpAim(mousePos, out var upperAim))
+        {
+            targetPos = upperAim;
+            mousePos = new MapCoordinates(upperAim.Position, mousePos.MapId);
+        }
+        // Mono End
+
         // Define target coordinates relative to gun entity, so that network latency on moving grids doesn't fuck up the target location.
         var coordinates = TransformSystem.ToCoordinates(entity, mousePos);
 
         NetEntity? target = null;
-        if (_state.CurrentState is GameplayStateBase screen)
-            target = GetNetEntity(screen.GetDamageableClickedEntity(mousePos)); // Goob edit
+        // Mono Start
+        if ((!lookingUp || targetPos.MapId != mousePos.MapId) && _state.CurrentState is GameplayStateBase screen)
+            target = GetNetEntity(screen.GetDamageableClickedEntity(targetPos)); // Goob edit
+        // Mono End
 
         Log.Debug($"Sending shoot request tick {Timing.CurTick} / {Timing.CurTime}");
 

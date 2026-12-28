@@ -33,6 +33,24 @@ public sealed partial class ScalingViewport
 
     private IEye? _fallbackEye;
 
+    // Mono Start
+    private IEye? _lookUpAimEye;
+    private MapId _lookUpSourceMap;
+
+    internal bool TryGetLookUpAim(MapCoordinates source, out MapCoordinates aim)
+    {
+        aim = default;
+        if (_lookUpAimEye is not { } eye || source.MapId != _lookUpSourceMap ||
+            _viewport == null || _viewport.Eye?.Position.MapId != source.MapId)
+            return false;
+
+        var cursor = _viewport.WorldToLocal(source.Position);
+        var position = _viewport.RenderTarget.LocalToWorld(eye, cursor, _viewport.RenderScale);
+        aim = new MapCoordinates(position, eye.Position.MapId);
+        return aim.MapId != MapId.Nullspace;
+    }
+    // Mono End
+
     /// <summary>
     /// We are looking for at least one empty tile on the screen.
     /// This is used to ensure that it makes sense to draw the z-planes and that they are visible.
@@ -102,6 +120,7 @@ public sealed partial class ScalingViewport
 
     private void RenderZLevels(IRenderHandle renderHandle, IClydeViewport viewport)
     {
+        _lookUpAimEye = null; // Mono
         if (_eye is null)
             return;
 
@@ -293,6 +312,14 @@ public sealed partial class ScalingViewport
                     Rotation = _fallbackEye.Rotation,
                     Scale = _fallbackEye.Scale * zScale,
                 };
+
+                // Mono Start
+                if (zLevelViewer.LookUp && mapUid == aboveMap)
+                {
+                    _lookUpAimEye = zEye;
+                    _lookUpSourceMap = playerXform.MapID;
+                }
+                // Mono End
 
                 if (isTransit && depth > 0f)
                 {
