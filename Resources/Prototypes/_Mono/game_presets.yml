@@ -238,10 +238,9 @@
   respawnMultiplier: 0.25
   autobalancer: TsfPdvBalanced
   supportedMaps: CrocusMapPool
-  minPlayers: 30
+  minPlayers: 0
   rules:
-  - PDVObjectivesCrocus
-  - TSFObjectivesCrocus
-  - RoundEndRuleHour1
+  - CrocusClimate
+  - CrocusOperations
   - CrocusAnnouncementMinuteRoundStart
   - CrocusAnnouncementMinute10m
