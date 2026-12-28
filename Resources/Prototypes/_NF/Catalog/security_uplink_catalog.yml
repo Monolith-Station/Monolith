@@ -466,21 +466,21 @@
 #        tags:
 #          - SecurityUplink
 
-- type: listing
-  id: UplinkSecurityCyborgModule
-  name:  uplink-security-cyborg-module-name
-  description: uplink-security-cyborg-module-desc
-  productEntity: BorgModuleSecurity
-  icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
-  cost:
-    FederationMilitaryCredit: 50
-  categories:
-    - UplinkSecurityUtility
-  conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+#- type: listing
+#  id: UplinkSecurityCyborgModule
+#  name:  uplink-security-cyborg-module-name
+#  description: uplink-security-cyborg-module-desc
+#  productEntity: BorgModuleSecurity
+#  icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
+#  cost:
+#    FederationMilitaryCredit: 50
+#  categories:
+#    - UplinkSecurityUtility
+#  conditions:
+#    - !type:StoreWhitelistCondition
+#      whitelist:
+#        tags:
+#          - SecurityUplink
 
 - type: listing
   id: UplinkSecurityMechPulseRifle

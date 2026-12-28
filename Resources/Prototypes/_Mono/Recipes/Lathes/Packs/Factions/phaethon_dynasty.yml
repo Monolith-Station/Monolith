@@ -2,8 +2,8 @@
   id: MonoRogueGearDynamic
   recipes:
   #- ClothingOuterHardsuitPirateScafRogue
-  - ClothingOuterVestWebRogue
-  - ClothingOuterVestWebEliteRogue
+  #- ClothingOuterVestWebRogue
+  #- ClothingOuterVestWebEliteRogue
 # - ClothingOuterHardsuitPDVMedic
   - ClothingShoesBootsMagSyndieRogue
   - ClothingMaskGasSyndicateRogue

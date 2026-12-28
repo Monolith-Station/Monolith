@@ -38,12 +38,12 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - PDVClothingOuterArmorCV32
-  - PDVClothingOuterArmorCV53
+ #- PDVClothingOuterArmorCV32
+ #- PDVClothingOuterArmorCV53
   - PDVClothingOuterArmorBPVestLight
   - PDVClothingOuterArmorBPVestMedium
   fallbacks:
-  - PDVClothingOuterArmorCV32
+  - PDVClothingOuterArmorBPVestMedium
   subgroups:
   - MonoMercenaryOuterClothing
   - MercenaryOuterClothing
