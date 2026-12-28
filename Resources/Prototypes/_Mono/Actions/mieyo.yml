@@ -16,7 +16,7 @@
 - type: entity
   id: ActionMMCIwao
   name: Engage Lock
-  description: Block 80% of physical damage for 4s. You move at half speed and can't attack or use items. Use again to release early. Costs 25 stamina on release.
+  description: Lock in place for 2.5s to block 80% of physical damage. Use again to release early. Releasing costs 30 stamina and starts a 10s cooldown.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

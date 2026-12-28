@@ -57,7 +57,7 @@
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCIwao
   name: MMC autosurgeon (SBR-126 Fudo)
-  description: Installs a trauma lock that lets the wearer move slowly to cover while absorbing most physical damage.
+  description: Installs a subdermal trauma lock that holds the wearer in place and absorbs most physical damage.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -128,7 +128,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCIwaoFlatpack
   name: MMC autosurgeon (SBR-126 Fudo) flatpack
-  description: A subdermal brace that absorbs 80% of physical damage for 4s. You can move at half speed, but can't fight back.
+  description: A subdermal brace that locks you in place for 2.5s and absorbs 80% of physical damage. Ready again 10s after release.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCIwao

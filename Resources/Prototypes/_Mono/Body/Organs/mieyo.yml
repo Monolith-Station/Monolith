@@ -96,11 +96,10 @@
       releaseSound:
         path: /Audio/_Mono/Mieyo/release.ogg
         params: { volume: -8 }
-      duration: 4
+      duration: 2.5
       resistance: 0.8
-      speedModifier: 0.5
-      staminaCost: 25
-      cooldown: 25
+      staminaCost: 30
+      cooldown: 10
 
 - type: entity
   parent: BaseSupplementaryAugment

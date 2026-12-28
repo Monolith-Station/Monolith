@@ -34,7 +34,6 @@ public sealed partial class TraumaLockComponent : Component
     [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true)] public SoundSpecifier ReleaseSound = default!;
     [DataField(required: true)] public float Resistance;
-    [DataField(required: true)] public float SpeedModifier;
     [DataField(required: true)] public float StaminaCost;
     [DataField(required: true)] public TimeSpan Cooldown;
     public EntityUid? ActionId;
@@ -44,7 +43,6 @@ public sealed partial class TraumaLockComponent : Component
 public sealed partial class TraumaLockedComponent : Component
 {
     [AutoNetworkedField] public TimeSpan Until;
-    [AutoNetworkedField] public float SpeedModifier;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
