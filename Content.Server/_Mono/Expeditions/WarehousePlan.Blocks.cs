@@ -365,6 +365,28 @@ internal sealed partial class WarehousePlan
                         tenant == Tenant.Florist ? district.GardenSupplies : tenant == Tenant.Grocer ? district.Groceries : district.Parcels);
                 Put(far, divider, Pick(style.Cabinets));
                 Put(far, divider + 1, style.Pallet, industrial ? style.Tools : district.Parcels);
+
+                if (industrial && width >= 7 && wing >= 8)
+                {
+                    var inspection = divider + 2;
+                    for (var x = 3; x <= 5; x++)
+                    for (var y = divider; y <= inspection + 1; y++)
+                        Floors[origin + Lot(x * mirror, y)] = y == divider ? style.Receiving : style.Plate;
+
+                    Put(3 * mirror, divider, style.Pallet);
+                    Put(3 * mirror, inspection, style.FoldingTable);
+                    Put(4 * mirror, inspection, style.FoldingTable);
+                    FacingItem(3 * mirror, inspection + 1, style.FoldingChair, -back);
+                    FacingItem(4 * mirror, inspection - 1, district.Stool, back);
+                    Put(5 * mirror, inspection, partition);
+                    Put(5 * mirror, inspection + 1, partition);
+
+                    var packing = Lot(4 * mirror, divider);
+                    Add(packing.X, packing.Y, district.EvacuationPacking);
+                    LooseFiles(Lot(3 * mirror, inspection - 1));
+                    var paperwork = Lot(4 * mirror, inspection + 1);
+                    Add(paperwork.X, paperwork.Y, district.Paper);
+                }
             }
             else
             {
@@ -591,7 +613,25 @@ internal sealed partial class WarehousePlan
                 case Tenant.Garage or Tenant.Workshop:
                     Put(far, last, utility ? Pick(style.Racks) : Pick(style.Benches), utility ? Pick(style.Parts) : style.Tools);
                     if (utility)
+                    {
                         Put(far, last - 1, Pick(style.Crates));
+                        if (bayWidth >= 5 && wing >= 8)
+                        {
+                            for (var x = 3; x <= 4; x++)
+                            for (var y = front + 1; y <= front + 3; y++)
+                                Floors[origin + Lot(x * side, y)] = style.Plate;
+
+                            Put(2 * side, front + 2, partition);
+                            Put(2 * side, front + 3, partition);
+                            Put(3 * side, front + 2, style.FoldingTable);
+                            Put(4 * side, front + 2, style.FoldingTable);
+                            FacingItem(3 * side, front + 3, style.FoldingChair, -back);
+                            LooseFiles(Lot(4 * side, front + 3));
+                            Put(3 * side, front - 1, style.Pallet);
+                            var packing = Lot(2 * side, front - 1);
+                            Add(packing.X, packing.Y, district.EvacuationPacking);
+                        }
+                    }
                     else
                     {
                         Put(workday ? far : far - 2 * side, workday ? last - 2 : last, Pick(style.Cabinets));

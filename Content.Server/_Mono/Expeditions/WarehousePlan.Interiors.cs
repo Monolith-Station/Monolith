@@ -212,6 +212,24 @@ internal sealed partial class WarehousePlan
                         Face(1 - edge, 0, district.Chair, -side);
                 }
                 Put(edge, 1, district.Nightstand);
+
+                if (studyNook)
+                {
+                    Lay(-1, 0, 1, 2, district.Lounge);
+                    Put(1, 0, _roomWall);
+                    Put(1, 1, _roomWall);
+                    Put(0, 1, style.EndTable);
+                    Face(0, 0, district.Armchair, back);
+                    Face(0, 2, district.Chair, -back);
+                    LooseFiles(Lot(-1, 0));
+                    var papers = Lot(-1, -1);
+                    Add(papers.X, papers.Y, district.Paper);
+
+                    var bedroomReturn = edge - 2;
+                    Put(bedroomReturn, 1, _roomWall);
+                    Put(bedroomReturn, 2, _roomWall);
+                    Put(bedroomReturn - 1, 2, _roomWall);
+                }
                 return;
             }
 
@@ -696,10 +714,16 @@ internal sealed partial class WarehousePlan
         }
 
         var doubleBooth = rear >= 4 && edge >= 6;
+        var backedBooth = lunchCounter && edge == 5 && rear == 4;
         var first = doubleBooth ? -2 : -1;
         var carpetEnd = doubleBooth ? 2 : rear == 2 ? 0 : 1;
-        Lay(aisleSeat, rear == 2 ? front : first, edge, carpetEnd, district.Booth);
+        Lay(aisleSeat, rear == 2 ? front : first, backedBooth ? wallSeat : edge, carpetEnd, district.Booth);
         Booth(first, setting, drink);
+        if (backedBooth)
+        {
+            Put(aisleSeat - 1, first, _roomWall);
+            Put(aisleSeat - 1, first + 1, _roomWall);
+        }
         if (rear >= 3)
             TwoTop(2, front, Pick(style.Desks), Pick(style.Drinks), district.Chair);
         if (doubleBooth)
@@ -746,13 +770,13 @@ internal sealed partial class WarehousePlan
                 Lay(-1, rear - 1, 0, rear, district.Reception);
                 if (longReturn || rear > 3)
                     Put(-1, rear, longReturn ? style.EndTable : style.FoldingTable);
-                Put(longReturn ? 0 : 1, rear - 1, _roomWall);
+                Put(longReturn ? 0 : 1, rear - 1, backedBooth ? district.CoatRack : _roomWall);
                 if (longReturn)
                 {
                     Face(0, rear, district.Armchair, -side);
                     Put(edge, 0, district.CoatRack);
                 }
-                else
+                else if (!backedBooth)
                     Put(rear == 3 ? -edge : edge - 1, rear == 3 ? rear : front + 2, district.CoatRack);
             }
 

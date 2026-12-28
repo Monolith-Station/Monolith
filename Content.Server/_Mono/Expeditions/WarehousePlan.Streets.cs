@@ -810,6 +810,7 @@ internal sealed partial class WarehousePlan
             var workBay = width >= 5 && !CornerShop(center, along, width);
             var screened = workBay && depth >= 4;
             var island = screened && width >= 7;
+            var receiving = island && width <= 8 && depth <= 5;
             if (workBay)
             {
                 for (var x = 1 - width; x < width; x++)
@@ -823,6 +824,7 @@ internal sealed partial class WarehousePlan
                             (-3 or -1, -2 or -1) => style.Plate,
                             (-2, -2 or -1) => style.Plating,
                             (>= 4, >= 2) => district.Boards,
+                            (-5, >= 0 and <= 2) when receiving => district.WorkPad,
                             (>= 4, <= 0) or (<= -5, >= 0) => style.Receiving,
                             (-2 or 2, _) or (3, >= 1) or (>= -3 and <= 3, -2 or 2) => style.Aisle,
                             (>= -1 and <= 1, >= -1 and <= 1) or (3, -1 or 0) or (-4, 0 or 1 or 2) => district.WorkPad,
@@ -929,6 +931,15 @@ internal sealed partial class WarehousePlan
                 }
                 LooseFiles(AtLot(-5 * mirror, 1));
                 LooseFiles(AtLot(-5 * mirror, 2));
+            }
+
+            if (receiving)
+            {
+                Put(-5 * mirror, -1, _roomWall);
+                Put(-4 * mirror, -1, _roomWall);
+                Put(-4 * mirror, 0, style.FoldingTable);
+                var openedPacking = AtLot(-5 * mirror, 0);
+                Add(openedPacking.X, openedPacking.Y, district.EvacuationPacking);
             }
         }
         else if (tenant == Tenant.Grocer)
@@ -1126,6 +1137,27 @@ internal sealed partial class WarehousePlan
                 var packing = AtLot(-2 * mirror, rear);
                 Add(packing.X, packing.Y, district.EvacuationPacking);
                 LooseFiles(AtLot(-2 * mirror, -1));
+            }
+            else if (!workshop && cornerDesk)
+            {
+                var rail = width == 6 ? 4 : 5;
+                var side = along * mirror;
+                for (var x = 3; x <= rail; x++)
+                for (var y = 1; y <= rear; y++)
+                    Floors[origin + AtLot(x * mirror, y)] = district.ReadingRoom;
+
+                for (var x = 3; x < rail; x++)
+                    Put(x * mirror, 0, _roomWall);
+                Put(rail * mirror, 0, district.CoatRack);
+                Face(3 * mirror, 1, style.FoldingChair, -side);
+                Face(4 * mirror, 1, district.Chair, rail == 4 ? back : side);
+                if (rail == 5)
+                    Put(rail * mirror, 1, style.EndTable);
+                else
+                {
+                    var packing = AtLot(4 * mirror, -1);
+                    Add(packing.X, packing.Y, district.EvacuationPacking);
+                }
             }
             else if (stockroom)
             {
