@@ -3,6 +3,7 @@ using Content.Server._Mono.Sector.Drydock;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Crescent.Hardpoints;
+using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Drydock;
@@ -156,7 +157,7 @@ public sealed partial class StrategicControlSystem
         return result;
     }
 
-    private bool MountObstructed(Entity<MapGridComponent> grid, Vector2i tile)
+    internal bool MountObstructed(Entity<MapGridComponent> grid, Vector2i tile)
     {
         var center = _map.GridTileToWorld(grid, grid.Comp, tile);
         var angle = _transform.GetWorldRotation(grid.Owner);
@@ -173,7 +174,7 @@ public sealed partial class StrategicControlSystem
         var interior = new Box2Rotated(bounds.Enlarged(-0.03f), angle, center.Position);
         foreach (var uid in _lookup.GetEntitiesIntersecting(center.MapId, interior, LookupFlags.Static | LookupFlags.Dynamic))
         {
-            if (uid != grid.Owner)
+            if (uid != grid.Owner && !HasComp<ShipShieldComponent>(uid))
                 return true;
         }
         return false;

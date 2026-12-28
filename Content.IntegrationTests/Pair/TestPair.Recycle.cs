@@ -8,15 +8,33 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Preferences;
+using NUnit.Framework.Internal; // Mono
 using Robust.Shared.Player;
 
 namespace Content.IntegrationTests.Pair;
 
 // This partial class contains logic related to recycling & disposing test pairs.
-public sealed partial class TestPair
+// Mono Start
+public sealed partial class TestPair : IAsyncDisposable
 {
+    private volatile string? _borrowingTestId;
+
+    private static string CurrentTestId => TestExecutionContext.CurrentContext is TestExecutionContext.AdhocContext
+        ? string.Empty
+        : TestContext.CurrentContext.Test.ID;
+
+    public new ValueTask DisposeAsync()
+    {
+        if (_borrowingTestId != CurrentTestId)
+            return ValueTask.CompletedTask;
+
+        return base.DisposeAsync();
+    }
+    // Mono End
+
     protected override async Task Cleanup()
     {
+        _borrowingTestId = null; // Mono
         await base.Cleanup();
         await ResetModifiedPreferences();
     }
@@ -61,6 +79,7 @@ public sealed partial class TestPair
     public override void ValidateSettings(PairSettings s)
     {
         base.ValidateSettings(s);
+        _borrowingTestId = CurrentTestId; // Mono
         var settings = (PoolSettings) s;
 
         var cfg = Server.CfgMan;
