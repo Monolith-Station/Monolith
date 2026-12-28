@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._KS14.Packet.States.Calls;
 
-public sealed class TurbineControlCall : NuclearReactorControlCall
+public sealed class TurbineControlCall : DeviceCall // Mono
 {
     [PacketField(PacketFieldType.Accepts)]
     public float? FlowRate { get; set; }

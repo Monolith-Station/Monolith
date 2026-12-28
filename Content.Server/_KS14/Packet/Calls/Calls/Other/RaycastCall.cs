@@ -7,15 +7,17 @@ namespace Content.Server._KS14.Packet.States.Calls;
 
 public sealed class RaycastCall : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Accepts)]
-    public int Amount = 1;
+    public int Amount { get; set; } = 1;
     [PacketField(PacketFieldType.Accepts)]
-    public float Angle = 30f;
+    public float Angle { get; set; } = 30f;
     [PacketField(PacketFieldType.Accepts)]
-    public float Range = 5f;
+    public float Range { get; set; } = 5f;
 
     [PacketField(PacketFieldType.Returns)]
-    public RaycastData[] Results = [];
+    public RaycastData[] Results { get; set; } = [];
+    // Mono End
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {
         Results = entityMan.TryGetComponent<BasicRaycasterComponent>(entity, out var raycaster)

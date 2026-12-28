@@ -11,6 +11,7 @@ packet-configurator-switch-mode = Switch mode
 
 packet-configurator-probe-address = Address: {$address}
     Network: {$network}
+    Frequency: {$frequency}
 
 packet-frequencies-paper-label = [head=1]Frequencies.[/head]
 

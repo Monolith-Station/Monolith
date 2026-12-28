@@ -13,13 +13,15 @@ namespace Content.Server._KS14.Packet.States;
 
 public sealed class GasNodeState : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Accepts)]
-    public string NodeName = "pipe";
+    public string NodeName { get; set; } = "pipe";
 
     [PacketField(PacketFieldType.Returns)]
-    public string[] Gas = new string[Atmospherics.TotalNumberOfGases];
+    public string[] Gas { get; set; } = new string[Atmospherics.TotalNumberOfGases];
     [PacketField(PacketFieldType.Returns)]
-    public float[] Moles = new float[Atmospherics.TotalNumberOfGases];
+    public float[] Moles { get; set; } = new float[Atmospherics.TotalNumberOfGases];
+    // Mono End
     [PacketField(PacketFieldType.Returns)]
     public float Temperature { get; set; }
     [PacketField(PacketFieldType.Returns)]
