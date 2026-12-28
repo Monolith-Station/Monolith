@@ -1,0 +1,59 @@
+- type: entity
+  parent: [GasPipeLayerAlt3, GasPressurePumpOn]
+  id: GasPressurePumpAlt3On
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
+      state: pipeStraight
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: pumpPressure
+      map: [ "enum.SubfloorLayers.FirstLayer", "enabled" ]
+  - type: GasPressurePump
+    startOnMapInit: true
+
+- type: entity
+  parent: [GasPipeLayerAlt4, GasPressurePumpOn]
+  id: GasPressurePumpAlt4On
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
+      state: pipeStraight
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: pumpPressure
+      map: [ "enum.SubfloorLayers.FirstLayer", "enabled" ]
+  - type: GasPressurePump
+    startOnMapInit: true
+
+- type: entity
+  parent: [GasPipeLayerAlt3, GasVolumePumpOn]
+  id: GasVolumePumpAlt3On
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt3.rsi
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
+      state: pipeStraight
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: pumpVolume
+      map: [ "enum.SubfloorLayers.FirstLayer", "enabled" ]
+
+- type: entity
+  parent: [GasPipeLayerAlt4, GasVolumePumpOn]
+  id: GasVolumePumpAlt4On
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Carpmosia/Structures/Piping/Atmospherics/pump_alt4.rsi
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
+      state: pipeStraight
+      map: [ "enum.PipeVisualLayers.Pipe" ]
+    - state: pumpVolume
+      map: [ "enum.SubfloorLayers.FirstLayer", "enabled" ]

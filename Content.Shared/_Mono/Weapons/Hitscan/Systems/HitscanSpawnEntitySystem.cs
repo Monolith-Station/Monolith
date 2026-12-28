@@ -4,7 +4,6 @@ using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Shared.Network;
-using Content.Shared._Crescent.ShipShields; // Mono
 
 namespace Content.Shared.Weapons.Hitscan.Systems;
 
@@ -32,7 +31,10 @@ public sealed partial class HitscanSpawnEntitySystem : EntitySystem
         {
             if (TryComp<ShipShieldComponent>(hitEntity, out var shield)){
                 if (shield.Source is { } source){
-                    var ev = new ShieldDeflectedHitscanExplosionEvent(ent.Comp.SpawnedEntity); //make shield register the damage of the hitscan's explosion like it does for projectiles
+                    if (HasComp<HitscanBasicDamageComponent>(ent.Owner))
+                        continue;
+                    var ev = new ShieldDeflectedHitscanEvent(new DamageSpecifier(), args.FromCoordinates,
+                        args.ShotDirection * args.DistanceTried, ent.Comp.SpawnedEntity); //make shield register the damage of the hitscan's explosion like it does for projectiles
                     RaiseLocalEvent(source, ref ev); // raise on emitter, not shield cause our damage logic is there
                     continue;
                 }

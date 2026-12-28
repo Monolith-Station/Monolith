@@ -182,7 +182,7 @@ public sealed partial class ProximityDetectionSystem : EntitySystem
             return;
         }
         var closestDistance = detections[0].Distance;
-        EntityUid closestEnt = default!;
+        var closestEnt = detections[0].TargetEnt; // Mono
         foreach (var (ent,dist) in detections)
         {
             if (dist >= closestDistance)
@@ -208,6 +208,11 @@ public sealed partial class ProximityDetectionSystem : EntitySystem
         RaiseLocalEvent(owner, ref targetUpdatedEvent);
         Dirty(owner, detector);
     }
+
+    // Mono Start
+    public EntityUid? GetTarget(EntityUid owner) =>
+        TryComp<ProximityDetectorComponent>(owner, out var detector) ? detector.TargetEnt : null;
+    // Mono End
 
     public void SetRange(EntityUid owner, float newRange, ProximityDetectorComponent? detector = null)
     {

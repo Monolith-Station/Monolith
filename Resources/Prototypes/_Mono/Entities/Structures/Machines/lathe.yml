@@ -57,6 +57,7 @@
     - DynamicAmmoRecipePack
     - NFMercenaryTechfabDeprecated
     # Civ military tech
+    - CyborgMercWeaponry
     - ResearchedExplosives
     - SecurityEquipment
     - SmartGun

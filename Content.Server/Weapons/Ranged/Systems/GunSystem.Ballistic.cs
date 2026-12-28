@@ -9,11 +9,14 @@ public sealed partial class GunSystem
     /// <summary>
     /// Adds an ammo entity to a BallisticAmmoProvider (Mono - entire method)
     /// </summary>
-    public void AddBallisticAmmo(Entity<BallisticAmmoProviderComponent?> ent, EntityUid ammoEntity)
+    public void AddBallisticAmmo(Entity<BallisticAmmoProviderComponent?> ent, EntityUid ammoEntity, bool restore = false)
     {
         if (!Resolve(ent, ref ent.Comp))
             return;
-        ent.Comp.Entities.Add(ammoEntity);
+        if (restore && ent.Comp.FireInLoadOrder)
+            ent.Comp.Entities.Insert(0, ammoEntity);
+        else
+            ent.Comp.Entities.Add(ammoEntity);
         DirtyField(ent, ent.Comp, nameof(BallisticAmmoProviderComponent.Entities));
     }
 

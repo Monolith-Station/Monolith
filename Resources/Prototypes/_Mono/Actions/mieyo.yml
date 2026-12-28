@@ -1,0 +1,110 @@
+- type: entity
+  id: ActionMMCHibiki
+  name: Discharge Pulse
+  description: Take physical damage to charge the heart. Discharge at 15 charge or more. At 45, the pulse knocks people down.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    temporary: true
+    checkCanAccess: false
+    range: 0
+    useDelay: 6
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: booster }
+    itemIconStyle: NoItem
+    event: !type:KineticPulseEvent
+
+- type: entity
+  id: ActionMMCIwao
+  name: Engage Lock
+  description: Brace against physical damage for 2.5s. Use again to release early. Costs 30 stamina on release.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    checkCanInteract: false
+    checkConsciousness: true
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: skeletal_bracing }
+    itemIconStyle: NoItem
+    event: !type:LockTraumaEvent
+
+- type: entity
+  id: ActionMMCYuyo
+  name: Engage Bypass Gate
+  description: Defer most physical trauma for 8s, and apply it over the 30 seconds after it ends.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    useDelay: 75
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: yuyo }
+    itemIconStyle: NoItem
+    event: !type:DeferTraumaEvent
+
+- type: entity
+  id: ActionMMCMusubi
+  name: Connect Circulatory Link
+  description: Connect to a patient within reach. It'll start in blood transfusion mode.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    temporary: true
+    useDelay: 1
+    range: 1.5
+    canTargetSelf: false
+    interactOnMiss: false
+    whitelist:
+      components:
+      - Body
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi }
+    itemIconStyle: NoItem
+    event: !type:CirculatoryLinkEvent
+
+- type: entity
+  id: ActionMMCMusubiMode
+  name: Configure Akaito
+  description: Choose blood, oxygen or chemical transfer, or disconnect the patient.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    icon: { sprite: _Mono/Objects/Misc/mieyo_augments.rsi, state: musubi-mode }
+    itemIconStyle: NoItem
+    event: !type:CycleCirculatoryModeEvent
+
+- type: entity
+  id: ActionMMCShirase
+  name: Mark position
+  description: Use Configure Shirase to select a mark and network. Double-tap a position for danger.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    temporary: true
+    range: 16
+    checkCanAccess: false
+    useDelay: 0.4
+    icon: { sprite: _Mono/Objects/Misc/cybernetics.rsi, state: circuit }
+    itemIconStyle: NoItem
+    event: !type:TacticalPingEvent
+
+- type: entity
+  parent: ActionMMCShirase
+  id: ActionMMCShiraseHeadset
+  description: Share a position on a headset channel. Adjust the channel on your headset.
+  components:
+  - type: WorldTargetAction
+    temporary: false
+    icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
+    useDelay: 2
+
+- type: entity
+  id: ActionMMCShiraseSettings
+  name: Configure Shirase
+  description: Select a mark type, headset channel or handheld radio frequency.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    useDelay: 0.5
+    icon: { sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:TacticalSettingsEvent

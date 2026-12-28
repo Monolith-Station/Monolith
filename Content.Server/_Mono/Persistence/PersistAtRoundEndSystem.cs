@@ -1,3 +1,4 @@
+using Content.Server._Mono.Sector.Persistence;
 using Content.Server.Chat.Managers;
 using Content.Shared._Mono.Persistence;
 using Content.Shared.GameTicking;
@@ -9,6 +10,7 @@ namespace Content.Server._Mono.Persistence;
 public sealed partial class PersistAtRoundEndSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
+    [Dependency] private SectorCharacterCustodySystem _custody = default!;
     [Dependency] private PersistentProfileSystem _persistence = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
 
@@ -35,6 +37,9 @@ public sealed partial class PersistAtRoundEndSystem : EntitySystem
 
         foreach (var (player, entities) in items)
         {
+            if (_custody.IsBodyReserved(player))
+                continue;
+
             if (_persistence.SaveRoundEndItems(player, entities) &&
                 _players.TryGetSessionByEntity(player, out var session))
             {

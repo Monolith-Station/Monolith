@@ -12,8 +12,10 @@
   id: Jupiter
   parent: BasePOI # no fun allowed
   name: 'PDV Jupiter Class Carrier'
-  minimumDistance: 15000
-  maximumDistance: 17500
+  minimumDistance: 0
+  maximumDistance: 7500
+  posX: 24000
+  posY: -2000
   spawnGroup: Optional
   gridPath: /Maps/_Mono/POI/Dungeons/derelictjupiter.yml
   hideWarp: true

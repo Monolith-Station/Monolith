@@ -11,8 +11,10 @@
   id: Polaris
   parent: BasePOI
   name: 'Polaris Bioresearch Center'
-  minimumDistance: 10000
-  maximumDistance: 20000
+  minimumDistance: 0
+  maximumDistance: 5000
+  posX: -14000
+  posY: 8700
   spawnGroup: Optional
   gridPath: /Maps/_Mono/POI/Dungeons/polaris.yml
   addComponents:

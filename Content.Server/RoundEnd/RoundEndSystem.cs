@@ -169,23 +169,11 @@ namespace Content.Server.RoundEnd
             }
 
             // I originally had these set up here but somehow time gets passed as 0 to Loc so IDEK.
-            int time;
-            string units;
-
-            if (countdownTime.TotalSeconds < 60)
-            {
-                time = countdownTime.Seconds;
-                units = "eta-units-seconds";
-            }
-            else
-            {
-                time = countdownTime.Minutes;
-                units = "eta-units-minutes";
-            }
+            var (time, units) = GetCountdownText(countdownTime); // Mono
 
             _chatSystem.DispatchGlobalAnnouncement(Loc.GetString(text,
                 ("time", time),
-                ("units", Loc.GetString(units))),
+                ("units", units)), // Mono
                 Loc.GetString(name),
                 false,
                 null,
@@ -237,7 +225,7 @@ namespace Content.Server.RoundEnd
             }
 
             _chatSystem.DispatchGlobalAnnouncement(Loc.GetString("round-end-system-shuttle-recalled-announcement"),
-                Loc.GetString("Station"), false, colorOverride: Color.Gold);
+                Loc.GetString("round-end-system-shuttle-sender-announcement"), false, colorOverride: Color.Gold); // Mono
 
             _audio.PlayGlobal("/Audio/Announcements/shuttlerecalled.ogg", Filter.Broadcast(), true);
 
@@ -264,6 +252,17 @@ namespace Content.Server.RoundEnd
             }
         }
 
+        // Mono Start
+        private (int Time, string Units) GetCountdownText(TimeSpan duration)
+        {
+            var seconds = (int)Math.Ceiling(duration.TotalSeconds);
+            if (seconds > 0 && seconds % 60 == 0)
+                return (seconds / 60, Loc.GetString("eta-units-minutes", ("time", seconds / 60)));
+
+            return (seconds, Loc.GetString("eta-units-seconds", ("time", seconds)));
+        }
+        // Mono End
+
         public void EndRound(TimeSpan? countdownTime = null)
         {
             if (_gameTicker.RunLevel != GameRunLevel.InRound) return;
@@ -275,23 +274,12 @@ namespace Content.Server.RoundEnd
             _countdownTokenSource = new();
 
             countdownTime ??= TimeSpan.FromSeconds(_cfg.GetCVar(CCVars.RoundRestartTime));
-            int time;
-            string unitsLocString;
-            if (countdownTime.Value.TotalSeconds < 60)
-            {
-                time = countdownTime.Value.Seconds;
-                unitsLocString = "eta-units-seconds";
-            }
-            else
-            {
-                time = countdownTime.Value.Minutes;
-                unitsLocString = "eta-units-minutes";
-            }
+            var (time, units) = GetCountdownText(countdownTime.Value); // Mono
             _chatManager.DispatchServerAnnouncement(
                 Loc.GetString(
                     "round-end-system-round-restart-eta-announcement",
                     ("time", time),
-                    ("units", Loc.GetString(unitsLocString))));
+                    ("units", units))); // Mono
             Timer.Spawn(countdownTime.Value, AfterEndRoundRestart, _countdownTokenSource.Token);
         }
 
@@ -324,8 +312,7 @@ namespace Content.Server.RoundEnd
                     }
                     else
                     {
-                        RequestRoundEnd(time, null, false, textCall,
-                            Loc.GetString(sender));
+                        RequestRoundEnd(time, null, false, textCall, sender); // Mono
                     }
                     break;
             }

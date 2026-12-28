@@ -6,15 +6,14 @@ cmd-company-hint-player = [player]
 cmd-company-hint-company = [company]
 
 command-description-company-addmember = Lets a player play a whitelisted company.
-cmd-company-memberadd-already-whitelisted = {$player} is already whitelisted to play as {$companyId} .({$companyName}).
-cmd-company-memberadd-added = Added {$player} to the {$companyId} ({$companyName}) whitelist.
+cmd-company-memberadd-already-whitelisted = {$player} is already whitelisted for {$companyName}.
+cmd-company-memberadd-added = Added {$player} to the {$companyName} whitelist.
 
 command-description-company-playercompanies = Gets all the companies that a player has been whitelisted for.
-cmd-company-playercompanies-whitelisted-for = Player {$player} is whitelisted for:
-{$companies}
+cmd-company-playercompanies-whitelisted-for = {$player} is whitelisted for: {$companies}
 
 command-description-company-members = Gets all the players that has been whitelisted for a company.
-cmd-company-members-whitelisted-for = Company {$company} is whitelisted for:
+cmd-company-members-whitelisted-for = {$company} whitelist:
     {$players}
     {$company} owners:
     {$owners}
@@ -23,6 +22,6 @@ command-description-company-setowner = Set owner status of a player in company. 
 cmd-company-setowner-success = Successfully changed owner status of {$player} to {$status}
 
 command-description-company-removemember = Removes a player's ability to play a whitelisted company.
-cmd-company-memberremove-removed = Removed {$player} from the whitelist for {$companyId} ({$companyName}).
+cmd-company-memberremove-removed = Removed {$player} from the {$companyName} whitelist.
 
-cmd-company-was-not-whitelisted = {$player} was not whitelisted to play as {$companyId} ({$companyName}).
+cmd-company-was-not-whitelisted = {$player} was not whitelisted for {$companyName}.

@@ -1,0 +1,152 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec4 injury;
+uniform highp vec2 transition;
+uniform highp vec3 response;
+uniform highp vec4 profile;
+uniform highp float tintStrength;
+uniform highp float pulseRate;
+uniform highp float pulseTravel;
+uniform highp float impactTravel;
+uniform highp float sensorStrength;
+uniform highp float trackingShift;
+uniform highp float trackingBend;
+uniform highp float channelShift;
+uniform highp float flashStrength;
+uniform highp float shakeStrength;
+uniform highp float blurPixels;
+
+highp float hashCell(highp vec2 cell) {
+    highp vec3 h = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yzx + 33.33);
+    return fract((h.x + h.y) * h.z);
+}
+
+highp float tissueNoise(highp vec2 p) {
+    highp vec2 cell = floor(p);
+    highp vec2 f = smoothstep(0.0, 1.0, fract(p));
+    return mix(mix(hashCell(cell), hashCell(cell + vec2(1.0, 0.0)), f.x),
+               mix(hashCell(cell + vec2(0.0, 1.0)), hashCell(cell + vec2(1.0)), f.x), f.y) - 0.5;
+}
+
+highp vec3 retinalTint(highp vec3 scene, highp vec2 p, highp float pressure, highp float hit) {
+    highp float radius = length(p * vec2(0.94, 1.07));
+    highp float onset = mix(0.78, 0.27, pressure);
+    if (radius < max(0.09, onset - 0.16 - pulseTravel * pressure - impactTravel * hit))
+        return scene;
+
+    highp float cycle = TIME * pulseRate + 0.055 * sin(TIME * 2.1);
+    highp float phase = fract(cycle + 0.35 * radius + 0.077 * p.x - 0.053 * p.y);
+    highp float pulse = smoothstep(0.0, 0.12, phase) * (1.0 - smoothstep(0.12, 0.47, phase));
+    pulse += 0.32 * smoothstep(0.35, 0.46, phase) * (1.0 - smoothstep(0.46, 0.82, phase));
+    highp float beat = pulse * pressure * response.x;
+    highp float rush = min(1.0, hit + 0.52 * beat);
+    highp float travel = pulseTravel * beat + impactTravel * hit * hit;
+    highp float tissue = tissueNoise(p * 2.7);
+    highp float fold = tissueNoise(p * 6.0 + tissue);
+    highp float depth = radius + 0.19 * tissue + 0.052 * fold;
+    highp float reach = smoothstep(onset - travel, onset + 0.54 - travel, depth);
+    highp float weight = tintStrength * pressure * reach * smoothstep(0.09, 0.28, radius);
+    highp float rim = smoothstep(0.74, 1.35, depth);
+    highp float recovery = smoothstep(0.28, 0.78, transition.y);
+    highp vec3 pigment = profile.rgb * (1.0 - 0.92 * recovery);
+    highp float transmission = 1.0 - 0.82 * rim;
+    highp vec3 absorbed = vec3(0.32) + 0.68 * pigment;
+    highp float light = (0.045 + 0.17 * rush) * (0.87 + tissue + 0.34 * fold);
+    scene = mix(scene, (scene * absorbed + light * pigment) * transmission, weight);
+    return scene;
+}
+
+highp vec3 sensors(highp vec2 uv, highp float edge, highp float pressure, highp float hit, highp float opening) {
+    highp float field = smoothstep(0.83 - 0.5 * pressure, 1.07, edge);
+    highp float fault = sensorStrength * pressure;
+    if (response.x < 0.5) {
+        highp vec3 still = zTextureSpec(SCREEN_TEXTURE, uv).rgb;
+        return still * (1.0 - fault * field * 0.58);
+    }
+
+    highp float boot = smoothstep(0.7, 1.0, transition.y);
+    highp float surge = max(hit, boot);
+    highp float frame = floor(TIME * 24.0);
+    highp float roll = fract(TIME * 0.61 + hit * 0.78);
+    highp float head = mix(roll * 1.28 - 0.14, (1.0 - transition.y) * 3.8, step(0.69, transition.y));
+    highp float horizontal = 2.0 * uv.x - 1.0;
+    highp float gap = uv.y - head + (head - 0.5) * horizontal * horizontal * trackingBend;
+    highp float band = 1.0 - smoothstep(0.012, 0.085, abs(gap));
+    highp float crease = 1.0 - smoothstep(0.0, 0.007, abs(gap + 0.021));
+    highp float row = hashCell(vec2(floor(uv.y * 148.0), frame)) - 0.5;
+    highp float syncLoss = min(1.0, surge + 0.48 * pressure * pressure);
+    highp float tear = band * syncLoss * (0.76 + row * 0.48) + surge * row * 0.19;
+    highp float split = channelShift * (surge + band * syncLoss + field * fault * 0.31);
+    highp vec2 feed = vec2(uv.x + trackingShift * tear, (uv.y - 0.5) / max(0.01, opening) + 0.5);
+    feed = clamp(feed, vec2(0.0), vec2(1.0));
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, feed).rgb;
+    scene.r = zTextureSpec(SCREEN_TEXTURE, vec2(min(1.0, feed.x + split), feed.y)).r;
+    scene.b = zTextureSpec(SCREEN_TEXTURE, vec2(max(0.0, feed.x - split), feed.y)).b;
+    scene *= (1.0 - field * fault * (0.42 + 0.28 * surge)) * (1.0 - band * syncLoss * 0.38);
+    highp float streak = hashCell(vec2(floor(uv.x * 12.0), frame));
+    scene += profile.rgb * syncLoss * (band * (0.049 + 0.08 * row) + crease * streak * 0.43);
+    return scene;
+}
+
+void fragment() {
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
+    highp vec2 p = uv * 2.0 - 1.0;
+    highp float edge = 1.0 - (1.0 - p.x * p.x) * (1.0 - p.y * p.y);
+    highp float death = transition.x;
+    highp float revival = transition.y;
+    highp float critical = profile.w > 0.5 ? smoothstep(0.0, 1.0, injury.z) : injury.z;
+    highp float motion = response.x;
+    highp float shock = smoothstep(0.88, 1.0, death);
+    highp float hit = max(response.z, shock) * motion;
+    highp float pressure = min(1.0, max(max(injury.x, critical), max(shock, revival)) + hit * 0.68);
+    highp float opening = death > 0.0 ? smoothstep(0.89, 1.0, death) : 1.0 - smoothstep(0.85, 1.0, revival);
+    highp float restored = death > 0.0 ? 1.0 - smoothstep(0.0, 0.72, death) : 0.0;
+    highp vec3 scene;
+    if (profile.w > 0.5 && pressure > 0.001) {
+        scene = sensors(uv, edge, pressure, hit, death > 0.0 && death < 0.8 ? 1.0 : opening);
+    } else {
+        highp vec2 jitter = vec2(sin(TIME * 73.0), cos(TIME * 91.0)) * shakeStrength * hit * hit * response.y;
+        scene = zTextureSpec(SCREEN_TEXTURE, clamp(uv + jitter, vec2(0.0), vec2(1.0))).rgb;
+    }
+    highp float blur = max(smoothstep(0.17, 1.0, critical * injury.w), smoothstep(0.56, 0.93, revival)) * motion;
+    if (profile.w < 0.5 && blur > 0.0) {
+        highp vec2 delta = SCREEN_PIXEL_SIZE.xy * blurPixels * blur;
+        highp vec3 soft = zTextureSpec(SCREEN_TEXTURE, uv + delta).rgb + zTextureSpec(SCREEN_TEXTURE, uv - delta).rgb;
+        delta.x = -delta.x;
+        soft += zTextureSpec(SCREEN_TEXTURE, uv + delta).rgb + zTextureSpec(SCREEN_TEXTURE, uv - delta).rgb;
+        scene = mix(scene, soft * 0.25, blur * 0.68);
+    }
+    highp float grey = max(max(injury.x * 0.2, critical * (0.38 + 0.62 * injury.w)), max(death, revival));
+    scene = mix(scene, vec3(dot(scene, vec3(0.2126, 0.7152, 0.0722))), grey);
+    if (profile.w < 0.5 && pressure > 0.001)
+        scene = retinalTint(scene, p * (1.0 + 3.2 * critical), pressure, hit);
+
+    highp float air = max(injury.y, critical);
+    if (air > 0.035) {
+        highp float blink = max(0.0, sin(TIME * 2.0) + 2.0 * sin(TIME) + sin(TIME * 0.5) - 3.0);
+        highp float shade = mix(clamp(0.3 * log(air) + 1.0, 0.0, 0.98), 1.0 - blink / 1.5, critical);
+        highp float dist = length((uv - 0.5) / SCREEN_PIXEL_SIZE.xy) * SCREEN_PIXEL_SIZE.x;
+        highp float cover = clamp((dist - 0.02) / (0.58 - 0.54 * air), 0.0, 1.0);
+        highp float feather = critical * smoothstep(0.0, 1.0, cover);
+        scene *= (1.0 - shade * cover) * (1.0 - feather * shade * cover);
+    }
+
+    if (death > 0.0 || revival > 0.0) {
+        if (profile.w > 0.5) {
+            highp float gate = 1.0 - smoothstep(opening, opening + 0.012, abs(p.y));
+            highp float span = smoothstep(0.78, 0.9, death);
+            highp float trace = (1.0 - smoothstep(0.0, 0.014, abs(p.y))) * (1.0 - smoothstep(span, span + 0.04, abs(p.x)));
+            scene *= max(restored, gate * smoothstep(0.0, 0.03, opening));
+            scene += mix(profile.rgb, vec3(1.0), 0.65) * motion * trace * (1.0 - opening) * smoothstep(0.74, 0.81, death);
+        } else {
+            highp float lid = abs(p.y + 0.07 * p.x * p.x) + 0.24 * p.x * p.x;
+            highp float aperture = 1.61 * opening - 0.16;
+            highp float light = 1.0 - smoothstep(0.0, 0.11, abs(revival - 0.905));
+            scene += vec3(1.0, 0.89, 0.76) * flashStrength * light * (1.0 - edge) * motion;
+            scene *= max(restored, 1.0 - smoothstep(aperture - 0.13, aperture + 0.13, lid));
+        }
+    }
+    COLOR = vec4(scene, 1.0);
+}

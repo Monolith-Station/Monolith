@@ -31,6 +31,14 @@ namespace Content.Server.Shuttles.Components
         [DataField("baseThrust"), ViewVariables(VVAccess.ReadWrite)]
         public float BaseThrust = 100f;
 
+        /// <summary>
+        /// Scale the burn loop pitch with effective thrust, including part upgrades.
+        /// </summary>
+        [DataField] // Mono
+        public bool PitchByThrust = true;
+
+        public byte BurnPitch = 100; // Mono
+
         [DataField("thrusterType")]
         public ThrusterType Type = ThrusterType.Linear;
 

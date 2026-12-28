@@ -1,82 +1,69 @@
 using System.Numerics;
 using Content.Shared._Mono.Sensors;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Sensors.UI;
 
-public sealed class SensorsArcDisplay : Control
+public sealed partial class SensorsArcDisplay : Control
 {
+    private const int ConeSegments = 24;
+    private readonly Vector2[] _coneVertices = new Vector2[ConeSegments + 2];
     private readonly List<(float CenterDeg, float WidthDeg, Color Color)> _arcs = [];
     private readonly List<(float Bearing, bool IlluminatorOnly, bool DatalinkOnly, bool Stale)> _contacts = [];
     private readonly List<(float CenterDeg, float WidthDeg, float Intensity)> _chaffArcs = [];
 
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IResourceCache _resources = default!;
+    private readonly Font _font;
+    private readonly string[] _directions =
+    [
+        Loc.GetString("gunnery-emcon-north"), Loc.GetString("gunnery-emcon-east"),
+        Loc.GetString("gunnery-emcon-south"), Loc.GetString("gunnery-emcon-west"),
+    ];
     private static readonly Color DatalinkColor = Color.FromHex("#FFAA33");
     private static readonly Color IlluminatorColor = Color.FromHex("#4488FF");
 
     public SensorsArcDisplay()
     {
+        IoCManager.InjectDependencies(this);
+        _font = new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 10);
         MinSize = new Vector2(180, 180);
         HorizontalExpand = false;
         VerticalExpand = false;
     }
 
-    public void Update(
-        IEnumerable<SensorHardwareDto> hardware,
-        IEnumerable<SensorContactDto> contacts,
-        float gridWorldRotationDegrees,
-        TimeSpan curTime,
-        IReadOnlyDictionary<NetEntity, float>? predictedOffsets = null,
-        IReadOnlyList<ChaffInterferenceArcDto>? chaffArcs = null)
+    public void Clear()
     {
         _arcs.Clear();
         _contacts.Clear();
         _chaffArcs.Clear();
+    }
 
-        foreach (var h in hardware)
+    public void AddArc(float bearing, float width, SensorType type, bool active)
+    {
+        var color = type switch
         {
-            if (!h.Enabled || !h.Powered)
-                continue;
-            if (h.ArcDegrees >= 360f)
-                continue;
+            SensorType.ActiveRadar when active => Color.Lime.WithAlpha(0.4f),
+            SensorType.ActiveRadar => Color.Gold.WithAlpha(0.22f),
+            SensorType.PassiveRadar => Color.LightBlue.WithAlpha(0.3f),
+            _ => Color.OrangeRed.WithAlpha(0.3f),
+        };
+        _arcs.Add((bearing, width, color));
+    }
 
-            var offset = predictedOffsets != null && predictedOffsets.TryGetValue(h.Entity, out var pred)
-                ? pred
-                : h.ArcOffset;
+    public void Update(SensorsBuiState state, TimeSpan curTime)
+    {
+        Clear();
+        foreach (var c in state.Contacts)
+            _contacts.Add((c.BearingDegrees, c.IsIlluminator, c.IsDatalink, SensorsControl.IsStale(c, curTime)));
 
-            var worldCenter = h.GridRelativeArc
-                ? gridWorldRotationDegrees + offset
-                : offset;
-            var color = h.SensorType switch
-            {
-                SensorType.ActiveRadar => Color.FromHex("#33FF66").WithAlpha(0.35f),
-                SensorType.PassiveRadar => Color.FromHex("#66CCFF").WithAlpha(0.30f),
-                SensorType.Infrared => Color.FromHex("#FF6644").WithAlpha(0.30f),
-                _ => Color.Lime.WithAlpha(0.25f),
-            };
-
-            var displayCenter = WorldToDisplay(worldCenter);
-            _arcs.Add((displayCenter, h.ArcDegrees, color));
-        }
-
-        foreach (var c in contacts)
+        foreach (var a in state.ChaffArcs)
         {
-            var datalinkOnly = c.IsDatalink
-                               || string.Equals(c.Sources, "DL", StringComparison.OrdinalIgnoreCase);
-            var threshold = datalinkOnly ? 6.0 : 2.0;
-            var stale = (curTime - c.LastSeen).TotalSeconds > threshold;
-            _contacts.Add((c.BearingDegrees, c.IsIlluminator, datalinkOnly, stale));
-        }
-
-        if (chaffArcs != null)
-        {
-            foreach (var a in chaffArcs)
-            {
-                if (a.Intensity < 0.05f)
-                    continue;
+            if (a.Intensity >= 0.05f)
                 _chaffArcs.Add((WorldToDisplay(a.CenterDegrees), a.WidthDegrees, a.Intensity));
-            }
         }
     }
 
@@ -88,11 +75,6 @@ public sealed class SensorsArcDisplay : Control
         return d;
     }
 
-    public static float DisplayToWorld(float displayDeg)
-    {
-        return WorldToDisplay(displayDeg);
-    }
-
     protected override void Draw(DrawingHandleScreen handle)
     {
         var size = PixelSize;
@@ -100,7 +82,13 @@ public sealed class SensorsArcDisplay : Control
             return;
 
         var center = size / 2f;
-        var radius = MathF.Min(size.X, size.Y) * 0.48f;
+        var radius = MathF.Min(size.X, size.Y) * 0.39f;
+        for (var i = 0; i < _directions.Length; i++)
+        {
+            var text = _directions[i];
+            var pos = center + BearingToScreen(i * 90f) * (radius + 10f * UIScale);
+            handle.DrawString(_font, pos - handle.GetDimensions(_font, text, UIScale) / 2f, text, UIScale, Color.LightGray);
+        }
         var arcRadius = radius * 0.5f;
 
         handle.DrawCircle(center, radius, Color.FromHex("#0a0a0a"), filled: true);
@@ -139,7 +127,7 @@ public sealed class SensorsArcDisplay : Control
                 handle.DrawLine(center, center + dir * radius, color);
             }
         }
-        var currentTime = IoCManager.Resolve<IGameTiming>().CurTime.TotalSeconds;
+        var currentTime = _timing.CurTime.TotalSeconds;
 
         foreach (var (centerDeg, widthDeg, intensity) in _chaffArcs)
         {
@@ -163,7 +151,7 @@ public sealed class SensorsArcDisplay : Control
         handle.DrawCircle(center, 3f, Color.Lime, filled: true);
     }
 
-    private static void DrawCone(
+    private void DrawCone(
         DrawingHandleScreen handle,
         Vector2 center,
         float radius,
@@ -171,14 +159,13 @@ public sealed class SensorsArcDisplay : Control
         float widthDeg,
         Color color)
     {
-        const int segments = 24;
         var half = widthDeg * 0.5f;
-        var verts = new Vector2[segments + 2];
+        var verts = _coneVertices;
         verts[0] = center;
 
-        for (var i = 0; i <= segments; i++)
+        for (var i = 0; i <= ConeSegments; i++)
         {
-            var t = i / (float)segments;
+            var t = i / (float)ConeSegments;
             var deg = centerDeg - half + widthDeg * t;
             verts[i + 1] = center + BearingToScreen(deg) * radius;
         }

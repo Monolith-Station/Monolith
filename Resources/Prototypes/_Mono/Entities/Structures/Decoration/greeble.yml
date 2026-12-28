@@ -214,6 +214,7 @@
 - type: entity
   parent: GreebleElint1
   id: DebugPassiveRadar
+  categories: [ HideUnitReference ]
   name: debug passive radar
   placement:
     mode: SnapgridCenter
@@ -229,6 +230,7 @@
 - type: entity
   parent: GreebleElint1
   id: DebugActiveRadar
+  categories: [ HideUnitReference ]
   name: debug active radar
   placement:
     mode: SnapgridCenter
@@ -245,6 +247,7 @@
 - type: entity
   parent: GreebleElint1
   id: DebugInfraredSensor
+  categories: [ HideUnitReference ]
   name: debug ir sensor
   placement:
     mode: SnapgridCenter

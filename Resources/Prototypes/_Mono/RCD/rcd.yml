@@ -9,7 +9,7 @@
   cost: 4
   delay: 2
   collisionMask: FullTileMask
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
@@ -33,7 +33,7 @@
   cost: 6
   delay: 2
   collisionMask: FullTileMask
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
@@ -45,7 +45,7 @@
   cost: 4
   delay: 2
   collisionMask: Impassable
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 # Flooring
@@ -516,7 +516,7 @@
   collisionMask: Impassable
   rules:
   - IsWindow
-  rotation: Fixed
+  rotation: User
   fx: EffectRCDConstruct2
 
 - type: rcd
@@ -968,6 +968,19 @@
   prototype: AirAlarm
   cost: 6
   delay: 2
+  rotation: User
+  fx: EffectRCDConstruct0
+
+- type: rcd
+  id: SurveillanceCameraConstructed
+  category: Electrical
+  sprite: /Textures/_Mono/Interface/Radial/RCD/camera.png
+  mode: ConstructObject
+  prototype: SurveillanceCameraConstructed
+  cost: 2
+  delay: 0.25
+  collisionMask: TabletopMachineMask
+  collisionBounds: "-0.23,-0.49,0.23,-0.36"
   rotation: User
   fx: EffectRCDConstruct0
 

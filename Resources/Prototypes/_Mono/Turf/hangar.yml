@@ -1,0 +1,30 @@
+- type: tile
+  id: FloorHangarDeck
+  parent: FloorSteel
+  name: tiles-hangar-deck
+  sprite: /Textures/_Carpmosia/Structures/Piping/Atmospherics/gas_pipe_sensor.rsi/blank.png
+  underlaySprite: /Textures/_Mono/Tiles/hangar/plating.png
+  variants: 1
+  placementVariants: [1.0]
+  baseTurf: Lattice
+  itemDrop: SheetPlasteel1
+  isSubfloor: true
+  deconstructTools: [ Axing ]
+  deconstructTimeMultiplier: 5
+  friction: 1.5
+  heatCapacity: 10000
+  flammability: 2
+
+- type: rcd
+  id: HangarDeck
+  name: rcd-component-hangar-deck
+  category: PlatingTiles
+  sprite: /Textures/_Mono/Tiles/hangar/plating.png
+  mode: ConstructTile
+  prototype: FloorHangarDeck
+  cost: 3
+  delay: 0.5
+  collisionMask: InteractImpassable
+  rules:
+  - CanBuildOnEmptyTile
+  fx: EffectRCDConstruct1

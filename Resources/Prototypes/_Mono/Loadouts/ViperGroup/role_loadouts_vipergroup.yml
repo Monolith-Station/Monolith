@@ -16,18 +16,18 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGInfanteerPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-# - CivGunCaseSpecial # Mono
+  - CivGunCaseSpecial # Mono
 
 - type: roleLoadout
   id: JobVGLieutenant
@@ -47,18 +47,18 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGLieutenantPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-# - CivGunCaseSpecial # Mono
+  - CivGunCaseSpecial # Mono
 
 - type: roleLoadout
   id: JobVGCommander
@@ -78,15 +78,15 @@
   - MercenaryFirearm
   - MercenaryPistol
   - MercenaryMag
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorBoxSurvival
   - VGCommanderPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
-# - CivGunCaseSpecial # Mono
+  - CivGunCaseSpecial # Mono

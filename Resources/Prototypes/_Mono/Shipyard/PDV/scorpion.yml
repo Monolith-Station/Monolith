@@ -5,7 +5,7 @@
   description: A light corvette armed with missile launchers for all kinds of ships.
   price: 150000
   purchasable: false # Voucher only - T1
-  category: Large
+  category: Medium
   group: BlackMarket
   shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/scorpion.yml
   guidebookPage: Null

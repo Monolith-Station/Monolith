@@ -10,7 +10,7 @@
   - type: ShipSensor
     activeThermalSignature: 20000
     sensorType: ActiveRadar
-    sensitivity: 74.42
+    sensitivity: 104.19
     arcDegrees: 360
     powerDraw: 800
     powerDrawActive: 8000
@@ -44,7 +44,7 @@
   - type: ShipSensor
     activeThermalSignature: 60000
     sensorType: ActiveRadar
-    sensitivity: 143.32
+    sensitivity: 200.65
     arcDegrees: 20
     powerDraw: 100
     powerDrawActive: 6000
@@ -80,7 +80,7 @@
   - type: ShipSensor
     activeThermalSignature: 130000
     sensorType: ActiveRadar
-    sensitivity: 316.54
+    sensitivity: 443.17
     arcDegrees: 360
     powerDraw: 1500
     powerDrawActive: 9000
@@ -125,7 +125,7 @@
   - type: ShipSensor
     activeThermalSignature: 1000000
     sensorType: ActiveRadar
-    sensitivity: 379.47
+    sensitivity: 531.26
     arcDegrees: 140
     powerDraw: 5000
     powerDrawActive: 30000 # Lower than the T1 because it's not omnidirectional.
@@ -170,7 +170,7 @@
   - type: ShipSensor
     activeThermalSignature: 1000000
     sensorType: ActiveRadar
-    sensitivity: 790.57
+    sensitivity: 1106.8
     arcDegrees: 360
     powerDraw: 15000
     powerDrawActive: 100000

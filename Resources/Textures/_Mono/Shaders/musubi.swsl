@@ -1,0 +1,16 @@
+light_mode unshaded;
+
+uniform highp float mode;
+
+void fragment() {
+    highp float x = UV.x;
+    highp float d = abs(UV.y + 0.24 * sin(x * 3.141593));
+    highp float aa = max(0.04, fwidth(UV.y) * 0.5);
+    highp float line = 1.0 - smoothstep(0.03, 0.09 + aa, d);
+    highp float fade = smoothstep(0.0, 0.12, min(x, 1.0 - x));
+    highp float pulse = 0.0;
+    if (MODULATE.a > 0.8)
+        pulse = 1.0 - smoothstep(0.0, 0.15, abs(x - fract(TIME * 0.55)));
+    highp vec3 tint = mode < 0.5 ? vec3(0.82, 0.17, 0.20) : (mode < 1.5 ? vec3(0.16, 0.63, 0.80) : vec3(0.48, 0.76, 0.23));
+    COLOR = vec4(tint, fade * line * (0.56 + 0.25 * pulse));
+}

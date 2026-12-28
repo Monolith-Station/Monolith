@@ -103,6 +103,7 @@ namespace Content.Client.Construction.UI
             {
                 OptionCategories.SelectId(obj.Id);
                 SearchBar.SetText(string.Empty);
+                SearchBar.GrabKeyboardFocus(); // Mono - WizDen #46344
                 PopulateRecipes?.Invoke(this, (SearchBar.Text, Categories[obj.Id]));
             };
 
@@ -118,6 +119,14 @@ namespace Content.Client.Construction.UI
             MenuGridViewButton.OnPressed += _ =>
                 PopulateRecipes?.Invoke(this, (SearchBar.Text, Categories[OptionCategories.SelectedId]));
         }
+
+        // Mono Start - WizDen #46344
+        protected override void Opened()
+        {
+            base.Opened();
+            SearchBar.GrabKeyboardFocus();
+        }
+        // Mono End
 
         public event EventHandler? ClearAllGhosts;
         public event EventHandler<(string search, string catagory)>? PopulateRecipes;

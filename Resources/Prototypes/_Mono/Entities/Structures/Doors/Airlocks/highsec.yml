@@ -42,3 +42,14 @@
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsViperCommand ]
+
+# Caelestinus
+
+- type: entity
+  parent: HighSecDoor
+  id: HighSecCaelestinusLocked
+  suffix: Caelestinus, Locked
+  components:
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronicsService ]

@@ -1,18 +1,32 @@
 - type: technology
   id: CaelestinusBasicGuns
   name: research-technology-caelestinus-weaponry
-  entityIcon: WeaponRifleIroh
+  entityIcon: WeaponSubMachineGunFirestarter
   discipline: Caelestinus
   tier: 1
   cost: 25000
   recipeUnlocks:
-  - WeaponRifleIrohCaelestinus
+  # - WeaponRifleIrohCaelestinus
   - WeaponSubMachineGunFirestarter
   - WeaponPistolCaelestinusGalactica
   - WeaponShotgunEnforcerMerc
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: 2, -12
+
+- type: technology
+  id: CaelestinusAdvancedGuns
+  name: research-technology-caelestinus-advanced-weaponry
+  entityIcon: WeaponRifleIroh
+  discipline: Caelestinus
+  tier: 2
+  cost: 30000
+  recipeUnlocks:
+  - WeaponRifleIrohCaelestinus
+  technologyPrerequisites:
+  - CaelestinusBasicGuns
+  - UniversalMaterialResearchT2
+  position: 2, -22
 
 - type: technology
   id: CaelestinusSuperGuns
@@ -25,7 +39,7 @@
   - WeaponRifleJackdawCaelestinus
   - Magazine635x40mmCaseless
   technologyPrerequisites:
-  - CaelestinusBasicGuns
+  - CaelestinusAdvancedGuns
   - UniversalMaterialResearchT3
   position: 2, -30
 

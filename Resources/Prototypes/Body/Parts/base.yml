@@ -90,7 +90,7 @@
     partType: Head
     toolName: "a head" # Shitmed Change
     vital: true
-    severIntegrity: 4000 # Mono
+    severIntegrity: 400 # Mono 4000 -> 400
     organs: # Shitmed Change
       brain:
         id: brain
@@ -106,19 +106,19 @@
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 5000 # 110->5000
+        damage: 500 # 5000 -> 500
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Slash
-        damage: 6000 # 150->6000
+        damage: 600 # 6000 -> 600
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Heat
-        damage: 7000 # 200->7000
+        damage: 700 # 7000 -> 700
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true
@@ -168,7 +168,7 @@
       right hand:
         id: right hand
         type: Hand
-    severIntegrity: 4000 # Mono
+    severIntegrity: 160 # Mono 4000 -> 160
 
 - type: entity
   abstract: true
@@ -275,25 +275,25 @@
   id: MajorLimb
   components:
   - type: BodyPart
-    severIntegrity: 3000 # Mono: 160 -> 3000
+    severIntegrity: 160 # Mono: 3000 -> 160
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 10000 # 110->10000
+        damage: 190 # 10000 -> 190
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Slash
-        damage: 10000 # 150->10000
+        damage: 210 # 10000 -> 210
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Heat
-        damage: 10000 # 200->10000
+        damage: 250 # 10000 -> 250
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true
@@ -316,19 +316,19 @@
     - trigger:
         !type:DamageTypeTrigger
         damageType: Blunt
-        damage: 7500 # 110->7500
+        damage: 150 # 7500 -> 150
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Slash
-        damage: 7500 # 150->7500
+        damage: 180 # 7500 -> 180
       behaviors:
       - !type:GibPartBehavior { }
     - trigger:
         !type:DamageTypeTrigger
         damageType: Heat
-        damage: 7500 # 200->7500
+        damage: 230 # 7500 -> 230 
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true

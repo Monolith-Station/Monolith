@@ -70,6 +70,10 @@ namespace Content.Server.Shuttles.Components
         [ViewVariables]
         public DirectionFlag ThrustDirections = DirectionFlag.None;
 
+        public byte BurnCount; // Mono
+        public byte BurnPitch; // Mono
+        public TimeSpan NextBurnSync; // Mono
+
         /// <summary>
         /// Base damping modifier applied to the shuttle's physics component when not in FTL.
         /// </summary>

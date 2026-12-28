@@ -4,6 +4,8 @@
   id: WeaponSniperHristov
   description: A portable, 3-round anti-material rifle. Fires high velocity 14.5mm shells. Uses 14.5x114mm ammo.
   components:
+  - type: InfantryGunVisuals
+    style: Heavy
   - type: Sprite
     sprite: Objects/Weapons/Guns/Snipers/hristov.rsi
   - type: Clothing

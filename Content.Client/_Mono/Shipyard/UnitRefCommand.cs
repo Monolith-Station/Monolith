@@ -1,28 +1,31 @@
 using Content.Client._Mono.Shipyard.UI;
 using Content.Shared.Administration;
+using Content.Shared._NF.Shipyard.Prototypes;
+using Robust.Client.UserInterface;
 using Robust.Shared.Console;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mono.Shipyard;
 [AnyCommand]
 public sealed partial class UnitRefCommand : LocalizedCommands
 {
-    private VesselReferenceWindow? _window;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+
     public override string Command => "unitref";
 
     public override string Description => Loc.GetString("unitref-command-description");
 
+    public override string Help => Loc.GetString("unitref-command-help", ("command", Command));
+
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (_window != null && !_window.Disposed && _window.IsOpen)
+        if (args.Length > 1 || args.Length == 1 && !_prototypes.HasIndex<VesselPrototype>(args[0]))
         {
-            _window.Close();
+            shell.WriteError(Help);
             return;
         }
 
-        if (_window == null || _window.Disposed)
-            _window = new VesselReferenceWindow();
-
-        _window.Rebuild();
-        _window.OpenCentered();
+        _ui.GetUIController<VesselReferenceUIController>().Open(args.Length == 0 ? null : args[0]);
     }
 }

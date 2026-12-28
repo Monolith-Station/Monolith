@@ -67,6 +67,7 @@
 
 - type: entity
   id: HardpointDebugSuperlight
+  categories: [ HideUnitReference ] # Mono
   parent: BaseHardpoint
   name: debug hardpoint superlight universal
   suffix: DO NOT MAP
@@ -85,6 +86,7 @@
 
 - type: entity
   id: HardpointDebugLight
+  categories: [ HideUnitReference ] # Mono
   parent: BaseHardpoint
   name: debug hardpoint light universal
   suffix: DO NOT MAP
@@ -103,6 +105,7 @@
 
 - type: entity
   id: HardpointDebugMedium
+  categories: [ HideUnitReference ] # Mono
   parent: BaseHardpoint
   name: debug hardpoint medium universal
   suffix: DO NOT MAP
@@ -121,6 +124,7 @@
 
 - type: entity
   id: HardpointDebugHeavy
+  categories: [ HideUnitReference ] # Mono
   parent: BaseHardpoint
   name: debug hardpoint heavy universal
   suffix: DO NOT MAP
@@ -139,6 +143,7 @@
 
 - type: entity
   id: HardpointDebugSuperheavy
+  categories: [ HideUnitReference ] # Mono
   parent: BaseHardpoint
   name: debug hardpoint superheavy universal
   suffix: DO NOT MAP

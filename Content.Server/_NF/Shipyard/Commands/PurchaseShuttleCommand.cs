@@ -15,12 +15,18 @@ public sealed partial class PurchaseShuttleCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _entityManager = default!;
     public string Command => "purchaseshuttle";
     public string Description => Loc.GetString("shipyard-commands-purchase-desc");
-    public string Help => $"{Command} <station ID> <gridfile path>";
+    public string Help => Loc.GetString("shipyard-commands-purchase-help", ("command", Command));
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
+        if (args.Length != 2)
+        {
+            shell.WriteError(Help);
+            return;
+        }
+
         if (!int.TryParse(args[0], out var stationId))
         {
-            shell.WriteError($"{args[0]} is not a valid integer.");
+            shell.WriteError(Loc.GetString("cmd-parse-failure-integer", ("arg", args[0])));
             return;
         }
 
@@ -35,7 +41,7 @@ public sealed partial class PurchaseShuttleCommand : IConsoleCommand
         switch (args.Length)
         {
             case 1:
-                return CompletionResult.FromHint(Loc.GetString("station-id"));
+                return CompletionResult.FromHint(Loc.GetString("shell-argument-station-id-hint"));
             case 2:
                 return CompletionResult.FromHint(Loc.GetString("cmd-hint-savemap-path"));
         }

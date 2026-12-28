@@ -27,7 +27,10 @@
   [color=red][bold]You will always be detected further than you can detect them with ARS.[/bold][/color] - if you want to stay hidden, [bold]keep it off[/bold].
 
   Some ships may be identifiable by their combined EM output, as every sensor has a unique power. Don't rely on this too much - some ships have the same sensors, some ships have multiple, and they might not have all of them on.
-  A ship's radar signature is based on it's diagonal ([italic]height^2 + width^2[/italic]). Actual tilecount has no effect on it.
+  A ship's radar signature is based on how much of it shows to the radar.
+  Certain sides on your ship will have a higher detection range than others, such as the slim profile of your ship from the front, compared to the large broadside, since more shows on one side than the other.
+  The percentage listed next to a contact's info on the nav screen is the lock quality. [bold]It's normal to not have a 100% quality lock.[/bold] A firm, good quality detection is required for the outline.
+  You can also hide yourself on ARS by occluding yourself (putting something between you and the radar). This doesn't hide your emissions such as thermal/EM.
 
   All active radar systems work as passive systems when on standby, but it's usually better to have independent systems.
   ARS systems can be disrupted by [color=#FFCC00][bold]chaff[/bold][/color] systems. High-powered, long-range AESA radars are quite resistant to this, but at close ranges (such as in brawls), you'll probably lose any locks in that direction.
@@ -56,11 +59,11 @@
   There's also no way to make it more or less effective, but it's always available.
 
   Everything gets this for free, and everything gets the same effectiveness with it.
-  Visual uses the same signature as radars.
+  Visual uses the grid's diagonal [italic](height^2 + width^2)[/italic].
 
   ### Passive/Active
 
-  Passive systems are only able to detect a grid's [bold]location[/bold]. Radar or visual contact is required to see it's outline.
+  Passive systems are only able to detect a grid's [bold]location[/bold]. A (firm) radar or visual contact is required to see it's outline.
 
   ### Directional Systems
 

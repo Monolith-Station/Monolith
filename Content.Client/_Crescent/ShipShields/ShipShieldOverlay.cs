@@ -1,13 +1,10 @@
 using Content.Shared._Crescent.ShipShields;
-using Robust.Client.ResourceManagement;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
 using System.Numerics;
-using Content.Client.Resources;
-using Robust.Client.Physics;
 using Robust.Shared.Prototypes;
 using System.Runtime.InteropServices;
 using Robust.Client.GameObjects;
@@ -18,23 +15,19 @@ public sealed class ShipShieldOverlay : Overlay
 {
     private readonly FixtureSystem _fixture;
     private readonly SharedPhysicsSystem _physics;
-    private readonly IResourceCache _resourceCache;
     private readonly IEntityManager _entManager;
-    private readonly ShaderInstance _unshadedShader;
+    private const string ShaderId = "MonoShipShieldField"; // Mono
+    private ShaderInstance _fieldShader; // Mono
     private readonly List<DrawVertexUV2D> _verts = new(128); // Mono
-    private readonly Texture _shieldTexture;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
-    public ShipShieldOverlay(IEntityManager entityManager, IPrototypeManager prototypeManager, IResourceCache resourceCache)
+    public ShipShieldOverlay(IEntityManager entityManager, IPrototypeManager prototypeManager) // Mono
     {
-        _resourceCache = resourceCache;
         _entManager = entityManager;
         _fixture = _entManager.EntitySysManager.GetEntitySystem<FixtureSystem>();
         _physics = _entManager.EntitySysManager.GetEntitySystem<Robust.Client.Physics.PhysicsSystem>();
-        _shieldTexture = _resourceCache.GetTexture("/Textures/_Crescent/ShipShields/shieldtex.png");
-
-        _unshadedShader = prototypeManager.Index<ShaderPrototype>("unshaded").Instance();
+        _fieldShader = prototypeManager.Index<ShaderPrototype>(ShaderId).Instance(); // Mono
 
         ZIndex = 8;
     }
@@ -43,7 +36,7 @@ public sealed class ShipShieldOverlay : Overlay
     {
         var handle = args.WorldHandle;
 
-        handle.UseShader(_unshadedShader);
+        handle.UseShader(_fieldShader); // Mono
 
         var enumerator = _entManager.AllEntityQueryEnumerator<ShipShieldVisualsComponent, FixturesComponent, TransformComponent>();
         while (enumerator.MoveNext(out var uid, out var visuals, out var fixtures, out var xform))
@@ -59,7 +52,7 @@ public sealed class ShipShieldOverlay : Overlay
 
             // Mono: No need to draw the shield locally if its out of range.
             var transform = _physics.GetPhysicsTransform(uid, xform);
-            var worldBounds = new Box2();
+            var worldBounds = Box2.CenteredAround(transform.Position, Vector2.Zero); // Mono
             foreach (var vertex in chain.Vertices)
             {
                 var worldPos = VertexToWorldPos(vertex, transform);
@@ -68,9 +61,10 @@ public sealed class ShipShieldOverlay : Overlay
             if (!args.WorldAABB.Intersects(worldBounds))
                 continue;
 
-            DrawShield(handle, chain, transform, _shieldTexture, visuals.ShieldColor, _verts);
+            DrawShield(handle, chain, transform, Texture.White, visuals.ShieldColor, _verts); // Mono
             _verts.Clear(); // Clear for next shield - Mono
         }
+        handle.UseShader(null); // Mono
     }
 
     private void DrawShield(
@@ -87,7 +81,8 @@ public sealed class ShipShieldOverlay : Overlay
 
         // Mono Update: Just use transform.Position for world position already for corners
 
-        for (int i = 1; i < chain.Count; i++)
+        var along = 0f; // Mono
+        for (int i = 1; i < chain.Vertices.Length; i++) // Mono
         {
             // top left corner
             var leftVertex = VertexToWorldPos(chain.Vertices[i - 1], transform);
@@ -101,17 +96,20 @@ public sealed class ShipShieldOverlay : Overlay
             // bottom right corner
             var rightCorner = Corner(rightVertex, transform);
 
+            var next = along + Vector2.Distance(leftVertex, rightVertex); // Mono
             // Assemble 2 triangles.
 
             // Triangle one: top left, top right, bottom left
-            verts.Add(new DrawVertexUV2D(leftVertex, new Vector2(0, 1)));
-            verts.Add(new DrawVertexUV2D(rightVertex, new Vector2(1, 1)));
-            verts.Add(new DrawVertexUV2D(leftCorner, Vector2.Zero));
+            // Mono
+            verts.Add(new DrawVertexUV2D(leftVertex, new Vector2(along, 1)));
+            verts.Add(new DrawVertexUV2D(rightVertex, new Vector2(next, 1)));
+            verts.Add(new DrawVertexUV2D(leftCorner, new Vector2(along, 0)));
 
             // Triangle two: top right, bottom left, bottom right
-            verts.Add(new DrawVertexUV2D(rightVertex, new Vector2(1, 1)));
-            verts.Add(new DrawVertexUV2D(leftCorner, Vector2.Zero));
-            verts.Add(new DrawVertexUV2D(rightCorner, new Vector2(1, 0)));
+            verts.Add(new DrawVertexUV2D(rightVertex, new Vector2(next, 1)));
+            verts.Add(new DrawVertexUV2D(leftCorner, new Vector2(along, 0)));
+            verts.Add(new DrawVertexUV2D(rightCorner, new Vector2(next, 0)));
+            along = next;
         }
 
         handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, texture: tex, CollectionsMarshal.AsSpan(verts), color);

@@ -8,7 +8,16 @@
     },
     "states": [
         {
-            "name":"mercenary-weapon-module"
+            "name":"mercenary-weapon-module-pistol"
+        },
+        {
+            "name":"mercenary-weapon-module-smg"
+        },
+        {
+            "name":"mercenary-weapon-module-shotgun"
+        },
+        {
+            "name":"mercenary-weapon-module-firedart"
         },
         {
             "name":"tsfstandard-weapon-module"

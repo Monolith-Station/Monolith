@@ -90,6 +90,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             return;
         }
 
+        // Mono
+        if (humanoid.Initialized)
+            return;
+
         if (string.IsNullOrEmpty(humanoid.Initial)
             || !_proto.TryIndex(humanoid.Initial, out HumanoidProfilePrototype? startingSet))
         {
@@ -394,6 +398,8 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             return;
         }
 
+        humanoid.Initialized = true; // Mono
+
         SetSpecies(uid, profile.Species, false, humanoid);
         SetSex(uid, profile.Sex, false, humanoid);
         humanoid.EyeColor = profile.Appearance.EyeColor;
@@ -516,6 +522,8 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         {
             return;
         }
+
+        humanoid.Initialized = true; // Mono
         humanoid.MarkingSet.EnsureDefault(humanoid.SkinColor, humanoid.EyeColor, _markingManager);
     }
 

@@ -1,7 +1,7 @@
 - type: entity
   id: ShipMissileSandboxHE
   name: SS-N-40 8K30 missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerSuperheavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -124,7 +124,7 @@
 - type: entity
   id: ShipMissileSandboxNuke
   name: SS-N-40 'Atlant' missile
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerNuclear ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
