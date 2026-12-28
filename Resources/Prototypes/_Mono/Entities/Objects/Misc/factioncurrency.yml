@@ -89,6 +89,6 @@
         friction: 0.2
   - type: ExtendDescription
     descriptionList:
-    - description: Either side can turn this in at the field relay during a nanite raid.
+    - description: Worth 1 point at the relay during a nanite raid.
       color: "#4f94ad"
       requireDetailRange: false

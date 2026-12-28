@@ -19,7 +19,7 @@
 - type: entity
   id: CrocusEvacSiren
   name: evacuation siren
-  description: A one-shot siren, red on standby and green once the call goes out.
+  description: Single use, red when ready and green once it's gone off.
   components:
   - type: CrocusEvacSiren
     sound:
@@ -65,6 +65,6 @@
   id: CrocusTriageBed
   parent: MedicalBed
   name: triage bed
-  description: A bed for casualties brought in through the hospital lobby.
+  description: For admitting casualties.
   components:
   - type: CrocusTriage

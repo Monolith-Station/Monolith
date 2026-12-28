@@ -127,7 +127,7 @@
 - type: entity
   id: Cartridge35mmGrenadeSmoke
   name: 35x53mm smoke grenade
-  description: Lays a smoke screen on impact or after a short flight.
+  description: Pops smoke on impact or after 0.6s.
   parent: Base35mmGrenade
   suffix: for Crocus only
   components:
@@ -147,7 +147,7 @@
 - type: entity
   id: Cartridge35mmGrenadeIllumination
   name: 35x53mm illumination round
-  description: Drops a bright white flare on impact or after a short flight.
+  description: Drops a white flare on impact or after 0.6s.
   parent: Base35mmGrenade
   suffix: for Crocus only
   components:

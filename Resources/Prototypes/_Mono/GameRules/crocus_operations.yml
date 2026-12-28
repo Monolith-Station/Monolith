@@ -53,7 +53,7 @@
   id: CrocusFieldRelay
   parent: BaseStructure
   name: field relay
-  description: A military uplink with a battered switchboard and a bulk cargo port.
+  description: A military uplink with a switchboard and bulk cargo port.
   suffix: Crocus
   components:
   - type: CrocusTarget

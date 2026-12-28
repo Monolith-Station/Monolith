@@ -2,7 +2,7 @@
   id: PinpointerSyndicateCrocusBeacon
   parent: PinpointerSyndicateNuclear
   name: field relay pinpointer
-  description: Tracks the active field relay on your floor.
+  description: Only works on the active relay's floor.
   suffix: Crocus Beacons
   components:
   - type: CrocusRelayTracker

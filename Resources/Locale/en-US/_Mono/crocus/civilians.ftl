@@ -1,16 +1,17 @@
 crocus-civilian-briefing =
     Civilian relief (optional)
-    Rail shelter northwest of the docks: {$power}. Reset the LAPC south of the radio room and keep power on for the last {$minutes}min.
-    Sound the yellow sirens in the radio room and the hospital lobby. ({$sirens}/2)
-    Buckle the badly wounded into the triage bed in the central hospital lobby. Admitted: {$patients}.
-    Be alive in the rail shelter at final pickup.
+    Rail shelter NW of the docks: {$power}
+    Keep it powered for the last {$minutes}min, LAPC south of the radio room.
+    Sound the yellow sirens ({$sirens}/2): radio room and central hospital lobby.
+    Buckle the badly wounded to the lobby's triage bed ({$patients} admitted).
+    Make it to the shelter for pickup.
 crocus-civilian-offline = no power
-crocus-civilian-outage = power lost again
+crocus-civilian-outage = power's out again
 crocus-civilian-powered = power restored
 crocus-civilian-operational = operational
-crocus-civilian-sounded = This siren's already sounded.
-crocus-civilian-no-power = The siren has no power!
+crocus-civilian-sounded = It's already gone off!
+crocus-civilian-no-power = No power!
 crocus-civilian-admitted = Patient admitted.
-crocus-civilian-evacuate = Last pickup in {$minutes}min! Get to the rail shelter northwest of the docks.
+crocus-civilian-evacuate = Final pickup in {$minutes}min at the rail shelter NW of the docks!
 crocus-civilian-report = [bold]Civilian relief[/bold] | Rail shelter: {$power}
-    Sirens: {$sirens}/2 | Admitted: {$patients} | Dockworkers at pickup: {$evacuated}
+    Sirens: {$sirens}/2 | Admitted: {$patients} | Dockworkers evacuated: {$evacuated}
