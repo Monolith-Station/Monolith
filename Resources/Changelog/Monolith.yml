@@ -28927,3 +28927,22 @@ Entries:
   id: 3068
   time: '2026-12-28T03:00:54.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5344
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: PDV Nuravar is no longer detectable from further than 6km.
+    - type: Tweak
+      message: >-
+        The Underground Black Market is no longer detectable from further than
+        3km.
+    - type: Tweak
+      message: >-
+        Drones that get within 1.2km of PDV Nuravar are now automatically
+        vaporised. This stops working past 30km from Kyphrus.
+    - type: Tweak
+      message: Changed some (not all) references of Helios to Nuravar.
+    - type: Tweak
+      message: Chat highlights should now be more up to date, especially for CST roles.
+  id: 3069
+  time: '2026-12-28T03:01:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5343
