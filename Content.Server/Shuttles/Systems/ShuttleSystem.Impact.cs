@@ -42,6 +42,7 @@ public sealed partial class ShuttleSystem
     private float _minimumImpactInertia;
     private float _minimumImpactVelocity;
     private float _tileBreakEnergyMultiplier;
+    private float _impactRadius; // Mono
     private float _damageMultiplier;
     private float _structuralDamage;
     private float _sparkEnergy;
@@ -98,6 +99,7 @@ public sealed partial class ShuttleSystem
         Subs.CVar(_cfg, CCVars.MinimumImpactInertia, value => _minimumImpactInertia = value, true);
         Subs.CVar(_cfg, CCVars.MinimumImpactVelocity, value => _minimumImpactVelocity = value, true);
         Subs.CVar(_cfg, CCVars.TileBreakEnergyMultiplier, value => _tileBreakEnergyMultiplier = value, true);
+        Subs.CVar(_cfg, CCVars.ImpactRadius, value => _impactRadius = value, true); // Mono
         Subs.CVar(_cfg, CCVars.ImpactDamageMultiplier, value => _damageMultiplier = value, true);
         Subs.CVar(_cfg, CCVars.ImpactStructuralDamage, value => _structuralDamage = value, true);
         Subs.CVar(_cfg, CCVars.SparkEnergy, value => _sparkEnergy = value, true);
@@ -267,8 +269,8 @@ public sealed partial class ShuttleSystem
 
         var split = secondary.Speed > 0f;
         var scale = split ? 0.5f : 1f;
-        var energy = ContactEnergy(hit, surfaceA, surfaceB, scale);
-        var otherEnergy = split ? ContactEnergy(secondary, secondA, secondB, scale) : default;
+        var energy = ContactEnergy(hit, (a, gridA), surfaceA, (b, gridB), surfaceB, scale);
+        var otherEnergy = split ? ContactEnergy(secondary, (a, gridA), secondA, (b, gridB), secondB, scale) : default;
         var extreme = energy.A + energy.B + otherEnergy.A + otherEnergy.B > 2f * _tileBreakEnergyMultiplier * _platingMass;
         // TODO: would be nice for it to also log who is piloting the grid(s)
         if (CheckShouldLog(a) && CheckShouldLog(b))
@@ -379,11 +381,35 @@ public sealed partial class ShuttleSystem
         return blocker;
     }
 
-    private (float A, float B) ContactEnergy(HullContact hit, HullTile a, HullTile b, float scale)
+    private float GetImpactMass(Entity<MapGridComponent> grid, HullTile surface)
+    {
+        var mass = surface.Mass;
+        if (_impactRadius <= 0f || !float.IsFinite(_impactRadius))
+            return mass;
+
+        var halfTile = new Vector2(grid.Comp.TileSize * 0.5f);
+        var center = (Vector2) surface.Index * grid.Comp.TileSize + halfTile;
+        var extent = new Vector2(_impactRadius);
+        var radiusSquared = _impactRadius * _impactRadius;
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, new Box2(center - extent, center + extent)))
+        {
+            var tileCenter = (Vector2) tile.GridIndices * grid.Comp.TileSize + halfTile;
+            if (tile.GridIndices == surface.Index || Vector2.DistanceSquared(tileCenter, center) > radiusSquared)
+                continue;
+
+            FindBlocker(grid, tile.GridIndices, tileCenter, out var blockerMass);
+            mass += blockerMass;
+        }
+        return mass;
+    }
+
+    private (float A, float B) ContactEnergy(HullContact hit, Entity<MapGridComponent> gridA, HullTile a,
+        Entity<MapGridComponent> gridB, HullTile b, float scale)
     {
         // E = MV^2/2
         var inertia = MathF.Pow(hit.Mass / _baseShuttleMass, _inertiaScaling);
-        return HullContact.Transfer(hit.Speed * hit.Speed * 0.5f * inertia * scale, a.Mass, b.Mass, _massBias);
+        return HullContact.Transfer(hit.Speed * hit.Speed * 0.5f * inertia * scale,
+            GetImpactMass(gridA, a), GetImpactMass(gridB, b), _massBias);
     }
 
     private void DamageHull(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2 throwDirection)
