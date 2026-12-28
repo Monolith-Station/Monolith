@@ -53,6 +53,13 @@
     airBlockedDirection:
     - South
     - East
+  # Mono Start - WizDen #44843
+  - type: Occluder
+    polygon:
+    - "-0.5,-0.5"
+    - "0.5,0.5"
+    - "0.5,-0.5"
+  # Mono End
   - type: Fixtures
     fixtures:
       fix1:

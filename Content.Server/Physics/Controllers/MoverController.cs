@@ -21,6 +21,7 @@ using DependencyAttribute = Robust.Shared.IoC.DependencyAttribute;
 using Robust.Shared.Map.Components;
 using Prometheus;
 using DroneConsoleComponent = Content.Server.Shuttles.DroneConsoleComponent;
+using Content.Shared._Mono.Ships.Components.Hullmods; // Mono
 
 namespace Content.Server.Physics.Controllers;
 
@@ -542,6 +543,11 @@ public sealed partial class MoverController : SharedMoverController
             angularMul *= shuttle.BaseGyroscopeMultiplier; // Mono
             accelMul *= shuttle.BaseThrusterMultiplier; // Mono
 
+            if(TryComp<ShipImprovedThrustPowerGridComponent>(uid, out var thrustMod)) //Mono start - Shuttle hullmod
+                accelMul *= thrustMod.ThrustCoefficient;
+            if(TryComp<ShipImprovedTurnRateGridComponent>(uid, out var turnMod))
+                angularMul *= turnMod.TurnCoefficient;
+            // Mono end
             if (setMaxVel != null)
                 setMaxVel /= count;
             shuttle.AngularMultiplier = angularMul;

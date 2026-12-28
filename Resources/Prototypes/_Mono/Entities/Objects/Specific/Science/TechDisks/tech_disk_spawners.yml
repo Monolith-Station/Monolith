@@ -78,9 +78,9 @@
       - id: TechDiskTSFBandit
       - id: TechDiskTSFLecter
       - id: TechDiskTSFDrozd
-      - id: TechDiskC20r
-      - id: TechDiskM90
-      - id: TechDiskMla73
+    #  - id: TechDiskC20r
+    #  - id: TechDiskM90
+    #  - id: TechDiskMla73
     - !type:NestedSelector
       weight: 3
       tableId: SpawnLootTechDisksT2RareBranch
@@ -93,8 +93,8 @@
     - id: TechDiskTSFICWS
     - id: TechDiskTSFAnnie
     - id: TechDiskEnergyWeapons
-    - id: TechDiskBulldog
-    - id: TechDiskHristov
+  #  - id: TechDiskBulldog
+  #  - id: TechDiskHristov
     - id: SpawnLootTechDisksT3Fracture
     - id: TechDiskUniversalShipAmmoAdvanced
 

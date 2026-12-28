@@ -23,13 +23,13 @@ public sealed partial class DockObject : PanelContainer
     {
         var dockLabel = new Label()
         {
-            Text = "external airlock",
+            Text = state.LabelName ?? state.Name, // Mono
             HorizontalAlignment = HAlignment.Center,
         };
         
         var viewButton = new Button()
         {
-            Text = Loc.GetString("View"),
+            Text = Loc.GetString("shuttle-console-view"), // Mono
         };
 
         viewButton.OnPressed += args =>

@@ -460,7 +460,7 @@ public sealed partial class MappingState : GameplayStateBase
                 textures.Add(_sprite.Frame0(decal.Sprite));
                 break;
             case ContentTileDefinition tile:
-                if (tile.Sprite?.ToString() is { } sprite)
+                if (tile.PreviewSprite?.ToString() is { } sprite) // Mono
                     textures.Add(_resources.GetResource<TextureResource>(sprite).Texture);
                 break;
         }

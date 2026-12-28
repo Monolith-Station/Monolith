@@ -341,9 +341,8 @@ public sealed partial class ExplosionSystem
         lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
         lookup.Comp.StaticSundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
 
-        foreach (var (uid, xform) in state.Item1)
+        foreach (var (uid, xform) in list) // Mono - WizDen #46774
         {
-            processed.Add(uid);
             ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
         }
 
@@ -374,16 +373,26 @@ public sealed partial class ExplosionSystem
         if (xform.ParentUid == state.LookupOwner)
         {
             // parented directly to the map, use local position
+            // Mono Start - WizDen #46774
             if (state.GridBox.Contains(Vector2.Transform(xform.LocalPosition, state.InvSpaceMatrix)))
+            {
+                state.Processed.Add(uid);
                 state.List.Add((uid, xform));
+            }
+            // Mono End
 
             return true;
         }
 
         // finally check if it intersects our tile
         var wpos = state.System.GetWorldPosition(xform);
+        // Mono Start - WizDen #46774
         if (state.GridBox.Contains(Vector2.Transform(wpos, state.InvSpaceMatrix)))
+        {
+            state.Processed.Add(uid);
             state.List.Add((uid, xform));
+        }
+        // Mono End
 
         return true;
     }

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Interaction;
 using Robust.Shared.Map;
@@ -133,6 +134,7 @@ public abstract partial class SharedShipRepairSystem
         ShipRepairEntitySpecifier spec, EntityPrototype proto)
     {
         proto.TryComp<FixturesComponent>(out var fixtures, Factory);
+        proto.TryComp<HardpointComponent>(out var mount, Factory);
         foreach (var uid in _map.GetAnchoredEntities(grid, indices))
         {
             if (!IsLive(uid))
@@ -141,6 +143,16 @@ public abstract partial class SharedShipRepairSystem
             var meta = MetaData(uid);
             if (meta.NetEntity == spec.OriginalEntity)
                 continue;
+            if (TryComp<TemporaryHullSealComponent>(uid, out var seal) && seal.OriginalIndex == spec.ProtoIndex &&
+                TryComp<ShipRepairDataComponent>(grid, out var data) && data.Revision == seal.Revision)
+                continue;
+
+            if (mount != null && TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun))
+            {
+                if (!SharedHardpointSystem.CanLinkGun(mount, gun))
+                    return true;
+                continue;
+            }
 
             var same = meta.EntityPrototype?.ID == proto.ID
                 || TryComp<ShipRepairableComponent>(uid, out var repairable) && repairable.RepairTo?.Id == proto.ID;
@@ -177,6 +189,13 @@ public abstract partial class SharedShipRepairSystem
         }
 
         return false;
+    }
+
+    protected bool HasRequiredMount(EntityUid uid)
+    {
+        return !TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun) ||
+            gun.anchoredTo is { } mount && IsLive(mount) && Transform(mount).Anchored &&
+            TryComp<HardpointComponent>(mount, out var hardpoint) && hardpoint.anchoring == uid;
     }
 
     protected virtual bool PrepareRepair(EntityUid uid, ShipRepairEntitySpecifier spec) => true;

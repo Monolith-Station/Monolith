@@ -1,0 +1,20 @@
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentiveTsfPdv
+  components:
+  - type: SectorControlIncentiveRule
+    injections: {}
+
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentiveTsf
+  components:
+  - type: SectorControlIncentiveRule
+    injections: {}
+
+- type: entity
+  parent: BaseGameRule
+  id: SectorControlIncentivePdv
+  components:
+  - type: SectorControlIncentiveRule
+    injections: {}

@@ -77,7 +77,7 @@ public sealed partial class MappingSystem : EntitySystem
 
             var tileIcon = contentTileDef.MapAtmosphere
                 ? _spaceIcon
-                : new Texture(contentTileDef.Sprite!.Value);
+                : new Texture(contentTileDef.PreviewSprite!.Value); // Mono
 
             action = new InstantActionComponent
             {

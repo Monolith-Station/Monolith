@@ -37,6 +37,13 @@ public sealed class FireControlConsoleBoundInterfaceState : BoundUserInterfaceSt
 }
 
 [Serializable, NetSerializable]
+public sealed class GunneryWeaponsState(bool connected, FireControllableEntry[] weapons)
+{
+    public bool Connected = connected;
+    public FireControllableEntry[] Weapons = weapons;
+}
+
+[Serializable, NetSerializable]
 public enum FireControlConsoleUiKey : byte
 {
     Key,

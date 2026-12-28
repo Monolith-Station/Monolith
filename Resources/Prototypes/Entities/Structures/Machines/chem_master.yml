@@ -141,3 +141,5 @@
     range: 5
     unitsPerSecond: 50
     unitsDestroyedPerSecond: 0
+  - type: PacketNetwork # KS14
+    frequency: MedicalFrequency

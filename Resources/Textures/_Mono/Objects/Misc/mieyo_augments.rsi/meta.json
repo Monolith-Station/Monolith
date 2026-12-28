@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Baystation12 contributors, https://github.com/Baystation12/Baystation12/tree/dev/icons/obj. Unmodified frames from organs.dmi (heart-prosthetic as yuyo, kidneys-prosthetic as musubi) and augment.dmi (multitool_medical as musubi-mode, armblade as mantis-right). Mantis-left is a horizontal flip of armblade.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "yuyo" },
+    { "name": "musubi" },
+    { "name": "musubi-mode" },
+    { "name": "mantis-right" },
+    { "name": "mantis-left" }
+  ]
+}
