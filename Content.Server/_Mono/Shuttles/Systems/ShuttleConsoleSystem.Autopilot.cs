@@ -27,6 +27,11 @@ public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
         if (!TryComp<HTNComponent>(ent, out var htn))
             return;
 
+        var xform = Transform(ent);
+        if (xform.MapID != args.Coordinates.MapId || xform.MapUid is not { } map
+            || TerminatingOrDeleted(map) || EntityManager.IsQueuedForDeletion(map))
+            return;
+
         var blackboard = htn.Blackboard;
         blackboard.SetValue(ent.Comp.AutopilotTargetKey, _transform.ToCoordinates(args.Coordinates));
         blackboard.SetValue(ent.Comp.AutopilotRotationKey, args.Angle + MathF.PI);

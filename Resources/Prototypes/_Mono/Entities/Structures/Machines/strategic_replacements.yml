@@ -1,0 +1,81 @@
+- type: entity
+  parent: BaseFlatpack
+  id: StrategicReplacementFlatpack
+  name: strategic replacement flatpack
+  description: Emergency equipment for a strategic outpost.
+
+- type: strategicReplacement
+  id: StrategicControlTerminal
+  equipment: ComputerStrategicControlTerminal
+  price: 200000
+  console: true
+  remoteRecovery: true
+
+- type: strategicReplacement
+  id: StrategicStockpileTerminal
+  equipment: ComputerStrategicStockpileTerminal
+  price: 100000
+  console: true
+
+- type: strategicReplacement
+  id: StrategicDrydockTerminal
+  equipment: ComputerStrategicDrydockTerminal
+  price: 150000
+  console: true
+
+- type: strategicReplacement
+  id: StrategicMaterialStorage
+  equipment: ComputerStrategicMaterialStorage
+  price: 100000
+  console: true
+
+- type: strategicReplacement
+  id: StrategicResourcePadConsole
+  equipment: ComputerStrategicResourcePad
+  price: 100000
+  console: true
+
+- type: strategicReplacement
+  id: StrategicResourcePad
+  equipment: StrategicResourcePad
+  price: 100000
+
+- type: strategicReplacement
+  id: StrategicReclaimer
+  equipment: StrategicReclaimer
+  price: 150000
+
+- type: strategicReplacement
+  id: StrategicCondenser
+  equipment: StrategicCondenser
+  price: 150000
+
+- type: strategicReplacement
+  id: StrategicFoundry
+  equipment: StrategicFoundry
+  price: 150000
+
+- type: strategicReplacement
+  id: StrategicRefinery
+  equipment: StrategicRefinery
+  price: 150000
+
+- type: strategicReplacement
+  id: StrategicAmmoPress
+  equipment: StrategicAmmoPress
+  price: 150000
+
+- type: strategicReplacement
+  id: StrategicDrillAramid
+  equipment: StationLaserDrillAramid
+  price: 200000
+
+- type: strategicReplacement
+  id: StrategicDrillBorax
+  equipment: StationLaserDrillBorax
+  price: 200000
+
+- type: strategicReplacement
+  id: StrategicDrillCherno
+  equipment: StationLaserDrillCherno
+  price: 200000

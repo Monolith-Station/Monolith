@@ -26,6 +26,8 @@
   - type: Appearance
   - type: Climbable
   - type: CryoSleep
+  - type: StoredBerth
+    kind: pod
   - type: ContainerContainer
     containers:
       body_container: !type:ContainerSlot

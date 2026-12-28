@@ -1,0 +1,11 @@
+- type: entity
+  name: PDV nuravar pinpointer
+  description: Leads the way back home. Acidifies itself two minutes after purchase.
+  id: PinpointerPDV
+  parent: PinpointerBase
+  components:
+  - type: Pinpointer
+    component: PDVBase
+    targetName: PDV Mothership Nuravar
+  - type: TimedDespawn
+    lifetime: 120

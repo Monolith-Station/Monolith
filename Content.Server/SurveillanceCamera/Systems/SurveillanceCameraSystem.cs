@@ -233,7 +233,14 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
 
         var ev = new SurveillanceCameraDeactivateEvent(camera);
 
-        RemoveActiveViewers(camera, new(component.ActiveViewers), null, component);
+        // Mono Start
+        foreach (var player in component.ActiveViewers)
+        {
+            if (TryComp<ActorComponent>(player, out var actor))
+                _viewSubscriberSystem.RemoveViewSubscriber(camera, actor.PlayerSession);
+        }
+        component.ViewerSources.Clear();
+        // Mono End
         component.Active = false;
 
         // Disable AI vision when camera is deactivated
@@ -285,6 +292,12 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         UpdateVisuals(camera, component);
     }
 
+    // Mono
+    public bool IsActive(EntityUid camera)
+    {
+        return TryComp<SurveillanceCameraComponent>(camera, out var component) && component.Active;
+    }
+
     public void AddActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ActorComponent? actor = null)
     {
         if (!Resolve(camera, ref component)
@@ -294,8 +307,17 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
             return;
         }
 
-        _viewSubscriberSystem.AddViewSubscriber(camera, actor.PlayerSession);
-        component.ActiveViewers.Add(player);
+        // Mono Start
+        if (!component.ViewerSources.TryGetValue(player, out var sources))
+        {
+            sources = new();
+            component.ViewerSources.Add(player, sources);
+            _viewSubscriberSystem.AddViewSubscriber(camera, actor.PlayerSession);
+        }
+
+        if (!sources.Add(monitor))
+            return;
+        // Mono End
 
         if (monitor != null)
         {
@@ -328,7 +350,8 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
     // Switch the set of active viewers from one camera to another.
     public void SwitchActiveViewers(EntityUid oldCamera, EntityUid newCamera, HashSet<EntityUid> players, EntityUid? monitor = null, SurveillanceCameraComponent? oldCameraComponent = null, SurveillanceCameraComponent? newCameraComponent = null)
     {
-        if (!Resolve(oldCamera, ref oldCameraComponent)
+        // Mono
+        if (oldCamera == newCamera || !Resolve(oldCamera, ref oldCameraComponent)
             || !Resolve(newCamera, ref newCameraComponent)
             || !oldCameraComponent.Active
             || !newCameraComponent.Active)
@@ -336,33 +359,24 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
             return;
         }
 
-        if (monitor != null)
-        {
-            oldCameraComponent.ActiveMonitors.Remove(monitor.Value);
-            newCameraComponent.ActiveMonitors.Add(monitor.Value);
-        }
-
-        foreach (var player in players)
-        {
-            RemoveActiveViewer(oldCamera, player, null, oldCameraComponent);
-            AddActiveViewer(newCamera, player, null, newCameraComponent);
-        }
+        // Mono Start
+        RemoveActiveViewers(oldCamera, players, monitor, oldCameraComponent);
+        AddActiveViewers(newCamera, players, monitor, newCameraComponent);
+        // Mono End
     }
 
-    public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ActorComponent? actor = null)
+    // Mono
+    public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ICommonSession? session = null)
     {
-        if (!Resolve(camera, ref component))
+        if (!Resolve(camera, ref component) || !component.ViewerSources.TryGetValue(player, out var sources)
+            || !sources.Remove(monitor) || sources.Count != 0)
             return;
 
-        if (Resolve(player, ref actor))
-            _viewSubscriberSystem.RemoveViewSubscriber(camera, actor.PlayerSession);
-
-        component.ActiveViewers.Remove(player);
-
-        if (monitor != null)
-        {
-            component.ActiveMonitors.Remove(monitor.Value);
-        }
+        component.ViewerSources.Remove(player);
+        if (session == null && TryComp<ActorComponent>(player, out var actor))
+            session = actor.PlayerSession;
+        if (session != null)
+            _viewSubscriberSystem.RemoveViewSubscriber(camera, session);
 
         UpdateVisuals(camera, component);
     }
@@ -380,7 +394,8 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         }
 
         // Even if not removing any viewers, remove the monitor
-        if (players.Count == 0 && monitor != null)
+        // Mono
+        if (monitor != null)
         {
             component.ActiveMonitors.Remove(monitor.Value);
             UpdateVisuals(camera, component);

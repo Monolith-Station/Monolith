@@ -171,6 +171,11 @@ public sealed partial class GunComponent : Component
     public EntityCoordinates? ShootCoordinates = null;
 
     /// <summary>
+    /// Mono - Whether the current firing request allows shots to pass through the source grid.
+    /// </summary>
+    public bool PhaseProjectiles;
+
+    /// <summary>
     /// Who the gun is being requested to shoot at directly.
     /// </summary>
     [ViewVariables]

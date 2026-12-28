@@ -76,7 +76,7 @@ public sealed partial class NewsWriterMenu : FancyWindow
             return;
         }
 
-        ButtonCreate.Text = remainingTime.Seconds.ToString("D2");
+        ButtonCreate.Text = Math.Ceiling(remainingTime.TotalSeconds).ToString("00"); // Mono
     }
 
     protected override void Resized()

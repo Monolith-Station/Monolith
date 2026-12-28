@@ -103,8 +103,10 @@ public partial class OrganEffectSystem : EntitySystem
 
         foreach (var (key, comp) in reg)
         {
-            RemComp(body, comp.Component.GetType());
-            effectComp.Active.Remove(key);
+            // Mono Start
+            if (effectComp.Active.Remove(key))
+                RemComp(body, comp.Component.GetType());
+            // Mono End
         }
     }
 }

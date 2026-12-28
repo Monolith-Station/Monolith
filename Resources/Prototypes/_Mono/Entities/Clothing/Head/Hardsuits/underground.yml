@@ -7,6 +7,7 @@
   - type: ThermalVision
     flashDurationMultiplier: 2
     pulseTime: 3
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
   - type: NightVision # Gen 4 quadtube-wide

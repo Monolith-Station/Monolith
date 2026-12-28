@@ -24,26 +24,52 @@ public sealed partial class DrydockRefitWindow : FancyWindow
     private GridDrawData? _layout;
     private List<StoredHardpoint> _slots = [];
     private List<VesselMarker> _markers = [];
-    private List<Button> _buttons = [];
-    private List<(EntityPrototype Gun, int Count)> _stock = [];
+    private List<(EntityPrototype Gun, LoadTarget Entry)> _stock = [];
+    private List<DrydockName> _stockNames = [];
+    internal DrydockLoadingPanel Supplies => Loading;
+    private Guid _revision;
+    private bool _personal;
 
     public DrydockRefitWindow()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        VesselLabel.UseHeading();
         UnloadButton.OnPressed += _ => Refit(null);
+        MountMode.OnPressed += _ => ShowLoading(false);
+        LoadingMode.OnPressed += _ =>
+        {
+            ShowLoading(true);
+            if ((uint) LayoutView.Selected < _slots.Count)
+                Loading.SelectGun(_slots[LayoutView.Selected]);
+        };
         LayoutView.Picked += index =>
         {
             SelectMount(index);
-            VesselLayout.RevealRow(MountScroll, _buttons[index]);
+            VesselLayout.RevealRow(MountScroll, MountRows.GetChild(index));
         };
+    }
+
+    private void ShowLoading(bool loading)
+    {
+        Loading.Visible = loading;
+        MountView.Visible = !loading;
+        MountMode.Disabled = !loading;
+        LoadingMode.Disabled = loading;
+        if (!loading)
+            Loading.CancelQuote();
     }
 
     public async void OpenHull(DrydockHullEntry hull)
     {
         HullId = hull.Id;
+        _personal = hull.Personal;
+        _revision = Guid.Empty;
+        Modes.Visible = false;
+        Loading.Reset();
+        ShowLoading(false);
         Title = Loc.GetString("drydock-refit-title", ("name", hull.Name));
-        VesselLabel.Text = hull.VesselName;
+        VesselLabel.Text = VesselLabel.ToolTip = hull.VesselName;
         StockTitle.Text = Loc.GetString(hull.Personal ? "drydock-refit-personal" : "drydock-refit-company");
         MountCount.Text = Loc.GetString("vessel-reference-loading");
         LayoutHint.Text = string.Empty;
@@ -51,7 +77,7 @@ public sealed partial class DrydockRefitWindow : FancyWindow
         MountScroll.VScroll = StockScroll.VScroll = 0;
         MountRows.RemoveAllChildren();
         StockRows.RemoveAllChildren();
-        _buttons.Clear();
+        _stockNames.Clear();
         _slots = [];
         _markers.Clear();
         _layout = null;
@@ -65,7 +91,7 @@ public sealed partial class DrydockRefitWindow : FancyWindow
             return;
 
         var catalog = UserInterfaceManager.GetUIController<VesselReferenceUIController>().Catalog;
-        var reference = await catalog.Load(vessel.ShuttlePath);
+        var reference = await catalog.Load(vessel);
         if (Disposed || !IsOpen || HullId != hull.Id)
             return;
 
@@ -76,38 +102,28 @@ public sealed partial class DrydockRefitWindow : FancyWindow
 
     public void UpdateLoadout(DrydockLoadoutMessage loadout)
     {
-        if (!IsOpen || loadout.HullId != HullId || loadout.Hardpoints.Count == 0)
+        if (!IsOpen || loadout.HullId != HullId)
             return;
 
+        _revision = loadout.Revision;
         _slots = loadout.Hardpoints;
+        Loading.UpdateLoadout(loadout, _personal);
+        Modes.Visible = _slots.Count > 0 && Loading.HasTargets;
+        ShowLoading(_slots.Count == 0 || Loading.Visible && Loading.HasTargets);
         _stock.Clear();
-        foreach (var (id, count) in loadout.Stock)
+        foreach (var entry in loadout.Targets)
         {
-            if (_prototypes.TryIndex<EntityPrototype>(id, out var gun))
-                _stock.Add((gun, count));
+            if (entry.Kind == "Stock" && _prototypes.TryIndex<EntityPrototype>(entry.Host, out var gun))
+                _stock.Add((gun, entry));
         }
-        _stock.Sort((a, b) => string.Compare(a.Gun.Name, b.Gun.Name, StringComparison.CurrentCultureIgnoreCase));
+        _stock.Sort((a, b) =>
+        {
+            var byName = string.Compare(a.Gun.Name, b.Gun.Name, StringComparison.CurrentCultureIgnoreCase);
+            return byName != 0 ? byName : string.CompareOrdinal(a.Entry.Id, b.Entry.Id);
+        });
 
-        if (_buttons.Count != _slots.Count)
-        {
-            MountRows.RemoveAllChildren();
-            _buttons.Clear();
-            var group = new ButtonGroup();
-            for (var i = 0; i < _slots.Count; i++)
-            {
-                var index = i;
-                var button = new Button
-                {
-                    TextAlign = Label.AlignMode.Left,
-                    ClipText = true,
-                    Group = group,
-                    StyleClasses = { "ButtonSquare" },
-                };
-                button.OnPressed += _ => SelectMount(index);
-                _buttons.Add(button);
-                MountRows.AddChild(button);
-            }
-        }
+        DrydockName.Trim(MountRows, _slots.Count);
+        var group = new ButtonGroup();
 
         _markers.Clear();
         var fitted = 0;
@@ -117,12 +133,21 @@ public sealed partial class DrydockRefitWindow : FancyWindow
             if (slot.Gun != null)
                 fitted++;
             var text = Loc.GetString("drydock-refit-row", ("number", i + 1), ("mount", MountName(slot)), ("gun", GunName(slot)));
-            _buttons[i].Text = _buttons[i].ToolTip = text;
+            var index = i;
+            var caption = Loc.GetString("drydock-refit-selected", ("number", i + 1), ("name", GunName(slot)));
+            DrydockNameButton.SetRow(MountRows, i, group, caption, () => SelectMount(index)).ToolTip = text;
             _markers.Add(new VesselMarker(new Vector2(slot.X + 0.5f, slot.Y + 0.5f), i, text, slot.Gun == null));
         }
 
         MountCount.Text = Loc.GetString("drydock-refit-count", ("count", fitted), ("max", _slots.Count));
-        var selected = Math.Clamp(LayoutView.Selected, 0, _slots.Count - 1);
+        if (_slots.Count == 0)
+        {
+            LayoutView.SetLayout(_layout, _markers);
+            Selection.Visible = false;
+            return;
+        }
+
+        var selected = Math.Clamp(LayoutView.Selected, -1, _slots.Count - 1);
         LayoutView.SetLayout(_layout, _markers, selected);
         SelectMount(selected);
     }
@@ -138,7 +163,7 @@ public sealed partial class DrydockRefitWindow : FancyWindow
         if (LayoutView.Selected != index)
             StockScroll.VScroll = 0;
         LayoutView.Selected = index;
-        _buttons[index].Pressed = true;
+        ((Button) MountRows.GetChild(index)).Pressed = true;
         var slot = _slots[index];
         Selection.Visible = true;
         var mountName = MountName(slot);
@@ -149,35 +174,36 @@ public sealed partial class DrydockRefitWindow : FancyWindow
         StockRows.RemoveAllChildren();
         if (_prototypes.TryIndex<EntityPrototype>(slot.Mount, out var mount) && mount.TryComp<HardpointComponent>(out var point, _factory))
         {
-            foreach (var (gun, count) in _stock)
+            foreach (var (gun, entry) in _stock)
             {
-                if (slot.Gun == gun.ID || !StoredHardpoint.Fits(point, gun, _factory))
+                if (!StoredHardpoint.Fits(point, gun, _factory))
                     continue;
 
                 var row = new BoxContainer { SeparationOverride = 4 };
-                row.AddChild(new Label
-                {
-                    Text = Loc.GetString("strategic-guns-entry", ("count", count), ("name", gun.Name)),
-                    ToolTip = gun.Name,
-                    HorizontalExpand = true,
-                    ClipText = true,
-                    VerticalAlignment = VAlignment.Center,
-                });
+                if (StockRows.ChildCount == _stockNames.Count)
+                    _stockNames.Add(new DrydockName { HorizontalExpand = true, VerticalAlignment = VAlignment.Center });
+                var label = _stockNames[StockRows.ChildCount];
+                label.Orphan();
+                label.Text = entry.Detail ?? gun.Name;
+                label.ToolTip = entry.Hover ?? label.Text;
+                row.AddChild(label);
                 var fit = new Button
                 {
                     Text = Loc.GetString(slot.Gun == null ? "drydock-fit" : "drydock-swap"),
                     StyleClasses = { "ButtonSquare" },
                     MinWidth = 65,
                 };
-                fit.OnPressed += _ => Refit(gun.ID);
+                fit.OnPressed += _ => Refit(gun.ID, entry.Id);
                 row.AddChild(fit);
                 StockRows.AddChild(row);
             }
         }
+        if (_stockNames.Count > StockRows.ChildCount)
+            _stockNames.RemoveRange(StockRows.ChildCount, _stockNames.Count - StockRows.ChildCount);
         NoGuns.Visible = StockRows.ChildCount == 0;
     }
 
-    private void Refit(string? gun)
+    private void Refit(string? gun, string? stockId = null)
     {
         var index = LayoutView.Selected;
         if ((uint) index >= _slots.Count)
@@ -185,6 +211,8 @@ public sealed partial class DrydockRefitWindow : FancyWindow
         OnRefit?.Invoke(new DrydockRefitMessage
         {
             HullId = HullId,
+            Revision = _revision,
+            StockId = stockId,
             Slot = index,
             PreviousGun = _slots[index].Gun,
             Gun = gun,

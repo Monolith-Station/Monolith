@@ -14,6 +14,8 @@ namespace Content.Shared.Decals
         [DataField("angle")] public  Angle Angle = Angle.Zero;
         [DataField("zIndex")] public  int ZIndex;
         [DataField("cleanable")] public  bool Cleanable;
+        // Mono
+        [NonSerialized] public bool AnchorAtCenter;
 
         public Decal() {}
 
@@ -27,7 +29,9 @@ namespace Content.Shared.Decals
             Cleanable = cleanable;
         }
 
-        public Decal WithCoordinates(Vector2 coordinates) => new(coordinates, Id, Color, Angle, ZIndex, Cleanable);
+        // Mono
+        public Decal WithCoordinates(Vector2 coordinates) =>
+            new(coordinates, Id, Color, Angle, ZIndex, Cleanable) { AnchorAtCenter = AnchorAtCenter };
         public Decal WithId(string id) => new(Coordinates, id, Color, Angle, ZIndex, Cleanable);
         public Decal WithColor(Color? color) => new(Coordinates, Id, color, Angle, ZIndex, Cleanable);
         public Decal WithRotation(Angle angle) => new(Coordinates, Id, Color, angle, ZIndex, Cleanable);

@@ -28,6 +28,8 @@
     [ByRefEvent]
     public struct GettingInteractedWithAttemptEvent(EntityUid uid, EntityUid? target)
     {
+        // Mono
+        public EntityUid? Used;
         public bool Cancelled;
         public readonly EntityUid Uid = uid;
         public readonly EntityUid? Target = target;

@@ -272,7 +272,7 @@
 
 #Warden's Hardsuit
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons, ShowMedicalIcons ] # Mono
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons ] # Mono
   id: ClothingHeadHelmetHardsuitWarden
   name: MP-EVA CSW-25 "Adjudicator" hardsuit helmet # Mono
   description: A modified riot helmet. Oddly comfortable.
@@ -293,15 +293,6 @@
         Slash: 0.9
         Piercing: 0.9
         Heat: 0.9
-  - type: NightVision # Gen 1 dualtube, Mono
-    relayOverlay: true
-    goggleEffect: true
-    action: ActionToggleNightVision
-    viewCircleRadius: 400
-    viewCircleCount: 2
-    viewCircleSpacing: 280
-    phosphorColor: "#00AACC"
-    lightingColor: "#FFFFFF32"
   - type: SpeechSoundsReplacer
     speechSounds: Chrono
 
@@ -822,7 +813,6 @@
   # WD EDIT START
   - type: ThermalVision
     isEquipment: true
-    lightRadius: 15
   # WD EDIT END
 
 #MISC. HARDSUITS

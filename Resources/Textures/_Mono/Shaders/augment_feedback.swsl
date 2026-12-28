@@ -1,0 +1,42 @@
+light_mode unshaded;
+
+uniform highp vec4 levels;
+uniform highp vec4 transients;
+
+void fragment() {
+    highp vec2 p = UV * 2.0 - 1.0;
+    highp float radius = length(p);
+    if (radius < 0.44) discard;
+
+    highp float falloff = smoothstep(0.48, 1.38, radius);
+    highp float charge = levels.x * falloff * 0.10;
+    highp vec3 light = vec3(0.23, 0.35, 0.40) * charge;
+    highp float opacity = charge;
+
+    if (transients.z > 0.0) {
+        highp float recoil = transients.z;
+        highp float front = radius - mix(1.61, 0.46, recoil * recoil);
+        highp float pressure = recoil * (0.11 + 0.14 * transients.w) * smoothstep(0.44, 0.86, radius);
+        highp float flash = pressure * exp(-front * front * 9.0);
+        light += vec3(0.49, 0.46, 0.40) * flash;
+        opacity += flash + pressure * falloff;
+    }
+    if (levels.w > 0.0 || transients.y > 0.0) {
+        highp float pulse = max(levels.w, transients.y);
+        highp float beat = smoothstep(0.0, 0.84, pulse);
+        highp float intake = (0.14 + 0.08 * levels.y) * smoothstep(0.49 + 0.26 * pulse, 1.34, radius);
+        highp float amount = beat * (levels.w > 0.0 ? intake : 0.36 * falloff);
+        light += (levels.w > 0.0 ? vec3(0.38, 0.18, 0.10) : vec3(0.16, 0.025, 0.018)) * amount;
+        opacity += amount;
+    }
+    if (levels.z != 0.0) {
+        highp float hit = transients.x;
+        highp float pulse = smoothstep(0.0, 0.88, hit);
+        highp float prime = 0.13 * falloff;
+        highp float block = (0.16 + 0.09 * levels.z) * smoothstep(0.48 + 0.37 * (1.0 - hit), 1.29, radius);
+        highp float amount = pulse * (levels.z < 0.0 ? prime : block);
+        light += (levels.z < 0.0 ? vec3(0.18, 0.31, 0.44) : vec3(0.50, 0.34, 0.14)) * amount;
+        opacity += amount;
+    }
+    COLOR = vec4(light / max(opacity, 0.001), min(opacity, 0.38));
+}

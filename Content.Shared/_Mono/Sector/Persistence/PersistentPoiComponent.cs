@@ -16,6 +16,11 @@ public sealed partial class PersistentPoiComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public string PersistenceKey { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The saved state was applied this round or the initial lookup confirmed there was no record.
+    /// </summary>
+    public bool ReadyToSave;
+
     [DataField]
     public bool PersistGrid;
 

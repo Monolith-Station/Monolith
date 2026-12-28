@@ -50,12 +50,15 @@
   - type: ApcPowerReceiver
     powerLoad: 12000
     needsPower: true # Frontier: false<true - changes power draw when idle
+  # Mono
   - type: ArtifactAnalyzer
-  - type: TraversalDistorter
+    idleLoad: 1
+    loadPerCapacitorTier: 0.75
+    hintsPerManipulatorTier: 1
   - type: ItemPlacer
     whitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
   - type: DeviceNetwork
     deviceNetId: Wired
     receiveFrequencyId: BasicDevice
@@ -90,7 +93,7 @@
   - type: ArtifactCrusher
     crushingWhitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
     crushingDamage:
       types:
         Blunt: 10
@@ -127,7 +130,7 @@
     capacity: 1
     whitelist:
       components:
-      - Artifact
+      - XenoArtifact # Mono
   - type: Appearance
   - type: GenericVisualizer
     visuals:

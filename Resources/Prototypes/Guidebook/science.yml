@@ -38,7 +38,10 @@
   name: guide-entry-xenoarchaeology
   text: "/ServerInfo/_NF/Guidebook/Science/Xenoarchaeology.xml" # Frontier: added _NF folder
   children:
-  - ArtifactReports
+  # Mono Start
+  - AnalysisConsole
+  - XenoarchaeologyUnlockingNodes
+  # Mono End
 
 - type: guideEntry
   id: Robotics
@@ -48,10 +51,17 @@
   - Cyborgs
   - MechsBase #Mono
 
+# Mono Start
 - type: guideEntry
-  id: ArtifactReports
-  name: guide-entry-artifact-reports
-  text: "/ServerInfo/Guidebook/Science/ArtifactReports.xml"
+  id: AnalysisConsole
+  name: guide-entry-analysisconsole
+  text: "/ServerInfo/_Mono/Guidebook/Science/AnalysisConsole.xml"
+
+- type: guideEntry
+  id: XenoarchaeologyUnlockingNodes
+  name: guide-entry-xenoarchaeologyunlockingnodes
+  text: "/ServerInfo/_Mono/Guidebook/Science/UnlockingNodes.xml"
+# Mono End
 
 - type: guideEntry
   id: MachineUpgrading

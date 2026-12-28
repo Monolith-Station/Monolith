@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.Ships.Systems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
@@ -8,11 +9,18 @@ using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    [Dependency] private CrewedShuttleSystem _crewRules = default!;
+
+    private bool HasUsableFireControl(EntityUid consoleUid) =>
+        TryComp<FireControlConsoleComponent>(consoleUid, out var console) &&
+        (!console.SharedWithShuttle || _crewRules.AllowsSharedGunnery(Transform(consoleUid).GridUid));
+
     private void RefreshOpenConsoles()
     {
         var fcQuery = EntityQueryEnumerator<FireControlConsoleComponent>();
@@ -82,7 +90,7 @@ public sealed partial class ShipSensorsSystem
 
         var state = new SensorsBuiState
         {
-            FireControl = HasComp<FireControlConsoleComponent>(consoleUid),
+            FireControl = HasUsableFireControl(consoleUid),
             DatalinkCodes = sensors.DatalinkCodes.ToList()
         };
 
@@ -237,11 +245,14 @@ public sealed partial class ShipSensorsSystem
         if ((flags & SensorContactFlags.PassiveRadar) != 0 && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
         {
             var minimum = sensors.MinimumWatts.GetValueOrDefault(c.TargetGrid, float.PositiveInfinity);
+            var hasEmissionReduction = HasComp<ShipRadarEmissionReductionGridComponent>(targetUid); // Hullmod
             foreach (var (uid, sensor, _) in hardware)
             {
                 if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
                     continue;
                 var watts = SensitivityToRadarWatts(sensor.Sensitivity);
+                if(hasEmissionReduction)
+                    watts /= 2f;
                 if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
                     continue;
                 sentEm = MathF.Max(sentEm, watts);
@@ -251,6 +262,10 @@ public sealed partial class ShipSensorsSystem
                 emitters.Add(proto.ID);
             }
         }
+
+        //Apply any hullmod effects target grid could have
+        if(HasComp<ShipRadarCrossSectionReducedGridComponent>(targetUid))
+            sentRcs /= 2.0f;
 
         return new SensorContactDto
         {
@@ -283,7 +298,7 @@ public sealed partial class ShipSensorsSystem
 
         if (msg.AutoTrack is { } auto)
         {
-            if (auto && (!sens.CanAutoTrack || !HasComp<FireControlConsoleComponent>(consoleUid)))
+            if (auto && (!sens.CanAutoTrack || !HasUsableFireControl(consoleUid)))
                 return false;
 
             sens.TrackingConsole = auto ? consoleUid : null;

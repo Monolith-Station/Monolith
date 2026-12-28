@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Server._Mono.Sector.Depot;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -61,7 +60,7 @@ public sealed partial class StrategicControlSystem
 
         Log.Info($"{ToPrettyString(args.Actor)} transferred {ToPrettyString(grid)} from {outpost.Owner} to {id}.");
         outpost.DrydockExtraCompanies.RemoveAll(company => company.Id == id);
-        StrategicDepotSystem.ResetClaim(outpost, new ProtoId<CompanyPrototype>(id));
+        _depot.CompleteControlChange(grid, outpost, new ProtoId<CompanyPrototype>(id), transfer: true);
         Dirty(grid, outpost);
         _popup.PopupEntity(Loc.GetString("strategic-control-transferred", ("company", recipient.Name)), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
@@ -106,6 +105,7 @@ public sealed partial class StrategicControlSystem
         }
 
         outpost.DrydockExtraCompanies.Add(protoId);
+        outpost.StockAccessRevision++;
         Dirty(grid, outpost);
         _popup.PopupEntity(Loc.GetString("strategic-control-company-added", ("company", proto.Name)), ent.Owner, args.Actor);
         UpdateUi(ent.Owner, args.Actor);
@@ -124,6 +124,8 @@ public sealed partial class StrategicControlSystem
             return;
 
         var removed = outpost.DrydockExtraCompanies.RemoveAll(c => c.Id == id);
+        if (removed > 0)
+            outpost.StockAccessRevision++;
         if (!_protos.TryIndex<CompanyPrototype>(id, out var proto))
         {
             _popup.PopupEntity(Loc.GetString("strategic-control-company-unknown"), ent.Owner, args.Actor);

@@ -24,6 +24,7 @@
     protectionTime: 15
   - type: ThermalVision
     pulseTime: 1
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
   - type: RadarConsole

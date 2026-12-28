@@ -90,6 +90,7 @@ namespace Content.Client.Chemistry.UI
 
             // Ensure label length is within the character limit.
             LabelLineEdit.IsValid = s => s.Length <= SharedChemMaster.LabelMaxLength;
+            LabelLineEdit.OnTextChanged += args => CustomLabel = args.Text; // Mono
 
             Tabs.SetTabTitle(0, Loc.GetString("chem-master-window-input-tab"));
             Tabs.SetTabTitle(1, Loc.GetString("chem-master-window-output-tab"));
@@ -141,8 +142,9 @@ namespace Content.Client.Chemistry.UI
         {
             var castState = (ChemMasterBoundUserInterfaceState)state;
 
-            if (castState.UpdateLabel)
-                LabelLine = GenerateLabel(castState);
+            // Mono
+            if (CustomLabel == null)
+                LabelLineEdit.Text = GenerateLabel(castState);
 
             // Ensure the Panel Info is updated, including UI elements for Buffer Volume, Output Container and so on
             UpdatePanelInfo(castState);
@@ -159,10 +161,14 @@ namespace Content.Client.Chemistry.UI
                     throw new($"Chemmaster {castState.OutputContainerInfo} draw source is not set");
             }
 
+            // Mono Start
+            ValveButton.Visible = castState.ValveOpen.HasValue;
+            ValveButton.Text = Loc.GetString(castState.ValveOpen == true ? "plumbing-valve-open" : "plumbing-valve-closed");
+            // Mono End
             InputEjectButton.Disabled = castState.InputContainerInfo is null;
             OutputEjectButton.Disabled = castState.OutputContainerInfo is null;
             CreateBottleButton.Disabled = castState.OutputContainerInfo?.Reagents == null;
-            CreatePillButton.Disabled = castState.OutputContainerInfo?.Entities == null;
+            CreatePillButton.Disabled = castState.OutputContainerInfo is not { Entities: not null } output || output.CurrentVolume >= output.MaxVolume; // Mono
 
             UpdateDosageFields(castState);
         }
@@ -212,30 +218,6 @@ namespace Content.Client.Chemistry.UI
             if (BottleDosage.Value == 0) // Mono
                 BottleDosage.Value = Math.Min(bottleAmountMax, outputVolume);
         }
-        /// <summary>
-        /// Generate a product label based on reagents in the buffer or beaker.
-        /// </summary>
-        /// <param name="state">State data sent by the server.</param>
-        private string GenerateLabel(ChemMasterBoundUserInterfaceState state)
-        {
-            if (state.BufferCurrentVolume == 0)
-            if (
-                state.BufferCurrentVolume == 0 && state.DrawSource == ChemMasterDrawSource.Internal ||
-                state.InputContainerInfo?.CurrentVolume == 0 && state.DrawSource == ChemMasterDrawSource.External ||
-                state.InputContainerInfo?.Reagents == null
-            )
-                return "";
-
-            var reagent = (state.DrawSource switch
-                {
-                    ChemMasterDrawSource.Internal => state.BufferReagents,
-                    ChemMasterDrawSource.External => state.InputContainerInfo?.Reagents ?? [],
-                    _ => throw new($"Chemmaster {state.OutputContainerInfo} draw source is not set"),
-                }).MinBy(r => r.Quantity)
-                .Reagent;
-            _prototypeManager.TryIndex(reagent.Prototype, out ReagentPrototype? proto);
-            return proto?.LocalizedName ?? "";
-        }
 
         /// <summary>
         /// Update the container, buffer, and packaging panels.
@@ -282,7 +264,7 @@ namespace Content.Client.Chemistry.UI
             bufferHBox.AddChild(bufferLabel);
             var bufferVol = new Label
             {
-                Text = $"{state.BufferCurrentVolume}u",
+                Text = Loc.GetString("plumbing-volume", ("amount", state.BufferCurrentVolume ?? FixedPoint2.Zero), ("capacity", state.BufferCapacity)), // Mono
                 StyleClasses = { StyleNano.StyleClassLabelSecondaryColor }
             };
             bufferHBox.AddChild(bufferVol);
@@ -438,12 +420,6 @@ namespace Content.Client.Chemistry.UI
                 PanelOverride = new StyleBoxFlat(currentRowColor),
                 Children = { rowContainer }
             };
-        }
-
-        public string LabelLine
-        {
-            get => LabelLineEdit.Text;
-            set => LabelLineEdit.Text = value;
         }
 
         private void SetBufferText(FixedPoint2? volume, string text)

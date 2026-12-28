@@ -6,13 +6,49 @@
   placement:
     mode: SnapgridCenter
   components:
+  # Mono
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: PlumbingConnector
+    inlets: TNorth
+    outlets: South
+  - type: PlumbingDevice
+    updateInterval: 2
+    transferAmount: 20
+  - type: PlumbingInlet
+    solutionName: buffer
+    inletNames: [ inletNorth, inletEast, inletWest ]
+  - type: PlumbingOutlet
+    containerSlotId: beakerSlot
+    enabled: false
+  - type: NodeContainer
+    nodes:
+      inletNorth: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: North
+      inletEast: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: East
+      inletWest: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Inlet
+        mask: West
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
   - type: Sprite
     sprite: Structures/Machines/mixer.rsi
-    snapCardinals: true
+    granularLayersRendering: true # Mono
     layers:
     - state: mixer_empty
+      renderingStrategy: SnapToCardinals # Mono
       map: ["BeakerInserted"] # Frontier
     - state: mixer_screens
+      renderingStrategy: SnapToCardinals # Mono
       shader: unshaded
       map: ["enum.PowerDeviceVisualLayers.Powered"]
   - type: Icon
@@ -95,7 +131,7 @@
         canReact: false # Monolith
   - type: DumpableSolution
     solution: buffer
-    unlimited: true
+    unlimited: false # Mono
   - type: GuideHelp
     guides:
     - Chemicals
