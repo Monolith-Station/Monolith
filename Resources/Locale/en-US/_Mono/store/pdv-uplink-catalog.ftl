@@ -72,7 +72,7 @@ uplink-pirate-radio-jammer-name = Radio Jammer
 uplink-pirate-radio-jammer-desc = This device will disrupt any nearby outgoing radio communication as well as suit sensors when activated.
 
 uplink-pirate-overwatch-jammer-name = Overwatch Jammer
-uplink-pirate-overwatch-jammer-desc = This device will prevent overwatch consoles from detecting the corpse it's attached to. Make sure to attach one before transporting a corpse to Helios!
+uplink-pirate-overwatch-jammer-desc = This device will prevent overwatch consoles from detecting the corpse it's attached to. Make sure to attach one before transporting a corpse to Nuravar!
 
 uplink-pirate-hypopen-name = Hypopen
 uplink-pirate-hypopen-desc = A chemical hypospray disguised as a pen, capable of instantly injecting up to 10u of reagents. Starts empty.
@@ -105,7 +105,7 @@ uplink-pirate-voicemask-name = Chameleon Voicemask
 uplink-pirate-voicemask-desc = A voicemask to engage in some subterfuge and tomfoolery... or just keep your identity hidden. Obfuscating your voice when speaking over the Vanguard radio is heavily advised.
 
 uplink-pirate-blank-id-name = Blank ID Card
-uplink-pirate-blank-id-desc = A blank vagrant ID card with no identifying features. Can be customised to your heart's content at Helios' ID card console.
+uplink-pirate-blank-id-desc = A blank vagrant ID card with no identifying features. Can be customised to your heart's content at Nuravar's ID card console.
 
 uplink-pirate-chameleon-pda-name = Chameleon PDA
 uplink-pirate-chameleon-pda-desc = A PDA with integrated chameleon technology, allowing you to hide your true allegiance.
