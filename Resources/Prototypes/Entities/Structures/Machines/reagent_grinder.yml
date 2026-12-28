@@ -78,6 +78,8 @@
   description: An industrial reagent grinder.
   components:
   # Mono
+  - type: PacketNetwork
+    frequency: MedicalFrequency
   - type: PlumbingConnector
     outlets: Fourway
   - type: PlumbingOutlet

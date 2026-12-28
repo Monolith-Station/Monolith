@@ -179,6 +179,9 @@
   - type: Construction
     graph: Seat
     node: chairOffice
+  - type: BasicRaycaster
+  - type: PacketNetwork # KS14
+    frequency: MedicalFrequency
 
 - type: entity
   name: dark office chair

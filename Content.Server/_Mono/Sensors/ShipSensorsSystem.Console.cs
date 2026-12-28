@@ -206,7 +206,7 @@ public sealed partial class ShipSensorsSystem
         _power.SetLoad(reciever, newLoad);
     }
 
-    private bool IsSensorPowered(EntityUid uid)
+    public bool IsSensorPowered(EntityUid uid)
     {
         return !_powerQuery.HasComponent(uid) || _power.IsPowered(uid);
     }
@@ -306,14 +306,23 @@ public sealed partial class ShipSensorsSystem
             sens.TrackingConsole = auto ? consoleUid : null;
         }
 
-        if (msg.Enabled is { } enabled)
-            sens.Enabled = enabled;
-        if (msg.ActiveMode is { } active && sens.SensorType == SensorType.ActiveRadar)
-            sens.ActiveMode = active;
-
-        Dirty(sensUid.Value, sens);
-        UpdateSensorPowerLoad((sensUid.Value, sens));
+        SetEmcon((sensUid.Value, sens), msg.Enabled, msg.ActiveMode);
         return true;
+    }
+
+    public void SetEmcon(Entity<ShipSensorComponent> sensor, bool? enabled, bool? activeMode)
+    {
+        var nextEnabled = enabled ?? sensor.Comp.Enabled;
+        var nextActive = sensor.Comp.SensorType == SensorType.ActiveRadar && activeMode is { } active
+            ? active
+            : sensor.Comp.ActiveMode;
+        if (nextEnabled == sensor.Comp.Enabled && nextActive == sensor.Comp.ActiveMode)
+            return;
+
+        sensor.Comp.Enabled = nextEnabled;
+        sensor.Comp.ActiveMode = nextActive;
+        Dirty(sensor);
+        UpdateSensorPowerLoad(sensor);
     }
 
     public bool TrySetArc(EntityUid consoleUid, SensorsSetArcMessage msg)
@@ -324,18 +333,26 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return false;
 
-        if (!sens.ArcConfigurable || sens.TrackingConsole != null || !float.IsFinite(msg.ArcOffsetDegrees))
-            return false;
-
         var consoleGrid = SensorOwner(consoleUid);
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return false;
 
-        var offset = msg.ArcOffsetDegrees % 360f;
+        return TrySetArc((sensUid.Value, sens), msg.ArcOffsetDegrees);
+    }
+
+    public bool TrySetArc(Entity<ShipSensorComponent> sensor, float degrees)
+    {
+        if (!sensor.Comp.ArcConfigurable || sensor.Comp.TrackingConsole != null || !float.IsFinite(degrees))
+            return false;
+
+        var offset = degrees % 360f;
         if (offset < 0f)
             offset += 360f;
-        sens.ArcOffset = offset;
-        Dirty(sensUid.Value, sens);
+        if (sensor.Comp.ArcOffset == offset)
+            return true;
+
+        sensor.Comp.ArcOffset = offset;
+        Dirty(sensor);
         return true;
     }
 

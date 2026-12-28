@@ -130,6 +130,9 @@
   abstract: true
   components:
   - type: ShuttleConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ShuttleFrequency
   - type: TargetSeekingTarget # Mono
   - type: ShipNpcTarget # Mono
     needPower: true
@@ -593,6 +596,9 @@
       state: generic_panel_open
   - type: ResearchClient
   - type: ResearchConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActiveRadio
     channels:
     - Science
@@ -646,6 +652,8 @@
   - type: ResearchClient
   # Mono
   - type: AnalysisConsole
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: DeviceList
   - type: DeviceNetwork
     deviceNetId: Wired
