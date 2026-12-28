@@ -1,8 +1,8 @@
 - type: entity
   parent: Paper
   id: DistrictWaybill
-  name: undelivered freight waybill
-  description: An orange carbon copy from the night shift. Someone's scrawled a note across the top.
+  name: cargo waybill
+  description: An orange copy listing crate seal numbers and claim tag pickup locations.
   components:
   - type: Sprite
     layers:

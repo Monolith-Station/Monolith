@@ -3,15 +3,13 @@ district-press-busy = Someone's already working the press.
 district-press-directory = [bold]WORKS / BAY INDEX[/bold]
     {$bays}
 district-press-bay = {$number} ({$sector})
-district-press-note = [bold]NIGHT SHIFT / EVEN BAYS[/bold]
+district-press-note = [bold]SCRAP PRESS / REPAIRS[/bold]
+    Presses: even-numbered bays
 
-    Jo, I cut the feeds. Last time they heard us outside and took the whole load while we were stacking it.
+    Parts benches:
+    Bay 1: screwdriver
+    Bay 3: MV cable
+    Bay 5: power cell
 
-    I left the screwdriver in bay 1. There's MV cable in 3 and a good cell in 5. Check the benches by the wrecks.
-
-    One length of cable across the gap, screw the cover down and stick the cell in. You've got three hits. Feed it the big stuff first.
-
-    You can carry a blown door. Drag a bare generator frame over and work the handle with your free hand.
-
-    Take the cell with you this time.
-    - Hal
+    Fit one length of MV cable, screw the cover down and insert the cell.
+    Supplied cell: 3 cycles.

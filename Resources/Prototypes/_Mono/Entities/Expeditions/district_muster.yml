@@ -43,8 +43,8 @@
 - type: entity
   parent: Paper
   id: DistrictBunkDispatch
-  name: bus dispatch slip
-  description: Someone's crossed out the last departure and written a truck registration in its place.
+  name: shelter supply slip
+  description: Lists the storage location for this shelter's emergency supplies.
   components:
   - type: Paper
     content: district-muster-bunks

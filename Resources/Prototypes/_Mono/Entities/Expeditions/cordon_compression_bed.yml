@@ -85,8 +85,8 @@
 - type: entity
   parent: Paper
   id: DistrictCordonNote
-  name: triage desk log
-  description: The last few entries trail off the edge of the page.
+  name: triage equipment list
+  description: Power cell instructions and a list of operating theatres with defibrillators.
   components:
   - type: Paper
     content: cordon-compression-log
