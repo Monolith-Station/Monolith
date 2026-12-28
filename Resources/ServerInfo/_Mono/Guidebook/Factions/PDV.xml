@@ -36,6 +36,8 @@
 
    The Vanguard is supplied remotely by the Sultanate through their uplinks, which can use [color=darkred][bold]data chits[/bold][/color] to transmit gear directly into the user's hand. Unlike the TSFMC, who can research and print the vast majority of their gear, the uplink is the [color=red]only way[/color] to obtain most of the PDV's arsenal.
 
+   The Vanguard's arsenal is formidable, holding some of the strongest weaponry in the sector. However, due to the shattered logistics of the Dynasty, it also finds itself in very limited supply: expensive data chit prices force the PDV to choose carefully what they can afford to take with them, and which roles are better off filled by surplus, civilian-grade or stolen items instead.
+
   <Box>
     <GuideEntityEmbed Entity="WeaponSubMachineGunC20r"/>
     <GuideEntityEmbed Entity="WeaponRifleVympel"/>
