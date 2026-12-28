@@ -1,0 +1,21 @@
+# Mono Start
+- files: ["lightning_close1.ogg"]
+  license: "CC0-1.0"
+  copyright: "By bajko on Freesound, via CrystallEdge."
+  source: "https://freesound.org/people/bajko/sounds/399656/"
+
+- files: ["lightning_far1.ogg"]
+  license: "CC-BY-NC-4.0"
+  copyright: "By GregorQuendel on Freesound, via CrystallEdge. Mixed to mono, lowered by 2dB and resampled to 48kHz. https://creativecommons.org/licenses/by-nc/4.0/"
+  source: "https://freesound.org/people/GregorQuendel/sounds/705710/"
+
+- files: ["lightning_far2.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "By csigusz_foxoup on Freesound, via CrystallEdge. Mixed to mono and lowered by 2dB. https://creativecommons.org/licenses/by/4.0/"
+  source: "https://freesound.org/people/csigusz_foxoup/sounds/659389/"
+
+- files: ["lightning_far3.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "By LukeIRL on Freesound, via CrystallEdge. Mixed to mono, lowered by 2dB and resampled to 48kHz. https://creativecommons.org/licenses/by/4.0/"
+  source: "https://freesound.org/people/LukeIRL/sounds/176021/"
+# Mono End

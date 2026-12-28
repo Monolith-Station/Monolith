@@ -1,0 +1,44 @@
+- type: crocusAmbience
+  id: Crocus
+  forest:
+    path: /Audio/_CP14/Ambience/Loops/ambiforest_day.ogg
+    params: { volume: -3 }
+  nightForest:
+    path: /Audio/_CP14/Ambience/Loops/ambiforest_night.ogg
+    params: { volume: -3 }
+  nightLightThreshold: 0.55
+  winter:
+    path: /Audio/_Mono/Effects/Weather/winter_wind.ogg
+    params: { volume: -4 }
+  wind:
+    path: /Audio/_CP14/Ambience/Loops/winds.ogg
+    params: { volume: -4 }
+  tunnel:
+    path: /Audio/_CP14/Ambience/Loops/cave.ogg
+    params: { volume: -3 }
+  windLevel: 2
+  fadeDistance: 4
+  exposureFadeTime: 0.45
+  crossfadeTime: 1.4
+  recheckInterval: 1
+  closeThunderRange: 20
+  thunderSpeed: 65
+  closeThunder:
+    path: /Audio/_CP14/Ambience/Lightning/lightning_close1.ogg
+    params: { volume: -5 }
+  farThunder:
+    collection: CrocusDistantThunder
+    params: { volume: -6 }
+  gunfireInterval: { min: 45, max: 120 }
+  gunfire:
+  - path: /Audio/_Mono/Weapons/Guns/Gunshots/gun_shotgun_heavy.ogg
+    params: { volume: -10 }
+  - path: /Audio/_Mono/Weapons/Guns/Gunshots/mortar.ogg
+    params: { volume: -11 }
+
+- type: soundCollection
+  id: CrocusDistantThunder
+  files:
+  - /Audio/_CP14/Ambience/Lightning/lightning_far1.ogg
+  - /Audio/_CP14/Ambience/Lightning/lightning_far2.ogg
+  - /Audio/_CP14/Ambience/Lightning/lightning_far3.ogg

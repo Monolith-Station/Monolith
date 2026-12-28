@@ -1,0 +1,31 @@
+using Content.Shared.Destructible.Thresholds;
+using Robust.Shared.Audio;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._Mono.Crocus;
+
+[Prototype]
+public sealed partial class CrocusAmbiencePrototype : IPrototype
+{
+    public static ProtoId<CrocusAmbiencePrototype> Settings = "Crocus";
+
+    [IdDataField] public string ID { get; private set; } = default!;
+
+    [DataField(required: true)] public SoundSpecifier Forest = default!;
+    [DataField(required: true)] public SoundSpecifier NightForest = default!;
+    [DataField(required: true)] public float NightLightThreshold;
+    [DataField(required: true)] public SoundSpecifier Winter = default!;
+    [DataField(required: true)] public SoundSpecifier Wind = default!;
+    [DataField(required: true)] public SoundSpecifier Tunnel = default!;
+    [DataField(required: true)] public int WindLevel;
+    [DataField(required: true)] public int FadeDistance;
+    [DataField(required: true)] public float ExposureFadeTime;
+    [DataField(required: true)] public float CrossfadeTime;
+    [DataField(required: true)] public TimeSpan RecheckInterval;
+    [DataField(required: true)] public SoundSpecifier CloseThunder = default!;
+    [DataField(required: true)] public SoundSpecifier FarThunder = default!;
+    [DataField(required: true)] public float CloseThunderRange;
+    [DataField(required: true)] public float ThunderSpeed;
+    [DataField(required: true)] public MinMax GunfireInterval;
+    [DataField] public List<SoundSpecifier> Gunfire = new();
+}
