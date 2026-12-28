@@ -39,6 +39,9 @@ public enum DistrictPlace : byte
 public record struct DistrictLot(Box2i Bounds, DistrictPlace Place);
 
 [Serializable, NetSerializable]
+public record struct DistrictStair(int Lot, Vector2i Tile, int From);
+
+[Serializable, NetSerializable]
 public sealed class DistrictChart
 {
     public const string SectorColumns = "ABCDEFGHIJKL";
@@ -55,6 +58,8 @@ public sealed class DistrictChart
     public List<DistrictLot> Lots = new(128);
     public List<Vector2i> Streets = new(80);
     public List<Vector2i> Paths = new(512);
+    public List<DistrictStair> Stairs = new();
+    public List<Vector2i> Tunnels = new();
 
     public string? Sector(Vector2 position)
     {

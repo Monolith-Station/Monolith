@@ -9,6 +9,9 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     [DataField(required: true)]
     public ProtoId<DungeonConfigPrototype> Raid;
 
+    [DataField]
+    public DistrictLevels? Levels;
+
     [DataField(required: true)]
     public TimeSpan Duration;
 

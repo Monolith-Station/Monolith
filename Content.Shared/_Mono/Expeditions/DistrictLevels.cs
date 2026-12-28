@@ -1,0 +1,17 @@
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._Mono.Expeditions;
+
+[DataDefinition]
+public sealed partial class DistrictLevels
+{
+    [DataField(required: true)] public EntProtoId Stairs;
+    [DataField(required: true)] public EntProtoId Handrail;
+    [DataField(required: true)] public EntProtoId CornerRail;
+    [DataField(required: true)] public EntProtoId Sandbag;
+    [DataField(required: true)] public EntProtoId StairSign;
+    [DataField(required: true)] public EntProtoId Climate;
+    [DataField(required: true)] public int Towers;
+    [DataField(required: true)] public int ServiceStops;
+    [DataField(required: true)] public int LightSpacing;
+}
