@@ -69,9 +69,9 @@
   - Magazine762x39mmBox
   - Magazine127x99mm
   - AmmoBox127x99mm
-  - AmmoBox145x114mm
-  - AmmoBox145x114mmEMP
-  - AmmoBox145x114mmBig
+# - AmmoBox145x114mm
+# - AmmoBox145x114mmEMP
+# - AmmoBox145x114mmBig
   - Magazine10Phz # for basilisk
   - AmmoBox10Phz # for basilisk
   technologyPrerequisites:

@@ -933,20 +933,20 @@
 #      tags:
 #      - PirateUplink
 
-- type: listing
-  id: UplinkPirateSniperAmmo
-  name: uplink-pirate-sniper-ammo-name
-  description: uplink-pirate-sniper-ammo-desc
-  productEntity: AmmoBox145x114mm
-  cost:
-    Doubloon: 12 # Mono
-  categories:
-  - UplinkPirateAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - PirateUplink
+#- type: listing
+#  id: UplinkPirateSniperAmmo
+#  name: uplink-pirate-sniper-ammo-name
+#  description: uplink-pirate-sniper-ammo-desc
+#  productEntity: AmmoBox145x114mm
+#  cost:
+#    Doubloon: 12 # Mono
+#  categories:
+#  - UplinkPirateAmmo
+#  conditions:
+#  - !type:StoreWhitelistCondition
+#    whitelist:
+#      tags:
+#      - PirateUplink
 
 - type: listing
   id: UplinkPirateFragGrenade
@@ -1814,7 +1814,7 @@
   description: uplink-pdv-t1-voucher-desc
   productEntity: ShipVoucherPdvT1
   cost:
-    Doubloon: 160 # +10 tax from mat cost since no research cost
+    Doubloon: 125 # +10 tax from mat cost since no research cost
   categories:
   - UplinkPdvVouchers
   conditions:
@@ -1829,7 +1829,7 @@
   description: uplink-pdv-t2-voucher-desc
   productEntity: ShipVoucherPdvT2
   cost:
-    Doubloon: 275 # +25 tax from mat cost since no research cost
+    Doubloon: 235 # +25 tax from mat cost since no research cost
   categories:
   - UplinkPdvVouchers
   conditions:
