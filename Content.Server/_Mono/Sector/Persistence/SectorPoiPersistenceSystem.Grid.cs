@@ -9,6 +9,7 @@ using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.NodeGroups;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Spreader;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
@@ -150,7 +151,7 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private GridSnapshot CaptureGrid(EntityUid grid)
+    private GridSnapshot CaptureGrid(EntityUid grid, SectorPoiPayload payload)
     {
         if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
             throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
@@ -232,8 +233,16 @@ public sealed partial class SectorPoiPersistenceSystem
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
         var nodes = GetEntityQuery<NodeContainerComponent>();
+        var reactors = GetEntityQuery<NuclearReactorComponent>();
         foreach (var (uid, entity) in serializer.EntityData.Values)
         {
+            if (reactors.TryComp(uid, out var reactor) && !reactor.ApplyPrefab &&
+                Transform(uid) is { Anchored: true } transform && transform.ParentUid == grid)
+            {
+                var tile = _map.LocalToTile(grid, mapGrid, transform.Coordinates);
+                (payload.ReactorsV1 ??= []).Add(_loadingDock.CapturePoiReactor(uid, tile));
+            }
+
             if (nodes.TryComp(uid, out var container))
                 CapturePipeGas(entity, container);
 
@@ -393,6 +402,17 @@ public sealed partial class SectorPoiPersistenceSystem
                 throw new InvalidDataException("No tiles loaded from a nonempty or ambiguous snapshot.");
             if (fallback != null)
                 ResetInvalidVariants(restored, fallback);
+
+            if (state.Payload.ReactorsV1 is { } reactors)
+            {
+                foreach (var reactor in reactors)
+                {
+                    var tile = new Vector2i(reactor.Key.X, reactor.Key.Y);
+                    var uid = _map.GetAnchoredEntities(restored, tile).SingleOrDefault(ent => HasComp<NuclearReactorComponent>(ent));
+                    if (!uid.IsValid() || !_loadingDock.RestorePoiReactor(uid, reactor))
+                        throw new InvalidDataException($"Couldn't restore the reactor at {tile}.");
+                }
+            }
 
             grid = restored;
             _restoredGrids[key] = restored.Owner;

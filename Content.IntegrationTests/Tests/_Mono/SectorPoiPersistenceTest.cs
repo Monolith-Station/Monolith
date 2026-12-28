@@ -6,19 +6,24 @@ using Content.Server.Database;
 using Content.Server.Doors.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Lathe;
+using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Speech.Components;
 using Content.Server.StationRecords.Components;
 using Content.Server.Telephone;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.CCVar;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Instruments;
+using Content.Shared.Inventory;
 using Content.Shared.Lathe;
 using Content.Shared.MagicMirror;
 using Content.Shared.Power;
@@ -181,6 +186,57 @@ public sealed class SectorPoiPersistenceTest
     }
 
     [Test]
+    public async Task WakeAndAlternateJobRespectPlaytime()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, InLobby = true, Map = "NFDev" });
+        var server = pair.Server;
+        var ticker = server.System<GameTicker>();
+        var timers = server.System<PlayTimeTrackingSystem>();
+        var player = pair.Player!;
+        await server.WaitPost(() => ticker.StartRound(true));
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.GameRoleTimers, true);
+            Assert.That(timers.IsAllowed(player, "Contractor"), Is.True);
+            Assert.That(timers.IsAllowed(player, "MdMedic"), Is.False);
+            Assert.That(ticker.CanWake(player, "Contractor"), Is.True);
+            Assert.That(ticker.CanWake(player, "Contractor", equipping: true), Is.True);
+            Assert.That(ticker.CanWake(player, "MdMedic"), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WornHelmetStaysLinkedAcrossCryo()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var inventory = server.System<InventorySystem>();
+        var clothing = server.System<ToggleableClothingSystem>();
+        var persistence = server.System<SectorPoiPersistenceSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitViperGroupStandard", map.GridCoords);
+            EntityUid Helmet(EntityUid owner) => clothing.GetAttachedClothingsList(owner)!.Single(uid =>
+                entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID == "ClothingHeadHelmetHardsuitViperGroupStandard");
+            var helmet = Helmet(suit);
+            Assert.That(inventory.TryEquip(body, suit, "outerClothing", force: true), Is.True);
+            Assert.That(inventory.TryEquip(body, helmet, "head", force: true), Is.True);
+            Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
+            entities.DeleteEntity(body);
+            Assert.That(persistence.TryStageBody(payload, out var restored, out _, out _), Is.True);
+            Assert.That(inventory.TryGetSlotEntity(restored, "outerClothing", out var worn), Is.True);
+            Assert.That(inventory.TryGetSlotEntity(restored, "head", out var head), Is.True);
+            Assert.That(Helmet(worn!.Value), Is.EqualTo(head));
+            entities.DeleteEntity(restored);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task OccupiedPodStaysReservedUntilWake()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, DummyTicker = false });
@@ -242,6 +298,52 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.Null);
 
             maps.DeleteMap(server.Transform(grid).MapID);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RestoresReactorCellsWithoutRefillingEmptySlots()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap(initialized: false);
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var station = StartPoi(pair, map);
+            for (var x = -2; x <= 7; x++)
+            for (var y = -2; y <= 2; y++)
+                maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+            var normal = entities.GetComponent<NuclearReactorComponent>(Place(pair, map, "NuclearReactorNormal", 0));
+            var small = entities.GetComponent<NuclearReactorComponent>(Place(pair, map, "NuclearReactorSmall", 6));
+            Array.Clear(normal.ComponentGrid);
+            Array.Clear(small.ComponentGrid);
+            var rod = entities.SpawnAttachedTo("UraniumReactorFuelRod", map.GridCoords);
+            var fuel = new ReactorPartComponent(entities.GetComponent<ReactorPartComponent>(rod))
+            {
+                ProtoId = "UraniumReactorFuelRod",
+                Temperature = 451,
+                MeltHealth = 57,
+            };
+            entities.DeleteEntity(rod);
+            normal.ComponentGrid[1, 5] = fuel;
+            normal.ControlRodInsertion = 0.75f;
+            SavePoi(pair);
+            var grid = ReloadPoi(pair, map, station);
+            NuclearReactorComponent Restored(int x) => entities.GetComponent<NuclearReactorComponent>(
+                maps.GetAnchoredEntities(grid, new Vector2i(x, 0)).Single());
+            var reactor = Restored(0);
+            var restored = reactor.ComponentGrid[1, 5];
+            Assert.That(restored?.ProtoId.Id, Is.EqualTo("UraniumReactorFuelRod"));
+            Assert.That(restored!.Temperature, Is.EqualTo(451));
+            Assert.That(restored.MeltHealth, Is.EqualTo(57));
+            Assert.That(reactor.TemperatureGrid[1, 5], Is.EqualTo(451));
+            Assert.That(reactor.ControlRodInsertion, Is.EqualTo(0.75f));
+            Assert.That(reactor.VisualData.Keys, Is.EquivalentTo(new[] { new Vector2i(1, 5) }));
+            Assert.That(reactor.ComponentGrid.OfType<ReactorPartComponent>().Count(), Is.EqualTo(1));
+            Assert.That(Restored(6).ComponentGrid.OfType<ReactorPartComponent>(), Is.Empty);
         });
         await pair.CleanReturnAsync();
     }

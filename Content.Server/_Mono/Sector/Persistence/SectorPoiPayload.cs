@@ -67,6 +67,10 @@ public sealed class SectorPoiPayload
 
     [JsonPropertyName("gridYaml")]
     public string? GridYaml { get; set; }
+
+    [JsonInclude, JsonPropertyName("reactorsV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LoadingConverter<List<MachineState>>))]
+    internal List<MachineState>? ReactorsV1 { get; set; }
 }
 
 public sealed class SectorPoiHullPayload

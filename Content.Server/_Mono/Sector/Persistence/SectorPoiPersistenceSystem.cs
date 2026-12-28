@@ -456,7 +456,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                 UpdatedAt = DateTime.UtcNow,
             };
             var payload = BuildPayload(uid, outpost);
-            var snapshot = poi.PersistGrid ? CaptureGrid(uid) : null;
+            var snapshot = poi.PersistGrid ? CaptureGrid(uid, payload) : null;
             payload.LayoutVersion = poi.PersistGrid ? poi.LayoutVersion : null;
             row.Payload = await Task.Run(() =>
             {
