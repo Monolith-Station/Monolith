@@ -207,7 +207,11 @@ public abstract partial class SharedShipRepairSystem
             _charges.UseCharges(ent, args.Cost);
         }
         else if (!TryRepairEntities(ent, grid, data, chunk, args))
+        {
+            if (IsLive(args.User))
+                _popup.PopupEntity(Loc.GetString("ship-repair-tool-failed"), args.User, args.User, PopupType.SmallCaution);
             return;
+        }
 
         args.Handled = true;
     }
