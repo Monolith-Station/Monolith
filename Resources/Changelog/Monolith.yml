@@ -28991,3 +28991,12 @@ Entries:
   id: 3074
   time: '2026-12-28T10:02:05.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5348
+- author: NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Packets and Executors that allow you to execute code for interacting
+        with devices.
+  id: 3075
+  time: '2026-12-28T11:06:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4993
