@@ -43,9 +43,6 @@
     sprite: _Mono/Structures/Wallmounts/evac_siren.rsi
     layers:
     - state: siren
-    - state: siren
-      shader: unshaded
-      color: "#ffffff60"
     - state: ready
       map: [ "indicator" ]
       visible: false
