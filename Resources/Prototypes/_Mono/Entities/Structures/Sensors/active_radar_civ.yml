@@ -38,6 +38,9 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: BasicRaycaster
+    maxRaycastAmount: 2
+    maxRange: 2000
   - type: ShipSensor
     activeThermalSignature: 80000
     sensorType: ActiveRadar

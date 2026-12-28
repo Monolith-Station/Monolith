@@ -134,6 +134,7 @@ public abstract partial class SharedShipRepairSystem
         ShipRepairEntitySpecifier spec, EntityPrototype proto)
     {
         proto.TryComp<FixturesComponent>(out var fixtures, Factory);
+        proto.TryComp<HardpointComponent>(out var mount, Factory);
         foreach (var uid in _map.GetAnchoredEntities(grid, indices))
         {
             if (!IsLive(uid))
@@ -145,6 +146,13 @@ public abstract partial class SharedShipRepairSystem
             if (TryComp<TemporaryHullSealComponent>(uid, out var seal) && seal.OriginalIndex == spec.ProtoIndex &&
                 TryComp<ShipRepairDataComponent>(grid, out var data) && data.Revision == seal.Revision)
                 continue;
+
+            if (mount != null && TryComp<HardpointAnchorableOnlyComponent>(uid, out var gun))
+            {
+                if (!SharedHardpointSystem.CanLinkGun(mount, gun))
+                    return true;
+                continue;
+            }
 
             var same = meta.EntityPrototype?.ID == proto.ID
                 || TryComp<ShipRepairableComponent>(uid, out var repairable) && repairable.RepairTo?.Id == proto.ID;

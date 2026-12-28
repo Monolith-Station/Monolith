@@ -2,6 +2,7 @@
 using Content.Server.Research.Systems;
 using Content.Server.Xenoarchaeology.Artifact;
 using Content.Shared.Popups;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared.Xenoarchaeology.Equipment;
 using Content.Shared.Xenoarchaeology.Equipment.Components;
 using Robust.Server.GameObjects;
@@ -35,21 +36,35 @@ public sealed partial class ArtifactAnalyzerSystem : SharedArtifactAnalyzerSyste
         if (!TryGetArtifactFromConsole(ent, out var artifact) || GetNetEntity(artifact.Value) != args.Artifact)
             return;
 
-        if (!_research.TryGetClientServer(ent, out var server, out var serverComponent))
+        if (Extract(ent, artifact.Value) is not { } receipt)
         {
             _popup.PopupEntity(Loc.GetString("mono-artifact-analyzer-no-server"), ent, args.Actor);
             return;
         }
 
+        _ui.ServerSendUiMessage(ent.Owner, args.UiKey, receipt, args.Actor);
+    }
+
+    public void Extract(Entity<AnalysisConsoleComponent> ent)
+    {
+        if (TryGetArtifactFromConsole(ent, out var artifact))
+            Extract(ent, artifact.Value);
+    }
+
+    private AnalysisConsoleExtractedMessage? Extract(Entity<AnalysisConsoleComponent> ent, Entity<XenoArtifactComponent> artifact)
+    {
+        if (!_research.TryGetClientServer(ent, out var server, out var serverComponent))
+            return null;
+
         var receipt = new AnalysisConsoleExtractedMessage();
-        var points = _xenoArtifact.ExtractResearch(artifact.Value, receipt.Nodes);
+        var points = _xenoArtifact.ExtractResearch(artifact, receipt.Nodes);
         if (points > 0)
         {
             _research.ModifyServerPoints(server.Value, points, serverComponent);
-            _audio.PlayPvs(ent.Comp.ExtractSound, artifact.Value);
-            _popup.PopupEntity(Loc.GetString("analyzer-artifact-extract-popup"), artifact.Value, PopupType.Large);
+            _audio.PlayPvs(ent.Comp.ExtractSound, artifact);
+            _popup.PopupEntity(Loc.GetString("analyzer-artifact-extract-popup"), artifact, PopupType.Large);
         }
 
-        _ui.ServerSendUiMessage(ent.Owner, args.UiKey, receipt, args.Actor);
+        return receipt;
     }
 }

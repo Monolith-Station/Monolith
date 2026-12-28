@@ -28955,3 +28955,48 @@ Entries:
   id: 3070
   time: '2026-12-28T03:02:03.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5342
+- author: chaoticevilizardwizard
+  changes:
+    - type: Add
+      message: Damage overlay strength slider
+    - type: Tweak
+      message: Default damage shader isnt satanic anymore
+  id: 3071
+  time: '2026-12-28T07:50:14.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5346
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Hopefully once again fixed cryo not working for strat POIs
+    - type: Fix
+      message: Fixed hardpoint placing not working on POIs w/ shields on
+    - type: Fix
+      message: Fixed SRD hardpoint repairing perhaps?
+  id: 3072
+  time: '2026-12-28T09:59:35.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5349
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        MARSOC/Tarkhan are now considered to be equivalent to 2 players for the
+        Hyperwar autobalancer.
+  id: 3073
+  time: '2026-12-28T10:00:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5220
+- author: thoughtlessuser
+  changes:
+    - type: Fix
+      message: Nuravar Batch Fix II
+  id: 3074
+  time: '2026-12-28T10:02:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5348
+- author: NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Packets and Executors that allow you to execute code for interacting
+        with devices.
+  id: 3075
+  time: '2026-12-28T11:06:00.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/4993
