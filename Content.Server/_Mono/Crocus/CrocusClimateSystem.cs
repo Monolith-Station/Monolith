@@ -1,6 +1,5 @@
 using Content.Server._CE.ZLevels.Core;
 using Content.Server.GameTicking;
-using Content.Server.GameTicking.Events;
 using Content.Server.GameTicking.Rules;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Weather;
@@ -33,8 +32,6 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     {
         base.Initialize();
         SubscribeLocalEvent<BeforeEntityReadEvent>(OnBeforeEntityRead);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => ResetVote());
-        SubscribeLocalEvent<RoundStartingEvent>(_ => _starting = true);
         SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
     }
 
@@ -65,13 +62,9 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         var rules = QueryActiveRules();
         if (GameTicker.CurrentPreset?.ID != "MonoCrocus" || !rules.MoveNext(out _, out var climate, out _) ||
             !_maps.TryGetMap(GameTicker.DefaultMap, out var main) || !_levels.TryGetMapNetwork(main.Value, out var network))
-        {
-            ResetVote();
             return;
-        }
 
-        var day = ResolveDay();
-        ResetVote();
+        var day = GameTicker.ResolveCrocusDay();
         ChatManager.DispatchServerAnnouncement(Loc.GetString(day ? "crocus-climate-sunrise" : "crocus-climate-sunset"));
 
         climate.Network = network.Owner;
