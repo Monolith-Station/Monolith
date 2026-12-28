@@ -16,6 +16,12 @@ internal sealed partial class WarehousePlan
             return deliveries;
 
         var occupied = new HashSet<Vector2i>(Contents.Count);
+        if (Stores != null)
+        {
+            occupied.UnionWith(Stores.Stock.Keys);
+            occupied.UnionWith(Stores.ParcelCrates);
+        }
+
         var research = new List<int>();
         var surplus = new List<int>();
         var lab = Chart.Lots.Find(lot => lot.Place == DistrictPlace.Laboratory).Bounds;

@@ -9,6 +9,32 @@ internal sealed partial class WarehousePlan
 {
     private int[] _columns = [];
     private int[] _rows = [];
+    private List<(Vector2i Display, Vector2i Approach)> _serviceAisles = new();
+    internal DistrictStores? Stores;
+
+    internal sealed class DistrictStores
+    {
+        public Dictionary<Vector2i, Vector2i> Stock = new();
+        public List<Vector2i> Pantries = new();
+        public List<Vector2i> Drawers = new();
+        public List<Vector2i> Groceries = new();
+        public List<Vector2i> Dressings = new();
+        public List<Vector2i> ParcelCrates = new();
+        public List<(Vector2i Cabinet, Vector2i Bench)> Repairs = new();
+
+        public void Distribute()
+        {
+            for (var i = 0; i < Pantries.Count && i < Groceries.Count; i++)
+                Stock.Add(Pantries[i], Groceries[i]);
+            for (var i = 0; i < Drawers.Count && i < Dressings.Count; i++)
+                Stock.Add(Drawers[i], Dressings[i]);
+            for (var i = 0; i < Repairs.Count; i++)
+            {
+                var (cabinet, bench) = Repairs[i];
+                Stock.Add(i < ParcelCrates.Count ? ParcelCrates[i] : cabinet, bench);
+            }
+        }
+    }
 
     public List<Vector2i> CityRoute(Direction side, int step)
     {
@@ -36,6 +62,9 @@ internal sealed partial class WarehousePlan
 
     private async Task Streets(FreightDistrictDunGen district, int edge, int end, int cross, Func<Task> suspend)
     {
+        if (Shared != null)
+            Stores = new DistrictStores();
+
         var radius = RadiusOverride ?? district.Radius;
         var limit = radius * 46 / 100 - 12;
         var extent = district.GridExtent + (radius - district.Radius) / 2;
@@ -144,9 +173,15 @@ internal sealed partial class WarehousePlan
             await suspend();
         }
 
+        Stores?.Distribute();
         var occupied = new HashSet<Vector2i>();
         foreach (var item in Contents)
             occupied.Add(item.Tile);
+        foreach (var (display, approach) in _serviceAisles)
+        {
+            occupied.Remove(display);
+            occupied.Add(approach);
+        }
         foreach (var mark in Markings)
             occupied.Add(mark.Tile);
         Roadblocks(district, occupied);
@@ -884,6 +919,7 @@ internal sealed partial class WarehousePlan
                     Put(benchX, 1, bench);
             }
             Put(-edge, rear, Pick(style.Cabinets));
+            Stores?.Repairs.Add((origin + AtLot(-edge, rear), origin + AtLot(edge, 0)));
             Put(-edge, rear - 1, Pick(style.Freight));
             Put(edge, 1 - depth, Pick(style.Tires));
             Put(mirror, 1 - depth, Pick(style.Benches), Pick(style.Parts));
@@ -973,6 +1009,8 @@ internal sealed partial class WarehousePlan
 
             for (var y = 2 - depth; y < depth; y++)
                 Put(-edge, y, Pick(style.Racks), y % 2 == 0 ? district.Groceries : district.Rations);
+            Stores?.Groceries.Add(origin + AtLot(-edge, 0));
+            Stores?.Groceries.Add(origin + AtLot(-edge, rear));
             Put(0, -1, district.Counter, style.Monitor);
             Put(mirror, -1, district.Counter, Pick(style.Drinks));
             Face(market ? -mirror : 0, market ? -1 : 0, district.Stool, market ? along * mirror : -back);
@@ -1066,6 +1104,8 @@ internal sealed partial class WarehousePlan
             Window(pane.X, pane.Y);
             Put(edge, 1 - depth, workshop ? Pick(style.Cabinets) : district.Dresser);
             Put(mirror, -1, district.Counter, workshop ? Pick(style.Parts) : district.Towel);
+            if (workshop)
+                Stores?.Repairs.Add((origin + AtLot(edge, 1 - depth), origin + AtLot(mirror, -1)));
             if (width >= 6)
             {
                 Put(0, -1, district.Counter, Pick(style.Stationery));

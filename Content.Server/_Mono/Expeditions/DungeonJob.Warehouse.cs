@@ -3,12 +3,17 @@ using Content.Server._Mono.Expeditions;
 using Content.Server.Light.EntitySystems;
 using Content.Server.Parallax;
 using Content.Server.Salvage;
+using Content.Server.Storage.Components;
+using Content.Server.Storage.EntitySystems;
+using Content.Shared.Item;
 using Content.Shared.Light.Components;
+using Content.Shared.Lock;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Paper;
 using Content.Shared.Procedural;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Robust.Shared.Map;
 
 namespace Content.Server.Procedural.DungeonJob;
@@ -137,6 +142,28 @@ public sealed partial class DungeonJob
         return await GenerateWarehouse(position, style, reserved, random, cqc: cqc);
     }
 
+    private void StockDistrictContainer(EntityUid container, EntityUid item)
+    {
+        if (_entManager.IsQueuedForDeletion(container) || _entManager.IsQueuedForDeletion(item) ||
+            !_xformQuery.TryComp(container, out var target) || target.ParentUid != _gridUid ||
+            !_xformQuery.TryComp(item, out var source) || source.ParentUid != _gridUid || source.Anchored ||
+            !_entManager.HasComponent<ItemComponent>(item) || _entManager.System<LockSystem>().IsLocked(container))
+            return;
+
+        if (_entManager.TryGetComponent<EntityStorageComponent>(container, out var bin))
+        {
+            var storage = _entManager.System<EntityStorageSystem>();
+            if (!bin.Open && bin.Contents.ContainedEntities.Count == 0 && storage.CanInsert(item, container, bin))
+                storage.Insert(item, container, bin);
+        }
+        else if (_entManager.TryGetComponent<StorageComponent>(container, out var drawer) &&
+                 drawer.Container.ContainedEntities.Count == 0)
+        {
+            _entManager.System<StorageSystem>().Insert(container, item, out _, storageComp: drawer,
+                playSound: false, stackAutomatically: false);
+        }
+    }
+
     private async Task<Dungeon> GenerateWarehouse(Vector2i position, WarehouseDunGen style, HashSet<Vector2i> reserved,
         Random random, FreightDistrictDunGen? district = null, CqcDunGen? cqc = null, DistrictRaidDunGen? raid = null,
         SharedDistrictDunGen? shared = null)
@@ -220,12 +247,16 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
+        var stock = plan.Stores?.Stock;
+        var containers = stock == null ? null : new Dictionary<Vector2i, EntityUid>(stock.Count);
         foreach (var (tile, fixture) in plan.Fixtures)
         {
             var (prototype, rotation) = district != null && fixture == district.Counter
                 ? plan.CounterAt(tile, district)
                 : (fixture, Angle.Zero);
             var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (stock != null && stock.TryGetValue(tile, out var source))
+                containers!.Add(source, entity);
             if (cqc != null && prototype == style.Wall)
                 _entManager.EnsureComponent<ExpeditionPracticeWallComponent>(entity);
             if (rotation != Angle.Zero)
@@ -245,6 +276,8 @@ public sealed partial class DungeonJob
         foreach (var (tile, item, rotation) in plan.Contents)
         {
             var entity = _entManager.SpawnAtPosition(item, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            if (containers != null && containers.Remove(tile, out var container))
+                StockDistrictContainer(container, entity);
             if (item == note && plan.Chart != null && district != null &&
                 _entManager.TryGetComponent<PaperComponent>(entity, out var paper))
             {

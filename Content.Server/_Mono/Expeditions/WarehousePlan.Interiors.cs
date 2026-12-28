@@ -45,6 +45,8 @@ internal sealed partial class WarehousePlan
         {
             var tile = Lot(x, y);
             Place(room, tile.X, tile.Y, item);
+            if (item == district.Nightstand)
+                Stores?.Drawers.Add(origin + tile);
             if (top is { } prop)
                 Contents.Add((origin + tile, prop, prop == style.Monitor ? Facing(back) : Angle.Zero));
         }
@@ -92,8 +94,11 @@ internal sealed partial class WarehousePlan
                 Lay(edge - run, front, edge, front + (corner ? 2 : 1), district.Kitchen);
             if (corner)
             {
-                Put(end, wall, district.Counter);
-                Put(end, wall + sign, district.Counter, district.Microwave);
+                var cupboard = end - (run + 1) * sign;
+                Put(cupboard, wall, district.Pantry);
+                Stores?.Pantries.Add(origin + Lot(cupboard, wall));
+                Put(end, wall, district.Counter, district.Microwave);
+                _serviceAisles.Add((origin + Lot(end, wall), origin + Lot(end, wall + sign)));
                 Put(end, wall + 2 * sign, district.Fridge);
                 Put(end - sign, wall, district.Counter, plate);
                 Put(end - 2 * sign, wall, district.Counter);

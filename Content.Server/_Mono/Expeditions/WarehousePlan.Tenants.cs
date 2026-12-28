@@ -168,6 +168,7 @@ internal sealed partial class WarehousePlan
             }
 
             case Tenant.Surplus:
+                var compactStock = edge == 3 && depth == 4;
                 var secureStock = edge >= 4 && depth >= 4 && !CornerShop(center, along, width);
                 var frontStock = alternate && depth == 3;
                 Put(-edge, frontStock ? 0 : front, district.Locker);
@@ -195,8 +196,13 @@ internal sealed partial class WarehousePlan
                 Put(edge, front, Pick(style.Racks), Pick(district.SurplusStock));
                 if (depth >= 4)
                 {
-                    Put(edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
-                    Put(-edge, rear - 1, style.Pallet, district.Ammunition);
+                    Put(compactStock ? 0 : edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
+                    Put(-edge, compactStock ? 1 : rear - 1, style.Pallet, district.Ammunition);
+                    if (compactStock)
+                    {
+                        _serviceAisles.Add((origin + Lot(0, front + 1), origin + Lot(edge, front + 1)));
+                        _serviceAisles.Add((origin + Lot(-edge, 1), origin + Lot(-edge, rear - 1)));
+                    }
                     Put(-edge, -1, Pick(style.Racks), Pick(district.SurplusStock));
                     Put(-edge, front + 1, Pick(style.Racks), Pick(district.SurplusStock));
                     Put(edge, rear - 1, Pick(style.Racks), district.Ammunition);
@@ -408,6 +414,7 @@ internal sealed partial class WarehousePlan
                 Put(edge, rear, district.InstrumentTable, district.MedicalLoot);
                 if (edge >= 4)
                 {
+                    Stores?.Dressings.Add(origin + Lot(edge, front + 1));
                     Put(1, front, district.Counter, Pick(district.Dressings));
                     Put(2, front, district.Counter, Pick(style.Stationery));
                     Sit(1, front + 1, Pick(style.Chairs), -back);
@@ -470,12 +477,17 @@ internal sealed partial class WarehousePlan
                 }
                 for (var y = 1; y < rear; y++)
                 {
-                    var (rackX, rackY) = sorting && y == rear - 1
+                    var (rackX, rackY) = edge >= 4 && y == rear - 1
                         ? (screened ? (1 - edge, rear - 2) : (0, rear))
                         : (-edge, y);
                     Put(rackX, rackY, Pick(style.Racks), district.Parcels);
                 }
                 Put(-edge, rear, Pick(style.Crates));
+                if (!sorting && edge >= 4)
+                {
+                    _serviceAisles.Add((origin + Lot(0, rear), origin + Lot(-edge, rear - 1)));
+                    Stores?.ParcelCrates.Add(origin + Lot(-edge, rear));
+                }
                 for (var x = 1 - edge; x <= -3; x++)
                     Put(x, rear, Pick(style.Racks), district.Parcels);
                 if (edge >= 4)

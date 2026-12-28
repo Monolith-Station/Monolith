@@ -258,6 +258,8 @@ internal sealed partial class WarehousePlan
         {
             var tile = Lot(x, y);
             Place(room, tile.X, tile.Y, item);
+            if (item == district.Pantry && tenant is Tenant.Flat or Tenant.Studio)
+                Stores?.Pantries.Add(origin + tile);
             if (prop is { } top)
                 Contents.Add((origin + tile, top, top == style.Monitor ? Facing(along * Math.Sign(x)) : Angle.Zero));
         }
@@ -329,8 +331,17 @@ internal sealed partial class WarehousePlan
                 Put(-far, last - 1, clinic ? district.InstrumentTable : Pick(style.Racks),
                     clinic ? Pick(district.Dressings) : district.Parcels);
                 if (width >= 6)
-                    Put(-far + (clinic ? 2 : 1) * mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
+                {
+                    var shelf = -far + 2 * mirror;
+                    Put(shelf, last, stock ? Pick(style.Racks) : Pick(style.Desks),
                         stock ? Pick(style.Parts) : Pick(style.Stationery));
+                    if (stock)
+                    {
+                        var parts = origin + Lot(shelf, last);
+                        _serviceAisles.Add((parts, origin + Lot(shelf - mirror, last)));
+                        Stores?.Stock.Add(origin + Lot(-far, last), parts);
+                    }
+                }
             }
             else
             {
