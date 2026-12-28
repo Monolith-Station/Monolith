@@ -79,8 +79,8 @@ public abstract partial class SharedShipRepairSystem
             return;
         }
 
-        if(HasComp<ShipIncreasedRepairSpeedGridComponent>(grid)) //faster repairs hullmod
-            delay *= 0.25f;
+        if(TryComp<ShipIncreasedRepairSpeedGridComponent>(grid, out var repairComp)) //faster repairs hullmod
+            delay *= repairComp.DelayCoefficient;
         var doAfter = new DoAfterArgs(EntityManager, args.User, delay * ent.Comp.RepairTimeMultiplier, plan, ent, used: ent)
         {
             NeedHand = true,
@@ -207,7 +207,11 @@ public abstract partial class SharedShipRepairSystem
             _charges.UseCharges(ent, args.Cost);
         }
         else if (!TryRepairEntities(ent, grid, data, chunk, args))
+        {
+            if (IsLive(args.User))
+                _popup.PopupEntity(Loc.GetString("ship-repair-tool-failed"), args.User, args.User, PopupType.SmallCaution);
             return;
+        }
 
         args.Handled = true;
     }

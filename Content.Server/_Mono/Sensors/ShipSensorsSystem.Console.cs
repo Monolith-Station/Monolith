@@ -245,14 +245,16 @@ public sealed partial class ShipSensorsSystem
         if ((flags & SensorContactFlags.PassiveRadar) != 0 && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
         {
             var minimum = sensors.MinimumWatts.GetValueOrDefault(c.TargetGrid, float.PositiveInfinity);
-            var hasEmissionReduction = HasComp<ShipRadarEmissionReductionGridComponent>(targetUid); // Hullmod
+            var emconReductionCoefficient = 1f;
+            if(TryComp<ShipRadarEmissionReductionGridComponent>(targetUid, out var emcon)){ // Hullmod
+                emconReductionCoefficient = emcon.ReductionCoefficient;
+            }
             foreach (var (uid, sensor, _) in hardware)
             {
                 if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
                     continue;
                 var watts = SensitivityToRadarWatts(sensor.Sensitivity);
-                if(hasEmissionReduction)
-                    watts /= 2f;
+                watts *= emconReductionCoefficient;
                 if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
                     continue;
                 sentEm = MathF.Max(sentEm, watts);
@@ -264,8 +266,8 @@ public sealed partial class ShipSensorsSystem
         }
 
         //Apply any hullmod effects target grid could have
-        if(HasComp<ShipRadarCrossSectionReducedGridComponent>(targetUid))
-            sentRcs /= 2.0f;
+        if(TryComp<ShipRadarCrossSectionReducedGridComponent>(targetUid, out var coating))
+            sentRcs *= coating.ReductionCoefficient;
 
         return new SensorContactDto
         {

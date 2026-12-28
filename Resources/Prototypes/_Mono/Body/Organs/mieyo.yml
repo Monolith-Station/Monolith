@@ -2,7 +2,7 @@
   parent: OrganHumanHeart
   id: OrganHeartMMCHibiki
   name: MMC EVT-003 "Raijin" replacement heart
-  description: A cardiac pump with a bank of piezoelectric dampers. It charges up big pulses by tanking impacts.
+  description: The harder you get hit, the stronger the shockwave you can send back.
   components:
   - type: Cybernetics
   - type: Sprite
@@ -21,8 +21,9 @@
         params: { volume: -10 }
       minimum: 15
       capacity: 60
-      decay: 1.5
-      range: 4
+      decayDelay: 10
+      decay: 0.5
+      range: 8
       throwDistance: 5
       itemMultiplier: 1.5
       coneCosine: 0.707
@@ -33,7 +34,7 @@
   parent: OrganHumanHeart
   id: OrganHeartMMCYuyo
   name: MMC EVT-004 "Enma" bypass gate
-  description: An emergency bypass keeps the patient on their feet long enough to seek medical attention.
+  description: Buys you a few seconds to get to medbay before your injuries catch up with you.
   components:
   - type: Cybernetics
   - type: Sprite
@@ -58,7 +59,7 @@
   parent: BaseSubdermalAugment
   id: OrganMMCUroko
   name: MMC SBR-114 "Kintsugi" adaptive plating
-  description: A sheet of overlapping scales that stiffen in response to repeated impacts of the same kind. Susceptible to EMPs.
+  description: These scales harden against repeated hits of the same kind, but an EMP shuts them off.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Misc/uroko.rsi
@@ -73,15 +74,15 @@
         path: /Audio/_Mono/Mieyo/block.ogg
         params: { volume: -7 }
       soundInterval: 0.2
-      step: 0.08
-      limit: 4
-      memory: 5
+      step: 0.16
+      limit: 2
+      memory: 10
 
 - type: entity
   parent: BaseSubdermalAugment
   id: OrganMMCIwao
   name: MMC SBR-126 "Fudo" trauma lock
-  description: A set of electrically actuated braces and subdermal shock pads.
+  description: Braces that lock your joints so the pads under your skin take the brunt of the hit.
   components:
   - type: Sprite
     state: skeletal_bracing
@@ -98,13 +99,13 @@
       duration: 2.5
       resistance: 0.8
       staminaCost: 30
-      cooldown: 35
+      cooldown: 10
 
 - type: entity
   parent: BaseSupplementaryAugment
   id: OrganMMCMusubi
   name: MMC CVS-32 "Akaito" circulatory coupler
-  description: A compact field transfusion pump with a retractable cannula.
+  description: A transfusion pump with a retractable line that draws straight from your bloodstream.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Misc/mieyo_augments.rsi
@@ -136,7 +137,7 @@
   parent: BaseSupplementaryAugment
   id: OrganMMCShirase
   name: MMC NCI-208 "Shirase" neural interface
-  description: A neural link for sharing points of interest over an encrypted headset channel.
+  description: Lets you share markers on a headset channel or a handheld radio frequency.
   components:
   - type: Sprite
     state: circuit

@@ -156,6 +156,21 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("mmc-link-stop"), ent, ent);
     }
 
+    private bool CanMaintain(EntityUid donor, EntityUid patient, CirculatoryLinkComponent link) =>
+        HasComp<BloodstreamComponent>(patient) && HasComp<BloodstreamComponent>(donor) &&
+        _blocker.CanInteract(donor, patient) && _interaction.InRangeUnobstructed(donor, patient, link.Range);
+
+    public bool IsPerfused(EntityUid patient)
+    {
+        var query = EntityQueryEnumerator<CirculatoryFlowComponent, CirculatoryLinkComponent>();
+        while (query.MoveNext(out var donor, out var flow, out var link))
+        {
+            if (flow.Recipient == patient && link.Mode == CirculatoryMode.Perfusion && CanMaintain(donor, patient, link))
+                return true;
+        }
+        return false;
+    }
+
     public override void Update(float frameTime)
     {
         var query = EntityQueryEnumerator<CirculatoryLinkComponent>();
@@ -164,9 +179,7 @@ public sealed partial class CirculatoryLinkSystem : EntitySystem
             if (comp.Recipient is not { } target || comp.NextTick > _clock.CurTime)
                 continue;
             comp.NextTick = _clock.CurTime + comp.Interval;
-            if (!HasComp<BloodstreamComponent>(target) || !HasComp<BloodstreamComponent>(uid) ||
-                !_blocker.CanInteract(uid, target) || !_interaction.InRangeUnobstructed(uid, target, comp.Range) ||
-                !TryComp<CirculatoryFlowComponent>(uid, out var flow))
+            if (!CanMaintain(uid, target, comp) || !TryComp<CirculatoryFlowComponent>(uid, out var flow))
             {
                 Stop((uid, comp));
                 continue;

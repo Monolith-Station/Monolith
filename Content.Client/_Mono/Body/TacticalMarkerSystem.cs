@@ -87,11 +87,7 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
         if (_sample > now)
             return;
         _sample = now + TimeSpan.FromSeconds(0.25);
-
-        EntityUid? held = default!;
-        if (HasComp<HandsComponent>(user))
-            held = _hands.GetActiveItem(user);
-
+        _hands.TryGetActiveItem(user, out var held);
         if (_detector != held)
         {
             _detector = held;

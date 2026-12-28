@@ -242,6 +242,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
 
         collect?.Invoke();
+        EnsureComp<VesselComponent>(pending.Grid!.Value).VesselId = vessel.ID;
         var shuttleUid = LaunchShuttle(station, vessel.ShuttlePath, pending);
         cashBalance = _cash.GetCashBalance(shipyardConsoleUid);
         if (TryComp<ShipyardListingComponent>(shipyardConsoleUid, out var listingComp) && listingComp.Hullmods.Count > 0)
@@ -388,9 +389,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         SendPurchaseMessage(shipyardConsoleUid, player, name, component.ShipyardChannel, secret: false);
         if (component.SecretShipyardChannel is { } secretChannel)
             SendPurchaseMessage(shipyardConsoleUid, player, name, secretChannel, secret: true);
-
-        var vesselStore = EnsureComp<VesselComponent>(shuttleUid);
-        vesselStore.VesselId = vessel.ID;
 
         // Mono
         _entityManager.System<ShipyardDirectionSystem>().SendShipDirectionMessage(player, shuttleUid);

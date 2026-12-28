@@ -1,6 +1,11 @@
 - type: loadoutShop
   id: Default
   maxPurchases: 24
+  jobs: []
+  blacklistedJobs:
+  - CrocusDockworker
+  - PdvInfantry
+  - TsfInfantry
   directOffers:
   - JetpackMiniFilled
   - OxygenTankFilled

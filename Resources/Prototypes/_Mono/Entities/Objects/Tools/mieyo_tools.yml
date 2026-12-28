@@ -167,7 +167,7 @@
   parent: [ BaseFactionGearMieyo, MotionDetector ]
   id: MotionDetectorMMC
   name: mieyo motion detector
-  description: A handheld motion detector. Detects people not in the same company of the user. This version is capable of linking to Shirase implants.
+  description: Ignores your company and lets you share contacts through a Shirase implant.
   components:
   - type: MotionTrail
     lifetime: 3

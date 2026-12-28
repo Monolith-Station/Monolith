@@ -43,7 +43,7 @@
   parent: BaseSupplementaryAugment
   id: OrganMuscleFibersMieyo
   name: MMC muscle fiber suite
-  description: A suite of synthetic muscle replacements capable of short bursts of directional acceleration.
+  description: A bundle of synthetic muscle fibers that lets you dash short distances.
   components:
   - type: Sprite
     state: muscule
@@ -58,7 +58,7 @@
   parent: BaseSupplementaryAugment
   id: BaseMantisBladeImplant
   abstract: true
-  description: A retractable blade and actuator assembly that fits along the forearm.
+  description: A blade that slides out of your forearm.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Misc/mieyo_augments.rsi

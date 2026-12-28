@@ -3,12 +3,15 @@ using Content.Server._Mono.Body;
 using Content.Shared._Mono.Body;
 using Content.Shared._Mono.PersonalShield;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Actions;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Emp;
 using Content.Shared.Inventory;
+using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._Mono;
@@ -58,6 +61,53 @@ public sealed class AugmentationTest
             Assert.That(patient.Damage.DamageDict["Blunt"], Is.EqualTo(previous + payment));
             Assert.That(debt.Debt.GetTotal(), Is.EqualTo(debt.Stored - payment));
             Assert.That(parts.Select(p => p.TotalDamage), Is.EqualTo(before));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TraumaLockActiveOnFirstAppearance()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var body = pair.Server.System<SharedBodySystem>();
+        var sprites = pair.Client.System<SpriteSystem>();
+        var user = EntityUid.Invalid;
+        var blocker = pair.Server.System<ActionBlockerSystem>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var torso = body.GetBodyChildrenOfType(user, BodyPartType.Torso).Single().Id;
+            var implant = entities.SpawnAttachedTo("OrganMMCIwao", map.GridCoords);
+            Assert.That(body.InsertOrgan(torso, implant, "subdermal"));
+            Assert.That(blocker.CanMove(user));
+            entities.EventBus.RaiseLocalEvent(user, new LockTraumaEvent());
+            Assert.That(blocker.CanMove(user), Is.False);
+        });
+
+        await pair.RunUntilSynced();
+        var wearer = pair.ToClientUid(user);
+        await pair.Client.WaitAssertion(() =>
+        {
+            Assert.That(pair.Client.System<ActionBlockerSystem>().CanMove(wearer), Is.False);
+            Assert.That(sprites.TryGetPostShader((wearer, null), "MieyoLock", out _));
+        });
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(user, new LockTraumaEvent());
+            var implant = entities.GetComponent<TraumaLockComponent>(user);
+            var action = entities.GetComponent<InstantActionComponent>(implant.ActionId!.Value);
+            var cooldown = action.Cooldown!.Value;
+            Assert.That(cooldown.End - cooldown.Start, Is.EqualTo(implant.Cooldown));
+        });
+        await pair.RunUntilSynced();
+        await pair.Server.WaitAssertion(() => Assert.That(blocker.CanMove(user)));
+        await pair.Client.WaitAssertion(() =>
+        {
+            Assert.That(pair.Client.System<ActionBlockerSystem>().CanMove(wearer));
+            Assert.That(sprites.TryGetPostShader((wearer, null), "MieyoLock", out _), Is.False);
         });
         await pair.CleanReturnAsync();
     }

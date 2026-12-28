@@ -17,6 +17,7 @@ strategic-sleep-block-anchor = Anchor this berth to the outpost before sleeping 
 strategic-sleep-block-owner = Your company must control this outpost before you can sleep here across rounds.
 strategic-sleep-block-save = This outpost can't save right now.
 strategic-sleep-block-berth = This berth can't take you for cross-round sleep right now.
+strategic-sleep-block-occupied = Someone's already sleeping here. Try another pod or bed.
 strategic-sleep-block-stored = This character already has a sleep request or a stored body.
 strategic-return-wake = Wake up at {$site}
 strategic-return-away = You can't wake up at your outpost right now.
