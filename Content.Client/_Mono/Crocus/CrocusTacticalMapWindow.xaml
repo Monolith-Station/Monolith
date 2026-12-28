@@ -1,0 +1,16 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:crocus="clr-namespace:Content.Client._Mono.Crocus"
+                      MinSize="704 436" SetSize="744 456">
+    <BoxContainer Orientation="Vertical" Margin="4 2 4 3" SeparationOverride="3">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="3">
+            <Button Name="Below" Text="-" MinWidth="30" />
+            <Label Name="Level" MinWidth="74" Align="Center" />
+            <Button Name="Above" Text="+" MinWidth="30" />
+            <Button Name="Location" MinWidth="138" />
+            <Button Name="Relay" HorizontalExpand="True" Visible="False" />
+            <Button Name="Recenter" Text="{Loc 'navmap-recenter'}" />
+        </BoxContainer>
+        <crocus:CrocusTacticalMapControl Name="Chart" VerticalExpand="True" />
+    </BoxContainer>
+</controls:FancyWindow>

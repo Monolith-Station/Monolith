@@ -140,6 +140,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         {
             QueueDel(ops.Target);
             ops.Target = null;
+            RemComp<CrocusMapObjectiveComponent>(ops.Map);
             ops.NextCheck = ops.Deadline = roundEnd;
             return;
         }
@@ -185,10 +186,17 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             while (pointers.MoveNext(out var pointer, out _, out var comp))
                 _pinpointers.SetTarget(pointer, target, comp);
 
+            var marker = EnsureComp<CrocusMapObjectiveComponent>(ops.Map);
+            marker.Site = ops.Site.Name;
+            marker.Position = ops.Site.Position;
+            marker.Level = ops.Site.Level;
+            Dirty(ops.Map, marker);
+
             ChatManager.DispatchServerAnnouncement(Orders(uid, ops));
             return;
         }
 
+        RemComp<CrocusMapObjectiveComponent>(ops.Map);
         ops.NextCheck = ops.Deadline;
         Log.Warning($"No available Crocus sites for {ops.Mission}.");
     }
@@ -383,5 +391,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     protected override void Ended(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, GameRuleEndedEvent args)
     {
         QueueDel(ops.Target);
+        if (Exists(ops.Map))
+            RemComp<CrocusMapObjectiveComponent>(ops.Map);
     }
 }

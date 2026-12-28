@@ -261,8 +261,11 @@ public sealed class CMAutomatedVendorBui : BoundUserInterface
     private FormattedMessage GetSectionName(CMVendorUserComponent? user, CMVendorSection section)
     {
         var name = new FormattedMessage();
-        name.PushTag(new MarkupNode("bold", new MarkupParameter(section.Name.ToUpperInvariant()), null));
-        name.AddText(section.Name.ToUpperInvariant());
+        // Mono Start
+        var title = (Loc.TryGetString(section.Name, out var localized) ? localized : section.Name).ToUpperInvariant();
+        name.PushTag(new MarkupNode("bold", new MarkupParameter(title), null));
+        name.AddText(title);
+        // Mono End
 
         if (section.TakeAll != null)
         {

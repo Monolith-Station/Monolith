@@ -93,6 +93,10 @@
       - id: GunAttachmentQLG20
         name: QLG-20 UBGL (Lecter only)
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: Utilities
       choices: { Utilities: 3 }
       entries:
@@ -279,6 +283,10 @@
       - id: GunAttachmentRKR40
         name: RKR/40 UBGL (Vympel only)
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: Utilities
       choices: { Utilities: 3 }
       entries:
