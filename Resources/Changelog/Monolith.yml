@@ -28975,3 +28975,12 @@ Entries:
   id: 3072
   time: '2026-12-28T09:59:35.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5349
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: >-
+        MARSOC/Tarkhan are now considered to be equivalent to 2 players for the
+        Hyperwar autobalancer.
+  id: 3073
+  time: '2026-12-28T10:00:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5220
