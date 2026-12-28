@@ -1407,21 +1407,36 @@
 
 #MARK: Equipment
 
-#- type: listing
-#  id: UplinkPirateCombatHardsuit
-#  name: uplink-pirate-combat-hardsuit-name
-#  description: uplink-pirate-combat-hardsuit-desc
-#  productEntity: ClothingOuterHardsuitPirateScaf
-#  icon: { sprite: _Mono/Clothing/OuterClothing/Hardsuits/scaf_pirate.rsi, state: icon }
-#  cost:
-#    Doubloon: 15
-#  categories:
-#  - UplinkPirateEquipment
-#  conditions:
-#  - !type:StoreWhitelistCondition
-#    whitelist:
-#      tags:
-#      - PirateUplink
+- type: listing
+  id: UplinkPirateMercenaryHardsuit
+  name: uplink-pirate-mercenary-hardsuit-name
+  description: uplink-pirate-mercenary-hardsuit-desc
+  productEntity: ClothingOuterHardsuitMercenary
+  cost:
+    Doubloon: 5 # civiliangrade
+  categories:
+  - UplinkPirateEquipment
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
+  id: UplinkPirateCombatHardsuit
+  name: uplink-pirate-combat-hardsuit-name
+  description: uplink-pirate-combat-hardsuit-desc
+  productEntity: ClothingOuterHardsuitPirateScaf
+  icon: { sprite: _Mono/Clothing/OuterClothing/Hardsuits/scaf_pirate.rsi, state: icon }
+  cost:
+    Doubloon: 35
+  categories:
+  - UplinkPirateEquipment
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
 
 - type: listing
   id: UplinkPirateWebVest
@@ -1461,7 +1476,7 @@
   productEntity: ClothingMaskGasSyndicate
   icon: { sprite: Clothing/Mask/gassyndicate.rsi, state: icon }
   cost:
-    Doubloon: 15
+    Doubloon: 5 # 15 dc for 5% resistance was a decision
   categories:
   - UplinkPirateEquipment
   conditions:
