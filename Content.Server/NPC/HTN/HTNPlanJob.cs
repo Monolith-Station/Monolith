@@ -2,6 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Robust.Shared.CPUJob.JobQueues;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.HTN.PrimitiveTasks.Operators; // Mono
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.NPC.HTN;
@@ -106,8 +107,10 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                     var valid = false;
                     if (PrimitiveConditionMet(primitive, _blackboard))
                     {
-                        var check = primitive.Operator.Plan(_blackboard, Cancellation);
-                        var result = check.IsCompletedSuccessfully ? await check : await WaitAsyncTask(check);
+                        var check = primitive.Operator is UtilityOperator utility
+                            ? utility.PlanTarget(_blackboard)
+                            : new(primitive.Operator.Plan(_blackboard, Cancellation));
+                        var result = check.IsCompletedSuccessfully ? check.Result : await WaitAsyncTask(check.AsTask());
                         valid = result.Valid;
                         if (valid)
                         {

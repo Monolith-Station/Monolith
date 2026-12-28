@@ -552,13 +552,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case NearbyHostilesQuery:
             {
-                // Mono Start
-                foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision, _nearbyFactions))
-                {
-                    entities.Add(ent);
-                }
-                _nearbyFactions.Clear();
-                // Mono End
+                _npcFaction.CollectNearbyHostiles(owner, vision, entities, _nearbyFactions); // Mono
                 break;
             }
             // Mono - TODO: consider factions

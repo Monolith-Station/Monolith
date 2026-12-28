@@ -196,6 +196,49 @@ public sealed partial class NpcFactionSystem : EntitySystem
             .Where(target => !IsIgnored(faction, target));
     }
 
+    // Mono Start
+    public void CollectNearbyHostiles(EntityUid owner, float range, HashSet<EntityUid> results,
+        HashSet<Entity<NpcFactionMemberComponent>> nearby)
+    {
+        nearby.Clear();
+        if (!TryComp<NpcFactionMemberComponent>(owner, out var member))
+            return;
+
+        _exceptionQuery.TryGetComponent(owner, out var exceptions);
+        _lookup.GetEntitiesInRange(_xform.GetMapCoordinates(owner), range, nearby);
+        foreach (var (uid, other) in nearby)
+        {
+            if (uid == owner || exceptions?.Ignored.Contains(uid) == true)
+                continue;
+
+            var hostile = false;
+            foreach (var faction in other.Factions)
+            {
+                if (member.Factions.Contains(faction) || member.FriendlyFactions.Contains(faction))
+                {
+                    hostile = false;
+                    break;
+                }
+
+                hostile |= member.HostileFactions.Contains(faction);
+            }
+
+            if (hostile)
+                results.Add(uid);
+        }
+        nearby.Clear();
+
+        if (exceptions == null)
+            return;
+
+        foreach (var uid in exceptions.Hostiles)
+        {
+            if (!exceptions.Ignored.Contains(uid))
+                results.Add(uid);
+        }
+    }
+    // Mono End
+
     public IEnumerable<EntityUid> GetNearbyFriendlies(Entity<NpcFactionMemberComponent?> ent, float range)
     {
         if (!Resolve(ent, ref ent.Comp, false))
