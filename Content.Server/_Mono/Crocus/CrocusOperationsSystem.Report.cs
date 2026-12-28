@@ -1,9 +1,8 @@
 using Content.Server.GameTicking;
-using Content.Server.Roles;
+using Content.Shared._Mono.Crocus;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Roles;
 
 namespace Content.Server._Mono.Crocus;
 
@@ -11,34 +10,18 @@ public sealed partial class CrocusOperationsSystem
 {
     private void OnSpawn(PlayerSpawnCompleteEvent args)
     {
-        if (args.JobId is not ("TsfInfantry" or "PdvInfantry"))
-            return;
-
-        var rules = QueryActiveRules();
-        if (rules.MoveNext(out var uid, out _, out var ops, out _) && ops.Target != null)
-            ChatManager.DispatchServerMessage(args.Player, Orders(uid, ops));
-    }
-
-    private void OnBriefing(Entity<MindRoleComponent> ent, ref GetBriefingEvent args)
-    {
-        if (ent.Comp.JobPrototype is not { } job)
-            return;
-
         var rules = QueryActiveRules();
         if (!rules.MoveNext(out var uid, out _, out var ops, out _))
             return;
 
-        if (job.Id is not ("TsfInfantry" or "PdvInfantry"))
-        {
-            _civilians.AppendBriefing(uid, job, args);
-            return;
-        }
-
-        if (ops.Target == null)
+        var infantry = args.JobId is "TsfInfantry" or "PdvInfantry";
+        if (!infantry && (!TryComp<CrocusCivilianComponent>(uid, out var civilians) ||
+            args.JobId != _prototypes.Index(civilians.Site).Job.Id))
             return;
 
-        args.Append(Orders(uid, ops));
-        args.Append(Status(ops));
+        EnsureComp<CrocusObjectivesComponent>(args.Mob);
+        if (infantry && ops.Target != null)
+            ChatManager.DispatchServerMessage(args.Player, Orders(uid, ops));
     }
 
     private void OnExamined(Entity<CrocusTargetComponent> ent, ref ExaminedEvent args)
@@ -51,15 +34,7 @@ public sealed partial class CrocusOperationsSystem
     {
         var stats = Comp<CrocusStatisticsComponent>(uid);
         var time = ops.Deadline - Timing.CurTime;
-        var task = ops.Mission switch
-        {
-            CrocusMission.Radio => Loc.GetString("crocus-radio", ("interval", ops.HoldInterval.TotalSeconds)),
-            CrocusMission.Occupation => Loc.GetString("crocus-occupy", ("radius", ops.Radius), ("interval", ops.HoldInterval.TotalSeconds)),
-            CrocusMission.Nanites => Loc.GetString("crocus-nanites", ("total", ops.ShipmentSize)),
-            CrocusMission.Blackout => Loc.GetString("crocus-blackout", ("interval", ops.HoldInterval.TotalSeconds)),
-            CrocusMission.Demolition => Loc.GetString("crocus-demolition", ("points", ops.DemolitionPoints), ("fuse", ops.Fuse.TotalSeconds)),
-            _ => throw new ArgumentOutOfRangeException(),
-        };
+        var task = ops.Orders.Instructions();
         return Loc.GetString("crocus-orders", ("site", Loc.GetString(ops.Site.Name)),
             ("x", (int) ops.Site.Position.X), ("y", (int) ops.Site.Position.Y), ("time", time.ToString(@"m\:ss")),
             ("orders", task), ("tsf", stats.Tsf.Score), ("pdv", stats.Pdv.Score));

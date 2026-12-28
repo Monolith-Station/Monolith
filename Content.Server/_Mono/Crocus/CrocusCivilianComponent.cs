@@ -14,6 +14,8 @@ public sealed partial class CrocusCivilianComponent : Component
     public bool Restored;
     public TimeSpan? PoweredSince;
     public int SirensSounded;
+    public bool ShelterSounded;
+    public HashSet<EntityUid> Viewers = new();
     public HashSet<EntityUid> Patients = new();
 }
 

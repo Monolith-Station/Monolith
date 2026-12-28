@@ -8,7 +8,6 @@ using Content.Server.Pinpointer;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
-using Content.Server.Roles;
 using Content.Server.RoundEnd;
 using Content.Server.Thief.Components;
 using Content.Shared._Mono.Crocus;
@@ -20,7 +19,6 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Pinpointer;
-using Content.Shared.Roles;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -48,7 +46,8 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         base.Initialize();
         SubscribeLocalEvent<RoundStartedEvent>(OnStarted);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawn);
-        SubscribeLocalEvent<MindRoleComponent, GetBriefingEvent>(OnBriefing);
+        SubscribeNetworkEvent<CrocusWatchObjectives>(OnWatchObjectives);
+        SubscribeLocalEvent<CrocusObjectivesComponent, PlayerDetachedEvent>((uid, _, _) => StopWatching(uid));
         SubscribeLocalEvent<CrocusRelayTrackerComponent, MapInitEvent>(OnTrackerInit);
         SubscribeLocalEvent<CrocusTargetComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CrocusTargetComponent, ActivateInWorldEvent>(OnActivate);
@@ -143,6 +142,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             ops.Target = null;
             RemComp<CrocusMapObjectiveComponent>(ops.Map);
             ops.NextCheck = ops.Deadline = roundEnd;
+            UpdateMission(uid, ops);
             return;
         }
 
@@ -158,7 +158,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         if (ops.Deadline > roundEnd)
             ops.Deadline = roundEnd;
 
-        ops.Delivered = 0;
+        ops.Delivered = ops.Destroyed = 0;
         var stats = Comp<CrocusStatisticsComponent>(uid);
         stats.Tsf.HoldTime = stats.Pdv.HoldTime = TimeSpan.Zero;
         NextTarget(uid, ops);
@@ -192,12 +192,14 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             marker.Level = ops.Site.Level;
             Dirty(ops.Map, marker);
 
+            UpdateMission(uid, ops);
             ChatManager.DispatchServerAnnouncement(Orders(uid, ops));
             return;
         }
 
         RemComp<CrocusMapObjectiveComponent>(ops.Map);
         ops.NextCheck = ops.Deadline;
+        UpdateMission(uid, ops);
         Log.Warning($"No available Crocus sites for {ops.Mission}.");
     }
 
@@ -223,6 +225,8 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
             ("count", ops.Delivered), ("total", ops.ShipmentSize)));
         if (ops.Delivered >= ops.ShipmentSize)
             StartMission(ent.Comp.Rule, ops);
+        else
+            UpdateMission(ent.Comp.Rule, ops);
     }
 
     private bool TooLateToArm(EntityUid target, EntityUid user, CrocusOperationsComponent ops, TimeSpan armedAt)
@@ -276,6 +280,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 ops.Detonation = null;
                 ops.NextCheck = ops.Deadline;
                 ops.OwnerTeam = null;
+                UpdateMission(ent.Comp.Rule, ops);
                 ChatManager.DispatchServerAnnouncement(Loc.GetString("crocus-disarmed", ("team", Loc.GetString(soldier.Team.Name))));
                 return;
             }
@@ -293,6 +298,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         }
 
         ops.OwnerTeam = soldier.Team;
+        UpdateMission(ent.Comp.Rule, ops);
         ChatManager.DispatchServerAnnouncement(Status(ops));
     }
 
@@ -336,6 +342,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         if (ops.Target != null && ops.Mission == CrocusMission.Demolition && ops.Detonation <= now)
         {
             Award(ops, ops.OwnerTeam!, ops.DemolitionPoints);
+            ops.Destroyed++;
             _explosions.TriggerExplosive(ops.Target.Value);
             ops.Target = null;
             if (ops.Targets.Count == 0 || now >= ops.Deadline)
@@ -347,6 +354,8 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
 
         if (ops.NextCheck <= now && ops.Target != null && ops.Mission is not (CrocusMission.Demolition or CrocusMission.Nanites))
         {
+            var previous = ops.OwnerTeam;
+            var contested = ops.Contested;
             var tick = TimeSpan.FromSeconds(1);
             ops.NextCheck += tick;
             if (ops.Mission == CrocusMission.Occupation)
@@ -367,6 +376,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 }
             }
 
+            var changed = previous != ops.OwnerTeam || contested != ops.Contested;
             if (ops.OwnerTeam is { } team)
             {
                 team.HoldTime += tick;
@@ -374,8 +384,12 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 {
                     team.HoldTime -= ops.HoldInterval;
                     Award(ops, team, 1);
+                    changed = true;
                 }
             }
+
+            if (changed && now < ops.Deadline)
+                UpdateMission(uid, ops);
         }
 
         if (now >= ops.Deadline)
@@ -391,6 +405,11 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
     protected override void Ended(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, GameRuleEndedEvent args)
     {
         ops.MapLayers.Clear();
+        ops.Viewers.Clear();
+        CompOrNull<CrocusCivilianComponent>(uid)?.Viewers.Clear();
+        var viewers = EntityQueryEnumerator<CrocusObjectivesComponent>();
+        while (viewers.MoveNext(out var viewer, out _))
+            RemCompDeferred<CrocusObjectivesComponent>(viewer);
         QueueDel(ops.Target);
         if (Exists(ops.Map))
             RemComp<CrocusMapObjectiveComponent>(ops.Map);

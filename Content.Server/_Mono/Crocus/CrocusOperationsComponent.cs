@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Mono.Crocus;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Crocus;
@@ -34,15 +35,10 @@ public sealed partial class CrocusOperationsComponent : Component
     public CrocusTeamTotals? OwnerTeam;
     public bool Contested;
     public int Delivered;
-}
+    public int Destroyed;
+    public HashSet<EntityUid> Viewers = new();
 
-public enum CrocusMission : byte
-{
-    Radio,
-    Occupation,
-    Nanites,
-    Blackout,
-    Demolition,
+    public CrocusOrders Orders => new(Mission, HoldInterval, Radius, ShipmentSize, Fuse, DemolitionPoints);
 }
 
 [DataDefinition]

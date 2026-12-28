@@ -1,3 +1,5 @@
+using Content.Shared._Mono.Crocus;
+
 namespace Content.Server._Mono.Crocus;
 
 [RegisterComponent, UnsavedComponent]

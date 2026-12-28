@@ -3,7 +3,6 @@ using Content.Server.GameTicking;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
-using Content.Server.Roles;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
@@ -14,7 +13,6 @@ using Content.Shared.Interaction;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Power;
-using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -47,6 +45,7 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
         SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
         SubscribeLocalEvent<CrocusEvacSirenComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<CrocusEvacSirenComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<CrocusEvacSirenComponent, EntityTerminatingEvent>(OnSirenLost);
         SubscribeLocalEvent<CrocusTriageComponent, StrapAttemptEvent>(OnStrapAttempt);
         SubscribeLocalEvent<CrocusTriageComponent, StrappedEvent>(OnStrapped);
     }
@@ -119,8 +118,23 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
         if (!TryComp<CrocusCivilianComponent>(ent.Comp.Rule, out var civilians) || civilians.ShelterSiren != ent.Owner)
             return;
 
+        var since = args.Powered ? civilians.PoweredSince ?? _timing.CurTime : (TimeSpan?) null;
+        if (since == civilians.PoweredSince)
+            return;
+
         civilians.Restored |= args.Powered;
-        civilians.PoweredSince = args.Powered ? civilians.PoweredSince ?? _timing.CurTime : null;
+        civilians.PoweredSince = since;
+        UpdateRelief(ent.Comp.Rule, civilians);
+    }
+
+    private void OnSirenLost(Entity<CrocusEvacSirenComponent> ent, ref EntityTerminatingEvent args)
+    {
+        if (TryComp<CrocusCivilianComponent>(ent.Comp.Rule, out var civilians) && civilians.ShelterSiren == ent.Owner &&
+            civilians.PoweredSince != null && _ticker.RunLevel == GameRunLevel.InRound)
+        {
+            civilians.PoweredSince = null;
+            UpdateRelief(ent.Comp.Rule, civilians);
+        }
     }
 
     private void OnActivate(Entity<CrocusEvacSirenComponent> ent, ref ActivateInWorldEvent args)
@@ -144,6 +158,8 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
 
         ent.Comp.Sounded = true;
         civilians.SirensSounded++;
+        civilians.ShelterSounded |= ent.Owner == civilians.ShelterSiren;
+        UpdateRelief(ent.Comp.Rule, civilians);
         _appearance.SetData(ent, SwitchVisuals.Visuals, true);
         _audio.PlayPvs(ent.Comp.Sound, ent);
     }
@@ -171,6 +187,7 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
             !civilians.Patients.Add(mind))
             return;
 
+        UpdateRelief(ent.Comp.Rule, civilians);
         _popup.PopupEntity(Loc.GetString("crocus-civilian-admitted"), ent, user);
     }
 
@@ -187,19 +204,38 @@ public sealed partial class CrocusCivilianSystem : EntitySystem
             : "crocus-civilian-powered");
     }
 
-    public void AppendBriefing(EntityUid rule, ProtoId<JobPrototype> job, GetBriefingEvent args)
+    public void WatchRelief(EntityUid rule, EntityUid viewer)
     {
-        if (!TryComp<CrocusCivilianComponent>(rule, out var civilians) || civilians.Map == null)
-            return;
-
-        var site = _prototypes.Index(civilians.Site);
-        if (job != site.Job)
-            return;
-
-        args.Append(Loc.GetString("crocus-civilian-briefing",
-            ("power", ShelterStatus(civilians, site)), ("minutes", site.KeepPowered.TotalMinutes),
-            ("sirens", civilians.SirensSounded), ("patients", civilians.Patients.Count)));
+        if (TryComp<CrocusCivilianComponent>(rule, out var civilians) && civilians.Map != null &&
+            IsCivilian(viewer, _prototypes.Index(civilians.Site)) && civilians.Viewers.Add(viewer))
+            RaiseNetworkEvent(ReliefUpdate(rule, civilians), viewer);
     }
+
+    private void UpdateRelief(EntityUid rule, CrocusCivilianComponent civilians)
+    {
+        if (civilians.Viewers.Count == 0)
+            return;
+
+        var update = ReliefUpdate(rule, civilians);
+        var site = _prototypes.Index(civilians.Site);
+        foreach (var viewer in civilians.Viewers)
+        {
+            if (IsCivilian(viewer, site))
+                RaiseNetworkEvent(update, viewer);
+        }
+    }
+
+    private CrocusReliefUpdate ReliefUpdate(EntityUid rule, CrocusCivilianComponent civilians) => new()
+    {
+        Site = civilians.Site,
+        Ground = GetNetEntity(civilians.Map!.Value),
+        Ceasefire = _ticker.RoundStartTimeSpan + Comp<CrocusOperationsComponent>(rule).RoundDuration,
+        PoweredSince = civilians.PoweredSince,
+        Restored = civilians.Restored,
+        ShelterSounded = civilians.ShelterSounded,
+        Sirens = civilians.SirensSounded,
+        Patients = civilians.Patients.Count,
+    };
 
     public void AppendReport(EntityUid rule, RoundEndTextAppendEvent args)
     {
