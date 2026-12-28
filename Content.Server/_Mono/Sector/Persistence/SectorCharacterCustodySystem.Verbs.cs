@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Content.Server._NF.CryoSleep;
 using Content.Server.EUI;
 using Content.Shared._Mono.CCVar;
@@ -84,7 +85,13 @@ public sealed partial class SectorCharacterCustodySystem
 
     internal bool ShowSleepStatus(EntityUid berth) => StorageEnabled || _poiPersistence.IsAtStorageOutpost(berth);
 
-    internal string? GetPopupSleepBlock(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
+    internal Task<string?> GetPopupSleepBlock(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
+    {
+        var block = CheckPopup(berth, body, session, bed);
+        return block == null ? _poiPersistence.CheckBerthOccupancy(berth) : Task.FromResult<string?>(block);
+    }
+
+    private string? CheckPopup(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
     {
         if (!_config.GetCVar(MonoCVars.SectorCharacterStorage))
             return "strategic-sleep-block-disabled";
@@ -104,7 +111,7 @@ public sealed partial class SectorCharacterCustodySystem
 
     internal void StoreFromPopup(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
     {
-        if (GetPopupSleepBlock(berth, body, session, bed) is { } block)
+        if (CheckPopup(berth, body, session, bed) is { } block)
         {
             if (!bed && session.AttachedEntity == body && _cryo.ContainsBody(berth, body))
                 _cryo.EjectBody(berth, body: body);

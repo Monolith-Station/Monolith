@@ -109,6 +109,14 @@ public class SharedHardpointSystem : EntitySystem
             args.Cancelled = true;
     }
 
+    // Mono Start
+    public static bool CanLinkGun(HardpointComponent hardpoint, HardpointAnchorableOnlyComponent weapon)
+    {
+        return weapon.anchoredTo == null && TypesCompatible(hardpoint.CompatibleTypes, weapon.CompatibleTypes) &&
+               SizeCompatible(hardpoint.CompatibleSizes, weapon.CompatibleSizes);
+    }
+    // Mono End
+
     private void TryLinkGunOnTile(EntityUid uid, HardpointComponent hardpoint)
     {
         if (!TryGetAnchoredTile(uid, out var grid, out var tile) || IsOccupied(uid, hardpoint))
@@ -117,8 +125,7 @@ public class SharedHardpointSystem : EntitySystem
         foreach (var gun in _mapSystem.GetAnchoredEntities(grid, tile))
         {
             if (!IsLive(gun) || !TryComp<HardpointAnchorableOnlyComponent>(gun, out var weapon) ||
-                weapon.anchoredTo != null || !TypesCompatible(hardpoint.CompatibleTypes, weapon.CompatibleTypes) ||
-                !SizeCompatible(hardpoint.CompatibleSizes, weapon.CompatibleSizes))
+                !CanLinkGun(hardpoint, weapon)) // Mono
                 continue;
 
             AnchorEntityToHardpoint(gun, uid, weapon, hardpoint, grid);

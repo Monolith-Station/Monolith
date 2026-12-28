@@ -4,6 +4,16 @@
 #  result: ShieldControlComputerCircuitboard
 
 - type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: ComputerExecutorCircuitboard
+  result: ComputerExecutorCircuitboard
+  materials:
+    Steel: 100
+    Glass: 500
+    Gold: 100
+    Diamond: 100
+
+- type: latheRecipe
   parent: BaseCircuitboardRecipe
   id: SlotMachineComputerCircuitboard
   result: SlotMachineComputerCircuitboard

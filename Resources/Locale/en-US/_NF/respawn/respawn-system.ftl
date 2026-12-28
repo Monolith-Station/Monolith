@@ -13,6 +13,8 @@ ghost-respawn-rules-window-rules = Respawning follows a strict New Life Rule:
     You may not respawn as the same character on an opposing faction.
     Review the rules for more info.
 ## COMMMANDS
-ghost-respawn-command-desc = Respawns you if you're an eligible ghost.
+ghost-respawn-command-desc = Returns you to the lobby to respawn as another character once your cooldown ends.
+ghost-respawn-disabled = Respawning is disabled. Ask an admin to respawn you.
+ghost-respawn-cooldown = You can respawn in {$seconds}s.
 ghost-respawn-not-a-ghost = You're not currently ghosted.
 ghost-respawn-ineligible = You're not currently eligible

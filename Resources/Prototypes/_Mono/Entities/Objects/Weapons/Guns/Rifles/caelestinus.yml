@@ -25,7 +25,6 @@
     angleDecay: 20
     fireRate: 8.4
     selectedMode: FullAuto
-    damageModifier: 1.1 # Brings it up to 212DPS. Meant to be equivalent to M-90 and Dragonfang faction-wise, and I'm not interested in introducing another Battle Rifle That Makes The T2 AR Obsolete. Nerf this to Annie/WSPR level if M-90/Dragonfang get nerfed.
     availableModes:
     - SemiAuto
     - FullAuto

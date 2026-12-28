@@ -321,7 +321,11 @@ public sealed partial class ListingDataWithCostModifiers : ListingData
     /// <param name="modifiers">Values for cost modification.</param>
     public void AddCostModifier(string modifierSourceId, Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> modifiers)
     {
-        CostModifiersBySourceId.Add(modifierSourceId, modifiers);
+        // Mono Start - WizDen #42064
+        if (!CostModifiersBySourceId.TryAdd(modifierSourceId, modifiers))
+            return;
+        // Mono End
+
         if (_costModified != null)
         {
             _costModified = ApplyAllModifiers();

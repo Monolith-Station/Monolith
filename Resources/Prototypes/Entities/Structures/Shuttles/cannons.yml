@@ -368,6 +368,8 @@
     powerLoad: 1500 # Frontier
     # Mono Start
   - type: FireControllable
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
   - type: ShipGunClass
     shipClass: Superlight
   - type: RadarBlip
