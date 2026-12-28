@@ -6,8 +6,8 @@
   id: Providence
   parent: BaseVesselIFFDisabled
   name: UGR Providence
-  description: A vessel based upon a prototype artillery cruiser that GS had built using data recovered from wayward servers. This prototype was ironically stolen from them during transport between docks and promptly refitted for use by fugitives. Comes with a high grade directional radar and a Leviathan cannon. Default generator output is rated for it's less powerful set of radars.
-  price: 157200
+  description: A vessel based upon a prototype artillery cruiser that GS had built using data recovered from wayward servers. This prototype was ironically stolen from them during transport between drydocks and promptly refitted for use by fugitives. Comes with a high grade directional radar and a Hades cannon. Default generator output is rated for it's less powerful set of radars.
+  price: 157600 #132Kx1.18 turns out Fangs were pretty cheap for their weight class too.
   category: Medium
   group: Syndicate # Underground
   access: Underground
