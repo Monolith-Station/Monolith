@@ -16,11 +16,12 @@
     enabled: false
     lightMask: ConeSingle
     autoRot: true
-    radius: 7
+    radius: 14
     netsync: false
   - type: Appearance
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: LightBehaviour
