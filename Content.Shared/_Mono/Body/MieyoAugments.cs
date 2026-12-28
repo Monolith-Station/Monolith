@@ -34,6 +34,7 @@ public sealed partial class TraumaLockComponent : Component
     [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true)] public SoundSpecifier ReleaseSound = default!;
     [DataField(required: true)] public float Resistance;
+    [DataField(required: true)] public float SpeedModifier;
     [DataField(required: true)] public float StaminaCost;
     [DataField(required: true)] public TimeSpan Cooldown;
     public EntityUid? ActionId;
@@ -43,6 +44,7 @@ public sealed partial class TraumaLockComponent : Component
 public sealed partial class TraumaLockedComponent : Component
 {
     [AutoNetworkedField] public TimeSpan Until;
+    [AutoNetworkedField] public float SpeedModifier;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -56,6 +58,7 @@ public sealed partial class KineticHeartComponent : Component
     [DataField(required: true), AutoNetworkedField] public float Capacity;
     [DataField(required: true), AutoNetworkedField] public float Minimum;
     [DataField(required: true), AutoNetworkedField] public float Decay;
+    [DataField(required: true), AutoNetworkedField] public TimeSpan DecayDelay;
     [DataField(required: true)] public float Range;
     [DataField(required: true)] public float ThrowDistance;
     [DataField(required: true)] public float ItemMultiplier;
@@ -64,8 +67,13 @@ public sealed partial class KineticHeartComponent : Component
     [DataField(required: true)] public TimeSpan Knockdown;
     [AutoNetworkedField] public float Charge;
     [AutoNetworkedField] public TimeSpan LastHit;
-    public float ChargeAt(TimeSpan now) => Math.Max(0, Charge - (float) (now - LastHit).TotalSeconds * Decay);
     public EntityUid? ActionId;
+
+    public float ChargeAt(TimeSpan now)
+    {
+        var elapsed = Math.Max(0f, (float) (now - LastHit - DecayDelay).TotalSeconds);
+        return Math.Max(0f, Charge - elapsed * Decay);
+    }
 }
 
 [RegisterComponent]

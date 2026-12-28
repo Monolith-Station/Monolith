@@ -134,7 +134,11 @@ public sealed partial class MieyoAugmentSystem : EntitySystem
             Unlock(ent, ent.Comp);
             return;
         }
-        EnsureComp<TraumaLockedComponent>(ent).Until = _clock.CurTime + ent.Comp.Duration;
+        AddComp(ent.Owner, new TraumaLockedComponent
+        {
+            Until = _clock.CurTime + ent.Comp.Duration,
+            SpeedModifier = ent.Comp.SpeedModifier,
+        });
         _audio.PlayPvs(ent.Comp.EngageSound, ent.Owner);
         _flash.RaiseEffect(Color.LightCyan, [ent.Owner], Filter.Pvs(ent.Owner));
         _actions.SetUseDelay(ent.Comp.ActionId, null);

@@ -21,8 +21,9 @@
         params: { volume: -10 }
       minimum: 15
       capacity: 60
-      decay: 1.5
-      range: 4
+      decayDelay: 10
+      decay: 0.5
+      range: 8
       throwDistance: 5
       itemMultiplier: 1.5
       coneCosine: 0.707
@@ -73,9 +74,9 @@
         path: /Audio/_Mono/Mieyo/block.ogg
         params: { volume: -7 }
       soundInterval: 0.2
-      step: 0.08
-      limit: 4
-      memory: 5
+      step: 0.16
+      limit: 2
+      memory: 10
 
 - type: entity
   parent: BaseSubdermalAugment
@@ -95,10 +96,11 @@
       releaseSound:
         path: /Audio/_Mono/Mieyo/release.ogg
         params: { volume: -8 }
-      duration: 2.5
+      duration: 4
       resistance: 0.8
-      staminaCost: 30
-      cooldown: 35
+      speedModifier: 0.5
+      staminaCost: 25
+      cooldown: 25
 
 - type: entity
   parent: BaseSupplementaryAugment

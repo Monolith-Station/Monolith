@@ -1,7 +1,7 @@
 - type: entity
   id: ActionMMCHibiki
   name: Discharge Pulse
-  description: Take physical damage to charge the heart. Discharge at 15 charge or more. At 45, the pulse knocks people down.
+  description: Take physical damage to charge an 8m pressure wave. Charge holds for 10s after a hit. Fire at 15 charge, or save up 45 to knock people down.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -16,7 +16,7 @@
 - type: entity
   id: ActionMMCIwao
   name: Engage Lock
-  description: Brace against physical damage for 2.5s. Use again to release early. Costs 30 stamina on release.
+  description: Block 80% of physical damage for 4s. You move at half speed and can't attack or use items. Use again to release early. Costs 25 stamina on release.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -43,7 +43,7 @@
 - type: entity
   id: ActionMMCMusubi
   name: Connect Circulatory Link
-  description: Connect to a patient within reach. It'll start in blood transfusion mode.
+  description: Connect to a patient within reach using the selected transfer mode. Use again to disconnect.
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
@@ -62,7 +62,7 @@
 - type: entity
   id: ActionMMCMusubiMode
   name: Configure Akaito
-  description: Choose blood, oxygen or chemical transfer, or disconnect the patient.
+  description: Choose blood, oxygen or chemical transfer. Chemical transfer keeps medicine working on a dead patient until you disconnect.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

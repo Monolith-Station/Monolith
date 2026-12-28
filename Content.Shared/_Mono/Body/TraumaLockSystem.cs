@@ -1,6 +1,5 @@
-using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Movement.Events;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Standing;
 using Content.Shared.Throwing;
 
@@ -8,13 +7,14 @@ namespace Content.Shared._Mono.Body;
 
 public sealed partial class TraumaLockSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<TraumaLockedComponent, ComponentStartup>(OnStart);
+        SubscribeLocalEvent<TraumaLockedComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<TraumaLockedComponent, ComponentShutdown>(OnStop);
-        SubscribeLocalEvent<TraumaLockedComponent, UpdateCanMoveEvent>(OnMove);
+        SubscribeLocalEvent<TraumaLockedComponent, RefreshMovementSpeedModifiersEvent>(OnMove);
+        SubscribeLocalEvent<TraumaLockedComponent, RefreshWeightlessModifiersEvent>(OnWeightless);
         SubscribeLocalEvent<TraumaLockedComponent, InteractionAttemptEvent>(OnInteract);
         SubscribeLocalEvent<TraumaLockedComponent, AttackAttemptEvent>((_, _, ev) => ev.Cancel());
         SubscribeLocalEvent<TraumaLockedComponent, UseAttemptEvent>((_, _, ev) => ev.Cancel());
@@ -22,13 +22,23 @@ public sealed partial class TraumaLockSystem : EntitySystem
         SubscribeLocalEvent<TraumaLockedComponent, DownAttemptEvent>((_, _, ev) => ev.Cancel());
     }
 
-    private void OnStart(Entity<TraumaLockedComponent> ent, ref ComponentStartup args) => _blocker.UpdateCanMove(ent);
-    private void OnStop(Entity<TraumaLockedComponent> ent, ref ComponentShutdown args) => _blocker.UpdateCanMove(ent);
+    private void OnInit(Entity<TraumaLockedComponent> ent, ref ComponentInit args) =>
+        _movement.RefreshMovementSpeedModifiers(ent, alsoFriction: true);
+
+    private void OnStop(Entity<TraumaLockedComponent> ent, ref ComponentShutdown args) =>
+        _movement.RefreshMovementSpeedModifiers(ent, alsoFriction: true);
+
     private void OnInteract(Entity<TraumaLockedComponent> ent, ref InteractionAttemptEvent args) => args.Cancelled = true;
 
-    private void OnMove(EntityUid uid, TraumaLockedComponent comp, UpdateCanMoveEvent args)
+    private void OnMove(EntityUid uid, TraumaLockedComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
         if (comp.LifeStage <= ComponentLifeStage.Running)
-            args.Cancel();
+            args.ModifySpeed(comp.SpeedModifier);
+    }
+
+    private void OnWeightless(Entity<TraumaLockedComponent> ent, ref RefreshWeightlessModifiersEvent args)
+    {
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            args.ModifyAcceleration(1f, ent.Comp.SpeedModifier);
     }
 }
