@@ -1,6 +1,8 @@
 using System.Numerics;
+using Content.Client._Mono.Crocus; // Mono
 using Content.Client.Graphics;
 using Content.Client.Parallax;
+using Content.Client.Viewport; // Mono
 using Content.Client.Weather;
 using Content.Shared.Salvage;
 using Content.Shared.Weather;
@@ -30,6 +32,7 @@ public sealed partial class StencilOverlay : Overlay
     private readonly SharedMapSystem _map;
     private readonly SpriteSystem _sprite;
     private readonly WeatherSystem _weather;
+    private CrocusCloudSystem _clouds; // Mono
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
@@ -46,12 +49,20 @@ public sealed partial class StencilOverlay : Overlay
         _sprite = sprite;
         _weather = weather;
         IoCManager.InjectDependencies(this);
+        _clouds = _entManager.System<CrocusCloudSystem>(); // Mono
         _shader = _protoManager.Index<ShaderPrototype>("WorldGradientCircle").InstanceUnique();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var mapUid = _map.GetMapOrInvalid(args.MapId);
+        // Mono Start
+        var mapUid = args.MapUid;
+        var drawWeather = args.Viewport.Eye is not ScalingViewport.ZEye { DrawWeather: false };
+        _entManager.TryGetComponent<RestrictedRangeComponent>(mapUid, out var restrictedRangeComponent);
+        if (!drawWeather && restrictedRangeComponent == null)
+            return;
+        // Mono End
+
         var invMatrix = args.Viewport.GetWorldToLocalMatrix();
 
         var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
@@ -62,19 +73,26 @@ public sealed partial class StencilOverlay : Overlay
             res.Blep = _clyde.CreateRenderTarget(args.Viewport.Size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "weather-stencil");
         }
 
-        if (_entManager.TryGetComponent<WeatherComponent>(mapUid, out var comp))
+        // Mono Start
+        if (drawWeather && _entManager.TryGetComponent<WeatherComponent>(mapUid, out var comp) &&
+            _clouds.CanDrawWeather(mapUid, out var fog) && (fog != null || comp.Weather.Count > 0))
         {
+            DrawWeatherStencil(args, res, invMatrix, fog != null);
+            if (fog is { } deck)
+                _clouds.DrawFog(args, deck, StencilDraw);
+            // Mono End
+
             foreach (var (proto, weather) in comp.Weather)
             {
                 if (!_protoManager.TryIndex<WeatherPrototype>(proto, out var weatherProto))
                     continue;
 
                 var alpha = _weather.GetPercent(weather, mapUid);
-                DrawWeather(args, res, weatherProto, alpha, invMatrix);
+                DrawWeather(args, weatherProto, alpha); // Mono
             }
         }
 
-        if (_entManager.TryGetComponent<RestrictedRangeComponent>(mapUid, out var restrictedRangeComponent))
+        if (restrictedRangeComponent != null) // Mono
         {
             DrawRestrictedRange(args, res, restrictedRangeComponent, invMatrix);
         }

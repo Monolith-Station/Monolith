@@ -12,10 +12,10 @@ namespace Content.Server._KS14.Packet.States.Calls;
 public sealed class AutopilotCall : DeviceCall
 {
     [PacketField(PacketFieldType.Accepts)]
-    public float[] Coordinates = new float[2];
+    public float[] Coordinates { get; set; } = new float[2];
 
     [PacketField(PacketFieldType.Accepts)]
-    public float Angle = 0f;
+    public float Angle { get; set; } = 0f;
 
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)

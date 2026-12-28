@@ -29000,3 +29000,76 @@ Entries:
   id: 3075
   time: '2026-12-28T11:06:00.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4993
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: All device calls now have proper constructors.
+    - type: Fix
+      message: Frequencies now properly load for packet network configurators.
+    - type: Tweak
+      message: You no longer need to pick frequency to probe packet device.
+    - type: Fix
+      message: Signal listening
+    - type: Tweak
+      message: Improved radio message device call
+    - type: Tweak
+      message: Executors are cheaper now material and MIC wise.
+  id: 3076
+  time: '2026-12-28T17:03:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5354
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        CROCUS - Time is voted for now (vote between day/night/random), day
+        night cycle only covers transition-main-transition (so day vote is
+        dawn-day-dawn). There's also random weather now, and sometimes you'll
+        have a match in the winter with snow and stuff (also voted). The weather
+        can clear out exposed puddles & fires too.
+    - type: Add
+      message: CROCUS - Cool ambience like clouds and just ambient sounds in general.
+    - type: Add
+      message: >-
+        CROCUS - Added more objective variety & improved round end summary to
+        show cool statistics. Dockworker job slot count is now based on
+        population (1:3 ratio, max of 12). Yeah, even the dockworkers get some
+        objectives too now.
+    - type: Add
+      message: >-
+        CROCUS - 35mm smoke/flare rounds for UBGLs, fixed the grenade purchase
+        limitations not working (only 2 HEDP & 1 explosive grenade per life
+        now).
+    - type: Add
+      message: CROCUS - Tacmaps finally.
+    - type: Tweak
+      message: >-
+        CROCUS - Fires burn out faster on grass and can't immediately reignite,
+        concrete/dirt fires burn way less long now.
+    - type: Tweak
+      message: CROCUS - No player minimum amount for voting the mode now.
+    - type: Tweak
+      message: CROCUS - Explosions are less likely to break floor tiles now.
+    - type: Fix
+      message: >-
+        CROCUS - Fixed tree/boulder barricades not working, so you can shoot
+        over them when standing next to them. Also fixed the rounds not ending
+        at 1hr mark (waiting for the 10 minute emission timer thing).
+    - type: Fix
+      message: >-
+        Fixed weapon lights sucking (such as toggling themselves on/off when you
+        wield)
+    - type: Add
+      message: >-
+        You can bind hotkeys for weapon lights/lasers now (which means you can
+        also toggle lasers now)
+    - type: Add
+      message: >-
+        Backported a lot of the Z-level improvements from PZN, such as cross
+        z-level shooting/light/sounds/etc
+    - type: Add
+      message: >-
+        Lasers have cool shaders now instead of just being a colored line. I
+        mean it's still a colored line, but it looks cooler now.
+  id: 3077
+  time: '2026-12-28T19:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5352

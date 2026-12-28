@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Grid; // Mono
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Explosion.Components;
 using Content.Shared.CCVar;
@@ -614,6 +615,8 @@ sealed class Explosion
         ///     The actual grid that this corresponds to. If null, this implies space.
         /// </summary>
         public Entity<MapGridComponent>? MapGrid;
+
+        public float TileBreakScale; // Mono
     }
 
     private readonly List<ExplosionData> _explosionData = new();
@@ -667,6 +670,7 @@ sealed class Explosion
     private Entity<BroadphaseComponent> _currentLookup = default!;
     private Entity<MapGridComponent>? _currentGrid;
     private float _currentIntensity;
+    private float _currentFloorIntensity; // Mono
     private float _currentThrowForce;
     private List<Vector2i>.Enumerator _currentEnumerator;
     private int _currentDataIndex;
@@ -777,6 +781,11 @@ sealed class Explosion
                 TileLists = grid.TileLists,
                 Lookup = (grid.Grid, entMan.GetComponent<BroadphaseComponent>(grid.Grid)),
                 MapGrid = grid.Grid,
+                // Mono Start
+                TileBreakScale = entMan.TryGetComponent<GridExplosionResistanceComponent>(grid.Grid.Owner, out var resistance)
+                    ? resistance.TileBreakScale
+                    : 1f,
+                // Mono End
             });
         }
 
@@ -825,6 +834,7 @@ sealed class Explosion
                 _currentEnumerator = tileList.GetEnumerator();
                 _currentLookup = _explosionData[_currentDataIndex].Lookup;
                 _currentGrid = _explosionData[_currentDataIndex].MapGrid;
+                _currentFloorIntensity = _currentIntensity * _tileBreakScale * _explosionData[_currentDataIndex].TileBreakScale; // Mono
                 _currentDataIndex++;
 
                 // sanity checks, in case something changed while the explosion was being processed over several ticks.
@@ -910,7 +920,7 @@ sealed class Explosion
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
-                    _system.DamageFloorTile(tileRef, _currentIntensity * _tileBreakScale, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType);
+                    _system.DamageFloorTile(tileRef, _currentFloorIntensity, _maxTileBreak, _canCreateVacuum, tileUpdateList, ExplosionType); // Mono
             }
             else
             {

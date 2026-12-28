@@ -1,5 +1,8 @@
 using System.Numerics;
-using Content.Client._Mono.Overlays; // Mono
+// Mono Start
+using Content.Client._Mono.Overlays;
+using Content.Client._Mono.Weapons.Ranged.Systems;
+// Mono End
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
 using Content.Shared.Input;
@@ -120,6 +123,10 @@ namespace Content.Client.Options.UI.Tabs
                 _deferCommands.Add(() =>
                 {
                     _inputManager.ResetAllBindings();
+                    // Mono Start
+                    foreach (var control in _keyControls.Values)
+                        UpdateKeyControl(control);
+                    // Mono End
                     _inputManager.SaveToUserData();
                 });
             };
@@ -199,6 +206,8 @@ namespace Content.Client.Options.UI.Tabs
             AddHeader("ui-options-header-interaction-adv");
             AddButton(ContentKeyFunctions.ToggleUnderbarrel); // Mono
             // Mono Start
+            AddButton(WeaponSwitchSystem.LightCommand);
+            AddButton(WeaponSwitchSystem.LaserCommand);
             AddButton(ThermalScopeSystem.PowerCommand);
             AddButton(ThermalScopeSystem.PolarityCommand);
             // Mono End
@@ -559,6 +568,7 @@ namespace Content.Client.Options.UI.Tabs
                     parent._deferCommands.Add(() =>
                     {
                         parent._inputManager.ResetBindingsFor(function);
+                        parent.UpdateKeyControl(this); // Mono
                         parent._inputManager.SaveToUserData();
                     });
                 };
