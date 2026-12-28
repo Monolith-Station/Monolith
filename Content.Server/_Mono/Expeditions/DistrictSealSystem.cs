@@ -53,6 +53,8 @@ public sealed partial class DistrictSealSystem : EntitySystem
         SubscribeLocalEvent<DistrictClaimTagComponent, ExaminedEvent>(OnExamineTag);
         SubscribeLocalEvent<DistrictSealComponent, ExaminedEvent>(OnExamineSeal);
         SubscribeLocalEvent<DistrictSealComponent, InteractUsingEvent>(OnUseTag);
+        SubscribeLocalEvent<DistrictSealComponent, LockToggledEvent>(OnLockToggled);
+        SubscribeLocalEvent<DistrictSealComponent, ComponentShutdown>(OnSealShutdown);
         SubscribeLocalEvent<DistrictSealComponent, DamageChangedEvent>(OnDamaged, before: [typeof(DestructibleSystem)]);
     }
 
@@ -104,6 +106,23 @@ public sealed partial class DistrictSealSystem : EntitySystem
 
         _lock.Unlock(uid, null);
         _popup.PopupEntity(Loc.GetString("district-seal-unlocked"), uid, args.User);
+    }
+
+    private void OnLockToggled(Entity<DistrictSealComponent> crate, ref LockToggledEvent args)
+    {
+        if (!args.Locked)
+            RetireClaim(crate.Comp);
+    }
+
+    private void OnSealShutdown(EntityUid uid, DistrictSealComponent seal, ComponentShutdown args)
+    {
+        RetireClaim(seal);
+    }
+
+    private void RetireClaim(DistrictSealComponent seal)
+    {
+        if (seal.Tag is { } tag && !TerminatingOrDeleted(tag))
+            RemComp<DistrictFiledClaimComponent>(tag);
     }
 
     private void OnDamaged(EntityUid uid, DistrictSealComponent seal, DamageChangedEvent args)
