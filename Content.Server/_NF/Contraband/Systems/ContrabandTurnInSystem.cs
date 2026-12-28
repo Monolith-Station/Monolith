@@ -186,7 +186,7 @@ public sealed partial class ContrabandTurnInSystem : SharedContrabandTurnInSyste
         {
             if (_mobQuery.GetComponent(uid).CurrentState == MobState.Dead) // Allow selling alive prisoners
             {
-                return false;
+                return true; // Mono: okay but people just /suicide out of spite
             }
             return true;
         }
