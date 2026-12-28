@@ -64,6 +64,8 @@
     delay: 3
     chargeCost: 240
     bleedReduction: 7.5
+    bloodCheckDelay: 2
+    bloodCheckChargeCost: 20
   - type: StaticPrice
     price: 0
   - type: CargoSellBlacklist

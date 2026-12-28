@@ -30,7 +30,14 @@ public sealed partial class CordonCompressionBedComponent : Component
     [DataField(required: true)]
     public float BleedReduction;
 
+    [DataField(required: true)]
+    public TimeSpan BloodCheckDelay;
+
+    [DataField(required: true)]
+    public float BloodCheckChargeCost;
+
     public DoAfterId? Treatment;
+    public EntityUid? BloodCheckCell;
 }
 
 public sealed partial class CordonCompressionBedSystem : EntitySystem
@@ -53,34 +60,53 @@ public sealed partial class CordonCompressionBedSystem : EntitySystem
     private void OnGetVerbs(Entity<CordonCompressionBedComponent> bed, ref GetVerbsEvent<InteractionVerb> args)
     {
         if (args.Hands == null || !args.CanAccess || !args.CanInteract || !args.CanComplexInteract ||
-            _doAfter.IsRunning(bed.Comp.Treatment) || !TryGetPatient(bed, out var patient))
+            _doAfter.IsRunning(bed.Comp.Treatment) || !TryGetPatient(bed, out var patient, requireBleeding: false))
             return;
 
         var user = args.User;
         var target = patient.Owner;
+        if (patient.Comp.BleedAmount > 0)
+        {
+            args.Verbs.Add(new InteractionVerb
+            {
+                Text = Loc.GetString("cordon-compression-bed-run"),
+                Act = () => StartTreatment(bed, user, target, checkBlood: false),
+            });
+        }
+
         args.Verbs.Add(new InteractionVerb
         {
-            Text = Loc.GetString("cordon-compression-bed-run"),
-            Act = () => StartTreatment(bed, user, target),
+            Text = Loc.GetString("cordon-compression-bed-check-blood"),
+            Act = () => StartTreatment(bed, user, target, checkBlood: true),
         });
     }
 
-    private void StartTreatment(Entity<CordonCompressionBedComponent> bed, EntityUid user, EntityUid target)
+    private void StartTreatment(Entity<CordonCompressionBedComponent> bed, EntityUid user, EntityUid target, bool checkBlood)
     {
-        if (_doAfter.IsRunning(bed.Comp.Treatment) || !TryGetPatient(bed, out var patient) ||
+        var cost = checkBlood ? bed.Comp.BloodCheckChargeCost : bed.Comp.ChargeCost;
+        if (_doAfter.IsRunning(bed.Comp.Treatment) || !TryGetPatient(bed, out var patient, requireBleeding: !checkBlood) ||
             patient.Owner != target || !_blocker.CanComplexInteract(user) || !_blocker.CanInteract(user, bed) ||
-            !_interaction.InRangeAndAccessible(user, bed.Owner) || !_cells.HasCharge(bed, bed.Comp.ChargeCost, user: user))
+            !_interaction.InRangeAndAccessible(user, bed.Owner) || !_cells.HasCharge(bed, cost, user: user))
             return;
 
-        var doAfter = new DoAfterArgs(EntityManager, user, bed.Comp.Delay, new CordonCompressionDoAfterEvent(),
+        EntityUid? checkCell = null;
+        if (checkBlood && !_cells.TryGetBatteryFromSlot(bed, out checkCell, out _))
+            return;
+
+        var delay = checkBlood ? bed.Comp.BloodCheckDelay : bed.Comp.Delay;
+        var doAfter = new DoAfterArgs(EntityManager, user, delay, new CordonCompressionDoAfterEvent(),
             bed, target: target, used: bed)
         {
             NeedHand = true,
             BreakOnMove = true,
             BreakOnDamage = true,
         };
+        bed.Comp.BloodCheckCell = checkCell;
         if (!_doAfter.TryStartDoAfter(doAfter, out bed.Comp.Treatment))
+        {
             bed.Comp.Treatment = null;
+            bed.Comp.BloodCheckCell = null;
+        }
     }
 
     private void OnUnstrapped(Entity<CordonCompressionBedComponent> bed, ref UnstrappedEvent args)
@@ -100,23 +126,45 @@ public sealed partial class CordonCompressionBedSystem : EntitySystem
         if (args.Handled || bed.Comp.Treatment != args.DoAfter.Id)
             return;
 
+        var checkCell = bed.Comp.BloodCheckCell;
+        var checkBlood = checkCell != null;
         bed.Comp.Treatment = null;
-        if (args.Cancelled || !TryGetPatient(bed, out var patient) || patient.Owner != args.Target ||
+        bed.Comp.BloodCheckCell = null;
+        if (args.Cancelled || !TryGetPatient(bed, out var patient, requireBleeding: !checkBlood) || patient.Owner != args.Target ||
             EntityManager.IsQueuedForDeletion(args.User) || !_blocker.CanComplexInteract(args.User) ||
-            !_interaction.InRangeAndAccessible(args.User, bed.Owner) ||
-            !_cells.TryUseCharge(bed, bed.Comp.ChargeCost, user: args.User))
+            !_blocker.CanInteract(args.User, bed) ||
+            !_interaction.InRangeAndAccessible(args.User, bed.Owner))
+            return;
+
+        if (checkBlood && (!_cells.TryGetBatteryFromSlot(bed, out var currentCell, out _) || currentCell != checkCell))
+            return;
+
+        var cost = checkBlood ? bed.Comp.BloodCheckChargeCost : bed.Comp.ChargeCost;
+        if (!_cells.TryUseCharge(bed, cost, user: args.User))
             return;
 
         args.Handled = true;
-        if (!TryGetPatient(bed, out patient) || patient.Owner != args.Target ||
-            !_bloodstream.TryModifyBleedAmount(patient, -bed.Comp.BleedReduction, patient.Comp))
+        if (!TryGetPatient(bed, out patient, requireBleeding: !checkBlood) || patient.Owner != args.Target)
+            return;
+
+        if (checkBlood)
+        {
+            var percent = _bloodstream.GetBloodLevelPercentage(patient, patient.Comp) * 100;
+            var result = patient.Comp.BleedAmount > 0
+                ? "cordon-compression-bed-blood-bleeding"
+                : "cordon-compression-bed-blood-not-bleeding";
+            _popup.PopupEntity(Loc.GetString(result, ("percent", $"{percent:F0}")), bed, args.User);
+            return;
+        }
+
+        if (!_bloodstream.TryModifyBleedAmount(patient, -bed.Comp.BleedReduction, patient.Comp))
             return;
 
         var message = patient.Comp.BleedAmount > 0 ? "cordon-compression-bed-slowed" : "cordon-compression-bed-stopped";
         _popup.PopupEntity(Loc.GetString(message), bed, args.User);
     }
 
-    private bool TryGetPatient(EntityUid bed, out Entity<BloodstreamComponent> patient)
+    private bool TryGetPatient(EntityUid bed, out Entity<BloodstreamComponent> patient, bool requireBleeding)
     {
         patient = default;
         if (TerminatingOrDeleted(bed) || EntityManager.IsQueuedForDeletion(bed) || !Transform(bed).Anchored ||
@@ -129,7 +177,7 @@ public sealed partial class CordonCompressionBedSystem : EntitySystem
                 !TryComp<BuckleComponent>(target, out var buckle) || buckle.BuckledTo != bed ||
                 !TryComp<MobStateComponent>(target, out var mob) || mob.CurrentState is not (MobState.Alive or MobState.Critical) ||
                 !TryComp<DamageableComponent>(target, out var damageable) || damageable.DamageContainerID?.Id != "Biological" ||
-                !TryComp<BloodstreamComponent>(target, out var blood) || blood.BleedAmount <= 0)
+                !TryComp<BloodstreamComponent>(target, out var blood) || (requireBleeding && blood.BleedAmount <= 0))
                 continue;
 
             patient = (target, blood);
