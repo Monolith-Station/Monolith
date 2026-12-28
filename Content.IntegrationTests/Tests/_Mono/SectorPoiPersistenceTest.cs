@@ -183,11 +183,12 @@ public sealed class SectorPoiPersistenceTest
     [Test]
     public async Task OccupiedPodStaysReservedUntilWake()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, DummyTicker = false });
         var map = await pair.CreateTestMap(initialized: false);
         var server = pair.Server;
         var entities = server.EntMan;
         var persistence = server.System<SectorPoiPersistenceSystem>();
+        var maps = server.System<SharedMapSystem>();
         var hands = server.System<SharedHandsSystem>();
         var db = server.ResolveDependency<IServerDbManager>();
         var tasks = server.ResolveDependency<ITaskManager>();
@@ -201,8 +202,6 @@ public sealed class SectorPoiPersistenceTest
         await server.WaitAssertion(() =>
         {
             var station = StartPoi(pair, map);
-            entities.EventBus.RaiseEvent(EventSource.Local,
-                new GameRunLevelChangedEvent(GameRunLevel.PreRoundLobby, GameRunLevel.InRound));
             var account = new NetUserId(Guid.NewGuid());
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCompany("HorizonEnergy");
             Finish(db.InitPrefsAsync(account, profile, default));
@@ -225,7 +224,7 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(stored, Is.Not.Null);
             var target = persistence.FindReturnBerth(stored!);
             Assert.That(target, Is.Not.Null);
-            var other = server.System<SharedMapSystem>().GetAnchoredEntities(grid, new Vector2i(1, 0)).Single();
+            var other = maps.GetAnchoredEntities(grid, new Vector2i(1, 0)).Single();
             Assert.That(Finish(persistence.CheckBerthOccupancy(other)), Is.Null);
             const string occupied = "strategic-sleep-block-occupied";
             Assert.That(Finish(persistence.CheckBerthOccupancy(target!.Berth)), Is.EqualTo(occupied));
@@ -241,6 +240,8 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
             Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Complete)), Is.True);
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.Null);
+
+            maps.DeleteMap(server.Transform(grid).MapID);
         });
         await pair.CleanReturnAsync();
     }
