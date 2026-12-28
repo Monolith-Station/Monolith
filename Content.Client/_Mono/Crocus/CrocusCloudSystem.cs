@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.Weather;
 using Robust.Client.Graphics;
@@ -13,11 +14,13 @@ public sealed partial class CrocusCloudSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private CESharedZLevelsSystem _zLevels = default!;
     [Dependency] private EntityQuery<CEZMapComponent> _levels = default!;
     [Dependency] private EntityQuery<CrocusCloudComponent> _clouds = default!;
 
     internal static ProtoId<ShaderPrototype> CloudShader = "CEZClouds";
     private ShaderInstance? _shadowShader;
+    private ShaderInstance? _fogShader;
     private EntityUid _network;
     private TimeSpan _changedAt;
     private Vector2 _previous;
@@ -29,6 +32,7 @@ public sealed partial class CrocusCloudSystem : EntitySystem
     public override void Shutdown()
     {
         _shadowShader?.Dispose();
+        _fogShader?.Dispose();
         base.Shutdown();
     }
 
@@ -43,9 +47,41 @@ public sealed partial class CrocusCloudSystem : EntitySystem
         return _clouds.TryComp(level.NetworkUid, out var clouds) ? (level.NetworkUid, clouds) : null;
     }
 
-    public bool AtOrAboveDeck(EntityUid map)
+    internal EntityUid? GetDeckMap(EntityUid map)
     {
-        return GetClouds(map, out var depth) is { } clouds && depth >= clouds.Comp.Level;
+        return GetClouds(map, out var depth) is { } clouds &&
+               _zLevels.TryMapOffset(map, clouds.Comp.Level - depth, out var deck) ? deck.Owner : null;
+    }
+
+    internal bool CanDrawWeather(EntityUid map, out Entity<CEZCloudLayerComponent>? fog)
+    {
+        fog = null;
+        if (GetClouds(map, out var depth) is not { } clouds)
+            return true;
+
+        if (depth >= clouds.Comp.Level)
+            return false;
+
+        if (depth > 0 && depth == clouds.Comp.Level - 1 &&
+            _zLevels.TryMapUp(map, out var deck) && TryComp<CEZCloudLayerComponent>(deck, out var layer))
+            fog = (deck.Owner, layer);
+
+        return true;
+    }
+
+    internal void DrawFog(in OverlayDrawArgs args, Entity<CEZCloudLayerComponent> deck, ProtoId<ShaderPrototype> stencil)
+    {
+        if (_fogShader == null)
+        {
+            _fogShader = _prototypes.Index(CloudShader).InstanceUnique();
+            _fogShader.Stencil = _prototypes.Index(stencil).Instance().Stencil;
+            _fogShader.SetParameter("WISP", 0.15f);
+        }
+
+        ConfigureDeck(_fogShader, args.Viewport, deck.Owner, deck.Comp.CloudColor);
+        args.WorldHandle.UseShader(_fogShader);
+        args.WorldHandle.DrawRect(args.WorldBounds, Color.White);
+        args.WorldHandle.UseShader(null);
     }
 
     public void DrawShadow(EntityUid map, DrawingHandleWorld handle, Vector2i size, Matrix3x2 worldToLocal, Color ambient)
@@ -88,6 +124,10 @@ public sealed partial class CrocusCloudSystem : EntitySystem
                 _deck = map;
                 _tint = color;
             }
+
+            var camera = viewport.Eye is { } eye ? eye.Position.Position + eye.Offset : Vector2.Zero;
+            var drift = new Vector2(0.24f, 0.055f) * (float) _timing.CurTime.TotalSeconds;
+            shader.SetParameter("WISP_OFFSET", camera * 0.16f - drift);
 
             var current = Color.InterpolateBetween(_previousTint, _tint, FrontProgress());
             tint = new Vector3(current.R, current.G, current.B);

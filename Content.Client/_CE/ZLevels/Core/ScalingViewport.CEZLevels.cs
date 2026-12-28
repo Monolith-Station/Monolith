@@ -95,7 +95,10 @@ public sealed partial class ScalingViewport
     private IClydeViewport? _transitViewport;
     private ShaderInstance? _transitBlitShader;
     private ShaderInstance? _cloudShader;
-    private CrocusCloudSystem? _crocusClouds; // Mono
+    // Mono Start
+    private CrocusCloudSystem? _crocusClouds;
+    private CrocusCloudSystem CrocusClouds => _crocusClouds ??= _entityManager.System<CrocusCloudSystem>();
+    // Mono End
 
     private void RenderZLevels(IRenderHandle renderHandle, IClydeViewport viewport)
     {
@@ -156,8 +159,11 @@ public sealed partial class ScalingViewport
                 aboveMap = mapAbove.Owner;
         }
 
+        // Mono Start
+        var altitudeAnchor = riderTransit?.LowerMap ?? playerMap;
+        var crocusDeck = CrocusClouds.GetDeckMap(altitudeAnchor);
         if (TryFindEmptyTiles(playerMap) &&
-            !_entityManager.HasComponent<CEZCloudLayerComponent>(playerMap))
+            (playerMap == crocusDeck || !_entityManager.HasComponent<CEZCloudLayerComponent>(playerMap)))
         {
             var current = belowChainStart;
             var depthCursor = belowChainStartDepth;
@@ -165,7 +171,7 @@ public sealed partial class ScalingViewport
             {
                 _zPasses.Add((current.Value, depthCursor, false, false));
 
-                if (_entityManager.HasComponent<CEZCloudLayerComponent>(current.Value))
+                if (current != crocusDeck && _entityManager.HasComponent<CEZCloudLayerComponent>(current.Value))
                     break; // clouds are very hard to see through
 
                 if (!TryFindEmptyTiles(current.Value))
@@ -175,6 +181,7 @@ public sealed partial class ScalingViewport
                 depthCursor -= 1f;
             }
         }
+        // Mono End
 
         // always render your own map
         _zPasses.Add((playerMap, ownDepth, true, false));
@@ -190,7 +197,6 @@ public sealed partial class ScalingViewport
         }
 
         // transit maps also render
-        var altitudeAnchor = riderTransit?.LowerMap ?? playerMap;
         if (_entityManager.TryGetComponent(altitudeAnchor, out CEZMapComponent? anchorZ))
         {
             var observerAltitude = anchorZ.Depth + frac;
@@ -234,7 +240,7 @@ public sealed partial class ScalingViewport
 
         CEZCloudLayerComponent? riderDeck = null;
         if (aboveMap != null &&
-            aboveDepth <= CloudFullCoverDepth &&
+            (aboveDepth <= CloudFullCoverDepth || aboveMap == crocusDeck && aboveDepth < 1f) && // Mono
             _entityManager.TryGetComponent(aboveMap.Value, out CEZCloudLayerComponent? riderDeckComp))
         {
             riderDeck = riderDeckComp;
@@ -282,6 +288,7 @@ public sealed partial class ScalingViewport
                     // A pass with a cloud deck never wants the skybox: the deck IS
                     // the backdrop, and parallax would paint over it.
                     DrawParallax = !isTransit && depth == lowestDepth && cloudDeck == null,
+                    DrawWeather = crocusDeck == null || mapUid == altitudeAnchor, // Mono
                     Offset = _fallbackEye.Offset + offset,
                     Rotation = _fallbackEye.Rotation,
                     Scale = _fallbackEye.Scale * zScale,
@@ -302,18 +309,24 @@ public sealed partial class ScalingViewport
             // Mono Start
             if (riderDeck != null && aboveMap is { } riderMap && mapUid == playerMap && !isTransit && depth == ownDepth)
             {
-                DrawCloudDeck(renderHandle, viewport, riderMap, riderDeck.CloudColor, 1f);
-                DrawCloudWisps(renderHandle, viewport, riderMap, riderDeck.CloudColor);
+                var crocus = riderMap == crocusDeck;
+                var coverage = crocus ? CloudCoverage(MathF.Max(aboveDepth, CloudFullCoverDepth)) : 1f;
+                DrawCloudDeck(renderHandle, viewport, riderMap, riderDeck.CloudColor, coverage, clear: first && crocus);
+                if (!crocus)
+                    DrawCloudWisps(renderHandle, viewport, riderMap, riderDeck.CloudColor);
                 first = false;
             }
             else if (cloudDeck != null)
             {
-                DrawCloudDeck(renderHandle, viewport, mapUid, cloudDeck.CloudColor, 1f);
+                DrawCloudDeck(renderHandle, viewport, mapUid, cloudDeck.CloudColor, 1f, clear: first && mapUid == crocusDeck);
 
-                if (mapUid == playerMap && depth == 0f)
-                    DrawCloudWisps(renderHandle, viewport, mapUid, cloudDeck.CloudColor);
-                else if (depth > -0.5f)
-                    wispColor = cloudDeck.CloudColor;
+                if (mapUid != crocusDeck)
+                {
+                    if (mapUid == playerMap && depth == 0f)
+                        DrawCloudWisps(renderHandle, viewport, mapUid, cloudDeck.CloudColor);
+                    else if (depth > -0.5f)
+                        wispColor = cloudDeck.CloudColor;
+                }
                 first = false;
             }
             // Mono End
@@ -326,7 +339,7 @@ public sealed partial class ScalingViewport
                 DrawCloudWisps(renderHandle, viewport, mapUid, wispColor.Value); // Mono
         }
 
-        if (aboveMap != null &&
+        if (aboveMap != null && aboveMap != crocusDeck && // Mono
             _entityManager.TryGetComponent(aboveMap.Value, out CEZCloudLayerComponent? cloudAbove))
         {
             var coverage = CloudCoverage(aboveDepth);
@@ -434,18 +447,15 @@ public sealed partial class ScalingViewport
     /// <summary>
     /// Mono - Draw clouds.
     /// </summary>
-    private void DrawCloudDeck(IRenderHandle renderHandle, IClydeViewport viewport, EntityUid map, Color color, float coverage, float wisp = 0f)
+    private void DrawCloudDeck(IRenderHandle renderHandle, IClydeViewport viewport, EntityUid map, Color color, float coverage, float wisp = 0f, bool clear = false)
     {
-        // Mono Start
-        _cloudShader ??= _prototypeManager.Index(CrocusCloudSystem.CloudShader).InstanceUnique();
-        _crocusClouds ??= _entityManager.System<CrocusCloudSystem>();
-        // Mono End
+        _cloudShader ??= _prototypeManager.Index(CrocusCloudSystem.CloudShader).InstanceUnique(); // Mono
 
         var screenHandle = renderHandle.DrawingHandleScreen;
         screenHandle.RenderInRenderTarget(viewport.RenderTarget, () =>
         {
             // Mono Start
-            _crocusClouds.ConfigureDeck(_cloudShader, viewport, map, color);
+            CrocusClouds.ConfigureDeck(_cloudShader, viewport, map, color);
             _cloudShader.SetParameter("COVERAGE", coverage);
             _cloudShader.SetParameter("WISP", wisp);
             // Mono End
@@ -453,7 +463,7 @@ public sealed partial class ScalingViewport
             screenHandle.UseShader(_cloudShader);
             screenHandle.DrawRect(new UIBox2(Vector2.Zero, viewport.RenderTarget.Texture.Size), Color.White);
             screenHandle.UseShader(null);
-        }, null);
+        }, clear ? Color.Black : null); // Mono
     }
 
     // Mono Start
@@ -484,5 +494,6 @@ public sealed partial class ScalingViewport
         /// whether parallax draws (only used on the actual bottom layer of a z stack so transit doesnt explode time)
         /// </summary>
         public bool DrawParallax = true;
+        public bool DrawWeather = true; // Mono
     }
 }
