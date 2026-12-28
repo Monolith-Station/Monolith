@@ -24,6 +24,7 @@ public partial interface IServerDbManager
 {
     Task<List<StoredCharacter>> GetStoredCharactersAsync(NetUserId account);
     Task<StoredCharacter?> GetStoredCharacterAsync(NetUserId account, Guid key);
+    Task<bool> IsBerthOccupiedAsync(string server, string site, Guid berth);
     Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body);
     Task<string?> ClaimCharacterAsync(CharacterClaim claim);
     Task<bool> AdvanceClaimAsync(CharacterClaim claim, ClaimStep step);
@@ -42,6 +43,12 @@ public sealed partial class ServerDbManager
     {
         DbReadOpsMetric.Inc();
         return RunDbCommand(() => _db.GetStoredCharacterAsync(account, key));
+    }
+
+    public Task<bool> IsBerthOccupiedAsync(string server, string site, Guid berth)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.IsBerthOccupiedAsync(server, site, berth));
     }
 
     public Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body)
@@ -97,6 +104,13 @@ public abstract partial class ServerDbBase
             .Select(c => new StoredCharacter(c.CharacterKey, c.ServerId, c.PersistenceKey, c.BerthKey,
                 c.CompanyId, c.Kind, c.State, c.Revision, c.PayloadVersion))
             .SingleOrDefaultAsync();
+    }
+
+    internal async Task<bool> IsBerthOccupiedAsync(string server, string site, Guid berth)
+    {
+        await using var db = await GetDb();
+        return await db.DbContext.SectorCharacterCustody.AnyAsync(c =>
+            c.ServerId == server && c.PersistenceKey == site && c.BerthKey == berth);
     }
 
     internal async Task<bool> StoreCharacterAsync(NetUserId account, string profileCompany, SectorPersistentPoi site, SectorCharacterCustody body)
