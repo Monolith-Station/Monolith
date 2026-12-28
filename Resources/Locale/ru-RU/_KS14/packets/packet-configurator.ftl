@@ -7,6 +7,7 @@ packet-configurator-open-executor = Запустить исполняемый ф
 packet-configurator-probe-address =
     Адрес: { $address }
     Сеть: { $network }
+    Частота: { $frequency }
 packet-configurator-save = Сохраненное устройство
 packet-configurator-switch-mode = Режим переключения
 packet-configurator-switch-probe = Переключение на пробирование

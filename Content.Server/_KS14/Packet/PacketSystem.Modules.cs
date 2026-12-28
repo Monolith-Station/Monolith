@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Metadata;
 using Content.Server._KS14.Packet.Attributes;
 using Content.Server._KS14.Packet.Components;
 using Content.Server._KS14.Packet.Modules;
@@ -9,6 +10,8 @@ using Content.Shared._KS14.Packets;
 using Content.Shared._KS14.Packets.Widgets;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking;
+using Jint;
+using Jint.Native;
 
 namespace Content.Server._KS14.Packet;
 
@@ -39,6 +42,8 @@ public sealed partial class PacketSystem
     private List<Type> _globalTypes = [];
     private List<DeviceCallEntry> _classEntries = [];
 
+    private Dictionary<string, string> _assignments = [];
+
     /// <summary>
     /// Loads <see cref="PacketModule"/> and <see cref="ModuleMethod"/> types into lists upon system initialization.
     /// </summary>
@@ -51,6 +56,11 @@ public sealed partial class PacketSystem
         LoadType(ref _globalTypes, typeof(IPacketSerializable));
 
         _classEntries = [.. GeneratePacketClassEntries(_callTypes)];
+
+        foreach (var type in _callTypes)
+        {
+            GenerateAssignments(type);
+        }
     }
 
     private void LoadType(ref List<Type> types, Type loadType)
@@ -236,5 +246,45 @@ public sealed partial class PacketSystem
                     break;
             }
         }
+    }
+
+    private void GenerateAssignments(Type type)
+    {
+        if (_assignments.ContainsKey(type.Name))
+            return;
+
+        var members = type.GetMembers(BindingFlags.Public |
+                                      BindingFlags.Instance |
+                                      BindingFlags.DeclaredOnly)
+            .Where(member => member.GetCustomAttribute<PacketFieldAttribute>()?.FieldType == PacketFieldType.Accepts).ToArray();
+
+        if (!members.Any())
+            return;
+
+        var assignments = string.Join('\n', members.Select((member, index) =>
+            $"if (args[{index}] !== undefined) instance.{member.Name} = args[{index}];"));
+
+        _assignments.Add(type.Name, assignments);
+    }
+
+    private bool TryGenerateConstructor(Engine engine, Type type, Jint.Runtime.Interop.TypeReference reference, out JsValue value)
+    {
+        value = default!;
+
+        if (!_assignments.TryGetValue(type.Name, out var assigments))
+            return false;
+
+        var factory = engine.Evaluate($$"""
+            (function(original) {
+                return function {{type.Name}}(...args) {
+                    const instance = new original();
+                    {{assigments}}
+                    return instance;
+                };
+            })
+            """);
+
+        value = engine.Invoke(factory, reference);
+        return true;
     }
 }

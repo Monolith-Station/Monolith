@@ -17,6 +17,11 @@ executor-menu-no-matches = Подходящих вызовов нет.
 executor-menu-position = Стр. {$line}, стлб. {$column}
 executor-menu-too-long = Скрипт превышает лимит в {$limit} символов.
 
+executor-log-invalid = Некорректное сообщение для журнала.
+executor-log-invalid-sink = Такого входного порта нет.
+executor-log-no-network = Сеть не найдена.
+executor-log-no-device = Устройство по указанному адресу и частоте недоступно.
+
 cmd-addreference-desc = Присваивает пакетному устройству именованную ссылку.
 cmd-addreference-help = Использование: {$command} <UID сущности> <имя ссылки (латинские буквы, цифры или подчёркивания)>
 cmd-addreference-not-device = У сущности должен быть компонент пакетной сети.

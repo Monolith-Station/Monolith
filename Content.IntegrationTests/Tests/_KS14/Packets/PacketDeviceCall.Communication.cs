@@ -162,7 +162,7 @@ public sealed partial class PacketDeviceCallTest
             test.Run(transmitter, """
                 const radio = new RadioMessageCall();
                 radio.Message = "Packet radio check.";
-                radio.Channel = "Handheld";
+                radio.Frequency = 133.0; // Mono
                 call(TARGET_FREQ, TARGET_ADD, radio);
                 log("packet-radio-transmitted");
                 """);

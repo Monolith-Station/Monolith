@@ -10,10 +10,12 @@ namespace Content.Server._KS14.Packet.States.Calls;
 
 public sealed class FaxPrintCall : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Accepts)]
-    public string Label = "";
+    public string Label { get; set; } = "";
     [PacketField(PacketFieldType.Accepts)]
-    public string Text = "";
+    public string Text { get; set; } = "";
+    // Mono End
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {

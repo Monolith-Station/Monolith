@@ -19,7 +19,7 @@ public sealed partial class PacketNetworkConfiguratorComponent : Component
     /// Load all round frequencies without scanning a frequency paper.
     /// </summary>
     [DataField]
-    public bool AutoLoadFrequencies;
+    public bool AutoLoadFrequencies = true;
 
     /// <summary>
     /// Frequencies available for selection in probe and save modes.

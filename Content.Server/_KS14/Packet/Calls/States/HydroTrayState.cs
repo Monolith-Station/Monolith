@@ -8,7 +8,7 @@ namespace Content.Server._KS14.Packet.States;
 public sealed class HydroTrayState : DeviceCall
 {
     [PacketField(PacketFieldType.Returns)]
-    public string SeedName = "none";
+    public string SeedName { get; set; } = "none"; // Mono
     [PacketField(PacketFieldType.Returns)]
     public float Potency { get; set; }
     [PacketField(PacketFieldType.Returns)]
