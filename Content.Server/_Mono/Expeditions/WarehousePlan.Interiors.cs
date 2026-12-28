@@ -14,11 +14,14 @@ internal sealed partial class WarehousePlan
         Add(tile.X, tile.Y, scraps[index]);
     }
 
+    private bool FacesStreet(Vector2i center, Vector2i side, int width)
+    {
+        return Floors.GetValueOrDefault(origin + center + side * (width + 4)) == style.Road;
+    }
+
     private bool CornerShop(Vector2i center, Vector2i along, int width)
     {
-        var road = along * (width + 4);
-        return Floors.GetValueOrDefault(origin + center + road) == style.Road ||
-               Floors.GetValueOrDefault(origin + center - road) == style.Road;
+        return FacesStreet(center, along, width) || FacesStreet(center, -along, width);
     }
 
     private void FurnishInterior(FreightDistrictDunGen district, DungeonRoom room, Vector2i center, Vector2i side,
@@ -337,6 +340,7 @@ internal sealed partial class WarehousePlan
             var till = front + 2;
             var longTable = edge >= 4 && rear >= 3;
             var stockroom = longTable && !CornerShop(center, side, width);
+            var browse = stockroom && edge >= 5;
             var compact = !longTable && edge <= 5 && (edge >= 4 || rear >= 3) && !CornerShop(center, side, width);
             var plant = Pick(style.Plants);
             Lay(-edge, front, edge, rear, district.Boards);
@@ -364,11 +368,25 @@ internal sealed partial class WarehousePlan
                 var doorToAisle = Lot(0, rear - 1);
                 Passage(room, doorToAisle.X, doorToAisle.Y, district.GlassDoor, side.X != 0);
                 Put(0, rear, _roomWall);
-                Put(-1, archive - 2, district.Bookshelf);
-                Put(0, archive - 2, district.Bookshelf);
-                Put(0, archive - 1, district.Bookshelf);
-                Put(1, archive - 2, edge >= 5 ? district.Bookshelf : district.DisplayShelf);
-                Put(1, archive - 1, district.DisplayShelf);
+                if (browse)
+                {
+                    var runEnd = Math.Min(3, edge - 3);
+                    Lay(-1, till, runEnd + 1, archive - 1, district.Parquet);
+                    Lay(1, archive, edge - 1, rear - 1, district.Parquet);
+                    Put(2 - edge, till, district.DisplayShelf);
+                    for (var x = -1; x <= runEnd; x++)
+                        Put(x, till, x is 0 or 1 ? district.Bookshelf : district.DisplayShelf);
+                    for (var x = 2; x <= edge - 2; x++)
+                        Put(x, archive, x <= 3 ? district.Bookshelf : district.DisplayShelf);
+                }
+                else
+                {
+                    Put(-1, archive - 2, district.Bookshelf);
+                    Put(0, archive - 2, district.Bookshelf);
+                    Put(0, archive - 1, district.Bookshelf);
+                    Put(1, archive - 2, district.DisplayShelf);
+                    Put(1, archive - 1, district.DisplayShelf);
+                }
                 var slips = Lot(-3, archive + 1);
                 Add(slips.X, slips.Y, district.Paper);
                 LooseFiles(Lot(-edge, archive + 1));
@@ -388,7 +406,8 @@ internal sealed partial class WarehousePlan
                     Put(displayEdge, longTable ? y + 2 : y, district.Bookshelf);
             }
 
-            Put(edge == 4 ? edge : 3, rear - 1, district.DisplayShelf);
+            if (!browse || edge == 5)
+                Put(edge == 4 ? edge : 3, rear - 1, district.DisplayShelf);
             var lastShelf = longTable && edge >= 5 ? edge - 2 : edge;
             for (var x = 4; x <= lastShelf; x++)
                 Put(x, rear, district.DisplayShelf);
@@ -536,6 +555,7 @@ internal sealed partial class WarehousePlan
         var hatch = edge >= 4 && !CornerShop(center, side, width);
         var screen = hatch && rear > 2;
         var longReturn = screen && edge >= 6;
+        var lunchCounter = screen && edge >= 5;
         var stove = screen ? (edge >= 5 ? start + 1 : start) : rear - 1;
         Lay(-edge, start, bar, rear, district.Kitchen);
         if (hatch)
@@ -556,7 +576,7 @@ internal sealed partial class WarehousePlan
         {
             if (hatch && y == start)
             {
-                if (screen)
+                if (screen && !lunchCounter)
                     Put(bar, y, _roomWall);
                 Put(bar + 1, y, district.Counter, district.Rations);
             }
@@ -567,22 +587,37 @@ internal sealed partial class WarehousePlan
         if (edge >= 5)
         {
             straightReturn = random.Next(2) == 0;
-            Put(longReturn ? bar + (straightReturn ? 2 : 1) : bar - 1,
-                longReturn ? start + (straightReturn ? 0 : 1) : straightReturn ? start : rear,
+            Put(lunchCounter ? bar : bar - 1, lunchCounter || straightReturn ? start : rear,
                 district.Counter, Pick(district.Dishes));
         }
-        if (hatch)
+        if (lunchCounter)
         {
-            if (longReturn && straightReturn)
-                Face(bar + 2, start + 1, district.Stool, -back);
-            else if (edge == 4 && screen)
+            var doorByFridge = straightReturn || !longReturn;
+            var kitchenDoor = Lot(bar - (doorByFridge ? 2 : 1), start);
+            Passage(room, kitchenDoor.X, kitchenDoor.Y, style.OfficeDoor, back.X != 0);
+            var hatchWindow = Lot(bar - (doorByFridge ? 1 : 2), start);
+            Reserve(room, origin + hatchWindow);
+            Window(hatchWindow.X, hatchWindow.Y);
+            Lay(bar + 2, start, bar + 2, start, district.Border);
+            Lay(bar + 1, start + 1, bar + 2, rear - 1, district.Border);
+            Face(bar + 2, start, district.Stool, -side);
+            var crossAisle = longReturn ? (straightReturn ? 1 : 0) : 3;
+            for (var y = start + 1; y < rear; y++)
+            {
+                if (y != crossAisle)
+                    Face(bar + 1, y, district.Stool, -side);
+            }
+        }
+        else if (hatch)
+        {
+            if (edge == 4 && screen)
                 Face(bar + 1, start - 1, district.Stool, back);
             else
                 Face(bar + 2, start, district.Stool, -side);
             if (edge != 4 || rear > 2)
                 Face(bar + 1, Math.Min(2, rear - 1), district.Stool, -side);
             if (start < 0)
-                Face(longReturn && !straightReturn ? bar + 2 : bar + 1, start + 1, district.Stool, -side);
+                Face(bar + 1, start + 1, district.Stool, -side);
         }
         else
         {
@@ -645,17 +680,19 @@ internal sealed partial class WarehousePlan
 
         if (longReturn)
         {
-            Lay(bar + 1, start, bar + 2, start + 1, district.Kitchen);
-            Lay(bar + 3, start, aisleSeat - 1, start + 1, district.Border);
             Put(bar + 1, rear, _roomWall);
             if (doubleBooth)
             {
-                Put(bar + 1, rear - 1, _roomWall);
+                Put(aisleSeat - 1, 0, _roomWall);
+                Put(aisleSeat, 0, _roomWall);
+                Lay(0, start, 1, start, district.Reception);
+                Put(1, start, style.EndTable, district.Paper);
+                Face(0, start, style.FoldingChair, side);
                 Lay(edge - 1, rear - 1, edge, rear, district.Booth);
                 Put(edge, rear - 1, style.EndTable);
                 Face(edge, rear, district.Armchair, -back);
                 Face(edge - 1, rear - 1, district.Chair, side);
-                Put(edge, first, district.CoatRack);
+                Put(0, rear - 1, district.CoatRack);
             }
             else
             {
@@ -668,8 +705,17 @@ internal sealed partial class WarehousePlan
         }
         else
         {
-            Lay(bar + 1, start + 1, 0, rear - 1, district.Border);
-            Lay(edge - 1, rear - 2, edge, rear, district.Reception);
+            if (lunchCounter && rear >= 4)
+            {
+                Lay(edge - 2, rear - 2, edge, rear, district.Reception);
+                Put(edge - 1, rear - 3, _roomWall);
+                Face(edge - 1, rear - 1, district.Chair, side);
+            }
+            else
+            {
+                Lay(bar + 1, start + 1, 0, rear - 1, district.Border);
+                Lay(edge - 1, rear - 2, edge, rear, district.Reception);
+            }
             Put(edge, rear - 3, _roomWall);
             Put(edge, rear - 1, style.EndTable);
             Face(edge, rear - 2, district.Armchair, back);

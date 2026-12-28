@@ -259,7 +259,7 @@ internal sealed partial class WarehousePlan
             var tile = Lot(x, y);
             Place(room, tile.X, tile.Y, item);
             if (prop is { } top)
-                Contents.Add((origin + tile, top, top == style.Monitor ? Facing(-along * Math.Sign(x)) : Angle.Zero));
+                Contents.Add((origin + tile, top, top == style.Monitor ? Facing(along * Math.Sign(x)) : Angle.Zero));
         }
         void FacingItem(int x, int y, EntProtoId item, Vector2i direction)
         {
@@ -329,7 +329,7 @@ internal sealed partial class WarehousePlan
                 Put(-far, last - 1, clinic ? district.InstrumentTable : Pick(style.Racks),
                     clinic ? Pick(district.Dressings) : district.Parcels);
                 if (width >= 6)
-                    Put(-far + mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
+                    Put(-far + (clinic ? 2 : 1) * mirror, last, stock ? Pick(style.Racks) : Pick(style.Desks),
                         stock ? Pick(style.Parts) : Pick(style.Stationery));
             }
             else
@@ -476,10 +476,19 @@ internal sealed partial class WarehousePlan
             }
             else if (side != openSide)
             {
-                for (var y = front; y < rear; y++)
+                var wallEnd = rear;
+                if (bayWidth == 3 && office)
+                {
+                    door = front;
+                    wallEnd = last - 1;
+                }
+                else if (bayWidth == 3 && industrial && !utility)
+                    wallEnd = last;
+
+                for (var y = front; y < wallEnd; y++)
                 {
                     if (y != door)
-                        Put(side * hall, y, office && bayWidth == 3 && y == front ? style.Filing[0] : partition);
+                        Put(side * hall, y, partition);
                 }
                 Door(side * hall, door, serviceDoor, along);
             }
@@ -571,7 +580,7 @@ internal sealed partial class WarehousePlan
                     Put(far, last, district.Fridge);
                     Put(far, last - 1, district.Counter, district.Coffee);
                     if (width - hall > 3)
-                        Put(workday ? far : far - side, workday ? split - 1 : last,
+                        Put(workday ? far : far - 2 * side, workday ? split - 1 : last,
                             tenant == Tenant.Diner ? district.Stove : district.Pantry);
                     break;
                 case Tenant.Diner or Tenant.Cafe or Tenant.Bookshop when !utility:
@@ -581,10 +590,13 @@ internal sealed partial class WarehousePlan
                     break;
                 case Tenant.Garage or Tenant.Workshop:
                     Put(far, last, utility ? Pick(style.Racks) : Pick(style.Benches), utility ? Pick(style.Parts) : style.Tools);
-                    Put(far, workday && !utility ? last - 2 : last - 1,
-                        utility ? Pick(style.Crates) : Pick(style.Cabinets));
-                    if (!utility)
+                    if (utility)
+                        Put(far, last - 1, Pick(style.Crates));
+                    else
+                    {
+                        Put(workday ? far : far - 2 * side, workday ? last - 2 : last, Pick(style.Cabinets));
                         FacingItem(far - side, last, style.Stool, along * side);
+                    }
                     break;
                 case Tenant.Florist:
                     Put(far, last, district.Counter, district.GardenSupplies);
@@ -599,12 +611,19 @@ internal sealed partial class WarehousePlan
                     Put(far, last - 1, utility ? district.Freezer : Pick(style.Crates));
                     break;
                 default:
-                    if (bayWidth >= 4)
-                        Put(far - 2 * side, last, style.Filing[0]);
+                    if (bayWidth == 3)
+                        Put(side * hall, last - 1, style.Filing[0]);
+                    else
+                        Put(far - side, last - 2, style.Filing[0]);
                     var surface = Pick(style.Desks);
-                    Put(far, last, surface, utility ? Pick(style.Stationery) : style.Monitor);
-                    Put(far, last - 1, surface, utility ? district.Reading : Pick(style.Drinks));
-                    FacingItem(far - side, last, Pick(style.Chairs), along * side);
+                    Put(far - side, last, surface, utility ? Pick(style.Stationery) : style.Monitor);
+                    Put(far - 2 * side, last, surface, utility ? district.Reading : Pick(style.Drinks));
+                    FacingItem(far, last, Pick(style.Chairs), -along * side);
+                    if (FacesStreet(center, along * side, width))
+                    {
+                        var files = Lot(far, last - 1);
+                        Add(files.X, files.Y, district.Paper);
+                    }
                     break;
             }
         }

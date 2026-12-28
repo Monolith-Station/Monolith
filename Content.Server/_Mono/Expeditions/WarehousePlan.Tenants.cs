@@ -485,6 +485,7 @@ internal sealed partial class WarehousePlan
                 var zoned = edge >= 4 && !corner;
                 var projectLayout = depth >= 4 && !corner;
                 var alcove = zoned && projectLayout;
+                var studyRoom = alcove && width >= 7 && depth == 5;
                 var shallow = zoned && depth == 3;
                 var desk = Pick(style.Desks);
                 var chair = Pick(style.Chairs);
@@ -508,6 +509,20 @@ internal sealed partial class WarehousePlan
                 for (var x = 2; x < edge; x += 3)
                 {
                     var project = projectLayout && y >= 0;
+                    if (studyRoom && project)
+                    {
+                        var inner = x == 2;
+                        var (readingX, workX, row) = inner ? (-2, -1, 0) : (-edge, 1 - edge, 1);
+                        var groupX = inner ? 4 : 5;
+                        Put(readingX, row, desk, district.Reading);
+                        Put(workX, row, desk, Pick(style.Stationery));
+                        Put(groupX, 1, desk, Pick(style.Stationery));
+                        Put(groupX, 0, desk, district.Reading);
+                        Sit(workX, row + 1, chair, -back);
+                        Sit(inner ? 3 : 4, inner ? 1 : 3, chair, inner ? side : -back);
+                        continue;
+                    }
+
                     var paired = alternate && y < 0;
                     var partnerRow = project ? y - 1 : paired ? y + 1 : y;
                     var chairRow = project ? y : paired ? partnerRow : y - 1;
@@ -525,7 +540,24 @@ internal sealed partial class WarehousePlan
                     var dropX = shallow ? -1 : 0;
                     Put(dropX, front + 2, district.CoatRack);
                     Put(dropX + 1, front + 2, style.EndTable);
-                    if (alcove)
+                    if (studyRoom)
+                    {
+                        for (var x = -edge; x <= -3; x++)
+                            Put(x, 0, _roomWall);
+                        for (var y = 1; y <= rear; y++)
+                        {
+                            if (y != 2)
+                                Put(-3, y, _roomWall);
+                        }
+                        var studyDoor = Lot(-3, 2);
+                        Passage(room, studyDoor.X, studyDoor.Y, style.OfficeDoor, side.X != 0);
+
+                        Sit(edge - 1, rear - 1, district.Armchair, side);
+                        Sit(3, 0, style.FoldingChair, side);
+                        Put(0, 1, style.EndTable);
+                        Sit(1, 1, district.Stool, -side);
+                    }
+                    else if (alcove)
                     {
                         for (var x = edge == 6 ? 1 - edge : -edge; x <= (edge >= 6 ? 2 : 1) - edge; x++)
                             Put(x, rear - 2, _roomWall);
@@ -542,6 +574,16 @@ internal sealed partial class WarehousePlan
                     {
                         if (y == front + 2 && x >= dropX - 1 && x <= dropX + 1)
                             Floors[origin + Lot(x, y)] = district.Matting;
+                        else if (studyRoom && y >= -1)
+                            Floors[origin + Lot(x, y)] = (x, y) switch
+                            {
+                                (< -3, > 0) => district.ReadingRoom,
+                                (>= -3 and <= 3, 2) or (2, _) or (3, 3) => district.Concourse,
+                                (>= 3, >= 0 and <= 2) => district.Boards,
+                                (>= 4, >= 3) => district.Booth,
+                                (_, >= 3) => district.Boards,
+                                _ => district.Study,
+                            };
                         else if (y >= rear - 1)
                             Floors[origin + Lot(x, y)] = (alcove && x <= 3 - edge) || (shallow && x >= 3)
                                 ? district.ReadingRoom
