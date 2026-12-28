@@ -8,6 +8,16 @@
   copyright: "Dawson's Christian by Vic Tyler"
   source: "https://archive.org/details/filk_carmen_mirandas_ghost"
 
+- files: ["bomber.ogg"]
+  license: "Custom"
+  copyright: "Bomber by Vic Tyler"
+  source: "https://archive.org/details/filk_carmen_mirandas_ghost"
+
+- files: ["one_last_battle.ogg"]
+  license: "Custom"
+  copyright: "One Last Battle by Vic Tyler"
+  source: "https://archive.org/details/filk_carmen_mirandas_ghost"
+
 - files: ["infinite_waters.ogg"]
   license: "CC-BY-NC-SA-3.0"
   copyright: "-Infinite Waters by The Blasting Company"
@@ -37,3 +47,13 @@
   license: "CC-BY-3.0"
   copyright: "Created by Punk Rock Opera"
   source: "https://www.youtube.com/watch?v=Iwh99WRC3VQ"
+
+- files: ["vdv.ogg"]
+  license: "Custom" #im ngl to you chief idk how attributes work someone fix my shit
+  copyright: "VDV by Alexander Buinov"
+  source: "https://www.youtube.com/watch?v=cHE1LtGHDXs"
+
+- files: ["man_of_war.ogg"]
+  license: "Custom" #shes dead af maan i dont think we're getting verbal permission 
+  copyright: "Man of War by Kathy Mar"
+  source: "@punished_xdyou on discord"

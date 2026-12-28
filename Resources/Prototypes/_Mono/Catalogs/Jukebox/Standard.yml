@@ -58,6 +58,30 @@
   path:
     path: /Audio/_Mono/Jukebox/tanc_a_lelek.ogg
 
+- type: jukebox
+  id: one_last_battle
+  name: One Last Battle - Vic Tyler
+  path:
+    path: /Audio/_Mono/Jukebox/one_last_battle.ogg
+
+- type: jukebox
+  id: bomber
+  name: Bomber - Vic Tyler
+  path:
+    path: /Audio/_Mono/Jukebox/bomber.ogg
+
+- type: jukebox
+  id: man_o_war
+  name: Man of War - Kathy Mar
+  path:
+    path: /Audio/_Mono/Jukebox/man_of_war.ogg
+
+- type: jukebox
+  id: vdv
+  name: VDV - Alexander Buinov
+  path:
+    path: /Audio/_Mono/Jukebox/vdv.ogg
+
 # Some of the lobby songs.
 
 - type: jukebox
