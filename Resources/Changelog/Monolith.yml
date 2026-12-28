@@ -29000,3 +29000,20 @@ Entries:
   id: 3075
   time: '2026-12-28T11:06:00.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4993
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: All device calls now have proper constructors.
+    - type: Fix
+      message: Frequencies now properly load for packet network configurators.
+    - type: Tweak
+      message: You no longer need to pick frequency to probe packet device.
+    - type: Fix
+      message: Signal listening
+    - type: Tweak
+      message: Improved radio message device call
+    - type: Tweak
+      message: Executors are cheaper now material and MIC wise.
+  id: 3076
+  time: '2026-12-28T17:03:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5354
