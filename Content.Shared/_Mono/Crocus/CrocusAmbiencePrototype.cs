@@ -1,4 +1,3 @@
-using Content.Shared.Destructible.Thresholds;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
@@ -27,6 +26,9 @@ public sealed partial class CrocusAmbiencePrototype : IPrototype
     [DataField(required: true)] public SoundSpecifier FarThunder = default!;
     [DataField(required: true)] public float CloseThunderRange;
     [DataField(required: true)] public float ThunderSpeed;
-    [DataField(required: true)] public MinMax GunfireInterval;
-    [DataField] public List<SoundSpecifier> Gunfire = new();
+    [DataField(required: true)] public float CloseGunfireRange;
+    [DataField(required: true)] public SoundSpecifier DistantShot = default!;
+    [DataField(required: true)] public SoundSpecifier DistantHeavyShot = default!;
+    [DataField(required: true)] public SoundSpecifier DistantLaunch = default!;
+    [DataField] public HashSet<EntProtoId> Launchers = new();
 }

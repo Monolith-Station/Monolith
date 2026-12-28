@@ -30,12 +30,17 @@
   farThunder:
     collection: CrocusDistantThunder
     params: { volume: -6 }
-  gunfireInterval: { min: 45, max: 120 }
-  gunfire:
-  - path: /Audio/_Mono/Weapons/Guns/Gunshots/gun_shotgun_heavy.ogg
-    params: { volume: -10 }
-  - path: /Audio/_Mono/Weapons/Guns/Gunshots/mortar.ogg
-    params: { volume: -11 }
+  closeGunfireRange: 12
+  distantShot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/ak_distant.ogg
+    params: { volume: -7, maxDistance: 80, variation: 0.045 }
+  distantHeavyShot:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/gun_shotgun_heavy.ogg
+    params: { volume: -5, maxDistance: 100, variation: 0.04 }
+  distantLaunch:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/mortar.ogg
+    params: { volume: -8, maxDistance: 120, variation: 0.035 }
+  launchers: [ WeaponLauncherMyoko, GunAttachmentQLG20, GunAttachmentRKR40 ]
 
 - type: soundCollection
   id: CrocusDistantThunder

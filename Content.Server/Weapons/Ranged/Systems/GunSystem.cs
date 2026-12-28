@@ -246,7 +246,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 shotProjectiles.Add(ammoEnt);
             }
             MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user, muzzleStyle); // Mono
-            Audio.PlayPredicted(sound ?? gun.SoundGunshotModified, gunUid, user);
+            PlayGunshot(gunUid, user, fromMap, sound ?? gun.SoundGunshotModified, muzzleProfile, ammoSpreadComp != null); // Mono
         }
     }
 

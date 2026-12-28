@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Client.GameTicking.Managers;
 using Content.Shared._CE.ZLevels.Core.Components;
-using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.CCVar;
 using Content.Shared.Light.Components;
@@ -18,7 +17,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
-using Robust.Shared.Random;
 
 namespace Content.Client._Mono.Crocus;
 
@@ -28,12 +26,9 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
     [Dependency] private IClientGameTiming _timing = default!;
     [Dependency] private ClientGameTicker _ticker = default!;
     [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
-    [Dependency] private CESharedZLevelsSystem _levels = default!;
-    [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _bodies = default!;
 
     private HashSet<EntityUid> _networks = new();
@@ -55,9 +50,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
     private float _targetExposure;
     private float _exposure;
     private bool _mixing;
-    private TimeSpan _nextShot;
-    private EntityUid? _shot;
-    private float _shotGain;
     private int _depth;
     private TimeSpan? _thunderAt;
     private SoundSpecifier? _thunderSound;
@@ -161,9 +153,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         if (_mixing)
             Mix(frameTime);
 
-        if (now >= _nextShot)
-            TryGunfire(now);
-
         if (_timing.AnimationTime >= _thunderAt && _thunderSound is { } sound)
         {
             _thunderAt = null;
@@ -197,7 +186,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         {
             StopAll();
             _network = level.NetworkUid;
-            ScheduleGunfire(now);
         }
 
         _grid = gridId;
@@ -207,8 +195,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         _recheckAt = now + _settings.RecheckInterval;
         var sound = GetSound(levelMap, level.Depth, now);
         var exposure = level.Depth < 0 ? 1f : GetExposure((gridId, grid), tile);
-        if (level.Depth < 0 && _shot != null)
-            _shot = _audio.Stop(_shot);
         if ((_thunderAt != null || _thunder != null) &&
             (_depth < 0 || _depth >= Comp<CrocusCloudComponent>(level.NetworkUid).Level))
             StopThunder();
@@ -259,10 +245,7 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
                 continue;
 
             var tile = _maps.GetTileRef(grid, node.Tile);
-            var exposed = tile.Tile.IsEmpty
-                ? HasOpenSky(grid.Owner, node.Tile)
-                : _weather.CanWeatherAffect(grid.Owner, grid.Comp, tile, roof);
-            if (exposed)
+            if (_weather.CanWeatherAffect(grid.Owner, grid.Comp, tile, roof))
                 return 1f - node.Distance / (float) _settings.FadeDistance;
 
             if (node.Distance + 1 >= _settings.FadeDistance)
@@ -291,20 +274,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         return false;
     }
 
-    private bool HasOpenSky(EntityUid map, Vector2i tile)
-    {
-        while (_levels.TryMapUp(map, out var above))
-        {
-            if (!TryComp<MapGridComponent>(above.Owner, out var grid) ||
-                !CEZLevelOpeningCache.IsOpeningTile((above.Owner, grid), tile, _maps, _tiles))
-                return false;
-
-            map = above.Owner;
-        }
-
-        return true;
-    }
-
     private void Mix(float frameTime)
     {
         var previous = _exposure;
@@ -329,18 +298,12 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
                 _audio.SetGain(loop.Stream, level, audio);
         }
 
-        MixCue(ref _shot, gain * _shotGain);
-        MixCue(ref _thunder, gain * _thunderGain);
-    }
-
-    private void MixCue(ref EntityUid? stream, float gain)
-    {
-        if (!TryComp<AudioComponent>(stream, out var audio))
-            stream = null;
+        if (!TryComp<AudioComponent>(_thunder, out var thunder))
+            _thunder = null;
         else if (gain <= 0f)
-            stream = _audio.Stop(stream, audio);
+            _thunder = _audio.Stop(_thunder, thunder);
         else
-            _audio.SetGain(stream, gain, audio);
+            _audio.SetGain(_thunder, gain * _thunderGain, thunder);
     }
 
     private static float Fade(float current, float target, float frameTime, float duration)
@@ -353,25 +316,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
     {
         var parameters = sound.Params.WithLoop(loop).WithVolume(SharedAudioSystem.GainToVolume(gain));
         return _audio.PlayGlobal(sound, Filter.Local(), false, parameters)?.Entity;
-    }
-
-    private void ScheduleGunfire(TimeSpan now)
-    {
-        var interval = _settings.GunfireInterval;
-        _nextShot = _settings.Gunfire.Count == 0 || interval.Min <= 0 || interval.Max < interval.Min
-            ? TimeSpan.MaxValue
-            : now + TimeSpan.FromSeconds(interval.Next(_random));
-    }
-
-    private void TryGunfire(TimeSpan now)
-    {
-        ScheduleGunfire(now);
-        if (_target == _settings.Tunnel || _targetExposure <= 0f || _exposure <= 0f || Exists(_shot))
-            return;
-
-        var sound = _random.Pick(_settings.Gunfire);
-        _shotGain = SharedAudioSystem.VolumeToGain(sound.Params.Volume);
-        _shot = Play(sound, false, AmbienceGain * _shotGain);
     }
 
     private void StopThunder()
@@ -392,7 +336,6 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         _exposure = _targetExposure = 0f;
         _mixing = false;
         StopThunder();
-        _shot = _audio.Stop(_shot);
         foreach (var loop in _loops)
         {
             loop.Stream = _audio.Stop(loop.Stream);
