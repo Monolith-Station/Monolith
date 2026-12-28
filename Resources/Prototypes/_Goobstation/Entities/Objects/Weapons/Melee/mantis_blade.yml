@@ -3,7 +3,7 @@
   parent: BaseItem
   id: MantisBlade
   name: mantis blade
-  description: They won’t see the steel until it’s too late. An extended blade has a 15% chance to deflect a bullet. # Mono
+  description: They won’t see the steel until it’s too late.
   components:
   - type: Sharp
   # Mono

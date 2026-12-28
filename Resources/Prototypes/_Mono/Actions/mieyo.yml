@@ -1,7 +1,7 @@
 - type: entity
   id: ActionMMCHibiki
   name: Discharge Pulse
-  description: Take physical damage to charge an 8m pressure wave. Charge holds for 10s after a hit. Fire at 15 charge, or save up 45 to knock people down.
+  description: Release stored kinetic energy from damage as a pressure wave.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -16,7 +16,7 @@
 - type: entity
   id: ActionMMCIwao
   name: Engage Lock
-  description: Lock in place for 2.5s to block 80% of physical damage. Use again to release early. Releasing costs 30 stamina and starts a 10s cooldown.
+  description: Lock in place for a short amount of time to block almost all damage.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -62,7 +62,7 @@
 - type: entity
   id: ActionMMCMusubiMode
   name: Configure Akaito
-  description: Choose blood, oxygen or chemical transfer. Chemical transfer keeps medicine working on a dead patient until you disconnect.
+  description: Switch the transfer mode.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -74,7 +74,7 @@
 - type: entity
   id: ActionMMCShirase
   name: Mark position
-  description: Use Configure Shirase to select a mark and network. Double-tap a position for danger.
+  description: Marks a position on the datalink.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -89,7 +89,7 @@
 - type: entity
   parent: ActionMMCShirase
   id: ActionMMCShiraseHeadset
-  description: Share a position on a headset channel. Adjust the channel on your headset.
+  description: Share a position on a headset channel. Adjust the channel used for datalink on the headset.
   components:
   - type: WorldTargetAction
     temporary: false

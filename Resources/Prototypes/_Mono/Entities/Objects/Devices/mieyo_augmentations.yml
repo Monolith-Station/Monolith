@@ -24,7 +24,7 @@
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCHibiki
   name: MMC autosurgeon (EVT-003 Raijin)
-  description: Replaces the heart with a kinetic pulse driver. Stores energy from hits and releases it in an 8m pressure wave.
+  description: Replaces the heart with a kinetic pulse driver.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -46,7 +46,7 @@
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCUroko
   name: MMC autosurgeon (SBR-114 Kintsugi)
-  description: Installs adaptive plating. Two hits of the same physical damage type prime it to absorb 32% of the next hit of that type.
+  description: Installs adaptive plating that configures itself to protect against repeated hits of the same type.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -68,7 +68,7 @@
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCMusubi
   name: MMC autosurgeon (CVS-32 Akaito)
-  description: Installs a circulatory coupler in the donor's chest. In chemical transfer mode, medicine works on dead patients while connected.
+  description: Installs a circulatory coupler in the donor's chest.
   components:
   - type: AutoSurgeon
     targetBodyPart: Torso
@@ -79,7 +79,7 @@
   parent: BaseAutosurgeonMieyo
   id: AutosurgeonMMCShirase
   name: MMC autosurgeon (NCI-208 Shirase)
-  description: Installs a neural datalink for position, danger, rally and medical markers. Supports custom frequencies and headset channels.
+  description: Installs a neural datalink for sharing markers.
   components:
   - type: AutoSurgeon
     targetBodyPart: Head
@@ -90,7 +90,7 @@
   parent: BaseNFFlatpack
   id: BaseMMCImplantFlatpack
   abstract: true
-  description: A flatpack containing a Mieyo autosurgeon.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Sprite
     layers:
@@ -102,7 +102,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCHibikiFlatpack
   name: MMC autosurgeon (EVT-003 Raijin) flatpack
-  description: A replacement heart that turns incoming hits into an 8m pressure wave. A strong pulse knocks people down.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCHibiki
@@ -111,6 +111,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCYuyoFlatpack
   name: MMC autosurgeon (EVT-004 Enma) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCYuyo
@@ -119,7 +120,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCUrokoFlatpack
   name: MMC autosurgeon (SBR-114 Kintsugi) flatpack
-  description: Adaptive plating for the subdermal slot. Repeated hits of the same type build up to 32% resistance for 10s.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCUroko
@@ -128,7 +129,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCIwaoFlatpack
   name: MMC autosurgeon (SBR-126 Fudo) flatpack
-  description: A subdermal brace that locks you in place for 2.5s and absorbs 80% of physical damage. Ready again 10s after release.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCIwao
@@ -137,7 +138,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCMusubiFlatpack
   name: MMC autosurgeon (CVS-32 Akaito) flatpack
-  description: Share blood, oxygen or chemicals with a patient. Chemical transfer keeps medicine working even after death.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCMusubi
@@ -146,7 +147,7 @@
   parent: BaseMMCImplantFlatpack
   id: AutosurgeonMMCShiraseFlatpack
   name: MMC autosurgeon (NCI-208 Shirase) flatpack
-  description: Mark threats, rally points and casualties on a headset channel or a custom frequency. Fits alongside any headset.
+  description: A flatpack used for constructing a MMC autosurgeon.
   components:
   - type: Flatpack
     entity: AutosurgeonMMCShirase
