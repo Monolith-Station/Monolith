@@ -28946,3 +28946,12 @@ Entries:
   id: 3069
   time: '2026-12-28T03:01:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5343
+- author: chaoticevilizardwizard
+  changes:
+    - type: Fix
+      message: >-
+        Crocus jobs can no longer spawn with stuff they shouldnt via the new
+        loadout system
+  id: 3070
+  time: '2026-12-28T03:02:03.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5342
