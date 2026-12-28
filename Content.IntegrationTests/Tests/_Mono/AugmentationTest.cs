@@ -9,6 +9,8 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Emp;
 using Content.Shared.Inventory;
+using Content.Shared.Movement.Components;
+using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._Mono;
@@ -58,6 +60,46 @@ public sealed class AugmentationTest
             Assert.That(patient.Damage.DamageDict["Blunt"], Is.EqualTo(previous + payment));
             Assert.That(debt.Debt.GetTotal(), Is.EqualTo(debt.Stored - payment));
             Assert.That(parts.Select(p => p.TotalDamage), Is.EqualTo(before));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TraumaLockActiveOnFirstAppearance()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var body = pair.Server.System<SharedBodySystem>();
+        var sprites = pair.Client.System<SpriteSystem>();
+        var user = EntityUid.Invalid;
+        var speed = 0f;
+        await pair.Server.WaitAssertion(() =>
+        {
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var torso = body.GetBodyChildrenOfType(user, BodyPartType.Torso).Single().Id;
+            var implant = entities.SpawnAttachedTo("OrganMMCIwao", map.GridCoords);
+            Assert.That(body.InsertOrgan(torso, implant, "subdermal"));
+            speed = entities.GetComponent<MovementSpeedModifierComponent>(user).CurrentSprintSpeed;
+            entities.EventBus.RaiseLocalEvent(user, new LockTraumaEvent());
+        });
+
+        await pair.RunUntilSynced();
+        var wearer = pair.ToClientUid(user);
+        await pair.Client.WaitAssertion(() =>
+        {
+            var movement = pair.Client.EntMan.GetComponent<MovementSpeedModifierComponent>(wearer);
+            Assert.That(movement.CurrentSprintSpeed, Is.Positive.And.LessThan(speed));
+            Assert.That(sprites.TryGetPostShader((wearer, null), "MieyoLock", out _));
+        });
+
+        await pair.Server.WaitPost(() => entities.EventBus.RaiseLocalEvent(user, new LockTraumaEvent()));
+        await pair.RunUntilSynced();
+        await pair.Client.WaitAssertion(() =>
+        {
+            var movement = pair.Client.EntMan.GetComponent<MovementSpeedModifierComponent>(wearer);
+            Assert.That(movement.CurrentSprintSpeed, Is.EqualTo(speed));
+            Assert.That(sprites.TryGetPostShader((wearer, null), "MieyoLock", out _), Is.False);
         });
         await pair.CleanReturnAsync();
     }
