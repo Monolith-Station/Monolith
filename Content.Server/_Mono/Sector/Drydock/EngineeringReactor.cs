@@ -13,7 +13,7 @@ public sealed partial class DrydockSystem
 {
     [Dependency] private NuclearReactorSystem _engineeringReactors = default!;
 
-    private const string EngineeringStage = "part_slot";
+    internal const string EngineeringStage = "part_slot";
 
     private bool EngineeringAcceptsPart(EntityPrototype host, EntityPrototype product)
     {
@@ -108,7 +108,7 @@ public sealed partial class DrydockSystem
     {
         return state.Present && state.Key.Kind == EngineeringReactor && state.Staged == null &&
                MetaData(uid).EntityPrototype?.ID == state.Key.Host && HasComp<NuclearReactorComponent>(uid) &&
-               ApplyEngineeringReactor(uid, state);
+               ApplyEngineeringReactor(uid, state, restoreStaged: false);
     }
 
     private bool CaptureEngineeringReactor(EntityUid uid, MachineState state, bool includeStaged = true)
@@ -153,7 +153,7 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool ApplyEngineeringReactor(EntityUid uid, MachineState state)
+    private bool ApplyEngineeringReactor(EntityUid uid, MachineState state, bool restoreStaged = true)
     {
         var reactor = Comp<NuclearReactorComponent>(uid);
         if (!EngineeringPrototype(state.Key.Host, out var host) ||
@@ -190,7 +190,7 @@ public sealed partial class DrydockSystem
         foreach (var cell in state.Cells)
             reactor.TemperatureGrid[cell.X, cell.Y] = cell.Part?.Temperature ?? 0;
 
-        if (slot.Item is { } mapped)
+        if (restoreStaged && slot.Item is { } mapped)
             Del(mapped);
         if (state.Staged is { } staged)
         {

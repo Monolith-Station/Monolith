@@ -170,6 +170,7 @@ public sealed partial class SectorPoiPersistenceSystem
         var managers = GetEntityQuery<ContainerManagerComponent>();
         var construction = GetEntityQuery<ConstructionComponent>();
         var machines = GetEntityQuery<MachineComponent>();
+        var reactors = GetEntityQuery<NuclearReactorComponent>();
         var partSlots = new PartSlots(_prototypes);
         var installed = new HashSet<EntityUid>();
         var containers = new Dictionary<EntityUid, Dictionary<string, BaseContainer>>();
@@ -187,13 +188,15 @@ public sealed partial class SectorPoiPersistenceSystem
 
             var slots = construction.TryComp(ent, out var building) ? partSlots.For(building) : null;
             var machine = machines.CompOrNull(ent);
-            if (slots is not { Count: > 0 } && machine == null)
+            var reactor = reactors.HasComp(ent);
+            if (slots is not { Count: > 0 } && machine == null && !reactor)
                 return;
 
             Dictionary<string, BaseContainer>? saved = null;
             foreach (var (id, container) in manager.Containers)
             {
-                if (slots?.Contains(id) != true && container != machine?.BoardContainer && container != machine?.PartContainer)
+                if (slots?.Contains(id) != true && container != machine?.BoardContainer && container != machine?.PartContainer &&
+                    !(reactor && id == Drydock.DrydockSystem.EngineeringStage))
                     continue;
 
                 saved ??= ent.Comp.EntityPrototype is { } proto && proto.TryComp<ContainerManagerComponent>(out var defaults, Factory)
@@ -233,7 +236,6 @@ public sealed partial class SectorPoiPersistenceSystem
             throw new InvalidDataException($"Failed to serialize {ToPrettyString(grid)} as a single grid.");
 
         var nodes = GetEntityQuery<NodeContainerComponent>();
-        var reactors = GetEntityQuery<NuclearReactorComponent>();
         foreach (var (uid, entity) in serializer.EntityData.Values)
         {
             if (reactors.TryComp(uid, out var reactor) && !reactor.ApplyPrefab &&
