@@ -28964,3 +28964,14 @@ Entries:
   id: 3071
   time: '2026-12-28T07:50:14.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5346
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Hopefully once again fixed cryo not working for strat POIs
+    - type: Fix
+      message: Fixed hardpoint placing not working on POIs w/ shields on
+    - type: Fix
+      message: Fixed SRD hardpoint repairing perhaps?
+  id: 3072
+  time: '2026-12-28T09:59:35.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5349
