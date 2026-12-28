@@ -5,4 +5,4 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Companies/thevipergroup.png
+    texture: _Mono/Companies/thevipergroup.png
