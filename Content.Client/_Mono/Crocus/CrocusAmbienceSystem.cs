@@ -30,6 +30,7 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _bodies = default!;
+    [Dependency] private EntityQuery<CrocusDistantShotComponent> _distantShots = default!;
 
     private HashSet<EntityUid> _networks = new();
     private CrocusAmbiencePrototype _settings = default!;
@@ -99,6 +100,15 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         _networks.Remove(ent.Owner);
         if (_network == ent.Owner)
             StopAll();
+    }
+
+    internal float GetShotOcclusion(EntityUid source, float distance)
+    {
+        if (_networks.Count == 0 || !_distantShots.HasComp(source))
+            return 0f;
+
+        var extraDistance = MathF.Max(0f, distance - _settings.CloseGunfireRange);
+        return _settings.DistantShotOcclusion + extraDistance * _settings.DistantShotOcclusionPerMeter;
     }
 
     internal void QueueThunder(Entity<CrocusLightningComponent> ent, TimeSpan started)

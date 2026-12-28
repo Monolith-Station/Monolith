@@ -31,9 +31,10 @@
     collection: CrocusDistantThunder
     params: { volume: -6 }
   closeGunfireRange: 12
-  distantShot:
-    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/ak_distant.ogg
-    params: { volume: -7, maxDistance: 80, variation: 0.045 }
+  distantShot: { volume: -6, maxDistance: 80, variation: 0.045 }
+  distantShotDuration: 0.85
+  distantShotOcclusion: 2.3
+  distantShotOcclusionPerMeter: 0.04
   distantHeavyShot:
     path: /Audio/_Mono/Weapons/Guns/Gunshots/gun_shotgun_heavy.ogg
     params: { volume: -5, maxDistance: 100, variation: 0.04 }

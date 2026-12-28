@@ -6,6 +6,7 @@ using Content.Shared._Mono.Weapons.Ranged.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Spawners;
 
 namespace Content.Server.Weapons.Ranged.Systems;
 
@@ -25,13 +26,13 @@ public sealed partial class GunSystem
             return;
         }
 
-        SoundSpecifier report;
+        SoundSpecifier? reportOverride;
         if (profile == (byte) InfantryShotStyle.Heavy || spread && profile == (byte) InfantryShotStyle.Standard)
-            report = settings.DistantHeavyShot;
+            reportOverride = settings.DistantHeavyShot;
         else if (profile == (byte) InfantryShotStyle.Standard)
-            report = settings.DistantShot;
+            reportOverride = null;
         else if (MetaData(gun).EntityPrototype is { } prototype && settings.Launchers.Contains(prototype.ID))
-            report = settings.DistantLaunch;
+            reportOverride = settings.DistantLaunch;
         else
         {
             Audio.PlayPredicted(sound, gun, shooter);
@@ -39,7 +40,7 @@ public sealed partial class GunSystem
         }
 
         var threshold = MathF.Min(settings.CloseGunfireRange, sound.Params.MaxDistance);
-        var range = report.Params.MaxDistance;
+        var range = reportOverride?.Params.MaxDistance ?? settings.DistantShot.MaxDistance;
         Filter? near = null;
         Filter? far = null;
         var listeners = EntityQueryEnumerator<ActorComponent, TransformComponent>();
@@ -70,9 +71,32 @@ public sealed partial class GunSystem
                 (far ??= Filter.Empty()).AddPlayer(actor.PlayerSession);
         }
 
+        ResolvedSoundSpecifier? shot = null;
         if (near != null)
-            Audio.PlayEntity(sound, near, gun, true);
-        if (far != null)
-            Audio.PlayStatic(report, far, new EntityCoordinates(map, origin.Position), true);
+        {
+            shot = Audio.ResolveSound(sound);
+            Audio.PlayEntity(shot, near, gun, true, sound.Params);
+        }
+
+        if (far == null)
+            return;
+
+        var location = new EntityCoordinates(map, origin.Position);
+        if (reportOverride != null)
+        {
+            Audio.PlayStatic(reportOverride, far, location, true);
+            return;
+        }
+
+        var parameters = settings.DistantShot;
+        parameters.Volume += sound.Params.Volume;
+        parameters.Pitch *= sound.Params.Pitch;
+        parameters.Variation = sound.Params.Variation ?? parameters.Variation;
+        if (Audio.PlayStatic(shot ?? Audio.ResolveSound(sound), far, location, true, parameters) is not { } audio)
+            return;
+
+        AddComp<CrocusDistantShotComponent>(audio.Entity);
+        if (TryComp<TimedDespawnComponent>(audio.Entity, out var despawn))
+            despawn.Lifetime = MathF.Min(despawn.Lifetime, settings.DistantShotDuration);
     }
 }

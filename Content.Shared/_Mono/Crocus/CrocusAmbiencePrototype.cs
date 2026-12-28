@@ -1,7 +1,11 @@
 using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Crocus;
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CrocusDistantShotComponent : Component;
 
 [Prototype]
 public sealed partial class CrocusAmbiencePrototype : IPrototype
@@ -27,7 +31,10 @@ public sealed partial class CrocusAmbiencePrototype : IPrototype
     [DataField(required: true)] public float CloseThunderRange;
     [DataField(required: true)] public float ThunderSpeed;
     [DataField(required: true)] public float CloseGunfireRange;
-    [DataField(required: true)] public SoundSpecifier DistantShot = default!;
+    [DataField(required: true)] public AudioParams DistantShot;
+    [DataField(required: true)] public float DistantShotDuration;
+    [DataField(required: true)] public float DistantShotOcclusion;
+    [DataField(required: true)] public float DistantShotOcclusionPerMeter;
     [DataField(required: true)] public SoundSpecifier DistantHeavyShot = default!;
     [DataField(required: true)] public SoundSpecifier DistantLaunch = default!;
     [DataField] public HashSet<EntProtoId> Launchers = new();

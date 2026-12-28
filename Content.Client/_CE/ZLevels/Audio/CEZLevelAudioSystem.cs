@@ -5,6 +5,7 @@
 
 // Mono Start - eris-webserv/Monolith pzn_planet_redo (912c26b)
 using System.Numerics;
+using Content.Client._Mono.Crocus;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared.CCVar;
@@ -24,6 +25,7 @@ public sealed partial class CEZLevelAudioSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private AudioSystem _audioSystem = default!;
+    [Dependency] private CrocusAmbienceSystem _crocus = default!;
     [Dependency] private CESharedZLevelsSystem _zLevels = default!;
     [Dependency] private SharedTransformSystem _xformSys = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -151,7 +153,7 @@ public sealed partial class CEZLevelAudioSystem : EntitySystem
             component.Volume = component.Params.Volume - MathF.Abs(levelOffset) * _perLevelAttenuationDb;
         }
 
-        component.Occlusion = occlusion;
+        component.Occlusion = occlusion + _crocus.GetShotOcclusion(entity, range);
         component.Position = worldPos;
         if (_physicsQuery.TryComp(parent, out var physics))
             component.Velocity = _physics.GetMapLinearVelocity(parent, physics);
