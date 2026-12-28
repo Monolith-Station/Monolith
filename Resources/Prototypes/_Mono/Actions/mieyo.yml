@@ -1,7 +1,7 @@
 - type: entity
   id: ActionMMCHibiki
   name: Discharge Pulse
-  description: Take physical damage to charge the heart. Discharge at 15 charge or more. At 45, the pulse knocks people down.
+  description: Blast people and loose items back with the charge you've built up.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -16,7 +16,7 @@
 - type: entity
   id: ActionMMCIwao
   name: Engage Lock
-  description: Brace against physical damage for 2.5s. Use again to release early. Costs 30 stamina on release.
+  description: Lock yourself in place to block most brute damage.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -30,7 +30,7 @@
 - type: entity
   id: ActionMMCYuyo
   name: Engage Bypass Gate
-  description: Defer most physical trauma for 8s, and apply it over the 30 seconds after it ends.
+  description: Delay most incoming brute damage for 8s, then take it over the next 30s.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -43,7 +43,7 @@
 - type: entity
   id: ActionMMCMusubi
   name: Connect Circulatory Link
-  description: Connect to a patient within reach. It'll start in blood transfusion mode.
+  description: Run a line to someone within reach or disconnect it.
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityTargetAction
@@ -62,7 +62,7 @@
 - type: entity
   id: ActionMMCMusubiMode
   name: Configure Akaito
-  description: Choose blood, oxygen or chemical transfer, or disconnect the patient.
+  description: Pick whether you're giving blood, oxygen or chemicals.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -74,7 +74,7 @@
 - type: entity
   id: ActionMMCShirase
   name: Mark position
-  description: Use Configure Shirase to select a mark and network. Double-tap a position for danger.
+  description: Mark a spot for other Shirase users on your channel.
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
@@ -89,7 +89,7 @@
 - type: entity
   parent: ActionMMCShirase
   id: ActionMMCShiraseHeadset
-  description: Share a position on a headset channel. Adjust the channel on your headset.
+  description: Send a marker over your headset's datalink channel.
   components:
   - type: WorldTargetAction
     temporary: false
@@ -99,7 +99,7 @@
 - type: entity
   id: ActionMMCShiraseSettings
   name: Configure Shirase
-  description: Select a mark type, headset channel or handheld radio frequency.
+  description: Pick a marker and the channel or frequency to send it on.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

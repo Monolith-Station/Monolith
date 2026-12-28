@@ -12,7 +12,7 @@ public sealed partial class TraumaLockSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<TraumaLockedComponent, ComponentStartup>(OnStart);
+        SubscribeLocalEvent<TraumaLockedComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<TraumaLockedComponent, ComponentShutdown>(OnStop);
         SubscribeLocalEvent<TraumaLockedComponent, UpdateCanMoveEvent>(OnMove);
         SubscribeLocalEvent<TraumaLockedComponent, InteractionAttemptEvent>(OnInteract);
@@ -22,7 +22,7 @@ public sealed partial class TraumaLockSystem : EntitySystem
         SubscribeLocalEvent<TraumaLockedComponent, DownAttemptEvent>((_, _, ev) => ev.Cancel());
     }
 
-    private void OnStart(Entity<TraumaLockedComponent> ent, ref ComponentStartup args) => _blocker.UpdateCanMove(ent);
+    private void OnInit(Entity<TraumaLockedComponent> ent, ref ComponentInit args) => _blocker.UpdateCanMove(ent);
     private void OnStop(Entity<TraumaLockedComponent> ent, ref ComponentShutdown args) => _blocker.UpdateCanMove(ent);
     private void OnInteract(Entity<TraumaLockedComponent> ent, ref InteractionAttemptEvent args) => args.Cancelled = true;
 

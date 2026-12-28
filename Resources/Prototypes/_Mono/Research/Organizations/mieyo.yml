@@ -163,7 +163,7 @@
   entityIcon: OrganMMCUroko
   discipline: Mieyo
   tier: 2
-  cost: 50000
+  cost: 25000
   recipeUnlocks:
   - AutosurgeonMMCUroko
   technologyPrerequisites:
@@ -176,7 +176,7 @@
   entityIcon: OrganMMCIwao
   discipline: Mieyo
   tier: 2
-  cost: 50000
+  cost: 25000
   recipeUnlocks:
   - AutosurgeonMMCIwao
   technologyPrerequisites:
@@ -189,7 +189,7 @@
   entityIcon: OrganMMCMusubi
   discipline: Mieyo
   tier: 2
-  cost: 50000
+  cost: 15000
   recipeUnlocks:
   - AutosurgeonMMCMusubi
   technologyPrerequisites:
@@ -202,7 +202,7 @@
   entityIcon: OrganMMCShirase
   discipline: Mieyo
   tier: 2
-  cost: 50000
+  cost: 10000
   recipeUnlocks:
   - AutosurgeonMMCShirase
   technologyPrerequisites:
@@ -229,13 +229,12 @@
   name: research-technology-mieyo-bionics-sakimoto
   entityIcon: OrganHeartMMCSakimoto
   discipline: Mieyo
-  tier: 3
-  cost: 75000
+  tier: 2
+  cost: 40000
   recipeUnlocks:
   - AutosurgeonAdvHeartMMC
   technologyPrerequisites:
-  - UniversalMaterialResearchT3
-  - MieyoBionicsT2
+  - UniversalMaterialResearchT2
   position: -7, -15
 
 - type: technology
@@ -243,13 +242,12 @@
   name: research-technology-mieyo-bionics-raijin
   entityIcon: OrganHeartMMCHibiki
   discipline: Mieyo
-  tier: 3
-  cost: 75000
+  tier: 2
+  cost: 40000
   recipeUnlocks:
   - AutosurgeonMMCHibiki
   technologyPrerequisites:
-  - UniversalMaterialResearchT3
-  - MieyoBionicsT2
+  - UniversalMaterialResearchT2
   position: -8, -15
 
 - type: technology

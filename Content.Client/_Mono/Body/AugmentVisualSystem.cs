@@ -35,7 +35,7 @@ public sealed partial class AugmentVisualSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeNetworkEvent<KineticWaveEvent>(OnWave);
-        SubscribeLocalEvent<TraumaLockedComponent, ComponentInit>((uid, _, _) => SetEffect(uid, LockShader, true));
+        SubscribeLocalEvent<TraumaLockedComponent, ComponentStartup>((uid, _, _) => SetEffect(uid, LockShader, true));
         SubscribeLocalEvent<TraumaLockedComponent, ComponentRemove>((uid, _, _) => SetEffect(uid, LockShader, false));
         SubscribeLocalEvent<TraumaBypassActiveComponent, ComponentStartup>((uid, _, _) => SetEffect(uid, BypassShader, true));
         SubscribeLocalEvent<TraumaBypassActiveComponent, ComponentShutdown>((uid, _, _) => SetEffect(uid, BypassShader, false));
