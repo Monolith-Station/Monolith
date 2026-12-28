@@ -125,7 +125,7 @@ public sealed class ShuttleImpactTest
 
     [TestCase(0f, false)]
     [TestCase(4f, true)]
-    public async Task UraniumBrickBreachesArmoredHullAtFullSpeed(float radius, bool expectBreach)
+    public async Task UraniumBrickPunchesThroughArmoredHullAtFullSpeed(float radius, bool expectBreach)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -158,6 +158,9 @@ public sealed class ShuttleImpactTest
             var otherHull = Wall(target, 0, 1, "WallPlastitanium");
             var interior = Wall(target, 1, 0, "WallPlastitanium");
             Wall(target, 1, 1, "WallPlastitanium");
+            for (var x = 2; x < 5; x++)
+                maps.SetTile(target, new Vector2i(x, 0), plating);
+            var distantHull = Wall(target, 5, 0, "WallPlastitanium");
             physics.SetBodyType(target, BodyType.Static);
 
             var maxSpeed = server.CfgMan.GetCVar(Robust.Shared.CVars.MaxLinVelocity);
@@ -173,8 +176,9 @@ public sealed class ShuttleImpactTest
                     : 0f;
                 bool Destroyed(EntityUid uid) => !em.EntityExists(uid) || em.IsQueuedForDeletion(uid);
                 Assert.That(Destroyed(hull) || Destroyed(otherHull), Is.EqualTo(expectBreach),
-                    $"outer wall damage: {Damage(hull)}, {Damage(otherHull)}; ship x: {em.GetComponent<TransformComponent>(ship).LocalPosition.X}");
-                Assert.That(em.GetComponent<DamageableComponent>(interior).TotalDamage.Float(), Is.Zero);
+                    $"outer wall damage: {Damage(hull)}, {Damage(otherHull)}");
+                Assert.That(Destroyed(interior), Is.EqualTo(expectBreach), $"inner wall damage: {Damage(interior)}");
+                Assert.That(em.GetComponent<DamageableComponent>(distantHull).TotalDamage.Float(), Is.Zero);
             }
             finally
             {

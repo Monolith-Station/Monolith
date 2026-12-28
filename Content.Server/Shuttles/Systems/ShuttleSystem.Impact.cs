@@ -76,6 +76,7 @@ public sealed partial class ShuttleSystem
     // Mono Start
     private List<HullContact> _contacts = new();
     private List<(EntityUid Grid, HullTile Surface)> _brokenTiles = new();
+    private Dictionary<Vector2i, float> _breachTiles = new();
     private List<(Vector2i Index, Tile Tile)> _tileChanges = new();
     private bool _applyingImpacts;
     private HashSet<EntityUid> _looseEntities = new();
@@ -319,6 +320,9 @@ public sealed partial class ShuttleSystem
             DamageHull((a, gridA), secondA, otherEnergy.A * shields, otherImpulse * throwA);
             DamageHull((b, gridB), secondB, otherEnergy.B * shields, otherImpulse * throwB);
         }
+
+        DamageThroughBreach((a, gridA), surfaceA, energy.A * shields, split ? secondA : null, otherEnergy.A * shields);
+        DamageThroughBreach((b, gridB), surfaceB, energy.B * shields, split ? secondB : null, otherEnergy.B * shields);
     }
 
     private float ShieldFactor(EntityUid uid)
@@ -447,6 +451,58 @@ public sealed partial class ShuttleSystem
 
         if (energy > surface.FloorMass * _tileBreakEnergyMultiplier)
             _brokenTiles.Add((grid.Owner, surface));
+    }
+
+    private void DamageThroughBreach(Entity<MapGridComponent> grid, HullTile primary, float energy,
+        HullTile? secondary, float secondaryEnergy)
+    {
+        if (_impactRadius < grid.Comp.TileSize || !float.IsFinite(_impactRadius) || grid.Comp.Deleted || !ImpactAlive(grid.Owner))
+            return;
+
+        _breachTiles.Clear();
+        CollectBreachTiles(grid, primary, energy, secondary?.Index);
+        if (secondary is { } second)
+            CollectBreachTiles(grid, second, secondaryEnergy, primary.Index);
+
+        foreach (var (index, tileEnergy) in _breachTiles)
+        {
+            if (grid.Comp.Deleted || !ImpactAlive(grid.Owner))
+                break;
+
+            var center = (Vector2) index * grid.Comp.TileSize + grid.Comp.TileSizeHalfVector;
+            if (TryHullTile(grid, index, center, out var surface))
+                DamageHull(grid, surface, tileEnergy, Vector2.Zero);
+        }
+    }
+
+    private void CollectBreachTiles(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2i? otherContact)
+    {
+        if (!float.IsFinite(energy) || energy <= 0f || energy <= surface.FloorMass * _tileBreakEnergyMultiplier ||
+            surface.Blocker is not { } blocker || ImpactAlive(blocker) ||
+            FindBlocker(grid, surface.Index, surface.Face, out _) != null)
+            return;
+
+        var radius = MathF.Min(_impactRadius, MathF.Sqrt(energy / (_tileBreakEnergyMultiplier * _platingMass)));
+        var size = grid.Comp.TileSize;
+        if (radius < size || !float.IsFinite(radius))
+            return;
+
+        var center = (Vector2) surface.Index * size + grid.Comp.TileSizeHalfVector;
+        var bounds = Box2.CenteredAround(center, new Vector2(2f * radius));
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, bounds))
+        {
+            var index = tile.GridIndices;
+            if (index == surface.Index || index == otherContact)
+                continue;
+
+            var distance = ((Vector2) (index - surface.Index) * size).Length();
+            if (distance > radius)
+                continue;
+
+            var incoming = energy * (1f - distance / (radius + size));
+            ref var stored = ref CollectionsMarshal.GetValueRefOrAddDefault(_breachTiles, index, out _);
+            stored = MathF.Max(stored, incoming);
+        }
     }
 
     private void BreakHullTiles()
