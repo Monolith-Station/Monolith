@@ -5,10 +5,27 @@
   parent: ReagentDispenserBase
   description: An industrial grade chemical dispenser.
   components:
+  # Mono
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Appearance
+  - type: PlumbingConnector
+    outlets: Fourway
+  - type: PlumbingOutlet
+    containerSlotId: beakerSlot
+    enabled: false
+  - type: NodeContainer
+    nodes:
+      outlet: !type:PlumbingNode
+        nodeGroupID: Plumbing
+        port: Outlet
   - type: Sprite
     sprite: Structures/dispensers.rsi
     state: industrial-working
     snapCardinals: true
+    granularLayersRendering: true # Mono
   - type: ReagentDispenser
     storageWhitelist:
       tags:

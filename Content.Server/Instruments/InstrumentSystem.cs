@@ -435,24 +435,14 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         {
             if (instrument.Master is {} master)
             {
-                if (Deleted(master))
+                // Mono Start - WizDen #42331
+                if (!activeQuery.HasComp(master) || !transformQuery.TryComp(master, out var masterTrans) ||
+                    !_transform.InRange(masterTrans.Coordinates, transformQuery.GetComponent(uid).Coordinates, 10f))
                 {
                     Clean(uid, instrument);
+                    continue;
                 }
-
-                var masterActive = activeQuery.CompOrNull(master);
-                if (masterActive == null)
-                {
-                    Clean(uid, instrument);
-                }
-
-                var trans = transformQuery.GetComponent(uid);
-                var masterTrans = transformQuery.GetComponent(master);
-                if (!_transform.InRange(masterTrans.Coordinates, trans.Coordinates, 10f)
-)
-                {
-                    Clean(uid, instrument);
-                }
+                // Mono End
             }
 
             if (instrument.RespectMidiLimits &&

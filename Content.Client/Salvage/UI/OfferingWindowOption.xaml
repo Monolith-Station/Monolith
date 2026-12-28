@@ -19,6 +19,6 @@
                 VerticalAlignment="Bottom"
                 ToggleMode="True"
                 Disabled="True"
-                Text="{Loc 'offering-window-claim'}"/>
+                Text="{Loc 'salvage-expedition-window-claim'}"/> <!-- Mono -->
     </BoxContainer>
 </PanelContainer>

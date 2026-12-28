@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Drydock;
+using Content.Shared._Mono.Sector.Persistence;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -31,6 +32,13 @@ public sealed partial class DrydockSystem
         }
 
         outpost = op;
+
+        if (EntityManager.IsQueuedForDeletion(grid)
+            || TryComp<PersistentPoiComponent>(grid, out var poi) && !poi.ReadyToSave && !string.IsNullOrWhiteSpace(poi.PersistenceKey))
+        {
+            reason = "drydock-storage-unavailable";
+            return false;
+        }
 
         if (!TryGetActorCkey(actor, out ckey))
         {

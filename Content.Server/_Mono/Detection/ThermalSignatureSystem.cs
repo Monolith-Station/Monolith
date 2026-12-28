@@ -134,6 +134,8 @@ public sealed partial class ThermalSignatureSystem : EntitySystem
 
         foreach (var ent in _gridQueue) {
             ent.Comp.TotalHeat += ent.Comp.StoredHeat;
+            if (!ent.Comp.NetSyncEnabled)
+                continue;
 
             // don't sync it if it didn't change heat much since last time, we don't need to sync 500 cold asteroids every system update
             if (ent.Comp.TotalHeat <= ent.Comp.LastUpdateHeat * HeatChangeThreshold

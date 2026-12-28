@@ -1,0 +1,71 @@
+uniform highp vec4 variation;
+uniform highp vec4 stain;
+uniform highp vec2 frameSize;
+uniform highp float spread;
+uniform highp float opacity;
+uniform highp float absorption;
+uniform bool displaced;
+uniform sampler2D displacementMap;
+uniform highp float displacementSize;
+uniform highp vec4 displacementUV;
+
+highp float blot(highp vec2 p) {
+    highp vec2 q = p - vec2(0.6 + variation.y * 2.2, variation.z * 4.8 - 2.6);
+    highp vec2 spray = q;
+    spray.x += clamp(q.y, -2.0, 2.0) * (variation.w - 0.5) * 1.3;
+    highp float trail = variation.w * 1.8 - 0.8;
+    highp float wet = 2.25 - length(spray * vec2(0.92, 1.0));
+    wet = max(wet, 1.46 - length((spray - vec2(1.9, variation.y * 2.5 - 1.7)) * vec2(0.78, 1.35)));
+    wet = max(wet, 1.26 - length((spray + vec2(1.6, -0.8)) * vec2(1.2, 0.85)));
+    wet = max(wet, 1.36 - length((q - vec2(trail, 2.1)) * vec2(1.7, 0.5)));
+    wet = max(wet, 1.12 - length(q - vec2(-3.8, -1.4)));
+    wet = max(wet, 1.05 - length(spray - vec2(4.3, -2.6)));
+    return max(wet, 0.92 - length(q - vec2(trail, 5.5)));
+}
+
+highp float soak(highp vec2 p) {
+    highp float shift = variation.w * 1.6 - 0.8;
+    if (p.y >= 12.0) {
+        highp float wet = 1.54 - length((p - vec2(2.8 + shift, 14.1)) * vec2(0.85, 1.05));
+        wet = max(wet, 1.22 - length(p - vec2(1.4 + shift, 13.0)));
+        wet = max(wet, 1.16 - length(p - vec2(-3.0 - shift * 2.0, 14.7)));
+        return max(wet, 0.82 - length(p - vec2(-1.2, 13.0)));
+    }
+
+    highp float wet = blot(p);
+    wet = max(wet, 1.15 - length((p - vec2(-6.2 - shift * 2.0, variation.z * 3.0 - 3.3)) * vec2(0.86, 1.34)));
+    if (p.y < 1.0)
+        return wet;
+
+    highp vec2 side = vec2(abs(p.x), p.y);
+    wet = max(wet, 1.48 - length(side - vec2(6.5 + shift, 3.5 + sign(p.x) * 0.8)));
+    wet = max(wet, 1.18 - length(p - vec2(-2.2, 3.2 + shift)));
+    wet = max(wet, 1.84 - length((side - vec2(6.5 - shift, 7.65 + sign(p.x) * shift)) * vec2(0.93, 1.1)));
+    wet = max(wet, 1.66 - length((p - vec2(-1.7 + shift * 1.6, 6.25 + variation.y * 2.0)) * vec2(1.06, 0.78)));
+    wet = max(wet, 1.55 - length((p - vec2(3.35 + shift, 8.0 + variation.z * 3.0)) * vec2(1.16, 0.79)));
+    return wet;
+}
+
+void fragment() {
+    highp vec2 framePos = UV2 * frameSize;
+    highp vec2 source = clamp(floor(framePos + 0.0001), vec2(0.0), frameSize - 1.0) + 0.5;
+    highp float mask = 1.0;
+    if (displaced) {
+        highp vec4 map = texture2D(displacementMap, mix(displacementUV.xy, displacementUV.zw, source / frameSize));
+        source += (map.xy * 255.0 - 128.0) * (displacementSize / 127.0) * vec2(1.0, -1.0);
+        mask = map.a;
+    }
+
+    COLOR = zTexture(UV + (source - framePos) * TEXTURE_PIXEL_SIZE);
+    COLOR.a *= mask;
+    if (COLOR.a > 0.0 && dot(MODULATE.rgb, MODULATE.rgb) > 0.0) {
+        highp vec2 pixel = floor(source) - floor((frameSize - 1.0) * 0.5);
+        highp float wet = soak(pixel * vec2(variation.x, -1.0)) + (stain.a - 0.5) * spread;
+        highp float coverage = floor(clamp(wet, 0.0, 1.0) * 4.0 + 0.5) * 0.25;
+        highp float ink = coverage * opacity * min(1.0, stain.a * 4.0);
+        highp vec3 cloth = COLOR.rgb * MODULATE.rgb;
+        highp vec3 pigment = stain.rgb * (0.33 + 0.49 * zGrayscale(COLOR.rgb) + 0.48 * zGrayscale(cloth));
+        COLOR.rgb = mix(cloth * (1.0 - absorption * ink), pigment, ink);
+        MODULATE.rgb = vec3(1.0);
+    }
+}

@@ -244,6 +244,7 @@
 
 - type: entity
   id: DnaScramblerImplanter
+  name: PDV DNA scrambler implanter # Mono
   suffix: DNA scrambler
   parent: BaseImplantOnlyImplanterSyndi
   components:
@@ -254,6 +255,7 @@
 
 - type: entity
   id: MicroBombImplanter
+  name: PDV micro-bomb implanter # Mono
   suffix: micro-bomb
   parent: BaseImplantOnlyImplanterSyndi
   components:
@@ -262,6 +264,7 @@
 
 - type: entity
   id: MacroBombImplanter
+  name: PDV macro-bomb implanter # Mono
   suffix: macro-bomb
   parent: BaseImplantOnlyImplanterSyndi
   components:
@@ -278,6 +281,7 @@
 
 - type: entity
   id: DeathAcidifierImplanter
+  name: PDV death acidifier implanter # Mono
   suffix: death acidifier
   parent: BaseImplantOnlyImplanterSyndi
   components:

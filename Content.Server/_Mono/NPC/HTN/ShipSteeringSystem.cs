@@ -318,8 +318,8 @@ public sealed partial class ShipSteeringSystem : EntitySystem
 
         _avoidProjs.Clear();
         if (config.AvoidProjectiles)
-            _avoidProjs = _lookup.GetEntitiesInRange<ShipWeaponProjectileComponent>(
-                ctx.ShipPos, ProjectileSearchBounds, LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sensors);
+            _lookup.GetEntitiesInRange(ctx.ShipPos, ProjectileSearchBounds, _avoidProjs,
+                LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sensors);
 
         // pool all queried ents
         _avoidPotentialEnts.Clear();
@@ -379,6 +379,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         in BrakeContext brake,
         Vector2 wishDir)
     {
+        if (_avoidEnts.Count == 0)
+            return new(null, false);
+
         var shipPos = ctx.ShipPos.Position;
         var shipVel = ctx.ShipBody.LinearVelocity;
         // we have to take radius so that if we rotate it doesn't clip us into the obstacle

@@ -812,8 +812,6 @@
         - PositronicBrain
       borg_module:
         - BorgModuleTool
-        # - BorgModuleFireExtinguisher # Frontier
-        - BorgModuleJetpack # Frontier
         - BorgModuleGPS
   - type: ItemSlots
     slots:

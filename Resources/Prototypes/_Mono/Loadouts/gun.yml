@@ -318,6 +318,12 @@
     - WeaponCapacitorRechargerFlatpack
 
 #Sidearms
+- type: loadout #Anaconda
+  id: VagrantAnacondaLoadout
+  price: 9000
+  storage:
+    back:
+    - WeaponPistolAnaconda
 
 - type: loadout #Pollock
   id: MercenaryPollockLoadout

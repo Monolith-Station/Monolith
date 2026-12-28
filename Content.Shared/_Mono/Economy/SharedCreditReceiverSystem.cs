@@ -136,7 +136,7 @@ public abstract partial class SharedCreditReceiverSystem : EntitySystem
         if (stackComp.StackTypeId != receiver.CurrencyStackType)
             return false;
 
-        stack = cashSlot.ContainerSlot.ContainedEntity!; // I am double and triple sure there are no nulls when we get here.
+        stack = (cashSlot.ContainerSlot.ContainedEntity.Value, stackComp); // I am double and triple sure there are no nulls when we get here.
         balance = receiver.CashSlotBalance;
         return true;
     }
@@ -198,10 +198,28 @@ public abstract partial class SharedCreditReceiverSystem : EntitySystem
         // and newCashSlotBalance should be 0.
 
         // Finally, we adjust the currency and the component to complete the transaction.
-        _stack.SetCount(cash.Value.Owner, newCashSlotBalance, cash.Value.Comp);
-        receiver.CashSlotBalance = newCashSlotBalance;
-        Dirty(uid, receiver);
+        ApplyCashPayment(uid, receiver, cash.Value, newCashSlotBalance);
         return true;
+    }
+
+    public bool TryPrepareCashPayment(EntityUid uid, EntityUid? expectedStack, int expectedBalance, int amount,
+        [NotNullWhen(true)] out Action? collect)
+    {
+        collect = null;
+        if (amount <= 0 || amount > expectedBalance || !TryComp<CreditReceiverComponent>(uid, out var receiver) ||
+            !TryGetCash(uid, out var cash, out var balance) || cash.Value.Owner != expectedStack ||
+            EntityManager.IsQueuedForDeletion(cash.Value.Owner) || balance != expectedBalance || cash.Value.Comp.Count != balance)
+            return false;
+
+        collect = () => ApplyCashPayment(uid, receiver, cash.Value, balance - amount);
+        return true;
+    }
+
+    private void ApplyCashPayment(EntityUid uid, CreditReceiverComponent receiver, Entity<StackComponent> cash, int balance)
+    {
+        _stack.SetCount(cash.Owner, balance, cash.Comp);
+        receiver.CashSlotBalance = balance;
+        Dirty(uid, receiver);
     }
 
     #endregion

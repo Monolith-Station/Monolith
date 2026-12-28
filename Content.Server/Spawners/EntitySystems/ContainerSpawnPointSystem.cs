@@ -76,12 +76,14 @@ public sealed partial class ContainerSpawnPointSystem : EntitySystem
         // we just need some default coords so we can spawn the player entity.
         var baseCoords = possibleContainers[0].Comp3.Coordinates;
 
+        // Mono
         args.SpawnResult = _stationSpawning.SpawnPlayerMob(
             baseCoords,
             args.Job,
             args.HumanoidCharacterProfile,
             args.Station,
-            session: args.Session); // Frontier
+            session: args.Session, // Frontier
+            roundStart: args.RoundStart);
 
         _random.Shuffle(possibleContainers);
         foreach (var (uid, spawnPoint, manager, xform) in possibleContainers)

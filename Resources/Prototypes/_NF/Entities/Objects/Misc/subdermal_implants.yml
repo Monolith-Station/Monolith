@@ -11,7 +11,7 @@
 #    - type: SuitSensor
 #      randomMode: false
 #      controlsLocked: true
-#      mode: SensorCords
+#      mode: SensorCoordinates # Monolith: Typo fix
 #      activationContainer: "implant"
 #    - type: DeviceNetwork
 #      deviceNetId: Wireless
@@ -39,7 +39,7 @@
 #    - type: SuitSensor
 #      randomMode: false
 #      controlsLocked: true
-#      mode: SensorCords
+#      mode: SensorCoordinates # Monolith: Typo fix
 #      activationContainer: "implant"
 #    - type: DeviceNetwork
 #      deviceNetId: Wireless

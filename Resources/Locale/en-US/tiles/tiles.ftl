@@ -1,5 +1,14 @@
 tiles-space = space
 tiles-plating = plating
+# Mono Start
+tiles-plating-space = space plating
+tiles-bedrock-floor = bedrock
+tiles-xenoborg-floor = xenoborg floor
+tiles-white-marble = white marble tile
+tiles-white-marble-mono = white marble mono tile
+tiles-dark-marble = dark marble tile
+tiles-dark-marble-mono = dark marble mono tile
+# Mono End
 tiles-lattice = lattice
 tiles-lattice-train = train lattice
 tiles-steel-floor = steel tile

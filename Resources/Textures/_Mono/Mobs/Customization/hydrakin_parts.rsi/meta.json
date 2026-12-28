@@ -1,0 +1,251 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Created by Zethine for Monolith",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "cyber_left_leg_lower",
+            "directions": 4
+        },
+        {
+            "name": "cyber_left_leg_upper",
+            "directions": 4
+        },
+        {
+            "name": "cyber_lower_leg",
+            "directions": 4
+        },
+        {
+            "name": "cyber_upper_leg",
+            "directions": 4
+        },
+        {
+            "name": "cybird_fins",
+            "directions": 4
+        },
+        {
+            "name": "cybird_head",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_arm",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_hand",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_lower_leg",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_radiator",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_radiator_glow",
+            "directions": 4
+        },
+        {
+            "name": "cybird_left_upper_leg",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_arm",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_hand",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_lower_leg",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_radiator",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_radiator_glow",
+            "directions": 4
+        },
+        {
+            "name": "cybird_right_upper_leg",
+            "directions": 4
+        },
+        {
+            "name": "cybird_tail",
+            "directions": 4
+        },
+        {
+            "name": "cybird_tail_glow",
+            "directions": 4
+        },
+        {
+            "name": "cybird_torso",
+            "directions": 4
+        },
+        {
+            "name": "flower_ears",
+            "directions": 4
+        },
+        {
+            "name": "flower_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_chest_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_head_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_left_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_left_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_right_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "halter_right_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "monoeye",
+            "directions": 4
+        },
+        {
+            "name": "nubtail",
+            "directions": 4
+        },
+        {
+            "name": "nubtail_paint",
+            "directions": 4
+        },
+        {
+            "name": "painted_left_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "painted_right_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "penta_eyes",
+            "directions": 4
+        },
+        {
+            "name": "spine_ears",
+            "directions": 4
+        },
+        {
+            "name": "spine_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_chest_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_eyes",
+            "directions": 4
+        },
+        {
+            "name": "stalker_head_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_left_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_left_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_right_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "stalker_right_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "striped_left_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "striped_right_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "thick_left_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "thick_right_arm_feathers",
+            "directions": 4
+        },
+        {
+            "name": "three-crested_tail",
+            "directions": 4
+        },
+        {
+            "name": "three-crested_tail_paint",
+            "directions": 4
+        },
+        {
+            "name": "twin-line_eyes",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_chest_paint",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_head_paint",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_left_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_left_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_right_arm_paint",
+            "directions": 4
+        },
+        {
+            "name": "vagrant_right_leg_paint",
+            "directions": 4
+        },
+        {
+            "name": "crested_glow",
+            "directions": 4
+        },
+        {
+            "name": "feathers_glow",
+            "directions": 4
+        },
+        {
+            "name": "nub_glow",
+            "directions": 4
+        }
+    ]
+}

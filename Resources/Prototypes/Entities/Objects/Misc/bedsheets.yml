@@ -17,7 +17,7 @@
   - type: Clothing
     quickEquip: true
     slots:
-    - neck
+    - misc
   - type: StaticPrice
     price: 100
   - type: Tag

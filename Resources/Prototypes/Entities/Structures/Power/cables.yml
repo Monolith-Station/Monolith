@@ -96,6 +96,7 @@
         acts: [ "Destruction" ]
   - type: CableVisualizer
     statePrefix: hvcable_
+    viewRelative: true # Mono
   # TODO make this change on power
   - type: AmbientSound
     enabled: false

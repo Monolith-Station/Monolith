@@ -21,4 +21,6 @@ public sealed partial class EmpOnTriggerComponent : Component
     /// </summary>
     [DataField("disableDuration"), ViewVariables(VVAccess.ReadWrite)]
     public float DisableDuration = 60f;
+
+    public bool ProjectileDischarged; // Mono
 }

@@ -182,7 +182,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
                 SuitSensorMode.SensorOff,
                 SuitSensorMode.SensorBinary, SuitSensorMode.SensorBinary,
                 SuitSensorMode.SensorVitals, SuitSensorMode.SensorVitals, SuitSensorMode.SensorVitals,
-                SuitSensorMode.SensorCords, SuitSensorMode.SensorCords
+                SuitSensorMode.SensorCoordinates, SuitSensorMode.SensorCoordinates // Monolith: Typo fix
             };
             component.Mode = _random.Pick(modesDist);
         }
@@ -218,7 +218,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             case SuitSensorMode.SensorVitals:
                 msg = "suit-sensor-examine-vitals";
                 break;
-            case SuitSensorMode.SensorCords:
+            case SuitSensorMode.SensorCoordinates: // Monolith: Typo fix
                 msg = "suit-sensor-examine-cords";
                 break;
             default:
@@ -249,7 +249,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             CreateVerb(uid, component, args.User, SuitSensorMode.SensorOff),
             CreateVerb(uid, component, args.User, SuitSensorMode.SensorBinary),
             CreateVerb(uid, component, args.User, SuitSensorMode.SensorVitals),
-            CreateVerb(uid, component, args.User, SuitSensorMode.SensorCords)
+            CreateVerb(uid, component, args.User, SuitSensorMode.SensorCoordinates) // Monolith: Typo fix
         });
     }
 
@@ -316,7 +316,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             case SuitSensorMode.SensorVitals:
                 name = "suit-sensor-mode-vitals";
                 break;
-            case SuitSensorMode.SensorCords:
+            case SuitSensorMode.SensorCoordinates: // Monolith: Typo fix
                 name = "suit-sensor-mode-cords";
                 break;
             default:
@@ -426,7 +426,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
                 status.TotalDamage = totalDamage;
                 status.TotalDamageThreshold = totalDamageThreshold;
                 break;
-            case SuitSensorMode.SensorCords:
+            case SuitSensorMode.SensorCoordinates: // Monolith: Typo fix
                 status.IsAlive = isAlive;
                 status.TotalDamage = totalDamage;
                 status.TotalDamageThreshold = totalDamageThreshold;

@@ -80,6 +80,10 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     // 1 when saving, 0 otherwise
     private int _savingLogs;
+    // Mono Start - WizDen #33278
+    private Task _currentSave = Task.CompletedTask;
+    private TimeSpan _retryAfter;
+    // Mono End
     private int _logsDropped;
 
     public void Initialize()
@@ -111,10 +115,11 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public async Task Shutdown()
     {
+        // Mono Start - WizDen #33278
+        await _currentSave;
         if (!_logQueue.IsEmpty)
-        {
-            await SaveLogs();
-        }
+            await TrySaveLogs(force: true);
+        // Mono End
     }
 
     public async void Update()
@@ -128,13 +133,8 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         var count = _logQueue.Count;
         Queue.Set(count);
 
-        var preRoundCount = _preRoundLogQueue.Count;
-        PreRoundQueue.Set(preRoundCount);
-
-        if (count + preRoundCount == 0)
-        {
+        if (count == 0) // Mono - WizDen #33278
             return;
-        }
 
         if (_timing.RealTime >= _nextUpdateTime)
         {
@@ -158,40 +158,53 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         var preRoundCount = _preRoundLogQueue.Count;
         PreRoundQueue.Set(preRoundCount);
 
-        if (preRoundCount < _preRoundQueueMax)
+        // Mono Start - WizDen #33278
+        if (preRoundCount >= _preRoundQueueMax)
         {
-            return;
+            if (_metricsEnabled)
+                PreRoundQueueCapReached.Inc();
+
+            _sawmill.Error($"Dropping {preRoundCount} pre-round logs. Current cap: {_preRoundQueueMax}");
+            _preRoundLogQueue.Clear();
+            PreRoundQueue.Set(0);
         }
 
-        if (_metricsEnabled)
-        {
-            PreRoundQueueCapReached.Inc();
-        }
-
-        await TrySaveLogs();
+        if (!_logQueue.IsEmpty && _timing.RealTime >= _nextUpdateTime)
+            await TrySaveLogs();
+        // Mono End
     }
 
-    private async Task TrySaveLogs()
+    // Mono Start - WizDen #33278
+    private Task TrySaveLogs(bool force = false)
     {
-        if (Interlocked.Exchange(ref _savingLogs, 1) == 1)
-            return;
+        if (!force && _timing.RealTime < _retryAfter)
+            return Task.CompletedTask;
 
-        try
+        if (Interlocked.Exchange(ref _savingLogs, 1) == 1)
+            return force ? _currentSave : Task.CompletedTask;
+
+        return _currentSave = SaveAndRelease();
+
+        async Task SaveAndRelease()
         {
-            await SaveLogs();
-        }
-        finally
-        {
-            Interlocked.Exchange(ref _savingLogs, 0);
+            try
+            {
+                await SaveLogs();
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _savingLogs, 0);
+            }
         }
     }
+    // Mono End
 
     private async Task SaveLogs()
     {
         _nextUpdateTime = _timing.RealTime.Add(_queueSendDelay);
 
         // TODO ADMIN LOGS array pool
-        var copy = new List<AdminLog>(_logQueue.Count + _preRoundLogQueue.Count);
+        var copy = new List<AdminLog>(_logQueue.Count); // Mono - WizDen #33278
         copy.AddRange(_logQueue);
 
         if (_logQueue.Count >= _queueMax)
@@ -205,43 +218,63 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             _sawmill.Error($"Dropped {dropped} logs. Current max threshold: {_dropThreshold}");
         }
 
-        if (_runLevel == GameRunLevel.PreRoundLobby && !_preRoundLogQueue.IsEmpty)
-        {
-            _sawmill.Error($"Dropping {_preRoundLogQueue.Count} pre-round logs. Current cap: {_preRoundQueueMax}");
-        }
-        else
-        {
-            foreach (var log in _preRoundLogQueue)
-            {
-                log.RoundId = _currentRoundId;
-                CacheLog(log);
-            }
-
-            copy.AddRange(_preRoundLogQueue);
-        }
-
-        _logQueue.Clear();
-        Queue.Set(0);
-
-        _preRoundLogQueue.Clear();
-        PreRoundQueue.Set(0);
-
-        var task = _db.AddAdminLogs(copy);
+        // Mono Start - WizDen #33278
+        if (copy.Count == 0)
+            return;
 
         _sawmill.Debug($"Saving {copy.Count} admin logs.");
-
-        if (_metricsEnabled)
+        var splitsLeft = 16;
+        var saved = 0;
+        try
         {
-            LogsSent.Inc(copy.Count);
-
-            using (DatabaseUpdateTime.NewTimer())
-            {
-                await task;
-                return;
-            }
+            using var timer = _metricsEnabled ? DatabaseUpdateTime.NewTimer() : null;
+            await SaveBatch(copy);
+        }
+        catch (Exception ex)
+        {
+            _sawmill.Warning($"Couldn't save admin logs: {ex.Message}");
         }
 
-        await task;
+        if (saved < copy.Count)
+        {
+            _retryAfter = _timing.RealTime + _queueSendDelay;
+            _sawmill.Warning($"Keeping {copy.Count - saved} admin logs queued for retry.");
+        }
+
+        Queue.Set(_logQueue.Count);
+        if (_metricsEnabled)
+            LogsSent.Inc(saved);
+
+        async Task SaveBatch(List<AdminLog> batch)
+        {
+            try
+            {
+                await _db.AddAdminLogs(batch);
+            }
+            catch (System.IO.InvalidDataException ex)
+            {
+                if (batch.Count > 1)
+                {
+                    if (splitsLeft-- == 0)
+                        throw;
+
+                    var half = batch.Count / 2;
+                    await SaveBatch(batch.GetRange(0, half));
+                    await SaveBatch(batch.GetRange(half, batch.Count - half));
+                    return;
+                }
+
+                _sawmill.Error($"Database rejected admin log {batch[0].RoundId}/{batch[0].Id}: {ex.InnerException?.Message}");
+                if (_logQueue.TryDequeue(out var log))
+                    _logQueue.Enqueue(log);
+                return;
+            }
+
+            for (var i = 0; i < batch.Count; i++)
+                _logQueue.TryDequeue(out _);
+            saved += batch.Count;
+        }
+        // Mono End
     }
 
     public void RoundStarting(int id)
@@ -253,6 +286,25 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     public void RunLevelChanged(GameRunLevel level)
     {
         _runLevel = level;
+
+        // Mono Start - WizDen #33278
+        if (level == GameRunLevel.InRound)
+        {
+            while (_preRoundLogQueue.TryDequeue(out var log))
+            {
+                if (_logQueue.Count >= _dropThreshold)
+                {
+                    Interlocked.Increment(ref _logsDropped);
+                    continue;
+                }
+
+                log.RoundId = _currentRoundId;
+                _logQueue.Enqueue(log);
+                CacheLog(log);
+            }
+            PreRoundQueue.Set(0);
+        }
+        // Mono End
 
         if (level == GameRunLevel.PreRoundLobby)
         {

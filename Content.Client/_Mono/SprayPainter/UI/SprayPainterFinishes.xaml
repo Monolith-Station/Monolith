@@ -1,0 +1,21 @@
+<ui:SprayPainterFinishes xmlns="https://spacestation14.io"
+                         xmlns:ui="clr-namespace:Content.Client._Mono.SprayPainter.UI"
+                         Orientation="Vertical" SeparationOverride="4">
+    <BoxContainer VerticalExpand="True" SeparationOverride="6">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+            <Label Text="{Loc 'mono-spray-group'}" />
+            <ItemList Name="Groups" VerticalExpand="True" />
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+            <Label Text="{Loc 'spray-painter-selected-style'}" />
+            <ItemList Name="Styles" VerticalExpand="True" />
+        </BoxContainer>
+    </BoxContainer>
+    <BoxContainer SeparationOverride="6">
+        <ui:SprayPaintPreview Name="Preview" SetSize="72 72" />
+        <BoxContainer Orientation="Vertical" VerticalAlignment="Center">
+            <Label Name="Selected" />
+            <Label Text="{Loc 'mono-spray-finish-help'}" />
+        </BoxContainer>
+    </BoxContainer>
+</ui:SprayPainterFinishes>
