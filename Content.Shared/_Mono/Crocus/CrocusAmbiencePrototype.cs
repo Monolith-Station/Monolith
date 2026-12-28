@@ -11,6 +11,7 @@ public sealed partial class CrocusAmbiencePrototype : IPrototype
 
     [IdDataField] public string ID { get; private set; } = default!;
 
+    [DataField(required: true)] public float Gain;
     [DataField(required: true)] public SoundSpecifier Forest = default!;
     [DataField(required: true)] public SoundSpecifier NightForest = default!;
     [DataField(required: true)] public float NightLightThreshold;

@@ -1,5 +1,6 @@
 - type: crocusAmbience
   id: Crocus
+  gain: 0.8
   forest:
     path: /Audio/_CP14/Ambience/Loops/ambiforest_day.ogg
     params: { volume: -3 }

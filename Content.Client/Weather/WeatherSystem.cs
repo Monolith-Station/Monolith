@@ -69,8 +69,8 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
         // Work out tiles nearby to determine volume.
         // Mono Start
         var gain = _weatherGain;
-        if (_crocus.GetWeatherExposure(mapUid.Value) is { } exposure)
-            gain *= exposure;
+        if (_crocus.GetWeatherGain(mapUid.Value) is { } crocusGain)
+            gain = crocusGain;
         else if (TryComp<MapGridComponent>(entXform.GridUid, out var grid))
         // Mono End
         {

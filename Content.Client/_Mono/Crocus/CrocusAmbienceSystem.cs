@@ -64,6 +64,8 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
     private EntityUid? _thunder;
     private float _thunderGain;
 
+    private float AmbienceGain => _volume * _settings.Gain * _exposure;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -170,7 +172,7 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
 
             _audio.Stop(_thunder);
             _thunderGain = SharedAudioSystem.VolumeToGain(sound.Params.Volume);
-            _thunder = Play(sound, false, _volume * _exposure * _thunderGain);
+            _thunder = Play(sound, false, AmbienceGain * _thunderGain);
         }
     }
 
@@ -233,12 +235,12 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
             : _settings.Forest;
     }
 
-    internal float? GetWeatherExposure(EntityUid map)
+    internal float? GetWeatherGain(EntityUid map)
     {
         if (_map != map)
             return null;
 
-        return _depth < 0 ? 0f : _exposure;
+        return _depth < 0 ? 0f : AmbienceGain;
     }
 
     private float GetExposure(Entity<MapGridComponent> grid, Vector2i origin)
@@ -308,7 +310,7 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
         var previous = _exposure;
         _exposure = Fade(previous, _targetExposure, frameTime, _settings.ExposureFadeTime);
         _mixing = _exposure != _targetExposure;
-        var gain = _volume * _exposure;
+        var gain = AmbienceGain;
         foreach (var loop in _loops)
         {
             var target = loop.Sound == _target ? 1f : 0f;
@@ -369,7 +371,7 @@ public sealed partial class CrocusAmbienceSystem : EntitySystem
 
         var sound = _random.Pick(_settings.Gunfire);
         _shotGain = SharedAudioSystem.VolumeToGain(sound.Params.Volume);
-        _shot = Play(sound, false, _volume * _exposure * _shotGain);
+        _shot = Play(sound, false, AmbienceGain * _shotGain);
     }
 
     private void StopThunder()
