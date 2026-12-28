@@ -9,10 +9,8 @@ using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Weather;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Map.Events;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -27,7 +25,6 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     [Dependency] private CEZLevelsSystem _levels = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private SharedLightCycleSystem _lights = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -38,7 +35,7 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
 
     protected override void Added(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, GameRuleAddedEvent args)
     {
-        climate.Winter = RobustRandom.Prob(climate.WinterChance);
+        climate.Winter = GameTicker.CrocusWinter ?? RobustRandom.Prob(climate.WinterChance);
     }
 
     private void OnBeforeEntityRead(BeforeEntityReadEvent args)
@@ -102,11 +99,11 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         }
 
         if (front.Lightning && !climate.Winter)
-            ScheduleFlash(climate, network.Owner);
+            ScheduleFlash(climate);
         else
         {
             RemComp<CrocusLightningComponent>(network.Owner);
-            climate.NextThunder = null;
+            climate.NextStrike = null;
         }
     }
 
@@ -152,22 +149,9 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         Dirty(network.Owner, clouds);
     }
 
-    private void ScheduleFlash(CrocusClimateComponent climate, EntityUid network)
+    private void ScheduleFlash(CrocusClimateComponent climate)
     {
-        var strike = Timing.CurTime + TimeSpan.FromSeconds(climate.FlashInterval.Next(RobustRandom));
-        var thunder = strike + TimeSpan.FromSeconds(climate.ThunderDelay.Next(RobustRandom));
-        if (thunder >= climate.NextFront)
-        {
-            climate.NextThunder = null;
-            return;
-        }
-
-        var flash = EnsureComp<CrocusLightningComponent>(network);
-        flash.Strike = strike;
-        flash.Duration = climate.FlashDuration;
-        flash.Flash = climate.FlashColor;
-        Dirty(network, flash);
-        climate.NextThunder = thunder;
+        climate.NextStrike = Timing.CurTime + TimeSpan.FromSeconds(climate.FlashInterval.Next(RobustRandom));
     }
 
     protected override void ActiveTick(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, float frameTime)
@@ -176,19 +160,44 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         if (climate.NextFront <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var network))
             ApplyFront(climate, (climate.Network.Value, network));
 
-        if (climate.NextThunder <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var region))
+        if (climate.NextStrike <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var region))
         {
-            PlayThunder(climate, region);
-            ScheduleFlash(climate, climate.Network.Value);
+            Strike(climate, (climate.Network.Value, region));
+            ScheduleFlash(climate);
         }
     }
 
-    private void PlayThunder(CrocusClimateComponent climate, CEZMapNetworkComponent region)
+    private void Strike(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network)
     {
-        var levels = region.ZLevelByEntity;
-        var listeners = Filter.Empty().AddWhereAttachedEntity(player =>
-            Transform(player).MapUid is { } map && levels.TryGetValue(map, out var level) && level < climate.CloudLevel);
-        _audio.PlayGlobal(climate.Thunder, listeners, false);
+        var area = climate.StrikeArea;
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var indices = new Vector2i(RobustRandom.Next(area.Left, area.Right), RobustRandom.Next(area.Bottom, area.Top));
+            for (var level = climate.CloudLevel - 1; level >= 0; level--)
+            {
+                if (!_levels.TryGetMapAtDepth((network.Owner, network.Comp), level, out var map) ||
+                    !TryComp<MapGridComponent>(map, out var grid))
+                    continue;
+
+                var tile = _maps.GetTileRef((map, grid), indices);
+                if (tile.Tile.IsEmpty)
+                    continue;
+
+                if (HasComp<ImplicitRoofComponent>(map) || !_weather.CanWeatherAffect(map, grid, tile))
+                    break;
+
+                var position = _maps.GridTileToLocal(map, grid, indices);
+                SpawnAtPosition(climate.LightningBolt, position);
+                var flash = EnsureComp<CrocusLightningComponent>(network.Owner);
+                flash.Strike = Timing.CurTime;
+                flash.Position = position.Position;
+                flash.Level = level;
+                flash.Duration = climate.FlashDuration;
+                flash.Flash = climate.FlashColor;
+                Dirty(network.Owner, flash);
+                return;
+            }
+        }
     }
 
     protected override void Ended(EntityUid uid, CrocusClimateComponent climate, GameRuleComponent rule, GameRuleEndedEvent args)

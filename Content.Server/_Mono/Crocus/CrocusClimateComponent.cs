@@ -1,6 +1,5 @@
 using Content.Shared.Destructible.Thresholds;
 using Content.Shared.Weather;
-using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Crocus;
@@ -25,15 +24,15 @@ public sealed partial class CrocusClimateComponent : Component
     [DataField(required: true)] public MinMax FlashInterval;
     [DataField(required: true)] public TimeSpan FlashDuration;
     [DataField(required: true)] public Color FlashColor;
-    [DataField(required: true)] public MinMax ThunderDelay;
-    [DataField(required: true)] public SoundSpecifier Thunder = default!;
+    [DataField(required: true)] public EntProtoId LightningBolt;
+    [DataField(required: true)] public Box2i StrikeArea;
 
     public EntityUid? Network;
     public bool Winter;
     public CrocusForecast? Forecast;
     public int Phase;
     public TimeSpan? NextFront;
-    public TimeSpan? NextThunder;
+    public TimeSpan? NextStrike;
 }
 
 [DataDefinition]

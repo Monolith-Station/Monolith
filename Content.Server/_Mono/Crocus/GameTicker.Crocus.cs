@@ -13,11 +13,12 @@ public sealed partial class GameTicker
 
     private const string CrocusPreset = "MonoCrocus";
     private static EntProtoId ClimateRule = "CrocusClimate";
-    private IVoteHandle? _daylightVote;
-    private TimeSpan _daylightVoteEnd;
-    private bool? _startAfterDaylightVote;
+    private (IVoteHandle Daylight, IVoteHandle Season)? _climateVotes;
+    private TimeSpan _climateVoteEnd;
+    private bool? _startAfterClimateVotes;
     private bool _crocusSelected;
     private DaylightChoice _daylightChoice = DaylightChoice.Random;
+    private SeasonChoice _seasonChoice = SeasonChoice.Random;
 
     private enum DaylightChoice : byte
     {
@@ -26,91 +27,98 @@ public sealed partial class GameTicker
         Random,
     }
 
+    private enum SeasonChoice : byte
+    {
+        Summer,
+        Winter,
+        Random,
+    }
+
     private void OnLobbyPresetSelected(bool force)
     {
         if (!_postInitialized || _startingRound || !LobbyEnabled || RunLevel != GameRunLevel.PreRoundLobby)
             return;
 
-        if (Preset?.ID != CrocusPreset)
+        var crocus = Preset?.ID == CrocusPreset;
+        if (force && CurrentPreset is { } current && crocus != (current.ID == CrocusPreset))
         {
-            ResetDaylightVote();
+            RestartRound();
+            _votes.ActivePresetVote?.Cancel();
             return;
         }
 
-        if (force && CurrentPreset is { ID: not CrocusPreset })
-            RestartRound();
-
-        _crocusSelected = true;
-        _votes.ActivePresetVote?.Cancel();
+        if (crocus)
+        {
+            _crocusSelected = true;
+            _votes.ActivePresetVote?.Cancel();
+        }
+        else if (CurrentPreset == null)
+            ResetClimateVotes();
     }
 
     private bool UpdateCrocusLobby()
     {
-        if (_startingRound || !LobbyEnabled)
+        if (_startingRound || CurrentPreset != null)
             return false;
 
-        if ((CurrentPreset ?? Preset)?.ID != CrocusPreset)
-            return !CanUpdateMap() && _votes.ActivePresetVote?.VotesPerOption.ContainsKey(CrocusPreset) == true;
+        if (Preset?.ID != CrocusPreset)
+            return LobbyEnabled && !CanUpdateMap() && _votes.ActivePresetVote?.VotesPerOption.ContainsKey(CrocusPreset) == true;
 
-        if (WaitForDaylightVote())
+        if (WaitForClimateVotes())
             return true;
 
-        if (_startAfterDaylightVote is not { } force)
+        if (_startAfterClimateVotes is not { } force)
             return false;
 
-        _startAfterDaylightVote = null;
+        _startAfterClimateVotes = null;
         StartRound(force);
         return true;
     }
 
-    private bool WaitForDaylightVote(bool? start = null)
+    private bool WaitForClimateVotes(bool? start = null)
     {
-        if ((CurrentPreset ?? Preset)?.ID != CrocusPreset || RunLevel != GameRunLevel.PreRoundLobby ||
-            !LobbyEnabled || _playerGameStatuses.Count == 0 || _playerManager.PlayerCount == 0)
+        if (CurrentPreset != null || Preset?.ID != CrocusPreset || RunLevel != GameRunLevel.PreRoundLobby)
             return false;
+
+        if (start is { } force && _startAfterClimateVotes is { } queued)
+        {
+            _startAfterClimateVotes = force || queued;
+            return true;
+        }
+
+        if (!LobbyEnabled || _playerGameStatuses.Count == 0 || _playerManager.PlayerCount == 0)
+        {
+            CancelPendingClimateVotes();
+            return false;
+        }
 
         if (_votes.ActivePresetVote is { } presetVote)
         {
-            if (!_crocusSelected && start == null && _startAfterDaylightVote == null)
+            if (!_crocusSelected && start == null && _startAfterClimateVotes == null)
                 return true;
 
             presetVote.Cancel();
         }
 
         _crocusSelected = false;
-
-        if (_daylightVote == null)
+        if (_climateVotes is { } votes)
         {
-            if (!_prototypeManager.Index(ClimateRule).TryComp<CrocusClimateComponent>(out var config, Factory))
+            if (votes.Daylight.Finished && votes.Season.Finished)
                 return false;
-
-            _daylightVote = _votes.CreateVote(new VoteOptions
-            {
-                Title = Loc.GetString("crocus-climate-vote-title"),
-                InitiatorText = Loc.GetString("ui-vote-initiator-server"),
-                Duration = config.VoteDuration,
-                Options =
-                {
-                    (Loc.GetString("crocus-climate-day"), DaylightChoice.Day),
-                    (Loc.GetString("crocus-climate-night"), DaylightChoice.Night),
-                    (Loc.GetString("crocus-climate-random"), DaylightChoice.Random),
-                },
-            });
-            _daylightVote.OnFinished += OnDaylightVoteFinished;
-            _daylightVoteEnd = _gameTiming.RealTime + config.VoteDuration;
-        }
-        else if (_daylightVote.Finished || start == null)
-            return !_daylightVote.Finished;
-
-        if (start is { } force)
-        {
-            var queued = _startAfterDaylightVote;
-            _startAfterDaylightVote = force || queued == true;
-            if (queued != null)
+            if (start == null)
                 return true;
         }
+        else
+        {
+            if (!_prototypeManager.TryIndex(ClimateRule, out var prototype) ||
+                !prototype.TryComp<CrocusClimateComponent>(out var config, Factory))
+                return false;
 
-        var end = (Paused ? _pauseTime : _gameTiming.CurTime) + (_daylightVoteEnd - _gameTiming.RealTime);
+            CreateClimateVotes(config.VoteDuration);
+        }
+
+        _startAfterClimateVotes = start;
+        var end = (Paused ? _pauseTime : _gameTiming.CurTime) + (_climateVoteEnd - _gameTiming.RealTime);
         if (start != null || _roundStartTime < end)
         {
             _roundStartTime = end;
@@ -120,16 +128,63 @@ public sealed partial class GameTicker
         return true;
     }
 
-    private void OnDaylightVoteFinished(IVoteHandle vote, VoteFinishedEventArgs args)
+    private void CreateClimateVotes(TimeSpan duration)
     {
-        if (vote.CastVotes.Count > 0)
-            _daylightChoice = (DaylightChoice) _robustRandom.Pick(args.Winners);
+        var server = Loc.GetString("ui-vote-initiator-server");
+        var random = Loc.GetString("crocus-climate-random");
+        var daylight = _votes.CreateVote(new VoteOptions
+        {
+            Title = Loc.GetString("crocus-climate-vote-title"),
+            InitiatorText = server,
+            Duration = duration,
+            Options =
+            {
+                (Loc.GetString("crocus-climate-day"), DaylightChoice.Day),
+                (Loc.GetString("crocus-climate-night"), DaylightChoice.Night),
+                (random, DaylightChoice.Random),
+            },
+        });
+        var season = _votes.CreateVote(new VoteOptions
+        {
+            Title = Loc.GetString("crocus-climate-season-vote-title"),
+            InitiatorText = server,
+            Duration = duration,
+            Options =
+            {
+                (Loc.GetString("crocus-climate-summer"), SeasonChoice.Summer),
+                (Loc.GetString("crocus-climate-winter"), SeasonChoice.Winter),
+                (random, SeasonChoice.Random),
+            },
+        });
+
+        _climateVotes = (daylight, season);
+        _climateVoteEnd = _gameTiming.RealTime + duration;
+        daylight.OnFinished += OnClimateVoteFinished;
+        season.OnFinished += OnClimateVoteFinished;
     }
+
+    private void OnClimateVoteFinished(IVoteHandle vote, VoteFinishedEventArgs args)
+    {
+        if (_climateVotes is not { } votes || vote.Cancelled || vote.CastVotes.Count == 0)
+            return;
+
+        if (vote == votes.Daylight)
+            _daylightChoice = (DaylightChoice) _robustRandom.Pick(args.Winners);
+        else if (vote == votes.Season)
+            _seasonChoice = (SeasonChoice) _robustRandom.Pick(args.Winners);
+    }
+
+    internal bool? CrocusWinter => _seasonChoice switch
+    {
+        SeasonChoice.Summer => false,
+        SeasonChoice.Winter => true,
+        _ => null,
+    };
 
     internal bool ResolveCrocusDay()
     {
         var choice = _daylightChoice;
-        ResetDaylightVote();
+        ResetClimateVotes();
         return choice switch
         {
             DaylightChoice.Day => true,
@@ -138,13 +193,24 @@ public sealed partial class GameTicker
         };
     }
 
-    private void ResetDaylightVote()
+    private void CancelPendingClimateVotes()
     {
-        if (_daylightVote is { Finished: false })
-            _daylightVote.Cancel();
-        _daylightVote = null;
+        if (_climateVotes is not { } votes)
+            return;
+
+        if (!votes.Daylight.Finished)
+            votes.Daylight.Cancel();
+        if (!votes.Season.Finished)
+            votes.Season.Cancel();
+    }
+
+    private void ResetClimateVotes()
+    {
+        CancelPendingClimateVotes();
+        _climateVotes = null;
         _daylightChoice = DaylightChoice.Random;
-        _startAfterDaylightVote = null;
+        _seasonChoice = SeasonChoice.Random;
+        _startAfterClimateVotes = null;
         _crocusSelected = false;
     }
 }
