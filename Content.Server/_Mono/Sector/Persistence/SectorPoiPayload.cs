@@ -16,6 +16,15 @@ public sealed class SectorPoiPayload
     [JsonPropertyName("resourcePrices")]
     public Dictionary<string, int> ResourcePrices { get; set; } = new();
 
+    [JsonPropertyName("controlSeconds"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, double>? ControlSeconds { get; set; }
+
+    [JsonPropertyName("stationUpgrades"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? StationUpgrades { get; set; }
+
+    [JsonPropertyName("busStop"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BusStopOverride { get; set; }
+
     [JsonPropertyName("defenses")]
     public List<string> Defenses { get; set; } = [];
 

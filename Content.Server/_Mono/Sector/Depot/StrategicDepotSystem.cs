@@ -9,6 +9,7 @@ using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Audio;
 using Content.Shared.Examine;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
@@ -38,6 +39,13 @@ public sealed partial class StrategicDepotSystem : EntitySystem
     {
         base.Initialize();
         InitializeMoving();
+        SubscribeLocalEvent<StrategicOutpostComponent, MapInitEvent>((_, site, _) => site.ControlSince = _timing.CurTime);
+        SubscribeLocalEvent<RoundStartedEvent>(args =>
+        {
+            var sites = AllEntityQuery<StrategicOutpostComponent>();
+            while (sites.MoveNext(out _, out var site))
+                site.ControlSince = _timing.CurTime;
+        });
 
         SubscribeLocalEvent<StrategicIoMachineComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<StrategicStockpileTerminalComponent, InteractUsingEvent>(OnStockpileInteractUsing);
@@ -68,7 +76,8 @@ public sealed partial class StrategicDepotSystem : EntitySystem
                 drydock.AuthorizedCompanies.RemoveAll(company => removed.Contains(company.Id));
                 foreach (var hull in drydock.StoredHulls)
                 {
-                    if (hull.DepositorCompany is not { } depositor || !removed.Contains(depositor.Id))
+                    if (hull.Security == DrydockSecurity.Company ||
+                        hull.DepositorCompany is not { } depositor || !removed.Contains(depositor.Id))
                         continue;
 
                     hull.DepositorCompany = null;
@@ -150,8 +159,29 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         return true;
     }
 
-    internal static void SetOutpostControl(StrategicOutpostComponent outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
+    internal int ControlSeconds(StrategicOutpostComponent site)
     {
+        if (site.Owner is not { } owner)
+            return 0;
+        var seconds = site.ControlSeconds.GetValueOrDefault(owner.Id);
+        if (site.Control == SectorControl.Controlled && site.ClaimStart == null)
+            seconds += Math.Max(0, (_timing.CurTime - site.ControlSince).TotalSeconds);
+        return (int) Math.Min(seconds, int.MaxValue);
+    }
+
+    internal void AccrueControl(StrategicOutpostComponent site)
+    {
+        if (site.Control == SectorControl.Controlled && site.ClaimStart == null && site.Owner is { } owner)
+        {
+            var elapsed = Math.Max(0, (_timing.CurTime - site.ControlSince).TotalSeconds);
+            site.ControlSeconds[owner.Id] = site.ControlSeconds.GetValueOrDefault(owner.Id) + elapsed;
+        }
+        site.ControlSince = _timing.CurTime;
+    }
+
+    internal void SetOutpostControl(StrategicOutpostComponent outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
+    {
+        AccrueControl(outpost);
         outpost.StockAccessRevision++;
         outpost.ControlRevision++;
         if (outpost.Owner != owner)
@@ -160,7 +190,7 @@ public sealed partial class StrategicDepotSystem : EntitySystem
         outpost.Control = control;
     }
 
-    public static void ResetClaim(StrategicOutpostComponent outpost, ProtoId<CompanyPrototype>? owner)
+    public void ResetClaim(StrategicOutpostComponent outpost, ProtoId<CompanyPrototype>? owner)
     {
         if (owner == null)
             outpost.Defenses.Clear();
