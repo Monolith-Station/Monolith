@@ -227,7 +227,7 @@
   - type: FireControlRotate
   - type: Gun
     damageModifier: 1
-    fireRate: 3
+    fireRate: 2.5
     recoil: 2 # 2/25x
     projectileSpeed: 20
     minAngle: 0
