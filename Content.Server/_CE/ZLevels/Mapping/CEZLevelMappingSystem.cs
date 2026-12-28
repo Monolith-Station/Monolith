@@ -44,7 +44,7 @@ public sealed partial class CEZLevelMappingSystem : EntitySystem
 
     private void OnMapInit(Entity<CEZMapComponent> ent, ref MapInitEvent args)
     {
-        if (!_zLevels.TryGetMapNetwork(ent, out var network))
+        if (!ent.Comp.NetworkUid.IsValid() || !_zLevels.TryGetMapNetwork(ent, out var network)) // Mono
             return;
 
         EntityManager.AddComponents(ent, network.Comp.Components);
