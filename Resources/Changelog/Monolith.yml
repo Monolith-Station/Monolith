@@ -28920,3 +28920,10 @@ Entries:
   id: 3067
   time: '2026-12-27T21:19:44.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5337
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: Rectified some mistakes with PDV Mothership Nuravar.
+  id: 3068
+  time: '2026-12-28T03:00:54.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5344
