@@ -11,6 +11,7 @@
     minimumLight: 0.2
     minimumColor: "#655950"
     winterChance: 0.2
+    cloudLevel: 3
     weights:
       clear: 30
       showers: 35
@@ -33,18 +34,30 @@
     fronts:
       clear:
         ambient: "#adcfd8"
+        cloudColor: "#edf5ff"
+        cloudCover: 0.20
+        cloudShadow: 0.15
       light:
         rain: MonoLightRain
         snow: MonoSnowLight
         ambient: "#a4bfc9"
+        cloudColor: "#c8d7e4"
+        cloudCover: 0.48
+        cloudShadow: 0.19
       steady:
         rain: MonoRain
         snow: MonoSnow
         ambient: "#92aab6"
+        cloudColor: "#a4b6c8"
+        cloudCover: 0.74
+        cloudShadow: 0.24
       storm:
         rain: MonoStorm
         snow: MonoBlizzard
         ambient: "#788e9d"
+        cloudColor: "#73859c"
+        cloudCover: 0.94
+        cloudShadow: 0.30
         lightning: true
     flashInterval: { min: 24, max: 90 }
     flashDuration: 0.52

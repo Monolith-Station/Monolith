@@ -4,6 +4,10 @@ blend_mode mix;
 uniform highp vec3 CLOUD_COLOR;
 uniform highp float COVERAGE;
 uniform highp float WISP;
+// Mono Start
+uniform highp mat3 CLOUD_WORLD;
+uniform highp vec2 FRONT;
+// Mono End
 
 highp float hash(highp vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -35,7 +39,26 @@ void fragment() {
     highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.y;
     highp vec2 wind = TIME * vec2(0.11, 0.035);
 
-    if (WISP > 0.0) {
+    // Mono Start
+    if (FRONT.x >= 0.0) {
+        highp vec2 pixel = vec2(FRAGCOORD.x, 1.0 / SCREEN_PIXEL_SIZE.y - FRAGCOORD.y);
+        highp vec2 pos = (CLOUD_WORLD * vec3(pixel, 1.0)).xy * vec2(0.21, 0.26);
+        highp float field = fbm(pos + 1.4 * vnoise(pos * 0.6));
+        highp float edge = mix(0.64, 0.28, FRONT.x);
+        highp float density = smoothstep(edge - 0.05, edge + 0.05, field) * min(FRONT.x * 6.0, 1.0);
+        highp float shape = smoothstep(edge - 0.07, edge + 0.32, field);
+        if (FRONT.y > 0.0) {
+            COLOR = vec4(0.0, 0.0, 0.0, FRONT.y * density * mix(0.55, 1.0, shape));
+        } else if (WISP > 0.0) {
+            COLOR = vec4(CLOUD_COLOR * 1.1, WISP * density * shape * shape * 0.5);
+        } else {
+            highp vec3 sky = CLOUD_COLOR * vec3(0.21, 0.40, 0.64);
+            highp vec3 cloud = CLOUD_COLOR * mix(0.53, 1.15, shape);
+            highp float opacity = mix(COVERAGE * COVERAGE, COVERAGE, density);
+            COLOR = vec4(mix(sky, cloud, density), opacity);
+        }
+    } else if (WISP > 0.0) {
+    // Mono End
         highp vec2 wp = uv * 3.2 + wind * 3.0;
         highp float wn = fbm(wp + 1.4 * fbm(wp * 0.6 - wind * 4.5));
         highp float w = smoothstep(0.45, 0.8, wn);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Crocus; // Mono
 using Content.Client.Graphics;
 using Content.Client.Parallax;
 using Content.Client.Weather;
@@ -30,6 +31,7 @@ public sealed partial class StencilOverlay : Overlay
     private readonly SharedMapSystem _map;
     private readonly SpriteSystem _sprite;
     private readonly WeatherSystem _weather;
+    private CrocusCloudSystem _clouds; // Mono
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
@@ -46,6 +48,7 @@ public sealed partial class StencilOverlay : Overlay
         _sprite = sprite;
         _weather = weather;
         IoCManager.InjectDependencies(this);
+        _clouds = _entManager.System<CrocusCloudSystem>(); // Mono
         _shader = _protoManager.Index<ShaderPrototype>("WorldGradientCircle").InstanceUnique();
     }
 
@@ -62,7 +65,7 @@ public sealed partial class StencilOverlay : Overlay
             res.Blep = _clyde.CreateRenderTarget(args.Viewport.Size, new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb), name: "weather-stencil");
         }
 
-        if (_entManager.TryGetComponent<WeatherComponent>(mapUid, out var comp))
+        if (_entManager.TryGetComponent<WeatherComponent>(mapUid, out var comp) && !_clouds.AtOrAboveDeck(mapUid)) // Mono
         {
             foreach (var (proto, weather) in comp.Weather)
             {

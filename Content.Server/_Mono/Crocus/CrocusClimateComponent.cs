@@ -17,6 +17,7 @@ public sealed partial class CrocusClimateComponent : Component
     [DataField(required: true)] public Color MinimumColor;
 
     [DataField(required: true)] public float WinterChance;
+    [DataField(required: true)] public int CloudLevel;
     [DataField(required: true)] public Dictionary<string, float> Weights = new();
     [DataField(required: true)] public Dictionary<string, CrocusForecast> Forecasts = new();
     [DataField(required: true)] public Dictionary<string, CrocusFront> Fronts = new();
@@ -48,5 +49,8 @@ public sealed partial class CrocusFront
     [DataField] public ProtoId<WeatherPrototype>? Rain;
     [DataField] public ProtoId<WeatherPrototype>? Snow;
     [DataField(required: true)] public Color Ambient;
+    [DataField(required: true)] public Color CloudColor;
+    [DataField(required: true)] public float CloudCover;
+    [DataField(required: true)] public float CloudShadow;
     [DataField] public bool Lightning;
 }

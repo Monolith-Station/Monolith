@@ -22,16 +22,17 @@ public sealed partial class CrocusLightningSystem : EntitySystem
             return;
 
         var query = EntityQueryEnumerator<CrocusLightningComponent, CEZMapNetworkComponent>();
-        while (query.MoveNext(out var flash, out var network))
+        while (query.MoveNext(out var uid, out var flash, out var network))
         {
             var elapsed = _timing.CurTime - flash.Strike;
             if (elapsed < TimeSpan.Zero || elapsed >= flash.Duration)
                 continue;
 
             var strength = flash.Flash.A * (1f - (float) (elapsed / flash.Duration));
-            foreach (var map in network.ZLevels.Values)
+            var ceiling = CompOrNull<CrocusCloudComponent>(uid)?.Level ?? int.MaxValue;
+            foreach (var (level, map) in network.ZLevels)
             {
-                if (TryComp<MapLightComponent>(map, out var light))
+                if (level < ceiling && TryComp<MapLightComponent>(map, out var light))
                     light.AmbientLightColor = Color.InterpolateBetween(light.AmbientLightColor, flash.Flash.WithAlpha(1f), strength);
             }
         }

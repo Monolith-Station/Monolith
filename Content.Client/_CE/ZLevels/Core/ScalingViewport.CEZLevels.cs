@@ -5,6 +5,7 @@
 
 using System.Numerics;
 using Content.Client._CE.ZLevels.Core;
+using Content.Client._Mono.Crocus; // Mono
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared.Maps;
@@ -94,6 +95,7 @@ public sealed partial class ScalingViewport
     private IClydeViewport? _transitViewport;
     private ShaderInstance? _transitBlitShader;
     private ShaderInstance? _cloudShader;
+    private CrocusCloudSystem? _crocusClouds; // Mono
 
     private void RenderZLevels(IRenderHandle renderHandle, IClydeViewport viewport)
     {
@@ -297,32 +299,31 @@ public sealed partial class ScalingViewport
 
             Color? wispColor = null;
 
-            if (riderDeck != null && mapUid == playerMap && !isTransit && depth == ownDepth)
+            // Mono Start
+            if (riderDeck != null && aboveMap is { } riderMap && mapUid == playerMap && !isTransit && depth == ownDepth)
             {
-                DrawCloudDeck(renderHandle, viewport, riderDeck.CloudColor, 1f);
-                DrawCloudWisps(renderHandle, viewport, riderDeck.CloudColor);
+                DrawCloudDeck(renderHandle, viewport, riderMap, riderDeck.CloudColor, 1f);
+                DrawCloudWisps(renderHandle, viewport, riderMap, riderDeck.CloudColor);
                 first = false;
             }
-
-
             else if (cloudDeck != null)
             {
-                DrawCloudDeck(renderHandle, viewport, cloudDeck.CloudColor, 1f);
+                DrawCloudDeck(renderHandle, viewport, mapUid, cloudDeck.CloudColor, 1f);
 
                 if (mapUid == playerMap && depth == 0f)
-                    DrawCloudWisps(renderHandle, viewport, cloudDeck.CloudColor);
-
+                    DrawCloudWisps(renderHandle, viewport, mapUid, cloudDeck.CloudColor);
                 else if (depth > -0.5f)
                     wispColor = cloudDeck.CloudColor;
                 first = false;
             }
+            // Mono End
 
             viewport.ClearColor = first ? Color.Black : null;
             first = false;
             viewport.Render();
 
             if (wispColor != null)
-                DrawCloudWisps(renderHandle, viewport, wispColor.Value);
+                DrawCloudWisps(renderHandle, viewport, mapUid, wispColor.Value); // Mono
         }
 
         if (aboveMap != null &&
@@ -330,7 +331,7 @@ public sealed partial class ScalingViewport
         {
             var coverage = CloudCoverage(aboveDepth);
             if (coverage > 0.001f)
-                DrawCloudDeck(renderHandle, viewport, cloudAbove.CloudColor, coverage);
+                DrawCloudDeck(renderHandle, viewport, aboveMap.Value, cloudAbove.CloudColor, coverage); // Mono
         }
 
         // Restore the Eye
@@ -431,18 +432,23 @@ public sealed partial class ScalingViewport
     }
 
     /// <summary>
-    /// Draw clouds.
+    /// Mono - Draw clouds.
     /// </summary>
-    private void DrawCloudDeck(IRenderHandle renderHandle, IClydeViewport viewport, Color color, float coverage)
+    private void DrawCloudDeck(IRenderHandle renderHandle, IClydeViewport viewport, EntityUid map, Color color, float coverage, float wisp = 0f)
     {
-        _cloudShader ??= _prototypeManager.Index<ShaderPrototype>("CEZClouds").InstanceUnique();
+        // Mono Start
+        _cloudShader ??= _prototypeManager.Index(CrocusCloudSystem.CloudShader).InstanceUnique();
+        _crocusClouds ??= _entityManager.System<CrocusCloudSystem>();
+        // Mono End
 
         var screenHandle = renderHandle.DrawingHandleScreen;
         screenHandle.RenderInRenderTarget(viewport.RenderTarget, () =>
         {
-            _cloudShader.SetParameter("CLOUD_COLOR", new Vector3(color.R, color.G, color.B));
+            // Mono Start
+            _crocusClouds.ConfigureDeck(_cloudShader, viewport, map, color);
             _cloudShader.SetParameter("COVERAGE", coverage);
-            _cloudShader.SetParameter("WISP", 0f);
+            _cloudShader.SetParameter("WISP", wisp);
+            // Mono End
 
             screenHandle.UseShader(_cloudShader);
             screenHandle.DrawRect(new UIBox2(Vector2.Zero, viewport.RenderTarget.Texture.Size), Color.White);
@@ -450,22 +456,12 @@ public sealed partial class ScalingViewport
         }, null);
     }
 
-    private void DrawCloudWisps(IRenderHandle renderHandle, IClydeViewport viewport, Color color)
+    // Mono Start
+    private void DrawCloudWisps(IRenderHandle renderHandle, IClydeViewport viewport, EntityUid map, Color color)
     {
-        _cloudShader ??= _prototypeManager.Index<ShaderPrototype>("CEZClouds").InstanceUnique();
-
-        var screenHandle = renderHandle.DrawingHandleScreen;
-        screenHandle.RenderInRenderTarget(viewport.RenderTarget, () =>
-        {
-            _cloudShader.SetParameter("CLOUD_COLOR", new Vector3(color.R, color.G, color.B));
-            _cloudShader.SetParameter("COVERAGE", 0f);
-            _cloudShader.SetParameter("WISP", 0.85f);
-
-            screenHandle.UseShader(_cloudShader);
-            screenHandle.DrawRect(new UIBox2(Vector2.Zero, viewport.RenderTarget.Texture.Size), Color.White);
-            screenHandle.UseShader(null);
-        }, null);
+        DrawCloudDeck(renderHandle, viewport, map, color, 0f, 0.85f);
     }
+    // Mono End
 
     private float GetTransitProgress(CEZTransitMapComponent transit)
     {

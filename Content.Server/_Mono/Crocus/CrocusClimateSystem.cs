@@ -2,14 +2,15 @@ using Content.Server._CE.ZLevels.Core;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Shared._CE.ZLevels.Core.Components;
-using Content.Shared._CE.ZLevels.Weather;
 using Content.Shared._Mono.Crocus;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Random.Helpers;
+using Content.Shared.Weather;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -24,7 +25,7 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private CEZLevelsSystem _levels = default!;
-    [Dependency] private CEWeatherSystem _weather = default!;
+    [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private SharedLightCycleSystem _lights = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
@@ -92,16 +93,7 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     {
         var forecast = climate.Forecast!;
         var front = climate.Fronts[forecast.Sequence[climate.Phase]];
-        var weather = climate.Winter ? front.Snow : front.Rain;
-        _weather.SetWeather((network.Owner, network.Comp), weather is { } id ? _prototypes.Index(id) : null, null);
-        foreach (var map in network.Comp.ZLevels.Values)
-        {
-            if (!TryComp<LightCycleComponent>(map, out var cycle) || cycle.OriginalColor == front.Ambient)
-                continue;
-
-            cycle.OriginalColor = front.Ambient;
-            Dirty(map.Value, cycle);
-        }
+        SetWeather(climate, network, front);
 
         if (forecast.Sequence.Count > 1)
         {
@@ -116,6 +108,48 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
             RemComp<CrocusLightningComponent>(network.Owner);
             climate.NextThunder = null;
         }
+    }
+
+    private void SetWeather(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network, CrocusFront? front)
+    {
+        var weather = climate.Winter ? front?.Snow : front?.Rain;
+        var precipitation = weather is { } id ? _prototypes.Index(id) : null;
+        foreach (var (level, map) in network.Comp.ZLevels)
+        {
+            if (level >= climate.CloudLevel || !TryComp<MapComponent>(map, out var mapComp) || TerminatingOrDeleted(map.Value))
+                continue;
+
+            _weather.SetWeather(mapComp.MapId, precipitation, null);
+            if (front == null || !TryComp<LightCycleComponent>(map, out var cycle) || cycle.OriginalColor == front.Ambient)
+                continue;
+
+            cycle.OriginalColor = front.Ambient;
+            Dirty(map.Value, cycle);
+        }
+
+        var hasDeck = _levels.TryGetMapAtDepth((network.Owner, network.Comp), climate.CloudLevel, out var deck) &&
+                      !TerminatingOrDeleted(deck);
+        if (front == null || !hasDeck)
+        {
+            RemComp<CrocusCloudComponent>(network.Owner);
+            if (hasDeck)
+                RemComp<CEZCloudLayerComponent>(deck);
+            return;
+        }
+
+        var layer = EnsureComp<CEZCloudLayerComponent>(deck);
+        if (layer.CloudColor != front.CloudColor)
+        {
+            layer.CloudColor = front.CloudColor;
+            Dirty(deck, layer);
+        }
+
+        var clouds = EnsureComp<CrocusCloudComponent>(network.Owner);
+        clouds.Level = climate.CloudLevel;
+        clouds.Cover = Math.Clamp(front.CloudCover, 0f, 1f);
+        clouds.Shadow = Math.Clamp(front.CloudShadow, 0f, 1f);
+        clouds.ChangedAt = Timing.CurTime;
+        Dirty(network.Owner, clouds);
     }
 
     private void ScheduleFlash(CrocusClimateComponent climate, EntityUid network)
@@ -153,7 +187,7 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     {
         var levels = region.ZLevelByEntity;
         var listeners = Filter.Empty().AddWhereAttachedEntity(player =>
-            Transform(player).MapUid is { } map && levels.ContainsKey(map));
+            Transform(player).MapUid is { } map && levels.TryGetValue(map, out var level) && level < climate.CloudLevel);
         _audio.PlayGlobal(climate.Thunder, listeners, false);
     }
 
@@ -163,6 +197,6 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
             return;
 
         RemComp<CrocusLightningComponent>(climate.Network.Value);
-        _weather.SetWeather((climate.Network.Value, network), null, null);
+        SetWeather(climate, (climate.Network.Value, network), null);
     }
 }
