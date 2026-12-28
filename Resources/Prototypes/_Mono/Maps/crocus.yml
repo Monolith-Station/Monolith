@@ -32,6 +32,8 @@
         - /Maps/_Mono/Crocus/jianghui_industrial_4.yml
         - /Maps/_Mono/Crocus/jianghui_industrial_5.yml
         zLevelsComponentOverrides:
+        - type: GridExplosionResistance
+          tileBreakScale: 0.125
         - type: CrocusFire
           grass:
           - FloorPlanetGrassCrocus
