@@ -28,6 +28,8 @@ internal sealed partial class DistrictMapControl : MapGridControl
     private (string Text, Vector2 Size)[] _rows = new (string, Vector2)[DistrictChart.SectorCount];
     private Vector2? _cursor;
     private int _hoverLabelIndex = -1;
+    private int _hoverDepth;
+    private HashSet<int> _stairLots = new();
     private (string Text, Vector2 Size) _hoverLabel;
     private float _rowInkHeight;
     private float _rowTextOffset;
@@ -40,6 +42,7 @@ internal sealed partial class DistrictMapControl : MapGridControl
     private Color _ink = new(19, 25, 23);
     private Color _text = new(229, 232, 214);
     public Vector2? Player;
+    public int Depth;
 
     internal DistrictMapControl(DistrictMapSystem system, DistrictChart chart) : base(26, 1000, chart.Radius * 1.55f)
     {
@@ -69,6 +72,8 @@ internal sealed partial class DistrictMapControl : MapGridControl
                 ? name.Text
                 : Loc.GetString("district-map-place-sector", ("place", name.Text), ("sector", sector));
         }
+        foreach (var stair in chart.Stairs)
+            _stairLots.Add(stair.Lot);
     }
 
     private Vector2 Gutter => new Vector2(28f, 22f) * UIScale;
@@ -216,13 +221,35 @@ internal sealed partial class DistrictMapControl : MapGridControl
             handle.DrawRect(rect, color, false);
         }
 
+        if (Depth < 0)
+        {
+            _lines.Clear();
+            foreach (var point in _chart.Tunnels)
+                _lines.Add(Screen(point + new Vector2(0.5f)));
+            if (_lines.Count > 0)
+                handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _lines, _signal);
+        }
+        _occupied.Clear();
+        var size = new Vector2(Math.Clamp(scale / 2f, 2f * UIScale, 5f * UIScale));
+        foreach (var stair in _chart.Stairs)
+        {
+            if (stair.From != Depth && stair.From + 1 != Depth)
+                continue;
+            var center = Screen(stair.Tile + new Vector2(0.5f));
+            var marker = new UIBox2(center - size, center + size);
+            if (!marker.Intersects(plot))
+                continue;
+            _occupied.Add(marker);
+            handle.DrawRect(marker, _ink);
+            handle.DrawRect(marker, stair.From < 0 ? _signal : _pin, stair.From == Depth);
+        }
+
         if (hovered >= 0)
         {
             var bounds = _chart.Lots[hovered].Bounds;
             handle.DrawRect(new UIBox2(Screen(bounds.TopLeft), Screen(bounds.BottomRight)), _text, false);
         }
 
-        _occupied.Clear();
         if (Player is { } position)
             Mark(handle, position, _signal, true);
         if (_system.Waypoint is { } waypoint)
@@ -270,7 +297,10 @@ internal sealed partial class DistrictMapControl : MapGridControl
                 if (plot.Contains(point))
                 {
                     var label = SiteLabel(handle, place);
-                    DrawLabel(handle, point - label.Size / 2f, label, place <= DistrictPlace.Surplus ? _pin : _text);
+                    var color = place <= DistrictPlace.Surplus ? _pin : _text;
+                    var at = point - label.Size / 2f;
+                    if (!DrawLabel(handle, at, label, color) && _stairLots.Contains(i))
+                        DrawLabel(handle, at - new Vector2(0f, label.Size.Y + padding), label, color);
                 }
             }
         }
@@ -321,10 +351,33 @@ internal sealed partial class DistrictMapControl : MapGridControl
     {
         if (_hoverNames[index] is not { } text)
             return false;
-        if (_hoverLabelIndex != index)
+        if (_hoverLabelIndex != index || _hoverDepth != Depth)
         {
+            if (_stairLots.Contains(index))
+            {
+                var up = false;
+                var down = false;
+                foreach (var stair in _chart.Stairs)
+                {
+                    if (stair.Lot != index)
+                        continue;
+                    up |= stair.From == Depth;
+                    down |= stair.From + 1 == Depth;
+                }
+                if (up || down)
+                {
+                    var key = Depth switch
+                    {
+                        0 => up ? "district-map-stairs" : "district-map-service",
+                        _ when up && down => "district-map-both",
+                        _ => up ? "district-map-up" : "district-map-down",
+                    };
+                    text = Loc.GetString(key, ("place", text));
+                }
+            }
             _hoverLabel = (text, handle.GetDimensions(_font, text, UIScale));
             _hoverLabelIndex = index;
+            _hoverDepth = Depth;
         }
         var bounds = _chart.Lots[index].Bounds;
         var width = _hoverLabel.Size.X;

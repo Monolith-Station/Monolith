@@ -14,6 +14,7 @@ public sealed partial class DistrictMapWindow : FancyWindow
     private DistrictMapControl _map;
     private DistrictChart _chart;
     private int _seconds = -1;
+    private string _title;
     private (string? Sector, Vector2i? Tile, int Distance, int Bearing)? _readout;
 
     internal DistrictMapWindow(DistrictMapSystem system, DistrictChart chart)
@@ -24,13 +25,14 @@ public sealed partial class DistrictMapWindow : FancyWindow
         _chart = chart;
         _map = new DistrictMapControl(system, chart);
         ChartHost.AddChild(_map);
-        District.Text = Loc.GetString(chart.Layout switch
+        _title = Loc.GetString(chart.Layout switch
         {
             DistrictLayout.Industrial => "expedition-district-industrial",
             DistrictLayout.Evacuation => "expedition-district-evacuation",
             DistrictLayout.Cordon => "expedition-district-cordon",
             _ => "expedition-district-title",
         });
+        District.Text = _title;
         Remaining.FontColorOverride = StyleNano.NanoGold;
         Fit.OnPressed += _ => _map.Fit();
         Locate.OnPressed += _ => _map.Locate();
@@ -45,7 +47,17 @@ public sealed partial class DistrictMapWindow : FancyWindow
             Remaining.Text = Loc.GetString("expedition-district-exit-time", ("time", $"{seconds / 60:00}:{seconds % 60:00}"));
         }
 
-        var player = _system.Position();
+        var player = _system.Position(out var depth);
+        if (_map.Depth != depth)
+        {
+            _map.Depth = depth;
+            District.Text = depth switch
+            {
+                < 0 => Loc.GetString("district-map-tunnels"),
+                > 0 => Loc.GetString("district-map-level", ("district", _title), ("level", depth)),
+                _ => _title,
+            };
+        }
         _map.Player = player;
         Locate.Visible = player != null;
         Clear.Visible = _system.Waypoint != null;

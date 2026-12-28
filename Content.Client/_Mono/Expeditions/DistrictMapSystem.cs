@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.GameTicking;
 using Robust.Client.Player;
@@ -12,6 +14,7 @@ public sealed partial class DistrictMapSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private CESharedZLevelsSystem _levels = default!;
 
     private DistrictMapWindow? _window;
     private BaseWindow? _host;
@@ -54,20 +57,32 @@ public sealed partial class DistrictMapSystem : EntitySystem
         _window.Refresh((int) Math.Ceiling(remaining.TotalSeconds));
     }
 
-    public DistrictChart? LocalChart()
+    private DistrictChart? ChartAt(TransformComponent xform, out int depth)
     {
-        if (TryComp<TransformComponent>(_players.LocalEntity, out var xform) &&
-            TryComp<DistrictChartComponent>(xform.MapUid, out var map) && map.Chart is { } chart &&
-            chart.Deadline > _timing.CurTime)
-            return chart;
-        return null;
+        depth = 0;
+        var map = xform.MapUid;
+        if (TryComp<CEZMapComponent>(map, out var level) && level.Depth != 0 &&
+            _levels.TryMapOffset((map.Value, level), -level.Depth, out var ground))
+        {
+            map = ground.Owner;
+            depth = level.Depth;
+        }
+        return TryComp<DistrictChartComponent>(map, out var data) ? data.Chart : null;
     }
 
-    internal Vector2? Position()
+    public DistrictChart? LocalChart()
     {
+        return TryComp<TransformComponent>(_players.LocalEntity, out var xform) &&
+            ChartAt(xform, out _) is { } chart && chart.Deadline > _timing.CurTime ? chart : null;
+    }
+
+    internal Vector2? Position(out int depth)
+    {
+        depth = 0;
         if (_owner == null || _players.LocalEntity != _owner || !TryComp<TransformComponent>(_owner, out var xform) ||
-            !TryComp<DistrictChartComponent>(xform.MapUid, out var map) || map.Chart?.Deadline != _chart?.Deadline)
+            ChartAt(xform, out var floor) is not { } local || local.Deadline != _chart?.Deadline)
             return null;
+        depth = floor;
         return _transform.GetWorldPosition(xform);
     }
 
