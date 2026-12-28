@@ -211,7 +211,7 @@
   parent: BaseNFFlatpack
   id: AutosurgeonRightMantisBladeMieyoFlatpack
   name: MMC autosurgeon (right mantis blade) flatpack
-  description: A flatpack used for constructing a MMC autosurgeon.
+  description: A retractable blade for your right forearm. One or both blades extended give you a 15% chance to deflect a bullet.
   components:
   - type: Flatpack
     entity: AutosurgeonRightMantisBladeMieyo
@@ -239,7 +239,7 @@
   parent: BaseNFFlatpack
   id: AutosurgeonLeftMantisBladeMieyoFlatpack
   name: MMC autosurgeon (left mantis blade) flatpack
-  description: A flatpack used for constructing a MMC autosurgeon.
+  description: A retractable blade for your left forearm. One or both blades extended give you a 15% chance to deflect a bullet.
   components:
   - type: Flatpack
     entity: AutosurgeonLeftMantisBladeMieyo
