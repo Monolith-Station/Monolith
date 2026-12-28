@@ -47,8 +47,8 @@ public partial class ShipShieldsSystem
             proto.TryComp<ExplosiveComponent>(out explosion, Factory) && _prototypeManager.TryIndex(explosion.ExplosionType, out var type))
                 totalDamage += explosion.TotalIntensity * (float) type.DamagePerIntensity.GetTotal();
 
-        if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded))
-            totalDamage *= 0.8f;
+        if(TryComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded, out var hardenedShields))
+            totalDamage *= hardenedShields.ReductionCoefficient;
 
         component.Damage += totalDamage;
 
@@ -66,20 +66,20 @@ public partial class ShipShieldsSystem
             damage += empDamage; // Mono
             _trigger.Trigger(args.Deflected);
         }
+        var explosionDamage = 0f;
 
         if (TryComp<ExplosiveComponent>(args.Deflected, out var exp) && _prototypeManager.TryIndex(exp.ExplosionType, out var type))
         {
-            var explosionDamage = exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
-            if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded))
-                explosionDamage *= 0.8f;
-            component.Damage += explosionDamage;
+            explosionDamage = exp.TotalIntensity * (float)type.DamagePerIntensity.GetTotal();
         }
 
-        if(HasComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded)){
-            damage *= 0.8f;
-            direct *= 0.8f;
+        if(TryComp<ShipImprovedShieldPerformanceGridComponent>(component.Shielded, out var hardenedShields)){
+            explosionDamage *= hardenedShields.ReductionCoefficient;
+            damage *= hardenedShields.ReductionCoefficient;
+            direct *= hardenedShields.ReductionCoefficient;
         }
 
+        component.Damage += explosionDamage;
         component.Damage += direct; // Mono
         _impactEffects.ShieldHit(component, damage, args.Deflected.ToCoordinates(), explosion: exp); // Mono
         args.Projectile.ProjectileSpent = true;

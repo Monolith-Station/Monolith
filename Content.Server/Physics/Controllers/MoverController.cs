@@ -529,10 +529,10 @@ public sealed partial class MoverController : SharedMoverController
             angularMul *= shuttle.BaseGyroscopeMultiplier; // Mono
             accelMul *= shuttle.BaseThrusterMultiplier; // Mono
 
-            if(HasComp<ShipImprovedThrustPowerGridComponent>(uid)) //Mono start - Shuttle hullmod
-                accelMul *= 1.25f;
-            if(HasComp<ShipImprovedTurnRateGridComponent>(uid))
-                angularMul *= 1.25f;
+            if(TryComp<ShipImprovedThrustPowerGridComponent>(uid, out var thrustMod)) //Mono start - Shuttle hullmod
+                accelMul *= thrustMod.ThrustCoefficient;
+            if(TryComp<ShipImprovedTurnRateGridComponent>(uid, out var turnMod))
+                angularMul *= turnMod.TurnCoefficient;
             // Mono end
             if (setMaxVel != null)
                 setMaxVel /= count;

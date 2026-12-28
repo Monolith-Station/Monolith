@@ -254,7 +254,7 @@ public sealed partial class ShipSensorsSystem
                 if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
                     continue;
                 var watts = SensitivityToRadarWatts(sensor.Sensitivity);
-                    watts *= emconReductionCoefficient;
+                watts *= emconReductionCoefficient;
                 if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
                     continue;
                 sentEm = MathF.Max(sentEm, watts);
