@@ -18,10 +18,10 @@ research-technology-mieyo-bionics-kintsugi = MMC SBR-114 Kintsugi
 research-technology-mieyo-bionics-fudo = MMC SBR-126 Fudo
 research-technology-mieyo-bionics-akaito = MMC CVS-32 Akaito
 research-technology-mieyo-bionics-shirase = MMC NCI-208 Shirase
+research-technology-mieyo-bionics-sakimoto = MMC EVT-001 Sakimoto
+research-technology-mieyo-bionics-raijin = MMC EVT-003 Raijin
 
 # T3 MMC
 research-technology-mieyo-bionics-advanced = MMC Advanced Bionics
 research-technology-mieyo-bionics-lotus = MMC EVT-002 Lotus
-research-technology-mieyo-bionics-sakimoto = MMC EVT-001 Sakimoto
-research-technology-mieyo-bionics-raijin = MMC EVT-003 Raijin
 research-technology-mieyo-bionics-enma = MMC EVT-004 Enma
