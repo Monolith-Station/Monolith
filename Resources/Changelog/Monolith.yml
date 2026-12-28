@@ -29073,3 +29073,10 @@ Entries:
   id: 3077
   time: '2026-12-28T19:20:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5352
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed ramming barely working.
+  id: 3078
+  time: '2026-12-28T19:49:45.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5357
