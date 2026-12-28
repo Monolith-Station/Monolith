@@ -5,6 +5,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Examine;
 using Content.Shared.Item;
 using Content.Shared.Physics;
 using Content.Shared.Salvage.Expeditions;
@@ -179,19 +180,41 @@ public sealed partial class ExpeditionSquadSystem
             soldier.NextMove = now;
     }
 
+    private void OnExamineScavenger(EntityUid uid, ExpeditionScavengerComponent scavenger, ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange || !scavenger.Cautious || HasComp<ActorComponent>(uid) ||
+            !_inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) || !TryComp<StorageComponent>(pack, out var bag))
+            return;
+
+        foreach (var item in bag.Container.ContainedEntities)
+        {
+            if (!HasComp<DistrictFiledClaimComponent>(item) || EntityManager.IsQueuedForDeletion(item))
+                continue;
+
+            args.PushText(Loc.GetString("district-carbon-satchel"));
+            break;
+        }
+    }
+
     private bool CarryingSpoils(EntityUid uid, ExpeditionScavengerComponent scavenger)
     {
-        if (scavenger.SpoilsCash <= 0 || !_inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) ||
+        if (!_inventory.TryGetSlotEntity(uid, scavenger.BagSlot, out var pack) ||
             !TryComp<StorageComponent>(pack, out var bag))
             return false;
 
         long cash = 0;
         foreach (var item in bag.Container.ContainedEntities)
         {
-            if (HasComp<CashComponent>(item) && !EntityManager.IsQueuedForDeletion(item))
-                cash += CashAmount(item);
-            if (cash >= scavenger.SpoilsCash)
+            if (EntityManager.IsQueuedForDeletion(item))
+                continue;
+            if (HasComp<DistrictFiledClaimComponent>(item))
                 return true;
+            if (scavenger.SpoilsCash > 0 && HasComp<CashComponent>(item))
+            {
+                cash += CashAmount(item);
+                if (cash >= scavenger.SpoilsCash)
+                    return true;
+            }
         }
 
         return false;
@@ -226,7 +249,8 @@ public sealed partial class ExpeditionSquadSystem
         }
 
         _looseItems.Clear();
-        _lookup.GetEntitiesInRange(point, scavenger.Reach, _looseItems, LookupFlags.Dynamic);
+        var flags = scavenger.Cautious ? LookupFlags.Dynamic | LookupFlags.Sundries : LookupFlags.Dynamic;
+        _lookup.GetEntitiesInRange(point, scavenger.Reach, _looseItems, flags);
         if (_looseItems.Count == 0)
             return;
 
@@ -271,9 +295,10 @@ public sealed partial class ExpeditionSquadSystem
         _carriedMedicine.Clear();
         _carriedLoot.Clear();
         var spares = 0;
-        ReadCarriedLoot(bag, damage, magazine, ref spares);
+        var hasFiledClaim = false;
+        ReadCarriedLoot(bag, damage, magazine, ref spares, ref hasFiledClaim);
         if (_inventory.TryGetSlotEntity(uid, soldier.RigSlot, out var rig) && rig != pack && TryComp<StorageComponent>(rig, out var storage))
-            ReadCarriedLoot(storage, damage, magazine, ref spares);
+            ReadCarriedLoot(storage, damage, magazine, ref spares, ref hasFiledClaim);
         if (spares >= scavenger.SpareMagazines)
             magazine = null;
 
@@ -286,7 +311,7 @@ public sealed partial class ExpeditionSquadSystem
                 (MetaData(item).Flags & MetaDataFlags.InContainer) != 0 || !_whitelist.IsValid(scavenger.Loot, item))
                 continue;
 
-            var (tier, value) = LootPriority(item, scavenger, damage, magazine);
+            var (tier, value) = LootPriority(item, scavenger, damage, magazine, hasFiledClaim);
             if (tier == LootTier.None)
                 continue;
 
@@ -305,13 +330,15 @@ public sealed partial class ExpeditionSquadSystem
         return chosen;
     }
 
-    private void ReadCarriedLoot(StorageComponent storage, DamageableComponent? damage, (EntityUid Gun, ItemSlot Slot)? magazine, ref int spares)
+    private void ReadCarriedLoot(StorageComponent storage, DamageableComponent? damage, (EntityUid Gun, ItemSlot Slot)? magazine,
+        ref int spares, ref bool hasFiledClaim)
     {
         foreach (var item in storage.Container.ContainedEntities)
         {
             if (EntityManager.IsQueuedForDeletion(item))
                 continue;
 
+            hasFiledClaim |= HasComp<DistrictFiledClaimComponent>(item);
             if (MetaData(item).EntityPrototype is { } prototype)
                 _carriedLoot.Add(prototype.ID);
             if (MagazineRounds(item, magazine) > 0)
@@ -332,7 +359,7 @@ public sealed partial class ExpeditionSquadSystem
     }
 
     private (LootTier Tier, float Value) LootPriority(EntityUid item, ExpeditionScavengerComponent scavenger,
-        DamageableComponent? damage, (EntityUid Gun, ItemSlot Slot)? magazine)
+        DamageableComponent? damage, (EntityUid Gun, ItemSlot Slot)? magazine, bool hasFiledClaim)
     {
         if (HasComp<CashComponent>(item))
         {
@@ -374,6 +401,9 @@ public sealed partial class ExpeditionSquadSystem
             var rounds = MagazineRounds(item, magazine);
             return rounds > 0 ? (LootTier.Magazine, rounds) : default;
         }
+
+        if (HasComp<DistrictFiledClaimComponent>(item))
+            return hasFiledClaim ? default : (LootTier.Spoils, 0);
 
         return MetaData(item).EntityPrototype is { } prototype && !_carriedLoot.Contains(prototype.ID)
             ? (LootTier.Utility, 0) : default;

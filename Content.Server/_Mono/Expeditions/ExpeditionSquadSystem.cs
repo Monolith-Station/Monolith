@@ -6,6 +6,7 @@ using Content.Server.Salvage.Expeditions;
 using Content.Server.Speech;
 using Content.Shared.Chat;
 using Content.Shared.Clothing;
+using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
@@ -54,6 +55,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, Content.Shared.Damage.DamageChangedEvent>(OnImpact);
         SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
+        SubscribeLocalEvent<ExpeditionScavengerComponent, ExaminedEvent>(OnExamineScavenger);
         SubscribeLocalEvent<GunComponent, Robust.Shared.Containers.EntRemovedFromContainerMessage>(OnMagazineRemoved);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad, after: [typeof(LoadoutSystem)]);
     }

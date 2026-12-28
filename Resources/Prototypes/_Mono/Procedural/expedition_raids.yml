@@ -293,7 +293,7 @@
     interval: 3
     reach: 1.8
     loot:
-      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
+      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider, DistrictFiledClaim ]
     outfit:
       jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCasualGreen, ClothingUniformJumpsuitCasualBlue, ClothingUniformJumpsuitColorBrown, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitColorGrey, ClothingUniformJumpsuitCombatSuitMudland ]
       outerClothing: [ ClothingOuterCoatBomber, ClothingOuterCoatJacketLeather, ClothingOuterCoatJacketBiker, ClothingOuterWinterColorBrown, ClothingOuterArmorBasicSlim, ClothingOuterArmorBPVestLight ]
@@ -363,6 +363,8 @@
       leadFraction: 0.55
   - type: ExpeditionScavenger
     cautious: false
+    loot:
+      components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
     avoidChance: 0.25
     outfit:
       jumpsuit: [ ClothingUniformJumpsuitFlannel, ClothingUniformJumpsuitCombatSuitCCEWorn, ClothingUniformJumpsuitCombatSuitMudland ]

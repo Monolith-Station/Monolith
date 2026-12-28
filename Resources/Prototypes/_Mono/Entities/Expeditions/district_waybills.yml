@@ -17,6 +17,8 @@
       visible: false
   - type: Paper
     editingDisabled: true
+  - type: DistrictCarbon
+    traceTime: 2
   - type: PaperVisuals
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     contentImagePath: "/Textures/Interface/Paper/paper_content_lined.svg.96dpi.png"
