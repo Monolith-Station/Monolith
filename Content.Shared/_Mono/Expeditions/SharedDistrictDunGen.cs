@@ -111,6 +111,15 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     [DataField]
     public EntProtoId? CordonNote;
 
+    [DataField]
+    public EntProtoId? MusterBell;
+
+    [DataField]
+    public EntProtoId? BunkDispatch;
+
+    [DataField]
+    public EntProtoId? PantryDispatch;
+
     [DataField(required: true)]
     public TimeSpan RelayTime;
 

@@ -80,7 +80,11 @@ internal sealed partial class WarehousePlan
                 var bed = random.Next(2) == 0 ? district.Bunk : district.SingleBed;
                 Put(2, -2, bed);
                 Put(2, 2, bed);
-                Put(-2, -2, district.Dresser);
+                var dispatch = cacheInBunks ? Shared?.BunkDispatch : Shared?.PantryDispatch;
+                Put(-2, -2, district.Dresser, supplies == null ? null : dispatch);
+                if (Shared?.MusterBell is { } bell)
+                    Prop(0, 0, bell, back < 0);
+
                 Put(2, 3, supplies != null && cacheInBunks ? district.EvacuationFootlocker : district.Footlocker);
                 if (random.Next(2) == 0)
                     Put(-2, 2, bed);

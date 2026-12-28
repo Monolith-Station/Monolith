@@ -63,6 +63,9 @@
     foundrySpares: [ Screwdriver, CableMVStack1, PowerCellSmall ]
     compressionBed: DistrictCordonCompressionBed
     cordonNote: DistrictCordonNote
+    musterBell: DistrictMusterBell
+    bunkDispatch: DistrictBunkDispatch
+    pantryDispatch: DistrictPantryDispatch
     relayTime: 20
     relayRange: 4
     safeTime: 30
