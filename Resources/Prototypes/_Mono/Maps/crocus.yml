@@ -17,7 +17,7 @@
           TsfInfantry: [ 0, -1 ]
       - type: PopulationJobSlots
         job: CrocusDockworker
-        playersPerSlot: 10
+        playersPerSlot: 3
         minSlots: 1
       - type: ExtraStationInformation
         icon: /Textures/_Mono/Logo/icon/icon-256x256.png
