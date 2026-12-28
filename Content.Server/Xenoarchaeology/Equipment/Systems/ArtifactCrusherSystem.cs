@@ -4,7 +4,6 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Stack;
 using Content.Server.Storage.Components;
-using Content.Server.Xenoarchaeology.XenoArtifacts;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.Power;
@@ -17,12 +16,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Xenoarchaeology.Equipment.Systems;
 
+// Mono: WizDen #33370
 /// <inheritdoc/>
 public sealed partial class ArtifactCrusherSystem : SharedArtifactCrusherSystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private ArtifactSystem _artifact = default!;
     [Dependency] private BodySystem _body = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private StackSystem _stack = default!;
@@ -103,11 +102,13 @@ public sealed partial class ArtifactCrusherSystem : SharedArtifactCrusherSystem
                 {
                     ContainerSystem.Insert((stack, null, null, null), crusher.OutputContainer);
                 }
-                _artifact.ForceActivateArtifact(contained);
             }
 
             if (!TryComp<BodyComponent>(contained, out var body))
+            {
                 Del(contained);
+                continue;
+            }
 
             var gibs = _body.GibBody(contained, body: body, gibOrgans: true);
             foreach (var gib in gibs)

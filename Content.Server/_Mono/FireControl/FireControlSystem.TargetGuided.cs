@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._Mono.Projectiles.TargetGuided;
+using Content.Shared._Mono.Projectiles;
 using Content.Shared._Mono.FireControl;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Components;

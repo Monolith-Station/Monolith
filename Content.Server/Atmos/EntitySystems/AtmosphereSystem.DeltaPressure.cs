@@ -60,8 +60,10 @@ public sealed partial class AtmosphereSystem
         // Load values into opposing pairs.
         for (var i = 0; i < DeltaPressurePairCount; i++)
         {
-            opposingGroupA[i] = pressures[i];
-            opposingGroupB[i] = pressures[i + DeltaPressurePairCount];
+            // Mono
+            var index = 2 * i;
+            opposingGroupA[i] = pressures[index];
+            opposingGroupB[i] = pressures[index.ToOppositeIndex()];
         }
 
         // TODO ATMOS: Needs to be changed to batch operations so that more operations can actually be done in parallel.
@@ -230,7 +232,7 @@ public sealed partial class AtmosphereSystem
     private void PerformDamage(Entity<DeltaPressureComponent> ent, float pressure, float deltaPressure)
     {
         var maxPressure = Math.Max(pressure - ent.Comp.MinPressure, deltaPressure - ent.Comp.MinPressureDelta);
-        var appliedDamage = ScaleDamage(ent, ent.Comp.BaseDamage, maxPressure);
+        var appliedDamage = ScaleDamage(ent, ent.Comp.BaseDamage, Math.Min(maxPressure, ent.Comp.MaxEffectivePressure)); // Mono - WizDen #40125
 
         _damage.TryChangeDamage(ent, appliedDamage, ignoreResistances: true, interruptsDoAfters: false);
         ent.Comp.IsTakingDamage = true;

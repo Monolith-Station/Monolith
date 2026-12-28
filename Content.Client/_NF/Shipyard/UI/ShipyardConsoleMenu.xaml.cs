@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Client._Mono.Shipyard;
 using Content.Client.UserInterface.Controls;
 using Content.Client._NF.Shipyard.BUI;
+using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -18,6 +19,8 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
     [Dependency] private IPrototypeManager _protoManager = default!;
     public event Action<ButtonEventArgs>? OnSellShip;
+    public event Action<ShipyardRepairQuote?>? OnRepair;
+    private ShipyardRepairQuote? _quote;
     public event Action<ButtonEventArgs>? OnOrderApproved;
     public event Action<ButtonEventArgs>? OnUnassignDeed;
     public event Action<string>? OnRenameShip;
@@ -48,6 +51,26 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         SellShipButton.OnPressed += (args) => { OnSellShip?.Invoke(args); };
         UnassignDeedButton.OnPressed += (args) => { OnUnassignDeed?.Invoke(args); };
         RenameButton.OnPressed += OnRenameButtonPressed;
+        QuoteButton.OnPressed += _ => RequestRepair(null);
+        RepairButton.OnPressed += _ => RequestRepair(_quote);
+    }
+
+    private void RequestRepair(ShipyardRepairQuote? quote)
+    {
+        _quote = null;
+        RepairQuoteRow.Visible = false;
+        OnRepair?.Invoke(quote);
+    }
+
+    public void ShowRepairQuote(ShipyardRepairQuote quote)
+    {
+        if (!RenameContainer.Visible)
+            return;
+
+        _quote = quote;
+        RepairDetails.Text = Loc.GetString("shipyard-repair-details", ("tiles", quote.Tiles), ("equipment", quote.Equipment));
+        RepairButton.Text = Loc.GetString("shipyard-repair-approve", ("price", BankSystemExtensions.ToSpesoString(quote.Price)));
+        RepairQuoteRow.Visible = true;
     }
 
 
@@ -316,6 +339,8 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         // Show/hide and enable/disable rename controls based on whether there's a ship deed
         var hasShipDeed = state.ShipDeedTitle != null;
         RenameContainer.Visible = hasShipDeed;
+        _quote = null;
+        RepairQuoteRow.Visible = false;
         RenameLineEdit.Editable = hasShipDeed;
         RenameButton.Disabled = !hasShipDeed;
 

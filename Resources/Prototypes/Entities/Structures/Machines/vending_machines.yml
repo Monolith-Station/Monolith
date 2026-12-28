@@ -66,6 +66,8 @@
     interfaces:
       enum.VendingMachineUiKey.Key:
         type: VendingMachineBoundUserInterface
+      enum.VendingMachineAddEntryUiKey.Key:
+        type: AddEntryBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: WiresPanel
@@ -104,6 +106,8 @@
     price: 1000 # Frontier: 100<1000
   - type: Appearance
   - type: WiresVisuals
+  - type: PacketNetwork # KS14
+    frequency: IndustrialFrequency
   - type: LanguageSpeaker # Einstein Engines - Languages
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:

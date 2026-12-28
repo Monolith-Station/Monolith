@@ -1580,16 +1580,26 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (!Resolve(uid, ref uid.Comp))
             return _defaultStorageMaxItemSize;
 
+        // Mono
+        ItemComponent? item = null;
+        if (uid.Comp.MaxItemSize == null)
+            _itemQuery.TryGetComponent(uid, out item);
+        return GetMaxItemSize(uid.Comp, item);
+    }
+
+    // Mono
+    public ItemSizePrototype GetMaxItemSize(StorageComponent storage, ItemComponent? item)
+    {
         // If we specify a max item size, use that
-        if (uid.Comp.MaxItemSize != null)
+        if (storage.MaxItemSize != null)
         {
-            if (_prototype.TryIndex(uid.Comp.MaxItemSize.Value, out var proto))
+            if (_prototype.TryIndex(storage.MaxItemSize.Value, out var proto))
                 return proto;
 
-            Log.Error($"{ToPrettyString(uid.Owner)} tried to get invalid item size prototype: {uid.Comp.MaxItemSize.Value}. Stack trace:\\n{Environment.StackTrace}");
+            Log.Error($"Invalid storage item size prototype: {storage.MaxItemSize.Value}. Stack trace:\\n{Environment.StackTrace}");
         }
 
-        if (!_itemQuery.TryGetComponent(uid, out var item))
+        if (item == null)
             return _defaultStorageMaxItemSize;
 
         // if there is no max item size specified, the value used

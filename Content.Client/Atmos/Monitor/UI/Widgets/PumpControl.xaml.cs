@@ -100,10 +100,14 @@ public sealed partial class PumpControl : BoxContainer
         _data.PressureChecks = data.PressureChecks;
         _pressureCheck.SelectId((int) _data.PressureChecks);
 
+        // Mono Start
         _data.ExternalPressureBound = data.ExternalPressureBound;
-        _externalBound.Value = _data.ExternalPressureBound;
+        if (!_externalBound.HasKeyboardFocus())
+            _externalBound.Value = _data.ExternalPressureBound;
 
         _data.InternalPressureBound = data.InternalPressureBound;
-        _internalBound.Value = _data.InternalPressureBound;
+        if (!_internalBound.HasKeyboardFocus())
+            _internalBound.Value = _data.InternalPressureBound;
+        // Mono End
     }
 }

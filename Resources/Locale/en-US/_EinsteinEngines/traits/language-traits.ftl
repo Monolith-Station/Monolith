@@ -29,10 +29,10 @@ trait-language-tradeband-desc =
     Descended from latin and romance languages of old Earth - Tradeband remains the main tongue of the upper class of humanity.
     The language sounds elegant and well structured to most ears. It remains in popular use with traders - diplomats - and those seeking to hold onto a piece of a romantic past.
 
-trait-language-freespeak-name = Asher
+trait-language-freespeak-name = Pizkian
 trait-language-freespeak-desc =
-    A rarely heard language outside of the colossus sector, developed over time through isolation from the main systems and lost colonies abandoned to die on this edge of civilized space.
-    Usually equated to slurred speach, relying more on tone to have the words mean something.
+    The language of the tormented people of Pizk, now known as the Phaethon Dynasty. 
+    Completely unfamiliar to someone who has not lived on the desert moon, the Dynasty attempts to prevent any outsiders from learning their language in order to prevent the heretics opposed to the Sultan from deciphering its meaning.
 
 trait-language-elyran-name = Elyran
 trait-language-elyran-desc =

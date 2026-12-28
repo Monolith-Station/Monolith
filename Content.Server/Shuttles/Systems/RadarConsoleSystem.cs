@@ -37,6 +37,8 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
     // Frontier
     private void OnUIOpened(EntityUid uid, RadarConsoleComponent component, ref BoundUIOpenedEvent args)
     {
+        if (args.UiKey is RadarConsoleUiKey && component.FollowEntity) // Mono
+            EnsureComp<Content.Shared._Mono.Sensors.GridSensorsComponent>(uid); // Mono
         UpdateState(uid, component);
     }
     // End Frontier

@@ -281,3 +281,81 @@
     state: full
   - type: ArmorThickness
     thickness: 30
+    
+# plasturanium for POI
+    
+- type: entity
+  id: PlasturaniumWindowDiagonalRadProofOutpost
+  parent: PlastitaniumWindowDiagonalOutpost
+  name: plasturanium window
+  description: Don't smudge up the rads down there.
+  suffix: Rad-Proof, OUTPOST-ONLY
+  components:
+  - type: RadiationBlocker
+    resistance: 100
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _Mono/Structures/Windows/plasturanium_window_diagonal.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Windows/plasturanium_window_diagonal.rsi
+    state: state0
+  - type: ArmorThickness
+    thickness: 30
+  
+- type: entity
+  id: PlasturaniumWindowRadProofOutpost
+  parent: PlastitaniumWindowOutpost
+  description: Don't smudge up the rads down there.
+  name: plasturanium window
+  suffix: Rad-Proof, OUTPOST-ONLY
+  components:
+  - type: RadiationBlocker
+    resistance: 100
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _Mono/Structures/Windows/plasturanium_window.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Windows/plasturanium_window.rsi
+    state: full
+  - type: ArmorThickness
+    thickness: 30
+    
+# reinforced indestructible
+
+- type: entity
+  id: ReinforcedWindowIndestructible
+  name: reinforced window
+  parent: PlastitaniumWindowSquareBase
+  suffix: indestructible
+  description: Skub knows this window is too hard to destroy.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window.rsi
+  - type: Icon
+    sprite: Structures/Windows/reinforced_window.rsi
+  - type: IconSmooth
+    key: walls
+    base: rwindow
+    
+- type: entity
+  id: ReinforcedWindowDiagonalIndestructible
+  name: reinforced window
+  parent: PlastitaniumWindowDiagonalBase
+  suffix: diagonal, indestructible
+  description: Skub knows this window is too hard to destroy.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
+    state: state0
+  - type: Tag
+    tags:
+    - Diagonal
+  - type: IconSmooth
+    mode: Diagonal
+    key: walls
+    base: state
+  - type: Icon
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
+    state: state0

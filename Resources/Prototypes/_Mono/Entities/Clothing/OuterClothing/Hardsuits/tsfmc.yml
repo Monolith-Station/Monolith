@@ -182,18 +182,16 @@
   - type: Armor # Mono - Armor Value Changes
     modifiers:
       coefficients:
-        Blunt: 0.6
-        Slash: 0.15
+        Blunt: 0.3
+        Slash: 0.3
         Piercing: 0.3
-        Heat: 0.2
-        Radiation: 0.5
-        Caustic: 0.8
+        Heat: 0.3
+        Radiation: 0.3
+        Caustic: 0.3
   - type: ClothingSpeedModifier # Mono - Armor Value Changes
-    walkModifier: 0.65
-    sprintModifier: 0.65
+    walkModifier: 0.75
+    sprintModifier: 0.75
   - type: HeldSpeedModifier
-  - type: FactionClothing
-    faction: NanoTrasen
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.25
   - type: PirateBountyItem # Mono

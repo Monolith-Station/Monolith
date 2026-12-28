@@ -70,7 +70,8 @@ command-description-tag-addmany =
     Adds a list of tags to the given entities.
 command-description-tag-rmmany =
     Removes a list of tags from the given entities.
-command-description-polymorph =
+# Mono
+command-description-polymorph-proto =
     Polymorphs the input entity with the given prototype.
 command-description-unpolymorph =
     Reverts a polymorph.

@@ -29,10 +29,20 @@
     selectedMode: Burst
     availableModes: Burst
     shootThermalSignature: 2000000 # ~4.9km if firing continuously
-    soundGunshot:
-      collection: ShipGunGenericMissile
+    soundGunshot: null
+    soundLoop:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_loop.ogg
+    soundLoopFireRate: 15
+    soundEnd:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_end.ogg
     soundEmpty:
       path: /Audio/Weapons/click.ogg
+  - type: GunHullAudio
+    playOnShot: false
+    sound:
+      path: /Audio/_Mono/Weapons/Guns/Gunshots/Loops/missile_hull.ogg
+    pitchScale: 1
+    pitchPerMeter: 0
   - type: SpaceArtillery
     powerChargeRate: 200
     powerUsePassive: 750

@@ -30,6 +30,8 @@
       gridComponents:
       - type: VesselInfo
         description: "Enough heavy weapons to crack a planet."
+      - type: Company
+        companyName: TSF
       components:
         - type: StationNameSetup
           mapNameTemplate: 'TSFN Chengdu'

@@ -6,6 +6,7 @@ namespace Content.Shared._NF.ShuttleRecords;
 public sealed class ShuttleRecordsConsoleInterfaceState(
     List<ShuttleRecord>? records,
     bool isTargetIdPresent,
+    NetEntity? targetId,
     string? targetIdFullName,
     string? targetIdVesselName,
     double transactionPercentage,
@@ -15,6 +16,7 @@ public sealed class ShuttleRecordsConsoleInterfaceState(
 ) : BoundUserInterfaceState
 {
     public bool IsTargetIdPresent { get; set; } = isTargetIdPresent;
+    public NetEntity? TargetId { get; set; } = targetId;
     public List<ShuttleRecord>? Records { get; set; } = records; // To cut down on bandwidth, states without changes to records imply no change to the last state seen.
     public string? TargetIdFullName { get; set; } = targetIdFullName;
     public string? TargetIdVesselName { get; set; } = targetIdVesselName;

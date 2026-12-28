@@ -1,0 +1,4 @@
+- files: ["overload.ogg"]
+  license: "Custom"
+  copyright: "Remix of vent.ogg with slowed, filtered layers of weapon_change.ogg and enemy_destroy.ogg by Kenney (CC0-1.0)."
+  source: "https://github.com/KenneyNL/Starter-Kit-FPS/tree/185fd2326d74a5cf858cffc616f87cf9696f9cc0/sounds"

@@ -14,6 +14,7 @@ public static class RadarLockOverlay
     public static void Draw(
         DrawingHandleScreen handle,
         RadarLockStateDto? lockState,
+        IReadOnlySet<NetEntity>? selectedWeapons,
         Matrix3x2 worldToView,
         float uiScale)
     {
@@ -32,34 +33,25 @@ public static class RadarLockOverlay
         var tgtScreen = Vector2.Transform(predTgt, worldToView);
         DrawCornerBrackets(handle, tgtScreen, 14f * uiScale, 6f * uiScale, lockCol);
 
-        if (q < 0.25f)
+        if (q < 0.25f || selectedWeapons is not { Count: > 0 } || lockState.WeaponLeads == null)
             return;
 
         var leadAlpha = 0.25f + 0.75f * q;
         var lineCol = LeadColor.WithAlpha(0.55f * leadAlpha);
         var leadCol = LeadColor.WithAlpha(leadAlpha);
 
-        void DrawOneLead(Vector2 leadWorld)
+        foreach (var lead in lockState.WeaponLeads)
         {
-            var predLead = leadWorld;
+            if (!selectedWeapons.Contains(lead.Weapon))
+                continue;
+
+            var predLead = lead.LeadWorld;
             if (lockState.TargetWorldVelocity is { } lv)
                 predLead += lv * dt;
 
             var leadScreen = Vector2.Transform(predLead, worldToView);
             handle.DrawLine(tgtScreen, leadScreen, lineCol);
             DrawDiamond(handle, leadScreen, 5f * uiScale, leadCol);
-        }
-
-        if (lockState.WeaponLeads is { Count: > 0 })
-        {
-            foreach (var w in lockState.WeaponLeads)
-            {
-                DrawOneLead(w.LeadWorld);
-            }
-        }
-        else if (lockState.AverageLeadWorld is { } avg)
-        {
-            DrawOneLead(avg);
         }
     }
 

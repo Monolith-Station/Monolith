@@ -2,6 +2,7 @@ using Content.Server._Shitmed.DelayedDeath;
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared.Body.Systems;
 using Content.Shared.Mind;
+using Content.Shared.Hands.EntitySystems; // Mono
 using Content.Server.Popups;
 using Content.Shared.Speech;
 using Content.Shared.Standing;
@@ -18,6 +19,8 @@ public sealed partial class DebrainedSystem : EntitySystem
     [Dependency] private SharedBodySystem _bodySystem = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private StandingStateSystem _standingSystem = default!;
+    // Mono
+    [Dependency] private SharedHandsSystem _hands = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -36,6 +39,7 @@ public sealed partial class DebrainedSystem : EntitySystem
         EnsureComp<DelayedDeathComponent>(uid);
         EnsureComp<StunnedComponent>(uid);
         _standingSystem.Down(uid);
+        _hands.DropHandItems(uid); // Mono
     }
 
     private void OnComponentRemove(EntityUid uid, DebrainedComponent _, ComponentRemove args)

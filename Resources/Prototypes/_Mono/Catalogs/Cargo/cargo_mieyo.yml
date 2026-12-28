@@ -1,0 +1,32 @@
+- type: cargoProduct
+  id: CrateTradeSecureMieyo
+  icon:
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate.rsi
+    state: icon
+  description: Sell at the right destination to send some industrial credits to the kiosk.
+  product: CrateTradeSecureMieyo
+  cost: 6000 # 2500 in profit if sold at the correct destination + 5k in tickets.
+  category: cargoproduct-category-name-cargo
+  group: mieyo
+
+- type: cargoProduct
+  id: CrateTradeSecureMieyoT2
+  icon:
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate_2.rsi
+    state: icon
+  description: Sell at the right destination to send a fair amount of industrial credits to the kiosk.
+  product: CrateTradeSecureMieyoT2
+  cost: 15000 # 5000 in profit if sold at the correct destination + 10k in tickets.
+  category: cargoproduct-category-name-cargo
+  group: mieyo
+
+- type: cargoProduct
+  id: CrateTradeSecureMieyoT3
+  icon:
+    sprite: _Mono/Structures/Storage/Crates/mieyo_part_crate_3.rsi
+    state: icon
+  description: Sell at the right destination to send lots of industrial credits to the kiosk.
+  product: CrateTradeSecureMieyoT3
+  cost: 20000 # refund if sold at the correct destination + 20k in tickets.
+  category: cargoproduct-category-name-cargo
+  group: mieyo

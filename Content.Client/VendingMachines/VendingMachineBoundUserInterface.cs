@@ -76,17 +76,13 @@ namespace Content.Client.VendingMachines
                 if (EntMan.TryGetComponent<BankAccountComponent>(uiUser, out var bank))
                     _balance = bank.Balance;
             }
-            if (EntMan.TryGetComponent<VendingMachineComponent>(Owner, out var vendingMachine) // Mono start - Separation of Cash from VendingMachineComp
-                && EntMan.TryGetComponent<CreditReceiverComponent>(Owner, out var creditReceiver))
+            if (EntMan.TryGetComponent<VendingMachineComponent>(Owner, out var vendingMachine))
             {
                 _credit.TryGetCash(Owner, out _, out var cash);
                 _cashSlotBalance = cash;
                 _requiresCash = vendingMachine.RequiresCash; // Mono end - Separation of Cash from VendingMachineComp
             }
-            else
-            {
-                _cashSlotBalance = 0;
-            }
+
             // End Frontier
 
             _menu?.Populate(_cachedInventory, _mod, _balance, _cashSlotBalance, _requiresCash); // Frontier: add _balance, mono: add _cashSlotBalance and _requiresCash (for ironman characters)

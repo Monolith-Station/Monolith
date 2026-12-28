@@ -25,6 +25,7 @@
         density: 190
         mask:
         - TableMask
+  - type: Damageable # Mono
   - type: Destructible # Mono
     thresholds:
     - trigger:
@@ -84,9 +85,10 @@
   - type: AutoSurgeon
     targetBodyPart: Arm
     targetBodyPartSymmetry: Right
-    componentsToPart:
-    - type: MantisBladeArm
-      actionProto: ActionToggleRightMantisBlade
+    # Mono Start
+    targetOrgan: forearm
+    newPartProto: OrganRightMantisBlade
+    # Mono End
 
 - type: entity
   parent: BaseAutosurgeonSyndicate
@@ -96,9 +98,10 @@
   - type: AutoSurgeon
     targetBodyPart: Arm
     targetBodyPartSymmetry: Left
-    componentsToPart:
-    - type: MantisBladeArm
-      actionProto: ActionToggleLeftMantisBlade
+    # Mono Start
+    targetOrgan: forearm
+    newPartProto: OrganLeftMantisBlade
+    # Mono End
 
 - type: entity
   parent: BaseAutosurgeonSyndicate

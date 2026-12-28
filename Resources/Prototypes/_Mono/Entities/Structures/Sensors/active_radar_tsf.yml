@@ -10,7 +10,7 @@
   - type: ShipSensor
     activeThermalSignature: 20000
     sensorType: ActiveRadar
-    sensitivity: 63.25
+    sensitivity: 88.55
     arcDegrees: 360
     powerDraw: 600
     powerDrawActive: 4000
@@ -41,10 +41,13 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: BasicRaycaster
+    maxRaycastAmount: 2
+    maxRange: 2000
   - type: ShipSensor
     activeThermalSignature: 80000
     sensorType: ActiveRadar
-    sensitivity: 126.87
+    sensitivity: 177.62
     arcDegrees: 360
     powerDraw: 900
     powerDrawActive: 10000
@@ -88,10 +91,13 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: BasicRaycaster
+    maxRaycastAmount: 3
+    maxRange: 3000
   - type: ShipSensor
     activeThermalSignature: 130000
     sensorType: ActiveRadar
-    sensitivity: 265.5
+    sensitivity: 371.7
     arcDegrees: 360
     powerDraw: 1500
     powerDrawActive: 35000
@@ -133,10 +139,13 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: BasicRaycaster
+    maxRaycastAmount: 4
+    maxRange: 4000
   - type: ShipSensor
     activeThermalSignature: 1000000
     sensorType: ActiveRadar
-    sensitivity: 379.47
+    sensitivity: 531.26
     arcDegrees: 140
     powerDraw: 5000
     powerDrawActive: 30000 # Lower than the T1 because it's not omnidirectional.
@@ -178,10 +187,13 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: BasicRaycaster
+    maxRaycastAmount: 5
+    maxRange: 5000
   - type: ShipSensor
     activeThermalSignature: 1000000
     sensorType: ActiveRadar
-    sensitivity: 790.57
+    sensitivity: 1106.8
     arcDegrees: 360
     powerDraw: 15000
     powerDrawActive: 100000

@@ -16,12 +16,12 @@ namespace Content.Shared.Atmos.Components;
 public sealed partial class AtmosPipeLayersComponent : Component
 {
     /// <summary>
-    /// The number of pipe layers this entity supports.
+    /// Mono - The number of pipe layers this entity supports.
     /// Must be equal to or less than the number of values
     /// in <see cref="AtmosPipeLayer"/>.
     /// </summary>
     [DataField]
-    public byte NumberOfPipeLayers = 3;
+    public byte NumberOfPipeLayers = (byte)AtmosPipeLayer.Quinary + 1;
 
     /// <summary>
     /// Determines which layer the pipe is currently assigned.
@@ -119,4 +119,8 @@ public enum AtmosPipeLayer
     Primary,
     Secondary,
     Tertiary,
+    // Mono Start
+    Quaternary,
+    Quinary,
+    // Mono End
 }

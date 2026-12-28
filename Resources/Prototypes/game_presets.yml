@@ -115,6 +115,7 @@
   maxPlayers: 5
   rules:
     - Sandbox
+    - NFAdventure # Mono - Required for POI spawning, which I actually do need for testing, believe it or not.
 
 - type: gamePreset
   id: Traitor

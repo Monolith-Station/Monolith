@@ -9,7 +9,7 @@
   limit: 2
   hyperwarLimit: 0 # For lag and balance reasons, but mostly lag.
   purchasable: false # voucher only - t2
-  category: Medium
+  category: Large
   group: BlackMarket
   access: PDV
   shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/motleyanne.yml

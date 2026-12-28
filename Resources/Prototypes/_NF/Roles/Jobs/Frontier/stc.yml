@@ -40,5 +40,5 @@
     back:
     - Flash
     - RubberStampStc
-  # - EncryptionKeyStationMaster # Mono
+    - EncryptionKeyStationFactionAllCivilian # Mono
     - PhoneInstrumentHigh

@@ -35,3 +35,9 @@
   storage:
     back:
     - EncryptionKeyScience
+
+- type: loadout
+  id: ContractorEncryptionKeyAllCivilian
+  storage:
+    back:
+    - EncryptionKeyStationFactionAllCivilian

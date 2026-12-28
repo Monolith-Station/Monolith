@@ -2,7 +2,7 @@
   id: LightFighterOrdinanceGPOProjectile
   name: GPO-L 50kg Unguided Bomb
   description: Just passing by.
-  parent: [ ShipMissileBase, BaseProjectileHitmarkerHeavy ]
+  parent: ShipMissileBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -137,6 +137,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 60
     acceleration: 15
     detectionRange: 1250
     scanArc: 35
@@ -248,6 +249,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 120
     acceleration: 200
     detectionRange: 1
     scanArc: 1

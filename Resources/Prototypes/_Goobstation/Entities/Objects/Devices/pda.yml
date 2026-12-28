@@ -47,6 +47,9 @@
     - LogProbeCartridge
     - MedTekCartridge
     - AstroNavCartridge
+    - AppraisalCartridge #Mono
+    - NetProbeCartridge #Mono
+    - LogProbeCartridge #Mono
 
 - type: entity
   parent: NavyCaptainPDA

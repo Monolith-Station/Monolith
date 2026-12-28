@@ -136,7 +136,7 @@
     containers:
       key_slots:
       - EncryptionKeySyndie
-      - EncryptionKeyCommon # Mono
+      - EncryptionKeyStationFactionAllCivilian # Mono
   - type: Sprite
     sprite: Clothing/Ears/Headsets/syndicate.rsi
   - type: Clothing
@@ -154,7 +154,7 @@
       containers:
         key_slots:
           - EncryptionKeyFreelance
-          - EncryptionKeyCommon # Mono
+          - EncryptionKeyStationFactionAllCivilian # Mono
     - type: Sprite
       sprite: Clothing/Ears/Headsets/freelance.rsi
     - type: Clothing

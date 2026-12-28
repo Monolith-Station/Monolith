@@ -13,6 +13,18 @@ public sealed partial class ShipyardConsoleComponent : Component
 {
     public static string TargetIdCardSlotId = "ShipyardConsole-targetId";
 
+    /// <summary>
+    /// Price to replace one missing floor tile.
+    /// </summary>
+    [DataField]
+    public int RepairTilePrice;
+
+    /// <summary>
+    /// Price per SRD charge for equipment without a market price.
+    /// </summary>
+    [DataField]
+    public int RepairChargePrice;
+
     [DataField("targetIdSlot")]
     public ItemSlot TargetIdSlot = new();
 

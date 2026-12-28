@@ -1,0 +1,16 @@
+safety-deposit-save-failed = Couldn't save all items. The box is still in the console.
+safety-deposit-restore-failed = Couldn't restore all items. The box and its contents remain in storage.
+safety-deposit-unavailable = Couldn't complete the safety deposit request.
+safety-deposit-invalid-size = Error: Invalid box size.
+safety-deposit-no-account = Error: No bank account found.
+safety-deposit-insufficient = Insufficient funds. You need ${$cost}, but only have ${$bank} in bank and ${$savings} in savings.
+safety-deposit-payment-failed = Transaction failed.
+safety-deposit-purchased = Safety deposit box purchased! Box ID: {$id}
+safety-deposit-invalid-box = Please insert a safety deposit box.
+safety-deposit-not-owner = This box doesn't belong to you.
+safety-deposit-saved = Safety deposit box contents saved. The box has been stored.
+safety-deposit-returned = Couldn't save the box. It has been returned.
+safety-deposit-not-lost = This box isn't lost!
+safety-deposit-in-world = Box already withdrawn in world!
+safety-deposit-reclaimed = Lost box reclaimed! A new empty box has been issued!
+safety-deposit-retrieved = Safety deposit box retrieved!

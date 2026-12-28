@@ -17,10 +17,10 @@ public sealed partial class RadarCountermeasureSystem : EntitySystem
         var q = EntityQueryEnumerator<RadarCountermeasureComponent, TransformComponent>();
         while (q.MoveNext(out var uid, out var cm, out var xform))
         {
-            if (!cm.Active)
+            if (!cm.Active || xform.MapID != radarXform.MapID)
                 continue;
 
-            var cmPos = _xform.GetWorldPosition(uid);
+            var cmPos = _xform.GetWorldPosition(xform);
             var toCm = cmPos - radarPos;
             var dist = toCm.Length();
             if (dist < 0.01f || dist > cm.MaxEffectRange)
@@ -51,7 +51,7 @@ public sealed partial class RadarCountermeasureSystem : EntitySystem
         int maxArcs = 64)
     {
         var result = new List<ChaffInterferenceArcDto>(maxArcs);
-        if (!TryComp(radarUid, out TransformComponent? _))
+        if (!TryComp(radarUid, out TransformComponent? radarXform))
             return result;
 
         var radarPos = _xform.GetWorldPosition(radarUid);
@@ -60,7 +60,7 @@ public sealed partial class RadarCountermeasureSystem : EntitySystem
         var q = EntityQueryEnumerator<RadarCountermeasureComponent, TransformComponent>();
         while (q.MoveNext(out _, out var cm, out var xform))
         {
-            if (!cm.Active)
+            if (!cm.Active || xform.MapID != radarXform.MapID)
                 continue;
 
             var cmPos = _xform.GetWorldPosition(xform);

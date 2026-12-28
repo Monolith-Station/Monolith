@@ -430,8 +430,14 @@ namespace Content.Shared.Interaction
                 return;
             }
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target))
+            // Mono Start
+            EntityUid? used = null;
+            if (checkCanInteract && IsCoveredPlumbingDuct(target) && !TryGetUsedEntity(user, out used, checkCanUse))
                 return;
+
+            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target, used))
+                return;
+            // Mono End
 
             // Check if interacted entity is in the same container, the direct child, or direct parent of the user.
             // Also checks if the item is accessible via some storage UI (e.g., open backpack)
@@ -445,7 +451,8 @@ namespace Content.Shared.Interaction
             // empty-hand interactions
             // combat mode hand interactions will always be true here -- since
             // they check this earlier before returning in
-            if (!TryGetUsedEntity(user, out var used, checkCanUse))
+            // Mono
+            if (used == null && !TryGetUsedEntity(user, out used, checkCanUse))
             {
                 if (inRangeUnobstructed && target != null)
                     InteractHand(user, target.Value);
@@ -1030,7 +1037,8 @@ namespace Content.Shared.Interaction
             if (IsDeleted(user) || IsDeleted(used) || IsDeleted(target))
                 return false;
 
-            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target))
+            // Mono
+            if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, target, used))
                 return false;
 
             if (checkCanUse && !_actionBlockerSystem.CanUseHeldEntity(user, used))

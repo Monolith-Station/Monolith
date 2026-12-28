@@ -49,6 +49,18 @@ namespace Content.Server.Body.Systems
                 if (organ.Body is not { } body || !_solutionContainerSystem.TryGetSolution(body, stomach.BodySolutionName, out var bodySolution))
                     continue;
 
+                // Mono Start
+                if (stomach.ReagentDeltas.Count == 0 && stomachSolution.Contents.Count == 0 &&
+                    stomachSolution.Volume == 0 && stomachSolution.MaxVolume >= 0)
+                {
+                    var empty = stomach.Solution.Value;
+                    _solutionContainerSystem.UpdateAppearance((empty.Owner, empty.Comp, null));
+                    var changed = new SolutionChangedEvent(empty);
+                    RaiseLocalEvent(empty.Owner, ref changed);
+                    continue;
+                }
+                // Mono End
+
                 var transferSolution = new Solution();
 
                 var queue = new RemQueue<StomachComponent.ReagentDelta>();
