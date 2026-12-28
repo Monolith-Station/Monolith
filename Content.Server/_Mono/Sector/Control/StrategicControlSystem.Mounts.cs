@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._Mono.Sector.Drydock;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Cargo.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Sector.Components;
@@ -28,13 +29,15 @@ public sealed partial class StrategicControlSystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private DrydockSystem _drydock = default!;
 
-    private sealed record MountView(Guid Id, EntityUid Grid, uint Revision, LoadingRack? Rack, TimeSpan Next);
+    private sealed record MountView(Guid Id, EntityUid Grid, uint Revision, LoadingRack? Rack, TimeSpan Next,
+        StrategicMountRules Rules, List<StrategicUpgradeOffer> Upgrades);
     private Dictionary<(EntityUid, EntityUid), MountView> _mountViews = new();
     private TimeSpan _nextMountUpkeep;
     private StrategicMountRules MountRules => _protos.Index<StrategicSecurityPrototype>(StrategicSecurityPrototype.Outpost).Hardpoints;
 
     private void InitializeMounts()
     {
+        InitializeMachines();
         SubscribeLocalEvent<StrategicHardpointComponent, EntParentChangedMessage>(OnMountMoved);
         SubscribeLocalEvent<StrategicHardpointComponent, AnchorStateChangedEvent>(OnMountAnchor);
     }
@@ -81,15 +84,30 @@ public sealed partial class StrategicControlSystem
             return;
 
         var rules = MountRules;
-        var layout = Survey((grid, mapGrid), rules, args.Tile, out var available);
+        var layout = Survey((grid, mapGrid), outpost, args.Tile, out var available);
         var stock = TryComp<DrydockComponent>(grid, out var dock) ? _drydock.GetGunStocks(grid, dock, actor).Company : null;
         var rack = stock == null ? null : _drydock.GetRack(stock);
         if (args.View != Guid.Empty)
         {
             string? error = "strategic-mount-stale";
-            if (view != null && view.Id == args.View && view.Grid == grid && view.Revision == outpost.OwnershipRevision)
+            if (view != null && view.Id == args.View && view.Grid == grid && view.Revision == outpost.ControlRevision &&
+                ReferenceEquals(view.Rules, rules))
             {
-                if (args.Gun < 0)
+                if (args.Upgrade >= 0)
+                {
+                    if (args.Upgrade < layout.Upgrades.Count && args.Upgrade < view.Upgrades.Count &&
+                        layout.Upgrades[args.Upgrade] == view.Upgrades[args.Upgrade])
+                        error = ChangeUpgrade(grid, outpost, actor, layout, args.Upgrade, args.Remove);
+                }
+                else if (args.Machine >= 0 || args.Source != null)
+                {
+                    error = args.Machine >= 0
+                        ? PlaceMachine((grid, mapGrid), outpost, actor, layout, args)
+                        : MoveHardpoint((grid, mapGrid), layout, actor, args.Source!.Value, args.Tile);
+                    if (error == null)
+                        layout = Survey((grid, mapGrid), outpost, args.Tile, out _);
+                }
+                else if (args.Gun < 0)
                     error = PlaceMount((grid, mapGrid), outpost, actor, rules, layout, args);
                 else if (stock != null && rack != null && ReferenceEquals(view.Rack, rack) &&
                          available is { } target && _drydock.TryMountStoredGun(grid, stock, rack, args.Gun, target.Mount))
@@ -111,14 +129,18 @@ public sealed partial class StrategicControlSystem
         layout.Terminal = _map.TileIndicesFor((grid, mapGrid), Transform(ent).Coordinates);
         layout.Balance = outpost.Balance;
         layout.View = Guid.NewGuid();
-        _mountViews[key] = new(layout.View, grid, outpost.OwnershipRevision, rack, _timing.CurTime + TimeSpan.FromMilliseconds(300));
+        _mountViews[key] = new(layout.View, grid, outpost.ControlRevision, rack,
+            _timing.CurTime + TimeSpan.FromMilliseconds(300), rules, layout.Upgrades);
         _ui.ServerSendUiMessage(ent.Owner, StrategicControlUiKey.Key, layout, actor);
     }
 
-    private StrategicMountLayout Survey(Entity<MapGridComponent> grid, StrategicMountRules rules, Vector2i selected,
+    internal StrategicMountLayout Survey(Entity<MapGridComponent> grid, StrategicOutpostComponent outpost, Vector2i selected,
         out (EntityUid Mount, int Slot)? available)
     {
+        var rules = MountRules;
         var result = new StrategicMountLayout();
+        SurveyMachines(outpost, rules, result);
+        SurveyUpgrades(grid, outpost, result);
         available = null;
         TryComp<GridAtmosphereComponent>(grid, out var atmos);
         foreach (var tile in _map.GetAllTiles(grid, grid.Comp))
@@ -145,7 +167,15 @@ public sealed partial class StrategicControlSystem
                         available = (uid, result.Slots.Count);
                     result.Slots.Add(new(pos, proto.ID, empty));
                 }
-                else if (HasComp<HardpointAnchorableOnlyComponent>(uid) || TryComp<PhysicsComponent>(uid, out var body) && body.CanCollide)
+                else if (TryComp<StrategicMachineComponent>(uid, out var machine))
+                {
+                    chunk.Blocked |= bit;
+                    if (machine.MenuOnly && machine.Grid == grid.Owner && !EntityManager.IsQueuedForDeletion(uid) &&
+                        MetaData(uid).EntityPrototype is { } model && result.Machines.Find(m => m.Prototype == model.ID) is { } offer)
+                        result.Sites.Add(new(pos, offer.Index, Rotation(Transform(uid))));
+                }
+                else if (HasComp<StrategicResourcePadComponent>(uid) || HasComp<CargoPalletComponent>(uid) ||
+                         HasComp<HardpointAnchorableOnlyComponent>(uid) || TryComp<PhysicsComponent>(uid, out var body) && body.CanCollide)
                 {
                     chunk.Blocked |= bit;
                     if (_navMap.GetEntityType(uid) == NavMapChunkType.Wall)
@@ -157,11 +187,14 @@ public sealed partial class StrategicControlSystem
         return result;
     }
 
-    internal bool MountObstructed(Entity<MapGridComponent> grid, Vector2i tile)
+    internal bool MountObstructed(Entity<MapGridComponent> grid, Vector2i tile) => Obstructed(grid, tile, Vector2i.One, null);
+
+    private bool Obstructed(Entity<MapGridComponent> grid, Vector2i min, Vector2i size, EntityUid? moving)
     {
-        var center = _map.GridTileToWorld(grid, grid.Comp, tile);
+        var local = (Vector2) min + (Vector2) size / 2;
+        var center = _transform.ToMapCoordinates(new EntityCoordinates(grid, local));
         var angle = _transform.GetWorldRotation(grid.Owner);
-        var bounds = Box2.CenteredAround(center.Position, Vector2.One);
+        var bounds = Box2.CenteredAround(center.Position, size);
         var blocked = false;
         _map.FindGridsIntersecting(center.MapId, new Box2Rotated(bounds, angle, center.Position), (uid, _) =>
         {
@@ -174,7 +207,7 @@ public sealed partial class StrategicControlSystem
         var interior = new Box2Rotated(bounds.Enlarged(-0.03f), angle, center.Position);
         foreach (var uid in _lookup.GetEntitiesIntersecting(center.MapId, interior, LookupFlags.Static | LookupFlags.Dynamic))
         {
-            if (uid != grid.Owner && !HasComp<ShipShieldComponent>(uid))
+            if (uid != grid.Owner && uid != moving && !HasComp<ShipShieldComponent>(uid))
                 return true;
         }
         return false;
