@@ -199,7 +199,7 @@
   name: floodlight
   id: Floodlight
   parent: BaseLamp
-  description: A pole with powerful mounted lights on it.
+  description: A pole with powerful mounted lights on it. # Mono
   components:
   - type: Item
     size: Normal
