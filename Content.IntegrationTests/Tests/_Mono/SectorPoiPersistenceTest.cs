@@ -381,30 +381,32 @@ public sealed class SectorPoiPersistenceTest
             var grid = map.Grid;
             var site = entities.GetComponent<StrategicOutpostComponent>(grid);
             var store = entities.GetComponent<DrydockComponent>(grid);
-            var tsf = server.ProtoMan.Index<CompanyPrototype>("TSF").Color;
-            var viper = server.ProtoMan.Index<CompanyPrototype>("TheViperGroup").Color;
+            ProtoId<CompanyPrototype> tsf = "TSF";
+            ProtoId<CompanyPrototype> viper = "TheViperGroup";
+            var tsfColor = server.ProtoMan.Index(tsf).Color;
+            var viperColor = server.ProtoMan.Index(viper).Color;
             shuttles.SetIFFColor(grid, Color.Salmon);
             shuttles.SetIFFReadOnly(grid, true);
-            depot.ResetClaim(site, "TSF");
-            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsf));
+            depot.ResetClaim(site, tsf);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsfColor));
             Assert.That(shuttles.GetIFFColor(grid, self: true), Is.EqualTo(IFFComponent.SelfColor));
             Place(pair, map, "ComputerStrategicDrydockTerminal", 0);
-            store.StoredHulls.Add(new StoredHullRecord { Vessel = "Shiv", DepositorCompany = "TSF", Security = DrydockSecurity.Company });
+            store.StoredHulls.Add(new StoredHullRecord { Vessel = "Shiv", DepositorCompany = tsf, Security = DrydockSecurity.Company });
             store.StoredHulls.Add(new StoredHullRecord { Vessel = "Shiv", DepositorCompany = "FormerCompany", Security = DrydockSecurity.Company });
-            depot.CompleteControlChange(grid, site, "TheViperGroup");
-            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viper));
+            depot.CompleteControlChange(grid, site, viper);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viperColor));
             SavePoi(pair);
             grid = ReloadPoi(pair, map, station);
             site = entities.GetComponent<StrategicOutpostComponent>(grid);
             store = entities.GetComponent<DrydockComponent>(grid);
-            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viper));
-            Assert.That(store.StoredHulls.Select(h => h.DepositorCompany?.Id), Is.EqualTo(new[] { "TSF", "FormerCompany" }));
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(viperColor));
+            Assert.That(store.StoredHulls.Select(h => h.DepositorCompany?.Id), Is.EqualTo(new[] { tsf.Id, "FormerCompany" }));
             var maps = server.System<SharedMapSystem>();
             var terminal = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<DrydockTerminalComponent>);
             var config = entities.GetComponent<DrydockTerminalComponent>(terminal);
             var actor = entities.SpawnAttachedTo("MobHuman", server.Transform(terminal).Coordinates);
             var company = entities.EnsureComponent<CompanyComponent>(actor);
-            company.CompanyName = "TheViperGroup";
+            company.CompanyName = viper;
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             foreach (var hull in store.StoredHulls)
             {
@@ -414,9 +416,9 @@ public sealed class SectorPoiPersistenceTest
                 Assert.That(dock.TryLaunchHull(grid, store, hull.Id, actor, grid, 0, Guid.Empty, out var error, out _), Is.False);
                 Assert.That(error, Is.EqualTo("drydock-company-locked"));
             }
-            depot.CompleteControlChange(grid, site, "TSF", transfer: true);
-            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsf));
-            company.CompanyName = "TSF";
+            depot.CompleteControlChange(grid, site, tsf, transfer: true);
+            Assert.That(shuttles.GetIFFColor(grid), Is.EqualTo(tsfColor));
+            company.CompanyName = tsf;
             Assert.That(dock.ChangeSecurity(config, grid, store, actor, store.StoredHulls[0].Id, DrydockSecurityAction.Remove), Is.Null);
             Assert.That(store.StoredHulls[0].Security, Is.EqualTo(DrydockSecurity.None));
             Assert.That(store.StoredHulls[1].Security, Is.EqualTo(DrydockSecurity.Company));
