@@ -168,13 +168,13 @@
   - type: Appearance
   - type: HandheldLight
     addPrefix: false
-    wattage: 0.25
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: PointLight
     enabled: false
     color: "#80ff80"
-    radius: 10
+    radius: 10 # Mono
     energy: 2
     lightMask: ConeSingle
     autoRot: true
@@ -197,8 +197,8 @@
         maxValue: 2.0
         isLooped: true
   - type: Battery
-    maxCharge: 2400 # Mono: 40 minutes at the configured 1-unit/s net drain.
-    startingCharge: 2400
+    maxCharge: 600
+    startingCharge: 600
   - type: BatterySelfRecharger
     autoRecharge: true
     autoRechargeRate: 2

@@ -218,7 +218,7 @@
   - type: ItemTogglePointLight
   - type: PointLight
     enabled: false
-    radius: 8 # 3->4 Mono, doubled for the directional helmet light
+    radius: 8 # 3->4 Mono
     energy: 3 # 2->3 Mono
     lightMask: ConeSingle
     autoRot: true
@@ -246,7 +246,7 @@
         maxValue: 2.0
         isLooped: true
   - type: Battery
-    maxCharge: 2400 # Mono: 40 minutes at the configured 1-unit/s net drain.
+    maxCharge: 2400 # Mono
     startingCharge: 2400
   - type: BatterySelfRecharger
     autoRecharge: true
