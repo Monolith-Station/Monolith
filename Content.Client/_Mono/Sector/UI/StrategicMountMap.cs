@@ -20,6 +20,7 @@ public sealed class StrategicMountMap : Control
     private Dictionary<Vector2i, (StrategicMachineSite Site, StrategicMachineOffer Offer)> _sites = new();
     private Vector2i _machineSize;
     private int _rotation;
+    private bool _tabletop;
     private bool _inspecting;
     private bool _selectedBlocked;
     private bool _hoverBlocked;
@@ -123,7 +124,7 @@ public sealed class StrategicMountMap : Control
         {
             var floor = chunk.Floor & ~chunk.Walls;
             var candidates = _inspecting ? 0UL : floor;
-            var obstructed = Source == null ? candidates & chunk.Blocked : 0UL;
+            var obstructed = Source == null && !_tabletop ? candidates & chunk.Blocked : 0UL;
             for (var bits = candidates & ~obstructed; bits != 0; bits &= bits - 1)
             {
                 var index = BitOperations.TrailingZeroCount(bits);
@@ -158,15 +159,16 @@ public sealed class StrategicMountMap : Control
     }
 
     private string? Blocker(Vector2i tile) => _machines
-        ? _layout?.MachineBlocker(tile, _machineSize, _rotation, Source)
+        ? _layout?.MachineBlocker(tile, _machineSize, _rotation, Source, _tabletop)
         : _layout?.Blocker(tile, _spacing, Source);
 
-    public string? Preview(Vector2i size, int rotation, bool inspecting = false)
+    public string? Preview(Vector2i size, int rotation, bool inspecting = false, bool tabletop = false)
     {
-        if (_rows.Count == 0 || _machineSize != size || _rotation != rotation || _inspecting != inspecting)
+        if (_rows.Count == 0 || _machineSize != size || _rotation != rotation || _inspecting != inspecting || _tabletop != tabletop)
         {
             _machineSize = size;
             _rotation = rotation;
+            _tabletop = tabletop;
             _inspecting = inspecting;
             if (_layout != null)
                 UpdateRows(_layout);

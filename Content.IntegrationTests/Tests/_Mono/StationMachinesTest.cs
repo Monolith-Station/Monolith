@@ -8,6 +8,7 @@ using Content.Server._NF.PublicTransit.Components;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Cargo.Components;
+using Content.Server.Construction.Components;
 using Content.Server.GameTicking;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -16,23 +17,28 @@ using Content.Shared._Crescent.ShipShields;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
+using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared._NF.Atmos.BUI;
 using Content.Shared._NF.Atmos.Events;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.CCVar;
 using Content.Shared._NF.Shipyard;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Construction.Components;
+using Content.Shared.Physics;
 using Content.Shared.Stacks;
+using Content.Shared.UserInterface;
 using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.Tests._Mono;
 
@@ -64,7 +70,14 @@ public sealed class StationMachinesTest
             for (var y = -3; y <= 3; y++)
                 maps.SetTile(grid, new Vector2i(x, y), map.Tile.Tile);
             StrategicMountLayout Survey() => control.Survey(grid, site, default, out _);
+            var rules = server.ProtoMan.Index<StrategicSecurityPrototype>(StrategicSecurityPrototype.Outpost).Hardpoints;
+            var table = new Vector2i(-3, 3);
+            entities.SpawnAttachedTo("Table", maps.GridTileToLocal(grid, grid.Comp, table));
             var layout = Survey();
+            Assert.That(layout.Machines.Any(m => m.Prototype.StartsWith("StationLaserDrill")), Is.False);
+            Assert.That(layout.MachineBlocker(table, Vector2i.One), Is.EqualTo("strategic-mount-blocked"));
+            Assert.That(layout.Blocker(table, 0), Is.EqualTo("strategic-mount-blocked"));
+            Assert.That(layout.MachineBlocker(table, Vector2i.One, tabletop: true), Is.Null);
             var shipyard = layout.Machines.Single(m => m.Prototype == "ComputerShipyard");
             Assert.That(shipyard.Price, Is.GreaterThan(layout.Machines.Single(m => m.Prototype == "SellOnlyCarrierComputer").Price));
             var fortress = layout.Machines.Single(m => m.Prototype == "ShieldGeneratorPOI");
@@ -118,7 +131,31 @@ public sealed class StationMachinesTest
                     Assert.That(entities.IsQueuedForDeletion(uid), Is.False);
                     Assert.That(site.Balance, Is.EqualTo(balance - offer.Price));
                 }
+                var tabletop = rules.Tabletops.TryGetValue(offer.Prototype, out var variant);
+                Assert.That(tabletop, Is.EqualTo(entities.HasComponent<ComputerComponent>(uid)), offer.Prototype);
+                var key = tabletop ? entities.GetComponent<ActivatableUIComponent>(uid).Key : null;
                 entities.DeleteEntity(uid);
+                var purchase = new StrategicMountRequest { Machine = offer.Index, Tile = table, Tabletop = true };
+                balance = site.Balance;
+                var error = control.PlaceMachine(grid, site, actor, layout, purchase);
+                if (!tabletop)
+                {
+                    Assert.That(error, Is.EqualTo("strategic-mount-stale"), offer.Prototype);
+                    Assert.That(site.Balance, Is.EqualTo(balance));
+                    continue;
+                }
+                Assert.That(error, Is.Null, offer.Prototype);
+                Assert.That(site.Balance, Is.EqualTo(balance - offer.Price));
+                var computer = maps.GetAnchoredEntities(grid, table).Single(entities.HasComponent<StrategicMachineComponent>);
+                Assert.That(entities.GetComponent<MetaDataComponent>(computer).EntityPrototype!.ID, Is.EqualTo(variant.Id));
+                Assert.That(entities.GetComponent<ActivatableUIComponent>(computer).Key, Is.EqualTo(key));
+                Assert.That(entities.GetComponent<PhysicsComponent>(computer).CollisionMask, Is.EqualTo((int) CollisionGroup.TabletopMachineMask), variant.Id);
+                Assert.That(entities.HasComponent<StrategicMovableEquipmentComponent>(computer), Is.True);
+                Assert.That(entities.GetComponent<AnchorableComponent>(computer).RecheckOnCompletion, Is.True);
+                Assert.That(Survey().MachineBlocker(table, Vector2i.One, tabletop: true), Is.EqualTo("strategic-mount-blocked"));
+                if (offer.Prototype == "SellOnlyCarrierComputer")
+                    Assert.That(entities.GetComponent<ShipyardListingComponent>(computer).Shuttles, Is.Empty);
+                entities.DeleteEntity(computer);
             }
 
             var yards = server.System<ShipyardSystem>();
@@ -141,11 +178,17 @@ public sealed class StationMachinesTest
                 site.ControlSeconds[owner] = 43200;
                 var current = Survey();
                 Assert.That(current.Machines[shipyard.Index].Prototype, Is.EqualTo(model));
-                Assert.That(control.PlaceMachine(grid, site, actor, current, new StrategicMountRequest { Machine = shipyard.Index }), Is.Null);
-                var installed = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<StrategicMachineComponent>);
-                var (available, locked) = yards.GetAvailableShuttles(installed, key);
-                Assert.That(available.Count + locked.Count, Is.Positive, model);
-                entities.DeleteEntity(installed);
+                foreach (var tabletop in new[] { false, true })
+                {
+                    var request = new StrategicMountRequest { Machine = shipyard.Index, Tabletop = tabletop };
+                    Assert.That(control.PlaceMachine(grid, site, actor, current, request), Is.Null, model);
+                    var installed = maps.GetAnchoredEntities(grid, Vector2i.Zero).Single(entities.HasComponent<StrategicMachineComponent>);
+                    Assert.That(entities.GetComponent<StrategicMachineComponent>(installed).Company, Is.EqualTo(owner));
+                    Assert.That(entities.GetComponent<ActivatableUIComponent>(installed).Key, Is.EqualTo(key));
+                    var (available, locked) = yards.GetAvailableShuttles(installed, key);
+                    Assert.That(available.Count + locked.Count, Is.Positive, model);
+                    entities.DeleteEntity(installed);
+                }
             }
             depot.ResetClaim(site, "TheViperGroup");
             site.ControlSeconds["TheViperGroup"] = 43200;
@@ -176,8 +219,9 @@ public sealed class StationMachinesTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task CargoAndGasPayHalfTheNormalAppraisal()
+    [TestCase("ComputerStrategicCargoSale", "ComputerStrategicGasSale")]
+    [TestCase("ComputerTabletopStrategicCargoSale", "ComputerTabletopStrategicGasSale")]
+    public async Task CargoAndGasPayHalfTheNormalAppraisal(string cargoConsole, string gasConsole)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -206,7 +250,7 @@ public sealed class StationMachinesTest
                 return state.Appraisal;
             }
             var normal = Place("ComputerPalletConsoleNFNormalMarket", 0);
-            var strategic = Place("ComputerStrategicCargoSale", 1);
+            var strategic = Place(cargoConsole, 1);
             Place("CargoPalletSell", 2);
             Place("IngotGold", 2);
             entities.EnsureComponent<IgnoreMarketModifierComponent>(Place("SheetSteel", 2));
@@ -215,7 +259,7 @@ public sealed class StationMachinesTest
             Assert.That(Cargo(strategic), Is.EqualTo(credits));
             entities.EventBus.RaiseLocalEvent(strategic, new CargoPalletSellMessage());
             Assert.That(Cash(), Is.EqualTo(credits));
-            var gas = Place("ComputerStrategicGasSale", 4);
+            var gas = Place(gasConsole, 4);
             var point = Place("GasSalePoint", 5);
             var tank = new GasMixture();
             tank.AdjustMoles(Gas.Oxygen, 1000);
@@ -373,12 +417,34 @@ public sealed class StationMachinesTest
                 maps.SetTile(grid, new Vector2i(x, 0), map.Tile.Tile);
             site.ControlSeconds["TSF"] = 43200;
             site.Balance = 20_000_000;
+            var counter = new Vector2i(19, 0);
+            var sale = layout.Machines.Single(m => m.Prototype == "ComputerStrategicCargoSale");
+            var frame = Place("TableFrame", counter.X);
+            request = new StrategicMountRequest { Tile = counter, Machine = sale.Index, Tabletop = true };
+            Assert.That(Install(), Is.EqualTo("strategic-mount-blocked"));
+            entities.DeleteEntity(frame);
+            Place("TableCounterMetal", counter.X);
+            request.Tabletop = false;
+            Assert.That(Install(), Is.EqualTo("strategic-mount-blocked"));
+            request.Tabletop = true;
+            var obstruction = Place("WallSolid", counter.X);
+            Assert.That(Install(), Is.EqualTo("strategic-mount-blocked"));
+            entities.DeleteEntity(obstruction);
+            var occupant = Place("MobHuman", counter.X);
+            Assert.That(Install(), Is.EqualTo("strategic-mount-obstructed-tile"));
+            entities.DeleteEntity(occupant);
+            Assert.That(site.Balance, Is.EqualTo(20_000_000));
             var equipment = new[] { "CrateMachine", "ComputerStrategicCargoSale", "StrategicResourcePad" };
             var detached = new EntityUid[equipment.Length];
             for (var i = 0; i < equipment.Length; i++)
             {
                 var tile = new Vector2i(18 + i, 0);
-                request = new StrategicMountRequest { Tile = tile, Machine = layout.Machines.Single(m => m.Prototype == equipment[i]).Index };
+                request = new StrategicMountRequest
+                {
+                    Tile = tile,
+                    Machine = layout.Machines.Single(m => m.Prototype == equipment[i]).Index,
+                    Tabletop = tile == counter,
+                };
                 Assert.That(Install(), Is.Null);
                 detached[i] = maps.GetAnchoredEntities(grid, tile).Single(entities.HasComponent<StrategicMachineComponent>);
             }

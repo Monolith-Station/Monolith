@@ -81,9 +81,17 @@ public sealed partial class StrategicControlSystem
         if ((uint) request.Machine >= layout.Machines.Count || (uint) request.Rotation > 3)
             return "strategic-mount-stale";
         var offer = layout.Machines[request.Machine];
-        var rule = MountRules.Machines[request.Machine];
-        if (rule.Model(site.Owner).Id != offer.Prototype || !offer.Rotatable && request.Rotation != 0)
+        var rules = MountRules;
+        var rule = rules.Machines[request.Machine];
+        var model = rule.Model(site.Owner);
+        if (model.Id != offer.Prototype || !offer.Rotatable && request.Rotation != 0)
             return "strategic-mount-stale";
+        if (request.Tabletop)
+        {
+            if (rule.MenuOnly || offer.Size != Vector2i.One || !rules.Tabletops.TryGetValue(model, out var tabletop))
+                return "strategic-mount-stale";
+            model = tabletop;
+        }
 
         var pos = request.Tile;
         EntityUid? moving = null;
@@ -117,11 +125,22 @@ public sealed partial class StrategicControlSystem
             if (site.Balance < offer.Price)
                 return "strategic-control-insufficient";
         }
-        if (layout.MachineBlocker(pos, offer.Size, request.Rotation, request.Source) is { } error)
+        if (layout.MachineBlocker(pos, offer.Size, request.Rotation, request.Source, request.Tabletop) is { } error)
             return error;
         var min = pos + StrategicMountLayout.FootprintMin(offer.Size, request.Rotation);
         var size = StrategicMountLayout.DisplaySize(offer.Size, request.Rotation);
-        if (Obstructed(grid, min, size, moving))
+        var ignore = moving;
+        if (request.Tabletop && layout.Tables.Contains(pos))
+        {
+            foreach (var uid in _map.GetAnchoredEntities(grid, pos))
+            {
+                if (!IsTableSurface(uid))
+                    continue;
+                ignore = uid;
+                break;
+            }
+        }
+        if (Obstructed(grid, min, size, ignore))
             return "strategic-mount-obstructed-tile";
 
         var rotation = Angle.FromDegrees(90 * request.Rotation);
@@ -134,7 +153,7 @@ public sealed partial class StrategicControlSystem
         }
 
         var installed = false;
-        var placed = SpawnAttachedTo(offer.Prototype, _map.GridTileToLocal(grid, grid.Comp, pos), rotation: rotation);
+        var placed = SpawnAttachedTo(model, _map.GridTileToLocal(grid, grid.Comp, pos), rotation: rotation);
         try
         {
             var xform = Transform(placed);
@@ -153,7 +172,7 @@ public sealed partial class StrategicControlSystem
             }
             else if (!HasComp<StrategicMovableEquipmentComponent>(placed))
             {
-                EntityManager.AddComponents(placed, MountRules.Movable);
+                EntityManager.AddComponents(placed, rules.Movable);
                 if (TryComp<DisableToolUseComponent>(placed, out var tools))
                     tools.Anchoring = false;
             }
@@ -166,7 +185,7 @@ public sealed partial class StrategicControlSystem
         }
         site.Balance -= offer.Price;
         Dirty(grid, site);
-        _audit.Add(LogType.Action, $"{ToPrettyString(actor)} installed {offer.Prototype} at {pos} on {ToPrettyString(grid)} for {offer.Price}.");
+        _audit.Add(LogType.Action, $"{ToPrettyString(actor)} installed {model} at {pos} on {ToPrettyString(grid)} for {offer.Price}.");
         return null;
     }
 

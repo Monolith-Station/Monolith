@@ -11,6 +11,7 @@ public sealed class StrategicMountRequest : BoundUserInterfaceMessage
     public int Mount = -1;
     public int Gun = -1;
     public int Machine = -1;
+    public bool Tabletop;
     public int Rotation;
     public Vector2i? Source;
     public int Upgrade = -1;
@@ -45,6 +46,7 @@ public sealed class StrategicMountLayout : BoundUserInterfaceMessage
     public List<StrategicUpgradeOffer> Upgrades = new();
     public Vector2i Terminal;
     public Dictionary<Vector2i, (ulong Floor, ulong Blocked, ulong Walls)> Chunks = new();
+    public HashSet<Vector2i> Tables = new();
     public List<StrategicMountSlot> Slots = new();
     public List<StrategicMountGun> Guns = new();
 
@@ -71,7 +73,7 @@ public sealed class StrategicMountLayout : BoundUserInterfaceMessage
     public static Vector2i DisplaySize(Vector2i size, int rotation) =>
         rotation % 2 == 0 ? size : new Vector2i(size.Y, size.X);
 
-    public string? MachineBlocker(Vector2i tile, Vector2i size, int rotation = 0, Vector2i? source = null)
+    public string? MachineBlocker(Vector2i tile, Vector2i size, int rotation = 0, Vector2i? source = null, bool tabletop = false)
     {
         var min = tile + FootprintMin(size, rotation);
         var span = DisplaySize(size, rotation);
@@ -81,7 +83,7 @@ public sealed class StrategicMountLayout : BoundUserInterfaceMessage
             var pos = min + new Vector2i(x, y);
             if (!HasFloor(pos))
                 return "strategic-machine-floor";
-            if (pos != source && (Chunks[Chunk(pos)].Blocked & Bit(pos)) != 0)
+            if (pos != source && (Chunks[Chunk(pos)].Blocked & Bit(pos)) != 0 && !(tabletop && Tables.Contains(pos)))
                 return "strategic-mount-blocked";
         }
         foreach (var slot in Slots)

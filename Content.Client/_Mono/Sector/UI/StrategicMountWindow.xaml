@@ -24,7 +24,7 @@
             </BoxContainer>
             <ScrollContainer Name="CapacityList" Visible="False" VerticalExpand="True" HScrollEnabled="False">
                 <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10">
-                    <BoxContainer Name="UpgradeRows" Orientation="Vertical" SeparationOverride="10"/>
+                    <GridContainer Name="UpgradeRows" Columns="8" HorizontalExpand="True" HSeparationOverride="10" VSeparationOverride="6"/>
                     <Label Text="{Loc strategic-upgrade-refund}" StyleClasses="LabelSubText"/>
                 </BoxContainer>
             </ScrollContainer>
@@ -37,8 +37,9 @@
                     <OptionButton Name="Models" RectClipContent="True"/>
                     <OptionButton Name="MachineCategory" Visible="False"/>
                     <OptionButton Name="MachineModels" Visible="False" PrefixMargin="False" RectClipContent="True"/>
-                    <BoxContainer Name="OrientationRow" Visible="False">
+                    <BoxContainer Name="OrientationRow" Visible="False" SeparationOverride="6">
                         <Label Name="Facing" HorizontalExpand="True" VerticalAlignment="Center"/>
+                        <CheckBox Name="Tabletop" Text="{Loc strategic-machine-tabletop}" Visible="False"/>
                         <Button Name="Rotate" Text="{Loc strategic-machine-rotate}" StyleClasses="ButtonSquare"/>
                     </BoxContainer>
                     <BoxContainer Name="Quote">

@@ -11,8 +11,11 @@ using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Climbing.Components;
 using Content.Shared.Maps;
+using Content.Shared.Physics;
 using Content.Shared.Pinpointer;
+using Content.Shared.Placeable;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -155,6 +158,7 @@ public sealed partial class StrategicControlSystem
                 _atmos.GetTileMixture((grid.Owner, atmos, null), null, pos)?.Pressure > rules.Pressure)
                 result.Capacity++;
 
+            var table = false;
             foreach (var uid in _map.GetAnchoredEntities(grid, pos))
             {
                 if (TryComp<HardpointComponent>(uid, out var point) && MetaData(uid).EntityPrototype is { } proto)
@@ -177,19 +181,35 @@ public sealed partial class StrategicControlSystem
                 else if (HasComp<StrategicResourcePadComponent>(uid) || HasComp<CargoPalletComponent>(uid) ||
                          HasComp<HardpointAnchorableOnlyComponent>(uid) || TryComp<PhysicsComponent>(uid, out var body) && body.CanCollide)
                 {
+                    if (!table && (chunk.Blocked & bit) == 0 && IsTableSurface(uid))
+                    {
+                        table = true;
+                        continue;
+                    }
                     chunk.Blocked |= bit;
                     if (_navMap.GetEntityType(uid) == NavMapChunkType.Wall)
                         chunk.Walls |= bit;
                 }
+            }
+            if (table && (chunk.Blocked & bit) == 0)
+            {
+                result.Tables.Add(pos);
+                chunk.Blocked |= bit;
             }
             result.Chunks[key] = chunk;
         }
         return result;
     }
 
+    private bool IsTableSurface(EntityUid uid) =>
+        TryComp<PlaceableSurfaceComponent>(uid, out var surface) && surface.IsPlaceable && HasComp<ClimbableComponent>(uid) &&
+        TryComp<PhysicsComponent>(uid, out var body) && (body.CollisionLayer & (int) CollisionGroup.TableLayer) != 0 &&
+        (body.CollisionLayer & (int) CollisionGroup.TabletopMachineMask) == 0 &&
+        (body.CollisionMask & (int) CollisionGroup.TabletopMachineLayer) == 0;
+
     internal bool MountObstructed(Entity<MapGridComponent> grid, Vector2i tile) => Obstructed(grid, tile, Vector2i.One, null);
 
-    private bool Obstructed(Entity<MapGridComponent> grid, Vector2i min, Vector2i size, EntityUid? moving)
+    private bool Obstructed(Entity<MapGridComponent> grid, Vector2i min, Vector2i size, EntityUid? ignore)
     {
         var local = (Vector2) min + (Vector2) size / 2;
         var center = _transform.ToMapCoordinates(new EntityCoordinates(grid, local));
@@ -207,7 +227,7 @@ public sealed partial class StrategicControlSystem
         var interior = new Box2Rotated(bounds.Enlarged(-0.03f), angle, center.Position);
         foreach (var uid in _lookup.GetEntitiesIntersecting(center.MapId, interior, LookupFlags.Static | LookupFlags.Dynamic))
         {
-            if (uid != grid.Owner && uid != moving && !HasComp<ShipShieldComponent>(uid))
+            if (uid != grid.Owner && uid != ignore && !HasComp<ShipShieldComponent>(uid))
                 return true;
         }
         return false;

@@ -16,6 +16,7 @@ public sealed partial class StrategicMountRules
     [DataField(required: true)] public List<EntProtoId<HardpointComponent>> Mounts = new();
     [DataField(required: true)] public ComponentRegistry Movable = new();
     [DataField(required: true)] public List<StrategicMachineRule> Machines = new();
+    [DataField] public Dictionary<EntProtoId, EntProtoId> Tabletops = new();
     [DataField(required: true)] public Dictionary<string, StrategicUpgradeRule> Upgrades = new();
 
     public (int Points, int Price) Cost(HardpointComponent mount)

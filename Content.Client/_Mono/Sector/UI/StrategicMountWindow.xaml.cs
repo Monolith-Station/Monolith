@@ -74,6 +74,7 @@ public sealed partial class StrategicMountWindow : FancyWindow
             _rotation = 0;
             UpdateSelection();
         };
+        Tabletop.OnToggled += _ => UpdateSelection();
         Rotate.OnPressed += _ =>
         {
             _rotation = (_rotation + 1) % 4;
@@ -115,6 +116,7 @@ public sealed partial class StrategicMountWindow : FancyWindow
             Mount = mount,
             Gun = gun,
             Machine = machine,
+            Tabletop = machine >= 0 && Tabletop.Visible && Tabletop.Pressed,
             Rotation = machine >= 0 ? _rotation : 0,
         });
     }
@@ -211,36 +213,56 @@ public sealed partial class StrategicMountWindow : FancyWindow
 
     private void PopulateUpgrades(StrategicMountLayout layout)
     {
+        void Header(string key, Label.AlignMode align = Label.AlignMode.Right)
+        {
+            UpgradeRows.AddChild(new Label
+            {
+                Text = Loc.GetString(key),
+                Align = align,
+                FontColorOverride = Color.Wheat,
+                StyleClasses = { "LabelSubText" },
+            });
+        }
+
+        void Number(string text) => UpgradeRows.AddChild(new Label { Text = text, Align = Label.AlignMode.Right });
+
+        Header("strategic-upgrade-column-name", Label.AlignMode.Left);
+        Header("strategic-upgrade-column-tier");
+        Header("strategic-upgrade-column-capacity");
+        Header("strategic-upgrade-column-step");
+        Header("strategic-upgrade-column-points");
+        Header("strategic-upgrade-column-price");
+        Header("strategic-upgrade-column-time");
+        Header("strategic-upgrade-column-actions", Label.AlignMode.Center);
         for (var i = 0; i < layout.Upgrades.Count; i++)
         {
             var index = i;
             var offer = layout.Upgrades[i];
-            var row = new BoxContainer { SeparationOverride = 6 };
-            var labels = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
-            labels.AddChild(new Label
-            {
-                Text = Loc.GetString("strategic-upgrade-status", ("name", Loc.GetString("strategic-upgrade-" + offer.Kind)),
-                    ("level", offer.Level), ("capacity", offer.Capacity)),
-            });
-            labels.AddChild(new Label
-            {
-                Text = Loc.GetString("strategic-upgrade-tier", ("step", offer.Step), ("cost", BankSystemExtensions.ToSpesoString(offer.Price)),
-                    ("points", offer.Points), ("time", Clock(offer.RequiredSeconds))),
-                StyleClasses = { "LabelSubText" },
-            });
-            row.AddChild(labels);
+            var name = Loc.GetString("strategic-upgrade-" + offer.Kind);
+            UpgradeRows.AddChild(new Label { Text = name, ToolTip = name, HorizontalExpand = true, ClipText = true });
+            Number(offer.Level.ToString());
+            Number(offer.Capacity.ToString("N0"));
+            Number(Loc.GetString("strategic-upgrade-step", ("step", offer.Step)));
+            Number(offer.Points.ToString());
+            Number(BankSystemExtensions.ToSpesoString(offer.Price));
+            Number(Clock(offer.RequiredSeconds));
+            var actions = new BoxContainer { SeparationOverride = 4 };
+            var remove = AddButton(true);
+            remove.Disabled = offer.Level <= 0 || !offer.CanRemove;
             if (offer.Level > 0 && !offer.CanRemove)
-                row.AddChild(new Label { Text = Loc.GetString("strategic-upgrade-in-use"), FontColorOverride = Color.Wheat });
-            AddButton(true).Disabled = offer.Level <= 0 || !offer.CanRemove;
+            {
+                remove.Text = Loc.GetString("strategic-upgrade-occupied");
+                remove.ToolTip = Loc.GetString("strategic-upgrade-in-use");
+            }
             _upgrades.Add((offer, AddButton(false)));
-            UpgradeRows.AddChild(row);
+            UpgradeRows.AddChild(actions);
 
             ConfirmButton AddButton(bool remove)
             {
                 var button = new ConfirmButton
                 {
                     Text = Loc.GetString(remove ? "strategic-upgrade-remove" : "strategic-upgrade-add"),
-                    SetWidth = 84,
+                    SetWidth = 76,
                     StyleClasses = { "ButtonSquare" },
                 };
                 button.OnPressed += _ => Request?.Invoke(new StrategicMountRequest
@@ -249,7 +271,7 @@ public sealed partial class StrategicMountWindow : FancyWindow
                     Upgrade = index,
                     Remove = remove,
                 });
-                row.AddChild(button);
+                actions.AddChild(button);
                 return button;
             }
         }
@@ -270,13 +292,15 @@ public sealed partial class StrategicMountWindow : FancyWindow
         MoveActions.Visible = MovingItem.Visible = moving;
         MountSize.Visible = Models.Visible = placing && machine == null;
         MachineCategory.Visible = MachineModels.Visible = placing && machine != null;
+        Tabletop.Visible = placing && machine != null && _rules.Tabletops.ContainsKey(machine.Prototype);
         OrientationRow.Visible = machine != null && site == null;
         Rotate.Visible = machine is { Rotatable: true };
         Quote.Visible = Place.Visible = placing;
         Locked.Visible = Problem.Visible = false;
         if (!moving && machine is { Rotatable: false })
             _rotation = 0;
-        var error = Plan.Preview(machine?.Size ?? default, _rotation, inspecting: slot != null || site != null);
+        var error = Plan.Preview(machine?.Size ?? default, _rotation, inspecting: slot != null || site != null,
+            tabletop: Tabletop.Visible && Tabletop.Pressed);
         if (site is { } installed)
         {
             MoveButton.Visible = _protos.TryIndex<EntityPrototype>(installed.Offer.Prototype, out var proto);
