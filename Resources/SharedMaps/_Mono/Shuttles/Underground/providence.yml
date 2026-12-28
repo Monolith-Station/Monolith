@@ -4,7 +4,7 @@ meta:
   engineVersion: 299.3.2
   forkId: ""
   forkVersion: ""
-  time: 12/28/2026 02:52:40
+  time: 12/28/2026 03:06:53
   entityCount: 771
 maps: []
 grids:
@@ -675,11 +675,11 @@ entities:
       dampingModifier: 0.25
     - type: SpreaderGrid
       spreadQueues:
-        MetalFoam: []
-        Smoke: []
-        Kudzu: []
-        ESTileFire: []
         Puddle: []
+        Kudzu: []
+        MetalFoam: []
+        ESTileFire: []
+        Smoke: []
     - type: ThermalSignature
 - proto: AirAlarm
   entities:
@@ -3961,7 +3961,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,-7.5
-- proto: ShieldGeneratorOmniDirectionalMedium
+- proto: ShieldGeneratorDirectionalSmall
   entities:
   - uid: 359
     components:
