@@ -28984,3 +28984,10 @@ Entries:
   id: 3073
   time: '2026-12-28T10:00:41.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5220
+- author: thoughtlessuser
+  changes:
+    - type: Fix
+      message: Nuravar Batch Fix II
+  id: 3074
+  time: '2026-12-28T10:02:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5348
