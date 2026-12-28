@@ -110,15 +110,18 @@ internal sealed partial class WarehousePlan
             if (studio)
             {
                 var alcove = corner && !CornerShop(center, side, width);
+                var studyNook = edge >= 6 && rear >= 3;
                 if (!alcove)
                     Lay(edge - (large ? 2 : 1), 0, edge, rear - 1, rug);
+                if (studyNook)
+                    Lay(2, front, 4, front + 1, district.Study);
 
                 if (edge >= 4 || rear >= 3)
                     Put(edge == 4 ? -edge : -3, front, district.CoatRack);
                 Put(edge, front, plant);
                 Put(2, front, desk, district.Reading);
                 if (rear >= 3 || edge >= 4 && alternate)
-                    Face(2, front + 1, easyChair, -back);
+                    Face(studyNook ? 3 : 2, front + 1, easyChair, -back);
                 else
                     Face(1, front, easyChair, side);
                 if (edge >= 4)
@@ -137,7 +140,8 @@ internal sealed partial class WarehousePlan
                         var jamb = edge == 5 ? 3 : 4;
                         Lay(-edge, tableY - 1, tableX + 1, tableY, district.Booth);
                         Lay(-edge, front + 2, 1 - edge, front + 2, district.ReadingRoom);
-                        Lay(2, front, 4, front + 2, district.Study);
+                        if (!studyNook)
+                            Lay(2, front, 4, front + 2, district.Study);
                         Lay(1, 0, jamb - 1, rear, district.Parquet);
                         Lay(jamb + 1, 1, edge, rear, rug);
                         for (var x = jamb; x <= edge; x++)
@@ -370,14 +374,42 @@ internal sealed partial class WarehousePlan
                 Put(0, rear, _roomWall);
                 if (browse)
                 {
-                    var runEnd = Math.Min(3, edge - 3);
-                    Lay(-1, till, runEnd + 1, archive - 1, district.Parquet);
-                    Lay(1, archive, edge - 1, rear - 1, district.Parquet);
-                    Put(2 - edge, till, district.DisplayShelf);
-                    for (var x = -1; x <= runEnd; x++)
-                        Put(x, till, x is 0 or 1 ? district.Bookshelf : district.DisplayShelf);
+                    Lay(-edge, till, 3 - edge, till + 1, district.Border);
+                    Lay(1, till, 1, rear - 1, district.Parquet);
+                    Lay(2, rear - 1, edge - 1, rear - 1, district.Parquet);
+                    Lay(edge - 1, archive, edge - 1, rear - 2, district.Parquet);
+                    Lay(2, archive - 2, edge - 2, archive, district.Booth);
+
+                    Put(2 - edge, till, style.EndTable);
+                    Put(3 - edge, till, district.Bookshelf);
+                    Put(-1, till, district.Bookshelf);
+                    Put(0, till, district.Bookshelf);
+                    Put(-2, rear, district.Bookshelf);
+                    if (rear == 4)
+                        Put(0, till + 1, district.DisplayShelf);
+                    for (var x = 1 - edge; x < -3; x++)
+                        Put(x, front, district.DisplayShelf);
+                    if (rear > 3)
+                        Put(edge, archive - 1, district.DisplayShelf);
+                    Put(2, archive - 1, district.DisplayShelf);
                     for (var x = 2; x <= edge - 2; x++)
-                        Put(x, archive, x <= 3 ? district.Bookshelf : district.DisplayShelf);
+                        Put(x, archive, district.DisplayShelf);
+                    if (edge == 5 && rear == 3)
+                    {
+                        Put(2, archive - 2, style.EndTable);
+                        Face(3, archive - 2, district.Chair, -side);
+                    }
+                    else
+                    {
+                        Put(2, archive - 2, district.DisplayShelf);
+                        Put(3, archive - 1, style.EndTable);
+                        Face(3, archive - 2, district.Chair, back);
+                    }
+
+                    var returns = Lot(2 - edge, till + 1);
+                    Add(returns.X, returns.Y, district.Paper);
+                    var clubPapers = Lot(edge == 5 ? 1 : 4, archive - 1);
+                    Add(clubPapers.X, clubPapers.Y, district.Paper);
                 }
                 else
                 {
@@ -406,7 +438,7 @@ internal sealed partial class WarehousePlan
                     Put(displayEdge, longTable ? y + 2 : y, district.Bookshelf);
             }
 
-            if (!browse || edge == 5)
+            if (!browse)
                 Put(edge == 4 ? edge : 3, rear - 1, district.DisplayShelf);
             var lastShelf = longTable && edge >= 5 ? edge - 2 : edge;
             for (var x = 4; x <= lastShelf; x++)
@@ -417,7 +449,7 @@ internal sealed partial class WarehousePlan
             Face(-edge, till + 1, district.Stool, -back);
             if (longTable)
             {
-                Lay(edge - 2, front + 1, edge, stockroom ? till + 2 : till + 1, district.ReadingRoom);
+                Lay(edge - (browse ? 1 : 2), front + 1, edge, stockroom ? till + 2 : till + 1, district.ReadingRoom);
                 Put(edge, front, plant);
                 Put(edge, till, district.ParlorTable, district.Reading);
                 Put(edge, till + 1, district.ParlorTable);
@@ -557,6 +589,8 @@ internal sealed partial class WarehousePlan
         var longReturn = screen && edge >= 6;
         var lunchCounter = screen && edge >= 5;
         var stove = screen ? (edge >= 5 ? start + 1 : start) : rear - 1;
+        if (lunchCounter)
+            Lay(-edge, front, edge, rear, district.Parquet);
         Lay(-edge, start, bar, rear, district.Kitchen);
         if (hatch)
         {
@@ -598,8 +632,6 @@ internal sealed partial class WarehousePlan
             var hatchWindow = Lot(bar - (doorByFridge ? 1 : 2), start);
             Reserve(room, origin + hatchWindow);
             Window(hatchWindow.X, hatchWindow.Y);
-            Lay(bar + 2, start, bar + 2, start, district.Border);
-            Lay(bar + 1, start + 1, bar + 2, rear - 1, district.Border);
             Face(bar + 2, start, district.Stool, -side);
             var crossAisle = longReturn ? (straightReturn ? 1 : 0) : 3;
             for (var y = start + 1; y < rear; y++)
@@ -673,56 +705,73 @@ internal sealed partial class WarehousePlan
         if (doubleBooth)
             Booth(1, Pick(district.Dishes), Pick(style.Drinks));
         else if (edge >= 6 && rear >= 3)
-            TwoTop(edge - 1, rear - 1, Pick(style.Desks), Pick(district.Dishes), district.Chair);
+        {
+            var table = Pick(style.Desks);
+            var meal = Pick(district.Dishes);
+            if (lunchCounter)
+            {
+                Put(edge, rear - 1, table, meal);
+                Face(edge, rear - 2, district.Chair, back);
+                Face(edge, rear, district.Chair, -back);
+            }
+            else
+                TwoTop(edge - 1, rear - 1, table, meal, district.Chair);
+        }
 
         if (!screen)
             return;
 
-        if (longReturn)
+        if (lunchCounter)
         {
-            Put(bar + 1, rear, _roomWall);
+            if (longReturn)
+                Put(bar + 1, rear, _roomWall);
+            if (doubleBooth || !longReturn)
+            {
+                Put(edge, rear - 1, style.EndTable);
+                Face(edge, rear - 2, doubleBooth ? district.Chair : district.Armchair, back);
+                Face(edge, rear, doubleBooth ? district.Armchair : district.Chair, -back);
+            }
+
             if (doubleBooth)
             {
-                Put(aisleSeat - 1, 0, _roomWall);
-                Put(aisleSeat, 0, _roomWall);
                 Lay(0, start, 1, start, district.Reception);
                 Put(1, start, style.EndTable, district.Paper);
                 Face(0, start, style.FoldingChair, side);
-                Lay(edge - 1, rear - 1, edge, rear, district.Booth);
-                Put(edge, rear - 1, style.EndTable);
-                Face(edge, rear, district.Armchair, -back);
-                Face(edge - 1, rear - 1, district.Chair, side);
+                Put(0, start + 1, _roomWall);
+                Put(1, start + 1, _roomWall);
                 Put(0, rear - 1, district.CoatRack);
             }
             else
             {
-                Lay(bar + 2, rear - 1, -1, rear, district.Reception);
-                Put(-1, rear, style.EndTable);
-                Face(0, rear, district.Armchair, -side);
-                Put(edge, rear - 2, district.CoatRack);
-                Lay(edge - 2, rear - 1, edge, rear, district.Booth);
+                Lay(-1, rear - 1, 0, rear, district.Reception);
+                if (longReturn || rear > 3)
+                    Put(-1, rear, longReturn ? style.EndTable : style.FoldingTable);
+                Put(longReturn ? 0 : 1, rear - 1, _roomWall);
+                if (longReturn)
+                {
+                    Face(0, rear, district.Armchair, -side);
+                    Put(edge, 0, district.CoatRack);
+                }
+                else
+                    Put(rear == 3 ? -edge : edge - 1, rear == 3 ? rear : front + 2, district.CoatRack);
             }
+
+            Markings.Add((origin + Lot(edge - 1, rear - 1), district.Spill, Facing(-side)));
+            var napkin = Lot(edge - 1, rear);
+            Add(napkin.X, napkin.Y, district.Paper);
+            var slip = doubleBooth ? Lot(2, start) : Lot(0, rear - 2);
+            Add(slip.X, slip.Y, district.Paper);
+            return;
         }
+
+        Lay(bar + 1, start + 1, 0, rear - 1, district.Border);
+        Lay(edge - 1, rear - 2, edge, rear, district.Reception);
+        Put(edge, rear - 3, _roomWall);
+        Put(edge, rear - 1, style.EndTable);
+        Face(edge, rear - 2, district.Armchair, back);
+        if (rear == 3)
+            Put(-edge, rear, district.CoatRack);
         else
-        {
-            if (lunchCounter && rear >= 4)
-            {
-                Lay(edge - 2, rear - 2, edge, rear, district.Reception);
-                Put(edge - 1, rear - 3, _roomWall);
-                Face(edge - 1, rear - 1, district.Chair, side);
-            }
-            else
-            {
-                Lay(bar + 1, start + 1, 0, rear - 1, district.Border);
-                Lay(edge - 1, rear - 2, edge, rear, district.Reception);
-            }
-            Put(edge, rear - 3, _roomWall);
-            Put(edge, rear - 1, style.EndTable);
-            Face(edge, rear - 2, district.Armchair, back);
-            if (rear == 3)
-                Put(-edge, rear, district.CoatRack);
-            else
-                Put(edge - 1, front + 2, district.CoatRack);
-        }
+            Put(edge - 1, front + 2, district.CoatRack);
     }
 }
