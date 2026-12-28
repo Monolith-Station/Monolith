@@ -17,25 +17,23 @@ public sealed partial class CrocusTacticalMapControl : Control
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private IResourceCache _resources = default!;
 
-    public static Color UserColor { get; } = Color.FromHex("#64f3fc");
-    public static Color RelayColor { get; } = Color.FromHex("#ffbe40");
+    private static Color UserColor { get; } = Color.FromHex("#64f3fc");
+    private static Color RelayColor { get; } = Color.FromHex("#ffbe40");
     public Vector2 User;
     public CrocusMapObjectiveComponent? Objective;
 
-    private Color _background = Color.FromHex("#101713");
-    private Color _floor = Color.FromHex("#585749");
-    private Color _wall = Color.FromHex("#b5baa4");
-    private Color _door = Color.FromHex("#82bc79");
-    private Color _water = Color.FromHex("#17485b");
+    private Color _background = Color.FromHex("#0b0b0b");
+    private Color _floor = Color.FromHex("#545454");
+    private Color _wall = Color.FromHex("#dddddd");
+    private Color _door = Color.FromHex("#8a8a8a");
+    private Color _water = Color.FromHex("#174969");
     private CrocusTacticalMapPrototype _chart = default!;
     private Dictionary<int, Color> _terrain = new();
-    private List<(Vector2 Position, string Name)> _landmarks = new();
     private List<DrawVertexUV2DColor> _surface = new();
     private Font _font;
     private Texture _circle;
     private Texture _diamond;
-    private Texture _up;
-    private Texture _down;
+    private Texture _pin;
     private Box2i _bounds;
     private int _here;
     private int? _depth;
@@ -56,8 +54,7 @@ public sealed partial class CrocusTacticalMapControl : Control
         _font = new VectorFont(_resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Bold.ttf"), 10);
         _circle = _resources.GetResource<TextureResource>("/Textures/Interface/NavMap/beveled_circle.png").Texture;
         _diamond = _resources.GetResource<TextureResource>("/Textures/Interface/NavMap/beveled_diamond.png").Texture;
-        _up = _resources.GetResource<TextureResource>("/Textures/Interface/NavMap/beveled_arrow_north.png").Texture;
-        _down = _resources.GetResource<TextureResource>("/Textures/Interface/NavMap/beveled_arrow_south.png").Texture;
+        _pin = _resources.GetResource<TextureResource>("/Textures/Interface/NavMap/beveled_triangle.png").Texture;
     }
 
     public void SetMap(CrocusTacticalMapPrototype map, int here)
@@ -67,8 +64,6 @@ public sealed partial class CrocusTacticalMapControl : Control
         _bounds = map.Bounds;
         foreach (var (tile, color) in map.Terrain)
             _terrain[_tiles[tile.Id].TileId] = color;
-        foreach (var (name, point) in map.Landmarks)
-            _landmarks.Add((point, Loc.GetString(name)));
         Recenter();
     }
 
@@ -166,46 +161,10 @@ public sealed partial class CrocusTacticalMapControl : Control
                 vertices.Slice(i, Math.Min(batch, vertices.Length - i)));
         handle.SetTransform(previous);
 
-        if (_zoom >= 2)
-        {
-            DrawStairs(handle, view, depth, _up);
-            DrawStairs(handle, view, depth - 1, _down);
-        }
-
-        var user = Vector2.Transform(User, view);
-        var target = Objective == null ? (Vector2?) null : Vector2.Transform(Objective.Position, view);
-        if (depth == 0)
-        {
-            foreach (var (point, name) in _landmarks)
-            {
-                var half = handle.GetDimensions(_font, name, UIScale) / 2;
-                var center = Vector2.Transform(point, view);
-                if (target is { } relay)
-                    AvoidMarker(ref center, half, relay);
-                AvoidMarker(ref center, half, user);
-                handle.DrawString(_font, center - half, name, UIScale, Color.White, TextOutline.Default);
-            }
-        }
-
-        if (target is { } position && Objective != null)
-            DrawMarker(handle, position, _diamond, RelayColor, 13, Objective.Level);
-        DrawMarker(handle, user, _circle, UserColor, 8, _here);
-    }
-
-    private void AvoidMarker(ref Vector2 center, Vector2 half, Vector2 marker)
-    {
-        var distance = Vector2.Abs(center - marker);
-        if (distance.X < half.X + 22 * UIScale && distance.Y < half.Y + 14 * UIScale)
-            center.Y = marker.Y + half.Y + 14 * UIScale;
-    }
-
-    private void DrawStairs(DrawingHandleScreen handle, Matrix3x2 view, int level, Texture arrow)
-    {
-        if (!_chart.Stairs.TryGetValue(level, out var stairs))
-            return;
-
-        foreach (var stair in stairs)
-            DrawIcon(handle, Vector2.Transform(stair, view), arrow, Color.White, 6);
+        DrawMarks(handle, view, depth);
+        if (Objective != null)
+            DrawMarker(handle, Vector2.Transform(Objective.Position, view), _diamond, RelayColor, 11, Objective.Level);
+        DrawMarker(handle, Vector2.Transform(User, view), _circle, UserColor, 7, _here);
     }
 
     private void DrawIcon(DrawingHandleScreen handle, Vector2 position, Texture icon, Color color, int radius)
@@ -232,33 +191,56 @@ public sealed partial class CrocusTacticalMapControl : Control
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
-        if (args.Function != EngineKeyFunctions.UIClick || args.Handled)
+        if (args.Function != EngineKeyFunctions.UIClick || args.Handled || Scale <= 0 || _depth == null)
             return;
-        _drag = args.RelativePixelPosition;
-        _panStart = _center;
+
+        var pixel = args.RelativePixelPosition;
+        if (_tool == CrocusMapTool.Pan)
+        {
+            _drag = pixel;
+            _panStart = _center;
+        }
+        else
+            BeginEdit(pixel);
         args.Handle();
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
-        if (args.Function == EngineKeyFunctions.UIClick)
-            _drag = null;
+        if (args.Function != EngineKeyFunctions.UIClick)
+            return;
+
+        _drag = null;
+        if (_stroke.Count > 0 && _depth is { } depth)
+        {
+            AppendPoint(args.RelativePixelPosition, true);
+            if (_stroke.Count > 1)
+                Edit?.Invoke(new CrocusMapPlace(depth, _stroke.ToArray(), string.Empty));
+            _stroke.Clear();
+        }
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        if (_drag is { } start && Scale > 0)
+        if (Scale <= 0)
+            return;
+        if (_drag is { } start)
             _center = _panStart - (args.RelativePixelPosition - start) / new Vector2(Scale, -Scale);
+        else if (_stroke.Count > 0)
+            AppendPoint(args.RelativePixelPosition);
+        else if (_tool == CrocusMapTool.Erase)
+            _hovered = HitTestMark(args.RelativePixelPosition);
     }
 
     protected override void MouseWheel(GUIMouseWheelEventArgs args)
     {
         base.MouseWheel(args);
-        if (_drag != null || Scale <= 0)
+        if (_drag != null || _stroke.Count > 0 || Scale <= 0)
             return;
 
+        _hovered = 0;
         var offset = (args.RelativePixelPosition - Midpoint) / new Vector2(Scale, -Scale);
         var zoom = Math.Clamp(_zoom * MathF.Pow(1.2f, args.Delta.Y), 1f, 10f);
         _center += offset * (1 - _zoom / zoom);

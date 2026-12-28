@@ -1,10 +1,9 @@
 crocus-vendor-navigation = Navigation
-crocus-map-user = You ({$x}, {$y})
-crocus-map-relay = Relay: {$site}
 crocus-map-ground = Ground
 crocus-map-level = Level {$level}
-crocus-map-hospital = Hospital
-crocus-map-shelter = Shelter
-crocus-map-factory = Factory
-crocus-map-docks = Docks
-crocus-map-west = West block
+crocus-map-pan = Pan
+crocus-map-draw = Draw
+crocus-map-pin = Pin
+crocus-map-erase = Erase mine
+crocus-map-label = Pin label
+crocus-map-place = Place

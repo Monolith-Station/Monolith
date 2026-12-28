@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 
@@ -17,6 +16,9 @@ public sealed partial class CrocusTacticalMapPrototype : IPrototype
     [DataField(required: true)] public Box2i Bounds;
     [DataField(required: true)] public Dictionary<ProtoId<ContentTileDefinition>, Color> Terrain = new();
     [DataField] public Dictionary<int, ProtoId<ContentTileDefinition>> Water = new();
-    [DataField] public Dictionary<LocId, Vector2> Landmarks = new();
-    [DataField] public Dictionary<int, List<Vector2>> Stairs = new();
+    [DataField(required: true)] public int MaxMarks;
+    [DataField(required: true)] public int MaxMarksPerUser;
+    [DataField(required: true)] public int MaxStrokePoints;
+    [DataField(required: true)] public int MaxLabelLength;
+    [DataField(required: true)] public TimeSpan EditDelay;
 }

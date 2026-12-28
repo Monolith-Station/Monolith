@@ -30,6 +30,7 @@ public sealed partial class CrocusDeploymentComponent : Component
 {
     public CrocusTeamTotals Team = default!;
     public CrocusTeamTotals? WoundSource;
+    public TimeSpan NextMapEdit;
 
     /// <summary>
     /// Balance after the last vend. A bundle raises a vend event for each item, but only charges once.

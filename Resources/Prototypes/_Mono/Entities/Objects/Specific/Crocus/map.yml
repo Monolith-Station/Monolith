@@ -2,7 +2,7 @@
   parent: BaseHandheldStationMap
   id: CrocusTacticalMap
   name: Jianghui tactical map
-  description: Shows your position and the active field relay.
+  description: A handheld map for sharing routes and marked positions with your company.
   components:
   - type: Item
     size: Small
@@ -16,64 +16,29 @@
 - type: crocusTacticalMap
   id: Jianghui
   bounds: -108,-51,181,99
+  maxMarks: 64
+  maxMarksPerUser: 12
+  maxStrokePoints: 64
+  maxLabelLength: 24
+  editDelay: 0.15
   terrain:
-    FloorPlanetGrassCrocus: "#354c36"
-    FloorPlanetGrassCrocusNoEdge: "#354c36"
-    FloorPlanetRedGrassCrocus: "#704438"
-    FloorPlanetRedGrassCrocusNoEdge: "#704438"
-    FloorPlanetSnowCrocus: "#647d80"
-    FloorPlanetSnowCrocusNoEdge: "#647d80"
-    FloorPlanetDirtCrocus: "#443729"
-    FloorPlanetDirtCrocusNoEdge: "#443729"
-    FloorPlanetCrocusBedrock: "#252820"
-    FloorBedrock: "#1b201e"
-    FloorAsphalt: "#a27e43"
-    FloorConcreteMonoCrocus: "#3e443f"
-    FloorConcreteSmoothCrocus: "#3e443f"
-    FloorConcreteCrocus: "#3e443f"
+    FloorPlanetGrassCrocus: "#314f36"
+    FloorPlanetGrassCrocusNoEdge: "#314f36"
+    FloorPlanetRedGrassCrocus: "#673b32"
+    FloorPlanetRedGrassCrocusNoEdge: "#673b32"
+    FloorPlanetSnowCrocus: "#8096a5"
+    FloorPlanetSnowCrocusNoEdge: "#8096a5"
+    FloorPlanetDirtCrocus: "#473828"
+    FloorPlanetDirtCrocusNoEdge: "#473828"
+    FloorPlanetCrocusBedrock: "#202020"
+    FloorBedrock: "#171717"
+    FloorAsphalt: "#868686"
+    FloorConcreteMonoCrocus: "#434343"
+    FloorConcreteSmoothCrocus: "#434343"
+    FloorConcreteCrocus: "#434343"
   water:
     -1: FloorOldConcreteSmooth
     0: FloorPlanetCrocusBedrock
-  landmarks:
-    crocus-stats-tsf: -89,80
-    crocus-stats-pdv: 159,49
-    crocus-map-hospital: 15,54
-    crocus-map-shelter: 7,10
-    crocus-map-factory: 54,35
-    crocus-map-docks: 27,-10
-    crocus-map-west: -47,32
-  stairs:
-    -1:
-    - -36.5,31.5
-    - -28.5,76.5
-    - 5.5,32.5
-    - 22.5,64.5
-    0:
-    - -76.5,35.5
-    - -76.5,46.5
-    - -58.5,44.5
-    - -47.5,33.5
-    - -31.5,65.5
-    - -30.5,50.5
-    - -25.5,40.5
-    - -14.5,17.5
-    - -13.5,35.5
-    - 1.5,39.5
-    - 17.5,39.5
-    - 24,48.5
-    - 26.5,55
-    - 47.5,72.5
-    - 51.5,46.5
-    - 67.5,-3
-    1:
-    - -58.5,45.5
-    - -47.5,35.5
-    - -31.5,52
-    - 17.5,40.5
-    - 119,19.5
-    2:
-    - -47.5,33.5
-    - -26.5,55.5
 
 - type: entity
   parent: BaseBattlemap

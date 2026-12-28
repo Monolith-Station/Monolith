@@ -54,6 +54,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
         SubscribeLocalEvent<CrocusTargetComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<CrocusTargetComponent, InteractUsingEvent>(OnDeliver);
         SubscribeLocalEvent<CrocusTargetComponent, CrocusRelayEvent>(OnCapture);
+        InitializeTacticalMaps();
     }
 
     private void OnStarted(RoundStartedEvent args)
@@ -187,7 +188,6 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
                 _pinpointers.SetTarget(pointer, target, comp);
 
             var marker = EnsureComp<CrocusMapObjectiveComponent>(ops.Map);
-            marker.Site = ops.Site.Name;
             marker.Position = ops.Site.Position;
             marker.Level = ops.Site.Level;
             Dirty(ops.Map, marker);
@@ -390,6 +390,7 @@ public sealed partial class CrocusOperationsSystem : GameRuleSystem<CrocusOperat
 
     protected override void Ended(EntityUid uid, CrocusOperationsComponent ops, GameRuleComponent rule, GameRuleEndedEvent args)
     {
+        ops.MapLayers.Clear();
         QueueDel(ops.Target);
         if (Exists(ops.Map))
             RemComp<CrocusMapObjectiveComponent>(ops.Map);

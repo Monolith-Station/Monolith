@@ -20,6 +20,7 @@ public sealed partial class CrocusOperationsComponent : Component
     [DataField(required: true)] public Dictionary<CrocusMission, List<CrocusSite>> Sites = new();
 
     public EntityUid Map;
+    public Dictionary<string, CrocusMapLayer> MapLayers = new();
     public EntityUid Breaker;
     public EntityUid? Target;
     public List<CrocusMission> Remaining = new();
