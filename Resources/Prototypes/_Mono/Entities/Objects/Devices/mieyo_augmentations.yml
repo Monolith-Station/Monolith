@@ -1,0 +1,153 @@
+- type: entity
+  parent: ClothingHeadsetGreyCommon
+  id: ClothingHeadsetShirase
+  name: MMC "Shirase" coordination headset
+  description: Share markers with other Shirase users on any channel you've got a key for.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Ears/Headsets/shirase.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Mono/Clothing/Ears/Headsets/mieyo.rsi
+    equippedPrefix: alt
+  - type: TacticalLink
+    action: ActionMMCShiraseHeadset
+    sounds:
+      Position: { path: /Audio/_Mono/Mieyo/position.ogg, params: { volume: -8 } }
+      Danger: { path: /Audio/_Mono/Mieyo/danger.ogg, params: { volume: -7 } }
+      Rally: { path: /Audio/_Mono/Mieyo/rally.ogg, params: { volume: -8 } }
+      Medical: { path: /Audio/_Mono/Mieyo/medical.ogg, params: { volume: -8 } }
+      Contact: { path: /Audio/_Mono/Mieyo/contact.ogg, params: { volume: -8 } }
+    lifetime: 5
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCHibiki
+  name: MMC autosurgeon (EVT-003 Raijin)
+  description: Replaces your heart with one that charges up a shockwave as you take hits.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Torso
+    targetOrgan: heart
+    newPartProto: OrganHeartMMCHibiki
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCYuyo
+  name: MMC autosurgeon (EVT-004 Enma)
+  description: Replaces your heart with one that can delay most brute damage.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Torso
+    targetOrgan: heart
+    newPartProto: OrganHeartMMCYuyo
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCUroko
+  name: MMC autosurgeon (SBR-114 Kintsugi)
+  description: Slips plating under your skin that gets better at stopping the same kind of hit.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Torso
+    targetOrgan: subdermal
+    newPartProto: OrganMMCUroko
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCIwao
+  name: MMC autosurgeon (SBR-126 Fudo)
+  description: Fits you with braces that absorb most brute damage while you're locked in place.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Torso
+    targetOrgan: subdermal
+    newPartProto: OrganMMCIwao
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCMusubi
+  name: MMC autosurgeon (CVS-32 Akaito)
+  description: Installs a pump in your chest so you can give someone blood, oxygen or chemicals.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Torso
+    targetOrgan: thoracic
+    newPartProto: OrganMMCMusubi
+
+- type: entity
+  parent: BaseAutosurgeonMieyo
+  id: AutosurgeonMMCShirase
+  name: MMC autosurgeon (NCI-208 Shirase)
+  description: Installs a neural link for sharing markers over the radio.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Head
+    targetOrgan: neural
+    newPartProto: OrganMMCShirase
+
+- type: entity
+  parent: BaseNFFlatpack
+  id: BaseMMCImplantFlatpack
+  abstract: true
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Sprite
+    layers:
+    - state: medical_lathe
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCHibikiFlatpack
+  name: MMC autosurgeon (EVT-003 Raijin) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCHibiki
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCYuyoFlatpack
+  name: MMC autosurgeon (EVT-004 Enma) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCYuyo
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCUrokoFlatpack
+  name: MMC autosurgeon (SBR-114 Kintsugi) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCUroko
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCIwaoFlatpack
+  name: MMC autosurgeon (SBR-126 Fudo) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCIwao
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCMusubiFlatpack
+  name: MMC autosurgeon (CVS-32 Akaito) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCMusubi
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMMCShiraseFlatpack
+  name: MMC autosurgeon (NCI-208 Shirase) flatpack
+  description: A flatpack used for constructing a MMC autosurgeon.
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMMCShirase

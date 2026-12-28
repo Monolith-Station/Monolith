@@ -56,8 +56,8 @@ public sealed partial class ShipSensorsSystem
             if (sens is not { ActiveMode: true, SensorType: SensorType.ActiveRadar })
                 continue;
             var watts = SensitivityToRadarWatts(sens.Sensitivity);
-            if(HasComp<ShipRadarEmissionReductionGridComponent>(grid))
-                watts /= 2;
+            if(TryComp<ShipRadarEmissionReductionGridComponent>(grid, out var emcon))
+                watts *= emcon.ReductionCoefficient;
             if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur){
                 _emissionsCache[grid] = watts;
             }
@@ -74,9 +74,9 @@ public sealed partial class ShipSensorsSystem
             var w = aabb.Width;
             var h = aabb.Height;
             var diagonal = MathF.Sqrt(w * w + h * h);
-            if(HasComp<ShipRadarCrossSectionReducedGridComponent>(gridUid)){
-                w /= 2;
-                h /= 2;
+            if(TryComp<ShipRadarCrossSectionReducedGridComponent>(gridUid, out var coating)){
+                w *= coating.ReductionCoefficient;
+                h *= coating.ReductionCoefficient;
             }
             _widthCache[gridUid] = w;
             _heightCache[gridUid] = h;
@@ -102,8 +102,8 @@ public sealed partial class ShipSensorsSystem
             var thermal = 0f;
             if (TryComp<ThermalSignatureComponent>(gridUid, out var heat))
                 thermal = MathF.Max(heat.TotalHeat, 0f);
-            if(HasComp<ShipThermalSignatureReductionGridComponent>(gridUid))
-                thermal /= 2;
+            if(TryComp<ShipThermalSignatureReductionGridComponent>(gridUid, out var insulation))
+                thermal *= insulation.ReductionCoefficient;
             _thermalCache[gridUid] = thermal;
             if (thermal > globalMaxThermal)
                 globalMaxThermal = thermal;

@@ -17,6 +17,7 @@ public sealed partial class LoadoutShopPrototype : IPrototype
     [DataField] public List<EntProtoId> DirectOffers = new();
     [DataField] public int MaxPurchases;
     [DataField] public HashSet<ProtoId<JobPrototype>> Jobs = new();
+    [DataField] public HashSet<ProtoId<JobPrototype>> BlacklistedJobs = new();
     [DataField] public List<ProtoId<DepartmentPrototype>> Departments = new();
 
     private bool AppliesTo(ProtoId<JobPrototype> job, IPrototypeManager prototypes)
@@ -44,10 +45,13 @@ public sealed partial class LoadoutShopPrototype : IPrototype
         var shop = prototypes.Index(DefaultShop);
         var offers = new LoadoutOffers(shop.MaxPurchases);
         var seen = new HashSet<EntProtoId>();
-        foreach (var item in shop.DirectOffers)
-            AddOffer(shop, item);
-        foreach (var fill in shop.CommonFills)
-            AddFill(fill, null);
+        if (!shop.BlacklistedJobs.Contains(job.ID))
+        {
+            foreach (var item in shop.DirectOffers)
+                AddOffer(shop, item);
+            foreach (var fill in shop.CommonFills)
+                AddFill(fill, null);
+        }
         if (prototypes.TryIndex(job.StartingGear, out var gear))
         {
             AddGear(gear, null);

@@ -66,7 +66,7 @@ gunnery-emcon-lock-failed = UNABLE TO LOCK TARGET
 gunnery-emcon-search-placeholder = SEARCH TRACK.ID
 
 gunnery-emcon-sensor-info-emitter = {$name} ({$type}) - OUTPUT:{ POWERWATTS($output) }
-gunnery-emcon-sensor-info-passive = {$name} ({$type}) - SENS:{$sensitivity}
+gunnery-emcon-sensor-info-passive = {$name} ({$type}) - SENS:{TOSTRING($sensitivity, "0.###")}
 gunnery-emcon-sensor-ActiveRadar = ACTIVE RADAR
 gunnery-emcon-sensor-PassiveRadar = PASSIVE RADAR
 gunnery-emcon-sensor-Infrared = IRST

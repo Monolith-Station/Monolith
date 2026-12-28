@@ -1,0 +1,15 @@
+- type: entity
+  parent: FoamedAluminiumMetal
+  id: MieyoHullSeal
+  name: emergency hull patch
+  description: A thin plug of aluminium foam. A SRD could rebuild the bulkhead right over it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TemporaryHullSeal
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]

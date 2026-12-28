@@ -5,12 +5,16 @@ materials-plasma-glass = plasma glass
 materials-reinforced-plasma-glass = reinforced plasma glass
 materials-uranium-glass = uranium glass
 materials-reinforced-uranium-glass = reinforced uranium glass
+# Mono
+materials-clockwork-glass = clockwork glass
 
 # Metals
 materials-steel = steel
 materials-gold = gold
 materials-silver = silver
 materials-plasteel = plasteel
+# Mono
+materials-brass = brass
 
 # Other
 materials-biomass = biomass
@@ -29,6 +33,10 @@ materials-bones = bone
 materials-coal = coal
 materials-diamond = diamond
 materials-gunpowder = gunpowder
+# Mono Start
+materials-cotton = cotton
+materials-pyrogel = pyrogel
+# Mono End
 
 # Ores
 materials-raw-iron = raw iron

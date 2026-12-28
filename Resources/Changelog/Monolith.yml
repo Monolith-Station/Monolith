@@ -28856,3 +28856,122 @@ Entries:
   id: 3063
   time: '2026-12-27T13:25:29.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5335
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Ported a few of those really minor Wizden QOL PRs or whatever that don't
+        really do anything for gameplay, I want stuff to look a little less
+        dated to some people.
+  id: 3064
+  time: '2026-12-27T19:43:41.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5336
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a lot of minor one line issues you might notice on UIs or
+        whatever.
+  id: 3065
+  time: '2026-12-27T20:10:46.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5339
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added like 7 new implants for MMC.
+    - type: Add
+      message: >-
+        MMC tools are integrated with beautiful planning into eachother now.
+        Press alt+z or whatever you rebound that to while holding the
+        SRD/RCD/RPD/nanite applicator, you won't regret it. I hope.
+    - type: Add
+      message: >-
+        No more fake implants you cant remove like mantis blades or dermal
+        armor, they actually have slots now. Steal it from dead PDV steal steal
+        steal
+    - type: Tweak
+      message: The MMC RCD is now like twice as fast for walls.
+  id: 3066
+  time: '2026-12-27T20:23:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5340
+- author: SuperGDPWYL
+  changes:
+    - type: Remove
+      message: >-
+        PDV Helios Fortress has been found and completely destroyed in a
+        retaliatory strike. It now only features in Hyperwar (with a unique
+        description).
+    - type: Add
+      message: >-
+        Added a new mobile base for the PDV, Mothership Nuravar. Pinpointers are
+        purchaseable by PDV only in their uplinks.
+    - type: Tweak
+      message: PDV radio implants are now rolelocked.
+    - type: Tweak
+      message: The Underground Black Market now features stealth hullmods.
+    - type: Fix
+      message: The CreditFlow's bank account names are now up to date.
+    - type: Fix
+      message: The PDV station admin console no longer refers to the black market.
+    - type: Fix
+      message: Fax machine names are now up to date.
+    - type: Remove
+      message: TSF radio implants are no longer purchaseable.
+  id: 3067
+  time: '2026-12-27T21:19:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5337
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: Rectified some mistakes with PDV Mothership Nuravar.
+  id: 3068
+  time: '2026-12-28T03:00:54.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5344
+- author: SuperGDPWYL
+  changes:
+    - type: Tweak
+      message: PDV Nuravar is no longer detectable from further than 6km.
+    - type: Tweak
+      message: >-
+        The Underground Black Market is no longer detectable from further than
+        3km.
+    - type: Tweak
+      message: >-
+        Drones that get within 1.2km of PDV Nuravar are now automatically
+        vaporised. This stops working past 30km from Kyphrus.
+    - type: Tweak
+      message: Changed some (not all) references of Helios to Nuravar.
+    - type: Tweak
+      message: Chat highlights should now be more up to date, especially for CST roles.
+  id: 3069
+  time: '2026-12-28T03:01:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5343
+- author: chaoticevilizardwizard
+  changes:
+    - type: Fix
+      message: >-
+        Crocus jobs can no longer spawn with stuff they shouldnt via the new
+        loadout system
+  id: 3070
+  time: '2026-12-28T03:02:03.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5342
+- author: chaoticevilizardwizard
+  changes:
+    - type: Add
+      message: Damage overlay strength slider
+    - type: Tweak
+      message: Default damage shader isnt satanic anymore
+  id: 3071
+  time: '2026-12-28T07:50:14.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5346
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Hopefully once again fixed cryo not working for strat POIs
+    - type: Fix
+      message: Fixed hardpoint placing not working on POIs w/ shields on
+    - type: Fix
+      message: Fixed SRD hardpoint repairing perhaps?
+  id: 3072
+  time: '2026-12-28T09:59:35.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5349
