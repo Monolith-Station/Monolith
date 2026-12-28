@@ -17,6 +17,16 @@
   layers:
   - !type:SharedDistrictDunGen
     raid: DistrictRaid
+    levels:
+      stairs: MonoCEZLevelLadderRMCFullSoloCap
+      handrail: Railing
+      cornerRail: RailingCorner
+      sandbag: N14BarricadeSandbagSingle
+      stairSign: CMSemioticStairs
+      climate: CrocusClimate
+      towers: 4
+      serviceStops: 3
+      lightSpacing: 9
     duration: 1800
     startup: 5.5
     travel: 50

@@ -217,14 +217,14 @@ public sealed partial class SalvageSystem
                 if (!IsLiveContractEntity(item) || !TryComp<DistrictManifestComponent>(item, out var proof) ||
                     proof.Original != item || proof.Reward <= 0)
                     RemoveOrder(district, order, item);
-                else if (Transform(item).MapUid == map)
+                else if (InDistrict(Transform(item).MapUid, map))
                     district.Orders |= order;
                 else
                     district.Orders &= ~order;
                 continue;
             }
 
-            if (!IsLiveContractEntity(item) || Transform(item).MapUid != map ||
+            if (!IsLiveContractEntity(item) || !InDistrict(Transform(item).MapUid, map) ||
                 !TryComp<DistrictTargetComponent>(item, out var target) || target.Order != order)
             {
                 if (TryComp<DistrictTargetComponent>(item, out var stale))
@@ -358,7 +358,7 @@ public sealed partial class SalvageSystem
 
     private SharedDistrictComponent? ActiveOrder(EntityUid uid, DistrictTargetComponent target)
     {
-        if (_district is not { } map || !IsLiveContractEntity(uid) || Transform(uid).MapUid != map ||
+        if (_district is not { } map || !IsLiveContractEntity(uid) || !InDistrict(Transform(uid).MapUid, map) ||
             !TryComp<SharedDistrictComponent>(map, out var district) || _timing.CurTime >= district.Deadline ||
             !IsLiveContractEntity(map) ||
             !district.Objectives.TryGetValue(target.Order, out var original) || original != uid)
@@ -368,8 +368,8 @@ public sealed partial class SalvageSystem
 
     private EntityUid? DistrictRewardShip(SharedDistrictComponent district, EntityUid user, bool impact = false)
     {
-        if (!district.Passengers.TryGetValue(user, out var ship) || !IsLiveContractEntity(user) ||
-            !impact && (!HasComp<ActorComponent>(user) || !_mobState.IsAlive(user)) || Transform(user).MapUid != _district ||
+        if (_district is not { } map || !district.Passengers.TryGetValue(user, out var ship) || !IsLiveContractEntity(user) ||
+            !impact && (!HasComp<ActorComponent>(user) || !_mobState.IsAlive(user)) || !InDistrict(Transform(user).MapUid, map) ||
             !IsLiveContractEntity(ship) || !HasComp<ShuttleComponent>(ship) || Transform(ship).MapUid != _district)
             return null;
         return ship;
@@ -555,7 +555,7 @@ public sealed partial class SalvageSystem
         EntityUid? ship = null;
         if (target.Order == DistrictOrders.Safe)
         {
-            if (!IsLiveContractEntity(user) || !_mobState.IsAlive(user) || Transform(user).MapUid != _district)
+            if (_district is not { } map || !IsLiveContractEntity(user) || !_mobState.IsAlive(user) || !InDistrict(Transform(user).MapUid, map))
                 return false;
         }
         else if ((ship = DistrictRewardShip(district, user, target.Order == DistrictOrders.Jammer)) == null)

@@ -121,8 +121,13 @@ public sealed partial class SalvageSystem
 
     private void DiscardPreparation(DistrictRotationRuleComponent rule)
     {
-        if (_preparingDistrict is { } map && !TerminatingOrDeleted(map))
-            QueueDel(map);
+        if (_preparingDistrict is { } map && !TerminatingOrDeleted(map) && !EntityManager.IsQueuedForDeletion(map))
+        {
+            if (_districtGeneration is { IsCompleted: true })
+                RetireDistrict(map);
+            else
+                QueueDel(map);
+        }
         _preparingDistrict = null;
         _districtGeneration = null;
         rule.NextCheck = _timing.CurTime + rule.RetryDelay;

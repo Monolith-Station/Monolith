@@ -78,6 +78,15 @@ public sealed partial class SalvageSystem
         district.Deadline = _timing.CurTime + settings.Duration;
         district.Chart.Deadline = district.Deadline;
         AddComp<DistrictChartComponent>(map).Chart = district.Chart;
+        if (TryComp<DistrictStackComponent>(map, out var stack))
+        {
+            foreach (var floor in stack.Maps.Keys)
+            {
+                if (floor != map)
+                    _mapSystem.SetPaused(floor, false);
+            }
+            EntityManager.System<DistrictWeatherSystem>().StartFronts(map, stack, district.Chart);
+        }
         district.BoardingEnds = district.Deadline - settings.Startup - settings.Travel - settings.ExitMargin;
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
@@ -102,6 +111,9 @@ public sealed partial class SalvageSystem
         }
     }
 
+    private bool InDistrict(EntityUid? location, EntityUid root) => location == root ||
+        location is { } level && TryComp<DistrictStackComponent>(root, out var stack) && stack.Maps.ContainsKey(level);
+
     private void WarnDistrictCrew(EntityUid ship, EntityUid map)
     {
         if (!TryComp<SharedDistrictComponent>(map, out var district))
@@ -110,7 +122,7 @@ public sealed partial class SalvageSystem
         foreach (var (passenger, arrival) in district.Passengers)
         {
             if (arrival != ship || !TryComp<TransformComponent>(passenger, out var xform) ||
-                xform.MapUid != map || xform.GridUid == ship)
+                !InDistrict(xform.MapUid, map) || xform.GridUid == ship)
                 continue;
 
             var text = Loc.GetString("expedition-district-crew-ashore");
@@ -143,27 +155,27 @@ public sealed partial class SalvageSystem
         var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var grid, out _, out var xform))
         {
-            if (grid != map && xform.MapUid == map)
+            if (grid != xform.MapUid && InDistrict(xform.MapUid, map))
                 return true;
         }
 
         foreach (var passenger in district.Passengers.Keys)
         {
-            if (TryComp<TransformComponent>(passenger, out var transform) && transform.MapUid == map)
+            if (TryComp<TransformComponent>(passenger, out var transform) && InDistrict(transform.MapUid, map))
                 return true;
         }
 
         var minds = AllEntityQuery<MindContainerComponent, TransformComponent>();
         while (minds.MoveNext(out var mind, out var mindXform))
         {
-            if (mindXform.MapUid == map && mind.HasMind)
+            if (mind.HasMind && InDistrict(mindXform.MapUid, map))
                 return true;
         }
 
         var people = AllEntityQuery<HumanoidAppearanceComponent, TransformComponent>();
         while (people.MoveNext(out var uid, out _, out var personXform))
         {
-            if (personXform.MapUid == map && !HasComp<ExpeditionSoldierComponent>(uid))
+            if (InDistrict(personXform.MapUid, map) && !HasComp<ExpeditionSoldierComponent>(uid))
                 return true;
         }
 

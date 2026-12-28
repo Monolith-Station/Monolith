@@ -71,10 +71,21 @@ public sealed partial class SalvageSystem
     private void Announce(EntityUid mapUid, string text)
     {
         var mapId = Comp<MapComponent>(mapUid).MapId;
+        // Mono Start
+        var recipients = Filter.BroadcastMap(mapId);
+        if (TryComp<Content.Server._Mono.Expeditions.DistrictStackComponent>(mapUid, out var stack))
+        {
+            foreach (var floor in stack.Maps.Keys)
+            {
+                if (floor != mapUid && TryComp<MapComponent>(floor, out var level))
+                    recipients.AddInMap(level.MapId);
+            }
+        }
+        // Mono End
 
         // I love TComms and chat!!!
         _chat.ChatMessageToManyFiltered(
-            Filter.BroadcastMap(mapId),
+            recipients, // Mono
             ChatChannel.Radio,
             text,
             text,

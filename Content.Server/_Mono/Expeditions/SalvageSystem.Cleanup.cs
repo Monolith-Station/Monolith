@@ -13,7 +13,7 @@ public sealed partial class SalvageSystem
     [Dependency] private PathfindingSystem _districtPaths = default!;
 
     private const int DistrictCleanupBatch = 48;
-    private Queue<EntityUid> _retiredDistricts = new();
+    private Queue<(EntityUid Map, bool Root)> _retiredDistricts = new();
     private List<EntityUid> _districtChildren = new();
     private int _districtCleanupOffset;
 
@@ -36,7 +36,7 @@ public sealed partial class SalvageSystem
     private void ExpireDistrict(EntityUid map)
     {
         var pending = ReturnDistrictShips(map) || DistrictArrivalPending(map);
-        bool Ashore(TransformComponent xform) => xform.MapUid == map &&
+        bool Ashore(TransformComponent xform) => InDistrict(xform.MapUid, map) &&
             (!pending || !HasComp<ShuttleComponent>(xform.GridUid));
 
         var minds = AllEntityQuery<MindContainerComponent, TransformComponent>();
@@ -61,13 +61,25 @@ public sealed partial class SalvageSystem
     {
         _biome.RetireDistrictTerrain(map);
         _mapSystem.SetPaused(map, true);
-        _retiredDistricts.Enqueue(map);
+        if (TryComp<DistrictStackComponent>(map, out var stack))
+        {
+            foreach (var floor in stack.Maps.Keys)
+            {
+                if (floor == map || TerminatingOrDeleted(floor))
+                    continue;
+                _mapSystem.SetPaused(floor, true);
+                _retiredDistricts.Enqueue((floor, false));
+            }
+        }
+        _retiredDistricts.Enqueue((map, true));
     }
 
     private void ClearRetiredDistricts()
     {
-        if (!_retiredDistricts.TryPeek(out var map))
+        if (!_retiredDistricts.TryPeek(out var pending))
             return;
+
+        var (map, isRoot) = pending;
 
         if (!TerminatingOrDeleted(map) && !EntityManager.IsQueuedForDeletion(map))
         {
@@ -96,7 +108,8 @@ public sealed partial class SalvageSystem
             if (!cleared || _districtCleanupOffset < stride)
                 return;
 
-            QueueDel(map);
+            if (isRoot)
+                QueueDel(map);
         }
 
         _retiredDistricts.Dequeue();
