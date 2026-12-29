@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Shared._Mono.Expeditions;
+using Robust.Shared.Noise;
 
 namespace Content.Server._Mono.Expeditions;
 
@@ -63,6 +64,8 @@ internal sealed partial class WarehousePlan
                 cave.Add(next.Wall + next.Outward * i);
         }
 
+        var bends = new List<Vector2i>();
+        var chambers = new List<Vector2i>();
         var links = 0;
         for (var attempt = 0; attempt < 64 && links < settings.CaveLinks && choices.Count > 1; attempt++)
         {
@@ -91,9 +94,12 @@ internal sealed partial class WarehousePlan
                 continue;
 
             cave.Clear();
-            if (!CarveCave(deck, start, end, cave, rng))
+            bends.Clear();
+            if (!CarveCave(deck, start, end, cave, bends, rng))
                 continue;
 
+            chambers.Add(bends[bends.Count / 4]);
+            chambers.Add(bends[3 * bends.Count / 4]);
             Open(start);
             Open(end);
             Widen(start);
@@ -104,12 +110,45 @@ internal sealed partial class WarehousePlan
             links++;
         }
 
+        var noise = new FastNoiseLite(rng.Next());
+        noise.SetFrequency(0.16f);
+        var pending = new Queue<Vector2i>();
+        foreach (var bend in chambers)
+        {
+            await suspend();
+            var center = new Angle(rng.NextDouble() * Math.Tau).ToVec() * rng.Next(1, 5);
+            var spur = center + new Angle(rng.NextDouble() * Math.Tau).ToVec() * rng.Next(6, 10);
+            var radius = 5f + rng.NextSingle() * 1.5f;
+            cave.Clear();
+            cave.Add(bend);
+            pending.Enqueue(bend);
+            while (pending.TryDequeue(out var tile))
+            {
+                foreach (var step in directions)
+                {
+                    var next = tile + step;
+                    if (!cave.Add(next) || lining.Contains(next))
+                        continue;
+
+                    var offset = next - bend;
+                    var edge = noise.GetNoise(next.X - origin.X, next.Y - origin.Y) * 2.5f;
+                    if (Vector2.Distance(offset, center) > radius + edge &&
+                        Vector2.Distance(offset, spur) > 3.5f + edge)
+                        continue;
+
+                    deck.Floors.TryAdd(next, settings.CaveFloor);
+                    pending.Enqueue(next);
+                }
+            }
+        }
+
         deck.Objects.RemoveAll(item => item.Prototype == style.Wall && holes.Contains(item.Tile));
         foreach (var tile in holes)
             deck.Objects.Add((tile, style.Rubble, Angle.Zero));
     }
 
-    private static bool CarveCave(Deck deck, Breach start, Breach end, HashSet<Vector2i> cave, Random rng)
+    private static bool CarveCave(Deck deck, Breach start, Breach end, HashSet<Vector2i> cave,
+        List<Vector2i> bends, Random rng)
     {
         var delta = end.Throat - start.Throat;
         var normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
@@ -126,6 +165,7 @@ internal sealed partial class WarehousePlan
             if (i < spans)
             {
                 to += bow * (4f * t * (1f - t)) + normal * rng.Next(-4, 5);
+                bends.Add(new Vector2i((int) MathF.Round(to.X), (int) MathF.Round(to.Y)));
                 radius = i == chamber ? 3.5f : 1.1f + rng.NextSingle() * 1.1f;
             }
 

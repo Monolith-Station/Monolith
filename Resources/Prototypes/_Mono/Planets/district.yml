@@ -32,13 +32,21 @@
         fractalType: FBm
         octaves: 3
 
+- type: tile
+  id: FloorDistrictSand
+  parent: BaseFloorPlanet
+  name: tiles-asteroid-sand
+  sprite: /Textures/Tiles/Asteroid/asteroid0.png
+  isSubfloor: false
+  weather: false
+
 - type: biomeTemplate
   id: DistrictBedrock
   layers:
     - !type:BiomeEntityLayer
-      allowedTiles: [ FloorPlanetCrocusBedrock ]
+      allowedTiles: [ FloorDistrictSand ]
       threshold: -1
       entities: [ WallRock ]
     - !type:BiomeTileLayer
       threshold: -1
-      tile: FloorPlanetCrocusBedrock
+      tile: FloorDistrictSand
