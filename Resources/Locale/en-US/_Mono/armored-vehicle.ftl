@@ -1,0 +1,10 @@
+armored-vehicle-entry = Get closer to the rear ramp or the front left hatch.
+armored-vehicle-lock = Lock
+armored-vehicle-unlock = Unlock
+armored-vehicle-hatch-locked = Driver's hatch locked.
+armored-vehicle-hatch-unlocked = Driver's hatch unlocked.
+armored-vehicle-ramp-locked = Rear ramp locked.
+armored-vehicle-ramp-unlocked = Rear ramp unlocked.
+armored-vehicle-seat-taken = Someone's in the driver's seat!
+armored-vehicle-buckled = Unbuckle first!
+armored-vehicle-blocked = The exit's blocked!

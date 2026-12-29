@@ -1,0 +1,160 @@
+- type: entity
+  id: VehicleSambar
+  name: Sambar armored vehicle
+  suffix: Prototype
+  components:
+  - type: Sprite
+    sprite: _Mono/Vehicles/sambar.rsi
+    scale: 1.75,1.75
+    drawdepth: Mobs
+    layers:
+    - state: wheels
+      map: [ "wheels" ]
+    - state: hull
+  - type: SpriteMovement
+    movementLayers:
+      wheels:
+        state: rolling
+    noMovementLayers:
+      wheels:
+        state: wheels
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      hull:
+        shape: !type:PhysShapeAabb
+          bounds: -1.32,-2.45,1.32,2.45
+        density: 1000
+        mask:
+        - MobMask
+        layer:
+        - LargeMobLayer
+  - type: GravityAffected
+  - type: CEZPhysics
+  - type: InputMover
+  - type: MobMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 4
+  - type: ArmoredHull
+  - type: ArmoredVehicle
+    cabin: SambarCabin
+    floor: FloorDark
+    seat: SambarDriverSeat
+    passengerSeat: SambarPassengerSeat
+    hatch: SambarDriverHatch
+    ramp: SambarRearRamp
+    periscope: SambarPeriscope
+    hatchOffset: 1.95,-1.5
+    rampOffset: 0,3.1
+    climbTime: 1.5
+    driverZoom: 0.56
+    periscopeZoom: 0.8
+    air:
+      volume: 2500
+      immutable: true
+      temperature: 293.15
+      moles:
+      - 21.824879
+      - 82.10312
+
+- type: entity
+  id: SambarCabin
+  name: Sambar cabin
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _Mono/Vehicles/arc_cabin.rsi
+    state: cabin
+    drawdepth: FloorTiles
+    offset: 0.5,1.08
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      north:
+        shape: !type:PhysShapeAabb
+          bounds: -2,1.3,3,1.8
+        layer: [ WallLayer ]
+      south:
+        shape: !type:PhysShapeAabb
+          bounds: -2,-1,3,-0.4
+        layer: [ WallLayer ]
+      rear:
+        shape: !type:PhysShapeAabb
+          bounds: -2,-0.4,-1.5,1.3
+        layer: [ WallLayer ]
+      front:
+        shape: !type:PhysShapeAabb
+          bounds: 2.5,-0.4,3,1.3
+        layer: [ WallLayer ]
+
+- type: entity
+  id: BaseSambarFixture
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _Mono/Vehicles/arc_fixtures.rsi
+
+- type: entity
+  parent: BaseSambarFixture
+  id: SambarPassengerSeat
+  name: passenger seat
+  components:
+  - type: Sprite
+    state: armor_chair
+  - type: Strap
+    position: Stand
+  - type: Appearance
+
+- type: entity
+  parent: SambarPassengerSeat
+  id: SambarDriverSeat
+  name: driver's seat
+  components:
+  - type: Sprite
+    state: vehicle_seat
+  - type: ArmoredDriverSeat
+
+- type: entity
+  parent: BaseSambarFixture
+  id: SambarDriverHatch
+  name: driver's hatch
+  components:
+  - type: Sprite
+    state: hatch
+    offset: 0,-0.15
+  - type: VehicleExit
+    hatch: true
+
+- type: entity
+  parent: BaseSambarFixture
+  id: SambarRearRamp
+  name: rear ramp
+  components:
+  - type: Sprite
+    state: vehicle_bars
+    offset: -0.42,0.3
+  - type: Clickable
+    bounds:
+      all: "-0.42,-0.45,0.28,0.45"
+  - type: VehicleExit
+
+- type: entity
+  parent: BaseSambarFixture
+  id: SambarPeriscope
+  name: periscope
+  components:
+  - type: Sprite
+    state: viewport
+  - type: VehiclePeriscope

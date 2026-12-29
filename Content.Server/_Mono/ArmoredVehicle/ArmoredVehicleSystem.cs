@@ -1,0 +1,337 @@
+using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
+using Content.Shared._Mono.ArmoredVehicle;
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
+using Content.Shared.DoAfter;
+using Content.Shared.Gravity;
+using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Events;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Parallax;
+using Content.Shared.Physics;
+using Content.Shared.Popups;
+using Content.Shared.Verbs;
+using Robust.Shared.Containers;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Dynamics;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
+
+namespace Content.Server._Mono.ArmoredVehicle;
+
+public sealed class ArmoredVehicleSystem : EntitySystem
+{
+    [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedContentEyeSystem _zoom = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedMoverController _mover = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<ArmoredVehicleComponent, InteractHandEvent>(OnBoard);
+        SubscribeLocalEvent<ArmoredVehicleComponent, EnterDriverHatchEvent>(OnClimb);
+        SubscribeLocalEvent<ArmoredVehicleComponent, EntityTerminatingEvent>(OnRemoved);
+        SubscribeLocalEvent<VehicleExitComponent, InteractHandEvent>(OnExit);
+        SubscribeLocalEvent<VehicleExitComponent, GetVerbsEvent<AlternativeVerb>>(OnLockVerbs);
+        SubscribeLocalEvent<ArmoredDriverSeatComponent, StrappedEvent>(OnStrapped);
+        SubscribeLocalEvent<ArmoredDriverSeatComponent, UnstrappedEvent>(OnUnstrapped);
+        SubscribeLocalEvent<VehiclePeriscopeComponent, InteractHandEvent>(OnPeriscope);
+        SubscribeLocalEvent<VehicleViewerComponent, MoveInputEvent>(OnMove);
+        SubscribeLocalEvent<VehicleViewerComponent, MapUidChangedEvent>(OnLeave);
+        SubscribeLocalEvent<VehicleViewerComponent, PlayerDetachedEvent>(OnDetached);
+        SubscribeLocalEvent<VehicleViewerComponent, MobStateChangedEvent>(OnState);
+        SubscribeLocalEvent<VehicleViewerComponent, ComponentShutdown>(OnStopViewing);
+    }
+
+    private EntityUid EnsureCabin(Entity<ArmoredVehicleComponent> hull)
+    {
+        if (hull.Comp.Interior is { } existing && !TerminatingOrDeleted(existing))
+            return existing;
+
+        var map = _maps.CreateMap(out var id);
+        hull.Comp.Interior = map;
+        AddComp<VehicleCabinComponent>(map).Hull = hull;
+        EnsureComp<ParallaxComponent>(map).Parallax = "Blank";
+        var gravity = EnsureComp<GravityComponent>(map);
+        gravity.Enabled = gravity.Inherent = true;
+        _maps.SetAmbientLight(id, Color.White);
+        _atmos.SetMapAtmosphere(map, false, hull.Comp.Air);
+        var grid = EnsureComp<MapGridComponent>(map);
+        var floor = new Tile(_tiles[hull.Comp.Floor].TileId);
+        var tiles = new List<(Vector2i, Tile)>(8);
+        for (var x = 0; x < 4; x++)
+        for (var y = 0; y < 2; y++)
+            tiles.Add((new Vector2i(x, y), floor));
+        _maps.SetTiles((map, grid), tiles);
+
+        SpawnAttachedTo(hull.Comp.Cabin, new EntityCoordinates(map, 1.5f, 0.5f));
+        SpawnAttachedTo(hull.Comp.Ramp, new EntityCoordinates(map, 0.5f, 0.5f));
+        SpawnAttachedTo(hull.Comp.Hatch, new EntityCoordinates(map, 2.5f, 0.5f));
+        SpawnAttachedTo(hull.Comp.Periscope, new EntityCoordinates(map, 3.5f, 1.5f));
+        SpawnAttachedTo(hull.Comp.PassengerSeat, new EntityCoordinates(map, 1.5f, 1.5f));
+        SpawnAttachedTo(hull.Comp.PassengerSeat, new EntityCoordinates(map, 2.5f, 1.5f));
+        hull.Comp.DriverSeat = SpawnAttachedTo(hull.Comp.Seat, new EntityCoordinates(map, 3.5f, 0.5f), rotation: Direction.East.ToAngle());
+        return map;
+    }
+
+    private bool TryHull(EntityUid inside, out Entity<ArmoredVehicleComponent> hull)
+    {
+        hull = default;
+        if (!TryComp<VehicleCabinComponent>(Transform(inside).MapUid, out var cabin) ||
+            !TryComp<ArmoredVehicleComponent>(cabin.Hull, out var vehicle) || TerminatingOrDeleted(cabin.Hull))
+            return false;
+
+        hull = (cabin.Hull, vehicle);
+        return true;
+    }
+
+    private void OnBoard(Entity<ArmoredVehicleComponent> hull, ref InteractHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        var user = args.User;
+        var local = _transform.ToCoordinates(hull.Owner, _transform.GetMapCoordinates(user)).Position;
+        var hatch = local.X > 0 && local.Y < 0;
+        if (!CanBoard(hull, user, hatch))
+            return;
+
+        if (!hatch)
+        {
+            _transform.SetCoordinates(user, new EntityCoordinates(EnsureCabin(hull), 0.5f, 0.5f));
+            return;
+        }
+
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, hull.Comp.ClimbTime, new EnterDriverHatchEvent(), hull, hull)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+        });
+    }
+
+    private bool CanBoard(Entity<ArmoredVehicleComponent> hull, EntityUid user, bool hatch)
+    {
+        if (_buckle.IsBuckled(user) || _containers.IsEntityInContainer(user) ||
+            Transform(hull).MapUid != Transform(user).MapUid || HasComp<RelayInputMoverComponent>(user))
+            return false;
+
+        var offset = hatch ? hull.Comp.HatchOffset : hull.Comp.RampOffset;
+        if (!_interaction.InRangeUnobstructed(user, new EntityCoordinates(hull, offset), predicate: e => e == hull.Owner))
+        {
+            _popup.PopupEntity(Loc.GetString("armored-vehicle-entry"), hull, user);
+            return false;
+        }
+
+        if (hatch ? hull.Comp.HatchLocked : hull.Comp.RampLocked)
+        {
+            _popup.PopupEntity(Loc.GetString(hatch ? "armored-vehicle-hatch-locked" : "armored-vehicle-ramp-locked"), hull, user);
+            return false;
+        }
+
+        if (hatch && (!HasComp<BuckleComponent>(user) ||
+            TryComp<StrapComponent>(hull.Comp.DriverSeat, out var seat) && seat.BuckledEntities.Count > 0))
+        {
+            _popup.PopupEntity(Loc.GetString("armored-vehicle-seat-taken"), hull, user);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void OnClimb(Entity<ArmoredVehicleComponent> hull, ref EnterDriverHatchEvent args)
+    {
+        if (args.Cancelled || args.Handled || !CanBoard(hull, args.User, true))
+            return;
+
+        args.Handled = true;
+        EnsureCabin(hull);
+        var origin = Transform(args.User).Coordinates;
+        _transform.SetCoordinates(args.User, Transform(hull.Comp.DriverSeat).Coordinates);
+        if (!_buckle.TryBuckle(args.User, args.User, hull.Comp.DriverSeat))
+            _transform.SetCoordinates(args.User, origin);
+    }
+
+    private void OnLockVerbs(Entity<VehicleExitComponent> exit, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || !TryHull(exit, out var hull))
+            return;
+
+        var user = args.User;
+        var hatch = exit.Comp.Hatch;
+        var locked = hatch ? hull.Comp.HatchLocked : hull.Comp.RampLocked;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString(locked ? "armored-vehicle-unlock" : "armored-vehicle-lock"),
+            Act = () =>
+            {
+                if (hatch)
+                    hull.Comp.HatchLocked = !locked;
+                else
+                    hull.Comp.RampLocked = !locked;
+                var message = hatch
+                    ? locked ? "armored-vehicle-hatch-unlocked" : "armored-vehicle-hatch-locked"
+                    : locked ? "armored-vehicle-ramp-unlocked" : "armored-vehicle-ramp-locked";
+                _popup.PopupEntity(Loc.GetString(message), exit, user);
+            },
+        });
+    }
+
+    private void OnExit(Entity<VehicleExitComponent> exit, ref InteractHandEvent args)
+    {
+        if (args.Handled || !TryHull(exit, out var hull))
+            return;
+
+        args.Handled = true;
+        var user = args.User;
+        if (_buckle.IsBuckled(user))
+        {
+            _popup.PopupEntity(Loc.GetString("armored-vehicle-buckled"), exit, user);
+            return;
+        }
+
+        var hatch = exit.Comp.Hatch;
+        if (hatch ? hull.Comp.HatchLocked : hull.Comp.RampLocked)
+        {
+            _popup.PopupEntity(Loc.GetString(hatch ? "armored-vehicle-hatch-locked" : "armored-vehicle-ramp-locked"), exit, user);
+            return;
+        }
+
+        var offset = hatch ? hull.Comp.HatchOffset : hull.Comp.RampOffset;
+        var destination = _transform.ToMapCoordinates(new EntityCoordinates(hull, offset));
+        var box = Box2.CenteredAround(destination.Position, new Vector2(0.7f));
+        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.MobMask };
+        if (!_lookup.ForEachFixtureIntersecting(destination.MapId, box, ref hull, new ExitClear(), new FixtureQueryArgs(filter)))
+        {
+            _popup.PopupEntity(Loc.GetString("armored-vehicle-blocked"), exit, user);
+            return;
+        }
+
+        _transform.SetMapCoordinates(user, destination);
+    }
+
+    private struct ExitClear : IFixtureQueryCallback<Entity<ArmoredVehicleComponent>>
+    {
+        public bool Invoke(ref Entity<ArmoredVehicleComponent> hull, in FixtureProxy fixture) => fixture.Entity == hull.Owner;
+    }
+
+    private void OnStrapped(Entity<ArmoredDriverSeatComponent> seat, ref StrappedEvent args)
+    {
+        var user = args.Buckle.Owner;
+        if (!TryHull(seat, out var hull) || !StartViewing(hull, user, true))
+        {
+            _buckle.Unbuckle(user, null);
+            return;
+        }
+
+        _mover.SetRelay(user, hull);
+    }
+
+    private void OnUnstrapped(Entity<ArmoredDriverSeatComponent> seat, ref UnstrappedEvent args)
+    {
+        RemComp<VehicleViewerComponent>(args.Buckle.Owner);
+    }
+
+    private void OnPeriscope(Entity<VehiclePeriscopeComponent> scope, ref InteractHandEvent args)
+    {
+        if (!args.Handled && TryHull(scope, out var hull))
+            args.Handled = StartViewing(hull, args.User, false);
+    }
+
+    private bool StartViewing(Entity<ArmoredVehicleComponent> hull, EntityUid user, bool driving)
+    {
+        if (!HasComp<ActorComponent>(user) || HasComp<RelayInputMoverComponent>(user) ||
+            !TryComp<EyeComponent>(user, out var eye) || eye.Target != null ||
+            !TryComp<ContentEyeComponent>(user, out var zoom) || HasComp<VehicleViewerComponent>(user))
+            return false;
+
+        var viewer = AddComp<VehicleViewerComponent>(user);
+        viewer.Hull = hull;
+        viewer.Driving = driving;
+        viewer.MaxZoom = zoom.MaxZoom;
+        viewer.Zoom = zoom.TargetZoom;
+        _eye.SetTarget(user, hull, eye);
+        _zoom.SetMaxZoom(user, Vector2.One * (driving ? hull.Comp.DriverZoom : hull.Comp.PeriscopeZoom), zoom);
+        return true;
+    }
+
+    private void OnMove(Entity<VehicleViewerComponent> viewer, ref MoveInputEvent args)
+    {
+        if (!viewer.Comp.Driving && args.HasDirectionalMovement)
+            RemComp<VehicleViewerComponent>(viewer);
+    }
+
+    private void OnDetached(Entity<VehicleViewerComponent> viewer, ref PlayerDetachedEvent args)
+    {
+        StopViewing(viewer);
+    }
+
+    private void OnLeave(Entity<VehicleViewerComponent> viewer, ref MapUidChangedEvent args)
+    {
+        StopViewing(viewer);
+    }
+
+    private void OnState(Entity<VehicleViewerComponent> viewer, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Alive)
+            StopViewing(viewer);
+    }
+
+    private void StopViewing(Entity<VehicleViewerComponent> viewer)
+    {
+        if (viewer.Comp.Driving)
+            _buckle.Unbuckle(viewer.Owner, null);
+        RemComp<VehicleViewerComponent>(viewer);
+    }
+
+    private void OnStopViewing(Entity<VehicleViewerComponent> viewer, ref ComponentShutdown args)
+    {
+        if (viewer.Comp.Driving && TryComp<RelayInputMoverComponent>(viewer, out var relay) && relay.RelayEntity == viewer.Comp.Hull)
+            RemComp<RelayInputMoverComponent>(viewer);
+        if (TryComp<EyeComponent>(viewer, out var eye) && eye.Target == viewer.Comp.Hull)
+            _eye.SetTarget(viewer, null, eye);
+        if (TryComp<ContentEyeComponent>(viewer, out var zoom))
+        {
+            _zoom.SetMaxZoom(viewer, viewer.Comp.MaxZoom, zoom);
+            _zoom.SetZoom(viewer, viewer.Comp.Zoom, eye: zoom);
+        }
+    }
+
+    private void OnRemoved(Entity<ArmoredVehicleComponent> hull, ref EntityTerminatingEvent args)
+    {
+        if (hull.Comp.Interior is not { } map || TerminatingOrDeleted(map))
+            return;
+
+        var children = Transform(map).ChildEnumerator;
+        var evacuate = new List<EntityUid>();
+        while (children.MoveNext(out var child))
+        {
+            if (TryComp<StrapComponent>(child, out var strap))
+                evacuate.AddRange(strap.BuckledEntities);
+            if (!Transform(child).Anchored)
+                evacuate.Add(child);
+        }
+
+        foreach (var occupant in evacuate)
+        {
+            _buckle.Unbuckle(occupant, null);
+            _transform.SetMapCoordinates(occupant, _transform.GetMapCoordinates(hull.Owner));
+        }
+        QueueDel(map);
+    }
+}
