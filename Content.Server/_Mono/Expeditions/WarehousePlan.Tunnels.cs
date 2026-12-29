@@ -161,5 +161,7 @@ internal sealed partial class WarehousePlan
             else if (!Mount(tile + Vector2i.Right, style.Lamp))
                 Mount(tile + Vector2i.Up, style.Lamp);
         }
+
+        await BuildCaves(deck, settings, lining, mounted, passage, bays, rng, suspend);
     }
 }

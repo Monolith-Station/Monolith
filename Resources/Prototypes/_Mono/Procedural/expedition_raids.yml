@@ -27,6 +27,9 @@
       towers: 4
       serviceStops: 3
       lightSpacing: 9
+      bedrock: DistrictBedrock
+      caveFloor: FloorBedrock
+      caveLinks: 2
     duration: 1800
     startup: 5.5
     travel: 50

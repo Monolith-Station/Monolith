@@ -67,6 +67,7 @@ public sealed partial class SalvageSystem
             {
                 if (floor == map || TerminatingOrDeleted(floor))
                     continue;
+                _biome.RetireDistrictTerrain(floor);
                 _mapSystem.SetPaused(floor, true);
                 _retiredDistricts.Enqueue((floor, false));
             }

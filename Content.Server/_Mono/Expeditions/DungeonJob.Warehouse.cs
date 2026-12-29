@@ -41,7 +41,8 @@ public sealed partial class DungeonJob
             settings.ReinforcementChance is < 0 or > 1 || settings.ReinforcementClearance <= 0 || settings.ScavengerLimit <= 0 ||
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.Dispatch is { } dispatch && (dispatch.Items <= 0 || !float.IsFinite(dispatch.MinDistance) || dispatch.MinDistance < 0) ||
-            settings.Levels is { } levels && (levels.Towers < 1 || levels.ServiceStops < 2 || levels.LightSpacing < 1) ||
+            settings.Levels is { } levels && (levels.Towers < 1 || levels.ServiceStops < 2 ||
+                levels.LightSpacing < 1 || levels.CaveLinks is < 0 or > 6) ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
             settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero ||
@@ -357,7 +358,7 @@ public sealed partial class DungeonJob
             }
         }
 
-        if (storeys != null && !await GenerateLevels(storeys))
+        if (storeys != null && !await GenerateLevels(storeys, style))
             return Dungeon.Empty;
 
         return plan.Dungeon;

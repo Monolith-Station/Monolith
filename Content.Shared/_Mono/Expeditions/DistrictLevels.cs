@@ -1,3 +1,5 @@
+using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Expeditions;
@@ -14,4 +16,7 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public int Towers;
     [DataField(required: true)] public int ServiceStops;
     [DataField(required: true)] public int LightSpacing;
+    [DataField(required: true)] public ProtoId<BiomeTemplatePrototype> Bedrock;
+    [DataField(required: true)] public ProtoId<ContentTileDefinition> CaveFloor;
+    [DataField(required: true)] public int CaveLinks;
 }

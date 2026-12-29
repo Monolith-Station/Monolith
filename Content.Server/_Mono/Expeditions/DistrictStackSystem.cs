@@ -1,6 +1,7 @@
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.Crocus;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Parallax;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Gravity;
@@ -19,6 +20,12 @@ public sealed partial class DistrictStackComponent : Component
     public CrocusClimateComponent Climate = default!;
 }
 
+[RegisterComponent]
+public sealed partial class DistrictRockComponent : Component
+{
+    public EntityUid Basement;
+}
+
 public sealed partial class DistrictStackSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _maps = default!;
@@ -26,11 +33,22 @@ public sealed partial class DistrictStackSystem : EntitySystem
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private SharedLightCycleSystem _lights = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private BiomeSystem _biomes = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<DistrictStackComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<DistrictRockComponent, AnchorStateChangedEvent>(OnRockRemoved);
+    }
+
+    private void OnRockRemoved(Entity<DistrictRockComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        var map = ent.Comp.Basement;
+        if (args.Anchored || args.Transform.GridUid != map || !TryComp<MapGridComponent>(map, out var grid))
+            return;
+        ent.Comp.Basement = EntityUid.Invalid;
+        _biomes.ExposeBedrock(map, grid, _maps.LocalToTile(map, grid, args.Transform.Coordinates));
     }
 
     internal DistrictStackComponent Create(EntityUid root, DistrictLevels settings)

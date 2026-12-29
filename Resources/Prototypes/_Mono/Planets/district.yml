@@ -31,3 +31,14 @@
         frequency: 0.038
         fractalType: FBm
         octaves: 3
+
+- type: biomeTemplate
+  id: DistrictBedrock
+  layers:
+    - !type:BiomeEntityLayer
+      allowedTiles: [ FloorPlanetCrocusBedrock ]
+      threshold: -1
+      entities: [ WallRock ]
+    - !type:BiomeTileLayer
+      threshold: -1
+      tile: FloorPlanetCrocusBedrock
