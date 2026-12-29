@@ -246,14 +246,11 @@ public sealed partial class DrydockSystem
         LegacyView? legacyView = null;
         var companyStock = (isOwner || isAuth) && CompanyStockAvailable(outpost);
         var hulls = new List<DrydockHullEntry>();
-        var showBreachCost = false;
         foreach (var record in drydock.StoredHulls)
         {
             if (!canUse || !CanViewHull(record, ckey, company, outpost, drydock))
                 continue;
 
-            var actions = SecurityActions(record, outpost, company, term);
-            showBreachCost |= actions == DrydockSecurityAction.Break;
             _prototypes.TryIndex(record.Vessel, out var vessel);
             var size = vessel?.Category ?? VesselSize.Small;
             var load = GetLoading(record);
@@ -305,8 +302,9 @@ public sealed partial class DrydockSystem
                 Expedite = record.Expedite && !record.Personal,
                 Personal = record.Personal,
                 Security = record.Security,
-                SecurityActions = actions,
-                DepositorCompany = record.Personal ? null : record.DepositorCompany ?? outpost.Owner,
+                SecurityActions = SecurityActions(record, outpost, company, term),
+                DepositorCompany = record.Personal || record.Security == DrydockSecurity.Company
+                    ? record.DepositorCompany : record.DepositorCompany ?? outpost.Owner,
                 CanLaunch = canLaunch,
                 Legacy = legacy,
                 DestroyTicket = destroyTicket,
@@ -349,8 +347,6 @@ public sealed partial class DrydockSystem
                 AccessHint = reason == null ? string.Empty : Loc.GetString(reason),
                 CompanyLockCost = term.CompanyLockCost,
                 SelfDestructCost = term.SelfDestructCost,
-                BreakLockCost = term.BreakLockCost,
-                BreakLockMaterials = showBreachCost ? term.BreakLockMaterials : null,
             }, actor);
     }
 

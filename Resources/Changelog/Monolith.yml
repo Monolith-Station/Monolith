@@ -29080,3 +29080,72 @@ Entries:
   id: 3078
   time: '2026-12-28T19:49:45.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5357
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Added radar blips to drone cores.
+  id: 3079
+  time: '2026-12-29T03:44:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5359
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: converted wallmounted computers to finally match the walls.
+  id: 3080
+  time: '2026-12-29T05:40:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5360
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can now make your POI a bus stop, if you want that for some reason.
+    - type: Add
+      message: The POI hardpoint menu has been expanded just a tiny tiny bit.
+    - type: Tweak
+      message: Strategic POIs take the IFF color from their company now.
+    - type: Fix
+      message: >-
+        Ok, THIS TIME the cryo for POIs must be fixed, there's no way it's still
+        broken.
+    - type: Fix
+      message: Fixed strategic POI NFRs resetting back to their base state each round
+    - type: Fix
+      message: Fixed a tiny 1px line on the recycler's sprite
+  id: 3081
+  time: '2026-12-29T06:10:21.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5362
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: >-
+        Most of handheld|helmet lightsources (flashlights, seclites, hardsuits
+        helmets, helmets with flashlights) have received more radius and less
+        power consumption (by 4x).
+    - type: Tweak
+      message: >-
+        Floodlight now covers a massive radius (20), but actually consumes power
+        now.
+  id: 3082
+  time: '2026-12-29T06:10:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5356
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: Added outpost tier walls to the armory, NFR, and bridge of PDV Nuravar.
+    - type: Tweak
+      message: Changed various weapons on PDV Nuravar. Namely Hades -> Leviathan.
+    - type: Fix
+      message: >-
+        Removed maintenance & duplicate heretic console component from PDV
+        Nuravar.
+  id: 3083
+  time: '2026-12-29T10:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5364
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed drydock not going through the full process that shipyard does
+        (like company IFF colors)
+  id: 3084
+  time: '2026-12-29T10:28:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5365

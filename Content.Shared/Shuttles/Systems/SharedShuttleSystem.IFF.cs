@@ -19,6 +19,12 @@ public abstract partial class SharedShuttleSystem
             return IFFComponent.SelfColor;
         }
 
+        // Mono Start
+        if (_outpostQuery.TryGetComponent(gridUid, out var outpost) &&
+            outpost.Owner is { } owner && ProtoMan.TryIndex(owner, out var company))
+            return company.Color;
+        // Mono End
+
         if (!Resolve(gridUid, ref component, false))
         {
             return IFFComponent.IFFColor;
