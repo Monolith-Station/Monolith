@@ -250,6 +250,7 @@
 - type: entity
   parent: WallReinforced
   id: WallReinforcedOutpost
+  name: extra reinforced wall
   suffix: OUTPOST ONLY
   components:
   - type: IconSmooth
@@ -448,6 +449,7 @@
 - type: entity
   parent: WallPlastitanium
   id: WallPlastitaniumOutpost
+  name: extra reinforced plastitanium wall
   suffix: OUTPOST ONLY
   components:
   - type: Destructible
@@ -484,6 +486,7 @@
 - type: entity
   parent: WallPlastitaniumDiagonal
   id: WallPlastitaniumDiagonalOutpost
+  name: extra reinforced plastitanium wall
   name: plastitanium wall
   suffix: diagonal, OUTPOST ONLY
   placement:
