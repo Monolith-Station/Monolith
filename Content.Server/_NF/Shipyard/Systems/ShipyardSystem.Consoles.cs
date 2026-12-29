@@ -999,10 +999,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             GetAvailableShuttles(uid, uiKey, targetId: targetId),
             uiKey.ToString(),
             freeListings,
-            CalculateSellRate(uid))
-        {
-            PurchaseDocks = GetPurchaseDocks(uid), // Mono
-        };
+            CalculateSellRate(uid));
 
         _ui.SetUiState(uid, uiKey, newState);
     }

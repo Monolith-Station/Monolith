@@ -79,13 +79,12 @@
                           StyleClasses="ButtonSquare"
                           Margin="2 2 2 2"
                           HorizontalExpand="True" />
+            <!-- Mono -->
+            <Button Name="DockPicker" Text="{Loc shipyard-console-dock-auto-button}" StyleClasses="ButtonSquare" Margin="2 2 2 2" />
                     </BoxContainer>
                 </PanelContainer>
             </PanelContainer>
         </BoxContainer>
-        <!-- Mono -->
-        <OptionButton Name="DockPicker" Prefix="{Loc 'shipyard-console-dock-label'}"
-                      StyleClasses="ButtonSquare" Margin="2 2 2 2" Visible="False" />
         <ScrollContainer HorizontalExpand="True"
                          VerticalExpand="True"
                          SizeFlagsStretchRatio="6">
