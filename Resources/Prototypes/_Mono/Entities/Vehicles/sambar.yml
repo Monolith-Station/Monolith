@@ -251,6 +251,41 @@
       - 82.10312
 
 - type: entity
+  parent: VehicleSambar
+  id: VehicleSambarTSF
+  suffix: TSF
+  description: |-
+    A mass-produced and widely-exported APC chassis. Great NBC capabilities, good armor, and limited ability for operating in vacuum environments when supplied with engine air.
+    This one is operated by the TSF.
+  components:
+  - type: ArmoredVehicle
+    engine: SambarEngineTSF
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommand
+      - EncryptionKeyNfsd
+
+- type: entity
+  parent: VehicleSambar
+  id: VehicleSambarPDV
+  suffix: PDV
+  description: |-
+    A mass-produced and widely-exported APC chassis. Great NBC capabilities, good armor, and limited ability for operating in vacuum environments when supplied with engine air.
+    This one is operated by the PDV.
+  components:
+  - type: Sprite
+    sprite: _Mono/Vehicles/sambar_pdv.rsi
+  - type: ArmoredVehicle
+    engine: SambarEnginePDV
+    wreck: SambarWreckPDV
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyFreelance
+      - EncryptionKeyVanguardCommand
+
+- type: entity
   id: SambarWreck
   name: Sambar wreck
   components:
@@ -280,6 +315,14 @@
     rescueSound:
       collection: MetalScrape
       params: { volume: -7 }
+
+- type: entity
+  parent: SambarWreck
+  id: SambarWreckPDV
+  suffix: PDV
+  components:
+  - type: Sprite
+    sprite: _Mono/Vehicles/sambar_pdv.rsi
 
 - type: entity
   id: SambarLining
@@ -400,6 +443,30 @@
     voltage: Apc
     enabled: false
     supplyRampTolerance: 20000
+
+- type: entity
+  parent: SambarEngine
+  id: SambarEngineTSF
+  suffix: TSF
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCommand
+      - EncryptionKeyNfsd
+
+- type: entity
+  parent: SambarEngine
+  id: SambarEnginePDV
+  suffix: PDV
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyFreelance
+      - EncryptionKeyVanguardCommand
 
 - type: entity
   id: ActionToggleVehicleCabinView
