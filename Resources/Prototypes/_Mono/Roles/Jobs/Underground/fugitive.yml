@@ -10,6 +10,7 @@
     inverted: true
     traits:
     - Heretic
+    - Ironman
   startingGear: FugitiveGear
   icon: JobIconFugitive
   supervisors: job-supervisors-nobody
@@ -33,6 +34,7 @@
         FederationMilitaryCredit: 150 # bounty on your head
     - type: RadioOnCryosleep
       radioChannel: Syndicate # Syndicate = Underground
+    - type: Ironman
     - type: AddComponentsAfterTime # heresy
       addComponentsOnSelection:
       - type: Contraband
@@ -56,3 +58,4 @@
     back:
     - Telecrystal25
     - ContractorIDCard
+    - ShipVoucherUndergroundJailbroken
