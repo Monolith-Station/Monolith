@@ -467,7 +467,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
             var startPos = new Vector2(MathF.Cos(startAngle) * radius, MathF.Sin(startAngle) * radius);
             vertices[i] = startPos;
         }
-
+        /// hi
         var v1 = new Vector2(MathF.Cos(startPoint - stepWidth) * radius, MathF.Sin(startPoint - stepWidth) * radius); // "beginning" vertex that is 1 step before the first one in vertices
         var v2 = new Vector2(MathF.Cos(startPoint + arcWidth + stepWidth) * radius, MathF.Sin(startPoint + arcWidth + stepWidth) * radius); // "end" vertex that is 1 step after the last one in vertices
         chain.CreateChain(vertices, v1, v2);
