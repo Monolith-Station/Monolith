@@ -54,6 +54,7 @@ public sealed partial class DroneBerthingSystem : EntitySystem
             return false;
 
         var droneDocks = _docking.GetDocks(drone);
+        droneDocks.Sort((a, b) => RearPortOffset(a).CompareTo(RearPortOffset(b)));
         if (droneDocks.Any(dock => dock.Comp.Docked))
             return false;
 
@@ -67,13 +68,8 @@ public sealed partial class DroneBerthingSystem : EntitySystem
             foreach (var port in droneDocks)
             {
                 if (!IsAirlock(port) || !_docking.CanShuttleDock(drone, port.Comp) ||
-                    Math.Abs(Transform(port).LocalRotation.Reduced().Theta) > 0.1 ||
-                    _docking.GetDockingConfig(drone, carrier, port, port.Comp, berth, berth.Comp) is not { } config)
-                    continue;
-
-                var outward = Transform(berth).LocalRotation.ToWorldVec();
-                var staging = config.Coordinates.Position + outward * settings.StagingDistance;
-                if (!_docking.IsDockingLaneClear(drone, carrier, config, staging))
+                    _docking.GetDockingConfig(drone, carrier, port, port.Comp, berth, berth.Comp) is not { } config ||
+                    !TryBuildRoute(drone, carrier, berth, config.Angle, config.Coordinates.Position, settings.StagingDistance, out var staging, out var route))
                     continue;
 
                 var state = AddComp<DroneBerthingComponent>(controller);
@@ -83,6 +79,7 @@ public sealed partial class DroneBerthingSystem : EntitySystem
                 state.DronePort = port;
                 state.Console = console;
                 state.Staging = staging;
+                state.Route = route;
                 state.Berth = config.Coordinates.Position;
                 state.Rotation = config.Angle;
                 state.TimeLeft = settings.Timeout;
@@ -121,28 +118,26 @@ public sealed partial class DroneBerthingSystem : EntitySystem
         return true;
     }
 
+    private double RearPortOffset(EntityUid dock) => Math.Abs(ShipSteeringSystem.ShortestAngleDistance(Angle.Zero, Transform(dock).LocalRotation).Theta);
+
     private static bool IsAirlock(Entity<DockingComponent> dock) => (dock.Comp.DockType & DockType.Airlock) != DockType.None;
 
     private bool SetDestination(EntityUid controller, DroneBerthingComponent state, DroneDockingComponent settings)
     {
-        var destination = state.FinalApproach ? state.Berth : state.Staging;
-        var align = true;
-        if (!state.FinalApproach && TryComp<DroneDockRouteComponent>(state.CarrierPort, out var route) &&
-            state.NextWaypoint < route.Waypoints.Count)
-        {
-            var port = Transform(state.CarrierPort);
-            destination = port.LocalPosition + port.LocalRotation.RotateVec(route.Waypoints[state.NextWaypoint]);
-            align = false;
-        }
-
+        var destination = state.FinalApproach ? state.Berth : state.NextWaypoint < state.Route.Count
+            ? state.Route[state.NextWaypoint]
+            : state.Staging;
         var steer = _steering.Steer(controller, new EntityCoordinates(state.Carrier, destination));
         if (steer == null)
             return false;
 
         steer.Status = ShipSteeringStatus.Moving;
-        steer.ApproachSpeed = state.FinalApproach ? Math.Max(0.1f, settings.ApproachSpeed) : null;
-        steer.InRangeRotation = align ? _xform.GetWorldRotation(state.Carrier) + state.Rotation + Angle.FromDegrees(180) : null;
-        steer.Range = 0.75f;
+        var close = Transform(state.Drone).Coordinates.TryDistance(EntityManager, steer.Coordinates, out var distance) &&
+            distance <= settings.StagingDistance * 2f;
+        var precise = close || state.NextWaypoint > 0;
+        steer.ApproachSpeed = state.FinalApproach ? Math.Max(0.1f, settings.ApproachSpeed) : precise ? settings.TransitSpeed : null;
+        steer.InRangeRotation = _xform.GetWorldRotation(state.Carrier) + state.Rotation + Angle.FromDegrees(180);
+        steer.Range = precise ? 0.2f : 0.75f;
         steer.InRangeMaxSpeed = 0.5f;
         steer.NoFinish = state.FinalApproach;
         steer.FinishOnCollide = false;
@@ -176,10 +171,17 @@ public sealed partial class DroneBerthingSystem : EntitySystem
 
             if (!state.FinalApproach)
             {
+                if (steer.ApproachSpeed == null && Transform(state.Drone).Coordinates.TryDistance(EntityManager, steer.Coordinates, out var distance) &&
+                    distance <= settings.StagingDistance * 2f)
+                {
+                    steer.ApproachSpeed = settings.TransitSpeed;
+                    steer.Range = 0.2f;
+                }
+
                 if (steer.Status != ShipSteeringStatus.InRange)
                     continue;
 
-                if (TryComp<DroneDockRouteComponent>(state.CarrierPort, out var route) && state.NextWaypoint < route.Waypoints.Count)
+                if (state.NextWaypoint < state.Route.Count)
                     state.NextWaypoint++;
                 else
                 {
@@ -234,15 +236,8 @@ public sealed partial class DroneBerthingSystem : EntitySystem
 
         if (!state.FinalApproach)
         {
-            if (TryComp<DroneDockRouteComponent>(state.CarrierPort, out var route) &&
-                TryComp<TransformComponent>(state.CarrierPort, out var port))
-            {
-                for (var i = state.NextWaypoint; i < route.Waypoints.Count; i++)
-                {
-                    var point = port.LocalPosition + port.LocalRotation.RotateVec(route.Waypoints[i]);
-                    waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, point))));
-                }
-            }
+            for (var i = state.NextWaypoint; i < state.Route.Count; i++)
+                waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, state.Route[i]))));
 
             waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, state.Staging))));
         }

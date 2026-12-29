@@ -13,6 +13,7 @@ public sealed partial class DroneBerthingComponent : Component
     public Vector2 Berth;
     public Angle Rotation;
     public Vector2 Staging;
+    public List<Vector2> Route = [];
     public int NextWaypoint;
     public float TimeLeft;
     public bool FinalApproach;

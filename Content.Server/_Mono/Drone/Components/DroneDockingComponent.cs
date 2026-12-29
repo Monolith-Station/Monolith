@@ -10,5 +10,8 @@ public sealed partial class DroneDockingComponent : Component
     public float ApproachSpeed = 2f;
 
     [DataField]
+    public float TransitSpeed = 8f;
+
+    [DataField]
     public float Timeout = 120f;
 }

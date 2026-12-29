@@ -57,6 +57,7 @@
   - type: DroneDocking
     stagingDistance: 20
     approachSpeed: 2
+    transitSpeed: 8
     timeout: 120
   # Mono End
   - type: ShipNpcTarget

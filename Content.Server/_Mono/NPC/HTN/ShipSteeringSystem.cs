@@ -105,7 +105,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         var relVel = linVel - targetVel;
 
         // get the actual destination we will move to
-        var (destMapPos, inRange) = ent.Comp.ApproachSpeed != null
+        var (destMapPos, inRange) = ent.Comp.ApproachSpeed != null && ent.Comp.NoFinish
             ? (mapTarget, false)
             : ResolveDestination(ent.Comp, mapTarget, shipPos, shipNorthAngle, toTargetVec, distance, relVel, angVel);
 
