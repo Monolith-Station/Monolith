@@ -30,6 +30,7 @@
       bedrock: DistrictBedrock
       caveFloor: FloorAsteroidSand
       caveLinks: 2
+      chamberChance: 0.1
     duration: 1800
     startup: 5.5
     travel: 50

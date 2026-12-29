@@ -19,4 +19,5 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public ProtoId<BiomeTemplatePrototype> Bedrock;
     [DataField(required: true)] public ProtoId<ContentTileDefinition> CaveFloor;
     [DataField(required: true)] public int CaveLinks;
+    [DataField(required: true)] public float ChamberChance;
 }

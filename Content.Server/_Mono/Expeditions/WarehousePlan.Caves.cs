@@ -42,6 +42,8 @@ internal sealed partial class WarehousePlan
                 choices.Add(opening);
         }
 
+        var remaining = deck.Floors.Count - deck.Objects.Count;
+        var breaches = new HashSet<Vector2i>();
         var holes = new HashSet<Vector2i>();
         var cave = new HashSet<Vector2i>();
         void Open(Breach mouth)
@@ -65,9 +67,7 @@ internal sealed partial class WarehousePlan
         }
 
         var bends = new List<Vector2i>();
-        var chambers = new List<Vector2i>();
-        var links = 0;
-        for (var attempt = 0; attempt < 64 && links < settings.CaveLinks && choices.Count > 1; attempt++)
+        for (var attempt = 0; attempt < 64 && bends.Count < settings.CaveLinks && choices.Count > 1; attempt++)
         {
             if (attempt % 4 == 0)
                 await suspend();
@@ -77,7 +77,7 @@ internal sealed partial class WarehousePlan
             foreach (var other in choices)
             {
                 var delta = other.Wall - start.Wall;
-                if (delta.LengthSquared is < 289 or > 3600)
+                if (delta.LengthSquared is < 289 or > 1024)
                     continue;
                 var cross = start.Outward != other.Outward;
                 if (cross
@@ -94,40 +94,44 @@ internal sealed partial class WarehousePlan
                 continue;
 
             cave.Clear();
-            bends.Clear();
-            if (!CarveCave(deck, start, end, cave, bends, rng))
+            if (!CarveCave(deck, start, end, cave, rng, out var bend))
                 continue;
 
-            chambers.Add(bends[bends.Count / 4]);
-            chambers.Add(bends[3 * bends.Count / 4]);
+            holes.Clear();
             Open(start);
             Open(end);
             Widen(start);
             Widen(end);
+            if (cave.Count + holes.Count >= remaining)
+                continue;
+
+            remaining -= cave.Count + holes.Count;
+            breaches.UnionWith(holes);
+            bends.Add(bend);
             foreach (var tile in cave)
                 deck.Floors.Add(tile, settings.CaveFloor);
             choices.RemoveAll(b => b.Crowds(start) || b.Crowds(end) || !CanOpen(b));
-            links++;
         }
 
-        var noise = new FastNoiseLite(rng.Next());
-        noise.SetFrequency(0.16f);
-        var pending = new Queue<Vector2i>();
-        foreach (var bend in chambers)
+        if (bends.Count > 0 && rng.NextSingle() < settings.ChamberChance)
         {
             await suspend();
+            var bend = bends[rng.Next(bends.Count)];
+            var noise = new FastNoiseLite(rng.Next());
+            noise.SetFrequency(0.16f);
+            var pending = new Queue<Vector2i>();
+            var visited = new HashSet<Vector2i> { bend };
             var center = new Angle(rng.NextDouble() * Math.Tau).ToVec() * rng.Next(1, 5);
             var spur = center + new Angle(rng.NextDouble() * Math.Tau).ToVec() * rng.Next(6, 10);
             var radius = 5f + rng.NextSingle() * 1.5f;
             cave.Clear();
-            cave.Add(bend);
             pending.Enqueue(bend);
             while (pending.TryDequeue(out var tile))
             {
                 foreach (var step in directions)
                 {
                     var next = tile + step;
-                    if (!cave.Add(next) || lining.Contains(next))
+                    if (!visited.Add(next) || lining.Contains(next))
                         continue;
 
                     var offset = next - bend;
@@ -136,23 +140,31 @@ internal sealed partial class WarehousePlan
                         Vector2.Distance(offset, spur) > 3.5f + edge)
                         continue;
 
-                    deck.Floors.TryAdd(next, settings.CaveFloor);
+                    if (!deck.Floors.ContainsKey(next))
+                        cave.Add(next);
                     pending.Enqueue(next);
                 }
             }
+
+            if (cave.Count < remaining)
+            {
+                foreach (var tile in cave)
+                    deck.Floors.Add(tile, settings.CaveFloor);
+            }
         }
 
-        deck.Objects.RemoveAll(item => item.Prototype == style.Wall && holes.Contains(item.Tile));
-        foreach (var tile in holes)
+        deck.Objects.RemoveAll(item => item.Prototype == style.Wall && breaches.Contains(item.Tile));
+        foreach (var tile in breaches)
             deck.Objects.Add((tile, style.Rubble, Angle.Zero));
     }
 
     private static bool CarveCave(Deck deck, Breach start, Breach end, HashSet<Vector2i> cave,
-        List<Vector2i> bends, Random rng)
+        Random rng, out Vector2i bend)
     {
+        bend = default;
         var delta = end.Throat - start.Throat;
         var normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
-        var bow = start.Outward == end.Outward ? start.Outward * rng.Next(7, 14) : Vector2i.Zero;
+        var bow = start.Outward == end.Outward ? start.Outward * rng.Next(5, 10) : Vector2i.Zero;
         var spans = Math.Max(4, (int) delta.Length / 5);
         var chamber = rng.Next(1, spans);
         Vector2 from = start.Throat;
@@ -164,9 +176,10 @@ internal sealed partial class WarehousePlan
             var radius = 1.25f;
             if (i < spans)
             {
-                to += bow * (4f * t * (1f - t)) + normal * rng.Next(-4, 5);
-                bends.Add(new Vector2i((int) MathF.Round(to.X), (int) MathF.Round(to.Y)));
-                radius = i == chamber ? 3.5f : 1.1f + rng.NextSingle() * 1.1f;
+                to += bow * (4f * t * (1f - t)) + normal * rng.Next(-3, 4);
+                if (i == chamber)
+                    bend = new Vector2i((int) MathF.Round(to.X), (int) MathF.Round(to.Y));
+                radius = i == chamber ? 2f : 0.95f + rng.NextSingle() * 0.5f;
             }
 
             var steps = Math.Max(1, (int) MathF.Ceiling(Vector2.Distance(from, to) * 2));
