@@ -655,12 +655,10 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         cartridge.Spent = spent;
 
-        if (cartridge.DeleteOnSpawn) // Mono - No need to update appearance if cartridge is getting deleted anyways
+        // Mono Start - No need to update appearance if cartridge is getting deleted anyways
+        if (cartridge.DeleteOnSpawn)
             return;
-
-        if (cartridge.AutoTimedDespawn != 0)
-            EnsureComp<TimedDespawnComponent>(uid).Lifetime = cartridge.AutoTimedDespawn;
-        // End mono
+        // Mono End
 
         Appearance.SetData(uid, AmmoVisuals.Spent, spent);
     }
@@ -690,10 +688,17 @@ public abstract partial class SharedGunSystem : EntitySystem
             ejectAngle += 3.7f; // 212 degrees; casings should eject slightly to the right and behind of a gun
             ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f);
         }
-        if (playSound && TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
-        {
+
+        // Mono Start
+        if (!TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
+            return;
+
+        if (cartridge.Spent && cartridge.AutoTimedDespawn > 0)
+            EnsureComp<TimedDespawnComponent>(entity).Lifetime = cartridge.AutoTimedDespawn;
+
+        if (playSound)
             Audio.PlayPvs(cartridge.EjectSound, entity, AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).WithVolume(-1f));
-        }
+        // Mono End
     }
 
     public IShootable EnsureShootable(EntityUid uid) // FH - makes this public

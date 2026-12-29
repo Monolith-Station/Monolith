@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Content.Server.Administration.Logs;
+using Content.Server._Mono.ArmoredVehicle;
 using Content.Server.GameTicking;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._Mono.Company;
@@ -43,12 +44,22 @@ public sealed partial class CrocusOperationsSystem
         });
     }
 
+    public bool CanUseVehicleMap(EntityUid device, EntityUid actor)
+    {
+        var rules = QueryActiveRules();
+        return rules.MoveNext(out _, out _, out var ops, out _) && GameTicker.RunLevel == GameRunLevel.InRound &&
+            TryMapViewer(device, actor, out _) && Transform(device).MapUid is { } map &&
+            TryComp<CEZMapComponent>(map, out var level) &&
+            _levels.TryMapOffset((map, level), -level.Depth, out var ground) && ground.Owner == ops.Map;
+    }
+
     private bool TryMapViewer(EntityUid device, EntityUid actor, out MapViewer viewer)
     {
         viewer = default;
         if (!TryComp<ActorComponent>(actor, out var player) || player.PlayerSession.AttachedEntity != actor ||
             !TryComp<CrocusDeploymentComponent>(actor, out var soldier) || !TryComp<CompanyComponent>(actor, out var affiliation) ||
-            affiliation.CompanyName.Id is not ("TSF" or "PDV") || !_mob.IsAlive(actor) || !_hands.IsHolding(actor, device))
+            affiliation.CompanyName.Id is not ("TSF" or "PDV") || !_mob.IsAlive(actor) ||
+            !(_hands.IsHolding(actor, device) || TryComp<ArmoredVehicleComponent>(device, out var vehicle) && vehicle.Driver == actor))
             return false;
 
         viewer = new MapViewer(player.PlayerSession.UserId, affiliation.CompanyName.Id, soldier);

@@ -1,6 +1,8 @@
+using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared._Mono.Weapons.Hitscan.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
+using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
@@ -11,6 +13,7 @@ namespace Content.Shared._Mono.Weapons.Hitscan.Systems;
 
 public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 {
+    [Dependency] private ArmoredVehicleSystem _vehicle = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ISharedAdminLogManager _log = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -52,7 +55,10 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 
             hitCount++;
 
-            if (hitCount > ent.Comp.MaxPierce || (phys.CollisionLayer & (int) ent.Comp.PierceCollisionMask) != 0x0)
+            var blocked = TryComp<ArmoredHullComponent>(result.HitEntity, out var hull)
+                ? !_vehicle.CanPenetrate(hull, CompOrNull<HitscanBasicDamageComponent>(ent))
+                : (phys.CollisionLayer & (int) ent.Comp.PierceCollisionMask) != 0;
+            if (hitCount > ent.Comp.MaxPierce || blocked)
             {
                 toOpening = false;
                 break;

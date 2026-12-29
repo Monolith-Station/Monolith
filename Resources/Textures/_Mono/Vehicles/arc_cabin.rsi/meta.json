@@ -1,0 +1,14 @@
+{
+    "version":  1,
+    "license":  "CC-BY-SA-3.0",
+    "copyright":  "ARC interior by Zydras for CM-SS13, extended one rear bay with original floor and sill pixels, repaired lower seam and continued the wall trim up to the rear door. https://github.com/cmss13-devs/cmss13/blob/8ae019b22365be737c29873462e18646a3ea6e28/icons/obj/vehicles/interiors/arc_chassis.dmi",
+    "size":  {
+                 "y":  160,
+                 "x":  192
+             },
+    "states":  [
+                   {
+                       "name":  "cabin"
+                   }
+               ]
+}

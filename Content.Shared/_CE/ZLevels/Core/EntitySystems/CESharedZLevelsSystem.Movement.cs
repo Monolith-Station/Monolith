@@ -5,6 +5,7 @@
 
 using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._Mono.ArmoredVehicle; // Mono
 using Content.Shared.Chasm;
 using JetBrains.Annotations;
 using Robust.Shared.Audio;
@@ -200,6 +201,11 @@ public abstract partial class CESharedZLevelsSystem
             {
                 if (!_zHighGroundQuery.TryComp(uid, out var heightComp))
                     continue;
+
+                // Mono Start
+                if (HasComp<ArmoredHullComponent>(target.Owner) && !HasComp<VehicleRampComponent>(uid))
+                    continue;
+                // Mono End
 
                 var dir = Transform(uid.Value).LocalRotation.GetCardinalDir();
 
