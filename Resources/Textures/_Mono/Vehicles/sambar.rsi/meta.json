@@ -1,7 +1,7 @@
 {
     "version":  1,
-    "license":  "AGPL-3.0",
-    "copyright":  "Sambar and wreck by Despong and TGMC contributors. Recentered and packed as RSI, stationary wheels extracted from frame 1. Source: https://github.com/tgstation/TerraGov-Marine-Corps/blob/9926a8d6cb256ed227b3230a928b871bb36d0068/icons/obj/armored/2x3/apc.dmi",
+    "license":  "Custom",
+    "copyright":  "Sambar and wreck by Despong and TGMC contributors. Licensed under AGPL-3.0. Recentered and packed as RSI, stationary wheels extracted from frame 1. Source: https://github.com/tgstation/TerraGov-Marine-Corps/blob/9926a8d6cb256ed227b3230a928b871bb36d0068/icons/obj/armored/2x3/apc.dmi",
     "size":  {
                  "y":  128,
                  "x":  128
