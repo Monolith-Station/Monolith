@@ -59,11 +59,17 @@
     baseSprintSpeed: 4
   - type: Damageable
     damageContainer: Inorganic
+  - type: Explosive
+    explosionType: Minibomb
+    totalIntensity: 320
+    intensitySlope: 3
+    maxIntensity: 16
   - type: Destructible
     thresholds:
     - trigger: !type:DamageTrigger
         damage: 1200
       behaviors:
+      - !type:ExplodeBehavior
       - !type:DoActsBehavior
         acts: [ Destruction ]
   - type: SolutionContainerManager
@@ -105,6 +111,7 @@
     oxygenPerUnit: 0.003
     minimumOxygenPressure: 12
     exchangeFraction: 0.05
+    scrubRate: 1
     climateRate: 2
     target: 20
     minimumTarget: -40
@@ -113,6 +120,9 @@
     penetrationThreshold: 0.8
     minimumPenetratingDamage: 60
     blastPenetration: 0.1
+    ignitionChance: 0.05
+    engineFireChance: 0.5
+    heatPerFireStack: 2
     spallFraction: 0.2
     penetratingSpallFraction: 0.06
     fallDamage: 10
@@ -123,6 +133,10 @@
     hatch: SambarDriverHatch
     ramp: SambarRearRamp
     periscope: SambarPeriscope
+    extinguisherRack: SambarExtinguisherRack
+    cabinViewAction: ActionToggleVehicleCabinView
+    fireSmoke: SambarEngineSmoke
+    smokeOffset: -0.45,-0.85
     hatchOffset: 1.55,-1.15
     rampOffset: 0,2.45
     climbTime: 1.5
@@ -143,6 +157,8 @@
   components:
   - type: Transform
     anchored: true
+  - type: VehicleLining
+    blastFraction: 0.125
   - type: Airtight
     airBlockedDirection: [ South ]
     noAirWhenFullyAirBlocked: false
@@ -207,6 +223,28 @@
     state: engine
     offset: -0.0625,0
   - type: VehiclePlant
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      engine:
+        hard: false
+        shape: !type:PhysShapeAabb
+          bounds: -0.5,-0.4,0.4,0.4
+        layer: [ MidImpassable ]
+  - type: Flammable
+    alwaysCombustible: true
+    fireSpread: true
+    firestacksOnIgnite: 3
+    firestackFade: 0.15
+  - type: Reactive
+    groups:
+      Extinguish: [ Touch ]
+  - type: Appearance
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Generic_mob_burning
   - type: NodeContainer
     nodes:
       output: !type:CableDeviceNode
@@ -215,6 +253,57 @@
     voltage: Apc
     enabled: false
     supplyRampTolerance: 20000
+
+- type: entity
+  id: ActionToggleVehicleCabinView
+  name: Toggle cabin view
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: Interface/Actions/eyeopen.png
+    event: !type:ToggleVehicleCabinViewEvent
+
+- type: entity
+  id: SambarEngineSmoke
+  name: engine smoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Effects/welding_effect.rsi
+    state: smoke
+    drawdepth: OverMobs
+    noRot: true
+    scale: 2.5,2.5
+
+- type: entity
+  parent: ExtinguisherCabinetFilled
+  id: SambarExtinguisherRack
+  name: vehicle extinguisher rack
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Openable
+    opened: true
+  - type: Sprite
+    sprite: _Mono/Vehicles/arc_fixtures.rsi
+    drawdepth: Overdoors
+    offset: -0.28,0.56
+    layers:
+    - state: extinguisher
+    - state: extinguisher_full
+      map: [ "enum.ItemCabinetVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ItemCabinetVisuals.ContainsItem:
+        enum.ItemCabinetVisuals.Layer:
+          True: { state: extinguisher_full }
+          False: { state: extinguisher_empty }
+      enum.OpenableVisuals.Opened:
+        enum.ItemCabinetVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
 
 - type: entity
   id: BaseSambarFixture

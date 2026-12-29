@@ -1,8 +1,10 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.Grid;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Mono.ArmoredVehicle;
+using Content.Shared.Actions;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.DoAfter;
@@ -28,6 +30,7 @@ namespace Content.Server._Mono.ArmoredVehicle;
 
 public sealed partial class ArmoredVehicleSystem : EntitySystem
 {
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
@@ -55,6 +58,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         SubscribeLocalEvent<ArmoredDriverSeatComponent, StrappedEvent>(OnStrapped);
         SubscribeLocalEvent<ArmoredDriverSeatComponent, UnstrappedEvent>(OnUnstrapped);
         SubscribeLocalEvent<VehiclePeriscopeComponent, InteractHandEvent>(OnPeriscope);
+        SubscribeLocalEvent<VehicleViewerComponent, ToggleVehicleCabinViewEvent>(OnCabinView);
         SubscribeLocalEvent<VehicleViewerComponent, MoveInputEvent>(OnMove);
         SubscribeLocalEvent<VehicleViewerComponent, MapUidChangedEvent>(OnLeave);
         SubscribeLocalEvent<VehicleViewerComponent, PlayerDetachedEvent>(OnDetached);
@@ -77,6 +81,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         _atmos.SetMapAtmosphere(map, false, hull.Comp.Air);
         var grid = EnsureComp<MapGridComponent>(map);
         EnsureComp<GridAtmosphereComponent>(map);
+        EnsureComp<GridExplosionResistanceComponent>(map).TileBreakScale = 0;
         var floor = new Tile(_tiles[hull.Comp.Floor].TileId);
         var tiles = new List<(Vector2i, Tile)>(8);
         for (var x = 0; x < 4; x++)
@@ -101,6 +106,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         SpawnAttachedTo(hull.Comp.Ramp, new EntityCoordinates(map, 0.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Hatch, new EntityCoordinates(map, 2.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Periscope, new EntityCoordinates(map, 2.5f, 1.5f));
+        SpawnAttachedTo(hull.Comp.ExtinguisherRack, new EntityCoordinates(map, 2.5f, 1.5f));
         foreach (var seat in hull.Comp.PassengerSeats)
         for (var x = 0.5f; x < 2; x++)
         {
@@ -209,6 +215,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
                     hull.Comp.HatchLocked = !locked;
                 else
                     hull.Comp.RampLocked = !locked;
+                UpdateDisplay(hull);
                 var message = hatch
                     ? locked ? "armored-vehicle-hatch-unlocked" : "armored-vehicle-hatch-locked"
                     : locked ? "armored-vehicle-ramp-unlocked" : "armored-vehicle-ramp-locked";
@@ -299,11 +306,37 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         var viewer = AddComp<VehicleViewerComponent>(user);
         viewer.Hull = hull;
         viewer.Driving = driving;
+        if (driving)
+            _actions.AddAction(user, ref viewer.ViewAction, hull.Comp.CabinViewAction);
         viewer.MaxZoom = zoom.MaxZoom;
         viewer.Zoom = zoom.TargetZoom;
         _eye.SetTarget(user, hull, eye);
         _zoom.SetMaxZoom(user, Vector2.One * (driving ? hull.Comp.DriverZoom : hull.Comp.PeriscopeZoom), zoom);
         return true;
+    }
+
+    private void OnCabinView(Entity<VehicleViewerComponent> viewer, ref ToggleVehicleCabinViewEvent args)
+    {
+        if (args.Handled || !viewer.Comp.Driving || !TryHull(viewer, out var hull) || hull.Comp.Driver != viewer.Owner ||
+            !TryComp<EyeComponent>(viewer, out var eye) || eye.Target != null && eye.Target != hull.Owner)
+            return;
+
+        args.Handled = true;
+        var seat = hull.Comp.DriverSeat;
+        var inside = eye.Target == hull.Owner;
+        _eye.SetTarget(viewer, inside ? null : hull.Owner, eye);
+        _actions.SetToggled(viewer.Comp.ViewAction, inside);
+        if (inside)
+        {
+            viewer.Comp.ReopenDisplay = _ui.IsUiOpen(seat, VehicleUiKey.Display, viewer.Owner);
+            _ui.CloseUi(seat, VehicleUiKey.Display, viewer.Owner);
+            _ui.CloseUi(hull.Owner, StationMapUiKey.Key, viewer.Owner);
+        }
+        else if (viewer.Comp.ReopenDisplay)
+        {
+            _ui.OpenUi(seat, VehicleUiKey.Display, viewer.Owner);
+            UpdateDisplay(hull);
+        }
     }
 
     private void OnMove(Entity<VehicleViewerComponent> viewer, ref MoveInputEvent args)
@@ -337,6 +370,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
 
     private void OnStopViewing(Entity<VehicleViewerComponent> viewer, ref ComponentShutdown args)
     {
+        if (viewer.Comp.ViewAction != null)
+            _actions.RemoveAction(viewer.Comp.ViewAction);
         if (viewer.Comp.Driving && TryComp<RelayInputMoverComponent>(viewer, out var relay) && relay.RelayEntity == viewer.Comp.Hull)
             RemComp<RelayInputMoverComponent>(viewer);
         if (TryComp<EyeComponent>(viewer, out var eye) && eye.Target == viewer.Comp.Hull)

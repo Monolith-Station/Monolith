@@ -4,24 +4,34 @@
                          SetSize="492 492" MinSize="492 492" Resizable="False" MouseFilter="Stop">
     <PanelContainer>
         <PanelContainer.PanelOverride>
-            <gfx:StyleBoxFlat BackgroundColor="#343638" BorderColor="#161718" BorderThickness="3"/>
+            <gfx:StyleBoxFlat BackgroundColor="#252729" BorderColor="#161718" BorderThickness="3"/>
         </PanelContainer.PanelOverride>
-        <Control>
-            <TextureButton Name="Dismiss" StyleClasses="windowCloseButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 14 16 0"/>
-            <PanelContainer Margin="54">
-                <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#080908" BorderColor="#151617" BorderThickness="3"/>
-                </PanelContainer.PanelOverride>
-                <Control>
-                    <BoxContainer Orientation="Vertical" VerticalAlignment="Center" Margin="78 0" SeparationOverride="22">
-                        <BoxContainer Name="Instruments" Orientation="Vertical" SeparationOverride="22"/>
-                        <BoxContainer Name="Readings" Orientation="Vertical" SeparationOverride="7"/>
-                    </BoxContainer>
-                    <Label Name="Status" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0 0 0 14"/>
-                </Control>
-            </PanelContainer>
-            <BoxContainer Name="LeftKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="8 0" SeparationOverride="78"/>
-            <BoxContainer Name="RightKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8 0" SeparationOverride="78"/>
-        </Control>
+        <PanelContainer Margin="4">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#343638"/>
+            </PanelContainer.PanelOverride>
+            <Control>
+                <TextureButton Name="Dismiss" StyleClasses="windowCloseButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 10 12 0"/>
+                <PanelContainer Margin="41">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#212325"/>
+                    </PanelContainer.PanelOverride>
+                    <PanelContainer Margin="9">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#080908" BorderColor="#151617" BorderThickness="3"/>
+                        </PanelContainer.PanelOverride>
+                        <Control>
+                            <BoxContainer Orientation="Vertical" VerticalAlignment="Center" Margin="78 0" SeparationOverride="22">
+                                <BoxContainer Name="Instruments" Orientation="Vertical" SeparationOverride="22"/>
+                                <BoxContainer Name="Readings" Orientation="Vertical" SeparationOverride="7"/>
+                            </BoxContainer>
+                            <Label Name="Status" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0 0 0 14"/>
+                        </Control>
+                    </PanelContainer>
+                </PanelContainer>
+                <BoxContainer Name="LeftKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left" SeparationOverride="70"/>
+                <BoxContainer Name="RightKeys" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Right" SeparationOverride="70"/>
+            </Control>
+        </PanelContainer>
     </PanelContainer>
 </ui:VehicleDisplayWindow>

@@ -1,5 +1,7 @@
 using System.Numerics;
+using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared.Atmos;
+using Content.Shared.Damage;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.ArmoredVehicle;
@@ -13,6 +15,10 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public EntProtoId Hatch;
     [DataField(required: true)] public EntProtoId Ramp;
     [DataField(required: true)] public EntProtoId Periscope;
+    [DataField(required: true)] public EntProtoId ExtinguisherRack;
+    [DataField(required: true)] public EntProtoId CabinViewAction;
+    [DataField(required: true)] public EntProtoId FireSmoke;
+    [DataField(required: true)] public Vector2 SmokeOffset;
     [DataField(required: true)] public EntProtoId[] PassengerSeats = [];
     [DataField(required: true)] public GasMixture Air = default!;
     [DataField(required: true)] public string Floor = default!;
@@ -34,6 +40,8 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public float OxygenPerUnit;
     [DataField(required: true)] public float MinimumOxygenPressure;
     [DataField(required: true)] public float ExchangeFraction;
+    /// <summary>Moles removed per contaminant per cabin tile each second.</summary>
+    [DataField(required: true)] public float ScrubRate;
     [DataField(required: true)] public float ClimateRate;
     [DataField(required: true)] public int Target;
     [DataField(required: true)] public int MinimumTarget;
@@ -42,6 +50,9 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public float PenetrationThreshold;
     [DataField(required: true)] public int MinimumPenetratingDamage;
     [DataField(required: true)] public float BlastPenetration;
+    [DataField(required: true)] public float IgnitionChance;
+    [DataField(required: true)] public float EngineFireChance;
+    [DataField(required: true)] public float HeatPerFireStack;
     [DataField(required: true)] public float SpallFraction;
     [DataField(required: true)] public float PenetratingSpallFraction;
     [DataField(required: true)] public int FallDamage;
@@ -50,7 +61,7 @@ public sealed partial class ArmoredVehicleComponent : Component
     public EntityUid? Interior;
     public EntityUid Plant;
     public EntityUid? Driver;
-    public bool Exchange;
+    public VehicleAirMode AirMode;
     public bool Climate = true;
     public bool Telecom = true;
     public bool Line;
@@ -60,6 +71,8 @@ public sealed partial class ArmoredVehicleComponent : Component
     public float FuelRemainder;
     public int LevelsFallen;
     public bool AirInitialized;
+    public EntityUid? Smoke;
+    public bool HotspotExposed;
     public TimeSpan NextUpdate;
     public EntityUid DriverSeat;
     public bool HatchLocked;
@@ -75,6 +88,15 @@ public sealed partial class ArmoredVehicleComponent : Component
 public sealed partial class VehicleCabinComponent : Component
 {
     public EntityUid Hull;
+}
+
+[RegisterComponent]
+public sealed partial class VehicleLiningComponent : Component
+{
+    /// <summary>Share of a cabin blast transferred to the hull by this tile.</summary>
+    [DataField(required: true)] public float BlastFraction;
+    /// <summary>The same explosion can find a lining through both spatial and anchored lookups.</summary>
+    public DamageSpecifier? LastBlast;
 }
 
 [RegisterComponent]
@@ -94,6 +116,8 @@ public sealed partial class VehicleViewerComponent : Component
 {
     public EntityUid Hull;
     public bool Driving;
+    public EntityUid? ViewAction;
+    public bool ReopenDisplay;
     public Vector2 MaxZoom;
     public Vector2 Zoom;
 }

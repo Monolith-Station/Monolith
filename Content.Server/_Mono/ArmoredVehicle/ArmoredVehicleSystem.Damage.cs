@@ -1,22 +1,92 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._ES.TileFires;
+using Content.Server.Atmos;
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
+using Content.Shared.Explosion;
 using Content.Shared.Projectiles;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Random;
 
 namespace Content.Server._Mono.ArmoredVehicle;
 
 public sealed partial class ArmoredVehicleSystem
 {
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private FlammableSystem _flammable = default!;
+    [Dependency] private ESTileFireSystem _fires = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private void InitializeDamage()
     {
         SubscribeLocalEvent<ArmoredVehicleComponent, CEZLevelFallMapEvent>(OnFall);
         SubscribeLocalEvent<ArmoredVehicleComponent, CEZLevelHitEvent>(OnImpact);
         SubscribeLocalEvent<ArmoredVehicleComponent, BeforeDamageChangedEvent>(OnDamage);
+        SubscribeLocalEvent<VehicleLiningComponent, BeforeExplodeEvent>(OnInteriorBlast);
+        SubscribeLocalEvent<VehicleLiningComponent, TileFireEvent>(OnHotspot);
+    }
+
+    private void OnInteriorBlast(Entity<VehicleLiningComponent> lining, ref BeforeExplodeEvent args)
+    {
+        if (ReferenceEquals(lining.Comp.LastBlast, args.Damage) || !TryHull(lining, out var hull) ||
+            EntityManager.IsQueuedForDeletion(hull))
+            return;
+
+        lining.Comp.LastBlast = args.Damage;
+        _damage.TryChangeDamage(hull, args.Damage * lining.Comp.BlastFraction, origin: hull, ignoreGlobalModifiers: true);
+    }
+
+    private void OnHotspot(Entity<VehicleLiningComponent> lining, ref TileFireEvent args)
+    {
+        if (args.Volume > 0 && TryHull(lining, out var hull))
+            hull.Comp.HotspotExposed = true;
+    }
+
+    private void CheckCabinFire(Entity<ArmoredVehicleComponent> hull, EntityUid map)
+    {
+        var stacks = hull.Comp.HotspotExposed ? 1f : 0f;
+        hull.Comp.HotspotExposed = false;
+        var children = Transform(map).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TryComp<FlammableComponent>(child, out var fire) && fire.OnFire && Transform(child).Anchored)
+                stacks += fire.FireStacks;
+        }
+
+        if (stacks <= 0)
+        {
+            if (hull.Comp.Smoke is { } smoke)
+            {
+                QueueDel(smoke);
+                hull.Comp.Smoke = null;
+            }
+            return;
+        }
+
+        if (!Exists(hull.Comp.Smoke))
+            hull.Comp.Smoke = SpawnAttachedTo(hull.Comp.FireSmoke, new EntityCoordinates(hull, hull.Comp.SmokeOffset));
+        var damage = new DamageSpecifier();
+        damage.DamageDict["Heat"] = hull.Comp.HeatPerFireStack * stacks;
+        _damage.TryChangeDamage(hull, damage, origin: hull);
+    }
+
+    private void IgniteCabin(Entity<ArmoredVehicleComponent> hull, EntityUid? origin)
+    {
+        var map = EnsureCabin(hull);
+        var plant = hull.Comp.Plant;
+        if (_random.Prob(hull.Comp.EngineFireChance) && TryComp<FlammableComponent>(plant, out var engine) && !engine.OnFire)
+        {
+            _flammable.Ignite(plant, hull, engine, origin);
+            return;
+        }
+
+        var tile = new EntityCoordinates(map, _random.Next(3) + 0.5f, _random.Next(2) + 0.5f);
+        _fires.TryDoTileFire(tile, origin);
     }
 
     private IEnumerable<EntityUid> Contents(EntityUid map)
@@ -72,6 +142,9 @@ public sealed partial class ArmoredVehicleSystem
             args.Cancelled = true;
             return;
         }
+
+        if (amount > hull.Comp.ImpactThreshold && _random.Prob(hull.Comp.IgnitionChance))
+            IgniteCabin(hull, args.Origin);
 
         if (hull.Comp.Interior is not { } map || TerminatingOrDeleted(map))
             return;

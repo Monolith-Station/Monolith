@@ -69,10 +69,15 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
             var right = key >= Key.R1;
             var row = new BoxContainer
             {
-                SeparationOverride = 11,
+                SeparationOverride = 7,
                 HorizontalAlignment = right ? HAlignment.Right : HAlignment.Left,
             };
-            var button = new BezelKey { SetSize = new Vector2(38) };
+            var button = new BezelKey { SetSize = new Vector2(38), Margin = new Thickness(4) };
+            var socket = new PanelContainer
+            {
+                PanelOverride = new StyleBoxFlat(Color.FromHex("#212325")),
+                Children = { button },
+            };
             var legend = new Label
             {
                 FontOverride = normal,
@@ -89,8 +94,8 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
                 },
                 Children = { legend },
             };
-            row.AddChild(right ? leader : button);
-            row.AddChild(right ? button : leader);
+            row.AddChild(right ? leader : socket);
+            row.AddChild(right ? socket : leader);
             (right ? RightKeys : LeftKeys).AddChild(row);
             _keys[(int) key] = (button, legend, leader);
             button.OnPressed += _ => Press(key);
@@ -202,17 +207,31 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
                 Meter(2, "armored-vehicle-draw", Loc.GetString("armored-vehicle-watts", ("value", d.Draw)), d.Draw, d.Supply);
                 break;
             case Page.Load:
+                Bind(Key.L1, "armored-vehicle-hatch", control: VehicleControl.HatchLock);
+                Bind(Key.R1, "armored-vehicle-ramp", control: VehicleControl.RampLock);
                 Meter(0, "armored-vehicle-payload", Loc.GetString("armored-vehicle-mass", ("value", d.Load)), d.Load, d.Capacity);
                 Reading(Loc.GetString("armored-vehicle-capacity"), Loc.GetString("armored-vehicle-mass", ("value", d.Capacity)));
                 Reading(Loc.GetString("armored-vehicle-free"), Loc.GetString("armored-vehicle-mass", ("value", d.Capacity - d.Load)));
+                Reading(Loc.GetString("armored-vehicle-hatch"), Loc.GetString(d.HatchLocked ? "armored-vehicle-locked" : "armored-vehicle-unlocked"));
+                Reading(Loc.GetString("armored-vehicle-ramp"), Loc.GetString(d.RampLocked ? "armored-vehicle-locked" : "armored-vehicle-unlocked"));
                 break;
             case Page.Atmos:
                 Bind(Key.L1, d.Climate ? "armored-vehicle-climate-off" : "armored-vehicle-climate-on", control: VehicleControl.Climate);
-                Bind(Key.R1, d.Exchange ? "armored-vehicle-recirculate" : "armored-vehicle-exchange", control: VehicleControl.Exchange);
+                Bind(Key.R1, d.AirMode switch
+                {
+                    VehicleAirMode.Recirculate => "armored-vehicle-filter",
+                    VehicleAirMode.Filter => "armored-vehicle-exchange",
+                    _ => "armored-vehicle-recirculate",
+                }, control: VehicleControl.Exchange);
                 Bind(Key.L2, "armored-vehicle-cooler", control: VehicleControl.Cooler);
                 Bind(Key.R2, "armored-vehicle-hotter", control: VehicleControl.Heater);
                 Air(d);
-                Status.Text = Loc.GetString(d.Exchange ? "armored-vehicle-venting" : "armored-vehicle-sealed");
+                Status.Text = Loc.GetString(d.AirMode switch
+                {
+                    VehicleAirMode.Filter => "armored-vehicle-filtered",
+                    VehicleAirMode.Vent => "armored-vehicle-venting",
+                    _ => "armored-vehicle-sealed",
+                });
                 break;
             case Page.Power:
                 Meter(0, "armored-vehicle-draw", Loc.GetString("armored-vehicle-watts", ("value", d.Draw)), d.Draw, d.Supply);
@@ -241,6 +260,8 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
                 Reading(Loc.GetString("armored-vehicle-phone"), Loc.GetString(d.Line ? "armored-vehicle-line-live" : "armored-vehicle-line-off"));
                 break;
         }
+        if (d.CabinFire)
+            Status.Text = Loc.GetString("armored-vehicle-fire");
         foreach (var (button, legend, leader) in _keys)
         {
             leader.Visible = !string.IsNullOrEmpty(legend.Text);
@@ -256,8 +277,8 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
         Reading(string.Empty, Loc.GetString("armored-vehicle-exterior"), Loc.GetString("armored-vehicle-cabin"));
         Reading(Loc.GetString("armored-vehicle-temp"), Loc.GetString("armored-vehicle-celsius", ("value", d.OutsideTemperature)),
             Loc.GetString("armored-vehicle-celsius", ("value", d.InsideTemperature)));
-        Reading(Loc.GetString("armored-vehicle-pressure"), Loc.GetString("armored-vehicle-kpa", ("value", d.OutsidePressure)),
-            Loc.GetString("armored-vehicle-kpa", ("value", d.InsidePressure)));
+        Reading(Loc.GetString("armored-vehicle-pressure"), Loc.GetString("armored-vehicle-kpa", ("value", d.OutsidePressure.ToString("F1"))),
+            Loc.GetString("armored-vehicle-kpa", ("value", d.InsidePressure.ToString("F1"))));
 
         var count = 0;
         for (var i = 0; i < _visibleGases.Length; i++)
@@ -291,7 +312,7 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
             base.DrawModeChanged();
             var face = StyleBoxOverride as StyleBoxFlat ?? new StyleBoxFlat
             {
-                BorderColor = Color.FromHex("#101112"),
+                BorderColor = Color.FromHex("#191b1c"),
                 BorderThickness = new Thickness(2),
             };
             face.BackgroundColor = DrawMode switch

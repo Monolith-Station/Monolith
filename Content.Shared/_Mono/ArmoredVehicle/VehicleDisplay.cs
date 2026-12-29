@@ -9,9 +9,19 @@ public enum VehicleUiKey : byte
 }
 
 [Serializable, NetSerializable]
+public enum VehicleAirMode : byte
+{
+    Recirculate,
+    Filter,
+    Vent,
+}
+
+[Serializable, NetSerializable]
 public enum VehicleControl : byte
 {
     Engine,
+    HatchLock,
+    RampLock,
     Exchange,
     Heater,
     Cooler,
@@ -37,9 +47,12 @@ public sealed class VehicleDisplayState(VehicleReadings readings) : BoundUserInt
 public record struct VehicleReadings()
 {
     public bool Running;
+    public bool CabinFire;
     public bool Telecom;
     public bool Line;
-    public bool Exchange;
+    public bool HatchLocked;
+    public bool RampLocked;
+    public VehicleAirMode AirMode;
     public bool Climate;
     public bool TankFeed;
     public bool Chart;
@@ -55,8 +68,8 @@ public record struct VehicleReadings()
     public int Integrity;
     public int InsideTemperature;
     public int OutsideTemperature;
-    public int InsidePressure;
-    public int OutsidePressure;
+    public float InsidePressure;
+    public float OutsidePressure;
     public byte[] InsideGases = [];
     public byte[] OutsideGases = [];
 }

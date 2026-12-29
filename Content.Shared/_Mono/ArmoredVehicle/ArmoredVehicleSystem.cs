@@ -1,4 +1,5 @@
 using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.GameStates;
@@ -14,10 +15,15 @@ public sealed partial class ArmoredHullComponent : Component
 }
 
 [RegisterComponent, NetworkedComponent]
+public sealed partial class VehicleRampComponent : Component;
+
+[RegisterComponent, NetworkedComponent]
 public sealed partial class ArmoredDriverSeatComponent : Component;
 
 [Serializable, NetSerializable]
 public sealed partial class EnterDriverHatchEvent : SimpleDoAfterEvent;
+
+public sealed partial class ToggleVehicleCabinViewEvent : InstantActionEvent;
 
 public sealed class ArmoredVehicleSystem : EntitySystem
 {
@@ -36,7 +42,7 @@ public sealed class ArmoredVehicleSystem : EntitySystem
 
     private void OnCollide(Entity<ArmoredHullComponent> ent, ref PreventCollideEvent args)
     {
-        if (TryComp<CEZLevelHighGroundComponent>(args.OtherEntity, out var slope) && slope.Stick &&
+        if (HasComp<VehicleRampComponent>(args.OtherEntity) &&
             HasComp<CEZMapComponent>(Transform(ent).MapUid))
             args.Cancelled = true;
     }

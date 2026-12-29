@@ -8,6 +8,7 @@ using Content.Server.Speech.Components;
 using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Chat;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
@@ -37,6 +38,8 @@ public sealed partial class ArmoredVehicleSystem
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+
+    private GasMixture _airSample = new(Atmospherics.CellVolume);
 
     private void InitializePlant()
     {
@@ -99,8 +102,19 @@ public sealed partial class ArmoredVehicleSystem
             case VehicleControl.Engine:
                 SetEngine(hull, !engine.EngineRunning);
                 break;
+            case VehicleControl.HatchLock:
+                vehicle.HatchLocked = !vehicle.HatchLocked;
+                break;
+            case VehicleControl.RampLock:
+                vehicle.RampLocked = !vehicle.RampLocked;
+                break;
             case VehicleControl.Exchange:
-                vehicle.Exchange = !vehicle.Exchange;
+                vehicle.AirMode = vehicle.AirMode switch
+                {
+                    VehicleAirMode.Recirculate => VehicleAirMode.Filter,
+                    VehicleAirMode.Filter => VehicleAirMode.Vent,
+                    _ => VehicleAirMode.Recirculate,
+                };
                 break;
             case VehicleControl.Climate:
                 vehicle.Climate = !vehicle.Climate;
@@ -220,6 +234,9 @@ public sealed partial class ArmoredVehicleSystem
                 vehicle.AirInitialized = true;
             }
             vehicle.NextUpdate = TimeSpan.FromSeconds(1) + (vehicle.NextUpdate == default ? now : vehicle.NextUpdate);
+            CheckCabinFire((uid, vehicle), map);
+            if (EntityManager.IsQueuedForDeletion(uid))
+                continue;
             if (engine.EngineRunning && !RunPlant((uid, vehicle), map))
                 SetEngine((uid, vehicle), false);
             if (vehicle.Driver != null)
@@ -273,14 +290,17 @@ public sealed partial class ArmoredVehicleSystem
         if (ambient is { Immutable: false })
             ambient.AdjustMoles(Gas.CarbonDioxide, oxygen);
 
-        if (!regulate && !v.Exchange)
+        if (!v.Climate && v.AirMode == VehicleAirMode.Recirculate)
             return true;
+        var vent = v.AirMode == VehicleAirMode.Vent;
+        var filtered = v.AirMode == VehicleAirMode.Filter;
         for (var x = 0; x < 4; x++)
         for (var y = 0; y < 2; y++)
         {
-            if (_atmos.GetTileMixture(map, map, new Vector2i(x, y), true) is not { Immutable: false } tile)
+            var index = new Vector2i(x, y);
+            if (_atmos.GetTileMixture(map, map, index, regulate || vent) is not { Immutable: false } tile)
                 continue;
-            if (v.Exchange && ambient != null)
+            if (vent && ambient != null)
             {
                 var exhaust = tile.RemoveRatio(v.ExchangeFraction);
                 var intake = ambient.RemoveRatio(v.ExchangeFraction);
@@ -290,8 +310,51 @@ public sealed partial class ArmoredVehicleSystem
             }
             if (regulate)
                 tile.Temperature += Math.Clamp(v.Target + Atmospherics.T0C - tile.Temperature, -v.ClimateRate, v.ClimateRate);
+
+            var changed = (v.Climate || filtered) && Purge(tile, ambient, v.ScrubRate);
+            if (filtered && ambient != null)
+            {
+                var target = Atmospherics.OneAtmosphere * tile.Volume / (Atmospherics.R * tile.Temperature);
+                changed |= BalanceGas(tile, ambient, Gas.Oxygen, target * Atmospherics.OxygenStandard, v.ExchangeFraction);
+                changed |= BalanceGas(tile, ambient, Gas.Nitrogen, target * Atmospherics.NitrogenStandard, v.ExchangeFraction);
+            }
+            if (changed && !regulate && !vent)
+                _atmos.GetTileMixture(map, map, index, true);
         }
         return true;
+    }
+
+    private bool BalanceGas(GasMixture cabin, GasMixture outside, Gas gas, float target, float fraction)
+    {
+        var delta = target - cabin.GetMoles(gas);
+        var source = delta > 0 ? outside : cabin;
+        var destination = delta > 0 ? cabin : outside;
+        var amount = MathF.Min(MathF.Abs(delta), MathF.Min(source.GetMoles(gas), target * fraction));
+        if (amount <= Atmospherics.GasMinMoles)
+            return false;
+
+        source.AdjustMoles(gas, -amount);
+        _airSample.Clear();
+        _airSample.Temperature = source.Temperature;
+        _airSample.SetMoles(gas, amount);
+        _atmos.Merge(destination, _airSample);
+        return true;
+    }
+
+    private static bool Purge(GasMixture air, GasMixture? outside, float rate)
+    {
+        var changed = false;
+        foreach (var gas in GasVentScrubberData.DefaultFilterGases)
+        {
+            var amount = MathF.Min(air.GetMoles(gas), rate);
+            if (amount <= 0)
+                continue;
+
+            air.AdjustMoles(gas, -amount);
+            outside?.AdjustMoles(gas, amount);
+            changed = true;
+        }
+        return changed;
     }
 
     private static byte[] Composition(GasMixture? air, byte[]? previous)
@@ -321,7 +384,10 @@ public sealed partial class ArmoredVehicleSystem
         var readings = new VehicleReadings
         {
             Running = engine.EngineRunning,
-            Exchange = v.Exchange,
+            CabinFire = v.Smoke != null,
+            HatchLocked = v.HatchLocked,
+            RampLocked = v.RampLocked,
+            AirMode = v.AirMode,
             Climate = v.Climate,
             Telecom = v.Telecom,
             Line = v.Line,
@@ -339,8 +405,8 @@ public sealed partial class ArmoredVehicleSystem
             Integrity = limit > 0 ? (int) Math.Clamp(100 - 100 * body.TotalDamage.Float() / limit, 0, 100) : 0,
             InsideTemperature = (int) MathF.Round((inside?.Temperature ?? 0) - Atmospherics.T0C),
             OutsideTemperature = (int) MathF.Round((outside?.Temperature ?? 0) - Atmospherics.T0C),
-            InsidePressure = (int) MathF.Round(inside?.Pressure ?? 0),
-            OutsidePressure = (int) MathF.Round(outside?.Pressure ?? 0),
+            InsidePressure = MathF.Round(inside?.Pressure ?? 0, 1),
+            OutsidePressure = MathF.Round(outside?.Pressure ?? 0, 1),
             InsideGases = Composition(inside, last?.Readings.InsideGases),
             OutsideGases = Composition(outside, last?.Readings.OutsideGases),
         };
