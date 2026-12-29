@@ -2,7 +2,7 @@
   name: VG Weasel (7.62x39mm)
   parent: [BaseWeaponRifle, BaseGunWieldable]
   id: WeaponRifleWeasel
-  description: A suppressed PDW, made to dominate CQC combat. Having seen use long ago, with some tweaks it has been remade to dominate the scene like it used to. Incompatible with Low-Cap magazines due to an oversight.
+  description: A suppressed PDW, made to dominate CQC combat. Having seen use long ago, with some tweaks it has been remade to dominate the scene like it used to. Incompatible with low-cap magazines due to an oversight.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Rifles/weasel.rsi
@@ -28,7 +28,6 @@
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/suppressed.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
-    
   - type: ChamberMagazineAmmoProvider
   - type: ItemSlots
     slots:
@@ -49,9 +48,6 @@
         whitelist:
           tags:
             - Cartridge762x39mmFMJ
-  - type: SpeedModifiedOnWield # Mono
-    walkModifier: 1
-    sprintModifier: 1
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
@@ -70,7 +66,7 @@
   name: GSI Boa (5.56x45mm)
   parent: [BaseWeaponRifle, BaseGunWieldable]
   id: WeaponRifleBoa
-  description: A mass produced carbine rifle, modernized by GSI for use across the Colossus sector. Comes with 3 firing modes, and high accuracy. Finished with red and yellow garnish, an icon of the Viper group.
+  description: A mass produced carbine rifle, modernized by GSI for use across the Colossus sector. Comes with 3 firing modes and high accuracy. Finished with red and yellow garnish, an icon of the Viper Group.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Rifles/boa.rsi
@@ -154,9 +150,9 @@
     maxAngle: 54
     angleIncrease: 3
     angleDecay: 13
-    fireRate: 11
+    burstFireRate: 11
     projectileSpeed: 65
-    damageModifier: 1.2
+    damageModifier: 1.1
     burstCooldown: 0.2
     selectedMode: Burst
     availableModes:
@@ -165,7 +161,6 @@
       path: /Audio/Weapons/Guns/Gunshots/smg.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
-    
   - type: ChamberMagazineAmmoProvider
   - type: ItemSlots
     slots:
@@ -186,9 +181,6 @@
         whitelist:
           tags:
             - Cartridge556x45mmFMJ
-  - type: SpeedModifiedOnWield # Mono
-    walkModifier: 1
-    sprintModifier: 1
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
