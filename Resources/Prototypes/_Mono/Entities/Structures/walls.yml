@@ -258,6 +258,8 @@
   - type: IconSmooth
     key: walls
     base: reinf_over
+  - type: ArmorThickness
+    predictedBreachDamage: 8100
   - type: Destructible
     thresholds:
     - trigger:
@@ -298,6 +300,8 @@
     drawdepth: Walls
     sprite: Structures/Walls/reinforced_diagonal.rsi
     state: state0
+  - type: ArmorThickness
+    predictedBreachDamage: 8100
   - type: Destructible
     thresholds:
     - trigger:
@@ -339,6 +343,8 @@
   name: extra reinforced mining wall
   suffix: OUTPOST ONLY
   components:
+  - type: ArmorThickness
+    predictedBreachDamage: 8100
   - type: Destructible
     thresholds:
     - trigger:
@@ -372,6 +378,8 @@
     snap:
     - Wall
   components:
+  - type: ArmorThickness
+    predictedBreachDamage: 8100
   - type: Destructible
     thresholds:
     - trigger:
@@ -495,6 +503,8 @@
     snap:
     - Wall
   components:
+  - type: ArmorThickness
+    predictedBreachDamage: 8100
   - type: Destructible
     thresholds:
     - trigger:
