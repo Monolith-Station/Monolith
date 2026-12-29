@@ -88,6 +88,7 @@ public sealed partial class CEZLevelAudioSystem : EntitySystem
 
         var listenerLevel = default(AudioLevel);
         var sourceLevel = default(AudioLevel);
+        var sourceAbove = false;
         var levelOffset = 0f;
         if (!sameMap)
         {
@@ -104,6 +105,7 @@ public sealed partial class CEZLevelAudioSystem : EntitySystem
                 return;
             }
 
+            sourceAbove = sourceLevel.Anchor.Comp.Depth > listenerLevel.Anchor.Comp.Depth;
             levelOffset = sourceLevel.Altitude - listenerLevel.Altitude;
         }
 
@@ -140,7 +142,6 @@ public sealed partial class CEZLevelAudioSystem : EntitySystem
         {
             // Raycasts can't cross maps, so check the floor above the lower side.
             var source = new MapCoordinates(worldPos, xform.MapID);
-            var sourceAbove = sourceLevel.Anchor.Comp.Depth > listenerLevel.Anchor.Comp.Depth;
             var connected = sourceAbove
                 ? TryGetDeckOcclusion(listenerLevel.Anchor, sourceLevel.Anchor, listener, source, parent, out occlusion)
                 : TryGetDeckOcclusion(sourceLevel.Anchor, listenerLevel.Anchor, source, listener, parent, out occlusion);
