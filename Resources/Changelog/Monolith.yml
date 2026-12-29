@@ -29164,3 +29164,12 @@ Entries:
   id: 3085
   time: '2026-12-29T13:37:59.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5366
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: linked up nuravars turrets to a turret controler
+    - type: Tweak
+      message: added a holopad to the bridge of nuravar
+  id: 3086
+  time: '2026-12-29T14:43:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5367
