@@ -29247,3 +29247,10 @@ Entries:
   id: 3090
   time: '2026-12-29T21:21:59.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5379
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed a bug that would cause the client to lag and (eventually) crash.
+  id: 3091
+  time: '2026-12-29T23:23:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5384
