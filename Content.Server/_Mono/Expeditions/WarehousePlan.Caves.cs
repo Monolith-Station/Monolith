@@ -67,24 +67,37 @@ internal sealed partial class WarehousePlan
                 cave.Add(next.Wall + next.Outward * i);
         }
 
+        var banks = new Dictionary<Vector2i, int>();
         var bends = new List<Vector2i>();
         var partners = new List<(Breach Mouth, int Score)>();
-        for (var attempt = 0; bends.Count < settings.CaveLinks && choices.Count > 1; attempt++)
+        var deferred = new List<Breach>();
+        var tight = false;
+        for (var attempt = 0; bends.Count < settings.CaveLinks; attempt++)
         {
+            if (choices.Count < 2)
+            {
+                if (tight || choices.Count + deferred.Count < 2)
+                    break;
+                choices.AddRange(deferred);
+                deferred.Clear();
+                tight = true;
+            }
             if (attempt % 4 == 0)
                 await suspend();
             var pick = rng.Next(choices.Count);
             var start = choices[pick];
             choices[pick] = choices[^1];
             choices.RemoveAt(choices.Count - 1);
+            if (!tight)
+                deferred.Add(start);
             partners.Clear();
             foreach (var other in choices)
             {
                 var delta = other.Wall - start.Wall;
-                if (delta.LengthSquared is < 196 or > 1024 || start.Outward == other.Outward)
+                if (delta.LengthSquared < (tight ? 144 : 196) || delta.LengthSquared > 1024 || start.Outward == other.Outward)
                     continue;
                 var facing = start.Outward == -other.Outward;
-                var depth = facing ? 10 : 6;
+                var depth = facing ? 10 : tight ? -4 : 6;
                 if (Vector2.Dot(delta, start.Outward) < depth || Vector2.Dot(-delta, other.Outward) < depth)
                     continue;
                 var score = rng.Next(100) + (facing ? 100 : 0);
@@ -104,7 +117,7 @@ internal sealed partial class WarehousePlan
                 Open(end);
                 Widen(start);
                 Widen(end);
-                if (cave.Count + holes.Count >= remaining ||
+                if (cave.Count + holes.Count >= remaining || cave.Any(banks.ContainsKey) ||
                     cave.Max(t => t.X) - cave.Min(t => t.X) < 4 || cave.Max(t => t.Y) - cave.Min(t => t.Y) < 4)
                     continue;
 
@@ -112,8 +125,18 @@ internal sealed partial class WarehousePlan
                 breaches.UnionWith(holes);
                 bends.Add(bend);
                 foreach (var tile in cave)
+                {
                     deck.Floors.Add(tile, settings.CaveFloor);
-                choices.RemoveAll(b => b.Crowds(start) || b.Crowds(end) || !CanOpen(b));
+                    foreach (var step in directions)
+                    {
+                        var near = tile + step;
+                        if (!banks.TryAdd(near, bends.Count) && banks[near] != bends.Count)
+                            banks[near] = 0;
+                    }
+                }
+                bool Taken(Breach b) => b.Crowds(start) || b.Crowds(end) || !CanOpen(b);
+                choices.RemoveAll(Taken);
+                deferred.RemoveAll(Taken);
                 break;
             }
         }
@@ -121,7 +144,8 @@ internal sealed partial class WarehousePlan
         if (bends.Count > 0 && rng.NextSingle() < settings.ChamberChance)
         {
             await suspend();
-            var bend = bends[rng.Next(bends.Count)];
+            var index = rng.Next(bends.Count);
+            var bend = bends[index];
             var noise = new FastNoiseLite(rng.Next());
             noise.SetFrequency(0.16f);
             var pending = new Queue<Vector2i>();
@@ -136,7 +160,8 @@ internal sealed partial class WarehousePlan
                 foreach (var step in directions)
                 {
                     var next = tile + step;
-                    if (!visited.Add(next) || lining.Contains(next))
+                    if (!visited.Add(next) || lining.Contains(next) ||
+                        banks.TryGetValue(next, out var bank) && bank != index + 1)
                         continue;
 
                     var offset = next - bend;

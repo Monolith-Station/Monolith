@@ -17,6 +17,14 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public int ServiceStops;
     [DataField(required: true)] public int ServiceWings;
     [DataField(required: true)] public int ServiceRooms;
+    [DataField(required: true)] public List<EntProtoId> Mattresses = new();
+    [DataField(required: true)] public List<EntProtoId> Wrecks = new();
+    [DataField(required: true)] public List<EntProtoId> Litter = new();
+    [DataField(required: true)] public List<EntProtoId> Wrappers = new();
+    [DataField(required: true)] public EntProtoId ScrapPaper;
+    [DataField(required: true)] public EntProtoId OfficeRug;
+    [DataField(required: true)] public EntProtoId BrokenChair;
+    [DataField(required: true)] public EntProtoId WasteBin;
     [DataField(required: true)] public int LightSpacing;
     [DataField(required: true)] public ProtoId<BiomeTemplatePrototype> Bedrock;
     [DataField(required: true)] public ProtoId<ContentTileDefinition> CaveFloor;

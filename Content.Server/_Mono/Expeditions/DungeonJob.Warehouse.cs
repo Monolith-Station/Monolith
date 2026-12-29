@@ -42,7 +42,9 @@ public sealed partial class DungeonJob
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.Dispatch is { } dispatch && (dispatch.Items <= 0 || !float.IsFinite(dispatch.MinDistance) || dispatch.MinDistance < 0) ||
             settings.Levels is { } levels && (levels.Towers < 1 || levels.ServiceStops < 2 ||
-                levels.ServiceWings is < 0 or > 8 || levels.ServiceRooms is < 0 or > 40 ||
+                levels.ServiceWings is < 0 or > 8 || levels.ServiceRooms is < 0 or > 72 ||
+                levels.Mattresses.Count == 0 || levels.Wrecks.Count == 0 || levels.Litter.Count == 0 ||
+                levels.Wrappers.Count == 0 ||
                 levels.LightSpacing < 1 || levels.CaveLinks is < 0 or > 6 || levels.ChamberChance is not (>= 0 and <= 1)) ||
             settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||

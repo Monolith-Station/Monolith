@@ -26,8 +26,16 @@
       climate: CrocusClimate
       towers: 4
       serviceStops: 3
-      serviceWings: 4
-      serviceRooms: 38
+      serviceWings: 6
+      serviceRooms: 60
+      mattresses: [ N14BedMattressDirty1, N14BedMattressDirty2, N14BedMattressDirty5 ]
+      wrecks: [ N14JunkTV, N14JunkMicrowave, N14JunkMachine, N14JunkBed2, N14JunkJukebox ]
+      litter: [ N14DecorFloorGlass2, N14DecorFloorGlass5, N14DecorFloorPaper, N14DecorFloorPaper3, WarehouseScraps, WarehouseCardboard ]
+      wrappers: [ FoodTinBeansTrash, FoodPacketCupRamenTrash, FoodPacketChipsTrash ]
+      scrapPaper: PaperScrap
+      officeRug: N14RugBlue
+      brokenChair: N14ChairOfficeBlueBroken
+      wasteBin: N14Trashbin
       lightSpacing: 9
       bedrock: DistrictBedrock
       caveFloor: FloorAsteroidSand

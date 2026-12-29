@@ -204,6 +204,6 @@ internal sealed partial class WarehousePlan
                 Mount(tile + Vector2i.Up, style.Lamp);
         }
 
-        await BuildServiceRooms(deck, settings, chart, lining, mounted, passage, bays, rng, suspend);
+        await BuildServiceRooms(deck, settings, lining, mounted, passage, bays, fixtures, rng, suspend);
     }
 }
