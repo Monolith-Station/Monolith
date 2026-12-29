@@ -3,7 +3,6 @@ using Content.Server._Mono.Sector.Control;
 using Content.Server._NF.Bank;
 using Content.Server.Anomaly;
 using Content.Server.Anomaly.Components;
-using Content.Server.Chat.Managers;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -17,7 +16,6 @@ using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.PowerCell;
 using Robust.Server.GameObjects;
-using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Salvage;
 
@@ -31,7 +29,6 @@ public sealed partial class ShipwreckSystem
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private IChatManager _chat = default!;
 
     private const WreckSurveyUiKey SurveyKey = WreckSurveyUiKey.Key;
     private bool _surveysChanged;
@@ -130,7 +127,7 @@ public sealed partial class ShipwreckSystem
 
     private void OnSurveyFix(Entity<WreckSurveyTerminalComponent> ent, ref WreckSurveyFixRequest args)
     {
-        if (!IsSurveyTerminal(ent, args.Actor) || !TryComp<ActorComponent>(args.Actor, out var actor))
+        if (!IsSurveyTerminal(ent, args.Actor))
             return;
 
         var leads = GetLeads(ent);
@@ -139,8 +136,8 @@ public sealed partial class ShipwreckSystem
             if (lead.Recorder != args.Recorder)
                 continue;
 
-            _chat.DispatchServerMessage(actor.PlayerSession, Loc.GetString("wreck-survey-fix",
-                ("signal", lead.Signal), ("hull", lead.Hull), ("sector", lead.Sector), ("coords", lead.Coordinates)));
+            _popup.PopupEntity(Loc.GetString("wreck-survey-fix", ("signal", lead.Signal), ("hull", lead.Hull),
+                ("sector", lead.Sector), ("coords", lead.Coordinates)), args.Actor, args.Actor);
             return;
         }
         _ui.SetUiState(ent.Owner, SurveyKey, new WreckSurveyState(leads));

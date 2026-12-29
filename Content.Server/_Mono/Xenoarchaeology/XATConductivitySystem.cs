@@ -1,9 +1,8 @@
-using Content.Server.Chat.Managers;
+using Content.Server.Popups;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared.Xenoarchaeology.Artifact.XAT;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Xenoarchaeology;
@@ -21,7 +20,7 @@ public sealed partial class XATConductivityComponent : Component
 public sealed partial class XATConductivitySystem : BaseXATSystem<XATConductivityComponent>
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private PopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -59,16 +58,13 @@ public sealed partial class XATConductivitySystem : BaseXATSystem<XATConductivit
                 conductivity >= band.Max || !CanTrigger(target, node))
                 continue;
 
-            Trigger(target, (node.Owner, band, node.Comp));
+            XenoArtifact.TriggerXenoArtifact(target, node, excludeFromPopup: args.User);
             response = XenoArtifact.GetNodeId(node);
             break;
         }
 
-        if (TryComp<ActorComponent>(args.User, out var actor))
-        {
-            var key = response == null ? "wreck-artifact-no-response" : "wreck-artifact-response";
-            _chat.DispatchServerMessage(actor.PlayerSession, Loc.GetString(key, ("sample", Name(args.Used)),
-                ("value", conductivity.ToString("0.##")), ("node", response ?? string.Empty)), suppressLog: true);
-        }
+        var key = response == null ? "wreck-artifact-no-response" : "wreck-artifact-response";
+        _popup.PopupEntity(Loc.GetString(key, ("sample", Name(args.Used)), ("value", conductivity.ToString("0.##")),
+            ("node", response ?? string.Empty)), ent, args.User);
     }
 }

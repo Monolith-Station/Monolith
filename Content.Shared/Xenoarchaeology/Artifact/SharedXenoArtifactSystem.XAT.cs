@@ -10,6 +10,7 @@ using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared.Xenoarchaeology.Artifact.XAT.Components;
+using Robust.Shared.Player; // Mono
 
 namespace Content.Shared.Xenoarchaeology.Artifact;
 
@@ -57,9 +58,10 @@ public abstract partial class SharedXenoArtifactSystem
     }
 
     /// <summary>
-    /// Attempts to shift artifact into unlocking state, in which it is going to listen to interactions, that could trigger nodes.
+    /// Mono - Attempts to shift artifact into unlocking state, in which it is going to listen to interactions, that could trigger nodes.
     /// </summary>
-    public void TriggerXenoArtifact(Entity<XenoArtifactComponent> ent, Entity<XenoArtifactNodeComponent>? node, bool force = false)
+    public void TriggerXenoArtifact(Entity<XenoArtifactComponent> ent, Entity<XenoArtifactNodeComponent>? node,
+        bool force = false, EntityUid? excludeFromPopup = null)
     {
         // limits spontaneous chain activations, also prevents spamming every triggering tool to activate nodes
         // without real knowledge about triggers
@@ -70,7 +72,13 @@ public abstract partial class SharedXenoArtifactSystem
         {
             unlockingComp = EnsureComp<XenoArtifactUnlockingComponent>(ent);
             unlockingComp.EndTime = _timing.CurTime + ent.Comp.UnlockStateDuration;
-            _popup.PopupEntity(Loc.GetString("artifact-unlock-state-begin"), ent);
+            // Mono Start
+            var message = Loc.GetString("artifact-unlock-state-begin");
+            if (excludeFromPopup is { } user)
+                _popup.PopupEntity(message, ent, Filter.Pvs(ent, entityManager: EntityManager).RemovePlayerByAttachedEntity(user), true);
+            else
+                _popup.PopupEntity(message, ent);
+            // Mono End
             if (node != null)
                 unlockingComp.TriggeredNodeIndexes.Add(GetIndex(ent, node.Value));
             Dirty(ent, unlockingComp);
