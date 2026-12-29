@@ -130,6 +130,16 @@
 #  - UplinkDisruption
 
 - type: listing
+  id: UplinkVoucherJailbroken
+  name: uplink-voucher-jailbroken-name
+  description: uplink-voucher-jailbroken-desc
+  productEntity: ShipVoucherUndergroundJailbroken
+  cost:
+    Telecrystal: 25
+  categories:
+  - UplinkDeception
+
+- type: listing
   id: UplinkIffConsoleFlatpack
   name: uplink-iff-console-flatpack-name
   description: uplink-iff-console-flatpack-desc
