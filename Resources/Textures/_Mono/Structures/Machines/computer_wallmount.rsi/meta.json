@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "By AftrLite (GitHub), custom screen sprites (crew, mass, radar, records) and edited computer frame by thoughtlessuser (Github)",
+  "copyright": "By AftrLite (GitHub), custom screen sprites (crew, mass, radar, records, camera) and edited computer frame by thoughtlessuser (Github)",
   "size": {
     "x": 32,
     "y": 32
@@ -155,6 +155,52 @@
                     0.1,
                     0.1,
                     0.1,
+                    0.1
+                ]
+            ]
+        },
+        {
+            "name": "screen_camera",
+            "directions": 4,
+            "delays": [
+                [
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1
+                ],
+                [
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1
+                ],
+                [
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1
+                ],
+                [
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
+                    0.1,
+                    1.8,
                     0.1
                 ]
             ]
