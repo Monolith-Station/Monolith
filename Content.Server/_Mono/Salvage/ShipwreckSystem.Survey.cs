@@ -188,9 +188,10 @@ public sealed partial class ShipwreckSystem
             return;
         }
 
+        WreckSurveyReading? reading = null;
         if (site.Source is { } source)
         {
-            if (site.Plan.Layout.Signal is not { } signal || !_anomalies.HasRecentScan(args.Used, source, signal.ScanLifetime))
+            if (!_anomalies.TryReadSurvey(args.Used, source, out reading))
             {
                 _popup.PopupEntity(Loc.GetString("wreck-survey-mismatch"), ent, args.User);
                 return;
@@ -212,7 +213,7 @@ public sealed partial class ShipwreckSystem
         record.Original = disk;
         record.Reward = site.Plan.Reward;
         record.Hull = site.Plan.Hull.Name;
-        record.Log = site.Plan.Layout.Log;
+        record.Reading = reading;
         _hands.PickupOrDrop(args.User, disk, dropNear: true);
         _popup.PopupEntity(Loc.GetString("wreck-survey-export"), ent, args.User);
     }
@@ -228,7 +229,14 @@ public sealed partial class ShipwreckSystem
             return;
         }
 
-        args.PushMarkup(Loc.GetString(ent.Comp.Log, ("hull", ent.Comp.Hull)));
+        if (ent.Comp.Reading is { } reading)
+        {
+            args.PushMarkup(Loc.GetString("wreck-survey-reading", ("hull", ent.Comp.Hull),
+                ("baseline", reading.Baseline.ToString("P1")), ("pulse", reading.GrowthPulse.ToString("P1")),
+                ("stability", reading.Stability.ToString("P1"))));
+        }
+        else
+            args.PushMarkup(Loc.GetString("wreck-survey-flight-log", ("hull", ent.Comp.Hull)));
         args.PushMarkup(Loc.GetString("wreck-survey-return", ("reward", BankSystemExtensions.ToSpesoString(ent.Comp.Reward))));
     }
 

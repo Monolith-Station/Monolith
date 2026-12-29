@@ -1,3 +1,4 @@
+using Content.Server._Mono.Salvage; // Mono
 using Content.Server.Anomaly.Components;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
@@ -47,16 +48,20 @@ public sealed partial class AnomalySystem
         }
     }
 
-    private void OnScannerAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args)
+    // Mono Start
+    private void OnScannerAnomalyStabilityChanged(ref AnomalyStabilityChangedEvent args) => RefreshScanners(args.Anomaly);
+
+    private void RefreshScanners(EntityUid anomaly)
     {
         var query = EntityQueryEnumerator<AnomalyScannerComponent>();
         while (query.MoveNext(out var uid, out var component))
         {
-            if (component.ScannedAnomaly != args.Anomaly)
+            if (component.ScannedAnomaly != anomaly)
                 continue;
             UpdateScannerUi(uid, component);
         }
     }
+    // Mono End
 
     private void OnScannerAnomalyHealthChanged(ref AnomalyHealthChangedEvent args)
     {
@@ -123,7 +128,11 @@ public sealed partial class AnomalySystem
         if (TryComp<AnomalyComponent>(component.ScannedAnomaly, out var anomalyComponent))
             nextPulse = anomalyComponent.NextPulseTime;
 
-        var state = new AnomalyScannerUserInterfaceState(GetScannerMessage(component), nextPulse);
+        // Mono Start
+        var state = anomalyComponent != null && TryComp<WreckSurveySourceComponent>(component.ScannedAnomaly, out var source)
+            ? new AnomalyScannerUserInterfaceState(GetSurveyMessage(component, anomalyComponent, source), nextPulse) { WreckSurvey = true }
+            : new AnomalyScannerUserInterfaceState(GetScannerMessage(component), nextPulse);
+        // Mono End
         _ui.SetUiState(uid, AnomalyScannerUiKey.Key, state);
     }
 
@@ -133,17 +142,9 @@ public sealed partial class AnomalySystem
             return;
 
         scannerComp.ScannedAnomaly = anomaly;
-        scannerComp.ScanTime = Timing.CurTime; // Mono
+        CaptureSurvey(scannerComp, (anomaly, anomalyComp)); // Mono
         UpdateScannerUi(scanner, scannerComp);
     }
-
-    // Mono Start
-    public bool HasRecentScan(EntityUid scanner, EntityUid source, TimeSpan lifetime)
-    {
-        return TryComp<AnomalyScannerComponent>(scanner, out var scan) && scan.ScannedAnomaly == source &&
-               scan.ScanTime is { } time && Timing.CurTime - time <= lifetime;
-    }
-    // Mono End
 
     public FormattedMessage GetScannerMessage(AnomalyScannerComponent component)
     {

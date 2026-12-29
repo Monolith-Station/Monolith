@@ -74,6 +74,7 @@ public sealed class AnomalyScannerUserInterfaceState : BoundUserInterfaceState
     public FormattedMessage Message;
 
     public TimeSpan? NextPulseTime;
+    public bool WreckSurvey; // Mono
 
     public AnomalyScannerUserInterfaceState(FormattedMessage message, TimeSpan? nextPulseTime)
     {

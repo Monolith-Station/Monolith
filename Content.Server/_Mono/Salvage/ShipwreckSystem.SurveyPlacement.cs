@@ -62,11 +62,14 @@ public sealed partial class ShipwreckSystem
         {
             var separation = signal.MinSeparation * signal.MinSeparation;
             var targets = spots.FindAll(p => (p - recorderTile).LengthSquared >= separation);
-            if (targets.Count == 0)
+            if (targets.Count == 0 || spots.Count < 2)
                 return false;
 
             var tile = _random.Pick(targets);
             spots.Remove(tile);
+            var emitterTile = spots.MinBy(p => (p - recorderTile).LengthSquared);
+            spots.Remove(emitterTile);
+            Place(signal.Emitter, emitterTile);
             var uid = Place(signal.Source, tile);
             source = (uid, Comp<AnomalyComponent>(uid));
         }

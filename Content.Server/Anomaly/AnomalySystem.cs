@@ -1,3 +1,4 @@
+using Content.Server._Mono.Salvage; // Mono
 using Content.Server.Anomaly.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Audio;
@@ -53,6 +54,7 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
         SubscribeLocalEvent<AnomalyComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AnomalyComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<AnomalyComponent, StartCollideEvent>(OnStartCollide);
+        SubscribeLocalEvent<WreckSurveySourceComponent, AnomalyPulseEvent>(OnSurveyPulse); // Mono
 
 
         InitializeGenerator();
@@ -102,6 +104,11 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
 
         if (args.OtherFixtureId != particle.FixtureId)
             return;
+
+        // Mono Start
+        if (TryComp<WreckSurveySourceComponent>(anomaly, out var source))
+            source.Tested.Add(particle.ParticleType);
+        // Mono End
 
         var behaviorMod = 1f;
         if (anomaly.Comp.CurrentBehavior != null)

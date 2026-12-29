@@ -86,7 +86,6 @@ public sealed partial class WreckSurveyLayout
     [DataField(required: true)] public EntProtoId Recorder;
     [DataField(required: true)] public int Reward;
     [DataField(required: true)] public float ArtifactChance;
-    [DataField(required: true)] public LocId Log;
     [DataField] public WreckSurveySignal? Signal;
 }
 
@@ -94,8 +93,8 @@ public sealed partial class WreckSurveyLayout
 public sealed partial class WreckSurveySignal
 {
     [DataField(required: true)] public EntProtoId Source;
+    [DataField(required: true)] public EntProtoId Emitter;
     [DataField(required: true)] public int MinSeparation;
-    [DataField(required: true)] public TimeSpan ScanLifetime;
 }
 
 [DataDefinition]
