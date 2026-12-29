@@ -2,7 +2,7 @@
   name: M-WC CQC-4 'Claw'
   parent: BaseMeleeWeaponEnergy
   id: WeaponMawcClaw
-  description: 'A bog standard combat knife ergonomics wise, with an unusual energy blade of hardlight. A compact hook of solidified, searing hardlight makes up the blade, creating a slashing knife that is capable of some really nasty injuries the ERs will hate you for inflicting. The unique shape of the knife even lets it work like a bottle opener! A thousand degree bottle opener. Standard issue melee for all MAWC operatives.'
+  description: An ergonomically generic combat knife with a button on the hilt that enables the projection of a sharp, pick-shaped blade. The unique solidity and ice-pick style design enable the tool to pry as well. Standard issue MAWC Self defense melee.
   components:
   - type: ItemToggle
     soundActivate:
@@ -79,7 +79,7 @@
   parent: BaseMeleeWeaponEnergy
   id: WeaponMawcTalon
   suffix: MAWC
-  description: 'A Heavier melee weapon for proper combat usage, the Talon is designed in such a way that it can be followed up in its strikes, made to fight with style. The hardlight blade is fueled with even more power than the Claw, giving it a larger surface and more deadly wounding ability. Comes with the quirk of deflecting stuff! Not really bullets, though.'
+  description: A Heavy twin-set melee with an armor-piercing hardlight blade and a vicious, jagged edge. Designed with its own intended fighting style, it works best in a pair. Never underestimate the one with the stance of a mantis.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Melee/fartalon.rsi/

@@ -336,15 +336,15 @@
     speaks:
     - TauCetiBasic
     - RobotTalk
-    - Freespeak
     - Hydraspeak
     - Draconic
+    - Serunomadi
     understands:
     - TauCetiBasic
     - RobotTalk
-    - Freespeak
     - Hydraspeak
     - Draconic
+    - Serunomadi
   - type: CollectiveMind
     channels:
     - Binary

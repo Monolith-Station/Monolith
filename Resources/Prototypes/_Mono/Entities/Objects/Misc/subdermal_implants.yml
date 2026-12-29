@@ -72,3 +72,16 @@
     - Dead
   - type: Rattle
     radioChannel: "Mawc"
+    language: "Serunomadi"
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: RadioImplantMAWC
+  name: MAWC radio implant
+  description: This implant grants access to the MAWC channel without a headset.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SubdermalImplant
+  - type: RadioImplant
+    radioChannels:
+    - Mawc

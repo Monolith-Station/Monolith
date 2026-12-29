@@ -130,8 +130,6 @@
   children:
   - MAWC_Org
   - MAWC_Economy
-  - MAWC_Promotion_Ceremony
-  - MAWC_Aerumna
 
 - type: guideEntry
   id: MAWC_Economy
@@ -144,18 +142,6 @@
   name: Organisation
   text: "/ServerInfo/_Mono/Guidebook/Factions/MAWC_Org.xml"
   priority: 2
-
-- type: guideEntry
-  id: MAWC_Promotion_Ceremony
-  name: Promotion Ceremony
-  text: "/ServerInfo/_Mono/Guidebook/Factions/MAWC_Promotion_Ceremony.xml"
-  priority: 3
-
-- type: guideEntry
-  id: MAWC_Aerumna
-  name: ERROR
-  text: "/ServerInfo/_Mono/Guidebook/Factions/MAWC_Aerumna.xml"
-  priority: 4
 
 - type: entity
   parent: PosterBase

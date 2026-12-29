@@ -60,3 +60,17 @@
       state: assault
     - sprite: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
       state: assault_l
+
+- type: entity
+  name: Lizzy Spawner
+  id: SpawnMobLizardMAWC
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: lizard
+      sprite: Mobs/Animals/lizard.rsi
+  - type: ConditionalSpawner
+    prototypes:
+    - MobLizardMAWC

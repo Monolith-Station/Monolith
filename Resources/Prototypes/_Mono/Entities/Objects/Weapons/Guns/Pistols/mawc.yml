@@ -35,7 +35,10 @@
   - type: HeatAmmoProvider
     proto: BulletMAWCGame
     maxHeat: 16
-    heatDissipation: 1.333333
+    heatDissipation: 10
+    coolingDelay: 0.35
+    spindownTime: 1
+    ventBoostFactor: 1.6
   - type: MeleeWeapon
     attackRate: 1.1
     damage:
@@ -51,7 +54,7 @@
   parent: BaseWeaponMAWC
   id: WeaponRevolverMAWC
   name: M-WC "Heartpiercer" rail revolver
-  description: A heavy railgun revolver issued to the Seraph.
+  description: A hybrid rail-coil revolver that accelerates hardlight slugs to several times the speed of sound in one trigger pull, designed with a custom made handle and the name of the Seraph written on the barrel. You're more suprised on how this thing is even ergonomic with that barrel length.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Battery/heartpiercer.rsi
@@ -72,7 +75,7 @@
     - Belt
     - suitStorage
   - type: Gun
-    fireRate: 2
+    fireRate: 0.8
     minAngle: 2
     maxAngle: 10
     selectedMode: SemiAuto
@@ -82,5 +85,10 @@
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/gauss_cannon_fire_01.ogg
   - type: HeatAmmoProvider
     proto: BulletMAWCHeartpiercer
-    maxHeat: 2
-    heatDissipation: 0.166667
+    maxHeat: 10
+    heatPerShot: 10
+    heatDissipation: 3
+    coolingDelay: 0 #Has a long venting time already
+    spindownTime: 0
+    ventBoostFactor: 2
+    ventBoostDuration: 4

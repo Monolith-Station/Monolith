@@ -3,7 +3,7 @@
   id: WeaponSubMachineGunMAWCFlankerBorg
   suffix: MAWC, cyborg
   name: M-WC Type-30M2 Flanker SMG
-  description: A close-range SMG with a specially designed autoreloading mechanism that generates small caliber charges with similar capability to existing SMG platforms in sector. It is more reliable than its short figure and unusual ergonomics might imply.
+  description: A Dependable CQC oriented SMG and the backbone of MAWC small-arms. Rapidly generates low-calibre munitions with a more efficient cooling system than other similarly powered weapons and, in spite of its awkward design, is quite comfortable to carry and fire.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Battery/flanker.rsi
@@ -35,8 +35,11 @@
   - type: HeatAmmoProvider
     proto: BulletMAWCFlanker
     maxHeat: 30
-    heatDissipation: 2
-    heatDissipationFactor: -0.875
+    heatDissipation: 14
+    coolingDelay: 0.1
+    spindownTime: 1
+    ventBoostFactor: 1.6
+    ventBoostDuration: 2
   - type: Wieldable #Instead of parenting from base_wieldable so the borg version doesnt have angle penalty, standard version was altered to have penalty
     unwieldOnUse: false
 

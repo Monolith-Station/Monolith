@@ -1,9 +1,9 @@
 - type: entity
   parent: BaseWeaponMAWC
-  id: WeaponRifleMAWCStonehengeBorg
-  suffix: MAWC, cyborg
+  id: WeaponRifleMAWCStonehenge
+  suffix: MAWC
   name: M-HW Stonehenge anti-material rifle
-  description: A high caliber rifle classified under AT weapon specifications, yet deceptively light and ergonomic for its class. Rumored to have been designed to challenge or parallel appropriate heavy weapons from other factions.
+  description: A High caliber Anti-Materiel rifle designed under heavy weapon specifications. Large yet light, the recoil is nothing to scoff at despite its shoulder-mount design. A strong contender for known marksman weapons in the sector.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Battery/stonehenge.rsi
@@ -18,10 +18,11 @@
     - Back
     - suitStorage
   - type: Gun
-    fireRate: 2.5
-    projectileSpeed: 90
-    minAngle: 1
-    maxAngle: 3
+    minAngle: 0
+    maxAngle: 1
+    angleIncrease: 27
+    angleDecay: 2
+    fireRate: 3 # 180 rpm
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -29,21 +30,21 @@
       collection: MAWCAmr
   - type: HeatAmmoProvider
     proto: BulletMAWCStonehenge
-    maxHeat: 4
-    heatDissipation: 0.066667
+    maxHeat: 10
+    spindownTime: 3
+    ventBoostFactor: 1.6
+    ventBoostDuration: 2
   - type: EyeCursorOffset
     maxOffset: 10
     pvsIncrease: 2
   - type: SpeedModifiedOnWield
-    walkModifier: 0.65
-    sprintModifier: 0.55
+    walkModifier: 0.8
+    sprintModifier: 0.8
   - type: Wieldable #Instead of parenting from base_wieldable so the borg version doesnt have angle penalty, its force wield anyways
     unwieldOnUse: false
-
-- type: entity
-  parent: WeaponRifleMAWCStonehengeBorg
-  id: WeaponRifleMAWCStonehenge
-  suffix: MAWC, cyborg
-  components:
+  - type: WieldDelay
+    baseDelay: 0.8
+    modifiedDelay: 0.8
+    preventFiring: true
   - type: GunRequiresWield
   - type: CursorOffsetRequiresWield

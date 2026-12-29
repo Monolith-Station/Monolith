@@ -299,7 +299,6 @@
     typeWhitelist:
     - mawcassault
     - mawccqc
-    - mawcsiege
     - mawcengi
     - mawcmedi
     inherentRadioChannels:
@@ -311,6 +310,15 @@
     - Science
     - Supply
     - Traffic
+  - type: NightVision # Gen 3 wide-quadtube
+    relayOverlay: false
+    goggleEffect: true
+    viewCircleRadius: 450
+    viewCircleCount: 3
+    viewCircleSpacing: 260
+    action: ActionToggleNightVision
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
 
 - type: entity
   id: BorgChassisSelectableMAWCAssault
@@ -360,24 +368,6 @@
     selectedBorgType: mawccqc
   - type: BorgSwitchableSubtype
     borgSubtype: mawcassault_cqc
-  - type: Damageable
-    damageContainer: Silicon
-    damageModifierSet: FactionBorgChassisAssault
-  - type: InteractionPopup
-    interactSuccessString: petting-success-mawc-cyborg
-    interactFailureString: petting-failure-mawc-combat-cyborg
-    interactSuccessSound:
-      path: /Audio/_Mono/Weapons/Guns/SmallArms/Recharge/rescopicsound-sci-fi-weapon-recharge-reload-compact-01-233839.ogg
-
-- type: entity
-  id: MAWCBorgChassisSiege
-  parent: BorgChassisSelectableMAWCAssault
-  name: MAWC 'Bishop' Silicon
-  components:
-  - type: BorgSwitchableType
-    selectedBorgType: mawcsiege
-  - type: BorgSwitchableSubtype
-    borgSubtype: mawcassault_siege
   - type: Damageable
     damageContainer: Silicon
     damageModifierSet: FactionBorgChassisAssault

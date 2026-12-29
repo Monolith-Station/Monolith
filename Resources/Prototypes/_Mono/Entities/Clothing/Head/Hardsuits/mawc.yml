@@ -39,7 +39,7 @@
       shardScale: 3
   - type: ShieldLinkSource
     linkId: MAWC
-    shieldBonusPerLink: 113.75
+    shieldBonusPerLink: 32.5
   - type: ItemToggle
     predictable: false
   - type: NightVision # Gen 4 wide
@@ -80,6 +80,7 @@
     predictable: false
   - type: PersonalShield
     shield:
+      requiredSlot: HEAD
       maxCharge: 91
       spinupTime: 0.75
       blockModifier:
@@ -90,7 +91,7 @@
       scale: 2
   - type: ShieldLinkSource
     linkId: MAWC
-    shieldBonusPerLink: 91
+    shieldBonusPerLink: 97.5
   - type: ShieldLinkReceiver
     linkId: MAWC
   - type: ThermalVision
@@ -105,8 +106,8 @@
     viewCircleRadius: 450
     viewCircleCount: 3
     viewCircleSpacing: 260
-    phosphorColor: "#9cc589"
-    lightingColor: "#a1ab9d"
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
 
 - type: entity
   parent: ClothingHeadHardsuitBase
@@ -134,8 +135,8 @@
     viewCircleRadius: 400
     viewCircleCount: 2
     viewCircleSpacing: 280
-    phosphorColor: "#9cc589"
-    lightingColor: "#a1ab9d"
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
 
 - type: entity
   parent: [ClothingHeadHardsuitBase , ShowSecurityIcons]
@@ -157,8 +158,8 @@
     viewCircleRadius: 400
     viewCircleCount: 2
     viewCircleSpacing: 280
-    phosphorColor: "#9cc589"
-    lightingColor: "#a1ab9d"
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
 
 - type: entity
   parent: [ClothingHeadHardsuitBase , ShowSecurityIcons]

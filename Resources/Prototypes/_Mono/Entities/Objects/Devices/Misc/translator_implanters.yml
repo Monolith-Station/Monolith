@@ -53,3 +53,11 @@
   components:
   - type: Implanter
     implant: FelyaicTranslatorImplant
+
+- type: entity
+  id: SeruNomadiTranslatorImplanter
+  parent: [ BaseTranslatorImplanter ]
+  name: Seru-Nomad'i translator implanter
+  components:
+  - type: Implanter
+    implant: SeruNomadiTranslatorImplant

@@ -3,7 +3,7 @@
   id: WeaponRifleMAWCFulcrumBorg
   name: M-WC Type-29A "Fulcrum" battle rifle
   suffix: MAWC, cyborg
-  description: A rugged rifle with a slightly unusual design but dependable stopping power.
+  description: A rugged, well built Battle rifle designed for high intensity combat operations. Built with a unique four-round cyclical burst reciever, and a moderately comfortable rifle grip.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Battery/fulcrum.rsi

@@ -7,3 +7,74 @@
   components:
   - type: GhostRole
     prob: 0.0
+
+- type: entity
+  name: lizzy #Weh
+  parent: MobLizard #100% real dragon not a small lizard trust
+  id: MobLizardMAWC
+  description: A not-so harmless dragon, given advanced compounds that increase its intelligence and strength, this lizard is capable of both reasoning and tearing your face off. Prone to bite initiates, beware! Comes with an implanted MAWC radio and can speak draconic or hydraspeak!
+  components:
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatDragon #If any MAWC staff butcher the pet lizard they are valid to be smited
+      amount: 1
+  - type: GhostRole
+    allowMovement: true
+    allowSpeech: true
+    makeSentient: true
+    name: ghost-role-information-lizardmawc-name
+    description: ghost-role-information-lizardmawc-description
+    rules: ghost-role-information-lizardmawc-rules
+  - type: NpcFactionMember
+    factions:
+    - Dragon #Makes carp not attack him nor NPC dragons, funny
+    - MAWC
+  - type: Speech
+    speechVerb: LargeMob
+  - type: GhostTakeoverAvailable
+  - type: MeleeWeapon
+    altDisarm: false
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+    damage:
+      types:
+        Piercing: 6
+        Slash: 4
+        Structural: 12
+  - type: InteractionPopup
+    successChance: 0.2
+    interactSuccessString: petting-success-dragon
+    interactFailureString: petting-failure-dragon
+    interactFailureSound:
+      path: /Audio/Animals/space_dragon_roar.ogg
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Critical #Look ma! Im big and strong like a real dragon!
+      80: Dead
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+  - type: IntrinsicRadioTransmitter
+    channels:
+    - Mawc
+  - type: ActiveRadio
+    channels:
+    - Mawc
+  - type: LanguageKnowledge
+    speaks:
+    - Draconic
+    - Hydraspeak
+    - Serunomadi
+    understands:
+    - Hydraspeak
+    - Draconic
+    - Serunomadi
+  - type: ReplacementAccent
+    accent: kobold
+  - type: Company
+    companyName: MAWC
+  - type: AutoImplant
+    implants:
+    - MawcTrackingImplant
+    - RadioImplantMAWC

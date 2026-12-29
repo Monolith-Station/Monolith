@@ -128,7 +128,6 @@
   recipeUnlocks:
   - WeaponRifleMAWCStonehengeMAWC
   - WeaponMawcTalonMAWC
-  - BorgModuleMAWCStandardSiege
   technologyPrerequisites:
   - MAWCWeaponsBasic
   - UniversalMaterialResearchT3
@@ -164,7 +163,7 @@
 
 - type: technology
   id: MAWCBorgShield
-  name: research-technology-mawc-scrap
+  name: research-technology-mawc-borgshield
   entityIcon: ClothingHeadShieldBorgMAWC
   discipline: MAWC
   tier: 3
@@ -174,3 +173,16 @@
   technologyPrerequisites:
   - MAWCScrap
   position: -6, -27
+
+- type: technology
+  id: MAWCTurret
+  name: research-technology-mawc-turret
+  entityIcon: WeaponTurretMAWCPacked
+  discipline: MAWC
+  tier: 3
+  cost: 45000
+  recipeUnlocks:
+  - WeaponTurretMAWCPacked
+  technologyPrerequisites:
+  - MAWCScrap
+  position: -6, -28

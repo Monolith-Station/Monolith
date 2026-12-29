@@ -307,6 +307,7 @@
     - BorgModuleMAWCAssault
   defaultModules:
   - BorgModuleMAWCStandardAssaultToolkit
+  - BorgModuleMAWCToolsetUniversal
   - BorgModuleMAWCStandardAssault
   inventoryTemplateId: borgShort
   spriteBodyState: assault
@@ -333,33 +334,8 @@
     - BorgModuleMAWCAssault
   defaultModules:
   - BorgModuleMAWCStandardAssaultToolkit
+  - BorgModuleMAWCToolsetUniversal
   - BorgModuleMAWCStandardCQC
-  inventoryTemplateId: borgShort
-  spriteBodyState: assault
-  spriteHasMindState: assault_l
-  spriteNoMindState: assault_l
-  spriteToggleLightState: assault_l
-  petSuccessString: petting-success-mawc-cyborg
-  petFailureString: petting-failure-mawc-combat-cyborg
-  addComponents:
-  - type: ShowHealthBars
-    damageContainers:
-    - Biological
-  - type: ShowJobIcons
-  - type: ShowMindShieldIcons
-  - type: ShowCriminalRecordIcons
-
-- type: borgType
-  id: mawcsiege
-  dummyPrototype: MAWCBorgChassisSiege
-  extraModuleCount: 1
-  moduleWhitelist:
-    tags:
-    - BorgModuleMAWCUniversal
-    - BorgModuleMAWCAssault
-  defaultModules:
-  - BorgModuleMAWCStandardAssaultToolkit
-  - BorgModuleMAWCStandardSiege
   inventoryTemplateId: borgShort
   spriteBodyState: assault
   spriteHasMindState: assault_l
@@ -415,6 +391,7 @@
   defaultModules:
   - BorgModuleMAWCMedic
   - BorgModuleMAWCMedicSurg
+  - BorgModuleMAWCToolsetUniversal
   - BorgModuleMAWCStandardAssaultMini
   addComponents:
   - type: ShowHealthBars

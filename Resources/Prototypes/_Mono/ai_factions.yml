@@ -121,3 +121,10 @@
   - Mothership
   - Xenoborg
   defaultHostile: true
+
+- type: npcFaction
+  id: MAWCTurret
+  friendly:
+  - MAWC
+  - MAWCTurret
+  defaultHostile: true

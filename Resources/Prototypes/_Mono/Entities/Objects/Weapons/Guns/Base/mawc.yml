@@ -6,10 +6,10 @@
   - type: HeatAmmoProvider
     maxHeat: 20
     heatPerShot: 1
-    heatDissipation: 0.5
-    coolingDelay: 0.75
+    heatDissipation: 6
+    coolingDelay: 0.6
     spindownTime: 1
-    ventBoostFactor: 10
+    ventBoostFactor: 1.6
     ventBoostDuration: 2
     maxHeatDamage: 10
     ventSound:

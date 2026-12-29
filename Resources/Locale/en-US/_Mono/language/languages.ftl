@@ -29,3 +29,8 @@ language-Asher-description =
     A rarely heard language outside of the Colossus sector, developed over time through isolation from the main systems and lost colonies abandoned to die on this edge of civilized space.
     While this language was once known as the language of the Ashen insurgency, their complete and total destruction has led to it nearing extinction.
     Usually equated to slurred speech, relying more on tone to have the words mean something.
+
+language-Serunomadi-name = Seru-Nomad'i
+chat-language-Serunomadi-name = Seru-Nomad'i
+language-Serunomadi-description = The language of MAWC.
+

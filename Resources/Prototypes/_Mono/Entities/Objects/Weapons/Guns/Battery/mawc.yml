@@ -51,3 +51,7 @@
   - type: HeldSpeedModifier
     walkModifier: 0.8
     sprintModifier: 0.7
+  - type: WieldDelay
+    baseDelay: 0.5
+    modifiedDelay: 0.5
+    preventFiring: true

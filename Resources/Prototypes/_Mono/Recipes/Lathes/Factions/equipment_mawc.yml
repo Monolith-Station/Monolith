@@ -96,6 +96,12 @@
   id: ClothingOuterHardsuitMAWCWidowmakerMAWC
   result: ClothingOuterHardsuitMAWCWidowmaker
 
+###Turret
+- type: latheRecipe
+  parent: MonoHardsuitT3RecipeMAWC
+  id: WeaponTurretMAWCPacked
+  result: WeaponTurretMAWCPacked
+
 ### Borg
 - type: latheRecipe #These are all the same as tsf/pdv module costs but converted to scrap
   abstract: true
@@ -180,8 +186,3 @@
   parent: MonoModuleCombatT2RecipeMAWC
   id: BorgModuleMAWCStandardAssault
   result: BorgModuleMAWCStandardAssault
-
-- type: latheRecipe
-  parent: MonoModuleCombatT3RecipeMAWC
-  id: BorgModuleMAWCStandardSiege
-  result: BorgModuleMAWCStandardSiege
