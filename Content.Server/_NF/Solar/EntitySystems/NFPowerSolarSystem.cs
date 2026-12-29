@@ -85,10 +85,32 @@ internal sealed partial class NFPowerSolarSystem : EntitySystem
     private void OnSolarPoweredGridMapInit(EntityUid uid, SolarPoweredGridComponent component, MapInitEvent args)
     {
         if (component.TrackOnInit)
+            TrackSun(component);
+    }
+
+    internal void RestoreGridTracking(EntityUid grid)
+    {
+        if (TryComp<SolarPoweredGridComponent>(grid, out var tracking))
         {
-            component.TargetPanelRotation = TowardsSun;
-            component.TargetPanelVelocity = SunAngularVelocity;
+            TrackSun(tracking);
+            return;
         }
+
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!HasComp<NFSolarPanelComponent>(child))
+                continue;
+
+            TrackSun(EnsureComp<SolarPoweredGridComponent>(grid));
+            break;
+        }
+    }
+
+    private void TrackSun(SolarPoweredGridComponent component)
+    {
+        component.TargetPanelRotation = TowardsSun;
+        component.TargetPanelVelocity = SunAngularVelocity;
     }
 
     public override void Update(float frameTime)

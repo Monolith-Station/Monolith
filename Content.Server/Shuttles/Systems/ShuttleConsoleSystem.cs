@@ -30,10 +30,11 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors.Events;
-using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Destructible;
+using Content.Shared.Emp;
 using Content.Shared.Verbs;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Player; // Mono
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -108,6 +109,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         SubscribeLocalEvent<PilotComponent, ComponentGetState>(OnGetState);
         SubscribeLocalEvent<PilotComponent, StopPilotingAlertEvent>(OnStopPilotingAlert);
+        SubscribeLocalEvent<PilotComponent, PlayerDetachedEvent>(OnPilotDetached); // Mono
 
         SubscribeLocalEvent<FTLDestinationComponent, ComponentStartup>(OnFtlDestStartup);
         SubscribeLocalEvent<FTLDestinationComponent, ComponentShutdown>(OnFtlDestShutdown);
@@ -180,7 +182,20 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             return;
         }
 
-        RemovePilot(args.Actor);
+        // Mono
+        if (TryComp<PilotComponent>(args.Actor, out var pilot) && pilot.Console == uid)
+            RemovePilot(args.Actor, pilot);
+    }
+
+    // Mono
+    private void OnPilotDetached(Entity<PilotComponent> ent, ref PlayerDetachedEvent args)
+    {
+        if (ent.Comp.Console is not { } console)
+            return;
+
+        _ui.CloseUi(console, ShuttleConsoleUiKey.Key, ent.Owner);
+        if (ent.Comp.Console == console)
+            RemovePilot(ent, ent.Comp);
     }
 
     private void OnDestruction(EntityUid uid, ShuttleConsoleComponent component, DestructionEventArgs args) // Mono
@@ -193,12 +208,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         ShuttleConsoleComponent component,
         ActivatableUIOpenAttemptEvent args)
     {
-        var shuttle = _transform.GetParentUid(uid);
-        var uiOpen = _crewedShuttle.AnyGunneryConsoleActiveByPlayer(shuttle, args.User);
-        var forceOne = HasComp<CrewedShuttleComponent>(shuttle) && !HasComp<AdvancedPilotComponent>(args.User);
-
         // Crewed shuttles should not allow people to have both gunnery and shuttle consoles open.
-        if (uiOpen && forceOne)
+        if (_crewedShuttle.AnyGunneryConsoleActiveByPlayer(Transform(uid).GridUid, args.User)) // Mono
         {
             args.Cancel();
             _popup.PopupClient(Loc.GetString("shuttle-console-crewed"), args.User);
@@ -223,7 +234,9 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
 
         // Handle job slots when power changes
         HandleJobSlotsOnPowerChange(uid, component, args.Powered);
-        HandleParking(uid, component); // Mono
+
+        if (!HasComp<EmpDisabledComponent>(uid) && !args.Powered) // Monolith - Don't park the ship on EMP!
+            HandleParking(uid, component); // Mono
     }
 
     private bool TryPilot(EntityUid user, EntityUid uid)
@@ -261,6 +274,11 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             // This feels backwards; is this intended to be a toggle?
             if (console == uid)
                 return false;
+
+            // Mono Start
+            _ui.CloseUi(console.Value, ShuttleConsoleUiKey.Key, user);
+            EnsureComp<PilotComponent>(user);
+            // Mono End
         }
 
         AddPilot(uid, user, component);
@@ -439,15 +457,19 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         var sensorsState = _sensors.BuildBuiState(consoleUid);
         navState.Sensors = sensorsState;
 
-        if (TryComp<FireControlConsoleComponent>(consoleUid, out var fcc))
-            navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
-        else
-            navState.Lock = null;
-
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
+            // Mono Start
+            TryComp<FireControlConsoleComponent>(consoleUid, out var fcc);
+            var gunnery = fcc is { SharedWithShuttle: true }
+                ? _fireControl.BuildSharedGunnery(consoleUid, fcc)
+                : null;
+            if (fcc != null && (!fcc.SharedWithShuttle || gunnery != null))
+                navState.Lock = _radarLock.BuildLockState(consoleUid, fcc);
+
             _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key,
-                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState));
+                new ShuttleBoundUserInterfaceState(navState, mapState, dockState, sensorsState, gunnery));
+            // Mono End
         }
     }
 
@@ -536,13 +558,17 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         RemovePilot(entity, pilotComponent);
     }
 
+    // Mono
     public void ClearPilots(ShuttleConsoleComponent component)
     {
         var query = GetEntityQuery<PilotComponent>();
         while (component.SubscribedPilots.TryGetValue(0, out var pilot))
         {
-            if (query.TryGetComponent(pilot, out var pilotComponent))
+            if (query.TryGetComponent(pilot, out var pilotComponent)
+                && TryComp<ShuttleConsoleComponent>(pilotComponent.Console, out var console) && console == component)
                 RemovePilot(pilot, pilotComponent);
+            else
+                component.SubscribedPilots.Remove(pilot);
         }
     }
 

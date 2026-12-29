@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../MSBuild/Content.props" />
+  <Import Project="../RobustToolbox/Imports/Client.props" />
+  <Import Project="../RobustToolbox/Imports/Shared.props" />
+  <Import Project="../RobustToolbox/MSBuild/Robust.Properties.targets" />
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Content.Tests" />
+    <!-- Robust skips this optional file-editing module when enforcing the content sandbox. -->
+    <AssemblyAttribute Include="Robust.Shared.ContentPack.SkipIfSandboxedAttribute" />
+  </ItemGroup>
+</Project>

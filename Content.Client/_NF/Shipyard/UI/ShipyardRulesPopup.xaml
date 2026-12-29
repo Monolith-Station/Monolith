@@ -15,7 +15,7 @@
         </ScrollContainer>
         <Button Name="AcceptButton"
                 Access="Public"
-                Text="{Loc 'accept'}"
+                Text="{Loc 'generic-confirm'}"
                 TextAlign="Center" />
     </BoxContainer>
 </controls:FancyWindow>

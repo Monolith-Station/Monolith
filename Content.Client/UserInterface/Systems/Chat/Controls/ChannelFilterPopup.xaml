@@ -23,7 +23,7 @@
                     </PanelContainer.PanelOverride>
                     <TextEdit Name="HighlightEdit" MinHeight="150" Margin="5 5"/>
                 </PanelContainer>
-                <Button Name="HighlightButton" Text="{Loc 'hud-chatbox-highlights-button'}" ToolTip="{Loc 'hud-chatbox-highlights-tooltip'}"/>
+                <Button Name="HighlightButton" Text="{Loc 'hud-chatbox-highlights-button'}"/> <!-- Mono -->
             </BoxContainer>
         </BoxContainer>
     </PanelContainer>

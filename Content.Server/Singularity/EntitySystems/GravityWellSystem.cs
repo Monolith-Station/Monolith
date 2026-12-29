@@ -4,6 +4,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.Ghost;
 using Content.Shared.Physics;
 using Content.Shared.Singularity.EntitySystems;
+using Content.Shared.Xenoarchaeology.Artifact.Components; // Mono
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -112,6 +113,18 @@ public sealed partial class GravityWellSystem : SharedGravityWellSystem
             return;
 
         gravWell.NextPulseTime += gravWell.TargetPulsePeriod;
+
+        // Mono
+        if (gravWell.PulsesRemaining is { } remaining)
+        {
+            gravWell.PulsesRemaining = remaining - 1;
+            if (remaining <= 1)
+                RemCompDeferred(uid, gravWell);
+
+            if (remaining <= 0 || TryComp<XenoArtifactComponent>(uid, out var artifact) && artifact.Suppressed)
+                return;
+        }
+
         if (gravWell.MaxRange < 0.0f || !Resolve(uid, ref xform))
             return;
 

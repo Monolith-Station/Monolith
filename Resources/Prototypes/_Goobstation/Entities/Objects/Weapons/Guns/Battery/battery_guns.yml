@@ -66,7 +66,7 @@
 
 - type: entity
   name: DT-12 "Lawbringer"
-  parent: [BaseWeaponBatterySmall]
+  parent: [BaseFactionGearCaelestinusT2, BaseWeaponBatterySmall] # Mono
   id: WeaponEnergyGunLawbringer
   description: Sometimes rank is a function of firepower. A versatile energy gun with a myriad of firing modes designed for the Judges. Self-recharges after a 5 second delay.
   components:

@@ -256,6 +256,7 @@ ui-options-function-shuttle-rotate-right = Rotate right
 ui-options-function-shuttle-brake = Brake
 ui-options-function-shuttle-ascend = Ascend
 ui-options-function-shuttle-descend = Descend
+ui-options-function-rotate-shield = Rotate Shield
 
 ## Network menu
 

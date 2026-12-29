@@ -248,6 +248,30 @@
   id: BaseMobSpeciesOrganic
   abstract: true
   components:
+  - type: ClothingStainSource # Mono
+    slots: [outerClothing, jumpsuit]
+    # Mono Start
+    gearSlots: [belt, head]
+    stainLifetime: 3600
+    # Mono End
+    fullBloodVolume: 120
+    footwearSlot: shoes
+    proneSlots: [gloves]
+    stepAmount: 192
+    proneAmount: 160
+    splashAmount: 192
+    fullExposureVolume: 2
+    reagentStrengths:
+      Water: 0
+      Holywater: 0
+      Ice: 0
+      SodaWater: 0
+      Saline: 0
+      Ethanol: 0
+      Vodka: 0
+      Bleach: 0
+      SpaceCleaner: 0
+      SoapReagent: 0
   - type: Barotrauma
     damage:
       types:
@@ -309,6 +333,20 @@
   - type: FireVisuals
     alternateState: Standing
   - type: Carriable # Goobstation
+  # Mono - Corvax Next footprints
+  - type: FootprintOwner
+    footprintPrototype: Footprint
+    minimumPuddleSize: 6
+    maxFootVolume: 10
+    maxBodyVolume: 20
+    minFootprintVolume: 0.5
+    maxFootprintVolume: 1
+    minBodyprintVolume: 2
+    maxBodyprintVolume: 5
+    footDistance: 0.5
+    bodyDistance: 1
+    maxMoveDistance: 0.5
+    nextFootOffset: 0.0625
   - type: LayingDown # WD EDIT
   - type: CPRTraining # Goobstation
   - type: PseudoItem # Mono - Everyone bluespace baggable

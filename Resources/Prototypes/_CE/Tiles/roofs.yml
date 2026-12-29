@@ -1,0 +1,22 @@
+# Mono Start
+- type: tile
+  id: CEFloorRoofBase
+  abstract: true
+  baseTurf: Space
+  footstepSounds:
+    collection: FootstepTile
+  heatCapacity: 10000
+  flammability: 0.2
+
+- type: tile
+  id: CEFloorRoofRed
+  parent: CEFloorRoofBase
+  name: ce-tiles-roof-red
+  sprite: /Textures/_CE/Tiles/Roof/roof_red.png
+
+- type: tile
+  id: CEFloorRoofGreen
+  parent: CEFloorRoofBase
+  name: ce-tiles-roof-green
+  sprite: /Textures/_CE/Tiles/Roof/roof_green.png
+# Mono End

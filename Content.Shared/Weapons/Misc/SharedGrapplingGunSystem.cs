@@ -222,8 +222,12 @@ public abstract partial class SharedGrapplingGunSystem : VirtualController
             // HACK: preventing both ends of the grappling hook from sleeping if neither are on the same grid, so that grid movement works as expected
             if (_transform.GetGrid(physicalHook) != _transform.GetGrid(physicalGrapple))
             {
-                _physics.WakeBody(physicalHook);
-                _physics.WakeBody(physicalGrapple);
+                // Mono Start - WizDen #45683
+                if (TryComp(physicalHook, out PhysicsComponent? hookBody))
+                    _physics.WakeBody(physicalHook, body: hookBody);
+                if (TryComp(physicalGrapple, out PhysicsComponent? grappleBody))
+                    _physics.WakeBody(physicalGrapple, body: grappleBody);
+                // Mono End
             }
             // END OF HACK
 
@@ -275,14 +279,16 @@ public abstract partial class SharedGrapplingGunSystem : VirtualController
                 var targetDirection = (bodyAWorldPos - bodyBWorldPos).Normalized();
 
                 var grapplerUidA = _container.TryGetOuterContainer(physicalHook, Transform(physicalHook), out var containerA) ? containerA.Owner : physicalHook;
-                var grapplerBodyA = Comp<PhysicsComponent>(grapplerUidA);
-
-                _physics.ApplyLinearImpulse(grapplerUidA, targetDirection * grappling.ReelForce * frameTime * -1, body: grapplerBodyA);
-
+                // Mono Start - WizDen #45683
                 var grapplerUidB = _container.TryGetOuterContainer(physicalGrapple, Transform(physicalGrapple), out var containerB) ? containerB.Owner : physicalGrapple;
-                var grapplerBodyB = Comp<PhysicsComponent>(grapplerUidB);
-
-                _physics.ApplyLinearImpulse(grapplerUidB, targetDirection * grappling.ReelForce * frameTime, body: grapplerBodyB);
+                if (TryComp(grapplerUidA, out PhysicsComponent? grapplerBodyA) &&
+                    TryComp(grapplerUidB, out PhysicsComponent? grapplerBodyB))
+                {
+                    var impulse = targetDirection * grappling.ReelForce * frameTime;
+                    _physics.ApplyLinearImpulse(grapplerUidA, -impulse, body: grapplerBodyA);
+                    _physics.ApplyLinearImpulse(grapplerUidB, impulse, body: grapplerBodyB);
+                }
+                // Mono End
             }
 
             Dirty(uid, jointComp);

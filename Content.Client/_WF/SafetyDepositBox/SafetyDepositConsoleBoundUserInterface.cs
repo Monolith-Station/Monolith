@@ -10,6 +10,7 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
 {
     [ViewVariables]
     private SafetyDepositConsoleWindow? _window;
+    private SafetyDepositConsoleState? _state; // Mono
 
     public SafetyDepositConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -18,6 +19,9 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
     protected override void Open()
     {
         base.Open();
+        // Mono
+        if (_window != null)
+            return;
 
         _window = this.CreateWindow<SafetyDepositConsoleWindow>();
         _window.Title = Loc.GetString("safety-deposit-console-title");
@@ -25,6 +29,9 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
         _window.OnDepositPressed += OnDepositPressed;
         _window.OnWithdrawPressed += OnWithdrawPressed;
         _window.OnReclaimPressed += OnReclaimPressed;
+        // Mono
+        if (_state != null)
+            _window.UpdateState(_state);
     }
 
     private void OnPurchasePressed(EntProtoId boxSize)
@@ -34,7 +41,9 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
 
     private void OnDepositPressed()
     {
-        SendMessage(new SafetyDepositDepositMessage());
+        // Mono
+        if (_state?.BoxInSlot is { } box)
+            SendMessage(new SafetyDepositDepositMessage(box.BoxId));
     }
 
     private void OnWithdrawPressed(Guid boxId)
@@ -47,21 +56,14 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new SafetyDepositReclaimMessage(boxId));
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    // Mono
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
-
-        if (state is not SafetyDepositConsoleState castState)
+        base.ReceiveMessage(message);
+        if (message is not SafetyDepositConsoleState state)
             return;
 
-        _window?.UpdateState(castState);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-            _window?.Dispose();
+        _state = state;
+        _window?.UpdateState(state);
     }
 }

@@ -95,6 +95,8 @@ vessel-reference-unit-meters = { $value } m
 vessel-reference-no-selection = Select a vessel
 vessel-reference-price = Price
 vessel-reference-class = Class
+vessel-reference-hullmods = Hullmods
+vessel-reference-hullmod-description-label = Hullmod Description
 vessel-reference-size = Size class
 vessel-reference-equipment = Equipment
 vessel-reference-equipment-none = None listed
@@ -124,7 +126,32 @@ vessel-reference-category-shields = Emitters
 vessel-reference-category-guns = Armaments
 vessel-reference-category-hardpoints = Hardpoints
 vessel-reference-category-ftl = Drives
+vessel-reference-category-hullmods = Hullmods
 vessel-reference-category-other = Other
+
+vessel-reference-hullmod-ShipShieldDisabledGrid = Shield Shunt
+vessel-reference-hullmod-description-ShipShieldDisabledGrid = Prevents the vessel from utilizing shield emitters.
+
+vessel-reference-hullmod-ShipImprovedShieldPerformanceGrid = Hardened Shields
+vessel-reference-hullmod-description-ShipImprovedShieldPerformanceGrid = Shields on this shuttle are about 25% more durable.
+
+vessel-reference-hullmod-ShipRadarCrossSectionReducedGrid = Stealth Coating
+vessel-reference-hullmod-description-ShipRadarCrossSectionReducedGrid = A coating of radiation absorbent material on the vessel cuts its effective radar cross section in half, making the vessel far stealthier.
+
+vessel-reference-hullmod-ShipRadarEmissionReductionGrid = Automated EMCON Suite
+vessel-reference-hullmod-description-ShipRadarEmissionReductionGrid = Shuttle systems automatically tune the vessel's active radar emissions, making your emissions harder to pick up.
+
+vessel-reference-hullmod-ShipThermalSignatureReductionGrid = Insulated Thruster Assembly
+vessel-reference-hullmod-description-ShipThermalSignatureReductionGrid = The vessel's thrusters have been given additional insulation to significantly reduce it's perceived infrared signature.
+
+vessel-reference-hullmod-ShipImprovedThrustPowerGrid = Overclocked Injector
+vessel-reference-hullmod-description-ShipImprovedThrustPowerGrid = An overclocked injector component allows the thrusters on this vessel to be 25% more effective.
+
+vessel-reference-hullmod-ShipImprovedTurnRateGrid = Thrust Vectoring
+vessel-reference-hullmod-description-ShipImprovedTurnRateGrid = Various optimizations to thruster and gyroscopic systems allow this vessel to turn 25% faster than usual.
+
+vessel-reference-hullmod-ShipIncreasedRepairSpeedGrid = Mass-Fabricated Hull
+vessel-reference-hullmod-description-ShipIncreasedRepairSpeedGrid = The highly common design patterns used in the construction of this vessel allow it to be repaired 4 times faster.
 
 unitref-command-description = Open the unit reference window, optionally open to a vessel by ID.
 unitref-command-help = Usage: { $command } [vessel ID]

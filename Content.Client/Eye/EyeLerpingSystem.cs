@@ -59,7 +59,9 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         var lerpInfo = EnsureComp<LerpingEyeComponent>(uid);
         lerpInfo.TargetRotation = GetRotation(uid);
         lerpInfo.LastRotation = lerpInfo.TargetRotation;
-        lerpInfo.ManuallyAdded |= !automatic;
+        // Mono
+        if (!automatic)
+            lerpInfo.ManualUsers++;
 
         lerpInfo.TargetZoom = component.Zoom;
         lerpInfo.LastZoom = lerpInfo.TargetZoom;
@@ -76,11 +78,14 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         if (!TryComp(uid, out LerpingEyeComponent? lerp))
             return;
 
+        // Mono Start
+        if (lerp.ManualUsers > 0 && --lerp.ManualUsers > 0)
+            return;
+
         // If this is the currently controlled entity, we keep the component.
-        if (_playerManager.LocalEntity == uid)
-            lerp.ManuallyAdded = false;
-        else
+        if (_playerManager.LocalEntity != uid)
             RemComp(uid, lerp);
+        // Mono End
     }
 
     private void HandleMapChange(EntityUid uid, LerpingEyeComponent component, ref EntParentChangedMessage args)

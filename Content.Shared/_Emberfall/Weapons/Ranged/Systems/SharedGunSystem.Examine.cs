@@ -38,28 +38,28 @@ public abstract partial class SharedGunSystem
         msg.PushNewline();
         msg.AddMarkupOrThrow(Loc.GetString("gun-examine-recoil",
             ("color", FireRateExamineColor),
-            ("value", MathF.Round((float)ent.Comp.AngleIncreaseModified.Degrees, 2))
+            ("value", Math.Round(ent.Comp.AngleIncreaseModified.Degrees, 2)) // Mono
         ));
 
         // Stability (AngleDecay)
         msg.PushNewline();
         msg.AddMarkupOrThrow(Loc.GetString("gun-examine-stability",
             ("color", FireRateExamineColor),
-            ("value", MathF.Round((float)ent.Comp.AngleDecayModified.Degrees, 2))
+            ("value", Math.Round(ent.Comp.AngleDecayModified.Degrees, 2)) // Mono
         ));
 
         // Max Angle
         msg.PushNewline();
         msg.AddMarkupOrThrow(Loc.GetString("gun-examine-max-angle",
             ("color", FireRateExamineColor),
-            ("value", MathF.Round((float)ent.Comp.MaxAngleModified.Degrees, 2))
+            ("value", Math.Round(ent.Comp.MaxAngleModified.Degrees, 2)) // Mono
         ));
 
         // Min Angle
         msg.PushNewline();
         msg.AddMarkupOrThrow(Loc.GetString("gun-examine-min-angle",
             ("color", FireRateExamineColor),
-            ("value", MathF.Round((float)ent.Comp.MinAngleModified.Degrees, 2))
+            ("value", Math.Round(ent.Comp.MinAngleModified.Degrees, 2)) // Mono
         ));
 
         // Fire Rate (converted from RPS to RPM)

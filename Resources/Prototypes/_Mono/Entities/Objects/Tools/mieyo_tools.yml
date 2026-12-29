@@ -1,9 +1,17 @@
 - type: entity
   name: mieyo nanite applicator
-  parent: NaniteApplicator
+  parent: [ NaniteApplicator, BaseFactionGearMieyo ]
   id: NaniteApplicatorMMC
-  description: "Advanced tool that uses nanotechnology to repair structures. Faster variant manufactured by MMC."
+  description: An advanced version of typical commerical nanite applicators capable of spreading nanites over adjacent damage and laying down regenerative coatings.
   components:
+  - type: NaniteTreatment
+    radius: 1.2
+    repairBudget: 350
+    coatingFuel: 15
+    coatingBudget: 200
+    coatingRate: 10
+    lifetime: 180
+    quietTime: 8
   - type: Tool
     speedModifier: 2
     qualities:
@@ -22,11 +30,40 @@
     vendPrice: 4000
 
 - type: entity
+  id: BaseMieyoWorkPlanner
+  abstract: true
+  components:
+  - type: WorkPlanner
+    maxTiles: 36
+    maxPlans: 6
+    planRange: 9
+    modeSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -8
+    anchorSound:
+      path: /Audio/Machines/quickbeep.ogg
+      params:
+        volume: -10
+    confirmSound:
+      path: /Audio/Machines/twobeep.ogg
+      params:
+        volume: -10
+    startSound:
+      path: /Audio/Machines/scan_finish.ogg
+      params:
+        volume: -8
+
+- type: entity
   id: ShipRepairDeviceMMC
   name: mieyo SRD
-  description: A Ship Repair Device that can reconstruct destroyed sections of ships. Holds 300 charges. Faster variant manufactured by MMC.
-  parent: ShipRepairDeviceBase
+  description: An advanced version of typical SRDs capable of sealing areas with foam & queuing up repairs. Holds 300 charges.
+  parent: [ ShipRepairDeviceBase, BaseFactionGearMieyo, BaseMieyoWorkPlanner ]
   components:
+  - type: WorkPlanner
+    seal: MieyoHullSeal
+    sealCost: 1
+    sealTime: 0.5
   - type: LimitedCharges
     maxCharges: 300
     charges: 100
@@ -45,15 +82,15 @@
 
 - type: entity
   id: RCDMMC
-  parent: RCD
+  parent: [ RCD, BaseFactionGearMieyo, BaseMieyoWorkPlanner ]
   name: mieyo RCD
-  description: The rapid construction device can be used to quickly place and remove various structures and fixtures. Requires compressed matter to function. Does not require swiping an ID to work. Higher-capacity variant manufactured by MMC.
+  description: An advanced version of typical commerical RCDs capable of laying down complex building plans. Runs on compressed matter.
   components:
   - type: LimitedCharges
     maxCharges: 250
     charges: 250
   - type: RCD
-    delayMultiplier: 0.3
+    delayMultiplier: 0.15
   - type: Clothing
     sprite: _Mono/Objects/Tools/mieyo_rcd.rsi
   - type: Sprite
@@ -73,10 +110,15 @@
 
 - type: entity
   id: RPDMMC
-  parent: RPD
+  parent: [ RPD, BaseFactionGearMieyo, BaseMieyoWorkPlanner ]
   name: mieyo RPD
-  description: The rapid piping device allows for the quick placement and removal of atmospheric-related buildings requires compressive matter to use. Higher-capacity variant manufactured by MMC.
+  description: An advanced version of typical commercial RPDs capable of routing pipe between two points on the selected layer. Runs on compressed matter.
   components:
+  - type: WorkPlanner
+    maxTiles: 24
+    planRange: 9
+    straight: PipeStraight
+    bend: PipeBend
   - type: LimitedCharges
     maxCharges: 180
     charges: 180
@@ -100,7 +142,7 @@
     charges: 0
 
 - type: entity
-  parent: BaseItem
+  parent: [ BaseItem, BaseFactionGearMieyo ]
   id: AccessBreakerMMC
   name: mieyo disposable authentication disruptor
   description: A single-use hacking device, specialized to unlock and erase access from digital locks.
@@ -122,11 +164,14 @@
     vendPrice: 50000
 
 - type: entity
-  parent: MotionDetector
+  parent: [ BaseFactionGearMieyo, MotionDetector ]
   id: MotionDetectorMMC
   name: mieyo motion detector
-  description: A handheld motion detector. Detects people not in the same company of the user.
+  description: Ignores your company and lets you share contacts through a Shirase implant.
   components:
+  - type: MotionTrail
+    lifetime: 3
+    resolution: 2
   - type: Sprite
     sprite: _Mono/Objects/Tools/mieyo_motion_detector.rsi
     layers:
@@ -138,3 +183,72 @@
   - type: StaticPrice
     price: 300
     vendPrice: 22500
+
+# Cyborg Tools
+
+- type: entity
+  id: RCDMMCRecharging
+  parent: [ RCD, BaseMieyoWorkPlanner ]
+  name: experimental mieyo RCD
+  description: An advanced version of typical commerical RCDs capable of laying down complex building plans. Generates its own compressed matter.
+  suffix: AutoRecharge
+  components:
+  - type: LimitedCharges
+    maxCharges: 180
+    charges: 180
+  - type: RCD
+    delayMultiplier: 0.15
+  - type: Clothing
+    sprite: _Mono/Objects/Tools/mieyo_rcd.rsi
+  - type: Sprite
+    sprite: _Mono/Objects/Tools/mieyo_rcd.rsi
+  - type: AutoRecharge
+    rechargeDuration: 8
+
+- type: entity
+  id: RPDMMCRecharging
+  parent: [ RPD, BaseMieyoWorkPlanner ]
+  name: experimental mieyo RPD
+  description: An advanced version of typical commercial RPDs capable of routing pipe between two points on the selected layer. Generates its own compressed matter.
+  components:
+  - type: WorkPlanner
+    maxTiles: 24
+    planRange: 9
+    straight: PipeStraight
+    bend: PipeBend
+  - type: LimitedCharges
+    maxCharges: 180
+    charges: 180
+  - type: RCD
+    delayMultiplier: 0.3
+  - type: Clothing
+    sprite: _Mono/Objects/Tools/mieyo_rpd.rsi
+  - type: Sprite
+    sprite: _Mono/Objects/Tools/mieyo_rpd.rsi
+  - type: AutoRecharge
+    rechargeDuration: 8
+
+- type: entity
+  id: ShipRepairDeviceMMCRecharging
+  name: experimental mieyo SRD
+  description: An advanced version of typical SRDs capable of sealing areas with foam & queuing up repairs. Recharges automatically.
+  parent: [ ShipRepairDeviceBase, BaseMieyoWorkPlanner ]
+  components:
+  - type: WorkPlanner
+    seal: MieyoHullSeal
+    sealCost: 1
+    sealTime: 0.5
+  - type: LimitedCharges
+    maxCharges: 300
+    charges: 100
+  - type: ShipRepairTool
+    repairTimeMultiplier: 0.5
+  - type: Sprite
+    scale: 0.8, 0.8
+    sprite: _Mono/Objects/Tools/mieyo_srd.rsi
+    state: icon
+  - type: Item
+    sprite: _Mono/Objects/Tools/mieyo_srd_inhands.rsi
+    size: Normal
+  - type: AutoRecharge
+    rechargeDuration: 4

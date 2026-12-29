@@ -37,7 +37,7 @@ public abstract partial class CESharedZLevelsRoofSystem : EntitySystem
 
     private void OnTileChanged(Entity<CEZLevelRoofComponent> ent, ref TileChangedEvent args)
     {
-        if (!GridQuery.TryComp(ent, out var currentMapGrid))
+        if (ZMapQuery.HasComp(ent) || !GridQuery.TryComp(ent, out var currentMapGrid)) // Mono
             return;
         if (!RoofQuery.TryComp(ent, out var currentRoof))
             return;
@@ -45,49 +45,7 @@ public abstract partial class CESharedZLevelsRoofSystem : EntitySystem
         if (args.Changes.Length == 0)
             return;
 
-        if (ZMapQuery.TryComp(ent, out var zLevelMapComp))
-            OnMapTileChanged(ent, currentMapGrid, currentRoof, zLevelMapComp, args);
-        else
-            OnGridTileChanged(ent, currentMapGrid, currentRoof, args);
-    }
-
-    /// <summary>
-    /// Planetary map path: propagate roof state down through the z-map network.
-    /// </summary>
-    private void OnMapTileChanged(
-        EntityUid mapUid,
-        MapGridComponent currentMapGrid,
-        RoofComponent currentRoof,
-        CEZMapComponent zLevelMapComp,
-        TileChangedEvent args)
-    {
-        Dictionary<Vector2i, bool> roofMap = new();
-        foreach (var change in args.Changes)
-        {
-            var tileDef = (ContentTileDefinition)TilDefMan[change.NewTile.TypeId];
-            var roovedAbove = Roof.IsRooved((mapUid, currentMapGrid, currentRoof), change.GridIndices);
-            roofMap.Add(change.GridIndices, roovedAbove || !tileDef.Transparent);
-        }
-
-        var mapsBelow = ZLevel.GetAllMapsBelow((mapUid, zLevelMapComp));
-        if (mapsBelow.Count == 0)
-            return;
-
-        foreach (var mapBelow in mapsBelow)
-        {
-            if (!GridQuery.TryComp(mapBelow, out var mapGridBelow))
-                continue;
-
-            var roofBelow = EnsureComp<RoofComponent>(mapBelow);
-
-            foreach (var (indices, rooved) in roofMap)
-            {
-                Roof.SetRoof((mapBelow, mapGridBelow, roofBelow), indices, rooved);
-
-                if (Map.TryGetTile(mapGridBelow, indices, out var tile) && !tile.IsEmpty)
-                    roofMap[indices] = true;
-            }
-        }
+        OnGridTileChanged(ent, currentMapGrid, currentRoof, args); // Mono
     }
 
     /// <summary>

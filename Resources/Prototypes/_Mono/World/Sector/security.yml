@@ -1,6 +1,39 @@
 - type: strategicSecurity
   id: Outpost
   slots: 4
+  hardpoints:
+    spacing: 8
+    pressure: 80
+    hourlyUpkeep: 1000
+    mixedMultiplier: 1.5
+    points: { Superlight: 12, Light: 30, Medium: 75, Heavy: 188 }
+    prices: { Superlight: 75000, Light: 150000, Medium: 300000, Heavy: 600000 }
+    mounts:
+    - HardpointBallisticSuperlight
+    - HardpointBallisticLight
+    - HardpointBallisticMedium
+    - HardpointBallisticHeavy
+    - HardpointEnergySuperlight
+    - HardpointEnergyLight
+    - HardpointEnergyMedium
+    - HardpointEnergyHeavy
+    - HardpointMissileSuperlight
+    - HardpointMissileLight
+    - HardpointMissileMedium
+    - HardpointMissileHeavy
+    - HardpointHybridSuperlight
+    - HardpointHybridLight
+    - HardpointHybridMedium
+    - HardpointHybridHeavy
+    - HardpointCompositeSuperlight
+    - HardpointCompositeLight
+    - HardpointCompositeMedium
+    - HardpointCompositeHeavy
+    - HardpointSynergySuperlight
+    - HardpointSynergyLight
+    - HardpointSynergyMedium
+    - HardpointSynergyHeavy
+  renameCostPerRadius: 500000
   defenses:
     Route:
       cost: 4000000

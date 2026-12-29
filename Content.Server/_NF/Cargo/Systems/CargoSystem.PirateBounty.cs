@@ -156,7 +156,7 @@ public sealed partial class CargoSystem
             return;
 
         var msg = new FormattedMessage();
-        msg.AddText(Loc.GetString("pirate-bounty-manifest-header", ("id", bounty.Id)));
+        msg.AddMarkupOrThrow(Loc.GetString("pirate-bounty-manifest-header", ("id", bounty.Id)));
         msg.PushNewline();
         msg.AddText(Loc.GetString("pirate-bounty-manifest-list-start"));
         msg.PushNewline();

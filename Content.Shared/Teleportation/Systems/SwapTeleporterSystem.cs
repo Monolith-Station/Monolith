@@ -227,7 +227,7 @@ public sealed partial class SwapTeleporterSystem : EntitySystem
             if (_timing.CurTime < comp.NextTeleportUse)
             {
                 args.PushMarkup(Loc.GetString("swap-teleporter-examine-time-remaining",
-                    ("second", (int) ((comp.NextTeleportUse - _timing.CurTime).TotalSeconds + 0.5f))));
+                    ("second", Math.Ceiling((comp.NextTeleportUse - _timing.CurTime).TotalSeconds)))); // Mono
             }
         }
     }

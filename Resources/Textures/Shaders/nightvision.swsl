@@ -1,5 +1,7 @@
 // Night vision fullscreen shader.
 
+#include "/Textures/_Mono/Shaders/goggle_aperture.swsl" // Mono
+
 uniform sampler2D SCREEN_TEXTURE;
 uniform highp float VIEW_RADIUS;
 uniform highp int CIRCLE_COUNT;
@@ -9,17 +11,24 @@ uniform highp float SPACING;
 uniform highp float[3] BLUR_OFFSET;
 uniform highp float[3] BLUR_WEIGHT;
 
-void fragment()
+// Mono Start
+uniform highp float THERMAL_RADIUS;
+uniform highp float THERMAL_OPACITY;
+
+highp vec4 readPhosphor(highp vec2 uv)
+// Mono End
 {
     // Bilinear blur in x and y
     // This should probably be implemented in the z-library with a bit more configurability.
-    highp vec4 blurred = zTextureSpec(SCREEN_TEXTURE, UV) * BLUR_WEIGHT[0];
+    // Mono Start
+    highp vec4 blurred = zTextureSpec(SCREEN_TEXTURE, uv) * BLUR_WEIGHT[0];
     for (int i=1; i<3; i++) {
-        blurred += zTextureSpec(SCREEN_TEXTURE, (UV + vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
-        blurred += zTextureSpec(SCREEN_TEXTURE, (UV - vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
-        blurred += zTextureSpec(SCREEN_TEXTURE, (UV + vec2(BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.x, 0.0))) * BLUR_WEIGHT[i];
-        blurred += zTextureSpec(SCREEN_TEXTURE, (UV - vec2(BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.x, 0.0))) * BLUR_WEIGHT[i];
+        blurred += zTextureSpec(SCREEN_TEXTURE, (uv + vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
+        blurred += zTextureSpec(SCREEN_TEXTURE, (uv - vec2(0.0, BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.y))) * BLUR_WEIGHT[i];
+        blurred += zTextureSpec(SCREEN_TEXTURE, (uv + vec2(BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.x, 0.0))) * BLUR_WEIGHT[i];
+        blurred += zTextureSpec(SCREEN_TEXTURE, (uv - vec2(BLUR_OFFSET[i] * SCREEN_PIXEL_SIZE.x, 0.0))) * BLUR_WEIGHT[i];
     }
+    // Mono End
 
     // Monochrome the view
     highp float gray = zGrayscale(blurred.rgb);
@@ -28,30 +37,29 @@ void fragment()
     highp vec3 colorized = gray * BASE_COLOR * AMPLIFICATION;
 
     // Re-expand and add the original alpha back
-    highp vec4 walpha = vec4(vec3(colorized), blurred.a);
+    return vec4(colorized, blurred.a); // Mono
+}
 
-    // Screen aspect ratio, needed by the circle generation
-    highp vec2 aspect = vec2(1.0/SCREEN_PIXEL_SIZE.x, 1.0/SCREEN_PIXEL_SIZE.y);
-
-    // Set to a high value to ensure it's overwritten in the next step
-    highp float circle = 10.0;
-
-    // Create the view circles
-    // If we're even, space offset. Otherwise, center.
-    if (CIRCLE_COUNT % 2 == 0) {
-        for (int i=0; i<CIRCLE_COUNT; i+=2) {
-            circle = min(circle, zCircleGradient(aspect, FRAGCOORD.xy + vec2(SPACING / 2.0 + float(i) * SPACING, 0.0), 1.0, VIEW_RADIUS, 0.0, 1.0));
-            circle = min(circle, zCircleGradient(aspect, FRAGCOORD.xy - vec2(SPACING / 2.0 + float(i) * SPACING, 0.0), 1.0, VIEW_RADIUS, 0.0, 1.0));
-        }
-    }
-    else {
-        circle = zCircleGradient(aspect, FRAGCOORD.xy, 1.0, VIEW_RADIUS, 0.0, 1.0);
-        for (int i=1; i<CIRCLE_COUNT; i+=2) {
-            circle = min(circle, zCircleGradient(aspect, FRAGCOORD.xy + vec2(float(i) * SPACING, 0.0), 1.0, VIEW_RADIUS, 0.0, 1.0));
-            circle = min(circle, zCircleGradient(aspect, FRAGCOORD.xy - vec2(float(i) * SPACING, 0.0), 1.0, VIEW_RADIUS, 0.0, 1.0));
-        }
+// Mono Start
+void fragment()
+{
+    highp vec2 size = 1.0 / SCREEN_PIXEL_SIZE;
+    highp float circle = goggleOcclusion(size, FRAGCOORD.xy, VIEW_RADIUS, SPACING, CIRCLE_COUNT);
+    highp float lens = 1.0 - smoothstep(0.9, 1.0, circle);
+    highp float border = 1.0 - lens;
+    if (THERMAL_OPACITY > 0.0) {
+        highp float thermalBorder = 1.0 - roundAperture(size, FRAGCOORD.xy, THERMAL_RADIUS);
+        border = mix(border, thermalBorder, THERMAL_OPACITY);
     }
 
     // Mix the mask over top of the rendered view
-    COLOR = mix(walpha, vec4(vec3(0.0), 1.0), circle);
+    highp float blackout = border * 0.5;
+    COLOR = vec4(0.0, 0.0, 0.0, blackout);
+    if (lens > 0.0) {
+        highp vec4 phosphor = readPhosphor(UV);
+        highp float signal = clamp(phosphor.a * lens, 0.0, 1.0);
+        highp float opacity = signal + blackout * (1.0 - signal);
+        COLOR = vec4(phosphor.rgb * (1.0 - 0.55 * circle) * (signal * (1.0 - blackout) / max(opacity, 0.0001)), opacity);
+    }
 }
+// Mono End

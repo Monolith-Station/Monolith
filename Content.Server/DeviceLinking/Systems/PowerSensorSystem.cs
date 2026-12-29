@@ -1,5 +1,4 @@
 using Content.Server.DeviceLinking.Components;
-using Content.Server.NodeContainer;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Power.Nodes;
 using Content.Server.Power.NodeGroups;
@@ -26,14 +25,12 @@ public sealed partial class PowerSensorSystem : EntitySystem
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private UseDelaySystem _useDelay = default!;
 
-    private EntityQuery<NodeContainerComponent> _nodeQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        _nodeQuery = GetEntityQuery<NodeContainerComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
 
         SubscribeLocalEvent<PowerSensorComponent, ComponentInit>(OnInit);
@@ -98,28 +95,23 @@ public sealed partial class PowerSensorSystem : EntitySystem
         var nodeContainer = Comp<NodeContainerComponent>(uid);
         var deviceNode = (CableDeviceNode) nodeContainer.Nodes[cable.Node];
 
+        // update state based on the power stats retrieved from the selected power network
+        // Mono Start - WizDen #40934
+        var xform = _xformQuery.GetComponent(uid);
+        if (!HasComp<MapGridComponent>(xform.GridUid))
+            return;
+
         var charge = 0f;
         var chargingState = false;
         var dischargingState = false;
-
-        // update state based on the power stats retrieved from the selected power network
-        var xform = _xformQuery.GetComponent(uid);
-        if (!TryComp(xform.GridUid, out MapGridComponent? grid))
-            return;
-
-        var cables = deviceNode.GetReachableNodes((uid, xform), _nodeQuery, _xformQuery, (xform.GridUid!.Value, grid), EntityManager);
-        foreach (var node in cables)
+        if (deviceNode.NodeGroup is IBasePowerNet { IsConnectedNetwork: true } group)
         {
-            if (node.NodeGroup == null)
-                continue;
-
-            var group = (IBasePowerNet) node.NodeGroup;
             var stats = _powerNet.GetNetworkStatistics(group.NetworkNode);
             charge = comp.Output ? stats.OutStorageCurrent : stats.InStorageCurrent;
             chargingState = charge > comp.LastCharge;
             dischargingState = charge < comp.LastCharge;
-            break;
         }
+        // Mono End
 
         comp.LastCharge = charge;
 

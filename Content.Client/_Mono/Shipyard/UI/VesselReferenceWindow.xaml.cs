@@ -126,7 +126,7 @@ public sealed partial class VesselReferenceWindow : FancyWindow
         {
             while (IsOpen && _selected is { } entry)
             {
-                var loadout = await _catalog.Load(entry.Vessel.ShuttlePath);
+                var loadout = await _catalog.Load(entry.Vessel);
                 if (!IsOpen)
                     return;
                 if (entry != _selected)
@@ -179,6 +179,19 @@ public sealed partial class VesselReferenceWindow : FancyWindow
                 foreach (var point in item.Positions)
                     markers.Add(new VesselMarker(point, index, item.Prototype.Name));
             }
+        }
+        EquipmentBox.AddChild(new Label
+        {
+            Text = _loc.GetString("vessel-reference-hullmods"),
+            StyleClasses = { "LabelKeyText" },
+            Margin = new Thickness(0, 5, 0, 0),
+        });
+        foreach(var hullmodKey in loadout.Hullmods)
+        {
+            var button = EquipmentButton(_loc.GetString($"vessel-reference-hullmod-{hullmodKey}"));
+            EquipmentBox.AddChild(button);
+            button.OnPressed += _ => DisplayHullmodDesc(hullmodKey);
+            button.ToggleMode = false;
         }
         LayoutView.SetLayout(loadout.Layout, markers);
         ShowCard(0);

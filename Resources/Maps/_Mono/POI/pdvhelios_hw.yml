@@ -25541,7 +25541,7 @@ entities:
     - type: Transform
       pos: -15.5,13.5
       parent: 1
-- proto: DatafarmResearchFaction200
+- proto: DatafarmResearchFactionBase200
   entities:
   - uid: 3890
     components:

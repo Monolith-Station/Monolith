@@ -52,6 +52,8 @@
       ammo_loader: !type:Container
   - type: ThrowInsertContainer
     containerId: ammo_loader
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
   - type: AmmoLoader
     maxConnections: 8
     maxCapacity: 2000

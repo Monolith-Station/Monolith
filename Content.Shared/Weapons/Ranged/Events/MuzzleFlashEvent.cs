@@ -13,10 +13,15 @@ public sealed class MuzzleFlashEvent : EntityEventArgs
 
     public Angle Angle;
 
-    public MuzzleFlashEvent(NetEntity uid, string prototype, Angle angle)
+    // Mono Start
+    public byte InfantryStyle;
+
+    public MuzzleFlashEvent(NetEntity uid, string prototype, Angle angle, byte infantryStyle = 0)
     {
         Uid = uid;
         Prototype = prototype;
         Angle = angle;
+        InfantryStyle = infantryStyle;
     }
+    // Mono End
 }

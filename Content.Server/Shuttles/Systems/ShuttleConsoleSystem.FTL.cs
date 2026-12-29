@@ -74,17 +74,17 @@ public sealed partial class ShuttleConsoleSystem
         ConsoleFTL(ent, targetCoordinates, angle, targetXform.MapID);
     }
 
+    // Mono
     private void OnPositionFTLMessage(Entity<ShuttleConsoleComponent> entity, ref ShuttleConsoleFTLPositionMessage args)
     {
-        var mapUid = _mapSystem.GetMap(args.Coordinates.MapId);
-
         // If it's beacons only block all position messages.
-        if (!Exists(mapUid) || _shuttle.IsBeaconMap(mapUid))
+        if (!_mapSystem.TryGetMap(args.Coordinates.MapId, out var mapUid) || TerminatingOrDeleted(mapUid.Value)
+            || EntityManager.IsQueuedForDeletion(mapUid.Value) || _shuttle.IsBeaconMap(mapUid.Value))
         {
             return;
         }
 
-        var targetCoordinates = new EntityCoordinates(mapUid, args.Coordinates.Position);
+        var targetCoordinates = new EntityCoordinates(mapUid.Value, args.Coordinates.Position);
         var angle = args.Angle.Reduced();
         ConsoleFTL(entity, targetCoordinates, angle, args.Coordinates.MapId);
     }

@@ -23,6 +23,50 @@ namespace Content.Shared.Maps
 
         public const string SpaceID = "Space";
 
+        [DataField("thermalConductivity")] public float ThermalConductivity = 0.04f;
+
+        // ES START
+        // tile flammability
+        // higher = more flammable, used as a weighted score, not a multiplier on anything
+        // opted to do this instead of reusing thermalconductivity etc because thats used for mostly unrelated conceptually atmos stuff
+        // afaict. easier to do this
+        [DataField]
+        public float Flammability = 1f;
+        // ES END
+
+        // Heat capacity is opt-in, not opt-out.
+        [DataField("heatCapacity")] public float HeatCapacity = Atmospherics.MinimumHeatCapacity;
+
+        /// <summary>
+        /// Effective mass of this tile for grid impacts.
+        /// </summary>
+        [DataField]
+        public float Mass = 1000f;
+
+        // <Mono>
+        /// <summary>
+        /// Vertices for drawing purposes. Has to be a convex shape.
+        /// </summary>
+        [DataField]
+        public List<Vector2> Vertices = new() { Vector2.Zero, new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
+        // </Mono>
+
+        /// <summary>
+        /// Can weather affect this tile. - Mono - set to true because like, implicit roof.
+        /// </summary>
+        [DataField("weather")] public bool Weather = true;
+
+        /// <summary>
+        /// Is this tile immune to RCD deconstruct.
+        /// </summary>
+        [DataField("indestructible")] public bool Indestructible = false;
+
+        /// <summary>
+        /// CrystallEdge: used for lightning calculation through zlevels
+        /// </summary>
+        [DataField]
+        public bool Transparent = false;
+
         [ParentDataFieldAttribute(typeof(AbstractPrototypeIdArraySerializer<ContentTileDefinition>))]
         public string[]? Parents { get; private set; }
 
@@ -37,6 +81,11 @@ namespace Content.Shared.Maps
         [DataField("name")]
         public string Name { get; private set; } = "";
         [DataField("sprite")] public ResPath? Sprite { get; private set; }
+
+        // Mono Start
+        [DataField("underlaySprite")] public ResPath? UnderlaySprite { get; private set; }
+        public ResPath? PreviewSprite => UnderlaySprite ?? Sprite;
+        // Mono End
 
         [DataField("edgeSprites")] public Dictionary<Direction, ResPath> EdgeSprites { get; private set; } = new();
 
@@ -92,20 +141,6 @@ namespace Content.Shared.Maps
         /// </summary>
         [DataField("placementVariants")] public float[] PlacementVariants { get; set; } = { 1f };
 
-        [DataField("thermalConductivity")] public float ThermalConductivity = 0.04f;
-
-        // ES START
-        // tile flammability
-        // higher = more flammable, used as a weighted score, not a multiplier on anything
-        // opted to do this instead of reusing thermalconductivity etc because thats used for mostly unrelated conceptually atmos stuff
-        // afaict. easier to do this
-        [DataField]
-        public float Flammability = 1f;
-        // ES END
-
-        // Heat capacity is opt-in, not opt-out.
-        [DataField("heatCapacity")] public float HeatCapacity = Atmospherics.MinimumHeatCapacity;
-
         [DataField("itemDrop")]
         public EntProtoId ItemDropPrototypeName { get; private set; } = "FloorTileItemSteel";
 
@@ -128,20 +163,6 @@ namespace Content.Shared.Maps
         public float? MobFrictionNoInput { get; private set; }
 
         /// <summary>
-        /// Effective mass of this tile for grid impacts.
-        /// </summary>
-        [DataField]
-        public float Mass = 1000f;
-
-        // <Mono>
-        /// <summary>
-        /// Vertices for drawing purposes. Has to be a convex shape.
-        /// </summary>
-        [DataField]
-        public List<Vector2> Vertices = new() { Vector2.Zero, new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) };
-        // </Mono>
-
-        /// <summary>
         ///     Accel override for mob mover in <see cref="SharedMoverController"/>
         /// </summary>
         [DataField("mobAcceleration")]
@@ -149,26 +170,10 @@ namespace Content.Shared.Maps
 
         [DataField("sturdy")] public bool Sturdy { get; private set; } = true;
 
-        /// <summary>
-        /// Can weather affect this tile. - Mono - set to true because like, implicit roof.
-        /// </summary>
-        [DataField("weather")] public bool Weather = true;
-
-        /// <summary>
-        /// Is this tile immune to RCD deconstruct.
-        /// </summary>
-        [DataField("indestructible")] public bool Indestructible = false;
-
         public void AssignTileId(ushort id)
         {
             TileId = id;
         }
-
-        /// <summary>
-        /// CrystallEdge: used for lightning calculation through zlevels
-        /// </summary>
-        [DataField]
-        public bool Transparent = false;
 
         // <Mono>
         /// <summary>
