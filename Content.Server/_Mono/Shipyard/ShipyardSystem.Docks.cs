@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._Mono.Drone.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Shipyard;
+using Content.Shared._Mono.GridEdgeMarker;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Shuttles.Components;
@@ -17,6 +18,8 @@ public sealed partial class ShipyardSystem
 
     private sealed record CachedDockOutline(GameTick TileTick, ShipyardDockOutline Outline);
     private System.Runtime.CompilerServices.ConditionalWeakTable<MapGridComponent, CachedDockOutline> _dockOutlines = new();
+    private HashSet<Entity<GridEdgeMarkerComponent>> _dockEdgeMarkers = new();
+    private List<(Vector2i Position, int TileId)> _dockTiles = new();
 
     private bool IsPurchaseDock(EntityUid console, EntityUid station, Entity<DockingComponent> dock,
         out TransformComponent xform)
@@ -67,7 +70,8 @@ public sealed partial class ShipyardSystem
                 continue;
 
             ports.Sort(static (a, b) => a.Dock.CompareTo(b.Dock));
-            grids.Add(new ShipyardDockGrid(GetNetEntity(uid), MetaData(uid).EntityName, BuildDockOutline(uid, grid), ports));
+            grids.Add(new ShipyardDockGrid(GetNetEntity(uid), MetaData(uid).EntityName, BuildDockOutline(uid, grid),
+                GetDockEdgeVertices(uid, grid), ports));
         }
 
         grids.Sort(static (a, b) =>
@@ -83,30 +87,48 @@ public sealed partial class ShipyardSystem
         if (_dockOutlines.TryGetValue(grid, out var cached) && cached.TileTick == grid.LastTileModifiedTick)
             return cached.Outline;
 
-        const int maxSide = 48;
-        var bounds = grid.LocalAABB;
-        var tileSize = grid.TileSize;
-        var left = (int) MathF.Floor(bounds.Left / tileSize);
-        var bottom = (int) MathF.Floor(bounds.Bottom / tileSize);
-        var tilesWide = Math.Max(1, (int) MathF.Ceiling(bounds.Right / tileSize) - left);
-        var tilesHigh = Math.Max(1, (int) MathF.Ceiling(bounds.Top / tileSize) - bottom);
-        var stride = (Math.Max(tilesWide, tilesHigh) - 1) / maxSide + 1;
-        var width = (tilesWide - 1) / stride + 1;
-        var height = (tilesHigh - 1) / stride + 1;
-        var cells = new byte[(width * height + 7) / 8];
+        _dockTiles.Clear();
         foreach (var tile in _map.GetAllTiles(uid, grid))
-        {
-            var dx = tile.X - left;
-            var dy = tile.Y - bottom;
-            if ((uint) dx >= tilesWide || (uint) dy >= tilesHigh)
-                continue;
+            _dockTiles.Add((tile.GridIndices, tile.Tile.TypeId));
 
-            var index = dx / stride + dy / stride * width;
-            cells[index / 8] |= (byte) (1 << (index % 8));
+        _dockTiles.Sort(static (a, b) =>
+        {
+            var row = a.Position.Y.CompareTo(b.Position.Y);
+            return row != 0 ? row : a.Position.X.CompareTo(b.Position.X);
+        });
+
+        var runs = new List<ShipyardDockTileRun>();
+        for (var i = 0; i < _dockTiles.Count;)
+        {
+            var (start, tileId) = _dockTiles[i++];
+            var length = 1;
+            while (i < _dockTiles.Count && _dockTiles[i] == (new Vector2i(start.X + length, start.Y), tileId))
+            {
+                length++;
+                i++;
+            }
+            runs.Add(new ShipyardDockTileRun(start, length, tileId));
         }
 
-        var outline = new ShipyardDockOutline(new Vector2(left * tileSize, bottom * tileSize), stride * tileSize, width, height, cells);
+        var outline = new ShipyardDockOutline(grid.TileSize, runs);
         _dockOutlines.AddOrUpdate(grid, new CachedDockOutline(grid.LastTileModifiedTick, outline));
         return outline;
+    }
+
+    private List<Vector2> GetDockEdgeVertices(EntityUid uid, MapGridComponent grid)
+    {
+        _dockEdgeMarkers.Clear();
+        _lookup.GetLocalEntitiesIntersecting(uid, grid.LocalAABB, _dockEdgeMarkers);
+        var vertices = new List<Vector2>(_dockEdgeMarkers.Count * 2);
+        foreach (var marker in _dockEdgeMarkers)
+        {
+            var xform = Transform(marker);
+            if (xform.ParentUid != uid)
+                continue;
+
+            vertices.Add(xform.LocalPosition + xform.LocalRotation.RotateVec(marker.Comp.Begin) * grid.TileSize);
+            vertices.Add(xform.LocalPosition + xform.LocalRotation.RotateVec(marker.Comp.End) * grid.TileSize);
+        }
+        return vertices;
     }
 }

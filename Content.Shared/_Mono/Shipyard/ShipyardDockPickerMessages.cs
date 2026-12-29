@@ -17,10 +17,13 @@ public sealed class ShipyardDockPickerSnapshot(uint requestId, List<ShipyardDock
 }
 
 [Serializable, NetSerializable]
-public record struct ShipyardDockGrid(NetEntity Grid, string Name, ShipyardDockOutline Outline, List<ShipyardDockPort> Ports);
+public record struct ShipyardDockGrid(NetEntity Grid, string Name, ShipyardDockOutline Outline, List<Vector2> EdgeVertices, List<ShipyardDockPort> Ports);
 
 [Serializable, NetSerializable]
 public record struct ShipyardDockPort(NetEntity Dock, string Name, Vector2 Position);
 
 [Serializable, NetSerializable]
-public record struct ShipyardDockOutline(Vector2 Origin, int CellSize, int Width, int Height, byte[] Cells);
+public record struct ShipyardDockOutline(int TileSize, List<ShipyardDockTileRun> Runs);
+
+[Serializable, NetSerializable]
+public record struct ShipyardDockTileRun(Vector2i Start, int Length, int TileId);
