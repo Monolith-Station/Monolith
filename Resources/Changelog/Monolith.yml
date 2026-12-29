@@ -29113,3 +29113,17 @@ Entries:
   id: 3081
   time: '2026-12-29T06:10:21.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5362
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: >-
+        Most of handheld|helmet lightsources (flashlights, seclites, hardsuits
+        helmets, helmets with flashlights) have received more radius and less
+        power consumption (by 4x).
+    - type: Tweak
+      message: >-
+        Floodlight now covers a massive radius (20), but actually consumes power
+        now.
+  id: 3082
+  time: '2026-12-29T06:10:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5356
