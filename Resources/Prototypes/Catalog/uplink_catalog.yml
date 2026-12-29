@@ -1491,18 +1491,18 @@
   categories:
   - UplinkWearables
 
-#- type: listing
-#  id: UplinkVoiceMask
-#  name: uplink-voice-mask-name
-#  description: uplink-voice-mask-desc
-#  productEntity: ClothingMaskGasVoiceChameleon
-#  discountCategory: usualDiscounts
-#  discountDownTo:
-#    Telecrystal: 5 # Mono
-#  cost:
-#    Telecrystal: 10 # Mono
-#  categories:
-#  - UplinkWearables
+- type: listing
+  id: UplinkVoiceMask
+  name: uplink-voice-mask-name
+  description: uplink-voice-mask-desc
+  productEntity: ClothingMaskGasVoiceChameleon
+  discountCategory: usualDiscounts
+  discountDownTo:
+    Telecrystal: 30 # Mono
+  cost:
+    Telecrystal: 40 # Mono
+  categories:
+  - UplinkWearables
 
 - type: listing
   id: UplinkHolster
