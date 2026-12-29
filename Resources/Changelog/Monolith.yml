@@ -29080,3 +29080,10 @@ Entries:
   id: 3078
   time: '2026-12-28T19:49:45.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5357
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Added radar blips to drone cores.
+  id: 3079
+  time: '2026-12-29T03:44:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5359
