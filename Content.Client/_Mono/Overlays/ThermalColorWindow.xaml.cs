@@ -8,7 +8,7 @@ namespace Content.Client._Mono.Overlays;
 [GenerateTypedNameReferences]
 public sealed partial class ThermalColorWindow : FancyWindow
 {
-    private Color _current;
+    private Color? _current;
     private bool _blackHot;
     private StyleBoxFlat _preview = new() { BorderColor = Color.Gray, BorderThickness = new Thickness(1) };
 
@@ -26,10 +26,17 @@ public sealed partial class ThermalColorWindow : FancyWindow
 
     public void SetColor(Color color, bool blackHot)
     {
-        _current = color.WithAlpha(1f);
+        color = color.WithAlpha(1f);
+        if (_current == color && _blackHot == blackHot)
+            return;
+
+        var editing = _current.HasValue && !MatchesCurrent(ColorSelector.Color);
+        if (!editing && _current != color)
+            ColorSelector.Color = color;
+
+        _current = color;
         _blackHot = blackHot;
-        ColorSelector.Color = _current;
-        SetMode(blackHot);
+        SetMode(editing ? BlackHot.Pressed : blackHot);
     }
 
     private void SetMode(bool blackHot)
@@ -39,10 +46,12 @@ public sealed partial class ThermalColorWindow : FancyWindow
         UpdatePreview(ColorSelector.Color);
     }
 
+    private bool MatchesCurrent(Color color) => color == _current && BlackHot.Pressed == _blackHot;
+
     private void UpdatePreview(Color color)
     {
         var opaque = color.WithAlpha(1f);
         _preview.BackgroundColor = opaque;
-        ApplyButton.Disabled = opaque == _current && BlackHot.Pressed == _blackHot;
+        ApplyButton.Disabled = MatchesCurrent(opaque);
     }
 }
