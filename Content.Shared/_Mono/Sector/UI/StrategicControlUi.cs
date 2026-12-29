@@ -19,7 +19,30 @@ public sealed class StrategicControlShopOfferDto
     public string Name = string.Empty;
     public Dictionary<StrategicResource, int> Resources = new();
     public int CashCost;
+    public int? MinOwnerPrice;
+    public int? OwnerPrice;
     public bool Enabled;
+}
+
+[Serializable, NetSerializable]
+public sealed record StrategicReplacementOfferDto(string OfferId, NetEntity Target, string Name, string? Destination, int Price);
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlReplacementMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public NetEntity Target;
+    public int Price;
+    public uint OwnershipRevision;
+}
+
+[Serializable, NetSerializable]
+public record struct StrategicBusStop(NetEntity Grid, uint ControlRevision, bool Enabled);
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlToggleBusStopMessage : BoundUserInterfaceMessage
+{
+    public StrategicBusStop Expected;
 }
 
 [Serializable, NetSerializable]
@@ -39,12 +62,15 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
     public int Cleared;
     public StrategicChallenge? Challenge;
     public int InterlockSeconds;
+    public StrategicBusStop? BusStop;
     public bool BuyEnabled;
     public bool SellEnabled;
     public Dictionary<StrategicResource, int> ResourcePrices = new();
     public Dictionary<StrategicResource, int> Pools = new();
     public Vector2 WorldPos;
     public List<StrategicControlShopOfferDto> ShopOffers = [];
+    public StrategicReplacementOfferDto[] Replacements = [];
+    public uint OwnershipRevision;
     public ProtoId<CompanyPrototype>[] DrydockExtraCompanies = [];
     public bool IsOwner;
     public int RenameFee;
@@ -53,6 +79,15 @@ public sealed class StrategicControlUpdateMessage : BoundUserInterfaceMessage
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlClaimMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class StrategicControlShopPriceMessage : BoundUserInterfaceMessage
+{
+    public string OfferId = string.Empty;
+    public uint OwnershipRevision;
+    public int? ExpectedOwnerPrice;
+    public int? OwnerPrice;
+}
 
 [Serializable, NetSerializable]
 public sealed class StrategicControlRenameMessage : BoundUserInterfaceMessage

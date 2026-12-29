@@ -33,3 +33,5 @@ comms-console-announcement-title-wizard = Wizard
 # Mono
 comms-console-announcement-title-rogue = Phaethon Dynasty Vanguard
 comms-console-announcement-title-mieyo = Mieyo Manufacturing Concern
+comms-console-announcement-title-caelestinus = Caelestinus
+comms-console-announcement-title-tsfmc = Trans-Solarian Federation Marine Corps

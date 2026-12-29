@@ -3,6 +3,7 @@ using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Server._Mono.Sensors;
 
@@ -55,8 +56,11 @@ public sealed partial class ShipSensorsSystem
             if (sens is not { ActiveMode: true, SensorType: SensorType.ActiveRadar })
                 continue;
             var watts = SensitivityToRadarWatts(sens.Sensitivity);
-            if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur)
+            if(TryComp<ShipRadarEmissionReductionGridComponent>(grid, out var emcon))
+                watts *= emcon.ReductionCoefficient;
+            if (!_emissionsCache.TryGetValue(grid, out var cur) || watts > cur){
                 _emissionsCache[grid] = watts;
+            }
         }
 
         var globalMaxDiagonal = 0f;
@@ -70,6 +74,10 @@ public sealed partial class ShipSensorsSystem
             var w = aabb.Width;
             var h = aabb.Height;
             var diagonal = MathF.Sqrt(w * w + h * h);
+            if(TryComp<ShipRadarCrossSectionReducedGridComponent>(gridUid, out var coating)){
+                w *= coating.ReductionCoefficient;
+                h *= coating.ReductionCoefficient;
+            }
             _widthCache[gridUid] = w;
             _heightCache[gridUid] = h;
             _diagonalCache[gridUid] = diagonal;
@@ -94,6 +102,8 @@ public sealed partial class ShipSensorsSystem
             var thermal = 0f;
             if (TryComp<ThermalSignatureComponent>(gridUid, out var heat))
                 thermal = MathF.Max(heat.TotalHeat, 0f);
+            if(TryComp<ShipThermalSignatureReductionGridComponent>(gridUid, out var insulation))
+                thermal *= insulation.ReductionCoefficient;
             _thermalCache[gridUid] = thermal;
             if (thermal > globalMaxThermal)
                 globalMaxThermal = thermal;

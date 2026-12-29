@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Mono.Ships.Systems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
@@ -8,11 +9,18 @@ using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
+using Content.Shared._Mono.Ships.Components.Hullmods;
 
 namespace Content.Server._Mono.Sensors;
 
 public sealed partial class ShipSensorsSystem
 {
+    [Dependency] private CrewedShuttleSystem _crewRules = default!;
+
+    private bool HasUsableFireControl(EntityUid consoleUid) =>
+        TryComp<FireControlConsoleComponent>(consoleUid, out var console) &&
+        (!console.SharedWithShuttle || _crewRules.AllowsSharedGunnery(Transform(consoleUid).GridUid));
+
     private void RefreshOpenConsoles()
     {
         var fcQuery = EntityQueryEnumerator<FireControlConsoleComponent>();
@@ -38,11 +46,6 @@ public sealed partial class ShipSensorsSystem
                 continue;
             RaiseLocalEvent(consoleUid, new SensorsConsoleRefreshEvent());
         }
-    }
-
-    public void OnUIOpened(EntityUid uid, ShuttleConsoleComponent component, BoundUIOpenedEvent args)
-    {
-        BuildBuiState(uid);
     }
 
     private void OnToggleHardware(EntityUid uid, object component, SensorsToggleHardwareMessage args)
@@ -82,7 +85,7 @@ public sealed partial class ShipSensorsSystem
 
         var state = new SensorsBuiState
         {
-            FireControl = HasComp<FireControlConsoleComponent>(consoleUid),
+            FireControl = HasUsableFireControl(consoleUid),
             DatalinkCodes = sensors.DatalinkCodes.ToList()
         };
 
@@ -198,7 +201,7 @@ public sealed partial class ShipSensorsSystem
         _power.SetLoad(reciever, newLoad);
     }
 
-    private bool IsSensorPowered(EntityUid uid)
+    public bool IsSensorPowered(EntityUid uid)
     {
         return !_powerQuery.HasComponent(uid) || _power.IsPowered(uid);
     }
@@ -237,11 +240,16 @@ public sealed partial class ShipSensorsSystem
         if ((flags & SensorContactFlags.PassiveRadar) != 0 && _hardwareByGrid.TryGetValue(targetUid, out var hardware))
         {
             var minimum = sensors.MinimumWatts.GetValueOrDefault(c.TargetGrid, float.PositiveInfinity);
+            var emconReductionCoefficient = 1f;
+            if(TryComp<ShipRadarEmissionReductionGridComponent>(targetUid, out var emcon)){ // Hullmod
+                emconReductionCoefficient = emcon.ReductionCoefficient;
+            }
             foreach (var (uid, sensor, _) in hardware)
             {
                 if (sensor.SensorType != SensorType.ActiveRadar || !sensor.ActiveMode)
                     continue;
                 var watts = SensitivityToRadarWatts(sensor.Sensitivity);
+                watts *= emconReductionCoefficient;
                 if (watts < minimum && !(illuminating && _illuminatingRadars.Contains((uid, receiver))))
                     continue;
                 sentEm = MathF.Max(sentEm, watts);
@@ -251,6 +259,10 @@ public sealed partial class ShipSensorsSystem
                 emitters.Add(proto.ID);
             }
         }
+
+        //Apply any hullmod effects target grid could have
+        if(TryComp<ShipRadarCrossSectionReducedGridComponent>(targetUid, out var coating))
+            sentRcs *= coating.ReductionCoefficient;
 
         return new SensorContactDto
         {
@@ -283,20 +295,29 @@ public sealed partial class ShipSensorsSystem
 
         if (msg.AutoTrack is { } auto)
         {
-            if (auto && (!sens.CanAutoTrack || !HasComp<FireControlConsoleComponent>(consoleUid)))
+            if (auto && (!sens.CanAutoTrack || !HasUsableFireControl(consoleUid)))
                 return false;
 
             sens.TrackingConsole = auto ? consoleUid : null;
         }
 
-        if (msg.Enabled is { } enabled)
-            sens.Enabled = enabled;
-        if (msg.ActiveMode is { } active && sens.SensorType == SensorType.ActiveRadar)
-            sens.ActiveMode = active;
-
-        Dirty(sensUid.Value, sens);
-        UpdateSensorPowerLoad((sensUid.Value, sens));
+        SetEmcon((sensUid.Value, sens), msg.Enabled, msg.ActiveMode);
         return true;
+    }
+
+    public void SetEmcon(Entity<ShipSensorComponent> sensor, bool? enabled, bool? activeMode)
+    {
+        var nextEnabled = enabled ?? sensor.Comp.Enabled;
+        var nextActive = sensor.Comp.SensorType == SensorType.ActiveRadar && activeMode is { } active
+            ? active
+            : sensor.Comp.ActiveMode;
+        if (nextEnabled == sensor.Comp.Enabled && nextActive == sensor.Comp.ActiveMode)
+            return;
+
+        sensor.Comp.Enabled = nextEnabled;
+        sensor.Comp.ActiveMode = nextActive;
+        Dirty(sensor);
+        UpdateSensorPowerLoad(sensor);
     }
 
     public bool TrySetArc(EntityUid consoleUid, SensorsSetArcMessage msg)
@@ -307,18 +328,26 @@ public sealed partial class ShipSensorsSystem
         if (!_sensorQuery.TryGetComponent(sensUid.Value, out var sens))
             return false;
 
-        if (!sens.ArcConfigurable || sens.TrackingConsole != null || !float.IsFinite(msg.ArcOffsetDegrees))
-            return false;
-
         var consoleGrid = SensorOwner(consoleUid);
         if (consoleGrid == null || Transform(sensUid.Value).GridUid != consoleGrid)
             return false;
 
-        var offset = msg.ArcOffsetDegrees % 360f;
+        return TrySetArc((sensUid.Value, sens), msg.ArcOffsetDegrees);
+    }
+
+    public bool TrySetArc(Entity<ShipSensorComponent> sensor, float degrees)
+    {
+        if (!sensor.Comp.ArcConfigurable || sensor.Comp.TrackingConsole != null || !float.IsFinite(degrees))
+            return false;
+
+        var offset = degrees % 360f;
         if (offset < 0f)
             offset += 360f;
-        sens.ArcOffset = offset;
-        Dirty(sensUid.Value, sens);
+        if (sensor.Comp.ArcOffset == offset)
+            return true;
+
+        sensor.Comp.ArcOffset = offset;
+        Dirty(sensor);
         return true;
     }
 

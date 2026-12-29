@@ -50,6 +50,10 @@
         top:
           True: { visible: false }
           False: { visible: true }
+  # Mono Start
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
+  # Mono End
   - type: Storage
     grid:
     - 0,0,9,5

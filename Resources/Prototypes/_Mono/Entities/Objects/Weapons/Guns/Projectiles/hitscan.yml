@@ -16,6 +16,7 @@
   id: PiercingBallisticHitscan
   categories: [ HideSpawnMenu ]
   components:
+  - type: InfantryRound
   - type: HitscanAmmo
   - type: HitscanMultiRaycast
     maxPierce: 1

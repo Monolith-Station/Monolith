@@ -163,7 +163,7 @@ public sealed partial class DroneControlSystem : EntitySystem
 
     private void UpdateState(EntityUid console)
     {
-        var nav = _shuttleConsole.GetNavState(console, _shuttleConsole.GetAllDocks());
+        var nav = _shuttleConsole.GetNavState(console); // Mono
 
         var drones = new List<(NetEntity, NetEntity)>();
         var toRemove = new List<EntityUid>();

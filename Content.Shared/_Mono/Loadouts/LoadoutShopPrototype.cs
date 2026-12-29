@@ -14,8 +14,10 @@ public sealed partial class LoadoutShopPrototype : IPrototype
     [IdDataField] public string ID { get; private set; } = string.Empty;
     [DataField(required: true)] public List<EntProtoId> CommonFills = new();
     [DataField(required: true)] public Dictionary<EntProtoId, int> Prices = new();
+    [DataField] public List<EntProtoId> DirectOffers = new();
     [DataField] public int MaxPurchases;
     [DataField] public HashSet<ProtoId<JobPrototype>> Jobs = new();
+    [DataField] public HashSet<ProtoId<JobPrototype>> BlacklistedJobs = new();
     [DataField] public List<ProtoId<DepartmentPrototype>> Departments = new();
 
     private bool AppliesTo(ProtoId<JobPrototype> job, IPrototypeManager prototypes)
@@ -35,14 +37,16 @@ public sealed partial class LoadoutShopPrototype : IPrototype
         ICommonSession? session, IDependencyCollection collection)
     {
         var prototypes = collection.Resolve<IPrototypeManager>();
-        var factory = collection.Resolve<IComponentFactory>();
         var shop = prototypes.Index(DefaultShop);
-        var offers = new LoadoutOffers(shop.MaxPurchases);
-        if (!job.SetPreference || job.JobEntity != null || loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) ||
-            !prototypes.TryIndex(loadout.Role, out var role))
-            return offers;
+        if (shop.BlacklistedJobs.Contains(job.ID) || !job.SetPreference || job.JobEntity != null ||
+            loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) || !prototypes.TryIndex(loadout.Role, out var role))
+            return new LoadoutOffers(0);
 
+        var factory = collection.Resolve<IComponentFactory>();
+        var offers = new LoadoutOffers(shop.MaxPurchases);
         var seen = new HashSet<EntProtoId>();
+        foreach (var item in shop.DirectOffers)
+            AddOffer(shop, item);
         foreach (var fill in shop.CommonFills)
             AddFill(fill, null);
         if (prototypes.TryIndex(job.StartingGear, out var gear))
@@ -69,6 +73,8 @@ public sealed partial class LoadoutShopPrototype : IPrototype
             if (extra == shop || !extra.AppliesTo(job.ID, prototypes))
                 continue;
 
+            foreach (var item in extra.DirectOffers)
+                AddOffer(extra, item);
             foreach (var fill in extra.CommonFills)
                 AddFill(fill, null, extra);
         }
@@ -111,17 +117,19 @@ public sealed partial class LoadoutShopPrototype : IPrototype
 
             if (extra == null)
                 seen.Add(id);
-            var prices = (extra ?? shop).Prices;
             foreach (var entry in fill.Contents)
             {
-                if (entry.PrototypeId is not { } item || entry.SpawnProbability != 1 || entry.GroupId != null || entry.Amount <= 0 ||
-                    !prices.TryGetValue(item, out var price) || price <= 0 ||
-                    !prototypes.TryIndex(item, out var proto) || proto.Abstract || !proto.TryComp<ItemComponent>(out _, factory))
-                    continue;
-
-                if (!offers.Prices.TryGetValue(item, out var current) || price < current)
-                    offers.Prices[item] = price;
+                if (entry.PrototypeId is { } item && entry.SpawnProbability == 1 && entry.GroupId == null && entry.Amount > 0)
+                    AddOffer(extra ?? shop, item);
             }
+        }
+
+        void AddOffer(LoadoutShopPrototype source, EntProtoId item)
+        {
+            if (source.Prices.TryGetValue(item, out var price) && price > 0 &&
+                prototypes.TryIndex(item, out var proto) && !proto.Abstract && proto.TryComp<ItemComponent>(out _, factory) &&
+                (!offers.Prices.TryGetValue(item, out var current) || price < current))
+                offers.Prices[item] = price;
         }
     }
 }

@@ -16,6 +16,8 @@ public sealed partial class TransitShuttleComponent : Component
     [DataField]
     public LocId Name = "public-transit-shuttle-name";
 
+    public EntityUid CurrentStation;
+
     [DataField]
     public EntityUid NextStation;
 

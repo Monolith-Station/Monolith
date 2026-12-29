@@ -157,7 +157,7 @@ public abstract partial class SharedProjectileSystem : EntitySystem
             modifiedDamage = _damageableSystem.TryChangeDamage(target,
                 ev.Damage,
                 component.IgnoreResistances,
-                origin: component.Shooter,
+                origin: component.Shooter ?? uid, // Mono - WizDen #36641
                 tool: uid,
                 // Mono Start
                 impactDirection: direction,
@@ -183,24 +183,32 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         var impactFilter = Robust.Shared.Player.Filter.Pvs(coordinates, entityMan: EntityManager);
         var damageFilter = Robust.Shared.Player.Filter.Pvs(coordinates, entityMan: EntityManager);
 
-        if (modifiedDamage is not null && (EntityManager.EntityExists(component.Shooter) || EntityManager.EntityExists(component.Weapon)))
+        // Mono Start - WizDen #36641
+        if (modifiedDamage.AnyPositive() && !deleted)
         {
-            if (modifiedDamage.AnyPositive() && !deleted)
-            {
-                // Use damageFilter which includes the shooter so they can see the red damage effect
-                _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, damageFilter);
-            }
-
-            var shooterOrWeapon = EntityManager.EntityExists(component.Shooter) ? component.Shooter!.Value : component.Weapon!.Value;
-
-            var projectileName = ToPrettyString(uid);
-            var shooterName = ToPrettyString(shooterOrWeapon);
-            var targetName = ToPrettyString(target);
-            var damageAmount = modifiedDamage.GetTotal();
-            _adminLogger.Add(LogType.BulletHit,
-                HasComp<ActorComponent>(target) ? LogImpact.Extreme : LogImpact.High,
-                $"Projectile {projectileName:projectile} shot by {shooterName:source} hit {targetName:target} and dealt {damageAmount:damage} damage");
+            // Use damageFilter which includes the shooter so they can see the red damage effect
+            _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, damageFilter);
         }
+
+        if (_net.IsServer)
+        {
+            var source = Exists(component.Shooter) ? component.Shooter :
+                Exists(component.Weapon) ? component.Weapon : null;
+            var impact = HasComp<ActorComponent>(target) ? LogImpact.Extreme : LogImpact.High;
+            var projectileName = ToPrettyString(uid);
+            var damageAmount = modifiedDamage.GetTotal();
+            if (source is { } sourceUid)
+            {
+                _adminLogger.Add(LogType.BulletHit, impact,
+                    $"Projectile {projectileName:projectile} shot by {ToPrettyString(sourceUid):source} hit {otherName:target} and dealt {damageAmount:damage} damage");
+            }
+            else
+            {
+                _adminLogger.Add(LogType.BulletHit, impact,
+                    $"Projectile {projectileName:projectile} hit {otherName:target} and dealt {damageAmount:damage} damage");
+            }
+        }
+        // Mono End
 
         if (!deleted)
         {
@@ -578,14 +586,20 @@ public abstract partial class SharedProjectileSystem : EntitySystem
         args.Modifier = ent.Comp.LinearDampening;
     }
 
+    // Mono Start - WizDen #36641
     public void SetShooter(EntityUid id, ProjectileComponent component, EntityUid shooterId)
+        => SetSource(id, component, shooterId, component.Weapon);
+
+    internal void SetSource(EntityUid id, ProjectileComponent component, EntityUid? shooter, EntityUid? weapon)
     {
-        if (component.Shooter == shooterId)
+        if (component.Shooter == shooter && component.Weapon == weapon)
             return;
 
-        component.Shooter = shooterId;
+        component.Shooter = shooter;
+        component.Weapon = weapon;
         Dirty(id, component);
     }
+    // Mono End
 
     [Serializable, NetSerializable]
     public sealed partial class RemoveEmbeddedProjectileEvent : DoAfterEvent

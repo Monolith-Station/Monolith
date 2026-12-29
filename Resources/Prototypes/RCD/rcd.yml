@@ -885,7 +885,7 @@
   collisionMask: Impassable
   rules:
     - IsWindow
-  rotation: User
+  rotation: Fixed # Mono
   fx: EffectRCDConstruct3
 
 - type: rcd
@@ -976,6 +976,7 @@
   prototype: CableApcExtension
   cost: 1
   delay: 0
+  rotation: Fixed # Mono
   # rules: # mono - remove the limit
   # - MustBuildOnSubfloor
   fx: EffectRCDConstruct0

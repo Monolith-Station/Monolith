@@ -21,7 +21,8 @@ public sealed record LoadTarget(string Id, string Kind, string Host, int X, int 
     string? Installed, int Quantity, int Capacity, bool Infinite, bool Editable,
     string Group = "", int GridX = 0, int GridY = 0, string? Chamber = null, bool ChamberSpent = false,
     int Spent = 0, bool Mixed = false, float? FuelAmount = null, float? FuelCapacity = null,
-    bool Removable = false, string? Detail = null, string? Hover = null);
+    bool Removable = false, string? Detail = null, string? Hover = null,
+    bool Discard = false, int? ReactorRefitParts = null);
 
 [Serializable, NetSerializable]
 public sealed record DrydockSupplyEntry(string Token, string Detail, string? Hover);

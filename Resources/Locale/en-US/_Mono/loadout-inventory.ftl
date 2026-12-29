@@ -8,7 +8,7 @@ loadout-inventory-filter = Search this category
 loadout-inventory-limits = Selected: {$count}   Min: {$min}   Max: {$max}
 loadout-inventory-hint = Drag / click to move items. Right-click to browse items.
 loadout-inventory-selected = {$name} ({$degrees}°)
-loadout-inventory-invalid = Cant put that there.
+loadout-inventory-invalid = Can't put that there.
 loadout-inventory-rotate = Rotate
 loadout-inventory-cancel = Cancel
 loadout-inventory-remove = Remove
@@ -41,8 +41,7 @@ loadout-inventory-limit = Remove some items before buying more!
 loadout-inventory-billing = No refunds!
 loadout-inventory-detail = {$name}
     {$description}
-loadout-inventory-fixed = {$name} (fixed slot)
-    {$description}
+loadout-inventory-labelled = {$name} ({$label})
 loadout-inventory-slot-shoes = Shoes
 loadout-inventory-slot-jumpsuit = Uniform
 loadout-inventory-slot-outerClothing = Suit

@@ -29,7 +29,7 @@ public sealed partial class EmpResistanceSystem : EntitySystem
         var msg = FormatEmp(ent, battery);
 
         _examine.AddDetailedExamineVerb(args, ent.Comp, msg,
-            Loc.GetString("battery-examinable-verb-text"),
+            Loc.GetString("emp-examinable-verb-text"),
             "/Textures/Interface/VerbIcons/smite.svg.192dpi.png",
             Loc.GetString("battery-examinable-verb-message"));
     }

@@ -16,11 +16,23 @@ public sealed class SectorPoiPayload
     [JsonPropertyName("resourcePrices")]
     public Dictionary<string, int> ResourcePrices { get; set; } = new();
 
+    [JsonPropertyName("controlSeconds"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, double>? ControlSeconds { get; set; }
+
+    [JsonPropertyName("stationUpgrades"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? StationUpgrades { get; set; }
+
+    [JsonPropertyName("busStop"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BusStopOverride { get; set; }
+
     [JsonPropertyName("defenses")]
     public List<string> Defenses { get; set; } = [];
 
     [JsonPropertyName("disabledShopOffers")]
     public List<string> DisabledShopOffers { get; set; } = [];
+
+    [JsonPropertyName("shopPrices"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, int>? ShopPrices { get; set; }
 
     [JsonPropertyName("drydockExtraCompanies")]
     public List<string> DrydockExtraCompanies { get; set; } = [];
@@ -64,6 +76,10 @@ public sealed class SectorPoiPayload
 
     [JsonPropertyName("gridYaml")]
     public string? GridYaml { get; set; }
+
+    [JsonInclude, JsonPropertyName("reactorsV1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LoadingConverter<List<MachineState>>))]
+    internal List<MachineState>? ReactorsV1 { get; set; }
 }
 
 public sealed class SectorPoiHullPayload

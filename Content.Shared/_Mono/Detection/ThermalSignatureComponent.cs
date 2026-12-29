@@ -9,6 +9,11 @@ namespace Content.Shared._Mono.Detection;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ThermalSignatureComponent : Component
 {
+    public ThermalSignatureComponent()
+    {
+        NetSyncEnabled = false;
+    }
+
     [ViewVariables(VVAccess.ReadOnly)]
     public float LastUpdateHeat = 0f;
 

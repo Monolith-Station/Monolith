@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.Trade;
+using Content.Server._NF.Solar.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.Station.Systems;
 using Content.Shared._NF.CCVar;
@@ -31,6 +32,9 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SectorPoiPersistenceSystem _persistence = default!;
+    [Dependency] private StrategicReplacementSystem _replacements = default!; // Mono
+
+    [Dependency] private NFPowerSolarSystem _solar = default!;
 
     private List<Vector2> _stationCoords = new();
 
@@ -284,15 +288,19 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         _meta.SetEntityName(loadedGrid.Value, stationName, meta);
 
         EntityManager.AddComponents(loadedGrid.Value, proto.AddComponents);
+        if (restored)
+        {
+            _solar.RestoreGridTracking(loadedGrid.Value);
+            _replacements.RegisterRestoredLayout(loadedGrid.Value, proto.GridPath); // Mono
+        }
 
         // Rename warp points after set up if needed
         if (proto.NameWarp)
         {
-            bool? hideWarp = proto.HideWarp ? true : null;
             if (stationUid != null)
-                _renameWarps.SyncWarpPointsToStation(stationUid.Value, forceAdminOnly: hideWarp);
+                _renameWarps.SyncWarpPointsToStation(stationUid.Value, forceAdminOnly: proto.HideWarp);
             else
-                _renameWarps.SyncWarpPointsToGrids(gridList, forceAdminOnly: hideWarp);
+                _renameWarps.SyncWarpPointsToGrids(gridList, forceAdminOnly: proto.HideWarp);
         }
 
         return true;

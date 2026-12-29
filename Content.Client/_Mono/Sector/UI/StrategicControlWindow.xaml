@@ -55,6 +55,7 @@
                                 <OptionButton Name="RecipientOption" Filterable="True" HorizontalExpand="True"/>
                                 <controls:ConfirmButton Name="TransferButton" Text="{Loc strategic-control-transfer}" ToolTip="{Loc strategic-control-transfer-hint}" StyleClasses="ButtonSquare"/>
                             </WrapContainer>
+                            <Button Name="MountButton" Access="Public" Text="{Loc strategic-mount-title}" StyleClasses="ButtonSquare"/>
                             <controls:ConfirmButton Name="RelinquishButton" Text="{Loc strategic-control-relinquish}" ToolTip="{Loc strategic-control-release-hint}" StyleClasses="ButtonSquare"/>
                         </BoxContainer>
                         <RichTextLabel Name="CaptureStatus" Visible="False" Modulate="#edb96a" Margin="5 1"/>
@@ -71,6 +72,7 @@
                                 </BoxContainer>
                                 <Label Name="RenameError" Visible="False" StyleClasses="LabelSubText" FontColorOverride="#e4b457"/>
                             </BoxContainer>
+                            <CheckBox Name="BusStopCheck" Text="{Loc strategic-control-bus-stop}" Visible="False"/>
                             <BoxContainer Name="SecurityRack" Orientation="Vertical" Visible="False" SeparationOverride="3">
                                 <controls:StripeBack HasMargins="False">
                                     <BoxContainer Orientation="Horizontal" Margin="5 2">
@@ -80,6 +82,12 @@
                                 </controls:StripeBack>
                                 <BoxContainer Name="ModuleRows" Orientation="Vertical" SeparationOverride="2"/>
                                 <RichTextLabel Name="RackHint" Modulate="#bbb9ac" Margin="4 0 3 3"/>
+                            </BoxContainer>
+                            <BoxContainer Name="ReplacementSection" Orientation="Vertical" SeparationOverride="3" Visible="False">
+                                <controls:StripeBack HasMargins="False">
+                                    <Label Text="{Loc strategic-replacement-title}" StyleClasses="StatusFieldTitle" Margin="5 2"/>
+                                </controls:StripeBack>
+                                <BoxContainer Name="ReplacementRows" Orientation="Vertical" SeparationOverride="2" Margin="4 0"/>
                             </BoxContainer>
                             <controls:StripeBack HasMargins="False">
                                 <Label Text="{Loc strategic-control-trade}" StyleClasses="StatusFieldTitle" Margin="5 2"/>

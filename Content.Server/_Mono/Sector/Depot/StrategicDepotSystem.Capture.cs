@@ -21,8 +21,9 @@ public sealed partial class StrategicDepotSystem
 
     public bool CanOperateControl(EntityUid terminal, EntityUid actor, EntityUid grid)
     {
+        var xform = Transform(terminal);
         return HasComp<ActorComponent>(actor) && HasComp<StrategicControlTerminalComponent>(terminal) &&
-               Transform(terminal).GridUid == grid && _ui.IsUiOpen(terminal, StrategicControlUiKey.Key, actor) &&
+               xform.GridUid == grid && EquipmentInService(terminal, xform) && _ui.IsUiOpen(terminal, StrategicControlUiKey.Key, actor) &&
                _maintenance.HasPower(terminal) && _blocker.CanInteract(actor, terminal) &&
                _interaction.InRangeUnobstructed(actor, terminal);
     }
@@ -33,6 +34,7 @@ public sealed partial class StrategicDepotSystem
         if (outpost.ClaimStart != null || outpost.Owner == company || !CanOperateControl(terminal, actor, grid))
             return false;
 
+        AccrueControl(outpost);
         outpost.Capture = new StrategicCapture
         {
             Operator = actor,
@@ -55,6 +57,7 @@ public sealed partial class StrategicDepotSystem
 
     public void StartRelinquish(EntityUid grid, StrategicOutpostComponent outpost)
     {
+        AccrueControl(outpost);
         outpost.Relinquishing = true;
         outpost.ClaimStart = _timing.CurTime;
         outpost.ClaimProgress = 1f;
@@ -82,6 +85,8 @@ public sealed partial class StrategicDepotSystem
         var previous = outpost.Owner;
         ResetClaim(outpost, owner);
         _sector.RecordControlChange(grid, previous, outpost.Owner, transfer);
+        if (!transfer && previous is { } displaced && outpost.Owner != null && previous != outpost.Owner)
+            EntityManager.System<Persistence.SectorPoiPersistenceSystem>().Captured(grid, displaced.Id);
     }
 
     private void TickClaim(EntityUid grid, StrategicOutpostComponent outpost)

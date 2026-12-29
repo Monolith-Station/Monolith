@@ -33,11 +33,15 @@ public sealed partial class NitriumMovespeedModifier : EntityEffect
 
     protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return Loc.GetString("reagent-effect-guidebook-movespeed-modifier",
+        // Mono Start
+        return Loc.GetString(WalkSpeedModifier == SprintSpeedModifier
+                ? "reagent-effect-guidebook-movespeed-modifier"
+                : "reagent-effect-guidebook-movespeed-split-modifier",
             ("chance", Probability),
             ("walkspeed", WalkSpeedModifier),
             ("sprintspeed", SprintSpeedModifier),
             ("time", StatusLifetime));
+        // Mono End
     }
 
     /// <summary>

@@ -92,6 +92,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpanelplasma
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarPanelUranium
@@ -126,6 +127,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpaneluranium
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarPanel
@@ -156,6 +158,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpanel
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarPanelBroken
@@ -188,6 +191,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpanel_broken
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarPanelPlasmaBroken
@@ -220,6 +224,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpanelplasma_broken
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarPanelUraniumBroken
@@ -252,6 +257,7 @@
   - type: Construction
     graph: SolarPanel
     node: solarpaneluranium_broken
+    hideExamineSteps: true # Mono
 
 - type: entity
   id: SolarAssembly

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using Content.Server._Mono.Maintenance;
+using Content.Server._Mono.Sector.Persistence;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared.Access.Components;
@@ -33,6 +34,7 @@ public sealed partial class DrydockSystem
     [Dependency] private SharedStackSystem _supplyStacks = default!;
     [Dependency] private SharedAtmosphereSystem _supplyAtmos = default!;
     [Dependency] private MachineMaintenanceSystem _supplyPower = default!;
+    [Dependency] private StrategicReplacementSystem _replacements = default!;
     [Dependency] private AccessReaderSystem _supplyAccess = default!;
     [Dependency] private ActionBlockerSystem _supplyBlocker = default!;
     [Dependency] private SharedInteractionSystem _supplyInteraction = default!;
@@ -43,7 +45,7 @@ public sealed partial class DrydockSystem
     {
         if (!EngineeringLive(terminal) || !EngineeringLive(actor) || !EngineeringLive(grid) ||
             !TryComp<ActorComponent>(actor, out var user) || user.PlayerSession.AttachedEntity != actor ||
-            Transform(terminal) is not { Anchored: true } xform || xform.ParentUid != grid ||
+            Transform(terminal) is not { Anchored: true } xform || xform.ParentUid != grid || !_replacements.MatchesSite(terminal, grid) ||
             !_supplyPower.HasPower(terminal) || !_supplyBlocker.CanInteract(actor, terminal) ||
             !_supplyBlocker.CanComplexInteract(actor) || !_supplyInteraction.InRangeUnobstructed(actor, terminal))
             return false;
