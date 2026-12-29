@@ -29087,3 +29087,10 @@ Entries:
   id: 3079
   time: '2026-12-29T03:44:11.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5359
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: converted wallmounted computers to finally match the walls.
+  id: 3080
+  time: '2026-12-29T05:40:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5360
