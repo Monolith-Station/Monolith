@@ -4,8 +4,8 @@ meta:
   engineVersion: 299.3.2
   forkId: ""
   forkVersion: ""
-  time: 12/29/2026 07:13:55
-  entityCount: 6024
+  time: 12/29/2026 14:00:01
+  entityCount: 6026
 maps: []
 grids:
 - 1
@@ -3963,11 +3963,11 @@ entities:
       dampingModifier: 0.25
     - type: SpreaderGrid
       spreadQueues:
-        Puddle: []
         Kudzu: []
         Smoke: []
-        ESTileFire: []
+        Puddle: []
         MetalFoam: []
+        ESTileFire: []
     - type: ThermalSignature
 - proto: ActionToggleLight
   entities:
@@ -5029,6 +5029,11 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 8.5,38.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 1965
     components:
     - type: Transform
@@ -5040,96 +5045,176 @@ entities:
     - type: Transform
       parent: 1
       pos: 13.5,72.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2490
     components:
     - type: Transform
       parent: 1
       pos: 27.5,9.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2491
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 27.5,20.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2492
     components:
     - type: Transform
       parent: 1
       pos: 5.5,-2.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2493
     components:
     - type: Transform
       parent: 1
       pos: -2.5,-2.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2494
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -25.5,10.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2495
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -25.5,18.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2498
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -5.5,86.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2854
     components:
     - type: Transform
       parent: 1
       pos: -0.5,56.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2857
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -0.5,43.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2858
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 18.5,67.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 2859
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,80.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 3970
     components:
     - type: Transform
       parent: 1
       pos: 14.5,16.5
-  - uid: 4043
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -11.5,12.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 4534
     components:
     - type: Transform
       parent: 1
       pos: -0.5,35.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 4547
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 3.5,31.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
   - uid: 5580
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -3.5,10.5
+  - uid: 6025
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 14.5,87.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 6026
+      configurators:
+      - invalid
 - proto: BarSignEmprah
   entities:
   - uid: 2277
@@ -27756,6 +27841,13 @@ entities:
     - type: Transform
       parent: 1
       pos: -10.287624,3.2084994
+- proto: NFHolopadShip
+  entities:
+  - uid: 4043
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,61.5
 - proto: NFHolopadShipAntag
   entities:
   - uid: 5280
@@ -41095,30 +41187,33 @@ entities:
     - type: Transform
       parent: 1
       pos: -8.5,9.5
-- proto: WeaponTurretAdderScattercannon
+- proto: WeaponEnergyTurretPDVControlPanel
   entities:
-  - uid: 2503
+  - uid: 6026
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 17.5,32.5
-  - uid: 2506
-    components:
-    - type: Transform
-      parent: 1
-      pos: -9.5,-2.5
-  - uid: 2507
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,-2.5
-  - uid: 2518
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -14.5,30.5
+      rot: 3.141592653589793 rad
+      pos: 14.5,58.5
+    - type: DeviceList
+      devices:
+      - 6025
+      - 2067
+      - 2858
+      - 2498
+      - 2854
+      - 2857
+      - 1924
+      - 2859
+      - 4547
+      - 4534
+      - 2495
+      - 2494
+      - 2492
+      - 2493
+      - 2491
+      - 2490
+      - 3970
 - proto: WeaponTurretAK570
   entities:
   - uid: 2207
@@ -41245,6 +41340,22 @@ entities:
       pos: 26.5,64.5
 - proto: WeaponTurretL85Autocannon
   entities:
+  - uid: 2503
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,32.5
+  - uid: 2506
+    components:
+    - type: Transform
+      parent: 1
+      pos: -9.5,-2.5
+  - uid: 2507
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,-2.5
   - uid: 2509
     components:
     - type: Transform
@@ -41257,6 +41368,12 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -5.5,47.5
+  - uid: 2518
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -14.5,30.5
 - proto: WeaponTurretLeviathan
   entities:
   - uid: 537
