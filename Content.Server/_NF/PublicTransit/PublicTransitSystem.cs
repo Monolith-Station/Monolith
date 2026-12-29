@@ -35,7 +35,6 @@ public sealed partial class PublicTransitSystem : EntitySystem
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
-    [Dependency] private DockingSystem _dockSystem = default!;
 
     /// <summary>
     /// If enabled then spawns the bus and sets up the bus line.
@@ -208,6 +207,8 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
     private void OnShuttleArrival(EntityUid uid, TransitShuttleComponent comp, ref FTLCompletedEvent args)
     {
+        var waitTime = _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime);
+        comp.NextTransfer = _timing.CurTime + TimeSpan.FromSeconds(waitTime);
         if (!EnsureNextStation(comp))
             return;
 
@@ -220,7 +221,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 var destinationString = metadata.EntityName;
 
                 _chat.TrySendInGameICMessage(consoleUid, Loc.GetString("public-transit-arrival",
-                        ("destination", destinationString), ("waittime", _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime))),
+                        ("destination", destinationString), ("waittime", waitTime)),
                     InGameICChatType.Speak, ChatTransmitRange.HideChat, hideLog: true, checkRadioPrefix: false,
                     ignoreActionBlocker: true);
             }
@@ -280,11 +281,14 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var comp, out var shuttle))
         {
-            if (comp.NextTransfer > curTime || StationList.Count == 1 && StationList[0] == comp.CurrentStation)
+            if (comp.NextTransfer > curTime || StationList.Count == 1 && StationList[0] == comp.CurrentStation ||
+                HasComp<FTLComponent>(uid))
                 continue;
 
             comp.NextTransfer = curTime + TimeSpan.FromSeconds(FlyTime + _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime));
-            if (!EnsureNextStation(comp))
+            // FTL to next station, but only if it exists.
+            if (!EnsureNextStation(comp) ||
+                !_shuttles.FTLToDock(uid, shuttle, comp.NextStation, hyperspaceTime: FlyTime, priorityTag: "DockTransit"))
                 continue;
 
             var consoleQuery = EntityQueryEnumerator<ShuttleConsoleComponent>();
@@ -298,22 +302,15 @@ public sealed partial class PublicTransitSystem : EntitySystem
                     //public-transit-arrival >> public-transit-instant, use waittime arg instead of flytime arg: The system is currently bugged
                     //_shuttles.FTLToDock is calling TryFTLDock, which bypasses the FTL delay and breaks OnShuttleArrival
                     //Standard FTL also occasionally overlaps the bus into stations so I have resorted to just reappropriating the message
-                    _chat.TrySendInGameICMessage(consoleUid, Loc.GetString("public-transit-instant",
-                        ("destination", destinationString), /*("flytime", FlyTime),*/ ("waittime", _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime))),
+                    var duration = _shuttles.DefaultStartupTime + MathF.Max(FlyTime, _shuttles.DefaultArrivalTime);
+                    _chat.TrySendInGameICMessage(consoleUid, Loc.GetString("public-transit-departure",
+                        ("destination", destinationString), ("flytime", duration)),
                         InGameICChatType.Speak, ChatTransmitRange.HideChat, hideLog: true, checkRadioPrefix: false,
                         ignoreActionBlocker: true);
                 }
             }
 
-            // FTL to next station, but only if it exists.
-            if (comp.NextStation.Valid)
-            {
-                // Ensure the shuttle is undocked before initiating FTL travel
-                _dockSystem.UndockDocks(uid);
-                _shuttles.FTLToDock(uid, shuttle, comp.NextStation, hyperspaceTime: FlyTime, priorityTag: "DockTransit");
-                comp.CurrentStation = comp.NextStation;
-            }
-
+            comp.CurrentStation = comp.NextStation;
             TryGetNextStation(comp.CurrentStation, out comp.NextStation);
         }
     }
@@ -381,14 +378,11 @@ public sealed partial class PublicTransitSystem : EntitySystem
             var transitComp = EnsureComp<TransitShuttleComponent>(shuttle);
 
             //We run our bus station function to try to get a valid station to FTL to. If for some reason, there are no bus stops, we will instead just delete the shuttle
-            if (TryGetNextStation(default, out var destination))
+            if (TryGetNextStation(default, out var destination) &&
+                _shuttles.FTLToDock(shuttle, shuttleComp, destination, hyperspaceTime: 5f, priorityTag: "DockTransit"))
             {
                 //we set up a default in case the second time we call it fails for some reason
                 transitComp.CurrentStation = destination;
-
-                // Ensure the shuttle is undocked before initiating FTL travel
-                _dockSystem.UndockDocks(shuttle);
-                _shuttles.FTLToDock(shuttle, shuttleComp, destination, hyperspaceTime: 5f);
                 transitComp.NextTransfer = _timing.CurTime + TimeSpan.FromSeconds(_cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime));
 
                 //since the initial cached value of the next station is actually the one we are 'starting' from, we need to run the
@@ -402,6 +396,6 @@ public sealed partial class PublicTransitSystem : EntitySystem
         // the FTL sequence takes a few seconds to warm up and send the grid, so we give the temp dummy map
         // some buffer time before calling a self-delete
         var timer = AddComp<TimedDespawnComponent>(dummyMapUid);
-        timer.Lifetime = 15f;
+        timer.Lifetime = _shuttles.DefaultStartupTime + 15f;
     }
 }
