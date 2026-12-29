@@ -1,15 +1,15 @@
 #a0kay (discord) / pizzay30td (github)
 - type: vessel
-  id: Hermes
+  id: Mantis
   parent: BaseVesselIFFDisabled
-  name: TSF-ASW Hermes
+  name: TSF-ASW Mantis
   description: A ultralight brawler designed for speed with little compromise. Equipped with a weak frontal shield emitter and with drastic engine modifications to increase speed. Armed with two Heavy Cerberus Plasma Cannons for brawling and light L-1 Phalanx rear point defense.
   price: 140000 #original price 10888, 25% markup: 140000 post-roundup
   purchasable: false # voucher only - T1
   category: Medium
   group: Security
   access: Tsfmc
-  shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/hermes.yml
+  shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/mantis.yml
   guidebookPage: Null
   class:
   - Pursuit
@@ -22,16 +22,16 @@
     - type: ShipImprovedTurnRateGrid
 
 - type: gameMap
-  id: Hermes
-  mapName: 'Hermes'
-  mapPath: /SharedMaps/_Mono/Shuttles/TSF/hermes.yml
+  id: Mantis
+  mapName: 'Mantis'
+  mapPath: /SharedMaps/_Mono/Shuttles/TSF/mantis.yml
   minPlayers: 0
   stations:
-    Hermes:
+    Mantis:
       stationProto: StandardFrontierSecurityVessel
       components:
       - type: StationNameSetup
-        mapNameTemplate: 'Hermes TSF{1}'
+        mapNameTemplate: 'Mantis TSF{1}'
         nameGenerator:
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
