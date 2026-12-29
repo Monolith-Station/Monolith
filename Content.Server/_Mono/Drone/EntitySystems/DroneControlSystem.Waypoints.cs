@@ -1,4 +1,5 @@
 using Content.Server._Mono.Drone.Components;
+using Content.Server._Mono.Drone.EntitySystems;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared._Crescent.DroneControl;
@@ -19,6 +20,7 @@ namespace Content.Server._Crescent.DroneControl;
 public sealed partial class DroneControlSystem
 {
     [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private DroneFireSafetySystem _droneSafety = default!;
     [Dependency] private MobStateSystem _droneMobState = default!;
 
     private const string WaypointPacket = "drone_waypoint";
@@ -47,11 +49,16 @@ public sealed partial class DroneControlSystem
             args.Order is not (DroneOrderType.Move or DroneOrderType.Target or DroneOrderType.Follow))
             return;
 
-        if (args.Order != DroneOrderType.Move &&
-            (!HasComp<MapGridComponent>(target) || HasComp<MapComponent>(target) || Transform(console).GridUid == target))
-            return;
+        var position = args.Target.Position;
+        if (args.Order != DroneOrderType.Move)
+        {
+            if (!TryComp<MapGridComponent>(target, out var grid) || HasComp<MapComponent>(target))
+                return;
 
-        var coords = new EntityCoordinates(target.Value, args.Order == DroneOrderType.Move ? args.Target.Position : Vector2.Zero);
+            position = TryComp<PhysicsComponent>(target, out var body) ? body.LocalCenter : grid.LocalAABB.Center;
+        }
+
+        var coords = new EntityCoordinates(target.Value, position);
         if (!coords.TryDistance(EntityManager, Transform(console).Coordinates, out var distance) ||
             distance > (console.Comp.MaxOrderRadius ?? float.MaxValue))
         {
@@ -76,14 +83,25 @@ public sealed partial class DroneControlSystem
             [AppendKey] = args.Append,
         };
 
+        var refusedFriendly = false;
         foreach (var drone in _deviceList.GetDeviceList(console).Values)
         {
             if (!args.SelectedDrones.Contains(GetNetEntity(drone)) || !IsDroneLinked(console, drone) ||
                 !TryComp<DeviceNetworkComponent>(drone, out var network))
                 continue;
 
+            if (args.Order == DroneOrderType.Target && Transform(drone).GridUid is { } droneGrid &&
+                _droneSafety.IsFriendly(console, droneGrid, coords.EntityId))
+            {
+                refusedFriendly = true;
+                continue;
+            }
+
             _deviceNetwork.QueuePacket(console, network.Address, payload);
         }
+
+        if (refusedFriendly)
+            _popup.PopupEntity(Loc.GetString("drone-control-friendly-target"), console);
     }
 
     private bool IsDroneLinked(Entity<DroneControlConsoleComponent> console, EntityUid drone)
@@ -107,7 +125,9 @@ public sealed partial class DroneControlSystem
 
         var order = (DroneOrderType) kind;
         if (order is not (DroneOrderType.Move or DroneOrderType.Target or DroneOrderType.Follow) ||
-            order != DroneOrderType.Move && Transform(drone).GridUid == coords.EntityId ||
+            Transform(drone).GridUid is not { } droneGrid || !coords.IsValid(EntityManager) ||
+            order != DroneOrderType.Move && (droneGrid == coords.EntityId || !HasComp<MapGridComponent>(coords.EntityId) || HasComp<MapComponent>(coords.EntityId)) ||
+            order == DroneOrderType.Target && _droneSafety.IsFriendly(args.Sender, droneGrid, coords.EntityId) ||
             !coords.TryDistance(EntityManager, Transform(drone).Coordinates, out _))
             return;
 

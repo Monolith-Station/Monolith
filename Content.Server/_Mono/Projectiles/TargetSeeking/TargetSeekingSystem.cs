@@ -53,7 +53,7 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         missile.Comp.LaunchCompany = GetGridCompany(grid);
     }
 
-    private ProtoId<CompanyPrototype>? GetGridCompany(EntityUid grid)
+    public ProtoId<CompanyPrototype>? GetGridCompany(EntityUid grid)
     {
         if (!TryComp<CompanyComponent>(grid, out var company) &&
             !TryComp<CompanyComponent>(_station.GetOwningStation(grid), out company))

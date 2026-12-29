@@ -30,6 +30,7 @@ public sealed class DroneWaypointTest
         var transforms = server.System<SharedTransformSystem>();
         var network = server.System<DeviceNetworkSystem>();
         var points = server.System<DronePointSystem>();
+        var safety = server.System<DroneFireSafetySystem>();
         EntityUid carrier = default;
         EntityUid target = default;
         EntityUid controller = default;
@@ -58,6 +59,10 @@ public sealed class DroneWaypointTest
             em.RemoveComponent<ApcPowerReceiverComponent>(console);
             em.RemoveComponent<ApcPowerReceiverComponent>(controller);
             points.LinkPurchase(console, controller);
+            Assert.That(safety.IsFriendlyInFireLine(console, drone, new MapCoordinates(new Vector2(-10, 0.5f), map.MapId),
+                new MapCoordinates(new Vector2(10, 0.5f), map.MapId)), Is.True);
+            Assert.That(safety.IsFriendlyInFireLine(console, drone, new MapCoordinates(new Vector2(-10, 4), map.MapId),
+                new MapCoordinates(new Vector2(10, 4), map.MapId)), Is.False);
             Send(DroneOrderType.Follow, new EntityCoordinates(target, Vector2.Zero), false);
             Send(DroneOrderType.Target, new EntityCoordinates(target, Vector2.Zero), true);
             Send(DroneOrderType.Move, new EntityCoordinates(map.MapUid, new Vector2(500, 500)), true);
@@ -98,6 +103,16 @@ public sealed class DroneWaypointTest
             Assert.That(queue.Waypoints.Peek().Coordinates.Position, Is.EqualTo(new Vector2(800, 800)));
             var htn = em.GetComponent<HTNComponent>(controller);
             Assert.That(htn.Blackboard.GetValue<EntityCoordinates>("DroneTarget").Position, Is.EqualTo(new Vector2(800, 800)));
+            Send(DroneOrderType.Follow, new EntityCoordinates(carrier, Vector2.Zero), true);
+            Send(DroneOrderType.Target, new EntityCoordinates(carrier, Vector2.Zero), true);
+        });
+
+        await server.WaitRunTicks(12);
+        await server.WaitAssertion(() =>
+        {
+            var queue = em.GetComponent<DroneWaypointQueueComponent>(controller);
+            Assert.That(queue.Waypoints.Select(x => x.Type), Is.EqualTo(new[] { DroneOrderType.Move, DroneOrderType.Follow }));
+            Assert.That(queue.Waypoints.Last().Coordinates.EntityId, Is.EqualTo(carrier));
         });
 
         await pair.CleanReturnAsync();

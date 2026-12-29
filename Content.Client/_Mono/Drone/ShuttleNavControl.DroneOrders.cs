@@ -10,7 +10,7 @@ namespace Content.Client.Shuttles.UI;
 
 public partial class ShuttleNavControl
 {
-    public Action<EntityCoordinates, bool, bool>? OnRadarOrderClick;
+    public Action<EntityCoordinates, bool>? OnRadarOrderClick;
     public Action<DrawingHandleScreen, Matrix3x2, MapId>? OnDrawOrders;
 
     private const float OrderClickSlopSquared = 25f;
@@ -21,7 +21,7 @@ public partial class ShuttleNavControl
 
     private bool BeginOrderClick(GUIBoundKeyEventArgs args)
     {
-        if (OnRadarOrderClick == null || args.Function != EngineKeyFunctions.UIClick && args.Function != EngineKeyFunctions.UseSecondary)
+        if (OnRadarOrderClick == null || args.Function != EngineKeyFunctions.UseSecondary)
             return false;
 
         _radarOrderButton = args.Function;
@@ -44,37 +44,47 @@ public partial class ShuttleNavControl
 
         var coords = GetMouseEntityCoordinates(args.RelativePosition);
         if (coords.IsValid(EntManager))
-            OnRadarOrderClick(coords, _radarOrderAppend, args.Function == EngineKeyFunctions.UseSecondary);
+            OnRadarOrderClick(coords, _radarOrderAppend);
         return true;
     }
 
+    public EntityUid? OrderConsoleGrid => _consoleEntity is { } console && EntManager.TryGetComponent<TransformComponent>(console, out var xform)
+        ? xform.GridUid
+        : null;
+
     public bool TryPickOrderGrid(EntityCoordinates coordinates, out EntityUid grid)
     {
-        grid = EntityUid.Invalid;
+        var picked = EntityUid.Invalid;
         var mapPos = _transform.ToMapCoordinates(coordinates);
         var slop = MinimapScale > 0f ? 8f * UIScale / MinimapScale : 0f;
         var best = float.MaxValue;
-        var ourGrid = _consoleEntity is { } console && EntManager.TryGetComponent<TransformComponent>(console, out var xform)
-            ? xform.GridUid
-            : null;
+        var ourGrid = OrderConsoleGrid;
+        if (ourGrid is { } own && EntManager.TryGetComponent<MapGridComponent>(own, out var ownMapGrid))
+            Consider(own, ownMapGrid, ownMapGrid.LocalAABB.Center, _transform.GetWorldMatrix(own));
         foreach (var (target, body, _, toWorld, _, _, _, _) in _contacts)
         {
-            if (target.Owner == ourGrid || EntManager.HasComponent<MapComponent>(target) ||
-                !Matrix3x2.Invert(toWorld, out var inverse))
-                continue;
-
-            var local = Vector2.Transform(mapPos.Position, inverse);
-            if (!target.Comp.LocalAABB.Enlarged(slop).Contains(local))
-                continue;
-
-            var distance = Vector2.DistanceSquared(body.LocalCenter, local);
-            if (distance >= best)
-                continue;
-
-            best = distance;
-            grid = target.Owner;
+            if (target.Owner != ourGrid)
+                Consider(target, target.Comp, body.LocalCenter, toWorld);
         }
 
+        grid = picked;
         return grid.IsValid();
+
+        void Consider(EntityUid candidate, MapGridComponent target, Vector2 center, Matrix3x2 toWorld)
+        {
+            if (EntManager.HasComponent<MapComponent>(candidate) || !Matrix3x2.Invert(toWorld, out var inverse))
+                return;
+
+            var local = Vector2.Transform(mapPos.Position, inverse);
+            if (!target.LocalAABB.Enlarged(slop).Contains(local))
+                return;
+
+            var distance = Vector2.DistanceSquared(center, local);
+            if (distance >= best)
+                return;
+
+            best = distance;
+            picked = candidate;
+        }
     }
 }

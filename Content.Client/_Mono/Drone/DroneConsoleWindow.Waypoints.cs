@@ -6,6 +6,7 @@ using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
 namespace Content.Client._Crescent.DroneControl;
 
@@ -29,21 +30,18 @@ public sealed partial class DroneConsoleWindow
         ClearOrdersBtn.OnPressed += _ => OnClearOrders?.Invoke(SelectedDrones);
     }
 
-    private void OnOrderClick(EntityCoordinates coords, bool append, bool secondary)
+    private void OnOrderClick(EntityCoordinates coords, bool append)
     {
         _waypointPopup?.Dispose();
         _waypointPopup = null;
         if (SelectedDrones.Count == 0)
             return;
 
-        if (!secondary)
+        if (!NavRadar.TryPickOrderGrid(coords, out var grid))
         {
             OnWaypointOrder?.Invoke(DroneOrderType.Move, coords, append);
             return;
         }
-
-        if (!NavRadar.TryPickOrderGrid(coords, out var grid))
-            return;
 
         var popup = new Popup();
         _waypointPopup = popup;
@@ -57,14 +55,23 @@ public sealed partial class DroneConsoleWindow
                  {
                      (DroneOrderType.Target, append ? "drone-control-queue-attack" : "drone-control-attack"),
                      (DroneOrderType.Follow, append ? "drone-control-queue-follow" : "drone-control-follow"),
+                     (DroneOrderType.Move, append ? "drone-control-queue-move" : "drone-control-move"),
                  })
         {
-            var button = new Button { Text = Loc.GetString(key) };
+            if (order == DroneOrderType.Target && grid == NavRadar.OrderConsoleGrid)
+                continue;
+
+            var button = new Button
+            {
+                Text = Loc.GetString(key),
+                HorizontalExpand = true,
+                StyleClasses = { "ButtonSquare" },
+            };
             buttons.AddChild(button);
             button.OnPressed += _ =>
             {
                 popup.Close();
-                OnWaypointOrder?.Invoke(order, target, append);
+                OnWaypointOrder?.Invoke(order, order == DroneOrderType.Move ? coords : target, append);
             };
         }
 
@@ -135,6 +142,22 @@ public sealed partial class DroneConsoleWindow
                 }
 
                 var position = Vector2.Transform(target.Position, worldToView);
+                var lockMarker = waypoint.Order is DroneOrderType.Target or DroneOrderType.Follow;
+                var radius = (i == 0 ? 5f : 3.5f) * UIScale;
+                if (lockMarker)
+                {
+                    radius = 11f * UIScale;
+                    if (_entity.TryGetComponent<MapGridComponent>(parent, out var hull))
+                    {
+                        var gridToView = _xform.GetWorldMatrix(parent.Value) * worldToView;
+                        position = Vector2.Transform(hull.LocalAABB.Center, gridToView);
+                        var half = hull.LocalAABB.Size * 0.5f;
+                        var x = Vector2.TransformNormal(new Vector2(half.X, 0), gridToView);
+                        var y = Vector2.TransformNormal(new Vector2(0, half.Y), gridToView);
+                        radius = Math.Max(radius, Math.Max(DiamondExtent(x + y), DiamondExtent(x - y)) + 4f * UIScale);
+                    }
+                }
+
                 if (previous is { } start && Vector2.DistanceSquared(start, position) < 25f)
                     stacked++;
                 else
@@ -144,15 +167,29 @@ public sealed partial class DroneConsoleWindow
                         handle.DrawLine(lineStart, position, color.WithAlpha(i == 0 ? color.A : color.A * 0.65f));
                 }
                 previous = position;
-                if (!bounds.Contains(position))
+                if (!bounds.Enlarged(radius).Contains(position))
                     continue;
 
-                var radius = (i == 0 ? 5f : 3.5f) * UIScale;
-                handle.DrawCircle(position, radius, color, i == 0);
+                if (lockMarker)
+                    DrawLockDiamond(handle, position, radius, color.WithAlpha(i == 0 ? color.A : color.A * 0.65f));
+                else
+                    handle.DrawCircle(position, radius, color, i == 0);
                 if (_waypointFont != null)
                     handle.DrawString(_waypointFont, position + new Vector2(radius + 3f, -radius + stacked * 12f * UIScale), selected ? label : number, UIScale, color);
             }
         }
+    }
+
+    private static float DiamondExtent(Vector2 point) => MathF.Abs(point.X) + MathF.Abs(point.Y);
+
+    private static void DrawLockDiamond(DrawingHandleScreen handle, Vector2 center, float radius, Color color)
+    {
+        var x = new Vector2(radius, 0);
+        var y = new Vector2(0, radius);
+        handle.DrawLine(center - y, center + x, color);
+        handle.DrawLine(center + x, center + y, color);
+        handle.DrawLine(center + y, center - x, color);
+        handle.DrawLine(center - x, center - y, color);
     }
 
     protected override void Dispose(bool disposing)
