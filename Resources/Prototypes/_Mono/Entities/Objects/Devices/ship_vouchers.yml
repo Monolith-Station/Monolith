@@ -831,9 +831,9 @@
     layers:
     - state: icon_fighter
     - state: screen
-      color: "#e68e00"
+      color: "#9c2323"
     - state: screen6
-      color: "#e68e00"
+      color: "#9c2323"
       shader: unshaded
   - type: ShipyardVoucher
     vessels:
