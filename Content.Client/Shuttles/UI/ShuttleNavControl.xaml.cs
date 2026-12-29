@@ -455,6 +455,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     // Mono - evil hack
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
+        // Mono Start
+        if (_radarOrderButton != null && Vector2.DistanceSquared(_radarOrderPress, args.RelativePosition) > OrderClickSlopSquared)
+            _radarOrderDragged = true;
+        if (_radarOrderButton == EngineKeyFunctions.UseSecondary && !_radarOrderDragged)
+            return;
+        // Mono End
+
         base.MouseMove(args);
         if (_isMouseInside)
             _lastMousePos = args.RelativePosition;
@@ -477,6 +484,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
+
+        if (BeginOrderClick(args))
+            return;
 
         if (args.Function == ContentKeyFunctions.RotateShield)
         {
@@ -513,6 +523,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
+
+        if (EndOrderClick(args))
+            return;
 
         if (args.Function == ContentKeyFunctions.RotateShield)
         {
@@ -640,7 +653,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         // Mono
         if (EntManager.TryGetComponent<RadarConsoleComponent>(_consoleEntity, out var radar))
         {
-            Draggable = radar.Pannable;
+            Draggable = radar.Pannable || OnRadarOrderClick != null;
         }
         // Mono - TODO: remove _rotation and make it a method instead
         var coordEnt = _coordinates.Value.EntityId;
@@ -809,6 +822,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         }
         DrawHullHits(handle, worldToView, ourGridId); // Mono
         RadarLockOverlay.Draw(handle, _radarLockState, SelectedWeapons, worldToView, UIScale);
+        OnDrawOrders?.Invoke(handle, worldToView, xform.MapID);
         #endregion
     }
 

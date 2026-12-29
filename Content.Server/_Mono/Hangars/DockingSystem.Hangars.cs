@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Mono.Hangars;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 
@@ -14,9 +13,6 @@ public sealed partial class DockingSystem
         {
             if (grid.Owner == target || grid.Owner == shuttle)
                 continue;
-
-            if (!HasComp<HangarDeckComponent>(grid.Owner))
-                return true;
 
             var (_, angle, _, inverse) = _transform.GetWorldPositionRotationMatrixWithInv(grid.Owner);
             var local = Matrix3Helpers.CreateTransform(position, rotation) * inverse;
