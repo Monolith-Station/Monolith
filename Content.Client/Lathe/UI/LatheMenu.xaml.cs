@@ -367,6 +367,11 @@ public sealed partial class LatheMenu : FancyWindow
             return entProtoView;
         }
 
+        // Mono Start
+        if (recipe.MaterialResult.Count == 1 && _prototypeManager.TryIndex(recipe.MaterialResult.First().Key, out var material))
+            return new TextureRect { Texture = _spriteSystem.Frame0(material.Icon) };
+        // Mono End
+
         return new Control();
     }
 

@@ -41,17 +41,19 @@ public sealed partial class MiningSystem : EntitySystem
     /// <param name="args"></param>
     private void OnGather(EntityUid uid, OreVeinComponent component, GatheredEvent args)
     {
-        Mine(uid, component, args.Gatherer, args.TeleportLootToGatherer);
+        Mine(uid, component, args.Gatherer, args.TeleportLootToGatherer, args.BonusOre); // Mono
     }
 
     /// <summary>
-    /// Monolith - Moved out method
+    /// Mono - Moved out method
     /// </summary>
     /// <param name="uid"></param>
     /// <param name="component"></param>
     /// <param name="gatherer"></param>
     /// <param name="spawnOnGatherer"></param>
-    public void Mine(EntityUid uid, OreVeinComponent component, EntityUid? gatherer = null, bool spawnOnGatherer = false)
+    /// <param name="bonusOre">Extra ore bundles from a completed precision cut.</param>
+    public void Mine(EntityUid uid, OreVeinComponent component, EntityUid? gatherer = null,
+        bool spawnOnGatherer = false, int bonusOre = 0)
     {
         if (component.CurrentOre == null)
             return;
@@ -68,7 +70,7 @@ public sealed partial class MiningSystem : EntitySystem
             ? Transform(gatherer.Value).Coordinates
             : Transform(uid).Coordinates;
 
-        var yield = _random.Next(proto.MinOreYield, proto.MaxOreYield+1);
+        var yield = _random.Next(proto.MinOreYield, proto.MaxOreYield+1) + Math.Max(0, bonusOre); // Mono
         _spawnCount.SpawnCount(proto.OreEntity.Value, coords.Offset(_random.NextVector2(0.2f)), yield);
         component.PreventSpawning = true;
     }

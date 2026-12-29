@@ -4,6 +4,7 @@
   abstract: true
   components:
   - type: OwnedDebris
+  - type: SalvageableGrid # Mono
   - type: LocalityLoader
   - type: GCAbleObject
     queue: SpaceDebris
