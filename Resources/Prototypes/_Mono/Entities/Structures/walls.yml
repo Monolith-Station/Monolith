@@ -340,7 +340,7 @@
     state: state0
 
 - type: entity
-  parent: [ BaseWallOutpost, WallPlastitaniumCapital ]
+  parent: [ WallPlastitaniumCapital, BaseWallOutpost ]
   id: WallPlastitaniumOutpost
   name: extra reinforced plastitanium wall
   suffix: OUTPOST ONLY
@@ -355,7 +355,7 @@
     resistance: 50
 
 - type: entity
-  parent: [ BaseWallOutpost, WallPlastitaniumDiagonalCapital ]
+  parent: [ WallPlastitaniumDiagonalCapital, BaseWallOutpost ]
   id: WallPlastitaniumDiagonalOutpost
   name: extra reinforced plastitanium wall
   suffix: diagonal, OUTPOST ONLY
