@@ -7,3 +7,5 @@ chat-radio-monolithic = Monolith Connection
 chat-radio-viper = Viper Group
 chat-radio-mieyo = Mieyo Corporate Network
 chat-radio-mieyo-command = Mieyo Command Network
+chat-radio-mawc = Lower Nexus
+chat-radio-mawc-command = Upper Nexus

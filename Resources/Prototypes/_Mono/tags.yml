@@ -849,6 +849,8 @@
 - type: Tag
   id: SafetyDepositBlacklist
 
+# MAWC stuff
+
 - type: Tag
   id: DressExquisite
 
@@ -918,3 +920,25 @@
 # Part exchangers
 - type: Tag
   id: PartExchanger
+
+- type: Tag
+  id: MAWCScrap
+
+- type: Tag
+  id: MAWCTalon
+
+- type: Tag
+  id: MAWCReaper
+
+#MAWC
+- type: Tag
+  id: ScrapBag
+
+- type: Tag
+  id: BorgModuleMAWCSupport
+
+- type: Tag
+  id: BorgModuleMAWCAssault
+
+- type: Tag
+  id: BorgModuleMAWCUniversal

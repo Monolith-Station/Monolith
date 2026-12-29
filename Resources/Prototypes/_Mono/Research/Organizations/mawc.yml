@@ -1,0 +1,188 @@
+### T1
+- type: technology
+  id: MAWCTierOneVouchers
+  name: research-technology-mawc-vouchers-t1
+  entityIcon: ShipVoucherMAWCT1
+  discipline: MAWC
+  tier: 1
+  cost: 40000
+  recipeUnlocks:
+  - ShipVoucherMAWCT1Recipe
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 5, -8
+
+- type: technology
+  id: MAWCScrapBag
+  name: research-technology-mawc-scrapbag
+  entityIcon: ScrapBag
+  discipline: MAWC
+  tier: 1
+  cost: 15000
+  recipeUnlocks:
+  - ScrapBag
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 3, -17
+
+### T2
+- type: technology
+  id: MAWCScrapBagHolding
+  name: research-technology-mawc-scrapbag-holding
+  entityIcon: ScrapBagOfHolding
+  discipline: MAWC
+  tier: 2
+  cost: 45000
+  recipeUnlocks:
+  - ScrapBagOfHolding
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 3, -18
+
+- type: technology
+  id: MAWCWeaponsBasic
+  name: research-technology-mawc-weapons-basic
+  entityIcon: WeaponSubMachineGunMAWCFlanker
+  discipline: MAWC
+  tier: 2
+  cost: 35000
+  recipeUnlocks:
+  - WeaponRifleMAWCFulcrumMAWC
+  - WeaponSubMachineGunMAWCFlankerMAWC
+  - WeaponShotgunMAWCIntruderMAWC
+  - BorgModuleMAWCStandardAssault
+  - BorgModuleMAWCStandardCQC
+  - BorgModuleMAWCStandardAssaultToolkit
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 6, -16
+
+- type: technology
+  id: MAWCTierTwoVouchers
+  name: research-technology-mawc-vouchers-t2
+  entityIcon: ShipVoucherMAWCT2
+  discipline: MAWC
+  tier: 2
+  cost: 60000
+  recipeUnlocks:
+  - ShipVoucherMAWCT2Recipe
+  technologyPrerequisites:
+  - MAWCTierOneVouchers
+  - UniversalMaterialResearchT2
+  position: 5, -16
+
+- type: technology
+  id: MAWCSuits
+  name: research-technology-mawc-suits
+  entityIcon: ClothingOuterHardsuitMAWCWidowmaker
+  discipline: MAWC
+  tier: 2
+  cost: 65000
+  recipeUnlocks:
+  - ClothingOuterHardsuitMAWCPillbugMAWC
+  - ClothingOuterHardsuitMAWCWidowmakerMAWC
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 7, -16
+
+- type: technology
+  id: MAWCMasks
+  name: research-technology-mawc-mask
+  entityIcon: ClothingMaskVisorMAWCAdvanced
+  discipline: MAWC
+  tier: 2
+  cost: 50000
+  recipeUnlocks:
+  - ClothingMaskVisorMAWCAdvanced
+  - ClothingMaskVisorMAWCNight
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 7, -15
+
+- type: technology
+  id: MAWCCyborgBasic
+  name: research-technology-mawc-cyborg-basic
+  entityIcon: BorgModuleMAWCToolset
+  discipline: MAWC
+  tier: 2
+  cost: 60000
+  recipeUnlocks:
+  - BorgModuleMAWCStandardAssaultMini
+  - BorgModuleMAWCMedic
+  - BorgModuleMAWCMedicSurg
+  - BorgModuleMAWCConstruction
+  - BorgModuleMAWCDeconstruction
+  - BorgModuleMAWCToolset
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 6, -15
+
+### T3
+- type: technology
+  id: MAWCWeaponsAdvanced
+  name: research-technology-mawc-weapons-advanced
+  entityIcon: WeaponRifleMAWCStonehenge
+  discipline: MAWC
+  tier: 3
+  cost: 65000
+  recipeUnlocks:
+  - WeaponRifleMAWCStonehengeMAWC
+  - WeaponMawcTalonMAWC
+  technologyPrerequisites:
+  - MAWCWeaponsBasic
+  - UniversalMaterialResearchT3
+  position: 6, -26
+
+- type: technology
+  id: MAWCTierThreeVouchers
+  name: research-technology-mawc-vouchers-t3
+  entityIcon: ShipVoucherMAWCT3
+  discipline: MAWC
+  tier: 3
+  cost: 150000
+  recipeUnlocks:
+  - ShipVoucherMAWCT3Recipe
+  technologyPrerequisites:
+  - MAWCTierTwoVouchers
+  - UniversalMaterialResearchT3
+  position: 5, -26
+
+- type: technology
+  id: MAWCScrap
+  name: research-technology-mawc-scrap
+  entityIcon: MAWCScrapFurnace
+  discipline: MAWC
+  tier: 3
+  cost: 150000
+  recipeUnlocks:
+  - MAWCScrapFurnaceMachineCircuitboard
+  technologyPrerequisites:
+  - UniversalMaterialResearchT3
+  - AdvancedProcessing
+  position: -5, -26
+
+- type: technology
+  id: MAWCBorgShield
+  name: research-technology-mawc-borgshield
+  entityIcon: ClothingHeadShieldBorgMAWC
+  discipline: MAWC
+  tier: 3
+  cost: 45000
+  recipeUnlocks:
+  - ClothingHeadShieldBorgMAWC
+  technologyPrerequisites:
+  - MAWCScrap
+  position: -6, -27
+
+- type: technology
+  id: MAWCTurret
+  name: research-technology-mawc-turret
+  entityIcon: WeaponTurretMAWCPacked
+  discipline: MAWC
+  tier: 3
+  cost: 45000
+  recipeUnlocks:
+  - WeaponTurretMAWCPacked
+  technologyPrerequisites:
+  - MAWCScrap
+  position: -6, -28

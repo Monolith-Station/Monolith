@@ -1,0 +1,46 @@
+# Spoken by Unathi, reptilians.
+- type: language
+  id: Serunomadi
+  chatPrefix: nom
+  icon: LanguageIconMAWC
+  speech:
+    color: "#678392"
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 2
+    maxSyllables: 4
+    replacement:
+    - azs
+    - zis
+    - zau
+    - azua
+    - skiu
+    - zuakz
+    - izo
+    - aei
+    - ki
+    - kut
+    - zo
+    - ᔑᔑ
+    - ʖ↸
+    - ╎⍑
+    - ꖎꖎリ
+    - ∷∴
+    - ⋮∷
+    - ⨅⍊
+    - ᓵʖ
+    - ᒲ↸
+    - ᑑ↸
+    - ʖᒲ
+    - ⊣ᒷ
+    - ᒲᒷ
+    - リᔑʖ
+    - ╎╎ᑑ
+
+- type: jobIcon
+  parent: JobIcon
+  id: LanguageIconMAWC
+  icon:
+    sprite: /Textures/_Mono/Interface/mawc.rsi
+    state: icon
+  allowSelection: true

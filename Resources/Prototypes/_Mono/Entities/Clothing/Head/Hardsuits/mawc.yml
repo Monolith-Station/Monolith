@@ -1,0 +1,192 @@
+- type: entity
+  parent: [ClothingHeadHardsuitBase, ShowMedicalIcons, ShowSecurityIcons, MonoEnergyShieldClothing]
+  id: ClothingHelmetHardsuitMAWCWidowmaker
+  name: M-WC E-767 Widowmaker helmet
+  description: Its heavy, almost unwieldy, but damn does it have one hell of an EWAR kit. Comes with an onboard AI managing your shield! And all the other good sensors the Weaver had. No, the AI isnt chatty, Get a pAI instead.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/widowmaker.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/widowmaker.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.8
+  - type: FlashImmunity
+  - type: PersonalShield
+    shield:
+      requiredSlot: HEAD
+      maxCharge: 243.75
+      spinupTime: 2
+      blockModifier:
+        coefficients:
+          Structural: 0.2
+    visuals:
+      color: "#ffc759"
+      brightness: 1.15
+      pixelGrid: 128
+      hexDensity: 3
+      scale: 2.5
+      coreFade: 0.65
+      fillLevel: 0.22
+      lineLevel: 0.75
+      rimLevel: 1
+      alphaBands: 4
+      breathDepth: 0.04
+      shardScale: 3
+  - type: ShieldLinkSource
+    linkId: MAWC
+    shieldBonusPerLink: 32.5
+  - type: ItemToggle
+    predictable: false
+  - type: NightVision # Gen 4 wide
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 400
+    viewCircleCount: 4
+    viewCircleSpacing: 260
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
+  - type: SpeechSoundsReplacer
+    speechSounds: MawcHeavy
+
+- type: entity
+  parent: [ClothingHeadHardsuitBase , ShowMedicalIcons , ShowSecurityIcons]
+  id: ClothingHelmetHardsuitMAWCPillbug
+  name: M-WC CS-8W Pillbug helmet
+  description: Advanced IFF sensors are fitted in this helm, with additional armor plating and ergonomics improvements to boot. Designed for fighting dirty, Dont be afraid to brawl now.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/weaver.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/weaver.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+  - type: FlashImmunity
+  - type: SpeechSoundsReplacer
+    speechSounds: Mawc
+  - type: ItemToggle
+    onActivate: false
+    onUse: false
+    predictable: false
+  - type: PersonalShield
+    shield:
+      requiredSlot: HEAD
+      maxCharge: 91
+      spinupTime: 0.75
+      blockModifier:
+        coefficients:
+          Structural: 0.2
+    visuals:
+      color: "#ffc759"
+      scale: 2
+  - type: ShieldLinkSource
+    linkId: MAWC
+    shieldBonusPerLink: 97.5
+  - type: ShieldLinkReceiver
+    linkId: MAWC
+  - type: ThermalVision
+    flashDurationMultiplier: 2
+    pulseTime: 2
+    isEquipment: true
+    toggleAction: PulseThermalVision
+  - type: NightVision # Gen 3.. kinda..
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 450
+    viewCircleCount: 3
+    viewCircleSpacing: 260
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
+
+- type: entity
+  parent: ClothingHeadHardsuitBase
+  id: ClothingHelmetHardsuitMAWCHarvestman
+  name: M-WC LH-8 Harvestman helmet
+  description: A refitting of the termite helm, given bulk and added protections tailored towards eye safety. The IFF sensor and hud has been tuned for diagnostics work instead.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/carpenter.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/carpenter.rsi
+  - type: EyeProtection
+  - type: FlashImmunity
+  - type: ShowHealthBars
+    damageContainers:
+    - Inorganic
+    - Silicon
+  - type: SpeechSoundsReplacer
+    speechSounds: MawcHeavy
+  - type: NightVision # Gen 2
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 400
+    viewCircleCount: 2
+    viewCircleSpacing: 280
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
+
+- type: entity
+  parent: [ClothingHeadHardsuitBase , ShowSecurityIcons]
+  id: ClothingHelmetHardsuitMAWCTermite
+  name: M-WC SS-11 Termite helmet
+  description: Simplistic and fitted with only basic IFF sensor tech. Protects the face fairly well, but is just as thinly armored as the rest of the parent suit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/termite.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/termite.rsi
+  - type: SpeechSoundsReplacer
+    speechSounds: Mawc
+  - type: NightVision # Gen 2
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 400
+    viewCircleCount: 2
+    viewCircleSpacing: 280
+    phosphorColor: "#41D7D9"
+    lightingColor: "#FFFFFF32"
+
+- type: entity
+  parent: [ClothingHeadHardsuitBase , ShowSecurityIcons]
+  id: ClothingHelmetHardsuitMAWCZero
+  name: M-WC UC-S4 Zero helmet
+  description: A stripped down version of the weaver helmet, only includes security icons as its medihud has been removed. Comes with an extremely outdated yet reliable pair of night vison goggles built inside.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hardsuits/zero.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hardsuits/zero.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+  - type: FlashImmunity
+  - type: SpeechSoundsReplacer
+    speechSounds: Mawc
+  - type: NightVision # Gen 1 monotube
+    relayOverlay: true
+    goggleEffect: true
+    action: ActionToggleNightVision
+    viewCircleRadius: 400
+    viewCircleCount: 1
+    viewCircleSpacing: 280
+    phosphorColor: "#9cc589"
+    lightingColor: "#a1ab9d"

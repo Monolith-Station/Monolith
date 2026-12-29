@@ -1,0 +1,222 @@
+- type: entity
+  id: WeaponTurretLaserMAWC
+  name: M-WC ST-183 Beamer
+  suffix: MAWC, Imprint
+  description:
+    An older version of MAWC turrets, out of standard production but still effective at minor defense.
+  parent:
+  - WeaponTurretLaserTSFMC
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Turrets/mawc.rsi
+    drawdepth: Mobs
+    layers:
+    - state: base
+    - state: MAWCturret_glow
+  - type: Gun
+    fireRate: 2
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      params:
+        variation: 0.125
+  - type: HitscanBatteryAmmoProvider
+    proto: RedLightLaser
+    fireCost: 10
+  - type: NpcFactionMember
+    factions:
+    - MAWCTurret
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 300
+        behaviors:
+          - !type:DoActsBehavior
+            acts: [ "Destruction" ]
+  - type: Construction
+    deconstructionTarget: null
+    graph: WeaponTurretLaserMAWCPackingGraph
+    node: WeaponTurretMAWCPackedLaser
+  - type: NPCImprintingOnSpawnBehaviour
+    whitelist:
+      components:
+      - HumanoidAppearance
+
+- type: entity
+  parent: BaseWeaponTurretNF
+  id: BaseMAWCSentryCapital
+  name: M-WC ST-258 Kuiper
+  suffix: MAWC
+  description:
+    A heavier armored Basophil turret permanently affixed to a ground anchor point. Armed with twin linked high caliber barrels, this is NOT a sentry you want to be on the buisness end of. Serves specifically as an Aurora anti-boarding measure.
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Turrets/mawc.rsi
+    drawdepth: Mobs
+    layers:
+    - state: basealt
+    - state: MAWCturret_glow
+  - type: InteractionPopup
+    interactDelay: 0.2
+    successChance: 0.8
+    interactSuccessString: petting-success-generic
+    interactFailureString: petting-failure-generic
+    interactSuccessSound:
+      path: /Audio/Effects/double_beep.ogg
+  - type: CombatMode
+    toggleMouseRotator: false
+  - type: MouseRotator
+    angleTolerance: 5
+    rotationSpeed: 270
+    simple4DirMode: false
+  - type: NoRotateOnInteract
+  - type: NoRotateOnMove
+  - type: Input
+    context: "human"
+  - type: Gun
+    fireRate: 9.5
+    projectileSpeed: 65
+    minAngle: 0
+    maxAngle: 1
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      collection: MAWCFulcrum
+  - type: HeatAmmoProvider
+    proto: BulletMAWCFulcrum
+    maxHeat: 1200
+    heatPerShot: 1
+    heatDissipation: 0.5
+    maxHeatDamage: 1
+    ventSound:
+      collection: MAWCReload
+  - type: NpcFactionMember
+    factions:
+    - MAWCTurret
+
+- type: entity
+  parent: BaseMAWCSentryCapital
+  id: BaseMAWCSentry
+  name: M-WC ST-247 Basophil
+  suffix: MAWC, Imprint
+  description:
+    An automated defense turret manufactured under MAWC. Being stationary, it has much more room for cooling than an infantry gun, allowing it to defend any position almost indefinitely as long as it can carry charge. Fitted with a high caliber barrel and high cyclical rate of fire. Terrifying if well placed.
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Turrets/mawc.rsi
+    drawdepth: Mobs
+    layers:
+    - state: base
+    - state: MAWCturret_glow
+  - type: Gun
+    fireRate: 6.5
+    projectileSpeed: 65
+    minAngle: 3
+    maxAngle: 8
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      collection: MAWCFulcrum
+  - type: HeatAmmoProvider
+    proto: BulletMAWCFulcrum
+    maxHeat: 60
+    heatPerShot: 1
+    heatDissipation: 0.5
+    maxHeatDamage: 10
+    ventSound:
+      collection: MAWCReload
+  - type: Construction
+    deconstructionTarget: null
+    graph: WeaponTurretMAWCPackingGraph
+    node: WeaponTurretMAWCPacked
+  - type: NPCImprintingOnSpawnBehaviour
+    whitelist:
+      components:
+      - HumanoidAppearance
+
+- type: entity
+  parent: BaseMAWCSentry
+  id: WeaponTurretMAWC
+  suffix: MAWC
+  components:
+  - type: NpcFactionMember
+    factions:
+    - MAWCTurret
+    - MAWC
+
+- type: entity # folded turret
+  id: WeaponTurretMAWCPacked
+  name: Packed M-WC ST-247 Basophil
+  description: An automated defense turret manufactured under MAWC. Being stationary, it has much more room for cooling than an infantry gun, allowing it to defend any position almost indefinitely as long as it can carry charge. Fitted with a high caliber barrel and high cyclical rate of fire. Terrifying if well placed.
+  suffix: MAWC, Packed, Imprint
+  parent:
+  - BaseItem
+  components:
+  - type: WeaponCaseInsertable
+  - type: MultiHandedItem
+  - type: SpawnAfterInteract
+    prototype: WeaponTurretMAWC
+    doAfter: 5
+    removeOnInteract: true
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Turrets/mawc.rsi
+    state: packed
+  - type: Item
+    size: Ginormous
+    shape:
+    - 0,0,3,3
+    sprite: _Mono/Objects/Weapons/Guns/Turrets/mawc.rsi
+
+- type: entity
+  id: WeaponTurretMAWCPackedLaser
+  name: Packed Civilian M-WC ST-183 Beamer
+  suffix: MAWC, Packed, Imprint
+  description:
+   A disassembled and packed Civilian-model laser defense turret manufactured under MAWC. WARNING! Unpacked turret will be hostile towards anyone who wasn't in close proximity (within 3 m) after unpacking!
+  parent:
+  - WeaponTurretMAWCPacked
+  components:
+  - type: SpawnAfterInteract
+    prototype: WeaponTurretLaserMAWC
+    doAfter: 5
+    removeOnInteract: true
+
+- type: constructionGraph # deconstruction graph
+  id: WeaponTurretMAWCPackingGraph
+  start: WeaponTurretMAWCPacked
+  graph:
+  - node: WeaponTurretMAWCPacked
+    entity: WeaponTurretMAWC
+    edges:
+    - to: WeaponTurretMAWCPacked
+      completed:
+      - !type:SpawnPrototype
+        prototype: WeaponTurretMAWCPacked
+        amount: 1
+      - !type:EmptyAllContainers
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 14
+
+- type: constructionGraph # deconstruction graph
+  id: WeaponTurretLaserMAWCPackingGraph
+  start: WeaponTurretMAWCPackedLaser
+  graph:
+  - node: WeaponTurretMAWCPackedLaser
+    entity: WeaponTurretLaserMAWC
+    edges:
+    - to: WeaponTurretMAWCPackedLaser
+      completed:
+      - !type:SpawnPrototype
+        prototype: WeaponTurretMAWCPackedLaser
+        amount: 1
+      - !type:EmptyAllContainers
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Screwing
+        doAfter: 14

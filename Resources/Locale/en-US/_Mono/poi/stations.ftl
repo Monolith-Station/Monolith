@@ -43,3 +43,6 @@ frontier-lobby-nuravar-description = With the destruction of Helios Fortress, th
    Mothership Nuravar is a gargantuan vessel with its transponder disabled, equipped with special stealth coating and capable of carrying even some of the larger vessels used by the Vanguard.
    It serves as the center of operations from which the PDV conducts their relentless inquisition, hunting down the heretics who besmirch their Sultan.
    It has become infamous as the site of several grisly recorded executions which the Vanguard claims responsibility for.  
+
+frontier-lobby-aurora-subtext = A mobile large survey-explorer vessel with an equipped nanoforge.
+frontier-lobby-aurora-description = This does NOT fall under the protection of portstriking rules. A large back-line Survey Exploration cruiser operated by the Malo-Avaliite Weapons Corporation. Bristling with guns but is comparatively paper armored in comparison to other capitals, and comes with basic utilities to enable some growth.

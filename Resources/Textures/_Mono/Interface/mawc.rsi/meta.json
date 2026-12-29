@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "size": {
+        "x": 16,
+        "y": 16
+    },
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Made by Zethine for Monolith",
+    "states": [
+        {
+            "name": "icon"
+        }
+    ]
+}

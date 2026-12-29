@@ -247,3 +247,84 @@
     - id: ClothingShoesBootsMagVoidTrauma
   - type: AccessReader
     access: [["Caelestinus"]]
+
+#MAWC
+- type: entity
+  id: SuitStorageMAWCWidowmaker
+  parent: SuitStorageBase
+  suffix: MAWC
+  components:
+  - type: StorageFill
+    contents:
+        - id: OxygenTankFilled
+        - id: NitrogenTankFilled
+        - id: ClothingOuterHardsuitMAWCWidowmaker
+        - id: ClothingMaskVisorMAWC
+        - id: JetpackBlueFilled
+        - id: ClothingShoesBootsMAWCFilled
+  - type: AccessReader
+    access: [["MAWC"]]
+
+- type: entity
+  id: SuitStorageMAWCPillbug
+  parent: SuitStorageBase
+  suffix: MAWC
+  components:
+  - type: StorageFill
+    contents:
+        - id: OxygenTankFilled
+        - id: NitrogenTankFilled
+        - id: ClothingOuterHardsuitMAWCPillbug
+        - id: ClothingMaskVisorMAWC
+        - id: JetpackBlueFilled
+        - id: ClothingShoesBootsMAWCFilled
+  - type: AccessReader
+    access: [["MAWC"]]
+
+- type: entity
+  id: SuitStorageMAWCHarvestman
+  parent: SuitStorageBase
+  suffix: MAWC
+  components:
+  - type: StorageFill
+    contents:
+        - id: OxygenTankFilled
+        - id: NitrogenTankFilled
+        - id: ClothingOuterHardsuitMAWCHarvestman
+        - id: ClothingMaskVisorMAWC
+        - id: JetpackBlueFilled
+        - id: ClothingShoesBootsMAWCFilled
+  - type: AccessReader
+    access: [["MAWC"]]
+
+- type: entity
+  id: SuitStorageMAWCTermite
+  parent: SuitStorageBase
+  suffix: MAWC
+  components:
+  - type: StorageFill
+    contents:
+        - id: OxygenTankFilled
+        - id: NitrogenTankFilled
+        - id: ClothingOuterHardsuitMAWCTermite
+        - id: ClothingMaskVisorMAWC
+        - id: JetpackBlueFilled
+        - id: ClothingShoesBootsMAWCFilled
+  - type: AccessReader
+    access: [["MAWC"]]
+
+- type: entity
+  id: SuitStorageMAWCZero
+  parent: SuitStorageBase
+  suffix: MAWC
+  components:
+  - type: StorageFill
+    contents:
+        - id: OxygenTankFilled
+        - id: NitrogenTankFilled
+        - id: ClothingOuterHardsuitMAWCZero
+        - id: ClothingMaskVisorMAWC
+        - id: JetpackBlueFilled
+        - id: ClothingShoesBootsMAWCFilled
+  - type: AccessReader
+    access: [["MAWC"]]

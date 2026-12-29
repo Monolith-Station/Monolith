@@ -1,0 +1,170 @@
+- type: loadout
+  id: MAWCJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformMAWCMesh
+
+- type: loadoutGroup
+  id: MAWCJumpsuit
+  name: loadout-group-contractor-jumpsuit
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCJumpsuit]
+  fallbacks: [MAWCJumpsuit]
+
+- type: loadout
+  id: MAWCGloves
+  equipment:
+    gloves: ClothingHandsGlovesMAWC
+
+- type: loadoutGroup
+  id: MAWCGloves
+  name: loadout-group-contractor-gloves
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCGloves]
+  fallbacks: [MAWCGloves]
+
+- type: loadout
+  id: MAWCShoes
+  equipment:
+    shoes: ClothingShoesBootsMAWCFilled
+
+- type: loadoutGroup
+  id: MAWCShoes
+  name: loadout-group-contractor-shoes
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCShoes]
+  fallbacks: [MAWCShoes]
+
+- type: loadout
+  id: MAWCMask
+  equipment:
+    mask: ClothingMaskVisorMAWC
+
+- type: loadoutGroup
+  id: MAWCMask
+  name: loadout-group-contractor-face
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCMask]
+  fallbacks: [MAWCMask]
+
+- type: loadout
+  id: MAWCMaskAcolyte
+  equipment:
+    mask: ClothingMaskVisorMAWCNoble
+
+- type: loadoutGroup
+  id: MAWCMaskAcolyte
+  name: loadout-group-contractor-face
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCMaskAcolyte]
+  fallbacks: [MAWCMaskAcolyte]
+
+- type: loadout
+  id: MAWCMaskSeraph
+  equipment:
+    mask: ClothingMaskVisorMAWCAdvanced
+
+- type: loadoutGroup
+  id: MAWCMaskSeraph
+  name: loadout-group-contractor-face
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCMaskSeraph]
+  fallbacks: [MAWCMaskSeraph]
+
+- type: loadout
+  id: MAWCBelt
+  equipment:
+    belt: ClothingBeltHolsterMAWC
+
+- type: loadoutGroup
+  id: MAWCBelt
+  name: loadout-group-contractor-belt
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCBelt]
+  fallbacks: [MAWCBelt]
+
+- type: loadout
+  id: MAWCNeck
+  equipment:
+    neck: ClothingNeckMAWCRing
+
+- type: loadoutGroup
+  id: MAWCNeck
+  name: loadout-group-contractor-neck
+  hidden: true
+  minLimit: 1
+  loadouts: [MAWCNeck]
+  fallbacks: [MAWCNeck]
+
+- type: loadoutGroup
+  id: MAWCOuterClothingInitiate
+  name: loadout-group-contractor-outerclothing
+  minLimit: 1
+  loadouts:
+  - MAWCTermite
+  - MAWCZero
+  fallbacks:
+  - MAWCTermite
+
+- type: loadoutGroup
+  id: MAWCOuterClothingCarpenter
+  name: loadout-group-contractor-outerclothing
+  minLimit: 1
+  loadouts:
+  - MAWCHarvestman
+  - MAWCZero
+  fallbacks:
+  - MAWCHarvestman
+
+- type: loadoutGroup
+  id: MAWCOuterClothingAcolyte
+  name: loadout-group-contractor-outerclothing
+  minLimit: 1
+  loadouts:
+  - MAWCPillbug
+  - MAWCZero
+  - MAWCWidowmaker
+  fallbacks:
+  - MAWCWidowmaker
+
+- type: loadoutGroup
+  id: MAWCOuterClothingSeraph
+  name: loadout-group-contractor-outerclothing
+  hidden: true
+  minLimit: 1
+  loadouts:
+  - MAWCWidowmaker
+  fallbacks:
+  - MAWCWidowmaker
+
+
+- type: loadout
+  id: MAWCWidowmaker
+  equipment:
+    outerClothing: ClothingOuterHardsuitMAWCWidowmaker
+
+- type: loadout
+  id: MAWCPillbug
+  equipment:
+    outerClothing: ClothingOuterHardsuitMAWCPillbug
+
+- type: loadout
+  id: MAWCHarvestman
+  equipment:
+    outerClothing: ClothingOuterHardsuitMAWCHarvestman
+
+- type: loadout
+  id: MAWCTermite
+  equipment:
+    outerClothing: ClothingOuterHardsuitMAWCTermite
+
+- type: loadout
+  id: MAWCZero
+  equipment:
+    outerClothing: ClothingOuterHardsuitMAWCZero

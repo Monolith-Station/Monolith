@@ -97,3 +97,15 @@
     - Felyaic
     requires:
     - Felyaic
+
+- type: entity
+  id: SeruNomadiTranslatorImplant
+  parent: BaseSubdermalImplant
+  name: Seru-Nomad'i translator implant
+  description: An implant that helps you speak and understand the language of MAWC.
+  components:
+  - type: TranslatorImplant
+    spoken:
+    - Serunomadi
+    understood:
+    - Serunomadi

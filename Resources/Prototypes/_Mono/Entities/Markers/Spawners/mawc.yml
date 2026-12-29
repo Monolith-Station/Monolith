@@ -1,0 +1,76 @@
+- type: entity
+  id: SpawnPointMAWCInitiate
+  parent: SpawnPointJobBase
+  name: MAWC Initiate
+  components:
+  - type: SpawnPoint
+    job_id: MAWCInitiate
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+    - state: green
+
+- type: entity
+  id: SpawnPointMAWCCarpenter
+  parent: SpawnPointJobBase
+  name: MAWC Carpenter
+  components:
+  - type: SpawnPoint
+    job_id: MAWCCarpenter
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+    - state: green
+
+- type: entity
+  id: SpawnPointMAWCAcolyte
+  parent: SpawnPointJobBase
+  name: MAWC Acolyte
+  components:
+  - type: SpawnPoint
+    job_id: MAWCAcolyte
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+    - state: green
+
+- type: entity
+  id: SpawnPointMAWCSeraph
+  parent: SpawnPointJobBase
+  name: MAWC Seraph
+  components:
+  - type: SpawnPoint
+    job_id: MAWCSeraph
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+    - state: green
+
+- type: entity
+  id: SpawnPointMAWCBorg
+  parent: SpawnPointJobBase
+  name: mawc cyborg
+  components:
+  - type: SpawnPoint
+    job_id: MAWCBorg
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+      state: assault
+    - sprite: _Mono/Mobs/Silicon/MAWC/mawcchassis.rsi
+      state: assault_l
+
+- type: entity
+  name: Lizzy Spawner
+  id: SpawnMobLizardMAWC
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: lizard
+      sprite: Mobs/Animals/lizard.rsi
+  - type: ConditionalSpawner
+    prototypes:
+    - MobLizardMAWC
