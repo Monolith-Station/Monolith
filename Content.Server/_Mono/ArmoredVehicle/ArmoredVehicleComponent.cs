@@ -2,6 +2,8 @@ using System.Numerics;
 using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared.Atmos;
 using Content.Shared.Damage;
+using Robust.Shared.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.ArmoredVehicle;
@@ -10,6 +12,8 @@ namespace Content.Server._Mono.ArmoredVehicle;
 public sealed partial class ArmoredVehicleComponent : Component
 {
     [DataField(required: true)] public EntProtoId Cabin;
+    [DataField(required: true)] public Color CabinLight;
+    [DataField(required: true)] public EntProtoId<VehicleWreckComponent> Wreck;
     [DataField(required: true)] public EntProtoId Engine;
     [DataField(required: true)] public EntProtoId Seat;
     [DataField(required: true)] public EntProtoId Hatch;
@@ -58,7 +62,26 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public int FallDamage;
     [DataField(required: true)] public float FallMultiplier;
 
+    [DataField(required: true)] public SoundSpecifier HatchSound = default!;
+    [DataField(required: true)] public SoundSpecifier RampSound = default!;
+    [DataField(required: true)] public SoundSpecifier LockSound = default!;
+    [DataField(required: true)] public SoundSpecifier UnlockSound = default!;
+    [DataField(required: true)] public SoundSpecifier DeniedSound = default!;
+    [DataField(required: true)] public SoundSpecifier OpticsSound = default!;
+    [DataField(required: true)] public SoundSpecifier VentSound = default!;
+    [DataField(required: true)] public SoundSpecifier RelaySound = default!;
+    [DataField(required: true)] public SoundSpecifier ConnectSound = default!;
+    [DataField(required: true)] public SoundSpecifier DisconnectSound = default!;
+    [DataField(required: true)] public SoundSpecifier FireAlarm = default!;
+    [DataField(required: true)] public SoundSpecifier HitSound = default!;
+    [DataField(required: true)] public SoundSpecifier PenetrationSound = default!;
+    [DataField(required: true)] public TimeSpan HitSoundDelay;
+    [DataField(required: true)] public SoundSpecifier CrashSound = default!;
+    [DataField(required: true)] public SoundSpecifier CabinBlastSound = default!;
+    public TimeSpan NextHitSound;
+
     public EntityUid? Interior;
+    public EntityUid Shell;
     public EntityUid Plant;
     public EntityUid? Driver;
     public VehicleAirMode AirMode;
@@ -82,6 +105,31 @@ public sealed partial class ArmoredVehicleComponent : Component
     {
         return damage >= MinimumPenetratingDamage && penetration > PenetrationThreshold;
     }
+}
+
+[RegisterComponent]
+public sealed partial class VehicleMotorAudioComponent : Component
+{
+    [DataField(required: true)] public SoundSpecifier StartSound = default!;
+    [DataField(required: true)] public SoundSpecifier StopSound = default!;
+    [DataField(required: true)] public SoundSpecifier IdleSound = default!;
+    [DataField(required: true)] public SoundSpecifier DriveSound = default!;
+    public EntityUid? Transition;
+    public EntityUid? Stream;
+}
+
+[RegisterComponent]
+public sealed partial class VehicleWreckComponent : Component
+{
+    [DataField(required: true)] public SoundSpecifier RescueSound = default!;
+    /// <summary>Kept in the stripped cabin until extracted, outside the exterior's visibility set.</summary>
+    public Container? Crew;
+}
+
+[RegisterComponent]
+public sealed partial class VehicleWreckHoldComponent : Component
+{
+    public EntityUid Wreck;
 }
 
 [RegisterComponent]

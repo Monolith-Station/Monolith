@@ -69,7 +69,10 @@ public sealed partial class ArmoredVehicleSystem
         }
 
         if (!Exists(hull.Comp.Smoke))
+        {
             hull.Comp.Smoke = SpawnAttachedTo(hull.Comp.FireSmoke, new EntityCoordinates(hull, hull.Comp.SmokeOffset));
+            PlayCabin(hull, hull.Comp.FireAlarm);
+        }
         var damage = new DamageSpecifier();
         damage.DamageDict["Heat"] = hull.Comp.HeatPerFireStack * stacks;
         _damage.TryChangeDamage(hull, damage, origin: hull);
@@ -116,6 +119,7 @@ public sealed partial class ArmoredVehicleSystem
         if (levels < 2)
             return;
 
+        PlayBoth(hull, hull.Comp.CrashSound);
         var amount = hull.Comp.FallDamage * MathF.Pow(hull.Comp.FallMultiplier, levels - 2);
         var damage = new DamageSpecifier();
         damage.DamageDict["Blunt"] = (int) MathF.Min(amount, _destructible.DestroyedAt(hull).Float());
@@ -137,6 +141,13 @@ public sealed partial class ArmoredVehicleSystem
             : TryComp<ProjectileComponent>(args.Tool, out var round) ? round.ArmorPenetration : 0;
         var amount = args.Damage.GetTotal().Float();
         var through = hull.Comp.CanPenetrate(amount, penetration);
+        if (hull.Comp.Interior != null && _timing.CurTime >= hull.Comp.NextHitSound &&
+            (args.OriginFlag == DamageableSystem.DamageOriginFlag.Explosion || HasComp<ProjectileComponent>(args.Tool)))
+        {
+            hull.Comp.NextHitSound = _timing.CurTime + hull.Comp.HitSoundDelay;
+            _audio.PlayPvs(through ? hull.Comp.PenetrationSound : hull.Comp.HitSound, hull.Comp.Shell);
+        }
+
         if (!through && (amount <= hull.Comp.ImpactThreshold || penetration <= 0))
         {
             args.Cancelled = true;

@@ -312,8 +312,8 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
             base.DrawModeChanged();
             var face = StyleBoxOverride as StyleBoxFlat ?? new StyleBoxFlat
             {
-                BorderColor = Color.FromHex("#191b1c"),
-                BorderThickness = new Thickness(2),
+                BorderColor = Color.FromHex("#54585a"),
+                BorderThickness = new Thickness(3),
             };
             face.BackgroundColor = DrawMode switch
             {

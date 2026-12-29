@@ -1,4 +1,5 @@
 armored-vehicle-entry = Get closer to the rear ramp or the front left hatch.
+armored-vehicle-pull-out = Pull {$name} out
 armored-vehicle-lock = Lock
 armored-vehicle-unlock = Unlock
 armored-vehicle-hatch-locked = Driver's hatch locked.

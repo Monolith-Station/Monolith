@@ -50,6 +50,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         base.Initialize();
         InitializeDamage();
         InitializePlant();
+        InitializeWreck();
+        SubscribeLocalEvent<ArmoredVehicleComponent, MoveInputEvent>(OnThrottle);
         SubscribeLocalEvent<ArmoredVehicleComponent, InteractHandEvent>(OnBoard);
         SubscribeLocalEvent<ArmoredVehicleComponent, EnterDriverHatchEvent>(OnClimb);
         SubscribeLocalEvent<ArmoredVehicleComponent, EntityTerminatingEvent>(OnRemoved);
@@ -77,7 +79,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         EnsureComp<ParallaxComponent>(map).Parallax = "Blank";
         var gravity = EnsureComp<GravityComponent>(map);
         gravity.Enabled = gravity.Inherent = true;
-        _maps.SetAmbientLight(id, Color.White);
+        _maps.SetAmbientLight(id, hull.Comp.CabinLight);
         _atmos.SetMapAtmosphere(map, false, hull.Comp.Air);
         var grid = EnsureComp<MapGridComponent>(map);
         EnsureComp<GridAtmosphereComponent>(map);
@@ -102,7 +104,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
             SpawnAttachedTo(lining, new EntityCoordinates(map, index.X + 0.5f, index.Y + 0.5f), rotation: facing.ToAngle());
         }
         hull.Comp.AirInitialized = false;
-        SpawnAttachedTo(hull.Comp.Cabin, new EntityCoordinates(map, 1.5f, 0.5f));
+        hull.Comp.Shell = SpawnAttachedTo(hull.Comp.Cabin, new EntityCoordinates(map, 1.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Ramp, new EntityCoordinates(map, 0.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Hatch, new EntityCoordinates(map, 2.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Periscope, new EntityCoordinates(map, 2.5f, 1.5f));
@@ -145,6 +147,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         {
             var destination = new EntityCoordinates(EnsureCabin(hull), 0.5f, 1f);
             Transfer(user, _transform.ToMapCoordinates(destination), true);
+            PlayBoth(hull, hull.Comp.RampSound);
             return;
         }
 
@@ -171,6 +174,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
 
         if (hatch ? hull.Comp.HatchLocked : hull.Comp.RampLocked)
         {
+            _audio.PlayGlobal(hull.Comp.DeniedSound, user);
             _popup.PopupEntity(Loc.GetString(hatch ? "armored-vehicle-hatch-locked" : "armored-vehicle-ramp-locked"), hull, user);
             return false;
         }
@@ -196,6 +200,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         Transfer(args.User, _transform.GetMapCoordinates(hull.Comp.DriverSeat), false);
         if (!_buckle.TryBuckle(args.User, args.User, hull.Comp.DriverSeat))
             _transform.SetCoordinates(args.User, origin);
+        else
+            PlayBoth(hull, hull.Comp.HatchSound);
     }
 
     private void OnLockVerbs(Entity<VehicleExitComponent> exit, ref GetVerbsEvent<AlternativeVerb> args)
@@ -211,10 +217,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
             Text = Loc.GetString(locked ? "armored-vehicle-unlock" : "armored-vehicle-lock"),
             Act = () =>
             {
-                if (hatch)
-                    hull.Comp.HatchLocked = !locked;
-                else
-                    hull.Comp.RampLocked = !locked;
+                ToggleLock(hull, hatch);
                 UpdateDisplay(hull);
                 var message = hatch
                     ? locked ? "armored-vehicle-hatch-unlocked" : "armored-vehicle-hatch-locked"
@@ -222,6 +225,13 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString(message), exit, user);
             },
         });
+    }
+
+    private void ToggleLock(Entity<ArmoredVehicleComponent> hull, bool hatch)
+    {
+        ref var locked = ref (hatch ? ref hull.Comp.HatchLocked : ref hull.Comp.RampLocked);
+        locked = !locked;
+        PlayBoth(hull, locked ? hull.Comp.LockSound : hull.Comp.UnlockSound);
     }
 
     private void OnExit(Entity<VehicleExitComponent> exit, ref InteractHandEvent args)
@@ -240,6 +250,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         var hatch = exit.Comp.Hatch;
         if (hatch ? hull.Comp.HatchLocked : hull.Comp.RampLocked)
         {
+            _audio.PlayGlobal(hull.Comp.DeniedSound, user);
             _popup.PopupEntity(Loc.GetString(hatch ? "armored-vehicle-hatch-locked" : "armored-vehicle-ramp-locked"), exit, user);
             return;
         }
@@ -255,6 +266,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         }
 
         Transfer(user, destination, !hatch);
+        PlayBoth(hull, hatch ? hull.Comp.HatchSound : hull.Comp.RampSound);
     }
 
     private struct ExitClear : IFixtureQueryCallback<Entity<ArmoredVehicleComponent>>
@@ -292,8 +304,11 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
 
     private void OnPeriscope(Entity<VehiclePeriscopeComponent> scope, ref InteractHandEvent args)
     {
-        if (!args.Handled && !_buckle.IsBuckled(args.User) && TryHull(scope, out var hull))
-            args.Handled = StartViewing(hull, args.User, false);
+        if (!args.Handled && !_buckle.IsBuckled(args.User) && TryHull(scope, out var hull) && StartViewing(hull, args.User, false))
+        {
+            args.Handled = true;
+            _audio.PlayGlobal(hull.Comp.OpticsSound, args.User);
+        }
     }
 
     private bool StartViewing(Entity<ArmoredVehicleComponent> hull, EntityUid user, bool driving)
@@ -326,6 +341,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         var inside = eye.Target == hull.Owner;
         _eye.SetTarget(viewer, inside ? null : hull.Owner, eye);
         _actions.SetToggled(viewer.Comp.ViewAction, inside);
+        _audio.PlayGlobal(hull.Comp.OpticsSound, viewer.Owner);
         if (inside)
         {
             viewer.Comp.ReopenDisplay = _ui.IsUiOpen(seat, VehicleUiKey.Display, viewer.Owner);

@@ -103,10 +103,8 @@ public sealed partial class ArmoredVehicleSystem
                 SetEngine(hull, !engine.EngineRunning);
                 break;
             case VehicleControl.HatchLock:
-                vehicle.HatchLocked = !vehicle.HatchLocked;
-                break;
             case VehicleControl.RampLock:
-                vehicle.RampLocked = !vehicle.RampLocked;
+                ToggleLock(hull, args.Control == VehicleControl.HatchLock);
                 break;
             case VehicleControl.Exchange:
                 vehicle.AirMode = vehicle.AirMode switch
@@ -115,9 +113,11 @@ public sealed partial class ArmoredVehicleSystem
                     VehicleAirMode.Filter => VehicleAirMode.Vent,
                     _ => VehicleAirMode.Recirculate,
                 };
+                PlayCabin(hull, vehicle.VentSound);
                 break;
             case VehicleControl.Climate:
                 vehicle.Climate = !vehicle.Climate;
+                PlayCabin(hull, vehicle.RelaySound);
                 break;
             case VehicleControl.Heater:
             case VehicleControl.Cooler:
@@ -126,6 +126,7 @@ public sealed partial class ArmoredVehicleSystem
                 break;
             case VehicleControl.Line:
                 vehicle.Line = !vehicle.Line;
+                PlayBoth(hull, vehicle.Line ? vehicle.ConnectSound : vehicle.DisconnectSound);
                 if (vehicle.Line)
                 {
                     EnsureComp<ActiveListenerComponent>(hull).Range = vehicle.PhoneRange;
@@ -139,6 +140,7 @@ public sealed partial class ArmoredVehicleSystem
                 break;
             case VehicleControl.Telecom:
                 vehicle.Telecom = !vehicle.Telecom;
+                PlayCabin(hull, vehicle.RelaySound);
                 SetTelecom(hull, engine.EngineRunning && vehicle.Telecom);
                 break;
             case VehicleControl.Map:
@@ -155,9 +157,13 @@ public sealed partial class ArmoredVehicleSystem
             return;
 
         if (enabled && (Fuel(hull) <= 0 || !CanBreathe(hull, hull.Comp.IdleBurn * hull.Comp.OxygenPerUnit)))
+        {
+            PlayCabin(hull, hull.Comp.DeniedSound);
             return;
+        }
 
         engine.EngineRunning = enabled;
+        SetMotorAudio(hull, enabled);
         Dirty(hull, engine);
         _speed.RefreshMovementSpeedModifiers(hull);
         SetTelecom(hull, enabled && hull.Comp.Telecom);

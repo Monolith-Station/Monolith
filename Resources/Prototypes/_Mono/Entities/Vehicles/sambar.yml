@@ -57,6 +57,26 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2
     baseSprintSpeed: 4
+  - type: VehicleMotorAudio
+    startSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_start.ogg
+      params: { volume: -6 }
+    stopSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_stop.ogg
+      params: { volume: -6 }
+    idleSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_idle_1.ogg
+      params: { volume: -15, maxDistance: 12 }
+    driveSound:
+      path: /Audio/_Mono/Vehicles/Sambar/engine_rev_1.ogg
+      params: { volume: -9, maxDistance: 18 }
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection: MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection: MetalLaserImpact
   - type: Damageable
     damageContainer: Inorganic
   - type: Explosive
@@ -98,6 +118,8 @@
   - type: ArmoredHull
   - type: ArmoredVehicle
     cabin: SambarCabin
+    cabinLight: "#cf6256"
+    wreck: SambarWreck
     engine: SambarEngine
     lining: SambarLining
     corner: SambarLiningCorner
@@ -127,6 +149,49 @@
     penetratingSpallFraction: 0.06
     fallDamage: 10
     fallMultiplier: 3
+    hatchSound:
+      collection: MetalSlam
+      params: { volume: -10 }
+    rampSound:
+      path: /Audio/Mecha/sound_mecha_hydraulic.ogg
+      params: { volume: -10 }
+    lockSound:
+      path: /Audio/Machines/door_lock_on.ogg
+      params: { volume: -7 }
+    unlockSound:
+      path: /Audio/Machines/door_lock_off.ogg
+      params: { volume: -7 }
+    deniedSound:
+      path: /Audio/Machines/airlock_deny.ogg
+      params: { volume: -12 }
+    opticsSound:
+      path: /Audio/Machines/machine_switch.ogg
+    ventSound:
+      path: /Audio/Items/hiss.ogg
+      params: { volume: -11 }
+    relaySound:
+      path: /Audio/_FarHorizons/Machines/relay_click.ogg
+    connectSound:
+      path: /Audio/_Goobstation/Items/handling/phone_pickup.ogg
+      params: { volume: -4 }
+    disconnectSound:
+      path: /Audio/_Goobstation/Items/handling/phone_drop.ogg
+      params: { volume: -7 }
+    fireAlarm:
+      path: /Audio/Machines/warning_buzzer.ogg
+      params: { volume: -6 }
+    hitSound:
+      collection: MetalThud
+      params: { volume: -10, variation: 0.1 }
+    penetrationSound:
+      collection: MetalCrunch
+      params: { volume: -5 }
+    hitSoundDelay: 0.15
+    crashSound:
+      collection: ShuttleImpactSound
+    cabinBlastSound:
+      collection: Explosion
+      params: { volume: -5 }
     floor: FloorDark
     seat: SambarDriverSeat
     passengerSeats: [ SambarSeatLeft, SambarSeatRight ]
@@ -149,6 +214,22 @@
       moles:
       - 21.824879
       - 82.10312
+
+- type: entity
+  id: SambarWreck
+  name: Sambar wreck
+  components:
+  - type: Sprite
+    sprite: _Mono/Vehicles/sambar.rsi
+    scale: 1.25,1.25
+    state: wreck
+    drawdepth: HighFloorObjects
+  - type: Clickable
+  - type: InteractionOutline
+  - type: VehicleWreck
+    rescueSound:
+      collection: MetalScrape
+      params: { volume: -7 }
 
 - type: entity
   id: SambarLining
@@ -189,6 +270,9 @@
     state: cabin
     drawdepth: FloorTiles
     offset: 0.5,1.08
+  - type: ContainerContainer
+    containers:
+      crew: !type:Container
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -223,6 +307,19 @@
     state: engine
     offset: -0.0625,0
   - type: VehiclePlant
+  - type: VehicleMotorAudio
+    startSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_interior_start.ogg
+      params: { volume: -9 }
+    stopSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_interior_stop.ogg
+      params: { volume: -9 }
+    idleSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_interior_idle_2.ogg
+      params: { volume: -20, maxDistance: 7 }
+    driveSound:
+      path: /Audio/_Mono/Vehicles/Sambar/tank_eng_interior_loop_1.ogg
+      params: { volume: -14, maxDistance: 7 }
   - type: Clickable
   - type: Physics
     bodyType: Static
