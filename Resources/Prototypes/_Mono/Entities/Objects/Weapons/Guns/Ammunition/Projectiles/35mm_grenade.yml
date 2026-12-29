@@ -141,3 +141,64 @@
         Structural: 100
         Blunt: 20
     armorPenetration: 0
+
+- type: entity
+  id: BaseBullet35mmGrenadeUtility
+  parent: BaseBulletTriggerSpent
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: grenade
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 5
+  - type: ActiveTimerTrigger
+    timeRemaining: 0.6
+  - type: DeleteOnTrigger
+
+- type: entity
+  id: Bullet35mmGrenadeSmoke
+  parent: BaseBullet35mmGrenadeUtility
+  name: smoke grenade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SmokeOnTrigger
+    duration: 30
+    spreadAmount: 50
+  - type: SoundOnTrigger
+    sound: /Audio/_Mono/Weapons/Grenades/smoke_bomb.ogg
+
+- type: entity
+  id: Bullet35mmGrenadeIllumination
+  parent: BaseBullet35mmGrenadeUtility
+  name: illumination round
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnOnTrigger
+    proto: Crocus35mmIlluminationFlare
+  - type: SoundOnTrigger
+    sound: /Audio/Items/Flare/flare_on.ogg
+
+- type: entity
+  id: Crocus35mmIlluminationFlare
+  name: illumination flare
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/flare.rsi
+    layers:
+    - state: flare_base
+    - state: flare_burn
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    color: "#fff5da"
+    radius: 12
+    energy: 3
+    netsync: false
+  - type: TimedDespawn
+    lifetime: 45

@@ -81,6 +81,8 @@
   - type: ApcPowerReceiver
     powerLoad: 60000
   - type: Appearance
+  - type: PacketNetwork
+    frequency: PowerFrequency
   - type: ShipShieldEmitter
     powerUpSound:
       path: /Audio/_Mono/Effects/Machines/Shield/shield_on.ogg

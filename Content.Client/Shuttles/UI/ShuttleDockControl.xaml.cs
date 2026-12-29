@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Shuttles.Systems;
+using Content.Shared._Mono.Hangars; // Mono
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -36,6 +37,8 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
     public DockingInterfaceState? DockState = null;
 
     private List<Entity<MapGridComponent>> _grids = new();
+    // Mono
+    private List<(Entity<MapGridComponent> Grid, Matrix3x2 World, Matrix3x2 View, Color Color)> _visibleGrids = new();
 
     private readonly HashSet<DockingPortState> _drawnDocks = new();
     private readonly Dictionary<DockingPortState, Button> _dockButtons = new();
@@ -137,6 +140,10 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         var viewedDockType = _viewedState?.DockType ?? DockType.None; // Frontier: cache dock type
         var viewedReceiveOnly = _viewedState?.ReceiveOnly ?? true; // Frontier: cache receive only
 
+        // Mono Start
+        _visibleGrids.Clear();
+        var drawDecks = false;
+        // Mono End
         foreach (var grid in _grids)
         {
             EntManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
@@ -153,7 +160,25 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
             // this has no detection logic but this is probably fine
             var color = hideColor ? Color.White : _shuttles.GetIFFColor(grid.Owner, grid.Owner == GridEntity, component: iffComp);
 
-            DrawGrid(handle, curGridToView, grid, color);
+            // Mono Start
+            _visibleGrids.Add((grid, curGridToWorld, curGridToView, color));
+            drawDecks |= EntManager.HasComponent<HangarDeckComponent>(grid.Owner);
+        }
+
+        if (drawDecks)
+        {
+            foreach (var entry in _visibleGrids)
+                DrawGrid(handle, entry.View, entry.Grid, entry.Color, drawFill: true);
+            FlushHullFills(handle);
+        }
+
+        foreach (var (grid, curGridToWorld, curGridToView, color) in _visibleGrids)
+        {
+            if (drawDecks)
+                DrawGridMesh(handle, curGridToView, GridData[grid.Owner], color, false);
+            else
+                DrawGrid(handle, curGridToView, grid, color);
+            // Mono End
 
             // Draw any docks on that grid
             if (!DockState.Docks.TryGetValue(EntManager.GetNetEntity(grid), out var gridDocks))

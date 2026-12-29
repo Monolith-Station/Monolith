@@ -127,7 +127,7 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
-    args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", ent.Comp.QualityNeeded))); // Mono: Not all packs use multitool
+        args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", Loc.GetString(PrototypeManager.Index(ent.Comp.QualityNeeded).ToolName)))); // Mono: Not all packs use multitool
     }
 
     protected void SetupFlatpack(Entity<FlatpackComponent?> ent, EntProtoId proto, EntityUid? board) // Mono

@@ -98,12 +98,14 @@ public sealed partial class GasPressureRegulatorWindow : FancyWindow
     public void UpdateInfo(float inletPressure, float outletPressure, float flowRate)
     {
         if (float.TryParse(TargetPressureLabel.Text, out var parsedfloat))
-            ToTargetBar.Value = inletPressure / parsedfloat;
+            ToTargetBar.Value = parsedfloat > 0f ? inletPressure / parsedfloat : 0f; // Mono
 
         InletPressureLabel.Text = float.Round(inletPressure).ToString(CultureInfo.CurrentCulture);
         OutletPressureLabel.Text = float.Round(outletPressure).ToString(CultureInfo.CurrentCulture);
-        CurrentFlowLabel.Text = float.IsNaN(flowRate) ? "0" : flowRate.ToString(CultureInfo.CurrentCulture);
-        _flowRate = flowRate;
+        // Mono Start
+        _flowRate = float.IsFinite(flowRate) ? flowRate : 0f;
+        CurrentFlowLabel.Text = _flowRate.ToString("0.#", CultureInfo.CurrentCulture);
+        // Mono End
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

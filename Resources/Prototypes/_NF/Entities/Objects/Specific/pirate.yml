@@ -91,7 +91,7 @@
 - type: entity
   parent: BasePirateUplink
   id: BasePirateUplinkRadioDebug
-  suffix: Pirate, DEBUG
+  suffix: PDV, DEBUG
   components:
   - type: Store
     balance:
@@ -100,11 +100,11 @@
 - type: entity
   parent: BasePirateUplink
   id: BasePirateUplinkRadioPirateCaptain
-  suffix: Commander 125
+  suffix: Vizier 150
   components:
   - type: Store
     balance:
-      Doubloon: 125
+      Doubloon: 150
   - type: Tag
     tags:
     - PirateUplink
@@ -113,17 +113,17 @@
 - type: entity
   parent: BasePirateUplink
   id: BasePirateUplinkPirateCrew
-  suffix: Agent 75
-  components:
-  - type: Store
-    balance:
-      Doubloon: 75
-
-- type: entity
-  parent: BasePirateUplink
-  id: BasePirateUplinkAsvaran
-  suffix: Asvaran 100
+  suffix: Rahkshan 100
   components:
   - type: Store
     balance:
       Doubloon: 100
+
+- type: entity
+  parent: BasePirateUplink
+  id: BasePirateUplinkAsvaran
+  suffix: Asvaran 125
+  components:
+  - type: Store
+    balance:
+      Doubloon: 125

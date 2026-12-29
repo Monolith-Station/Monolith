@@ -128,6 +128,20 @@
 # Engineering/salvage
 
 - type: listing
+  id: MMCComputerExecutorFlatpack
+  productEntity: ComputerExecutorFlatpack
+  cost:
+    MMCIndustrialCredit: 125
+  categories:
+  - UplinkMmcEngineeringFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
   id: MMCGeneratorRTGFlatpack
   productEntity: GeneratorRTGFlatpack
   cost:
@@ -287,7 +301,7 @@
   id: MMCAutosurgeonAdvHeartMMCFlatpack
   productEntity: AutosurgeonAdvHeartMMCFlatpack
   cost:
-    MMCIndustrialCredit: 1000
+    MMCIndustrialCredit: 200
   categories:
   - UplinkMmcCorporateSuppliesFlatpacks
   - UplinkMmcFlatpacks
@@ -302,6 +316,90 @@
   productEntity: AutosurgeonSandevistanMieyoFlatpack
   cost:
     MMCIndustrialCredit: 1000
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCHibikiFlatpack
+  productEntity: AutosurgeonMMCHibikiFlatpack
+  cost:
+    MMCIndustrialCredit: 200
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCYuyoFlatpack
+  productEntity: AutosurgeonMMCYuyoFlatpack
+  cost:
+    MMCIndustrialCredit: 1000
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCUrokoFlatpack
+  productEntity: AutosurgeonMMCUrokoFlatpack
+  cost:
+    MMCIndustrialCredit: 75
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCIwaoFlatpack
+  productEntity: AutosurgeonMMCIwaoFlatpack
+  cost:
+    MMCIndustrialCredit: 75
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCMusubiFlatpack
+  productEntity: AutosurgeonMMCMusubiFlatpack
+  cost:
+    MMCIndustrialCredit: 50
+  categories:
+  - UplinkMmcCorporateSuppliesFlatpacks
+  - UplinkMmcFlatpacks
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: MMCAutosurgeonMMCShiraseFlatpack
+  productEntity: AutosurgeonMMCShiraseFlatpack
+  cost:
+    MMCIndustrialCredit: 20
   categories:
   - UplinkMmcCorporateSuppliesFlatpacks
   - UplinkMmcFlatpacks

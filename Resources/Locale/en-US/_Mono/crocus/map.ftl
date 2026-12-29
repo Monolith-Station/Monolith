@@ -1,0 +1,9 @@
+crocus-vendor-navigation = Navigation
+crocus-map-ground = Ground
+crocus-map-level = Level {$level}
+crocus-map-pan = Pan
+crocus-map-draw = Draw
+crocus-map-pin = Pin
+crocus-map-erase = Erase mine
+crocus-map-label = Pin label
+crocus-map-place = Place

@@ -28,10 +28,9 @@ public sealed class FireControlNavControl : ShuttleNavControl
     private readonly SharedPhysicsSystem _physics;
     private readonly RadarBlipsSystem _blips;
 
-    private EntityUid? _activeConsole;
     private FireControllableEntry[]? _controllables;
-    private HashSet<NetEntity> _selectedWeapons = new();
-    protected override IReadOnlySet<NetEntity> SelectedWeapons => _selectedWeapons;
+    private IReadOnlySet<NetEntity>? _selectedWeapons;
+    protected override IReadOnlySet<NetEntity>? SelectedWeapons => _selectedWeapons;
 
     private readonly Dictionary<NetEntity, Color> _blipColors = new();
 
@@ -39,7 +38,9 @@ public sealed class FireControlNavControl : ShuttleNavControl
     private float _lastCursorUpdateTime = 0f;
     private const float CursorUpdateInterval = 0.1f; // 10 updates per second
 
-    public FireControlNavControl() : base(64f, 512f, 512f)
+    public FireControlNavControl() : this(512f) { }
+
+    internal FireControlNavControl(float range) : base(64f, range, range)
     {
         IoCManager.InjectDependencies(this);
         _blips = EntManager.System<RadarBlipsSystem>();
@@ -50,15 +51,18 @@ public sealed class FireControlNavControl : ShuttleNavControl
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        if (_isMouseInside && !_isMouseDown)
+        if (_selectedWeapons != null && _isMouseInside && !_isMouseDown)
             // Continuously update the cursor position for guided missiles
             TryUpdateCursorPosition(_lastMousePos);
     }
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        if (_coordinates == null || _rotation == null)
+        if (_selectedWeapons == null || _coordinates == null || _rotation == null)
+        {
+            base.Draw(handle);
             return;
+        }
 
         var xformQuery = EntManager.GetEntityQuery<TransformComponent>();
         if (!xformQuery.TryGetComponent(_coordinates.Value.EntityId, out var xform)
@@ -117,15 +121,25 @@ public sealed class FireControlNavControl : ShuttleNavControl
         }
     }
 
-    public void UpdateControllables(EntityUid console, FireControllableEntry[] controllables)
+    public void UpdateControllables(FireControllableEntry[]? controllables)
     {
-        _activeConsole = console;
         _controllables = controllables;
     }
 
-    public void UpdateSelectedWeapons(HashSet<NetEntity> selectedWeapons)
+    public void UpdateSelectedWeapons(IReadOnlySet<NetEntity>? selectedWeapons)
     {
         _selectedWeapons = selectedWeapons;
+    }
+
+    protected override void VisibilityChanged(bool newVisible)
+    {
+        base.VisibilityChanged(newVisible);
+        if (!newVisible)
+        {
+            _isMouseDown = false;
+            _isMouseInside = false;
+            _isShieldRotateKeyDown = false;
+        }
     }
 
     private void TryUpdateCursorPosition(Vector2 relativePosition)

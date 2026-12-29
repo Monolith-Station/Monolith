@@ -26,14 +26,28 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
         var shaderMuzzle = HasComp<InfantryRoundComponent>(hitscan.Owner) &&
                            TryComp<InfantryGunVisualsComponent>(args.Gun, out var visuals) &&
                            (visuals.MuzzleStyle ?? visuals.Style) != InfantryShotStyle.None;
-        FireEffects(args.FromCoordinates, args.DistanceTried, args.ShotDirection.ToAngle(), hitscan.Comp, shaderMuzzle);
-        // Mono End
+        if (GetEffects(in args, hitscan.Comp, shaderMuzzle) is not { } effects)
+            return;
+
+        var viewers = Filter.Pvs(args.FromCoordinates, entityMan: EntityManager);
+        if (args.OtherSide is { } other)
+            viewers.AddPlayersByPvs(other, entManager: EntityManager);
+        if (args.PredictedVisuals && TryComp<ActorComponent>(args.Shooter, out var actor))
+            viewers.RemovePlayer(actor.PlayerSession);
+
+        RaiseNetworkEvent(effects, viewers);
     }
 
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, HitscanBasicVisualsComponent hitscan, bool shaderMuzzle) // Mono
+    public SharedGunSystem.HitscanEvent? GetEffects(in HitscanRaycastFiredEvent args, HitscanBasicVisualsComponent hitscan, bool shaderMuzzle)
     {
-        if (distance == 0)
-            return;
+        var fromCoordinates = args.FromCoordinates;
+        var distance = args.DistanceTried;
+        var shotAngle = args.ShotDirection.ToAngle();
+        var fromOpening = args.FromOpening;
+        var toOpening = args.ToOpening;
+        if (distance == 0 && !fromOpening)
+            return null;
+        // Mono End
 
         var sprites = new List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier sprite, float scale)>();
         var fromXform = Transform(fromCoordinates.EntityId);
@@ -54,9 +68,10 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
             shotAngle -= _transform.GetWorldRotation(fromXform);
         }
 
-        if (distance >= 1f)
+        // Mono Start
+        if (distance >= 1f || fromOpening)
         {
-            if (!shaderMuzzle && hitscan.MuzzleFlash != null) // Mono
+            if (!fromOpening && !shaderMuzzle && hitscan.MuzzleFlash != null)
             {
                 var coords = fromCoordinates.Offset(shotAngle.ToVec().Normalized() / 2);
                 var netCoords = GetNetCoordinates(coords);
@@ -66,14 +81,17 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
 
             if (hitscan.TravelFlash != null)
             {
-                var coords = fromCoordinates.Offset(shotAngle.ToVec() * (distance + 0.5f) / 2);
-                var netCoords = GetNetCoordinates(coords);
-
-                sprites.Add((netCoords, shotAngle, hitscan.TravelFlash, distance - 1.5f));
+                var start = fromOpening ? 0f : 1f;
+                var end = toOpening ? distance : distance - 0.5f;
+                if (end > start || !fromOpening && !toOpening)
+                {
+                    var coords = fromCoordinates.Offset(shotAngle.ToVec() * (start + end) / 2);
+                    sprites.Add((GetNetCoordinates(coords), shotAngle, hitscan.TravelFlash, end - start));
+                }
             }
         }
 
-        if (hitscan.ImpactFlash != null)
+        if (!toOpening && hitscan.ImpactFlash != null)
         {
             var coords = fromCoordinates.Offset(shotAngle.ToVec() * distance);
             var netCoords = GetNetCoordinates(coords);
@@ -81,12 +99,7 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
             sprites.Add((netCoords, shotAngle.FlipPositive(), hitscan.ImpactFlash, 1f));
         }
 
-        if (sprites.Count > 0)
-        {
-            RaiseNetworkEvent(new SharedGunSystem.HitscanEvent
-            {
-                Sprites = sprites,
-            }, Filter.Pvs(fromCoordinates, entityMan: EntityManager));
-        }
+        return sprites.Count == 0 ? null : new SharedGunSystem.HitscanEvent { Sprites = sprites };
+        // Mono End
     }
 }

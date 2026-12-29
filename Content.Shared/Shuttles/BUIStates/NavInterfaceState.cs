@@ -20,8 +20,6 @@ public sealed class NavInterfaceState
     /// </summary>
     public Angle? Angle;
 
-    public Dictionary<NetEntity, List<DockingPortState>> Docks;
-
     /// <summary>
     /// Custom display names for network port buttons.
     /// Key is the port ID, value is the display name.
@@ -55,8 +53,7 @@ public sealed class NavInterfaceState
         float maxRange,
         NetCoordinates? coordinates,
         Angle? angle,
-        Dictionary<NetEntity, List<DockingPortState>> docks,
-        InertiaDampeningMode dampeningMode, // Frontier: add dampeningMode
+        InertiaDampeningMode dampeningMode, // Mono - Frontier: add dampeningMode
         Dictionary<string, string>? networkPortNames = null,
         SensorsBuiState? sensors = null, // Mono
         RadarLockStateDto? lockState = null) // Mono
@@ -64,8 +61,7 @@ public sealed class NavInterfaceState
         MaxRange = maxRange;
         Coordinates = coordinates;
         Angle = angle;
-        Docks = docks;
-        DampeningMode = dampeningMode; // Frontier
+        DampeningMode = dampeningMode; // Mono - Frontier
         Sensors = sensors; // Mono
         Lock = lockState; // Mono
         NetworkPortNames = networkPortNames ?? new Dictionary<string, string>();

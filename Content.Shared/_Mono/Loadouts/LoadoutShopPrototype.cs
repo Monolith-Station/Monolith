@@ -17,6 +17,7 @@ public sealed partial class LoadoutShopPrototype : IPrototype
     [DataField] public List<EntProtoId> DirectOffers = new();
     [DataField] public int MaxPurchases;
     [DataField] public HashSet<ProtoId<JobPrototype>> Jobs = new();
+    [DataField] public HashSet<ProtoId<JobPrototype>> BlacklistedJobs = new();
     [DataField] public List<ProtoId<DepartmentPrototype>> Departments = new();
 
     private bool AppliesTo(ProtoId<JobPrototype> job, IPrototypeManager prototypes)
@@ -36,13 +37,13 @@ public sealed partial class LoadoutShopPrototype : IPrototype
         ICommonSession? session, IDependencyCollection collection)
     {
         var prototypes = collection.Resolve<IPrototypeManager>();
-        var factory = collection.Resolve<IComponentFactory>();
         var shop = prototypes.Index(DefaultShop);
-        var offers = new LoadoutOffers(shop.MaxPurchases);
-        if (!job.SetPreference || job.JobEntity != null || loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) ||
-            !prototypes.TryIndex(loadout.Role, out var role))
-            return offers;
+        if (shop.BlacklistedJobs.Contains(job.ID) || !job.SetPreference || job.JobEntity != null ||
+            loadout.Role != LoadoutSystem.GetJobPrototype(job.ID) || !prototypes.TryIndex(loadout.Role, out var role))
+            return new LoadoutOffers(0);
 
+        var factory = collection.Resolve<IComponentFactory>();
+        var offers = new LoadoutOffers(shop.MaxPurchases);
         var seen = new HashSet<EntProtoId>();
         foreach (var item in shop.DirectOffers)
             AddOffer(shop, item);

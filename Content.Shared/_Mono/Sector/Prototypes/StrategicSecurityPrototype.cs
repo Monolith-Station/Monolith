@@ -16,6 +16,9 @@ public sealed partial class StrategicSecurityPrototype : IPrototype
     public int Slots;
 
     [DataField(required: true)]
+    public StrategicMountRules Hardpoints = default!;
+
+    [DataField(required: true)]
     public int RenameCostPerRadius;
 
     [DataField(required: true)]

@@ -350,7 +350,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             return;
 
         // Ensure we actually have the component
-        EnsureComp<TileFrictionModifierComponent>(entity);
+        var friction = EnsureComp<TileFrictionModifierComponent>(entity); // Mono
 
         // This is the base amount of reagent needed before a puddle can be considered slippery. Is defined based on
         // the sprite threshold for a puddle larger than 5 pixels.
@@ -375,7 +375,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (solution.Volume <= smallPuddleThreshold)
         {
             _stepTrigger.SetActive(entity, false, comp);
-            _tile.SetModifier(entity, 1f);
+            _tile.SetModifier(entity, 1f, friction); // Mono
             return;
         }
 
@@ -412,7 +412,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // This is based of the total volume and not just the slippery volume because there is a default
         // slippery for all reagents even if they aren't technically slippery.
         slipComp.SlipData.RequiredSlipSpeed = (float)(slipStepTrigger / solution.Volume);
-        _stepTrigger.SetRequiredTriggerSpeed(entity, slipComp.SlipData.RequiredSlipSpeed);
+        _stepTrigger.SetRequiredTriggerSpeed(entity, slipComp.SlipData.RequiredSlipSpeed, comp); // Mono
 
         // Divide these both by only total amount of slippery reagents.
         // A puddle with 10 units of lube vs a puddle with 10 of lube and 20 catchup should stun and launch forward the same amount.
@@ -427,7 +427,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         // Lower tile friction based on how slippery it is, lets items slide across a puddle of lube
         slipComp.SlipData.SlipFriction = (float)(puddleFriction/solution.Volume);
-        _tile.SetModifier(entity, slipComp.SlipData.SlipFriction);
+        _tile.SetModifier(entity, slipComp.SlipData.SlipFriction, friction); // Mono
 
         Dirty(entity, slipComp);
     }
@@ -684,8 +684,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // Get normalized co-ordinate for spill location and spill it in the centre
         // TODO: Does SnapGrid or something else already do this?
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridId, mapGrid, tileRef.GridIndices);
-        var puddleQuery = GetEntityQuery<PuddleComponent>();
-        var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>();
+        var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>(); // Mono
 
         while (anchored.MoveNext(out var ent))
         {
@@ -696,7 +695,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
                 continue;
             }
 
-            if (!puddleQuery.TryGetComponent(ent, out var puddle))
+            if (!_puddleQuery.TryGetComponent(ent, out var puddle)) // Mono
                 continue;
 
             if (TryAddSolution(ent.Value, solution, sound, puddleComponent: puddle))
@@ -709,12 +708,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
 
         var coords = _map.GridTileToLocal(gridId, mapGrid, tileRef.GridIndices);
-        puddleUid = EntityManager.SpawnEntity("Puddle", coords);
-        EnsureComp<PuddleComponent>(puddleUid);
-        if (TryAddSolution(puddleUid, solution, sound))
+        // Mono Start
+        puddleUid = SpawnAttachedTo("Puddle", coords);
+        var newPuddle = EnsureComp<PuddleComponent>(puddleUid);
+        if (TryAddSolution(puddleUid, solution, sound, puddleComponent: newPuddle))
         {
             EnsureComp<ActiveEdgeSpreaderComponent>(puddleUid);
         }
+        // Mono End
 
         return true;
     }
@@ -746,11 +747,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             return false;
 
         var anc = _map.GetAnchoredEntitiesEnumerator(tile.GridUid, grid, tile.GridIndices);
-        var puddleQuery = GetEntityQuery<PuddleComponent>();
 
         while (anc.MoveNext(out var ent))
         {
-            if (!puddleQuery.HasComponent(ent.Value))
+            if (!_puddleQuery.HasComponent(ent.Value)) // Mono
                 continue;
 
             puddleUid = ent.Value;

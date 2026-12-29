@@ -1,6 +1,10 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared.Damage.Components;
+// Mono Start
+using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
+// Mono End
 using Content.Shared.Standing;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
@@ -28,28 +32,33 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
 
         SubscribeLocalEvent<LaserPointerComponent, ItemWieldedEvent>(OnWield);
         SubscribeLocalEvent<LaserPointerComponent, ItemUnwieldedEvent>(OnUnwield);
-        SubscribeLocalEvent<LaserPointerComponent, EntityTerminatingEvent>(OnTerminating);
+        // Mono Start
+        SubscribeLocalEvent<LaserPointerComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<LaserPointerComponent, HandDeselectedEvent>(OnDeselected);
+        SubscribeLocalEvent<LaserPointerComponent, GotUnequippedHandEvent>(OnUnequipped);
+        // Mono End
         SubscribeAllEvent<LaserPointerEntityHoveredEvent>(OnHovered);
     }
 
     private void OnHovered(LaserPointerEntityHoveredEvent msg, EntitySessionEventArgs args)
     {
-        var pointer = GetEntity(msg.LaserPointerEntity);
-
-        if (!TryComp(pointer, out LaserPointerComponent? laser))
+        // Mono Start
+        if (!TryGetEntity(msg.LaserPointerEntity, out var pointer) ||
+            !TryComp<HandsComponent>(args.SenderSession.AttachedEntity, out var hands) || hands.ActiveHandEntity != pointer ||
+            !TryComp<LaserPointerComponent>(pointer, out var laser) || !laser.Enabled ||
+            msg.Dir is { } dir && (!float.IsFinite(dir.X) || !float.IsFinite(dir.Y)))
             return;
 
         laser.LastNetworkEventTime = Timing.CurTime;
-
-        if (!TryComp(pointer, out WieldableComponent? wieldable))
-            return;
+        TryComp<WieldableComponent>(pointer, out var wieldable);
+        // Mono End
 
         var hovered = GetEntity(msg.Hovered);
 
         if (hovered == args.SenderSession.AttachedEntity)
             hovered = null;
 
-        AddOrRemoveLine(msg.LaserPointerEntity, laser, wieldable, Transform(pointer), msg.Dir, hovered);
+        AddOrRemoveLine(msg.LaserPointerEntity, laser, wieldable, Transform(pointer.Value), msg.Dir, hovered); // Mono
     }
 
     public void AddLine(NetEntity laserPointer, Color color, Vector2 start, Vector2 end)
@@ -81,6 +90,11 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
         }
         else
         {
+            // Mono Start
+            if (value.Color == color && value.Start == start && value.End == end)
+                return;
+            // Mono End
+
             value.Color = color;
             value.Start = start;
             value.End = end;
@@ -101,12 +115,12 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
 
     public void AddOrRemoveLine(NetEntity laserPointer,
         LaserPointerComponent comp,
-        WieldableComponent wieldable,
+        WieldableComponent? wieldable, // Mono
         TransformComponent xform,
         Vector2? direction,
         EntityUid? targetedEntity)
     {
-        if (!wieldable.Wielded)
+        if (!comp.Enabled || wieldable is { Wielded: false }) // Mono
         {
             RemoveLine(laserPointer);
             return;
@@ -152,10 +166,23 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
         AddLine(laserPointer, targetedEntity == null ? comp.DefaultColor : comp.TargetedColor, pos, end);
     }
 
-    private void OnTerminating(Entity<LaserPointerComponent> ent, ref EntityTerminatingEvent args)
+    // Mono Start
+    private void OnShutdown(Entity<LaserPointerComponent> ent, ref ComponentShutdown args)
+    {
+        if (!Timing.ApplyingState)
+            RemoveLine(GetNetEntity(ent.Owner));
+    }
+
+    private void OnDeselected(Entity<LaserPointerComponent> ent, ref HandDeselectedEvent args)
     {
         RemoveLine(GetNetEntity(ent.Owner));
     }
+
+    private void OnUnequipped(Entity<LaserPointerComponent> ent, ref GotUnequippedHandEvent args)
+    {
+        RemoveLine(GetNetEntity(ent.Owner));
+    }
+    // Mono End
 
     private void OnUnwield(Entity<LaserPointerComponent> ent, ref ItemUnwieldedEvent args)
     {
@@ -164,7 +191,10 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
 
     private void OnWield(Entity<LaserPointerComponent> ent, ref ItemWieldedEvent args)
     {
-        _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
+        // Mono Start
+        if (ent.Comp.Enabled)
+            _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
+        // Mono End
     }
 
     protected virtual void PvsOverride(EntityUid entity) { }

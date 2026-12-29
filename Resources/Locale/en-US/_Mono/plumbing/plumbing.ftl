@@ -7,7 +7,7 @@ plumbing-valve-closed = Outlet: Closed
 plumbing-valve-tooltip = When the valve's open, connected machines can draw from the beaker.
 plumbing-reactor-current-temperature = ({$temperature}K)
 plumbing-reactor-target = {$reagent}: {$amount}/{$target}u
-plumbing-synthesizer-cost = {$reagent} ({$cost}J/u)
+plumbing-synthesizer-cost = {$reagent} ({NATURALFIXED($cost, 2)}J/u)
 plumbing-patch-applying = {CAPITALIZE(THE($user))} is applying a chemical patch to you!
 
 plumbing-reactor-window-title = Plumbing Reactor

@@ -1,5 +1,6 @@
 flatpack-unpack-no-room = No room to unpack!
-flatpack-examine = Use a tool capable of [color=yellow]{$required-quality}[/color] to unpack this.
+# Mono
+flatpack-examine = Unpacking tool: [color=yellow]{$required-quality}[/color].
 flatpack-entity-name = {$name} flatpack
 flatpack-entity-description = A flatpack used for constructing {INDEFINITE($name)} {$name}.
 

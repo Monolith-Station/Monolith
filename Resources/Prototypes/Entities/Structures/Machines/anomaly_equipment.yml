@@ -22,6 +22,9 @@
     noRot: false
   - type: AnomalyVessel
   - type: ResearchClient
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActivatableUI
     key: enum.ResearchClientUiKey.Key
   - type: ActivatableUIRequiresPower
@@ -153,6 +156,9 @@
         - MachineLayer
   - type: Rotatable
     rotateWhileAnchored: true
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: Machine
     board: APECircuitboard
   - type: Lock
@@ -259,6 +265,9 @@
       path: /Audio/Ambience/Objects/anomaly_generator.ogg
   - type: Physics
     bodyType: Static
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: AnomalyGenerator
     generatingSound:
       path: /Audio/Machines/anomaly_generate.ogg

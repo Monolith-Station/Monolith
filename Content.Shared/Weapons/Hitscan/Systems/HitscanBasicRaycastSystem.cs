@@ -6,6 +6,7 @@ using Content.Shared.Database;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Robust.Shared.Containers;
+using Robust.Shared.Map; // Mono
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Utility;
@@ -28,10 +29,27 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
     private void OnHitscanFired(Entity<HitscanBasicRaycastComponent> ent, ref HitscanTraceEvent args)
     {
+        // Mono Start
+        var trace = TraceSegment(ent.Comp, args);
+        FireSegment(ent, ref trace);
+        if (!trace.ToOpening || trace.Canceled || args.ZDestination is not { } destination)
+            return;
+
+        var continuation = TraceSegment(ent.Comp, args, destination);
+        FireSegment(ent, ref continuation);
+    }
+
+    public HitscanRaycastFiredEvent TraceSegment(HitscanBasicRaycastComponent raycast, HitscanTraceEvent args,
+        MapCoordinates? opening = null)
+    {
+        var origin = _transform.ToMapCoordinates(args.FromCoordinates);
+        var firstLength = args.SegmentLength(origin.Position, raycast.MaxDistance);
+        var length = opening == null ? firstLength : raycast.MaxDistance - firstLength;
+        var start = opening ?? origin;
         var shooter = args.Shooter ?? args.Gun;
-        var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
-        var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
+        var ray = new CollisionRay(start.Position, args.ShotDirection, (int) raycast.CollisionMask);
+        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, shooter, false);
+        // Mono End
 
         var target = args.Target;
         // If you are in a container, use the raycast result
@@ -43,27 +61,38 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             ? rayCastResults.FirstOrNull()
             : rayCastResults.FirstOrNull(hit => (hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true) // Mono: added parentheses
-                                                && (!HasComp<ShipShieldComponent>(hit.HitEntity) || !ent.Comp.IgnoreShields && Transform(shooter).GridUid != Transform(hit.HitEntity).GridUid)); // Mono
+                                                && (!HasComp<ShipShieldComponent>(hit.HitEntity) || !raycast.IgnoreShields && Transform(shooter).GridUid != Transform(hit.HitEntity).GridUid)); // Mono
 
         var trace = new HitscanRaycastFiredEvent
         {
-            FromCoordinates = args.FromCoordinates,
+            FromCoordinates = opening != null ? _transform.ToCoordinates(start) : args.FromCoordinates, // Mono
             ShotDirection = args.ShotDirection,
             Gun = args.Gun,
             Shooter = args.Shooter,
             HitEntities = [], // Mono
-            DistanceTried = result?.Distance ?? ent.Comp.MaxDistance,
+            // Mono Start
+            DistanceTried = result?.Distance ?? length,
+            PredictedVisuals = args.PredictedVisuals,
+            FromOpening = opening != null,
+            OtherSide = opening != null ? origin
+                : firstLength < raycast.MaxDistance && result == null ? args.ZDestination : null,
         };
 
-        if (result?.HitEntity != null) // Mono
-        {
-            trace.HitEntities.Add(result.Value.HitEntity);
+        if (result is { } hit)
+            trace.HitEntities.Add(hit.HitEntity);
+        return trace;
+    }
 
+    private void FireSegment(EntityUid hitscan, ref HitscanRaycastFiredEvent trace)
+    {
+        foreach (var target in trace.HitEntities)
+        {
             _log.Add(LogType.HitScanHit,
-                $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
-                + $" using {ToPrettyString(args.Gun):entity}.");
+                $"{ToPrettyString(trace.Shooter ?? trace.Gun):user} hit {ToPrettyString(target):target}"
+                + $" using {ToPrettyString(trace.Gun):entity}.");
         }
 
-        RaiseLocalEvent(ent, ref trace);
+        RaiseLocalEvent(hitscan, ref trace);
     }
+    // Mono End
 }

@@ -34,6 +34,7 @@ public sealed partial class StrategicDepotSystem
         if (outpost.ClaimStart != null || outpost.Owner == company || !CanOperateControl(terminal, actor, grid))
             return false;
 
+        AccrueControl(outpost);
         outpost.Capture = new StrategicCapture
         {
             Operator = actor,
@@ -56,6 +57,7 @@ public sealed partial class StrategicDepotSystem
 
     public void StartRelinquish(EntityUid grid, StrategicOutpostComponent outpost)
     {
+        AccrueControl(outpost);
         outpost.Relinquishing = true;
         outpost.ClaimStart = _timing.CurTime;
         outpost.ClaimProgress = 1f;

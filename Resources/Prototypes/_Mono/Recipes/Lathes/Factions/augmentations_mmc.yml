@@ -1,0 +1,74 @@
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: ClothingHeadsetShirase
+  result: ClothingHeadsetShirase
+  materials:
+    Steel: 250
+    Plastic: 250
+    Copper: 150
+    Gold: 100
+
+- type: latheRecipe
+  parent: AutosurgeonAdvHeartMMC
+  id: AutosurgeonMMCHibiki
+  result: AutosurgeonMMCHibikiFlatpack
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: AutosurgeonMMCYuyo
+  result: AutosurgeonMMCYuyoFlatpack
+  materialDiscountScale: 0
+  materials:
+    Steel: 300
+    Plastic: 5000
+    Glass: 1500
+    Plasteel: 2500
+    Plasma: 5000
+    Lithium: 800
+    Copper: 800
+    Durathread: 1000
+    UraniumFissile: 750
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: AutosurgeonMMCUroko
+  result: AutosurgeonMMCUrokoFlatpack
+  materialDiscountScale: 0
+  materials:
+    Steel: 1000
+    Plastic: 1000
+    Glass: 250
+    Plasteel: 1500
+    Gold: 250
+    Lithium: 250
+    Copper: 500
+
+- type: latheRecipe
+  parent: AutosurgeonMMCUroko
+  id: AutosurgeonMMCIwao
+  result: AutosurgeonMMCIwaoFlatpack
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: AutosurgeonMMCMusubi
+  result: AutosurgeonMMCMusubiFlatpack
+  materialDiscountScale: 0
+  materials:
+    Steel: 500
+    Plastic: 1000
+    Glass: 500
+    Plasteel: 250
+    Gold: 250
+    Copper: 250
+
+- type: latheRecipe
+  parent: BaseToolRecipe
+  id: AutosurgeonMMCShirase
+  result: AutosurgeonMMCShiraseFlatpack
+  materialDiscountScale: 0
+  materials:
+    Steel: 250
+    Plastic: 500
+    Glass: 250
+    Gold: 250
+    Copper: 400

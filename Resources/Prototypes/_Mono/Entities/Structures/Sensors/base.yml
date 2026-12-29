@@ -5,6 +5,11 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: PacketNetwork
+    frequency: TransmissionFrequency
+  - type: BasicRaycaster
+    maxRaycastAmount: 1
+    maxRange: 1000
   - type: Sprite
     offset: 0,1
     drawdepth: Overdoors
