@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Server._Mono.FireControl;
+using Content.Server._Mono.Sandbox;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Projectiles;
 using Robust.Server.GameObjects;
@@ -18,6 +19,7 @@ public sealed partial class TargetGuidedSystem : EntitySystem
     [Dependency] private RotateToFaceSystem _rotateToFace = null!;
     [Dependency] private PhysicsSystem _physics = null!;
     [Dependency] private FireControlSystem _fireControl = null!;
+    [Dependency] private SandboxSystem _sandbox = default!;
 
     public override void Initialize()
     {
@@ -40,6 +42,10 @@ public sealed partial class TargetGuidedSystem : EntitySystem
         var query = EntityQueryEnumerator<TargetGuidedComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var guidedComp, out var xform))
         {
+            TryComp<SandboxMissileComponent>(uid, out var sandbox);
+            if (sandbox?.Holding == true)
+                continue;
+
             // Update lifetime
             guidedComp.CurrentLifetime += frameTime;
             if (guidedComp.CurrentLifetime >= guidedComp.MaxLifetime)
@@ -65,7 +71,7 @@ public sealed partial class TargetGuidedSystem : EntitySystem
                 guidedComp.CurrentSpeed = guidedComp.MaxSpeed;
 
             // Check if we should stop guiding and just maintain current direction
-            bool lostConnection = HasLostConnection(uid, guidedComp);
+            bool lostConnection = sandbox?.Flight == null && HasLostConnection(uid, guidedComp);
 
             // If we newly lost connection, store current direction and mark control as permanently lost
             if (lostConnection && !guidedComp.ConnectionLost)
@@ -79,7 +85,7 @@ public sealed partial class TargetGuidedSystem : EntitySystem
             // Guidance is only available if control hasn't been permanently lost
             if (!guidedComp.ControlPermanentlyLost && guidedComp.TargetPosition.HasValue)
                 // Normal cursor guidance
-                GuideToTarget(uid, guidedComp, xform, frameTime);
+                GuideToTarget(uid, guidedComp, xform, frameTime, sandbox);
 
             // Apply velocity in the appropriate direction
             if (guidedComp.ControlPermanentlyLost && guidedComp.FixedDirection.HasValue)
@@ -181,7 +187,7 @@ public sealed partial class TargetGuidedSystem : EntitySystem
     /// <summary>
     /// Guides the projectile toward its target position.
     /// </summary>
-    private void GuideToTarget(EntityUid uid, TargetGuidedComponent guidedComp, TransformComponent xform, float frameTime)
+    private void GuideToTarget(EntityUid uid, TargetGuidedComponent guidedComp, TransformComponent xform, float frameTime, SandboxMissileComponent? sandbox)
     {
         if (!guidedComp.TargetPosition.HasValue)
             return;
@@ -195,7 +201,9 @@ public sealed partial class TargetGuidedSystem : EntitySystem
             return;
 
         // Calculate angle to the target position
-        var angleToTarget = (targetPos.Position - missilePos.Position).ToWorldAngle();
+        var aim = sandbox == null ? targetPos.Position :
+            _sandbox.Guide(uid, sandbox, missilePos.Position, targetPos.Position, guidedComp, missilePos.MapId);
+        var angleToTarget = (aim - missilePos.Position).ToWorldAngle();
 
         // Rotate toward that angle at our turn rate
         _rotateToFace.TryRotateTo(

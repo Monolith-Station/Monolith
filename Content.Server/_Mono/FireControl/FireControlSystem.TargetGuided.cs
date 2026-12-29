@@ -14,6 +14,7 @@ namespace Content.Server._Mono.FireControl;
 public sealed partial class FireControlSystem
 {
     [Dependency] private TargetGuidedSystem _targetGuided = null!;
+    [Dependency] private Sandbox.SandboxSystem _sandbox = default!;
     [Dependency] private TargetSeekingSystem _targetSeeking = default!;
 
     /// <summary>
@@ -106,6 +107,9 @@ public sealed partial class FireControlSystem
 
             // Set up initial target for guided missile
             guidedComp.TargetPosition = targetCoords.Value;
+
+            if (_sandbox.TryAssign(uid, projectileUid))
+                continue;
 
             // Add to our tracking list for cursor position updates
             _activeMissiles.Add(projectileUid);

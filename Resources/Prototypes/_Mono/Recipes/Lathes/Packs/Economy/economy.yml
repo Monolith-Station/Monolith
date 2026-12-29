@@ -23,6 +23,8 @@
 - type: latheRecipePack
   id: PrecisionAssemblerStatic
   recipes:
+  - SandboxBVKMissile
+  - SandboxBVCMMissile
   - MicroprocessorEconomy2
   - MicroprocessorEconomy2Alt
   - MicroprocessorEconomy3
