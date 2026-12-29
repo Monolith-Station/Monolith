@@ -60,6 +60,10 @@
   - type: PassiveThermalSignature
     signature: 500000 # vibe number
   - type: ThermalSignature
+  - type: RadarBlip
+    radarColor: "#FFFF00"
+    scale: 3
+    shape: hexagon
 
 - type: entity
   id: NpcStationAiApproacher
@@ -253,7 +257,7 @@
     sleepPlayerCheckRangeOverride: 8000
     rootTask:
       task: DroneCompoundQuake
-      
+
 - type: entity
   id: NpcDroneAiDander
   name: orbiter core
@@ -468,7 +472,7 @@
   - type: ConditionalSpawner
     prototypes:
     - NpcDroneAiQuake
-    
+
 - type: entity
   name: orbiter core spawner
   id: SpawnMobDroneAiDander
