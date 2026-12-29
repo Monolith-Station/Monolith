@@ -11,8 +11,4 @@
 
   <Import Project="..\RobustToolbox\Imports\Shared.props" />
   <Import Project="..\RobustToolbox\Imports\Packaging.props" />
-  <!-- Mono -->
-  <ItemGroup>
-    <PackageReference Include="YamlDotNet" />
-  </ItemGroup>
 </Project>

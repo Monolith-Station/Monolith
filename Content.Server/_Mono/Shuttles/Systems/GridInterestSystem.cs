@@ -25,6 +25,7 @@ public sealed partial class GridInterestSystem : EntitySystem
     {
         base.Initialize();
         _pvs.CullGrids = true;
+        _pvs.RetainGridRoots = true;
         SubscribeLocalEvent<ExpandGridPvsEvent>(OnExpand);
         SubscribeLocalEvent<GridSensorsComponent, ComponentGetStateAttemptEvent>(OnSensorState);
     }
