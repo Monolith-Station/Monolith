@@ -29,17 +29,17 @@
     - state: wheels
       map: [ "wheels" ]
     - state: hull
-  - type: SpriteMovement
-    movementLayers:
-      wheels:
-        state: rolling
-    noMovementLayers:
-      wheels:
-        state: wheels
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ArmoredHullVisuals.Rolling:
+        wheels:
+          True: { state: rolling }
+          False: { state: wheels }
   - type: Clickable
   - type: InteractionOutline
   - type: Physics
-    bodyType: KinematicController
+    bodyType: Dynamic
   - type: Fixtures
     fixtures:
       hull:
@@ -53,10 +53,10 @@
   - type: GravityAffected
   - type: CEZPhysics
   - type: InputMover
-  - type: MobMover
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 4
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 8.5
+    baseAcceleration: 5.5
   - type: VehicleMotorAudio
     startSound:
       path: /Audio/_Mono/Vehicles/Sambar/tank_eng_start.ogg
@@ -115,7 +115,21 @@
       enum.StationMapUiKey.Key:
         type: CrocusTacticalMapBoundUserInterface
         interactionRange: 0
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    offset: 0,-1.55
+    radius: 16
+    energy: 3
+    color: "#fff4d8"
   - type: ArmoredHull
+    reverseSpeed: 4
+    coastDeceleration: 7
+    braking: 15
+    turnRadius: 1.35
+    turnRate: 140
+    minimumRollSpeed: 0.25
   - type: ArmoredVehicle
     cabin: SambarCabin
     cabinLight: "#cf6256"
@@ -127,6 +141,8 @@
     output: 20000
     climateDraw: 4000
     telecomDraw: 200
+    headlightDraw: 160
+    nightVisionDraw: 40
     phoneRange: 4
     idleBurn: 0.37037
     fullBurn: 1.11111
@@ -149,6 +165,12 @@
     penetratingSpallFraction: 0.06
     fallDamage: 10
     fallMultiplier: 3
+    minimumRamSpeed: 1.5
+    ramDamage: 2
+    structuralRamMultiplier: 9
+    breachSpeedFraction: 0.6
+    crashDamage: 1.25
+    ramKnockdown: 1.5
     hatchSound:
       collection: MetalSlam
       params: { volume: -10 }
@@ -187,6 +209,7 @@
       collection: MetalCrunch
       params: { volume: -5 }
     hitSoundDelay: 0.15
+    crashSoundDelay: 0.5
     crashSound:
       collection: ShuttleImpactSound
     cabinBlastSound:
@@ -200,6 +223,7 @@
     periscope: SambarPeriscope
     extinguisherRack: SambarExtinguisherRack
     cabinViewAction: ActionToggleVehicleCabinView
+    displayAction: ActionToggleVehicleDisplay
     fireSmoke: SambarEngineSmoke
     smokeOffset: -0.45,-0.85
     hatchOffset: 1.55,-1.15
@@ -364,6 +388,20 @@
     event: !type:ToggleVehicleCabinViewEvent
 
 - type: entity
+  id: ActionToggleVehicleDisplay
+  name: Toggle driver MFD
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon:
+      sprite: Interface/Actions/actions_ai.rsi
+      state: comms_console
+    event: !type:ToggleVehicleDisplayEvent
+
+- type: entity
   id: SambarEngineSmoke
   name: engine smoke
   categories: [ HideSpawnMenu ]
@@ -456,6 +494,14 @@
     bounds:
       all: "-0.32,-0.32,0.32,0.32"
   - type: ArmoredDriverSeat
+  - type: NightVision
+    relayOverlay: true
+    goggleEffect: true
+    viewCircleRadius: 435
+    viewCircleCount: 4
+    viewCircleSpacing: 240
+    phosphorColor: "#91ff99"
+    lightingColor: "#ffffff32"
   - type: UserInterface
     interfaces:
       enum.VehicleUiKey.Display:

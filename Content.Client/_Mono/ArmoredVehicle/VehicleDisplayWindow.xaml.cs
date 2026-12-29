@@ -237,6 +237,11 @@ public sealed partial class VehicleDisplayWindow : BaseWindow
                 Meter(0, "armored-vehicle-draw", Loc.GetString("armored-vehicle-watts", ("value", d.Draw)), d.Draw, d.Supply);
                 Reading(Loc.GetString("armored-vehicle-bus"), Loc.GetString("armored-vehicle-watts", ("value", d.Running ? d.Supply : 0)));
                 Bind(Key.R1, "armored-vehicle-fuel", Page.Fuel);
+                if (d.Running)
+                {
+                    Bind(Key.L3, d.Headlights ? "armored-vehicle-lights-off" : "armored-vehicle-lights-on", control: VehicleControl.Headlights);
+                    Bind(Key.R2, d.NightVision ? "armored-vehicle-nvd-off" : "armored-vehicle-nvd-on", control: VehicleControl.NightVision);
+                }
                 break;
             case Page.Fuel:
                 Meter(0, "armored-vehicle-fuel", Loc.GetString("armored-vehicle-tank", ("value", d.Fuel), ("size", d.TankSize)), d.Fuel, d.TankSize);

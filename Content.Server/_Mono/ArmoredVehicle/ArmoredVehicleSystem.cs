@@ -61,6 +61,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         SubscribeLocalEvent<ArmoredDriverSeatComponent, UnstrappedEvent>(OnUnstrapped);
         SubscribeLocalEvent<VehiclePeriscopeComponent, InteractHandEvent>(OnPeriscope);
         SubscribeLocalEvent<VehicleViewerComponent, ToggleVehicleCabinViewEvent>(OnCabinView);
+        SubscribeLocalEvent<VehicleViewerComponent, ToggleVehicleDisplayEvent>(OnDisplay);
         SubscribeLocalEvent<VehicleViewerComponent, MoveInputEvent>(OnMove);
         SubscribeLocalEvent<VehicleViewerComponent, MapUidChangedEvent>(OnLeave);
         SubscribeLocalEvent<VehicleViewerComponent, PlayerDetachedEvent>(OnDetached);
@@ -295,6 +296,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         var user = args.Buckle.Owner;
         if (TryHull(seat, out var hull))
         {
+            SetNightVision(hull, false);
             hull.Comp.Driver = null;
             _ui.CloseUi(hull.Owner, StationMapUiKey.Key, user);
         }
@@ -322,12 +324,25 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         viewer.Hull = hull;
         viewer.Driving = driving;
         if (driving)
+        {
             _actions.AddAction(user, ref viewer.ViewAction, hull.Comp.CabinViewAction);
+            _actions.AddAction(user, ref viewer.DisplayAction, hull.Comp.DisplayAction);
+        }
         viewer.MaxZoom = zoom.MaxZoom;
         viewer.Zoom = zoom.TargetZoom;
         _eye.SetTarget(user, hull, eye);
         _zoom.SetMaxZoom(user, Vector2.One * (driving ? hull.Comp.DriverZoom : hull.Comp.PeriscopeZoom), zoom);
         return true;
+    }
+
+    private void OnDisplay(Entity<VehicleViewerComponent> viewer, ref ToggleVehicleDisplayEvent args)
+    {
+        if (args.Handled || !viewer.Comp.Driving || !TryHull(viewer, out var hull) || hull.Comp.Driver != viewer.Owner)
+            return;
+
+        args.Handled = _ui.TryToggleUi(hull.Comp.DriverSeat, VehicleUiKey.Display, viewer.Owner);
+        viewer.Comp.ReopenDisplay = false;
+        UpdateDisplay(hull);
     }
 
     private void OnCabinView(Entity<VehicleViewerComponent> viewer, ref ToggleVehicleCabinViewEvent args)
@@ -341,6 +356,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         var inside = eye.Target == hull.Owner;
         _eye.SetTarget(viewer, inside ? null : hull.Owner, eye);
         _actions.SetToggled(viewer.Comp.ViewAction, inside);
+        if (hull.Comp.NightVision)
+            _nightVision.SetEnabled(seat, !inside, viewer.Owner);
         _audio.PlayGlobal(hull.Comp.OpticsSound, viewer.Owner);
         if (inside)
         {
@@ -388,6 +405,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
     {
         if (viewer.Comp.ViewAction != null)
             _actions.RemoveAction(viewer.Comp.ViewAction);
+        if (viewer.Comp.DisplayAction != null)
+            _actions.RemoveAction(viewer.Comp.DisplayAction);
         if (viewer.Comp.Driving && TryComp<RelayInputMoverComponent>(viewer, out var relay) && relay.RelayEntity == viewer.Comp.Hull)
             RemComp<RelayInputMoverComponent>(viewer);
         if (TryComp<EyeComponent>(viewer, out var eye) && eye.Target == viewer.Comp.Hull)

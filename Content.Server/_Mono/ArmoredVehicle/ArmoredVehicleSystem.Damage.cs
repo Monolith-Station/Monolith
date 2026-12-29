@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._ES.TileFires;
+using Content.Server._Mono.Shuttles.Systems;
 using Content.Server.Atmos;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
@@ -9,8 +10,12 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Explosion;
 using Content.Shared.Projectiles;
+using Content.Shared.Stunnable;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Events;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 
 namespace Content.Server._Mono.ArmoredVehicle;
@@ -21,14 +26,110 @@ public sealed partial class ArmoredVehicleSystem
     [Dependency] private FlammableSystem _flammable = default!;
     [Dependency] private ESTileFireSystem _fires = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+
+    private record struct RamHit(Entity<ArmoredVehicleComponent> Hull, float Damage, bool Exterior, Vector2 Approach);
+    private Dictionary<EntityUid, RamHit> _ramHits = new();
 
     private void InitializeDamage()
     {
+        SubscribeLocalEvent<ArmoredVehicleComponent, StartCollideEvent>(OnCollision);
+        SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(ApplyRamHits);
         SubscribeLocalEvent<ArmoredVehicleComponent, CEZLevelFallMapEvent>(OnFall);
         SubscribeLocalEvent<ArmoredVehicleComponent, CEZLevelHitEvent>(OnImpact);
         SubscribeLocalEvent<ArmoredVehicleComponent, BeforeDamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<VehicleLiningComponent, BeforeExplodeEvent>(OnInteriorBlast);
         SubscribeLocalEvent<VehicleLiningComponent, TileFireEvent>(OnHotspot);
+    }
+
+    private void OnCollision(Entity<ArmoredVehicleComponent> hull, ref StartCollideEvent args)
+    {
+        if (args.PointCount == 0 || !args.OurFixture.Hard || !args.OtherFixture.Hard ||
+            HasComp<ProjectileComponent>(args.OtherEntity))
+            return;
+
+        var other = args.OtherEntity;
+        var armored = HasComp<ArmoredVehicleComponent>(other);
+        if (!armored && args.OurBody.LinearVelocity == Vector2.Zero)
+            return;
+
+        var normal = HullContact.OrientNormal(args.WorldNormal, _transform.GetWorldPosition(hull.Owner),
+            _transform.GetWorldPosition(other));
+        var speed = Vector2.Dot(args.OurBody.LinearVelocity - args.OtherBody.LinearVelocity, normal);
+        if (!armored)
+            speed = MathF.Min(speed, Vector2.Dot(args.OurBody.LinearVelocity, normal));
+
+        if (speed < hull.Comp.MinimumRamSpeed)
+            return;
+
+        var severity = speed * speed;
+        if (!armored)
+            QueueRamHit(hull, other, hull.Comp.RamDamage * severity,
+                approach: args.OtherBody.BodyType == BodyType.Static ? normal * speed : Vector2.Zero);
+
+        var resistance = armored || args.OtherBody.BodyType is BodyType.Static or BodyType.Kinematic
+            ? 1f
+            : MathF.Min(1f, args.OtherBody.Mass / args.OurBody.Mass);
+        QueueRamHit(hull, hull, hull.Comp.CrashDamage * severity * resistance,
+            !armored || hull.Owner.CompareTo(other) < 0);
+    }
+
+    private void QueueRamHit(Entity<ArmoredVehicleComponent> hull, EntityUid target, float damage,
+        bool exterior = true, Vector2 approach = default)
+    {
+        if (!_ramHits.TryGetValue(target, out var previous) || damage > previous.Damage)
+            _ramHits[target] = new RamHit(hull, damage, exterior, approach);
+    }
+
+    private void ApplyRamHits(ref PhysicsUpdateAfterSolveEvent args)
+    {
+        foreach (var (target, (hull, amount, exterior, approach)) in _ramHits)
+        {
+            if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
+                continue;
+
+            var self = target == hull.Owner;
+            if (self && _timing.CurTime >= hull.Comp.NextCrashSound)
+            {
+                hull.Comp.NextCrashSound = _timing.CurTime + hull.Comp.CrashSoundDelay;
+                if (exterior)
+                    PlayBoth(hull, hull.Comp.CrashSound);
+                else if (Exists(hull.Comp.Shell))
+                    _audio.PlayPvs(hull.Comp.CrashSound, hull.Comp.Shell);
+            }
+
+            var damage = new DamageSpecifier();
+            damage.DamageDict["Blunt"] = amount;
+            if (approach != Vector2.Zero)
+                damage.DamageDict["Structural"] = amount * hull.Comp.StructuralRamMultiplier;
+
+            var origin = self ? hull.Owner : hull.Comp.Driver ?? hull.Owner;
+            var applied = _damage.TryChangeDamage(target, damage, origin: origin, tool: hull.Owner);
+            if (self)
+                continue;
+
+            if (!TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target))
+                _stun.TryKnockdown(target, hull.Comp.RamKnockdown, true);
+            else if (approach != Vector2.Zero && applied?.DamageDict.ContainsKey("Structural") == true)
+                CarryThroughBreach(hull, target, approach);
+        }
+        _ramHits.Clear();
+    }
+
+    private void CarryThroughBreach(Entity<ArmoredVehicleComponent> hull, EntityUid target, Vector2 approach)
+    {
+        if (!TryComp<PhysicsComponent>(hull, out var body) || EntityManager.IsQueuedForDeletion(hull))
+            return;
+
+        if (!TerminatingOrDeleted(target) && TryComp<PhysicsComponent>(target, out var obstacle))
+            _physics.SetCanCollide(target, false, dirty: false, body: obstacle);
+
+        var speed = approach.Length();
+        var normal = approach / speed;
+        var missing = speed * hull.Comp.BreachSpeedFraction - Vector2.Dot(body.LinearVelocity, normal);
+        if (missing > 0f)
+            _physics.SetLinearVelocity(hull, body.LinearVelocity + normal * missing, body: body);
     }
 
     private void OnInteriorBlast(Entity<VehicleLiningComponent> lining, ref BeforeExplodeEvent args)

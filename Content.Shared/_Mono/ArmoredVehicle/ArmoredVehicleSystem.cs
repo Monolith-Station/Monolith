@@ -12,6 +12,20 @@ namespace Content.Shared._Mono.ArmoredVehicle;
 public sealed partial class ArmoredHullComponent : Component
 {
     [AutoNetworkedField] public bool EngineRunning;
+    [DataField(required: true)] public float ReverseSpeed;
+    [DataField(required: true)] public float CoastDeceleration;
+    [DataField(required: true)] public float Braking;
+    /// <summary>Minimum radius of the hull center's path in meters.</summary>
+    [DataField(required: true)] public float TurnRadius;
+    /// <summary>Maximum steering rate in degrees per second.</summary>
+    [DataField(required: true)] public float TurnRate;
+    [DataField(required: true)] public float MinimumRollSpeed;
+}
+
+[Serializable, NetSerializable]
+public enum ArmoredHullVisuals : byte
+{
+    Rolling,
 }
 
 [RegisterComponent, NetworkedComponent]
@@ -24,6 +38,8 @@ public sealed partial class ArmoredDriverSeatComponent : Component;
 public sealed partial class EnterDriverHatchEvent : SimpleDoAfterEvent;
 
 public sealed partial class ToggleVehicleCabinViewEvent : InstantActionEvent;
+
+public sealed partial class ToggleVehicleDisplayEvent : InstantActionEvent;
 
 public sealed class ArmoredVehicleSystem : EntitySystem
 {

@@ -20,6 +20,8 @@ public enum VehicleAirMode : byte
 public enum VehicleControl : byte
 {
     Engine,
+    Headlights,
+    NightVision,
     HatchLock,
     RampLock,
     Exchange,
@@ -47,6 +49,8 @@ public sealed class VehicleDisplayState(VehicleReadings readings) : BoundUserInt
 public record struct VehicleReadings()
 {
     public bool Running;
+    public bool Headlights;
+    public bool NightVision;
     public bool CabinFire;
     public bool Telecom;
     public bool Line;

@@ -21,6 +21,7 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public EntProtoId Periscope;
     [DataField(required: true)] public EntProtoId ExtinguisherRack;
     [DataField(required: true)] public EntProtoId CabinViewAction;
+    [DataField(required: true)] public EntProtoId DisplayAction;
     [DataField(required: true)] public EntProtoId FireSmoke;
     [DataField(required: true)] public Vector2 SmokeOffset;
     [DataField(required: true)] public EntProtoId[] PassengerSeats = [];
@@ -38,6 +39,8 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public int Output;
     [DataField(required: true)] public int ClimateDraw;
     [DataField(required: true)] public int TelecomDraw;
+    [DataField(required: true)] public int HeadlightDraw;
+    [DataField(required: true)] public int NightVisionDraw;
     [DataField(required: true)] public float PhoneRange;
     [DataField(required: true)] public float IdleBurn;
     [DataField(required: true)] public float FullBurn;
@@ -61,6 +64,16 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public float PenetratingSpallFraction;
     [DataField(required: true)] public int FallDamage;
     [DataField(required: true)] public float FallMultiplier;
+    [DataField(required: true)] public float MinimumRamSpeed;
+    /// <summary>Blunt damage to the target per squared m/s of closing speed.</summary>
+    [DataField(required: true)] public float RamDamage;
+    /// <summary>Additional structural damage as a multiple of the ram's blunt damage.</summary>
+    [DataField(required: true)] public float StructuralRamMultiplier;
+    /// <summary>Fraction of approach speed retained after breaching a structure.</summary>
+    [DataField(required: true)] public float BreachSpeedFraction;
+    /// <summary>Hull damage per squared m/s against a solid obstacle, reduced for lighter bodies.</summary>
+    [DataField(required: true)] public float CrashDamage;
+    [DataField(required: true)] public TimeSpan RamKnockdown;
 
     [DataField(required: true)] public SoundSpecifier HatchSound = default!;
     [DataField(required: true)] public SoundSpecifier RampSound = default!;
@@ -77,8 +90,10 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public SoundSpecifier PenetrationSound = default!;
     [DataField(required: true)] public TimeSpan HitSoundDelay;
     [DataField(required: true)] public SoundSpecifier CrashSound = default!;
+    [DataField(required: true)] public TimeSpan CrashSoundDelay;
     [DataField(required: true)] public SoundSpecifier CabinBlastSound = default!;
     public TimeSpan NextHitSound;
+    public TimeSpan NextCrashSound;
 
     public EntityUid? Interior;
     public EntityUid Shell;
@@ -87,6 +102,8 @@ public sealed partial class ArmoredVehicleComponent : Component
     public VehicleAirMode AirMode;
     public bool Climate = true;
     public bool Telecom = true;
+    public bool Headlights;
+    public bool NightVision;
     public bool Line;
     public bool TankFeed;
     public int Draw;
@@ -165,6 +182,7 @@ public sealed partial class VehicleViewerComponent : Component
     public EntityUid Hull;
     public bool Driving;
     public EntityUid? ViewAction;
+    public EntityUid? DisplayAction;
     public bool ReopenDisplay;
     public Vector2 MaxZoom;
     public Vector2 Zoom;

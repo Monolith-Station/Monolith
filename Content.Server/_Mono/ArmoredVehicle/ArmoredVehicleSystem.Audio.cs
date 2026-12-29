@@ -11,19 +11,25 @@ public sealed partial class ArmoredVehicleSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
 
+    private static bool HasThrottle(MoveButtons buttons)
+    {
+        return (buttons & (MoveButtons.Up | MoveButtons.Down)) is MoveButtons.Up or MoveButtons.Down;
+    }
+
     private void OnThrottle(Entity<ArmoredVehicleComponent> hull, ref MoveInputEvent args)
     {
-        if (args.HasDirectionalMovement == ((args.OldMovement & MoveButtons.AnyDirection) != 0) ||
+        var driving = HasThrottle(args.Entity.Comp.HeldMoveButtons);
+        if (driving == HasThrottle(args.OldMovement) ||
             !TryComp<ArmoredHullComponent>(hull, out var engine) || !engine.EngineRunning)
             return;
 
-        SetMotorLoop(hull, args.HasDirectionalMovement);
-        SetMotorLoop(hull.Comp.Plant, args.HasDirectionalMovement);
+        SetMotorLoop(hull, driving);
+        SetMotorLoop(hull.Comp.Plant, driving);
     }
 
     private void SetMotorAudio(Entity<ArmoredVehicleComponent> hull, bool enabled)
     {
-        var driving = TryComp<InputMoverComponent>(hull, out var mover) && (mover.HeldMoveButtons & MoveButtons.AnyDirection) != 0;
+        var driving = TryComp<InputMoverComponent>(hull, out var mover) && HasThrottle(mover.HeldMoveButtons);
         SwitchMotor(hull, enabled, driving);
         SwitchMotor(hull.Comp.Plant, enabled, driving);
     }

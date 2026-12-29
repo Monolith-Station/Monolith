@@ -18,6 +18,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NightVision;
 using Content.Shared.Pinpointer;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Map;
@@ -36,6 +37,8 @@ public sealed partial class ArmoredVehicleSystem
     [Dependency] private LanguageSystem _language = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private SharedNightVisionSystem _nightVision = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
@@ -102,6 +105,14 @@ public sealed partial class ArmoredVehicleSystem
             case VehicleControl.Engine:
                 SetEngine(hull, !engine.EngineRunning);
                 break;
+            case VehicleControl.Headlights when engine.EngineRunning:
+                SetHeadlights(hull, !vehicle.Headlights);
+                PlayCabin(hull, vehicle.RelaySound);
+                break;
+            case VehicleControl.NightVision when engine.EngineRunning:
+                SetNightVision(hull, !vehicle.NightVision);
+                PlayCabin(hull, vehicle.OpticsSound);
+                break;
             case VehicleControl.HatchLock:
             case VehicleControl.RampLock:
                 ToggleLock(hull, args.Control == VehicleControl.HatchLock);
@@ -151,6 +162,25 @@ public sealed partial class ArmoredVehicleSystem
         UpdateDisplay(hull);
     }
 
+    private void SetHeadlights(Entity<ArmoredVehicleComponent> hull, bool enabled)
+    {
+        if (hull.Comp.Headlights == enabled)
+            return;
+
+        hull.Comp.Headlights = enabled;
+        _lights.SetEnabled(hull, enabled);
+    }
+
+    private void SetNightVision(Entity<ArmoredVehicleComponent> hull, bool enabled)
+    {
+        if (hull.Comp.NightVision == enabled)
+            return;
+
+        hull.Comp.NightVision = enabled;
+        var outside = TryComp<EyeComponent>(hull.Comp.Driver, out var eye) && eye.Target == hull.Owner;
+        _nightVision.SetEnabled(hull.Comp.DriverSeat, enabled && outside, hull.Comp.Driver);
+    }
+
     private void SetEngine(Entity<ArmoredVehicleComponent> hull, bool enabled)
     {
         if (!TryComp<ArmoredHullComponent>(hull, out var engine) || engine.EngineRunning == enabled)
@@ -172,7 +202,11 @@ public sealed partial class ArmoredVehicleSystem
         hull.Comp.Draw = enabled && hull.Comp.Telecom ? hull.Comp.TelecomDraw : 0;
         hull.Comp.Burn = enabled ? BurnRate(hull.Comp) : 0;
         if (!enabled)
+        {
             hull.Comp.TankFeed = false;
+            SetHeadlights(hull, false);
+            SetNightVision(hull, false);
+        }
     }
 
     private void SetTelecom(Entity<ArmoredVehicleComponent> hull, bool enabled)
@@ -279,7 +313,8 @@ public sealed partial class ArmoredVehicleSystem
         var cabin = _atmos.GetTileMixture(v.Plant);
         var delta = v.Target + Atmospherics.T0C - (cabin?.Temperature ?? Atmospherics.T20C);
         var regulate = v.Climate && MathF.Abs(delta) >= 0.5f;
-        var internalDraw = (regulate ? v.ClimateDraw : 0) + (v.Telecom ? v.TelecomDraw : 0);
+        var internalDraw = (regulate ? v.ClimateDraw : 0) + (v.Telecom ? v.TelecomDraw : 0) +
+                           (v.Headlights ? v.HeadlightDraw : 0) + (v.NightVision ? v.NightVisionDraw : 0);
         generator.MaxSupply = Math.Max(0, v.Output - internalDraw);
         v.Draw = Math.Clamp((int) generator.CurrentSupply + internalDraw, 0, v.Output);
         v.Burn = BurnRate(v);
@@ -390,6 +425,8 @@ public sealed partial class ArmoredVehicleSystem
         var readings = new VehicleReadings
         {
             Running = engine.EngineRunning,
+            Headlights = v.Headlights,
+            NightVision = v.NightVision,
             CabinFire = v.Smoke != null,
             HatchLocked = v.HatchLocked,
             RampLocked = v.RampLocked,
