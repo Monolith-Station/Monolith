@@ -1,13 +1,25 @@
 using System.Numerics;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Sector.UI;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._Mono.Sector.UI;
 
-public sealed class StrategicMountMap : Control
+public sealed partial class StrategicMountMap : Control
 {
+    [Dependency] private IPrototypeManager _protos = default!;
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IResourceCache _resources = default!;
+
+    private record struct Port(Vector2 Offset, Texture Arrow);
+    private Dictionary<Direction, Texture> _arrows = new();
+    private Dictionary<(int Index, int Rotation), (Port Inlet, Port Outlet)> _ports = new();
+    private Dictionary<Vector2i, ulong> _anchors = new();
+    private List<Vector2i> _footprint = new();
     private List<(Vector2 Origin, int Width, Color Tint)> _rows = new();
     private List<Vector2> _outlines = new();
     private List<Vector2> _hatching = new();
@@ -18,7 +30,7 @@ public sealed class StrategicMountMap : Control
     private int _spacing;
     private bool _machines;
     private Dictionary<Vector2i, (StrategicMachineSite Site, StrategicMachineOffer Offer)> _sites = new();
-    private Vector2i _machineSize;
+    private StrategicMachineOffer? _machine;
     private int _rotation;
     private bool _tabletop;
     private bool _inspecting;
@@ -28,6 +40,7 @@ public sealed class StrategicMountMap : Control
     private Vector2 _extent;
     private float _zoom = 1;
     private Vector2 _offset;
+    private Vector2 _pointer;
     private Vector2i? _hover;
     public Vector2i? Selected { get; private set; }
     public Vector2i? Source { get; private set; }
@@ -39,6 +52,7 @@ public sealed class StrategicMountMap : Control
 
     public StrategicMountMap()
     {
+        IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Stop;
         RectClipContent = true;
     }
@@ -52,8 +66,18 @@ public sealed class StrategicMountMap : Control
         Source = source;
         _hover = null;
         _sites.Clear();
+        _ports.Clear();
         if (machines)
         {
+            foreach (var offer in layout.Machines)
+            {
+                if (offer.Size == Vector2i.One || !_protos.TryIndex<EntityPrototype>(offer.Prototype, out var proto))
+                    continue;
+                if (proto.TryComp<NuclearReactorComponent>(out var reactor, _factory))
+                    AddPorts(offer.Index, reactor.InletPos, reactor.InletRot, reactor.OutletPos, reactor.OutletRot);
+                else if (proto.TryComp<TurbineComponent>(out var turbine, _factory))
+                    AddPorts(offer.Index, turbine.InletPos, turbine.InletRot, turbine.OutletPos, turbine.OutletRot);
+            }
             foreach (var site in layout.Sites)
             {
                 if (layout.Machines.Find(m => m.Index == site.Index) is { } offer)
@@ -117,9 +141,52 @@ public sealed class StrategicMountMap : Control
         }
     }
 
+    private void AddPorts(int index, Vector2 inlet, float inletRot, Vector2 outlet, float outletRot)
+    {
+        for (var turn = 0; turn < 4; turn++)
+        {
+            var rotation = Angle.FromDegrees(turn * 90);
+            _ports[(index, turn)] = (MakePort(rotation, inlet, inletRot, true), MakePort(rotation, outlet, outletRot, false));
+        }
+    }
+
+    private Port MakePort(Angle rotation, Vector2 position, float degrees, bool inlet)
+    {
+        var side = (rotation + Angle.FromDegrees(degrees)).GetCardinalDir();
+        var flow = inlet ? side.GetOpposite() : side;
+        if (!_arrows.TryGetValue(flow, out var arrow))
+        {
+            var path = $"/Textures/Interface/NavMap/beveled_arrow_{flow.ToString().ToLowerInvariant()}.png";
+            _arrows[flow] = arrow = _resources.GetResource<TextureResource>(path).Texture;
+        }
+        return new Port(new Vector2(0.5f) + rotation.RotateVec(position) + side.ToVec() * 0.5f, arrow);
+    }
+
+    private Vector2i SnapPlacement(Vector2i tile)
+    {
+        foreach (var offset in _footprint)
+        {
+            var anchor = tile - offset;
+            if (_anchors.TryGetValue(StrategicMountLayout.Chunk(anchor), out var mask) && (mask & StrategicMountLayout.Bit(anchor)) != 0)
+                return anchor;
+        }
+        return tile;
+    }
+
     private void UpdateRows(StrategicMountLayout layout)
     {
         _rows.Clear();
+        _anchors.Clear();
+        _footprint.Clear();
+        if (!_inspecting && _machine is { } machine && machine.Size != Vector2i.One)
+        {
+            var min = StrategicMountLayout.FootprintMin(machine.Size, _rotation);
+            var size = StrategicMountLayout.DisplaySize(machine.Size, _rotation);
+            for (var x = 0; x < size.X; x++)
+            for (var y = 0; y < size.Y; y++)
+                _footprint.Add(min + new Vector2i(x, y));
+            _footprint.Sort(static (a, b) => a.LengthSquared.CompareTo(b.LengthSquared));
+        }
         foreach (var (origin, chunk) in layout.Chunks)
         {
             var floor = chunk.Floor & ~chunk.Walls;
@@ -132,7 +199,26 @@ public sealed class StrategicMountMap : Control
                 if (Blocker(tile) != null)
                     obstructed |= 1UL << index;
             }
-            var clear = floor & ~obstructed;
+            _anchors[origin] = floor & ~obstructed;
+        }
+        foreach (var (origin, chunk) in layout.Chunks)
+        {
+            var floor = chunk.Floor & ~chunk.Walls;
+            var clear = _anchors[origin];
+            if (_footprint.Count != 0)
+            {
+                var edges = floor & ~clear;
+                if (Source == null)
+                    edges &= ~chunk.Blocked;
+                for (var bits = edges; bits != 0; bits &= bits - 1)
+                {
+                    var index = BitOperations.TrailingZeroCount(bits);
+                    var tile = origin + new Vector2i(index % 8, index / 8);
+                    if (SnapPlacement(tile) != tile)
+                        clear |= 1UL << index;
+                }
+            }
+            var obstructed = floor & ~clear;
             for (var y = 0; y < 8; y++)
             {
                 var x = 0;
@@ -158,20 +244,23 @@ public sealed class StrategicMountMap : Control
         }
     }
 
-    private string? Blocker(Vector2i tile) => _machines
-        ? _layout?.MachineBlocker(tile, _machineSize, _rotation, Source, _tabletop)
+    private string? Blocker(Vector2i tile) => _machine is { } machine
+        ? _layout?.MachineBlocker(tile, machine.Size, _rotation, Source, _tabletop)
         : _layout?.Blocker(tile, _spacing, Source);
 
-    public string? Preview(Vector2i size, int rotation, bool inspecting = false, bool tabletop = false)
+    public string? Preview(StrategicMachineOffer? machine, int rotation, bool inspecting = false, bool tabletop = false)
     {
-        if (_rows.Count == 0 || _machineSize != size || _rotation != rotation || _inspecting != inspecting || _tabletop != tabletop)
+        var changed = _machine?.Size != machine?.Size || _rotation != rotation || _inspecting != inspecting || _tabletop != tabletop;
+        _machine = machine;
+        if (_rows.Count == 0 || changed)
         {
-            _machineSize = size;
             _rotation = rotation;
             _tabletop = tabletop;
             _inspecting = inspecting;
             if (_layout != null)
                 UpdateRows(_layout);
+            if (_hover != null)
+                _hover = PickTile(_pointer);
         }
         if (inspecting)
             return null;
@@ -234,14 +323,14 @@ public sealed class StrategicMountMap : Control
             {
                 var tint = anchor == Source ? Color.Cyan : Source == null && anchor == Selected ? Color.Gold :
                     Source == null && anchor == _hover ? Color.White : new Color(153, 208, 182);
-                DrawFootprint(handle, anchor, offer.Size, site.Rotation, tint);
+                DrawFootprint(handle, anchor, offer, site.Rotation, tint);
             }
-            if (SelectedSite != null)
+            if (SelectedSite != null || _machine == null)
                 return;
             if (Selected is { } target)
-                DrawFootprint(handle, target, _machineSize, _rotation, _selectedBlocked ? Color.OrangeRed : Color.Gold);
+                DrawFootprint(handle, target, _machine, _rotation, _selectedBlocked ? Color.OrangeRed : Color.Gold);
             if (_hover is { } hover && hover != Selected && (Source != null || !_sites.ContainsKey(hover)))
-                DrawFootprint(handle, hover, _machineSize, _rotation, _hoverBlocked ? Color.OrangeRed : Color.White);
+                DrawFootprint(handle, hover, _machine, _rotation, _hoverBlocked ? Color.OrangeRed : Color.White);
             return;
         }
         foreach (var slot in _layout.Slots)
@@ -270,10 +359,10 @@ public sealed class StrategicMountMap : Control
         }
     }
 
-    private void DrawFootprint(DrawingHandleScreen handle, Vector2i tile, Vector2i size, int rotation, Color color)
+    private void DrawFootprint(DrawingHandleScreen handle, Vector2i tile, StrategicMachineOffer offer, int rotation, Color color)
     {
-        var origin = tile + StrategicMountLayout.FootprintMin(size, rotation);
-        size = StrategicMountLayout.DisplaySize(size, rotation);
+        var origin = tile + StrategicMountLayout.FootprintMin(offer.Size, rotation);
+        var size = StrategicMountLayout.DisplaySize(offer.Size, rotation);
         var min = ToScreen(origin + new Vector2i(0, size.Y));
         var max = ToScreen(origin + new Vector2i(size.X, 0));
         var bounds = new UIBox2(min, max);
@@ -290,10 +379,25 @@ public sealed class StrategicMountMap : Control
         handle.DrawRect(front, color);
         if (tile == Selected && Math.Max(size.X, size.Y) * Scale < 12 * UIScale)
             handle.DrawCircle((min + max) / 2, 7 * UIScale, Color.Gold, false);
+        if (_ports.TryGetValue((offer.Index, rotation), out var ports))
+        {
+            DrawPort(ports.Inlet);
+            DrawPort(ports.Outlet);
+        }
+
+        void DrawPort(Port port)
+        {
+            var center = ToScreen(tile + port.Offset);
+            var half = new Vector2(Math.Clamp(Scale * 0.35f, 3 * UIScale, 8 * UIScale));
+            var outline = half + new Vector2(UIScale);
+            handle.DrawTextureRect(port.Arrow, new UIBox2(center - outline, center + outline), Color.Black);
+            handle.DrawTextureRect(port.Arrow, new UIBox2(center - half, center + half));
+        }
     }
 
     private void UpdateHover(Vector2 pixel)
     {
+        _pointer = pixel;
         var tile = PickTile(pixel);
         if (_hover == tile)
             return;
@@ -305,8 +409,10 @@ public sealed class StrategicMountMap : Control
     {
         var grid = ToGrid(pixel);
         var tile = grid.Floored();
-        if (_layout == null || Source != null)
+        if (_layout == null)
             return tile;
+        if (Source != null)
+            return SnapPlacement(tile);
         if (_machines)
         {
             foreach (var (anchor, (site, offer)) in _sites)
@@ -316,7 +422,7 @@ public sealed class StrategicMountMap : Control
                 if ((uint) local.X < size.X && (uint) local.Y < size.Y)
                     return anchor;
             }
-            return tile;
+            return SnapPlacement(tile);
         }
         if (Scale >= 8 * UIScale)
             return tile;

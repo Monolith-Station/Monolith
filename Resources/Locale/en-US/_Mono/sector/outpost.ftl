@@ -91,7 +91,6 @@ strategic-machine-facing = {$width}x{$height} | Facing { $rotation ->
    *[0] south
 }
 strategic-machine-tabletop = Tabletop
-strategic-machine-rotate = Rotate 90°
 strategic-machine-cost = Price: {$cost}
 strategic-machine-place = Install machine
 strategic-machine-time = Your company hasn't held this outpost long enough!
@@ -117,7 +116,6 @@ strategic-upgrade-step = +{$step}
 strategic-upgrade-occupied = In use
 strategic-upgrade-add = +
 strategic-upgrade-remove = -
-strategic-upgrade-refund = Removing a tier only refunds points.
 strategic-upgrade-in-use = Still in use!
 strategic-control-module = {$name}   {$count}/{$max}    {$seconds} s
 strategic-control-at-limit = At limit

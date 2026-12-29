@@ -18,21 +18,23 @@
                 <Button Name="Refresh" Text="{Loc strategic-mount-refresh}" StyleClasses="ButtonSquare"/>
             </BoxContainer>
             <BoxContainer>
-                <RichTextLabel Name="Budget" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#edb96a"/>
-                <Label Name="ControlTime" Visible="False" VerticalAlignment="Center" Modulate="#edb96a"/>
+                <RichTextLabel Name="Budget" HorizontalExpand="True" VerticalAlignment="Center"/>
+                <Label Name="ControlTime" Visible="False" VerticalAlignment="Center" FontColorOverride="White"/>
                 <Label Name="Upkeep" StyleClasses="LabelSubText"/>
             </BoxContainer>
             <ScrollContainer Name="CapacityList" Visible="False" VerticalExpand="True" HScrollEnabled="False">
-                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10">
-                    <GridContainer Name="UpgradeRows" Columns="8" HorizontalExpand="True" HSeparationOverride="10" VSeparationOverride="6"/>
-                    <Label Text="{Loc strategic-upgrade-refund}" StyleClasses="LabelSubText"/>
-                </BoxContainer>
+                <PanelContainer VerticalAlignment="Top" HorizontalExpand="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BorderThickness="1" BorderColor="#494949" BackgroundColor="#303030"/>
+                    </PanelContainer.PanelOverride>
+                    <GridContainer Name="UpgradeRows" Columns="8" Margin="8 10" HorizontalExpand="True" HSeparationOverride="12" VSeparationOverride="12"/>
+                </PanelContainer>
             </ScrollContainer>
             <BoxContainer Name="Placement" VerticalExpand="True" SeparationOverride="8">
                 <ui:StrategicMountMap Name="Plan" HorizontalExpand="True" VerticalExpand="True"/>
                 <BoxContainer Orientation="Vertical" SetWidth="352" SeparationOverride="6">
                     <Label Name="MovingItem" Visible="False" ClipText="True"/>
-                    <Label Name="Selection" Modulate="#edb96a" ClipText="True"/>
+                    <Label Name="Selection" ClipText="True"/>
                     <OptionButton Name="MountSize"/>
                     <OptionButton Name="Models" RectClipContent="True"/>
                     <OptionButton Name="MachineCategory" Visible="False"/>
@@ -40,11 +42,10 @@
                     <BoxContainer Name="OrientationRow" Visible="False" SeparationOverride="6">
                         <Label Name="Facing" HorizontalExpand="True" VerticalAlignment="Center"/>
                         <CheckBox Name="Tabletop" Text="{Loc strategic-machine-tabletop}" Visible="False"/>
-                        <Button Name="Rotate" Text="{Loc strategic-machine-rotate}" StyleClasses="ButtonSquare"/>
                     </BoxContainer>
                     <BoxContainer Name="Quote">
                         <Label Name="Cost" HorizontalExpand="True"/>
-                        <Label Name="Locked" Visible="False" Modulate="#edb96a"/>
+                        <Label Name="Locked" Visible="False" FontColorOverride="White"/>
                     </BoxContainer>
                     <controls:ConfirmButton Name="Place" Text="{Loc strategic-mount-place}" StyleClasses="ButtonSquare"/>
                     <Button Name="MoveButton" Text="{Loc strategic-mount-move}" Visible="False" StyleClasses="ButtonSquare"/>
