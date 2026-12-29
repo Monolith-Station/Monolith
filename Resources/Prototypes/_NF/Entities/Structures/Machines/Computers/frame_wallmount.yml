@@ -10,14 +10,15 @@
       graph: ComputerWallmount
       node: wallmount computer
     - type: Sprite
-      sprite: _NF/Structures/Machines/computer_wallmount.rsi
+      sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono
+      offset: 0, -0.25 #Mono
       drawdepth: WallMountedItems
       layers:
         - map: [ "computerLayerBody" ]
-          sprite: _NF/Structures/Machines/computer_wallmount.rsi
+          sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono
           state: computer_wallmount
         - map: [ "computerLayerScreen" ]
-          sprite: _NF/Structures/Machines/computer_wallmount.rsi
+          sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono
           state: screen_generic
     - type: Damageable
       damageContainer: Inorganic
@@ -50,7 +51,7 @@
       - board
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono
     layers:
     - state: computer_wallmount_frame
       map: [ "enum.ConstructionVisuals.Layer" ]
@@ -72,5 +73,6 @@
   components:
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: _NF/Structures/Machines/computer_wallmount.rsi
+    sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono
     state: broken_wallmount
+    offset: 0, -0.25 #Mono

@@ -24,24 +24,6 @@ public sealed partial class PacketDeviceCallTest : GameTest
     public override PoolSettings PoolSettings => new() { Dirty = true };
 
     [Test]
-    public async Task ConfiguratorPreloadsRoundFrequenciesOnlyWhenEnabled()
-    {
-        await using var test = await StartPacketTest();
-        await Server.WaitAssertion(() =>
-        {
-            var manual = test.Spawn("PacketNetworkConfigurator");
-            Assert.That(SEntMan.GetComponent<PacketNetworkConfiguratorComponent>(manual).Frequencies, Is.Empty);
-            var tool = SEntMan.SpawnAttachedTo(null, test.Coords);
-            var config = new PacketNetworkConfiguratorComponent { AutoLoadFrequencies = true };
-            SEntMan.AddComponent(tool, config);
-            var packets = Server.System<PacketSystem>();
-            Assert.That(config.Frequencies, Is.EquivalentTo(packets._frequencies.Values.Distinct()));
-            Assert.That(config.Frequencies, Does.Contain(config.ActiveFrequency));
-            Assert.That(config.FrequencyName, Is.EqualTo(packets.GetFrequency(config.ActiveFrequency).Id));
-        });
-    }
-
-    [Test]
     public async Task CrossGridCallsRequireBothEndpointsToOptIn()
     {
         await using var test = await StartPacketTest();

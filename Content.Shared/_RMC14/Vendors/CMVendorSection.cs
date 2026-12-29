@@ -67,6 +67,14 @@ public sealed partial record CMVendorEntry
     [DataField]
     public int? Max;
 
+    // Mono Start
+    [DataField]
+    public (string Id, int Amount)? Choices;
+
+    public int? RemainingChoices(CMVendorUserComponent? user)
+        => Choices is { } limit ? limit.Amount - (user?.Choices.GetValueOrDefault(limit.Id) ?? 0) : null;
+    // Mono End
+
     [DataField]
     public List<EntProtoId> LinkedEntries = new();
 

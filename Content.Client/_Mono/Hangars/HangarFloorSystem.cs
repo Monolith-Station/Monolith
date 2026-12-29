@@ -76,7 +76,7 @@ public sealed partial class HangarFloorSystem : EntitySystem
         var handle = args.WorldHandle;
         var previous = handle.GetTransform();
         _visibleGrids.Clear();
-        var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent, TransformComponent>();
+        var grids = AllEntityQuery<HangarDeckComponent, MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var uid, out var deck, out var grid, out var xform))
         {
             if (xform.MapID != args.MapId)

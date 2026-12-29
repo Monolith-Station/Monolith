@@ -7,6 +7,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Discord.DiscordLink;
 using Content.Server.GameTicking;
+using Content.Server._CE.ZLevels.Chat; // Mono
 using Content.Server._EinsteinEngines.Language; // Einstein Engines - Language
 using Content.Server.Speech; // Einstein Engines - Language
 using Content.Server.Players.RateLimiting;
@@ -69,6 +70,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private ExamineSystemShared _examineSystem = default!;
     [Dependency] private DiscordChatLink _discordLink = default!;
     [Dependency] private LanguageSystem _language = default!; // Einstein Engines - Language
+    [Dependency] private CEZLevelsSpeakingSystem _zSpeaking = default!; // Mono
     [Dependency] private CollectiveMindUpdateSystem _collectiveMind = default!; // Goobstation - Starlight collective mind port
 
     public const int VoiceRange = 10; // how far voice goes in world units
@@ -946,7 +948,9 @@ public sealed partial class ChatSystem : SharedChatSystem
     {
         var language = languageOverride ?? _language.GetLanguage(source); // Einstein Engines - Language
 
-        foreach (var (session, data) in GetRecipients(source, VoiceRange))
+        // Mono Start
+        var allowZSpeech = channel == ChatChannel.Local && range != ChatTransmitRange.HideChat && language.SpeechOverride.RequireSpeech;
+        foreach (var (session, data) in GetRecipients(source, VoiceRange, allowZSpeech))
         {
             var entRange = MessageRangeCheck(session, data, range);
             if (entRange == MessageRangeCheckResult.Disallowed)
@@ -958,6 +962,19 @@ public sealed partial class ChatSystem : SharedChatSystem
                 continue;
             EntityUid listener = session.AttachedEntity.Value;
 
+            if (data.VoiceFrom is { } direction)
+            {
+                var understands = _language.CanUnderstand(listener, language.ID);
+                var heard = understands ? message : obfuscated;
+                if (data.Range > WhisperClearRange)
+                    heard = ObfuscateMessageReadability(heard);
+
+                var speaker = Loc.GetString(direction, ("name", name));
+                var whisper = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", speaker, heard, language, !understands);
+                _chatManager.ChatMessageToOne(ChatChannel.Whisper, heard, whisper, source, entHideChat, session.Channel, author: author);
+                continue;
+            }
+
             // If the channel does not support languages, or the entity can understand the message, send the original message, otherwise send the obfuscated version
             if (channel == ChatChannel.LOOC || channel == ChatChannel.Emotes || _language.CanUnderstand(listener, language.ID))
                 _chatManager.ChatMessageToOne(channel, message, wrappedMessage, source, entHideChat, session.Channel, author: author);
@@ -965,6 +982,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                 _chatManager.ChatMessageToOne(channel, obfuscated, obfuscatedWrappedMessage, source, entHideChat, session.Channel, author: author);
             // Einstein Engines - Language end
         }
+        // Mono End
 
         _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
     }
@@ -1132,9 +1150,9 @@ public sealed partial class ChatSystem : SharedChatSystem
 
 
     /// <summary>
-    ///     Returns list of players and ranges for all players withing some range. Also returns observers with a range of -1.
+    /// Mono - Returns list of players and ranges for all players withing some range. Also returns observers with a range of -1.
     /// </summary>
-    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, float voiceGetRange)
+    private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(EntityUid source, float voiceGetRange, bool allowZSpeech = false)
     {
         // TODO proper speech occlusion
 
@@ -1145,6 +1163,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         var transformSource = xforms.GetComponent(source);
         var sourceMapId = transformSource.MapID;
         var sourceCoords = transformSource.Coordinates;
+        var voice = allowZSpeech ? _zSpeaking.GetVoiceSource((source, transformSource)) : default; // Mono
 
         foreach (var player in _playerManager.Sessions)
         {
@@ -1153,8 +1172,14 @@ public sealed partial class ChatSystem : SharedChatSystem
 
             var transformEntity = xforms.GetComponent(playerEntity);
 
+            // Mono Start
             if (transformEntity.MapID != sourceMapId)
+            {
+                if (allowZSpeech && _zSpeaking.TryGetRecipient(voice, (playerEntity, transformEntity), out var recipient))
+                    recipients.Add(player, recipient);
                 continue;
+            }
+            // Mono End
 
             var observer = ghostHearing.HasComponent(playerEntity);
 
@@ -1175,6 +1200,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
     public readonly record struct ICChatRecipientData(float Range, bool Observer, bool? HideChatOverride = null)
     {
+        public LocId? VoiceFrom { get; init; } // Mono
     }
 
     public string ObfuscateMessageReadability(string message, float chance = DefaultObfuscationFactor) // Einstein Engines - Language

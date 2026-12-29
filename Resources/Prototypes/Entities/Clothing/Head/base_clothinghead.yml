@@ -218,7 +218,7 @@
   - type: ItemTogglePointLight
   - type: PointLight
     enabled: false
-    radius: 4 # 3->4 Mono
+    radius: 8 # 3->4 Mono
     energy: 3 # 2->3 Mono
     lightMask: ConeSingle
     autoRot: true
@@ -246,8 +246,8 @@
         maxValue: 2.0
         isLooped: true
   - type: Battery
-    maxCharge: 600 #lights drain 3/s but recharge of 2 makes this 1/s. Therefore 600 is 10 minutes of light.
-    startingCharge: 600
+    maxCharge: 2400 # Mono
+    startingCharge: 2400
   - type: BatterySelfRecharger
     autoRecharge: true
     autoRechargeRate: 2 #recharge of 2 makes total drain 1w / s so max charge is 1:1 with time. Time to fully charge should be 5 minutes. Having recharge gives light an extended flicker period which gives you some warning to return to light area.

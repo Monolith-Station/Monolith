@@ -71,8 +71,7 @@ public sealed partial class PacketSystem
     /// <returns></returns>
     private string GenerateAddress()
     {
-        var value = _random.Next((int) Math.Pow(16, 4));
-        var address = "0x" + value.ToString("X");
+        var address = $"0x{_random.Next(1 << 24):X6}"; // Mono
 
         if (_packetEntities.ContainsKey(address) || _networks.ContainsKey(address))
         {

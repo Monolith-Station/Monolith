@@ -199,7 +199,7 @@
   name: floodlight
   id: Floodlight
   parent: BaseLamp
-  description: A pole with powerful mounted lights on it. Doesn't consume power, but does require a battery to be present.
+  description: A pole with powerful mounted lights on it. # Mono
   components:
   - type: Item
     size: Normal
@@ -223,16 +223,16 @@
         - HighImpassable
   - type: PointLight
     enabled: false
-    radius: 8
-    energy: 5
+    radius: 20 # Mono
+    energy: 1.8 # Mono
   - type: HandheldLight
-    wattage: 0 # Mono
+    wattage: 0.5 # Mono
   - type: ItemSlots
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
-        blacklist: #Mono , it doesn't even use charge.
+        blacklist:
           tags:
           - PowerCage
   - type: Anchorable

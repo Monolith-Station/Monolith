@@ -36878,7 +36878,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 28.5,-9.5
-- proto: WarpPointAdmin
+- proto: WarpPoint
   entities:
   - uid: 6401
     components:

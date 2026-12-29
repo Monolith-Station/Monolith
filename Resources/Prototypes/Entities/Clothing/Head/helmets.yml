@@ -311,6 +311,12 @@
   - type: Clothing
     sprite: Clothing/Head/Helmets/atmos_firehelmet.rsi
     quickEquip: true
+  # Mono
+  - type: PointLight
+    radius: 6
+  # Mono
+  - type: HandheldLight
+    wattage: 0.25
   - type: IngestionBlocker
   - type: TemperatureProtection
     heatingCoefficient: 0.01
