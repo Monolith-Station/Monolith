@@ -340,8 +340,24 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         viewer.MaxZoom = zoom.MaxZoom;
         viewer.Zoom = zoom.TargetZoom;
         _eye.SetTarget(user, hull, eye);
-        _zoom.SetMaxZoom(user, Vector2.One * (driving ? hull.Comp.DriverZoom : hull.Comp.PeriscopeZoom), zoom);
+        if (driving)
+            SetDriverZoom(user, zoom, hull.Comp.DriverZoom);
+        else
+            _zoom.SetMaxZoom(user, new Vector2(hull.Comp.PeriscopeZoom), zoom);
         return true;
+    }
+
+    private void SetDriverZoom(EntityUid user, ContentEyeComponent zoom, float scale)
+    {
+        var target = new Vector2(scale);
+        _zoom.SetMaxZoom(user, target, zoom);
+        _zoom.SetZoom(user, target, eye: zoom);
+    }
+
+    private void RestoreZoom(Entity<VehicleViewerComponent> viewer, ContentEyeComponent zoom)
+    {
+        _zoom.SetMaxZoom(viewer, viewer.Comp.MaxZoom, zoom);
+        _zoom.SetZoom(viewer, viewer.Comp.Zoom, eye: zoom);
     }
 
     private void OnDisplay(Entity<VehicleViewerComponent> viewer, ref ToggleVehicleDisplayEvent args)
@@ -357,7 +373,8 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
     private void OnCabinView(Entity<VehicleViewerComponent> viewer, ref ToggleVehicleCabinViewEvent args)
     {
         if (args.Handled || !viewer.Comp.Driving || !TryHull(viewer, out var hull) || hull.Comp.Driver != viewer.Owner ||
-            !TryComp<EyeComponent>(viewer, out var eye) || eye.Target != null && eye.Target != hull.Owner)
+            !TryComp<EyeComponent>(viewer, out var eye) || eye.Target != null && eye.Target != hull.Owner ||
+            !TryComp<ContentEyeComponent>(viewer, out var zoom))
             return;
 
         args.Handled = true;
@@ -370,13 +387,18 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         _audio.PlayGlobal(hull.Comp.OpticsSound, viewer.Owner);
         if (inside)
         {
+            RestoreZoom(viewer, zoom);
             _mover.ResetCamera(viewer);
             viewer.Comp.ReopenDisplay = _ui.IsUiOpen(seat, VehicleUiKey.Display, viewer.Owner);
             _ui.CloseUi(seat, VehicleUiKey.Display, viewer.Owner);
             _ui.CloseUi(hull.Owner, StationMapUiKey.Key, viewer.Owner);
         }
-        else if (viewer.Comp.ReopenDisplay)
+        else
         {
+            SetDriverZoom(viewer, zoom, hull.Comp.DriverZoom);
+            if (!viewer.Comp.ReopenDisplay)
+                return;
+
             _ui.OpenUi(seat, VehicleUiKey.Display, viewer.Owner);
             UpdateDisplay(hull);
         }
@@ -422,10 +444,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         if (TryComp<EyeComponent>(viewer, out var eye) && eye.Target == viewer.Comp.Hull)
             _eye.SetTarget(viewer, null, eye);
         if (TryComp<ContentEyeComponent>(viewer, out var zoom))
-        {
-            _zoom.SetMaxZoom(viewer, viewer.Comp.MaxZoom, zoom);
-            _zoom.SetZoom(viewer, viewer.Comp.Zoom, eye: zoom);
-        }
+            RestoreZoom(viewer, zoom);
     }
 
     private void OnRemoved(Entity<ArmoredVehicleComponent> hull, ref EntityTerminatingEvent args)

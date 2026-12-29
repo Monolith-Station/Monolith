@@ -79,6 +79,17 @@
         collection: MetalLaserImpact
   - type: Damageable
     damageContainer: Inorganic
+  - type: Repairable
+    qualities: [ Welding ]
+    doAfterDelay: 4
+    fuelCost: 5
+    damage:
+      types:
+        Blunt: -100
+        Slash: -100
+        Piercing: -100
+        Heat: -100
+        Shock: -100
   - type: Explosive
     explosionType: Minibomb
     totalIntensity: 320
@@ -229,7 +240,7 @@
     hatchOffset: 1.55,-1.15
     rampOffset: 0,2.45
     climbTime: 1.5
-    driverZoom: 0.56
+    driverZoom: 1.5
     periscopeZoom: 0.8
     air:
       volume: 2500
