@@ -1,6 +1,7 @@
 using Content.Server.Destructible;
 using Content.Server.Stack;
 using Content.Shared.Damage;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Whitelist;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -26,6 +27,7 @@ public sealed partial class ScrapCuttingSystem : EntitySystem
     {
         if (args.Cancelled
             || !TryComp<ScrapCuttingComponent>(args.Tool, out var cutter)
+            || TryComp<ItemToggleComponent>(args.Tool, out var toggle) && !toggle.Activated
             || !TryComp<DamageableComponent>(ent, out var damageable)
             || !_whitelist.CheckBoth(ent, cutter.Blacklist, cutter.Whitelist))
             return;

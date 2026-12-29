@@ -927,6 +927,9 @@
 - type: Tag
   id: MAWCTalon
 
+- type: Tag
+  id: MAWCReaper
+
 #MAWC
 - type: Tag
   id: ScrapBag

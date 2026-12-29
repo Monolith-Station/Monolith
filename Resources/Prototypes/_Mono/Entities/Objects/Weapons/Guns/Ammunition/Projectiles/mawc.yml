@@ -150,7 +150,7 @@
 
 - type: entity
   id: MAWCSiriusBeam
-  parent: BasicHitscan
+  parent: [BasicHitscan, BaseMAWCScrapCutter]
   categories: [HideSpawnMenu]
   components:
   - type: HitscanBasicDamage
@@ -171,6 +171,11 @@
   - type: HitscanBasicRaycast
     maxDistance: 7
   - type: HitscanGathering
+
+- type: entity
+  id: BaseMAWCScrapCutter
+  abstract: true
+  components:
   - type: ScrapCutting
     defaultYield: 2
     whitelist:
