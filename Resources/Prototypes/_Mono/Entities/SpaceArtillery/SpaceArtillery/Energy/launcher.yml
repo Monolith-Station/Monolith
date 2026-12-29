@@ -61,7 +61,7 @@
     class: Energy
     size: Medium
 
-# Cerberus
+# Cerbrus
 
 - type: entity
   id: WeaponTurretCerberus
