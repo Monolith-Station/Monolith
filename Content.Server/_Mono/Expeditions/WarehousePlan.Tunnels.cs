@@ -13,27 +13,39 @@ internal sealed partial class WarehousePlan
         var lining = new HashSet<Vector2i>();
         var bays = new HashSet<Vector2i>();
         var passage = new HashSet<Vector2i>();
+        var fixtures = new HashSet<Vector2i>();
         var wall = style.Wall;
+
         void Run(Vector2i from, Vector2i to)
         {
-            if (from == to)
-                return;
-
-            chart.Tunnels.Add(from);
-            chart.Tunnels.Add(to);
             var step = new Vector2i(Math.Sign(to.X - from.X), Math.Sign(to.Y - from.Y));
             var side = step.X == 0 ? Vector2i.Right : Vector2i.Up;
             var count = 0;
+            var start = from;
             for (var tile = from; ; tile += step)
             {
-                passage.Add(tile);
-                passage.Add(tile + side);
-                deck.Floors[tile] = style.Aisle;
-                deck.Floors[tile + side] = style.Plate;
-                if (++count % settings.LightSpacing == 0)
-                    lamps.Add(tile);
+                var blocked = fixtures.Contains(tile) || fixtures.Contains(tile + side);
+                if (!blocked)
+                {
+                    passage.Add(tile);
+                    passage.Add(tile + side);
+                    deck.Floors[tile] = style.Aisle;
+                    deck.Floors[tile + side] = style.Plate;
+                    if (++count % settings.LightSpacing == 0)
+                        lamps.Add(tile);
+                    if (tile != to)
+                        continue;
+                }
+
+                if (count > 1)
+                {
+                    chart.Tunnels.Add(start);
+                    chart.Tunnels.Add(blocked ? tile - step : tile);
+                }
                 if (tile == to)
                     break;
+                count = 0;
+                start = tile + step;
             }
         }
 
@@ -42,23 +54,40 @@ internal sealed partial class WarehousePlan
             var stop = stops[i];
             var tile = stop.Tile;
             chart.Stairs.Add(new DistrictStair(stop.Lot, tile, -1));
-            deck.Objects.Add((tile, settings.Stairs, Angle.Zero));
+            deck.Objects.Add((tile, settings.Stairs, Angle.FromDegrees(stop.Front > 0 ? 0 : 180)));
             for (var x = -3; x <= 3; x++)
-            for (var y = -2; y <= 2; y++)
+            for (var y = -3; y <= 3; y++)
             {
                 var point = tile + new Vector2i(x, y);
                 deck.Floors[point] = style.Workshop[i % style.Workshop.Count];
                 bays.Add(point);
             }
-            lamps.Add(tile + new Vector2i(-1, 2));
-            lamps.Add(tile + new Vector2i(1, -2));
-            if (i == 0)
-                continue;
+            lamps.Add(tile + new Vector2i(-1, 3));
+            lamps.Add(tile + new Vector2i(1, -3));
+            var shaft = stop.Basement;
+            for (var x = shaft.Left; x < shaft.Right; x++)
+            for (var y = shaft.Bottom; y < shaft.Top; y++)
+            {
+                var point = new Vector2i(x, y);
+                fixtures.Add(point);
+                if (point != tile)
+                    deck.Objects.Add((point, wall, Angle.Zero));
+            }
+            deck.Objects.Add((tile + stop.Step, settings.StairSign, Angle.FromDegrees(stop.Front > 0 ? 0 : 180)));
+        }
 
-            var previous = stops[i - 1].Tile;
-            var bend = rng.Next(2) == 0 ? new Vector2i(tile.X, previous.Y) : new Vector2i(previous.X, tile.Y);
-            Run(previous, bend);
-            Run(bend, tile);
+        for (var i = 1; i < stops.Count; i++)
+        {
+            var from = stops[i - 1].Tile;
+            var to = stops[i].Tile;
+            if (rng.Next(2) == 0)
+                (from, to) = (to, from);
+            var bend = new Vector2i(to.X + (to.X >= from.X ? 2 : -3), from.Y + (from.Y <= to.Y ? -3 : 2));
+            Run(new Vector2i(from.X, bend.Y), bend);
+            Run(bend, new Vector2i(bend.X, to.Y));
+            var outer = bend + new Vector2i(1, 1);
+            if (!fixtures.Contains(outer) && passage.Add(outer))
+                deck.Floors[outer] = style.Plate;
             await suspend();
         }
 
@@ -80,7 +109,6 @@ internal sealed partial class WarehousePlan
         await suspend();
 
         var mounted = new HashSet<Vector2i>();
-        var fixtures = new HashSet<Vector2i>();
         bool Mount(Vector2i tile, EntProtoId item)
         {
             var lamp = item == style.Lamp;
@@ -106,9 +134,10 @@ internal sealed partial class WarehousePlan
             var garage = chart.Lots[stop.Lot].Place is DistrictPlace.Garage or DistrictPlace.Workshop;
             for (var side = -1; side <= 1; side += 2)
             {
-                var corner = tile + new Vector2i(3 * side, 2 * side);
-                if (!lining.Contains(corner + new Vector2i(side, 0)) || !lining.Contains(corner + new Vector2i(0, side)))
-                    corner -= new Vector2i(0, 4 * side);
+                var corner = tile + new Vector2i(3 * side, 3 * side);
+                if (passage.Contains(corner) || !lining.Contains(corner + new Vector2i(side, 0)) ||
+                    !lining.Contains(corner + new Vector2i(0, side)))
+                    corner -= new Vector2i(0, 6 * side);
                 if (passage.Contains(corner) || !Mount(corner, side > 0 ? settings.StairSign : garage ? style.WorkshopSign : style.DockSign))
                     continue;
 

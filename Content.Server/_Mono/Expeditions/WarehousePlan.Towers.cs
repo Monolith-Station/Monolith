@@ -15,9 +15,9 @@ internal sealed partial class WarehousePlan
         Vector2i Tile(int x, int y) => start + new Vector2i(x * site.X, y * site.Y);
         var sx = Math.Abs(site.Tile.X - start.X);
         var sy = Math.Abs(site.Tile.Y - start.Y);
-        var wall = Fixtures.GetValueOrDefault(start, style.Wall);
-        if (!_walls.Contains(wall))
-            wall = style.Wall;
+        var rise = -site.Front * site.Y;
+        var pier = sx <= 2 ? sx + 1 : sx - 1;
+        var wall = LotWall(start);
         var flats = place == DistrictPlace.Housing;
         var files = civic || place is DistrictPlace.Bookshop or DistrictPlace.PostOffice;
         var roof = civic ? 3 : 2;
@@ -40,10 +40,24 @@ internal sealed partial class WarehousePlan
             Put(x, y + facing, Pick(style.Chairs), facing > 0 ? south : north);
         }
 
+        void Stairwell(int direction)
+        {
+            var landing = sy + direction;
+            for (var x = pier - 1; x <= pier + 1; x++)
+            {
+                Put(x, sy - direction, wall);
+                deck.Floors[Tile(x, landing)] = style.Plate;
+            }
+            Put(pier, sy, wall);
+            if (pier == 2)
+                Put(4, sy, settings.Handrail, west);
+            else
+                Put(1, sy, settings.Handrail, east);
+            Put(1, landing, district.WarmLamp, east);
+        }
+
         void Lobby(bool records)
         {
-            Put(sx, 0, settings.StairSign, north);
-            Put(1, sy, district.WarmLamp, east);
             Put(1, h - 1, Pick(style.Plants));
             Put(4, h - 1, records ? district.CoatRack : district.Water);
             Put(1, h - 3, style.Lamp, east);
@@ -66,13 +80,6 @@ internal sealed partial class WarehousePlan
             for (var y = lobby + 1; y < h; y++)
                 deck.Floors[Tile(x, y)] = records ? district.Reception : district.Lounge;
 
-            if (lobby >= sy + 2 && (h < 12 || h >= 14))
-            {
-                var screen = sy + 2;
-                Put(2, screen, wall);
-                Put(2, screen, style.NoticeBoard, south);
-                Put(3, screen, records ? district.DisplayShelf : flats ? district.Pantry : district.Bookshelf);
-            }
             if (h < 12)
                 return;
 
@@ -89,8 +96,9 @@ internal sealed partial class WarehousePlan
             }
         }
 
-        void Archive()
+        void Archive(int back)
         {
+            var entry = pier == 3 && back == 4 ? 5 : 4;
             var sideOffice = w >= 15;
             var reading = h >= 15;
             var right = w - (sideOffice ? 6 : 2);
@@ -102,7 +110,7 @@ internal sealed partial class WarehousePlan
                 deck.Floors[Tile(x, y)] = district.Study;
                 if (x != 5 && x != right && y != 2 && y != top)
                     continue;
-                if (x == 5 && y == 4 || x == right && y == top - 1)
+                if (x == 5 && y == entry || x == right && y == top - 1)
                     Put(x, y, district.GlassDoor, east);
                 else
                     Put(x, y, stacks && x == 6 && y == 2 ? style.OfficeDoor : wall);
@@ -112,8 +120,9 @@ internal sealed partial class WarehousePlan
             for (var y = 2; y < top - 2; y++)
                 deck.Floors[Tile(right + 1, y)] = district.Boards;
             Put(right + 1, top - 2, style.OfficeDoor);
-            Put(5, 5, district.LibrarySign, west);
-            Put(6, 5, district.WarmLamp, east);
+            var sign = entry == 5 ? 4 : 5;
+            Put(5, sign, district.LibrarySign, west);
+            Put(6, sign, district.WarmLamp, east);
             Put(right - 1, 1, style.Lamp, north);
             Put(right + 1, 3, style.Lamp, east);
             Put(right - 1, top + 1, district.WarmLamp, north);
@@ -184,8 +193,11 @@ internal sealed partial class WarehousePlan
             Put(w - 1, cut + 1, district.Water);
         }
 
-        void Suites()
+        void Suites(int back)
         {
+            var cornerEntry = pier == 3 && back == 5 - sy;
+            var entry = cornerEntry ? 1 : 5 - sy;
+            var cabinet = cornerEntry ? 3 : 1;
             var split = h / 2 + rng.Next(-1, 2);
             split = Math.Clamp(split, 4, h - 4);
             var second = w >= 15;
@@ -195,7 +207,7 @@ internal sealed partial class WarehousePlan
             var visitors = !flats && end >= 11 && split >= 6;
             for (var y = 1; y < h; y++)
             {
-                var door = y == 5 - sy || y == h - 2;
+                var door = y == entry || y == h - 2;
                 Put(5, y, door ? style.OfficeDoor : wall, door ? east : Angle.Zero);
                 for (var x = 6; x < w; x++)
                 {
@@ -226,13 +238,13 @@ internal sealed partial class WarehousePlan
                 }
             }
             Put(5, split, flats ? style.NoticeBoard : district.ReceptionSign, west);
-            Put(6, sy, style.Lamp, east);
+            Put(6, cornerEntry ? 2 : sy, style.Lamp, east);
             Put(6, h - 3, district.WarmLamp, east);
             if (flats)
             {
                 Put(end, 1, district.SingleBed);
                 Put(end - 1, 1, district.Nightstand);
-                Put(6, 1, washroom ? district.Sink : district.Dresser);
+                Put(6, cabinet, washroom ? district.Sink : district.Dresser);
                 if (washroom)
                 {
                     Put(9, 1, district.Dresser);
@@ -280,7 +292,7 @@ internal sealed partial class WarehousePlan
                     Put(7, h - 1, district.Counter);
                     Put(8, h - 2, style.Stool, west);
                 }
-                Put(6, 1, Pick(style.Filing));
+                Put(6, cabinet, Pick(style.Filing));
                 Put(6, h - 1, district.Bookshelf);
                 Put(end, end == 9 ? h - 1 : h - 2, Pick(style.Filing));
                 if (!second || split > 4)
@@ -329,38 +341,52 @@ internal sealed partial class WarehousePlan
                 Put(w - 1, split + 1, district.CoatRack);
         }
 
-        void Roof()
+        void Roof(int gap, int direction)
         {
-            var right = sx + 2;
-            var top = sy + 2;
-            for (var x = 0; x <= right; x++)
-            for (var y = 0; y <= top; y++)
+            var left = pier - 2;
+            var right = pier + 2;
+            var landing = sy + direction;
+            var back = sy - direction;
+            var end = landing + direction;
+            var bottom = Math.Min(back, end);
+            var top = Math.Max(back, end);
+            for (var x = left; x <= right; x++)
+            for (var y = bottom; y <= top; y++)
+            {
                 deck.Cover.Add(Tile(x, y));
+                if (x == right && y == landing)
+                    Put(x, y, style.WorkshopDoor, east);
+                else if (x == 2 * pier - gap && y == back)
+                    Put(x, y, style.OfficeDoor);
+                else if (x == left || x == right || y == top || y == bottom || x == pier && y == sy)
+                    Put(x, y, wall);
+                else if (y == landing)
+                    deck.Floors[Tile(x, y)] = style.Plate;
+            }
+            Put(left + 1, landing, style.Lamp, east);
+            Put(right + 1, sy, style.Lamp, east);
 
             for (var x = 1; x < w; x++)
             {
-                Put(x, 0, x <= right ? wall : settings.Handrail, south);
+                if (bottom > 0 || x > right)
+                    Put(x, 0, settings.Handrail, south);
                 Put(x, h, settings.Handrail, north);
             }
             for (var y = 1; y < h; y++)
             {
-                Put(0, y, y <= top ? wall : settings.Handrail, west);
+                if (left > 0 || y < bottom || y > top)
+                    Put(0, y, settings.Handrail, west);
                 Put(w, y, settings.Handrail, east);
             }
-            Put(0, 0, wall);
             void Corner(int x, int y, int dx, int dy) => Put(x, y, settings.CornerRail,
                 dy * site.Y < 0 ? dx * site.X > 0 ? Angle.Zero : Angle.FromDegrees(-90) :
                 dx * site.X > 0 ? Angle.FromDegrees(90) : Angle.FromDegrees(180));
+            if (bottom > 0 || left > 0)
+                Corner(0, 0, -1, -1);
             Corner(0, h, -1, 1);
             Corner(w, h, 1, 1);
             Corner(w, 0, 1, -1);
-            for (var y = 1; y < top; y++)
-                Put(right, y, y == sy + 1 ? style.WorkshopDoor : wall, y == sy + 1 ? east : Angle.Zero);
-            for (var x = 1; x <= right; x++)
-                Put(x, top, x == 2 ? style.OfficeDoor : wall);
-            Put(right, 1, settings.StairSign, east);
-            Put(1, 2, style.Lamp, east);
-            Put(right + 1, top, style.Lamp, east);
+
             for (var x = w - 3; x <= w - 1; x++)
             for (var y = 1; y <= 3; y++)
                 deck.Floors[Tile(x, y)] = style.Plate;
@@ -432,13 +458,15 @@ internal sealed partial class WarehousePlan
             }
         }
 
+        StreetStair(plan.Street, site, settings, wall);
         for (var level = 1; level <= roof; level++)
         {
-            var up = level % 2 == 1;
-            var xStair = up ? sx : sx + 1;
+            var first = level % 2 == 1;
+            var direction = first ? rise : -rise;
+            var xStair = first ? sx : 2 * pier - sx;
             var opening = Tile(xStair, sy);
             chart.Stairs.Add(new DistrictStair(site.Lot, opening, level - 1));
-            Put(xStair, sy, settings.Stairs, up ? south : north);
+            Put(xStair, sy, settings.Stairs, direction > 0 ? south : north);
             deck = plan.Upper[level - 1];
             var archive = level == 1 && files;
             var floor = level == roof ? style.Aisle : archive ? district.Concourse : flats ? district.Parquet : district.Boards;
@@ -457,15 +485,17 @@ internal sealed partial class WarehousePlan
                 Put(x, y, window ? style.Window : wall);
             }
             if (level == roof)
-            {
-                Roof();
-                break;
-            }
-            Lobby(archive);
-            if (archive)
-                Archive();
+                Roof(xStair, direction);
             else
-                Suites();
+            {
+                Stairwell(direction);
+                Lobby(archive);
+                if (archive)
+                    Archive(sy - direction);
+                else
+                    Suites(sy - direction);
+            }
+            Put(pier, sy, settings.StairSign, direction > 0 ? north : south);
         }
     }
 }

@@ -23,38 +23,134 @@ internal sealed partial class WarehousePlan
         internal Deck[] Upper = [new(), new(), new()];
     }
 
-    private record struct Landing(int Lot, Vector2i Tile, int X, int Y);
+    private record struct Landing(int Lot, Vector2i Tile, int X, int Y, int Front, bool Railed)
+    {
+        public Vector2i Step => new(0, Front);
+        public Box2i Street => Well(-Front, Railed ? 0 : 1);
+        public Box2i Basement => Well(Front, 1);
+
+        private Box2i Well(int back, int radius) =>
+            Box2i.FromDimensions(Tile.X - radius, Math.Min(Tile.Y, Tile.Y + back), radius * 2 + 1, 2);
+    }
+
+    private EntProtoId LotWall(Vector2i corner) =>
+        Fixtures.TryGetValue(corner, out var wall) && _walls.Contains(wall) ? wall : style.Wall;
+
+    private void StreetStair(Deck street, Landing site, DistrictLevels settings, EntProtoId wall)
+    {
+        var bounds = site.Street;
+        for (var x = bounds.Left; x < bounds.Right; x++)
+        for (var y = bounds.Bottom; y < bounds.Top; y++)
+        {
+            var tile = new Vector2i(x, y);
+            if (tile != site.Tile && !Fixtures.ContainsKey(tile))
+                street.Objects.Add((tile, wall, Angle.Zero));
+        }
+
+        street.Objects.Add((site.Tile - site.Step, settings.StairSign, Angle.FromDegrees(site.Front > 0 ? 180 : 0)));
+        if (site.Railed)
+        {
+            street.Objects.Add((site.Tile + Vector2i.Left, settings.Handrail, Angle.FromDegrees(90)));
+            street.Objects.Add((site.Tile + Vector2i.Right, settings.Handrail, Angle.FromDegrees(-90)));
+        }
+    }
 
     internal async Task<Storeys> PlanLevels(FreightDistrictDunGen district, DistrictLevels settings,
         DistrictChart chart, Random rng, Func<Task> suspend)
     {
         var plan = new Storeys(settings, chart);
         var occupied = new HashSet<Vector2i>(Contents.Count);
-        foreach (var prop in Contents)
-            occupied.Add(prop.Tile);
+        var reserved = new HashSet<Vector2i>(Markings.Count);
+        foreach (var (tile, item, rotation) in Contents)
+        {
+            occupied.Add(tile);
+            if (item != style.OfficeDoor && item != district.GlassDoor && item != style.WorkshopDoor &&
+                item != style.Shutter && item != style.OpenShutter)
+                continue;
+            var normal = Math.Abs(Math.Sin(rotation.Theta)) > 0.5 ? Vector2i.Right : Vector2i.Up;
+            reserved.Add(tile + normal);
+            reserved.Add(tile - normal);
+        }
+        foreach (var (_, approach) in _serviceAisles)
+            occupied.Add(approach);
         foreach (var mark in Markings)
-            occupied.Add(mark.Tile);
+            reserved.Add(mark.Tile);
         if (PatrolRoute != null)
             occupied.UnionWith(PatrolRoute);
         await suspend();
 
-        bool Clear(Vector2i stair)
+        var directions = new[] { Vector2i.Up, Vector2i.Down, Vector2i.Left, Vector2i.Right };
+        var nearby = new HashSet<Vector2i>();
+        var pending = new Queue<Vector2i>();
+        bool Walkable(Vector2i tile) => Floors.ContainsKey(tile) && !Fixtures.ContainsKey(tile) &&
+            !Dungeon.RoomExteriorTiles.Contains(tile) && !Dungeon.CorridorExteriorTiles.Contains(tile);
+
+        bool Reachable(Vector2i tile) => nearby.Contains(tile + Vector2i.Up) || nearby.Contains(tile + Vector2i.Down) ||
+            nearby.Contains(tile + Vector2i.Left) || nearby.Contains(tile + Vector2i.Right);
+
+        bool Clear(Landing site)
         {
-            if (occupied.Contains(stair))
+            var approach = site.Tile + site.Step;
+            if (!Walkable(approach) || occupied.Contains(approach) || occupied.Contains(site.Tile - site.Step))
                 return false;
 
-            for (var x = -1; x <= 1; x++)
-            for (var y = -1; y <= 1; y++)
+            if (site.Railed)
             {
-                var tile = stair + new Vector2i(x, y);
-                if (!Floors.ContainsKey(tile) || Fixtures.ContainsKey(tile) || Dungeon.Entrances.Contains(tile) ||
-                    Dungeon.RoomExteriorTiles.Contains(tile) || Dungeon.CorridorExteriorTiles.Contains(tile) ||
+                var left = site.Tile + Vector2i.Left;
+                var right = site.Tile + Vector2i.Right;
+                if (!Walkable(left) || !Walkable(right) || occupied.Contains(left) || occupied.Contains(right))
+                    return false;
+            }
+
+            var pocket = site.Street;
+            for (var x = pocket.Left; x < pocket.Right; x++)
+            for (var y = pocket.Bottom; y < pocket.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (tile != site.Tile && Fixtures.TryGetValue(tile, out var fixture) && _walls.Contains(fixture))
+                    continue;
+                if (!Walkable(tile) || occupied.Contains(tile) || reserved.Contains(tile) || Dungeon.Entrances.Contains(tile) ||
                     tile == JammerFloor || tile == ChargeFloor || tile == FreightDesk || tile == LabDesk || tile == SurplusDesk)
                     return false;
+            }
+
+            nearby.Clear();
+            nearby.Add(approach);
+            pending.Enqueue(approach);
+            var area = pocket.Enlarged(3);
+            while (pending.TryDequeue(out var tile))
+            {
+                foreach (var step in directions)
+                {
+                    var next = tile + step;
+                    if (!area.ContainsTile(next) || pocket.ContainsTile(next) || nearby.Contains(next) || !Walkable(next))
+                        continue;
+                    nearby.Add(next);
+                    pending.Enqueue(next);
+                }
+            }
+            if (nearby.Count < 3)
+                return false;
+
+            for (var x = pocket.Left; x < pocket.Right; x++)
+            for (var y = pocket.Bottom; y < pocket.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (Fixtures.ContainsKey(tile))
+                    continue;
+                foreach (var step in directions)
+                {
+                    var next = tile + step;
+                    if (pocket.ContainsTile(next) || nearby.Contains(next))
+                        continue;
+                    if (Walkable(next) || Fixtures.TryGetValue(next, out var fixture) && !_walls.Contains(fixture) && !Reachable(next))
+                        return false;
+                }
             }
             return true;
         }
 
+        var choices = new List<Landing>();
         var upper = new List<Landing>();
         var service = new List<Landing>();
         for (var i = 0; i < chart.Lots.Count; i++)
@@ -62,31 +158,42 @@ internal sealed partial class WarehousePlan
             if (i % 32 == 0)
                 await suspend();
             var (box, place) = chart.Lots[i];
-            var basement = place is DistrictPlace.Garage or DistrictPlace.Workshop or DistrictPlace.Warehouse or DistrictPlace.Plaza;
+            var plaza = place == DistrictPlace.Plaza;
+            var basement = plaza || place is DistrictPlace.Garage or DistrictPlace.Workshop or DistrictPlace.Warehouse;
             if (!basement && (place is not (DistrictPlace.PostOffice or DistrictPlace.Office or DistrictPlace.Housing or
                     DistrictPlace.Bookshop or DistrictPlace.Practice or DistrictPlace.Classroom or DistrictPlace.Grocer) ||
                 box.Width < 11 || box.Height < 10))
                 continue;
 
-            var choices = 0;
-            var landing = default(Landing);
-            for (var x = box.Left + 2; x < box.Right - 2; x++)
+            choices.Clear();
+            for (var x = box.Left + 1; x < box.Right - 1; x++)
             for (var y = box.Bottom + 2; y < box.Top - 2; y++)
             {
                 var dx = Math.Min(x - box.Left, box.Right - 1 - x);
                 var dy = Math.Min(y - box.Bottom, box.Top - 1 - y);
-                if (!basement && (dx > 3 || dy > 3))
+                if (!basement && (dx > 4 || dy > 3))
                     continue;
                 var tile = new Vector2i(x, y);
                 if (place == DistrictPlace.Warehouse && (Math.Abs(x - origin.X) < 4 || Math.Abs(y - origin.Y) < 3) ||
-                    place == DistrictPlace.Plaza && Math.Abs(x - box.Center.X) < 3 && Math.Abs(y - box.Center.Y) < 3 ||
-                    !Clear(tile) || rng.Next(++choices) != 0)
+                    plaza && (x != box.Left + box.Width / 2 || Math.Abs(y - box.Bottom - box.Height / 2) < 4) ||
+                    !Walkable(tile) || occupied.Contains(tile) || reserved.Contains(tile))
                     continue;
-                landing = new Landing(i, tile, x < box.Center.X ? 1 : -1, y < box.Center.Y ? 1 : -1);
+                for (var front = -1; front <= 1; front += 2)
+                    choices.Add(new Landing(i, tile, x < box.Center.X ? 1 : -1, y < box.Center.Y ? 1 : -1, front, plaza));
             }
 
-            if (choices > 0)
-                (basement ? service : upper).Add(landing);
+            while (choices.Count > 0)
+            {
+                var index = rng.Next(choices.Count);
+                var site = choices[index];
+                if (Clear(site))
+                {
+                    (basement ? service : upper).Add(site);
+                    break;
+                }
+                choices[index] = choices[^1];
+                choices.RemoveAt(choices.Count - 1);
+            }
         }
 
         var towers = new List<Landing>();
@@ -141,7 +248,11 @@ internal sealed partial class WarehousePlan
             service.RemoveAll(other => (next.Tile - other.Tile).Length < 14);
         }
         if (stops.Count >= 2)
+        {
+            foreach (var stop in stops)
+                StreetStair(plan.Street, stop, settings, LotWall(chart.Lots[stop.Lot].Bounds.BottomLeft));
             await BuildTunnels(plan.Basement, settings, chart, stops, rng, suspend);
+        }
         return plan;
     }
 }
