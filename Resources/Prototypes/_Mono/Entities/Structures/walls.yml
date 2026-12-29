@@ -487,7 +487,6 @@
   parent: WallPlastitaniumDiagonal
   id: WallPlastitaniumDiagonalOutpost
   name: extra reinforced plastitanium wall
-  name: plastitanium wall
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
