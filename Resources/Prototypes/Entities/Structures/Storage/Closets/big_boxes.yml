@@ -9,6 +9,7 @@
     - type: Clickable
     - type: Physics
       bodyType: KinematicController
+    - type: CEZPhysics # Mono
     - type: Fixtures
       fixtures:
         fix1:

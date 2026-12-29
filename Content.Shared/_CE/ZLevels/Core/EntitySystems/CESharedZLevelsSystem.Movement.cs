@@ -6,6 +6,7 @@
 using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.Chasm;
+using Content.Shared.Movement.Components; // Mono
 using Content.Shared._Mono.Expeditions; // Mono
 using JetBrains.Annotations;
 using Robust.Shared.Audio;
@@ -429,6 +430,15 @@ public abstract partial class CESharedZLevelsSystem
 
         var ev = new CEZLevelMapMoveEvent(offset, targetMap.Comp.Depth);
         RaiseLocalEvent(ent, ref ev);
+
+        // Mono Start
+        var children = Transform(ent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (HasComp<InputMoverComponent>(child) && ZPhysicsQuery.HasComp(child))
+                RaiseLocalEvent(child, ref ev);
+        }
+        // Mono End
 
         return true;
     }

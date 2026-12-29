@@ -76,6 +76,7 @@
   - type: Pullable
   - type: Physics
     bodyType: KinematicController
+  - type: CEZPhysics # Mono
   - type: GravityAffected
   - type: Clickable
   - type: WiresPanel
