@@ -402,14 +402,14 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
         }
 
-        var navState = _shuttleConsoleSystem.GetNavState(uid, _shuttleConsoleSystem.GetAllDocks());
+        var navState = _shuttleConsoleSystem.GetNavState(uid);
         var sensorsState = _sensors.BuildBuiState(uid);
         navState.Sensors = sensorsState;
         navState.Lock = _radarLock.BuildLockState(uid, component);
 
         var weapons = BuildWeapons(uid, component);
         _ui.SetUiState(uid, FireControlConsoleUiKey.Key,
-            new FireControlConsoleBoundInterfaceState(weapons.Connected, weapons.Weapons, navState, sensorsState));
+            new FireControlConsoleBoundInterfaceState(weapons.Connected, weapons.Weapons, navState));
     }
 
     internal GunneryWeaponsState? BuildSharedGunnery(EntityUid uid, FireControlConsoleComponent component)

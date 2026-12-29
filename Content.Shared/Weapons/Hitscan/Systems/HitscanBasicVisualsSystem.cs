@@ -26,10 +26,19 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
         var shaderMuzzle = HasComp<InfantryRoundComponent>(hitscan.Owner) &&
                            TryComp<InfantryGunVisualsComponent>(args.Gun, out var visuals) &&
                            (visuals.MuzzleStyle ?? visuals.Style) != InfantryShotStyle.None;
-        FireEffects(in args, hitscan.Comp, shaderMuzzle);
+        if (GetEffects(in args, hitscan.Comp, shaderMuzzle) is not { } effects)
+            return;
+
+        var viewers = Filter.Pvs(args.FromCoordinates, entityMan: EntityManager);
+        if (args.OtherSide is { } other)
+            viewers.AddPlayersByPvs(other, entManager: EntityManager);
+        if (args.PredictedVisuals && TryComp<ActorComponent>(args.Shooter, out var actor))
+            viewers.RemovePlayer(actor.PlayerSession);
+
+        RaiseNetworkEvent(effects, viewers);
     }
 
-    private void FireEffects(in HitscanRaycastFiredEvent args, HitscanBasicVisualsComponent hitscan, bool shaderMuzzle)
+    public SharedGunSystem.HitscanEvent? GetEffects(in HitscanRaycastFiredEvent args, HitscanBasicVisualsComponent hitscan, bool shaderMuzzle)
     {
         var fromCoordinates = args.FromCoordinates;
         var distance = args.DistanceTried;
@@ -37,7 +46,7 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
         var fromOpening = args.FromOpening;
         var toOpening = args.ToOpening;
         if (distance == 0 && !fromOpening)
-            return;
+            return null;
         // Mono End
 
         var sprites = new List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier sprite, float scale)>();
@@ -90,17 +99,7 @@ public sealed partial class HitscanBasicVisualsSystem : EntitySystem
             sprites.Add((netCoords, shotAngle.FlipPositive(), hitscan.ImpactFlash, 1f));
         }
 
-        if (sprites.Count > 0)
-        {
-            var viewers = Filter.Pvs(fromCoordinates, entityMan: EntityManager);
-            if (args.OtherSide is { } other)
-                viewers.AddPlayersByPvs(other, entManager: EntityManager);
-
-            RaiseNetworkEvent(new SharedGunSystem.HitscanEvent
-            {
-                Sprites = sprites,
-            }, viewers);
-        }
+        return sprites.Count == 0 ? null : new SharedGunSystem.HitscanEvent { Sprites = sprites };
         // Mono End
     }
 }

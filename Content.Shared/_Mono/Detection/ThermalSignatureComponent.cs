@@ -33,4 +33,7 @@ public sealed partial class ThermalSignatureComponent : Component
     /// </summary>
     [ViewVariables, AutoNetworkedField]
     public float TotalHeat = 0f;
+
+    public EntityUid? HottestSource;
+    public float HottestSourceHeat;
 }

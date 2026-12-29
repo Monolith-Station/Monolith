@@ -10,7 +10,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 20000 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -19,7 +19,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 15000
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -45,7 +45,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 10000 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -54,7 +54,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 5000
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -78,7 +78,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 30100 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -87,7 +87,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 30000
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -113,7 +113,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 30000 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -122,7 +122,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 20000
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -281,9 +281,9 @@
     state: full
   - type: ArmorThickness
     thickness: 30
-    
+
 # plasturanium for POI
-    
+
 - type: entity
   id: PlasturaniumWindowDiagonalRadProofOutpost
   parent: PlastitaniumWindowDiagonalOutpost
@@ -301,7 +301,7 @@
     state: state0
   - type: ArmorThickness
     thickness: 30
-  
+
 - type: entity
   id: PlasturaniumWindowRadProofOutpost
   parent: PlastitaniumWindowOutpost
@@ -319,7 +319,7 @@
     state: full
   - type: ArmorThickness
     thickness: 30
-    
+
 # reinforced indestructible
 
 - type: entity
@@ -337,7 +337,7 @@
   - type: IconSmooth
     key: walls
     base: rwindow
-    
+
 - type: entity
   id: ReinforcedWindowDiagonalIndestructible
   name: reinforced window

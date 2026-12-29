@@ -42,4 +42,12 @@ public sealed partial class GatherableComponent : Component
     /// </summary>
     [DataField]
     public bool Gathered = false;
+
+    // Mono Start
+    /// <summary>Work needed to break a rock with ship mining equipment.</summary>
+    [DataField]
+    public int ShipMiningHardness;
+
+    internal _Mono.Drill.RockWork Work;
+    // Mono End
 }

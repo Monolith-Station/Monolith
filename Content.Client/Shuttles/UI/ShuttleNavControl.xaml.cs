@@ -8,6 +8,7 @@ using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Radar;
 using Content.Shared._Mono.Sensors;
+using Content.Shared._Mono.Shuttles.Components; // Mono
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -56,7 +57,6 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     // Mono - is world rotation of the view.
     protected Angle? _rotation = Angle.Zero;
 
-    private Dictionary<NetEntity, List<DockingPortState>> _docks = new();
 
     // temporary buffers to avoid per-frame heap churn
     private readonly List<BlipData> _tempBlipDataList = new();
@@ -455,6 +455,13 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     // Mono - evil hack
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
+        // Mono Start
+        if (_radarOrderButton != null && Vector2.DistanceSquared(_radarOrderPress, args.RelativePosition) > OrderClickSlopSquared)
+            _radarOrderDragged = true;
+        if (_radarOrderButton == EngineKeyFunctions.UseSecondary && !_radarOrderDragged)
+            return;
+        // Mono End
+
         base.MouseMove(args);
         if (_isMouseInside)
             _lastMousePos = args.RelativePosition;
@@ -477,6 +484,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
+
+        if (BeginOrderClick(args))
+            return;
 
         if (args.Function == ContentKeyFunctions.RotateShield)
         {
@@ -513,6 +523,9 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
+
+        if (EndOrderClick(args))
+            return;
 
         if (args.Function == ContentKeyFunctions.RotateShield)
         {
@@ -610,8 +623,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             MaximumIFFDistance = state.MaxIffRange.Value;
         // End Frontier
 
-        _docks = state.Docks;
-        _lockSensors = state.Sensors;
+        _lockSensors = state.Sensors; // Mono
         _radarLockState = state.Lock; // Mono
 
         NfUpdateState(state); // Frontier Update State
@@ -641,7 +653,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         // Mono
         if (EntManager.TryGetComponent<RadarConsoleComponent>(_consoleEntity, out var radar))
         {
-            Draggable = radar.Pannable;
+            Draggable = radar.Pannable || OnRadarOrderClick != null;
         }
         // Mono - TODO: remove _rotation and make it a method instead
         var coordEnt = _coordinates.Value.EntityId;
@@ -810,6 +822,8 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         }
         DrawHullHits(handle, worldToView, ourGridId); // Mono
         RadarLockOverlay.Draw(handle, _radarLockState, SelectedWeapons, worldToView, UIScale);
+        OnDrawOrders?.Invoke(handle, worldToView, xform.MapID);
+        DrawSurvey(handle, worldToView); // Mono
         #endregion
     }
 
@@ -1102,14 +1116,16 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return;
 
         const float DockScale = 0.6f;
-        var nent = EntManager.GetNetEntity(uid);
 
         const float sqrt2 = 1.41421356f;
         const float dockRadius = DockScale * sqrt2;
         // Worst-case bounds used to cull a dock:
         Box2 viewBounds = new Box2(-dockRadius, -dockRadius, PixelSize.X + dockRadius, PixelSize.Y + dockRadius); // Frontier: Size<PixelSize
-        if (_docks.TryGetValue(nent, out var docks))
+        // Mono Start
+        if (EntManager.TryGetComponent<GridDocksComponent>(uid, out var ports))
         {
+            var docks = ports.Ports;
+            // Mono End
             foreach (var state in docks)
             {
                 var position = state.Coordinates.Position;

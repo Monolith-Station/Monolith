@@ -25,6 +25,7 @@ public enum CollisionGroup
     // Y dis door passable when all the others impassable / collision.
     DoorPassable       = 1 << 8, // 256 Allows door to close over top, Like blast doors over conveyors for disposals rooms/cargo.
     LaserImpassable    = 1 << 9, // Mono: 512 Blocks lasers, but does not block light or other raycasts. Used for ship shields.
+    SandboxOrdnance    = 1 << 10, // Mono
 
     MapGrid = MapGridHelpers.CollisionGroup, // Map grids, like shuttles. This is the actual grid itself, not the walls or other entities connected to the grid.
 

@@ -81,6 +81,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         SubscribeLocalEvent<ShipyardConsoleComponent, BoundUIOpenedEvent>(OnConsoleUIOpened);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleSellMessage>(OnSellMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardRepairMessage>(OnRepairMessage);
+        SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardDockPickerRequest>(OnDockPickerRequest); // Mono
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsolePurchaseMessage>(OnPurchaseMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleUnassignDeedMessage>(OnUnassignDeedMessage);
         SubscribeLocalEvent<ShipyardConsoleComponent, ShipyardConsoleRenameMessage>(OnRenameMessage);
@@ -147,6 +148,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         public EntityUid? Grid;
         public EntityUid Target;
         public ShuttleComponent Shuttle = default!;
+        public (EntityUid Dock, Vector2 Position)? PreferredDock; // Mono
 
         public void Dispose()
         {
@@ -175,14 +177,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return false;
         }
 
-        if (targetGrid == null //how are we even here with no station grid
-            || prepare != null && !prepare(shuttleGrid.Value))
-        {
+        // Mono Start
+        if (targetGrid == null)
             return false;
-        }
+
         pending.Shuttle = shuttleComponent;
         pending.Target = targetGrid.Value;
-        return true;
+        return prepare == null || prepare(shuttleGrid.Value);
+        // Mono End
     }
 
     private bool IsLaunchGrid(EntityUid grid)
@@ -202,7 +204,13 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         var ev = new ShipBoughtEvent();
         RaiseLocalEvent(shuttleGrid.Value, ev);
         //can do TryFTLDock later instead if we need to keep the shipyard map paused
-        _shuttle.TryFTLDock(shuttleGrid.Value, pending.Shuttle, pending.Target);
+        // Mono Start
+        if (pending.PreferredDock is { } preferred && IsLaunchGrid(pending.Target) &&
+            _docking.GetDockingConfigNear(shuttleGrid.Value, pending.Target, preferred.Dock, preferred.Position) is { } config)
+            _shuttle.FTLDock((shuttleGrid.Value, Transform(shuttleGrid.Value)), config);
+        else
+            _shuttle.TryFTLDock(shuttleGrid.Value, pending.Shuttle, pending.Target);
+        // Mono End
         return shuttleGrid.Value;
     }
 

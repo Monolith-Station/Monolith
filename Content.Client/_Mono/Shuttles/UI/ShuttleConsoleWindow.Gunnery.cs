@@ -33,6 +33,7 @@ public sealed partial class ShuttleConsoleWindow
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        CheckSurveyPilot();
         if (!_placeGunnerySidebar || _gunnerySidebar is not { IsArrangeValid: true } sidebar || Parent == null)
             return;
 

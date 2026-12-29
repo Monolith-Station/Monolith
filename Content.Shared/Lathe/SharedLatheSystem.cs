@@ -244,6 +244,11 @@ public abstract partial class SharedLatheSystem : EntitySystem
                 .ToList());
         }
 
+        // Mono Start
+        if (proto.MaterialResult.Count == 1 && _proto.TryIndex(proto.MaterialResult.First().Key, out var material))
+            return Loc.GetString(material.Name);
+        // Mono End
+
         return string.Empty;
     }
 

@@ -32,6 +32,7 @@
         #  preventArtifactTriggers: true
         #- type: PreventPilot
         - type: ClaimableGrid # Mono
+        - type: SalvageableGrid # Mono
         shipwreck: BluespaceSalvage
   - type: ActiveRadio
     channels:

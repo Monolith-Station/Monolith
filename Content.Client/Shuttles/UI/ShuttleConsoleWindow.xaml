@@ -4,6 +4,7 @@
                       xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
                       xmlns:ui1="clr-namespace:Content.Client._Mono.Sensors.UI"
                       xmlns:ui2="clr-namespace:Content.Client._Mono.Sector.UI"
+                      xmlns:mono="clr-namespace:Content.Client._Mono.Shuttles.UI"
                       Title="{Loc 'shuttle-console-window-title'}"
                       SetSize="1000 1000"
                       MinSize="1000 1000">
@@ -58,6 +59,13 @@
                     VerticalExpand="True"
                     Text="STRAT"
                     StyleClasses="ButtonSquare"/>
+            <!-- Mono -->
+            <Button Name="SpectrometerModeButton"
+                    ToggleMode="True"
+                    HorizontalExpand="True"
+                    VerticalExpand="True"
+                    Text="{Loc 'prospecting-mode'}"
+                    StyleClasses="ButtonSquare"/>
         </BoxContainer>
         </PanelContainer>
         <!-- Contents box -->
@@ -70,6 +78,8 @@
             <ui:DockingScreen Name="DockContainer" Visible="False"/>
             <ui1:SensorsControl Name="SensorsContainer" Visible="False"/>
             <ui2:StrategicScreen Name="StratContainer" Visible="False"/>
+            <!-- Mono -->
+            <mono:SpectrometerScreen Name="Spectrometer" Visible="False"/>
         </BoxContainer>
         </BoxContainer>
             </PanelContainer>

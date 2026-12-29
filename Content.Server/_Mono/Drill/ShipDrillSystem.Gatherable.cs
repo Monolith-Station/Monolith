@@ -10,7 +10,7 @@ public sealed partial class ShipDrillSystem
     {
         if (_gatherQuery.TryComp(drilled, out var gather))
         {
-            _gather.Gather(drilled, drill, gather, true);
+            _gather.MineRock(drilled, drill, gather, spawnOnGatherer: true);
         }
     }
 }
