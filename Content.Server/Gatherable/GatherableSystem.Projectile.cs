@@ -16,7 +16,7 @@ public sealed partial class GatherableSystem
 
     private void OnProjectileHit(Entity<GatheringProjectileComponent> gathering, ref ProjectileHitEvent args)
     {
-        if (!TryComp<ProjectileComponent>(gathering, out var _) ||
+        if (!TryComp<ProjectileComponent>(gathering, out var projectile) || // Mono
             gathering.Comp.Amount <= 0 || !TryComp<GatherableComponent>(args.Target, out var gatherable))
             return;
 
@@ -38,13 +38,11 @@ public sealed partial class GatherableSystem
             return;
         }
 
-        Gather(args.Target, gathering, gatherable);
+        // Mono Start
+        MineRock(args.Target, gathering, gatherable);
         gathering.Comp.Amount--;
-
-        if (gathering.Comp.Amount <= 0)
-            return;
-
-
-        args.Handled = true;
+        if (gathering.Comp.Amount > 0 && !_prospecting.StopPiercing(args.Target, projectile.Weapon))
+            args.Handled = true;
+        // Mono End
     }
 }

@@ -203,6 +203,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
+    noDamageDelete: false
     damage:
       types:
         Structural: 300
@@ -224,6 +225,7 @@
   - type: PointLight
     color: "#C92BCC"
   - type: GatheringProjectile
+    amount: 2 # Gather two entities total, piercing one gatherable entity.
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
 
