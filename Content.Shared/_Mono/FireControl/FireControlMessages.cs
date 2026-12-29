@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Sensors;
 using Robust.Shared.Serialization;
 using Robust.Shared.Map;
 using Content.Shared.Shuttles.BUIStates;
@@ -15,13 +16,29 @@ public sealed class FireControlConsoleBoundInterfaceState : BoundUserInterfaceSt
     public bool Connected;
     public FireControllableEntry[] FireControllables;
     public NavInterfaceState NavState;
+    public RadarLockStateDto? Lock;
 
-    public FireControlConsoleBoundInterfaceState(bool connected, FireControllableEntry[] fireControllables, NavInterfaceState navState)
+    /// <summary>
+    /// Sensors tab state for this console's grid. Null if sensors system is unavailable.
+    /// </summary>
+    public SensorsBuiState? Sensors => NavState.Sensors;
+
+    public FireControlConsoleBoundInterfaceState(
+        bool connected,
+        FireControllableEntry[] fireControllables,
+        NavInterfaceState navState)
     {
         Connected = connected;
         FireControllables = fireControllables;
         NavState = navState;
     }
+}
+
+[Serializable, NetSerializable]
+public sealed class GunneryWeaponsState(bool connected, FireControllableEntry[] weapons)
+{
+    public bool Connected = connected;
+    public FireControllableEntry[] Weapons = weapons;
 }
 
 [Serializable, NetSerializable]
@@ -48,6 +65,16 @@ public sealed class FireControlConsoleFireMessage : BoundUserInterfaceMessage
     }
 }
 
+[Serializable, NetSerializable]
+public sealed class FireControlConsoleShieldRotateMessage : BoundUserInterfaceMessage
+{
+    public NetCoordinates Coordinates;
+    public FireControlConsoleShieldRotateMessage(NetCoordinates coordinates)
+    {
+        Coordinates = coordinates;
+    }
+}
+
 /// <summary>
 /// Event raised when a fire control console wants to fire weapons at specific coordinates.
 /// Used for tracking cursor position.
@@ -69,6 +96,23 @@ public sealed class FireControlConsoleFireEvent : EntityEventArgs
         Coordinates = coordinates;
         Selected = selected;
     }
+}
+
+[Serializable, NetSerializable]
+public sealed class FireControlReleaseLockMessage : BoundUserInterfaceMessage
+{
+}
+
+[Serializable, NetSerializable]
+public sealed class FireControlSetLockModeMessage(bool enabled) : BoundUserInterfaceMessage
+{
+    public bool Enabled = enabled;
+}
+
+[Serializable, NetSerializable]
+public sealed class FireControlLockTargetMessage(NetEntity? target) : BoundUserInterfaceMessage
+{
+    public NetEntity? Target = target; // null = clear
 }
 
 [Serializable, NetSerializable]

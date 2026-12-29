@@ -16,6 +16,9 @@
   # - type: DiskConsole
   - type: PointDiskConsole # mono
   - type: ResearchClient
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActivatableUI
     key: enum.PointDiskConsoleUiKey.Key # mono
   - type: ActivatableUIRequiresPower

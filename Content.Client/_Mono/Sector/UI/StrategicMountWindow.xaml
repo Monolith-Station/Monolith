@@ -1,0 +1,67 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      xmlns:ui="clr-namespace:Content.Client._Mono.Sector.UI"
+                      Title="{Loc strategic-mount-title}" SetSize="880 560" MinSize="740 430">
+    <PanelContainer Margin="0 8 0 2">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BorderThickness="6" BorderColor="#252525" BackgroundColor="#181818"/>
+        </PanelContainer.PanelOverride>
+        <BoxContainer Margin="8" Orientation="Vertical" SeparationOverride="6">
+            <BoxContainer SeparationOverride="8">
+                <BoxContainer Name="Modes" Visible="False" SeparationOverride="2">
+                    <Button Name="HardpointMode" Text="{Loc drydock-mounts}" ToggleMode="True" StyleClasses="ButtonSquare"/>
+                    <Button Name="MachineMode" Text="{Loc strategic-machine-tab}" ToggleMode="True" StyleClasses="ButtonSquare"/>
+                    <Button Name="CapacityMode" Text="{Loc strategic-upgrade-tab}" ToggleMode="True" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+                <Label Name="Balance" VerticalAlignment="Center" HorizontalExpand="True" HorizontalAlignment="Right"/>
+                <Button Name="Refresh" Text="{Loc strategic-mount-refresh}" StyleClasses="ButtonSquare"/>
+            </BoxContainer>
+            <BoxContainer>
+                <RichTextLabel Name="Budget" HorizontalExpand="True" VerticalAlignment="Center"/>
+                <Label Name="ControlTime" Visible="False" VerticalAlignment="Center" FontColorOverride="White"/>
+                <Label Name="Upkeep" StyleClasses="LabelSubText"/>
+            </BoxContainer>
+            <ScrollContainer Name="CapacityList" Visible="False" VerticalExpand="True" HScrollEnabled="False">
+                <PanelContainer VerticalAlignment="Top" HorizontalExpand="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BorderThickness="1" BorderColor="#494949" BackgroundColor="#303030"/>
+                    </PanelContainer.PanelOverride>
+                    <GridContainer Name="UpgradeRows" Columns="8" Margin="8 10" HorizontalExpand="True" HSeparationOverride="12" VSeparationOverride="12"/>
+                </PanelContainer>
+            </ScrollContainer>
+            <BoxContainer Name="Placement" VerticalExpand="True" SeparationOverride="8">
+                <ui:StrategicMountMap Name="Plan" HorizontalExpand="True" VerticalExpand="True"/>
+                <BoxContainer Orientation="Vertical" SetWidth="352" SeparationOverride="6">
+                    <Label Name="MovingItem" Visible="False" ClipText="True"/>
+                    <Label Name="Selection" ClipText="True"/>
+                    <OptionButton Name="MountSize"/>
+                    <OptionButton Name="Models" RectClipContent="True"/>
+                    <OptionButton Name="MachineCategory" Visible="False"/>
+                    <OptionButton Name="MachineModels" Visible="False" PrefixMargin="False" RectClipContent="True"/>
+                    <BoxContainer Name="OrientationRow" Visible="False" SeparationOverride="6">
+                        <Label Name="Facing" HorizontalExpand="True" VerticalAlignment="Center"/>
+                        <CheckBox Name="Tabletop" Text="{Loc strategic-machine-tabletop}" Visible="False"/>
+                    </BoxContainer>
+                    <BoxContainer Name="Quote">
+                        <Label Name="Cost" HorizontalExpand="True"/>
+                        <Label Name="Locked" Visible="False" FontColorOverride="White"/>
+                    </BoxContainer>
+                    <controls:ConfirmButton Name="Place" Text="{Loc strategic-mount-place}" StyleClasses="ButtonSquare"/>
+                    <Button Name="MoveButton" Text="{Loc strategic-mount-move}" Visible="False" StyleClasses="ButtonSquare"/>
+                    <BoxContainer Name="MoveActions" Visible="False">
+                        <Button Name="ConfirmMove" Text="{Loc generic-confirm}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+                        <Button Name="CancelMove" Text="{Loc strategic-mount-cancel}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+                    </BoxContainer>
+                    <RichTextLabel Name="Problem" Modulate="#f2a17b"/>
+                    <BoxContainer Name="Stock" Orientation="Vertical" Visible="False" VerticalExpand="True" SeparationOverride="4">
+                        <Label Text="{Loc drydock-refit-company}"/>
+                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                            <BoxContainer Name="Guns" Orientation="Vertical" SeparationOverride="3" HorizontalExpand="True"/>
+                        </ScrollContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>

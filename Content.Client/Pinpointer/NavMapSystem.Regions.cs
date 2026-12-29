@@ -91,13 +91,14 @@ public sealed partial class NavMapSystem
 
         foreach (var regionSeed in regionProperties.Seeds)
         {
+            visitedChunks.Add(SharedMapSystem.GetChunkIndices(regionSeed, ChunkSize)); // Mono
             tilesToVisit.Push(regionSeed);
 
             while (tilesToVisit.Count > 0)
             {
                 // If the max region area is hit, exit
                 if (visitedTiles.Count > regionProperties.MaxArea)
-                    return (new(), new());
+                    return (new(), visitedChunks); // Mono
 
                 // Pop the top tile from the stack 
                 var current = tilesToVisit.Pop();
@@ -147,10 +148,9 @@ public sealed partial class NavMapSystem
                     var neighbor = current + tileOffset;
                     var neighborOrigin = SharedMapSystem.GetChunkIndices(neighbor, ChunkSize);
 
+                    visitedChunks.Add(neighborOrigin); // Mono
                     if (!component.Chunks.TryGetValue(neighborOrigin, out var neighborChunk))
                         continue;
-
-                    visitedChunks.Add(neighborOrigin);
 
                     if (!RegionCanPropagateInDirection(neighborChunk, neighbor, reverseDirection))
                         continue;

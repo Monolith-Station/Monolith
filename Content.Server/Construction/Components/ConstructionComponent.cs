@@ -1,15 +1,15 @@
 using Content.Shared._Goobstation.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.DoAfter;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Construction.Components
 {
     [RegisterComponent, Access(typeof(ConstructionSystem))]
     public sealed partial class ConstructionComponent : SharedConstructionComponent // Goobstation
     {
-        [DataField("graph", required:true, customTypeSerializer:typeof(PrototypeIdSerializer<ConstructionGraphPrototype>))]
-        public string Graph { get; set; } = string.Empty;
+        [DataField(required: true)]
+        public ProtoId<ConstructionGraphPrototype> Graph { get; set; } = string.Empty;
 
         [DataField("node", required:true)]
         public string Node { get; set; } = default!;
@@ -19,6 +19,10 @@ namespace Content.Server.Construction.Components
 
         [DataField("step")]
         public int StepIndex { get; set; } = 0;
+
+        // Mono
+        [DataField]
+        public bool HideExamineSteps;
 
         [DataField("containers")]
         public HashSet<string> Containers { get; set; } = new();

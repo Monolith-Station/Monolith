@@ -8,22 +8,32 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._Goobstation.Weapons.SmartGun;
 
 /// <summary>
-/// Activates a laser pointer when wielding an item
+/// Mono - Activates a laser pointer when wielding an item if the sight is switched on.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class LaserPointerComponent : Component
 {
+    // Mono Start
+    [DataField, AutoNetworkedField]
+    public bool Enabled = true;
+
+    [AutoNetworkedField]
+    public EntityUid? Attachment;
+    // Mono End
+
     [DataField]
     public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/_Goobstation/Weapons/Effects/laserpointer.ogg");
 
     [DataField(customTypeSerializer: typeof(FlagSerializer<CollisionMask>))]
     public int CollisionMask = (int) CollisionGroup.Opaque; // Mono - change to opaque; its a laser
 
-    [DataField]
+    // Mono Start
+    [DataField, AutoNetworkedField]
     public Color TargetedColor = Color.Green;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Color DefaultColor = Color.Red;
+    // Mono End
 
     [ViewVariables]
     public TimeSpan LastNetworkEventTime = TimeSpan.Zero;

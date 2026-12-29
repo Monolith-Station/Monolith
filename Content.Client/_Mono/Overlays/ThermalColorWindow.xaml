@@ -1,0 +1,10 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'thermal-color-title'}"
+                      MinSize="400 195">
+    <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="6">
+        <PanelContainer Name="ColorPreview" MinHeight="22" HorizontalExpand="True" />
+        <ColorSelectorSliders Name="ColorSelector" SelectorType="Hsv" IsAlphaVisible="False" HorizontalExpand="True" />
+        <Button Name="ApplyButton" Text="{Loc 'thermal-color-apply'}" HorizontalAlignment="Right" Disabled="True" />
+    </BoxContainer>
+</controls:FancyWindow>

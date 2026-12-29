@@ -16,7 +16,8 @@ control-verb-open-control-panel-text = Open Control Panel
 ## UI
 gas-tank-window-internals-toggle-button = Toggle
 gas-tank-window-output-pressure-label = Output Pressure
-gas-tank-window-tank-pressure-text = Pressure: {$tankPressure} kPA
+# Mono
+gas-tank-window-tank-pressure-text = Pressure: {$tankPressure}kPa
 gas-tank-window-internal-text = Internals: {$status}
 gas-tank-window-internal-connected = [color=green]Connected[/color]
 gas-tank-window-internal-disconnected = [color=red]Disconnected[/color]

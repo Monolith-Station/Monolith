@@ -63,6 +63,20 @@
 
 - type: entity
   parent: BaseMachineCircuitboard
+  id: VendingMachineCustomCircuitboard
+  name: automated vendor machine board
+  description: A machine printed circuit board for an automated vendor.
+  components:
+  - type: MachineBoard
+    prototype: VendingMachineCustom
+    requirements:
+      Capacitor: 1
+    stackRequirements:
+      Glass: 5
+      Cable: 1
+
+- type: entity
+  parent: BaseMachineCircuitboard
   id: ShipDrillMachineCircuitboard
   name: ship drill machine board
   components:

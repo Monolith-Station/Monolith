@@ -1,9 +1,11 @@
 - type: entity
   name: Big Leady (4 gauge)
-  parent: [BaseWeaponShotgun, BaseGunWieldable]
+  parent: [BaseWeaponShotgun, BaseGunWieldable, BaseFactionGearSDR]
   id: WeaponShotgunBigLeady
   description: A large 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant.
   components: # intend for BigLeady to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -40,6 +42,8 @@
   id: WeaponShotgunBigJohnny
   description: A large 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant. This one is outfitted with various tactical additions and is made for CQC at the cost of low ammo capacity. It has an Erebus railmount attached to the reciever for optics.
   components: # intend for BigLeady to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -134,6 +138,8 @@
   id: WeaponShotgunBigBuddy
   description: A massive 4 gauge (23x75mm) shotgun made to kill what any caliber below an autocannon cant.
   components: # intend for BigBuddy to have tighter choke for slower fire rate and/or manual cycling
+  - type: InfantryGunVisuals
+    muzzleStyle: Heavy
   - type: Item
     size: Normal
     shape:
@@ -170,6 +176,9 @@
   id: WeaponShotgunJack
   description: An incredibly heavy automated fire 23x75mm shotgun that loads from a belt and a specialized backpack.
   components:
+  - type: InfantryGunVisuals
+    style: None
+    muzzleStyle: Heavy
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Shotguns/jack.rsi
     layers:
@@ -226,7 +235,6 @@
     tags:
     - WeaponShotgunJack
 
-
 - type: entity
   name: UW12-B Helepolis (12 gauge)
   parent: BaseWeaponShotgun
@@ -243,17 +251,17 @@
   - type: Clothing
     sprite: _Mono/Objects/Weapons/Guns/Shotguns/Helepolis.rsi
   - type: Gun
-    minAngle: 3
-    maxAngle: 12
-    fireRate: 1.2
-    angleIncrease: 4
-    angleDecay: 4
+    fireRate: 0.5
+    projectileSpeed: 20
+    damageModifier: 2.25
+  - type: GunSpreadModifier
+    spread: 3
   - type: Tag
     tags:
     - WeaponShotgunHelepolis
   - type: BallisticAmmoProvider
     autoCycle: false
-    capacity: 4
+    capacity: 3
     proto: ShellShotgun12_gaugeSlug
   - type: StaticPrice
     price: 600
@@ -286,3 +294,32 @@
       tags:
       - ShellShotgun12_gaugeBuckshot
   - type: RouletteShotgun
+
+# Borg shotguns
+
+- type: entity
+  name: Kammerer (12 gauge)
+  parent: BaseWeaponShotgun
+  id: WeaponBorgShotgunKammerer
+  description: An old yet faithful design, installed onto a cyborg. Uses 12 gauge shotgun shells.
+  components: # intend for Kammerer to have tighter choke for slower fire rate and/or manual cycling
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,4,0
+    sprite: _NF/Objects/Weapons/Guns/Shotguns/pump_inhands_64x.rsi # Frontier: add _NF prefix
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Guns/Shotguns/pump.rsi # Frontier: add _NF prefix
+  - type: Clothing
+    sprite: _NF/Objects/Weapons/Guns/Shotguns/pump.rsi # Frontier: add _NF prefix
+  - type: Gun
+    fireRate: 1.4
+    damageModifier: 1.6 # Mono
+  - type: GunSpreadModifier
+    spread: 0.7 #Mono: 0.6 >> 0.7
+  - type: Tag
+    tags:
+    - WeaponShotgunKammerer
+  - type: BallisticAmmoProvider
+    capacity: 5
+    autoCycle: false # Mono

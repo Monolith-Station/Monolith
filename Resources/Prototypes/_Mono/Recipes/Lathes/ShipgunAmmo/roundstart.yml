@@ -36,6 +36,11 @@
   result: Magazine57mmHE
 
 - type: latheRecipe
+  parent: BaseShipgunAmmoRecipe
+  id: Magazine57mmSACLOSAmmoRecipe
+  result: Magazine57mmSACLOS
+
+- type: latheRecipe
   parent: BaseMediumShipgunAmmoRecipe
   id: 90mmMagazineHEAmmoRecipe
   result: 90mmMagazineHE
@@ -159,8 +164,18 @@
 
 - type: latheRecipe
   parent: BaseMissileShipgunAmmoRecipe
+  id: MissileMagazine50mmAAMAmmoRecipe
+  result: MissileMagazine50mmAAM
+
+- type: latheRecipe
+  parent: BaseMissileShipgunAmmoRecipe
   id: VanykMagazineAmmoRecipe
   result: VanykMagazine
+
+- type: latheRecipe
+  parent: BaseMissileShipgunAmmoRecipe
+  id: VanykMagazineAAMAmmoRecipe
+  result: VanykMagazineAAM
 
 - type: latheRecipe
   parent: BaseHeavyMissileShipgunAmmoRecipe

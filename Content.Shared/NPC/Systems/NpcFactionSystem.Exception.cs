@@ -114,7 +114,9 @@ public sealed partial class NpcFactionSystem
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
-        if (!ent.Comp.Hostiles.Remove(target) || !_trackerQuery.TryGetComponent(target, out var tracker))
+        // Mono
+        if (!ent.Comp.Hostiles.Remove(target) || ent.Comp.Ignored.Contains(target) ||
+            !_trackerQuery.TryGetComponent(target, out var tracker))
             return;
 
         tracker.Entities.Remove(ent);

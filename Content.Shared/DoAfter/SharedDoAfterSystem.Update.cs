@@ -236,7 +236,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 return true;
         }
 
-        if (args.RequireCanInteract && !_actionBlocker.CanInteract(args.User, args.Target))
+        // Mono
+        if (args.RequireCanInteract && !_actionBlocker.CanInteract(args.User, args.Target, args.Used))
             return true;
 
 

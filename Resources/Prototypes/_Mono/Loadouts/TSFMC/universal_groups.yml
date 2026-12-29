@@ -72,6 +72,7 @@
   loadouts:
   - TsfmcCombatBoots
   - TsfmcJackboots
+  - ContractorClothingShoesHighheelShoes # for the larp
   fallbacks:
   - TsfmcCombatBoots
 
@@ -105,6 +106,8 @@
   loadouts:
   - TsfmcCombatWebbing
   - TsfmcCombatWebbingLarge
+  - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge
   - ContractorClothingBeltSheathFilled
   fallbacks:
   - TsfmcCombatWebbing
@@ -117,6 +120,8 @@
   loadouts:
   - TsfmcCombatWebbing
   - TsfmcCombatWebbingLarge
+  - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge
   fallbacks:
   - TsfmcCombatWebbing
 
@@ -140,6 +145,8 @@
   - TsfmcCombatWebbingMedical
   - TsfmcCombatWebbing
   - TsfmcCombatWebbingLarge
+  - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge
   fallbacks:
   - TsfmcCombatWebbingMedical
 
@@ -182,33 +189,39 @@
   - TsfmcCommanderGlasses
 
 - type: loadoutGroup
-  id: TsfmcNeck
-  name: loadout-group-contractor-neck
+  id: TsfmcMisc
+  name: loadout-group-contractor-misc
   hidden: false
   minLimit: 1
   loadouts:
   - TsfmcClothingNeckIFFCyan
-  - TsfmcClothingNeckWearableCameraTSF
 
 - type: loadoutGroup
-  id: TsfmcNeckEngi
-  name: loadout-group-contractor-neck
+  id: TsfmcMiscEngi
+  name: loadout-group-contractor-misc
   minLimit: 1
   maxLimit: 1
   loadouts:
   - TsfmcClothingNeckIFFOrange
   - TsfmcClothingNeckIFFCyan
-  - TsfmcClothingNeckWearableCameraTSF
 
 - type: loadoutGroup
-  id: TsfmcNeckMedic
-  name: loadout-group-contractor-neck
+  id: TsfmcMiscMedic
+  name: loadout-group-contractor-misc
   minLimit: 1
   maxLimit: 1
   loadouts:
   - TsfmcClothingNeckIFFWhite
   - TsfmcClothingNeckIFFCyan
-  - TsfmcClothingNeckWearableCameraTSF
+
+- type: loadoutGroup
+  id: TsfmcNeck
+  name: loadout-group-contractor-neck
+  hidden: false
+  minLimit: 0
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
 
 - type: loadoutGroup
   id: TsfmcBrigmedicGlasses
@@ -286,10 +299,16 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
+  - TsfmcClothingOuterHardsuitM86
   - TsfmcClothingOuterArmorBPVestLight
   - TsfmcClothingOuterArmorBPVestMedium
+  - TsfmcClothingOuterArmorWintercoat
   fallbacks:
-  - TsfmcClothingOuterArmorBPVestLight
+  - TsfmcClothingOuterHardsuitM86
 
 - type: loadoutGroup
   id: TsfmcOuterClothingInfantry

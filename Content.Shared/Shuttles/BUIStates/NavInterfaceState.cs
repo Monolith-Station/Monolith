@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Sensors;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 using Content.Shared._NF.Shuttles.Events; // Frontier - InertiaDampeningMode access
@@ -18,8 +19,6 @@ public sealed class NavInterfaceState
     /// The relevant rotation to rotate the angle around.
     /// </summary>
     public Angle? Angle;
-
-    public Dictionary<NetEntity, List<DockingPortState>> Docks;
 
     /// <summary>
     /// Custom display names for network port buttons.
@@ -44,19 +43,27 @@ public sealed class NavInterfaceState
     public bool HideCoords = false;
     // End Frontier fields
 
+    // Mono
+    public SensorsBuiState? Sensors;
+
+    // Mono
+    public RadarLockStateDto? Lock;
+
     public NavInterfaceState(
         float maxRange,
         NetCoordinates? coordinates,
         Angle? angle,
-        Dictionary<NetEntity, List<DockingPortState>> docks,
-        InertiaDampeningMode dampeningMode, // Frontier: add dampeningMode
-        Dictionary<string, string>? networkPortNames = null)
+        InertiaDampeningMode dampeningMode, // Mono - Frontier: add dampeningMode
+        Dictionary<string, string>? networkPortNames = null,
+        SensorsBuiState? sensors = null, // Mono
+        RadarLockStateDto? lockState = null) // Mono
     {
         MaxRange = maxRange;
         Coordinates = coordinates;
         Angle = angle;
-        Docks = docks;
-        DampeningMode = dampeningMode; // Frontier
+        DampeningMode = dampeningMode; // Mono - Frontier
+        Sensors = sensors; // Mono
+        Lock = lockState; // Mono
         NetworkPortNames = networkPortNames ?? new Dictionary<string, string>();
     }
 }

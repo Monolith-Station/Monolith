@@ -1,8 +1,8 @@
 - type: latheRecipePack
   id: MonoTSFGearDynamic
   recipes:
-  - ClothingOuterHardsuitM82cTsf
-  - ClothingOuterHardsuitM82bTsf
+#  - ClothingOuterHardsuitM82cTsf
+#  - ClothingOuterHardsuitM82bTsf
   - ClothingOuterHardsuitM86Tsf
   - ClothingOuterHardsuitM92XTsf
   - ClothingEyesNightVisionGoggles
@@ -12,8 +12,11 @@
 - type: latheRecipePack
   id: MonoTSFWeaponsDynamicMelee
   recipes:
+  - EnergySwordTSF
   - EnergyShieldTSF
   - CrowbarPocketTSF
+  - NavyOfficerSabreTSF
+  - SecBreachingHammerTSF
 
 - type: latheRecipePack
   id: MonoTSFWeaponsDynamicRanged
@@ -27,11 +30,14 @@
   - WeaponLMGGrizzlyTSF
   - WeaponDEWCalico
   - WeaponDEWSmilodon
+  - WeaponEnergyRevolver
+  - WeaponEmpEmitter
+  - WeaponRevolverMatebaTSF
   #- WeaponLauncherTSFOsiris
   - WeaponLauncherTSFAnubis
-  - WeaponAMRShenzhenTSF
-  - WeaponRifleRiversongTSF
-  - WeaponRifleDragonfangTSF
+  #- WeaponAMRShenzhenTSF
+  #- WeaponRifleRiversongTSF
+  #- WeaponRifleDragonfangTSF
 
 - type: latheRecipePack
   id: MonoTSFVouchersDynamic
@@ -39,7 +45,9 @@
   - ShipVoucherTsfT0Recipe
   - ShipVoucherTsfT1Recipe
   - ShipVoucherTsfT2Recipe
+  - ZephyrVoucherTSF
   - ShipVoucherPolarisRecipe
+  - ShipVoucherHangzhouRecipe
   - ShipVoucherLudaRecipe
 
 - type: latheRecipePack
@@ -55,4 +63,10 @@
   - BasicBorgCombatModuleTSF
   - AdvancedBorgCombatModuleTSF
   - AutosurgeonSandevistanTSF
+  - HoloprojectorFieldTSF
 #  - AutosurgeonShuntTSF
+
+- type: latheRecipePack
+  id: MonoTSFHyperwarExclusive
+  recipes:
+  - ShipVoucherFlyssaRecipe

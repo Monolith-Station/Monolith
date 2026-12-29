@@ -4,6 +4,7 @@
   groups:
   - TsfmcHead
   - TsfmcNeck
+  - TsfmcMisc
   - TsfmcJumpsuit
   - TsfmcGloves
   - TsfmcBackpack
@@ -17,15 +18,15 @@
   - NfsdBoxSurvival
   - CadetPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
 #  - ContractorImplanter # Mono - TSF has a skill issue sometimes
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
   - TsfmcFirearm
   - TsfmcMag
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfmcRanksEnlisted
   canCustomizeName: true # pseudonym?
 
@@ -34,6 +35,7 @@
   groups:
   - TsfmcHead
   - TsfmcNeck
+  - TsfmcMisc
   - TsfmcJumpsuit
   - TsfmcGloves
   - TsfmcBackpack
@@ -47,8 +49,8 @@
   - NfsdBoxSurvival
   - DeputyPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -56,7 +58,7 @@
   - TsfmcSidearm
   - TsfmcMag
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfmcRanksEnlisted
   canCustomizeName: true
 
@@ -64,7 +66,8 @@
   id: JobBrigmedic # Brigmedic
   groups:
   - TsfmcHeadMedic
-  - TsfmcNeckMedic
+  - TsfmcNeck
+  - TsfmcMiscMedic
   - TsfmcJumpsuit
   - TsfmcBrigmedicGloves
   - TsfmcBackpack
@@ -78,8 +81,8 @@
   - NfsdBoxSurvival
   - BrigmedicPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
@@ -87,7 +90,7 @@
   - TsfmcSidearm
   - TsfmcMag
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfnRanksCorpsmen
   canCustomizeName: true
 
@@ -95,7 +98,8 @@
   id: JobBailiff # Captain
   groups:
   - TsfmcHead
-  - TsfmcNeckCaptain
+  - TsfmcNeck
+  - TsfmcMiscCaptain
   - TsfmcJumpsuit
   - TsfmcGloves
   - TsfmcBackpack
@@ -109,8 +113,8 @@
   - NfsdBoxSurvival
   - BailiffPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -118,7 +122,7 @@
   - TsfmcSidearm
   - TsfmcMag
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfmcRanksCaptain
   canCustomizeName: true
 
@@ -126,7 +130,8 @@
   id: JobSeniorOfficer # Fireteam Leader
   groups:
   - TsfmcHead
-  - TsfmcNeckFTL
+  - TsfmcNeck
+  - TsfmcMiscFTL
   - TsfmcJumpsuit
   - TsfmcGloves
   - TsfmcBackpack
@@ -140,8 +145,8 @@
   - NfsdBoxSurvival
   - SeniorOfficerPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -149,7 +154,7 @@
   - TsfmcSidearm
   - TsfmcMag
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfmcRanksFTL
   canCustomizeName: true
 
@@ -157,7 +162,8 @@
   id: JobSheriff # Colonel
   groups:
   - TsfmcHead
-  - TsfmcNeckCommander
+  - TsfmcNeck
+  - TsfmcMiscCommander
   - TsfmcJumpsuit
   - TsfmcGloves
   - TsfmcBackpack
@@ -171,7 +177,7 @@
   - NfsdBoxSurvival
   - SheriffPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorFun
   - SeniorOfficerTrinkets
   - NfsdSpeciesSpecific
@@ -179,7 +185,7 @@
   - TsfmcSidearm
   - TsfmcMag
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfmcRanksColonel
   canCustomizeName: true
 
@@ -187,7 +193,8 @@
   id: JobTsfEngineer # Engineer
   groups:
   - TsfmcHeadEngi
-  - TsfmcNeckEngi
+  - TsfmcNeck
+  - TsfmcMiscEngi
   - TsfmcJumpsuitEngi
   - TsfmcGloves
   - TsfmcEngiModsuit
@@ -201,14 +208,14 @@
   - NfsdBoxSurvival
   - TsfEngiPDA
   - ContractorWallet
-  - ContractorCartridge
-  - ContractorEncryptionKey
+#  - ContractorCartridge #PDAs start with all apps now
+#  - ContractorEncryptionKey #Added universal key to headset
   - ContractorFun
   - ContractorTrinkets
   - NfsdSpeciesSpecific
   - TsfmcSidearm
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   - TsfnRanksEngineers
   canCustomizeName: true
 
@@ -218,20 +225,21 @@
   - TsfmcBalaclava
   - NfsdBoxSurvival
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorTrinkets
-  - ContractorEncryptionKey
+#  - ContractorEncryptionKey #Added universal key to headset
   - NfsdSpeciesSpecific
   - TsfmcSidearm
   - TsfmcSidearmAmmo
-  - FactionArmorPlates
+  #- FactionArmorPlates
   canCustomizeName: true
 
 - type: roleLoadout
   id: JobTsfCivilian # Civvie
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - MercenaryJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -245,7 +253,7 @@
   - ContractorBoxSurvival
   - ContractorPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -254,7 +262,6 @@
   - NFSpeciesSpecific
   - MercenaryBalaclava # Mono
   - CivGunCaseSpecial # Mono
-  - ContractorArmorPlates # Mono
   - TsfmcSidearm
   - TsfmcSidearmAmmo
   canCustomizeName: true
@@ -267,7 +274,7 @@
   - TsfmcGloves
   - TsfmcBackpack
   - TsfmcOuterClothingInfantry
-  - TsfmcShoes
+  - CrocusInfantryBoots
   - TsfmcBalaclava
   - TsfmcInfantryBelt
   - TsfmcEars

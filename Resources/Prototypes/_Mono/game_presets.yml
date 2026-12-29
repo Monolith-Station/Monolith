@@ -18,6 +18,7 @@
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -35,6 +36,7 @@
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -87,11 +89,13 @@
   #- MonoAsakimSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
   id: MonoChimera
-  weight: 0.75 # mono: needs 25% of votes
+  disablePoiSaving: true
+  # weight: 0.75 # mono: needs 25% of votes
   name: mono-chimera-title
   description: mono-chimera-description
   showInVote: false # replaced by new-Biothreat. this old gamemode was just Standard with chimera spawns anyways.
@@ -106,11 +110,13 @@
   - MonoChimeraSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
   id: MonoChimeraTsf
-  weight: 0.5
+  disablePoiSaving: true
+  # weight: 0.5
   name: mono-chimera-tsf-title
   description: mono-chimera-tsf-description
   showInVote: true
@@ -128,11 +134,13 @@
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
   - HalcyonBiodome
+  - SectorControlIncentiveTsf
   - StarSystemKyphrus
 
 - type: gamePreset
   id: MonoChimeraPdv
-  weight: 0.5
+  disablePoiSaving: true
+  # weight: 0.5
   name: mono-chimera-pdv-title
   description: mono-chimera-pdv-description
   showInVote: true
@@ -149,7 +157,8 @@
   - MonoChimeraSTCShuttleSpawnerSchedulerTier2
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
-  - HeliosBiodome
+# - HeliosBiodome # no more helios
+  - SectorControlIncentivePdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -172,14 +181,16 @@
   #- MonoAsakimSTCShuttleSpawnerSchedulerSlow
   - MonoMonolithicEventsScheduler
   - ManualPortstrikeTsfPdv
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
   id: MonoAllAtOnce
+  disablePoiSaving: true
   name: mono-allatonce-title
   description: mono-allatonce-description
   showInVote: true # we ball
-  weight: 0.25 # requires 80% votes
+  # weight: 0.25 # requires 80% votes
   minPlayers: 30
   rules:
   - NFAdventure
@@ -194,7 +205,8 @@
   #- MonoAsakimSTCShuttleSpawnerSchedulerApocalypse
   - MonoMonolithicEventsScheduler
   - RoundEndRuleHour3
-  - ManualPortstrikeTsfPdv
+  - PortstrikeAnnounceRuleHour1
+  - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -202,15 +214,16 @@
   name: mono-roguetsf-hyperwar-title
   description: mono-roguetsf-hyperwar-description
   showInVote: true # we ball
-  weight: 0.15 # Giant majority needed
-  autobalancerEnabled: true
+  # weight: 0.15 # Giant majority needed
+  autobalancer: TsfPdvBalanced
+  respawnMultiplier: 0.5
   supportedMaps: HyperwarMapPool
   minPlayers: 30
   rules:
   - NFAdventure
   - Hyperwar
-  - RoundEndRuleHour3
-  - PortstrikeAnnounceRuleHour2
+  - RoundEndRuleHour2
+  - PortstrikeAnnounceRuleMinute80
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -221,14 +234,13 @@
   name: mono-crocus-title
   description: mono-crocus-description
   showInVote: true
-  weight: 0.25 # 80% majority needed
+  # weight: 0.25 # 80% majority needed
   respawnMultiplier: 0.25
-  autobalancerEnabled: true
+  autobalancer: TsfPdvBalanced
   supportedMaps: CrocusMapPool
-  minPlayers: 30
+  minPlayers: 0
   rules:
-  - PDVObjectivesCrocus
-  - TSFObjectivesCrocus
-  - RoundEndRuleHour1
+  - CrocusClimate
+  - CrocusOperations
   - CrocusAnnouncementMinuteRoundStart
   - CrocusAnnouncementMinute10m

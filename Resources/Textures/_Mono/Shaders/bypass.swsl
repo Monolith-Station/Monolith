@@ -1,0 +1,32 @@
+light_mode unshaded;
+
+highp float pulse(highp vec2 region, highp float t, highp float index) {
+    highp vec2 seed = zRandom(vec2(index, 1.0));
+    highp float strength = smoothstep(0.46, 0.72, zNoise(region + seed * 12.0));
+    highp float age = t - index - (0.5 + 0.25 * seed.x);
+    highp float rise = smoothstep(-0.25, 0.0, age);
+    highp float fade = smoothstep(0.0, 1.0 + 0.2 * seed.y, age);
+    return strength * rise * (1.0 - fade);
+}
+
+void fragment() {
+    highp vec4 base = texture2D(TEXTURE, UV);
+    if (base.a <= 0.0)
+        discard;
+
+    highp vec2 px = TEXTURE_PIXEL_SIZE;
+    highp vec2 dx = vec2(px.x, 0.0);
+    highp vec2 dy = vec2(0.0, px.y);
+    highp float rim = 1.0 - min(min(texture2D(TEXTURE, UV - dx).a, texture2D(TEXTURE, UV + dx).a),
+                                min(texture2D(TEXTURE, UV - dy).a, texture2D(TEXTURE, UV + dy).a));
+    highp vec2 p = (UV - 0.5) / px;
+    highp vec2 region = p * vec2(0.12, 0.09);
+    highp float t = TIME * 2.5;
+    highp float beat = max(pulse(region, t, floor(t)), pulse(region, t, floor(t) - 1.0));
+    highp float branch = abs(sin(p.x * 0.97 + sin(p.y * 0.65) + 0.6 * sin(p.x * 1.6 + p.y * 0.48)));
+    highp float vein = 1.0 - smoothstep(0.0, 0.43, branch);
+    highp vec3 red = vec3(1.0, 0.035, 0.023);
+    highp vec3 heat = mix(red, vec3(1.0, 0.52, 0.14), beat) * base.a;
+    highp vec3 body = base.rgb * vec3(1.0, 0.81, 0.75) + heat * (beat * (0.26 + 0.78 * vein) + 0.12 * vein);
+    COLOR = vec4(mix(body, heat, rim * 0.84), base.a);
+}

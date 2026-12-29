@@ -41,6 +41,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Content.Server.Preferences.Managers;
+using Content.Server._Mono.Cloning; // Mono
 
 namespace Content.Server.Ghost
 {
@@ -73,6 +74,7 @@ namespace Content.Server.Ghost
         [Dependency] private IAdminManager _admin = default!; // Frontier
         [Dependency] private IServerPreferencesManager _preferencesManager = default!;
         [Dependency] private GhostSpriteStateSystem _ghostState = default!;
+        [Dependency] private GeneticDatabaseSystem _geneticDatabase = default!; // Mono
 
         private EntityQuery<GhostComponent> _ghostQuery;
         private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -245,10 +247,12 @@ namespace Content.Server.Ghost
 
         private void OnGhostExamine(EntityUid uid, GhostComponent component, ExaminedEvent args)
         {
-            var timeSinceDeath = _gameTiming.RealTime.Subtract(component.TimeOfDeath);
-            var deathTimeInfo = timeSinceDeath.Minutes > 0
-                ? Loc.GetString("comp-ghost-examine-time-minutes", ("minutes", timeSinceDeath.Minutes))
+            // Mono Start
+            var timeSinceDeath = _gameTiming.CurTime - component.TimeOfDeath;
+            var deathTimeInfo = timeSinceDeath.TotalMinutes >= 1
+                ? Loc.GetString("comp-ghost-examine-time-minutes", ("minutes", (int)timeSinceDeath.TotalMinutes))
                 : Loc.GetString("comp-ghost-examine-time-seconds", ("seconds", timeSinceDeath.Seconds));
+            // Mono End
 
             args.PushMarkup(deathTimeInfo);
         }
@@ -726,6 +730,9 @@ namespace Content.Server.Ghost
 
             if (ghost == null)
                 return false;
+
+            if (canReturnGlobal && !canReturn && playerEntity != null) // Mono. ghosting while alive ends the character for the round.
+                _geneticDatabase.MarkUncloneable(mindId);
 
             return true;
         }

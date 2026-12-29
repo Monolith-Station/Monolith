@@ -1,10 +1,13 @@
 using Content.Shared._Mono.ForceParent;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -18,22 +21,26 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private ForceParentSystem _parent = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IMapManager _mapMan = default!;
+    [Dependency] protected ForceParentSystem _parent = default!;
+    [Dependency] protected IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!; // .IsServer is kind of a crime but needed to not dupe code
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] protected IPrototypeManager _proto = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedChargesSystem _charges = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] protected SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] protected SharedTransformSystem _transform = default!;
+
+    private uint _revision;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ShipRepairDataComponent, ComponentGetState>(OnGetState);
+        SubscribeLocalEvent<ShipRepairDataComponent, ComponentHandleState>(OnHandleState);
         InitTool();
     }
 
@@ -42,17 +49,17 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
     /// </summary>
     public void GenerateRepairData(EntityUid gridUid)
     {
-        if (!TryComp<MapGridComponent>(gridUid, out var grid))
+        if (_net.IsClient || !IsLive(gridUid) || !TryComp<MapGridComponent>(gridUid, out var grid))
             return;
 
         var repairData = EnsureComp<ShipRepairDataComponent>(gridUid);
-        repairData.Chunks.Clear();
-        repairData.EntityPalette.Clear();
-
         var chunkSize = repairData.ChunkSize;
+        var chunks = new Dictionary<Vector2i, ShipRepairChunk>();
+        var prototypes = new List<EntProtoId>();
+        var palette = new Dictionary<EntProtoId, int>();
 
         // tile snapshot
-        var tiles = _map.GetAllTilesEnumerator(gridUid, grid);
+        var tiles = _map.GetAllTiles(gridUid, grid);
         while (tiles.MoveNext(out var mTileRef))
         {
             if (mTileRef == null)
@@ -60,7 +67,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var tileRef = mTileRef.Value;
 
             var gridIndices = tileRef.GridIndices;
-            var chunk = GetCreateChunk(repairData, gridIndices);
+            var chunk = GetCreateChunk(chunks, gridIndices, chunkSize);
 
             var rel = GetRelativeIndices(gridIndices, chunkSize);
             chunk.Tiles[rel.X + rel.Y * chunkSize] = tileRef.Tile.TypeId;
@@ -71,7 +78,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         _lookup.GetLocalEntitiesIntersecting(gridUid, grid.LocalAABB, repairables);
         foreach (var childEnt in repairables)
         {
-            if (TerminatingOrDeleted(childEnt))
+            if (!IsLive(childEnt))
                 continue;
 
             var childXform = Transform(childEnt);
@@ -94,41 +101,77 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             }
             var protoId = maybeProtoId.Value;
 
-            var paletteIndex = repairData.EntityPalette.IndexOf(protoId);
-            if (paletteIndex == -1)
+            if (!palette.TryGetValue(protoId, out var paletteIndex))
             {
-                repairData.EntityPalette.Add(protoId);
-                paletteIndex = repairData.EntityPalette.Count - 1;
+                paletteIndex = prototypes.Count;
+                palette.Add(protoId, paletteIndex);
+                prototypes.Add(protoId);
             }
 
             var localPos = childXform.LocalPosition;
             var gridIndices = _map.LocalToTile(gridUid, grid, childXform.Coordinates);
-            var chunk = GetCreateChunk(repairData, gridIndices);
+            var chunk = GetCreateChunk(chunks, gridIndices, chunkSize);
 
+            childEnt.Comp.SnapshotGrid = gridUid;
             chunk.Entities[chunk.NextUid++] = new ShipRepairEntitySpecifier
             {
                 ProtoIndex = paletteIndex,
                 OriginalEntity = GetNetEntity(childEnt),
                 Rotation = childXform.LocalRotation,
+                PipeLayer = CompOrNull<AtmosPipeLayersComponent>(childEnt)?.CurrentPipeLayer,
                 LocalPosition = localPos
             };
         }
 
-        Dirty(gridUid, repairData);
+        repairData.Chunks = chunks;
+        repairData.EntityPalette = prototypes;
+        ResetRevision(gridUid, repairData);
     }
 
-    public bool TryRepairTileTile(Entity<ShipRepairDataComponent> grid, Vector2i indices)
+    public void ReleaseStoredEntity(EntityUid uid, EntityUid? depositingGrid)
     {
-        if (!TryGetChunk(grid.Comp, indices, out var chunk) || !TryComp<MapGridComponent>(grid, out var gridComp))
+        if (_net.IsClient || !TryComp<ShipRepairableComponent>(uid, out var repairable) ||
+            repairable.SnapshotGrid is not { } grid || grid == depositingGrid ||
+            !TryComp<ShipRepairDataComponent>(grid, out var data))
+            return;
+
+        var net = GetNetEntity(uid);
+        foreach (var chunk in data.Chunks.Values)
+        {
+            foreach (var (id, spec) in chunk.Entities)
+            {
+                if (spec.OriginalEntity != net)
+                    continue;
+
+                chunk.Entities.Remove(id);
+                repairable.SnapshotGrid = null;
+                ResetRevision(grid, data);
+                return;
+            }
+        }
+    }
+
+    private void ResetRevision(EntityUid grid, ShipRepairDataComponent data)
+    {
+        data.Revision = ++_revision;
+        data.FullStateTick = _timing.CurTick;
+        data.Changes.Clear();
+        Dirty(grid, data);
+    }
+
+    private int GetStoredTile(ShipRepairChunk chunk, Vector2i indices, int size)
+    {
+        var relative = GetRelativeIndices(indices, size);
+        return chunk.Tiles[relative.X + relative.Y * size];
+    }
+
+    private bool TryRepairTile(Entity<MapGridComponent> grid, Vector2i indices, int stored)
+    {
+        if (stored == Tile.Empty.TypeId || _map.GetTileRef(grid, indices).Tile.TypeId == stored)
             return false;
 
-        var relative = GetRelativeIndices(indices, grid.Comp.ChunkSize);
-        var idx = relative.X + relative.Y * grid.Comp.ChunkSize;
-
-        var tileToPlace = chunk.Tiles[idx];
-        if (tileToPlace != Tile.Empty.TypeId)
-            _map.SetTile(grid, gridComp, indices, new Tile(tileToPlace));
-        return true;
+        _map.SetTile(grid, grid.Comp, indices, new Tile(stored));
+        return _map.GetTileRef(grid, indices).Tile.TypeId == stored;
     }
 
     protected Vector2i GetRepairChunkIndices(Vector2i gridIndices, int chunkSize)
@@ -147,19 +190,18 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
         return new Vector2i(x, y);
     }
 
-    protected ShipRepairChunk GetCreateChunk(ShipRepairDataComponent data, Vector2i gridIndices)
+    private ShipRepairChunk GetCreateChunk(Dictionary<Vector2i, ShipRepairChunk> chunks, Vector2i gridIndices, int chunkSize)
     {
-        var chunkSize = data.ChunkSize;
         var chunkIndices = GetRepairChunkIndices(gridIndices, chunkSize);
 
-        if (!data.Chunks.TryGetValue(chunkIndices, out var chunk))
+        if (!chunks.TryGetValue(chunkIndices, out var chunk))
         {
             chunk = new ShipRepairChunk
             {
                 Tiles = new int[chunkSize * chunkSize]
             };
             Array.Fill<int>(chunk.Tiles, Tile.Empty.TypeId);
-            data.Chunks[chunkIndices] = chunk;
+            chunks[chunkIndices] = chunk;
         }
 
         return chunk;

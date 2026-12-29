@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by TheShuEd (github) for Space Station 14), edited by _starch_ (discord)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "cargo_pallet_strat"
+    },
+    {
+      "name": "cargo_pallet_strat_0",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_1",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_2",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_3",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_4",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_5",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_6",
+      "directions": 4
+    },
+    {
+      "name": "cargo_pallet_strat_7",
+      "directions": 4
+    }
+  ]
+}

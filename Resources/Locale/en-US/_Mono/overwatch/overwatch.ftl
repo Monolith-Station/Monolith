@@ -46,10 +46,10 @@ overwatch-stop-watching-button = STOP WATCHING
 
 overwatch-title-tsf = TSFMC HALCYON
 overwatch-title-tsfhighcomm = TSF HIGH COMMAND
-overwatch-title-pdv = PDV HELIOS
+overwatch-title-pdv = PDV NURAVAR
 overwatch-title-ussp = ST-NAV
-overwatch-title-md = CCTC MD
-overwatch-title-colonial = CCTC SC
+overwatch-title-md = CAELESTINUS MEDICAL
+overwatch-title-colonial = CAELESTINUS COMMAND
 overwatch-title-mmc = COMP. NET
 overwatch-title-thevipergroup = V.NET
 overwatch-title-default = Overwatch

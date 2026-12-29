@@ -1,3 +1,4 @@
+using Content.Shared.Eye; // Mono
 using Robust.Shared.GameStates;
 
 namespace Content.Shared.SubFloor
@@ -18,6 +19,10 @@ namespace Content.Shared.SubFloor
         /// </summary>
         [ViewVariables]
         public bool IsUnderCover { get; set; } = false;
+
+        /// <summary>Mono - Visibility layer required to see this entity under an intact floor.</summary>
+        [DataField]
+        public VisibilityFlags CoveredLayer = VisibilityFlags.Subfloor;
 
         /// <summary>
         ///     Whether interactions with this entity should be blocked while it is under floor tiles.

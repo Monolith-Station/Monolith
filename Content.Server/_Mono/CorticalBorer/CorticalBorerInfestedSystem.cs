@@ -52,7 +52,7 @@ public sealed partial class CorticalBorerInfestedSystem : EntitySystem
 
         if (infected.Comp.ControlTimeEnd is { } cte)
         {
-            var timeRemaining = Math.Floor((cte - _timing.CurTime).TotalSeconds);
+            var timeRemaining = Math.Ceiling((cte - _timing.CurTime).TotalSeconds);
             args.PushMarkup(Loc.GetString("infested-control-examined", ("timeremaining", timeRemaining)));
         }
 

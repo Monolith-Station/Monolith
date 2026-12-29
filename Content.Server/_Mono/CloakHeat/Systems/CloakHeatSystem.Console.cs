@@ -63,7 +63,7 @@ public sealed partial class CloakHeatServerSystem : EntitySystem
 
         if (heatComp.IsOverheated && heatComp.CooldownEndTime.HasValue)
         {
-            var remainingCooldown = heatComp.CooldownEndTime.Value - currentTime;
+            var remainingCooldown = TimeSpan.FromSeconds(Math.Ceiling((heatComp.CooldownEndTime.Value - currentTime).TotalSeconds));
             if (remainingCooldown > TimeSpan.Zero)
             {
                 var minutes = (int)remainingCooldown.TotalMinutes;

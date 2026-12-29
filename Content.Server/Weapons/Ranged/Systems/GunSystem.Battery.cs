@@ -49,6 +49,13 @@ public sealed partial class GunSystem
     }
     // Mono End
 
+    // Mono
+    public override void SetBatteryFireMode(Entity<ProjectileBatteryAmmoProviderComponent> gun, EntProtoId prototype, float cost)
+    {
+        base.SetBatteryFireMode(gun, prototype, cost);
+        UpdateShots(gun, gun.Comp);
+    }
+
     // Mono Start - Call UpdateShots on internal battery if available, if not call using a power cell
     private void UpdateShots(EntityUid uid, BatteryAmmoProviderComponent component)
     {
@@ -84,12 +91,16 @@ public sealed partial class GunSystem
         UpdateBatteryAppearance(uid, component);
     }
 
+    // Mono - modified for handling AP
     private void OnBatteryDamageExamine(EntityUid uid, BatteryAmmoProviderComponent component, ref DamageExamineEvent args)
     {
-        var damageSpec = GetDamage(component);
+        var damageT = GetDamage(component);
 
-        if (damageSpec == null)
+        if (damageT == null)
             return;
+
+        var damageSpec = damageT.Value.Item1;
+        var ap = damageT.Value.Item2;
 
         var damageType = component switch
         {
@@ -98,10 +109,11 @@ public sealed partial class GunSystem
             _ => throw new ArgumentOutOfRangeException(),
         };
 
-        _damageExamine.AddDamageExamine(args.Message, Damageable.ApplyUniversalAllModifiers(damageSpec), damageType);
+        _damageExamine.AddDamageExamine(args.Message, Damageable.ApplyUniversalAllModifiers(damageSpec), damageType, ap);
     }
 
-    private DamageSpecifier? GetDamage(BatteryAmmoProviderComponent component)
+    // Mono - modified for handling AP
+    private (DamageSpecifier, float)? GetDamage(BatteryAmmoProviderComponent component)
     {
         if (component is ProjectileBatteryAmmoProviderComponent battery)
         {
@@ -112,7 +124,7 @@ public sealed partial class GunSystem
 
                 if (!p.Damage.Empty)
                 {
-                    return p.Damage * Damageable.UniversalProjectileDamageModifier;
+                    return (p.Damage * Damageable.UniversalProjectileDamageModifier, p.ArmorPenetration);
                 }
             }
 
@@ -125,25 +137,22 @@ public sealed partial class GunSystem
             if (!dmg.TryGetComponent<HitscanBasicDamageComponent>(out var basicDamageComp, Factory))
                 return null;
 
-            return basicDamageComp.Damage * Damageable.UniversalHitscanDamageModifier;
+            return (basicDamageComp.Damage * Damageable.UniversalHitscanDamageModifier, basicDamageComp.ArmorPenetration);
         }
 
         return null;
     }
 
     // Mono Start - Reduce charge in internal battery, reduce in power cell if not available
-    protected override void TakeCharge(EntityUid uid, BatteryAmmoProviderComponent component)
+    protected override bool TryTakeCharge(EntityUid uid, BatteryAmmoProviderComponent component, int shots)
     {
-        if (TryComp<BatteryComponent>(uid, out var battery))
-        {
-            _battery.UseCharge(uid, component.FireCost);
-            return;
-        }
-
-        if (TryComp<PowerCellSlotComponent>(uid, out var powerCellSlot))
-        {
-            _powerCell.TryUseCharge(uid, component.FireCost, powerCellSlot);
-        }
+        var cost = component.FireCost * shots;
+        var paid = TryComp<BatteryComponent>(uid, out var battery)
+            ? _battery.TryUseCharge(uid, cost, battery)
+            : TryComp<PowerCellSlotComponent>(uid, out var slot) && _powerCell.TryUseCharge(uid, cost, slot);
+        if (!paid)
+            UpdateShots(uid, component);
+        return paid;
     }
     // Mono End
 }

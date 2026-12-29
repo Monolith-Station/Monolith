@@ -13,6 +13,8 @@
     - state: server_o
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ResearchServer
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 30
     active: true
@@ -23,6 +25,7 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
   - type: ApcPowerReceiver
     powerLoad: 500
   - type: ExtensionCableReceiver
@@ -86,6 +89,7 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   id: ResearchAndDevelopmentServerRogues
@@ -112,6 +116,7 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   id: ResearchAndDevelopmentServerUssp
@@ -136,6 +141,7 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   id: ResearchAndDevelopmentServerMMC
@@ -159,6 +165,31 @@
     - Experimental
     - CivilianServices
     - MechaEngineering
+    - NavalWeaponry
+
+- type: entity
+  id: ResearchAndDevelopmentServerCaelestinus
+  parent: BaseRdServerFaction
+  name: caelestinus R&D server
+  description: Contains the collective knowledge of Caelestinus.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/server.rsi
+    layers:
+    - state: server
+    - state: variant-caelestinus
+    - state: server_o
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: TechnologyDatabase
+    supportedDisciplines:
+    - Caelestinus
+    - FactionUniversal
+    - Industrial
+    - Arsenal
+    - Experimental
+    - CivilianServices
+    - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   id: ResearchAndDevelopmentServerDebug
@@ -185,6 +216,7 @@
     - Mieyo
     - FactionUniversal
     - MechaEngineering
+    - NavalWeaponry
 
 - type: entity
   parent: ResearchAndDevelopmentServer

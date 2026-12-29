@@ -2,7 +2,7 @@
   name: shipyard console
   parent: [BaseStructureDisableToolUse, BaseStructureIndestructible, BaseComputer]
   id: ComputerShipyardBase
-  description: Used to purchase and sell shuttles
+  description: Used to buy, sell and repair shuttles.
   abstract: true
   components:
   - type: Sprite
@@ -17,6 +17,8 @@
     - map: ["computerLayerKeys"]
       state: telesci_key
   - type: ShipyardConsole
+    repairTilePrice: 10
+    repairChargePrice: 10
     targetIdSlot:
       name: id-card-console-target-id
       ejectSound: /Audio/Machines/id_swipe.ogg
@@ -27,7 +29,6 @@
         components:
         - IdCard
         - ShipyardVoucher
-    newAccessLevels: [Captain]
   - type: ActivatableUI
     singleUser: true
     key: enum.ShipyardConsoleUiKey.Shipyard
@@ -54,7 +55,6 @@
   id: ComputerShipyard
   components:
   - type: ShipyardConsole
-    newJobTitle: Captain
   - type: CompanyAccessReader
     requiredCompanies:
     - TSF
@@ -85,7 +85,8 @@
         type: ShipyardConsoleBoundUserInterface
   - type: ShipyardConsole
     shipyardChannel: Nfsd
-    newAccessLevels: [Captain, Security, Brig]
+    newAccessLevels: [Tsfmc]
+    canTransferDeed: false # Mono: faction shipyard
 
 - type: entity
   id: ComputerShipyardNfsd
@@ -112,7 +113,8 @@
         type: ShipyardConsoleBoundUserInterface
   - type: ShipyardConsole
     shipyardChannel: Nfsd
-    newAccessLevels: [Captain, Security, Brig]
+    newAccessLevels: [Tsfmc]
+    canTransferDeed: false # Mono: faction shipyard
 
 - type: entity
   id: ComputerShipyardSyndicate
@@ -149,7 +151,7 @@
   id: ComputerShipyardBlackMarket
   parent: [BaseStructureDisableToolUse, BaseStructureDestructible, ComputerShipyardBase]
   name: PDV shipyard console # Mono
-  description: Used to buy PDV vessels. # Mono
+  description: Used to throw subtlety to the wind and purchase vessels unique to the PDV. # Mono
   components:
   - type: ActivatableUI
     key: enum.ShipyardConsoleUiKey.BlackMarket
@@ -263,8 +265,8 @@
 - type: entity
   id: ComputerShipyardSr
   parent: [BaseStructureDisableToolUse, BaseStructureIndestructible, ComputerShipyardBase]
-  name: C-Sec shipyard console
-  description: Used to buy vessels exclusive to Caelestinus Security personnel.
+  name: caelestinus shipyard console
+  description: Used to buy vessels exclusive to Caelestinus personnel.
   components:
   - type: ActivatableUI
     key: enum.ShipyardConsoleUiKey.Sr
@@ -283,3 +285,5 @@
       state: shipyard_sr
     - map: ["computerLayerKeys"]
       state: telesci_key
+  - type: ShipyardConsole
+    canTransferDeed: false # Mono: faction shipyard

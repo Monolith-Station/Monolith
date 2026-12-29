@@ -79,7 +79,7 @@ public sealed partial class ProjectileComponent : Component
     /// <summary>
     ///     If true, the projectile has hit enough targets and should no longer interact with further collisions pending deletion.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField] // Mono - networked
     public bool ProjectileSpent;
 
     /// <summary>
@@ -112,10 +112,14 @@ public sealed partial class ProjectileComponent : Component
     // Goobstation End
 
     /// <summary>
-    ///     Mono - Needed for hack to allow us to work properly when raycasting through continuous batches of wall.
+    ///     Mono - Burst displacement to sweep from the muzzle before the first physics step.
     /// </summary>
-    [DataField]
-    public Vector2? RaycastResetVelocity = null;
+    public Vector2 LaunchOffset;
+
+    /// <summary>
+    /// Mono - First projectile of this spread, shared by pellets from the same shell.
+    /// </summary>
+    public EntityUid? SpreadSource;
 
     // Mono
     [DataField]

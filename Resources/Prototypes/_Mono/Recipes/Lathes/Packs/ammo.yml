@@ -136,6 +136,8 @@
   - SpeedLoader357_magnumUranium
   - SpeedLoader357_magnumHP
   - SpeedLoader357_magnumRIP
+  - Magazine357_magnumSubMachineGunEmpty
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumPlasteelAP
   - AmmoBox357_magnumRubber
   - AmmoBox357_magnumIncendiary
@@ -280,9 +282,9 @@
   - MagazineAsmgtUniversal762x39mm
   - MagazineAsmgtUniversal556x45mm
   - MagazineAsmgtUniversal635x40mm
-  - MagazineShenzhen
-  - AmmoBoxShenzhen
-  - AmmoBoxShenzhenBig
+  #- MagazineShenzhen
+  #- AmmoBoxShenzhen
+  #- AmmoBoxShenzhenBig
   - Magazine127x99mm
   - AmmoBox127x99mm
 
@@ -326,6 +328,7 @@
   - SpeedLoader556x45mmEmpty
   - Magazine762x39mmEmpty
   - SpeedLoader357_magnumEmpty
+  - Magazine357_magnumSubMachineGunEmpty
   - Magazine68x52mmEmpty
   - Magazine46x30mmPistolEmpty
   - Magazine46x30mmSubMachineGunEmpty
@@ -460,6 +463,7 @@
   - SpeedLoader762x39mmFMJ
   - AmmoBox762x39mmFMJ
   - SpeedLoader357_magnumFMJ
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumFMJ
   - Magazine68x52mmFMJ
   - AmmoBox68x52mmFMJ
@@ -603,6 +607,7 @@
   - SpeedLoader762x39mmFMJ
   - AmmoBox762x39mmFMJ
   - SpeedLoader357_magnumFMJ
+  - Magazine357_magnumSubMachineGunFMJ
   - AmmoBox357_magnumFMJ
   - Magazine68x52mmFMJ
   - AmmoBox68x52mmFMJ
@@ -632,8 +637,8 @@
   - MagazineAsmgtUniversal9x19mm
   - MagazineAsmgtUniversal762x39mm
   - MagazineAsmgtUniversal556x45mm
-  - MagazineShenzhen
-  - AmmoBoxShenzhen
+  #- MagazineShenzhen
+  #- AmmoBoxShenzhen
 
 #SKR
 
@@ -685,6 +690,7 @@
   - SpeedLoader556x45mmEmpty
   - Magazine762x39mmEmpty
   - SpeedLoader357_magnumEmpty
+  - Magazine357_magnumSubMachineGunEmpty
   - Magazine68x52mmEmpty
   - Magazine46x30mmPistolEmpty
   - Magazine46x30mmSubMachineGunEmpty
@@ -945,7 +951,7 @@
   - AmmoBox57x28mmBigFMJ
   - AmmoBox635x40mmCaselessBig #PDV
   - AmmoBox68x52mmCaselessBig #TSF
-  - AmmoBoxShenzhenBig #TSF
+  #- AmmoBoxShenzhenBig #TSF
 
 #8x65 SKR Ammo Box
   - AmmoBox8x65mmSKR

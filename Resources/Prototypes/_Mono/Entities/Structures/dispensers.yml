@@ -227,6 +227,7 @@
       TradeGoodWeaponParts: SpaceCash9000
       TradeGoodFusionFuel: SpaceCash12000
       TradeGoodEquipment: SpaceCash3000
+      TradeGoodFertilizer: SpaceCash7000
       TradeGoodComponents: SpaceCash6000
       TradeGoodShipComponents: SpaceCash10000
       TradeGoodFabric: SpaceCash2500
@@ -248,7 +249,7 @@
 - type: entity
   parent: BaseCargoChute
   id: CargoChuteHideout
-  name: PDV helios cargo turn-in chute
+  name: PDV nuravar cargo turn-in chute
   description: A machine with piping systems that lead into the bowels of the station, accepting export goods for trade deeds.
   components:
   - type: Dispenser
@@ -270,7 +271,7 @@
 
 - type: entity
   id: PaperWrittenDispenserHeliosRequesting
-  name: "Helios cargo manifest"
+  name: "Nuravar cargo manifest"
   parent: Paper
   components:
   - type: Paper

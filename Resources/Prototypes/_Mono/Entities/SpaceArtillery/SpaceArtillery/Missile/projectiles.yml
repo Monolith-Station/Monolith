@@ -49,6 +49,13 @@
     range: 20
     sound:
       path: /Audio/_Mono/Weapons/Guns/Missiles/engine_rocket_01.ogg
+  - type: RadarBlip
+    maxDistance: 8192
+  - type: TargetSeekingTarget
+    requireSeekerWhitelist: true
+  - type: Tag
+    tags:
+    - AMMTarget
 
 - type: damageModifierSet
   id: Missile
@@ -103,12 +110,66 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 220
     acceleration: 140
     detectionRange: 1200
     scanArc: 15
     launchSpeed: 150
     maxSpeed: 300
     trackDelay: 0.1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:ExplodeBehavior
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+
+- type: entity
+  id: MissileProjectile50mmAAM
+  name: ASM-50 50mm Mini Missile (AAM)
+  parent: ShipMissileBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 5
+        Slash: 5
+  - type: Sprite
+    sprite: _Mono/Objects/SpaceArtillery/mini_rocket.rsi
+    layers:
+    - state: mini-rocket
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectSmall
+  - type: RadarBlip
+    radarColor: "#FCBA03"
+    scale: 1
+    shape: hexagon
+  - type: TimedDespawn
+    lifetime: 5
+  - type: PointLight
+    radius: 3.5
+    color: orange
+    energy: 0.5
+  - type: TargetSeeking
+    trackingAlgorithm: AdvancedPredictive
+    turnRate: 2880
+    acceleration: 840
+    detectionRange: 1200
+    scanArc: 260
+    launchSpeed: 150
+    maxSpeed: 500
+    trackDelay: 0
+    tag: AMMTarget
+  - type: Tag
+    tags:
+    - AMM # So we don't target eachother.
   - type: Destructible
     thresholds:
     - trigger:
@@ -163,6 +224,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 400
     acceleration: 250
     detectionRange: 1600
     scanArc: 25
@@ -189,6 +251,59 @@
     intensitySlope: 5
     maxIntensity: 15
     tileBreakScale: 3
+
+- type: entity
+  id: ShipMissileASM150AAM
+  name: ASM-150 150mm missile (AAM)
+  parent: ShipMissileBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 175
+        Slash: 50
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: frag
+  - type: Ammo
+    muzzleFlash: MuzzleFlashEffectSmall
+  - type: RadarBlip
+    radarColor: "#FCBA03"
+    scale: 1.5
+    shape: hexagon
+  - type: TimedDespawn
+    lifetime: 12
+  - type: PointLight
+    radius: 3.5
+    color: orange
+    energy: 0.5
+  - type: TargetSeeking
+    trackingAlgorithm: AdvancedPredictive
+    turnRate: 2160
+    acceleration: 600
+    detectionRange: 1200
+    scanArc: 260
+    launchSpeed: 150
+    maxSpeed: 800
+    trackDelay: 0
+    tag: AMMTarget
+  - type: Tag
+    tags:
+    - AMM # So we don't target eachother.
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:ExplodeBehavior
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
 
 # TOVEK
 
@@ -231,6 +346,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 240
     acceleration: 180
     detectionRange: 2400
     scanArc: 35
@@ -277,6 +393,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 720
     acceleration: 360 # PD skillcheck
     detectionRange: 700
     scanArc: 20
@@ -327,6 +444,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 300
     acceleration: 220
     detectionRange: 2400
     scanArc: 35
@@ -375,6 +493,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 140
     acceleration: 100 # low
     detectionRange: 2000
     scanArc: 20
@@ -436,6 +555,7 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
+    turnRate: 1440
     acceleration: 570
     detectionRange: 1200
     scanArc: 60

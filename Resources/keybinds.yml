@@ -96,6 +96,10 @@ binds:
 - function: ResetZoom
   type: State
   key: NumpadNum5
+#Gunnery Console
+- function: RotateShield
+  type: State
+  key: Shift
 # Misc
 - function: ShowEscapeMenu
   type: State
@@ -621,3 +625,9 @@ binds:
   key: X
   mod1: Shift
 # endregion Frontier
+# Mono
+- function: ToggleUnderbarrel
+  type: State
+  key: Space
+  mod1: Shift
+# Mono end

@@ -1,0 +1,17 @@
+- type: entity
+  abstract: true
+  parent: BaseBullet
+  id: BaseBulletShip
+  components:
+  - type: RadarBlip
+    maxDistance: 4096
+
+- type: entity
+  abstract: true
+  parent: [ BaseBulletTrigger, BaseBulletShip ]
+  id: BaseBulletTriggerShip
+
+- type: entity
+  abstract: true
+  parent: [ BaseBulletTriggerSpent, BaseBulletShip ]
+  id: BaseBulletTriggerSpentShip

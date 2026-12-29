@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Robust.Shared.Prototypes;
 using Content.Server._NF.Contraband.Components;
 using Content.Server._NF.Pirate.Components;
 using Content.Server.Labels;
@@ -22,8 +23,7 @@ namespace Content.Server.Cargo.Systems; // Needs to collide with base namespace
 
 public sealed partial class CargoSystem
 {
-    [ValidatePrototypeId<NameIdentifierGroupPrototype>]
-    private const string PirateBountyNameIdentifierGroup = "Bounty"; // Use the bounty name ID group (0-999) for now.
+    private static readonly ProtoId<NameIdentifierGroupPrototype> PirateBountyNameIdentifierGroup = "Bounty"; // Use the bounty name ID group (0-999) for now.
 
     private EntityQuery<PirateBountyLabelComponent> _pirateBountyLabelQuery;
 
@@ -156,7 +156,7 @@ public sealed partial class CargoSystem
             return;
 
         var msg = new FormattedMessage();
-        msg.AddText(Loc.GetString("pirate-bounty-manifest-header", ("id", bounty.Id)));
+        msg.AddMarkupOrThrow(Loc.GetString("pirate-bounty-manifest-header", ("id", bounty.Id)));
         msg.PushNewline();
         msg.AddText(Loc.GetString("pirate-bounty-manifest-list-start"));
         msg.PushNewline();

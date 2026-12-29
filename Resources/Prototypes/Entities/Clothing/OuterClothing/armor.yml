@@ -28,7 +28,7 @@
 
 #Standard armor vest, allowed for security and bartenders
 - type: entity
-  parent: [ClothingOuterArmorBase, ClothingArmorPlate] # Mono - armor plates
+  parent: ClothingOuterArmorBase
   id: ClothingOuterArmorBasic
   components:
   - type: Tag  # Mono
@@ -168,14 +168,15 @@
   - type: Appearance
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: PointLight
     enabled: false
     color: "#80ff80"
-    radius: 5
+    radius: 10 # Mono
     energy: 2
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
     netsync: false
   - type: LightBehaviour
@@ -410,4 +411,3 @@
     slots: WITHOUT_POCKET
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.7
-

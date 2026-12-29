@@ -16,7 +16,7 @@
   parent: ClothingHeadBase
   id: ClothingHeadHatCapVizier
   name: vizier cap
-  description: The cap worn by the Vizier to denote his official status in the Phaethon dynasty above the rest of the Imperials.
+  description: The cap worn by the Vizier to denote his official status in the Phaethon Dynasty above the rest of the Vanguard.
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/browncap.rsi
@@ -162,7 +162,7 @@
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadHatBeretHoS
-  name: head of security's beret
+  name: overseer's beret # Mono - Overseer
   description: A black beret with a commander's rank emblem. For officers that are more inclined towards style than safety.
   components:
   - type: Sprite
@@ -392,8 +392,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadHatHoshat
-  name: head of security cap
-  description: The robust standard-issue cap of the Head of Security. For showing the officers who's in charge.
+  name: overseer cap # Mono - Overseer
+  description: The robust standard-issue cap of the Overseer. For showing the judges who's in charge. # Mono - Overseer
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/hoshat.rsi

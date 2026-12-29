@@ -34,6 +34,7 @@
   maxLimit: 1
   loadouts:
   - ContractorClothingBeltHolster
+  - ContractorClothingBeltHolsterLarge
   - MercenaryClothingBeltSecurityEmpty
   subgroups:
   - USSPBelt
@@ -45,7 +46,7 @@
   - USSPClothingCoat
   - USSPClothingL10A
   subgroups:
-  - TsfmcOuterClothing
+# - TsfmcOuterClothing # I'm keeping this commented out as a mark of shame for whoever did this. "oh i'm sure there's no issues with maintainability here"
   - USSPOuterClothing
 
 - type: loadoutGroup
@@ -53,8 +54,14 @@
   name: loadout-group-contractor-outerclothing
   loadouts:
   - USSPClothingL10
-  subgroups:
-  - TsfmcOuterClothing
+  - ContractorClothingOuterMilBomber
+  - ContractorClothingOuterMilBomberCorpsman
+  - ContractorClothingOuterMilFormal
+  - ContractorClothingOuterMilLongcoat
+  - TsfmcClothingOuterArmorBPVestLight
+  - TsfmcClothingOuterArmorBPVestMedium
+#  subgroups:
+#  - TsfmcOuterClothing # I'm keeping this commented out as a mark of shame for whoever did this. "oh i'm sure there's no issues with maintainability here"
 
 - type: loadoutGroup
   id: USSPJumpsuit
@@ -158,15 +165,25 @@
   - MercenaryClothingBalaclavaSkiMaskTan
 
 - type: loadoutGroup
-  id: USSPNeck
-  name: loadout-group-contractor-neck
+  id: USSPMisc
+  name: loadout-group-contractor-misc
   minLimit: 0
   maxLimit: 1
   loadouts:
   - ContractorCDDogtags
   - ContractorClothingNeckStethoscope
   - ContractorClothingNeckIFFRed
+
+- type: loadoutGroup
+  id: USSPNeck
+  name: loadout-group-contractor-neck
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - ContractorClothingNeckOvercoat
+  - ContractorClothingNeckHeavyOvercoat
   - ContractorClothingNeckPonchoBlack
+  - ContractorClothingNeckPonchoArctic
   - ContractorClothingNeckPonchoSmallBlack
   - ContractorClothingNeckPonchoSmallWhite
 

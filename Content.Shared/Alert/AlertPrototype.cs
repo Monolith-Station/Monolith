@@ -75,6 +75,10 @@ public sealed partial class AlertPrototype : IPrototype
     /// </summary>
     public bool SupportsSeverity => MaxSeverity != -1;
 
+    // Mono
+    [DataField]
+    public bool ClientHandled;
+
     /// <summary>
     /// Event raised on the user when they click on this alert.
     /// Can be null.

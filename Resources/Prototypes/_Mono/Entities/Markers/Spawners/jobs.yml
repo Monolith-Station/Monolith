@@ -117,12 +117,12 @@
     sprite: Structures/Decoration/banner.rsi
     state: banner-red
 
-#MD
+#CST
 
 - type: entity
   id: SpawnPointMdMedic
   parent: SpawnPointJobBase
-  name: Emergency Responder
+  name: CST Emergency Responder
   components:
   - type: SpawnPoint
     job_id: MdMedic
@@ -131,6 +131,18 @@
     layers:
       - state: green
       - state: medic
+
+- type: entity
+  id: SpawnPointCaelestinusSteward
+  parent: SpawnPointJobBase
+  name: CST Steward
+  components:
+  - type: SpawnPoint
+    job_id: CaelestinusSteward
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+      - state: green
 
 #TSF
 

@@ -124,9 +124,9 @@
       - map: [ "balaclava" ]
       - map: [ "mask" ]
       - map: [ "head" ]
+      - map: [ "misc" ] # Mono
+      - map: [ "misc2" ] # Mono
       - map: [ "neck" ]
-      - map: [ "neck2" ]
-      - map: [ "neck3" ]
       - map: [ "helmetcover" ]
       - map: [ "helmetattachment" ]
       - map: [ "pocket1" ]
@@ -136,6 +136,7 @@
         state: "creampie_moth"
         visible: false
   - type: Inventory
+    speciesId: moth
     femaleDisplacements:
       jumpsuit:
         sizeMaps:
@@ -152,6 +153,7 @@
   - type: HumanoidAppearance
     species: Moth
   - type: Inventory
+    speciesId: moth
     femaleDisplacements:
       jumpsuit:
         sizeMaps:

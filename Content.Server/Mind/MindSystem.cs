@@ -52,7 +52,7 @@ public sealed partial class MindSystem : SharedMindSystem
 
     private void OnMindContainerTerminating(EntityUid uid, MindContainerComponent component, ref EntityTerminatingEvent args)
     {
-        if (!TryGetMind(uid, out var mindId, out var mind, component))
+        if (!TryGetMind(uid, out var mindId, out var mind, component) || mind.OwnedEntity != uid)
             return;
 
         // If the player is currently visiting some other entity, simply attach to that entity.
@@ -82,16 +82,13 @@ public sealed partial class MindSystem : SharedMindSystem
             Log.Warning($"Entity \"{ToPrettyString(uid)}\" for {mind.CharacterName} was deleted, and no applicable spawn location is available.");
     }
 
+    // Mono
     public override bool TryGetMind(NetUserId user, [NotNullWhen(true)] out EntityUid? mindId, [NotNullWhen(true)] out MindComponent? mind)
     {
-        if (base.TryGetMind(user, out mindId, out mind))
-        {
-            DebugTools.Assert(_players.GetPlayerData(user).ContentData() is not { } data || data.Mind == mindId);
-            return true;
-        }
-
-        DebugTools.Assert(_players.GetPlayerData(user).ContentData()?.Mind == null);
-        return false;
+        var found = base.TryGetMind(user, out mindId, out mind);
+        DebugTools.Assert(!_players.TryGetPlayerData(user, out var player) ||
+                          player.ContentData() is not { } data || data.Mind == mindId);
+        return found;
     }
 
     public override void WipeAllMinds()

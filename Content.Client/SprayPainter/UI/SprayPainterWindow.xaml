@@ -1,7 +1,10 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-               MinSize="500 300"
+               xmlns:ui="clr-namespace:Content.Client._Mono.SprayPainter.UI"
+               MinSize="500 420"
                SetSize="500 500"
                Title="{Loc 'spray-painter-window-title'}">
+    <!-- Mono: floor markings and object finishes -->
+    <TabContainer Name="Tabs">
     <BoxContainer Orientation="Horizontal"
                   HorizontalExpand="True"
                   VerticalExpand="True"
@@ -31,4 +34,7 @@
                       VerticalExpand="True"/>
         </BoxContainer>
     </BoxContainer>
+    <ui:SprayPainterFinishes Name="Finishes" Access="Public" />
+    <ui:SprayPainterDecals Name="Decals" Access="Public" />
+    </TabContainer>
 </DefaultWindow>

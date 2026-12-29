@@ -2,8 +2,9 @@
   id: JobFugitive
   groups:
   - MercenaryHead
-  - ContractorNeck
-  - MercenaryJumpsuit
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
+  - PirateMercenaryJumpsuit # sensors off
   - MercenaryGloves
   - MercenaryBackpack
   - FugitiveOuterClothing
@@ -16,7 +17,7 @@
   - ContractorBoxSurvival
   - FugitivePDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -27,13 +28,13 @@
   - FugitiveFirearm # Mono
   - MercenaryMag # Mono
   - CivGunCaseSpecial # Mono
-  - ContractorArmorPlates # Mono
 
 - type: roleLoadout
   id: JobGodfather
   groups:
   - MercenaryHead
-  - ContractorNeck
+  - ContractorNeck # Monolith: Misc slot
+  - ContractorMisc # Monolith: Misc slot
   - GodfatherJumpsuit
   - MercenaryGloves
   - MercenaryBackpack
@@ -47,7 +48,7 @@
   - ContractorBoxSurvival
   - GodfatherPDA
   - ContractorWallet
-  - ContractorCartridge
+#  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
   - ContractorUtility
   - ContractorFun
@@ -58,4 +59,3 @@
   - FugitiveFirearm # Mono
   - MercenaryMag # Mono
   - CivGunCaseSpecial # Mono
-  - ContractorArmorPlates # Mono

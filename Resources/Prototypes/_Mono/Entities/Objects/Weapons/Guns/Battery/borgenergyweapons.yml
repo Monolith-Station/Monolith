@@ -1,0 +1,32 @@
+- type: entity
+  id: WeaponBorgFiredartLaser
+  name: CH-PS-M "Firedart" Laser
+  description: A mech-mounted laser rifle, retrofitted for use by cyborgs. Modified to shoot in a burst of 2 shots. # Mono
+  suffix: Laser
+  parent: BaseWeaponBattery
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Mech/mecha_equipment.rsi
+    state: mecha_laser
+  - type: Gun
+    selectedMode: Burst
+    availableModes:
+    - Burst
+    burstCooldown: 1.25
+    burstFireRate: 10
+    shotsPerBurst: 2
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: HitscanBatteryAmmoProvider
+    proto: RedMediumLaser # Mono
+    fireCost: 100 # Mono
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+  - type: BatterySelfRecharger
+    autoRechargePause: true
+    autoRechargePauseTime: 5
+    autoRecharge: true
+    autoRechargeRate: 100
+  - type: Appearance
+  - type: AmmoCounter

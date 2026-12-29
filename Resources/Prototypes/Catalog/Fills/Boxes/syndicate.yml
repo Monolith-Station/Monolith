@@ -36,7 +36,7 @@
   parent: [BoxCardboard] # Frontier: BaseSyndicateContraband<BaseC3SyndicateContraband
   id: ThrowingKnivesKit
   name: throwing knives kit
-  description: A set of 4 syndicate branded throwing knives, perfect for embedding into the body of your victims.
+  description: A set of 4 CSP branded throwing knives, perfect for embedding into the body of your victims.
   components:
   - type: Storage
     grid:

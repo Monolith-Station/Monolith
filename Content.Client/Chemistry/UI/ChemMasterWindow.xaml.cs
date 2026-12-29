@@ -85,8 +85,12 @@ namespace Content.Client.Chemistry.UI
             PillNumber.InitDefaultButtons();
             BottleDosage.InitDefaultButtons();
 
+            PillDosage.Value = 0; // Mono
+            BottleDosage.Value = 0; // Mono
+
             // Ensure label length is within the character limit.
             LabelLineEdit.IsValid = s => s.Length <= SharedChemMaster.LabelMaxLength;
+            LabelLineEdit.OnTextChanged += args => CustomLabel = args.Text; // Mono
 
             Tabs.SetTabTitle(0, Loc.GetString("chem-master-window-input-tab"));
             Tabs.SetTabTitle(1, Loc.GetString("chem-master-window-output-tab"));
@@ -138,8 +142,9 @@ namespace Content.Client.Chemistry.UI
         {
             var castState = (ChemMasterBoundUserInterfaceState)state;
 
-            if (castState.UpdateLabel)
-                LabelLine = GenerateLabel(castState);
+            // Mono
+            if (CustomLabel == null)
+                LabelLineEdit.Text = GenerateLabel(castState);
 
             // Ensure the Panel Info is updated, including UI elements for Buffer Volume, Output Container and so on
             UpdatePanelInfo(castState);
@@ -156,10 +161,14 @@ namespace Content.Client.Chemistry.UI
                     throw new($"Chemmaster {castState.OutputContainerInfo} draw source is not set");
             }
 
+            // Mono Start
+            ValveButton.Visible = castState.ValveOpen.HasValue;
+            ValveButton.Text = Loc.GetString(castState.ValveOpen == true ? "plumbing-valve-open" : "plumbing-valve-closed");
+            // Mono End
             InputEjectButton.Disabled = castState.InputContainerInfo is null;
             OutputEjectButton.Disabled = castState.OutputContainerInfo is null;
             CreateBottleButton.Disabled = castState.OutputContainerInfo?.Reagents == null;
-            CreatePillButton.Disabled = castState.OutputContainerInfo?.Entities == null;
+            CreatePillButton.Disabled = castState.OutputContainerInfo is not { Entities: not null } output || output.CurrentVolume >= output.MaxVolume; // Mono
 
             UpdateDosageFields(castState);
         }
@@ -167,7 +176,9 @@ namespace Content.Client.Chemistry.UI
         //assign default values for pill and bottle fields.
         private void UpdateDosageFields(ChemMasterBoundUserInterfaceState castState)
         {
+
             var output = castState.OutputContainerInfo;
+
             var remainingCapacity = output is null ? 0 : (output.MaxVolume - output.CurrentVolume).Int();
             var holdsReagents = output?.Reagents != null;
             var pillNumberMax = holdsReagents ? 0 : remainingCapacity;
@@ -179,7 +190,8 @@ namespace Content.Client.Chemistry.UI
                 _ => 0,
             };
 
-            PillDosage.Value = (int)Math.Min(outputVolume, castState.PillDosageLimit);
+            if (PillDosage.Value == 0) // Mono
+                PillDosage.Value = (int)Math.Min(outputVolume, castState.PillDosageLimit);
 
             PillTypeButtons[castState.SelectedPillType].Pressed = true;
 
@@ -195,38 +207,16 @@ namespace Content.Client.Chemistry.UI
             // Avoid division by zero
             if (PillDosage.Value > 0)
             {
-                PillNumber.Value = Math.Min(outputVolume / PillDosage.Value, pillNumberMax);
+                if (PillNumber.Value == 0) // Mono
+                    PillNumber.Value = Math.Min(outputVolume / PillDosage.Value, pillNumberMax);
             }
             else
             {
                 PillNumber.Value = 0;
             }
 
-            BottleDosage.Value = Math.Min(bottleAmountMax, outputVolume);
-        }
-        /// <summary>
-        /// Generate a product label based on reagents in the buffer or beaker.
-        /// </summary>
-        /// <param name="state">State data sent by the server.</param>
-        private string GenerateLabel(ChemMasterBoundUserInterfaceState state)
-        {
-            if (state.BufferCurrentVolume == 0)
-            if (
-                state.BufferCurrentVolume == 0 && state.DrawSource == ChemMasterDrawSource.Internal ||
-                state.InputContainerInfo?.CurrentVolume == 0 && state.DrawSource == ChemMasterDrawSource.External ||
-                state.InputContainerInfo?.Reagents == null
-            )
-                return "";
-
-            var reagent = (state.DrawSource switch
-                {
-                    ChemMasterDrawSource.Internal => state.BufferReagents,
-                    ChemMasterDrawSource.External => state.InputContainerInfo?.Reagents ?? [],
-                    _ => throw new($"Chemmaster {state.OutputContainerInfo} draw source is not set"),
-                }).MinBy(r => r.Quantity)
-                .Reagent;
-            _prototypeManager.TryIndex(reagent.Prototype, out ReagentPrototype? proto);
-            return proto?.LocalizedName ?? "";
+            if (BottleDosage.Value == 0) // Mono
+                BottleDosage.Value = Math.Min(bottleAmountMax, outputVolume);
         }
 
         /// <summary>
@@ -274,7 +264,7 @@ namespace Content.Client.Chemistry.UI
             bufferHBox.AddChild(bufferLabel);
             var bufferVol = new Label
             {
-                Text = $"{state.BufferCurrentVolume}u",
+                Text = Loc.GetString("plumbing-volume", ("amount", state.BufferCurrentVolume ?? FixedPoint2.Zero), ("capacity", state.BufferCapacity)), // Mono
                 StyleClasses = { StyleNano.StyleClassLabelSecondaryColor }
             };
             bufferHBox.AddChild(bufferVol);
@@ -430,12 +420,6 @@ namespace Content.Client.Chemistry.UI
                 PanelOverride = new StyleBoxFlat(currentRowColor),
                 Children = { rowContainer }
             };
-        }
-
-        public string LabelLine
-        {
-            get => LabelLineEdit.Text;
-            set => LabelLineEdit.Text = value;
         }
 
         private void SetBufferText(FixedPoint2? volume, string text)

@@ -130,6 +130,9 @@
   abstract: true
   components:
   - type: ShuttleConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ShuttleFrequency
   - type: TargetSeekingTarget # Mono
   - type: ShipNpcTarget # Mono
     needPower: true
@@ -238,6 +241,13 @@
       key_slots:
       - EncryptionKeyTraffic
   # End Frontier
+  - type: ConsoleRadarLockTone # Mono
+    lockAcquiredSound:
+      path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
+      params:
+        volume: 5
+    missileTone:
+      path: /Audio/_Mono/Effects/Alerts/kpv63_lock.ogg
   - type: TargetSeekerAlert # Mono
     targetGainSound:
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
@@ -460,8 +470,8 @@
 - type: entity
   parent: [BaseStructureIndestructible, BaseComputerAiAccess] # Frontier: added BaseStructureIndestructible
   id: ComputerCriminalRecords
-  name: criminal records computer
-  description: This can be used to check criminal records. Only security can modify them.
+  name: TSFMC criminal records computer # Mono
+  description: This can be used to check criminal records, at least according to the Trans-Solarian Federation. # Mono
   components:
   - type: CriminalRecordsConsole
   - type: UserInterface
@@ -491,7 +501,7 @@
   - type: Computer
     board: CriminalRecordsComputerCircuitboard
   - type: AccessReader
-    access: [["Security"]]
+    access: [["Tsfmc"]] # Mono
   # Mono
   - type: ShipRepairable
     repairTime: 4
@@ -586,6 +596,9 @@
       state: generic_panel_open
   - type: ResearchClient
   - type: ResearchConsole
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActiveRadio
     channels:
     - Science
@@ -637,8 +650,10 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: ResearchClient
+  # Mono
   - type: AnalysisConsole
-    reportEntityId: PaperArtifactAnalyzer
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: DeviceList
   - type: DeviceNetwork
     deviceNetId: Wired
@@ -647,10 +662,11 @@
     ports:
       - ArtifactAnalyzerSender
   - type: ActivatableUI
-    key: enum.ArtifactAnalzyerUiKey.Key
+    key: enum.ArtifactAnalyzerUiKey.Key # Mono
   - type: UserInterface
     interfaces:
-      enum.ArtifactAnalzyerUiKey.Key:
+      # Mono
+      enum.ArtifactAnalyzerUiKey.Key:
         type: AnalysisConsoleBoundUserInterface
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
@@ -666,7 +682,7 @@
     color: "#b53ca1"
   - type: GuideHelp
     guides:
-    - Xenoarchaeology
+    - AnalysisConsole # Mono
   # Mono
   - type: ShipRepairable
     repairTime: 4
@@ -757,12 +773,34 @@
   - type: ShipRepairable
     repairTime: 4
     repairCost: 8
+  - type: BodyScannerConsole
+  - type: GeneticDatabaseClient
+  - type: DeviceList
+  - type: DeviceNetwork
+    deviceNetId: Wired
+  - type: DeviceLinkSource
+    range: 4
+    ports:
+      - MedicalScannerSender
+  - type: ActivatableUI
+    key: enum.BodyScannerConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+        enum.BodyScannerConsoleUiKey.Key:
+          type: BodyScannerConsoleBoundUserInterface
+        enum.GeneticDatabaseSelectUiKey.Key: # Mono
+          type: GeneticDatabaseSelectBoundUserInterface
+        enum.WiresUiKey.Key:
+          type: WiresBoundUserInterface
+  - type: Speech
+    speechVerb: Robotic
+  # End Mono
 
 - type: entity
   parent: BaseComputerAiAccess
   id: ComputerComms
-  name: communications computer
-  description: A computer used to make station wide announcements via keyboard, set the appropriate alert level, and call the emergency shuttle.
+  name: caelestinus communications computer # Mono
+  description: A computer used by Caelestinus to make announcements. # Mono
   components:
   - type: Sprite
     layers:
@@ -777,10 +815,12 @@
     - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       state: generic_panel_open
   - type: AccessReader
-    access: [["HeadOfPersonnel"], ["HeadOfSecurity"], ["ChiefMedicalOfficer"]]
+    access: [["CaelestinusCommand"]] # Mono
   - type: CommunicationsConsole
-    title: comms-console-announcement-title-station
+    title: comms-console-announcement-title-caelestinus # Mono
+    color: "#279659" # Mono
     global: true #SR WILL NOT BE IGNORED
+    canShuttle: false # Mono: lol, lmao even
   - type: DeviceNetwork
     deviceNetId: Wireless # Frontier
     transmitFrequencyId: ShuttleTimer
@@ -1121,7 +1161,7 @@
     color: "#b89f25"
   - type: AccessReader
     #access: [["Quartermaster"]] #Monolith Change: Allows Serzhants and Kommissars to skip bounties
-    access: [["USSPHigh"]]
+    #access: [["USSPHigh"]] # USSP no longer has the only bounty computer
   # - type: GuideHelp # Frontier
   #   guides: # Frontier
   #   - CargoBounties # Frontier
@@ -1157,17 +1197,21 @@
     radius: 1.5
     energy: 1.6
     color: "#1f8c28"
+  - type: GeneticCloningConsole # Mono
+  - type: GeneticDatabaseClient # Mono
   - type: DeviceLinkSource
     range: 4
     ports:
-      - MedicalScannerSender
+      # - MedicalScannerSender # Mono, body scanner now
       - CloningPodSender
   - type: ActivatableUI
-    key: enum.CloningConsoleUiKey.Key
+    key: enum.GeneticCloningConsoleUiKey.Key # Mono > key: enum.CloningConsoleUiKey.Key
   - type: UserInterface
     interfaces:
-        enum.CloningConsoleUiKey.Key:
-          type: CloningConsoleBoundUserInterface
+        enum.GeneticCloningConsoleUiKey.Key: # Mono > enum.CloningConsoleUiKey.Key
+          type: GeneticCloningConsoleBoundUserInterface # Mono > CloningConsoleBoundUserInterface
+        enum.GeneticDatabaseSelectUiKey.Key: # Mono
+          type: GeneticDatabaseSelectBoundUserInterface # Mono
         enum.WiresUiKey.Key:
           type: WiresBoundUserInterface
   - type: Speech

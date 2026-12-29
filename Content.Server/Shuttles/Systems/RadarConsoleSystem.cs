@@ -1,5 +1,7 @@
 using System.Numerics;
+using Content.Server._Mono.Sensors;
 using Content.Server.UserInterface;
+using Content.Shared._Mono.Sensors.Events;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -17,12 +19,14 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
     [Dependency] private SharedTransformSystem _transform = default!; // Mono
     [Dependency] private ShuttleConsoleSystem _console = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private ShipSensorsSystem _sensors = default!; // Mono
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<RadarConsoleComponent, ComponentStartup>(OnRadarStartup);
         SubscribeLocalEvent<RadarConsoleComponent, BoundUIOpenedEvent>(OnUIOpened); // Frontier
+        SubscribeLocalEvent<RadarConsoleComponent, SensorsConsoleRefreshEvent>(OnSensorsConsoleRefresh); // Mono
     }
 
     private void OnRadarStartup(EntityUid uid, RadarConsoleComponent component, ComponentStartup args)
@@ -33,12 +37,25 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
     // Frontier
     private void OnUIOpened(EntityUid uid, RadarConsoleComponent component, ref BoundUIOpenedEvent args)
     {
+        if (args.UiKey is RadarConsoleUiKey && component.FollowEntity) // Mono
+            EnsureComp<Content.Shared._Mono.Sensors.GridSensorsComponent>(uid); // Mono
         UpdateState(uid, component);
     }
     // End Frontier
 
+    // Mono
+    private void OnSensorsConsoleRefresh(EntityUid uid, RadarConsoleComponent component, SensorsConsoleRefreshEvent args)
+    {
+        UpdateState(uid, component);
+    }
+
     protected override void UpdateState(EntityUid uid, RadarConsoleComponent component)
     {
+        // Mono Start
+        if (!_uiSystem.IsUiOpen(uid, RadarConsoleUiKey.Key))
+            return;
+        // Mono End
+
         var xform = Transform(uid);
         // Mono
         var parentUid = xform.GridUid;
@@ -55,27 +72,20 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
             angle = _transform.GetWorldRotation(xform) - _transform.GetWorldRotation(parent);
         }
 
-        if (_uiSystem.HasUi(uid, RadarConsoleUiKey.Key))
-        {
-            NavInterfaceState state;
-            var docks = _console.GetAllDocks();
+        // Mono Start
+        var state = coordinates != null && angle != null
+            ? _console.GetNavState(uid, coordinates.Value, angle.Value)
+            : _console.GetNavState(uid);
 
-            if (coordinates != null && angle != null)
-            {
-                state = _console.GetNavState(uid, docks, coordinates.Value, angle.Value);
-            }
-            else
-            {
-                state = _console.GetNavState(uid, docks);
-            }
+        // Frontier: ghost radar restrictions
+        if (component.MaxIffRange != null)
+            state.MaxIffRange = component.MaxIffRange.Value;
+        state.HideCoords = component.HideCoords;
+        // End Frontier
 
-            // Frontier: ghost radar restrictions
-            if (component.MaxIffRange != null)
-                state.MaxIffRange = component.MaxIffRange.Value;
-            state.HideCoords = component.HideCoords;
-            // End Frontier
-
-            _uiSystem.SetUiState(uid, RadarConsoleUiKey.Key, new NavBoundUserInterfaceState(state));
-        }
+        var sensorsState = _sensors.BuildBuiState(uid);
+        _uiSystem.SetUiState(uid, RadarConsoleUiKey.Key,
+            new NavBoundUserInterfaceState(state, sensorsState));
+        // Mono End
     }
 }

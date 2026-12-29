@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._NF.Vehicle.Components;
 using Content.Shared.Access.Components;
@@ -5,6 +6,8 @@ using Content.Shared.Actions;
 using Content.Shared.Audio;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Light.Components;
@@ -43,6 +46,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     [Dependency] private SharedJointSystem _joints = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private SharedMoverController _mover = default!;
+    [Dependency] private SharedHandsSystem _hands = default!; // Mono
 
     private const string KeySlot = "key_slot";
 
@@ -116,7 +120,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         // Clean up actions and virtual items
         _actionsSystem.RemoveProvidedActions(riderUid, uid);
 
-        if (component.UseHand == true)
+        if (component.RequiredHands >= 1) // Mono
             _virtualItemSystem.DeleteInHandsMatching(riderUid, uid);
 
         // Entity is no longer riding
@@ -134,7 +138,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     {
         // Add Rider
         var riderUid = args.Buckle.Owner;
-        if (component.UseHand == true)
+        if (component.RequiredHands >= 1) // Mono
         {
             // Frontier: no pulling when riding
             if (TryComp<PullerComponent>(riderUid, out var puller) && puller.Pulling != null)
@@ -148,12 +152,23 @@ public abstract partial class SharedVehicleSystem : EntitySystem
             }
             // End Frontier
 
-            // Add a virtual item to rider's hand, cancel if we can't.
-            if (!_virtualItemSystem.TrySpawnVirtualItemInHand(uid, riderUid))
+            // Mono start
+            if (_hands.EnumerateHands(riderUid).Count() - _hands.EnumerateHeld(riderUid).Count() <
+                component.RequiredHands)
             {
                 args.Cancelled = true;
                 return;
             }
+            // Add a virtual item to rider's hand, cancel if we can't.
+            for (int i = 0; i < component.RequiredHands; i++)
+            {
+                if (!_virtualItemSystem.TrySpawnVirtualItemInHand(uid, riderUid))
+                {
+                    args.Cancelled = true;
+                    return;
+                }
+            }
+            // Mono end
         }
     }
 

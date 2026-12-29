@@ -1,0 +1,89 @@
+- type: strategicShopOffer
+  id: StrategicUraniumRod
+  product: UraniumReactorFuelRod
+  cashCost: 30000
+  resourceCost: { Parts: 2, Fuel: 6 }
+
+- type: strategicShopOffer
+  id: StrategicPlutoniumRod
+  product: PlutoniumReactorFuelRod
+  cashCost: 125000
+  resourceCost: { Parts: 4, Fuel: 20 }
+
+- type: strategicShopOffer
+  id: StrategicPlasmaRod
+  product: PlasmaReactorFuelRod
+  cashCost: 45000
+  resourceCost: { Parts: 2, Fuel: 8 }
+
+- type: strategicShopOffer
+  id: StrategicFissileUranium
+  product: SheetUraniumFissile1
+  cashCost: 85000
+  resourceCost: { Fuel: 16 }
+
+- type: strategicShopOffer
+  id: StrategicDiamondExchanger
+  product: DiamondReactorHeatExchanger
+  cashCost: 125000
+  resourceCost: { Parts: 8, Fuel: 8 }
+
+- type: strategicShopOffer
+  id: StrategicDiamondChannel
+  product: DiamondReactorGasChannel
+  cashCost: 95000
+  resourceCost: { Parts: 6, Fuel: 6 }
+
+- type: strategicShopOffer
+  id: StrategicCentrifugeBoard
+  product: CentrifugeLatheMiniCircuitboard
+  cashCost: 150000
+  resourceCost: { Parts: 15, Fuel: 20 }
+
+- type: strategicShopOffer
+  id: StrategicRTG
+  product: GeneratorRTGFlatpack
+  cashCost: 350000
+  resourceCost: { Parts: 25, Fuel: 45 }
+
+- type: strategicShopOffer
+  id: StrategicThrusterBoard
+  product: LargeThrusterMachineCircuitboard
+  cashCost: 250000
+  resourceCost: { Parts: 40 }
+
+- type: strategicShopOffer
+  id: StrategicGunneryBoard
+  product: GunneryControlComputerCircuitboard
+  cashCost: 125000
+  resourceCost: { Parts: 15, Munitions: 10 }
+
+- type: strategicShopOffer
+  id: StrategicHighGCSBoard
+  product: MachineGCSHighCircuitboard
+  cashCost: 450000
+  resourceCost: { Parts: 50, Munitions: 30 }
+
+- type: strategicShopOffer
+  id: StrategicDrive25SBoard
+  product: MachineDriveCTLA25sCircuitboard
+  cashCost: 500000
+  resourceCost: { Parts: 60, Fuel: 35 }
+
+- type: strategicShopOffer
+  id: StrategicDrive50Board
+  product: MachineDriveCTLA50Circuitboard
+  cashCost: 650000
+  resourceCost: { Parts: 75, Fuel: 50 }
+
+- type: strategicShopOffer
+  id: StrategicShield250Board
+  product: MachineShieldMS250Circuitboard
+  cashCost: 375000
+  resourceCost: { Parts: 45, Fuel: 30 }
+
+- type: strategicShopOffer
+  id: StrategicShield500Board
+  product: MachineShieldMS500Circuitboard
+  cashCost: 850000
+  resourceCost: { Parts: 100, Fuel: 60 }

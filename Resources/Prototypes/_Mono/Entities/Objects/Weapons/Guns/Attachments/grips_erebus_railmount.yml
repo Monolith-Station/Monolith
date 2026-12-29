@@ -48,11 +48,8 @@
     wieldRecoilIncreaseModifier: 0.9 # rounded from the inverse
     wieldMinSpreadModifier: 20
     wieldMaxSpreadModifier: 1
-  - type: ESGunComponentAttachment
-    component:
-    - type: LaserPointer
-      targetedColor: "#FF0040"
-      defaultColor: "#FF0040"
+  - type: WeaponLaserAttachment
+    color: "#FF0040"
   - type: Tag
     tags:
     - MonoGrip
@@ -84,11 +81,8 @@
     wieldRecoilIncreaseModifier: 0.9 # rounded from the inverse
     wieldMinSpreadModifier: 20
     wieldMaxSpreadModifier: 1
-  - type: ESGunComponentAttachment
-    component:
-    - type: LaserPointer
-      targetedColor: "#00FF22"
-      defaultColor: "#00FF22"
+  - type: WeaponLaserAttachment
+    color: "#00FF22"
   - type: Tag
     tags:
     - MonoGrip
@@ -118,19 +112,23 @@
     wieldRecoilIncreaseModifier: 1.0
     wieldMinSpreadModifier: 1.0
     wieldMaxSpreadModifier: 1.0
-  - type: ESGunComponentAttachment
-    component:
-    - type: ItemTogglePointLight
-    - type: PointLight
-      enabled: false
-      mask: /Textures/Effects/LightMasks/cone.png
-      autoRot: true
-      radius: 7
-      netsync: true
-    - type: ItemToggle # No sfx because its annoying (it triggers it when u wield)
-      predictable: true
-      onUse: false
-      onAltUse: false
+  - type: ItemTogglePointLight
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 7
+    netsync: false
+  - type: Appearance
+  - type: ToggleableVisuals
+    spriteLayer: null
+  - type: ItemToggle # No sfx because its annoying (it triggers it when u wield)
+    predictable: true
+    onUse: false
+    onActivate: false
+    onAltUse: false
+    verbToggleOn: weapon-light-on
+    verbToggleOff: weapon-light-off
   - type: Tag
     tags:
     - MonoGrip
@@ -141,7 +139,7 @@
   parent: BaseGunAttachmentGrip
   id: GunAttachmentQLG20
   name: TCA QLG-20 under-barrel grenade launcher (TSF UBGL mount)
-  description: A UBGL designed to be mounted to TSF longarms to provide a lightweight option for fire-support and utility.
+  description: A UBGL designed to be mounted to TSF longarms to provide a lightweight option for fire-support and utility. Fires 35x53mm grenades.
   suffix: Grip, TSF mount
   components:
   - type: Sprite
@@ -156,12 +154,15 @@
       ejectSound: /Audio/_FinalHorizon/Weapons/Guns/MagOut/m203_openbarrel.ogg
       whitelist:
         tags:
-        - Grenade
-        - LessLethalGrenade
+        - Cartridge35mmGrenade
   - type: ESGunComponentAttachment
     component:
     - type: AlternateGun
       slot: attachment_grip
+      enableMessage: "underbarrel-launcher-enable"
+      enabledMessage: "underbarrel-launcher-enabled"
+      disableMessage: "underbarrel-launcher-disable"
+      disabledMessage: "underbarrel-launcher-disabled"
       switchSound:
         path: /Audio/_FinalHorizon/Weapons/Guns/Deploy/m203_select.ogg
   - type: ESGunRecoilAttachment
@@ -191,7 +192,7 @@
   parent: GunAttachmentQLG20
   id: GunAttachmentRKR40
   name: PD-VI RKR/40 under-barrel grenade launcher (Vympel UBGL mount)
-  description: A properitary UBGL designed for the M-32 Vympel and anything else that shares it's unique trigger assembly (which is nothing).
+  description: A properitary UBGL designed for the M-32 Vympel and anything else that shares it's unique trigger assembly (which is nothing). Fires 35x53mm grenades.
   suffix: Grip, Vympel mount
   components:
   - type: Sprite
@@ -205,8 +206,7 @@
       ejectSound: /Audio/_FinalHorizon/Weapons/Guns/MagOut/gp25_openbarrel.ogg
       whitelist:
         tags:
-        - Grenade
-        - LessLethalGrenade
+        - Cartridge35mmGrenade
   - type: ESGunComponentAttachment
     component:
     - type: AlternateGun
@@ -221,3 +221,43 @@
     - MonoGrip
     - MonoGrip40mmUBGL
     - MonoGrip40mmUBGLVympel
+
+- type: entity
+  parent: BaseGunAttachmentGrip
+  id: GunAttachmentMeLat
+  categories: [ HideSpawnMenu ]
+  name: GS-008 MeLat 12 gauge barrel
+  description: A 12 gauge barrel integrated into the MeLat revolver. Go kill Skye as you should not see this.
+  suffix: Grip
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Attachments/Grips/erebus_railmount.rsi
+    state: ubgl_qlg
+  - type: ESGunRecoilAttachment
+    recoilRecoveryModifier: 1.0
+    recoilIncreaseModifier: 1.0
+    minSpreadModifier: 1.0
+    maxSpreadModifier: 1.0
+  - type: ESGunWieldRecoilAttachment
+    wieldRecoilRecoveryModifier: 1.0
+    wieldRecoilIncreaseModifier: 1.0
+    wieldMinSpreadModifier: 1.0
+    wieldMaxSpreadModifier: 1.0
+  - type: ESGunComponentAttachment
+    component:
+    - type: AlternateGun
+      slot: attachment_grip
+      switchSound:
+        path: /Audio/_FinalHorizon/Weapons/Guns/Deploy/m203_select.ogg
+  - type: Gun
+    projectileSpeed: 40
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+  - type: AlternateGunAmmoProvider
+  - type: Tag
+    tags:
+    - MonoGrip
+    - MonoGripMeLat

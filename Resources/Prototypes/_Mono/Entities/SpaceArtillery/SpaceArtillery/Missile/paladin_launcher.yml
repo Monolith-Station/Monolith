@@ -78,9 +78,11 @@
   - type: HardpointAnchorableOnly
     class: Missile
     size: Heavy
+  - type: BallisticLeadIgnore
 
 - type: entity
   id: WeaponTurretPaladinInfinite
+  categories: [ UnitReferencePreset ]
   parent:
   - WeaponTurretPaladin
   suffix: Large, T4, Infinite
