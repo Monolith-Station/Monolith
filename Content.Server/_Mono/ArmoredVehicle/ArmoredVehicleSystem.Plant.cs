@@ -1,0 +1,350 @@
+using Content.Server._EinsteinEngines.Language;
+using Content.Server._Mono.Crocus;
+using Content.Server.Chat.Systems;
+using Content.Server.Destructible;
+using Content.Server.Power.Components;
+using Content.Server.Speech;
+using Content.Server.Speech.Components;
+using Content.Shared._Mono.ArmoredVehicle;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
+using Content.Shared.Chat;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
+using Content.Shared.Mind.Components;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Pinpointer;
+using Content.Shared.Radio.Components;
+using Robust.Shared.Map;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Timing;
+
+namespace Content.Server._Mono.ArmoredVehicle;
+
+public sealed partial class ArmoredVehicleSystem
+{
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private CrocusOperationsSystem _ops = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private LanguageSystem _language = default!;
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+
+    private void InitializePlant()
+    {
+        SubscribeLocalEvent<ArmoredVehicleComponent, ListenEvent>(OnOutside);
+        SubscribeLocalEvent<VehiclePlantComponent, ListenEvent>(OnInside);
+        Subs.BuiEvents<ArmoredDriverSeatComponent>(VehicleUiKey.Display, subs =>
+        {
+            subs.Event<VehicleControlMessage>(OnControl);
+        });
+    }
+
+    private float Mass(EntityUid uid)
+    {
+        var mass = TryComp<PhysicsComponent>(uid, out var body) ? body.FixturesMass : 0f;
+        var children = Transform(uid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+            mass += Mass(child);
+        return mass;
+    }
+
+    private float Payload(ArmoredVehicleComponent vehicle)
+    {
+        if (vehicle.Interior is not { } map || TerminatingOrDeleted(map))
+            return 0;
+        var total = 0f;
+        foreach (var item in Contents(map))
+            total += Mass(item);
+        return total;
+    }
+
+    private bool Fits(Entity<ArmoredVehicleComponent> hull, EntityUid user, bool hatch)
+    {
+        var mass = Payload(hull.Comp) + Mass(user);
+        if (!hatch && TryComp<PullerComponent>(user, out var puller) && puller.Pulling is { } cargo)
+            mass += Mass(cargo);
+        if (mass <= hull.Comp.Capacity)
+            return true;
+        _popup.PopupEntity(Loc.GetString("armored-vehicle-overload"), hull, user);
+        return false;
+    }
+
+    private void Transfer(EntityUid user, MapCoordinates destination, bool ramp)
+    {
+        if (TryComp<PullerComponent>(user, out var puller) && puller.Pulling is { } cargo &&
+            TryComp<PullableComponent>(cargo, out var pullable) && _pulling.TryStopPull(cargo, pullable, user) &&
+            ramp && !Transform(cargo).Anchored && !_buckle.IsBuckled(cargo))
+            _transform.SetMapCoordinates(cargo, destination);
+        _transform.SetMapCoordinates(user, destination);
+    }
+
+    private void OnControl(EntityUid seat, ArmoredDriverSeatComponent component, VehicleControlMessage args)
+    {
+        if (!TryHull(seat, out var hull) || hull.Comp.Driver != args.Actor || hull.Comp.DriverSeat != seat ||
+            !TryComp<ArmoredHullComponent>(hull, out var engine))
+            return;
+
+        var vehicle = hull.Comp;
+        switch (args.Control)
+        {
+            case VehicleControl.Engine:
+                SetEngine(hull, !engine.EngineRunning);
+                break;
+            case VehicleControl.Exchange:
+                vehicle.Exchange = !vehicle.Exchange;
+                break;
+            case VehicleControl.Climate:
+                vehicle.Climate = !vehicle.Climate;
+                break;
+            case VehicleControl.Heater:
+            case VehicleControl.Cooler:
+                vehicle.Target = Math.Clamp(vehicle.Target + (args.Control == VehicleControl.Heater ? 1 : -1),
+                    vehicle.MinimumTarget, vehicle.MaximumTarget);
+                break;
+            case VehicleControl.Line:
+                vehicle.Line = !vehicle.Line;
+                if (vehicle.Line)
+                {
+                    EnsureComp<ActiveListenerComponent>(hull).Range = vehicle.PhoneRange;
+                    EnsureComp<ActiveListenerComponent>(vehicle.Plant).Range = vehicle.PhoneRange;
+                }
+                else
+                {
+                    RemComp<ActiveListenerComponent>(hull);
+                    RemComp<ActiveListenerComponent>(vehicle.Plant);
+                }
+                break;
+            case VehicleControl.Telecom:
+                vehicle.Telecom = !vehicle.Telecom;
+                SetTelecom(hull, engine.EngineRunning && vehicle.Telecom);
+                break;
+            case VehicleControl.Map:
+                if (_ops.CanUseVehicleMap(hull, args.Actor))
+                    _ui.OpenUi(hull.Owner, StationMapUiKey.Key, args.Actor);
+                break;
+        }
+        UpdateDisplay(hull);
+    }
+
+    private void SetEngine(Entity<ArmoredVehicleComponent> hull, bool enabled)
+    {
+        if (!TryComp<ArmoredHullComponent>(hull, out var engine) || engine.EngineRunning == enabled)
+            return;
+
+        if (enabled && (Fuel(hull) <= 0 || !CanBreathe(hull, hull.Comp.IdleBurn * hull.Comp.OxygenPerUnit)))
+            return;
+
+        engine.EngineRunning = enabled;
+        Dirty(hull, engine);
+        _speed.RefreshMovementSpeedModifiers(hull);
+        SetTelecom(hull, enabled && hull.Comp.Telecom);
+        if (TryComp<PowerSupplierComponent>(hull.Comp.Plant, out var generator))
+            generator.Enabled = enabled;
+        hull.Comp.Draw = enabled && hull.Comp.Telecom ? hull.Comp.TelecomDraw : 0;
+        hull.Comp.Burn = enabled ? BurnRate(hull.Comp) : 0;
+        if (!enabled)
+            hull.Comp.TankFeed = false;
+    }
+
+    private void SetTelecom(Entity<ArmoredVehicleComponent> hull, bool enabled)
+    {
+        if (enabled)
+        {
+            EnsureComp<TelecomServerComponent>(hull);
+            EnsureComp<TelecomServerComponent>(hull.Comp.Plant);
+        }
+        else
+        {
+            RemComp<TelecomServerComponent>(hull);
+            RemComp<TelecomServerComponent>(hull.Comp.Plant);
+        }
+    }
+
+    private void OnOutside(Entity<ArmoredVehicleComponent> hull, ref ListenEvent args)
+    {
+        if (hull.Comp.Line && Exists(hull.Comp.Plant))
+            RelayVoice(hull, hull.Comp.Plant, args);
+    }
+
+    private void OnInside(Entity<VehiclePlantComponent> plant, ref ListenEvent args)
+    {
+        if (TryHull(plant, out var hull) && hull.Comp.Line)
+            RelayVoice(plant, hull, args);
+    }
+
+    private void RelayVoice(EntityUid microphone, EntityUid speaker, ListenEvent args)
+    {
+        if (!HasComp<MindContainerComponent>(args.Source) || !_interaction.InRangeUnobstructed(args.Source, microphone, 0))
+            return;
+        _chat.TrySendInGameICMessage(speaker, args.Message, InGameICChatType.Speak, ChatTransmitRange.GhostRangeLimit,
+            nameOverride: Loc.GetString("armored-vehicle-phone"), checkRadioPrefix: false, languageOverride: _language.GetLanguage(args.Source));
+    }
+
+    private float Fuel(EntityUid hull) => _solutions.GetTotalPrototypeQuantity(hull, "WeldingFuel").Float();
+
+    private GasMixture? Reserve(EntityUid hull)
+    {
+        return TryComp<GasTankComponent>(_slots.GetItemOrNull(hull, "oxygen"), out var tank) ? tank.Air : null;
+    }
+
+    private bool CanBreathe(Entity<ArmoredVehicleComponent> hull, float needed)
+    {
+        var gas = _atmos.GetTileMixture(hull.Owner);
+        var oxygen = gas?.GetMoles(Gas.Oxygen) ?? 0;
+        hull.Comp.TankFeed = gas == null || oxygen < needed || oxygen * gas.Pressure < hull.Comp.MinimumOxygenPressure * gas.TotalMoles;
+        return !hull.Comp.TankFeed || Reserve(hull)?.GetMoles(Gas.Oxygen) >= needed;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<ArmoredVehicleComponent, ArmoredHullComponent>();
+        while (query.MoveNext(out var uid, out var vehicle, out var engine))
+        {
+            if (vehicle.Interior is not { } map || vehicle.NextUpdate > now || TerminatingOrDeleted(map))
+                continue;
+            if (!vehicle.AirInitialized)
+            {
+                if (!InitializeAir(map, vehicle.Air))
+                    continue;
+                vehicle.AirInitialized = true;
+            }
+            vehicle.NextUpdate = TimeSpan.FromSeconds(1) + (vehicle.NextUpdate == default ? now : vehicle.NextUpdate);
+            if (engine.EngineRunning && !RunPlant((uid, vehicle), map))
+                SetEngine((uid, vehicle), false);
+            if (vehicle.Driver != null)
+                UpdateDisplay((uid, vehicle));
+        }
+    }
+
+    private bool InitializeAir(EntityUid map, GasMixture air)
+    {
+        for (var x = 0; x < 4; x++)
+        for (var y = 0; y < 2; y++)
+        {
+            var tile = _atmos.GetTileMixture(map, map, new Vector2i(x, y), true);
+            if (tile == null || tile.Immutable)
+                return false;
+            tile.CopyFrom(air);
+        }
+        return true;
+    }
+
+    private static float BurnRate(ArmoredVehicleComponent v)
+    {
+        return v.IdleBurn + (v.FullBurn - v.IdleBurn) * v.Draw / v.Output;
+    }
+
+    private bool RunPlant(Entity<ArmoredVehicleComponent> hull, EntityUid map)
+    {
+        var v = hull.Comp;
+        if (!TryComp<PowerSupplierComponent>(v.Plant, out var generator) ||
+            !_solutions.TryGetSolution(hull.Owner, "tank", out var tank, out var fuel))
+            return false;
+
+        var ambient = _atmos.GetTileMixture(hull.Owner, true);
+        var cabin = _atmos.GetTileMixture(v.Plant);
+        var delta = v.Target + Atmospherics.T0C - (cabin?.Temperature ?? Atmospherics.T20C);
+        var regulate = v.Climate && MathF.Abs(delta) >= 0.5f;
+        var internalDraw = (regulate ? v.ClimateDraw : 0) + (v.Telecom ? v.TelecomDraw : 0);
+        generator.MaxSupply = Math.Max(0, v.Output - internalDraw);
+        v.Draw = Math.Clamp((int) generator.CurrentSupply + internalDraw, 0, v.Output);
+        v.Burn = BurnRate(v);
+        var oxygen = v.Burn * v.OxygenPerUnit;
+        var required = v.Burn + v.FuelRemainder;
+        FixedPoint2 units = required;
+        if (fuel.GetTotalPrototypeQuantity("WeldingFuel") < units || !CanBreathe(hull, oxygen))
+            return false;
+        v.FuelRemainder = required - units.Float();
+        _solutions.RemoveReagent(tank.Value, "WeldingFuel", units);
+        var feed = v.TankFeed ? Reserve(hull) : ambient;
+        if (feed is { Immutable: false })
+            feed.AdjustMoles(Gas.Oxygen, -oxygen);
+        if (ambient is { Immutable: false })
+            ambient.AdjustMoles(Gas.CarbonDioxide, oxygen);
+
+        if (!regulate && !v.Exchange)
+            return true;
+        for (var x = 0; x < 4; x++)
+        for (var y = 0; y < 2; y++)
+        {
+            if (_atmos.GetTileMixture(map, map, new Vector2i(x, y), true) is not { Immutable: false } tile)
+                continue;
+            if (v.Exchange && ambient != null)
+            {
+                var exhaust = tile.RemoveRatio(v.ExchangeFraction);
+                var intake = ambient.RemoveRatio(v.ExchangeFraction);
+                if (!ambient.Immutable)
+                    _atmos.Merge(ambient, exhaust);
+                _atmos.Merge(tile, intake);
+            }
+            if (regulate)
+                tile.Temperature += Math.Clamp(v.Target + Atmospherics.T0C - tile.Temperature, -v.ClimateRate, v.ClimateRate);
+        }
+        return true;
+    }
+
+    private static byte[] Composition(GasMixture? air, byte[]? previous)
+    {
+        if (air == null || air.TotalMoles <= 0)
+            return [];
+        Span<byte> result = stackalloc byte[Atmospherics.TotalNumberOfGases];
+        var scale = 100f / air.TotalMoles;
+        for (var i = 0; i < result.Length; i++)
+            result[i] = (byte) MathF.Round(air.GetMoles(i) * scale);
+        return previous != null && result.SequenceEqual(previous) ? previous : result.ToArray();
+    }
+
+    private void UpdateDisplay(Entity<ArmoredVehicleComponent> hull)
+    {
+        var v = hull.Comp;
+        if (v.Driver is not { } driver || !_ui.IsUiOpen(v.DriverSeat, VehicleUiKey.Display, driver) ||
+            !TryComp<ArmoredHullComponent>(hull, out var engine) || !TryComp<DamageableComponent>(hull, out var body) ||
+            !_solutions.TryGetSolution(hull.Owner, "tank", out _, out var fuel))
+            return;
+
+        var inside = _atmos.GetTileMixture(v.Plant);
+        var outside = _atmos.GetTileMixture(hull.Owner);
+        var units = Fuel(hull);
+        var limit = _destructible.DestroyedAt(hull).Float();
+        _ui.TryGetUiState<VehicleDisplayState>(v.DriverSeat, VehicleUiKey.Display, out var last);
+        var readings = new VehicleReadings
+        {
+            Running = engine.EngineRunning,
+            Exchange = v.Exchange,
+            Climate = v.Climate,
+            Telecom = v.Telecom,
+            Line = v.Line,
+            Chart = _ops.CanUseVehicleMap(hull.Owner, driver),
+            Target = v.Target,
+            Load = (int) MathF.Ceiling(Payload(v)),
+            Capacity = v.Capacity,
+            Supply = v.Output,
+            Draw = v.Draw,
+            Fuel = (int) MathF.Ceiling(units),
+            TankSize = (int) fuel.MaxVolume.Float(),
+            Minutes = v.Burn > 0 ? (int) MathF.Ceiling(units / v.Burn / 60) : 0,
+            Oxygen = (int) (Reserve(hull)?.Pressure ?? 0),
+            TankFeed = v.TankFeed,
+            Integrity = limit > 0 ? (int) Math.Clamp(100 - 100 * body.TotalDamage.Float() / limit, 0, 100) : 0,
+            InsideTemperature = (int) MathF.Round((inside?.Temperature ?? 0) - Atmospherics.T0C),
+            OutsideTemperature = (int) MathF.Round((outside?.Temperature ?? 0) - Atmospherics.T0C),
+            InsidePressure = (int) MathF.Round(inside?.Pressure ?? 0),
+            OutsidePressure = (int) MathF.Round(outside?.Pressure ?? 0),
+            InsideGases = Composition(inside, last?.Readings.InsideGases),
+            OutsideGases = Composition(outside, last?.Readings.OutsideGases),
+        };
+        if (last?.Readings != readings)
+            _ui.SetUiState(v.DriverSeat, VehicleUiKey.Display, new VehicleDisplayState(readings));
+    }
+}

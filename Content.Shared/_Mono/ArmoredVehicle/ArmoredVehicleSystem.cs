@@ -1,13 +1,17 @@
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.DoAfter;
+using Content.Shared.Movement.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.ArmoredVehicle;
 
-[RegisterComponent, NetworkedComponent]
-public sealed partial class ArmoredHullComponent : Component;
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class ArmoredHullComponent : Component
+{
+    [AutoNetworkedField] public bool EngineRunning;
+}
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ArmoredDriverSeatComponent : Component;
@@ -21,6 +25,13 @@ public sealed class ArmoredVehicleSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<ArmoredHullComponent, PreventCollideEvent>(OnCollide);
+        SubscribeLocalEvent<ArmoredHullComponent, RefreshMovementSpeedModifiersEvent>(OnSpeed);
+    }
+
+    private void OnSpeed(Entity<ArmoredHullComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (!ent.Comp.EngineRunning)
+            args.ModifySpeed(0f);
     }
 
     private void OnCollide(Entity<ArmoredHullComponent> ent, ref PreventCollideEvent args)

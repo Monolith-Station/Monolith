@@ -8,11 +8,12 @@ namespace Content.Server._Mono.ArmoredVehicle;
 public sealed partial class ArmoredVehicleComponent : Component
 {
     [DataField(required: true)] public EntProtoId Cabin;
+    [DataField(required: true)] public EntProtoId Engine;
     [DataField(required: true)] public EntProtoId Seat;
     [DataField(required: true)] public EntProtoId Hatch;
     [DataField(required: true)] public EntProtoId Ramp;
     [DataField(required: true)] public EntProtoId Periscope;
-    [DataField(required: true)] public EntProtoId PassengerSeat;
+    [DataField(required: true)] public EntProtoId[] PassengerSeats = [];
     [DataField(required: true)] public GasMixture Air = default!;
     [DataField(required: true)] public string Floor = default!;
     [DataField(required: true)] public Vector2 HatchOffset;
@@ -21,10 +22,53 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public float DriverZoom;
     [DataField(required: true)] public float PeriscopeZoom;
 
+    [DataField(required: true)] public EntProtoId Lining;
+    [DataField(required: true)] public EntProtoId Corner;
+    [DataField(required: true)] public int Capacity;
+    [DataField(required: true)] public int Output;
+    [DataField(required: true)] public int ClimateDraw;
+    [DataField(required: true)] public int TelecomDraw;
+    [DataField(required: true)] public float PhoneRange;
+    [DataField(required: true)] public float IdleBurn;
+    [DataField(required: true)] public float FullBurn;
+    [DataField(required: true)] public float OxygenPerUnit;
+    [DataField(required: true)] public float MinimumOxygenPressure;
+    [DataField(required: true)] public float ExchangeFraction;
+    [DataField(required: true)] public float ClimateRate;
+    [DataField(required: true)] public int Target;
+    [DataField(required: true)] public int MinimumTarget;
+    [DataField(required: true)] public int MaximumTarget;
+    [DataField(required: true)] public int ImpactThreshold;
+    [DataField(required: true)] public float PenetrationThreshold;
+    [DataField(required: true)] public int MinimumPenetratingDamage;
+    [DataField(required: true)] public float BlastPenetration;
+    [DataField(required: true)] public float SpallFraction;
+    [DataField(required: true)] public float PenetratingSpallFraction;
+    [DataField(required: true)] public int FallDamage;
+    [DataField(required: true)] public float FallMultiplier;
+
     public EntityUid? Interior;
+    public EntityUid Plant;
+    public EntityUid? Driver;
+    public bool Exchange;
+    public bool Climate = true;
+    public bool Telecom = true;
+    public bool Line;
+    public bool TankFeed;
+    public int Draw;
+    public float Burn;
+    public float FuelRemainder;
+    public int LevelsFallen;
+    public bool AirInitialized;
+    public TimeSpan NextUpdate;
     public EntityUid DriverSeat;
     public bool HatchLocked;
     public bool RampLocked;
+
+    public bool CanPenetrate(float damage, float penetration)
+    {
+        return damage >= MinimumPenetratingDamage && penetration > PenetrationThreshold;
+    }
 }
 
 [RegisterComponent]
@@ -32,6 +76,9 @@ public sealed partial class VehicleCabinComponent : Component
 {
     public EntityUid Hull;
 }
+
+[RegisterComponent]
+public sealed partial class VehiclePlantComponent : Component;
 
 [RegisterComponent]
 public sealed partial class VehicleExitComponent : Component

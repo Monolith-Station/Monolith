@@ -1,4 +1,6 @@
+using System.Linq;
 using System.Numerics;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared.Buckle;
@@ -12,6 +14,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Parallax;
 using Content.Shared.Physics;
+using Content.Shared.Pinpointer;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
@@ -23,7 +26,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Mono.ArmoredVehicle;
 
-public sealed class ArmoredVehicleSystem : EntitySystem
+public sealed partial class ArmoredVehicleSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
@@ -42,6 +45,8 @@ public sealed class ArmoredVehicleSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeDamage();
+        InitializePlant();
         SubscribeLocalEvent<ArmoredVehicleComponent, InteractHandEvent>(OnBoard);
         SubscribeLocalEvent<ArmoredVehicleComponent, EnterDriverHatchEvent>(OnClimb);
         SubscribeLocalEvent<ArmoredVehicleComponent, EntityTerminatingEvent>(OnRemoved);
@@ -71,6 +76,7 @@ public sealed class ArmoredVehicleSystem : EntitySystem
         _maps.SetAmbientLight(id, Color.White);
         _atmos.SetMapAtmosphere(map, false, hull.Comp.Air);
         var grid = EnsureComp<MapGridComponent>(map);
+        EnsureComp<GridAtmosphereComponent>(map);
         var floor = new Tile(_tiles[hull.Comp.Floor].TileId);
         var tiles = new List<(Vector2i, Tile)>(8);
         for (var x = 0; x < 4; x++)
@@ -78,13 +84,31 @@ public sealed class ArmoredVehicleSystem : EntitySystem
             tiles.Add((new Vector2i(x, y), floor));
         _maps.SetTiles((map, grid), tiles);
 
+        foreach (var (index, _) in tiles)
+        {
+            var lining = index.X is 0 or 3 ? hull.Comp.Corner : hull.Comp.Lining;
+            var facing = (index.X, index.Y) switch
+            {
+                (3, 0) => Direction.East,
+                (0, 1) => Direction.West,
+                (_, 1) => Direction.North,
+                _ => Direction.South,
+            };
+            SpawnAttachedTo(lining, new EntityCoordinates(map, index.X + 0.5f, index.Y + 0.5f), rotation: facing.ToAngle());
+        }
+        hull.Comp.AirInitialized = false;
         SpawnAttachedTo(hull.Comp.Cabin, new EntityCoordinates(map, 1.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Ramp, new EntityCoordinates(map, 0.5f, 0.5f));
         SpawnAttachedTo(hull.Comp.Hatch, new EntityCoordinates(map, 2.5f, 0.5f));
-        SpawnAttachedTo(hull.Comp.Periscope, new EntityCoordinates(map, 3.5f, 1.5f));
-        SpawnAttachedTo(hull.Comp.PassengerSeat, new EntityCoordinates(map, 1.5f, 1.5f));
-        SpawnAttachedTo(hull.Comp.PassengerSeat, new EntityCoordinates(map, 2.5f, 1.5f));
-        hull.Comp.DriverSeat = SpawnAttachedTo(hull.Comp.Seat, new EntityCoordinates(map, 3.5f, 0.5f), rotation: Direction.East.ToAngle());
+        SpawnAttachedTo(hull.Comp.Periscope, new EntityCoordinates(map, 2.5f, 1.5f));
+        foreach (var seat in hull.Comp.PassengerSeats)
+        for (var x = 0.5f; x < 2; x++)
+        {
+            SpawnAttachedTo(seat, new EntityCoordinates(map, x, 1.5f));
+            SpawnAttachedTo(seat, new EntityCoordinates(map, x, 0.5f), rotation: Direction.North.ToAngle());
+        }
+        hull.Comp.Plant = SpawnAttachedTo(hull.Comp.Engine, new EntityCoordinates(map, 3.5f, 0.5f));
+        hull.Comp.DriverSeat = SpawnAttachedTo(hull.Comp.Seat, new EntityCoordinates(map, 3.5f, 1.5f), rotation: Direction.East.ToAngle());
         return map;
     }
 
@@ -113,7 +137,8 @@ public sealed class ArmoredVehicleSystem : EntitySystem
 
         if (!hatch)
         {
-            _transform.SetCoordinates(user, new EntityCoordinates(EnsureCabin(hull), 0.5f, 0.5f));
+            var destination = new EntityCoordinates(EnsureCabin(hull), 0.5f, 1f);
+            Transfer(user, _transform.ToMapCoordinates(destination), true);
             return;
         }
 
@@ -151,7 +176,7 @@ public sealed class ArmoredVehicleSystem : EntitySystem
             return false;
         }
 
-        return true;
+        return Fits(hull, user, hatch);
     }
 
     private void OnClimb(Entity<ArmoredVehicleComponent> hull, ref EnterDriverHatchEvent args)
@@ -162,7 +187,7 @@ public sealed class ArmoredVehicleSystem : EntitySystem
         args.Handled = true;
         EnsureCabin(hull);
         var origin = Transform(args.User).Coordinates;
-        _transform.SetCoordinates(args.User, Transform(hull.Comp.DriverSeat).Coordinates);
+        Transfer(args.User, _transform.GetMapCoordinates(hull.Comp.DriverSeat), false);
         if (!_buckle.TryBuckle(args.User, args.User, hull.Comp.DriverSeat))
             _transform.SetCoordinates(args.User, origin);
     }
@@ -222,7 +247,7 @@ public sealed class ArmoredVehicleSystem : EntitySystem
             return;
         }
 
-        _transform.SetMapCoordinates(user, destination);
+        Transfer(user, destination, !hatch);
     }
 
     private struct ExitClear : IFixtureQueryCallback<Entity<ArmoredVehicleComponent>>
@@ -240,16 +265,27 @@ public sealed class ArmoredVehicleSystem : EntitySystem
         }
 
         _mover.SetRelay(user, hull);
+        hull.Comp.Driver = user;
+        SetEngine(hull, true);
+        _ui.OpenUi(seat.Owner, VehicleUiKey.Display, user);
+        UpdateDisplay(hull);
     }
 
     private void OnUnstrapped(Entity<ArmoredDriverSeatComponent> seat, ref UnstrappedEvent args)
     {
-        RemComp<VehicleViewerComponent>(args.Buckle.Owner);
+        var user = args.Buckle.Owner;
+        if (TryHull(seat, out var hull))
+        {
+            hull.Comp.Driver = null;
+            _ui.CloseUi(hull.Owner, StationMapUiKey.Key, user);
+        }
+        _ui.CloseUi(seat.Owner, VehicleUiKey.Display, user);
+        RemComp<VehicleViewerComponent>(user);
     }
 
     private void OnPeriscope(Entity<VehiclePeriscopeComponent> scope, ref InteractHandEvent args)
     {
-        if (!args.Handled && TryHull(scope, out var hull))
+        if (!args.Handled && !_buckle.IsBuckled(args.User) && TryHull(scope, out var hull))
             args.Handled = StartViewing(hull, args.User, false);
     }
 
@@ -317,17 +353,13 @@ public sealed class ArmoredVehicleSystem : EntitySystem
         if (hull.Comp.Interior is not { } map || TerminatingOrDeleted(map))
             return;
 
-        var children = Transform(map).ChildEnumerator;
-        var evacuate = new List<EntityUid>();
-        while (children.MoveNext(out var child))
+        if (TerminatingOrDeleted(Transform(hull).MapUid))
         {
-            if (TryComp<StrapComponent>(child, out var strap))
-                evacuate.AddRange(strap.BuckledEntities);
-            if (!Transform(child).Anchored)
-                evacuate.Add(child);
+            QueueDel(map);
+            return;
         }
 
-        foreach (var occupant in evacuate)
+        foreach (var occupant in Contents(map).ToArray())
         {
             _buckle.Unbuckle(occupant, null);
             _transform.SetMapCoordinates(occupant, _transform.GetMapCoordinates(hull.Owner));
