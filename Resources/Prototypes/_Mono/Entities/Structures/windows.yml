@@ -8,7 +8,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4900 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8900 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -17,7 +17,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 4800
+        damage: 8800
       behaviors:
       - !type:PlaySoundBehavior
         sound:

@@ -219,7 +219,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 4900
+        damage: 10900
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -228,7 +228,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 4800
+        damage: 10800
       behaviors:
       - !type:PlaySoundBehavior
         sound:
