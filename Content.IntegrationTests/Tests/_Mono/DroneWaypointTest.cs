@@ -3,11 +3,13 @@ using System.Numerics;
 using Content.Server._Mono.Drone.Components;
 using Content.Server._Mono.Drone.EntitySystems;
 using Content.Server._Mono.NPC.HTN;
+using Content.Server._Crescent.DroneControl;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.DroneControl;
+using Content.Shared._Mono.Sensors;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.NPC;
@@ -19,6 +21,59 @@ namespace Content.IntegrationTests.Tests._Mono;
 
 public sealed class DroneWaypointTest
 {
+    [Test]
+    public async Task BulkDatalinkUpdatesOnlyReachableLinkedDrones()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var transforms = server.System<SharedTransformSystem>();
+        var points = server.System<DronePointSystem>();
+        var control = server.System<DroneControlSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            em.DeleteEntity(map.Grid);
+            var carrier = MakeGrid(0);
+            var console = em.SpawnAttachedTo("ComputerDroneControl", new EntityCoordinates(carrier, 0.5f, 0.5f));
+            var consoleComponent = em.GetComponent<DroneControlConsoleComponent>(console);
+            var first = MakeDrone(50, true);
+            var second = MakeDrone(100, true);
+            var remote = MakeDrone(5000, true);
+            var unlinked = MakeDrone(150, false);
+
+            var result = control.ApplyDatalinkToLinkedDrones((console, consoleComponent),
+                new SensorsSetDatalinkMessage { Codes = [" test ", "RELAY"] });
+            Assert.That(result, Is.EqualTo((2, 1)));
+            Assert.That(first.DatalinkCodes, Is.EquivalentTo(new[] { "TEST", "RELAY" }));
+            Assert.That(second.DatalinkCodes, Is.EquivalentTo(first.DatalinkCodes));
+            Assert.That(remote.DatalinkCodes, Is.Empty);
+            Assert.That(unlinked.DatalinkCodes, Is.Empty);
+
+            GridSensorsComponent MakeDrone(float x, bool link)
+            {
+                var grid = MakeGrid(x);
+                var drone = em.SpawnAttachedTo("DroneController", new EntityCoordinates(grid, 0.5f, 0.5f));
+                em.RemoveComponent<ApcPowerReceiverComponent>(drone);
+                if (link)
+                    points.LinkPurchase(console, drone);
+                return em.EnsureComponent<GridSensorsComponent>(grid);
+            }
+
+            EntityUid MakeGrid(float x)
+            {
+                var grid = maps.CreateGridEntity(map.MapId);
+                transforms.SetLocalPosition(grid, new Vector2(x, 0));
+                maps.SetTile(grid, Vector2i.Zero, new Tile(1));
+                return grid;
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task FollowKeepsSteeringWithoutPlayersAndTargetLossAdvancesMixedQueue()
     {

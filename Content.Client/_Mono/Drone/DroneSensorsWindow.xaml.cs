@@ -19,6 +19,7 @@ public sealed partial class DroneSensorsWindow : FancyWindow
     {
         RobustXamlLoader.Load(this);
         Sensors.AllowAutoTrack = false;
+        Sensors.ShowDatalinkApplyAll = true;
     }
 
     internal void ShowDrone(NetEntity drone, string name)

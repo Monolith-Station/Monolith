@@ -28,6 +28,7 @@ public sealed partial class DroneConsoleBoundUserInterface
             panel.Sensors.OnEmcon += msg => SendDroneSensorsMessage(panel, new DroneSensorsSetEmcon(panel.Drone, msg.Sensor, msg.Enabled, msg.ActiveMode));
             panel.Sensors.OnArc += msg => SendDroneSensorsMessage(panel, new DroneSensorsSetArc(panel.Drone, msg.Sensor, msg.ArcOffsetDegrees));
             panel.Sensors.OnDatalink += msg => SendDroneSensorsMessage(panel, new DroneSensorsSetDatalink(panel.Drone, msg.Codes));
+            panel.Sensors.OnDatalinkAll += codes => SendDroneSensorsMessage(panel, new DroneSensorsSetDatalink(panel.Drone, codes, true));
         }
 
         if (_sensorsWindow.IsOpen && _sensorsWindow.Drone == drone)

@@ -15,6 +15,12 @@ public sealed partial class SensorsControl : BoxContainer
     public event Action<SensorsSetEmconMessage>? OnEmcon;
     public event Action<SensorsSetArcMessage>? OnArc;
     public event Action<SensorsSetDatalinkMessage>? OnDatalink;
+    public event Action<List<string>>? OnDatalinkAll;
+
+    public bool ShowDatalinkApplyAll
+    {
+        set => DatalinkApplyAll.Visible = value;
+    }
     public event Action<NetEntity>? OnContactLock;
 
     public bool AllowAutoTrack { get; set; } = true;
@@ -34,6 +40,7 @@ public sealed partial class SensorsControl : BoxContainer
         IoCManager.InjectDependencies(this);
         SetupContacts();
         DatalinkApply.OnPressed += _ => SubmitDatalink();
+        DatalinkApplyAll.OnPressed += _ => SubmitDatalink(all: true);
         DatalinkEdit.OnTextEntered += _ => SubmitDatalink();
         DatalinkEdit.OnTextChanged += _ =>
         {
@@ -154,14 +161,14 @@ public sealed partial class SensorsControl : BoxContainer
     {
         var count = ReadCodes().Count;
         var invalid = count > SensorsBuiState.MaxDatalinkCodes;
-        DatalinkApply.Disabled = _state == null || invalid || _submittedCodes != null;
+        DatalinkApplyAll.Disabled = DatalinkApply.Disabled = _state == null || invalid || _submittedCodes != null;
         var key = invalid ? "gunnery-emcon-count" : _submittedCodes != null ? "gunnery-emcon-pending" :
             _datalinkFeedback ?? "gunnery-emcon-count";
         DatalinkStatus.Text = Loc.GetString(key, ("count", count), ("max", SensorsBuiState.MaxDatalinkCodes));
         DatalinkStatus.FontColorOverride = invalid || key == "gunnery-emcon-unconfirmed" ? Color.Orange : Color.White;
     }
 
-    private void SubmitDatalink()
+    private void SubmitDatalink(bool all = false)
     {
         if (DatalinkApply.Disabled)
             return;
@@ -171,6 +178,9 @@ public sealed partial class SensorsControl : BoxContainer
         DatalinkEdit.Text = string.Join(' ', _submittedCodes);
         _editingCodes = false;
         UpdateDatalinkStatus();
-        OnDatalink?.Invoke(new SensorsSetDatalinkMessage { Codes = _submittedCodes });
+        if (all)
+            OnDatalinkAll?.Invoke(_submittedCodes);
+        else
+            OnDatalink?.Invoke(new SensorsSetDatalinkMessage { Codes = _submittedCodes });
     }
 }

@@ -34,8 +34,9 @@ public sealed class DroneSensorsSetArc(NetEntity drone, NetEntity sensor, float 
 }
 
 [Serializable, NetSerializable]
-public sealed class DroneSensorsSetDatalink(NetEntity drone, List<string> codes) : BoundUserInterfaceMessage
+public sealed class DroneSensorsSetDatalink(NetEntity drone, List<string> codes, bool all = false) : BoundUserInterfaceMessage
 {
     public NetEntity Drone = drone;
     public List<string> Codes = codes;
+    public bool All = all;
 }

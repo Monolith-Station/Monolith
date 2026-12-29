@@ -15,6 +15,7 @@ public sealed partial class DroneControlSystem
 
     private const double SensorRequestInterval = 0.5;
     private Dictionary<(EntityUid Console, EntityUid Actor), TimeSpan> _nextSensorRequest = new();
+    private Dictionary<(EntityUid Console, EntityUid Actor), TimeSpan> _nextBulkDatalink = new();
 
     private void InitializeSensors()
     {
@@ -39,6 +40,7 @@ public sealed partial class DroneControlSystem
     private void OnDroneSensorsClosed(Entity<DroneControlConsoleComponent> console, ref BoundUIClosedEvent args)
     {
         _nextSensorRequest.Remove((console.Owner, args.Actor));
+        _nextBulkDatalink.Remove((console.Owner, args.Actor));
     }
 
     private void OnDroneSensorsEmcon(Entity<DroneControlConsoleComponent> console, ref DroneSensorsSetEmcon args)
@@ -76,9 +78,55 @@ public sealed partial class DroneControlSystem
     {
         var drone = GetDroneSensorsTarget(console, args.Actor, args.Drone);
         if (drone is { } uid && args.Codes is { Count: <= SensorsBuiState.MaxDatalinkCodes } && !args.Codes.Contains(null!))
-            _shipSensors.TrySetDatalink(uid, new SensorsSetDatalinkMessage { Codes = args.Codes });
+        {
+            var message = new SensorsSetDatalinkMessage { Codes = args.Codes };
+            if (args.All)
+            {
+                var key = (console.Owner, args.Actor);
+                var now = _sensorTiming.CurTime;
+                if (_nextBulkDatalink.TryGetValue(key, out var next) && now < next)
+                    return;
+
+                _nextBulkDatalink[key] = now + TimeSpan.FromSeconds(SensorRequestInterval);
+                var (applied, skipped) = ApplyDatalinkToLinkedDrones(console, message);
+                var feedback = skipped == 0 ? "drone-control-datalink-applied" : "drone-control-datalink-partial";
+                _popup.PopupEntity(Loc.GetString(feedback, ("applied", applied), ("skipped", skipped)), console, args.Actor);
+            }
+            else
+            {
+                _shipSensors.TrySetDatalink(uid, message);
+            }
+        }
 
         SendDroneSensors(console, args.Actor, args.Drone, drone);
+    }
+
+    public (int Applied, int Skipped) ApplyDatalinkToLinkedDrones(Entity<DroneControlConsoleComponent> console, SensorsSetDatalinkMessage message)
+    {
+        var visited = new HashSet<EntityUid>();
+        var applied = 0;
+        var skipped = 0;
+        foreach (var drone in _deviceList.GetAllDevices(console))
+        {
+            if (!HasComp<DroneControlComponent>(drone) || !TryComp<TransformComponent>(drone, out var xform) || xform.GridUid is not { } grid)
+                continue;
+
+            if (!IsDroneLinked(console, drone) || !_power.IsPowered(drone))
+            {
+                skipped++;
+                continue;
+            }
+
+            if (!visited.Add(grid))
+                continue;
+
+            if (_shipSensors.TrySetDatalink(drone, message))
+                applied++;
+            else
+                skipped++;
+        }
+
+        return (applied, skipped);
     }
 
     private EntityUid? GetDroneSensorsTarget(Entity<DroneControlConsoleComponent> console, EntityUid actor, NetEntity netDrone)
