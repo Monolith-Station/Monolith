@@ -29216,3 +29216,34 @@ Entries:
   id: 3089
   time: '2026-12-29T19:56:10.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5376
+- author: kasature90, NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Added ore veins you need to mine precisely (either with HML or with ship
+        drills/mining guns). They'll give you like exactly double the amount of
+        ore as you would get if you mined the asteroid normally, and you get to
+        mine the rest of the asteroid normally after them too!
+    - type: Add
+      message: >-
+        Added a spectrometer tab to gunnery & shuttle console for showing
+        asteroid ore compositions
+    - type: Tweak
+      message: Asteroids are 25% bigger now
+    - type: Tweak
+      message: >-
+        Changed asteroid compositions - they now contain more ore and
+        specialized in specific ore(s).
+    - type: Tweak
+      message: M25 firerate 5 -> 2.5. M25 asteroid piercing 0 -> 2.
+    - type: Tweak
+      message: Mining shipguns need a few hits to break rocks now. Drills unchanged.
+    - type: Tweak
+      message: Mining shipguns destroy the tiles under rocks now.
+    - type: Tweak
+      message: You can type desired about of RP in disk printer, up to 150000
+    - type: Tweak
+      message: Added dump port for salvage magnet
+  id: 3090
+  time: '2026-12-29T21:21:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5379
