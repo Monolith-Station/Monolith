@@ -168,12 +168,13 @@
   - type: Appearance
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: PointLight
     enabled: false
     color: "#80ff80"
-    radius: 5
+    radius: 10 # Mono
     energy: 2
     lightMask: ConeSingle
     autoRot: true
