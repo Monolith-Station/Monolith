@@ -79,6 +79,7 @@ public static class ClientPackaging
             cancel: cancel);
 
         await RobustClientPackaging.WriteClientResources(contentDir, inputPass, cancel);
+        _Mono.MapPreload.Inject(contentDir, inputPass); // Mono
 
         inputPass.InjectFinished();
     }
