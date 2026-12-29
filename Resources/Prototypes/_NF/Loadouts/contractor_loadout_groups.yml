@@ -609,7 +609,7 @@
   - ContractorClothingHeadBandGold
   - ContractorClothingHeadHatTophat
   - ContractorClothingHeadHatUNSABeer
-  - ContractorClothingHeadSanabi # Mono
+  - ContractorClothingHeadBrigadier # Mono
 
 - type: loadoutGroup
   id: ContractorEars
@@ -720,7 +720,7 @@
   - ContractorClothingNeckBling
   - ContractorClothingNeckArmbandUNSA
   - ContractorClothingNeckMantleBH # Mono
-  - ContractorClothingNeckCloakSanabi # Mono
+  - ContractorClothingNeckCloakBrigadier # Mono
   - ContractorClothingNeckOvercoat # Mono
   - ContractorClothingNeckHeavyOvercoat # Mono
 

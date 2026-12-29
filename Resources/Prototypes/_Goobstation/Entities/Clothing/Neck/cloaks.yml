@@ -1,10 +1,10 @@
 - type: entity
   parent: ClothingMiscBase # Mono
-  id: ClothingNeckCloakSanabi
+  id: ClothingNeckCloakBrigadier
   name: brigadier general cloak
   description: A tattered, yet imposing cloak, worn by elite warriors.
   components:
   - type: Sprite
-    sprite: _Goobstation/Clothing/Neck/Cloaks/sanabi.rsi
+    sprite: _Goobstation/Clothing/Neck/Cloaks/brigadier.rsi
   - type: StaticPrice # Monolith
     vendPrice: 220

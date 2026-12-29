@@ -106,8 +106,8 @@
     ClothingBeltSuspendersRed: 2 # Frontier
     ClothingShoesBootsWinterMime: 2  #Delta V: Add departmental winter boots
     RubberStampMime: 1 # Frontier
-    ClothingHeadSanabi: 1 # Goobstation
-    ClothingNeckCloakSanabi: 1 # Goobstation
+    ClothingHeadBrigadier: 1 # Goobstation
+    ClothingNeckCloakBrigadier: 1 # Goobstation
   contrabandInventory:
     ClothingHeadHatRichard: 1
     ToyFigurineBoxer: 1

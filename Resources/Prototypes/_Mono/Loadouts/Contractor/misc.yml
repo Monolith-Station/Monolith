@@ -5,7 +5,7 @@
     neck: ClothingNeckMantleBH
 
 - type: loadout
-  id: ContractorClothingNeckCloakSanabi
+  id: ContractorClothingNeckCloakBrigadier
   price: 0
   equipment:
-    neck: ClothingNeckCloakSanabi
+    neck: ClothingNeckCloakBrigadier

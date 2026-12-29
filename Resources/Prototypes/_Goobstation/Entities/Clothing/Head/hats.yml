@@ -29,17 +29,17 @@
     - ClothMade
     - WhitelistChameleon
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadBase
-  id: ClothingHeadSanabi
+  id: ClothingHeadBrigadier
   name: brigadier general hat
   description: Smells like steel.
   components:
   - type: Sprite
-    sprite: _Goobstation/Clothing/Head/Hats/sanabi.rsi
+    sprite: _Goobstation/Clothing/Head/Hats/brigadier.rsi
   - type: Clothing
-    sprite: _Goobstation/Clothing/Head/Hats/sanabi.rsi
+    sprite: _Goobstation/Clothing/Head/Hats/brigadier.rsi
   - type: StaticPrice # Monolith
     vendPrice: 220
   - type: Tag
