@@ -44,6 +44,11 @@
     autoRechargePauseTime: 60
     autoRecharge: true
     autoRechargeRate: 200
+  - type: LaserProspector
+    miningMode: HMLLaser
+    range: 8
+    scanInterval: 0.75
+    power: 3
   - type: ProjectileBatteryAmmoProvider
     proto: HMLLaser
     fireCost: 50

@@ -22,7 +22,7 @@
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
-    fireRate: 0.02 # 1.2RPM
+    fireRate: 0.25 # 15RPM
     recoil: 10
     shootThermalSignature: 32000000 # 8000m after firing
     soundGunshot:
@@ -33,6 +33,9 @@
     powerChargeRate: 500
     powerUsePassive: 2500
     powerUseActive: 0
+  - type: SandboxLauncher
+  - type: DeviceLinkSink
+    ports: [SpaceArtilleryFire]
   - type: BallisticAmmoProvider
     whitelist:
       tags:

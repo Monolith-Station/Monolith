@@ -9,42 +9,17 @@ public enum PointDiskConsoleUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class PointDiskConsoleBoundUserInterfaceState : BoundUserInterfaceState
+public sealed class PointDiskConsoleBoundUserInterfaceState(int serverPoints, int maxPoints, bool isPrinting) : BoundUserInterfaceState
 {
-    public bool CanPrint1K;
-    public bool CanPrint5K;
-    public bool CanPrint10K;
-    public int PointCost1K;
-    public int PointCost5K;
-    public int PointCost10K;
-    public int ServerPoints;
+    public int ServerPoints = serverPoints;
+    public int MaxPoints = maxPoints;
+    public bool IsPrinting = isPrinting;
 
-    public PointDiskConsoleBoundUserInterfaceState(int serverPoints, int pointCost1K, int pointCost5K, int pointCost10K, bool canPrint1K, bool canPrint5K, bool canPrint10K)
-    {
-        CanPrint1K = canPrint1K;
-        CanPrint5K = canPrint5K;
-        CanPrint10K = canPrint10K;
-        PointCost1K = pointCost1K;
-        PointCost5K = pointCost5K;
-        PointCost10K = pointCost10K;
-        ServerPoints = serverPoints;
-    }
+    public bool CanPrint(int points) => !IsPrinting && points > 0 && points <= MaxPoints && points <= ServerPoints;
 }
 
 [Serializable, NetSerializable]
-public sealed class PointDiskConsolePrint1KDiskMessage : BoundUserInterfaceMessage
+public sealed class PointDiskConsolePrintDiskMessage(int points) : BoundUserInterfaceMessage
 {
-
-}
-
-[Serializable, NetSerializable]
-public sealed class PointDiskConsolePrint5KDiskMessage : BoundUserInterfaceMessage
-{
-
-}
-
-[Serializable, NetSerializable]
-public sealed class PointDiskConsolePrint10KDiskMessage : BoundUserInterfaceMessage
-{
-
+    public int Points = points;
 }

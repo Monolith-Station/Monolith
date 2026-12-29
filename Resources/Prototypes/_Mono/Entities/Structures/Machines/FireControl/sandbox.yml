@@ -1,0 +1,64 @@
+- type: entity
+  parent: BaseComputerAiAccess
+  id: ComputerSandboxPlanner
+  name: Sandbox mission planner
+  description: Programs 8K35 and ATLANT flights. Needs a gunnery server for the launchers and Sandbox guidance servers to run the flight plans.
+  components:
+  - type: ApcPowerReceiver
+    powerLoad: 500
+  - type: ExtensionCableReceiver
+  - type: ActivatableUIRequiresPower
+  - type: ActivatableUIRequiresAnchor
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer_not_rot
+    - map: ["computerLayerKeyboard"]
+      state: gunnery_keyboard
+    - map: ["computerLayerScreen"]
+      state: sandbox_screen
+    - map: ["computerLayerKeys"]
+      state: gunnery_keys
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      state: generic_panel_open
+  - type: SandboxPlanner
+    costs:
+      active: 6
+      semiActive: 4
+      passive: 6
+      cursor: 3
+      link: 3
+      weave: 2
+      loiter: 2
+      route: 2
+      tracks: 2
+      company: 2
+      formation: 3
+      decoys: 2
+  - type: TargetSeekingTarget
+  - type: ActivatableUI
+    singleUser: true
+    blockSpectators: true
+    key: enum.SandboxUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.SandboxUiKey.Key:
+        type: SandboxPlannerBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: SandboxPlannerCircuitboard
+  - type: ShipRepairable
+    repairTime: 7
+    repairCost: 25
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: SandboxPlannerCircuitboard
+  name: Sandbox mission planner board
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: ComputerSandboxPlanner

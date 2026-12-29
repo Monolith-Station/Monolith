@@ -1,10 +1,8 @@
-using System.Linq;
 using System.Numerics;
-using System.Transactions;
 using Content.Server.Gatherable;
 using Content.Server.Power.EntitySystems;
-using Content.Shared.Decals;
-using Content.Shared.Maps;
+using Content.Shared.Whitelist;
+using Robust.Server.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
@@ -17,38 +15,41 @@ public partial class ShipDrillSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
-    [Dependency] private TileSystem _tile = default!;
-    [Dependency] private SharedDecalSystem _decal = default!;
     [Dependency] private GatherableSystem _gather = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
+    private List<Entity<MapGridComponent>> _grids = new();
     private HashSet<EntityUid> _ents = new();
-    private HashSet<TileRef> _nonEmptyTiles = new();
+    private HashSet<Vector2i> _nonEmptyTiles = new();
+    private List<(Vector2i GridIndices, Tile Tile)> _tileChanges = new();
 
-    private float _updateCooldown = 0.25f;
-    private float _updateTimer = 0f;
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<SalvageableGridComponent, GridSplitEvent>(OnSalvageableGridSplit);
+    }
+
+    private void OnSalvageableGridSplit(EntityUid uid, SalvageableGridComponent component, ref GridSplitEvent args)
+    {
+        foreach (var grid in args.NewGrids)
+            EnsureComp<SalvageableGridComponent>(grid);
+    }
 
     public override void Update(float frameTime)
     {
-        if (_updateTimer <_updateCooldown)
+        var query = EntityQueryEnumerator<ShipDrillComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            _updateTimer += frameTime;
-            return;
-        }
-        _updateTimer -= _updateCooldown;
-
-        var eQe = EntityQueryEnumerator<ShipDrillComponent>();
-
-        while (eQe.MoveNext(out var uid, out var comp))
-        {
-            if (!this.IsPowered(uid, EntityManager))
+            comp.Cooldown -= frameTime;
+            if (comp.Cooldown > 0f)
                 continue;
 
-            var coords = _xform.GetMapCoordinates(uid);
-            var angle = _xform.GetWorldRotation(uid);
-            var dGrid = Transform(uid).GridUid;
-
-            if (!dGrid.HasValue)
+            comp.Cooldown = MathF.Max(0f, comp.Cooldown + comp.Interval);
+            if (!xform.Anchored || xform.GridUid is not { } dGrid || !this.IsPowered(uid, EntityManager))
                 continue;
+
+            var coords = _xform.GetMapCoordinates(uid, xform);
+            var angle = _xform.GetWorldRotation(xform);
 
             var dVec = comp.DrillSize / 2;
             var tVec = new Vector2(0.25f, 0.25f);
@@ -58,43 +59,45 @@ public partial class ShipDrillSystem : EntitySystem
                 angle,
                 coords.Position);
 
-            /// I dont want to do this but RT lookups being so evil is fucking insane.
-            /// Apparently tile lookup is bigger than entity lookup for literally 0 reason.
+            // I dont want to do this but RT lookups being so evil is fucking insane.
+            // Apparently tile lookup is bigger than entity lookup for literally 0 reason.
+
             var tileWorldBox = new Box2Rotated(
                 new Box2(coords.Offset(-dVec + tVec + comp.DrillOffsets).Position, coords.Offset(dVec - tVec + comp.DrillOffsets).Position),
                 angle,
                 coords.Position);
 
-            var grids = new List<Entity<MapGridComponent>>();
-            _map.FindGridsIntersecting(_xform.GetMapId(dGrid.Value), worldBox, ref grids);
+            _grids.Clear();
+            _map.FindGridsIntersecting(coords.MapId, worldBox, ref _grids);
 
-            foreach (var grid in grids)
+            foreach (var grid in _grids)
             {
-                if (grid.Owner == dGrid)
+                if (grid.Owner == dGrid || _whitelist.IsWhitelistFail(comp.GridWhitelist, grid.Owner))
                     continue;
 
-                var tiles = _map.GetTilesIntersecting(grid.Owner, grid, tileWorldBox);
-                _look.GetEntitiesIntersecting(grid.Owner, worldBox, _ents, LookupFlags.Static);
-
+                _look.GetEntitiesIntersecting(grid.Owner, worldBox, _ents, LookupFlags.StaticSundries);
                 foreach (var ent in _ents)
                 {
-                    comp.DrillType?.Drill(ent, uid, this, EntityManager);
-                    var tileRef = _map.GetTileRef(grid.Owner, grid, Transform(ent).Coordinates);
-                    _nonEmptyTiles.Add(tileRef);
-                }
-
-                var tilesToDelete = tiles.ToList();
-                tilesToDelete.RemoveAll(tile => _nonEmptyTiles.Contains(tile));
-
-                foreach (var tileRef in tilesToDelete)
-                {
-                    var tileDef = _tileDef[tileRef.Tile.TypeId];
-
-                    if (comp.TileWhitelist != null && !comp.TileWhitelist.Contains(tileDef.ID))
+                    if (!TryComp<TransformComponent>(ent, out var target) || !target.Anchored || target.ParentUid != grid.Owner)
                         continue;
 
-                    _map.SetTile(grid.Owner, grid, tileRef.GridIndices, Tile.Empty);
+                    _nonEmptyTiles.Add(_map.CoordinatesToTile(grid.Owner, grid, target.Coordinates));
+                    comp.DrillType?.Drill(ent, uid, this, EntityManager);
                 }
+
+                foreach (var tileRef in _map.GetTilesIntersecting(grid.Owner, grid, tileWorldBox))
+                {
+                    if (_nonEmptyTiles.Contains(tileRef.GridIndices))
+                        continue;
+
+                    if (comp.TileWhitelist != null && !comp.TileWhitelist.Contains(_tileDef[tileRef.Tile.TypeId].ID))
+                        continue;
+
+                    _tileChanges.Add((tileRef.GridIndices, Tile.Empty));
+                }
+
+                _map.SetTiles(grid, _tileChanges);
+                _tileChanges.Clear();
 
                 _ents.Clear();
                 _nonEmptyTiles.Clear();

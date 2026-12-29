@@ -1,0 +1,43 @@
+- type: latheRecipe
+  id: SandboxHEMissileUniversal
+  parent: BaseTorpedoRecipe
+  result: SandboxHEMissile
+  completetime: 30
+  materials:
+    Steel: 2000
+    Plasteel: 3000
+    Gold: 500
+    Silver: 500
+    Copper: 800
+    Lithium: 800
+  reagents:
+    ChlorineTrifluoride: 20
+
+- type: latheRecipe
+  id: SandboxBVKMissile
+  result: SandboxBVKMissile
+  parent: SandboxHEMissileUniversal
+  materials:
+    Iridite: 500
+    Plastitanium: 500
+    Plasteel: 3000
+    Steel: 3000
+    Plastic: 500
+    Glass: 500
+    Gold: 500
+    Silver: 500
+    Lithium: 2000
+    Copper: 2000
+    MaterialIndustrySensors: 2
+    MaterialIndustryElectronicsAdvanced: 3
+  entities:
+    MicroprocessorEconomy3: 2
+    CapacitorEconomy2: 2
+    RadioEconomy1: 2
+  reagents:
+    ChlorineTrifluoride: 20
+
+- type: latheRecipe
+  id: SandboxBVCMMissile
+  result: SandboxBVCMMissile
+  parent: SandboxBVKMissile

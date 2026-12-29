@@ -12,6 +12,7 @@
     predictedBreachDamage: 0
   - type: SoundOnGather
   - type: Gatherable
+    shipMiningHardness: 24
     toolWhitelist:
       components:
       - MiningGatheringHard

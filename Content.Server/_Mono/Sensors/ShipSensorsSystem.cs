@@ -232,6 +232,7 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         }
 
         ApplyIllumination();
+        UpdateSandboxTracks();
         PropagateDatalinks();
         foreach (var (uid, sensors) in _observers)
         {

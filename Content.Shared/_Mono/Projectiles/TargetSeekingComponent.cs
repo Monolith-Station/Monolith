@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Company;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
 
@@ -32,6 +33,9 @@ public sealed partial class TargetSeekingComponent : Component
     /// </summary>
     [DataField]
     public EntityUid? CurrentTarget;
+
+    public EntityUid? LaunchGrid;
+    public ProtoId<CompanyPrototype>? LaunchCompany;
 
     /// <summary>
     /// Should tracked entities know that they are being tracked?

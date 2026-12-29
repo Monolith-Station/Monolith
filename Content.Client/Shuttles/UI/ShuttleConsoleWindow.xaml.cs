@@ -53,6 +53,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         DockModeButton.OnPressed += DockPressed;
         SensorsModeButton.OnPressed += SensorsPressed; // Mono
         StratModeButton.OnPressed += StratPressed; // Mono
+        SpectrometerModeButton.OnPressed += _ => SwitchMode(ShuttleConsoleMode.Spectrometer); // Mono
 
         // Modes are exclusive
         var group = new ButtonGroup();
@@ -62,6 +63,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         DockModeButton.Group = group;
         SensorsModeButton.Group = group; // Mono
         StratModeButton.Group = group; // Mono
+        SpectrometerModeButton.Group = group; // Mono
 
         NavModeButton.Pressed = true;
         SetupMode(_mode);
@@ -124,6 +126,10 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
             SensorsContainer.Visible = false;
         if (mode != ShuttleConsoleMode.Strat)
             StratContainer.Visible = false;
+        // Mono Start
+        if (mode != ShuttleConsoleMode.Spectrometer)
+            Spectrometer.Visible = false;
+        // Mono End
     }
 
     private void NavPressed(BaseButton.ButtonEventArgs obj) => SwitchMode(ShuttleConsoleMode.Nav);
@@ -152,6 +158,11 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
             case ShuttleConsoleMode.Strat: // Mono
                 StratContainer.Visible = true;
                 break;
+            // Mono Start
+            case ShuttleConsoleMode.Spectrometer:
+                Spectrometer.Open();
+                break;
+            // Mono End
             default:
                 throw new NotImplementedException();
         }
@@ -175,6 +186,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         Dock,
         Sensors, // Mono
         Strat, // Mono
+        Spectrometer, // Mono
     }
 
     public void UpdateState(EntityUid owner, ShuttleBoundUserInterfaceState cState)
