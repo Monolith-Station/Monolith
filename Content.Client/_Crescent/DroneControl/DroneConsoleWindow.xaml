@@ -20,6 +20,8 @@
             <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
                 <Button Name="SelectAllBtn" Text="Select All" Margin="2"/>
                 <Button Name="DeselectAllBtn" Text="Clear" Margin="2"/>
+                <!-- Mono -->
+                <Button Name="ReturnBtn" Text="{Loc 'drone-control-return'}" Margin="2" Disabled="True"/>
             </BoxContainer>
         </BoxContainer>
 

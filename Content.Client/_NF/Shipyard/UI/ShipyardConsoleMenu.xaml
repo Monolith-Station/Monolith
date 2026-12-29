@@ -83,6 +83,9 @@
                 </PanelContainer>
             </PanelContainer>
         </BoxContainer>
+        <!-- Mono -->
+        <OptionButton Name="DockPicker" Prefix="{Loc 'shipyard-console-dock-label'}"
+                      StyleClasses="ButtonSquare" Margin="2 2 2 2" Visible="False" />
         <ScrollContainer HorizontalExpand="True"
                          VerticalExpand="True"
                          SizeFlagsStretchRatio="6">

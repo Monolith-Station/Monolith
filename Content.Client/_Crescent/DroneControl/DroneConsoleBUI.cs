@@ -1,4 +1,5 @@
 using Content.Shared._Crescent.DroneControl;
+using Content.Shared._Mono.Drone; // Mono
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Shared.Map;
@@ -23,6 +24,7 @@ public sealed partial class DroneConsoleBoundUserInterface : BoundUserInterface
 
         _window.OnMoveOrder += OnMoveOrder;
         _window.OnAttackOrder += OnAttackOrder;
+        _window.OnReturnOrder += selected => SendMessage(new DroneConsoleReturnMessage(new(selected))); // Mono
         _window.SetConsole(Owner);
     }
 

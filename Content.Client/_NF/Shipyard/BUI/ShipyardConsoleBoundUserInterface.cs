@@ -96,7 +96,12 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         }
 
         var vesselId = row.Vessel.ID;
-        SendMessage(new ShipyardConsolePurchaseMessage(vesselId));
+        // Mono Start
+        SendMessage(new ShipyardConsolePurchaseMessage(vesselId)
+        {
+            PreferredDock = _menu?.PreferredDock,
+        });
+        // Mono End
     }
 
     private void SellShip(ButtonEventArgs args)

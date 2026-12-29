@@ -181,6 +181,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         using var pending = new PendingShuttle(this);
         Action? collect = null;
         var denied = false;
+        // Mono Start
+        EntityUid? droneConsole = null;
+        EntityUid? droneController = null;
+        // Mono End
 
         bool AcceptPurchase()
         {
@@ -196,6 +200,29 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         bool Settle(EntityUid grid)
         {
+            // Mono Start
+            if (args.PreferredDock is { } preferred)
+            {
+                if (!TryGetEntity(preferred, out var dock) || !TryComp<DockingComponent>(dock, out var port) ||
+                    !IsPurchaseDock(shipyardConsoleUid, station, (dock.Value, port), out var xform))
+                {
+                    denied = true;
+                    ConsolePopup(player, Loc.GetString("shipyard-console-dock-unavailable"));
+                    return false;
+                }
+
+                pending.Target = xform.GridUid!.Value;
+                pending.PreferredDock = (dock.Value, xform.LocalPosition);
+            }
+
+            if (!_dronePoints.TryPreparePurchase(pending.Target, grid, out droneConsole, out droneController))
+            {
+                denied = true;
+                ConsolePopup(player, Loc.GetString("drone-point-link-unavailable"));
+                return false;
+            }
+            // Mono End
+
             var ev = new AttemptShipyardShuttlePurchaseEvent(grid, player, vessel);
             RaiseLocalEvent(ref ev);
             if (ev.Cancelled)
@@ -244,6 +271,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         collect?.Invoke();
         EnsureComp<VesselComponent>(pending.Grid!.Value).VesselId = vessel.ID;
         var shuttleUid = LaunchShuttle(station, vessel.ShuttlePath, pending);
+        // Mono Start
+        if (droneConsole is { } console && droneController is { } controller)
+            _dronePoints.LinkPurchase(console, controller);
+        // Mono End
         cashBalance = _cash.GetCashBalance(shipyardConsoleUid);
         if (TryComp<ShipyardListingComponent>(shipyardConsoleUid, out var listingComp) && listingComp.Hullmods.Count > 0)
             _hullmods.ModifyGrid(shuttleUid, [.. listingComp.Hullmods]);
@@ -968,7 +999,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             GetAvailableShuttles(uid, uiKey, targetId: targetId),
             uiKey.ToString(),
             freeListings,
-            CalculateSellRate(uid));
+            CalculateSellRate(uid))
+        {
+            PurchaseDocks = GetPurchaseDocks(uid), // Mono
+        };
 
         _ui.SetUiState(uid, uiKey, newState);
     }

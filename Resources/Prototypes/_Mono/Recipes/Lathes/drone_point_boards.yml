@@ -1,0 +1,24 @@
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: DronePointServerLowBoard
+  result: DronePointServerLowBoard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: DronePointServerMediumBoard
+  result: DronePointServerMediumBoard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: DronePointServerHighBoard
+  result: DronePointServerHighBoard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: DronePointServerUltraBoard
+  result: DronePointServerUltraBoard
+
+- type: latheRecipe
+  parent: BaseGoldCircuitboardRecipe
+  id: DronePointServerOmegaBoard
+  result: DronePointServerOmegaBoard

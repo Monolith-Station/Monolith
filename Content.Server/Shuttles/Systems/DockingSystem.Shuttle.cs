@@ -283,6 +283,41 @@ public sealed partial class DockingSystem
         return validDockConfigs;
     }
 
+    // Mono Start
+    public bool IsDockingLaneClear(EntityUid shuttle, EntityUid carrier, DockingConfig config, Vector2 staging)
+    {
+        if (!_gridQuery.TryComp(carrier, out var grid) || !TryComp<FixturesComponent>(shuttle, out var fixtures))
+            return false;
+
+        var berth = config.Coordinates.Position;
+        var samples = Math.Clamp((int) MathF.Ceiling(Vector2.Distance(staging, berth) * 2f), 1, 128);
+        var isMap = HasComp<MapComponent>(carrier);
+        for (var i = 1; i <= samples; i++)
+        {
+            var position = Vector2.Lerp(berth, staging, (float) i / samples);
+            var transform = Matrix3Helpers.CreateTransform(position, config.Angle);
+            if (!ValidSpawn((carrier, grid), transform, config.Angle, fixtures, isMap))
+                return false;
+        }
+
+        return true;
+    }
+
+    public DockingConfig? GetDockingConfigNear(EntityUid shuttle, EntityUid grid, EntityUid preferredDock, Vector2 preferredPosition)
+    {
+        var configs = GetDockingConfigs(shuttle, grid, GetDocks(shuttle), GetDocks(grid), DockType.Airlock);
+        var config = configs
+            .OrderByDescending(x => x.Docks.Any(dock => dock.DockBUid == preferredDock))
+            .ThenBy(x => x.Docks.Min(dock => Vector2.DistanceSquared(Transform(dock.DockBUid).LocalPosition, preferredPosition)))
+            .ThenByDescending(x => x.Docks.Count)
+            .FirstOrDefault();
+        if (config != null)
+            config.TargetGrid = grid;
+
+        return config;
+    }
+    // Mono End
+
     private DockingConfig? GetDockingConfigPrivate(
         EntityUid shuttleUid,
         EntityUid targetGrid,

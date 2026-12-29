@@ -1,4 +1,9 @@
 using Content.Server._Mono.Radar;
+// Mono Start
+using Content.Server._Mono.Drone.EntitySystems;
+using Content.Server.Power.EntitySystems;
+using Content.Shared._Mono.Drone;
+// Mono End
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
@@ -25,6 +30,11 @@ public sealed partial class DroneControlSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private ShuttleConsoleSystem _shuttleConsole = default!;
+    // Mono Start
+    [Dependency] private DronePointSystem _dronePoints = default!;
+    [Dependency] private DroneBerthingSystem _berthing = default!;
+    [Dependency] private PowerReceiverSystem _power = default!;
+    // Mono End
 
     private EntityQuery<DroneControlComponent> _controlQuery;
 
@@ -42,6 +52,7 @@ public sealed partial class DroneControlSystem : EntitySystem
         SubscribeLocalEvent<DroneControlConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
         SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleMoveMessage>(OnMoveMsg);
         SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleTargetMessage>(OnTargetMsg);
+        SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleReturnMessage>(OnReturnMsg); // Mono
 
         SubscribeLocalEvent<DroneControlComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
 
@@ -99,12 +110,38 @@ public sealed partial class DroneControlSystem : EntitySystem
         DoTargetedDroneOrder(ent, args.SelectedDrones, DroneOrderType.Target, GetCoordinates(args.TargetCoordinates), args.Actor);
     }
 
+    // Mono Start
+    private void OnReturnMsg(Entity<DroneControlConsoleComponent> ent, ref DroneConsoleReturnMessage args)
+    {
+        if (args.SelectedDrones.Count == 0 || !_power.IsPowered(ent))
+            return;
+
+        var origin = Transform(ent).Coordinates;
+        var failed = false;
+        foreach (var drone in _deviceList.GetDeviceList(ent).Values)
+        {
+            if (!args.SelectedDrones.Contains(GetNetEntity(drone)))
+                continue;
+
+            if (!origin.TryDistance(EntityManager, Transform(drone).Coordinates, out var distance) ||
+                distance > (ent.Comp.MaxOrderRadius ?? float.MaxValue) || !_berthing.TryReturn(ent, drone))
+                failed = true;
+        }
+
+        if (failed)
+            _popup.PopupEntity(Loc.GetString("drone-control-return-unavailable"), ent, PopupType.Medium);
+    }
+    // Mono End
+
     private void OnPacketReceived(Entity<DroneControlComponent> ent, ref DeviceNetworkPacketEvent args)
     {
         if (!args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? cmd)
             || !TryComp<HTNComponent>(ent, out var htn)
             || !args.Data.TryGetValue(DroneConsoleConstants.TargetCoords, out EntityCoordinates coords)
         )
+            return;
+
+        if (!_berthing.TryInterrupt(ent)) // Mono
             return;
 
         var blackboard = htn.Blackboard;
@@ -126,6 +163,14 @@ public sealed partial class DroneControlSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("drone-control-out-of-range"), console, PopupType.Medium);
             return;
         }
+
+        // Mono Start
+        if (!_dronePoints.CanIssueOrders(console))
+        {
+            _popup.PopupEntity(Loc.GetString("drone-point-orders-unavailable"), console, PopupType.Medium);
+            return;
+        }
+        // Mono End
 
         var command = "";
         switch (order)

@@ -21,6 +21,7 @@ public sealed partial class DroneConsoleWindow : FancyWindow
     public ShuttleNavControl Radar => NavRadar;
     public Action<EntityCoordinates>? OnMoveOrder;
     public Action<EntityCoordinates>? OnAttackOrder;
+    public Action<HashSet<NetEntity>>? OnReturnOrder; // Mono
 
     private EntityUid? _consoleEntity = null;
 
@@ -36,6 +37,7 @@ public sealed partial class DroneConsoleWindow : FancyWindow
         _xform = _entity.System<SharedTransformSystem>();
 
         NavRadar.OnRadarClick += OnRadarClick;
+        ReturnBtn.OnPressed += _ => OnReturnOrder?.Invoke(SelectedDrones); // Mono
 
         SelectAllBtn.OnPressed += _ =>
         {
@@ -100,11 +102,17 @@ public sealed partial class DroneConsoleWindow : FancyWindow
             {
                 if (btn.Pressed) SelectedDrones.Add(netEnt);
                 else SelectedDrones.Remove(netEnt);
+                ReturnBtn.Disabled = SelectedDrones.Count == 0; // Mono
             };
 
             _droneButtons[netEnt] = btn;
             DroneListContainer.AddChild(btn);
         }
+
+        // Mono Start
+        SelectedDrones.RemoveWhere(drone => !_droneButtons.ContainsKey(drone));
+        ReturnBtn.Disabled = SelectedDrones.Count == 0;
+        // Mono End
     }
 
     public void SetConsole(EntityUid consoleEntity)
@@ -115,6 +123,7 @@ public sealed partial class DroneConsoleWindow : FancyWindow
 
     private void RefreshButtonVisuals()
     {
+        ReturnBtn.Disabled = SelectedDrones.Count == 0; // Mono
         foreach (var (netEnt, btn) in _droneButtons)
         {
             btn.Pressed = SelectedDrones.Contains(netEnt);

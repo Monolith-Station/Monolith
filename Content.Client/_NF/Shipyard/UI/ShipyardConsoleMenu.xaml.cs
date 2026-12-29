@@ -37,6 +37,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
     private List<string> _lastUnavailableProtos = new();
     private bool _freeListings = false;
     private bool _validId = false;
+    public NetEntity? PreferredDock { get; private set; } // Mono
 
     public ShipyardConsoleMenu(ShipyardConsoleBoundUserInterface owner)
     {
@@ -48,6 +49,13 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         Categories.OnItemSelected += OnCategoryItemSelected;
         Classes.OnItemSelected += OnClassItemSelected;
         Engines.OnItemSelected += OnEngineItemSelected;
+        // Mono Start
+        DockPicker.OnItemSelected += args =>
+        {
+            DockPicker.SelectId(args.Id);
+            PreferredDock = DockPicker.SelectedMetadata is NetEntity dock ? dock : null;
+        };
+        // Mono End
         SellShipButton.OnPressed += (args) => { OnSellShip?.Invoke(args); };
         UnassignDeedButton.OnPressed += (args) => { OnUnassignDeed?.Invoke(args); };
         RenameButton.OnPressed += OnRenameButtonPressed;
@@ -324,8 +332,32 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         }
     }
 
+    // Mono Start
+    private void UpdateDocks(ShipyardConsoleInterfaceState state)
+    {
+        DockPicker.Clear();
+        DockPicker.Visible = state.PurchaseDocks.Count > 0;
+        DockPicker.AddItem(Loc.GetString("shipyard-console-dock-auto"), 0);
+        var selected = 0;
+        for (var i = 0; i < state.PurchaseDocks.Count; i++)
+        {
+            var (dock, name, x, y) = state.PurchaseDocks[i];
+            var id = i + 1;
+            DockPicker.AddItem(Loc.GetString("shipyard-console-dock-option", ("name", name), ("x", x), ("y", y)), id);
+            DockPicker.SetItemMetadata(id, dock);
+            if (dock == PreferredDock)
+                selected = id;
+        }
+
+        DockPicker.SelectId(selected);
+        if (selected == 0)
+            PreferredDock = null;
+    }
+    // Mono End
+
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
+        UpdateDocks(state); // Mono
         BalanceLabel.Text = BankSystemExtensions.ToSpesoString(state.Balance);
         CashSlotLabel.Text = BankSystemExtensions.ToSpesoString(state.CashBalance);
         var shipPrice = 0;

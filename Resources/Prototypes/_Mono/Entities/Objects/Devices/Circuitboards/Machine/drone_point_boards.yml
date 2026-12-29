@@ -1,0 +1,63 @@
+- type: entity
+  id: DronePointServerBoardBase
+  abstract: true
+  parent: BaseMachineCircuitboard
+  name: drone point server board
+  components:
+  - type: Sprite
+    state: security
+
+- type: entity
+  id: DronePointServerLowBoard
+  parent: DronePointServerBoardBase
+  name: low-power drone point server board
+  components:
+  - type: MachineBoard
+    prototype: DronePointServerLow
+    requirements:
+      Capacitor: 2
+      Manipulator: 1
+
+- type: entity
+  id: DronePointServerMediumBoard
+  parent: DronePointServerBoardBase
+  name: medium-power drone point server board
+  components:
+  - type: MachineBoard
+    prototype: DronePointServerMedium
+    requirements:
+      Capacitor: 3
+      Manipulator: 2
+
+- type: entity
+  id: DronePointServerHighBoard
+  parent: DronePointServerBoardBase
+  name: high-power drone point server board
+  components:
+  - type: MachineBoard
+    prototype: DronePointServerHigh
+    requirements:
+      Capacitor: 4
+      Manipulator: 3
+
+- type: entity
+  id: DronePointServerUltraBoard
+  parent: DronePointServerBoardBase
+  name: ultra-high-power drone point server board
+  components:
+  - type: MachineBoard
+    prototype: DronePointServerUltra
+    requirements:
+      Capacitor: 5
+      Manipulator: 4
+
+- type: entity
+  id: DronePointServerOmegaBoard
+  parent: DronePointServerBoardBase
+  name: omega-high-power drone point server board
+  components:
+  - type: MachineBoard
+    prototype: DronePointServerOmega
+    requirements:
+      Capacitor: 8
+      Manipulator: 6

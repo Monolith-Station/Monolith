@@ -53,6 +53,12 @@
     anchored: true
   - type: Pullable
   - type: DroneControl
+  # Mono Start
+  - type: DroneDocking
+    stagingDistance: 20
+    approachSpeed: 2
+    timeout: 120
+  # Mono End
   - type: ShipNpcTarget
   - type: TargetSeekingTarget # Mono
   - type: HTN
@@ -112,6 +118,7 @@
   components:
   - type: DroneControlConsole
     maxOrderRadius: null # infinite
+    ignoreDronePoints: true # Mono
 
 - type: deviceFrequency
   id: DroneControl

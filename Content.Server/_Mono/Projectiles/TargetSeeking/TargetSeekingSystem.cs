@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Shared._Mono.Projectiles;
+using Content.Shared._Mono.Company;
+using Content.Shared.Station;
+using Robust.Shared.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
@@ -20,6 +23,7 @@ public sealed partial class TargetSeekingSystem : EntitySystem
     [Dependency] private PhysicsSystem _physics = null!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedStationSystem _station = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -35,6 +39,27 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         SubscribeLocalEvent<TargetSeekingComponent, EntParentChangedMessage>(OnParentChanged);
 
         SubscribeLocalEvent<TargetSeekingComponent, ComponentShutdown>(OnTargetSeekingShutdown);
+    }
+
+    public void RecordLaunch(Entity<TargetSeekingComponent> missile, EntityUid gun)
+    {
+        if (!TryComp<TransformComponent>(gun, out var xform) || xform.GridUid is not { } grid)
+            return;
+
+        missile.Comp.LaunchGrid = grid;
+        missile.Comp.LaunchCompany = GetGridCompany(grid);
+    }
+
+    private ProtoId<CompanyPrototype>? GetGridCompany(EntityUid grid)
+    {
+        if (!TryComp<CompanyComponent>(grid, out var company) &&
+            !TryComp<CompanyComponent>(_station.GetOwningStation(grid), out company))
+            return null;
+
+        if (company.CompanyName.Id is null or "None")
+            return null;
+
+        return company.CompanyName;
     }
 
     private void OnTargetSeekingShutdown(Entity<TargetSeekingComponent> seekerEntity, ref ComponentShutdown args)
@@ -223,6 +248,8 @@ public sealed partial class TargetSeekingSystem : EntitySystem
             // If this entity has a grid UID, use that as our actual target
             // This targets the ship grid rather than just the console
             var actualTarget = targetXform.GridUid ?? targetUid;
+            if (actualTarget == component.LaunchGrid || targetXform.MapID != transform.MapID)
+                continue;
 
             // Get angle to the target
             var targetPos = _transform.ToMapCoordinates(targetXform.Coordinates).Position;
@@ -243,7 +270,8 @@ public sealed partial class TargetSeekingSystem : EntitySystem
             var distance = Vector2.Distance(sourcePos, targetPos);
 
             // Skip if target is out of range
-            if (distance > component.DetectionRange)
+            if (distance > component.DetectionRange || distance >= closestDistance ||
+                component.LaunchCompany is { } company && GetGridCompany(actualTarget) == company)
                 continue;
 
             // Skip if the target is our own launcher (don't target our own ship)

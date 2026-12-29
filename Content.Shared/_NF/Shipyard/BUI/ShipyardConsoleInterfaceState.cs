@@ -17,6 +17,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public readonly string ShipyardName;
     public readonly bool FreeListings;
     public readonly float SellRate;
+    public List<(NetEntity Dock, string Name, int X, int Y)> PurchaseDocks = new(); // Mono
 
     public ShipyardConsoleInterfaceState(
         int balance,

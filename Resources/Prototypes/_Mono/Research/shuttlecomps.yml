@@ -16,6 +16,11 @@
   - MachineGCSLowCircuitboard
   - MachineGCSMediumCircuitboard
   - MachineGCSHighCircuitboard
+  - DronePointServerLowBoard
+  - DronePointServerMediumBoard
+  - DronePointServerHighBoard
+  - DronePointServerUltraBoard
+  - DronePointServerOmegaBoard
 #  - AdvancedRadarConsoleCircuitboard
   - ComputerIFFCircuitboard
   - MachineDriveCTLA25Circuitboard
