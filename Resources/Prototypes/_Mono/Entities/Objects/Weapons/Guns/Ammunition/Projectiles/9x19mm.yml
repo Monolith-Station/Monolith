@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 24
+        Piercing: 18
     armorPenetration: 0.05
 
 - type: entity
@@ -30,7 +30,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 3
+        Blunt: 2
 
 - type: entity
   id: Bullet9x19mmIncendiary
@@ -41,8 +41,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
-        Heat: 5
+        Piercing: 7
+        Heat: 4
     armorPenetration: -0.15
 
 - type: entity
@@ -54,8 +54,8 @@
   - type: Projectile
     damage:
       types:
-        Radiation: 8
-        Piercing: 13
+        Radiation: 6
+        Piercing: 10
     armorPenetration: -0.1
 
 # Upstream
@@ -81,8 +81,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 3
-        Piercing: 26
+        Slash: 2
+        Piercing: 20
     armorPenetration: -0.6
 
 - type: entity
@@ -94,8 +94,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 5
-        Piercing: 35
+        Slash: 4
+        Piercing: 26
     armorPenetration: -0.95
 
 #armor-piercing:
@@ -109,6 +109,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 6
-        Structural: 25
+        Piercing: 5
+        Structural: 19
     armorPenetration: 0.8

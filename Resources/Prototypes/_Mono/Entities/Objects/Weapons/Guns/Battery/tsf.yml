@@ -22,7 +22,7 @@
     angleDecay: 2
     fireRate: 3.5
     selectedMode: FullAuto
-    damageModifier: 1.2
+    damageModifier: 1
     availableModes:
     - SemiAuto
     - FullAuto

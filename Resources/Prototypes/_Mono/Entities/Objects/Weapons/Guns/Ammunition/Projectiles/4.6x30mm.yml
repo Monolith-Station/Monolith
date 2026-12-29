@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 16
+        Piercing: 12
     armorPenetration: 0.3
 
 - type: entity
@@ -31,7 +31,7 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 3
+        Blunt: 2
     armorPenetration: 0.025
 
 - type: entity
@@ -43,8 +43,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 8
-        Heat: 5
+        Piercing: 6
+        Heat: 4
     armorPenetration: 0.025
 
 - type: entity
@@ -56,8 +56,8 @@
   - type: Projectile
     damage:
       types:
-        Radiation: 6
-        Piercing: 10
+        Radiation: 5
+        Piercing: 7
     armorPenetration: 0.025
 
 # Upstream
@@ -85,8 +85,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 3
-        Piercing: 24
+        Slash: 2
+        Piercing: 18
     armorPenetration: -0.55
 
 - type: entity
@@ -98,8 +98,8 @@
   - type: Projectile
     damage:
       types:
-        Slash: 5
-        Piercing: 30
+        Slash: 4
+        Piercing: 22
     armorPenetration: -0.9
 
 #armor-piercing:
@@ -113,6 +113,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 6
-        Structural: 35
+        Piercing: 5
+        Structural: 26
     armorPenetration: 0.8
