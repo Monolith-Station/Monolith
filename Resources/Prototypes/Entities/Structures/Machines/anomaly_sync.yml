@@ -6,6 +6,9 @@
   categories: [ HideSpawnMenu ] # Frontier: doesn't make much sense for Frontier
   components:
   - type: AnomalySynchronizer
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: Machine
     board: AnomalySynchronizerCircuitboard
   - type: DeviceNetwork

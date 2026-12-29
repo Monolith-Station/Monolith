@@ -3,7 +3,7 @@ trait-bogan-accent-desc = Oi! You speaking like a Yowie!
 
 # Physical
 trait-prybar-prosthetics-name = Prybar Prosthetics
-trait-prybar-prosthetics-desc = Your arms have been reinforced with steel and hydraulics. You can force your way out of some unpleasant situations.
+trait-prybar-prosthetics-desc = Your arms have been reinforced with steel and hydraulics. You can force your way out of some unpleasant situations. This trait makes you vulnerable to EMPs.
 
 trait-vigor-name = Vigor
 trait-vigor-desc = Whether by pure determination, fitness, or bionic augmentations, your endurance is enhanced.
@@ -34,6 +34,7 @@ trait-thieving-desc = You are deft with your hands, and talented at convincing p
 trait-bionic-legs-name = Bionic Legs
 trait-bionic-legs-desc = One or more of your limbs have been replaced with an expensive, state of the art bionic. It could be either one made of highly realistic synthflesh,
      or a more obvious metal limb. This limb provides enhanced speed to it's user, allowing you to run away from situations faster or get to a place faster.
+     This trait makes you vulnerable to EMPs.
 
 trait-osteogenesis-imperfecta-name = Osteogenesis Imperfecta
 trait-osteogenesis-imperfecta-desc = Also known as "brittle bone disease", people with this genetic disorder have bones that are easily broken, often simply by moving. This trait reduces your threshold for critical injury by 50 points.
@@ -72,7 +73,7 @@ trait-dermal-armor-name = Dermal Armor
 trait-dermal-armor-desc = Your skin has been replaced with a flexible, yet sturdy, hard-polymer shell wrapped in a layer of synthetic flesh. Provides 3.5 flat reduction to Blunt, Slash, and Piercing damage, but you take 25% more Shock damage.
 
 trait-ironman-name = Ironman
-trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account, but you start the shift with a Baeg Voucher to make your way.
+trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account, but you start the shift with a Ship LPC to make your way.
 
 trait-temperature-tolerance-name = Temperature Tolerance
 trait-temperature-tolerance-desc = You have a notable tolerance for lower temperatures. You can stand for extended periods in conditions just below freezing, like a walk-in fridge or the sunlit slopes of Glacier.
@@ -84,7 +85,7 @@ trait-platelet-factories-name = Platelet Factories
 trait-platelet-factories-desc = Your body has been augmented with a series of bio-tailored organs that enhance long-term survivability. These organs attempt to keep you alive even in the face of advanced trauma, all the way up until—but not including—death. Your natural healing slowly repairs burn and brute damage types.
 
 trait-nanite-repair-drones-name = Nanite Repair Drones
-trait-nanite-repair-drones-desc = Your Chassis has Nanite Repair Drones coursing through it that respond to physical trauma. While not as quick as manual repair, these will cut down significantly on day to day maintainance.
+trait-nanite-repair-drones-desc = Your Chassis has Nanite Repair Drones coursing through it that respond to physical trauma. While not as quick as manual repair, these will cut down significantly on day-to-day maintenance.
 
 trait-hardened-lymphocytes-name = Hardened Lymphocytes
 trait-hardened-lymphocytes-desc = Your marrow has been treated with melanocyte-hardened stem cells that abate harm from radiation exposure. Effective up to 1 rad; suitable for light salvage and mining operations.
@@ -94,3 +95,6 @@ trait-helmsmanship-desc = Engines and stabilizers rumble in harmony under your y
 
 trait-heretic-name = Heretic
 trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+
+trait-mobility-training-name = Mobility Training
+trait-mobility-training-desc = You know how to throw yourself where you want to be. Standing and climbing take 33% less time. Crawling is 25% faster. 10% minimum crawl speed while your hands are fully occupied.

@@ -13,8 +13,7 @@ namespace Content.Client.Sandbox
     {
         [Dependency] private IClientAdminManager _adminManager = default!;
         [Dependency] private IClientConsoleHost _consoleHost = default!;
-        [Dependency] private IMapManager _map = default!;
-        [Dependency] private IPlacementManager _placement = default!;
+        [Dependency] private PlacementSystem _placement = default!; // Mono
         [Dependency] private ContentEyeSystem _contentEye = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
         [Dependency] private SharedMapSystem _mapSystem = default!;
@@ -28,7 +27,16 @@ namespace Content.Client.Sandbox
         {
             _adminManager.AdminStatusUpdated += CheckStatus;
             SubscribeNetworkEvent<MsgSandboxStatus>(OnSandboxStatus);
+            SubscribeLocalEvent<Robust.Shared.Placement.PlacementRequestAttemptEvent>(OnPlacementAttempt); // Mono
         }
+
+        // Mono Start
+        private void OnPlacementAttempt(ref Robust.Shared.Placement.PlacementRequestAttemptEvent ev)
+        {
+            if (!_sandboxEnabled && !_adminManager.CanAdminPlace())
+                ev.Cancelled = true;
+        }
+        // Mono End
 
         private void CheckStatus()
         {
@@ -85,7 +93,7 @@ namespace Content.Client.Sandbox
 
         public bool Copy(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
         {
-            if (!SandboxAllowed)
+            if (!_sandboxEnabled && !_adminManager.CanAdminPlace()) // Mono
                 return false;
 
             // Try copy entity.
@@ -111,7 +119,7 @@ namespace Content.Client.Sandbox
 
             // Try copy tile.
 
-            if (!_map.TryFindGridAt(_transform.ToMapCoordinates(coords), out var gridUid, out var grid) || !_mapSystem.TryGetTileRef(gridUid, grid, coords, out var tileRef))
+            if (!_mapSystem.TryFindGridAt(_transform.ToMapCoordinates(coords), out var gridUid, out var grid) || !_mapSystem.TryGetTileRef(gridUid, grid, coords, out var tileRef))
                 return false;
 
             if (_placement.Eraser)

@@ -1,9 +1,9 @@
 # 635x40mmCaseless
 - type: entity
-  name: box of 635x40mm Caseless (rubber) magazines
+  name: box of 6.35x40mm Caseless (rubber) magazines #Mono - Fix spelling error
   parent: BoxMagazine
   id: BoxMagazine635x40mmCaselessRubber
-  description: A box full of
+  description: A box full of 6.35x40mm Caseless (rubber) magazines. #Mono - Fix missing description
   components:
   - type: StorageFill
     contents:
@@ -12,10 +12,10 @@
 
 # 762x39mm
 - type: entity
-  name: box of 762x39mm (rubber) magazines
+  name: box of 7.62x39mm (rubber) magazines #Mono - Fix spelling error
   parent: BoxMagazine
   id: BoxMagazine762x39mmRubber
-  description: A box full of 762x39mm (practice) magazines.
+  description: A box full of 7.62x39mm (rubber) magazines. #Mono - Fix spelling error
   components:
   - type: StorageFill
     contents:
@@ -47,10 +47,10 @@
 
 # Rifle
 - type: entity
-  name: box of 556x45mm (rubber) magazines
+  name: box of 5.56x45mm (rubber) magazines #Mono - Fix spelling error
   parent: BoxMagazine
   id: BoxMagazine556x45mmRubber
-  description: A box full of 556x45mm (rubber) magazines.
+  description: A box full of 5.56x45mm (rubber) magazines. #Mono - Fix spelling error
   components:
   - type: StorageFill
     contents:

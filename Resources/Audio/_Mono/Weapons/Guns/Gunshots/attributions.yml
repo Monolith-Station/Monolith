@@ -18,6 +18,11 @@
   copyright: "Taken from NSV13"
   source: "https://github.com/BeeStation/NSV13/blob/master/sound/vehicles/carcannon3.ogg"
 
+- files: ["gun_shotgun_heavy.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 via RMC-14. https://creativecommons.org/licenses/by-sa/3.0/"
+  source: "https://github.com/cmss13-devs/cmss13/blob/789a362bc55d2d6331bc89699bb4f9f792695853/sound/weapons/gun_shotgun_heavy.ogg"
+
 - files: ["mortar.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from Aurora.3"

@@ -1,4 +1,5 @@
 using Content.Server.Body.Systems;
+using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Chemistry.EntitySystems;
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Components;
@@ -43,6 +44,11 @@ namespace Content.Server.Body.Components
         /// </remarks>
         [ViewVariables(VVAccess.ReadWrite)]
         public float BleedAmount;
+
+        // Mono Start
+        public ShotBleed NextShotBleed;
+        public ShotBleed BufferedShotBleed;
+        // Mono End
 
         /// <summary>
         ///     How much should bleeding be reduced every update interval?

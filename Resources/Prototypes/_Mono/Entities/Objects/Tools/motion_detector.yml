@@ -20,6 +20,7 @@
           True: { visible: true }
           False: { visible: false }
   - type: ItemToggle
+    onActivate: true
     soundActivate:
       path: /Audio/Weapons/click.ogg
       params:
@@ -61,6 +62,9 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
+        blacklist: #Mono
+          tags:
+          - PowerCage
 
 - type: entity
   id: MotionDetectorBorg

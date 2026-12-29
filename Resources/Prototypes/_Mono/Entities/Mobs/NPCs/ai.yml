@@ -44,7 +44,8 @@
     messagePerceivedByOthers: petting-success-station-ai-others
     interactSuccessSound:
       path: /Audio/Ambience/Objects/periodic_beep.ogg
-  - type: Anchorable
+  - type: Anchorable # let's uh Not have these weaponised probably
+    flags: Unanchorable
   - type: HTN
     sleepPlayerCheckRangeOverride: 4000
     sleepMaxGridSpeed: 10 # don't sleep so we can still dodge grids or such if drifting far from players
@@ -59,6 +60,10 @@
   - type: PassiveThermalSignature
     signature: 500000 # vibe number
   - type: ThermalSignature
+  - type: RadarBlip
+    radarColor: "#FFFF00"
+    scale: 3
+    shape: hexagon
 
 - type: entity
   id: NpcStationAiApproacher
@@ -252,7 +257,7 @@
     sleepPlayerCheckRangeOverride: 8000
     rootTask:
       task: DroneCompoundQuake
-      
+
 - type: entity
   id: NpcDroneAiDander
   name: orbiter core
@@ -467,7 +472,7 @@
   - type: ConditionalSpawner
     prototypes:
     - NpcDroneAiQuake
-    
+
 - type: entity
   name: orbiter core spawner
   id: SpawnMobDroneAiDander

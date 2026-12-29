@@ -31,9 +31,21 @@
     - name: neck
       slotTexture: neck
       slotFlags: NECK
-      uiWindowPos: 0,2
+      uiWindowPos: 0,3
       strippingWindowPos: 0,1
       displayName: Neck
+    - name: misc
+      slotTexture: misc
+      slotFlags: MISC
+      uiWindowPos: 3,4
+      strippingWindowPos: 0,3
+      displayName: Neck2
+    - name: misc2
+      slotTexture: misc
+      slotFlags: MISC
+      uiWindowPos: 3,5
+      strippingWindowPos: 2,3
+      displayName: Neck3
     - name: mask
       slotTexture: mask
       slotFlags: MASK

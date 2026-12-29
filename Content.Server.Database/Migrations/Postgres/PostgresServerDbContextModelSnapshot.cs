@@ -858,6 +858,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("bank_balance");
 
+                    // Mono
+                    b.Property<Guid>("CharacterKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_key");
+
                     b.Property<string>("CharacterName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -867,6 +872,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("company");
+
+                    b.Property<string>("CustomSpeciesName")
+                        .HasColumnType("text")
+                        .HasColumnName("custom_species_name");
 
                     b.Property<string>("EyeColor")
                         .IsRequired()
@@ -953,6 +962,10 @@ namespace Content.Server.Database.Migrations.Postgres
 
                     b.HasKey("Id")
                         .HasName("PK_profile");
+
+                    // Mono
+                    b.HasAlternateKey("CharacterKey")
+                        .HasName("ak_profile_character_key");
 
                     b.HasIndex("PreferenceId")
                         .HasDatabaseName("IX_profile_preference_id");
@@ -1089,6 +1102,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("character varying(256)")
                         .HasColumnName("entity_name");
 
+                    b.Property<string>("InventoryLayout") // Mono
+                        .HasColumnType("text")
+                        .HasColumnName("inventory_layout");
+
                     b.Property<int>("ProfileId")
                         .HasColumnType("integer")
                         .HasColumnName("profile_id");
@@ -1148,6 +1165,141 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.HasIndex("StartDate");
 
                     b.ToTable("round", (string)null);
+                });
+
+            // Mono
+            modelBuilder.Entity("Content.Server.Database.SectorCharacterCustody", b =>
+                {
+                    b.Property<Guid>("CharacterKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_key");
+
+                    b.Property<Guid>("BerthKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("berth_key");
+
+                    b.Property<string>("BodyPayload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body_payload");
+
+                    b.Property<int?>("ClaimRound")
+                        .HasColumnType("integer")
+                        .HasColumnName("claim_round");
+
+                    b.Property<Guid?>("ClaimToken")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_token");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("PayloadVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("payload_version");
+
+                    b.Property<string>("PersistenceKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("persistence_key");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("ServerId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("CharacterKey")
+                        .HasName("PK_sector_character_custody");
+
+                    b.HasIndex("ServerId", "PersistenceKey", "BerthKey")
+                        .IsUnique();
+
+                    b.ToTable("sector_character_custody", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.SectorPersistentPoi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("sector_persistent_poi_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Balance")
+                        .HasColumnType("integer")
+                        .HasColumnName("balance");
+
+                    b.Property<bool>("BuyEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("buy_enabled");
+
+                    b.Property<int>("Control")
+                        .HasColumnType("integer")
+                        .HasColumnName("control");
+
+                    b.Property<int>("DataVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("data_version");
+
+                    b.Property<string>("OwnerCompany")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("owner_company");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("PersistenceKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("persistence_key");
+
+                    b.Property<bool>("SellEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sell_enabled");
+
+                    b.Property<string>("ServerId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("server_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("PK_sector_persistent_poi");
+
+                    b.HasIndex("ServerId", "PersistenceKey")
+                        .IsUnique();
+
+                    b.ToTable("sector_persistent_poi", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.Server", b =>
@@ -2045,6 +2197,18 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasConstraintName("FK_round_server_server_id");
 
                     b.Navigation("Server");
+                });
+
+            // Mono
+            modelBuilder.Entity("Content.Server.Database.SectorCharacterCustody", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("Content.Server.Database.SectorCharacterCustody", "CharacterKey")
+                        .HasPrincipalKey("Content.Server.Database.Profile", "CharacterKey")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_sector_character_custody_profile_profile_id");
                 });
 
             modelBuilder.Entity("Content.Server.Database.ServerBan", b =>

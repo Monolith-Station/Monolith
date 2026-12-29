@@ -30,6 +30,10 @@ namespace Content.Shared.Preferences
         private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9 '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
+        // Mono
+        [NonSerialized]
+        public Guid CharacterKey;
+
         public const int MaxNameLength = 32;
         public const int MaxLoadoutNameLength = 32;
         public const int MaxDescLength = 2048; // Mono 512<2048
@@ -88,6 +92,8 @@ namespace Content.Shared.Preferences
 
         [DataField]
         public int Age { get; set; } = 18;
+
+        [DataField] public string CustomSpeciesName { get; set; } = ""; // Starlight
 
         [DataField]
         public Sex Sex { get; private set; } = Sex.Male;
@@ -172,11 +178,13 @@ namespace Content.Shared.Preferences
             string company = "None",
             IEnumerable<string>? flags = null, // Mono
             IEnumerable<PersistentProfileComponent>? components = null, // Mono
-            IEnumerable<PersistentProfileItem>? items = null) // Mono
+            IEnumerable<PersistentProfileItem>? items = null,
+            string customSpeciesName = "") // Mono
         {
             Name = name;
             FlavorText = flavortext;
             Species = species;
+            CustomSpeciesName = customSpeciesName;
             Age = age;
             Sex = sex;
             Gender = gender;
@@ -205,7 +213,7 @@ namespace Content.Shared.Preferences
             Dictionary<string, RoleLoadout> loadouts)
             : this(other.Name, other.FlavorText, other.Species, other.Age, other.Sex, other.Gender, other.BankBalance, other.Appearance, other.SpawnPriority,
                 jobPriorities, other.PreferenceUnavailable, antagPreferences, traitPreferences, loadouts, other.Company,
-                other.Flags, other.Components, other.Items) // Mono
+                other.Flags, other.Components, other.Items, other.CustomSpeciesName) // Mono
         {
         }
 
@@ -228,8 +236,10 @@ namespace Content.Shared.Preferences
                 other.Company,
                 other.Flags, // Mono
                 other.Components, // Mono
-                other.Items) // Mono
+                other.Items,
+                other.CustomSpeciesName) // Mono
         {
+            CharacterKey = other.CharacterKey; // Mono
         }
 
         /// <summary>
@@ -246,11 +256,11 @@ namespace Content.Shared.Preferences
         /// </summary>
         /// <param name="species">The species to use in this default profile. The default species is <see cref="SharedHumanoidAppearanceSystem.DefaultSpecies"/>.</param>
         /// <returns>Humanoid character profile with default settings.</returns>
-        public static HumanoidCharacterProfile DefaultWithSpecies(string species = SharedHumanoidAppearanceSystem.DefaultSpecies)
+        public static HumanoidCharacterProfile DefaultWithSpecies(string? species = null)
         {
             return new()
             {
-                Species = species,
+                Species = species == null ? SharedHumanoidAppearanceSystem.DefaultSpecies : new ProtoId<SpeciesPrototype>(species),
             };
         }
 
@@ -269,8 +279,9 @@ namespace Content.Shared.Preferences
             return RandomWithSpecies(species: species, balance: balance);
         }
 
-        public static HumanoidCharacterProfile RandomWithSpecies(string species = SharedHumanoidAppearanceSystem.DefaultSpecies, int balance = DefaultBalance)
+        public static HumanoidCharacterProfile RandomWithSpecies(string? species = null, int balance = DefaultBalance)
         {
+            species ??= SharedHumanoidAppearanceSystem.DefaultSpecies.Id;
             var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
             var random = IoCManager.Resolve<IRobustRandom>();
 
@@ -343,6 +354,10 @@ namespace Content.Shared.Preferences
             return new(this) { Species = species };
         }
 
+        public HumanoidCharacterProfile WithCustomSpeciesName(string name) // Starlight
+        {
+            return new(this) { CustomSpeciesName = name };
+        }
 
         public HumanoidCharacterProfile WithCharacterAppearance(HumanoidCharacterAppearance appearance)
         {
@@ -547,6 +562,7 @@ namespace Content.Shared.Preferences
             if (PreferenceUnavailable != other.PreferenceUnavailable) return false;
             if (SpawnPriority != other.SpawnPriority) return false;
             if (Species != other.Species) return false;
+            if (CustomSpeciesName != other.CustomSpeciesName) return false; // Starlight
             if (Company != other.Company) return false;
             if (!Flags.SequenceEqual(other.Flags)) return false; // Mono
             if (!Components.SequenceEqual(other.Components)) return false; // Mono
@@ -623,18 +639,18 @@ namespace Content.Shared.Preferences
 
             name = name.Trim();
 
-            if (configManager.GetCVar(CCVars.RestrictedNames) && Species != "IPC")
-            {
-                name = Regex.Replace(name, @"[^\u0041-\u005A,\u0061-\u007A,\u00C0-\u00D6,\u00D8-\u00F6,\u00F8-\u00FF,\u0100-\u017F, -]", string.Empty);
-                /*
-                 * 0041-005A  Basic Latin: Uppercase Latin Alphabet
-                 * 0061-007A  Basic Latin: Lowercase Latin Alphabet
-                 * 00C0-00D6  Latin-1 Supplement: Letters I
-                 * 00D8-00F6  Latin-1 Supplement: Letters II
-                 * 00F8-00FF  Latin-1 Supplement: Letters III
-                 * 0100-017F  Latin Extended A: European Latin
-                 */
-            }
+            // if (configManager.GetCVar(CCVars.RestrictedNames) && Species != "IPC") // Mono: This is fucking stupid
+            // {
+            //     name = Regex.Replace(name, @"[^\u0041-\u005A,\u0061-\u007A,\u00C0-\u00D6,\u00D8-\u00F6,\u00F8-\u00FF,\u0100-\u017F, -]", string.Empty);
+            //     /*
+            //      * 0041-005A  Basic Latin: Uppercase Latin Alphabet
+            //      * 0061-007A  Basic Latin: Lowercase Latin Alphabet
+            //      * 00C0-00D6  Latin-1 Supplement: Letters I
+            //      * 00D8-00F6  Latin-1 Supplement: Letters II
+            //      * 00F8-00FF  Latin-1 Supplement: Letters III
+            //      * 0100-017F  Latin Extended A: European Latin
+            //      */
+            // }
 
             if (configManager.GetCVar(CCVars.ICNameCase))
             {
@@ -749,7 +765,7 @@ namespace Content.Shared.Preferences
 
             foreach (var (roleName, loadouts) in _loadouts)
             {
-                if (!prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName))
+                if (loadouts.Role != roleName || !prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName)) // Mono
                 {
                     toRemove.Add(roleName);
                     continue;

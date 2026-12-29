@@ -49,4 +49,18 @@ public sealed partial class CCVars
 
     public static readonly CVarDef<int>
         CEZLevelsRenderingMaxZLevelsBelowRendering = CVarDef.Create("ce.zlevels.rendering.max_zLevels_below_rendering", 1, CVar.SERVER | CVar.REPLICATED);
+
+    // Mono Start - eris-webserv/Monolith pzn_planet_redo (912c26b)
+    /// <summary>
+    /// Mono - Volume in decibels lost per Z-level between source and listener.
+    /// </summary>
+    public static CVarDef<float> CEZLevelsAudioPerLevelAttenuation { get; } =
+        CVarDef.Create("ce.zlevels.audio.per_level_attenuation_db", 9f, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>
+    /// Mono - Extra occlusion per solid deck between the source and listener.
+    /// </summary>
+    public static CVarDef<float> CEZLevelsAudioFloorOcclusion { get; } =
+        CVarDef.Create("ce.zlevels.audio.floor_occlusion", 3f, CVar.ARCHIVE | CVar.CLIENTONLY);
+    // Mono End
 }

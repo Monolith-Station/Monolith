@@ -131,3 +131,158 @@
     - chance: 1
       toReplace: ShieldGeneratorPOI
       replaceWith: ShieldGeneratorPOIBioPdv
+
+- type: gridModifier
+  id: DeOutpost
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Destructible
+    data:
+    - chance: 1
+      toReplace: ReinforcedWindowDiagonalOutpost
+      replaceWith: ReinforcedWindowDiagonal
+    - chance: 1
+      toReplace: ReinforcedWindowOutpost
+      replaceWith: ReinforcedWindow
+    - chance: 1
+      toReplace: PlastitaniumWindowOutpost
+      replaceWith: PlastitaniumWindow
+    - chance: 1
+      toReplace: PlastitaniumWindowDiagonalOutpost
+      replaceWith: PlastitaniumWindowDiagonal
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 1
+      toReplace: WallMiningOutpost
+      replaceWith: WallMining
+    - chance: 1
+      toReplace: WallMiningDiagonalOutpost
+      replaceWith: WallMiningDiagonal
+    - chance: 1
+      toReplace: WallPlastitaniumOutpost
+      replaceWith: WallPlastitanium
+    - chance: 1
+      toReplace: WallPlastitaniumDiagonalOutpost
+      replaceWith: WallPlastitaniumDiagonal
+    - chance: 1
+      toReplace: WallReinforcedOutpost
+      replaceWith: WallReinforced
+    - chance: 1
+      toReplace: WallReinforcedDiagonalOutpost
+      replaceWith: WallReinforcedDiagonal
+
+- type: gridModifier
+  id: CosmeticRust
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.5
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+
+- type: gridModifier
+  id: ShipyardDamageHeavy
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.4
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: InflatableWall
+    - chance: 0.2
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: ReinforcedGirder
+    - chance: 0.8
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.8
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.6
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed
+
+- type: gridModifier
+  id: ShipyardDamageMedium
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.05
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: InflatableWall
+    - chance: 0.1
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: ReinforcedGirder
+    - chance: 0.7
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.7
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.5
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed
+
+- type: gridModifier
+  id: ShipyardDamageLight
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: Occluder
+    data:
+    - chance: 0.025
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: InflatableWall
+    - chance: 0.05
+      whitelist:
+        components:
+        - Occluder
+        tags:
+        - Wall
+      replaceWith: ReinforcedGirder
+    - chance: 0.5
+      toReplace: WallReinforced
+      replaceWith: WallReinforcedRust
+    - chance: 0.5
+      toReplace: WallSolid
+      replaceWith: WallSolidRust
+  - !type:GridModEntityReplace
+    comp: Thruster
+    data:
+    - chance: 0.1
+      whitelist:
+        components:
+        - Thruster
+      replaceWith: MachineFrameDestroyed

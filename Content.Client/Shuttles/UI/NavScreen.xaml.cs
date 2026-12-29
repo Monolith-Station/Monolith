@@ -28,6 +28,7 @@ public sealed partial class NavScreen : BoxContainer
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
         _xformSystem = _entManager.System<SharedTransformSystem>();
+        SetNavRadar(new ShuttleNavControl()); // Mono
 
         IFFToggle.OnToggled += OnIFFTogglePressed;
         IFFToggle.Pressed = NavRadar.ShowIFF;
@@ -37,6 +38,9 @@ public sealed partial class NavScreen : BoxContainer
 
         DockToggle.OnToggled += OnDockTogglePressed;
         DockToggle.Pressed = NavRadar.ShowDocks;
+
+        MarkersToggle.OnToggled += OnMarkersTogglePressed; // Mono
+        MarkersToggle.Pressed = NavRadar.ShowMarkers; // Mono
 
         NfInitialize(); // Frontier Initialization for the NavScreen
     }
@@ -105,6 +109,13 @@ public sealed partial class NavScreen : BoxContainer
     {
         NavRadar.ShowIFFDetailed ^= true;
         args.Button.Pressed = NavRadar.ShowIFFDetailed;
+    }
+
+    // Mono
+    private void OnMarkersTogglePressed(BaseButton.ButtonEventArgs args)
+    {
+        NavRadar.ShowMarkers ^= true;
+        args.Button.Pressed = NavRadar.ShowMarkers;
     }
 
     private void OnDockTogglePressed(BaseButton.ButtonEventArgs args)

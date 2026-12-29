@@ -1,28 +1,18 @@
-using Content.Shared._White;
 using Content.Shared._White.Standing;
 using Content.Shared.CCVar;
 using Robust.Shared.Configuration;
+using Robust.Shared.Player; // Mono
 
 namespace Content.Server.Standing;
 
+// Mono
 public sealed partial class LayingDownSystem : SharedLayingDownSystem
 {
     [Dependency] private INetConfigurationManager _cfg = default!;
 
-    public override void Initialize()
+    protected override bool WantsAutoGetUp(EntityUid uid)
     {
-        base.Initialize();
-        SubscribeNetworkEvent<CheckAutoGetUpEvent>(OnCheckAutoGetUp);
-    }
-
-    private void OnCheckAutoGetUp(CheckAutoGetUpEvent ev, EntitySessionEventArgs args)
-    {
-        var uid = GetEntity(ev.User);
-
-        if (!TryComp(uid, out LayingDownComponent? layingDown))
-            return;
-
-        layingDown.AutoGetUp = _cfg.GetClientCVar(args.SenderSession.Channel, CCVars.AutoGetUp);
-        Dirty(uid, layingDown);
+        return !TryComp<ActorComponent>(uid, out var actor) ||
+               _cfg.GetClientCVar(actor.PlayerSession.Channel, CCVars.AutoGetUp);
     }
 }

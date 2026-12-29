@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.UserInterface.Systems.Info; // Mono
 using Content.Client.UserInterface.Systems.Storage;
 using Content.Client.UserInterface.Systems.Storage.Controls;
 using Content.Shared.Storage;
@@ -47,6 +48,7 @@ public sealed class StorageBoundUserInterface : BoundUserInterface
             return;
 
         _window.OnClose -= Close;
+        IoCManager.Resolve<IUserInterfaceManager>().GetUIController<CloseRecentWindowUIController>().RemoveWindow(_window); // Mono
         _window.Orphan();
         _window = null;
     }

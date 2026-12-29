@@ -40,6 +40,9 @@
         locked: true
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
+        blacklist: #Mono
+          tags:
+          - PowerCage
   - type: BatterySlotRequiresLock
     itemSlot: cell_slot
   - type: EncryptionHolderRequiresLock
@@ -87,9 +90,8 @@
       - !type:GibBehavior { }
   - type: SlowOnDamage
     speedModifierThresholds:
-      60: 0.7
-      90: 0.5
-      120: 0.3
+      80: 0.7 # Mono
+      95: 0.5 # Mono
   - type: SiliconDownOnDead
   - type: Inventory
     templateId: ipc
@@ -128,6 +130,7 @@
   - type: CanHostGuardian
   - type: WeldingHealable
   - type: RetroMonitorView # Mono
+  - type: DamagedSiliconAccent
 
 - type: entity
   save: false

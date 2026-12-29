@@ -1,5 +1,9 @@
 ## Controls menu
 
+ui-options-function-toggle-underbarrel = Toggle Underbarrel
+ui-options-function-toggle-weapon-light = Toggle Weapon Light
+ui-options-function-toggle-weapon-laser = Toggle Laser Sight
+
 ui-options-function-toggle-standing = Toggle Standing
 
 ui-options-function-target-left-hand = Target left hand
@@ -30,3 +34,5 @@ ui-options-function-open-outer-clothing = Open armor storage
 ui-options-general-area-echo = Area echo
 ui-options-area-echo-enabled = Apply echo to audio in large open spaces
 ui-options-area-echo-highres = Use improved but slower calculations for echoes, if enabled
+
+ui-options-damage-overlay-intensity = Damage overlay intensity

@@ -5094,13 +5094,6 @@ entities:
     - type: Transform
       pos: -15.5,-1.5
       parent: 1
-- proto: VendingMachineSyndieContraband
-  entities:
-  - uid: 758
-    components:
-    - type: Transform
-      pos: 4.5,0.5
-      parent: 1
 - proto: VendingMachineSyndieDrobe
   entities:
   - uid: 506

@@ -163,7 +163,7 @@
   - BorgModuleTool # Mono
   - BorgModuleTreatment
   - BorgModuleSurgery # Mono
-  - BorgModuleDefibrillator # Mono
+  - BorgModuleHypospray # Mono
 
   radioChannels:
   - Science

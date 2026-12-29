@@ -22,7 +22,7 @@
   - type: Ammo
     muzzleFlash: null
   - type: RadarBlip
-    maxDistance: 4096
+    maxDistance: 16384
     radarColor: "#00ffdd"
     scale: 5
     shape: Triangle
@@ -145,7 +145,7 @@
   - type: Ammo
     muzzleFlash: null
   - type: RadarBlip
-    maxDistance: 4096
+    maxDistance: 16384
     radarColor: "#00ffdd"
     scale: 5
     shape: Triangle

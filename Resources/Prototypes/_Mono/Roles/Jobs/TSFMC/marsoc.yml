@@ -23,8 +23,9 @@
   canBeAntag: false
   setPreference: true
   accessGroups:
-  - AllAccess
+  - GeneralTsfmcAccess
   access:
+  - TsfmcArmory
   - TsfmcEngineering
   guides:
   - TSFMC_Entry
@@ -61,5 +62,6 @@
     pocket2: RadioHandheldNF
     belt: ClothingBeltWebbingsNormalTSFMC
     neck: ClothingNeckIFFCyan
+    misc2: ClothingNeckWearableCameraTSF
   inhand:
   - UndeterminedTSFMarsocKit

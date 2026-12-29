@@ -12,6 +12,7 @@
   - OreProcessorMachineCircuitboard
   - SalvageMagnetMachineCircuitboard
   - SmartArmoryCircuitboard # Mono
+  - VendingMachineCustomCircuitboard # Mono
 
 ## Dynamic
 

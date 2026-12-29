@@ -20,6 +20,10 @@ public sealed partial class HumanoidAppearanceComponent : Component
     [DataField]
     public Dictionary<HumanoidVisualLayers, HumanoidSpeciesSpriteLayer> BaseLayers = new();
 
+    // Mono
+    [DataField]
+    public bool Initialized;
+
     [DataField, AutoNetworkedField]
     public HashSet<HumanoidVisualLayers> PermanentlyHidden = new();
 
@@ -30,6 +34,9 @@ public sealed partial class HumanoidAppearanceComponent : Component
 
     [DataField, AutoNetworkedField]
     public int Age = 18;
+
+    [DataField, AutoNetworkedField] // Starlight
+    public string CustomSpeciesName = "";
 
     /// <summary>
     ///     Any custom base layers this humanoid might have. See:

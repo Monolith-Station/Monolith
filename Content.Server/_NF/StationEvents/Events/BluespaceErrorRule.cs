@@ -20,6 +20,7 @@ using Content.Server._NF.Station.Systems;
 using Content.Server._NF.StationEvents.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._Mono.StationEvents;
+using Content.Server._Mono.Salvage;
 using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
@@ -30,12 +31,11 @@ namespace Content.Server._NF.StationEvents.Events;
 public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErrorRuleComponent>
 {
     NanotrasenNameGenerator _nameGenerator = new();
-    [Dependency] private IMapManager _mapManager = default!;
     [Dependency] private MapSystem _map = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
+    [Dependency] private ShipwreckSystem _wrecks = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -68,6 +68,8 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         foreach (var group in component.Groups.Values)
         {
             var count = _random.Next(group.MinCount, group.MaxCount + 1);
+            var wreck = group is BluespaceGridSpawnGroup { Shipwreck: { } id } ? _protoManager.Index(id) : null;
+            var vessels = wreck == null ? null : _wrecks.GetCandidates(wreck);
 
             for (var i = 0; i < count; i++)
             {
@@ -82,6 +84,11 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 {
                     case BluespaceDungeonSpawnGroup dungeon:
                         if (!TryDungeonSpawn(spawnCoords, component, ref dungeon, i, out spawned))
+                            continue;
+
+                        break;
+                    case BluespaceGridSpawnGroup when wreck != null && vessels != null:
+                        if (!_wrecks.TrySpawn(wreck, vessels, spawnCoords, out spawned))
                             continue;
 
                         break;
@@ -128,8 +135,10 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 EntityManager.AddComponents(spawned, group.AddComponents);
 
                 component.GridsUid.Add(spawned);
-                component.StartingValue += _pricing.AppraiseGrid(spawned);
-
+                component.StartingValue += component.RewardAccounts.Count > 0
+                    ? _pricing.AppraiseGrid(spawned)
+                    : 0;
+                    
                 if (component.ExtendIfPopulated)
                     _autoExtend.AutoExtend(uid, spawned);
             }
@@ -159,9 +168,9 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
             return false;
         }
 
-        _mapSystem.CreateMap(out var mapId);
+        _map.CreateMap(out var mapId);
 
-        var spawnedGrid = _mapManager.CreateGridEntity(mapId);
+        var spawnedGrid = _map.CreateGridEntity(mapId);
 
         _transform.SetMapCoordinates(spawnedGrid, new MapCoordinates(Vector2.Zero, mapId));
         _dungeon.GenerateDungeon(dungeonProto, dungeonProto.ID, spawnedGrid.Owner, spawnedGrid.Comp, Vector2i.Zero, _random.Next(), spawnCoords); // Frontier: add dungeonProto.ID
@@ -215,26 +224,15 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     {
         base.Ended(uid, component, gameRule, args);
 
-        if (component.GridsUid == null)
-            return;
-
         foreach (var componentGridUid in component.GridsUid)
         {
-            if (!EntityManager.TryGetComponent<TransformComponent>(componentGridUid, out var gridTransform))
-            {
-                Log.Error("bluespace error objective was missing transform component");
-                return;
-            }
-
-            if (gridTransform.GridUid is not EntityUid gridUid)
-            {
-                Log.Error("bluespace error has no associated grid?");
-                return;
-            }
+            if (!TryComp<TransformComponent>(componentGridUid, out var gridTransform) ||
+                gridTransform.GridUid is not { } gridUid)
+                continue;
 
             // don't delete it if claimed
-            if (TryComp<ClaimableGridComponent>(componentGridUid, out var claimable) && claimable.Claimed)
-                return;
+            if (TryComp<ClaimableGridComponent>(gridUid, out var claimable) && claimable.Claimed)
+                continue;
 
             if (component.DeleteGridsOnEnd)
             {
@@ -265,7 +263,12 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                     _transform.DetachEntity(mob.Entity.Owner, mob.Entity.Comp);
                 }
 
-                var gridValue = _pricing.AppraiseGrid(gridUid, null);
+                // Skip appraisal if there's no reward account. Appraisal eats up too much
+                // frame time for very large grids (e.g. vgroids).
+                var gridValue = component.RewardAccounts.Count > 0
+                    ? _pricing.AppraiseGrid(gridUid, null)
+                    : 0;
+
                 // Mono: currency injections
                 if (TryComp<CurrencyInjectionOnBluespaceErrorComponent>(uid, out var comp))
                 {
@@ -287,7 +290,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                             break;
                     }
                     if (gridValue / component.StartingValue > comp.IntegrityRequirement && requiredEntitiesFound) // good job!
-                        _currencyInjection.InjectCurrency(comp.Company, comp.Amount);
+                        _currencyInjection.InjectCurrency(comp.Injection);
                 }
                 // Mono end
 

@@ -23,7 +23,7 @@
   canBeAntag: false
   setPreference: false # mono
   accessGroups:
-  - CadetNfsdAccess
+  - GeneralTsfmcAccess
   guides:
   - TSFMC_Entry
   special:
@@ -50,6 +50,7 @@
   equipment:
     pocket1: WeaponPistolMk58 #WeaponPistolMk58Nonlethal
     pocket2: BookSecurity
+    misc2: ClothingNeckWearableCameraTSF # Mono
   storage:
     back:
     - Magazine45_ACPPistolFMJ

@@ -1,0 +1,9 @@
+- type: cargoProduct
+  id: MechRipleyBatteryClamp
+  icon:
+    sprite: Objects/Specific/Mech/mecha.rsi
+    state: ripley
+  product: MechRipleyBatteryClamp
+  cost: 20000
+  category: cargoproduct-category-name-cargo
+  group: market

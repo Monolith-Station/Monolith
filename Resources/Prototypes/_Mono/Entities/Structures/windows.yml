@@ -1,139 +1,67 @@
+- type: entity
+  id: BaseWindowOutpost
+  abstract: true
+  suffix: OUTPOST ONLY
+  name: extra reinforced window
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 4900 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 4800
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassReinforced:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
 # strong windows for outposts sir!
 
 - type: entity
   id: ReinforcedWindowOutpost
   suffix: OUTPOST ONLY
   name: reinforced window
-  parent: ReinforcedWindow
-  components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 20000 #excess damage (nuke?). avoid computational cost of spawning entities.
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-    - trigger:
-        !type:DamageTrigger
-        damage: 15000
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ShardGlassReinforced:
-            min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+  parent: [ReinforcedWindow, BaseWindowOutpost]
 
 - type: entity
-  parent: ReinforcedWindowDiagonal
+  parent: [ReinforcedWindowDiagonal, BaseWindowOutpost]
   id: ReinforcedWindowDiagonalOutpost
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
     snap:
     - Window
-  components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 10000 #excess damage (nuke?). avoid computational cost of spawning entities.
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-    - trigger:
-        !type:DamageTrigger
-        damage: 5000
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ShardGlassReinforced:
-            min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
 
 # plastitanium
 
 - type: entity
   id: PlastitaniumWindowOutpost
   suffix: OUTPOST ONLY
-  parent: PlastitaniumWindow
-  components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 30100 #excess damage (nuke?). avoid computational cost of spawning entities.
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-    - trigger:
-        !type:DamageTrigger
-        damage: 30000
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ShardGlassReinforced:
-            min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+  parent: [PlastitaniumWindow, BaseWindowOutpost]
 
 - type: entity
-  parent: PlastitaniumWindowDiagonal
+  parent: [PlastitaniumWindowDiagonal, BaseWindowOutpost]
   id: PlastitaniumWindowDiagonalOutpost
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
     snap:
     - Window
-  components:
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 30000 #excess damage (nuke?). avoid computational cost of spawning entities.
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-    - trigger:
-        !type:DamageTrigger
-        damage: 20000
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: WindowShatter
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          ShardGlassReinforced:
-            min: 1
-            max: 2
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
 
 # Timed Despawn Window, for Sevastapol
 
@@ -281,3 +209,81 @@
     state: full
   - type: ArmorThickness
     thickness: 30
+
+# plasturanium for POI
+
+- type: entity
+  id: PlasturaniumWindowDiagonalRadProofOutpost
+  parent: PlastitaniumWindowDiagonalOutpost
+  name: plasturanium window
+  description: Don't smudge up the rads down there.
+  suffix: Rad-Proof, OUTPOST-ONLY
+  components:
+  - type: RadiationBlocker
+    resistance: 100
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _Mono/Structures/Windows/plasturanium_window_diagonal.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Windows/plasturanium_window_diagonal.rsi
+    state: state0
+  - type: ArmorThickness
+    thickness: 30
+
+- type: entity
+  id: PlasturaniumWindowRadProofOutpost
+  parent: PlastitaniumWindowOutpost
+  description: Don't smudge up the rads down there.
+  name: plasturanium window
+  suffix: Rad-Proof, OUTPOST-ONLY
+  components:
+  - type: RadiationBlocker
+    resistance: 100
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: _Mono/Structures/Windows/plasturanium_window.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Windows/plasturanium_window.rsi
+    state: full
+  - type: ArmorThickness
+    thickness: 30
+
+# reinforced indestructible
+
+- type: entity
+  id: ReinforcedWindowIndestructible
+  name: reinforced window
+  parent: PlastitaniumWindowSquareBase
+  suffix: indestructible
+  description: Skub knows this window is too hard to destroy.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window.rsi
+  - type: Icon
+    sprite: Structures/Windows/reinforced_window.rsi
+  - type: IconSmooth
+    key: walls
+    base: rwindow
+
+- type: entity
+  id: ReinforcedWindowDiagonalIndestructible
+  name: reinforced window
+  parent: PlastitaniumWindowDiagonalBase
+  suffix: diagonal, indestructible
+  description: Skub knows this window is too hard to destroy.
+  components:
+  - type: Sprite
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
+    state: state0
+  - type: Tag
+    tags:
+    - Diagonal
+  - type: IconSmooth
+    mode: Diagonal
+    key: walls
+    base: state
+  - type: Icon
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
+    state: state0

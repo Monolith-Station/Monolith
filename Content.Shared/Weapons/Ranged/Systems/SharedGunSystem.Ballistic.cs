@@ -2,6 +2,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Timing;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -9,6 +10,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
+using Content.Shared._Mono.Weapons.UseDelay;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -234,6 +236,14 @@ public abstract partial class SharedGunSystem
         if (!component.Cycleable)
             return;
 
+        // Monolith: PING
+        if (component.Count == 1)
+            Audio.PlayPredicted(component.SoundEmpty, uid, user);
+
+        // Monolith: Prevent cycling via the verb when delayed
+        if (TryComp<UseDelayComponent>(uid, out var delay) && _useDelay.IsDelayed((uid, delay)))
+            return;
+
         // Reset shotting for cycling
         if (Resolve(uid, ref gunComp, false) &&
             gunComp is { FireRateModified: > 0f } &&
@@ -247,6 +257,10 @@ public abstract partial class SharedGunSystem
 
         var shots = GetBallisticShots(component);
         Cycle(uid, component, coordinates);
+
+        // Monolith: Enforce delay on cycle
+        if (HasComp<UseDelayOnCycleComponent>(uid) && delay != null)
+            _useDelay.TryResetDelay((uid, delay));
 
         var text = Loc.GetString(shots == 0 ? "gun-ballistic-cycled-empty" : "gun-ballistic-cycled");
 
@@ -319,6 +333,11 @@ public abstract partial class SharedGunSystem
                     component.Entities.Add(entity);
                     Containers.Insert(entity, component.Container);
                     DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
+                }
+                else
+                {
+                    if (component.Count <= 0) // Monolith: PING
+                        Audio.PlayPredicted(component.SoundEmpty, uid, args.User);
                 }
                 // Goobstation - end
             }

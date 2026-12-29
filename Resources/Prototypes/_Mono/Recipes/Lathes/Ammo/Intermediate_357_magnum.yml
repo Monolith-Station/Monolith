@@ -45,6 +45,19 @@
   id: SpeedLoader357_magnumRIP
   result: SpeedLoader357_magnumRIP
 
+#Magazines
+
+- type: latheRecipe
+  parent: BaseAmmoFMJPistolCaliberSubMachineGunMagazineRecipe
+  id: Magazine357_magnumSubMachineGunEmpty
+  result: Magazine357_magnumSubMachineGunEmpty
+
+- type: latheRecipe
+  parent: BaseAmmoEmptyPistolCaliberSubMachineGunMagazineRecipe
+  id: Magazine357_magnumSubMachineGunFMJ
+  result: Magazine357_magnumSubMachineGunFMJ
+
+
 #Boxes
 
 - type: latheRecipe

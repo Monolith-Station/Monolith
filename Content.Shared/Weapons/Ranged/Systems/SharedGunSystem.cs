@@ -38,7 +38,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
@@ -56,7 +55,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     // FH end
     [Dependency] private   ActionBlockerSystem _actionBlockerSystem = default!;
     [Dependency] protected IGameTiming Timing = default!;
-    [Dependency] protected IMapManager MapManager = default!;
+    [Dependency] protected SharedMapSystem Maps = default!;
     [Dependency] private   INetManager _netManager = default!;
     [Dependency] protected IPrototypeManager ProtoManager = default!;
     [Dependency] protected IRobustRandom Random = default!;
@@ -153,7 +152,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
     }
 
-    private void OnShootRequest(RequestShootEvent msg, EntitySessionEventArgs args)
+    protected void OnShootRequest(RequestShootEvent msg, EntitySessionEventArgs args) // Mono
     {
         var user = args.SenderSession.AttachedEntity;
 
@@ -170,57 +169,20 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (ent.Owner != GetEntity(msg.Gun))
             return;
 
-        ent.Comp.ShootCoordinates = GetCoordinates(msg.Coordinates);
+        // Mono Start
+        var aim = GetCoordinates(msg.Coordinates);
+        if (aim.EntityId != user || !aim.IsValid(EntityManager) || !float.IsFinite(aim.Position.LengthSquared()))
+            return;
+
+        ent.Comp.PhaseProjectiles = false;
+        ent.Comp.ShootCoordinates = aim;
+        // Mono End
         // Goob edit start
         var potentialTarget = GetEntity(msg.Target);
         if (ent.Comp.Target == null || !ent.Comp.BurstActivated || !ent.Comp.LockOnTargetBurst)
             ent.Comp.Target = potentialTarget;
         // Goob edit end
         AttemptShoot(user.Value, ent, ent.Comp);
-    }
-
-    public List<(EntityUid Entity, ProjectileComponent Component)>? ShootRequested(
-        NetEntity gun,
-        NetCoordinates coordinates,
-        NetEntity? target,
-        List<int>? shot,
-        ICommonSession session)
-    {
-        var gunUid = GetEntity(gun);
-        var user = session.AttachedEntity;
-
-        if (user == null ||
-            !_combatMode.IsInCombatMode(user) ||
-            !TryGetGun(user.Value, out var ent))
-        {
-            return null;
-        }
-
-        if (ent.Owner != gunUid)
-            return null;
-
-        ent.Comp.ShootCoordinates = GetCoordinates(coordinates);
-        ent.Comp.Target = GetEntity(target);
-
-        AttemptShoot(user.Value, ent, ent.Comp);
-
-        // Check if shooting was successful by checking if ammo was consumed
-        // This is a workaround since AttemptShoot returns void
-        if (ent.Comp.ShotCounter == 0)
-            return null;
-
-        var projectiles = new List<(EntityUid Entity, ProjectileComponent Component)>();
-        if (shot != null)
-        {
-            foreach (var id in shot)
-            {
-                var entity = new EntityUid(id);
-                if (_projQuery.TryComp(entity, out var projectile))
-                    projectiles.Add((entity, projectile));
-            }
-        }
-
-        return projectiles;
     }
 
     private void OnStopShootRequest(RequestStopShootEvent ev, EntitySessionEventArgs args)
@@ -303,6 +265,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             return;
 
         gun.ShotCounter = 0;
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = null;
         if (!gun.LockOnTargetBurst || !gun.BurstActivated) // Goob edit
             gun.Target = null;
@@ -320,8 +283,9 @@ public abstract partial class SharedGunSystem : EntitySystem
     /// <summary>
     /// Attempts to shoot at the target coordinates. Resets the shot counter after every shot.
     /// </summary>
-    public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates)
+    public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, bool phaseProjectiles = false) // Mono
     {
+        gun.PhaseProjectiles = phaseProjectiles; // Mono
         gun.ShootCoordinates = toCoordinates;
         AttemptShoot(user, gunUid, gun);
         gun.ShotCounter = 0;
@@ -332,6 +296,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     public void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, EntityUid target)
     {
         gun.Target = target;
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = toCoordinates;
         AttemptShoot(user, gunUid, gun);
         gun.ShotCounter = 0;
@@ -343,6 +308,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     public void AttemptShoot(EntityUid gunUid, GunComponent gun)
     {
         var coordinates = new EntityCoordinates(gunUid, gun.DefaultDirection);
+        gun.PhaseProjectiles = false; // Mono
         gun.ShootCoordinates = coordinates;
         AttemptShoot(gunUid, gunUid, gun);
         gun.ShotCounter = 0;
@@ -351,8 +317,9 @@ public abstract partial class SharedGunSystem : EntitySystem
     /// <summary>
     /// Mono - attempts to shoot at the target coordinates for specified duration, or refreshes duration if already shooting.
     /// </summary>
-    public void AttemptShots(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, TimeSpan duration)
+    public void AttemptShots(EntityUid user, EntityUid gunUid, GunComponent gun, EntityCoordinates toCoordinates, TimeSpan duration, bool phaseProjectiles = false)
     {
+        gun.PhaseProjectiles = phaseProjectiles; // Mono
         gun.ShootCoordinates = toCoordinates;
         var autoShoot = EnsureComp<AutoShootGunComponent>(gunUid);
         if (autoShoot.RemainingTime < duration)
@@ -561,7 +528,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         EntityUid? user = null,
         bool throwItems = false);
 
-    public virtual void ShootProjectile(EntityUid uid, Vector2 direction, Vector2 gunVelocity, EntityUid gunUid, EntityUid? user = null, float speed = 20f,
+    public virtual void ShootProjectile(EntityUid uid, Vector2 direction, Vector2 gunVelocity, EntityUid? gunUid, EntityUid? user = null, float speed = 20f, // Mono - WizDen #36641
                                         float offset = 0f) // Mono - add offset
     {
         var physics = _physQuery.CompOrNull(uid) ?? EnsureComp<PhysicsComponent>(uid);
@@ -569,24 +536,27 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         var targetVelocity = gunVelocity + direction.Normalized() * speed;
         Physics.SetLinearVelocity(uid, targetVelocity, body: physics);
+        var projectile = _projQuery.CompOrNull(uid) ?? EnsureComp<ProjectileComponent>(uid);
+        Projectiles.SetSource(uid, projectile, user ?? gunUid, gunUid); // Mono - WizDen #36641
+
+        TransformSystem.SetWorldRotation(uid, direction.ToWorldAngle() + projectile.Angle);
+
         // Mono
-        if (offset != 0f)
+        if (_netManager.IsServer)
+            projectile.LaunchOffset = targetVelocity * offset * _lastFrameTime;
+        else if (offset != 0f)
         {
             var bulletXform = Transform(uid);
             var offsetVec = targetVelocity * offset * _lastFrameTime;
             offsetVec = (-TransformSystem.GetWorldRotation(bulletXform.ParentUid)).RotateVec(offsetVec);
             TransformSystem.SetCoordinates(uid, bulletXform.Coordinates.Offset(offsetVec));
         }
-
-        var projectile = _projQuery.CompOrNull(uid) ?? EnsureComp<ProjectileComponent>(uid);
-        Projectiles.SetShooter(uid, projectile, user ?? gunUid);
-        projectile.Weapon = gunUid;
-
-        TransformSystem.SetWorldRotation(uid, direction.ToWorldAngle() + projectile.Angle);
     }
 
-    // Mono - handle hitscan
-    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid, EntityUid? user = null, EntityUid? target = null)
+    // Mono Start - handle hitscan
+    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid,
+        EntityUid? user = null, EntityUid? target = null, MapCoordinates? zDestination = null)
+    // Mono End
     {
         if (fromCoordinates is null)
             return;
@@ -598,6 +568,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             Gun = gunUid,
             Shooter = user,
             Target = target,
+            ZDestination = zDestination, // Mono
         };
         RaiseLocalEvent(uid, ref hitscanEv);
     }
@@ -724,7 +695,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         RemCompDeferred<AmmoComponent>(uid);
     }
 
-    protected void MuzzleFlash(EntityUid gun, AmmoComponent component, Angle worldAngle, EntityUid? user = null)
+    protected void MuzzleFlash(EntityUid gun, AmmoComponent component, Angle worldAngle, EntityUid? user = null, byte infantryStyle = 0) // Mono
     {
         var attemptEv = new GunMuzzleFlashAttemptEvent();
         RaiseLocalEvent(gun, ref attemptEv);
@@ -736,25 +707,29 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (TryComp<GunComponent>(gun, out var gunComp) && gunComp.MuzzleFlash != null)
             sprite = gunComp.MuzzleFlash;
 
-        if (sprite == null)
+        // Mono Start
+        if (sprite == null && infantryStyle == 0)
             return;
 
-        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite, worldAngle);
+        var ev = new MuzzleFlashEvent(GetNetEntity(gun), sprite?.Id ?? string.Empty, worldAngle, infantryStyle);
+        // Mono End
         CreateEffect(gun, ev, user);
     }
 
     // mono
-    protected void MuzzleFlash(EntityUid gun, EntProtoId? muzzle, Angle worldAngle, EntityUid? user = null)
+    protected void MuzzleFlash(EntityUid gun, EntProtoId? muzzle, Angle worldAngle, EntityUid? user = null, byte infantryStyle = 0) // Mono
     {
         var attemptEv = new GunMuzzleFlashAttemptEvent();
         RaiseLocalEvent(gun, ref attemptEv);
         if (attemptEv.Cancelled)
             return;
 
-        if (muzzle == null)
+        // Mono Start
+        if (muzzle == null && infantryStyle == 0)
             return;
 
-        var ev = new MuzzleFlashEvent(GetNetEntity(gun), muzzle, worldAngle);
+        var ev = new MuzzleFlashEvent(GetNetEntity(gun), muzzle?.Id ?? string.Empty, worldAngle, infantryStyle);
+        // Mono End
         CreateEffect(gun, ev, user);
     }
 

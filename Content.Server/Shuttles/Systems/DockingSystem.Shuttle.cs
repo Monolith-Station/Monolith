@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Hangars; // Mono
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -15,6 +16,8 @@ public sealed partial class DockingSystem
     /*
      * Handles the shuttle side of FTL docking.
      */
+
+    [Dependency] private HangarDeckSystem _hangars = default!; // Mono
 
     private const int DockRoundingDigits = 2;
 
@@ -180,6 +183,11 @@ public sealed partial class DockingSystem
         var isMap = HasComp<MapComponent>(targetGrid);
 
         var grids = new List<Entity<MapGridComponent>>();
+        // Mono Start
+        var matchingPorts = shuttleDocks.Count > 1 && gridDocks.Count > 1
+            ? new Dictionary<(Angle, Box2), List<(EntityUid DockAUid, EntityUid DockBUid, DockingComponent DockA, DockingComponent DockB)>>()
+            : null;
+        // Mono End
         if (shuttleDocks.Count > 0)
         {
             // We'll try all combinations of shuttle docks and see which one is most suitable
@@ -216,6 +224,17 @@ public sealed partial class DockingSystem
                         continue;
                     }
 
+                    // Mono Start
+                    dockedAABB = dockedAABB.Rounded(DockRoundingDigits);
+                    if (matchingPorts != null)
+                    {
+                        var pose = (targetAngle, dockedAABB);
+                        if (!matchingPorts.TryGetValue(pose, out var ports))
+                            matchingPorts.Add(pose, ports = new());
+                        ports.Add((dockUid, gridDockUid, shuttleDock, gridDock));
+                    }
+                    // Mono End
+
                     // Can't just use the AABB as we want to get bounds as tight as possible.
                     var gridPosition = new EntityCoordinates(targetGrid, Vector2.Transform(Vector2.Zero, matty));
                     var spawnPosition = new EntityCoordinates(targetGridXform.MapUid!.Value, _transform.ToMapCoordinates(gridPosition).Position);
@@ -226,76 +245,15 @@ public sealed partial class DockingSystem
 
                     // Check if there's no intersecting grids (AKA oh god it's docking at cargo).
                     grids.Clear();
-                    _mapManager.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
-                    if (grids.Any(o => o.Owner != targetGrid && o.Owner != targetGridXform.MapUid))
+                    _mapSystem.FindGridsIntersecting(targetGridXform.MapID, dockedBounds, ref grids, includeMap: false);
+                    if (BerthBlocked(grids, targetGrid, shuttleUid, spawnPosition.Position, targetWorldAngle, shuttleFixturesComp)) // Mono
                     {
                         continue;
                     }
 
-                    // Alright well the spawn is valid now to check how many we can connect
-                    // Get the matrix for each shuttle dock and test it against the grid docks to see
-                    // if the connected position / direction matches.
-
-                    var dockedPorts = new List<(EntityUid DockAUid, EntityUid DockBUid, DockingComponent DockA, DockingComponent DockB)>()
-                   {
-                       (dockUid, gridDockUid, shuttleDock, gridDock),
-                   };
-
-                    dockedAABB = dockedAABB.Rounded(DockRoundingDigits);
-
-                    foreach (var (otherUid, other) in shuttleDocks)
-                    {
-                        if (other == shuttleDock)
-                            continue;
-
-                        // Frontier: skip docks that don't match type
-                        if ((other.DockType & dockType) == DockType.None)
-                            continue;
-                        // End Frontier
-
-                        foreach (var (otherGridUid, otherGrid) in gridDocks)
-                        {
-                            if (otherGrid == gridDock)
-                                continue;
-
-                            // Frontier: skip docks that don't match type
-                            if ((otherGrid.DockType & dockType) == DockType.None)
-                                continue;
-                            // End Frontier
-
-                            if (!CanDock(
-                                    other,
-                                    _xformQuery.GetComponent(otherUid),
-                                    otherGrid,
-                                    _xformQuery.GetComponent(otherGridUid),
-                                    shuttleAABB,
-                                    targetGridAngle,
-                                    shuttleFixturesComp,
-                                    (targetGrid, targetGridGrid),
-                                    isMap,
-                                    out _,
-                                    out var otherdockedAABB,
-                                    out var otherTargetAngle))
-                            {
-                                continue;
-                            }
-
-                            otherdockedAABB = otherdockedAABB.Rounded(DockRoundingDigits);
-
-                            // Different setup.
-                            if (!targetAngle.Equals(otherTargetAngle) ||
-                                !dockedAABB.Equals(otherdockedAABB))
-                            {
-                                continue;
-                            }
-
-                            dockedPorts.Add((otherUid, otherGridUid, other, otherGrid));
-                        }
-                    }
-
                     validDockConfigs.Add(new DockingConfig()
                     {
-                        Docks = dockedPorts,
+                        Docks = { (dockUid, gridDockUid, shuttleDock, gridDock) }, // Mono
                         Coordinates = gridPosition,
                         Area = dockedAABB,
                         Angle = targetAngle,
@@ -303,6 +261,24 @@ public sealed partial class DockingSystem
                 }
             }
         }
+
+        // Mono Start
+        // Alright well the spawn is valid now to check how many we can connect
+        // Get the matrix for each shuttle dock and test it against the grid docks to see
+        // if the connected position / direction matches.
+        if (matchingPorts != null)
+        {
+            foreach (var config in validDockConfigs)
+            {
+                var primary = config.Docks[0];
+                foreach (var port in matchingPorts[(config.Angle, config.Area)])
+                {
+                    if (port.DockA != primary.DockA && port.DockB != primary.DockB)
+                        config.Docks.Add(port);
+                }
+            }
+        }
+        // Mono End
 
         return validDockConfigs;
     }
@@ -323,12 +299,13 @@ public sealed partial class DockingSystem
         var targetGridAngle = _transform.GetWorldRotation(targetGrid).Reduced();
 
         // Prioritise by priority docks, then by maximum connected ports, then by most similar angle.
-        validDockConfigs = validDockConfigs
-           .OrderByDescending(x => IsConfigPriority(x, priorityTag))
-           .ThenByDescending(x => x.Docks.Count)
-           .ThenBy(x => Math.Abs(Angle.ShortestDistance(x.Angle.Reduced(), targetGridAngle).Theta)).ToList();
-
-        var location = validDockConfigs.First();
+        // Mono Start
+        var location = validDockConfigs
+            .OrderByDescending(x => IsConfigPriority(x, priorityTag))
+            .ThenByDescending(x => x.Docks.Count)
+            .ThenBy(x => Math.Abs(Angle.ShortestDistance(x.Angle.Reduced(), targetGridAngle).Theta))
+            .First();
+        // Mono End
         location.TargetGrid = targetGrid;
         // TODO: Ideally do a hyperspace warpin, just have it run on like a 10 second timer.
 
@@ -348,6 +325,10 @@ public sealed partial class DockingSystem
     private bool ValidSpawn(Entity<MapGridComponent> gridEntity, Matrix3x2 matty, Angle angle, FixturesComponent shuttleFixturesComp, bool isMap)
     {
         var transform = new Transform(Vector2.Transform(Vector2.Zero, matty), angle);
+        // Mono Start
+        var deckTile = !isMap && HasComp<HangarDeckComponent>(gridEntity.Owner) &&
+            _tileDefinitions.TryGetDefinition(HangarDeckSystem.DeckTileId, out var deck) ? deck.TileId : -1;
+        // Mono End
 
         // Because some docking bounds are tight af need to check each chunk individually
         foreach (var fix in shuttleFixturesComp.Fixtures.Values)
@@ -357,31 +338,23 @@ public sealed partial class DockingSystem
             aabb = aabb.Enlarged(-0.01f);
 
             // If it's a map check no hard collidable anchored entities overlap
-            if (isMap)
+            if (isMap || deckTile >= 0) // Mono
             {
-                var localTiles = _mapSystem.GetLocalTilesEnumerator(gridEntity.Owner, gridEntity.Comp, aabb);
+                var localTiles = _mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb); // Mono
 
                 while (localTiles.MoveNext(out var tile))
                 {
-                    var anchoredEnumerator = _mapSystem.GetAnchoredEntitiesEnumerator(gridEntity.Owner, gridEntity.Comp, tile.GridIndices);
-
-                    while (anchoredEnumerator.MoveNext(out var anc))
-                    {
-                        if (!_physicsQuery.TryGetComponent(anc, out var physics) ||
-                            !physics.CanCollide ||
-                            !physics.Hard)
-                        {
-                            continue;
-                        }
-
+                    // Mono Start
+                    if ((!isMap && tile.Tile.TypeId != deckTile) ||
+                        _hangars.HasSolidAnchor(gridEntity, tile.GridIndices, requireMovementBlock: !isMap))
                         return false;
-                    }
+                    // Mono End
                 }
             }
             // If it's not a map check it doesn't overlap the grid.
             else
             {
-                if (_mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb).Any())
+                if (_mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb).MoveNext()) // Mono
                     return false;
             }
         }

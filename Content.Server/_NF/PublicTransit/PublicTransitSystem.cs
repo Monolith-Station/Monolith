@@ -12,6 +12,7 @@ using Content.Shared.Tiles;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 using TimedDespawnComponent = Robust.Shared.Spawners.TimedDespawnComponent;
 using Content.Server._NF.Station.Systems;
@@ -50,6 +51,13 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
         SubscribeLocalEvent<StationTransitComponent, MapInitEvent>(OnStationStartup);
         SubscribeLocalEvent<StationTransitComponent, ComponentShutdown>(OnStationShutdown);
+        SubscribeLocalEvent<StationTransitOverrideComponent, MapInitEvent>((uid, comp, _) =>
+        {
+            if (comp.Enabled is { } enabled)
+                SetStation(uid, enabled);
+        });
+        SubscribeLocalEvent<StationTransitOverrideComponent, ComponentShutdown>((uid, _, _) =>
+            SetStation(uid, HasComp<StationTransitComponent>(uid)));
         SubscribeLocalEvent<TransitShuttleComponent, ComponentStartup>(OnShuttleStartup);
         SubscribeLocalEvent<TransitShuttleComponent, EntityUnpausedEvent>(OnShuttleUnpaused);
         SubscribeLocalEvent<TransitShuttleComponent, FTLCompletedEvent>(OnShuttleArrival);
@@ -92,17 +100,42 @@ public sealed partial class PublicTransitSystem : EntitySystem
         args.Tag = "DockTransit";
     }
 
+    public bool? GetBusStopOverride(EntityUid grid) => CompOrNull<StationTransitOverrideComponent>(grid)?.Enabled;
+
+    public void SetBusStopOverride(EntityUid grid, bool? enabled)
+    {
+        if (enabled is not { } value)
+        {
+            RemComp<StationTransitOverrideComponent>(grid);
+            return;
+        }
+
+        EnsureComp<StationTransitOverrideComponent>(grid).Enabled = value;
+        if (!IsPaused(grid) || LifeStage(grid) == EntityLifeStage.MapInitialized)
+            SetStation(grid, value);
+    }
+
+    public bool TryGetBusStop(EntityUid grid, out bool enabled)
+    {
+        enabled = false;
+        if (!CanServe(grid) || IsPaused(grid))
+            return false;
+
+        enabled = StationList.Contains(grid);
+        return true;
+    }
+
+    private bool CanServe(EntityUid grid) =>
+        grid.Valid && !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
+        HasComp<MapGridComponent>(grid) && Transform(grid).MapID == _ticker.DefaultMap;
+
     /// <summary>
     /// Checks to make sure the grid is on the appropriate playfield, i.e., not in mapping space being worked on.
     /// If so, adds the grid to the list of bus stops, but only if its not already there
     /// </summary>
     private void OnStationStartup(EntityUid uid, StationTransitComponent component, MapInitEvent args)
     {
-        if (Transform(uid).MapID == _ticker.DefaultMap) //best solution i could find because of componentinit/mapinit race conditions
-        {
-            if (!StationList.Contains(uid)) //if the grid isnt already in
-                StationList.Add(uid); //add it to the list
-        }
+        SetStation(uid, GetBusStopOverride(uid) ?? true);
     }
 
     /// <summary>
@@ -110,8 +143,36 @@ public sealed partial class PublicTransitSystem : EntitySystem
     /// </summary>
     private void OnStationShutdown(EntityUid uid, StationTransitComponent component, ComponentShutdown args)
     {
-        if (StationList.Contains(uid))
-            StationList.Remove(uid);
+        SetStation(uid, GetBusStopOverride(uid) ?? false);
+    }
+
+    private void SetStation(EntityUid uid, bool enabled)
+    {
+        var index = StationList.IndexOf(uid);
+        if (enabled && CanServe(uid)) //best solution i could find because of componentinit/mapinit race conditions
+        {
+            if (index < 0) //if the grid isnt already in
+            {
+                StationList.Add(uid); //add it to the list
+                if (StationList.Count == 1 && Enabled && _ticker.RunLevel == GameRunLevel.InRound)
+                    SetupPublicTransit();
+            }
+            return;
+        }
+
+        if (index < 0)
+            return;
+
+        StationList.RemoveAt(index);
+        if (index < Counter)
+            Counter--;
+
+        var shuttles = AllEntityQuery<TransitShuttleComponent>();
+        while (shuttles.MoveNext(out _, out var shuttle))
+        {
+            if (shuttle.NextStation == uid)
+                shuttle.NextStation = default;
+        }
     }
 
     /// <summary>
@@ -147,6 +208,9 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
     private void OnShuttleArrival(EntityUid uid, TransitShuttleComponent comp, ref FTLCompletedEvent args)
     {
+        if (!EnsureNextStation(comp))
+            return;
+
         var consoleQuery = EntityQueryEnumerator<ShuttleConsoleComponent>();
 
         while (consoleQuery.MoveNext(out var consoleUid, out _))
@@ -170,19 +234,28 @@ public sealed partial class PublicTransitSystem : EntitySystem
     /// Then, it checks to make sure that there even is anything in the list
     /// and if so, we return the next station, and then increment our counter for the next time its ran
     /// </summary>
-    private bool TryGetNextStation(out EntityUid? station)
+    private bool TryGetNextStation(EntityUid current, out EntityUid station)
     {
-        station = null;
+        for (var i = 0; i < StationList.Count; i++)
+        {
+            if (Counter >= StationList.Count)
+                Counter = 0;
 
-        if (Counter >= StationList.Count)
-            Counter = 0;
+            station = StationList[Counter++];
+            if (station != current && CanServe(station) && !IsPaused(station))
+                return true;
+        }
 
-        if (!(StationList.Count > 0))
-            return false;
+        station = default;
+        return false;
+    }
 
-        station = StationList[Counter];
-        Counter++;
-        return true;
+    internal bool EnsureNextStation(TransitShuttleComponent shuttle)
+    {
+        if (shuttle.NextStation != shuttle.CurrentStation && TryGetBusStop(shuttle.NextStation, out var enabled) && enabled)
+            return true;
+
+        return TryGetNextStation(shuttle.CurrentStation, out shuttle.NextStation);
     }
 
     /// <summary>
@@ -199,12 +272,19 @@ public sealed partial class PublicTransitSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        if (StationList.Count == 0)
+            return;
+
         var query = EntityQueryEnumerator<TransitShuttleComponent, ShuttleComponent>();
         var curTime = _timing.CurTime;
 
         while (query.MoveNext(out var uid, out var comp, out var shuttle))
         {
-            if (comp.NextTransfer > curTime)
+            if (comp.NextTransfer > curTime || StationList.Count == 1 && StationList[0] == comp.CurrentStation)
+                continue;
+
+            comp.NextTransfer = curTime + TimeSpan.FromSeconds(FlyTime + _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime));
+            if (!EnsureNextStation(comp))
                 continue;
 
             var consoleQuery = EntityQueryEnumerator<ShuttleConsoleComponent>();
@@ -231,12 +311,10 @@ public sealed partial class PublicTransitSystem : EntitySystem
                 // Ensure the shuttle is undocked before initiating FTL travel
                 _dockSystem.UndockDocks(uid);
                 _shuttles.FTLToDock(uid, shuttle, comp.NextStation, hyperspaceTime: FlyTime, priorityTag: "DockTransit");
+                comp.CurrentStation = comp.NextStation;
             }
 
-            if (TryGetNextStation(out var nextStation) && nextStation is { Valid: true } destination)
-                comp.NextStation = destination;
-
-            comp.NextTransfer = curTime + TimeSpan.FromSeconds(FlyTime + _cfgManager.GetCVar(NFCCVars.PublicTransitWaitTime));
+            TryGetNextStation(comp.CurrentStation, out comp.NextStation);
         }
     }
 
@@ -281,11 +359,14 @@ public sealed partial class PublicTransitSystem : EntitySystem
     /// </summary>
     private void SetupPublicTransit()
     {
+        if (StationList.Count == 0)
+            return;
+
         // If a public bus alraedy exists, we simply return. No need to set up the system again.
-        var query = EntityQueryEnumerator<TransitShuttleComponent>();
+        var query = AllEntityQuery<TransitShuttleComponent>();
         while (query.MoveNext(out var euid, out _))
         {
-            if (!Deleted(euid))
+            if (!TerminatingOrDeleted(euid) && !EntityManager.IsQueuedForDeletion(euid))
                 return;
         }
 
@@ -300,10 +381,10 @@ public sealed partial class PublicTransitSystem : EntitySystem
             var transitComp = EnsureComp<TransitShuttleComponent>(shuttle);
 
             //We run our bus station function to try to get a valid station to FTL to. If for some reason, there are no bus stops, we will instead just delete the shuttle
-            if (TryGetNextStation(out var station) && station is { Valid: true } destination)
+            if (TryGetNextStation(default, out var destination))
             {
                 //we set up a default in case the second time we call it fails for some reason
-                transitComp.NextStation = destination;
+                transitComp.CurrentStation = destination;
 
                 // Ensure the shuttle is undocked before initiating FTL travel
                 _dockSystem.UndockDocks(shuttle);
@@ -312,8 +393,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
 
                 //since the initial cached value of the next station is actually the one we are 'starting' from, we need to run the
                 //bus stop list code one more time so that our first trip isnt just Frontier - Frontier
-                if (TryGetNextStation(out var firstStop) && firstStop is { Valid: true } firstDestination)
-                    transitComp.NextStation = firstDestination;
+                TryGetNextStation(destination, out transitComp.NextStation);
             }
             else
                 QueueDel(shuttle);

@@ -159,6 +159,21 @@
         tags:
           - SecurityUplink
 
+- type: listing
+  id: UplinkSecurityResearch65000
+  name: uplink-security-research65000-name
+  description: uplink-security-research65000-desc
+  productEntity: ResearchDisk65000
+  cost:
+    FederationMilitaryCredit: 40
+  categories:
+    - UplinkSecurityUtility
+  conditions:
+    - !type:StoreWhitelistCondition
+      whitelist:
+        tags:
+          - SecurityUplink
+
 #- type: listing
 #  id: UplinkSecurityMagazineSubsonic
 #  name:  uplink-subsonic-mag-name
@@ -282,6 +297,36 @@
       tags:
       - FactionStaticUplinkTsf
 
+- type: listing
+  id: UplinkSecurityT1Voucher
+  name:  uplink-security-t1-voucher-name
+  description: uplink-security-t1-voucher-desc
+  productEntity: ShipVoucherTsfT1
+  cost:
+    FederationMilitaryCredit: 90
+  categories:
+  - UplinkSecurityVouchers
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - FactionStaticUplinkTsf
+
+- type: listing
+  id: UplinkSecurityT2Voucher
+  name:  uplink-security-t2-voucher-name
+  description: uplink-security-t2-voucher-desc
+  productEntity: ShipVoucherTsfT2
+  cost:
+    FederationMilitaryCredit: 150
+  categories:
+  - UplinkSecurityVouchers
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - FactionStaticUplinkTsf
+
 # Misc
 
 - type: listing
@@ -374,7 +419,7 @@
   description: uplink-faction-materials-basic-desc
   productEntity: CrateMaterialsBasicFilledTsf
   cost:
-    FederationMilitaryCredit: 50
+    FederationMilitaryCredit: 20
   categories:
   - UplinkSecurityMaterials
   conditions:
@@ -389,7 +434,7 @@
   description: uplink-faction-materials-industrial-desc
   productEntity: CrateMaterialsIndustrialFilledTsf
   cost:
-    FederationMilitaryCredit: 75
+    FederationMilitaryCredit: 35
   categories:
   - UplinkSecurityMaterials
   conditions:
@@ -404,7 +449,7 @@
   description: uplink-faction-materials-advanced-desc
   productEntity: CrateMaterialsAdvancedFilledTsf
   cost:
-    FederationMilitaryCredit: 100
+    FederationMilitaryCredit: 50
   categories:
   - UplinkSecurityMaterials
   conditions:

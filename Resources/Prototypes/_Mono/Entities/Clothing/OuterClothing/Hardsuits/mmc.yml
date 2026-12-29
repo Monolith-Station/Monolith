@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearMieyo ]
   id: ClothingOuterHardsuitMieyoMining
   name: MMC mining suit
   description: A basic EVA suit for MMC employees and non-combat use.
@@ -40,7 +40,7 @@
     reduction: 0.7
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearMieyo ]
   id: ClothingOuterHardsuitMieyoCombat
   name: MMC kurogane tacsuit
   description: A tactical combat suit for MMC asset protection & corporate security. It's very light, but not too defensive.

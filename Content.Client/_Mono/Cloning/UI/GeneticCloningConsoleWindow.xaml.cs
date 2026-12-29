@@ -16,8 +16,8 @@ public sealed partial class GeneticCloningConsoleWindow : DefaultWindow
 {
     [Dependency] private IGameTiming _timing = default!;
 
-    public event Action<int>? OnCloneRecord;
-    public event Action<int>? OnDeleteRecord;
+    public event Action<NetEntity, int>? OnCloneRecord;
+    public event Action<NetEntity, int>? OnDeleteRecord;
 
     private int? _selectedId;
     private readonly ButtonGroup _recordGroup = new();
@@ -30,13 +30,13 @@ public sealed partial class GeneticCloningConsoleWindow : DefaultWindow
 
         CloneButton.OnPressed += _ =>
         {
-            if (_selectedId != null)
-                OnCloneRecord?.Invoke(_selectedId.Value);
+            if (_selectedId is { } id && _lastUpdate?.Database is { } database)
+                OnCloneRecord?.Invoke(database, id);
         };
         DeleteButton.OnPressed += _ =>
         {
-            if (_selectedId != null)
-                OnDeleteRecord?.Invoke(_selectedId.Value);
+            if (_selectedId is { } id && _lastUpdate?.Database is { } database)
+                OnDeleteRecord?.Invoke(database, id);
         };
         SearchBar.OnTextChanged += _ =>
         {
@@ -47,8 +47,14 @@ public sealed partial class GeneticCloningConsoleWindow : DefaultWindow
 
     public void Populate(GeneticCloningConsoleBoundUserInterfaceState state)
     {
-        _lastUpdate = state;
+        if (_lastUpdate?.Database != state.Database ||
+            _selectedId != null && state.Records.All(r => r.Id != _selectedId))
+        {
+            DeleteButton.CancelConfirmation();
+            _selectedId = null;
+        }
 
+        _lastUpdate = state;
         PopulateRecords(state);
 
         // I should have just had AI do this, fuck ui
@@ -86,9 +92,6 @@ public sealed partial class GeneticCloningConsoleWindow : DefaultWindow
         DatabaseLabel.Text = state.DatabaseName != null
             ? Loc.GetString("genetic-database-name", ("name", state.DatabaseName))
             : Loc.GetString("genetic-database-none");
-
-        if (_selectedId != null && state.Records.All(r => r.Id != _selectedId))
-            _selectedId = null;
 
         var filter = SearchBar.Text.Trim();
         var shown = state.Records // I stole this
@@ -147,6 +150,8 @@ public sealed partial class GeneticCloningConsoleWindow : DefaultWindow
         };
         button.OnPressed += _ =>
         {
+            if (_selectedId != record.Id)
+                DeleteButton.CancelConfirmation();
             _selectedId = record.Id;
             if (_lastUpdate != null)
                 PopulateDetails(_lastUpdate);

@@ -1,0 +1,60 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      Title="{Loc strategic-pad-title}"
+                      SetSize="360 250"
+                      Resizable="False">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <PanelContainer HorizontalExpand="True">
+            <PanelContainer.PanelOverride>
+                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="2">
+                <Label Name="SellStatusLabel"/>
+                <Label Name="BalanceLabel"/>
+                <Label Name="CountLabel"/>
+                <Label Name="ResourcesLabel"/>
+                <Label Name="PayoutLabel"/>
+            </BoxContainer>
+        </PanelContainer>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="1" Margin="0 -3 0 0">
+            <Button Name="AppraiseButton" Text="{Loc strategic-pad-appraise}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+            <Button Name="SellButton" Text="{Loc strategic-pad-sell}" HorizontalExpand="True" StyleClasses="ButtonSquare"/>
+        </BoxContainer>
+        <Button Name="DonateButton" StyleClasses="ButtonSquare"/>
+        <PanelContainer Name="GunPanel" Visible="False" Margin="0 4 0 0">
+            <PanelContainer.PanelOverride>
+                <graphics:StyleBoxFlat BorderThickness="2" BorderColor="#333333" BackgroundColor="#141414"/>
+            </PanelContainer.PanelOverride>
+            <BoxContainer Orientation="Vertical" Margin="6 4 6 4" SeparationOverride="3">
+                <BoxContainer Orientation="Horizontal">
+                    <Label Name="StockLabel" StyleClasses="LabelHeading" HorizontalExpand="True"/>
+                    <CheckBox Name="Personal" Text="{Loc strategic-guns-personal}"/>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Name="ReadyLabel" HorizontalExpand="True" MouseFilter="Pass" ToolTip="{Loc strategic-guns-hint}"/>
+                    <controls:ConfirmButton Name="StoreButton" Text="{Loc strategic-guns-store}" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+                <Label Name="AnchoredHint" Visible="False" StyleClasses="Danger" Text="{Loc strategic-guns-unanchor}"/>
+                <Label Name="GunHint" Visible="False" StyleClasses="Danger" ClipText="True" MouseFilter="Pass"/>
+                <Label Name="GunFull" Visible="False" StyleClasses="Danger" Text="{Loc strategic-guns-full}"/>
+                <BoxContainer Name="IssueRow" Orientation="Horizontal">
+                    <OptionButton Name="GunSelect" HorizontalExpand="True" PrefixMargin="False" RectClipContent="True" StyleClasses="ButtonSquare"/>
+                    <controls:ConfirmButton Name="WithdrawButton" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare"/>
+                </BoxContainer>
+                <BoxContainer Name="SupplyPanel" Orientation="Vertical" Visible="False" SeparationOverride="2">
+                    <Label Name="SupplyTitle" StyleClasses="LabelHeading"/>
+                    <Label Name="BlockedSupplies" StyleClasses="Danger" Visible="False" ClipText="True" MouseFilter="Pass"/>
+                    <Label Name="SupplyFull" StyleClasses="Danger" Visible="False" Text="{Loc drydock-supply-full}"/>
+                    <BoxContainer Name="CompanyActions" Visible="False" SeparationOverride="4">
+                        <Button Name="DepositSupplies" Text="{Loc strategic-supplies-deposit}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                        <Button Name="WithdrawSupplies" Text="{Loc strategic-guns-withdraw}" StyleClasses="ButtonSquare" HorizontalExpand="True"/>
+                    </BoxContainer>
+                    <ScrollContainer Name="SupplyScroll" HScrollEnabled="False" SetHeight="110">
+                        <BoxContainer Name="SupplyRows" Orientation="Vertical" SeparationOverride="2"/>
+                    </ScrollContainer>
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</controls:FancyWindow>

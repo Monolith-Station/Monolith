@@ -52,6 +52,11 @@
     Plasteel: 650
     Plastic: 600
 
+- type: latheRecipe
+  parent: WeaponRevolverPythonRogue
+  id: WeaponRevolverMatebaTSF
+  result: WeaponRevolverMateba
+
 # Bullpup Lecter & Vulcan
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
@@ -260,6 +265,34 @@
     Silver: 500
     Gold: 500
     Plasma: 1000
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponEnergyRevolver
+  result: WeaponEnergyRevolver
+  categories: # Mono
+  - Weapons
+  - Energy
+  - Sidearms
+  materials:
+    Steel: 2500
+    Glass: 1500
+    Gold: 1250
+    Uranium: 800
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponEmpEmitter
+  result: WeaponEmpEmitter
+  categories: # Mono
+  - Weapons
+  - Energy
+  - FactionEquipment
+  materials:
+    Steel: 3200
+    Glass: 1800
+    Gold: 1750
+    Uranium: 1250
 
 # PDV energy
 
@@ -674,3 +707,46 @@
     Steel: 1600
     Plasteel: 2000
     Plastic: 1000
+
+# Caelestinus
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponRifleIrohCaelestinus
+  result: WeaponRifleIroh
+  categories:
+  - Rifles
+  - Ballistic
+  - Weapons
+  materials:
+    Steel: 1500
+    Plasteel: 1200
+    Plastic: 900
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponPistolCaelestinusGalactica
+  result: WeaponPistolCaelestinusGalactica
+  categories:
+  - Sidearms
+  - Ballistic
+  - Weapons
+  materials:
+    Steel: 400
+    Plasteel: 100
+    Plastic: 400
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WeaponRifleJackdawCaelestinus
+  result: WeaponRifleJackdaw
+  categories:
+  - Rifles
+  - Ballistic
+  - Weapons
+  materials:
+    Steel: 1500
+    Plasteel: 1200
+    Plastic: 900
+  entities:
+    MonolithicCrystalSmall: 2 # T3.

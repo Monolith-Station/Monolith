@@ -29,10 +29,8 @@
   assignedCompany: TSF
   canBeAntag: false
   setPreference: false # mono
-  access:
-  - Detective
   accessGroups:
-  - GeneralNfsdAccess
+  - GeneralTsfmcAccess
   special:
   - !type:AddComponentSpecial
     components:
@@ -57,6 +55,7 @@
   equipment:
     pocket1: WeaponRevolverInspector
     pocket2: FlashlightNfsdLite
+    misc2: ClothingNeckWearableCameraTSF # Mono
   storage:
     back:
     - Flash

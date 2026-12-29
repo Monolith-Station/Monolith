@@ -14,6 +14,11 @@
     medical:     Structures/Doors/Airlocks/Standard/medical-base.rsi
     science:     Structures/Doors/Airlocks/Standard/science-base.rsi
     security:    Structures/Doors/Airlocks/Standard/security-base.rsi
+    # Mono Start
+    salvage:     Structures/Doors/Airlocks/Standard/cargo-salvage.rsi
+    service:     Structures/Doors/Airlocks/Standard/service-base.rsi
+    tsfmc:       _NF/Structures/Doors/Airlocks/Standard/nfsd.rsi
+    # Mono End
     virology:    Structures/Doors/Airlocks/Standard/medical-viro.rsi
     mercenary:   _NF/Structures/Doors/Airlocks/Standard/mercenary.rsi
     mieyo:       _Mono/Structures/Doors/Airlocks/Standard/mieyo.rsi
@@ -28,7 +33,10 @@
     chemistry:   Structures/Doors/Airlocks/Glass/medical-chem.rsi
     command:     Structures/Doors/Airlocks/Glass/command-base.rsi
     engineering: Structures/Doors/Airlocks/Glass/engineering-base.rsi
-    freezer:     Structures/Doors/Airlocks/Glass/service-freezer.rsi
+    # Mono Start
+    salvage:     Structures/Doors/Airlocks/Glass/cargo-salvage.rsi
+    tsfmc:       _NF/Structures/Doors/Airlocks/Glass/nfsd.rsi
+    # Mono End
     hydroponics: Structures/Doors/Airlocks/Glass/service-botany.rsi
     maintenance: Structures/Doors/Airlocks/Glass/airlock-maints.rsi
     medical:     Structures/Doors/Airlocks/Glass/medical-base.rsi
@@ -42,7 +50,7 @@
   id: Windoor
   iconPriority: 80
   stylePaths:
-    basic:       Structures/Doors/Airlocks/Glass/glass.rsi
+    basic:       Structures/Doors/Windoors/windoor.rsi # Mono
 
 - type: AirlockGroup
   id: External
@@ -85,5 +93,13 @@
     medical: Medical
     science: Science
     security: Security
+    # Mono Start
+    salvage: Cargo
+    service: Civilian
+    tsfmc: Security
+    grey: Civilian
+    pdv: Civilian
+    ussp: UnionOfSovietSocialistPlanets
+    # Mono End
     virology: Medical
     mieyo: MieyoManufacturingConcern

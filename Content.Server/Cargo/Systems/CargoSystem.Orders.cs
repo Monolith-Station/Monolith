@@ -143,7 +143,8 @@ namespace Content.Server.Cargo.Systems
 
         #region Interface
 
-        private void OnApproveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleApproveOrderMessage args)
+        // Mono
+        private async void OnApproveOrderMessage(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleApproveOrderMessage args)
         {
             if (args.Actor is not { Valid: true } player)
                 return;
@@ -204,21 +205,35 @@ namespace Content.Server.Cargo.Systems
             // Cap orders so someone can't spam thousands.
             var cappedAmount = Math.Min(capacity - amount, order.OrderQuantity);
 
+            var quantity = order.OrderQuantity;
+            var price = order.Price;
+            var cost = (long) price * cappedAmount;
+            bool AcceptOrder()
+            {
+                return TryComp<CargoOrderConsoleComponent>(uid, out var current) && current == component &&
+                       _station.GetOwningStation(uid) == station && _uiSystem.IsUiOpen(uid, args.UiKey, player) &&
+                       _accessReaderSystem.IsAllowed(player, uid) &&
+                       TryGetOrderDatabase(uid, out _, out var database, component) && database == orderDatabase &&
+                       database.Orders.Contains(order) && !order.Approved && order.OrderQuantity == quantity &&
+                       order.Price == price && database.Capacity - GetOutstandingOrderCount(database) >= cappedAmount;
+            }
+
+            if (cappedAmount <= 0 || cost < 0 || cost > bankAccount.Balance ||
+                !await _bank.TryPurchaseAsync(player, (int) cost, AcceptOrder))
+            {
+                if (!Deleted(player) && !Deleted(uid))
+                {
+                    ConsolePopup(player, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
+                    PlayDenySound(uid, component);
+                }
+                return;
+            }
+
             if (cappedAmount != order.OrderQuantity)
             {
                 order.OrderQuantity = cappedAmount;
                 ConsolePopup(args.Actor, Loc.GetString("cargo-console-snip-snip"));
                 PlayDenySound(uid, component);
-            }
-
-            var cost = order.Price * order.OrderQuantity;
-
-            // Not enough balance
-            if (cost > bankAccount.Balance)
-            {
-                ConsolePopup(args.Actor, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
-                PlayDenySound(uid, component);
-                return;
             }
 
             // Frontier: no cargo fulfillment check
@@ -242,20 +257,20 @@ namespace Content.Server.Cargo.Systems
             order.Approved = true;
             _audio.PlayPvs(component.ConfirmSound, uid);
 
-            if (!_emag.CheckFlag(uid, EmagType.Interaction))
+            // Mono: replace "is unemagged"? flag with "is on the list of alert orders"?
+            if (component.AlertOnPurchase.Contains(order.ProductId))
             {
                 var tryGetIdentityShortInfoEvent = new TryGetIdentityShortInfoEvent(uid, player);
                 RaiseLocalEvent(tryGetIdentityShortInfoEvent);
                 order.SetApproverData(tryGetIdentityShortInfoEvent.Title);
 
-                // Frontier: silence cargo station
-                // var message = Loc.GetString("cargo-console-unlock-approved-order-broadcast",
-                //     ("productName", Loc.GetString(order.ProductName)),
-                //     ("orderAmount", order.OrderQuantity),
-                //     ("approver", order.Approver ?? string.Empty),
-                //     ("cost", cost));
-                // _radio.SendRadioMessage(uid, message, component.AnnouncementChannel, uid, escapeMarkup: false);
-                // End Frontier: silence cargo station
+                var message = Loc.GetString("cargo-console-unlock-approved-order-broadcast",
+                     ("productName", Loc.GetString(order.ProductName)),
+                     ("orderAmount", order.OrderQuantity),
+                     ("approver", order.Approver ?? string.Empty)//,
+                /*   ("cost", cost)*/); // Mono: remove unnecessary arguments in rewritten locale string
+                var speaker = Transform(uid).GridUid ?? uid; // Mono: make the GRID send the message
+                _radio.SendRadioMessage(speaker, message, component.AnnouncementChannel, speaker, escapeMarkup: false, jammable: false); // Mono: unjammable
             }
 
             ConsolePopup(args.Actor, Loc.GetString("cargo-console-trade-station", ("destination", MetaData(uid).EntityName))); // ev.FulfillmentEntity.Value<uid
@@ -274,7 +289,6 @@ namespace Content.Server.Cargo.Systems
                 var tax = (int)Math.Floor(cost * taxCoeff);
                 _bank.TrySectorDeposit(account, tax, LedgerEntryType.CargoTax);
             }
-            _bank.TryBankWithdraw(player, cost);
             // End Frontier
 
             UpdateOrders(station.Value);

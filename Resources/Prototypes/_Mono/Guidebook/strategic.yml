@@ -1,0 +1,27 @@
+- type: guideEntry
+  id: StrategicSystems
+  name: guide-entry-strat
+  text: "/ServerInfo/_Mono/Guidebook/Strategic/StratMain.xml"
+  priority: 7
+  children:
+  - StrategicControl
+  - StrategicDrydocks
+  - StrategicStockpiles
+
+- type: guideEntry
+  id: StrategicControl
+  name: guide-entry-strat-c
+  text: "/ServerInfo/_Mono/Guidebook/Strategic/StratControl.xml"
+  priority: 1
+
+- type: guideEntry
+  id: StrategicDrydocks
+  name: guide-entry-strat-d
+  text: "/ServerInfo/_Mono/Guidebook/Strategic/StratDrydock.xml"
+  priority: 2
+
+- type: guideEntry
+  id: StrategicStockpiles
+  name: guide-entry-strat-s
+  text: "/ServerInfo/_Mono/Guidebook/Strategic/StratStockpiling.xml"
+  priority: 3

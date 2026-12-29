@@ -14,13 +14,14 @@
     equippedPrefix: off
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
-    radius: 7
+    radius: 14 # Mono
     netsync: false
   - type: Appearance
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: LightBehaviour
@@ -58,6 +59,9 @@
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
+        blacklist: #Mono
+          tags:
+          - PowerCage
   - type: Item
     heldPrefix: off
   - type: ContainerContainer
@@ -95,7 +99,7 @@
   - type: Tag
     tags:
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadHatHardhatBase
   id: ClothingHeadHatHardhatRed
@@ -109,7 +113,7 @@
   - type: Tag
     tags:
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadHatHardhatBase
   id: ClothingHeadHatHardhatWhite
@@ -123,7 +127,7 @@
   - type: Tag
     tags:
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadHatHardhatBase
   id: ClothingHeadHatHardhatYellow
@@ -137,7 +141,7 @@
   - type: Tag
     tags:
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadHatHardhatBase
   id: ClothingHeadHatHardhatYellowDark
@@ -151,7 +155,7 @@
   - type: Tag
     tags:
     - PetWearable
-    
+
 - type: entity
   parent: ClothingHeadHatHardhatBase
   id: ClothingHeadHatHardhatArmored
@@ -172,4 +176,3 @@
   - type: Tag
     tags:
     - PetWearable
-    

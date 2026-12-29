@@ -75,10 +75,10 @@ public abstract partial class SharedArmorSystem : EntitySystem
         {
             msg.PushNewline();
 
-            var armorType = Loc.GetString("armor-damage-type-" + coefficientArmor.Key.ToLower());
+            var armorType = Loc.GetString("armor-damage-type-" + coefficientArmor.Key.Id.ToLower());
             msg.AddMarkupOrThrow(Loc.GetString("armor-coefficient-value",
                 ("type", armorType),
-                ("value", MathF.Round((1f - coefficientArmor.Value) * 100, 1))
+                ("value", Math.Round((1f - coefficientArmor.Value) * 100, 1)) // Mono
             ));
         }
 
@@ -86,10 +86,10 @@ public abstract partial class SharedArmorSystem : EntitySystem
         {
             msg.PushNewline();
 
-            var armorType = Loc.GetString("armor-damage-type-" + flatArmor.Key.ToLower());
+            var armorType = Loc.GetString("armor-damage-type-" + flatArmor.Key.Id.ToLower());
             msg.AddMarkupOrThrow(Loc.GetString("armor-reduction-value",
                 ("type", armorType),
-                ("value", flatArmor.Value)
+                ("value", Math.Round(flatArmor.Value, 2)) // Mono
             ));
         }
 

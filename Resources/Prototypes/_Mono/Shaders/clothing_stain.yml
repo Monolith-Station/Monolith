@@ -1,0 +1,10 @@
+- type: shader
+  id: MonoClothingStain
+  kind: source
+  path: /Textures/_Mono/Shaders/clothing_stain.swsl
+  params:
+    displaced: false
+    displacementSize: 127
+    spread: 0.95
+    opacity: 0.94
+    absorption: 0.92

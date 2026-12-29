@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Examine;
 using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Construction.Steps
 {
@@ -11,8 +10,8 @@ namespace Content.Shared.Construction.Steps
     {
         // TODO: Make this use the material system.
         // TODO TODO: Make the material system not shit.
-        [DataField("material", required:true, customTypeSerializer:typeof(PrototypeIdSerializer<StackPrototype>))]
-        public string MaterialPrototypeId { get; private set; } = "Steel";
+        [DataField("material", required: true)]
+        public ProtoId<StackPrototype> MaterialPrototypeId { get; private set; } = "Steel";
 
         [DataField("amount")] public int Amount { get; private set; } = 1;
 
@@ -20,7 +19,11 @@ namespace Content.Shared.Construction.Steps
         {
             var material = IoCManager.Resolve<IPrototypeManager>().Index<StackPrototype>(MaterialPrototypeId);
 
-            examinedEvent.PushMarkup(Loc.GetString("construction-insert-material-entity", ("amount", Amount), ("materialName", material.Name)));
+            // Mono Start
+            var loc = IoCManager.Resolve<ILocalizationManager>();
+            var name = loc.TryGetString(material.Name, out var localized) ? localized : material.Name;
+            examinedEvent.PushMarkup(loc.GetString("construction-insert-material-entity", ("amount", Amount), ("materialName", name)));
+            // Mono End
         }
 
         public override bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory)

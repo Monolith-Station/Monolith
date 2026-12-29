@@ -26,8 +26,10 @@ namespace Content.Server.Shuttles.Components
         public const float MaxAngularVelocity = 4f;
 
         /// Mono start
+        /// Drive mode values because drive mode is the default mode
         public float MaxLinearVelocityMultiplier = 1f;
         public float BaseThrusterMultiplier = 3.5f;
+        public float BaseGyroscopeMultiplier = 1.125f;
         /// Mono end
 
         /// <summary>
@@ -67,6 +69,10 @@ namespace Content.Server.Shuttles.Components
         /// </summary>
         [ViewVariables]
         public DirectionFlag ThrustDirections = DirectionFlag.None;
+
+        public byte BurnCount; // Mono
+        public byte BurnPitch; // Mono
+        public TimeSpan NextBurnSync; // Mono
 
         /// <summary>
         /// Base damping modifier applied to the shuttle's physics component when not in FTL.

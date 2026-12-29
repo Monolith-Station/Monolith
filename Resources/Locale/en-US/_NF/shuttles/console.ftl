@@ -10,9 +10,7 @@ shuttle-console-inertia-dampener-anchor = Park
 
 # Mono
 shuttle-console-force-anchored = You are not able to FTL an outpost.
-shuttle-console-signature-infrared = Thermal Signature
 
-# Mono - Unknowns
 shuttle-console-signature-unknown =
     { $mass ->
         [small] Small Unknown
@@ -22,6 +20,10 @@ shuttle-console-signature-unknown =
         [supermassive] Supermassive Unknown
        *[other] Unknown
     }
+
+shuttle-console-signature-radar-lock = { $label } ({ $strength }%)
+shuttle-console-signature-em = EM Signature
+shuttle-console-signature-infrared = Thermal Signature
 
 shuttle-console-company-unknown = UNAFFILIATED
 

@@ -21,7 +21,7 @@ public abstract partial class SharedGunSystem
 
             if (component.DamageModifier != 1f)
                 args.PushMarkup(Loc.GetString("gun-damage-modifier-examine", ("color", FireRateExamineColor),
-                    ("damage", $"{component.DamageModifier.ToString("#.##")}")));
+                    ("damage", component.DamageModifier.ToString("0.##")))); // Mono
 
             //args.PushMarkup(Loc.GetString("gun-fire-rate-examine", ("color", FireRateExamineColor), // Emberfall
             //    ("fireRate", $"{component.FireRateModified:0.0}"))); // Emberfall

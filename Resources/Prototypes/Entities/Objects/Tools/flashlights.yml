@@ -9,6 +9,7 @@
     - Flashlight
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: LightBehaviour
@@ -47,6 +48,9 @@
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
+        blacklist: #Mono
+          tags:
+          - PowerCage
   - type: Sprite
     sprite: Objects/Tools/flashlight.rsi
     layers:
@@ -60,9 +64,9 @@
     storedRotation: -90
   - type: PointLight
     enabled: false
-    mask: /Textures/Effects/LightMasks/cone.png
+    lightMask: ConeSingle
     autoRot: true
-    radius: 6
+    radius: 12 # Mono
     netsync: false
   - type: Appearance
   - type: StaticPrice
@@ -90,9 +94,12 @@
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
+        blacklist: #Mono
+          tags:
+          - PowerCage
   - type: HandheldLight
     addPrefix: false
-    wattage: 0.5
+    wattage: 0.25 # Mono
   - type: ToggleableVisuals
     inhandVisuals:
       left:
@@ -120,7 +127,7 @@
     sprite: Objects/Tools/seclite.rsi
   - type: PointLight
     enabled: false
-    radius: 8
+    radius: 12 # Mono
   - type: Clothing
     sprite: Objects/Tools/seclite.rsi
     quickEquip: false
@@ -136,3 +143,6 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
+        blacklist: #Mono
+          tags:
+          - PowerCage

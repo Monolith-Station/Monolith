@@ -5,9 +5,13 @@ using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
 using Robust.Shared.Map;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
+using Robust.Shared.Prototypes;
 using System.Linq;
 using Content.Server._Mono.ChimeraFloorCleaner;
+// Mono Start
+using Content.Server._Goob.Footprints;
+using Content.Shared._Goob.Footprints;
+// Mono End
 
 namespace Content.Server.Chemistry.TileReactions;
 
@@ -29,8 +33,8 @@ public sealed partial class CleanTileReaction : ITileReaction
     /// <summary>
     /// What reagent to replace the tile conents with.
     /// </summary>
-    [DataField("reagent", customTypeSerializer: typeof(PrototypeIdSerializer<ReagentPrototype>))]
-    public string ReplacementReagent = "Water";
+    [DataField("reagent")]
+    public ProtoId<ReagentPrototype> ReplacementReagent = "Water";
 
     FixedPoint2 ITileReaction.TileReact(TileRef tile,
         ReagentPrototype reagent,
@@ -51,6 +55,24 @@ public sealed partial class CleanTileReaction : ITileReaction
             if (chimeraQuery.HasComponent(entity))
             {
                 entityManager.QueueDeleteEntity(entity);
+                continue;
+            }
+
+            // Mono - Corvax Next footprints
+            if (entityManager.HasComponent<FootprintComponent>(entity))
+            {
+                if (purgeAmount <= 0 || !solutionContainerSystem.TryGetSolution(entity, FootprintComponent.SolutionName,
+                        out var source, out var liquid))
+                    continue;
+
+                var removed = liquid.SplitSolutionWithout(purgeAmount, ReplacementReagent, reagent.ID).Volume;
+                if (removed > 0)
+                {
+                    purgeAmount -= removed;
+                    liquid.AddReagent(ReplacementReagent, removed);
+                    solutionContainerSystem.UpdateChemicals(source.Value);
+                }
+                entityManager.System<FootprintSystem>().RequestConversion(entity);
                 continue;
             }
 

@@ -1,8 +1,8 @@
 # Spoken by renegades, and frontiermen.
 - type: language
   id: Freespeak
-  isVisibleLanguage: true
-  chatPrefix: ash # Mono
+  # isVisibleLanguage: true /* Monolith: This has been killed */
+  chatPrefix: pzk # Mono
   speech:
     color: "#91c756" # Goob Edit - Unique from Tradeband
   obfuscation:

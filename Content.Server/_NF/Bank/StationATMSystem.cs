@@ -85,7 +85,7 @@ public sealed partial class BankSystem
         var enumVal = ParseLedgerType($"StationWithdrawal{args.Reason}", false);
         if (!TrySectorWithdraw(component.Account, args.Amount, enumVal))
         {
-            ConsolePopup(args.Actor, Loc.GetString("bank-withdraw-failed"));
+            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));
             PlayDenySound(uid, component);
             _uiSystem.SetUiState(uid, args.UiKey,
                 new StationBankATMMenuInterfaceState(stationBank, hasAccess, deposit));
@@ -157,7 +157,7 @@ public sealed partial class BankSystem
 
         // validate stack prototypes
         if (!TryComp<StackComponent>(component.CashSlot.ContainerSlot.ContainedEntity, out var stackComponent) ||
-            stackComponent.StackTypeId == null)
+            stackComponent.StackTypeId.Id == null)
         {
             _log.Info($"ATM cash slot contains bad stack prototype");
             ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-wrong-cash"));
@@ -198,7 +198,7 @@ public sealed partial class BankSystem
         var enumVal = ParseLedgerType($"StationDeposit{args.Reason}", true);
         if (!TrySectorDeposit(component.Account, args.Amount, enumVal))
         {
-            ConsolePopup(args.Actor, Loc.GetString("bank-withdraw-failed"));
+            ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));
             PlayDenySound(uid, component);
             _uiSystem.SetUiState(uid, args.UiKey,
                 new StationBankATMMenuInterfaceState(stationBank, hasAccess, deposit));

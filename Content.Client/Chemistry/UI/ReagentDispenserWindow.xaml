@@ -31,6 +31,7 @@
             <SpriteView Name="View"
                         Scale="4 4"
                         HorizontalAlignment="Center" />
+            <Button Name="ValveButton" Access="Public" Visible="False" ToolTip="{Loc 'plumbing-valve-tooltip'}" HorizontalAlignment="Center" /> <!-- Mono -->
             <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
                 <Button Name="ClearButton"
                         Access="Public"

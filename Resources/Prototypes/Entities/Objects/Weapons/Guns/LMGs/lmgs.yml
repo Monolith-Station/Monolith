@@ -5,6 +5,8 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  # Mono
+  - type: InfantryGunVisuals
   - type: Sprite
   - type: Item
     size: Huge
@@ -24,7 +26,7 @@
   - type: Gun # L6 LMG stats adjusted
     minAngle: 24
     maxAngle: 45
-    angleIncrease: 2 # Mono
+    angleIncrease: 1 # Mono
     angleDecay: 20
     fireRate: 8.5 # Mono
     projectileSpeed: 60 # Mono
@@ -111,7 +113,7 @@
   name: PA L6B SAW (7.62x39mm)
   id: WeaponLightMachineGunL6
   parent: [BaseWeaponLightMachineGun, BaseFactionGearPDVT3]
-  description: A rather traditionally made LMG with a pleasantly lacquered wooden pistol grip. Uses 7.62x39mm ammo. it serves as a remnant of humanity's greed and ambition during The Fracture.
+  description: A rather traditionally made LMG with a pleasantly lacquered wooden pistol grip. Uses 7.62x39mm ammo. The pride and joy of the Phaethon Dynasty Vanguard, designed to emancipate crowds of heretics from their blasphemous lives. 
   components:
   - type: Sprite
     sprite: Objects/Weapons/Guns/LMGs/l6.rsi
@@ -126,6 +128,7 @@
     zeroVisible: true
   - type: Appearance
   - type: Gun # Mono change - Sound for L6 saw
+    damageModifier: 1.1 # Mono
     soundGunshot:
       path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/l6_fire.ogg
 

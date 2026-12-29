@@ -378,3 +378,15 @@
    - /Audio/_Crescent/Stations/Colossus/colossus_5.ogg
    - /Audio/_Crescent/Stations/Colossus/colossus_6.ogg
 
+#Surya Development Hub
+- type: ambientMusic
+  id: SuryaDevelopmentHubMusic
+  sound:
+    collection: SuryaDevelopmentHubMusic
+
+- type: soundCollection
+  id: SuryaDevelopmentHubMusic
+  files:
+   - /Audio/_Crescent/Stations/Surya/surya_1.ogg
+   - /Audio/_Crescent/Stations/Surya/surya_2.ogg
+   - /Audio/_Crescent/Stations/Surya/surya_3.ogg

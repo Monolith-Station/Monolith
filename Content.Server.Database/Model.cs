@@ -49,6 +49,8 @@ namespace Content.Server.Database
         public DbSet<CompanyMember> CompanyMembers { get; set; } = null!;
         public DbSet<WayfarerSafetyDepositBox> WayfarerSafetyDepositBox { get; set; } = null!;
         public DbSet<WayfarerSafetyDepositBoxItem> WayfarerSafetyDepositBoxItem { get; set; } = null!;
+        public DbSet<SectorPersistentPoi> SectorPersistentPoi { get; set; } = null!;
+        public DbSet<SectorCharacterCustody> SectorCharacterCustody { get; set; } = null!; // Mono
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -413,6 +415,22 @@ namespace Content.Server.Database
 
             modelBuilder.Entity<WayfarerSafetyDepositBoxItem>()
                 .HasIndex(i => i.BoxId);
+
+            // Mono Start
+            var custody = modelBuilder.Entity<SectorCharacterCustody>();
+            custody.HasKey(c => c.CharacterKey);
+            custody.Property(c => c.CharacterKey).ValueGeneratedNever();
+            custody.HasOne<Profile>().WithOne()
+                .HasForeignKey<SectorCharacterCustody>(c => c.CharacterKey)
+                .HasPrincipalKey<Profile>(p => p.CharacterKey)
+                .OnDelete(DeleteBehavior.Restrict);
+            custody.HasIndex(c => new { c.ServerId, c.PersistenceKey, c.BerthKey }).IsUnique();
+            custody.Property(c => c.Revision).IsConcurrencyToken();
+            // Mono End
+
+            modelBuilder.Entity<SectorPersistentPoi>()
+                .HasIndex(p => new { p.ServerId, p.PersistenceKey })
+                .IsUnique();
         }
 
         public virtual IQueryable<AdminLog> SearchLogs(IQueryable<AdminLog> query, string searchText)
@@ -441,6 +459,7 @@ namespace Content.Server.Database
     public class Profile
     {
         public int Id { get; set; }
+        public Guid CharacterKey { get; set; } = Guid.NewGuid(); // Mono
         public int Slot { get; set; }
         [Column("char_name")] public string CharacterName { get; set; } = null!;
         public string FlavorText { get; set; } = null!;
@@ -449,6 +468,7 @@ namespace Content.Server.Database
         public string Sex { get; set; } = null!;
         public string Gender { get; set; } = null!;
         public string Species { get; set; } = null!;
+        public string? CustomSpeciesName { get; set; } // Starlight
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         public string HairName { get; set; } = null!;
         public string HairColor { get; set; } = null!;
@@ -559,6 +579,8 @@ namespace Content.Server.Database
         /// </summary>
         [MaxLength(256)]
         public string? EntityName { get; set; }
+
+        public string? InventoryLayout { get; set; } // Mono
 
         /// <summary>
         /// Store the saved loadout groups. These may get validated and removed when loaded at runtime.
@@ -1504,5 +1526,56 @@ namespace Content.Server.Database
         /// When this item was deposited
         /// </summary>
         public DateTime DepositDate { get; set; }
+    }
+
+    // Mono
+    [Table("sector_character_custody")]
+    public class SectorCharacterCustody
+    {
+        public Guid CharacterKey { get; set; }
+        public string ServerId { get; set; } = null!;
+        public string PersistenceKey { get; set; } = null!;
+        public Guid BerthKey { get; set; }
+        public string Kind { get; set; } = null!;
+        public string CompanyId { get; set; } = null!;
+        public string State { get; set; } = null!;
+        public long Revision { get; set; }
+        public Guid? ClaimToken { get; set; }
+        public int? ClaimRound { get; set; }
+        public int PayloadVersion { get; set; }
+        public string BodyPayload { get; set; } = null!;
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    [Table("sector_persistent_poi")]
+    public class SectorPersistentPoi
+    {
+        public int Id { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string ServerId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(128)]
+        public string PersistenceKey { get; set; } = string.Empty;
+
+        [MaxLength(64)]
+        public string? OwnerCompany { get; set; }
+
+        public int Balance { get; set; }
+
+        public bool BuyEnabled { get; set; } = true;
+
+        public bool SellEnabled { get; set; } = true;
+
+        public int Control { get; set; }
+
+        public int DataVersion { get; set; } = 1;
+
+        [Required]
+        public string Payload { get; set; } = "{}";
+
+        public DateTime UpdatedAt { get; set; }
     }
 }
