@@ -29127,3 +29127,16 @@ Entries:
   id: 3082
   time: '2026-12-29T06:10:37.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5356
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: Added outpost tier walls to the armory, NFR, and bridge of PDV Nuravar.
+    - type: Tweak
+      message: Changed various weapons on PDV Nuravar. Namely Hades -> Leviathan.
+    - type: Fix
+      message: >-
+        Removed maintenance & duplicate heretic console component from PDV
+        Nuravar.
+  id: 3083
+  time: '2026-12-29T10:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5364
