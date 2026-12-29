@@ -107,6 +107,7 @@
     - Calypso
     - Dagger
     - Fracture
+    - Hermes
 
 - type: entity
   parent: ShipVoucherTsfT1

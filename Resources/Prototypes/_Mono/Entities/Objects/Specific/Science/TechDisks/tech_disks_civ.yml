@@ -228,6 +228,8 @@
     - MachineShieldMS100Circuitboard
     - MachineShieldDS50Circuitboard
     - MachineShieldDS150Circuitboard
+    - MachineShieldDS100Circuitboard
+
 
 - type: entity
   parent: TechDiskBase

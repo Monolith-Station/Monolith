@@ -142,14 +142,44 @@
         Plasteel: 10
       tagRequirements:
         ComponentBrickEconomy1:
-          amount: 1
+          amount: 3
           defaultPrototype: ComponentBrickEconomy1
         ElectromagnetEconomy1:
+          amount: 3
+          defaultPrototype: ElectromagnetEconomy1
+        MicroprocessorEconomy1:
+          amount: 3
+          defaultPrototype: MicroprocessorEconomy1
+        RadioEconomy1:
+          amount: 3
+          defaultPrototype: RadioEconomy1
+
+- type: entity
+  id: MachineShieldDS100Circuitboard
+  parent: BaseMachineCircuitboard
+  name: DS-100 shield generator board
+  description: A machine board for a DS-100 omnidirectional shield generator.
+  components:
+    - type: Sprite
+      state: security
+    - type: MachineBoard
+      prototype: ShieldGeneratorOmniDirectionalLight
+      flatpackable: false
+      stackRequirements:
+        Glass: 10
+        Steel: 10
+        Plasma: 30
+        Plasteel: 10
+      tagRequirements:
+        ComponentBrickEconomy1:
           amount: 2
+          defaultPrototype: ComponentBrickEconomy1
+        ElectromagnetEconomy1:
+          amount: 3
           defaultPrototype: ElectromagnetEconomy1
         MicroprocessorEconomy1:
           amount: 2
           defaultPrototype: MicroprocessorEconomy1
         RadioEconomy1:
-          amount: 1
+          amount: 2
           defaultPrototype: RadioEconomy1
