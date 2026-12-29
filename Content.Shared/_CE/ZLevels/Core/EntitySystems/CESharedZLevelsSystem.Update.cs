@@ -79,7 +79,7 @@ public abstract partial class CESharedZLevelsSystem
         zPhysicsComponent.LocalPosition += zPhysicsComponent.Velocity * frameTime;
         var distanceToGround = zPhysicsComponent.LocalPosition - zPhysicsComponent.CachedGroundHeight;
 
-        var stickyGround = zPhysicsComponent.CachedStickyGround &&
+        var stickyGround = zPhysicsComponent.AutoStep && zPhysicsComponent.CachedStickyGround && // Mono
             zPhysicsComponent.Velocity is <= 0 and > -2f;
 
         if (stickyGround || zPhysicsComponent.AutoStep && distanceToGround < 0)
