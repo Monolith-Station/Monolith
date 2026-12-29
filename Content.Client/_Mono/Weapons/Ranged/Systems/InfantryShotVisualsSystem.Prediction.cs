@@ -1,22 +1,22 @@
 using System.Numerics;
 using Content.Shared._Emberfall.Weapons.Ranged;
-using Content.Shared._Mono.ShipGuns;
+using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared._Mono.Weapons.Ranged.Components;
+using Content.Shared._RMC14.Weapons.Ranged.Prediction;
+using Content.Shared.Damage.Components;
 using Content.Shared.Explosion.Components;
-using Content.Shared.Hands.Components;
-using Content.Shared.Item;
-using Content.Shared.Mech.Components;
 using Content.Shared.Projectiles;
-using Content.Shared.Shuttles.Components;
-using Content.Shared.Turrets;
-using Content.Shared.Vehicle.Components;
-using Content.Shared.Weapons.Hitscan.Components;
-using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Weapons.Ranged.Systems;
@@ -25,116 +25,249 @@ public sealed partial class InfantryShotVisualsSystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedProjectileSystem _projectiles = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
 
-    private const int FlightLimit = 8;
-    private List<Flight> _flights = new(FlightLimit);
+    private List<Flight> _flights = new(TrackLimit);
 
     [ViewVariables] public int PredictedTracerCount => _flights.Count;
 
-    internal void PredictShot(EntityUid shooter, Entity<GunComponent> gun, Angle angle, byte style, byte muzzleStyle,
-        (EntityUid? Entity, IShootable Shootable) ammo)
+    internal void PredictShot(EntityUid shooter, Entity<GunComponent> gun, EntityPrototype bullet, EntityCoordinates origin,
+        Angle angle, Vector2 velocity, byte style, float offset, SharedProjectileSystem.ZShot? zShot)
     {
-        if (shooter != _player.LocalEntity || gun.Comp.PhaseProjectiles || gun.Comp.ProjectileSpeedModified <= 0f ||
-            !TryComp<HandsComponent>(shooter, out var hands) || hands.ActiveHandEntity != gun.Owner ||
-            !HasComp<ItemComponent>(gun) || HasComp<AutoShootGunComponent>(gun) ||
-            HasComp<ShipGunClassComponent>(gun) || HasComp<ShipGunTypeComponent>(gun) ||
-            HasComp<DeployableTurretComponent>(gun) || HasComp<InVehicleComponent>(gun) ||
-            HasComp<MechPilotComponent>(shooter) || HasComp<MechComponent>(shooter) ||
-            HasComp<RiderComponent>(shooter) || HasComp<VehicleComponent>(shooter) || HasComp<PilotComponent>(shooter))
+        if (_flights.Count >= TrackLimit || !bullet.TryComp<ProjectileComponent>(out var projectile, Factory) ||
+            projectile.ProjectileSpent || !projectile.DeleteOnCollide || projectile.LinearDampening != 0f ||
+            bullet.TryComp<ShipWeaponProjectileComponent>(out _, Factory) || bullet.TryComp<IgnorePredictionHideComponent>(out _, Factory) ||
+            bullet.TryComp<HomingProjectileComponent>(out _, Factory) || bullet.TryComp<ExplosiveComponent>(out _, Factory) ||
+            !bullet.TryComp<SpriteComponent>(out var sprite, Factory) || !sprite.Visible ||
+            !bullet.TryComp<FixturesComponent>(out var fixtures, Factory) ||
+            !fixtures.Fixtures.TryGetValue(SharedProjectileSystem.ProjectileFixture, out var fixture))
             return;
 
-        TracerComponent? tracer;
-        if (ammo.Shootable is CartridgeAmmoComponent cartridge)
-        {
-            if (cartridge.Spent || !_prototypes.TryIndex(cartridge.Prototype, out var bullet) ||
-                !bullet.TryComp<InfantryRoundComponent>(out _, Factory) ||
-                !bullet.TryComp<ProjectileComponent>(out var projectile, Factory) || projectile.ProjectileSpent ||
-                bullet.TryComp<ShipWeaponProjectileComponent>(out _, Factory) || bullet.TryComp<HitscanAmmoComponent>(out _, Factory) ||
-                bullet.TryComp<ProjectileSpreadComponent>(out _, Factory) || bullet.TryComp<ExplosiveComponent>(out _, Factory) ||
-                !bullet.TryComp<TracerComponent>(out tracer, Factory))
-                return;
-        }
-        else if (ammo.Shootable is not AmmoComponent || ammo.Entity is not { } round ||
-                 !HasComp<InfantryRoundComponent>(round) || !TryComp<ProjectileComponent>(round, out var directProjectile) ||
-                 directProjectile.ProjectileSpent || HasComp<ShipWeaponProjectileComponent>(round) || HasComp<HitscanAmmoComponent>(round) ||
-                 HasComp<ProjectileSpreadComponent>(round) || HasComp<ExplosiveComponent>(round) || !TryComp(round, out tracer))
-            return;
-
-        var velocity = angle.ToVec() * gun.Comp.ProjectileSpeedModified + _physics.GetMapLinearVelocity(gun);
-        var speed = velocity.Length();
-        if (!float.IsFinite(speed) || speed <= 0f || tracer.Lifetime <= 0f || tracer.Color.A <= 0f ||
-            !TryProfile(style, out var profile) || profile.TracerWidth <= 0f ||
+        if (!bullet.TryComp<InfantryRoundComponent>(out _, Factory))
+            style = 0;
+        if (!TryProfile(style == 0 ? (byte) InfantryShotStyle.Standard : style, out var profile) ||
             profile.PredictionDuration <= 0f || profile.PredictionRange <= 0f)
             return;
 
-        var origin = _transform.GetMapCoordinates(shooter);
-        var length = TraceLength(tracer, profile);
-        if (origin.MapId == MapId.Nullspace || length <= 0f)
+        var map = _transform.ToMapCoordinates(origin);
+        velocity += angle.ToVec() * gun.Comp.ProjectileSpeedModified;
+        var speed = velocity.Length();
+        if (map.MapId == MapId.Nullspace || !float.IsFinite(speed) || speed <= 0f)
             return;
 
-        var muzzle = origin;
-        if (TryProfile(muzzleStyle, out var flash))
+        var travel = MathF.Min(profile.PredictionRange / speed, profile.PredictionDuration);
+        if (bullet.TryComp<TimedDespawnComponent>(out var despawn, Factory))
+            travel = MathF.Min(travel, despawn.Lifetime);
+
+        var localVelocity = (-_transform.GetWorldRotation(origin.EntityId)).RotateVec(velocity);
+        var source = new Segment(map.MapId, origin, localVelocity, 0f);
+        Segment? continuation = null;
+        if (zShot is { } plan)
         {
-            var suppressed = (muzzleStyle & InfantryShotVisualProfilePrototype.Suppressed) != 0;
-            var offset = flash.MuzzleLength * (suppressed ? flash.SuppressedMuzzleScale : 1f);
-            muzzle = new MapCoordinates(origin.Position + angle.ToVec() * offset, origin.MapId);
-            if (!_occluders.InRangeUnoccluded(origin, muzzle, 0f, false))
-                return;
+            var worldVelocity = velocity;
+            if (TryComp<PhysicsComponent>(origin.EntityId, out var parent))
+                worldVelocity += _physics.GetLinearVelocity(origin.EntityId, origin.Position, parent);
+            if (_projectiles.GetZShotDestination(plan, worldVelocity) is { } destination)
+            {
+                var time = Vector2.Distance(map.Position, destination.Position) / worldVelocity.Length();
+                if (time < travel)
+                    continuation = new Segment(destination.MapId, _transform.ToCoordinates(destination), worldVelocity, time);
+            }
         }
 
-        if (_flights.Count >= FlightLimit)
-            _flights.RemoveAt(0);
-        var lifetime = MathF.Min(tracer.Lifetime, profile.PredictionDuration);
-        var travel = MathF.Min((float) _timing.TickPeriod.TotalSeconds, profile.PredictionRange / speed);
-        _flights.Add(new Flight(shooter, gun, muzzle, velocity, _timing.CurTick, _clock, lifetime, travel,
-            length / speed, profile.TracerWidth, tracer.Color));
+        if (HitTime(map, velocity, speed, continuation?.Start ?? travel) is { } hit)
+        {
+            travel = hit;
+            continuation = null;
+        }
+        else if (continuation is { } next)
+        {
+            var start = _transform.ToMapCoordinates(next.Origin);
+            var nextSpeed = next.Velocity.Length();
+            var remaining = MathF.Min(travel - next.Start, (profile.PredictionRange - next.Start * speed) / nextSpeed);
+            travel = next.Start + (HitTime(start, next.Velocity, nextSpeed, remaining) ?? remaining);
+        }
+
+        var ghost = SpawnAttachedTo(null, origin);
+        _transform.SetWorldRotationNoLerp(ghost, angle.ToVec().ToWorldAngle() + projectile.Angle);
+        _sprites.CopySprite((EntityUid.Invalid, sprite), (ghost, AddComp<SpriteComponent>(ghost)));
+        if (style != 0)
+            AddComp(ghost, new InfantryShotVisualsComponent { StyleAndSuppression = style });
+        if (bullet.TryComp<TracerComponent>(out var tracer, Factory))
+            AddComp(ghost, new TracerComponent { Length = tracer.Length, Lifetime = tracer.Lifetime, Color = tracer.Color });
+
+        var end = _timing.CurTick + (uint) Math.Ceiling(travel / _timing.TickPeriod.TotalSeconds);
+        _flights.Add(new Flight(ghost, shooter, gun, bullet, source, continuation, _timing.CurTick, end,
+            _clock - offset * _timing.TickPeriod.TotalSeconds, travel, profile.TracerLength));
+
+        float? HitTime(MapCoordinates start, Vector2 motion, float rate, float duration)
+        {
+            var ray = new CollisionRay(start.Position, motion / rate, fixture.CollisionMask);
+            foreach (var result in _physics.IntersectRay(start.MapId, ray, rate * duration, shooter, false))
+            {
+                if (result.HitEntity == gun.Owner || result.HitEntity != gun.Comp.Target &&
+                    TryComp<RequireProjectileTargetComponent>(result.HitEntity, out var required) && required.Active)
+                    continue;
+
+                return result.Distance / rate;
+            }
+            return null;
+        }
     }
 
-    private void RetireFlight(ProjectileComponent projectile, GameTick received)
+    private void OnProjectileStartup(Entity<ProjectileComponent> ent, ref ComponentStartup args)
     {
+        if (_flights.Count == 0 || ent.Comp.Shooter != _player.LocalEntity || IsClientSide(ent) ||
+            !TryComp<SpriteComponent>(ent, out var sprite) || !sprite.Visible ||
+            !TryComp<PhysicsComponent>(ent, out var body) || HasComp<IgnorePredictionHideComponent>(ent))
+            return;
+
+        var meta = MetaData(ent);
+        var map = Transform(ent).MapID;
+        var match = -1;
+        var best = float.MaxValue;
         for (var i = 0; i < _flights.Count; i++)
         {
             var flight = _flights[i];
-            if (flight.Tick > received || flight.Shooter != projectile.Shooter || flight.Gun != projectile.Weapon)
+            if (flight.Replica != null || flight.Tick > meta.LastStateApplied || flight.Shooter != ent.Comp.Shooter ||
+                flight.Gun != ent.Comp.Weapon || flight.Bullet != meta.EntityPrototype ||
+                !flight.TrySegment(map, out var segment) || !TryComp(segment.Origin.EntityId, out TransformComponent? parent))
                 continue;
 
-            _flights.RemoveAt(i);
-            break;
+            var velocity = _transform.GetWorldRotation(parent).RotateVec(segment.Velocity);
+            var error = Vector2.DistanceSquared(body.LinearVelocity, velocity);
+            if (error >= best)
+                continue;
+
+            match = i;
+            best = error;
         }
+
+        if (match < 0)
+            return;
+
+        var predicted = _flights[match];
+        predicted.Replica = ent.Owner;
+        _flights[match] = predicted;
+        _sprites.SetVisible((ent.Owner, sprite), false);
     }
 
-    private void UpdateFlights(MapCoordinates eye, bool drawFov)
+    private void UpdateFlights()
     {
         for (var i = _flights.Count - 1; i >= 0; i--)
         {
             var flight = _flights[i];
             var age = (float) (_clock - flight.Start);
-            var tailAge = MathF.Max(0f, age - flight.TrailTime);
-            if (age >= flight.Lifetime || tailAge >= flight.Travel ||
-                flight.Shooter != _player.LocalEntity || flight.Muzzle.MapId != _map)
+            var segment = flight.Continuation is { } next && age >= next.Start ? next : flight.Source;
+            if (flight.Shooter != _player.LocalEntity || flight.Source.Map != _map ||
+                !TryComp(flight.Ghost, out TransformComponent? xform) || _transform.GetMapId(segment.Origin) != segment.Map ||
+                !Active(flight))
             {
-                _flights.RemoveAt(i);
+                RemoveFlight(i);
                 continue;
             }
 
-            flight.Head = flight.Muzzle.Position + flight.Velocity * MathF.Min(age, flight.Travel);
-            var head = new MapCoordinates(flight.Head, _map);
-            if (!_occluders.InRangeUnoccluded(flight.Muzzle, head, 0f, false) ||
-                (drawFov && !_occluders.InRangeUnoccluded(eye, head, 0f, false)))
+            if (age >= flight.Travel)
             {
-                _flights.RemoveAt(i);
+                if (TryComp<SpriteComponent>(flight.Ghost, out var sprite) && sprite.Visible)
+                    _sprites.SetVisible((flight.Ghost, sprite), false);
                 continue;
             }
 
-            flight.Tail = flight.Muzzle.Position + flight.Velocity * tailAge;
-            _flights[i] = flight;
+            var point = segment.Origin.Offset(segment.Velocity * (age - segment.Start));
+            if (xform.MapID != segment.Map)
+            {
+                _transform.SetCoordinates(flight.Ghost, point);
+                if (TryComp<TracerComponent>(flight.Ghost, out var tracer))
+                    tracer.Data.PositionHistory.Clear();
+                continue;
+            }
+            if (point.EntityId != xform.ParentUid)
+                point = _transform.WithEntityId(point, xform.ParentUid);
+            _transform.SetLocalPositionNoLerp(flight.Ghost, point.Position, xform);
         }
     }
 
-    private record struct Flight(EntityUid Shooter, EntityUid Gun, MapCoordinates Muzzle, Vector2 Velocity,
-        GameTick Tick, double Start, float Lifetime, float Travel, float TrailTime, float Width, Color Color)
+    internal void DrawCrossingTracers(InfantryShotOverlay overlay, in OverlayDrawArgs args)
     {
-        public Vector2 Head;
-        public Vector2 Tail;
+        foreach (var flight in _flights)
+        {
+            if (flight.Continuation is not { } segment || segment.Map != args.MapId)
+                continue;
+
+            var age = (float) (_clock - flight.Start);
+            if (age <= segment.Start || age >= flight.Travel ||
+                !TryComp<TracerComponent>(flight.Ghost, out var tracer) || tracer.Data.EndTime <= _timing.CurTime ||
+                !TryComp<InfantryShotVisualsComponent>(flight.Ghost, out var visuals) ||
+                !TryProfile(visuals.StyleAndSuppression, out var profile))
+                continue;
+
+            var delta = segment.Velocity * (age - segment.Start);
+            var head = segment.Origin.Position + delta;
+            if (!args.WorldAABB.Contains(head) || delta.LengthSquared() == 0f)
+                continue;
+
+            var tail = head - delta * MathF.Min(TraceLength(tracer, profile) / delta.Length(), 1f);
+            var secondary = (visuals.StyleAndSuppression & InfantryShotVisualProfilePrototype.SecondaryPellet) != 0;
+            overlay.AddTracer(tail, head, profile.TracerWidth, tracer.Color, secondary);
+        }
+    }
+
+    private bool Active(in Flight flight)
+    {
+        if (flight.Replica is not { } replica)
+            return _timing.LastRealTick < flight.Tick;
+
+        if (_timing.LastRealTick > flight.End || !TryComp<ProjectileComponent>(replica, out var projectile) || projectile.ProjectileSpent ||
+            projectile.Shooter != flight.Shooter || projectile.Weapon != flight.Gun ||
+            !TryComp(replica, out TransformComponent? transform) || !flight.TrySegment(transform.MapID, out var segment))
+            return false;
+
+        var position = transform.LocalPosition;
+        if (transform.ParentUid != segment.Origin.EntityId)
+        {
+            if (_transform.GetMapId(segment.Origin) != transform.MapID)
+                return false;
+            position = _transform.WithEntityId(transform.Coordinates, segment.Origin.EntityId).Position;
+        }
+        var displacement = position - segment.Origin.Position;
+        var progress = Vector2.Dot(displacement, segment.Velocity) / segment.Velocity.LengthSquared();
+        var limit = transform.MapID == _map && flight.Continuation is { } next ? next.Start : flight.Travel;
+        return segment.Start + progress < limit &&
+               Vector2.DistanceSquared(displacement, segment.Velocity * progress) < flight.Tolerance * flight.Tolerance;
+    }
+
+    private void RemoveFlight(int index)
+    {
+        var flight = _flights[index];
+        if (flight.Replica is { } replica && !TerminatingOrDeleted(replica) && TryComp<SpriteComponent>(replica, out var sprite))
+            _sprites.SetVisible((replica, sprite), true);
+        if (!TerminatingOrDeleted(flight.Ghost))
+        {
+            _sprites.SetVisible(flight.Ghost, false);
+            QueueDel(flight.Ghost);
+        }
+        _flights.RemoveAt(index);
+    }
+
+    private record struct Segment(MapId Map, EntityCoordinates Origin, Vector2 Velocity, float Start);
+
+    private record struct Flight(EntityUid Ghost, EntityUid Shooter, EntityUid Gun, EntityPrototype Bullet,
+        Segment Source, Segment? Continuation, GameTick Tick, GameTick End, double Start, float Travel, float Tolerance)
+    {
+        public EntityUid? Replica;
+
+        public bool TrySegment(MapId map, out Segment segment)
+        {
+            segment = Source;
+            if (Source.Map == map)
+                return true;
+            if (Continuation is not { } next || next.Map != map)
+                return false;
+
+            segment = next;
+            return true;
+        }
     }
 }

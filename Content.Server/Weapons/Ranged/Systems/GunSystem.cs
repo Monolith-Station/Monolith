@@ -115,15 +115,12 @@ public sealed partial class GunSystem : SharedGunSystem
         var mapAngle = mapDirection.ToAngle();
 
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
-        var fromEnt = Maps.TryFindGridAt(fromMap, out var gridUid, out var grid)
-            ? _transform.WithEntityId(fromCoordinates, gridUid)
-            : _transform.ToCoordinates(fromMap);
-
         // get gun's fromEnt-relative velocity
         // Mono Start
-        var gunVelocity = Physics.GetMapLinearVelocity(gunUid);
-        if (grid != null && _physQuery.TryComp(gridUid, out var gridBody))
-            gunVelocity -= Physics.GetLinearVelocity(gridUid, fromEnt.Position, gridBody);
+        var fromEnt = GetProjectileOrigin(gunUid, fromCoordinates, fromMap, out var gunVelocity);
+        var predicted = !throwItems && user is { } shooter && HasComp<ActorComponent>(shooter) &&
+                        !HasComp<FireControllableComponent>(gunUid) && CanPredictGun(shooter, (gunUid, gun));
+        var random = predicted ? ShotRandom(gunUid) : default;
         // Mono End
 
         // I must be high because this was getting tripped even when true.
@@ -139,7 +136,7 @@ public sealed partial class GunSystem : SharedGunSystem
         {
             offset = offset == -1f ? 0f : offset + 1f / ammo.Count;
             // Mono - move into foreach
-            var angle = GetRecoilAngle(Timing.CurTime, gun, mapDirection.ToAngle());
+            var angle = GetRecoilAngle((gunUid, gun), mapDirection.ToAngle(), predicted, ref random); // Mono
             // Update shot based on the recoil
             toMap = fromMap.Position + angle.ToVec() * mapDirection.Length();
             mapDirection = toMap - fromMap.Position;
@@ -221,28 +218,22 @@ public sealed partial class GunSystem : SharedGunSystem
             var muzzleStyle = muzzleProfile != 0 && HasComp<InfantryRoundComponent>(ammoEnt) ? muzzleProfile : (byte) 0; // Mono
             if (TryComp<ProjectileSpreadComponent>(ammoEnt, out var ammoSpreadComp))
             {
-                var spreadEvent = new GunGetAmmoSpreadEvent(ammoSpreadComp.Spread);
-                RaiseLocalEvent(gunUid, ref spreadEvent);
-
-                var angles = LinearSpread(mapAngle - spreadEvent.Spread / 2,
-                    mapAngle + spreadEvent.Spread / 2, ammoSpreadComp.Count);
-
-                _shotVisuals.ApplyShot(ammoEnt, visualStyle, secondaryPellet: true); // Mono
-                ShootOrThrow(ammoEnt, angles[0].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt, zShot); // Mono
-                shotProjectiles.Add(ammoEnt);
-
-                for (var i = 1; i < ammoSpreadComp.Count; i++)
+                // Mono Start
+                var spread = GetPelletSpread(gunUid, ammoSpreadComp);
+                for (var i = 0; i < ammoSpreadComp.Count; i++)
                 {
-                    var newuid = Spawn(ammoSpreadComp.Proto, fromEnt);
-                    _shotVisuals.ApplyShot(newuid, visualStyle, secondaryPellet: i != ammoSpreadComp.Count / 2); // Mono
-                    ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt, zShot); // Mono
-                    shotProjectiles.Add(newuid);
+                    var pellet = i == 0 ? ammoEnt : SpawnAttachedTo(ammoSpreadComp.Proto, fromEnt);
+                    var angle = PelletAngle(mapAngle, spread, i, ammoSpreadComp.Count);
+                    _shotVisuals.ApplyShot(pellet, visualStyle, secondaryPellet: i != ammoSpreadComp.Count / 2);
+                    ShootOrThrow(pellet, angle.ToVec(), gunVelocity, gun, gunUid, user, offset, fromCoordinates, ammoEnt, zShot);
+                    shotProjectiles.Add(pellet);
                 }
+                // Mono End
             }
             else
             {
                 _shotVisuals.ApplyShot(ammoEnt, visualStyle); // Mono
-                ShootOrThrow(ammoEnt, mapDirection, gunVelocity, gun, gunUid, user, offset, fromCoordinates, zShot: zShot); // Mono
+                ShootOrThrow(ammoEnt, mapDirection, gunVelocity, gun, gunUid, user, offset, fromCoordinates, zShot: zShot, predicted: predicted); // Mono
                 shotProjectiles.Add(ammoEnt);
             }
             MuzzleFlash(gunUid, muzzle, mapDirection.ToAngle(), user, muzzleStyle); // Mono
@@ -253,7 +244,7 @@ public sealed partial class GunSystem : SharedGunSystem
     // Mono Start - add offset and fromCoordinates
     private void ShootOrThrow(EntityUid uid, Vector2 mapDirection, Vector2 gunVelocity, GunComponent gun, EntityUid gunUid, EntityUid? user,
                               float offset = 0f, EntityCoordinates? fromCoordinates = null, EntityUid? spreadSource = null,
-                              ProjectileSystem.ZShot? zShot = null)
+                              SharedProjectileSystem.ZShot? zShot = null, bool predicted = false)
     // Mono End
     {
         if (gun.Target is { } target && !TerminatingOrDeleted(target))
@@ -280,7 +271,8 @@ public sealed partial class GunSystem : SharedGunSystem
                 user,
                 // Mono Start
                 gun.Target,
-                zShot is { } plan ? _serverProjectiles.GetHitscanDestination(plan, mapDirection) : null);
+                zShot is { } plan ? Projectiles.GetZShotDestination(plan, mapDirection) : null,
+                predicted);
                 // Mono End
 
             return;
@@ -314,40 +306,6 @@ public sealed partial class GunSystem : SharedGunSystem
         if (gun.PhaseProjectiles && HasComp<FireControllableComponent>(gunUid))
             EnsureComp<ProjectileGridPhaseComponent>(uid);
         // Mono End
-    }
-
-    /// <summary>
-    /// Gets a linear spread of angles between start and end.
-    /// </summary>
-    /// <param name="start">Start angle in degrees</param>
-    /// <param name="end">End angle in degrees</param>
-    /// <param name="intervals">How many shots there are</param>
-    private Angle[] LinearSpread(Angle start, Angle end, int intervals)
-    {
-        var angles = new Angle[intervals];
-        DebugTools.Assert(intervals > 1);
-
-        for (var i = 0; i <= intervals - 1; i++)
-        {
-            angles[i] = new Angle(start + (end - start) * i / (intervals - 1));
-        }
-
-        return angles;
-    }
-
-    private Angle GetRecoilAngle(TimeSpan curTime, GunComponent component, Angle direction)
-    {
-        var timeSinceLastFire = (curTime - component.LastFire).TotalSeconds;
-        var newTheta = MathHelper.Clamp(component.CurrentAngle.Theta + component.AngleIncreaseModified.Theta - component.AngleDecayModified.Theta * timeSinceLastFire, component.MinAngleModified.Theta, component.MaxAngleModified.Theta);
-        component.CurrentAngle = new Angle(newTheta);
-        component.LastFire = component.NextFire;
-
-        // Convert it so angle can go either side.
-        var random = Random.NextFloat(-0.5f, 0.5f);
-        var spread = component.CurrentAngle.Theta * random;
-        var angle = new Angle(direction.Theta + component.CurrentAngle.Theta * random);
-        DebugTools.Assert(spread <= component.MaxAngleModified.Theta);
-        return angle;
     }
 
     protected override void Popup(string message, EntityUid? uid, EntityUid? user) { }
