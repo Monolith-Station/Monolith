@@ -24,32 +24,32 @@ public sealed partial class GhostRespawnCommand : IConsoleCommand
     [Dependency] private IEntitySystemManager _entity = default!;
 
     public string Command => "ghostrespawn";
-    public string Description => "Allows the player to return to the lobby if they've been dead long enough, allowing re-entering the round AS ANOTHER CHARACTER.";
+    public string Description => Loc.GetString("ghost-respawn-command-desc");
     public string Help => $"{Command}";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (!_configurationManager.GetCVar(NFCCVars.RespawnEnabled))
         {
-            shell.WriteLine("Respawning is disabled, ask an admin to respawn you.");
+            shell.WriteLine(Loc.GetString("ghost-respawn-disabled"));
             return;
         }
 
         if (shell.Player is null)
         {
-            shell.WriteLine("You cannot run this from the console!");
+            shell.WriteLine(Loc.GetString("shell-only-players-can-run-this-command"));
             return;
         }
 
         if (shell.Player.AttachedEntity is null)
         {
-            shell.WriteLine("You cannot run this in the lobby, or without an entity.");
+            shell.WriteLine(Loc.GetString("shell-must-be-attached-to-entity"));
             return;
         }
 
         if (!_entityManager.TryGetComponent<GhostComponent>(shell.Player.AttachedEntity, out var ghost))
         {
-            shell.WriteLine("You are not a ghost.");
+            shell.WriteLine(Loc.GetString("ghost-respawn-not-a-ghost"));
             return;
         }
 
@@ -60,7 +60,7 @@ public sealed partial class GhostRespawnCommand : IConsoleCommand
             if (_gameTiming.CurTime < respawnResetTime.Value)
             {
                 var timeLeft = (respawnResetTime.Value - _gameTiming.CurTime).TotalSeconds;
-                shell.WriteLine($"You haven't been dead long enough. You can respawn in {timeLeft} seconds.");
+                shell.WriteLine(Loc.GetString("ghost-respawn-cooldown", ("seconds", Math.Ceiling(timeLeft))));
                 return;
             }
         }

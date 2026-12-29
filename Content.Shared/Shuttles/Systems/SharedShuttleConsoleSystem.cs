@@ -27,15 +27,10 @@ namespace Content.Shared.Shuttles.Systems
             public NetEntity? Console { get; } = uid;
         }
 
+        // Mono
         protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
         {
             ActionBlockerSystem.UpdateCanMove(uid);
-
-            if (TryComp<InputMoverComponent>(uid, out var inputMover))
-            {
-                inputMover.CanMove = true;
-                Dirty(uid, inputMover);
-            }
 
             if (!TryComp<PausedPilotingRelayComponent>(uid, out var pausedRelay))
                 return;

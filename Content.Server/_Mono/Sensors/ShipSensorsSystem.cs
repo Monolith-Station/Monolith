@@ -155,7 +155,8 @@ public sealed partial class ShipSensorsSystem : EntitySystem
             return;
 
         if (!sensor.CanAutoTrack || !TryComp<FireControlConsoleComponent>(console, out var control) ||
-            Transform(console).GridUid != grid)
+            Transform(console).GridUid != grid ||
+            (control.SharedWithShuttle && !_crewRules.AllowsSharedGunnery(grid)))
         {
             sensor.TrackingConsole = null;
             return;

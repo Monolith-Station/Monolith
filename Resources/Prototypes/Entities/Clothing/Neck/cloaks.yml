@@ -166,7 +166,7 @@
     clothingPrototypes:
       neck: ClothingHeadHatHoodGoliathCloak
     requiredSlot:
-    - neck
+    - misc
     slot: head
   - type: UserInterface
     interfaces:
@@ -197,7 +197,7 @@
     clothingPrototypes:
       head: ClothingHeadHatHoodMoth
     requiredSlot:
-    - neck
+    - misc
   - type: UserInterface
     interfaces:
       enum.ToggleClothingUiKey.Key:
@@ -220,7 +220,7 @@
     clothingPrototypes:
       head: ClothingHeadHatHoodVoidCloak
     requiredSlot:
-    - neck
+    - misc
   - type: UserInterface
     interfaces:
       enum.ToggleClothingUiKey.Key:

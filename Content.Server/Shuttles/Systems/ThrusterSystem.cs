@@ -612,10 +612,14 @@ public sealed partial class ThrusterSystem : EntitySystem
 
     public void DisableLinearThrusters(ShuttleComponent component)
     {
-        foreach (DirectionFlag dir in Enum.GetValues(typeof(DirectionFlag)))
-        {
+        // Mono Start
+        if (component.ThrustDirections == DirectionFlag.None)
+            return;
+
+        ReadOnlySpan<DirectionFlag> cardinals = [DirectionFlag.South, DirectionFlag.East, DirectionFlag.North, DirectionFlag.West];
+        foreach (var dir in cardinals)
             DisableLinearThrustDirection(component, dir);
-        }
+        // Mono End
 
         DebugTools.Assert(component.ThrustDirections == DirectionFlag.None);
     }

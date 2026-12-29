@@ -1,0 +1,94 @@
+- type: entity
+  parent: BaseItem
+  id: BaseSupplementaryAugment
+  abstract: true
+  components:
+  - type: Cybernetics
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/cybernetics.rsi
+  - type: Item
+    size: Small
+  - type: Augmentation
+    part: Torso
+
+- type: entity
+  parent: BaseSupplementaryAugment
+  id: BaseSubdermalAugment
+  abstract: true
+  components:
+  - type: SubdermalAugment
+  - type: Organ
+    slotId: subdermal
+
+- type: entity
+  parent: BaseSubdermalAugment
+  id: OrganDermalArmorPDV
+  name: PDV E-SAPI dermal armor
+  description: A flexible array of subdermal plates. The conductive backing makes electrical burns a particular concern.
+  components:
+  - type: Sprite
+    state: armor-chest
+  - type: Organ
+    onAdd:
+    - type: DermalArmor
+      modifiers:
+        coefficients:
+          Shock: 1.25
+          Heat: 1.1
+          Piercing: 0.85
+          Blunt: 0.9
+          Slash: 0.9
+
+- type: entity
+  parent: BaseSupplementaryAugment
+  id: OrganMuscleFibersMieyo
+  name: MMC muscle fiber suite
+  description: A bundle of synthetic muscle fibers that lets you dash short distances.
+  components:
+  - type: Sprite
+    state: muscule
+  - type: MusculoskeletalAugment
+  - type: Organ
+    slotId: musculoskeletal
+    onAdd:
+    - type: DashAction
+      actionProto: ActionDashMuscleFibersImplant
+
+- type: entity
+  parent: BaseSupplementaryAugment
+  id: BaseMantisBladeImplant
+  abstract: true
+  description: A blade that slides out of your forearm.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/mieyo_augments.rsi
+  - type: Augmentation
+    part: Arm
+  - type: Organ
+    slotId: forearm
+
+- type: entity
+  parent: BaseMantisBladeImplant
+  id: OrganRightMantisBlade
+  name: right mantis blade implant
+  components:
+  - type: Sprite
+    state: mantis-right
+  - type: Augmentation
+    symmetry: Right
+  - type: RightForearmAugment
+  - type: MantisBladeArm
+    actionProto: ActionToggleRightMantisBlade
+
+- type: entity
+  parent: BaseMantisBladeImplant
+  id: OrganLeftMantisBlade
+  name: left mantis blade implant
+  components:
+  - type: Sprite
+    state: mantis-left
+  - type: Augmentation
+    symmetry: Left
+  - type: LeftForearmAugment
+  - type: MantisBladeArm
+    actionProto: ActionToggleLeftMantisBlade

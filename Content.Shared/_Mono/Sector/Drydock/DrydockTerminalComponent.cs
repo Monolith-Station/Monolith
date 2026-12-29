@@ -24,6 +24,9 @@ public sealed partial class DrydockTerminalComponent : Component
     public int BreakLockCost;
 
     [DataField]
+    public int ReactorRefitPartsCost;
+
+    [DataField]
     public Dictionary<ProtoId<StackPrototype>, int> BreakLockMaterials = new();
 
     [DataField("soundError")]

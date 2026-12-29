@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Engineering; // Mono
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -12,6 +13,7 @@ namespace Content.Shared.Repairable;
 
 public sealed partial class RepairableSystem : EntitySystem
 {
+    [Dependency] private NaniteTreatmentSystem _nanites = default!; // Mono
     [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -55,6 +57,15 @@ public sealed partial class RepairableSystem : EntitySystem
     {
         if (args.Handled)
             return;
+
+        // Mono Start
+        if (TryComp<NaniteTreatmentComponent>(args.Used, out var applicator) && applicator.Mode != NaniteMode.Direct)
+        {
+            args.Handled = true;
+            _nanites.ApplyTreatment(ent, args, applicator);
+            return;
+        }
+        // Mono End
 
         // Only try repair the target if it is damaged
         if (!TryComp<DamageableComponent>(ent.Owner, out var damageable) || damageable.TotalDamage == 0)

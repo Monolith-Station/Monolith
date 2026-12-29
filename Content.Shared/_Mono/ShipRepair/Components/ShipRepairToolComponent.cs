@@ -1,4 +1,3 @@
-using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -50,12 +49,6 @@ public sealed partial class ShipRepairToolComponent : Component
 
     [DataField, AutoNetworkedField]
     public SoundSpecifier? RepairSound = new SoundPathSpecifier("/Audio/Items/deconstruct.ogg");
-
-    /// <summary>
-    /// List of active doafters, used to allow clicking on the same tile multiple times to repair different missing entities on it.
-    /// </summary>
-    [ViewVariables]
-    public List<DoAfterId> DoAfters = new();
 
     /// <summary>
     /// Effect to spawn on start repair.

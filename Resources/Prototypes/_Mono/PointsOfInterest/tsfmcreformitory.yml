@@ -36,6 +36,7 @@
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 900
+          loadingLists: [DrydockStandard]
           shopOffers:
           - StrategicAmmoCrate
           - StrategicWeaponParts

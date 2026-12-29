@@ -38,9 +38,14 @@
   - type: ExtensionCableReceiver
   - type: LightningTarget
     priority: 1
+
+- type: entity
+  id: BaseDataFarmService
+  abstract: true
+  components:
   - type: MachineMaintenance
-    serviceInterval: 1200
-    serviceIntervalVariance: 300
+    serviceInterval: 4200
+    serviceIntervalVariance: 1200
     wearOnUse: false
   - type: ActivatableUI
     key: enum.MachineMaintenanceUiKey.Key
@@ -54,7 +59,7 @@
 
 - type: entity
   id: BaseDataFarm
-  parent: BaseDataFarmIndestructible
+  parent: [BaseDataFarmIndestructible, BaseDataFarmService]
   name: base datafarm
   abstract: true
   components:
@@ -94,6 +99,8 @@
     - state: stripe2
       color: "#5b0093"
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ActivatableUI
     key: enum.ResearchClientUiKey.Key
   - type: ActivatableUIRequiresPower
@@ -116,12 +123,18 @@
 
 - type: entity
   id: DatafarmResearchFaction
+  parent: [DatafarmResearchFactionBase, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 35 PPS
   description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 200 per second. It seems to be bolted to the floor.
   components:
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 35
     active: true
@@ -130,12 +143,18 @@
 
 - type: entity
   id: DatafarmResearchFaction200
+  parent: [DatafarmResearchFactionBase200, BaseDataFarmService]
+
+- type: entity
+  id: DatafarmResearchFactionBase200
   parent: BaseDataFarmIndestructible
   name: bolted data farm (Research)
   suffix: 200 PPS
   description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 200 per second. It seems to be bolted to the floor.
   components:
   - type: ResearchClient
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 200
     active: true

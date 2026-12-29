@@ -536,8 +536,8 @@
   parent:
   - VehicleHoverbikeMailcarrier
   id: VehicleHoverbikePirate
-  name: pirate hoverbike
-  description: Yarr! Dis be me sovereign space shuttle. Now, whaur me rum?
+  name: phaethon dynasty vanguard hoverbike
+  description: A hoverbike for the Sultan's Vanguard. Send the heretics running for the hills.
   components:
   - type: Storage
     grid:
@@ -547,10 +547,9 @@
     sprite: _NF/Objects/Vehicles/hoverbike.rsi
     layers:
     - state: hull
-      color: "#3d2712"
+      color: "#c0b272"
     - state: engine
       map: ["enum.VehicleVisualLayers.AutoAnimate"]
-    - state: pirate
     - state: lights
       shader: unshaded
     noRot: true

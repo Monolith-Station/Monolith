@@ -19,7 +19,7 @@
             </BoxContainer>
             <BoxContainer Name="DnaBox" Orientation="Horizontal" Margin="4,4,4,4">
                 <Label Text="{Loc 'bounty-contracts-ui-create-dna'}" MinWidth="80"/>
-                <Label Name="DnaLabel" Text="{Loc 'bounty-contracts-ui-create-dna-unknown'}"
+                <Label Name="DnaLabel" Text="{Loc 'generic-unknown-title'}"
                           HorizontalExpand="True"/>
             </BoxContainer>
             <BoxContainer Orientation="Horizontal" Margin="4,4,4,4">

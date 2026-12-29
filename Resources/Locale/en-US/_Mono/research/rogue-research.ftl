@@ -14,6 +14,7 @@ research-technology-rogue-thermals = Thermal Imaging
 research-technology-pdv-basic-module = PDV Basic Cyborg Module Development
 research-technology-pdv-ias = PDV Cardiorespiratory Bionics
 research-technology-rogue-tier-one-vouchers = PDV Grade 1 Shipyard Production
+research-technology-rogue-dirty-bomb = Radiation Weaponisation
 
 # T2 rogue
 research-technology-rogue-advanced-guns = Anti-Tank Weaponry

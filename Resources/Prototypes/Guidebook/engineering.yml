@@ -6,6 +6,7 @@
   - Construction
   - Power
   - Atmospherics
+  - Plumbing # Mono
   - ShuttleCraft
   - Networking
   - Automation
@@ -264,6 +265,7 @@
   text: "/ServerInfo/Guidebook/Engineering/Networking.xml"
   children:
   - AccessConfigurator
+  - Packets # KS14
 
 - type: guideEntry
   id: AccessConfigurator

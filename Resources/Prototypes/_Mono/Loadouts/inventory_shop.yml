@@ -1,6 +1,16 @@
 - type: loadoutShop
   id: Default
   maxPurchases: 24
+  jobs: []
+  blacklistedJobs:
+  - CrocusDockworker
+  - PdvInfantry
+  - TsfInfantry
+  directOffers:
+  - JetpackMiniFilled
+  - OxygenTankFilled
+  - WeaponGrapplingGun
+  - Multitool
   commonFills:
   - ClothingBeltUtilityFilled
   - ClothingBeltMedicalFilled
@@ -26,6 +36,9 @@
     EmergencyMedipen: 300
     SpaceMedipen: 500
     ClothingMaskBreath: 100
+    JetpackMiniFilled: 1000
+    OxygenTankFilled: 350
+    WeaponGrapplingGun: 750
     EmergencyOxygenTankFilled: 150
     DoubleEmergencyOxygenTankFilled: 250
     DoubleEmergencyNitrogenTankFilled: 250

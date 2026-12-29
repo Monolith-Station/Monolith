@@ -33,6 +33,11 @@ namespace Content.Server.Voting.Managers
         private RoleSystem? _roleSystem;
         private GameTicker? _gameTicker;
 
+        // Mono Start
+        private int _presetVoteId;
+        public IVoteHandle? ActivePresetVote => TryGetVote(_presetVoteId, out var vote) && !vote.Finished ? vote : null;
+        // Mono End
+
         private static readonly Dictionary<StandardVoteType, CVarDef<bool>> VoteTypesToEnableCVars = new()
         {
             {StandardVoteType.Restart, CCVars.VoteRestartEnabled},
@@ -240,7 +245,11 @@ namespace Content.Server.Voting.Managers
 
             WirePresetVoteInitiator(options, initiator);
 
+            // Mono Start
+            ActivePresetVote?.Cancel();
             var vote = CreateVote(options);
+            _presetVoteId = vote.Id;
+            // Mono End
 
             vote.OnFinished += (_, args) =>
             {

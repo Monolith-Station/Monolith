@@ -79,6 +79,7 @@
           sectorRadius: 1
           claimDuration: 90
           passiveIncome: 750
+          loadingLists: [DrydockStandard, DrydockCherno]
           shopOffers:
           - DrillsiteCoal
           - ChernoCopper
@@ -143,6 +144,7 @@
           sectorRadius: 1
           claimDuration: 60
           passiveIncome: 600
+          loadingLists: [DrydockStandard, DrydockBorax]
           shopOffers:
           - DrillsiteCoal
           - BoraxQuartz
@@ -208,6 +210,7 @@
           sectorRadius: 1
           claimDuration: 75
           passiveIncome: 700
+          loadingLists: [DrydockStandard]
           shopOffers:
           - DrillsiteCoal
           - AramidIron

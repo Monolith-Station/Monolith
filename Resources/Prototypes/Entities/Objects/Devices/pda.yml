@@ -140,6 +140,7 @@
   - type: PirateBountyItem
     id: Pda
   - type: ToggleableGhostRole # Frontier: Literally only for the wipe verb and nothing else.
+    wipeOnly: true # Mono
     wipeVerbText: pda-wipe-device-verb-text # Frontier
     wipeVerbPopup: pda-wiped-device # Frontier
     mindRoles: [] # Frontier: no default value here

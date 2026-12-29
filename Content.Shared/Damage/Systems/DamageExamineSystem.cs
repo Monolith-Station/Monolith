@@ -71,7 +71,7 @@ public sealed partial class DamageExamineSystem : EntitySystem
 
             msg.AddMarkupOrThrow(Loc.GetString("damage-examine-type",
                 ("type", type),
-                ("ap", (armorPiercing * 100).ToString(CultureInfo.CurrentCulture)),
+                ("ap", (armorPiercing * 100).ToString("0.##", CultureInfo.CurrentCulture)),
                 ("negative", armorPiercing < 0 ? "red" : "yellow")
                 ));
         }

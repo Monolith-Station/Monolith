@@ -16,6 +16,12 @@ public sealed partial class StoreComponent : Component
     public LocId Name = "store-ui-default-title";
 
     /// <summary>
+    /// Mono - Allows spending this store's starting balance in the job loadout.
+    /// </summary>
+    [DataField]
+    public bool LoadoutUplink;
+
+    /// <summary>
     /// All the listing categories that are available on this store.
     /// The available listings are partially based on the categories.
     /// </summary>

@@ -1,6 +1,7 @@
 using Content.Shared.Popups;
 using Content.Shared.Station.Components;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems; // Mono
 using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -207,7 +208,14 @@ public sealed partial class SalvageSystem
         if (!TryComp<SalvageExpeditionComponent>(map, out var expedition))
             return;
 
-        const int departTime = 20;
+        // Mono Start
+        var departTime = 20;
+        if (TryComp<FTLComponent>(xform.GridUid, out var ftl) && ftl.State == FTLState.Cooldown)
+        {
+            var cooldown = (ftl.StateTime.End - _timing.CurTime).TotalSeconds;
+            departTime = Math.Max(departTime, (int) Math.Ceiling(cooldown + _shuttle.DefaultStartupTime + 0.5));
+        }
+        // Mono End
         var newEndTime = _timing.CurTime + TimeSpan.FromSeconds(departTime);
 
         if (expedition.EndTime <= newEndTime)
@@ -215,6 +223,7 @@ public sealed partial class SalvageSystem
 
         expedition.EndTime = newEndTime;
         expedition.Stage = ExpeditionStage.FinalCountdown;
+        Dirty(map.Value, expedition); // Mono
 
         Announce(map.Value, Loc.GetString("salvage-expedition-announcement-early-finish", ("departTime", departTime)));
     }

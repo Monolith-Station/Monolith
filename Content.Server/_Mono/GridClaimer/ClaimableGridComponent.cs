@@ -13,8 +13,14 @@ public sealed partial class ClaimableGridComponent : Component
     public HashSet<EntityUid> ClaimedBy = new();
 
     /// <summary>
+    /// A salvager recovered the deed, so the wreck no longer needs a grid claimer.
+    /// </summary>
+    [DataField]
+    public bool DeedRecovered;
+
+    /// <summary>
     /// Whether we're currently claimed.
     /// </summary>
     [ViewVariables]
-    public bool Claimed { get => ClaimedBy.Count != 0; }
+    public bool Claimed => DeedRecovered || ClaimedBy.Count != 0;
 }

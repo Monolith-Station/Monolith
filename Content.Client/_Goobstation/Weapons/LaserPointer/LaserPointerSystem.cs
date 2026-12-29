@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Client.Gameplay;
-using Content.Client.Hands.Systems;
 using Content.Shared._Goobstation.Weapons.SmartGun;
 using Content.Shared.CombatMode;
 using Content.Shared.Hands.Components;
@@ -24,7 +23,6 @@ public sealed partial class LaserPointerSystem : SharedLaserPointerSystem
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private TransformSystem _transform = default!;
-    [Dependency] private HandsSystem _hands = default!;
 
     public override void Initialize()
     {
@@ -47,11 +45,13 @@ public sealed partial class LaserPointerSystem : SharedLaserPointerSystem
         if (!Timing.IsFirstTimePredicted)
             return;
 
-        if (!TryComp(_player.LocalEntity, out HandsComponent? hands) ||
-            !TryComp(_player.LocalEntity.Value, out TransformComponent? xform))
+        // Mono Start
+        if (_player.LocalEntity is not { } player || !TryComp<HandsComponent>(player, out var hands) ||
+            hands.ActiveHandEntity is not { } held || !TryComp<LaserPointerComponent>(held, out var pointer) ||
+            !pointer.Enabled || TryComp<WieldableComponent>(held, out var wieldable) && !wieldable.Wielded ||
+            !TryComp(player, out TransformComponent? xform))
             return;
-
-        var player = _player.LocalEntity.Value;
+        // Mono End
 
         EntityUid? hovered = null;
         MapCoordinates? mousePos = null;
@@ -68,19 +68,6 @@ public sealed partial class LaserPointerSystem : SharedLaserPointerSystem
 
         Vector2? dir = mousePos == null ? null : mousePos.Value.Position - _transform.GetWorldPosition(xform);
 
-        foreach (var held in _hands.EnumerateHeld(player, hands))
-        {
-            if (!HasComp<LaserPointerComponent>(held))
-                continue;
-
-            if (hovered == null || !TryComp(held, out WieldableComponent? wieldable) || !wieldable.Wielded)
-            {
-                RaisePredictiveEvent(new LaserPointerEntityHoveredEvent(null, dir, GetNetEntity(held)));
-                continue;
-            }
-
-            RaisePredictiveEvent(
-                new LaserPointerEntityHoveredEvent(GetNetEntity(hovered.Value), dir, GetNetEntity(held)));
-        }
+        RaisePredictiveEvent(new LaserPointerEntityHoveredEvent(GetNetEntity(hovered), dir, GetNetEntity(held))); // Mono
     }
 }

@@ -1,7 +1,7 @@
 - type: sinkPort
   id: Resume
   name: signal-port-name-lathe-resume
-  description: signal-description-port-lathe-resume
+  description: signal-port-description-lathe-resume
 
 - type: sinkPort
   id: Pause

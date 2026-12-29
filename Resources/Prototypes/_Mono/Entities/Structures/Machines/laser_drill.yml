@@ -112,7 +112,7 @@
   description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
   - type: StrategicIoMachine
-    outputs: { Parts: 10 }
+    outputs: { Parts: 20 }
 
 - type: entity
   id: StationLaserDrillBorax
@@ -121,7 +121,7 @@
   description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
   - type: StrategicIoMachine
-    outputs: { Parts: 4, Fuel: 4 }
+    outputs: { Parts: 8, Fuel: 8 }
 
 - type: entity
   id: StationLaserDrillCherno
@@ -130,7 +130,7 @@
   description: Requires 150kW of HV. Makes strategic resources for it's POI.
   components:
   - type: StrategicIoMachine
-    outputs: { Parts: 2, Fuel: 8 }
+    outputs: { Parts: 4, Fuel: 16 }
 
 - type: entity
   name: random ores

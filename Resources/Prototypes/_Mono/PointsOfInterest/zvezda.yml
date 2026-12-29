@@ -45,6 +45,7 @@
       - type: StrategicOutpost
         claimDuration: 120
         passiveIncome: 1500
+        loadingLists: [DrydockStandard]
         shopOffers:
         - StrategicMedicalSupplies
         - StrategicSterileParts

@@ -65,4 +65,5 @@
         - TableMask
         layer:
         - TableLayer
+        - LowImpassable # Mono
         - BulletImpassable # Goobstation - Crawling

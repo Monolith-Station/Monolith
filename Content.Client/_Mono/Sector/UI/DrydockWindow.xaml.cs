@@ -12,10 +12,11 @@ public sealed partial class DrydockWindow : FancyWindow
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
 
-    public event Action<bool>? OnDeposit;
+    public event Action<bool, DrydockDepositTarget>? OnDeposit;
     public event Action<DrydockHullEntry>? OnRefit;
     public event Action<string, DrydockSecurityAction>? OnSecurity;
-    public event Action<string>? OnLaunch;
+    public event Action<string, int, Guid>? OnLaunch;
+    public event Action<string, Guid>? OnDestroyShip;
     public event Action<string, string>? OnRename;
     public event Action<string, bool>? OnExpedite;
 
@@ -23,16 +24,25 @@ public sealed partial class DrydockWindow : FancyWindow
     private HashSet<string> _seen = new();
     private bool _wantPersonal;
     private bool _suppressPersonal;
+    private DrydockDepositTarget? _depositTarget;
 
     public DrydockWindow()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
-        DepositButton.OnPressed += _ => OnDeposit?.Invoke(PersonalDepositCheck.Pressed);
+        DepositButton.Disabled = true;
+        DepositButton.OnPressed += _ =>
+        {
+            if (_depositTarget is { } target)
+                OnDeposit?.Invoke(PersonalDepositCheck.Pressed, target);
+        };
         PersonalDepositCheck.OnToggled += args =>
         {
             if (_suppressPersonal)
                 return;
+            DepositButton.CancelConfirmation();
+            foreach (var row in _rows.Values)
+                row.CancelDestroy();
             _wantPersonal = args.Pressed;
         };
     }
@@ -73,9 +83,10 @@ public sealed partial class DrydockWindow : FancyWindow
             ? Loc.GetString("id-card-console-window-eject-button")
             : Loc.GetString("id-card-console-window-insert-button");
 
+        var wasPersonal = PersonalDepositCheck.Pressed;
         _suppressPersonal = true;
         PersonalDepositCheck.Visible = state.AllowPersonal;
-        PersonalDepositCheck.Disabled = !state.CanPersonalDeposit;
+        PersonalDepositCheck.Disabled = !state.CanPersonalDeposit || !state.CanCompanyDeposit;
         if (!state.CanPersonalDeposit)
             _wantPersonal = false;
         else if (!state.CanCompanyDeposit)
@@ -83,9 +94,13 @@ public sealed partial class DrydockWindow : FancyWindow
         PersonalDepositCheck.Pressed = _wantPersonal && state.CanPersonalDeposit;
         _suppressPersonal = false;
 
-        var depositOk = state.CanDeposit
+        var depositOk = state.CanDeposit && state.DepositTarget != null
                         && (_wantPersonal ? state.CanPersonalDeposit : state.CanCompanyDeposit);
-        DepositButton.Disabled = !depositOk;
+        if (!depositOk || _depositTarget != state.DepositTarget || wasPersonal != PersonalDepositCheck.Pressed)
+            DepositButton.CancelConfirmation();
+        _depositTarget = state.DepositTarget;
+        if (!DepositButton.IsConfirming)
+            DepositButton.Disabled = !depositOk;
 
         OwnerOnlyLabel.Text = state.CanUse
             ? string.Empty
@@ -112,7 +127,8 @@ public sealed partial class DrydockWindow : FancyWindow
             if (!_rows.TryGetValue(hull.Id, out var row))
             {
                 row = new DrydockHullRow();
-                row.OnLaunch += id => OnLaunch?.Invoke(id);
+                row.OnLaunch += (id, cost, revision) => OnLaunch?.Invoke(id, cost, revision);
+                row.OnDestroyShip += (id, ticket) => OnDestroyShip?.Invoke(id, ticket);
                 row.OnRefit += entry => OnRefit?.Invoke(entry);
                 row.OnSecurity += (id, action) => OnSecurity?.Invoke(id, action);
                 row.OnRename += (id, name) => OnRename?.Invoke(id, name);
@@ -129,6 +145,7 @@ public sealed partial class DrydockWindow : FancyWindow
             if (_seen.Contains(id))
                 continue;
 
+            row.CancelDestroy();
             HullList.RemoveChild(row);
             _rows.Remove(id);
         }

@@ -31,6 +31,7 @@ public sealed partial class NavScreen : BoxContainer
         IoCManager.InjectDependencies(this);
         _xformSystem = _entManager.System<SharedTransformSystem>();
         _zLevels = _entManager.System<CEClientZLevelsSystem>(); // Mono
+        SetNavRadar(new ShuttleNavControl()); // Mono
 
         IFFToggle.OnToggled += OnIFFTogglePressed;
         IFFToggle.Pressed = NavRadar.ShowIFF;

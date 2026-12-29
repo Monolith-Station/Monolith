@@ -95,6 +95,10 @@
     - type: PortableGenerator
       startSoundEmpty: { collection: GeneratorTugEmpty }
       startSound: { collection: GeneratorTug }
+    # Mono Start
+    - type: PacketNetwork
+      frequency: PowerFrequency
+    # Mono End
     - type: FuelGenerator
     - type: PowerSupplier
       supplyRate: 3000
