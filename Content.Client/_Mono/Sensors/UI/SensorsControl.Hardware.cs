@@ -136,7 +136,7 @@ public sealed partial class SensorsControl
             _emit.Disabled = !_power.Pressed || !_sensor.Powered;
             _emit.Modulate = _emit.Disabled ? Color.Gray : _emit.Pressed ? Color.LightGreen : Color.LightBlue;
             _auto.Pressed = _tracking.Value ?? _sensor.AutoTrack;
-            _auto.Visible = _sensor.CanAutoTrack && (_fireControl || _auto.Pressed);
+            _auto.Visible = _owner.AllowAutoTrack && _sensor.CanAutoTrack && (_fireControl || _auto.Pressed);
             _auto.Modulate = _auto.Pressed ? Color.LightGreen : Color.LightGray;
             var directional = _sensor.ArcDegrees < 360f;
             _bearing.Visible = _left.Visible = _right.Visible = directional && _sensor.ArcConfigurable;
