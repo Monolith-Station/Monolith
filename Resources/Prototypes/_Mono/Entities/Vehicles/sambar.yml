@@ -18,8 +18,9 @@
 - type: entity
   parent: BaseSambarComms
   id: VehicleSambar
-  name: Sambar armored vehicle
-  suffix: Prototype
+  name: FV885 Sambar
+  description: A mass-produced and widely-exported APC chassis. Great NBC capabilities, good armor, and limited ability for operating in vacuum environments when supplied with engine air.
+  suffix: Common Comms
   components:
   - type: Sprite
     sprite: _Mono/Vehicles/sambar.rsi
