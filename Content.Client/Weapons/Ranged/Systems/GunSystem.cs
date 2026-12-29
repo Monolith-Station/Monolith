@@ -364,8 +364,15 @@ public sealed partial class GunSystem : SharedGunSystem
                         Audio.PlayPredicted(gun.SoundEmpty, gunUid, user);
                     }
 
+                    // Mono Start
                     if (IsClientSide(ent!.Value))
-                        Del(ent.Value);
+                    {
+                        if (Containers.IsEntityInContainer(ent.Value))
+                            FlagPredicted(ent.Value);
+                        else
+                            Del(ent.Value);
+                    }
+                    // Mono End
 
                     break;
                 case AmmoComponent newAmmo:
