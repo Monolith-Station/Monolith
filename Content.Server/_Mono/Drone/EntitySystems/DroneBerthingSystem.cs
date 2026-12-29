@@ -10,6 +10,7 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Crescent.DroneControl;
+using Content.Shared._Mono.Drone;
 using Content.Shared._NF.Shuttles.Events;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
@@ -27,6 +28,7 @@ public sealed partial class DroneBerthingSystem : EntitySystem
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private HTNSystem _htn = default!;
     [Dependency] private ShipSteeringSystem _steering = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
@@ -89,6 +91,7 @@ public sealed partial class DroneBerthingSystem : EntitySystem
                 _npc.SleepNPC(controller);
                 if (TryComp<DroneControlComponent>(controller, out var control) && TryComp<HTNComponent>(controller, out var htn))
                 {
+                    _htn.InterruptPlan(htn);
                     htn.Blackboard.Remove<string>(control.OrderKey);
                     htn.Blackboard.Remove<EntityCoordinates>(control.TargetKey);
                 }
@@ -192,6 +195,8 @@ public sealed partial class DroneBerthingSystem : EntitySystem
 
                 if (!SetDestination(uid, state, settings))
                     Abort(uid, state);
+                else
+                    RaiseRouteChanged(uid);
                 continue;
             }
 
@@ -218,7 +223,40 @@ public sealed partial class DroneBerthingSystem : EntitySystem
             state.Docked = true;
             _parked[state.Drone] = uid;
             _reservations.Remove(state.CarrierPort);
+            RaiseRouteChanged(uid);
         }
+    }
+
+    public void AddRouteWaypoints(EntityUid controller, List<DroneWaypoint> waypoints)
+    {
+        if (!TryComp<DroneBerthingComponent>(controller, out var state) || state.Docked || !Exists(state.Carrier))
+            return;
+
+        if (!state.FinalApproach)
+        {
+            if (TryComp<DroneDockRouteComponent>(state.CarrierPort, out var route) &&
+                TryComp<TransformComponent>(state.CarrierPort, out var port))
+            {
+                for (var i = state.NextWaypoint; i < route.Waypoints.Count; i++)
+                {
+                    var point = port.LocalPosition + port.LocalRotation.RotateVec(route.Waypoints[i]);
+                    waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, point))));
+                }
+            }
+
+            waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, state.Staging))));
+        }
+
+        waypoints.Add(new DroneWaypoint(DroneOrderType.Return, GetNetCoordinates(new EntityCoordinates(state.Carrier, state.Berth))));
+    }
+
+    private void RaiseRouteChanged(EntityUid controller)
+    {
+        if (TerminatingOrDeleted(controller))
+            return;
+
+        var ev = new DroneRouteChangedEvent();
+        RaiseLocalEvent(controller, ref ev);
     }
 
     private void OnCollision(Entity<DroneBerthingComponent> ent, ref PilotedShuttleRelayedEvent<StartCollideEvent> args)
@@ -245,6 +283,8 @@ public sealed partial class DroneBerthingSystem : EntitySystem
         if (_parked.TryGetValue(component.Drone, out var parked) && parked == uid)
             _parked.Remove(component.Drone);
         _steering.Stop(uid);
+        component.Docked = true;
+        RaiseRouteChanged(uid);
     }
 
     private void OnUndock(UndockEvent args)

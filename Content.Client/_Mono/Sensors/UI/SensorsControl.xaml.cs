@@ -17,6 +17,8 @@ public sealed partial class SensorsControl : BoxContainer
     public event Action<SensorsSetDatalinkMessage>? OnDatalink;
     public event Action<NetEntity>? OnContactLock;
 
+    public bool AllowAutoTrack { get; set; } = true;
+
     private static readonly TimeSpan PredictionTimeout = TimeSpan.FromSeconds(2);
     private readonly Dictionary<NetEntity, HardwareRow> _hardware = new();
     private SensorsBuiState? _state;

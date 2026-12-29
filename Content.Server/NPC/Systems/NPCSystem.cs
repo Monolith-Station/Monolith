@@ -179,7 +179,7 @@ namespace Content.Server.NPC.Systems
 
             while (npcQuery.MoveNext(out var npcUid, out var htn, out var npcTransform))
             {
-                if (HasComp<DroneBerthingComponent>(npcUid)) // Mono
+                if (htn.IgnorePlayerDistance || HasComp<DroneBerthingComponent>(npcUid)) // Mono
                     continue;
 
                 // Skip NPCs that are players or have minds.

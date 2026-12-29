@@ -62,7 +62,7 @@
   - type: ShipNpcTarget
   - type: TargetSeekingTarget # Mono
   - type: HTN
-    sleepPlayerCheckRangeOverride: 100000 # 100k aka basically never sleep
+    ignorePlayerDistance: true # Mono
     rootTask:
       task: DroneCompound
   - type: WorldLoader
@@ -144,6 +144,23 @@
     tasks:
     - !type:HTNCompoundTask
       task: DroneMoveCompound
+  # Mono Start
+  - preconditions:
+    - !type:KeyEqualsPrecondition
+      key: DroneCommand
+      value: drone_cmd_follow
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        finishOnCollide: false
+        keepSteering: true
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        inRangeMaxSpeed: 1
+        range: 100
+        rangeTolerance: 20
+        targetKey: DroneTarget
+  # Mono End
   - preconditions:
     - !type:KeyEqualsPrecondition
       key: DroneCommand
