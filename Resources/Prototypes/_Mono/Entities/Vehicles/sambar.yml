@@ -113,6 +113,10 @@
           Quantity: 1000
   - type: RefillableSolution
     solution: tank
+  - type: ContainerContainer
+    containers:
+      key_slots: !type:Container
+      oxygen: !type:ContainerSlot
   - type: ItemSlots
     slots:
       oxygen:
