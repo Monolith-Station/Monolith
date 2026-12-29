@@ -148,6 +148,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         {
             var destination = new EntityCoordinates(EnsureCabin(hull), 0.5f, 1f);
             Transfer(user, _transform.ToMapCoordinates(destination), true);
+            _mover.ResetCamera(user);
             PlayBoth(hull, hull.Comp.RampSound);
             return;
         }
@@ -202,7 +203,10 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         if (!_buckle.TryBuckle(args.User, args.User, hull.Comp.DriverSeat))
             _transform.SetCoordinates(args.User, origin);
         else
+        {
+            _mover.ResetCamera(args.User);
             PlayBoth(hull, hull.Comp.HatchSound);
+        }
     }
 
     private void OnLockVerbs(Entity<VehicleExitComponent> exit, ref GetVerbsEvent<AlternativeVerb> args)
@@ -258,9 +262,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
 
         var offset = hatch ? hull.Comp.HatchOffset : hull.Comp.RampOffset;
         var destination = _transform.ToMapCoordinates(new EntityCoordinates(hull, offset));
-        var box = Box2.CenteredAround(destination.Position, new Vector2(0.7f));
-        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.MobMask };
-        if (!_lookup.ForEachFixtureIntersecting(destination.MapId, box, ref hull, new ExitClear(), new FixtureQueryArgs(filter)))
+        if (!IsExitClear(hull, destination))
         {
             _popup.PopupEntity(Loc.GetString("armored-vehicle-blocked"), exit, user);
             return;
@@ -270,9 +272,16 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         PlayBoth(hull, hatch ? hull.Comp.HatchSound : hull.Comp.RampSound);
     }
 
-    private struct ExitClear : IFixtureQueryCallback<Entity<ArmoredVehicleComponent>>
+    private bool IsExitClear(EntityUid vehicle, MapCoordinates destination)
     {
-        public bool Invoke(ref Entity<ArmoredVehicleComponent> hull, in FixtureProxy fixture) => fixture.Entity == hull.Owner;
+        var box = Box2.CenteredAround(destination.Position, new Vector2(0.7f));
+        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.MobMask };
+        return _lookup.ForEachFixtureIntersecting(destination.MapId, box, ref vehicle, new ExitClear(), new FixtureQueryArgs(filter));
+    }
+
+    private struct ExitClear : IFixtureQueryCallback<EntityUid>
+    {
+        public bool Invoke(ref EntityUid vehicle, in FixtureProxy fixture) => fixture.Entity == vehicle;
     }
 
     private void OnStrapped(Entity<ArmoredDriverSeatComponent> seat, ref StrappedEvent args)
@@ -361,6 +370,7 @@ public sealed partial class ArmoredVehicleSystem : EntitySystem
         _audio.PlayGlobal(hull.Comp.OpticsSound, viewer.Owner);
         if (inside)
         {
+            _mover.ResetCamera(viewer);
             viewer.Comp.ReopenDisplay = _ui.IsUiOpen(seat, VehicleUiKey.Display, viewer.Owner);
             _ui.CloseUi(seat, VehicleUiKey.Display, viewer.Owner);
             _ui.CloseUi(hull.Owner, StationMapUiKey.Key, viewer.Owner);

@@ -40,6 +40,7 @@
     price: 25
   - type: ArmorThickness
     thickness: 3
+    predictedBreachDamage: 1300
   - type: ShipRepairable
     repairTime: 2
     repairCost: 3
@@ -90,6 +91,7 @@
     price: 25
   - type: ArmorThickness
     thickness: 5
+    predictedBreachDamage: 2750
   - type: ShipRepairable
     repairTime: 3
     repairCost: 6
@@ -402,6 +404,8 @@
     drawdepth: Walls
     sprite: _Mono/Structures/Walls/rplas_diagonal.rsi
     state: state0
+  - type: ArmorThickness
+    predictedBreachDamage: 2100
   - type: Destructible
     thresholds:
     - trigger:

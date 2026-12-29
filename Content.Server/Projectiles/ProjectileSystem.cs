@@ -66,7 +66,7 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
 
         // Server-specific logic: penetration
         // Mono Start
-        if (TryComp<_Mono.ArmoredVehicle.ArmoredVehicleComponent>(target, out var hull))
+        if (TryComp<Shared._Mono.ArmoredVehicle.ArmoredHullComponent>(target, out var hull))
             component.ProjectileSpent = !hull.CanPenetrate(component.Damage.GetTotal().Float(), component.ArmorPenetration);
         else if (component.PenetrationThreshold != 0)
         // Mono End

@@ -54,8 +54,6 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public int MinimumTarget;
     [DataField(required: true)] public int MaximumTarget;
     [DataField(required: true)] public int ImpactThreshold;
-    [DataField(required: true)] public float PenetrationThreshold;
-    [DataField(required: true)] public int MinimumPenetratingDamage;
     [DataField(required: true)] public float BlastPenetration;
     [DataField(required: true)] public float IgnitionChance;
     [DataField(required: true)] public float EngineFireChance;
@@ -64,13 +62,6 @@ public sealed partial class ArmoredVehicleComponent : Component
     [DataField(required: true)] public float PenetratingSpallFraction;
     [DataField(required: true)] public int FallDamage;
     [DataField(required: true)] public float FallMultiplier;
-    [DataField(required: true)] public float MinimumRamSpeed;
-    /// <summary>Blunt damage to the target per squared m/s of closing speed.</summary>
-    [DataField(required: true)] public float RamDamage;
-    /// <summary>Additional structural damage as a multiple of the ram's blunt damage.</summary>
-    [DataField(required: true)] public float StructuralRamMultiplier;
-    /// <summary>Fraction of approach speed retained after breaching a structure.</summary>
-    [DataField(required: true)] public float BreachSpeedFraction;
     /// <summary>Hull damage per squared m/s against a solid obstacle, reduced for lighter bodies.</summary>
     [DataField(required: true)] public float CrashDamage;
     [DataField(required: true)] public TimeSpan RamKnockdown;
@@ -117,11 +108,6 @@ public sealed partial class ArmoredVehicleComponent : Component
     public EntityUid DriverSeat;
     public bool HatchLocked;
     public bool RampLocked;
-
-    public bool CanPenetrate(float damage, float penetration)
-    {
-        return damage >= MinimumPenetratingDamage && penetration > PenetrationThreshold;
-    }
 }
 
 [RegisterComponent]
@@ -139,6 +125,8 @@ public sealed partial class VehicleMotorAudioComponent : Component
 public sealed partial class VehicleWreckComponent : Component
 {
     [DataField(required: true)] public SoundSpecifier RescueSound = default!;
+    /// <summary>Local positions where survivors can crawl clear of the wreck.</summary>
+    [DataField(required: true)] public Vector2[] EscapeOffsets = [];
     /// <summary>Kept in the stripped cabin until extracted, outside the exterior's visibility set.</summary>
     public Container? Crew;
 }

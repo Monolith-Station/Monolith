@@ -83,7 +83,8 @@ public sealed partial class GunSystem
             ShotDirection = direction,
             ZDestination = zShot is { } plan ? Projectiles.GetZShotDestination(plan, direction) : null,
         };
-        var result = _beamTrace.TraceSegment(ray, trace);
+        bullet.TryComp<HitscanBasicDamageComponent>(out var shot, Factory);
+        var result = _beamTrace.TraceSegment(ray, trace, shot);
         var muzzle = bullet.TryComp<InfantryRoundComponent>(out _, Factory) &&
                      TryComp<InfantryGunVisualsComponent>(gun, out var style) &&
                      (style.MuzzleStyle ?? style.Style) != InfantryShotStyle.None;
@@ -92,7 +93,7 @@ public sealed partial class GunSystem
         if (!result.ToOpening || trace.ZDestination is not { } destination)
             return;
 
-        var continuation = _beamTrace.TraceSegment(ray, trace, destination);
+        var continuation = _beamTrace.TraceSegment(ray, trace, shot, destination);
         if (_beamVisuals.GetEffects(in continuation, visuals, muzzle) is { } next)
             OnHitscan(next);
     }

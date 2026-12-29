@@ -1,22 +1,24 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._ES.TileFires;
-using Content.Server._Mono.Shuttles.Systems;
 using Content.Server.Atmos;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Explosion;
 using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
+using Content.Shared.Weapons.Hitscan.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
+using SharedVehicleSystem = Content.Shared._Mono.ArmoredVehicle.ArmoredVehicleSystem;
 
 namespace Content.Server._Mono.ArmoredVehicle;
 
@@ -26,7 +28,7 @@ public sealed partial class ArmoredVehicleSystem
     [Dependency] private FlammableSystem _flammable = default!;
     [Dependency] private ESTileFireSystem _fires = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedVehicleSystem _vehicle = default!;
     [Dependency] private SharedStunSystem _stun = default!;
 
     private record struct RamHit(Entity<ArmoredVehicleComponent> Hull, float Damage, bool Exterior, Vector2 Approach);
@@ -45,27 +47,15 @@ public sealed partial class ArmoredVehicleSystem
 
     private void OnCollision(Entity<ArmoredVehicleComponent> hull, ref StartCollideEvent args)
     {
-        if (args.PointCount == 0 || !args.OurFixture.Hard || !args.OtherFixture.Hard ||
-            HasComp<ProjectileComponent>(args.OtherEntity))
-            return;
-
         var other = args.OtherEntity;
-        var armored = HasComp<ArmoredVehicleComponent>(other);
-        if (!armored && args.OurBody.LinearVelocity == Vector2.Zero)
-            return;
-
-        var normal = HullContact.OrientNormal(args.WorldNormal, _transform.GetWorldPosition(hull.Owner),
-            _transform.GetWorldPosition(other));
-        var speed = Vector2.Dot(args.OurBody.LinearVelocity - args.OtherBody.LinearVelocity, normal);
-        if (!armored)
-            speed = MathF.Min(speed, Vector2.Dot(args.OurBody.LinearVelocity, normal));
-
-        if (speed < hull.Comp.MinimumRamSpeed)
+        var armored = HasComp<ArmoredHullComponent>(other);
+        if (!TryComp<ArmoredHullComponent>(hull, out var chassis) ||
+            !_vehicle.TryGetImpact(chassis, ref args, armored, out var normal, out var speed))
             return;
 
         var severity = speed * speed;
         if (!armored)
-            QueueRamHit(hull, other, hull.Comp.RamDamage * severity,
+            QueueRamHit(hull, other, chassis.RamDamage * severity,
                 approach: args.OtherBody.BodyType == BodyType.Static ? normal * speed : Vector2.Zero);
 
         var resistance = armored || args.OtherBody.BodyType is BodyType.Static or BodyType.Kinematic
@@ -86,7 +76,8 @@ public sealed partial class ArmoredVehicleSystem
     {
         foreach (var (target, (hull, amount, exterior, approach)) in _ramHits)
         {
-            if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
+            if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
+                !TryComp<ArmoredHullComponent>(hull, out var chassis))
                 continue;
 
             var self = target == hull.Owner;
@@ -99,11 +90,7 @@ public sealed partial class ArmoredVehicleSystem
                     _audio.PlayPvs(hull.Comp.CrashSound, hull.Comp.Shell);
             }
 
-            var damage = new DamageSpecifier();
-            damage.DamageDict["Blunt"] = amount;
-            if (approach != Vector2.Zero)
-                damage.DamageDict["Structural"] = amount * hull.Comp.StructuralRamMultiplier;
-
+            var damage = SharedVehicleSystem.RamDamage(chassis, amount, approach != Vector2.Zero);
             var origin = self ? hull.Owner : hull.Comp.Driver ?? hull.Owner;
             var applied = _damage.TryChangeDamage(target, damage, origin: origin, tool: hull.Owner);
             if (self)
@@ -112,24 +99,9 @@ public sealed partial class ArmoredVehicleSystem
             if (!TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target))
                 _stun.TryKnockdown(target, hull.Comp.RamKnockdown, true);
             else if (approach != Vector2.Zero && applied?.DamageDict.ContainsKey("Structural") == true)
-                CarryThroughBreach(hull, target, approach);
+                _vehicle.CarryThroughBreach((hull.Owner, chassis), target, approach);
         }
         _ramHits.Clear();
-    }
-
-    private void CarryThroughBreach(Entity<ArmoredVehicleComponent> hull, EntityUid target, Vector2 approach)
-    {
-        if (!TryComp<PhysicsComponent>(hull, out var body) || EntityManager.IsQueuedForDeletion(hull))
-            return;
-
-        if (!TerminatingOrDeleted(target) && TryComp<PhysicsComponent>(target, out var obstacle))
-            _physics.SetCanCollide(target, false, dirty: false, body: obstacle);
-
-        var speed = approach.Length();
-        var normal = approach / speed;
-        var missing = speed * hull.Comp.BreachSpeedFraction - Vector2.Dot(body.LinearVelocity, normal);
-        if (missing > 0f)
-            _physics.SetLinearVelocity(hull, body.LinearVelocity + normal * missing, body: body);
     }
 
     private void OnInteriorBlast(Entity<VehicleLiningComponent> lining, ref BeforeExplodeEvent args)
@@ -237,13 +209,18 @@ public sealed partial class ArmoredVehicleSystem
         if (args.Cancelled || !args.Damage.AnyPositive() || args.Origin == hull.Owner)
             return;
 
-        var penetration = args.OriginFlag == DamageableSystem.DamageOriginFlag.Explosion
-            ? hull.Comp.BlastPenetration
-            : TryComp<ProjectileComponent>(args.Tool, out var round) ? round.ArmorPenetration : 0;
+        var explosion = args.OriginFlag == DamageableSystem.DamageOriginFlag.Explosion;
+        var hitscan = HasComp<HitscanBasicDamageComponent>(args.Tool);
+        if (!explosion && !hitscan && !HasComp<ProjectileComponent>(args.Tool))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        var penetration = explosion ? hull.Comp.BlastPenetration : args.ArmorPenetration;
         var amount = args.Damage.GetTotal().Float();
-        var through = hull.Comp.CanPenetrate(amount, penetration);
-        if (hull.Comp.Interior != null && _timing.CurTime >= hull.Comp.NextHitSound &&
-            (args.OriginFlag == DamageableSystem.DamageOriginFlag.Explosion || HasComp<ProjectileComponent>(args.Tool)))
+        var through = TryComp<ArmoredHullComponent>(hull, out var chassis) && chassis.CanPenetrate(amount, penetration);
+        if (hull.Comp.Interior != null && _timing.CurTime >= hull.Comp.NextHitSound)
         {
             hull.Comp.NextHitSound = _timing.CurTime + hull.Comp.HitSoundDelay;
             _audio.PlayPvs(through ? hull.Comp.PenetrationSound : hull.Comp.HitSound, hull.Comp.Shell);
@@ -271,13 +248,14 @@ public sealed partial class ArmoredVehicleSystem
         foreach (var target in targets)
             _damage.TryChangeDamage(target, fragments, origin: args.Origin);
 
-        if (!through || !TryComp<PhysicsComponent>(args.Tool, out var bullet))
+        if (!through || args.ImpactDirection is not { } impact ||
+            !TryComp(hitscan ? args.Origin : args.Tool, out TransformComponent? source))
             return;
 
         var angle = Direction.East.ToAngle() - _transform.GetWorldRotation(hull.Owner);
-        var direction = angle.RotateVec(bullet.LinearVelocity);
-        var entry = angle.RotateVec(_transform.GetWorldPosition(args.Tool.Value) - _transform.GetWorldPosition(hull.Owner));
-        if (direction.LengthSquared() < 0.001f)
+        var direction = angle.RotateVec(impact);
+        var entry = angle.RotateVec(_transform.GetWorldPosition(source) - _transform.GetWorldPosition(hull.Owner));
+        if (!float.IsFinite(direction.LengthSquared()) || direction.LengthSquared() < 0.001f)
             return;
 
         direction = Vector2.Normalize(direction);

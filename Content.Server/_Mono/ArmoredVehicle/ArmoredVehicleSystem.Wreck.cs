@@ -15,6 +15,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Spawners;
 
 namespace Content.Server._Mono.ArmoredVehicle;
@@ -172,9 +173,22 @@ public sealed partial class ArmoredVehicleSystem
 
     private void OnEscape(Entity<VehicleWreckHoldComponent> hold, ref ContainerRelayMovementEntityEvent args)
     {
-        if (_blocker.CanMove(args.Entity) && TryComp<VehicleWreckComponent>(hold.Comp.Wreck, out var wreck) &&
-            wreck.Crew is { } crew && _containers.Remove(args.Entity, crew, destination: Transform(hold.Comp.Wreck).Coordinates))
-            _audio.PlayPvs(wreck.RescueSound, hold.Comp.Wreck);
+        var uid = hold.Comp.Wreck;
+        if (!_blocker.CanMove(args.Entity) || !TryComp<VehicleWreckComponent>(uid, out var wreck) ||
+            wreck.Crew is not { } crew)
+            return;
+
+        var parent = Transform(uid).ParentUid;
+        foreach (var offset in wreck.EscapeOffsets)
+        {
+            var exit = _transform.ToMapCoordinates(new EntityCoordinates(uid, offset));
+            if (!IsExitClear(uid, exit))
+                continue;
+
+            if (_containers.Remove(args.Entity, crew, destination: _transform.ToCoordinates(parent, exit)))
+                _audio.PlayPvs(wreck.RescueSound, uid);
+            return;
+        }
     }
 
     private void OnRecovered(Entity<VehicleWreckHoldComponent> hold, ref EntRemovedFromContainerMessage args)

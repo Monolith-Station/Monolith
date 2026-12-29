@@ -1,7 +1,9 @@
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared.Actions;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Weapons.Hitscan.Components;
 using Robust.Shared.GameStates;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Serialization;
@@ -20,6 +22,20 @@ public sealed partial class ArmoredHullComponent : Component
     /// <summary>Maximum steering rate in degrees per second.</summary>
     [DataField(required: true)] public float TurnRate;
     [DataField(required: true)] public float MinimumRollSpeed;
+    [DataField(required: true)] public float MinimumRamSpeed;
+    /// <summary>Blunt damage to the target per squared m/s of closing speed.</summary>
+    [DataField(required: true)] public float RamDamage;
+    /// <summary>Additional structural damage as a multiple of the ram's blunt damage.</summary>
+    [DataField(required: true)] public float StructuralRamMultiplier;
+    /// <summary>Fraction of approach speed retained after breaching a structure.</summary>
+    [DataField(required: true)] public float BreachSpeedFraction;
+    [DataField(required: true)] public float PenetrationThreshold;
+    [DataField(required: true)] public int MinimumPenetratingDamage;
+
+    public bool CanPenetrate(float damage, float penetration)
+    {
+        return damage >= MinimumPenetratingDamage && penetration >= PenetrationThreshold;
+    }
 }
 
 [Serializable, NetSerializable]
@@ -41,8 +57,22 @@ public sealed partial class ToggleVehicleCabinViewEvent : InstantActionEvent;
 
 public sealed partial class ToggleVehicleDisplayEvent : InstantActionEvent;
 
-public sealed class ArmoredVehicleSystem : EntitySystem
+public sealed partial class ArmoredVehicleSystem : EntitySystem
 {
+    [Dependency] private DamageableSystem _damage = default!;
+
+    public bool CanPenetrate(ArmoredHullComponent hull, HitscanBasicDamageComponent? shot)
+    {
+        if (shot == null)
+            return false;
+
+        var damage = shot.Damage;
+        if (_damage.UniversalHitscanDamageModifier != 1f)
+            damage *= _damage.UniversalHitscanDamageModifier;
+
+        return hull.CanPenetrate(damage.GetTotal().Float(), shot.ArmorPenetration);
+    }
+
     public override void Initialize()
     {
         base.Initialize();

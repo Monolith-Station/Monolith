@@ -130,6 +130,12 @@
     turnRadius: 1.35
     turnRate: 140
     minimumRollSpeed: 0.25
+    minimumRamSpeed: 1.5
+    ramDamage: 2
+    structuralRamMultiplier: 9
+    breachSpeedFraction: 0.6
+    penetrationThreshold: 0.8
+    minimumPenetratingDamage: 60
   - type: ArmoredVehicle
     cabin: SambarCabin
     cabinLight: "#cf6256"
@@ -155,8 +161,6 @@
     minimumTarget: -40
     maximumTarget: 90
     impactThreshold: 80
-    penetrationThreshold: 0.8
-    minimumPenetratingDamage: 60
     blastPenetration: 0.1
     ignitionChance: 0.05
     engineFireChance: 0.5
@@ -165,10 +169,6 @@
     penetratingSpallFraction: 0.06
     fallDamage: 10
     fallMultiplier: 3
-    minimumRamSpeed: 1.5
-    ramDamage: 2
-    structuralRamMultiplier: 9
-    breachSpeedFraction: 0.6
     crashDamage: 1.25
     ramKnockdown: 1.5
     hatchSound:
@@ -250,7 +250,22 @@
     drawdepth: HighFloorObjects
   - type: Clickable
   - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      wreck:
+        shape: !type:PhysShapeAabb
+          bounds: -0.96,-1.8,0.96,1.8
+        layer: [ LargeMobLayer ]
   - type: VehicleWreck
+    escapeOffsets:
+    - 0,2.45
+    - 1.55,-1.15
+    - -1.55,-1.15
+    - 1.55,1.15
+    - -1.55,1.15
+    - 0,-2.45
     rescueSound:
       collection: MetalScrape
       params: { volume: -7 }
@@ -419,8 +434,6 @@
   name: vehicle extinguisher rack
   categories: [ HideSpawnMenu ]
   components:
-  - type: Openable
-    opened: true
   - type: Sprite
     sprite: _Mono/Vehicles/arc_fixtures.rsi
     drawdepth: Overdoors
@@ -428,6 +441,7 @@
     layers:
     - state: extinguisher
     - state: extinguisher_full
+      visible: false
       map: [ "enum.ItemCabinetVisuals.Layer" ]
   - type: GenericVisualizer
     visuals:
