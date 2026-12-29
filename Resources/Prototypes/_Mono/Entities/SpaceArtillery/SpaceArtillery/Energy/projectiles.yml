@@ -47,7 +47,7 @@
     damage:
       types:
         Radiation: 20
-        Structural: 120
+        Structural: 1000
         Heat: 60
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/plasmashot.rsi
@@ -67,9 +67,9 @@
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    totalIntensity: 30
-    intensitySlope: 6
-    maxIntensity: 6
+    totalIntensity: 45
+    intensitySlope: 8
+    maxIntensity: 7
     tileBreakScale: 3
 
 - type: entity
