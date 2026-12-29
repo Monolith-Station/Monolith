@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._Mono.SlotMachine;
 using Content.Server._NF.Shipyard.Components;
+using Content.Server._NF.Station.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -152,6 +153,9 @@ public sealed partial class DrydockSystem
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
 
+        if (_station.GetOwningStation(shuttleUid) is { } shuttleStation && HasComp<ExtraShuttleInformationComponent>(shuttleStation))
+            _station.DeleteStation(shuttleStation);
+
         return true;
     }
 
@@ -233,9 +237,7 @@ public sealed partial class DrydockSystem
                 return false;
             }
 
-            var vesselComp = EnsureComp<VesselComponent>(grid);
-            vesselComp.VesselId = record.Vessel;
-            Dirty(grid, vesselComp);
+            _shipyard.SetVesselPrototype(grid, vessel);
 
             if (fee > 0 && (long) outpost.Balance + fee > int.MaxValue)
             {
@@ -264,13 +266,17 @@ public sealed partial class DrydockSystem
 
         drydock.StoredHulls.Remove(record);
         var shuttle = spawned.Value;
-        if (!string.IsNullOrWhiteSpace(record.CustomName))
-            _meta.SetEntityName(shuttle, record.CustomName);
+        var name = string.IsNullOrWhiteSpace(record.CustomName) ? null : record.CustomName;
+        if (name != null)
+            _meta.SetEntityName(shuttle, name);
 
         if (record.RepairProgress < 1f && TryGetPartialModifier(drydock, record.RepairProgress, out var mod))
             _gridModifiers.ModifyGrid(shuttle, [mod]);
 
+        _shipyard.InitializeVesselLaunch(shuttle, vessel, company?.Id, name);
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
+        _shipyard.ApplyVesselLaunchComponents(shuttle, vessel, outpostUid);
+        _shipyard.CompleteVesselLaunch(shuttle, actor);
 
         launchedShuttle = shuttle;
         return true;
