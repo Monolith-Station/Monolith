@@ -21,18 +21,16 @@ public sealed class FireControlConsoleBoundInterfaceState : BoundUserInterfaceSt
     /// <summary>
     /// Sensors tab state for this console's grid. Null if sensors system is unavailable.
     /// </summary>
-    public SensorsBuiState? Sensors;
+    public SensorsBuiState? Sensors => NavState.Sensors;
 
     public FireControlConsoleBoundInterfaceState(
         bool connected,
         FireControllableEntry[] fireControllables,
-        NavInterfaceState navState,
-        SensorsBuiState? sensors = null)
+        NavInterfaceState navState)
     {
         Connected = connected;
         FireControllables = fireControllables;
         NavState = navState;
-        Sensors = sensors;
     }
 }
 

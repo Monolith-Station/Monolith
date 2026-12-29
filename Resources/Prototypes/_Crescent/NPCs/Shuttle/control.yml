@@ -53,10 +53,17 @@
     anchored: true
   - type: Pullable
   - type: DroneControl
+  # Mono Start
+  - type: DroneDocking
+    stagingDistance: 20
+    approachSpeed: 2
+    transitSpeed: 8
+    timeout: 120
+  # Mono End
   - type: ShipNpcTarget
   - type: TargetSeekingTarget # Mono
   - type: HTN
-    sleepPlayerCheckRangeOverride: 100000 # 100k aka basically never sleep
+    ignorePlayerDistance: true # Mono
     rootTask:
       task: DroneCompound
   - type: WorldLoader
@@ -112,6 +119,7 @@
   components:
   - type: DroneControlConsole
     maxOrderRadius: null # infinite
+    ignoreDronePoints: true # Mono
 
 - type: deviceFrequency
   id: DroneControl
@@ -137,6 +145,23 @@
     tasks:
     - !type:HTNCompoundTask
       task: DroneMoveCompound
+  # Mono Start
+  - preconditions:
+    - !type:KeyEqualsPrecondition
+      key: DroneCommand
+      value: drone_cmd_follow
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ShipMoveToOperator
+        finishOnCollide: false
+        keepSteering: true
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        inRangeMaxSpeed: 1
+        range: 100
+        rangeTolerance: 20
+        targetKey: DroneTarget
+  # Mono End
   - preconditions:
     - !type:KeyEqualsPrecondition
       key: DroneCommand

@@ -57,6 +57,12 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     public bool AvoidCollisions = true;
 
     /// <summary>
+    /// Keep steering on the active task until the plan is interrupted.
+    /// </summary>
+    [DataField]
+    public bool KeepSteering;
+
+    /// <summary>
     /// Whether to avoid shipgun projectiles.
     /// </summary>
     [DataField]
@@ -219,7 +225,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
         comp.LeadingEnabled = LeadingEnabled;
         comp.MaxRotateRate = MaxRotateRate;
         comp.Mode = Mode;
-        comp.NoFinish = ShutdownState == HTNPlanState.PlanFinished;
+        comp.NoFinish = KeepSteering || ShutdownState == HTNPlanState.PlanFinished;
         comp.OrbitOffset = Angle.FromDegrees(OrbitOffset);
         comp.Range = Range;
         comp.RangeTolerance = RangeTolerance;
@@ -248,6 +254,9 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
 
         Angle? targetAngle = blackboard.TryGetValue<Angle>(AngleKey, out var keyAngle, _entManager) ? keyAngle : null;
         comp.InRangeRotation = targetAngle;
+
+        if (KeepSteering)
+            return HTNOperatorStatus.Continuing;
 
         // Just keep moving in the background and let the other tasks handle it.
         if (ShutdownState == HTNPlanState.PlanFinished && steerer.Status == ShipSteeringStatus.Moving)

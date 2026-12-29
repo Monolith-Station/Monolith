@@ -103,6 +103,15 @@
   id: SandboxCruiseMissiles
 
 - type: Tag
+  id: SandboxBVK
+
+- type: Tag
+  id: SandboxBVCM
+
+- type: Tag
+  id: SandboxAtlant
+
+- type: Tag
   id: LightFighterOrdinance
 
 - type: Tag

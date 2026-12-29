@@ -29127,3 +29127,92 @@ Entries:
   id: 3082
   time: '2026-12-29T06:10:37.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5356
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: Added outpost tier walls to the armory, NFR, and bridge of PDV Nuravar.
+    - type: Tweak
+      message: Changed various weapons on PDV Nuravar. Namely Hades -> Leviathan.
+    - type: Fix
+      message: >-
+        Removed maintenance & duplicate heretic console component from PDV
+        Nuravar.
+  id: 3083
+  time: '2026-12-29T10:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5364
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed drydock not going through the full process that shipyard does
+        (like company IFF colors)
+  id: 3084
+  time: '2026-12-29T10:28:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5365
+- author: chaoticevilizardwizard
+  changes:
+    - type: Tweak
+      message: >-
+        Outpost walls are no longer six trillion times stronger than normal
+        walls, being a bit better than reinforced plastit walls found on capital
+        ships.
+    - type: Tweak
+      message: >-
+        Outpost walls are also only a bit more expensive than reinforced plastit
+        walls to repair as they have been made not unbreakable by anything short
+        of the nuke.
+  id: 3085
+  time: '2026-12-29T13:37:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5366
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: linked up nuravars turrets to a turret controler
+    - type: Tweak
+      message: added a holopad to the bridge of nuravar
+  id: 3086
+  time: '2026-12-29T14:43:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5367
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed gun prediction maybe?
+  id: 3087
+  time: '2026-12-29T15:23:33.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5369
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Big drone QOL improvements. You can queue up waypoints now (shift+RMB),
+        you can right click on ships now to follow/attack, you can access EMCON
+        panels remotely on them, you can tell them to autodock now, they
+        automatically link on purchase now, they don't shoot eachother, etc.
+    - type: Add
+      message: >-
+        You can select which dock your ship will try to spawn at in shipyard
+        consoles now (it's by the filter options)
+    - type: Tweak
+      message: Missiles don't target the company of the ship they were shot from now.
+    - type: Tweak
+      message: Drones need drone servers now, the cost is based off tile count.
+  id: 3088
+  time: '2026-12-29T19:09:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5373
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Added 2 really expensive sandbox missile variants that are capable of
+        some really advanced guidance stuff. Like, super advanced. The base
+        missiles have also gained some minor capabilities.
+    - type: Tweak
+      message: >-
+        Also some Sandbox nerfs now though, like you need a rack for it instead
+        of dropping it all on the floor (no, ammo loader or crates doesn't
+        work), and it has a doafter for loading the missiles now.
+    - type: Tweak
+      message: Minor Luda update for NFR & some new Sandbox requirements.
+  id: 3089
+  time: '2026-12-29T19:56:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5376

@@ -219,7 +219,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 15100
+        damage: 8100
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -228,7 +228,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 15000
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -242,11 +242,15 @@
   - type: ArmorThickness
     thickness: 20
   - type: RadiationBlocker
-    resistance: 5
+    resistance: 8
+  - type: ShipRepairable
+    repairTime: 13
+    repairCost: 15
 
 - type: entity
   parent: WallReinforced
   id: WallReinforcedOutpost
+  name: extra reinforced wall
   suffix: OUTPOST ONLY
   components:
   - type: IconSmooth
@@ -256,7 +260,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 30100 # Mono - wall buff
+        damage: 8100 # Mono - wall buff
       behaviors:
       - !type:DoActsBehavior
         acts: ["Destruction"]
@@ -265,7 +269,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 30000 # Mono - wall buff
+        damage: 8000 # Mono - wall buff
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -278,7 +282,7 @@
 - type: entity
   parent: WallShuttleDiagonal
   id: WallReinforcedDiagonalOutpost
-  name: reinforced wall
+  name: extra reinforced wall
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
@@ -296,7 +300,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 10100 # Mono - wall buff
+        damage: 8100 # Mono - wall buff
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -305,7 +309,7 @@
           collection: MetalSlam
     - trigger:
         !type:DamageTrigger
-        damage: 10000 # Mono - wall buff
+        damage: 8000 # Mono - wall buff
       behaviors:
       - !type:ChangeConstructionNodeBehavior
         node: girder
@@ -330,19 +334,20 @@
 - type: entity
   parent: WallMining
   id: WallMiningOutpost
+  name: extra reinforced mining wall
   suffix: OUTPOST ONLY
   components:
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 15100
+        damage: 8100
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 15000
+        damage: 8000
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
@@ -358,6 +363,7 @@
 - type: entity
   parent: WallMiningDiagonal
   id: WallMiningDiagonalOutpost
+  name: extra reinforced mining wall
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
@@ -368,13 +374,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 10100
+        damage: 8100
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 10000
+        damage: 8000
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
@@ -388,7 +394,6 @@
     repairCost: 20
 
 # plastitanum
-
 - type: entity
   parent: WallPlastitanium
   id: WallShuttlePlastitanium
@@ -399,7 +404,6 @@
     sprite: _Mono/Structures/Walls/rshuttle.rsi
   - type: Icon
     sprite: _Mono/Structures/Walls/rshuttle.rsi
-
 
 - type: entity
   parent: WallPlastitaniumDiagonal
@@ -417,21 +421,48 @@
     state: state0
 
 - type: entity
+  parent: WallPlastitaniumCapital
+  id: WallShuttlePlastitaniumCapital
+  name: extra reinforced shuttle wall
+  suffix: CAPITAL ONLY, plastitanium HP
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Walls/rshuttle.rsi
+  - type: Icon
+    sprite: _Mono/Structures/Walls/rshuttle.rsi
+
+- type: entity
+  parent: WallPlastitaniumDiagonalCapital
+  id: WallShuttlePlastitaniumDiagonalCapital
+  name: extra reinforced shuttle wall
+  suffix: CAPITAL ONLY, diagonal, plastitanium HP
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Sprite
+    drawdepth: Walls
+    sprite: _Mono/Structures/Walls/rshuttle_diagonal.rsi
+    state: state0
+
+- type: entity
   parent: WallPlastitanium
   id: WallPlastitaniumOutpost
+  name: extra reinforced plastitanium wall
   suffix: OUTPOST ONLY
   components:
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 30100
+        damage: 8100
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 30000
+        damage: 8000
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
@@ -455,7 +486,7 @@
 - type: entity
   parent: WallPlastitaniumDiagonal
   id: WallPlastitaniumDiagonalOutpost
-  name: plastitanium wall
+  name: extra reinforced plastitanium wall
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
@@ -466,13 +497,13 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 15100
+        damage: 8100
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
-        damage: 15000
+        damage: 8000
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
