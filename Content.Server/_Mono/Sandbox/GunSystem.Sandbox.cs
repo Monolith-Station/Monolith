@@ -38,11 +38,12 @@ public sealed partial class GunSystem
             auto.RemainingTime = Timing.TickPeriod;
         try
         {
-            AttemptShoot(uid, uid, gun, point);
+            AttemptShoot(uid, uid, gun, point, phaseProjectiles: true);
             return true;
         }
         finally
         {
+            gun.PhaseProjectiles = false;
             gun.ShootCoordinates = null;
             if (auto != null)
                 auto.RemainingTime = TimeSpan.Zero;
