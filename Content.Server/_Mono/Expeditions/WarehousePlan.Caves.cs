@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Shared._Mono.Expeditions;
@@ -67,50 +68,54 @@ internal sealed partial class WarehousePlan
         }
 
         var bends = new List<Vector2i>();
-        for (var attempt = 0; attempt < 64 && bends.Count < settings.CaveLinks && choices.Count > 1; attempt++)
+        var partners = new List<(Breach Mouth, int Score)>();
+        for (var attempt = 0; bends.Count < settings.CaveLinks && choices.Count > 1; attempt++)
         {
             if (attempt % 4 == 0)
                 await suspend();
-            var start = choices[rng.Next(choices.Count)];
-            var end = start;
-            var best = -1;
+            var pick = rng.Next(choices.Count);
+            var start = choices[pick];
+            choices[pick] = choices[^1];
+            choices.RemoveAt(choices.Count - 1);
+            partners.Clear();
             foreach (var other in choices)
             {
                 var delta = other.Wall - start.Wall;
-                if (delta.LengthSquared is < 289 or > 1024)
+                if (delta.LengthSquared is < 196 or > 1024 || start.Outward == other.Outward)
                     continue;
-                var cross = start.Outward != other.Outward;
-                if (cross
-                    ? Vector2.Dot(delta, start.Outward) < 9 || Vector2.Dot(-delta, other.Outward) < 9
-                    : Vector2.Dot(delta, start.Outward) != 0)
+                var facing = start.Outward == -other.Outward;
+                var depth = facing ? 10 : 6;
+                if (Vector2.Dot(delta, start.Outward) < depth || Vector2.Dot(-delta, other.Outward) < depth)
                     continue;
-                var score = rng.Next(100) + (cross ? 120 : 0);
-                if (score <= best)
-                    continue;
-                best = score;
-                end = other;
+                var score = rng.Next(100) + (facing ? 100 : 0);
+                partners.Add((other, score));
             }
-            if (best < 0 || start.Outward == end.Outward && attempt < 12)
-                continue;
 
-            cave.Clear();
-            if (!CarveCave(deck, start, end, cave, rng, out var bend))
-                continue;
+            partners.Sort((a, b) => b.Score.CompareTo(a.Score));
+            for (var i = 0; i < Math.Min(4, partners.Count); i++)
+            {
+                var end = partners[i].Mouth;
+                cave.Clear();
+                if (!CarveCave(deck, start, end, cave, rng, out var bend))
+                    continue;
 
-            holes.Clear();
-            Open(start);
-            Open(end);
-            Widen(start);
-            Widen(end);
-            if (cave.Count + holes.Count >= remaining)
-                continue;
+                holes.Clear();
+                Open(start);
+                Open(end);
+                Widen(start);
+                Widen(end);
+                if (cave.Count + holes.Count >= remaining ||
+                    cave.Max(t => t.X) - cave.Min(t => t.X) < 4 || cave.Max(t => t.Y) - cave.Min(t => t.Y) < 4)
+                    continue;
 
-            remaining -= cave.Count + holes.Count;
-            breaches.UnionWith(holes);
-            bends.Add(bend);
-            foreach (var tile in cave)
-                deck.Floors.Add(tile, settings.CaveFloor);
-            choices.RemoveAll(b => b.Crowds(start) || b.Crowds(end) || !CanOpen(b));
+                remaining -= cave.Count + holes.Count;
+                breaches.UnionWith(holes);
+                bends.Add(bend);
+                foreach (var tile in cave)
+                    deck.Floors.Add(tile, settings.CaveFloor);
+                choices.RemoveAll(b => b.Crowds(start) || b.Crowds(end) || !CanOpen(b));
+                break;
+            }
         }
 
         if (bends.Count > 0 && rng.NextSingle() < settings.ChamberChance)
@@ -164,7 +169,6 @@ internal sealed partial class WarehousePlan
         bend = default;
         var delta = end.Throat - start.Throat;
         var normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
-        var bow = start.Outward == end.Outward ? start.Outward * rng.Next(5, 10) : Vector2i.Zero;
         var spans = Math.Max(4, (int) delta.Length / 5);
         var chamber = rng.Next(1, spans);
         Vector2 from = start.Throat;
@@ -176,7 +180,7 @@ internal sealed partial class WarehousePlan
             var radius = 1.25f;
             if (i < spans)
             {
-                to += bow * (4f * t * (1f - t)) + normal * rng.Next(-3, 4);
+                to += normal * rng.Next(-3, 4);
                 if (i == chamber)
                     bend = new Vector2i((int) MathF.Round(to.X), (int) MathF.Round(to.Y));
                 radius = i == chamber ? 2f : 0.95f + rng.NextSingle() * 0.5f;

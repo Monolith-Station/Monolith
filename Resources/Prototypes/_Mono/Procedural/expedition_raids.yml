@@ -27,7 +27,7 @@
       towers: 4
       serviceStops: 3
       serviceWings: 4
-      serviceRooms: 24
+      serviceRooms: 38
       lightSpacing: 9
       bedrock: DistrictBedrock
       caveFloor: FloorAsteroidSand

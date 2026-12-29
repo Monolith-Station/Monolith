@@ -7,30 +7,25 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    private enum ServiceRoom : byte
+    {
+        Closet,
+        Workshop,
+        Stores,
+        Machinery,
+        Controls,
+        Office,
+    }
+
+    private static Angle ServiceFacing(Vector2i step) => Angle.FromDegrees(step.X * 90 + (step.Y > 0 ? 180 : 0));
+
     private async Task BuildServiceRooms(Deck deck, DistrictLevels settings, DistrictChart chart,
         HashSet<Vector2i> lining, HashSet<Vector2i> mounted, HashSet<Vector2i> passage,
         HashSet<Vector2i> bays, Random rng, Func<Task> suspend)
     {
         var directions = new[] { Vector2i.Up, Vector2i.Left, Vector2i.Down, Vector2i.Right };
         var openings = new HashSet<Vector2i>();
-        var panels = new HashSet<Vector2i>();
         var rock = new HashSet<Vector2i>();
-        foreach (var (tile, floor) in deck.Floors)
-        {
-            if (floor != settings.CaveFloor)
-                continue;
-            foreach (var step in directions)
-                rock.Add(tile + step);
-        }
-        foreach (var (tile, item, _) in deck.Objects)
-        {
-            if (item != style.Rubble)
-                continue;
-            mounted.Add(tile);
-            foreach (var step in directions)
-                mounted.Add(tile + step);
-        }
-
         bool Clear(Vector2i tile) => !deck.Floors.ContainsKey(tile) && !rock.Contains(tile);
         bool Entry(Vector2i tile, Vector2i step) => lining.Contains(tile) && !mounted.Contains(tile) &&
             passage.Contains(tile - step) && !bays.Contains(tile - step) && Clear(tile + step);
@@ -45,7 +40,7 @@ internal sealed partial class WarehousePlan
                     continue;
                 deck.Floors.Add(edge, style.Hardstand);
                 lining.Add(edge);
-                panels.Add(edge);
+                deck.Objects.Add((edge, style.Wall, Angle.Zero));
             }
         }
 
@@ -78,16 +73,16 @@ internal sealed partial class WarehousePlan
             if (!Pair(start))
                 continue;
 
-            var run = rng.Next(9, 18) * (rng.Next(2) == 0 ? 1 : -1);
+            var run = rng.Next(8, 16) * (rng.Next(2) == 0 ? 1 : -1);
             var end = start + along * run;
-            var loop = Pair(end);
-            if (!loop && i < fronts.Count / 2)
+            var loop = Pair(end) && rng.Next(3) != 0;
+            if (!loop && i < fronts.Count / 4)
                 continue;
 
-            var reach = rng.Next(6, 12);
+            var reach = rng.Next(7, 13);
             var elbow = start + step * reach;
             var jog = elbow + along * (run / 2);
-            var tip = jog + step * rng.Next(3, 7);
+            var tip = jog + step * rng.Next(4, 9);
             turns.Clear();
             turns.Add(start - step);
             turns.Add(elbow);
@@ -155,67 +150,227 @@ internal sealed partial class WarehousePlan
             await suspend();
         }
 
-        var rooms = 0;
-        var kind = rng.Next(5);
-        Fronts(passage);
-        for (var i = 0; i < fronts.Count && rooms < settings.ServiceRooms; i++)
+        await BuildCaves(deck, settings, lining, mounted, passage, bays, rng, suspend);
+        foreach (var (tile, floor) in deck.Floors)
         {
-            if (i % 32 == 0)
-                await suspend();
-            var front = fronts[i];
-            var (door, step) = front;
-            if (!Entry(door, step))
+            if (floor != settings.CaveFloor)
                 continue;
-            var along = front.Along;
-            var width = rng.Next(4, 9);
-            var depth = rng.Next(4, 7);
-            var offset = rng.Next(1, width - 1);
-            var corner = door + step - along * offset;
-            bool Fits()
+            foreach (var step in directions)
+                rock.Add(tile + step);
+        }
+        foreach (var (tile, item, _) in deck.Objects)
+        {
+            if (item != style.Rubble)
+                continue;
+            mounted.Add(tile);
+            foreach (var step in directions)
+                mounted.Add(tile + step);
+        }
+
+        var rooms = new List<(Box2i Bounds, ServiceRoom Kind)>();
+        var owners = new Dictionary<Vector2i, int>();
+        var reserved = new HashSet<Vector2i>();
+        var growth = new List<Breach>();
+        var exits = new List<Breach>();
+        var panels = new List<Breach>();
+        var office = false;
+        Fronts(passage);
+
+        bool Panel(Breach face) => lining.Contains(face.Wall) && !mounted.Contains(face.Wall) &&
+            !rock.Contains(face.Wall) && !reserved.Contains(face.Wall - face.Outward);
+
+        void Door(Breach face, bool wooden)
+        {
+            var (wall, step) = face;
+            reserved.Add(wall - step);
+            reserved.Add(wall + step);
+            lining.Remove(wall);
+            openings.Add(wall);
+            deck.Objects.Add((wall, wooden ? style.OfficeDoor : style.WorkshopDoor, ServiceFacing(step)));
+        }
+
+        bool Grow(Breach face)
+        {
+            var (door, step) = face;
+            if (!Panel(face) || !Clear(door + step))
+                return false;
+
+            var along = face.Along;
+            var source = door - step;
+            var parent = owners.GetValueOrDefault(source, -1);
+            var closet = parent >= 0 && rng.Next(4) == 0;
+            var width = closet ? rng.Next(2, 4) : rng.Next(3, 8);
+            var depth = closet ? 3 : rng.Next(3, 6);
+            var corner = door + step - along * rng.Next(width);
+            var opposite = corner + along * (width - 1) + step * (depth - 1);
+            var room = new Box2i(Math.Min(corner.X, opposite.X), Math.Min(corner.Y, opposite.Y),
+                Math.Max(corner.X, opposite.X) + 1, Math.Max(corner.Y, opposite.Y) + 1);
+            for (var x = room.Left; x < room.Right; x++)
+            for (var y = room.Bottom; y < room.Top; y++)
             {
-                for (var x = 0; x < width; x++)
-                for (var y = 0; y < depth; y++)
+                if (!Clear(new Vector2i(x, y)))
+                    return false;
+            }
+
+            var desk = !office && parent >= 0 && width >= 4 && depth >= 4 && width * depth <= 20 && style.MatchingWood.Count > 0;
+            var kind = desk ? ServiceRoom.Office : closet ? ServiceRoom.Closet :
+                (ServiceRoom) rng.Next((int) ServiceRoom.Workshop, (int) ServiceRoom.Office);
+            office |= desk;
+            var floor = desk ? style.MatchingWood[rng.Next(style.MatchingWood.Count)] :
+                kind is ServiceRoom.Workshop or ServiceRoom.Machinery
+                    ? style.Workshop[rng.Next(style.Workshop.Count)]
+                    : style.Hardstand;
+            Door(face, desk);
+            for (var x = room.Left; x < room.Right; x++)
+            for (var y = room.Bottom; y < room.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                deck.Floors.Add(tile, floor);
+                owners.Add(tile, rooms.Count);
+            }
+            rooms.Add((room, kind));
+
+            var lit = false;
+
+            var first = growth.Count;
+            exits.Clear();
+            void Edge(Vector2i tile, Vector2i outward)
+            {
+                Enclose(tile);
+                var edge = new Breach(tile + outward, outward);
+                if (!Panel(edge))
+                    return;
+                if (!lit)
                 {
-                    if (!Clear(corner + along * x + step * y))
-                        return false;
+                    lit = true;
+                    mounted.Add(edge.Wall);
+                    reserved.Add(tile);
+                    deck.Objects.Add((tile, style.Lamp, ServiceFacing(-outward)));
+                    return;
                 }
+                var next = edge.Wall + outward;
+                var other = owners.GetValueOrDefault(next, -1);
+                if (other != parent && !reserved.Contains(next) && (other >= 0 || passage.Contains(next) && !bays.Contains(next)))
+                    exits.Add(edge);
+                else if (Clear(next))
+                {
+                    panels.Add(edge);
+                    if (!closet)
+                        growth.Add(edge);
+                }
+            }
+
+            for (var x = 0; x < width; x++)
+            {
+                Edge(corner + along * x, -step);
+                Edge(opposite - along * x, step);
+            }
+            for (var y = 0; y < depth; y++)
+            {
+                Edge(corner + step * y, -along);
+                Edge(opposite - step * y, along);
+            }
+            rng.Shuffle(CollectionsMarshal.AsSpan(growth)[first..]);
+            if (exits.Count > 0)
+                Door(exits[rng.Next(exits.Count)], false);
+            return true;
+        }
+
+        var attempts = 0;
+        var cluster = 0;
+        for (var i = 0; rooms.Count < settings.ServiceRooms;)
+        {
+            if (++attempts % 24 == 0)
+                await suspend();
+            if (growth.Count == 0)
+            {
+                if (i == fronts.Count)
+                    break;
+                cluster = rooms.Count + rng.Next(5, 9);
+                Grow(fronts[i++]);
+            }
+            else
+            {
+                var face = growth[^1];
+                growth.RemoveAt(growth.Count - 1);
+                if (Grow(face) && rooms.Count >= cluster && i < fronts.Count)
+                    growth.Clear();
+            }
+        }
+
+        var crawl = new List<Vector2i>();
+        bool Bypass(Breach from, int room)
+        {
+            var (wall, step) = from;
+            if (!Panel(from))
+                return false;
+
+            var shift = from.Along * (rng.Next(2) == 0 ? 1 : -1);
+            var turn = rng.Next(2, 5);
+            var across = rng.Next(1, 4);
+            var tile = wall;
+            crawl.Clear();
+            for (var i = 0; i < 12; i++)
+            {
+                tile += i >= turn && i < turn + across ? shift : step;
+                if (Clear(tile))
+                {
+                    crawl.Add(tile);
+                    continue;
+                }
+
+                var to = new Breach(tile, -step);
+                var end = tile + step;
+                if (i <= turn + across || !Panel(to) || !owners.TryGetValue(end, out var other) || room == other)
+                    return false;
+
+                var elbow = crawl[turn - 1];
+                var backing = elbow - shift;
+                if (mounted.Contains(backing) || deck.Floors.ContainsKey(backing) && !lining.Contains(backing))
+                    return false;
+
+                Door(from, false);
+                Door(to, false);
+                foreach (var point in crawl)
+                    deck.Floors.Add(point, style.Plating);
+                foreach (var point in crawl)
+                    Enclose(point);
+                mounted.Add(backing);
+                deck.Objects.Add((elbow, style.Lamp, ServiceFacing(shift)));
                 return true;
             }
-            if (!Fits())
-                continue;
+            return false;
+        }
 
-            var floors = kind switch { 2 or 3 => style.Office, 1 => style.Storage, _ => style.Workshop };
-            var floor = floors[rng.Next(floors.Count)];
-            for (var x = 0; x < width; x++)
-            for (var y = 0; y < depth; y++)
-                deck.Floors.Add(corner + along * x + step * y, floor);
-            for (var x = 0; x < width; x++)
+        rng.Shuffle(CollectionsMarshal.AsSpan(panels));
+        var cuts = 0;
+        for (var j = 0; j < panels.Count && cuts < rooms.Count / 6; j++)
+        {
+            if (j % 64 == 0)
+                await suspend();
+            var face = panels[j];
+            if (Bypass(face, owners[face.Wall - face.Outward]))
+                cuts++;
+        }
+
+        foreach (var (room, kind) in rooms)
+            OutfitService(deck, room, reserved, kind, rng, directions);
+
+        foreach (var wall in lining)
+        {
+            if (mounted.Contains(wall) || rock.Contains(wall))
+                continue;
+            foreach (var step in directions)
             {
-                Enclose(corner + along * x);
-                Enclose(corner + along * x + step * (depth - 1));
+                var near = wall - step;
+                var far = wall + step;
+                if (!owners.ContainsKey(near) || !passage.Contains(far) || bays.Contains(far) || rng.Next(5) != 0)
+                    continue;
+                openings.Add(wall);
+                mounted.Add(wall);
+                deck.Objects.Add((wall, style.Window, Angle.Zero));
+                break;
             }
-            for (var y = 1; y < depth - 1; y++)
-            {
-                Enclose(corner + step * y);
-                Enclose(corner + step * y + along * (width - 1));
-            }
-            var angle = Angle.FromDegrees(step.X * 90 + (step.Y > 0 ? 180 : 0));
-            lining.Remove(door);
-            openings.Add(door);
-            deck.Objects.Add((door, kind is 2 or 3 ? style.OfficeDoor : style.WorkshopDoor, angle));
-            var light = corner + along * (offset < width / 2 ? width - 1 : 0);
-            deck.Objects.Add((light, style.Lamp, angle));
-            mounted.Add(light - step);
-            var window = door + along * (offset < width / 2 ? 1 : -1);
-            if (kind is 2 or 3 && lining.Contains(window) && !mounted.Contains(window) && passage.Contains(window - step))
-            {
-                lining.Remove(window);
-                openings.Add(window);
-                deck.Objects.Add((window, style.Window, Angle.Zero));
-            }
-            FurnishService(deck, corner, along, step, width, depth, kind, rng);
-            kind = (kind + rng.Next(1, 5)) % 5;
-            rooms++;
         }
 
         foreach (var tile in wings)
@@ -241,72 +396,90 @@ internal sealed partial class WarehousePlan
             }
         }
         deck.Objects.RemoveAll(item => item.Prototype == style.Wall && openings.Contains(item.Tile));
-        foreach (var tile in panels)
-        {
-            if (lining.Contains(tile))
-                deck.Objects.Add((tile, style.Wall, Angle.Zero));
-        }
     }
 
-    private void FurnishService(Deck deck, Vector2i corner, Vector2i along, Vector2i inward,
-        int width, int depth, int kind, Random rng)
+    private void OutfitService(Deck deck, Box2i room, HashSet<Vector2i> reserved, ServiceRoom kind,
+        Random rng, Vector2i[] directions)
     {
-        if (rng.Next(2) == 0)
+        var limit = kind switch { ServiceRoom.Closet => 2, ServiceRoom.Stores or ServiceRoom.Office => 4, _ => 3 };
+        var first = rng.Next(directions.Length);
+        var reverse = rng.Next(2) == 0;
+        var start = default(Vector2i);
+        var along = default(Vector2i);
+        var inward = default(Vector2i);
+        var length = 0;
+        for (var side = 0; side < directions.Length && length < limit; side++)
         {
-            corner += along * (width - 1);
-            along *= -1;
+            var step = directions[(first + side) % directions.Length];
+            var tangent = step.X == 0 ? Vector2i.Right : Vector2i.Up;
+            var span = step.X == 0 ? room.Right - room.Left : room.Top - room.Bottom;
+            var edge = new Vector2i(step.X < 0 ? room.Right - 1 : room.Left,
+                step.Y < 0 ? room.Top - 1 : room.Bottom);
+            if (reverse)
+            {
+                edge += tangent * (span - 1);
+                tangent *= -1;
+            }
+
+            var run = 0;
+            for (var i = 0; i < span && length < limit; i++)
+            {
+                var tile = edge + tangent * i;
+                run = reserved.Contains(tile) ? 0 : run + 1;
+                if (run <= length)
+                    continue;
+                start = tile - tangent * (run - 1);
+                along = tangent;
+                inward = step;
+                length = run;
+            }
         }
 
-        var back = depth - 1;
-        var far = width - 1;
-        var bay = rng.Next(2, far);
-        var side = rng.Next(1, back - 1);
-        EntProtoId Pick(List<EntProtoId> items) => items[rng.Next(items.Count)];
-        Angle Face(Vector2i direction) => Angle.FromDegrees(direction.X * 90 + (direction.Y > 0 ? 180 : 0));
-        void Put(int x, int y, EntProtoId item, Angle rotation = default) =>
-            deck.Objects.Add((corner + along * x + inward * y, item, rotation));
+        if (length == 0)
+            return;
 
-        switch (kind)
+        EntProtoId Pick(List<EntProtoId> items) => items[rng.Next(items.Count)];
+        var station = kind is ServiceRoom.Controls or ServiceRoom.Office;
+        var bank = kind switch
         {
-            case 0:
-                var bench = Pick(style.Benches);
-                Put(0, side + 1, bench);
-                Put(0, side, style.Stool, Face(inward));
-                Put(bay, back, bench);
-                break;
-            case 1:
-                var rack = Pick(style.Racks);
-                var shelf = rng.Next(1, far - 1);
-                Put(shelf, back, rack);
-                Put(shelf + 1, back, rack);
-                Put(0, side, rack);
-                if (side + 1 < back - 1)
-                    Put(0, side + 1, rack);
-                Put(far, side, Pick(style.Benches));
-                break;
-            case 2:
-                Put(0, side, Pick(style.Desks));
-                Put(0, side, style.Monitor, Face(inward));
-                Put(0, side + 1, Pick(style.Chairs), Face(-inward));
-                Put(bay, back, Pick(style.Filing));
-                if (width >= 6)
-                    Put(far, side, Pick(style.Filing));
-                break;
-            case 3:
-                var table = width == 4 ? 1 : rng.Next(2, far - 1);
-                Put(table, back, style.FoldingTable);
-                Put(table + 1, back, style.FoldingChair, Face(-along));
-                if (width > 4)
-                    Put(table - 1, back, style.FoldingChair, Face(along));
-                Put(far, side, Pick(style.Plants));
-                break;
-            case 4:
-                Put(bay, back, style.Machine);
-                Put(0, side, Pick(style.Benches));
-                Put(0, side + 1, Pick(style.Racks));
-                if (width >= 6)
-                    Put(far, side, style.Machine);
-                break;
+            ServiceRoom.Closet => Pick(style.Cabinets),
+            ServiceRoom.Stores => Pick(style.Racks),
+            ServiceRoom.Machinery => style.Machine,
+            ServiceRoom.Office => Pick(style.Desks),
+            _ => Pick(style.Benches),
+        };
+        for (var i = 0; i < length; i++)
+        {
+            var tile = start + along * i;
+            var item = kind switch
+            {
+                ServiceRoom.Workshop when i > 0 && i == length - 1 => Pick(style.Cabinets),
+                ServiceRoom.Controls or ServiceRoom.Office when i == 1 => Pick(style.Chairs),
+                ServiceRoom.Office when i > 1 => Pick(style.Filing),
+                ServiceRoom.Controls when i > 1 => Pick(style.Cabinets),
+                _ => bank,
+            };
+            deck.Objects.Add((tile, item, ServiceFacing(station && i == 1 ? -along : inward)));
+            if (station && length >= 2 && i == 0)
+                deck.Objects.Add((tile, style.Monitor, ServiceFacing(along)));
+        }
+
+        var depth = inward.X == 0 ? room.Height : room.Width;
+        if (depth < 4 || kind == ServiceRoom.Closet)
+            return;
+
+        var stock = kind switch
+        {
+            ServiceRoom.Workshop => Pick(style.Racks),
+            ServiceRoom.Machinery => Pick(style.Benches),
+            ServiceRoom.Office => Pick(style.Filing),
+            _ => Pick(style.Cabinets),
+        };
+        for (var i = 0; i < length; i++)
+        {
+            var tile = start + along * i + inward * (depth - 1);
+            if (!reserved.Contains(tile))
+                deck.Objects.Add((tile, stock, ServiceFacing(-inward)));
         }
     }
 }

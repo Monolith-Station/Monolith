@@ -18,6 +18,47 @@ internal sealed partial class WarehousePlan
 
         void Run(Vector2i from, Vector2i to)
         {
+            var distance = (int) (to - from).Length;
+            if (distance >= 30)
+            {
+                var step = new Vector2i(Math.Sign(to.X - from.X), Math.Sign(to.Y - from.Y));
+                var side = new Vector2i(-step.Y, step.X);
+                var start = from + step * rng.Next(7, distance / 2);
+                var end = to - step * rng.Next(7, distance / 2);
+                var offset = side * rng.Next(5, 10) * (rng.Next(2) == 0 ? 1 : -1);
+                if ((end - start).Length >= 9 && ClearBend(start, end, offset))
+                {
+                    Straight(from, start);
+                    Straight(start, start + offset);
+                    Straight(start + offset, end + offset);
+                    Straight(end + offset, end);
+                    Straight(end, to);
+                    foreach (var bend in new[] { start, start + offset, end + offset, end })
+                    {
+                        if (passage.Add(bend + Vector2i.One))
+                            deck.Floors[bend + Vector2i.One] = style.Hardstand;
+                    }
+                    return;
+                }
+            }
+            Straight(from, to);
+        }
+
+        bool ClearBend(Vector2i start, Vector2i end, Vector2i offset)
+        {
+            foreach (var tile in bays)
+            {
+                if (tile.X >= Math.Min(start.X, end.X) + Math.Min(offset.X, 0) &&
+                    tile.Y >= Math.Min(start.Y, end.Y) + Math.Min(offset.Y, 0) &&
+                    tile.X <= Math.Max(start.X, end.X) + Math.Max(offset.X, 0) + 1 &&
+                    tile.Y <= Math.Max(start.Y, end.Y) + Math.Max(offset.Y, 0) + 1)
+                    return false;
+            }
+            return true;
+        }
+
+        void Straight(Vector2i from, Vector2i to)
+        {
             var step = new Vector2i(Math.Sign(to.X - from.X), Math.Sign(to.Y - from.Y));
             var side = step.X == 0 ? Vector2i.Right : Vector2i.Up;
             var count = 0;
@@ -30,7 +71,7 @@ internal sealed partial class WarehousePlan
                     passage.Add(tile);
                     passage.Add(tile + side);
                     deck.Floors[tile] = style.Aisle;
-                    deck.Floors[tile + side] = style.Plate;
+                    deck.Floors[tile + side] = style.Hardstand;
                     if (++count % settings.LightSpacing == 0)
                         lamps.Add(tile);
                     if (tile != to)
@@ -87,7 +128,7 @@ internal sealed partial class WarehousePlan
             Run(bend, new Vector2i(bend.X, to.Y));
             var outer = bend + new Vector2i(1, 1);
             if (!fixtures.Contains(outer) && passage.Add(outer))
-                deck.Floors[outer] = style.Plate;
+                deck.Floors[outer] = style.Hardstand;
             await suspend();
         }
 
@@ -142,14 +183,15 @@ internal sealed partial class WarehousePlan
                     continue;
 
                 fixtures.Add(corner);
-                deck.Objects.Add((corner, side < 0 ? style.Cabinets[rng.Next(style.Cabinets.Count)] :
-                    garage ? style.Machine : style.Freight[rng.Next(style.Freight.Count)], Angle.Zero));
+                var fixture = side < 0 ? style.Cabinets[rng.Next(style.Cabinets.Count)] : style.Machine;
+                deck.Objects.Add((corner, fixture, Angle.Zero));
                 var bench = corner - new Vector2i(side, 0);
                 if (passage.Contains(bench))
                     continue;
                 fixtures.Add(bench);
-                deck.Objects.Add((bench, side < 0 ? style.Benches[rng.Next(style.Benches.Count)] : style.Pallet, Angle.Zero));
-                deck.Objects.Add((bench, side < 0 ? style.Parts[rng.Next(style.Parts.Count)] : style.Packing[rng.Next(style.Packing.Count)], Angle.Zero));
+                deck.Objects.Add((bench, style.Benches[rng.Next(style.Benches.Count)], Angle.Zero));
+                if (side < 0)
+                    deck.Objects.Add((bench, style.Parts[rng.Next(style.Parts.Count)], Angle.Zero));
             }
         }
         foreach (var tile in lamps)
@@ -162,7 +204,6 @@ internal sealed partial class WarehousePlan
                 Mount(tile + Vector2i.Up, style.Lamp);
         }
 
-        await BuildCaves(deck, settings, lining, mounted, passage, bays, rng, suspend);
         await BuildServiceRooms(deck, settings, chart, lining, mounted, passage, bays, rng, suspend);
     }
 }
