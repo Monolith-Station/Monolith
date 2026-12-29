@@ -1,0 +1,249 @@
+using System.Numerics;
+using Content.Server._Mono.GridClaimer;
+using Content.Server._NF.Bank;
+using Content.Server.Anomaly;
+using Content.Server.Anomaly.Components;
+using Content.Server.Chat.Managers;
+using Content.Server.Popups;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
+using Content.Shared._Mono.Salvage;
+using Content.Shared._NF.Bank;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared.Anomaly.Components;
+using Content.Shared.Damage;
+using Content.Shared.Emp;
+using Content.Shared.Examine;
+using Content.Shared.Interaction;
+using Content.Shared.PowerCell;
+using Robust.Server.GameObjects;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
+
+namespace Content.Server._Mono.Salvage;
+
+public sealed partial class ShipwreckSystem
+{
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private BatterySystem _battery = default!;
+    [Dependency] private AnomalySystem _anomalies = default!;
+    [Dependency] private BankSystem _bank = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private IChatManager _chat = default!;
+
+    private const WreckSurveyUiKey SurveyKey = WreckSurveyUiKey.Key;
+
+    private void InitializeSurveys()
+    {
+        SubscribeLocalEvent<WreckSurveyStationComponent, MapInitEvent>(OnSurveyStationInit);
+        Subs.BuiEvents<WreckSurveyTerminalComponent>(SurveyKey, subs =>
+        {
+            subs.Event<BoundUIOpenedEvent>(OnSurveyOpened);
+            subs.Event<WreckSurveyFixRequest>(OnSurveyFix);
+        });
+        SubscribeLocalEvent<WreckSurveyTerminalComponent, InteractUsingEvent>(OnTurnIn);
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, ComponentShutdown>((uid, _, _) => _sites.Remove(uid));
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, ExaminedEvent>(OnRecorderExamined);
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, InteractHandEvent>(OnRecorderHand);
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, InteractUsingEvent>(OnRecorderUsed);
+        SubscribeLocalEvent<WreckSurveyRecordComponent, ExaminedEvent>(OnRecordExamined);
+    }
+
+    private void OnSurveyStationInit(Entity<WreckSurveyStationComponent> ent, ref MapInitEvent args)
+    {
+        if (!TryComp<MapGridComponent>(ent, out var grid) || _map.GetTileRef(ent, grid, ent.Comp.Tile).Tile.IsEmpty)
+            return;
+
+        ent.Comp.Console = SpawnAttachedTo(ent.Comp.Terminal, _map.GridTileToLocal(ent, grid, ent.Comp.Tile));
+    }
+
+    private bool IsSurveyTerminal(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid) &&
+        Transform(uid) is { Anchored: true, GridUid: { } grid } &&
+        TryComp<WreckSurveyStationComponent>(grid, out var station) && station.Console == uid;
+
+    private bool IsLiveSite(EntityUid recorder, SurveySite site) =>
+        TryComp<ClaimableGridComponent>(site.Grid, out var claim) && !claim.Claimed &&
+        !HasComp<ShuttleDeedComponent>(site.Grid) && !HasComp<ShipOwnershipComponent>(site.Grid) &&
+        !TerminatingOrDeleted(site.Grid) && !EntityManager.IsQueuedForDeletion(site.Grid) &&
+        OnDeck(recorder, site.Grid) && (site.Source is not { } source ||
+            OnDeck(source, site.Grid) && !source.Comp.Deleted && !HasComp<AnomalySupercriticalComponent>(source));
+
+    private bool OnDeck(EntityUid uid, EntityUid grid) => !TerminatingOrDeleted(uid) &&
+        !EntityManager.IsQueuedForDeletion(uid) && Transform(uid) is { Anchored: true } transform && transform.ParentUid == grid;
+
+    private void OnSurveyOpened(Entity<WreckSurveyTerminalComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        _ui.SetUiState(ent.Owner, SurveyKey, new WreckSurveyState(GetLeads(ent)));
+    }
+
+    private List<WreckSurveyLead> GetLeads(Entity<WreckSurveyTerminalComponent> ent)
+    {
+        var leads = new List<WreckSurveyLead>();
+        if (IsSurveyTerminal(ent))
+        {
+            var station = _transform.GetMapCoordinates(ent);
+            foreach (var (recorder, site) in _sites)
+            {
+                if (!IsLiveSite(recorder, site))
+                    continue;
+
+                var fix = _transform.GetMapCoordinates(recorder);
+                if (station.MapId != fix.MapId || Vector2.Distance(station.Position, fix.Position) > ent.Comp.Range)
+                    continue;
+
+                leads.Add(new WreckSurveyLead(GetNetEntity(recorder), site.Hull, Name(site.Grid), fix.Position,
+                    site.Settings.Reward, site.Source != null));
+            }
+        }
+        return leads;
+    }
+
+    private void OnSurveyFix(Entity<WreckSurveyTerminalComponent> ent, ref WreckSurveyFixRequest args)
+    {
+        if (!IsSurveyTerminal(ent) || !TryComp<ActorComponent>(args.Actor, out var actor))
+            return;
+
+        var leads = GetLeads(ent);
+        foreach (var lead in leads)
+        {
+            if (lead.Recorder != args.Recorder)
+                continue;
+
+            _chat.DispatchServerMessage(actor.PlayerSession, Loc.GetString("wreck-survey-fix",
+                ("signal", lead.Signal), ("hull", lead.Hull), ("sector", lead.Sector), ("coords", lead.Coordinates)));
+            _ui.CloseUi(ent.Owner, SurveyKey, args.Actor);
+            return;
+        }
+        _ui.SetUiState(ent.Owner, SurveyKey, new WreckSurveyState(leads));
+        _popup.PopupEntity(Loc.GetString("wreck-survey-lost"), ent, args.Actor);
+    }
+
+    private bool NeedsRepair(EntityUid uid) => TryComp<DamageableComponent>(uid, out var damage) && damage.TotalDamage > 0;
+
+    private string RecorderStatus(EntityUid uid)
+    {
+        if (!_sites.TryGetValue(uid, out var site) || !IsLiveSite(uid, site))
+            return "wreck-survey-empty";
+
+        if (site.Source != null)
+            return "wreck-survey-upload";
+
+        return NeedsRepair(uid) ? "wreck-survey-damaged" : "wreck-survey-cell";
+    }
+
+    private void OnRecorderHand(Entity<WreckSurveyRecorderComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        _popup.PopupEntity(Loc.GetString(RecorderStatus(ent)), ent, args.User);
+    }
+
+    private void OnRecorderExamined(Entity<WreckSurveyRecorderComponent> ent, ref ExaminedEvent args)
+    {
+        if (args.IsInDetailsRange)
+            args.PushMarkup(Loc.GetString(RecorderStatus(ent)));
+    }
+
+    private void OnRecorderUsed(Entity<WreckSurveyRecorderComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !HasComp<PowerCellComponent>(args.Used) && !HasComp<AnomalyScannerComponent>(args.Used) ||
+            !_hands.IsHolding(args.User, args.Used))
+            return;
+
+        args.Handled = true;
+        if (!_sites.TryGetValue(ent, out var site) || !IsLiveSite(ent, site) || NeedsRepair(ent))
+        {
+            _popup.PopupEntity(Loc.GetString(RecorderStatus(ent)), ent, args.User);
+            return;
+        }
+
+        if (site.Source is { } source)
+        {
+            if (site.Layout.Signal is not { } signal || !_anomalies.HasRecentScan(args.Used, source, signal.ScanLifetime))
+            {
+                _popup.PopupEntity(Loc.GetString("wreck-survey-mismatch"), ent, args.User);
+                return;
+            }
+        }
+        else if (!HasComp<PowerCellComponent>(args.Used) || HasComp<EmpDisabledComponent>(args.Used) ||
+                 TryComp<RiggableComponent>(args.Used, out var rig) && rig.IsRigged ||
+                 !_battery.TryUseCharge(args.Used, ent.Comp.Charge))
+        {
+            _popup.PopupEntity(Loc.GetString("wreck-survey-no-charge"), ent, args.User);
+            return;
+        }
+
+        if (!_sites.Remove(ent))
+            return;
+
+        var disk = SpawnAttachedTo(site.Settings.Record, Transform(ent).Coordinates);
+        var record = Comp<WreckSurveyRecordComponent>(disk);
+        record.Original = disk;
+        record.Reward = site.Settings.Reward;
+        record.Hull = site.Hull;
+        record.Log = site.Layout.Log;
+        _hands.PickupOrDrop(args.User, disk, dropNear: true);
+        _popup.PopupEntity(Loc.GetString("wreck-survey-export"), ent, args.User);
+    }
+
+    private void OnRecordExamined(Entity<WreckSurveyRecordComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        if (ent.Comp.Original != ent.Owner)
+        {
+            args.PushMarkup(Loc.GetString("wreck-survey-invalid"));
+            return;
+        }
+
+        args.PushMarkup(Loc.GetString(ent.Comp.Log, ("hull", ent.Comp.Hull)));
+        args.PushMarkup(Loc.GetString("wreck-survey-return", ("reward", BankSystemExtensions.ToSpesoString(ent.Comp.Reward))));
+    }
+
+    private void OnTurnIn(Entity<WreckSurveyTerminalComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !IsSurveyTerminal(ent) || !TryComp<WreckSurveyRecordComponent>(args.Used, out var record))
+            return;
+
+        args.Handled = true;
+        if (record.Original != args.Used)
+        {
+            _popup.PopupEntity(Loc.GetString("wreck-survey-invalid"), ent, args.User);
+            return;
+        }
+
+        if (!record.Redeeming && _hands.IsHolding(args.User, args.Used))
+            RedeemRecord(ent, args.User, (args.Used, record));
+    }
+
+    private async void RedeemRecord(EntityUid terminal, EntityUid user, Entity<WreckSurveyRecordComponent> disk)
+    {
+        disk.Comp.Redeeming = true;
+        try
+        {
+            var paid = await _bank.TryDepositAsync(user, disk.Comp.Reward, () =>
+                IsSurveyTerminal(terminal) && !disk.Comp.Deleted && !EntityManager.IsQueuedForDeletion(disk) &&
+                disk.Comp.Original == disk.Owner && _hands.IsHolding(user, disk.Owner) &&
+                _interaction.InRangeUnobstructed(user, terminal));
+            if (!paid)
+            {
+                if (!TerminatingOrDeleted(user))
+                    _popup.PopupEntity(Loc.GetString("wreck-survey-bank-failed"), user, user);
+                return;
+            }
+
+            disk.Comp.Original = EntityUid.Invalid;
+            QueueDel(disk);
+            _popup.PopupEntity(Loc.GetString("wreck-survey-paid", ("reward", BankSystemExtensions.ToSpesoString(disk.Comp.Reward))), user, user);
+        }
+        finally
+        {
+            disk.Comp.Redeeming = false;
+        }
+    }
+}

@@ -4,6 +4,23 @@
     Civilian: 84.5
     Military: 15
     Capital: 0.5
+  survey:
+    hulls: [Peregrine, Medicus]
+    maxSites: 1
+    reward: 10000
+    record: WreckSurveyRecord
+    artifact: SimpleXenoArtifactItem
+    layouts:
+    - recorder: WreckFlightRecorder
+      artifactChance: 0.3
+      log: wreck-survey-log-impact
+    - recorder: WreckAnomalyRecorder
+      artifactChance: 0.5
+      log: wreck-survey-log-anomaly
+      signal:
+        source: WreckSurveySource
+        minSeparation: 5
+        scanLifetime: 120
   civilianYards: [Shipyard, Expedition, Medical, Scrap]
   militaryYards: [Security, BlackMarket, Ussp, Viper, Syndicate, Mieyo, Sr]
   militaryClasses: [Mercenary, Fighter, Corvette, Pursuit, Patrol, Brawler, MissileCarrier]

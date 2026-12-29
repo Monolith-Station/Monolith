@@ -16,6 +16,8 @@ public sealed partial class AnomalyScannerComponent : Component
     [ViewVariables]
     public EntityUid? ScannedAnomaly;
 
+    public TimeSpan? ScanTime; // Mono
+
     /// <summary>
     /// How long the scan takes
     /// </summary>

@@ -10,6 +10,9 @@
     Frontier:
       stationProto: StandardFrontierStation
       gridComponents:
+      - type: WreckSurveyStation
+        terminal: WreckSurveyTerminal
+        tile: -11, 10
       - type: IFF
         color: "#37946e"
         readOnly: true # mono

@@ -133,8 +133,17 @@ public sealed partial class AnomalySystem
             return;
 
         scannerComp.ScannedAnomaly = anomaly;
+        scannerComp.ScanTime = Timing.CurTime; // Mono
         UpdateScannerUi(scanner, scannerComp);
     }
+
+    // Mono Start
+    public bool HasRecentScan(EntityUid scanner, EntityUid source, TimeSpan lifetime)
+    {
+        return TryComp<AnomalyScannerComponent>(scanner, out var scan) && scan.ScannedAnomaly == source &&
+               scan.ScanTime is { } time && Timing.CurTime - time <= lifetime;
+    }
+    // Mono End
 
     public FormattedMessage GetScannerMessage(AnomalyScannerComponent component)
     {

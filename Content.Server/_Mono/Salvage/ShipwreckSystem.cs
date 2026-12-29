@@ -86,8 +86,11 @@ public sealed partial class ShipwreckSystem : EntitySystem
         EntityCoordinates target, out EntityUid spawned)
     {
         spawned = EntityUid.Invalid;
-        while (_random.TryPickAndTake(candidates, out var vessel))
+        while (candidates.Count > 0)
         {
+            var vessel = _random.Pick(candidates);
+            var survey = SelectSurveyHull(config, candidates, ref vessel);
+            candidates.Remove(vessel);
             if (!_loader.TryLoadGrid(vessel.ShuttlePath, out var map, out var grid))
             {
                 Log.Warning($"Failed to load wreck hull {vessel.ID}");
@@ -109,7 +112,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
                 var console = StripShip(config, grid.Value, damage, occupied, destruction);
                 ApplyDamage(config, grid.Value, damage, destruction);
                 _map.InitializeMap(map.Value.Owner);
-                if (!Populate(config, vessel, grid.Value, occupied, console, destruction))
+                if (!Populate(config, vessel, grid.Value, occupied, console, destruction, survey))
                     continue;
 
                 if (!_shuttles.TryFTLProximity(uid, target))
@@ -431,7 +434,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
     }
 
     private bool Populate(ShipwreckPrototype config, VesselPrototype vessel, Entity<MapGridComponent> grid,
-        HashSet<Vector2i> occupied, EntityUid? console, float destruction)
+        HashSet<Vector2i> occupied, EntityUid? console, float destruction, WreckSurveySettings? survey)
     {
         var open = new List<Vector2i>();
         var lattice = _prototypes.Index<ContentTileDefinition>("Lattice").TileId;
@@ -470,14 +473,15 @@ public sealed partial class ShipwreckSystem : EntitySystem
             AddLoot(_random.Pick(rare ? loot.Rare : loot.Common));
         }
 
-        var infestation = _random.Pick(config.Infestations);
-        var mobs = Math.Min(config.MaxMobs, config.MinMobs + floor.Count / config.TilesPerMob);
-        for (var i = 0; i < mobs && open.Count > 0; i++)
-            SpawnAttachedTo(_random.Pick(infestation), NextSpot());
+        if (survey == null)
+            SpawnInfestation();
 
         var salvage = Math.Min(config.MaxSalvage, 1 + floor.Count / config.TilesPerSalvage);
         for (var i = 0; i < salvage && open.Count > 0; i++)
             SpawnAttachedTo(_random.Pick(config.Salvage), NextSpot());
+
+        if (survey != null && !TryPlaceSurvey(grid, vessel, survey, floor, open))
+            SpawnInfestation();
 
         foreach (var tile in open)
         {
@@ -485,6 +489,14 @@ public sealed partial class ShipwreckSystem : EntitySystem
                 SpawnAttachedTo(_random.Pick(config.Debris), _map.GridTileToLocal(grid, grid.Comp, tile));
         }
         return true;
+
+        void SpawnInfestation()
+        {
+            var infestation = _random.Pick(config.Infestations);
+            var mobs = Math.Min(config.MaxMobs, config.MinMobs + floor.Count / config.TilesPerMob);
+            for (var i = 0; i < mobs && open.Count > 0; i++)
+                SpawnAttachedTo(_random.Pick(infestation), NextSpot());
+        }
 
         EntityCoordinates NextSpot()
         {

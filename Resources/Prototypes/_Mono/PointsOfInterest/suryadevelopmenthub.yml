@@ -33,6 +33,9 @@
         - type: PersistentPoi
           persistenceKey: surya
           persistGrid: true
+        - type: WreckSurveyStation
+          terminal: WreckSurveyTerminal
+          tile: 4, -1
         - type: StrategicOutpost
           claimDuration: 75
           passiveIncome: 1000

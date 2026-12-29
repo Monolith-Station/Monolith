@@ -69,7 +69,10 @@ public sealed partial class AnomalySystem : SharedAnomalySystem
 
         ShuffleParticlesEffect(anomaly);
         anomaly.Comp.Continuity = _random.NextFloat(anomaly.Comp.MinContituty, anomaly.Comp.MaxContituty);
-        SetBehavior(anomaly, GetRandomBehavior());
+        // Mono Start
+        if (anomaly.Comp.CurrentBehavior == null)
+            SetBehavior(anomaly, GetRandomBehavior());
+        // Mono End
     }
 
     public void ShuffleParticlesEffect(Entity<AnomalyComponent> anomaly)

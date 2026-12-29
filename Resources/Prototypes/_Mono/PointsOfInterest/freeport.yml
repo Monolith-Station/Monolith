@@ -40,6 +40,9 @@
     USSPCamelot:
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
+        - type: WreckSurveyStation
+          terminal: WreckSurveyTerminal
+          tile: -12, 17
         - type: VesselMusic
           ambientMusicPrototype: CamelotMusic
         - type: VesselInfo

@@ -18,6 +18,7 @@ public sealed partial class ShipwreckSystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeSurveys();
         SubscribeLocalEvent<WreckDeedComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WreckDeedComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
     }
