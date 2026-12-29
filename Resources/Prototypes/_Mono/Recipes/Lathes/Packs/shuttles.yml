@@ -15,10 +15,6 @@
   - MachineGCSMediumCircuitboard
   - MachineGCSHighCircuitboard
   - DronePointServerLowBoard
-  - DronePointServerMediumBoard
-  - DronePointServerHighBoard
-  - DronePointServerUltraBoard
-  - DronePointServerOmegaBoard
 #  - AdvancedRadarConsoleCircuitboard
   - ComputerIFFCircuitboard
   - MachineShieldMS100Circuitboard
