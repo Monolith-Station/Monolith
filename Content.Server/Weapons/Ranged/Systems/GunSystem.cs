@@ -7,6 +7,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Projectiles; // Mono
 using Content.Server.Weapons.Ranged.Components;
 using Content.Shared._Mono.Weapons.Ranged.Components;
+using Content.Shared._Mono.Armor; // Mono
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Projectiles;
@@ -207,6 +208,14 @@ public sealed partial class GunSystem : SharedGunSystem
                     throw new ArgumentOutOfRangeException();
             }
         }
+
+        // Mono Start
+        if (user is { } firingUser && shotProjectiles.Count > 0)
+        {
+            var fired = new ArmorGunFiredEvent();
+            RaiseLocalEvent(firingUser, ref fired);
+        }
+        // Mono End
 
         RaiseLocalEvent(gunUid, new AmmoShotEvent()
         {

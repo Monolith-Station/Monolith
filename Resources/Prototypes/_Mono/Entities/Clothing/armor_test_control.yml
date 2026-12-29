@@ -1,0 +1,11 @@
+- type: entity
+  parent: ClothingOuterBaseMedium
+  id: ArmorTestControl
+  name: control vest
+  suffix: Test
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Armor/security.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Armor/security.rsi
