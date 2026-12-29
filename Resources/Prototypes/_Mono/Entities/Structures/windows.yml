@@ -1,14 +1,16 @@
+# strong windows for outposts sir!
+
 - type: entity
-  id: BaseWindowOutpost
-  abstract: true
+  id: ReinforcedWindowOutpost
   suffix: OUTPOST ONLY
-  name: extra reinforced window
+  name: reinforced window
+  parent: ReinforcedWindow
   components:
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 8900 #excess damage (nuke?). avoid computational cost of spawning entities.
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -17,7 +19,7 @@
           collection: WindowShatter
     - trigger:
         !type:DamageTrigger
-        damage: 8800
+        damage: 8000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -30,38 +32,108 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
-# strong windows for outposts sir!
-
 - type: entity
-  id: ReinforcedWindowOutpost
-  suffix: OUTPOST ONLY
-  name: reinforced window
-  parent: [ReinforcedWindow, BaseWindowOutpost]
-
-- type: entity
-  parent: [ReinforcedWindowDiagonal, BaseWindowOutpost]
+  parent: ReinforcedWindowDiagonal
   id: ReinforcedWindowDiagonalOutpost
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
     snap:
     - Window
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 8000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassReinforced:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 # plastitanium
 
 - type: entity
   id: PlastitaniumWindowOutpost
   suffix: OUTPOST ONLY
-  parent: [PlastitaniumWindow, BaseWindowOutpost]
+  parent: PlastitaniumWindow
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 8000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassReinforced:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
-  parent: [PlastitaniumWindowDiagonal, BaseWindowOutpost]
+  parent: PlastitaniumWindowDiagonal
   id: PlastitaniumWindowDiagonalOutpost
   suffix: diagonal, OUTPOST ONLY
   placement:
     mode: SnapgridCenter
     snap:
     - Window
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 8100 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 8000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassReinforced:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 # Timed Despawn Window, for Sevastapol
 
