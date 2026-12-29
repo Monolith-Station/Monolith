@@ -21,7 +21,6 @@ public sealed partial class DumpableSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedDeviceLinkSystem _deviceLink = default!; // Mono
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
 
@@ -36,10 +35,7 @@ public sealed partial class DumpableSystem : EntitySystem
         SubscribeLocalEvent<DumpableComponent, GetVerbsEvent<AlternativeVerb>>(AddDumpVerb);
         SubscribeLocalEvent<DumpableComponent, GetVerbsEvent<UtilityVerb>>(AddUtilityVerbs);
         SubscribeLocalEvent<DumpableComponent, DumpableDoAfterEvent>(OnDoAfter);
-        // Mono Start
-        SubscribeLocalEvent<DumpableComponent, SignalReceivedEvent>(OnSignal);
-        SubscribeLocalEvent<DumpableComponent, ComponentStartup>(OnStartup);
-        // Mono End
+        SubscribeLocalEvent<DumpableComponent, SignalReceivedEvent>(OnSignal); // Mono
     }
 
     private void OnAfterInteract(EntityUid uid, DumpableComponent component, AfterInteractEvent args)
@@ -157,7 +153,9 @@ public sealed partial class DumpableSystem : EntitySystem
 
             foreach (var entity in dumpQueue)
             {
-                var transform = Transform(entity);
+                if (!TryComp(entity, out TransformComponent? transform) || transform.MapUid == null || !transform.ParentUid.IsValid())
+                    continue;
+
                 _transformSystem.SetWorldPositionRotation(entity, targetPos + _random.NextVector2Box() / 4, _random.NextAngle(), transform);
             }
 
@@ -168,11 +166,6 @@ public sealed partial class DumpableSystem : EntitySystem
         {
             _audio.PlayPredicted(ent.Comp2.DumpSound, ent, user);
         }
-    }
-
-    private void OnStartup(Entity<DumpableComponent> ent, ref ComponentStartup args)
-    {
-        _deviceLink.EnsureSinkPorts(ent, DumpPort);
     }
 
     private void OnSignal(Entity<DumpableComponent> ent, ref SignalReceivedEvent ev)

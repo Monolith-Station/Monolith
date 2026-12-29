@@ -155,8 +155,8 @@ public sealed partial class ProspectingSystem
 
     private static void LostRock(EntityUid uid, ProspectRockComponent rock)
     {
-        if (!rock.Pocket.Spent && !rock.Pocket.Cleared(uid))
-            rock.Pocket.Collapse();
+        if (rock.Pocket is { Spent: false } pocket && !pocket.Cleared(uid))
+            pocket.Collapse();
     }
 
     private void OnDamaged(EntityUid uid, ProspectRockComponent rock, DamageChangedEvent args)
