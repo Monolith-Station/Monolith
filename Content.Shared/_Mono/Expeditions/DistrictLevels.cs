@@ -15,6 +15,8 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public EntProtoId Climate;
     [DataField(required: true)] public int Towers;
     [DataField(required: true)] public int ServiceStops;
+    [DataField(required: true)] public int ServiceWings;
+    [DataField(required: true)] public int ServiceRooms;
     [DataField(required: true)] public int LightSpacing;
     [DataField(required: true)] public ProtoId<BiomeTemplatePrototype> Bedrock;
     [DataField(required: true)] public ProtoId<ContentTileDefinition> CaveFloor;
