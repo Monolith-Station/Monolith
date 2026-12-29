@@ -51,6 +51,11 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
 
     protected override void UpdateState(EntityUid uid, RadarConsoleComponent component)
     {
+        // Mono Start
+        if (!_uiSystem.IsUiOpen(uid, RadarConsoleUiKey.Key))
+            return;
+        // Mono End
+
         var xform = Transform(uid);
         // Mono
         var parentUid = xform.GridUid;
@@ -67,29 +72,20 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
             angle = _transform.GetWorldRotation(xform) - _transform.GetWorldRotation(parent);
         }
 
-        if (_uiSystem.HasUi(uid, RadarConsoleUiKey.Key))
-        {
-            NavInterfaceState state;
-            var docks = _console.GetAllDocks();
+        // Mono Start
+        var state = coordinates != null && angle != null
+            ? _console.GetNavState(uid, coordinates.Value, angle.Value)
+            : _console.GetNavState(uid);
 
-            if (coordinates != null && angle != null)
-            {
-                state = _console.GetNavState(uid, docks, coordinates.Value, angle.Value);
-            }
-            else
-            {
-                state = _console.GetNavState(uid, docks);
-            }
+        // Frontier: ghost radar restrictions
+        if (component.MaxIffRange != null)
+            state.MaxIffRange = component.MaxIffRange.Value;
+        state.HideCoords = component.HideCoords;
+        // End Frontier
 
-            // Frontier: ghost radar restrictions
-            if (component.MaxIffRange != null)
-                state.MaxIffRange = component.MaxIffRange.Value;
-            state.HideCoords = component.HideCoords;
-            // End Frontier
-
-            var sensorsState = _sensors.BuildBuiState(uid); // Mono
-            _uiSystem.SetUiState(uid, RadarConsoleUiKey.Key,
-                new NavBoundUserInterfaceState(state, sensorsState)); // Mono
-        }
+        var sensorsState = _sensors.BuildBuiState(uid);
+        _uiSystem.SetUiState(uid, RadarConsoleUiKey.Key,
+            new NavBoundUserInterfaceState(state, sensorsState));
+        // Mono End
     }
 }

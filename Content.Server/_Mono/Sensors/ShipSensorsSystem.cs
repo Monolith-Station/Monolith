@@ -84,7 +84,6 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         Subs.BuiEvents<ShuttleConsoleComponent>(SensorsUiKey.Key,
             subs =>
             {
-                subs.Event<BoundUIOpenedEvent>(OnUIOpened);
                 subs.Event<SensorsToggleHardwareMessage>(OnToggleHardware);
             });
 

@@ -4,7 +4,6 @@ using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Robust.Server.GameObjects;
-using Robust.Server.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -32,7 +31,6 @@ public sealed partial class ShipShieldsSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private FixtureSystem _fixtureSystem = default!;
     [Dependency] private PhysicsSystem _physicsSystem = default!;
-    [Dependency] private PvsOverrideSystem _pvsSys = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!; // Mono
     [Dependency] private GridImpactEffectsSystem _impactEffects = default!; // Mono
 
@@ -102,10 +100,12 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         if(loadDamageCoefficient < damageCoefficient)
         HPCoefficient = loadDamageCoefficient;
 
-        if(TryComp<ShipShieldVisualsComponent>(emitter.Shield, out var visuals)){
-        visuals.ShieldColor = emitter.ShieldColor.WithAlpha(HPCoefficient);
-        Dirty(emitter.Shield.Value, visuals); //pass it to client HERE so it properly updates on damage taken
-        }
+            var color = emitter.ShieldColor.WithAlpha(HPCoefficient);
+            if (TryComp<ShipShieldVisualsComponent>(emitter.Shield, out var visuals) && visuals.ShieldColor != color)
+            {
+                visuals.ShieldColor = color;
+                Dirty(emitter.Shield.Value, visuals); //pass it to client HERE so it properly updates on damage taken
+            }
         // Mono end
             if (emitter.Damage > emitter.DamageLimit)
                 emitter.OverloadAccumulator = emitter.DamageOverloadTimePunishment;
@@ -348,9 +348,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         _physicsSystem.WakeBody(shield, body: shieldPhysics);
         _physicsSystem.SetSleepingAllowed(shield, shieldPhysics, false);
 
-        _pvsSys.AddGlobalOverride(shield);
-
-        var shieldedComp = EnsureComp<ShipShieldedComponent>(entity);
+        var shieldedComp = EnsureComp<ShipShieldedComponent>(entity); // Mono
         shieldedComp.Shield = shield;
         shieldedComp.Source = source;
 
