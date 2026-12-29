@@ -447,6 +447,8 @@
   id: ReactorGasPipe
   categories: [ HideSpawnMenu ]
   components:
+  # Mono
+  - type: PoiTransient
   - type: Transform
     anchored: true
   - type: NodeContainer

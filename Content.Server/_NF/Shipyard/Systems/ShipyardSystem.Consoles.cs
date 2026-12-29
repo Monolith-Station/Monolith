@@ -46,6 +46,7 @@ using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.ShuttleRecords;
 using Content.Server.StationEvents.Components;
 using Content.Shared._Mono.Company;
+using Content.Server._Mono.Sector.Control;
 using Content.Shared._Mono.Grid;
 using Content.Shared.Forensics.Components;
 using Robust.Shared.Player;
@@ -70,6 +71,7 @@ namespace Content.Server._NF.Shipyard.Systems;
 public sealed partial class ShipyardSystem : SharedShipyardSystem
 {
     [Dependency] private ApplyIFFFlagsToDockedShipsSystem _applyIff = default!;
+    [Dependency] private StrategicControlSystem _strategicControl = default!;
     [Dependency] private AccessSystem _accessSystem = default!;
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -133,7 +135,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
-        if (TryComp<AccessReaderComponent>(shipyardConsoleUid, out var accessReaderComponent) && !_access.IsAllowed(player, shipyardConsoleUid, accessReaderComponent))
+        if (TryComp<StrategicMachineComponent>(shipyardConsoleUid, out var machine) && !_strategicControl.MachineInService((shipyardConsoleUid, machine), player) ||
+            TryComp<AccessReaderComponent>(shipyardConsoleUid, out var accessReaderComponent) && !_access.IsAllowed(player, shipyardConsoleUid, accessReaderComponent))
         {
             ConsolePopup(player, Loc.GetString("comms-console-permission-denied"));
             PlayDenySound(player, shipyardConsoleUid, component);
@@ -185,6 +188,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         bool AcceptPurchase()
         {
             if (!TryComp<ShipyardConsoleComponent>(shipyardConsoleUid, out var current) || current != component ||
+                machine != null && !_strategicControl.MachineInService((shipyardConsoleUid, machine), player) ||
                 component.TargetIdSlot.ContainerSlot?.ContainedEntity != targetId || HasComp<ShuttleDeedComponent>(targetId) ||
                 _station.GetOwningStation(shipyardConsoleUid) != station || !_ui.IsUiOpen(shipyardConsoleUid, args.UiKey, player) ||
                 !GetAvailableShuttles(shipyardConsoleUid, targetId: targetId).available.Contains(vessel.ID) ||
@@ -442,8 +446,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
     public async void OnSellMessage(EntityUid uid, ShipyardConsoleComponent component, ShipyardConsoleSellMessage args)
     {
-
-        if (args.Actor is not { Valid: true } player)
+        if (args.Actor is not { Valid: true } player ||
+            TryComp<StrategicMachineComponent>(uid, out var machine) && !_strategicControl.MachineInService((uid, machine), player))
             return;
 
         if (component.TargetIdSlot.ContainerSlot?.ContainedEntity is not { Valid: true } targetId)
@@ -536,6 +540,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         bool AcceptSale()
         {
             return TryComp<ShipyardConsoleComponent>(uid, out var current) && current == component &&
+                   (machine == null || _strategicControl.MachineInService((uid, machine), player)) &&
                    _ui.IsUiOpen(uid, args.UiKey, player) && component.TargetIdSlot.ContainerSlot?.ContainedEntity == targetId &&
                    TryComp<ShuttleDeedComponent>(targetId, out var attached) && attached == deed &&
                    attached.ShuttleUid == shuttleUid && !EntityManager.IsQueuedForDeletion(shuttleUid) &&
@@ -885,6 +890,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 }
             }
         }
+
+        if (key != null && TryComp<StrategicMachineComponent>(uid, out var machine) && machine.Company != null &&
+            !_prototypeManager.EnumeratePrototypes<VesselPrototype>().Any(v => v.Group == key))
+            key = ShipyardConsoleUiKey.Shipyard;
 
         // No listing provided, try to get the current one from the console being used as a default.
         if (listing is null)
