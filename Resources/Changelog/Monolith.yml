@@ -29180,3 +29180,22 @@ Entries:
   id: 3087
   time: '2026-12-29T15:23:33.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5369
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Big drone QOL improvements. You can queue up waypoints now (shift+RMB),
+        you can right click on ships now to follow/attack, you can access EMCON
+        panels remotely on them, you can tell them to autodock now, they
+        automatically link on purchase now, they don't shoot eachother, etc.
+    - type: Add
+      message: >-
+        You can select which dock your ship will try to spawn at in shipyard
+        consoles now (it's by the filter options)
+    - type: Tweak
+      message: Missiles don't target the company of the ship they were shot from now.
+    - type: Tweak
+      message: Drones need drone servers now, the cost is based off tile count.
+  id: 3088
+  time: '2026-12-29T19:09:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5373
