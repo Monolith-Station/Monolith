@@ -15,16 +15,16 @@
     pristineChance: 0.02
   survey:
     hulls: [Peregrine, Medicus, Sakuratsu, Victoria, Rosetta, Pillbox]
-    rewardPerKm: 750
+    rewardPerKm: 5000
     record: WreckSurveyRecord
     artifact: SimpleXenoArtifactItem
     layouts:
     - recorder: WreckFlightRecorder
-      reward: 6000
+      reward: 25000
       artifactChance: 0.3
       log: wreck-survey-log-impact
     - recorder: WreckAnomalyRecorder
-      reward: 10000
+      reward: 40000
       artifactChance: 0.5
       log: wreck-survey-log-anomaly
       signal:
