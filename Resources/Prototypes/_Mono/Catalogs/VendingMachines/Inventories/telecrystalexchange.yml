@@ -1,4 +1,4 @@
 - type: vendingMachineInventory
   id: TelecrystalExchange
   startingInventory:
-    Telecrystal10: 20
+    Telecrystal10: 50
