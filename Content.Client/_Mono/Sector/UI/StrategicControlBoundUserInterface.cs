@@ -35,6 +35,7 @@ public sealed class StrategicControlBoundUserInterface(EntityUid owner, Enum uiK
             SendMessage(new StrategicMountRequest());
         };
         _window.OnRename += message => SendMessage(message);
+        _window.OnBusStopToggled += stop => SendMessage(new StrategicControlToggleBusStopMessage { Expected = stop });
         _window.OnClaim += () => SendMessage(new StrategicControlClaimMessage());
         _window.OnRelinquish += () => SendMessage(new StrategicControlRelinquishMessage());
         _window.OnTransfer += id => SendMessage(new StrategicControlTransferMessage { CompanyId = id });

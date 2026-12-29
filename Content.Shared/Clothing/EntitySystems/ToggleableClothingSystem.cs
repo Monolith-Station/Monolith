@@ -278,7 +278,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        if (comp.LifeStage > ComponentLifeStage.Running)
+        if (comp.LifeStage > ComponentLifeStage.Running || TerminatingOrDeleted(attached.Owner) || TerminatingOrDeleted(comp.AttachedUid)) // Mono
             return;
 
         if (!TryComp(comp.AttachedUid, out ToggleableClothingComponent? toggleableComp))

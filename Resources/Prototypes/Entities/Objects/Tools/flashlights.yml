@@ -9,6 +9,7 @@
     - Flashlight
   - type: HandheldLight
     addPrefix: false
+    wattage: 0.25 # Mono
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
   - type: LightBehaviour
@@ -65,7 +66,7 @@
     enabled: false
     lightMask: ConeSingle
     autoRot: true
-    radius: 6
+    radius: 12 # Mono
     netsync: false
   - type: Appearance
   - type: StaticPrice
@@ -98,7 +99,7 @@
           - PowerCage
   - type: HandheldLight
     addPrefix: false
-    wattage: 0.5
+    wattage: 0.25 # Mono
   - type: ToggleableVisuals
     inhandVisuals:
       left:
@@ -126,7 +127,7 @@
     sprite: Objects/Tools/seclite.rsi
   - type: PointLight
     enabled: false
-    radius: 8
+    radius: 12 # Mono
   - type: Clothing
     sprite: Objects/Tools/seclite.rsi
     quickEquip: false

@@ -24,7 +24,7 @@ public sealed partial class DrydockHullRow : PanelContainer
 
     private DrydockHullEntry _hull = default!;
     private bool _suppressExpedite;
-    private (DrydockSecurity, DrydockSecurityAction, string?, int, int, int)? _securityState;
+    private (DrydockSecurity, DrydockSecurityAction, string?, int, int)? _securityState;
 
     public DrydockHullRow()
     {
@@ -35,7 +35,6 @@ public sealed partial class DrydockHullRow : PanelContainer
         LockButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Lock);
         ArmButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Arm);
         RemoveButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Remove);
-        BreakButton.OnPressed += _ => OnSecurity?.Invoke(HullId, DrydockSecurityAction.Break);
 
         RenameButton.OnPressed += _ =>
         {
@@ -137,14 +136,13 @@ public sealed partial class DrydockHullRow : PanelContainer
             return;
 
         var security = (hull.Security, hull.SecurityActions, depositorName,
-            state.CompanyLockCost, state.SelfDestructCost, state.BreakLockCost);
+            state.CompanyLockCost, state.SelfDestructCost);
         if (_securityState == security)
             return;
 
         LockButton.CancelConfirmation();
         ArmButton.CancelConfirmation();
         RemoveButton.CancelConfirmation();
-        BreakButton.CancelConfirmation();
         _securityState = security;
         SecurityLabel.SetMessage(hull.Security switch
         {
@@ -158,15 +156,12 @@ public sealed partial class DrydockHullRow : PanelContainer
         SecurityToggle.Visible = LockButton.Visible || ArmButton.Visible;
         SecurityToggle.Pressed = SecurityPurchases.Visible = false;
         RemoveButton.Visible = hull.SecurityActions == DrydockSecurityAction.Remove;
-        BreakButton.Visible = hull.SecurityActions == DrydockSecurityAction.Break;
         if (LockButton.Visible)
             LockButton.Text = Loc.GetString("drydock-lock", ("cost", BankSystemExtensions.ToSpesoString(state.CompanyLockCost)));
         if (ArmButton.Visible)
             ArmButton.Text = Loc.GetString("drydock-arm", ("cost", BankSystemExtensions.ToSpesoString(state.SelfDestructCost)));
         if (RemoveButton.Visible)
             RemoveButton.Text = Loc.GetString(hull.Security == DrydockSecurity.Company ? "drydock-unlock" : "drydock-disarm");
-        if (BreakButton.Visible)
-            BreakButton.Text = Loc.GetString("drydock-break", ("cost", BankSystemExtensions.ToSpesoString(state.BreakLockCost)));
     }
 
     private static void SplitName(string full, out string name, out string designation)

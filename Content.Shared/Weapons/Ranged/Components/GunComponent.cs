@@ -89,10 +89,10 @@ public sealed partial class GunComponent : Component
     public float CameraRecoilScalarModified = 0.5f; // Mono
 
     /// <summary>
-    /// Last time the gun fired.
+    /// Mono - Last time the gun fired.
     /// Used for recoil purposes.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan LastFire = TimeSpan.Zero;
 
     /// <summary>
