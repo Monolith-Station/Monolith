@@ -10,11 +10,19 @@ namespace Content.Client._Mono.Salvage;
 public sealed class WreckSurveyBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private FancyWindow? _window;
-    private BoxContainer _list = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(5) };
+    private BoxContainer _list = new()
+    {
+        Orientation = BoxContainer.LayoutOrientation.Vertical,
+        SeparationOverride = 4,
+        Margin = new Thickness(5),
+    };
 
     protected override void Open()
     {
         base.Open();
+        if (_window != null)
+            return;
+
         _window = this.CreateWindowCenteredLeft<FancyWindow>();
         _window.Title = Loc.GetString("wreck-survey-title");
         _window.MinSize = new(422, 0);
@@ -37,20 +45,12 @@ public sealed class WreckSurveyBoundUserInterface(EntityUid owner, Enum uiKey) :
 
     private void AddLead(WreckSurveyLead lead)
     {
-        var panel = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#141918"),
-                BorderColor = Color.FromHex("#37946e"),
-                BorderThickness = new Thickness(3, 0, 0, 0),
-            },
-        };
+        var panel = new PanelContainer { PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Black } };
         var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(9, 5) };
         var ship = new BoxContainer { SeparationOverride = 8 };
         ship.AddChild(new Label { Text = lead.Hull, StyleClasses = { "LabelKeyText" } });
         ship.AddChild(new Label { Text = lead.Signal, HorizontalExpand = true });
-        ship.AddChild(new Label { Text = BankSystemExtensions.ToSpesoString(lead.Reward), FontColorOverride = Color.FromHex("#90d9b9") });
+        ship.AddChild(new Label { Text = BankSystemExtensions.ToSpesoString(lead.Reward), StyleClasses = { "LabelKeyText" } });
         body.AddChild(ship);
         var fix = new BoxContainer { SeparationOverride = 12 };
         fix.AddChild(new Label { Text = lead.Sector });

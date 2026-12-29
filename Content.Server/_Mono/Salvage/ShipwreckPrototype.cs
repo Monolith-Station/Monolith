@@ -33,10 +33,7 @@ public sealed partial class ShipwreckPrototype : IPrototype
     [DataField(required: true)] public EntityWhitelist Fragile = new();
     [DataField(required: true)] public Dictionary<EntProtoId, List<EntProtoId>> Wreckage = new();
 
-    /// <summary>
-    /// Percent chance of losing machinery outside an impact. Rolled once per wreck and used to scale hull damage and debris.
-    /// </summary>
-    [DataField(required: true)] public MinMax Destruction;
+    [DataField(required: true)] public List<WreckRegion> Regions = new();
     [DataField(required: true)] public int TilesPerImpact;
     [DataField(required: true)] public float MinImpactRadius;
     [DataField(required: true)] public float MaxImpactRadius;
@@ -61,11 +58,23 @@ public sealed partial class ShipwreckPrototype : IPrototype
 }
 
 [DataDefinition]
+public sealed partial class WreckRegion
+{
+    [DataField(required: true)] public float MinDistance;
+
+    /// <summary>
+    /// Percent chance of losing machinery outside an impact. Rolled once per wreck and used to scale hull damage and debris.
+    /// </summary>
+    [DataField(required: true)] public MinMax Destruction;
+    [DataField] public bool BreakHelm;
+    [DataField] public float PristineChance;
+}
+
+[DataDefinition]
 public sealed partial class WreckSurveySettings
 {
     [DataField(required: true)] public List<ProtoId<VesselPrototype>> Hulls = new();
-    [DataField(required: true)] public int MaxSites;
-    [DataField(required: true)] public int Reward;
+    [DataField(required: true)] public int RewardPerKm;
     [DataField(required: true)] public EntProtoId Record;
     [DataField(required: true)] public EntProtoId Artifact;
     [DataField(required: true)] public List<WreckSurveyLayout> Layouts = new();
@@ -75,6 +84,7 @@ public sealed partial class WreckSurveySettings
 public sealed partial class WreckSurveyLayout
 {
     [DataField(required: true)] public EntProtoId Recorder;
+    [DataField(required: true)] public int Reward;
     [DataField(required: true)] public float ArtifactChance;
     [DataField(required: true)] public LocId Log;
     [DataField] public WreckSurveySignal? Signal;

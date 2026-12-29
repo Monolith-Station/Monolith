@@ -4,17 +4,27 @@
     Civilian: 84.5
     Military: 15
     Capital: 0.5
+  regions:
+  - minDistance: 0
+    destruction: { min: 65, max: 95 }
+    breakHelm: true
+  - minDistance: 9000
+    destruction: { min: 40, max: 85 }
+  - minDistance: 15000
+    destruction: { min: 25, max: 75 }
+    pristineChance: 0.02
   survey:
-    hulls: [Peregrine, Medicus]
-    maxSites: 1
-    reward: 10000
+    hulls: [Peregrine, Medicus, Sakuratsu, Victoria, Rosetta, Pillbox]
+    rewardPerKm: 750
     record: WreckSurveyRecord
     artifact: SimpleXenoArtifactItem
     layouts:
     - recorder: WreckFlightRecorder
+      reward: 6000
       artifactChance: 0.3
       log: wreck-survey-log-impact
     - recorder: WreckAnomalyRecorder
+      reward: 10000
       artifactChance: 0.5
       log: wreck-survey-log-anomaly
       signal:
@@ -327,7 +337,6 @@
     ThrusterLarge: [MachineFrame2x2, UnfinishedMachineFrame2x2]
     SolarPanel: [SolarPanelBroken]
     SolarPanelUranium: [SolarPanelUraniumBroken]
-  destruction: { min: 5, max: 100 }
   tilesPerImpact: 45
   minImpactRadius: 1.5
   maxImpactRadius: 5.5

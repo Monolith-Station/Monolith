@@ -1,5 +1,5 @@
-wreck-survey-title = Wreck survey
-wreck-survey-no-signals = No civilian distress signals in range.
+wreck-survey-title = Wreck survey contracts
+wreck-survey-no-signals = No open contracts.
 wreck-survey-flight = Flight recorder
 wreck-survey-tools = Screwdriver and charged cell
 wreck-survey-anomaly = Anomaly log

@@ -12,25 +12,25 @@ namespace Content.Server._Mono.Salvage;
 
 public sealed partial class ShipwreckSystem
 {
-    private sealed record SurveySite(EntityUid Grid, string Hull, WreckSurveySettings Settings, WreckSurveyLayout Layout,
-        Entity<AnomalyComponent>? Source);
+    private sealed record SurveyPlan(WreckRegion Region, VesselPrototype Hull, WreckSurveySettings Settings,
+        WreckSurveyLayout Layout, int Reward);
+    private sealed record SurveySite(EntityUid Grid, SurveyPlan Plan, Entity<AnomalyComponent>? Source);
 
     private Dictionary<EntityUid, SurveySite> _sites = new();
 
-    private WreckSurveySettings? SelectSurveyHull(ShipwreckPrototype config, Dictionary<VesselPrototype, float> candidates,
-        ref VesselPrototype vessel)
+    private SurveyPlan? PlanSurvey(ShipwreckPrototype config, Dictionary<VesselPrototype, float> candidates,
+        WreckRegion region, float distance)
     {
-        if (config.Survey is not { } survey || survey.Layouts.Count == 0 || Tier(config, vessel) != WreckTier.Civilian)
+        if (config.Survey is not { } survey || survey.Layouts.Count == 0)
             return null;
 
         foreach (var (recorder, site) in _sites)
         {
             if (!IsLiveSite(recorder, site))
-                _sites.Remove(recorder);
+                RemoveSurvey(recorder);
+            else if (site.Plan.Region.MinDistance == region.MinDistance)
+                return null;
         }
-
-        if (_sites.Count >= survey.MaxSites)
-            return null;
 
         var hulls = new List<VesselPrototype>();
         foreach (var id in survey.Hulls)
@@ -42,14 +42,16 @@ public sealed partial class ShipwreckSystem
         if (hulls.Count == 0)
             return null;
 
-        vessel = _random.Pick(hulls);
-        return survey;
+        var missing = survey.Layouts.FindAll(layout => !_sites.Values.Any(site => site.Plan.Layout == layout));
+        var layout = _random.Pick(missing.Count > 0 ? missing : survey.Layouts);
+        var reward = layout.Reward + (int) (distance / 1000) * survey.RewardPerKm;
+        return new SurveyPlan(region, _random.Pick(hulls), survey, layout, reward);
     }
 
-    private bool TryPlaceSurvey(Entity<MapGridComponent> grid, VesselPrototype vessel, WreckSurveySettings survey,
+    private bool TryPlaceSurvey(Entity<MapGridComponent> grid, SurveyPlan survey,
         HashSet<Vector2i> floor, List<Vector2i> open)
     {
-        var layout = _random.Pick(survey.Layouts);
+        var layout = survey.Layout;
         var spots = ReachableDeck(grid, floor, open);
         if (spots.Count == 0)
             return false;
@@ -70,9 +72,10 @@ public sealed partial class ShipwreckSystem
         }
 
         var recorder = Place(layout.Recorder, recorderTile);
-        _sites.Add(recorder, new SurveySite(grid, vessel.Name, survey, layout, source));
+        _sites.Add(recorder, new SurveySite(grid, survey, source));
+        _surveysChanged = true;
         if (spots.Count > 0 && _random.Prob(layout.ArtifactChance))
-            Place(survey.Artifact, _random.Pick(spots));
+            Place(survey.Settings.Artifact, _random.Pick(spots));
         return true;
 
         EntityUid Place(string prototype, Vector2i tile)

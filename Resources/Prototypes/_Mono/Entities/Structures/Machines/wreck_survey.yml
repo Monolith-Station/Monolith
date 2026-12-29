@@ -2,10 +2,8 @@
   parent: BaseStructure
   id: WreckSurveyTerminal
   name: wreck survey terminal
-  description: Tracks civilian distress signals and pays for recovered flight logs.
-  save: false
+  description: Lists wreck survey contracts and pays for recovered flight logs.
   components:
-  - type: PoiTransient
   - type: InteractionOutline
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
@@ -17,7 +15,6 @@
     - state: telesci_key
       shader: unshaded
   - type: WreckSurveyTerminal
-    range: 14000
   - type: ActivatableUI
     key: enum.WreckSurveyUiKey.Key
   - type: UserInterface

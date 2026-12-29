@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Server._Mono.ShipRepair;
 using Content.Server.Decals;
 using Content.Server.Shuttles.Components;
@@ -49,6 +50,20 @@ public sealed partial class ShipwreckSystem : EntitySystem
         Rock,
     }
 
+    public List<Vector2> GetWreckPositions(float min, float max, int count)
+    {
+        var positions = new List<Vector2>(count);
+        var start = _random.NextAngle();
+        for (var i = 0; i < count; i++)
+        {
+            var distance = MathHelper.Lerp(min, max, (i + _random.NextFloat()) / count);
+            var bearing = start + Angle.FromDegrees(360 * (i + _random.NextFloat()) / count);
+            positions.Add(bearing.RotateVec(new Vector2(distance, 0)));
+        }
+        _random.Shuffle(positions);
+        return positions;
+    }
+
     public Dictionary<VesselPrototype, float> GetCandidates(ShipwreckPrototype config)
     {
         var candidates = new Dictionary<VesselPrototype, float>();
@@ -86,10 +101,16 @@ public sealed partial class ShipwreckSystem : EntitySystem
         EntityCoordinates target, out EntityUid spawned)
     {
         spawned = EntityUid.Invalid;
+        var distance = _transform.ToMapCoordinates(target).Position.Length();
+        var region = config.Regions.Where(r => r.MinDistance <= distance).MaxBy(r => r.MinDistance);
+        if (region == null)
+            return false;
+
+        var pristine = _random.Prob(region.PristineChance);
         while (candidates.Count > 0)
         {
-            var vessel = _random.Pick(candidates);
-            var survey = SelectSurveyHull(config, candidates, ref vessel);
+            var survey = pristine ? null : PlanSurvey(config, candidates, region, distance);
+            var vessel = survey?.Hull ?? _random.Pick(candidates);
             candidates.Remove(vessel);
             if (!_loader.TryLoadGrid(vessel.ShuttlePath, out var map, out var grid))
             {
@@ -106,11 +127,12 @@ public sealed partial class ShipwreckSystem : EntitySystem
                 RemComp<BecomesStationComponent>(uid);
                 RemComp<ShipGridLockComponent>(uid);
                 RemComp<GridFillComponent>(uid);
-                var destruction = Math.Clamp(config.Destruction.Next(_random) / 100f, 0f, 1f);
-                var damage = PlanDamage(config, grid.Value, destruction);
+                var destruction = pristine ? 0f : Math.Clamp(region.Destruction.Next(_random) / 100f, 0f, 1f);
+                var damage = pristine ? new Dictionary<Vector2i, Damage>() : PlanDamage(config, grid.Value, destruction);
                 var occupied = new HashSet<Vector2i>();
-                var console = StripShip(config, grid.Value, damage, occupied, destruction);
-                ApplyDamage(config, grid.Value, damage, destruction);
+                var console = StripShip(config, grid.Value, damage, occupied, destruction, region.BreakHelm);
+                if (!pristine)
+                    ApplyDamage(config, grid.Value, damage, destruction);
                 _map.InitializeMap(map.Value.Owner);
                 if (!Populate(config, vessel, grid.Value, occupied, console, destruction, survey))
                     continue;
@@ -261,7 +283,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
     }
 
     private EntityUid? StripShip(ShipwreckPrototype config, Entity<MapGridComponent> grid,
-        Dictionary<Vector2i, Damage> damage, HashSet<Vector2i> occupied, float destruction)
+        Dictionary<Vector2i, Damage> damage, HashSet<Vector2i> occupied, float destruction, bool breakHelm)
     {
         EntityUid? console = null;
         var strip = new List<EntityUid>();
@@ -310,7 +332,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
             else if (_whitelist.IsValid(config.Computers, uid))
             {
                 var helm = HasComp<ShuttleConsoleComponent>(uid);
-                if (severity >= Damage.Plating || helm && console != null || _random.Prob(destruction))
+                if (severity >= Damage.Plating || helm && (breakHelm || console != null) || _random.Prob(destruction))
                 {
                     remove.Add(uid);
                     replacements[pos] = ("ComputerBroken", xform.LocalRotation, null);
@@ -434,7 +456,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
     }
 
     private bool Populate(ShipwreckPrototype config, VesselPrototype vessel, Entity<MapGridComponent> grid,
-        HashSet<Vector2i> occupied, EntityUid? console, float destruction, WreckSurveySettings? survey)
+        HashSet<Vector2i> occupied, EntityUid? console, float destruction, SurveyPlan? survey)
     {
         var open = new List<Vector2i>();
         var lattice = _prototypes.Index<ContentTileDefinition>("Lattice").TileId;
@@ -480,7 +502,7 @@ public sealed partial class ShipwreckSystem : EntitySystem
         for (var i = 0; i < salvage && open.Count > 0; i++)
             SpawnAttachedTo(_random.Pick(config.Salvage), NextSpot());
 
-        if (survey != null && !TryPlaceSurvey(grid, vessel, survey, floor, open))
+        if (survey != null && !TryPlaceSurvey(grid, survey, floor, open))
             SpawnInfestation();
 
         foreach (var tile in open)
