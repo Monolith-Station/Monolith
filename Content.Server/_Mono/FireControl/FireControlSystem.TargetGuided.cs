@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._Mono.Projectiles.TargetGuided;
+using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Shared._Mono.Projectiles;
 using Content.Shared._Mono.FireControl;
 using Content.Shared.Projectiles;
@@ -14,6 +15,7 @@ public sealed partial class FireControlSystem
 {
     [Dependency] private TargetGuidedSystem _targetGuided = null!;
     [Dependency] private Sandbox.SandboxSystem _sandbox = default!;
+    [Dependency] private TargetSeekingSystem _targetSeeking = default!;
 
     /// <summary>
     /// List of active guided missiles that need cursor position updates
@@ -52,6 +54,12 @@ public sealed partial class FireControlSystem
     {
         if (args.FiredProjectiles.Count == 0)
             return;
+
+        foreach (var projectile in args.FiredProjectiles)
+        {
+            if (TryComp<TargetSeekingComponent>(projectile, out var seeker))
+                _targetSeeking.RecordLaunch((projectile, seeker), uid);
+        }
 
         // Get the shooter entity
         EntityUid? shooter = null;
