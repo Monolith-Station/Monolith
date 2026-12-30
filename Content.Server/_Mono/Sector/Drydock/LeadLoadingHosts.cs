@@ -23,13 +23,15 @@ public sealed partial class DrydockSystem
     [Dependency] private ISerializationManager _loadingSerializer = default!;
     [Dependency] private ITileDefinitionManager _loadingTiles = default!;
 
-    private Dictionary<VesselPrototype, (HashSet<(string, int, int)> Hosts, HashSet<Vector2i> Tiles)> _loadingHosts = new();
+    private sealed record LoadingMap(HashSet<(string, int, int)> Hosts, HashSet<Vector2i> Tiles);
 
-    private bool CanRestoreHosts(VesselPrototype vessel, HullLoading load)
+    private Dictionary<VesselPrototype, LoadingMap> _loadingHosts = new();
+
+    private bool TryGetLoadingMap(VesselPrototype vessel, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out LoadingMap? mapped)
     {
-        if (!_loadingHosts.TryGetValue(vessel, out var mapped))
+        if (!_loadingHosts.TryGetValue(vessel, out mapped))
         {
-            mapped = ([], []);
+            mapped = new([], []);
             var duplicates = new HashSet<(string, int, int)>();
             try
             {
@@ -70,6 +72,11 @@ public sealed partial class DrydockSystem
             mapped.Hosts.ExceptWith(duplicates);
             _loadingHosts.Add(vessel, mapped);
         }
+        return true;
+    }
+
+    private static bool CanRestoreHosts(LoadingMap mapped, HullLoading load)
+    {
         foreach (var (key, present, _) in load.Arms)
         {
             if (!present)

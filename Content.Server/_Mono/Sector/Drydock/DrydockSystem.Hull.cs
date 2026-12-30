@@ -112,10 +112,15 @@ public sealed partial class DrydockSystem
             partsFull = 50;
         var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
-        if (!TryCaptureArmaments(shuttleUid, out var arms, out var capturedRoots, out _) ||
-            !TryCaptureEngineering(shuttleUid, capturedRoots, out var machines, out _))
+        if (!TryGetLoadingMap(vessel, out var mapped) ||
+            !TryCaptureArmaments(shuttleUid, mapped, out var arms, out var capturedRoots, out _))
         {
             reason = "drydock-capture-failed";
+            return false;
+        }
+        if (!TryCaptureEngineering(shuttleUid, capturedRoots, out var machines, out var engineeringError))
+        {
+            reason = engineeringError;
             return false;
         }
 
@@ -136,7 +141,7 @@ public sealed partial class DrydockSystem
             Hardpoints = CaptureHardpoints(shuttleUid, out var transferred),
         };
         var load = new HullLoading(arms, machines);
-        if (!ValidLoading(load, record.Hardpoints) || !CanRestoreHosts(vessel, load) || !TryQueueDel(shuttleUid))
+        if (!ValidLoading(load, record.Hardpoints) || !CanRestoreHosts(mapped, load) || !TryQueueDel(shuttleUid))
         {
             reason = "drydock-capture-failed";
             return false;

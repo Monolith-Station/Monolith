@@ -109,7 +109,7 @@ public sealed partial class DrydockSystem
         return new LoadKey("gun", tile.X, tile.Y, host, mounted ? "mount" : "fixed");
     }
 
-    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
+    private bool TryCaptureArmaments(EntityUid grid, LoadingMap mapped, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
     {
         error = ArmError;
         arms = new();
@@ -159,10 +159,15 @@ public sealed partial class DrydockSystem
         }
 
         var ordinals = new Dictionary<LoadKey, int>();
-        foreach (var (holder, uid) in scan.Spares)
+        foreach (var (source, uid) in scan.Spares)
         {
-            if (!capturedRoots.Add(uid) || scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
+            if (!capturedRoots.Add(uid) || !TryReadArmItem(uid, out var spare) ||
                 !ValidArmItem(spare, MetaData(uid).EntityPrototype!))
+                return false;
+            var holder = source;
+            if (source.Path == "storage" && (scan.Ambiguous.Contains(source) || !mapped.Hosts.Contains((source.Host, source.X, source.Y))))
+                holder = source with { Host = spare.Proto, Path = "loose" };
+            else if (scan.Ambiguous.Contains(source))
                 return false;
             var index = ordinals.GetValueOrDefault(holder);
             ordinals[holder] = index + 1;
