@@ -143,7 +143,7 @@ public sealed partial class ThirstSystem : EntitySystem
         return prototype != null;
     }
 
-    private void UpdateEffects(EntityUid uid, ThirstComponent component)
+    public void UpdateEffects(EntityUid uid, ThirstComponent component) // Mono
     {
         if (IsMovementThreshold(component.LastThirstThreshold) != IsMovementThreshold(component.CurrentThirstThreshold) &&
                 TryComp(uid, out MovementSpeedModifierComponent? movementSlowdownComponent))

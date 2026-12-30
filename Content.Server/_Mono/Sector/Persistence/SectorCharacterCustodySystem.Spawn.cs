@@ -7,10 +7,13 @@ using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid;
+using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Preferences;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using DeliveryResult = Content.Server._Mono.Sector.Persistence.SectorPoiPersistenceSystem.DeliveryResult;
 
 namespace Content.Server._Mono.Sector.Persistence;
 
@@ -146,7 +149,8 @@ public sealed partial class SectorCharacterCustodySystem
             }
             else if (rollback is { } step)
             {
-                await AdvanceClaim(claim, step);
+                if (!await AdvanceClaim(claim, step) && step == ClaimStep.AbortBeforeDelivery)
+                    await AdvanceClaim(claim, ClaimStep.Release);
             }
 
             var (ok, row) = await ReadStored(user, key);
@@ -160,6 +164,45 @@ public sealed partial class SectorCharacterCustodySystem
         });
     }
 
+    private bool HasOccupant(EntityUid body) => HasComp<ActorComponent>(body) ||
+        TryComp<MindContainerComponent>(body, out var container) && container.HasMind;
+
+    internal DeliveryResult ResolveAttachment(ICommonSession session, CharacterSnapshotSystem.StagedCharacter staged, EntityUid createdMind)
+    {
+        var body = staged.Body;
+        if (createdMind.IsValid())
+        {
+            if (!TryComp<MindComponent>(createdMind, out var mind) ||
+                mind.UserId is { } owner && (owner != session.UserId || _mind.GetMind(owner) != createdMind))
+                return DeliveryResult.Uncertain;
+            if (mind.UserId == session.UserId && mind.OwnedEntity == body &&
+                TryComp<MindContainerComponent>(body, out var container) && container.Mind == createdMind &&
+                (!Connected(session) || session.AttachedEntity == body))
+                return DeliveryResult.Delivered;
+            if (mind.CurrentEntity != null || mind.OriginalOwnedEntity != null ||
+                _players.TryGetSessionById(session.UserId, out var current) &&
+                (current != session || current.AttachedEntity is { } attached && attached != body))
+                return DeliveryResult.Uncertain;
+            _mind.WipeMind(createdMind, mind);
+            if (mind.UserId != null || _mind.GetMind(session.UserId) == createdMind)
+                return DeliveryResult.Uncertain;
+            Del(createdMind);
+        }
+        foreach (var member in staged.Members)
+        {
+            if (session.AttachedEntity == member || HasOccupant(member))
+                return DeliveryResult.Uncertain;
+        }
+
+        _snapshots.Discard(staged);
+        foreach (var member in staged.Members)
+        {
+            if (!Deleted(member))
+                return DeliveryResult.Uncertain;
+        }
+        return DeliveryResult.Discarded;
+    }
+
     private async Task Redeem(Offer offer, CustodyChoice choice, Guid token)
     {
         var (session, stored, round, _, berth) = offer;
@@ -169,10 +212,8 @@ public sealed partial class SectorCharacterCustodySystem
         var claimTouched = false;
         var delivered = false;
         ClaimStep? rollback = ClaimStep.Release;
-        var attachmentStarted = false;
         EntityUid body = default;
         CharacterSnapshotSystem.StagedCharacter? staged = null;
-        EntityUid createdMind = default;
         Alternate? alternate = null;
         try
         {
@@ -234,11 +275,13 @@ public sealed partial class SectorCharacterCustodySystem
                 body = staged.Body;
                 originalJob = staged.Job;
                 _snapshots.SetPaused(staged.Members, true);
+                HumanoidCharacterProfile profile = default!;
                 bool Ready()
                 {
                     if (Invalidated(token) || !InLobby(session) || !Current(session, stored, round))
                         return false;
-                    var sleepCompany = SleepCompany(_ticker.GetPlayerProfile(session).Company, originalJob);
+                    profile = _ticker.GetPlayerProfile(session);
+                    var sleepCompany = SleepCompany(profile.Company, originalJob);
                     var hasBodyCompany = TryComp<CompanyComponent>(body, out var company);
                     var canWake = _ticker.CanWake(session, originalJob);
                     var ok = _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
@@ -253,13 +296,13 @@ public sealed partial class SectorCharacterCustodySystem
                     return ok;
                 }
 
-                bool Deliver()
+                EntityUid Attach()
                 {
-                    var profile = _ticker.GetPlayerProfile(session);
-                    var mind = _mind.CreateMind(user, profile.Name);
-                    createdMind = mind.Owner;
+                    EntityUid createdMind = default;
                     try
                     {
+                        var mind = _mind.CreateMind(null, profile.Name);
+                        createdMind = mind.Owner;
                         _mind.SetUserId(mind, user);
                         _transform.SetCoordinates(body, Transform(berth.Berth).Coordinates);
                         _snapshots.Activate(staged);
@@ -268,18 +311,35 @@ public sealed partial class SectorCharacterCustodySystem
                         _blocker.UpdateCanMove(body);
                         foreach (var store in staged.OwnedStores)
                             store.AccountOwner = mind.Owner;
-                        attachmentStarted = true;
-                        _mind.TransferTo(mind, body);
-                        if (session.AttachedEntity != body || _mind.GetMind(body) != mind.Owner)
-                            return false;
-                        _roles.MindAddJobRole(mind, silent: true, jobPrototype: originalJob);
-                        Bind(body, user, profile, originalJob);
-                        delivered = true;
+                        if (Connected(session) && session.AttachedEntity == null && _mind.GetMind(user) == mind.Owner &&
+                            !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) && !HasOccupant(body))
+                            _mind.TransferTo(mind, body);
                     }
                     catch (Exception e)
                     {
                         Log.Error($"Stored character attachment failed: {e.GetType().Name}.");
-                        return false;
+                    }
+                    return createdMind;
+                }
+
+                DeliveryResult ResolveDelivery(bool ready)
+                {
+                    rollback = null;
+                    var createdMind = ready ? Attach() : EntityUid.Invalid;
+                    var result = ResolveAttachment(session, staged, createdMind);
+                    if (result == DeliveryResult.Discarded)
+                        rollback = ClaimStep.AbortBeforeDelivery;
+                    if (result != DeliveryResult.Delivered)
+                        return result;
+                    delivered = true;
+                    try
+                    {
+                        Bind(body, user, profile, originalJob);
+                        _roles.MindAddJobRole(createdMind, silent: true, jobPrototype: originalJob);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error($"Stored character role failed: {e.GetType().Name}.");
                     }
                     if (Connected(session) && _admins.IsAdmin(session) && _config.GetCVar(CCVars.AdminDeadminOnJoin))
                     {
@@ -303,11 +363,10 @@ public sealed partial class SectorCharacterCustodySystem
                             Log.Error($"Stored character join failed: {e.GetType().Name}.");
                         }
                     }
-                    return true;
+                    return DeliveryResult.Delivered;
                 }
 
-                var result = await _poiPersistence.DeliverBody(claim, Ready, Deliver);
-                if (result == SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed)
+                if (await _poiPersistence.DeliverBody(claim, Ready, ResolveDelivery) == DeliveryResult.Discarded)
                     rollback = null;
             }
         }
@@ -323,17 +382,11 @@ public sealed partial class SectorCharacterCustodySystem
                     _alternates.Remove(user);
                 if (alternate?.Spawned == true)
                     delivered = true;
-                if (!delivered)
+                if (rollback == ClaimStep.Release && staged != null)
                 {
-                    if (createdMind.IsValid() && !TerminatingOrDeleted(createdMind) &&
-                        !EntityManager.IsQueuedForDeletion(createdMind))
-                        _mind.WipeMind(createdMind);
-                    if (staged != null && (TerminatingOrDeleted(body) || _mind.GetMind(body) == null))
-                    {
-                        _snapshots.Discard(staged);
-                        if (rollback == null && !attachmentStarted)
-                            rollback = ClaimStep.AbortBeforeDelivery;
-                    }
+                    rollback = null;
+                    if (ResolveAttachment(session, staged, default) == DeliveryResult.Discarded)
+                        rollback = ClaimStep.Release;
                 }
             }
             catch (Exception e)

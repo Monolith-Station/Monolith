@@ -5,7 +5,9 @@ using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
+using Content.Shared.StatusEffect;
 using Content.Shared.Storage;
+using Content.Shared.Store;
 using Content.Shared.Store.Components;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.Map;
@@ -28,6 +30,7 @@ public sealed partial class CharacterSnapshotSystem
 
     private const string External = "!externalCharacterLink";
     private Dictionary<Type, List<(string Key, MemberInfo Member)>> _runtimeFields = new();
+    private System.Runtime.CompilerServices.ConditionalWeakTable<IComponent, MappingDataNode> _baselines = new();
 
     private static ValueDataNode Id(int id) => new(id.ToString(CultureInfo.InvariantCulture));
 
@@ -40,6 +43,7 @@ public sealed partial class CharacterSnapshotSystem
         context.InvalidNode.Tag = External;
         context.SerializerProvider.RegisterSerializer(new SectorPoiPersistenceSystem.GridLinks<ItemStorageLocation>());
         context.SerializerProvider.RegisterSerializer(new CoordinatesWriter(context));
+        context.SerializerProvider.RegisterSerializer(new CatalogWriter());
         foreach (var (uid, id) in graph.Ids)
             context.YamlUidMap.Add(uid, id);
 
@@ -81,8 +85,13 @@ public sealed partial class CharacterSnapshotSystem
                 if (_containers.TryGetContainingContainer(uid, out var slot))
                     node.Add("container", new ValueDataNode(slot.ID));
             }
-            if (TryComp<StoreComponent>(uid, out var store) && store.AccountOwner is { } account && !graph.Ids.ContainsKey(account))
-                node.Add("storeOwner", new ValueDataNode(account.IsValid() && account == mind ? "sleeper" : "unavailable"));
+            if (TryComp<StoreComponent>(uid, out var store))
+            {
+                if (store.FullListingsCatalog.Count != 0)
+                    node.Add("catalog", new ValueDataNode("true"));
+                if (store.AccountOwner is { } account && !graph.Ids.ContainsKey(account))
+                    node.Add("storeOwner", new ValueDataNode(account.IsValid() && account == mind ? "sleeper" : "unavailable"));
+            }
             WriteComponents(context, rules, uid, meta, node);
             members.Add(node);
         }
@@ -122,11 +131,16 @@ public sealed partial class CharacterSnapshotSystem
                     data = _serialization.WriteValueAs<MappingDataNode>(type, component, defaults != null, context);
                     if (defaults != null)
                     {
-                        if (!context.PrototypeCache.TryGetValue(prototype!.ID, out var cache))
-                            context.PrototypeCache[prototype.ID] = cache = new();
-                        if (!cache.TryGetValue(reg.Name, out var baseline))
-                            cache[reg.Name] = baseline = _serialization.WriteValueAs<MappingDataNode>(type, defaults, true, context);
-                        data = data.Except(baseline) ?? new MappingDataNode();
+                        if (!_baselines.TryGetValue(defaults, out var baseline))
+                        {
+                            baseline = _serialization.WriteValueAs<MappingDataNode>(type, defaults, true, context);
+                            _baselines.Add(defaults, baseline);
+                        }
+                        foreach (var (key, value) in baseline)
+                        {
+                            if (data.TryGet(key, out var current) && current.Equals(value))
+                                data.Remove(key);
+                        }
                     }
                     WriteRuntimeFields(context, node, data, component, reg.Name, now);
                     ShiftTimes(data, rules, reg.Name, -now);
@@ -185,6 +199,24 @@ public sealed partial class CharacterSnapshotSystem
     private void WriteRuntimeFields(EntitySerializer context, MappingDataNode node, MappingDataNode data,
         IComponent component, string type, TimeSpan now)
     {
+        if (component is StatusEffectsComponent status && status.ActiveEffects.Count != 0)
+        {
+            var effects = new MappingDataNode();
+            foreach (var (key, effect) in status.ActiveEffects)
+            {
+                var (start, end) = effect.Cooldown;
+                var state = new MappingDataNode
+                {
+                    { "start", _serialization.WriteValue((start - now).Ticks) },
+                    { "end", _serialization.WriteValue((end - now).Ticks) },
+                    { "refresh", _serialization.WriteValue(effect.CooldownRefresh) },
+                };
+                if (effect.RelevantComponent != null)
+                    state.Add("component", new ValueDataNode(effect.RelevantComponent));
+                effects.Add(key, state);
+            }
+            node.Add("effects", effects);
+        }
         if (component is ItemSlotsComponent slots)
         {
             var locks = new MappingDataNode();
@@ -238,6 +270,27 @@ public sealed partial class CharacterSnapshotSystem
         {
             foreach (var key in reset)
                 component.Remove(key);
+        }
+    }
+
+    private sealed class CatalogWriter : ITypeWriter<HashSet<ListingDataWithCostModifiers>>
+    {
+        public DataNode Write(ISerializationManager manager, HashSet<ListingDataWithCostModifiers> listings,
+            IDependencyCollection dependencies, bool alwaysWrite = false, ISerializationContext? context = null)
+        {
+            var changes = new SequenceDataNode();
+            foreach (var listing in listings)
+            {
+                if (listing.PurchaseAmount == 0 && !listing.IsCostModified && listing.ProductActionEntity == null)
+                    continue;
+                var entry = new MappingDataNode { { "id", listing.ID }, { "purchaseAmount", Id(listing.PurchaseAmount) } };
+                if (listing.IsCostModified)
+                    entry.Add("costModifiersBySourceId", manager.WriteValue(listing.CostModifiersBySourceId, context: context, notNullableOverride: true));
+                if (listing.ProductActionEntity is { } action)
+                    entry.Add("productActionEntity", manager.WriteValue(action, context: context));
+                changes.Add(entry);
+            }
+            return changes;
         }
     }
 

@@ -14,12 +14,12 @@ public sealed partial class LethargySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<LethargyComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<LethargyComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<LethargyComponent, ComponentShutdown>(OnShutdown);
         //SubscribeLocalEvent<StaminaComponent, ComponentInit>(OnStaminaInit);
     }
 
-    private void OnStartup(Entity<LethargyComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<LethargyComponent> ent, ref MapInitEvent args)
     {
         Apply(ent);
     }

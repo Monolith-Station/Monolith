@@ -21,10 +21,10 @@ public sealed partial class BionicLegsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<BionicLegsComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<BionicLegsComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnStartup(Entity<BionicLegsComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<BionicLegsComponent> ent, ref MapInitEvent args)
     {
         ReplaceLegs(ent);
         _standing.Stand(ent.Owner, force: true);

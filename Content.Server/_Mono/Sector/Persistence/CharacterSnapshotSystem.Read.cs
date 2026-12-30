@@ -3,18 +3,24 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Content.Server.DeviceNetwork.Systems;
+using Content.Server.NameIdentifier;
+using Content.Server.Store.Systems;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Movement.Systems;
+using Content.Shared.NameIdentifier;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.StatusEffect;
 using Content.Shared.Store.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Wieldable;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization;
-using Robust.Shared.EntitySerialization.Components;
 using Robust.Shared.Map.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Markdown;
@@ -31,6 +37,11 @@ public sealed partial class CharacterSnapshotSystem
     [Dependency] private SharedWieldableSystem _wield = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private DeviceNetworkSystem _devices = default!;
+    [Dependency] private NameIdentifierSystem _identifiers = default!;
+    [Dependency] private StoreSystem _stores = default!;
+    [Dependency] private StatusEffectsSystem _effects = default!;
+    [Dependency] private ThirstSystem _thirst = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
 
     private sealed record Member(string Prototype, int Parent, int Owner, string? Container, string? StoreOwner);
 
@@ -47,7 +58,7 @@ public sealed partial class CharacterSnapshotSystem
                 return false;
             if (!snapshot.Has("characterFormat"))
                 snapshot = UpgradeLegacy(snapshot);
-            if (snapshot.Get<ValueDataNode>("characterFormat").Value != Format)
+            if (snapshot.Get<ValueDataNode>("characterFormat").Value is not (Format or "2"))
                 return false;
 
             var rootId = Number(snapshot, "root");
@@ -55,32 +66,34 @@ public sealed partial class CharacterSnapshotSystem
             var members = new Dictionary<int, Member>();
             var nodes = snapshot.Get<SequenceDataNode>("members");
             var document = BuildDocument(nodes, rootId, members);
-            if (!_loader.TryLoadGeneric(document, "stored character", out result, new MapLoadOptions
-                {
-                    ExpectedCategory = FileCategory.Entity,
-                    DeserializationOptions = new DeserializationOptions { StoreYamlUids = true },
-                }) || result.Orphans.Count != 1 || result.Maps.Count != 0 || result.Grids.Count != 0 ||
+            var loader = new EntityDeserializer(_dependencies, document, new DeserializationOptions());
+            result = loader.Result;
+            if (!loader.TryProcessData() || result.Category != FileCategory.Entity)
+                return false;
+            loader.CreateEntities();
+            if (result.Orphans.Count != 1 || result.Maps.Count != 0 || result.Grids.Count != 0 ||
                 result.Entities.Count != members.Count)
-                throw new InvalidDataException($"Expected {members.Count} members, loaded {result?.Entities.Count}.");
+                throw new InvalidDataException($"Expected {members.Count} members, loaded {result.Entities.Count}.");
+            loader.StartEntities();
 
+            int LocalId(EntityUid uid) => !uid.IsValid() ? 0 : loader.Entities.TryGetValue(uid, out var data) ? data.YamlId : -1;
             var body = result.Orphans.Single();
             if (Transform(body).ParentUid.IsValid() || LocalId(body) != rootId || !TryCollect(body, out var graph, out _) ||
                 !result.NullspaceEntities.SetEquals(graph.DetachedOwners.Keys))
                 throw new InvalidDataException("Invalid character root or detached members.");
 
             var stores = new List<StoreComponent>();
-            var restored = new Dictionary<int, EntityUid>();
+            var restored = loader.UidMap;
             foreach (var uid in graph.Ids.Keys)
             {
-                if (!TryComp<YamlUidComponent>(uid, out var local))
+                if (!loader.Entities.TryGetValue(uid, out var local))
                     continue;
                 var parent = LocalId(Transform(uid).ParentUid);
                 var owner = graph.DetachedOwners.TryGetValue(uid, out var detached) ? LocalId(detached) : 0;
                 var container = _containers.TryGetContainingContainer(uid, out var slot) ? slot.ID : null;
-                if (!members.Remove(local.Uid, out var expected) || expected.Parent != parent || expected.Owner != owner ||
+                if (!members.Remove(local.YamlId, out var expected) || expected.Parent != parent || expected.Owner != owner ||
                     expected.Container != container || (MetaData(uid).EntityPrototype?.ID ?? string.Empty) != expected.Prototype)
-                    throw new InvalidDataException($"Changed character member {local.Uid} ({expected?.Prototype}).");
-                restored.Add(local.Uid, uid);
+                    throw new InvalidDataException($"Changed character member {local.YamlId} ({expected?.Prototype}).");
                 if (expected.StoreOwner != null)
                 {
                     if (!TryComp<StoreComponent>(uid, out var store))
@@ -92,6 +105,13 @@ public sealed partial class CharacterSnapshotSystem
             }
             if (members.Count != 0)
                 throw new InvalidDataException($"Missing {members.Count} members including {members.First().Value.Prototype}.");
+            foreach (MappingDataNode node in nodes)
+            {
+                if (node.Has("catalog"))
+                    RestoreCatalog(restored[Number(node, "uid")]);
+                if (node.TryGet<MappingDataNode>("effects", out var effects))
+                    RestoreEffects(restored[Number(node, "uid")], effects);
+            }
             RestoreSlots(nodes, restored);
             RestoreHands(body, snapshot);
             foreach (var uid in result.Entities)
@@ -102,8 +122,10 @@ public sealed partial class CharacterSnapshotSystem
                         _wield.RefreshModifiers((uid, bonus));
                     _guns.RefreshModifiers((uid, gun), gun.Holder);
                 }
-                RemComp<YamlUidComponent>(uid);
             }
+            if (TryComp<ThirstComponent>(body, out var thirst))
+                _thirst.UpdateEffects(body, thirst);
+            _movement.RefreshMovementSpeedModifiers(body, alsoFriction: true);
             staged = new StagedCharacter(body, job, stores, new HashSet<EntityUid>(graph.Ids.Keys), result);
             return true;
         }
@@ -118,8 +140,6 @@ public sealed partial class CharacterSnapshotSystem
                 _loader.Delete(result);
         }
     }
-
-    private int LocalId(EntityUid uid) => uid.IsValid() ? CompOrNull<YamlUidComponent>(uid)?.Uid ?? -1 : 0;
 
     private static int Number(MappingDataNode node, string key) =>
         int.Parse(node.Get<ValueDataNode>(key).Value, CultureInfo.InvariantCulture);
@@ -272,10 +292,48 @@ public sealed partial class CharacterSnapshotSystem
         }
     }
 
+    private void RestoreEffects(EntityUid uid, MappingDataNode effects)
+    {
+        if (!TryComp<StatusEffectsComponent>(uid, out var status))
+            throw new InvalidDataException($"Missing status effects on {ToPrettyString(uid)}.");
+        var now = _timing.CurTime;
+        foreach (var (key, data) in effects)
+        {
+            var state = (MappingDataNode) data;
+            var start = now + TimeSpan.FromTicks(_serialization.Read<long>(state["start"]));
+            var end = now + TimeSpan.FromTicks(_serialization.Read<long>(state["end"]));
+            state.TryGet<ValueDataNode>("component", out var component);
+            var effect = new StatusEffectState((start, end), _serialization.Read<bool>(state["refresh"]), component?.Value);
+            if (!_effects.TryRestoreEffect((uid, status), key, effect))
+                throw new InvalidDataException($"Unknown status effect {key} on {ToPrettyString(uid)}.");
+        }
+    }
+
+    private void RestoreCatalog(EntityUid uid)
+    {
+        if (!TryComp<StoreComponent>(uid, out var store))
+            throw new InvalidDataException($"Missing store on {ToPrettyString(uid)}.");
+        var changes = store.FullListingsCatalog;
+        store.FullListingsCatalog = _stores.GetAllListings();
+        if (changes.Count == 0)
+            return;
+        var byId = changes.ToDictionary(listing => listing.ID);
+        foreach (var listing in store.FullListingsCatalog)
+        {
+            if (!byId.TryGetValue(listing.ID, out var saved))
+                continue;
+            listing.PurchaseAmount = saved.PurchaseAmount;
+            listing.CostModifiersBySourceId = saved.CostModifiersBySourceId;
+            listing.ProductActionEntity = saved.ProductActionEntity;
+        }
+    }
+
     internal void Activate(StagedCharacter staged)
     {
         foreach (var uid in staged.Members)
         {
+            if (TryComp<NameIdentifierComponent>(uid, out var identifier) && !_identifiers.TryReserve(uid, identifier))
+                throw new InvalidDataException($"Couldn't reserve an identifier for {ToPrettyString(uid)}.");
             if (TryComp<DeviceNetworkComponent>(uid, out var device) && device.AutoConnect &&
                 !_devices.IsDeviceConnected(uid, device) && !_devices.ConnectDevice(uid, device))
                 throw new InvalidDataException($"Couldn't reconnect {ToPrettyString(uid)}.");

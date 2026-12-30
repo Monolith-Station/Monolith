@@ -16,11 +16,11 @@ public sealed partial class TenacitySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<TenacityComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<TenacityComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<TenacityComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnStartup(Entity<TenacityComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<TenacityComponent> ent, ref MapInitEvent args)
     {
         AdjustCritThreshold(ent.Owner, ent.Comp.CritIncrease);
     }

@@ -37,7 +37,7 @@ public sealed partial class CharacterSnapshotSystem : EntitySystem
     private const int MaxMembers = 1024;
     private const int MaxDepth = 64;
     private const int MaxCharacters = 4 * 1024 * 1024;
-    private const string Format = "2";
+    private const string Format = "3";
 
     private static ProtoId<CharacterPersistenceRulesPrototype> DefaultRules = "Default";
     private CharacterPersistenceRulesPrototype Rules => _prototypes.Index(DefaultRules);

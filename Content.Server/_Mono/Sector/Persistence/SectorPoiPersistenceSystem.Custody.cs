@@ -114,10 +114,11 @@ public sealed partial class SectorPoiPersistenceSystem
         NotReady,
         HandoffFailed,
         Delivered,
-        DeliveryFailed,
+        Discarded,
+        Uncertain,
     }
 
-    internal async Task<DeliveryResult> DeliverBody(CharacterClaim claim, Func<bool> ready, Func<bool> deliver)
+    internal async Task<DeliveryResult> DeliverBody(CharacterClaim claim, Func<bool> ready, Func<bool, DeliveryResult> resolve)
     {
         var previous = _saves;
         var fence = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -138,27 +139,27 @@ public sealed partial class SectorPoiPersistenceSystem
             {
                 Log.Error($"Stored character handoff failed: {e.GetType().Name}.");
             }
-            if (!confirmed)
-            {
-                try
-                {
-                    await _db.AdvanceClaimAsync(claim, ClaimStep.AbortBeforeDelivery);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Stored character handoff abort failed: {e.GetType().Name}.");
-                }
-                return DeliveryResult.NotReady;
-            }
             try
             {
-                return deliver() ? DeliveryResult.Delivered : DeliveryResult.DeliveryFailed;
+                var result = resolve(confirmed);
+                if (result != DeliveryResult.Discarded)
+                    return result;
             }
             catch (Exception e)
             {
                 Log.Error($"Stored character delivery failed: {e.GetType().Name}.");
-                return DeliveryResult.DeliveryFailed;
+                return DeliveryResult.Uncertain;
             }
+            try
+            {
+                if (await _db.AdvanceClaimAsync(claim, ClaimStep.AbortBeforeDelivery))
+                    return DeliveryResult.Discarded;
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Stored character handoff abort failed: {e.GetType().Name}.");
+            }
+            return DeliveryResult.HandoffFailed;
         }
         finally
         {
