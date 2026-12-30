@@ -76,7 +76,7 @@ public sealed partial class SectorPoiPersistenceSystem
     internal void Captured(EntityUid grid, string displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid ||
-            string.IsNullOrWhiteSpace(poi.PersistenceKey))
+            !poi.ReadyToSave || !CustodyAllowed(poi.PersistenceKey))
             return;
 
         _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid, displacedCompany);
@@ -115,7 +115,6 @@ public sealed partial class SectorPoiPersistenceSystem
         HandoffFailed,
         Delivered,
         DeliveryFailed,
-        HandoffUnknown,
     }
 
     internal async Task<DeliveryResult> DeliverBody(CharacterClaim claim, Func<bool> ready, Func<bool> deliver)
@@ -128,19 +127,18 @@ public sealed partial class SectorPoiPersistenceSystem
             await previous;
             if (!ready())
                 return DeliveryResult.NotReady;
-            bool handoff;
+            var confirmed = false;
             try
             {
-                handoff = await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff);
+                if (!await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff))
+                    return DeliveryResult.HandoffFailed;
+                confirmed = ready();
             }
             catch (Exception e)
             {
                 Log.Error($"Stored character handoff failed: {e.GetType().Name}.");
-                return DeliveryResult.HandoffUnknown;
             }
-            if (!handoff)
-                return DeliveryResult.HandoffFailed;
-            if (!ready())
+            if (!confirmed)
             {
                 try
                 {

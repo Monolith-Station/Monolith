@@ -9,6 +9,7 @@ using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Preferences;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
@@ -22,6 +23,7 @@ public sealed partial class SectorCharacterCustodySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private CryoSleepSystem _cryo = default!;
     [Dependency] private EuiManager _eui = default!;
 
@@ -53,6 +55,8 @@ public sealed partial class SectorCharacterCustodySystem
             return "strategic-sleep-block-items";
         if (_poiPersistence.BerthSleepBlock(berth.Owner, character.Company, out _) is { } siteBlock)
             return siteBlock;
+        if (_pulling.IsPulling(body) || _pulling.IsPulled(body))
+            return "strategic-sleep-block-pull";
         if (!_mobs.IsAlive(body) || !_blocker.CanInteract(body, berth.Owner))
             return "strategic-sleep-block-berth";
 

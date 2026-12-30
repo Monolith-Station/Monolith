@@ -8,6 +8,7 @@ using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Buckle.Components;
 using Content.Shared.GameTicking;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -89,6 +90,8 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             return;
 
         var original = Transform(body).Coordinates;
+        EntityCoordinates mapPosition = default;
+        var failure = "strategic-sleep-failed";
         var round = _ticker.RoundId;
         var detached = false;
         var buckled = false;
@@ -104,6 +107,8 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             {
                 if (original.IsValid(EntityManager))
                     _transform.SetCoordinates(body, original);
+                else if (mapPosition.IsValid(EntityManager))
+                    _transform.SetCoordinates(body, mapPosition);
                 _metaData.SetEntityPaused(body, false);
                 if (buckled && kind == "bed" && !TerminatingOrDeleted(berthOwner) &&
                     !EntityManager.IsQueuedForDeletion(berthOwner) &&
@@ -128,28 +133,45 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
         try
         {
             await _prefs.WaitForProfileWrites(user, default);
-            if (_ticker.RoundId != round || !Connected(session) || !Eligible(berth, body, session, character) ||
-                _mind.GetMind(body) != mind || !_mind.TryGetMind(body, out _, out var current) ||
+            if (_ticker.RoundId != round || !Connected(session))
+                return;
+            if (CheckSleep(berth, body, session, character, false) is { } block)
+            {
+                failure = block;
+                return;
+            }
+            if (_mind.GetMind(body) != mind || !_mind.TryGetMind(body, out _, out var current) ||
                 current.UserId != user || current.OwnedEntity != body || current.VisitingEntity != null)
                 return;
             if (kind == "bed")
             {
                 if (!_buckle.TryUnbuckle(body, body))
+                {
+                    failure = "strategic-sleep-unbuckle-failed";
                     return;
+                }
                 buckled = true;
             }
 
-            original = Transform(body).Coordinates;
+            var transform = Transform(body);
+            original = transform.Coordinates;
+            if (transform.MapUid is { } map)
+                mapPosition = new EntityCoordinates(map, _transform.GetWorldPosition(transform));
             detached = true;
             _mind.TransferTo(mind, null, createGhost: false);
             _mind.SetUserId(mind, null);
-            if (!TryComp<MetaDataComponent>(body, out var metadata) || metadata.EntityPaused ||
-                HasComp<ActorComponent>(body) || !_poiPersistence.TryPackBody(body, mind, character.Job, out var payload))
+            if (!TryComp<MetaDataComponent>(body, out var metadata) || metadata.EntityPaused || HasComp<ActorComponent>(body))
                 return;
-            _transform.DetachEntity(body, Transform(body));
+            if (!_poiPersistence.TryPackBody(body, mind, character.Job, out var payload))
+            {
+                failure = "strategic-sleep-pack-failed";
+                return;
+            }
+            _transform.DetachEntity(body, transform);
             _metaData.SetEntityPaused(body, true);
 
             attempted = true;
+            failure = "strategic-sleep-block-save";
             committed = await _poiPersistence.StoreOccupant(user, key, character.Company, character.ProfileCompany, berth, payload,
                 () => _config.GetCVar(MonoCVars.SectorCharacterStorage) && !Invalidated(token) &&
                       round == _ticker.RoundId && _reserved.Contains(body) &&
@@ -325,7 +347,7 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             {
                 try
                 {
-                    Notify(session, pending ? "strategic-sleep-pending" : "strategic-sleep-failed");
+                    Notify(session, pending ? "strategic-sleep-pending" : failure);
                 }
                 catch (Exception e)
                 {

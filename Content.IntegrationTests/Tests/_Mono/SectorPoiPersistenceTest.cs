@@ -5,10 +5,12 @@ using Content.Server._Mono.Sector.Depot;
 using Content.Server._Mono.Sector.Drydock;
 using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.PublicTransit;
+using Content.Server.CartridgeLoader;
 using Content.Server.Construction.Components;
 using Content.Server.Database;
 using Content.Server.Doors.Systems;
 using Content.Server.GameTicking;
+using Content.Server.KillTracking;
 using Content.Server.Lathe;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Power.EntitySystems;
@@ -25,15 +27,20 @@ using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.Sector.UI;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.CartridgeLoader;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Construction.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Instruments;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Lathe;
 using Content.Shared.MagicMirror;
+using Content.Shared.PDA;
 using Content.Shared.Power;
 using Content.Shared.Preferences;
 using Content.Shared.Research.Prototypes;
@@ -41,7 +48,12 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.SmartFridge;
 using Content.Shared.Station;
 using Content.Shared.StationRecords;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Telephone;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Asynchronous;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -228,6 +240,11 @@ public sealed class SectorPoiPersistenceTest
         await server.WaitAssertion(() =>
         {
             var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entities.EnsureComponent<KillTrackerComponent>(body);
+            var blunt = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
+            server.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(blunt, 5), true);
+            var damage = entities.GetComponent<DamageableComponent>(body).TotalDamage;
+            Assert.That(damage > 0);
             var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitViperGroupStandard", map.GridCoords);
             EntityUid Helmet(EntityUid owner) => clothing.GetAttachedClothingsList(owner)!.Single(uid =>
                 entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID == "ClothingHeadHelmetHardsuitViperGroupStandard");
@@ -237,9 +254,61 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
             entities.DeleteEntity(body);
             Assert.That(persistence.TryStageBody(payload, out var restored, out _, out _), Is.True);
+            Assert.That(entities.HasComponent<KillTrackerComponent>(restored));
+            Assert.That(entities.GetComponent<DamageableComponent>(restored).TotalDamage, Is.EqualTo(damage));
             Assert.That(inventory.TryGetSlotEntity(restored, "outerClothing", out var worn), Is.True);
             Assert.That(inventory.TryGetSlotEntity(restored, "head", out var head), Is.True);
             Assert.That(Helmet(worn!.Value), Is.EqualTo(head));
+            server.System<SharedTransformSystem>().SetCoordinates(restored, map.GridCoords);
+            Assert.That(inventory.TryUnequip(restored, "head", force: true));
+            Assert.That(entities.GetComponent<TransformComponent>(head!.Value).ParentUid, Is.EqualTo(worn.Value));
+            entities.DeleteEntity(restored);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoRestoresEquippedPdaAndBackpack()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var inventory = server.System<InventorySystem>();
+        var persistence = server.System<SectorPoiPersistenceSystem>();
+        var programs = server.System<CartridgeLoaderSystem>();
+        await server.WaitAssertion(() =>
+        {
+            EntityUid Slot(EntityUid owner, string name)
+            {
+                Assert.That(inventory.TryGetSlotEntity(owner, name, out var item));
+                return item!.Value;
+            }
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.System<SharedStationSpawningSystem>().EquipStartingGear(body, "PDVTarkhanGear");
+            var bag = Slot(body, "back");
+            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(server.System<SharedStorageSystem>().Insert(bag, tool, out _));
+            var location = entities.GetComponent<StorageComponent>(bag).StoredItems[tool];
+            var pda = Slot(body, "id");
+            var original = entities.GetComponent<PdaComponent>(pda);
+            original.OwnerName = "invalid";
+            original.PdaOwner = body;
+            var installed = programs.GetInstalled(pda).Select(uid => entities.GetComponent<CartridgeComponent>(uid).InstallationStatus).ToArray();
+            Assert.That(installed, Is.Not.Empty);
+            Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "PDVTarkhan", out var payload));
+            entities.DeleteEntity(body);
+            Assert.That(persistence.TryStageBody(payload, out var restored, out _, out _));
+            var id = Slot(restored, "id");
+            var device = entities.GetComponent<PdaComponent>(id);
+            Assert.That(device.PdaOwner, Is.EqualTo(restored));
+            Assert.That(device.OwnerName, Is.EqualTo("invalid"));
+            Assert.That(server.System<SharedIdCardSystem>().TryGetIdCard(id, out var card));
+            Assert.That(card.Owner, Is.EqualTo(device.IdSlot.Item));
+            Assert.That(programs.GetInstalled(id).Select(uid => entities.GetComponent<CartridgeComponent>(uid).InstallationStatus), Is.EqualTo(installed));
+            var storage = entities.GetComponent<StorageComponent>(Slot(restored, "back"));
+            var saved = storage.Container.ContainedEntities.Single(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID == "Crowbar");
+            Assert.That(storage.StoredItems[saved], Is.EqualTo(location));
             entities.DeleteEntity(restored);
         });
         await pair.CleanReturnAsync();
@@ -277,8 +346,9 @@ public sealed class SectorPoiPersistenceTest
             var berth = entities.GetComponent<StoredBerthComponent>(pod);
             Place(pair, map, "MachineCryoSleepPod", 1);
             var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
-            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
-            Assert.That(hands.TryPickup(body, tool), Is.True);
+            var rifle = entities.SpawnAttachedTo("WeaponRifleAk", map.GridCoords);
+            Assert.That(hands.TryPickup(body, rifle), Is.True);
+            Assert.That(server.System<SharedWieldableSystem>().TryWield(rifle, entities.GetComponent<WieldableComponent>(rifle), body));
             Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
             Assert.That(Finish(persistence.CheckBerthOccupancy(pod)), Is.Null);
             Assert.That(Finish(persistence.StoreOccupant(account, profile.CharacterKey, profile.Company, profile.Company,
@@ -300,7 +370,17 @@ public sealed class SectorPoiPersistenceTest
             Assert.That(persistence.TryStageBody(saved!, out var restored, out var job, out _), Is.True);
             Assert.That(job, Is.EqualTo("Contractor"));
             Assert.That(hands.TryGetActiveItem(restored, out var held), Is.True);
-            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("Crowbar"));
+            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("WeaponRifleAk"));
+            Assert.That(entities.GetComponent<GunComponent>(held.Value).Holder, Is.EqualTo(restored));
+            var offhand = hands.EnumerateHands(restored).Single(hand => hand.HeldEntity != held).HeldEntity;
+            Assert.That(entities.GetComponent<VirtualItemComponent>(offhand!.Value).BlockingEntity, Is.EqualTo(held.Value));
+            var checks = 0;
+            Assert.That(Finish(persistence.DeliverBody(claim, () => ++checks == 1, () => throw new InvalidOperationException())),
+                Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.NotReady));
+            stored = Finish(db.GetStoredCharacterAsync(account, profile.CharacterKey));
+            Assert.That(stored!.State, Is.EqualTo("stored"));
+            claim = new CharacterClaim(account, stored, Guid.NewGuid(), 1);
+            Assert.That(Finish(db.ClaimCharacterAsync(claim)), Is.Not.Null);
             Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Handoff)), Is.True);
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
             Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Complete)), Is.True);

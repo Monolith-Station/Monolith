@@ -2,18 +2,26 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Content.Shared.Body.Components;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Clothing.EntitySystems;
+using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Storage;
 using Content.Shared.Store.Components;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Manager;
@@ -31,6 +39,7 @@ public sealed partial class SectorPoiPersistenceSystem
 {
     [Dependency] private SharedContainerSystem _bodyContainers = default!;
 
+    private const string InvalidBodyLink = "!invalidBodyLink";
     private const int MaxBodyEntities = 1024;
     private const int MaxBodyDepth = 64;
     private const int MaxBodyCharacters = 4 * 1024 * 1024;
@@ -68,6 +77,40 @@ public sealed partial class SectorPoiPersistenceSystem
 
     [Dependency] private IComponentFactory _bodyFactory = default!;
     [Dependency] private SharedHandsSystem _bodyHands = default!;
+    [Dependency] private ToggleableClothingSystem _bodyClothing = default!;
+    [Dependency] private SharedGunSystem _bodyGuns = default!;
+
+    private bool HasBodyLinks(EntityUid uid, HashSet<EntityUid> tree)
+    {
+        if (TryComp<VirtualItemComponent>(uid, out var blocker) && !tree.Contains(blocker.BlockingEntity))
+            return false;
+        if (TryComp<JointComponent>(uid, out var joints) && joints.JointCount != 0)
+        {
+            foreach (var joint in joints.GetJoints.Values)
+            {
+                if (!tree.Contains(joint.BodyAUid) || !tree.Contains(joint.BodyBUid))
+                    return false;
+            }
+        }
+        if (TryComp<ToggleableClothingComponent>(uid, out var suit) &&
+            _bodyClothing.GetAttachedClothingsList(uid, suit) is { } pieces)
+        {
+            foreach (var piece in pieces)
+            {
+                if (!tree.Contains(piece))
+                    return false;
+            }
+        }
+        if (TryComp<StorageComponent>(uid, out var storage))
+        {
+            foreach (var item in storage.Container.ContainedEntities)
+            {
+                if (!storage.StoredItems.ContainsKey(item))
+                    return false;
+            }
+        }
+        return true;
+    }
 
     private void WriteCharacter(EntitySerializer serializer, EntityUid body)
     {
@@ -109,7 +152,7 @@ public sealed partial class SectorPoiPersistenceSystem
             IDependencyCollection dependencies, bool alwaysWrite = false, ISerializationContext? context = null)
         {
             if (!value.EntityId.IsValid() || !serializer.YamlUidMap.TryGetValue(value.EntityId, out var id))
-                return new ValueDataNode("invalid");
+                return serializer.InvalidNode;
 
             return new ValueDataNode(
                 $"{id.ToString(CultureInfo.InvariantCulture)}/{value.Position.X.ToString(CultureInfo.InvariantCulture)},{value.Position.Y.ToString(CultureInfo.InvariantCulture)}");
@@ -121,7 +164,10 @@ public sealed partial class SectorPoiPersistenceSystem
         payload = string.Empty;
         var tree = new HashSet<EntityUid>();
         if (!HasComp<BodyComponent>(body) || !HasComp<MobStateComponent>(body) || !CollectBody(body, body, 0, tree))
+        {
+            Log.Warning($"Couldn't collect a stored body after {tree.Count} entities.");
             return false;
+        }
 
         try
         {
@@ -130,20 +176,31 @@ public sealed partial class SectorPoiPersistenceSystem
                 Category = FileCategory.Entity,
                 MissingEntityBehaviour = MissingEntityBehaviour.Ignore,
             });
+            serializer.InvalidNode.Tag = InvalidBodyLink;
             var provider = serializer.SerializerProvider;
             provider.RegisterSerializer(new SkipRuntimeData<DoAfterComponent>());
             provider.RegisterSerializer(new SkipRuntimeData<ActiveDoAfterComponent>());
+            provider.RegisterSerializer(new SkipRuntimeData<UserInterfaceUserComponent>());
+            provider.RegisterSerializer(new GridLinks<ItemStorageLocation>());
             provider.RegisterSerializer(new BodyCoordinatesWriter(serializer));
             serializer.ReserveYamlIds(tree);
             WriteCharacter(serializer, body);
             foreach (var member in tree)
             {
+                if (!HasBodyLinks(member, tree))
+                {
+                    Log.Warning($"Unresolved equipment or joint on {MetaData(member).EntityPrototype?.ID} during storage.");
+                    return false;
+                }
                 if (member != body)
                     serializer.SerializeEntity(member);
             }
             if (serializer.GetCategory() != FileCategory.Entity || serializer.ErroringEntities.Count != 0 ||
                 !tree.SetEquals(serializer.EntityData.Values.Select(v => v.Uid)))
+            {
+                Log.Warning($"Incomplete body snapshot: {serializer.EntityData.Count}/{tree.Count} members, {serializer.ErroringEntities.Count} errors.");
                 return false;
+            }
 
             foreach (var (uid, node) in serializer.EntityData.Values)
             {
@@ -151,6 +208,9 @@ public sealed partial class SectorPoiPersistenceSystem
                 node.Add("custodyParent", new ValueDataNode(parent.ToString(CultureInfo.InvariantCulture)));
                 if (uid != body && _bodyContainers.TryGetContainingContainer(uid, out var container))
                     node.Add("custodyContainer", new ValueDataNode(container.ID));
+                if (TryComp<DamageableComponent>(uid, out var damage) && damage.TotalDamage > 0)
+                    GetOrAddComponent(node, "Damageable")["damage"] = _serialization.WriteValue(damage.Damage, context: serializer, notNullableOverride: true);
+                CleanBodyEntity(node);
                 StripInvalidRefs(node);
                 if (TryComp<StoreComponent>(uid, out var store) && store.AccountOwner is { Valid: true } owner && !tree.Contains(owner))
                     node.Add("custodyStoreOwner", new ValueDataNode(owner == mind ? "sleeper" : "unavailable"));
@@ -170,7 +230,10 @@ public sealed partial class SectorPoiPersistenceSystem
             data.Add("custodyHands", hands);
             new YamlStream(new YamlDocument(data.ToYaml())).Save(new YamlMappingFix(new Emitter(output)), false);
             if (output.GetStringBuilder().Length > MaxBodyCharacters)
+            {
+                Log.Warning($"Stored body exceeds the snapshot limit ({output.GetStringBuilder().Length} characters).");
                 return false;
+            }
             payload = output.ToString();
             return true;
         }
@@ -181,24 +244,45 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
+    private static void CleanBodyEntity(MappingDataNode node)
+    {
+        if (node.Has("mapInit"))
+            node.Remove("paused");
+        if (node.TryGet<SequenceDataNode>("components", out var components))
+        {
+            foreach (MappingDataNode component in components)
+            {
+                switch (component.Get<ValueDataNode>("type").Value)
+                {
+                    case "PlayerJob":
+                        component.Remove("spawnStation");
+                        component.Remove("spawnCoordinates");
+                        break;
+                    case "MindContainer":
+                        component.Remove("mind");
+                        break;
+                }
+            }
+        }
+    }
+
     private static void StripInvalidRefs(DataNode node)
     {
         switch (node)
         {
             case MappingDataNode mapping:
-                if (mapping.TryGet<ValueDataNode>("type", out var type) && type.Value == "MindContainer")
-                    mapping.Remove("mind");
-
-                foreach (var key in mapping.Keys.ToList())
+                List<string>? removed = null;
+                foreach (var (key, child) in mapping)
                 {
-                    var child = mapping[key];
-                    if (child is ValueDataNode { Value: "invalid" })
-                    {
+                    if (child.Tag == InvalidBodyLink)
+                        (removed ??= []).Add(key);
+                    else
+                        StripInvalidRefs(child);
+                }
+                if (removed != null)
+                {
+                    foreach (var key in removed)
                         mapping.Remove(key);
-                        continue;
-                    }
-
-                    StripInvalidRefs(child);
                 }
                 break;
 
@@ -206,13 +290,10 @@ public sealed partial class SectorPoiPersistenceSystem
                 for (var i = sequence.Count - 1; i >= 0; i--)
                 {
                     var child = sequence[i];
-                    if (child is ValueDataNode { Value: "invalid" })
-                    {
+                    if (child.Tag == InvalidBodyLink)
                         sequence.RemoveAt(i);
-                        continue;
-                    }
-
-                    StripInvalidRefs(child);
+                    else
+                        StripInvalidRefs(child);
                 }
                 break;
         }
@@ -253,7 +334,7 @@ public sealed partial class SectorPoiPersistenceSystem
                         return false;
                     node.Remove("custodyParent");
                     node.Remove("custodyContainer");
-                    StripInvalidRefs(node);
+                    CleanBodyEntity(node);
                     if (node.TryGet<ValueDataNode>("custodyStoreOwner", out var storeOwner))
                     {
                         storeOwners.Add(id, storeOwner.Value == "sleeper");
@@ -285,8 +366,21 @@ public sealed partial class SectorPoiPersistenceSystem
 
             foreach (var uid in tree)
             {
+                if (!HasBodyLinks(uid, tree))
+                {
+                    Log.Warning($"Unresolved equipment or joint on {MetaData(uid).EntityPrototype?.ID} during wake.");
+                    return false;
+                }
                 if (!TryComp<YamlUidComponent>(uid, out var yamlUid))
                     continue;
+                var parent = uid == root ? -1 : CompOrNull<YamlUidComponent>(Transform(uid).ParentUid)?.Uid;
+                var container = _bodyContainers.TryGetContainingContainer(uid, out var slot) ? slot.ID : null;
+                if (!members.Remove(yamlUid.Uid, out var expected) || expected.Parent != parent ||
+                    expected.Container != container || (MetaData(uid).EntityPrototype?.ID ?? string.Empty) != expected.Proto)
+                {
+                    Log.Warning($"Stored body member {yamlUid.Uid} ({expected.Proto}) changed prototype, parent or container.");
+                    return false;
+                }
                 if (storeOwners.TryGetValue(yamlUid.Uid, out var sleeperOwnsStore))
                 {
                     if (!TryComp<StoreComponent>(uid, out var store))
@@ -295,6 +389,11 @@ public sealed partial class SectorPoiPersistenceSystem
                     if (sleeperOwnsStore)
                         (ownedStores ??= []).Add(store);
                 }
+            }
+            if (members.Count != 0)
+            {
+                Log.Warning($"Stored body lost {members.Count} members during loading, including {members.First().Value.Proto}.");
+                return false;
             }
             if (active != null && !hands.Children.Any(pair => pair.Key == active.Value))
                 return false;
@@ -307,6 +406,11 @@ public sealed partial class SectorPoiPersistenceSystem
                 _bodyHands.AddHand(root, name, position);
                 if (!_bodyHands.TryGetHand(root, name, out var hand) || hand.Location != position)
                     return false;
+                if (hand.HeldEntity is { } held && TryComp<GunComponent>(held, out var gun))
+                {
+                    gun.Holder = root;
+                    _bodyGuns.RefreshModifiers((held, gun), root);
+                }
             }
             if (active != null && _bodyHands.GetActiveHand(root)?.Name != active.Value &&
                 !_bodyHands.TrySetActiveHand(root, active.Value))

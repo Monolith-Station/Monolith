@@ -232,18 +232,19 @@ public sealed partial class SectorCharacterCustodySystem
                 _metaData.SetEntityPaused(body, true);
                 bool Ready()
                 {
+                    if (Invalidated(token) || !InLobby(session) || !Current(session, stored, round))
+                        return false;
                     var sleepCompany = SleepCompany(_ticker.GetPlayerProfile(session).Company, originalJob);
                     var hasBodyCompany = TryComp<CompanyComponent>(body, out var company);
                     var canWake = _ticker.CanWake(session, originalJob);
-                    var ok = !Invalidated(token) && InLobby(session) && Current(session, stored, round) &&
-                        _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
+                    var ok = _poiPersistence.IsCurrentBerth(stored, berth) && Available(berth) &&
                         !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
                         _mind.GetMind(user) == null && sleepCompany == stored.CompanyId &&
                         (!hasBodyCompany || company!.CompanyName.Id == stored.CompanyId) &&
                         canWake;
                     if (!ok)
                     {
-                        Log.Warning($"Custody Ready() failed for {user}: invalidated={Invalidated(token)}, inLobby={InLobby(session)}, current={Current(session, stored, round)}, currentBerth={_poiPersistence.IsCurrentBerth(stored, berth)}, available={Available(berth)}, sleepCompany={sleepCompany} vs {stored.CompanyId}, bodyCompany={(hasBodyCompany ? company!.CompanyName.Id : "none")}, canWake={canWake}, job={originalJob}.");
+                        Log.Warning($"Custody Ready() failed for {user}: currentBerth={_poiPersistence.IsCurrentBerth(stored, berth)}, available={Available(berth)}, sleepCompany={sleepCompany} vs {stored.CompanyId}, bodyCompany={(hasBodyCompany ? company!.CompanyName.Id : "none")}, canWake={canWake}, job={originalJob}.");
                     }
                     return ok;
                 }
@@ -304,8 +305,7 @@ public sealed partial class SectorCharacterCustodySystem
                 }
 
                 var result = await _poiPersistence.DeliverBody(claim, Ready, Deliver);
-                deliveryUncertain = result is SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed
-                    or SectorPoiPersistenceSystem.DeliveryResult.HandoffUnknown;
+                deliveryUncertain = result == SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed;
             }
         }
         catch (Exception e)
