@@ -112,15 +112,15 @@ public sealed partial class DrydockSystem
             partsFull = 50;
         var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
-        if (!TryGetLoadingMap(vessel, out var mapped) ||
-            !TryCaptureArmaments(shuttleUid, mapped, out var arms, out var capturedRoots, out _))
+        if (!TryGetLoadingMap(vessel, out var mapped))
         {
             reason = "drydock-capture-failed";
             return false;
         }
-        if (!TryCaptureEngineering(shuttleUid, capturedRoots, out var machines, out var engineeringError))
+        if (!TryCaptureArmaments(shuttleUid, mapped, out var arms, out var capturedRoots, out var captureError) ||
+            !TryCaptureEngineering(shuttleUid, mapped, capturedRoots, out var machines, out captureError))
         {
-            reason = engineeringError;
+            reason = captureError;
             return false;
         }
 

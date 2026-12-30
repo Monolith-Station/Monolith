@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
@@ -23,15 +24,20 @@ public sealed partial class DrydockSystem
     [Dependency] private ISerializationManager _loadingSerializer = default!;
     [Dependency] private ITileDefinitionManager _loadingTiles = default!;
 
-    private sealed record LoadingMap(HashSet<(string, int, int)> Hosts, HashSet<Vector2i> Tiles);
+    private sealed class LoadingMap
+    {
+        public HashSet<(string Host, int X, int Y)> Hosts = new();
+        public HashSet<Vector2i> Tiles = new();
+        public Dictionary<string, List<Vector2i>> Storage = new();
+    }
 
     private Dictionary<VesselPrototype, LoadingMap> _loadingHosts = new();
 
-    private bool TryGetLoadingMap(VesselPrototype vessel, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out LoadingMap? mapped)
+    private bool TryGetLoadingMap(VesselPrototype vessel, [NotNullWhen(true)] out LoadingMap? mapped)
     {
         if (!_loadingHosts.TryGetValue(vessel, out mapped))
         {
-            mapped = new([], []);
+            mapped = new();
             var duplicates = new HashSet<(string, int, int)>();
             try
             {
@@ -51,6 +57,7 @@ public sealed partial class DrydockSystem
                     if (!group.TryGet<ValueDataNode>("proto", out var id) || string.IsNullOrWhiteSpace(id.Value) ||
                         !EngineeringPrototype(id.Value, out var proto) || !IsLoadingHost(proto))
                         continue;
+                    var storage = proto.HasComp<EntityStorageComponent>(Factory);
                     foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
                     {
                         var transform = entity.Get<SequenceDataNode>("components").OfType<MappingDataNode>()
@@ -58,9 +65,16 @@ public sealed partial class DrydockSystem
                         if (transform == null || !transform.TryGet<ValueDataNode>("parent", out var parent) || parent.Value != grid.Value)
                             continue;
                         var pos = transform.TryGet<ValueDataNode>("pos", out var node) ? _loadingSerializer.Read<Vector2>(node) : Vector2.Zero;
-                        var key = (proto.ID, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y));
+                        var tile = new Vector2i((int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y));
+                        var key = (proto.ID, tile.X, tile.Y);
                         if (!mapped.Hosts.Add(key))
                             duplicates.Add(key);
+                        else if (storage && mapped.Tiles.Contains(tile))
+                        {
+                            if (!mapped.Storage.TryGetValue(proto.ID, out var slots))
+                                mapped.Storage.Add(proto.ID, slots = new());
+                            slots.Add(tile);
+                        }
                     }
                 }
             }

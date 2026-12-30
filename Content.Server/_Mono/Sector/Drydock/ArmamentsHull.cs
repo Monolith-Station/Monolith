@@ -23,7 +23,7 @@ public sealed partial class DrydockSystem
         public Dictionary<Vector2i, EntityUid> Mounts = new();
         public Dictionary<LoadKey, EntityUid> Holders = new();
         public HashSet<LoadKey> Ambiguous = new();
-        public List<(LoadKey Holder, EntityUid Item)> Spares = new();
+        public List<(LoadKey Holder, EntityUid Owner, EntityUid Item)> Spares = new();
     }
 
     private bool TryScanArms(EntityUid grid, MapGridComponent map, out ArmScan scan)
@@ -59,7 +59,7 @@ public sealed partial class DrydockSystem
             var holder = new LoadKey("spare", tile.X, tile.Y, proto.ID, path);
             if (loader == null && storage == null)
             {
-                scan.Spares.Add((holder, uid));
+                scan.Spares.Add((holder, uid, uid));
                 continue;
             }
 
@@ -79,7 +79,7 @@ public sealed partial class DrydockSystem
                 }
                 if (Transform(child).ParentUid != uid)
                     return false;
-                scan.Spares.Add((holder, child));
+                scan.Spares.Add((holder, uid, child));
             }
         }
 
@@ -109,9 +109,26 @@ public sealed partial class DrydockSystem
         return new LoadKey("gun", tile.X, tile.Y, host, mounted ? "mount" : "fixed");
     }
 
+    private static bool TryMatchStorage(LoadingMap mapped, ArmScan scan, LoadKey source, EntityUid owner, out LoadKey holder)
+    {
+        holder = source;
+        if (scan.Holders[source] == owner && mapped.Hosts.Contains((source.Host, source.X, source.Y)))
+            return true;
+        if (!mapped.Storage.TryGetValue(source.Host, out var slots))
+            return false;
+
+        foreach (var tile in slots)
+        {
+            holder = source with { X = tile.X, Y = tile.Y };
+            if (mapped.Hosts.Contains((source.Host, tile.X, tile.Y)) && scan.Holders.TryAdd(holder, owner))
+                return true;
+        }
+        return false;
+    }
+
     private bool TryCaptureArmaments(EntityUid grid, LoadingMap mapped, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
     {
-        error = ArmError;
+        error = "drydock-capture-failed";
         arms = new();
         capturedRoots = new();
         if (!TryComp<MapGridComponent>(grid, out var map) || !TryScanArms(grid, map, out var scan))
@@ -159,15 +176,27 @@ public sealed partial class DrydockSystem
         }
 
         var ordinals = new Dictionary<LoadKey, int>();
-        foreach (var (source, uid) in scan.Spares)
+        var previous = EntityUid.Invalid;
+        var holder = default(LoadKey);
+        foreach (var (source, owner, uid) in scan.Spares)
         {
+            if (owner != previous)
+            {
+                previous = owner;
+                holder = source;
+                if (source.Path == "storage")
+                {
+                    if (!TryMatchStorage(mapped, scan, source, owner, out holder))
+                    {
+                        error = "drydock-ammo-storage-failed";
+                        return false;
+                    }
+                }
+                else if (scan.Ambiguous.Contains(source))
+                    return false;
+            }
             if (!capturedRoots.Add(uid) || !TryReadArmItem(uid, out var spare) ||
                 !ValidArmItem(spare, MetaData(uid).EntityPrototype!))
-                return false;
-            var holder = source;
-            if (source.Path == "storage" && (scan.Ambiguous.Contains(source) || !mapped.Hosts.Contains((source.Host, source.X, source.Y))))
-                holder = source with { Host = spare.Proto, Path = "loose" };
-            else if (scan.Ambiguous.Contains(source))
                 return false;
             var index = ordinals.GetValueOrDefault(holder);
             ordinals[holder] = index + 1;
@@ -216,7 +245,7 @@ public sealed partial class DrydockSystem
         if (removed && TryComp<FireControlGridComponent>(grid, out var fireControl))
             _fireControl.RefreshControllables(grid, fireControl);
 
-        foreach (var (_, uid) in scan.Spares)
+        foreach (var (_, _, uid) in scan.Spares)
             Del(uid);
         foreach (var state in arms)
         {
