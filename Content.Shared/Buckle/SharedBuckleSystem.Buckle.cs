@@ -533,8 +533,13 @@ public abstract partial class SharedBuckleSystem
         if (_gameTiming.CurTime < buckle.Comp.BuckleTime + buckle.Comp.Delay)
             return false;
 
-        if (user != null && !_interaction.InRangeUnobstructed(user.Value, strap.Owner, buckle.Comp.Range, popup: popup))
+        // Mono Start
+        var atStrap = user == buckle.Owner && strapComp.Position == StrapPosition.Down &&
+                       Transform(buckle) is { ParentUid: var parent, LocalPosition: var offset } &&
+                       parent == strap.Owner && offset == Vector2.Zero;
+        if (user != null && !atStrap && !_interaction.InRangeUnobstructed(user.Value, strap.Owner, buckle.Comp.Range, popup: popup))
             return false;
+        // Mono End
 
         var unbuckleAttempt = new UnbuckleAttemptEvent(strap, buckle!, user, popup);
         RaiseLocalEvent(buckle, ref unbuckleAttempt);

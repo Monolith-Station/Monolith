@@ -66,10 +66,12 @@ public sealed partial class SectorCharacterCustodySystem
             return berth.Comp.Kind == "pod" && seat == null &&
                 TryComp<CryoSleepComponent>(berth.Owner, out var occupied) && occupied.BodyContainer.ContainedEntity == body;
 
-        if (_containers.IsEntityInContainer(body) || !_interaction.InRangeUnobstructed(body, berth.Owner))
+        if (_containers.IsEntityInContainer(body))
             return false;
+        if (berth.Comp.Kind == "bed")
+            return seat == berth.Owner && Transform(body).ParentUid == berth.Owner;
 
-        return berth.Comp.Kind == "bed" ? seat == berth.Owner : berth.Comp.Kind == "pod" && seat == null &&
+        return berth.Comp.Kind == "pod" && seat == null && _interaction.InRangeUnobstructed(body, berth.Owner) &&
             TryComp<CryoSleepComponent>(berth.Owner, out var pod) && pod.BodyContainer.ContainedEntity == null;
     }
 
