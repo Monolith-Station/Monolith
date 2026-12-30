@@ -181,7 +181,7 @@ internal sealed partial class WarehousePlan
                 _wing % 2 == 1 ? ServiceRoom.Ruins : ServiceRoom.Mess;
             var floor = office ? style.MatchingWood[rng.Next(style.MatchingWood.Count)] :
                 kind is ServiceRoom.Workshop or ServiceRoom.Machinery or ServiceRoom.Ruins
-                    ? style.Workshop[rng.Next(style.Workshop.Count)]
+                    ? settings.Concrete[rng.Next(settings.Concrete.Count)]
                     : style.Hardstand;
             var suite = Suite(source);
             var shared = parent < 0 ? hall && _wing % 4 == 0 :
@@ -470,7 +470,7 @@ internal sealed partial class WarehousePlan
                 Door(from);
                 Door(to);
                 foreach (var point in _crawl)
-                    deck.Floors.Add(point, style.Plating);
+                    deck.Floors.Add(point, style.Receiving);
                 _walkways.UnionWith(_crawl);
                 if (_crawl.Count >= 5)
                     WidenBend(backing);
@@ -555,7 +555,7 @@ internal sealed partial class WarehousePlan
                 for (var j = 0; j <= span; j++)
                 {
                     var tile = wall + step * j;
-                    deck.Floors[tile] = j == 0 || j == span ? style.Plate : style.Plating;
+                    deck.Floors[tile] = j == 0 || j == span ? style.Hardstand : style.Aisle;
                     _walkways.Add(tile);
                 }
                 for (var j = 1; j < span; j++)
@@ -614,10 +614,10 @@ internal sealed partial class WarehousePlan
             Connect(from, to);
             Open(face);
             Door(exit);
-            deck.Floors[wall] = style.Plate;
+            deck.Floors[wall] = style.Hardstand;
             for (var tile = wall + step; tile != back; tile += step)
             {
-                deck.Floors.Add(tile, style.Plating);
+                deck.Floors.Add(tile, style.Receiving);
                 _reserved.Add(tile);
                 _walkways.Add(tile);
             }
@@ -659,11 +659,11 @@ internal sealed partial class WarehousePlan
 
             var middle = length / 2;
             var open = arcade || gallery || kind == ServiceRoom.Court || rng.Next(3) == 0;
-            var floor = gallery ? style.Plating : kind switch
+            var floor = gallery ? style.Receiving : kind switch
             {
                 ServiceRoom.Stores => style.Receiving,
                 ServiceRoom.Machinery => style.Plating,
-                _ => style.Workshop[rng.Next(style.Workshop.Count)],
+                _ => settings.Concrete[rng.Next(settings.Concrete.Count)],
             };
             for (var i = 0; i < length; i++)
             {
@@ -692,14 +692,7 @@ internal sealed partial class WarehousePlan
                 }
                 Open(panel);
                 _walkways.Add(edge);
-                deck.Floors[edge] = style.Plate;
-                if (!landing)
-                {
-                    deck.Floors[edge - step] = floor;
-                    var opposite = edge - step * 2;
-                    if (passage.Contains(opposite) && !bays.Contains(opposite))
-                        deck.Floors[opposite] = floor;
-                }
+                deck.Floors[edge] = style.Hardstand;
                 if (arcade && i > 0 && i < length - 1)
                 {
                     var item = kind switch
@@ -812,8 +805,8 @@ internal sealed partial class WarehousePlan
             var kitchen = rng.Next(2) == 0;
             for (var x = 0; x < length; x++)
             {
-                deck.Floors[At(x, 4)] = style.Plating;
-                deck.Floors[At(x, depth)] = style.Plating;
+                deck.Floors[At(x, 4)] = style.Aisle;
+                deck.Floors[At(x, depth)] = style.Receiving;
                 if (x == 0 || x == length - 1 || x == 2 || x == length - 3)
                     continue;
                 var glass = x > 2 && x < length - 3 && x != split;
@@ -1203,7 +1196,7 @@ internal sealed partial class WarehousePlan
 
                 var pallet = style.Freight[rng.Next(style.Freight.Count)];
                 var wreck = settings.Wrecks[rng.Next(settings.Wrecks.Count)];
-                var floor = style.Workshop[rng.Next(style.Workshop.Count)];
+                var floor = settings.Concrete[rng.Next(settings.Concrete.Count)];
                 var freight = rng.Next(3) != 0;
                 var gap = rng.Next(span);
                 var stack = rng.Next(2) == 0 ? style.Machine : style.Freight[rng.Next(style.Freight.Count)];
@@ -1405,7 +1398,8 @@ internal sealed partial class WarehousePlan
         {
             if (!Fits(tile))
                 return false;
-            var storage = style.Cabinets.Contains(item) || style.Filing.Contains(item) || style.Racks.Contains(item);
+            var storage = item == settings.WorkshopShelf || style.Cabinets.Contains(item) ||
+                style.Filing.Contains(item) || style.Racks.Contains(item);
             var reach = tile + facing;
             if (storage && (!room.ContainsTile(reach) || occupied.Contains(reach)))
                 return false;
@@ -1427,14 +1421,14 @@ internal sealed partial class WarehousePlan
         var area = room.Width * room.Height;
         var large = area >= 30;
         var camp = kind is ServiceRoom.Squat or ServiceRoom.Mess;
-        var budget = Math.Min(places.Count, area / (camp ? 4 : 6) + rng.Next(1, 3));
+        var budget = Math.Min(places.Count, area / (camp || kind == ServiceRoom.Workshop ? 4 : 6) + rng.Next(1, 3));
         var bench = Pick(style.Benches);
         var face = rng.Next(4);
         var turned = rng.Next(2) == 0;
         var pallet = Pick(style.Freight);
         if (camp || kind == ServiceRoom.Controls)
         {
-            var finish = style.Storage[rng.Next(style.Storage.Count)];
+            var finish = settings.Concrete[rng.Next(settings.Concrete.Count)];
             for (var x = room.Left; x < room.Right; x++)
             for (var y = room.Bottom; y < room.Top; y++)
                 deck.Floors[new Vector2i(x, y)] = finish;
@@ -1552,7 +1546,6 @@ internal sealed partial class WarehousePlan
             ServiceRoom.Squat => Pick(settings.Mattresses),
             ServiceRoom.Mess => style.FoldingTable,
             ServiceRoom.Machinery => dismantled ? Pick(settings.Wrecks) : style.Machine,
-            ServiceRoom.Workshop when salvage => style.EndTable,
             ServiceRoom.Stores => rng.Next(2) == 0 ? Pick(style.Racks) : pallet,
             ServiceRoom.Ruins => Pick(settings.Wrecks),
             _ => bench,
@@ -1760,7 +1753,33 @@ internal sealed partial class WarehousePlan
             break;
         }
 
-        if (large && occupied.Count > 0 && kind is not (ServiceRoom.Machinery or ServiceRoom.Plant))
+        if (kind == ServiceRoom.Workshop)
+        {
+            foreach (var start in places)
+            {
+                if (inside.ContainsTile(start) || !Fits(start))
+                    continue;
+                var front = start.X == room.Left ? Vector2i.Right : start.X == room.Right - 1 ? Vector2i.Left :
+                    start.Y == room.Bottom ? Vector2i.Up : Vector2i.Down;
+                var along = new Vector2i(-front.Y, front.X);
+                if (turned)
+                    along = -along;
+                var work = start + along;
+                var mat = work + front;
+                if (!Fits(work) || !Fits(mat) || !Place(start, settings.WorkshopShelf, front))
+                    continue;
+                if (Place(work, bench, front))
+                {
+                    reserved.Add(mat);
+                    deck.Floors[mat] = style.Hardstand;
+                    Top(mat, style.Mat, front);
+                    if (large)
+                        Place(work + along, bench, front);
+                }
+                break;
+            }
+        }
+        else if (large && occupied.Count > 0 && kind is not (ServiceRoom.Machinery or ServiceRoom.Plant))
         {
             var distance = 5f;
             Vector2i? second = null;
@@ -1864,6 +1883,7 @@ internal sealed partial class WarehousePlan
                 ServiceRoom.Ruins => rng.Next(3) == 0 ? Pick(style.Refuse) : Pick(settings.Wrecks),
                 ServiceRoom.Controls => Pick(style.Filing),
                 ServiceRoom.Stores => rng.Next(3) == 0 ? pallet : Pick(style.Racks),
+                ServiceRoom.Workshop => rng.Next(3) == 0 ? settings.WorkshopShelf : bench,
                 ServiceRoom.Machinery => dismantled ? Pick(style.Refuse) : rng.Next(2) == 0 ? style.Machine : pallet,
                 _ => rng.Next(4) switch
                 {

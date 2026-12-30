@@ -100,7 +100,7 @@ internal sealed partial class WarehousePlan
             for (var y = -3; y <= 3; y++)
             {
                 var point = tile + new Vector2i(x, y);
-                deck.Floors[point] = style.Workshop[i % style.Workshop.Count];
+                deck.Floors[point] = settings.Concrete[i % settings.Concrete.Count];
                 bays.Add(point);
             }
             lamps.Add(tile + new Vector2i(-1, 3));
@@ -205,5 +205,23 @@ internal sealed partial class WarehousePlan
         }
 
         await BuildServiceRooms(deck, settings, lining, mounted, passage, bays, fixtures, rng, suspend);
+        foreach (var tile in passage)
+        {
+            if (!settings.Concrete.Contains(deck.Floors[tile]))
+                deck.Floors[tile] = style.Receiving;
+        }
+
+        fixtures.Clear();
+        foreach (var item in deck.Objects)
+            fixtures.Add(item.Tile);
+        foreach (var (tile, floor) in deck.Floors)
+        {
+            if (fixtures.Contains(tile))
+                continue;
+            if (floor == style.Plating)
+                deck.Objects.Add((tile, settings.Catwalk, Angle.Zero));
+            else if (settings.Concrete.Contains(floor) && rng.NextSingle() < settings.DirtChance)
+                deck.Grime.Add(tile);
+        }
     }
 }

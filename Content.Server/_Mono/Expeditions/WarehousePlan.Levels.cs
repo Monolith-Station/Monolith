@@ -12,6 +12,7 @@ internal sealed partial class WarehousePlan
         internal Dictionary<Vector2i, ProtoId<ContentTileDefinition>> Floors = new();
         internal List<(Vector2i Tile, EntProtoId Prototype, Angle Rotation)> Objects = new();
         internal List<Vector2i> Cover = new();
+        internal List<Vector2i> Grime = new();
     }
 
     internal sealed class Storeys(DistrictLevels settings, DistrictChart chart)

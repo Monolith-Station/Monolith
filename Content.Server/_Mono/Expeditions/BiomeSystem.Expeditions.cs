@@ -39,7 +39,7 @@ public sealed partial class BiomeSystem
         var remaining = footprint.Count;
         foreach (var tile in footprint)
         {
-            CollectBedrock(map, grid, biome, tile, batch);
+            CollectBedrock(map, grid, biome, tile, batch, 2);
             if (--remaining > 0 && batch.Count < 100 && remaining % 128 != 0)
                 continue;
             _mapSystem.SetTiles(map, grid, batch);
@@ -66,18 +66,24 @@ public sealed partial class BiomeSystem
             _mapSystem.SetTile(map, grid, tile, sand.Value);
         }
 
-        var batch = new List<(Vector2i, Tile)>(8);
-        CollectBedrock(map, grid, biome, tile, batch);
+        _frontier.Clear();
+        CollectBedrock(map, grid, biome, tile, _frontier, ChunkSize / 2);
+        if (_frontier.Count == 0)
+            return;
+
+        var batch = _frontier;
         _mapSystem.SetTiles(map, grid, batch);
         foreach (var (point, floor) in batch)
             PlaceRock(map, grid, biome, point, floor);
     }
 
+    private List<(Vector2i, Tile)> _frontier = new();
+
     private void CollectBedrock(EntityUid map, MapGridComponent grid, BiomeComponent biome, Vector2i center,
-        List<(Vector2i, Tile)> batch)
+        List<(Vector2i, Tile)> batch, int radius)
     {
-        for (var x = -2; x <= 2; x++)
-        for (var y = -2; y <= 2; y++)
+        for (var x = -radius; x <= radius; x++)
+        for (var y = -radius; y <= radius; y++)
         {
             var tile = center + new Vector2i(x, y);
             if (!biome.ModifiedTiles.GetOrNew(DistrictChunk(tile)).Add(tile) ||
@@ -93,7 +99,9 @@ public sealed partial class BiomeSystem
         if (!TryGetEntity(tile, biome.Layers, floor, biome.Seed, (map, grid), out var prototype))
             return;
         var rock = SpawnAttachedTo(prototype, _mapSystem.GridTileToLocal(map, grid, tile));
-        AddComp<DistrictRockComponent>(rock).Basement = map;
+        var seam = AddComp<DistrictRockComponent>(rock);
+        seam.Basement = map;
+        seam.Tile = tile;
         biome.LoadedEntities.GetOrNew(DistrictChunk(tile)).Add(rock, tile);
     }
 

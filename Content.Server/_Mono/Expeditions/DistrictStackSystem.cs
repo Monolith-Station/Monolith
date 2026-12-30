@@ -28,6 +28,7 @@ public sealed partial class DistrictStackComponent : Component
 public sealed partial class DistrictRockComponent : Component
 {
     public EntityUid Basement;
+    public Vector2i Tile;
 }
 
 public sealed partial class DistrictStackSystem : EntitySystem
@@ -43,7 +44,8 @@ public sealed partial class DistrictStackSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DistrictStackComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<DistrictRockComponent, AnchorStateChangedEvent>(OnRockRemoved);
+        SubscribeLocalEvent<DistrictRockComponent, AnchorStateChangedEvent>(OnRockUnanchored);
+        SubscribeLocalEvent<DistrictRockComponent, EntityTerminatingEvent>(OnRockDeleted);
         SubscribeLocalEvent<DistrictBedrockComponent, TileChangedEvent>(OnBedrockChanged);
         SubscribeLocalEvent<DistrictSurfaceComponent, DistrictExcavatedEvent>(OnExcavated);
         SubscribeLocalEvent<MobStateComponent, EntParentChangedMessage>(OnArrival);
@@ -82,19 +84,30 @@ public sealed partial class DistrictStackSystem : EntitySystem
 
         foreach (var (map, tile) in _excavated)
         {
-            if (TryComp<MapGridComponent>(map, out var grid) && _maps.GetTileRef(map, grid, tile).Tile.IsEmpty)
-                _biomes.ExposeBedrock(map, grid, tile, true);
+            if (TryComp<MapGridComponent>(map, out var grid))
+                _biomes.ExposeBedrock(map, grid, tile, _maps.GetTileRef(map, grid, tile).Tile.IsEmpty);
         }
         _excavated.Clear();
     }
 
-    private void OnRockRemoved(Entity<DistrictRockComponent> ent, ref AnchorStateChangedEvent args)
+    private void OnRockUnanchored(Entity<DistrictRockComponent> ent, ref AnchorStateChangedEvent args)
     {
-        var map = ent.Comp.Basement;
-        if (args.Anchored || args.Transform.GridUid != map || !TryComp<MapGridComponent>(map, out var grid))
+        if (!args.Anchored)
+            ExposeSeam(ent.Comp);
+    }
+
+    private void OnRockDeleted(Entity<DistrictRockComponent> ent, ref EntityTerminatingEvent args)
+    {
+        ExposeSeam(ent.Comp);
+    }
+
+    private void ExposeSeam(DistrictRockComponent rock)
+    {
+        var map = rock.Basement;
+        if (!map.IsValid() || TerminatingOrDeleted(map) || EntityManager.IsQueuedForDeletion(map))
             return;
-        ent.Comp.Basement = EntityUid.Invalid;
-        _biomes.ExposeBedrock(map, grid, _maps.LocalToTile(map, grid, args.Transform.Coordinates));
+        rock.Basement = EntityUid.Invalid;
+        _excavated.Add((map, rock.Tile));
     }
 
     internal DistrictStackComponent Create(EntityUid root, DistrictLevels settings)

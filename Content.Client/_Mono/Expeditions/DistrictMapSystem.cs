@@ -55,7 +55,8 @@ public sealed partial class DistrictMapSystem : EntitySystem
             return;
         }
 
-        _window.Refresh((int) Math.Ceiling(remaining.TotalSeconds));
+        var player = Position(out var depth);
+        _window.Refresh((int) Math.Ceiling(remaining.TotalSeconds), player, depth);
     }
 
     private DistrictChart? ChartAt(TransformComponent xform, out int depth)
@@ -71,13 +72,19 @@ public sealed partial class DistrictMapSystem : EntitySystem
         return TryComp<DistrictChartComponent>(map, out var data) ? data.Chart : null;
     }
 
-    public DistrictChart? LocalChart()
+    internal DistrictChart? LocalChart(out Vector2? position, out int depth)
     {
-        return TryComp<TransformComponent>(_players.LocalEntity, out var xform) &&
-            ChartAt(xform, out _) is { } chart && chart.Deadline > _timing.CurTime ? chart : null;
+        position = null;
+        depth = 0;
+        if (!TryComp<TransformComponent>(_players.LocalEntity, out var xform) || xform.MapUid == null)
+            return null;
+
+        position = _transform.GetWorldPosition(xform);
+        var chart = ChartAt(xform, out depth);
+        return chart?.Deadline > _timing.CurTime ? chart : null;
     }
 
-    internal Vector2? Position(out int depth)
+    private Vector2? Position(out int depth)
     {
         depth = 0;
         if (_owner == null || _players.LocalEntity != _owner || !TryComp<TransformComponent>(_owner, out var xform) ||
@@ -89,22 +96,27 @@ public sealed partial class DistrictMapSystem : EntitySystem
 
     public bool ShowCached(BaseWindow host, TimeSpan deadline)
     {
-        var chart = LocalChart() ?? (_owner == _players.LocalEntity ? _chart : null);
+        var chart = LocalChart(out _, out _) ?? (_owner == _players.LocalEntity ? _chart : null);
         if (chart == null || chart.Deadline != deadline || deadline <= _timing.CurTime)
             return false;
         Show(host, chart);
         return true;
     }
 
-    public void Show(BaseWindow host, DistrictChart chart)
+    internal void Remember(DistrictChart chart)
     {
-        if (!host.IsOpen || chart.Deadline <= _timing.CurTime)
-            return;
         if (_chart?.Deadline != chart.Deadline || _owner != _players.LocalEntity)
             Reset();
 
         _chart = chart;
         _owner = _players.LocalEntity;
+    }
+
+    public void Show(BaseWindow host, DistrictChart chart)
+    {
+        if (!host.IsOpen || chart.Deadline <= _timing.CurTime)
+            return;
+        Remember(chart);
         if (_host != host)
         {
             _window?.Close();

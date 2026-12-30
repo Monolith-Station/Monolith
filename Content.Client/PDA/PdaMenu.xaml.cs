@@ -5,7 +5,6 @@ using Content.Shared.CartridgeLoader;
 using Content.Client.Message;
 using Content.Shared._NF.Bank;
 // Mono Start
-using Content.Client._Mono.Expeditions;
 using Content.Shared._NF.Bank.Components;
 using Robust.Client.Player;
 // Mono End
@@ -27,8 +26,6 @@ namespace Content.Client.PDA
         // Mono Start
         [Dependency] private IEntityManager _entities = default!;
         [Dependency] private IPlayerManager _players = default!;
-        private DistrictMapSystem _districtMaps;
-        private TimeSpan _nextMapCheck;
         // Mono End
         private readonly ClientGameTicker _gameTicker;
 
@@ -71,14 +68,6 @@ namespace Content.Client.PDA
             ProgramCloseButton.IconTexture = new SpriteSpecifier.Texture(new("/Textures/Interface/Nano/cross.svg.png"));
 
 
-            // Mono Start
-            _districtMaps = _entities.System<DistrictMapSystem>();
-            DistrictMap.OnPressed += _ =>
-            {
-                if (_districtMaps.LocalChart() is { } chart)
-                    _districtMaps.Show(this, chart);
-            };
-            // Mono End
             HomeButton.OnPressed += _ => ToHomeScreen();
 
             ProgramListButton.OnPressed += _ =>
@@ -172,18 +161,6 @@ namespace Content.Client.PDA
 
             HideAllViews();
             ToHomeScreen();
-        }
-
-        // Mono
-        protected override void FrameUpdate(FrameEventArgs args)
-        {
-            base.FrameUpdate(args);
-            if (_gameTiming.CurTime < _nextMapCheck)
-                return;
-            _nextMapCheck = _gameTiming.CurTime + TimeSpan.FromSeconds(0.5);
-            var chart = _districtMaps.LocalChart();
-            DistrictMap.Visible = chart != null;
-            _districtMaps.CheckDeadline(this, chart?.Deadline);
         }
 
         public void UpdateState(PdaUpdateState state)

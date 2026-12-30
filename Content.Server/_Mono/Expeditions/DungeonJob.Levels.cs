@@ -56,6 +56,16 @@ public sealed partial class DungeonJob
                 if (!ValidateResume() || grid.Deleted)
                     return false;
 
+                foreach (var tile in deck.Grime)
+                {
+                    var coords = _maps.GridTileToLocal(map, grid, tile).Offset(-grid.TileSizeHalfVector);
+                    _decals.TryAddDecal(style.Grime[caves.Next(style.Grime.Count)], coords, out _,
+                        rotation: Angle.FromDegrees(caves.Next(4) * 90), cleanable: true);
+                    await SuspendDungeon();
+                    if (!ValidateResume() || grid.Deleted)
+                        return false;
+                }
+
                 foreach (var (tile, floor) in deck.Floors)
                 {
                     if (floor != decks.Settings.CaveFloor || caves.NextSingle() >= style.PebbleChance)

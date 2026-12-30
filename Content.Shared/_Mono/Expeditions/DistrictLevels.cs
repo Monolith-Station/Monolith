@@ -28,6 +28,10 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public EntProtoId OfficeRug;
     [DataField(required: true)] public EntProtoId BrokenChair;
     [DataField(required: true)] public EntProtoId WasteBin;
+    [DataField(required: true)] public EntProtoId Catwalk;
+    [DataField(required: true)] public EntProtoId WorkshopShelf;
+    [DataField(required: true)] public List<ProtoId<ContentTileDefinition>> Concrete = new();
+    [DataField(required: true)] public float DirtChance;
     [DataField(required: true)] public int LightSpacing;
     [DataField(required: true)] public ProtoId<BiomeTemplatePrototype> Bedrock;
     [DataField(required: true)] public ProtoId<ContentTileDefinition> CaveFloor;

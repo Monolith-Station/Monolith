@@ -40,6 +40,10 @@
       brokenChair: N14ChairOfficeBlueBroken
       wasteBin: N14Trashbin
       lightSpacing: 9
+      catwalk: Catwalk
+      workshopShelf: MonoIndustrialSteelRack
+      concrete: [ FloorConcreteCrocus, FloorConcreteMonoCrocus, FloorConcreteSmoothCrocus ]
+      dirtChance: 0.18
       bedrock: DistrictBedrock
       caveFloor: FloorAsteroidSand
       caveLinks: 2

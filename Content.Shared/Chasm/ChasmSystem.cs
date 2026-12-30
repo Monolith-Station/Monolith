@@ -1,5 +1,6 @@
 ﻿using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
+using Content.Shared._Mono.Planets; // Mono
 using Content.Shared.Movement.Events;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Shared.Audio;
@@ -58,6 +59,11 @@ public sealed partial class ChasmSystem : EntitySystem
 
     public void StartFalling(EntityUid chasm, ChasmComponent component, EntityUid tripper, bool playSound = true)
     {
+        // Mono Start
+        if (HasComp<PlanetFloorComponent>(Transform(tripper).MapUid))
+            return;
+        // Mono End
+
         var falling = AddComp<ChasmFallingComponent>(tripper);
 
         falling.NextDeletionTime = _timing.CurTime + falling.DeletionTime;
