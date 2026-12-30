@@ -1,0 +1,110 @@
+- type: entity
+  parent: ShipMissileSandboxHE
+  id: ShipMissileSandboxBVK
+  name: SS-N-40 8K35 BVK missile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SandboxVisuals.Running:
+        plume:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Sprite
+    layers:
+    - state: 8k35_bvk
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: plume
+      map: ["plume"]
+      shader: unshaded
+      offset: 1, 0
+  - type: Projectile
+    damage:
+      types:
+        Structural: 7500
+        Blunt: 600
+        Heat: 300
+  - type: Explosive
+    totalIntensity: 15000
+  - type: TargetGuided
+    turnRate: 110
+    maxLifetime: 120
+    fallbackTime: 120
+  - type: TimedDespawn
+    lifetime: 120
+
+- type: entity
+  parent: ShipMissileSandboxBVK
+  id: ShipMissileSandboxBVCM
+  name: SS-N-40 8K35 BVCM missile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: 8k35_bvcm
+      map: ["enum.AmmoVisualLayers.Base"]
+    - state: plume
+      map: ["plume"]
+      shader: unshaded
+      offset: 1, 0
+  - type: SandboxMissile
+    countermeasures: 6
+    decoyBurst: 2
+    decoyCooldown: 2.5
+    decoyLimit: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:ExplodeBehavior
+
+- type: entity
+  parent: SandboxHEMissile
+  id: SandboxBVKMissile
+  name: SS-N-40 8K35-BVK cruise missile
+  description: A development of the 8K30 to handle new threats and enhance mission capabilities. The upgrades include full electronics overhauls, advanced seekers for IR/EM/radar, datalink capabilities, and a heftier payload. In it's terminal phase, a snake pattern is utilized to throw off the predictive guidance of PD guns & anti-munition missiles. This is a fearsome weapon by any metric.
+  components:
+  - type: Tag
+    tags: [SandboxCruiseMissiles, SandboxBVK]
+  - type: SandboxPayload
+    round: BVK
+  - type: CartridgeAmmo
+    proto: ShipMissileSandboxBVK
+  - type: Sprite
+    layers:
+    - state: 8k35_bvk
+      map: ["enum.AmmoVisualLayers.Base"]
+
+- type: entity
+  parent: SandboxBVKMissile
+  id: SandboxBVCMMissile
+  name: SS-N-40 8K35-BVCM cruise missile
+  description: A development of the 8K30 to handle new threats and enhance mission capabilities. The upgrades include full electronics overhauls, advanced seekers for IR/EM/radar, datalink capabilities, and a heftier payload. In it's terminal phase, a snake pattern is utilized to throw off the predictive guidance of PD guns & anti-munition missiles. This is a fearsome weapon by any metric. On this variant, the armor reinforcing is sacrificed for 6 heavy-duty countermeasures deployed in the terminal phase, or when an anti-munition seeker is detected.
+  components:
+  - type: Tag
+    tags: [SandboxCruiseMissiles, SandboxBVCM]
+  - type: SandboxPayload
+    round: BVCM
+  - type: CartridgeAmmo
+    proto: ShipMissileSandboxBVCM
+  - type: Sprite
+    layers:
+    - state: 8k35_bvcm
+      map: ["enum.AmmoVisualLayers.Base"]
+
+- type: entity
+  parent: SparkFlare
+  id: SandboxDecoy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 2.5
+  - type: RadarCountermeasure
+    active: false
+  - type: TargetSeekingTarget
+    requireSeekerWhitelist: true

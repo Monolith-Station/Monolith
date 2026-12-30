@@ -1,0 +1,17 @@
+- type: entity
+  parent: ComputerPalletConsoleNFMarket
+  id: ComputerStrategicCargoSale
+  suffix: Strategic
+  components:
+  - type: CargoPalletConsole
+    applyMarketModifierToTotal: true
+  - type: MarketModifier
+    mod: 0.5
+
+- type: entity
+  parent: GasSaleConsoleVeryLow
+  id: ComputerStrategicGasSale
+  suffix: Strategic
+  components:
+  - type: MarketModifier
+    buy: false

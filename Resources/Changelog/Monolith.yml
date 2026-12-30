@@ -29073,3 +29073,184 @@ Entries:
   id: 3077
   time: '2026-12-28T19:20:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5352
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed ramming barely working.
+  id: 3078
+  time: '2026-12-28T19:49:45.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5357
+- author: Mrrpip
+  changes:
+    - type: Add
+      message: Added radar blips to drone cores.
+  id: 3079
+  time: '2026-12-29T03:44:11.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5359
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: converted wallmounted computers to finally match the walls.
+  id: 3080
+  time: '2026-12-29T05:40:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5360
+- author: kasature90
+  changes:
+    - type: Add
+      message: You can now make your POI a bus stop, if you want that for some reason.
+    - type: Add
+      message: The POI hardpoint menu has been expanded just a tiny tiny bit.
+    - type: Tweak
+      message: Strategic POIs take the IFF color from their company now.
+    - type: Fix
+      message: >-
+        Ok, THIS TIME the cryo for POIs must be fixed, there's no way it's still
+        broken.
+    - type: Fix
+      message: Fixed strategic POI NFRs resetting back to their base state each round
+    - type: Fix
+      message: Fixed a tiny 1px line on the recycler's sprite
+  id: 3081
+  time: '2026-12-29T06:10:21.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5362
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: >-
+        Most of handheld|helmet lightsources (flashlights, seclites, hardsuits
+        helmets, helmets with flashlights) have received more radius and less
+        power consumption (by 4x).
+    - type: Tweak
+      message: >-
+        Floodlight now covers a massive radius (20), but actually consumes power
+        now.
+  id: 3082
+  time: '2026-12-29T06:10:37.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5356
+- author: thoughtlessuser
+  changes:
+    - type: Tweak
+      message: Added outpost tier walls to the armory, NFR, and bridge of PDV Nuravar.
+    - type: Tweak
+      message: Changed various weapons on PDV Nuravar. Namely Hades -> Leviathan.
+    - type: Fix
+      message: >-
+        Removed maintenance & duplicate heretic console component from PDV
+        Nuravar.
+  id: 3083
+  time: '2026-12-29T10:20:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5364
+- author: kasature90
+  changes:
+    - type: Fix
+      message: >-
+        Fixed drydock not going through the full process that shipyard does
+        (like company IFF colors)
+  id: 3084
+  time: '2026-12-29T10:28:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5365
+- author: chaoticevilizardwizard
+  changes:
+    - type: Tweak
+      message: >-
+        Outpost walls are no longer six trillion times stronger than normal
+        walls, being a bit better than reinforced plastit walls found on capital
+        ships.
+    - type: Tweak
+      message: >-
+        Outpost walls are also only a bit more expensive than reinforced plastit
+        walls to repair as they have been made not unbreakable by anything short
+        of the nuke.
+  id: 3085
+  time: '2026-12-29T13:37:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5366
+- author: Corrupt142
+  changes:
+    - type: Tweak
+      message: linked up nuravars turrets to a turret controler
+    - type: Tweak
+      message: added a holopad to the bridge of nuravar
+  id: 3086
+  time: '2026-12-29T14:43:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5367
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed gun prediction maybe?
+  id: 3087
+  time: '2026-12-29T15:23:33.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5369
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Big drone QOL improvements. You can queue up waypoints now (shift+RMB),
+        you can right click on ships now to follow/attack, you can access EMCON
+        panels remotely on them, you can tell them to autodock now, they
+        automatically link on purchase now, they don't shoot eachother, etc.
+    - type: Add
+      message: >-
+        You can select which dock your ship will try to spawn at in shipyard
+        consoles now (it's by the filter options)
+    - type: Tweak
+      message: Missiles don't target the company of the ship they were shot from now.
+    - type: Tweak
+      message: Drones need drone servers now, the cost is based off tile count.
+  id: 3088
+  time: '2026-12-29T19:09:44.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5373
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Added 2 really expensive sandbox missile variants that are capable of
+        some really advanced guidance stuff. Like, super advanced. The base
+        missiles have also gained some minor capabilities.
+    - type: Tweak
+      message: >-
+        Also some Sandbox nerfs now though, like you need a rack for it instead
+        of dropping it all on the floor (no, ammo loader or crates doesn't
+        work), and it has a doafter for loading the missiles now.
+    - type: Tweak
+      message: Minor Luda update for NFR & some new Sandbox requirements.
+  id: 3089
+  time: '2026-12-29T19:56:10.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5376
+- author: kasature90, NazrinNya
+  changes:
+    - type: Add
+      message: >-
+        Added ore veins you need to mine precisely (either with HML or with ship
+        drills/mining guns). They'll give you like exactly double the amount of
+        ore as you would get if you mined the asteroid normally, and you get to
+        mine the rest of the asteroid normally after them too!
+    - type: Add
+      message: >-
+        Added a spectrometer tab to gunnery & shuttle console for showing
+        asteroid ore compositions
+    - type: Tweak
+      message: Asteroids are 25% bigger now
+    - type: Tweak
+      message: >-
+        Changed asteroid compositions - they now contain more ore and
+        specialized in specific ore(s).
+    - type: Tweak
+      message: M25 firerate 5 -> 2.5. M25 asteroid piercing 0 -> 2.
+    - type: Tweak
+      message: Mining shipguns need a few hits to break rocks now. Drills unchanged.
+    - type: Tweak
+      message: Mining shipguns destroy the tiles under rocks now.
+    - type: Tweak
+      message: You can type desired about of RP in disk printer, up to 150000
+    - type: Tweak
+      message: Added dump port for salvage magnet
+  id: 3090
+  time: '2026-12-29T21:21:59.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5379
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed a bug that would cause the client to lag and (eventually) crash.
+  id: 3091
+  time: '2026-12-29T23:23:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5384

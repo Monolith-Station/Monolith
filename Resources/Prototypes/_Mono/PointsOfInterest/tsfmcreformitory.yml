@@ -28,7 +28,7 @@
   minPlayers: 0
   stations:
     Yangjiao:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: yangjiao

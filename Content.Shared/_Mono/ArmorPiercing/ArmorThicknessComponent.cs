@@ -20,4 +20,7 @@ public sealed partial class ArmorThicknessComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool CanBePierced = true;
+
+    /// <summary>Damage needed to predict a clean vehicle breach. Match the server's destruction threshold, excluding girder spawns.</summary>
+    [DataField] public int PredictedBreachDamage;
 }

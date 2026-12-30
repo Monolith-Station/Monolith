@@ -38,6 +38,7 @@ public sealed partial class HealingSystem : EntitySystem
     [Dependency] private SharedTargetingSystem _targetingSystem = default!; // Shitmed Change
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private _Mono.Armor.ArmorTraumaSystem _armorTrauma = default!; // Mono
     [Dependency] private StackSystem _stacks = default!;
     [Dependency] private SharedInteractionSystem _interactionSystem = default!;
     [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
@@ -237,6 +238,7 @@ public sealed partial class HealingSystem : EntitySystem
                 BreakOnWeightlessMove = false,
             };
 
+        _armorTrauma.ConfigureTreatment(uid, user, doAfterEventArgs); // Mono
         _doAfter.TryStartDoAfter(doAfterEventArgs);
         return true;
     }

@@ -20,13 +20,18 @@ public partial class BaseShuttleControl
         _pendingHullFills.Clear();
     }
 
-    protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid,
-        Color color, float alpha = 0.01f, bool drawFill = false)
+    private protected RadarGridCacheSystem.Hull GetRadarHull(Entity<MapGridComponent> grid)
     {
         var hull = _radarCache.GetHull(grid);
         if (hull.Dirty.Count != 0)
             RebuildPatches(grid, hull);
+        return hull;
+    }
 
+    protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid,
+        Color color, float alpha = 0.01f, bool drawFill = false)
+    {
+        var hull = GetRadarHull(grid);
         GridData[grid.Owner] = hull.Mesh;
         if (!drawFill)
         {

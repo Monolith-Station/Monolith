@@ -1,0 +1,12 @@
+- type: entity
+  id: DronePointServerLowBoard
+  parent: BaseMachineCircuitboard
+  name: low-power drone point server board
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: DronePointServerLow
+    requirements:
+      Capacitor: 2
+      Manipulator: 1

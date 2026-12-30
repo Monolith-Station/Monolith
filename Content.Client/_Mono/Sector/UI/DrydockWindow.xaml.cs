@@ -108,18 +108,6 @@ public sealed partial class DrydockWindow : FancyWindow
                 ? Loc.GetString("drydock-owner-only")
                 : state.AccessHint);
 
-        BreachMaterials.Visible = state.BreakLockMaterials != null;
-        if (state.BreakLockMaterials != null)
-        {
-            var costs = new List<string>();
-            foreach (var (id, amount) in state.BreakLockMaterials)
-            {
-                if (_prototypes.TryIndex(id, out var stack) && _prototypes.TryIndex(stack.Spawn, out var item))
-                    costs.Add(Loc.GetString("drydock-material-cost", ("amount", amount), ("material", item.Name)));
-            }
-            BreachMaterials.SetMessage(Loc.GetString("drydock-break-materials", ("costs", string.Join(", ", costs))));
-        }
-
         _seen.Clear();
         foreach (var hull in state.Hulls)
         {

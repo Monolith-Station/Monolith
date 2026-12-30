@@ -258,7 +258,6 @@ public sealed partial class ShuttleConsoleSystem
 
     private void UpdateConsoleState(EntityUid uid, ShuttleConsoleComponent component)
     {
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid); // Mono
     }
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._Mono.Sector.Components; // Mono
 using Content.Shared._Mono.Ships;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Power.EntitySystems;
@@ -24,6 +25,7 @@ public abstract partial class SharedShuttleSystem : EntitySystem
     public const float FTLBufferRange = 20f;
 
     private EntityQuery<MapGridComponent> _gridQuery;
+    private EntityQuery<StrategicOutpostComponent> _outpostQuery; // Mono
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -33,6 +35,7 @@ public abstract partial class SharedShuttleSystem : EntitySystem
     {
         base.Initialize();
         _gridQuery = GetEntityQuery<MapGridComponent>();
+        _outpostQuery = GetEntityQuery<StrategicOutpostComponent>(); // Mono
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
     }

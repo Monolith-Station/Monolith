@@ -61,7 +61,7 @@ public sealed partial class SectorSystem : EntitySystem
 
     public void SetControl(Entity<StrategicOutpostComponent> outpost, SectorControl control, ProtoId<CompanyPrototype>? owner)
     {
-        Depot.StrategicDepotSystem.SetOutpostControl(outpost.Comp, control, owner);
+        EntityManager.System<Depot.StrategicDepotSystem>().SetOutpostControl(outpost.Comp, control, owner);
         Dirty(outpost);
     }
 

@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Decals;
 using Microsoft.Extensions.ObjectPool;
+using Robust.Server.GameStates; // Mono
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -21,6 +22,7 @@ public sealed partial class ChunkingSystem : EntitySystem
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private SharedMapSystem _mapManager = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private PvsOverrideSystem _pvs = default!; // Mono
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -52,16 +54,16 @@ public sealed partial class ChunkingSystem : EntitySystem
             return chunks;
 
         var enlargement = viewEnlargement ?? chunkSize;
-        AddViewerChunks(player, chunks, indexPool, chunkSize, enlargement);
+        AddViewerChunks(session, player, chunks, indexPool, chunkSize, enlargement); // Mono
         foreach (var uid in session.ViewSubscriptions)
         {
-            AddViewerChunks(uid, chunks, indexPool, chunkSize, enlargement);
+            AddViewerChunks(session, uid, chunks, indexPool, chunkSize, enlargement); // Mono
         }
 
         return chunks;
     }
 
-    private void AddViewerChunks(EntityUid viewer,
+    private void AddViewerChunks(ICommonSession session, EntityUid viewer, // Mono
         Dictionary<NetEntity, HashSet<Vector2i>> chunks,
         ObjectPool<HashSet<Vector2i>> indexPool,
         int chunkSize,
@@ -73,7 +75,13 @@ public sealed partial class ChunkingSystem : EntitySystem
         var pos = _transform.GetWorldPosition(xform);
         var bounds = _baseViewBounds.Translated(pos).Enlarged(viewEnlargement);
 
-        var state = new QueryState(chunks, indexPool, chunkSize, bounds, _transform, EntityManager);
+        // Mono Start
+        var state = new QueryState(chunks, indexPool, chunkSize, bounds, _transform, EntityManager)
+        {
+            Pvs = _pvs,
+            Session = session,
+        };
+        // Mono End
         _mapManager.FindGridsIntersecting(xform.MapID, bounds, ref state, AddGridChunks, true);
     }
 
@@ -82,6 +90,11 @@ public sealed partial class ChunkingSystem : EntitySystem
         MapGridComponent grid,
         ref QueryState state)
     {
+        // Mono Start
+        if (!state.Pvs.CanSendGridChunks(state.Session, uid))
+            return true;
+        // Mono End
+
         var netGrid = state.EntityManager.GetNetEntity(uid);
         if (!state.Chunks.TryGetValue(netGrid, out var set))
         {
@@ -107,6 +120,10 @@ public sealed partial class ChunkingSystem : EntitySystem
         public readonly Box2 Bounds;
         public readonly SharedTransformSystem Transform;
         public readonly EntityManager EntityManager;
+        // Mono Start
+        public required PvsOverrideSystem Pvs { get; init; }
+        public required ICommonSession Session { get; init; }
+        // Mono End
 
         public QueryState(
             Dictionary<NetEntity, HashSet<Vector2i>> chunks,
