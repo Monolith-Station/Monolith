@@ -22,10 +22,10 @@
         Slash: 0.5
         Piercing: 0.5
         Heat: 0.67
-        Radiation: 0.34
+        Radiation: 0.4
         Caustic: 0.5
   - type: StaminaDamageResistance # Mono - Stamres
-    coefficient: 0.34
+    coefficient: 0.4
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
