@@ -10,6 +10,12 @@ namespace Content.Server.NPC.Components;
 [RegisterComponent]
 public sealed partial class NPCRangedCombatComponent : Component
 {
+    // Mono Start
+    internal DeckFire DeckFire;
+    internal EntityUid DeckGun;
+    internal Content.Shared.Projectiles.SharedProjectileSystem.ZShot? DeckShot;
+    // Mono End
+
     [ViewVariables]
     public EntityUid Target;
 

@@ -45,6 +45,8 @@ namespace Content.Server.NPC.Systems
         /// </summary>
         public bool Enabled { get; set; } = true;
 
+        [Dependency] private NPCCombatSystem _combat = default!; // Mono
+
         private int _maxUpdates;
 
         private int _count;
@@ -241,8 +243,11 @@ namespace Content.Server.NPC.Systems
 
                         var playerCoords = Transform(playerEnt).Coordinates;
 
-                        if (npcCoords.TryDistance(EntityManager, playerCoords, out var distance) &&
-                            distance <= minDistance)
+                        // Mono Start
+                        if (npcCoords.TryDistance(EntityManager, playerCoords, out var distance)
+                            ? distance <= minDistance
+                            : _combat.NearbyDeckShooter(npcUid, npcTransform, Transform(playerEnt), minDistance))
+                        // Mono End
                         {
                             hasNearbyPlayer = true;
                             break;

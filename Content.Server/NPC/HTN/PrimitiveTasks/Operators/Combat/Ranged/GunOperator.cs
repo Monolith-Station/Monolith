@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.NPC.Components;
+using Content.Server.NPC.Systems; // Mono
 using Content.Shared.CombatMode;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -40,11 +41,27 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
     [DataField("opaqueKey")]
     public bool UseOpaqueForLOSChecks = false;
 
+    // Mono Start
+    [DataField]
+    public DeckFire DeckFire;
+    // Mono End
+
     // Like movement we add a component and pass it off to the dedicated system.
 
     public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard,
         CancellationToken cancelToken)
     {
+        // Mono Start
+        if (DeckFire != DeckFire.None)
+        {
+            var adjacent = _entManager.System<NPCCombatSystem>().FindDeckTarget(blackboard, DeckFire);
+            if (!adjacent.IsValid())
+                return (false, null);
+
+            return (true, new Dictionary<string, object> { { TargetKey, adjacent } });
+        }
+        // Mono End
+
         // Don't attack if they're already as wounded as we want them.
         if (!blackboard.TryGetValue<EntityUid>(TargetKey, out var target, _entManager))
         {
@@ -66,6 +83,7 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
 
         var ranged = _entManager.EnsureComponent<NPCRangedCombatComponent>(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
         ranged.Target = blackboard.GetValue<EntityUid>(TargetKey);
+        ranged.DeckFire = DeckFire; // Mono
         ranged.UseOpaqueForLOSChecks = UseOpaqueForLOSChecks;
 
         if (blackboard.TryGetValue<float>(NPCBlackboard.RotateSpeed, out var rotSpeed, _entManager))

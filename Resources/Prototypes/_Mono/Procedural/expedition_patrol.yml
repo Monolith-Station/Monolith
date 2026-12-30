@@ -237,6 +237,15 @@
         id: RangedService
         proto: ExpeditionVisibleTargets
         key: Target
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:GunOperator
+        targetKey: Target
+        deckFire: Standard
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionRescueOperator

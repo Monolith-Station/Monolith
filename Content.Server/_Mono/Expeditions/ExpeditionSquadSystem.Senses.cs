@@ -354,12 +354,17 @@ public sealed partial class ExpeditionSquadSystem
         if (Blinded(uid) || Transform(uid).MapID != Transform(target).MapID)
             return false;
 
-        if (soldier.Senses is not { } senses || Transform(uid).MapUid is not { } map ||
+        return CanIdentify(uid, soldier, target);
+    }
+
+    internal bool CanIdentify(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target)
+    {
+        if (soldier.Senses is not { } senses || Transform(target).MapUid is not { } map ||
             !TryComp<LightCycleComponent>(map, out var cycle) || !cycle.Enabled)
             return true;
 
         var position = _transform.GetMapCoordinates(target);
-        if (position.InRange(_transform.GetMapCoordinates(uid), senses.NightRange) ||
+        if (Vector2.DistanceSquared(position.Position, _transform.GetWorldPosition(uid)) <= senses.NightRange * senses.NightRange ||
             HasNightVision(uid, "eyes") || HasNightVision(uid, "head"))
             return true;
 

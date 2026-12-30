@@ -52,6 +52,7 @@ public sealed partial class NPCCombatSystem
 
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentStartup>(OnRangedStartup);
         SubscribeLocalEvent<NPCRangedCombatComponent, ComponentShutdown>(OnRangedShutdown);
+        SubscribeLocalEvent<NPCRangedCombatComponent, Content.Shared.Hands.DidUnequipHandEvent>(OnDeckGunLost); // Mono
     }
 
     private void OnRangedStartup(EntityUid uid, NPCRangedCombatComponent component, ComponentStartup args)
@@ -72,6 +73,11 @@ public sealed partial class NPCCombatSystem
         {
             _combat.SetInCombatMode(uid, false, combat);
         }
+
+        // Mono Start
+        if (component.DeckGun.IsValid())
+            EndDeckBurst(component);
+        // Mono End
 
         // Mono
         if (_soldiers.TryGetComponent(uid, out var soldier))
@@ -125,6 +131,14 @@ public sealed partial class NPCCombatSystem
                 UpdatePointerLineNoTarget(gunUid); // Goobstation
                 continue;
             }
+
+            // Mono Start
+            if (comp.DeckFire != DeckFire.None)
+            {
+                UpdateDeckFire(uid, comp, gunUid, xform, targetXform, targetBody, frameTime);
+                continue;
+            }
+            // Mono End
 
             if (targetXform.MapID != xform.MapID)
             {

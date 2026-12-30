@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Weapons.Ranged.Systems; // Mono
 using Content.Server.Cargo.Systems;
+using Content.Server.NPC.Components; // Mono
 using Content.Server.Power.EntitySystems;
 using Content.Server.Projectiles; // Mono
 using Content.Server.Weapons.Ranged.Components;
@@ -111,7 +112,10 @@ public sealed partial class GunSystem : SharedGunSystem
         var toMap = aim.Position;
         var zShot = throwItems || gun.PhaseProjectiles || HasComp<FireControllableComponent>(gunUid)
             ? null
-            : _serverProjectiles.PlanZShot(user, fromMap, aim);
+            : TryComp<NPCRangedCombatComponent>(user, out var ranged) && ranged.DeckGun == gunUid &&
+              ranged.DeckShot is { } shot && shot.Aim == aim.Position && shot.Origin == fromMap.Position
+                ? shot
+                : _serverProjectiles.PlanZShot(user, fromMap, aim);
         // Mono End
         var mapDirection = toMap - fromMap.Position;
         var mapAngle = mapDirection.ToAngle();

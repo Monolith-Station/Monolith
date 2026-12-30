@@ -245,6 +245,18 @@ public sealed partial class ExpeditionSquadSystem
                 _map.GetTileRef(route.To, destination, route.Tile + route.Step).Tile.IsEmpty)
                 return HTNOperatorStatus.Failed;
 
+            if (transform.ParentUid == route.From)
+            {
+                if (!TryComp(route.Ramp, out TransformComponent? ramp) || !ramp.Anchored ||
+                    !TryComp<MapGridComponent>(route.From, out var source))
+                    return HTNOperatorStatus.Failed;
+
+                var up = ramp.ParentUid == route.From;
+                if (_map.GetTileRef(route.From, source, route.Tile).Tile.IsEmpty == up ||
+                    _map.GetTileRef(route.To, destination, route.Tile).Tile.IsEmpty != up)
+                    return HTNOperatorStatus.Failed;
+            }
+
             var delta = route.Exit - transform.LocalPosition;
             if (transform.ParentUid == route.To && delta.LengthSquared() <= soldier.StepTolerance * soldier.StepTolerance)
                 return HTNOperatorStatus.Finished;

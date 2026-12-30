@@ -94,7 +94,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool BlockedShot(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target, MapId map,
-        Vector2 origin, Vector2 direction, float length, float spacing = 0, bool firing = false)
+        Vector2 origin, Vector2 direction, float length, float spacing = 0, bool firing = false, float traveled = 0)
     {
         if (length <= float.Epsilon || FireObstruction(uid, target, map, origin, direction) ||
             firing && ClipsCover(uid, soldier, target, map, origin, direction))
@@ -102,11 +102,11 @@ public sealed partial class NPCCombatSystem
 
         var aim = direction / length;
         var extent = length + soldier.BeyondTarget;
-        var margin = Math.Max(Math.Max(spacing, soldier.MuzzleClearance), soldier.LaneClearance + extent * soldier.LaneSpread);
+        var margin = Math.Max(Math.Max(spacing, soldier.MuzzleClearance), soldier.LaneClearance + (traveled + extent) * soldier.LaneSpread);
         _lane.Clear();
         _lookup.GetEntitiesIntersecting(map, Box2.FromTwoPoints(origin, origin + aim * extent).Enlarged(margin), _lane,
             LookupFlags.Dynamic | LookupFlags.Approximate);
-        return FriendlyInLane(uid, soldier, origin, aim, length, spacing);
+        return FriendlyInLane(uid, soldier, origin, aim, length, spacing, traveled);
     }
 
     private bool ObserveExpeditionTarget(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid gun, EntityUid target,
@@ -405,7 +405,7 @@ public sealed partial class NPCCombatSystem
     }
 
     private bool FriendlyInLane(EntityUid uid, ExpeditionSoldierComponent soldier,
-        Vector2 origin, Vector2 direction, float length, float spacing = 0)
+        Vector2 origin, Vector2 direction, float length, float spacing = 0, float traveled = 0)
     {
         foreach (var other in _lane)
         {
@@ -426,11 +426,11 @@ public sealed partial class NPCCombatSystem
                 if (along < 0 || along > length + Math.Max(soldier.LaneClearance, soldier.BeyondTarget))
                     continue;
 
-                var clearance = soldier.LaneClearance + along * soldier.LaneSpread;
+                var clearance = soldier.LaneClearance + (traveled + along) * soldier.LaneSpread;
                 if ((delta - direction * along).LengthSquared() > clearance * clearance)
                     continue;
 
-                if (along > length + soldier.LaneClearance &&
+                if (traveled == 0 && along > length + soldier.LaneClearance &&
                     (!TryComp<HTNComponent>(uid, out var htn) ||
                      !_examine.InRangeUnOccluded(uid, other, VisionRadius(uid, htn.Blackboard, out _)) ||
                      !_squads.CanDistinguish(uid, soldier, other) ||
