@@ -62,7 +62,11 @@ public sealed partial class NPCCombatSystem
             return 0;
 
         var origin = _transform.GetMapCoordinates(uid);
-        var offset = _transform.GetWorldPosition(target) - origin.Position;
+        var point = _transform.GetMapCoordinates(target);
+        if (point.MapId != origin.MapId)
+            return 0;
+
+        var offset = point.Position - origin.Position;
         var distance = offset.Length();
         if (distance > vision)
             return 0;
@@ -135,6 +139,7 @@ public sealed partial class NPCCombatSystem
                 soldier.Shots = 0;
             if (now >= soldier.NextMove)
                 soldier.NextMove = now + soldier.CombatInterval * _random.NextFloat();
+            soldier.Pursuit = null;
             soldier.Contact = target;
             soldier.LastEnemy = target;
             soldier.HeardOnly = false;
@@ -167,13 +172,15 @@ public sealed partial class NPCCombatSystem
             }
         }
         soldier.LastKnown = seen;
-        _squads.MarkLane(soldier, xform.GridUid, seen);
+        _squads.MarkLane(soldier, target, xform.GridUid, seen);
         if (soldier.GrenadeItem.IsValid() && soldier.Grenade?.CornerRadius > 0 && xform.GridUid is { } grid)
         {
             soldier.GrenadeContact = _transform.ToCoordinates(grid, seen);
             soldier.GrenadeSeen = now;
         }
         soldier.AlertUntil = now + soldier.MemoryLifetime;
+        if (soldier.ReturnStairs is { Count: > 0 })
+            soldier.StairAwakeUntil = soldier.AlertUntil + soldier.StairTimeout + soldier.StairRetry;
         var preferred = soldier.HoldRange + bonus;
         if (soldier.Assault == null && !acquired && !soldier.LaneBlocked && distance <= preferred + soldier.StepTolerance &&
             Vector2.Dot(offset, position - origin) < -distance * soldier.StepTolerance &&
@@ -322,7 +329,8 @@ public sealed partial class NPCCombatSystem
         if (!Enabled || soldier.LaneRounds <= 0 || now >= soldier.SuppressUntil || soldier.Lane.EntityId != grid ||
             soldier.Contact.IsValid() || soldier.HeardOnly || soldier.Covering != null || now < soldier.HoldUntil ||
             HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || !_gun.TryGetGun(uid, out var gun) ||
-            gun.Owner == soldier.SidearmItem || _squads.Blinded(uid) || !TryComp<HTNComponent>(uid, out var htn))
+            gun.Owner == soldier.SidearmItem || !_squads.LaneTargetOnFloor(uid, soldier) || _squads.Blinded(uid) ||
+            !TryComp<HTNComponent>(uid, out var htn))
             return false;
         if (now < soldier.NextShot || !_gun.CanShoot(gun.Comp))
             return soldier.Search == ExpeditionSearch.Watch;

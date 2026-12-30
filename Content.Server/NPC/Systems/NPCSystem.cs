@@ -38,6 +38,7 @@ namespace Content.Server.NPC.Systems
         [Dependency] private NPCSteeringSystem _steering = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!; // Mono
 
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
@@ -138,7 +139,11 @@ namespace Content.Server.NPC.Systems
             // Don't bother with an event
             if (TryComp<HTNComponent>(uid, out var htn))
             {
-                if (htn.Plan != null)
+                // Mono Start
+                if (HasComp<ExpeditionSoldierComponent>(uid))
+                    _htn.InterruptPlan(htn);
+                else if (htn.Plan != null)
+                // Mono End
                 {
                     var currentOperator = htn.Plan.CurrentOperator;
                     _htn.ShutdownTask(currentOperator, htn.Blackboard, HTNOperatorStatus.Failed);
@@ -195,17 +200,20 @@ namespace Content.Server.NPC.Systems
                 if (_mobState.IsIncapacitated(npcUid))
                     continue;
 
-                // Mono
+                // Mono Start
                 if (npcTransform.GridUid is { } grid &&
                     (HasComp<SalvageExpeditionComponent>(grid) ||
-                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) && guard.Squad is { } squad &&
-                     (squad.KeepAwake || grid == npcTransform.MapUid && squad.Patrol?.Grid == grid)))
+                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
+                     (guard.StairAwakeUntil > _timing.CurTime &&
+                      (guard.Crossing || guard.Pursuit != null || guard.ReturnStairs is { Count: > 0 }) ||
+                      guard.Squad is { } squad && (squad.KeepAwake || grid == npcTransform.MapUid && squad.Patrol?.Grid == grid))))
                 {
                     if (!IsAwake(npcUid, htn))
                         WakeNPC(npcUid, htn);
                     continue;
                 }
 
+                // Mono End
                 var npcCoords = npcTransform.Coordinates;
                 var hasNearbyPlayer = false;
 

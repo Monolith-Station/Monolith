@@ -128,6 +128,15 @@ public sealed partial class NPCCombatSystem
 
             if (targetXform.MapID != xform.MapID)
             {
+                // Mono Start
+                if (_soldiers.TryGetComponent(uid, out var separated))
+                {
+                    ExpeditionSquadSystem.LoseContact(separated);
+                    comp.TargetInLOS = false;
+                    comp.LOSAccumulator = 0;
+                    UpdatePointerLineNoTarget(gunUid);
+                }
+                // Mono End
                 comp.Status = CombatStatus.TargetUnreachable;
                 comp.ShootAccumulator = 0f;
                 continue;

@@ -17,8 +17,9 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Expeditions;
 
-internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline)
+internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline, MapId map)
 {
+    public MapId Map = map;
     public EntityUid Patient = patient;
     public TimeSpan Deadline = deadline;
     public TimeSpan SettleUntil;
@@ -141,7 +142,7 @@ public sealed partial class ExpeditionSquadSystem
         if (FindCasualty(uid, settings) is not { } patient)
             return;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
-        soldier.Rescue = new ExpeditionRescue(patient, _timing.CurTime + settings.Timeout);
+        soldier.Rescue = new ExpeditionRescue(patient, _timing.CurTime + settings.Timeout, Transform(patient).MapID);
         AssignSentry(uid, soldier, soldier.Rescue, settings.Range);
         var destination = Transform(patient).Coordinates;
         var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, destination);
@@ -187,7 +188,8 @@ public sealed partial class ExpeditionSquadSystem
         if (!_mobs.IsCritical(patient))
             return HTNOperatorStatus.Finished;
         if (HasComp<ActorComponent>(patient) || !TryComp<ExpeditionSoldierComponent>(patient, out var ally) ||
-            ally.Squad != soldier.Squad || Transform(uid).GridUid is not { } grid || Transform(patient).ParentUid != grid ||
+            ally.Squad != soldier.Squad || Transform(uid).MapID != rescue.Map ||
+            Transform(uid).GridUid is not { } grid || Transform(patient).ParentUid != grid ||
             !TryComp<PullableComponent>(patient, out var body) || body.Puller != (rescue.Dragging ? uid : null) ||
             ShouldWithdraw(uid, soldier) || !SafeToHelp(uid, soldier, patient, settings))
             return HTNOperatorStatus.Failed;

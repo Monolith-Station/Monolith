@@ -32,6 +32,20 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public bool Pursue;
 
+    [DataField]
+    public TimeSpan StairTimeout;
+
+    [DataField]
+    public TimeSpan StairRetry;
+
+    internal ExpeditionStair? Pursuit;
+    internal Stack<ExpeditionStair>? ReturnStairs;
+    internal ExpeditionStair? Approach;
+    internal TimeSpan StairDeadline;
+    internal TimeSpan RetryStairsAt;
+    internal TimeSpan StairAwakeUntil;
+    internal bool Crossing;
+
     [DataField(required: true)]
     public float SearchDistance;
 
@@ -121,6 +135,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityCoordinates Lane;
     public TimeSpan SuppressUntil;
     public int LaneRounds;
+    internal EntityUid LaneTarget;
 
     [DataField(required: true)]
     public TimeSpan BurstPause;

@@ -199,6 +199,10 @@
   branches:
   - tasks:
     - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionStairOperator
+        crossing: true
+  - tasks:
+    - !type:HTNPrimitiveTask
       operator: !type:ExpeditionEscapeOperator
   - preconditions:
     - !type:GunAmmoPrecondition
@@ -248,6 +252,9 @@
       operator: !type:ExpeditionTreatOperator
         minDamage: 18
         retry: 5
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionStairOperator
   - preconditions:
     - !type:ExpeditionArmedPrecondition
     tasks:
@@ -382,6 +389,8 @@
     maneuverInterval: 8
     reportLifetime: 12
     memoryLifetime: 25
+    stairTimeout: 12
+    stairRetry: 3
     searchDistance: 2.5
     readyAimTime: 0.2
     maxLeadTime: 0.45

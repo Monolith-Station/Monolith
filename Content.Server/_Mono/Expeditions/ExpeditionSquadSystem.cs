@@ -51,6 +51,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
     {
         base.Initialize();
         PrepareCombat();
+        InitializeStairs();
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit, after: [typeof(LoadoutSystem)]);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, Content.Shared.Damage.DamageChangedEvent>(OnImpact);
@@ -471,8 +472,9 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         return !attempt.Cancelled;
     }
 
-    internal void MarkLane(ExpeditionSoldierComponent soldier, EntityUid? sourceGrid, MapCoordinates report)
+    internal void MarkLane(ExpeditionSoldierComponent soldier, EntityUid target, EntityUid? sourceGrid, MapCoordinates report)
     {
+        soldier.LaneTarget = target;
         if (soldier.SuppressionRounds <= 0 || sourceGrid is not { } grid ||
             Transform(grid).MapID != report.MapId)
             return;
@@ -581,12 +583,13 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 listener.Report = report;
                 listener.Observer = origin;
                 listener.ReportUntil = now + listener.ReportLifetime;
-                if (!listener.Contact.IsValid())
+                if (!listener.Contact.IsValid() && !listener.Crossing && (listener.Pursuit == null || now >= listener.AlertUntil))
                 {
+                    listener.Pursuit = null;
                     listener.LastKnown = report;
                     listener.AssaultUntil = soldier.RequestedBreach && listener.ChargeItem.IsValid()
                         ? listener.ReportUntil : default;
-                    MarkLane(listener, Transform(uid).GridUid, report);
+                    MarkLane(listener, soldier.Contact, Transform(uid).GridUid, report);
                     if (listener.GrenadeItem.IsValid() && listener.Grenade?.CornerRadius > 0 &&
                         Transform(uid).GridUid is { } grid && report.MapId == origin.MapId)
                     {

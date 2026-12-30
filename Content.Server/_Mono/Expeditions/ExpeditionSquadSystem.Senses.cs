@@ -117,6 +117,7 @@ public sealed partial class ExpeditionSquadSystem
         var direction = -Vector2.Normalize(travel);
         var error = _random.NextFloat(-senses.Uncertainty, senses.Uncertainty);
         var estimate = here.Position + direction * soldier.HoldRange + new Vector2(-direction.Y, direction.X) * error;
+        soldier.Pursuit = null;
         soldier.LastKnown = new MapCoordinates(estimate, here.MapId);
         soldier.HeardOnly = true;
         soldier.HeardDoor = null;
@@ -254,6 +255,7 @@ public sealed partial class ExpeditionSquadSystem
                     ? center + Vector2.Normalize(approach) * senses.InvestigateBeyondDoor
                     : center;
             }
+            soldier.Pursuit = null;
             soldier.LastKnown = new MapCoordinates(search, origin.MapId);
             soldier.HeardOnly = true;
             soldier.HeardDoor = door;
@@ -349,7 +351,7 @@ public sealed partial class ExpeditionSquadSystem
 
     internal bool CanDistinguish(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target)
     {
-        if (Blinded(uid))
+        if (Blinded(uid) || Transform(uid).MapID != Transform(target).MapID)
             return false;
 
         if (soldier.Senses is not { } senses || Transform(uid).MapUid is not { } map ||

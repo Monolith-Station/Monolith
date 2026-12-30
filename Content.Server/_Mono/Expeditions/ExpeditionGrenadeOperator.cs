@@ -260,7 +260,7 @@ public sealed partial class ExpeditionSquadSystem
         var grid = soldier.GrenadeContact.EntityId;
         if (now > soldier.GrenadeSeen + grenade.CornerMemory || now >= soldier.AlertUntil || soldier.HeardOnly ||
             HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || ShouldWithdraw(uid, soldier) || SeekingRefuge(uid, soldier) ||
-            Transform(uid).GridUid != grid || !TryComp<MapGridComponent>(grid, out var floor) ||
+            !LaneTargetOnFloor(uid, soldier) || Transform(uid).GridUid != grid || !TryComp<MapGridComponent>(grid, out var floor) ||
             !TryComp<HandsComponent>(uid, out var hands) || now < hands.NextThrowTime)
             return false;
 
@@ -447,8 +447,9 @@ public sealed partial class ExpeditionSquadSystem
             !_interaction.InRangeUnobstructed(uid, item) || !_actions.CanPickup(uid, item)))
             return false;
 
-        var forward = planned is { } point && point.IsValid(EntityManager) ? _transform.ToMapCoordinates(point).Position - here.Position :
-            _transform.GetMapCoordinates(item).Position - here.Position;
+        var aim = planned is { } point && point.IsValid(EntityManager) ? _transform.ToMapCoordinates(point) :
+            _transform.GetMapCoordinates(item);
+        var forward = aim.MapId == here.MapId ? aim.Position - here.Position : Vector2.Zero;
         forward = forward.LengthSquared() > float.Epsilon ? Vector2.Normalize(forward) : Vector2.UnitX;
         var side = new Vector2(-forward.Y, forward.X);
         foreach (var direction in (ReadOnlySpan<Vector2>) [forward, side, -side, -forward])
@@ -512,15 +513,16 @@ public sealed partial class ExpeditionSquadSystem
         {
             if (soldier.Grenade is { } grenade)
                 squad.NextThrow = now + grenade.Interval;
+            var landing = _transform.ToMapCoordinates(destination);
             foreach (var member in squad.Members)
             {
-                if (!TryComp<ExpeditionSoldierComponent>(member, out var ally))
+                if (!TryComp<ExpeditionSoldierComponent>(member, out var ally) || Transform(member).MapID != landing.MapId)
                     continue;
                 if (ally.HoldUntil < hold)
                     ally.HoldUntil = hold;
                 if (!entry || member == uid || ally.Assault == null || !ally.Contact.IsValid() ||
                     !_mobs.IsAlive(member) || HasComp<ActorComponent>(member) || ally.ReloadEnd > now ||
-                    !ally.LastKnown.InRange(_transform.ToMapCoordinates(destination), ally.FlankDistance) ||
+                    !ally.LastKnown.InRange(landing, ally.FlankDistance) ||
                     !_examine.InRangeUnOccluded(uid, member, soldier.StepDistance + soldier.FlankDistance))
                     continue;
                 PrepareEntry(ally, hold);
