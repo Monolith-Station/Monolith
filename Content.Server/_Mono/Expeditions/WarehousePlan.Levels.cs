@@ -253,6 +253,80 @@ internal sealed partial class WarehousePlan
                 StreetStair(plan.Street, stop, settings, LotWall(chart.Lots[stop.Lot].Bounds.BottomLeft));
             await BuildTunnels(plan.Basement, settings, chart, stops, rng, suspend);
         }
+        await BuildRoofs(plan, suspend);
+        foreach (var tile in plan.Basement.Floors.Keys)
+        {
+            var chunk = new Vector2i(tile.X >> 3, tile.Y >> 3);
+            chart.Basement[chunk] = chart.Basement.GetValueOrDefault(chunk) | 1UL << ((tile.Y & 7) * 8 + (tile.X & 7));
+        }
         return plan;
+    }
+
+    private async Task BuildRoofs(Storeys plan, Func<Task> suspend)
+    {
+        var chart = plan.Chart;
+        var slab = plan.Upper[0];
+        var peak = plan.Upper[1];
+        var openings = new HashSet<Vector2i>();
+        foreach (var stair in chart.Stairs)
+        {
+            if (stair.From == 0)
+                openings.Add(stair.Tile);
+        }
+        for (var i = 0; i < chart.Lots.Count; i++)
+        {
+            var lot = chart.Lots[i];
+            if (lot.Place == DistrictPlace.Park)
+                continue;
+
+            foreach (var stair in chart.Stairs)
+            {
+                if (stair.Lot == i && stair.From >= 0)
+                    lot.Roof = (byte) Math.Max(lot.Roof, stair.From + 1);
+            }
+            if (lot.Roof > 0)
+            {
+                chart.Lots[i] = lot;
+                continue;
+            }
+
+            var box = lot.Bounds;
+            lot.Pitched = box.Width >= 5 && box.Height >= 5 && lot.Place is not
+                (DistrictPlace.Warehouse or DistrictPlace.Works or DistrictPlace.Garage or DistrictPlace.Workshop);
+            for (var j = 0; lot.Pitched && j < chart.Lots.Count; j++)
+            {
+                var other = chart.Lots[j].Bounds;
+                if (j != i && other.Left < box.Right && other.Right > box.Left &&
+                    other.Bottom < box.Top && other.Top > box.Bottom)
+                    lot.Pitched = false;
+            }
+            lot.Roof = lot.Pitched ? (byte) 2 : (byte) 1;
+            chart.Lots[i] = lot;
+            for (var x = box.Left; x < box.Right; x++)
+            for (var y = box.Bottom; y < box.Top; y++)
+            {
+                var tile = new Vector2i(x, y);
+                if (openings.Contains(tile) || !slab.Floors.TryAdd(tile, style.Hardstand) || !lot.Pitched)
+                    continue;
+
+                var dx = Math.Min(x - box.Left, box.Right - 1 - x);
+                var dy = Math.Min(y - box.Bottom, box.Top - 1 - y);
+                if (dx > 0 && dy > 0)
+                {
+                    peak.Floors.Add(tile, plan.Settings.Shingles);
+                    if (dx == 1 || dy == 1)
+                        slab.Objects.Add((tile, style.Wall, Angle.Zero));
+                    continue;
+                }
+
+                var corner = dx == 0 && dy == 0;
+                var north = y == box.Top - 1;
+                var east = x == box.Right - 1;
+                var angle = corner ? (north ? (east ? 180 : -90) : (east ? 90 : 0)) :
+                    dx == 0 ? (east ? 90 : -90) : north ? 180 : 0;
+                slab.Objects.Add((tile, corner ? plan.Settings.RoofCorner : plan.Settings.Eaves, Angle.FromDegrees(angle)));
+            }
+            await suspend();
+        }
     }
 }

@@ -30,7 +30,7 @@ public sealed partial class SalvageSystem
     private void OnSalvageClaimMessage(EntityUid uid, SalvageExpeditionConsoleComponent component, ClaimSalvageMessage args)
     {
         // Mono
-        if (HasComp<SharedDistrictComponent>(Transform(uid).MapUid))
+        if (!component.PrivateOffers || HasComp<SharedDistrictComponent>(Transform(uid).MapUid))
             return;
 
         var station = _station.GetOwningStation(uid);
@@ -274,7 +274,7 @@ public sealed partial class SalvageSystem
                 continue;
 
             // Mono
-            if (component.CanFinish || _district != null || HasComp<SharedDistrictComponent>(xform.MapUid) ||
+            if (console.PrivateOffers || component.CanFinish || _district != null || HasComp<SharedDistrictComponent>(xform.MapUid) ||
                 DistrictBalance(xform) > 0)
             {
                 UpdateConsole((uid, console));
@@ -303,7 +303,7 @@ public sealed partial class SalvageSystem
 
         if (TryComp<SalvageExpeditionDataComponent>(station, out var dataComponent))
         {
-            state = GetState(dataComponent);
+            state = GetState(dataComponent, component.Comp.PrivateOffers); // Mono
         }
         else
         {

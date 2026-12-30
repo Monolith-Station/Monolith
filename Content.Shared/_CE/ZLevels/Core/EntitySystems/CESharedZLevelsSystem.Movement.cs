@@ -257,9 +257,9 @@ public abstract partial class CESharedZLevelsSystem
                 return -floor; // tile ground has groundY == 0 -> -floor
 
             // Mono Start
-            if (floor == 0 && TryComp<DistrictSurfaceComponent>(gridUid, out var surface) &&
-                !surface.Openings.Contains(gridTile))
-                return 0;
+            if (HasComp<DistrictBedrockComponent>(gridUid) ||
+                TryComp<DistrictSurfaceComponent>(gridUid, out var surface) && !surface.Openings.Contains(gridTile))
+                return -floor;
             // Mono End
         }
 

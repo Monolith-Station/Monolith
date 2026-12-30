@@ -21,6 +21,7 @@ public sealed partial class DistrictMapSystem : EntitySystem
     private DistrictChart? _chart;
     private EntityUid? _owner;
     internal Vector2? Waypoint;
+    internal int WaypointDepth;
 
     public override void Initialize()
     {

@@ -454,6 +454,8 @@
     stepTolerance: 0.45
     laneClearance: 0.5
     shotRadius: 0.1
+    breakSeconds: 2
+    breakDamage: 60
     muzzleClearance: 0.8
     beyondTarget: 5
     laneRetry: 0.15

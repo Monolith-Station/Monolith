@@ -1,5 +1,11 @@
 district-map-title = District map
 district-map-short = Map
+district-map-below = Down
+district-map-above = Up
+district-map-ground = Street
+district-map-floor = Floor {$level}
+district-map-pin-floor = Pin: {$level}
+district-map-roof = {$place} / Roof
 district-map-position = Locate me
 district-map-overview = Overview
 district-map-clear = Clear waypoint

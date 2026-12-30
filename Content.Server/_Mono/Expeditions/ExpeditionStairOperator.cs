@@ -38,16 +38,20 @@ public sealed partial class ExpeditionStairOperator : ExpeditionOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         return _entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier) &&
-               (Crossing ? soldier.Crossing : Route(soldier, _timing.CurTime) != null);
+               (Crossing ? soldier.Crossing : Route(soldier, _entities.GetComponent<TransformComponent>(uid).ParentUid, _timing.CurTime) != null);
     }
 
-    internal static ExpeditionStair? Route(ExpeditionSoldierComponent soldier, TimeSpan now)
+    internal static ExpeditionStair? Route(ExpeditionSoldierComponent soldier, EntityUid from, TimeSpan now)
     {
         if (now < soldier.RetryStairsAt || now < soldier.HoldUntil || soldier.Covering?.Deadline > now)
             return null;
         if (now < soldier.AlertUntil)
             return now >= soldier.DefensiveUntil ? soldier.Pursuit : null;
-        return soldier.ReturnStairs is { Count: > 0 } trail ? trail.Peek() : null;
+        if (soldier.ReturnStairs is { Count: > 0 } trail)
+            return trail.Peek();
+        return now < soldier.DefensiveUntil || now < soldier.DisengagedUntil || soldier.StairTimeout <= TimeSpan.Zero
+            ? null
+            : soldier.Squad?.Patrol?.Roam?.Route(from, now);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
@@ -86,6 +90,9 @@ public sealed partial class ExpeditionStairOperator : ExpeditionOperator
         {
             soldier.Pursuit = null;
             soldier.RetryStairsAt = _timing.CurTime + soldier.StairRetry;
+            if (soldier.Squad?.Patrol?.Roam != null && soldier.ReturnStairs is not { Count: > 0 } &&
+                _timing.CurTime >= soldier.AlertUntil)
+                soldier.RetryStairsAt += soldier.MoveInterval;
         }
     }
 }
@@ -151,11 +158,24 @@ public sealed partial class ExpeditionSquadSystem
                     soldier.AlertUntil = _timing.CurTime + soldier.ReportLifetime;
                 }
                 soldier.StairAwakeUntil = _timing.CurTime + soldier.MemoryLifetime + soldier.StairTimeout + soldier.StairRetry;
-                var trail = soldier.ReturnStairs ??= new();
-                if (trail.TryPeek(out var back) && back.To == used.To)
-                    trail.Pop();
+                if (!pursuing && soldier.Crossing && soldier.Approach == used && soldier.ReturnStairs is not { Count: > 0 } &&
+                    soldier.Squad?.Patrol is { Roam: { } roam } patrol && roam.Route(used.From, _timing.CurTime) == used)
+                {
+                    if (patrol.Grid == used.From)
+                    {
+                        patrol.Grid = used.To;
+                        patrol.Advance(_timing.CurTime + soldier.MoveInterval, true);
+                        roam.Crossed(used, _timing.CurTime);
+                    }
+                }
                 else
-                    trail.Push(used.Reverse());
+                {
+                    var trail = soldier.ReturnStairs ??= new();
+                    if (trail.TryPeek(out var back) && back.To == used.To)
+                        trail.Pop();
+                    else
+                        trail.Push(used.Reverse());
+                }
             }
             else
                 soldier.ReturnStairs?.Clear();
@@ -173,7 +193,7 @@ public sealed partial class ExpeditionSquadSystem
             var now = _timing.CurTime;
             if (!witnessed || stair is not { } link || eye.ParentUid != link.From ||
                 !(observer.PursueStairs ?? observer.Pursue) || observer.StairTimeout <= TimeSpan.Zero ||
-                now >= observer.AlertUntil || Blinded(uid) ||
+                now >= observer.AlertUntil || observer.Disengaged(observer.LastKnown, now) || Blinded(uid) ||
                 (now - observer.LastSample).TotalSeconds > 2 * NPCCombatSystem.UnoccludedCooldown ||
                 !observer.LastKnown.InRange(new MapCoordinates(link.Entrance, eye.MapID), observer.SearchDistance) ||
                 !TryComp<CEZPhysicsComponent>(uid, out var body) || !body.AutoStep || ShouldWithdraw(uid, observer))
@@ -182,6 +202,59 @@ public sealed partial class ExpeditionSquadSystem
             observer.Pursuit = link;
             observer.StairAwakeUntil = now + observer.StairTimeout;
         }
+    }
+
+    private HashSet<Entity<CEZLevelHighGroundComponent>> _ramps = new();
+
+    internal bool TryRoamStairs(EntityUid leader, TransformComponent eye, ExpeditionPatrol patrol, ExpeditionRoam roam, TimeSpan now)
+    {
+        if (roam.Transfer is { } current && current.From == patrol.Grid && now < roam.TransferUntil)
+            return true;
+        if (now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
+            !TryComp<ExpeditionSoldierComponent>(leader, out var soldier) || ClaimedRecruit(leader) ||
+            now < soldier.AlertUntil || now < soldier.DefensiveUntil || now < soldier.DisengagedUntil ||
+            soldier.StairTimeout <= TimeSpan.Zero || eye.MapUid != patrol.Grid || !HasComp<CEZMapComponent>(patrol.Grid))
+            return false;
+
+        roam.CheckStairsAt = now + soldier.ManeuverInterval;
+        var origin = eye.LocalPosition;
+        var range = roam.StairRange;
+        var best = float.PositiveInfinity;
+        ExpeditionStair? choice = null;
+        for (var offset = -1; offset <= 1; offset += 2)
+        {
+            if (!_levels.TryMapOffset(patrol.Grid, offset, out var other))
+                continue;
+            var lower = offset > 0 ? patrol.Grid : other.Owner;
+            _ramps.Clear();
+            _lookup.GetEntitiesInRange(new EntityCoordinates(lower, origin), range, _ramps, LookupFlags.Static | LookupFlags.Approximate);
+            foreach (var (uid, slope) in _ramps)
+            {
+                if (!slope.Stick || slope.Corner || slope.HeightCurve is not [>= 1, .., < 1])
+                    continue;
+                var ramp = Transform(uid);
+                if (ramp.ParentUid != lower || !ramp.Anchored)
+                    continue;
+                var step = -ramp.LocalRotation.GetCardinalDir().ToIntVec() * offset;
+                var stair = new ExpeditionStair(patrol.Grid, other.Owner, uid, ramp.LocalPosition.Floored(), step);
+                var distance = Vector2.Distance(origin, stair.Entrance);
+                var score = distance + (roam.LastRamp == uid ? range : 0);
+                if (distance > range || score >= best || !roam.InBounds(stair.Exit) || patrol.Avoids(origin, stair.Entrance, now) ||
+                    !OpenStair(leader, soldier, stair))
+                    continue;
+                choice = stair;
+                best = score;
+            }
+        }
+        _ramps.Clear();
+        if (choice is not { } route)
+            return false;
+
+        patrol.Advance(now, true);
+        roam.Transfer = route;
+        roam.TransferUntil = now + soldier.StairTimeout + soldier.StairTimeout;
+        roam.CheckStairsAt = roam.TransferUntil + roam.StairInterval;
+        return true;
     }
 
     private ExpeditionStair? GetStair(TransformComponent xform, int offset)
@@ -273,7 +346,7 @@ public sealed partial class ExpeditionSquadSystem
             return HTNOperatorStatus.Continuing;
         }
 
-        if (ExpeditionStairOperator.Route(soldier, now) is not { } stair)
+        if (ExpeditionStairOperator.Route(soldier, transform.ParentUid, now) is not { } stair)
             return HTNOperatorStatus.Finished;
         if (transform.ParentUid != stair.From)
         {

@@ -24,6 +24,36 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public TimeSpan NextCheck;
     public TimeSpan LastPassCheck;
     public ExpeditionRoam? Roam;
+    private EntityCoordinates _danger;
+    private TimeSpan _avoidUntil;
+    private float _radius;
+
+    public bool Avoids(Vector2 origin, Vector2 point, TimeSpan now)
+    {
+        if (now >= _avoidUntil || _danger.EntityId != Grid)
+            return false;
+        var step = point - origin;
+        var toward = Vector2.Dot(_danger.Position - origin, step);
+        if (toward <= 0)
+            return false;
+        var nearest = origin + step * Math.Min(1f, toward / step.LengthSquared());
+        return Vector2.DistanceSquared(_danger.Position, nearest) < _radius * _radius;
+    }
+
+    public void Disengage(EntityCoordinates danger, TimeSpan now, ExpeditionSoldierComponent soldier)
+    {
+        if (danger.EntityId != Grid)
+            return;
+        if (now >= _avoidUntil || _danger.EntityId != Grid)
+        {
+            if (Roam != null)
+                Roam.Transfer = null;
+            Advance(now + soldier.ManeuverInterval, true, true);
+        }
+        _danger = danger;
+        _radius = soldier.WithdrawRange;
+        _avoidUntil = now + soldier.MemoryLifetime + soldier.ManeuverInterval;
+    }
 
     public EntityCoordinates Destination(int rank, int count, float spacing)
     {
@@ -125,6 +155,8 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                     if (!_entities.HasComponent<ActiveNPCComponent>(leader) ||
                         !_entities.TryGetComponent<TransformComponent>(leader, out var leaderTransform) || leaderTransform.ParentUid != patrol.Grid)
                         continue;
+                    if (_entities.System<ExpeditionSquadSystem>().TryRoamStairs(leader, leaderTransform, patrol, roam, now))
+                        return HTNOperatorStatus.Finished;
                     roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
                     break;
                 }
@@ -161,6 +193,12 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                 count++;
             }
             var destination = patrol.Destination(rank, Math.Max(1, count), Spacing);
+            if (patrol.Avoids(transform.LocalPosition, destination.Position, now))
+            {
+                Stop(uid, soldier);
+                patrol.Advance(now + RetryDelay, true);
+                return HTNOperatorStatus.Continuing;
+            }
             if (soldier.Assault != null && now >= soldier.AlertUntil && now >= soldier.UnderFireUntil)
             {
                 var distance = Vector2.Distance(transform.LocalPosition, destination.Position);

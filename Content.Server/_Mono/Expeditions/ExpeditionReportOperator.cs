@@ -81,6 +81,15 @@ public sealed partial class ExpeditionReportOperator : ExpeditionOperator
                 soldier.Refuge = null;
         }
 
+        if (soldier.Disengaged(contact, _timing.CurTime))
+        {
+            if (ReturnFromCover)
+                return HTNOperatorStatus.Finished;
+            if (soldier.Search != ExpeditionSearch.Watch)
+                Watch(uid, soldier, contact.Position);
+            return HTNOperatorStatus.Continuing;
+        }
+
         if (!ReturnFromCover && _timing.CurTime < soldier.AssaultUntil && _timing.CurTime >= soldier.CheckBreachAt &&
             _timing.CurTime >= soldier.HoldUntil && soldier.HeardDoor == null && soldier.ChargeItem.IsValid())
         {

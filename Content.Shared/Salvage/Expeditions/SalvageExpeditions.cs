@@ -63,6 +63,12 @@ public sealed partial class SalvageExpeditionConsoleComponent : Component
     /// </summary>
     [DataField]
     public bool Debug = false;
+
+    /// <summary>
+    /// Mono - Allow this console to offer private expeditions alongside the shared district.
+    /// </summary>
+    [DataField]
+    public bool PrivateOffers;
 }
 
 [Serializable, NetSerializable]

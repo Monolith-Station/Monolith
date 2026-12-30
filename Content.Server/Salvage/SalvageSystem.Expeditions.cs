@@ -352,9 +352,13 @@ public sealed partial class SalvageSystem
         }
     }
 
-    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component)
+    // Mono Start
+    private SalvageExpeditionConsoleState GetState(SalvageExpeditionDataComponent component, bool privateOffers = false)
     {
-        var missions = component.Missions.Values.ToList();
+        List<SalvageMissionParams> missions = privateOffers ? component.Missions.Values.ToList() : [];
+        if (!privateOffers && component.Claimed && component.Missions.TryGetValue(component.ActiveMission, out var active))
+            missions.Add(active);
+        // Mono End
         //return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.ActiveMission, missions);
         return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.CanFinish, component.ActiveMission, missions); // Frontier
     }

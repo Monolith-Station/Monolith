@@ -36,7 +36,11 @@ public enum DistrictPlace : byte
 }
 
 [Serializable, NetSerializable]
-public record struct DistrictLot(Box2i Bounds, DistrictPlace Place);
+public record struct DistrictLot(Box2i Bounds, DistrictPlace Place)
+{
+    public byte Roof;
+    public bool Pitched;
+}
 
 [Serializable, NetSerializable]
 public record struct DistrictStair(int Lot, Vector2i Tile, int From);
@@ -60,6 +64,7 @@ public sealed class DistrictChart
     public List<Vector2i> Paths = new(512);
     public List<DistrictStair> Stairs = new();
     public List<Vector2i> Tunnels = new();
+    public Dictionary<Vector2i, ulong> Basement = new();
 
     public string? Sector(Vector2 position)
     {

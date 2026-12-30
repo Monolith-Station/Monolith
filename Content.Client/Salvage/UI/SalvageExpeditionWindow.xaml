@@ -3,7 +3,7 @@
                       Title="{Loc 'salvage-expedition-window-title'}">
     <!-- Mono Start -->
     <BoxContainer Orientation="Horizontal" SeparationOverride="8">
-        <BoxContainer Name="PrivatePanel" Orientation="Vertical" MinSize="800 360" HorizontalExpand="True">
+        <BoxContainer Name="PrivatePanel" Visible="False" Orientation="Vertical" MinSize="800 360" HorizontalExpand="True">
             <BoxContainer Orientation="Horizontal">
                 <!-- Mono End -->
                 <Label Name="NextOfferLabel"
@@ -26,10 +26,10 @@
                     HorizontalAlignment="Right"/>
         </BoxContainer>
         <!-- Mono Start -->
-        <PanelContainer Name="DistrictPanel" Visible="False" SetWidth="310">
+        <PanelContainer Name="DistrictPanel" SetWidth="310">
             <BoxContainer Orientation="Vertical" Margin="9" SeparationOverride="6">
                 <BoxContainer Orientation="Horizontal" SeparationOverride="4">
-                    <Label Name="DistrictTitle" StyleClasses="LabelHeading" HorizontalExpand="True"/>
+                    <Label Name="DistrictTitle" Text="{Loc 'expedition-district-idle'}" StyleClasses="LabelHeading" HorizontalExpand="True"/>
                     <Button Name="Chart" Text="{Loc 'district-map-short'}" Visible="False"/>
                 </BoxContainer>
                 <BoxContainer Name="DistrictRow" Orientation="Vertical" Visible="False">

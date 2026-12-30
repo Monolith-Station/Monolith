@@ -19,6 +19,9 @@
     raid: DistrictRaid
     levels:
       stairs: MonoCEZLevelLadderRMCFullSoloCap
+      eaves: CEZLevelsLadderRoofRed
+      roofCorner: CEZLevelsLadderRoofRedCorner
+      shingles: CEFloorRoofRed
       handrail: Railing
       cornerRail: RailingCorner
       sandbag: N14BarricadeSandbagSingle

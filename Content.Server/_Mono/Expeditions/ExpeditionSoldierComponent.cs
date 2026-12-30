@@ -42,7 +42,19 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField]
     public TimeSpan StairRetry;
 
+    [DataField]
+    public float BreakSeconds;
+
+    [DataField]
+    public float BreakDamage;
+
     internal ExpeditionStair? Pursuit;
+    internal MapCoordinates DisengagedFrom;
+    internal TimeSpan DisengagedUntil;
+
+    internal bool Disengaged(MapCoordinates contact, TimeSpan now) =>
+        now < DisengagedUntil && DisengagedFrom.InRange(contact, WithdrawRange);
+
     internal Stack<ExpeditionStair>? ReturnStairs;
     internal ExpeditionStair? Approach;
     internal TimeSpan StairDeadline;

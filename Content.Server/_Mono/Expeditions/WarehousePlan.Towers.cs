@@ -469,7 +469,7 @@ internal sealed partial class WarehousePlan
             Put(xStair, sy, settings.Stairs, direction > 0 ? south : north);
             deck = plan.Upper[level - 1];
             var archive = level == 1 && files;
-            var floor = level == roof ? style.Aisle : archive ? district.Concourse : flats ? district.Parquet : district.Boards;
+            var floor = level == roof ? style.Hardstand : archive ? district.Concourse : flats ? district.Parquet : district.Boards;
             for (var x = 0; x <= w; x++)
             for (var y = 0; y <= h; y++)
             {
@@ -477,7 +477,7 @@ internal sealed partial class WarehousePlan
                 if (tile == opening)
                     continue;
                 var edge = x == 0 || x == w || y == 0 || y == h;
-                deck.Floors.Add(tile, edge ? district.Border : floor);
+                deck.Floors.Add(tile, edge && level != roof ? district.Border : floor);
                 if (!edge || level == roof)
                     continue;
                 var window = (x == 0 || x == w) && (y == h - 5 || y == h - 4) ||

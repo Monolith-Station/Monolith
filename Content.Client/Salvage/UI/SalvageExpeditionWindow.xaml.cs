@@ -105,15 +105,15 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
             DistrictLayout.Industrial => "expedition-district-industrial",
             DistrictLayout.Evacuation => "expedition-district-evacuation",
             DistrictLayout.Cordon => "expedition-district-cordon",
-            _ => "expedition-district-orders",
+            _ => state.DistrictPayout > 0 ? "expedition-district-orders" : "expedition-district-idle",
         });
         _seconds = -1;
-        PrivatePanel.Visible = _district is not { Returning: true };
+        PrivatePanel.Visible = state.Missions.Count > 0 && _district is not { Returning: true };
         DistrictRow.Visible = DistrictJump.Visible = _district != null && !state.Claimed;
         SendDistress.Visible = DistrictRow.Visible && _district is { Returning: true };
         _payout = state.DistrictPayout;
         Orders.Visible = state.ContractDistrict != null;
-        DistrictPanel.Visible = Orders.Visible || DistrictRow.Visible || _payout > 0;
+        DistrictPanel.Visible = !PrivatePanel.Visible || Orders.Visible || DistrictRow.Visible || _payout > 0;
         Collect.Visible = _payout > 0 && state.CanCollect;
         Pending.Visible = _payout > 0 && !state.CanCollect;
         if (Collect.Visible)
@@ -420,9 +420,12 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     {
         base.FrameUpdate(args);
 
-        // Mono
+        // Mono Start
         if (_district is { } trip)
             UpdateDistrictClock(trip);
+        if (!PrivatePanel.Visible)
+            return;
+        // Mono End
 
         if (_claimed)
         {

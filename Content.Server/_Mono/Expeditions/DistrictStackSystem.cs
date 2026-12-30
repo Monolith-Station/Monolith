@@ -1,5 +1,6 @@
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.Crocus;
+using Content.Server._Mono.Planets;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Parallax;
 using Content.Shared._CE.ZLevels.Core.Components;
@@ -7,6 +8,9 @@ using Content.Shared._Mono.Expeditions;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Parallax;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
@@ -40,6 +44,48 @@ public sealed partial class DistrictStackSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<DistrictStackComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DistrictRockComponent, AnchorStateChangedEvent>(OnRockRemoved);
+        SubscribeLocalEvent<DistrictBedrockComponent, TileChangedEvent>(OnBedrockChanged);
+        SubscribeLocalEvent<DistrictSurfaceComponent, DistrictExcavatedEvent>(OnExcavated);
+        SubscribeLocalEvent<MobStateComponent, EntParentChangedMessage>(OnArrival);
+    }
+
+    private HashSet<(EntityUid Map, Vector2i Tile)> _excavated = new();
+
+    private void OnArrival(Entity<MobStateComponent> ent, ref EntParentChangedMessage args)
+    {
+        var map = args.Transform.ParentUid;
+        if (HasComp<DistrictBedrockComponent>(map))
+            _excavated.Add((map, args.Transform.LocalPosition.Floored()));
+    }
+
+    private void OnExcavated(Entity<DistrictSurfaceComponent> ent, ref DistrictExcavatedEvent args)
+    {
+        if (_levels.TryMapOffset(ent.Owner, -1, out var lower) && HasComp<DistrictBedrockComponent>(lower) &&
+            TryComp<MapGridComponent>(lower, out var grid) && _maps.GetTileRef(lower, grid, args.Tile).Tile.IsEmpty)
+            _biomes.ExposeBedrock(lower, grid, args.Tile);
+    }
+
+    private void OnBedrockChanged(Entity<DistrictBedrockComponent> ent, ref TileChangedEvent args)
+    {
+        foreach (var change in args.Changes)
+        {
+            if (change.NewTile.IsEmpty && !change.OldTile.IsEmpty)
+                _excavated.Add((ent.Owner, change.GridIndices));
+        }
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_excavated.Count == 0)
+            return;
+
+        foreach (var (map, tile) in _excavated)
+        {
+            if (TryComp<MapGridComponent>(map, out var grid) && _maps.GetTileRef(map, grid, tile).Tile.IsEmpty)
+                _biomes.ExposeBedrock(map, grid, tile, true);
+        }
+        _excavated.Clear();
     }
 
     private void OnRockRemoved(Entity<DistrictRockComponent> ent, ref AnchorStateChangedEvent args)
@@ -62,6 +108,8 @@ public sealed partial class DistrictStackSystem : EntitySystem
         stack.Maps.Add(root, 0);
         var air = _atmos.GetTileMixture(null, root, Vector2i.Zero)!;
         var daylight = Comp<LightCycleComponent>(root);
+        var backdrop = Comp<PlanetMapComponent>(root).Parallax;
+        EnsureComp<ParallaxComponent>(root).ParallaxVV = backdrop;
         for (var depth = -1; depth <= climate.CloudLevel; depth++)
         {
             if (depth == 0)
@@ -69,6 +117,7 @@ public sealed partial class DistrictStackSystem : EntitySystem
             var map = _maps.CreateMap(out var id, runMapInit: false);
             stack.Maps.Add(map, depth);
             EnsureComp<MapGridComponent>(map);
+            EnsureComp<ParallaxComponent>(map).ParallaxVV = backdrop;
             var gravity = EnsureComp<GravityComponent>(map);
             gravity.Enabled = true;
             gravity.Inherent = true;
@@ -77,7 +126,10 @@ public sealed partial class DistrictStackSystem : EntitySystem
             EnsureComp<RoofComponent>(map);
             EnsureComp<MapLightComponent>(map);
             if (depth < 0)
+            {
+                EnsureComp<DistrictBedrockComponent>(map);
                 EnsureComp<ImplicitRoofComponent>(map);
+            }
             else
             {
                 var cycle = EnsureComp<LightCycleComponent>(map);

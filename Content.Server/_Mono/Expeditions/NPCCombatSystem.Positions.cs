@@ -2,10 +2,13 @@ using System.Numerics;
 using Content.Server._Mono.Expeditions;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Shared.Damage;
 using Content.Shared.Physics;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.NPC.Systems;
 
@@ -14,6 +17,7 @@ public sealed partial class NPCCombatSystem
     [Dependency] private RayCastSystem _rays = default!;
 
     private const CollisionGroup FireBarrier = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
+    [Dependency] private IPrototypeManager _barrierPrototypes = default!;
     private Func<EntityUid, bool>? _ignoreFighters;
     private List<Vector2> _nearbySquad = new();
 
@@ -53,6 +57,12 @@ public sealed partial class NPCCombatSystem
         }
         if (fallingBack && now >= soldier.DefensiveUntil)
             soldier.DefensiveUntil = now + soldier.ManeuverInterval;
+        if (!fallingBack && soldier.Disengaged(contact, now) && distance >= soldier.RetreatRange)
+        {
+            if (_steeringQuery.TryGetComponent(uid, out var steering) && !_squads.SeekingRefuge(uid, soldier))
+                _steering.Unregister(uid, steering);
+            return;
+        }
         var rush = !fallingBack && assault != null && (!outnumbered && now < soldier.PressUntil ||
             now >= soldier.EntryAt && now < soldier.EntryUntil);
         var standoff = outnumbered && !rush;
@@ -370,6 +380,12 @@ public sealed partial class NPCCombatSystem
         if (best == Vector2.Zero)
             return;
 
+        var now = _timing.CurTime;
+        soldier.DisengagedFrom = threat;
+        soldier.DisengagedUntil = now + soldier.MemoryLifetime + soldier.ManeuverInterval;
+        soldier.FiringPosition = null;
+        if (soldier.Squad?.Patrol is { } patrol)
+            patrol.Disengage(_transform.ToCoordinates(grid, threat), now, soldier);
         soldier.Refuge = _transform.ToCoordinates(grid, new MapCoordinates(destination, threat.MapId));
         soldier.RefugeUntil = _timing.CurTime + soldier.ThreatMemory;
         CommitStep(uid, soldier, grid, origin, best, threat.MapId);
@@ -610,6 +626,7 @@ public sealed partial class NPCCombatSystem
             MaskBits = (int) (CollisionGroup.Impassable | CollisionGroup.BulletImpassable),
             IsIgnored = _ignoreFighters ??= _factionQuery.HasComponent,
         });
+        var barrier = EntityUid.Invalid;
         foreach (var hit in hits.Results)
         {
             var other = hit.Entity;
@@ -618,9 +635,41 @@ public sealed partial class NPCCombatSystem
             if (_requireTargetQuery.TryGetComponent(other, out var required) &&
                 _targeting.ShouldPassThrough((other, required), uid, false, uid))
                 continue;
-            return true;
+            if (other == barrier)
+                continue;
+            if (barrier.IsValid() || !target.IsValid() || !_soldiers.TryGetComponent(uid, out var soldier) ||
+                !CanBreakCover(uid, soldier, other))
+                return true;
+            barrier = other;
         }
         return false;
+    }
+
+    private bool CanBreakCover(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid obstacle)
+    {
+        if (soldier.BreakSeconds <= 0 || !Transform(obstacle).Anchored ||
+            !_destructible.TryGetDestroyedAt(obstacle, out var threshold) || threshold.Value.Float() > soldier.BreakDamage ||
+            !TryComp<DamageableComponent>(obstacle, out var health) || !_gun.TryGetGun(uid, out var gun) || gun.Comp.FireRateModified <= 0)
+            return false;
+
+        var damage = _gun.GetNextDamage((gun, gun.Comp));
+        if (health.DamageModifierSetId is { } id)
+            damage = DamageSpecifier.ApplyModifierSet(damage, _barrierPrototypes.Index(id));
+        var perShot = 0f;
+        foreach (var (type, amount) in damage.DamageDict)
+        {
+            if (health.Damage.DamageDict.ContainsKey(type))
+                perShot += amount.Float();
+        }
+        var remaining = (threshold.Value - health.TotalDamage).Float();
+        if (perShot <= 0 || remaining <= 0)
+            return false;
+        var shots = MathF.Ceiling(remaining / perShot);
+        if (shots > gun.Comp.FireRateModified * soldier.BreakSeconds)
+            return false;
+        var ammo = new GetAmmoCountEvent();
+        RaiseLocalEvent(gun.Owner, ref ammo);
+        return ammo.Count >= shots;
     }
 
     private bool Obstructed(MapId map, Vector2 origin, Vector2 offset, CollisionGroup mask)

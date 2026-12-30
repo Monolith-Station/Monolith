@@ -30,16 +30,20 @@ internal sealed partial class DistrictMapControl : MapGridControl
     private int _hoverLabelIndex = -1;
     private int _hoverDepth;
     private HashSet<int> _stairLots = new();
+    private Dictionary<int, Vector2i> _serviceLots = new();
     private (string Text, Vector2 Size) _hoverLabel;
     private float _rowInkHeight;
     private float _rowTextOffset;
-    private Color _grid = new(52, 60, 53);
-    private Color _gridText = new(169, 179, 161);
-    private Color _street = new(178, 170, 144);
-    private Color _path = new(137, 132, 116);
-    private Color _signal = new(126, 241, 203);
-    private Color _pin = new(255, 189, 88);
-    private Color _ink = new(19, 25, 23);
+    private Color _grid = new(49, 49, 49);
+    private Color _gridText = new(185, 186, 188);
+    private Color _street = new(123, 125, 130);
+    private Color _path = new(84, 84, 84);
+    private Color _signal = new(100, 243, 252);
+    private Color _pin = new(255, 190, 64);
+    private Color _ink = new(11, 11, 11);
+    private Color _roof = new(200, 109, 85);
+    private List<Vector2> _basement = new();
+    public int PlayerDepth;
     private Color _text = new(229, 232, 214);
     public Vector2? Player;
     public int Depth;
@@ -73,7 +77,32 @@ internal sealed partial class DistrictMapControl : MapGridControl
                 : Loc.GetString("district-map-place-sector", ("place", name.Text), ("sector", sector));
         }
         foreach (var stair in chart.Stairs)
+        {
             _stairLots.Add(stair.Lot);
+            if (stair.From < 0)
+                _serviceLots[stair.Lot] = stair.Tile;
+        }
+        foreach (var (chunk, mask) in chart.Basement)
+        {
+            for (var y = 0; y < 8; y++)
+            {
+                var row = (int) (mask >> (8 * y) & 255);
+                while (row != 0)
+                {
+                    var x = BitOperations.TrailingZeroCount((uint) row);
+                    var end = x + BitOperations.TrailingZeroCount(~((uint) row >> x));
+                    var a = (Vector2) (chunk * 8 + new Vector2i(x, y));
+                    var b = a + new Vector2(end - x, 1);
+                    _basement.Add(a);
+                    _basement.Add(new Vector2(b.X, a.Y));
+                    _basement.Add(b);
+                    _basement.Add(b);
+                    _basement.Add(new Vector2(a.X, b.Y));
+                    _basement.Add(a);
+                    row &= ~((1 << end) - 1);
+                }
+            }
+        }
     }
 
     private Vector2 Gutter => new Vector2(28f, 22f) * UIScale;
@@ -106,6 +135,7 @@ internal sealed partial class DistrictMapControl : MapGridControl
             return;
         }
         var relative = (args.RelativePixelPosition - PixelSize / 2f) / MinimapScale;
+        _system.WaypointDepth = Depth;
         _system.Waypoint = _chart.Origin + Offset + new Vector2(relative.X, -relative.Y);
         args.Handle();
     }
@@ -130,6 +160,21 @@ internal sealed partial class DistrictMapControl : MapGridControl
     {
         base.MouseExited();
         _cursor = null;
+    }
+
+    private bool OnLevel(int index) => Depth == 0 || (Depth < 0
+        ? _serviceLots.ContainsKey(index)
+        : _chart.Lots[index].Roof >= Depth);
+
+    private Box2i LevelBounds(int index)
+    {
+        if (Depth < 0)
+        {
+            var tile = _serviceLots[index];
+            return Box2i.FromDimensions(tile.X - 1, tile.Y - 1, 3, 3);
+        }
+        var lot = _chart.Lots[index];
+        return lot.Pitched && Depth == lot.Roof ? lot.Bounds.Enlarged(-1) : lot.Bounds;
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -176,17 +221,27 @@ internal sealed partial class DistrictMapControl : MapGridControl
             }
         }
 
-        _lines.Clear();
-        foreach (var point in _chart.Paths)
-            _lines.Add(Screen(point + new Vector2(0.5f)));
-        if (_lines.Count > 0)
-            handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _lines, _path);
-        var half = new Vector2(Math.Max(1f, scale * 1.45f));
-        for (var i = 1; i < _chart.Streets.Count; i += 2)
+        if (Depth == 0)
         {
-            var a = Screen(_chart.Streets[i - 1] + new Vector2(0.5f));
-            var b = Screen(_chart.Streets[i] + new Vector2(0.5f));
-            handle.DrawRect(new UIBox2(Vector2.Min(a, b) - half, Vector2.Max(a, b) + half), _street);
+            _lines.Clear();
+            foreach (var point in _chart.Paths)
+                _lines.Add(Screen(point + new Vector2(0.5f)));
+            if (_lines.Count > 0)
+                handle.DrawPrimitives(DrawPrimitiveTopology.LineList, _lines, _path);
+            var half = new Vector2(Math.Max(1f, scale * 1.45f));
+            for (var i = 1; i < _chart.Streets.Count; i += 2)
+            {
+                var a = Screen(_chart.Streets[i - 1] + new Vector2(0.5f));
+                var b = Screen(_chart.Streets[i] + new Vector2(0.5f));
+                handle.DrawRect(new UIBox2(Vector2.Min(a, b) - half, Vector2.Max(a, b) + half), _street);
+            }
+        }
+        else if (Depth < 0 && _basement.Count > 0)
+        {
+            var previous = handle.GetTransform();
+            handle.SetTransform(Matrix3x2.CreateScale(scale, -scale) * Matrix3x2.CreateTranslation(Screen(Vector2.Zero)) * previous);
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _basement, new Color(144, 126, 105));
+            handle.SetTransform(previous);
         }
 
         var hovering = !_draggin && _cursor is { } mouse && plot.Contains(mouse);
@@ -195,7 +250,11 @@ internal sealed partial class DistrictMapControl : MapGridControl
         var hoverArea = float.PositiveInfinity;
         for (var i = 0; i < _chart.Lots.Count; i++)
         {
-            var (bounds, place) = _chart.Lots[i];
+            if (!OnLevel(i))
+                continue;
+            var lot = _chart.Lots[i];
+            var place = lot.Place;
+            var bounds = LevelBounds(i);
             var rect = new UIBox2(Screen(bounds.TopLeft), Screen(bounds.BottomRight));
             if (!rect.Intersects(plot))
                 continue;
@@ -208,14 +267,20 @@ internal sealed partial class DistrictMapControl : MapGridControl
                     hovered = i;
                 }
             }
-            var color = place switch
+            if (Depth < 0)
+                continue;
+            var color = Depth == lot.Roof && Depth > 0 ? (lot.Pitched ? _roof : _street) : place switch
             {
                 DistrictPlace.Warehouse or DistrictPlace.Laboratory or DistrictPlace.Surplus => _pin,
                 DistrictPlace.Clinic or DistrictPlace.Hospital => new Color(239, 140, 131),
-                DistrictPlace.Camp or DistrictPlace.Shelter or DistrictPlace.Plaza => new Color(145, 200, 178),
+                DistrictPlace.Camp or DistrictPlace.Plaza => new Color(145, 200, 178),
                 DistrictPlace.Works => new Color(208, 153, 102),
                 DistrictPlace.Park => new Color(97, 153, 90),
-                _ => new Color(127, 143, 140),
+                DistrictPlace.Housing or DistrictPlace.Shelter => new Color(145, 160, 226),
+                DistrictPlace.Office or DistrictPlace.PostOffice or DistrictPlace.Classroom => new Color(189, 156, 219),
+                DistrictPlace.Grocer or DistrictPlace.Cafe or DistrictPlace.Diner or DistrictPlace.Pub => new Color(189, 203, 116),
+                DistrictPlace.Garage or DistrictPlace.Workshop => new Color(217, 145, 83),
+                _ => new Color(171, 175, 180),
             };
             handle.DrawRect(rect, color.WithAlpha(0.42f));
             handle.DrawRect(rect, color, false);
@@ -246,15 +311,15 @@ internal sealed partial class DistrictMapControl : MapGridControl
 
         if (hovered >= 0)
         {
-            var bounds = _chart.Lots[hovered].Bounds;
+            var bounds = LevelBounds(hovered);
             handle.DrawRect(new UIBox2(Screen(bounds.TopLeft), Screen(bounds.BottomRight)), _text, false);
         }
 
-        if (Player is { } position)
+        if (PlayerDepth == Depth && Player is { } position)
             Mark(handle, position, _signal, true);
-        if (_system.Waypoint is { } waypoint)
+        if (_system.WaypointDepth == Depth && _system.Waypoint is { } waypoint)
         {
-            if (Player is { } start)
+            if (PlayerDepth == Depth && Player is { } start)
                 handle.DrawLine(Screen(start), Screen(waypoint), _pin.WithAlpha(0.7f));
             Mark(handle, waypoint, _pin, false);
         }
@@ -290,10 +355,10 @@ internal sealed partial class DistrictMapControl : MapGridControl
                 break;
             for (var i = 0; i < _chart.Lots.Count; i++)
             {
-                var (bounds, place) = _chart.Lots[i];
-                if (i == hovered || place == DistrictPlace.Building || tier != (place <= DistrictPlace.Plaza ? 0 : place <= DistrictPlace.Park ? 1 : 2))
+                var place = _chart.Lots[i].Place;
+                if (i == hovered || !OnLevel(i) || place == DistrictPlace.Building || tier != (place <= DistrictPlace.Plaza ? 0 : place <= DistrictPlace.Park ? 1 : 2))
                     continue;
-                var point = Screen(bounds.Center);
+                var point = Screen(LevelBounds(i).Center);
                 if (plot.Contains(point))
                 {
                     var label = SiteLabel(handle, place);
@@ -353,6 +418,8 @@ internal sealed partial class DistrictMapControl : MapGridControl
             return false;
         if (_hoverLabelIndex != index || _hoverDepth != Depth)
         {
+            if (Depth > 0 && _chart.Lots[index].Roof == Depth)
+                text = Loc.GetString("district-map-roof", ("place", text));
             if (_stairLots.Contains(index))
             {
                 var up = false;
@@ -379,7 +446,7 @@ internal sealed partial class DistrictMapControl : MapGridControl
             _hoverLabelIndex = index;
             _hoverDepth = Depth;
         }
-        var bounds = _chart.Lots[index].Bounds;
+        var bounds = LevelBounds(index);
         var width = _hoverLabel.Size.X;
         var left = plot.Left + padding;
         var right = plot.Right - padding - width;

@@ -23,6 +23,9 @@ public sealed partial class ExpeditionRoamSettings
 
     [DataField(required: true)]
     public int Attempts;
+
+    [DataField]
+    public TimeSpan StairInterval;
 }
 
 internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settings)
@@ -35,6 +38,31 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     private float _length;
 
     public bool Ready => _trail.Count > 0;
+    public float StairRange => settings.LegRange;
+    public TimeSpan StairInterval => settings.StairInterval;
+    public TimeSpan CheckStairsAt;
+    public EntityUid LastRamp;
+    public ExpeditionStair? Transfer;
+    public TimeSpan TransferUntil;
+    private Dictionary<EntityUid, ExpeditionStair> _crossings = new();
+
+    public ExpeditionStair? Route(EntityUid from, TimeSpan now)
+    {
+        if (Transfer is { } stair && stair.From == from && now < TransferUntil)
+            return stair;
+        return _crossings.TryGetValue(from, out var link) ? link : null;
+    }
+
+    public void Crossed(ExpeditionStair stair, TimeSpan now)
+    {
+        _crossings.Remove(stair.To);
+        _crossings[stair.From] = stair;
+        Transfer = null;
+        LastRamp = stair.Ramp;
+        CheckStairsAt = now + StairInterval;
+    }
+
+    public bool InBounds(Vector2 point) => Vector2.DistanceSquared(home, point) <= settings.Radius * settings.Radius;
 
     public void Clear(bool failed)
     {
@@ -99,7 +127,8 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
                 var node = result.Path[i];
                 if (node.GraphUid != patrol.Grid || !node.IsValid() ||
                     Vector2.DistanceSquared(origin, node.Box.Center) > settings.LegRange * settings.LegRange ||
-                    Vector2.DistanceSquared(home, node.Box.Center) > limit)
+                    Vector2.DistanceSquared(home, node.Box.Center) > limit ||
+                    patrol.Avoids(origin, node.Box.Center, patrol.NextCheck))
                 {
                     end = i - 1;
                     break;

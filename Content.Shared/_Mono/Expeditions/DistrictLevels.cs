@@ -8,6 +8,9 @@ namespace Content.Shared._Mono.Expeditions;
 public sealed partial class DistrictLevels
 {
     [DataField(required: true)] public EntProtoId Stairs;
+    [DataField(required: true)] public EntProtoId Eaves;
+    [DataField(required: true)] public EntProtoId RoofCorner;
+    [DataField(required: true)] public ProtoId<ContentTileDefinition> Shingles;
     [DataField(required: true)] public EntProtoId Handrail;
     [DataField(required: true)] public EntProtoId CornerRail;
     [DataField(required: true)] public EntProtoId Sandbag;

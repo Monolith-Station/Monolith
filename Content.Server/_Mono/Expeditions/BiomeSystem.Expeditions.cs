@@ -54,11 +54,17 @@ public sealed partial class BiomeSystem
         }
     }
 
-    internal void ExposeBedrock(EntityUid map, MapGridComponent grid, Vector2i tile)
+    internal void ExposeBedrock(EntityUid map, MapGridComponent grid, Vector2i tile, bool excavated = false)
     {
         if (TerminatingOrDeleted(map) || EntityManager.IsQueuedForDeletion(map) ||
-            !_biomeQuery.TryGetComponent(map, out var biome) || !biome.LoadedEntities.ContainsKey(DistrictChunk(tile)))
+            !_biomeQuery.TryGetComponent(map, out var biome) || biome.LoadedEntities.Count == 0)
             return;
+
+        if (excavated && TryGetTile(tile, biome.Layers, biome.Seed, (map, grid), out var sand))
+        {
+            biome.ModifiedTiles.GetOrNew(DistrictChunk(tile)).Add(tile);
+            _mapSystem.SetTile(map, grid, tile, sand.Value);
+        }
 
         var batch = new List<(Vector2i, Tile)>(8);
         CollectBedrock(map, grid, biome, tile, batch);

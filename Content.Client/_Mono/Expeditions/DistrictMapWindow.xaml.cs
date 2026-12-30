@@ -15,6 +15,9 @@ public sealed partial class DistrictMapWindow : FancyWindow
     private DistrictChart _chart;
     private int _seconds = -1;
     private string _title;
+    private int _highest;
+    private int? _here;
+    private int? _pinDepth;
     private (string? Sector, Vector2i? Tile, int Distance, int Bearing)? _readout;
 
     internal DistrictMapWindow(DistrictMapSystem system, DistrictChart chart)
@@ -35,8 +38,30 @@ public sealed partial class DistrictMapWindow : FancyWindow
         District.Text = _title;
         Remaining.FontColorOverride = StyleNano.NanoGold;
         Fit.OnPressed += _ => _map.Fit();
-        Locate.OnPressed += _ => _map.Locate();
+        foreach (var lot in chart.Lots)
+            _highest = Math.Max(_highest, lot.Roof);
+        Below.OnPressed += _ => ShowLevel(_map.Depth - 1);
+        Above.OnPressed += _ => ShowLevel(_map.Depth + 1);
+        ShowLevel(0);
+        Locate.OnPressed += _ =>
+        {
+            if (_here is { } depth)
+                ShowLevel(depth);
+            _map.Locate();
+        };
         Clear.OnPressed += _ => _system.Waypoint = null;
+    }
+
+    private static string LevelName(int depth) => depth == 0 ? Loc.GetString("district-map-ground") :
+        Loc.GetString("district-map-floor", ("level", depth.ToString("+0;-0")));
+
+    private void ShowLevel(int depth)
+    {
+        _map.Depth = Math.Clamp(depth, _chart.Basement.Count == 0 ? 0 : -1, _highest);
+        Below.Disabled = _map.Depth <= -1 || _map.Depth == 0 && _chart.Basement.Count == 0;
+        Above.Disabled = _map.Depth >= _highest;
+        Level.Text = LevelName(_map.Depth);
+        District.Text = _map.Depth < 0 ? Loc.GetString("district-map-tunnels") : _title;
     }
 
     internal void Refresh(int seconds)
@@ -48,17 +73,19 @@ public sealed partial class DistrictMapWindow : FancyWindow
         }
 
         var player = _system.Position(out var depth);
-        if (_map.Depth != depth)
-        {
-            _map.Depth = depth;
-            District.Text = depth switch
-            {
-                < 0 => Loc.GetString("district-map-tunnels"),
-                > 0 => Loc.GetString("district-map-level", ("district", _title), ("level", depth)),
-                _ => _title,
-            };
-        }
+        if (player != null && _here != depth)
+            ShowLevel(depth);
+        _here = player == null ? null : depth;
+        _map.PlayerDepth = depth;
         _map.Player = player;
+        int? pin = _system.Waypoint == null ? null : _system.WaypointDepth;
+        if (_pinDepth != pin)
+        {
+            _pinDepth = pin;
+            PinLevel.Visible = pin != null;
+            if (pin is { } floor)
+                PinLevel.Text = Loc.GetString("district-map-pin-floor", ("level", LevelName(floor)));
+        }
         Locate.Visible = player != null;
         Clear.Visible = _system.Waypoint != null;
         var target = _system.Waypoint ?? player;
