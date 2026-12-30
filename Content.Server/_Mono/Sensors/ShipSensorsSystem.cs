@@ -24,6 +24,7 @@ public sealed partial class ShipSensorsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private RadarCountermeasureSystem _chaff = default!;
+    [Dependency] private DetectionSystem _detection = default!;
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextUpdate = TimeSpan.Zero;

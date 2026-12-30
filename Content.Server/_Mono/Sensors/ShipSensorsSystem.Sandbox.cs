@@ -186,7 +186,7 @@ public sealed partial class ShipSensorsSystem
                     Flags = SensorContactFlags.Datalink,
                     Level = DetectionLevel.PartialDetected,
                     LastSeen = _timing.CurTime,
-                    Designation = designation,
+                    Designation = _detection.IsIffInRange(grid, flight.Host) ? designation : null,
                 };
             }
             if (!candidate || !MatchesSandboxCompany(flight, grid, identified) || flight.Contacts.ContainsKey(grid) ||

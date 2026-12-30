@@ -21,6 +21,39 @@ public sealed partial class DetectionSystem : EntitySystem
     private const float VisualMaxRange = 3000f;
     private const float DefaultPortableVisualMul = 2f;
 
+    public bool IsIffInRange(EntityUid grid, EntityUid? observer, List<EntityUid>? detectors = null)
+    {
+        if (!TryComp<MaximumDetectionRangeComponent>(grid, out var limit) || !limit.ApplyOnIffOn)
+            return true;
+
+        var target = _xform.GetMapCoordinates(grid);
+        if (observer is { } uid && InRange(uid))
+            return true;
+
+        if (detectors != null)
+        {
+            foreach (var source in detectors)
+            {
+                if (source != observer && InRange(source))
+                    return true;
+            }
+        }
+
+        return false;
+
+        bool InRange(EntityUid source)
+        {
+            if (!TryComp(source, out TransformComponent? xform))
+                return false;
+
+            var origin = xform.Anchored && xform.GridUid is { } ship && !HasComp<GridSensorsComponent>(source)
+                ? _xform.GetMapCoordinates(ship)
+                : _xform.GetMapCoordinates(xform);
+            return origin.MapId == target.MapId &&
+                   Vector2.DistanceSquared(origin.Position, target.Position) <= (float)limit.Range * limit.Range;
+        }
+    }
+
     public DetectionLevel IsGridDetected(Entity<MapGridComponent?> grid, EntityUid byUid)
     {
         if (!Resolve(grid, ref grid.Comp))

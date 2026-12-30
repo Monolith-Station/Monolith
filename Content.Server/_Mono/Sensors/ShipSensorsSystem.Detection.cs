@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Server._Mono.Detection;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.Sensors;
 
@@ -263,7 +262,7 @@ public sealed partial class ShipSensorsSystem
                         Range = Vector2.Distance(_gridWorldPos[uid], position),
                         Level = DetectionLevel.PartialDetected,
                         LastSeen = _timing.CurTime,
-                        Designation = _designations[source],
+                        Designation = _detection.IsIffInRange(source, uid) ? _designations[source] : null,
                     };
                     sensors.LocallySensed.Add(net);
                 }

@@ -20,6 +20,7 @@ public sealed partial class GridInterestSystem : EntitySystem
 
     private HashSet<(EntityUid Viewer, EntityUid Source)> _readers = new();
     private HashSet<(EntityUid Viewer, EntityUid Source)> _previous = new();
+    private List<EntityUid> _droneDetectors = new();
 
     public override void Initialize()
     {
@@ -109,12 +110,26 @@ public sealed partial class GridInterestSystem : EntitySystem
             TryComp(drone.Entity, out TransformComponent? target) && target.GridUid is { } remote)
             grids.Add(remote);
 
+        _droneDetectors.Clear();
+        if (key is DroneConsoleUiKey.Key &&
+            _ui.TryGetUiState<DroneConsoleBoundUserInterfaceState>(console, key, out var drones))
+        {
+            foreach (var (_, linked) in drones.LinkedDrones)
+            {
+                if (TryGetEntity(linked, out var detector))
+                    _droneDetectors.Add(detector.Value);
+            }
+        }
+
         var labels = GetEntityQuery<IFFComponent>();
         var query = AllEntityQuery<MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var grid, out var transform))
         {
             if (grids.Contains(uid) || transform.MapUid == null || transform.MapUid == uid ||
                 transform.MapID != origin.MapID && key is not (ShuttleConsoleUiKey.Key or DroneConsoleUiKey.Key))
+                continue;
+
+            if (!_detection.IsIffInRange(uid, console, _droneDetectors))
                 continue;
 
             if (key is not DroneConsoleUiKey.Key && labels.TryComp(uid, out var iff) &&
