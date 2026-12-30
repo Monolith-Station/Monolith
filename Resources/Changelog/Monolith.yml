@@ -29265,3 +29265,10 @@ Entries:
   id: 3092
   time: '2026-12-30T11:01:27.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5386
+- author: tonotom1
+  changes:
+    - type: Add
+      message: STARSECTOR PLUSHIE REAL
+  id: 3093
+  time: '2026-12-30T11:24:42.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5387
