@@ -29279,3 +29279,10 @@ Entries:
   id: 3094
   time: '2026-12-30T12:17:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5388
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: Asteroid's internal ore now depends on their type.
+  id: 3095
+  time: '2026-12-30T14:27:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5389
