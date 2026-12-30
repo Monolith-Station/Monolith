@@ -29272,3 +29272,10 @@ Entries:
   id: 3093
   time: '2026-12-30T11:24:42.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5387
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed some general issues w/ spectrometer & ore pockets
+  id: 3094
+  time: '2026-12-30T12:17:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5388
