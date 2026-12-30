@@ -17,9 +17,10 @@ public sealed partial class KillTrackerComponent : Component
     public MobState KillState = MobState.Critical;
 
     /// <summary>
+    /// Mono - Damage attribution belongs to the current round and can reference live attackers.
     /// A dictionary of sources and how much damage they've done to this entity over time.
     /// </summary>
-    [DataField("lifetimeDamage")]
+    [ViewVariables]
     public Dictionary<KillSource, FixedPoint2> LifetimeDamage = new();
 }
 

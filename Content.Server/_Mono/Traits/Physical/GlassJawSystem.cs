@@ -16,12 +16,12 @@ public sealed partial class GlassJawSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<GlassJawComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<GlassJawComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<GlassJawComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MobThresholdsComponent, ComponentInit>(OnMobThresholdsInit);
     }
 
-    private void OnStartup(Entity<GlassJawComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<GlassJawComponent> ent, ref MapInitEvent args)
     {
         AdjustCritThreshold(ent.Owner, -ent.Comp.CritDecrease);
     }
@@ -33,11 +33,8 @@ public sealed partial class GlassJawSystem : EntitySystem
 
     private void OnMobThresholdsInit(EntityUid uid, MobThresholdsComponent comp, ComponentInit args)
     {
-        if (HasComp<GlassJawComponent>(uid))
-        {
-            var gj = Comp<GlassJawComponent>(uid);
-            AdjustCritThreshold(uid, -gj.CritDecrease, comp);
-        }
+        if (LifeStage(uid) == EntityLifeStage.MapInitialized && TryComp<GlassJawComponent>(uid, out var jaw))
+            AdjustCritThreshold(uid, -jaw.CritDecrease, comp);
     }
 
     private void AdjustCritThreshold(EntityUid uid, int deltaPoints, MobThresholdsComponent? thresholdsComp = null)
