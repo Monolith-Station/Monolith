@@ -2,7 +2,7 @@
   id: Ganymede
   parent: BaseVesselIFFDisabled
   name: HSS Ganymede
-  description: A "frigate" barely passable by current-day standards of the phaeron dinasty. Nearly every gun is on the right side with the left size having a massive weakpoint. Comes with: 4x hydra 130mm cannon, 2x fang 90mm autocannon, a bunch of PD and flares.
+  description: A "frigate" barely passable by current-day standards of the phaeron dinasty. Nearly every gun is on the right side with the left size having a massive weakpoint. Comes with; 4x hydra 130mm cannon, 2x fang 90mm autocannon, a bunch of PD and flares.
   limit: 2
   hyperwarLimit: 3
   hyperwarTimelock: 3600

@@ -29,7 +29,7 @@
       stationProto: StandardFrontierSecurityVessel
       gridComponents:
       - type: VesselInfo
-        description: "Constant hum of computers and electronics shall accompany your journey.."
+        description: "A low electronic buzz and an orchestra of maintenance tones can constantly be heard."
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Enceladus PDV{1}'
