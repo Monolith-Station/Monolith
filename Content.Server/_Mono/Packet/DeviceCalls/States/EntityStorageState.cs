@@ -1,13 +1,14 @@
-// Mono Start
+using Content.Server._KS14.Packet;
 using Content.Server._KS14.Packet.Attributes;
 using Content.Server._KS14.Packet.Components;
+using Content.Server._KS14.Packet.States;
 using Content.Server.Storage.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server._KS14.Packet.States;
+namespace Content.Server._Mono.Packet.DeviceCalls.States;
 
 public sealed class EntityStorageState : DeviceCall
 {
@@ -61,4 +62,3 @@ public sealed class EntityStorageState : DeviceCall
         Amount = [..counts.Values];
     }
 }
-// Mono End
