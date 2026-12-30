@@ -55,7 +55,7 @@ public sealed partial class ProspectingSystem
             var alignment = Vector2.Dot(bow, axis);
             var net = GetNetEntity(grid);
             var selected = survey.Target is { } target ? target == net : alignment > best;
-            if (TraceFace(grid, origin, axis, console.Range, null, selected ? face : null, survey.Ship) is not { } contact)
+            if (TraceFace(grid, origin, axis, console.Range, survey.Ship, selected ? face : null) is not { } contact)
                 continue;
 
             contacts.Add(contact);
@@ -74,7 +74,7 @@ public sealed partial class ProspectingSystem
     }
 
     private SurveyContact? TraceFace(EntityUid grid, MapCoordinates origin, Vector2 axis, float range,
-        EntityUid? ignore, List<ProspectRock>? face, EntityUid? ship = null)
+        EntityUid ship, List<ProspectRock>? face)
     {
         var transforms = GetEntityQuery<TransformComponent>();
         var side = new Vector2(axis.Y, -axis.X);
@@ -84,12 +84,10 @@ public sealed partial class ProspectingSystem
             var lateral = i % 2 == 0 ? i / 2 : -(i + 1) / 2;
             var direction = Vector2.Normalize(axis * range + side * lateral);
             var ray = new CollisionRay(origin.Position, direction, (int) CollisionGroup.Impassable);
-            var hits = ship is { } source
-                ? _physics.IntersectRayWithPredicate(origin.MapId, ray, (source, transforms),
-                    static (uid, state) => uid == state.source ||
-                        state.transforms.TryGetComponent(uid, out var transform) && transform.GridUid == state.source,
-                    range, false)
-                : _physics.IntersectRay(origin.MapId, ray, range, ignore, false);
+            var hits = _physics.IntersectRayWithPredicate(origin.MapId, ray, (ship, transforms),
+                static (uid, state) => uid == state.ship ||
+                    state.transforms.TryGetComponent(uid, out var transform) && transform.GridUid == state.ship,
+                range, false);
             var hit = hits.FirstOrDefault();
             if (!transforms.TryGetComponent(hit.HitEntity, out var xform) || xform.ParentUid != grid ||
                 !xform.Anchored || !HasComp<GatherableComponent>(hit.HitEntity))
