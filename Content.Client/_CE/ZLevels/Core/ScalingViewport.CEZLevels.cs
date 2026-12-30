@@ -37,6 +37,8 @@ public sealed partial class ScalingViewport
     private IEye? _lookUpAimEye;
     private MapId _lookUpSourceMap;
 
+    internal bool IsWorldViewport(IClydeViewport viewport) => viewport == _viewport;
+
     internal bool TryGetLookUpAim(MapCoordinates source, out MapCoordinates aim)
     {
         aim = default;

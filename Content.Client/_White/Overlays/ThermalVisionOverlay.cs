@@ -133,7 +133,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
         var lensRadius = comp.IsEquipment ? comp.ViewCircleRadius : 0f;
         var maskScene = comp.DrawOverlay && lensRadius > 0f && _nightVision?.Aperture == null;
-        var scope = Scope != null && cache.ScopeFrame == _timing.CurFrame ? cache.ScopeBounds : Vector4.Zero;
+        var scope = _drawScope ? cache.ScopeBounds : Vector4.Zero;
         var size = args.Viewport.RenderTarget.Size;
         var heat = scope != Vector4.Zero && cache.Target?.Size == size
             ? cache.Target

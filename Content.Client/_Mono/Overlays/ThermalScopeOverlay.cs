@@ -1,8 +1,10 @@
 using System.Numerics;
+using Content.Client.Viewport;
 using Content.Shared._Mono.Expeditions;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
@@ -30,9 +32,12 @@ public sealed partial class ThermalVisionOverlay
     internal ThermalScopeComponent? Scope;
     internal bool WhiteHot;
 
+    private static bool IsScopeEye(IEye? eye, IEye current) => current.Position.MapId != MapId.Nullspace &&
+        (eye == current || eye is ScalingViewport.ZEye { IsCurrentMap: true } level && level.Position.MapId == current.Position.MapId);
+
     internal Vector4 ScopeBounds(IClydeViewport viewport)
     {
-        if (Scope == null)
+        if (Scope == null || !IsScopeEye(viewport.Eye, _eye.CurrentEye))
             return Vector4.Zero;
 
         var cache = _targets.GetForViewport(viewport, static _ => new HeatTarget());
@@ -41,10 +46,11 @@ public sealed partial class ThermalVisionOverlay
 
     private void PrepareScope(in OverlayDrawArgs args)
     {
-        if (Scope is not { } scope || args.Viewport.Eye != _eye.CurrentEye || _input.MouseScreenPosition.Window == WindowId.Invalid)
+        if (Scope is not { } scope || _eye.MainViewport is not ScalingViewport main || !main.IsWorldViewport(args.Viewport) ||
+            !IsScopeEye(args.Viewport.Eye, _eye.CurrentEye) || _input.MouseScreenPosition.Window == WindowId.Invalid)
             return;
 
-        var mouse = _eye.PixelToMap(_input.MouseScreenPosition);
+        var mouse = main.PixelToMap(_input.MouseScreenPosition.Position);
         if (mouse.MapId != args.MapId)
             return;
 
