@@ -106,6 +106,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
     - type: MineableAsteroid
       floor: FloorIce
     - type: BlobFloorPlanBuilder
@@ -177,6 +181,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreSilver: prospecting-silver
+        LithiumOre: prospecting-lithium
     - type: MineableAsteroid
       floor: FloorCaveDrought
     - type: BlobFloorPlanBuilder
@@ -238,6 +246,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreCoal: prospecting-coal
+        NFOrePlasma: prospecting-plasma
     - type: MineableAsteroid
       floor: FloorBasalt
     - type: BlobFloorPlanBuilder
@@ -293,6 +305,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreGold: prospecting-gold
+        CopperOre: prospecting-copper
     - type: MineableAsteroid
       floor: FloorLowDesert
     - type: BlobFloorPlanBuilder
@@ -354,6 +370,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreUranium: prospecting-uranium
+        LithiumOre: prospecting-lithium
     - type: MineableAsteroid
       floor: FloorChromite
     - type: BlobFloorPlanBuilder
@@ -417,6 +437,10 @@
   parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
     - type: MineableAsteroid
       floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder
