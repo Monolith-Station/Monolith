@@ -102,7 +102,7 @@
           - MonoOptic8x
 
 - type: entity
-  name: StG-27 Bangow (5.56x45mm)
+  name: StG-27 GmbH Bangow (5.56x45mm)
   parent: [ BaseWeaponRifle, BaseFactionGearSDR ]
   id: WeaponRifleBangow
   description: An old combat rifle known for its use by the Speyer Demokratische Republic. The face of the burning fire of revolution, even if it has since been reduced to mere embers.
