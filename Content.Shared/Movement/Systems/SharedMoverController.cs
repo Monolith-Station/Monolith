@@ -88,6 +88,7 @@ public abstract partial class SharedMoverController : VirtualController
         base.Initialize();
 
         MoverQuery = GetEntityQuery<InputMoverComponent>();
+        _armoredHullQuery = GetEntityQuery<_Mono.ArmoredVehicle.ArmoredHullComponent>(); // Mono
         MobMoverQuery = GetEntityQuery<MobMoverComponent>();
         ModifierQuery = GetEntityQuery<MovementSpeedModifierComponent>();
         RelayTargetQuery = GetEntityQuery<MovementRelayTargetComponent>();
@@ -230,6 +231,14 @@ public abstract partial class SharedMoverController : VirtualController
         UsedMobMovement[uid] = true;
 
         var moveSpeedComponent = ModifierQuery.CompOrNull(uid);
+
+        // Mono Start
+        if (_armoredHullQuery.TryComp(uid, out var hull))
+        {
+            HandleWheeledMovement(entity, hull, physicsComponent, xform, moveSpeedComponent, weightless, frameTime);
+            return;
+        }
+        // Mono End
 
         float friction;
         float accel;

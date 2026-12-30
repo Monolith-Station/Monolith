@@ -33,19 +33,9 @@ public sealed partial class RadarGuidanceSystem : EntitySystem
             if (!_lock.HasIllumination(ourGrid, target))
                 continue;
 
-            var live = _lock.CanLock(consoleUid, target);
-            Vector2 tgtPos;
-            Vector2 tgtVel;
-            if (live)
-            {
-                tgtPos = _xform.GetWorldPosition(target);
-                tgtVel = TryComp<PhysicsComponent>(target, out var tp) ? tp.LinearVelocity : Vector2.Zero;
-            }
-            else
-            {
-                tgtPos = console.CoastPos;
-                tgtVel = console.CoastVel;
-            }
+            var (tgtPos, tgtVel) = _lock.CanLock(consoleUid, target)
+                ? _lock.GetTrackingPoint(target)
+                : _lock.GetCoastingPoint(console);
 
             var mapId = Transform(ourGrid).MapID;
             var mapUid = Transform(ourGrid).MapUid;

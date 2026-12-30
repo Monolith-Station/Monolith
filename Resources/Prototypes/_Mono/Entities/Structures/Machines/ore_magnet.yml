@@ -81,6 +81,9 @@
         type: StorageBoundUserInterface
   - type: Dumpable
     multiplier: 0.15
+  - type: DeviceLinkSink
+    ports:
+    - Dump
   - type: ItemToggle
     soundActivate: &soundActivate
       collection: sparks

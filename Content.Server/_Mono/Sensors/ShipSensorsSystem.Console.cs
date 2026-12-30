@@ -48,11 +48,6 @@ public sealed partial class ShipSensorsSystem
         }
     }
 
-    public void OnUIOpened(EntityUid uid, ShuttleConsoleComponent component, BoundUIOpenedEvent args)
-    {
-        BuildBuiState(uid);
-    }
-
     private void OnToggleHardware(EntityUid uid, object component, SensorsToggleHardwareMessage args)
     {
         if (!TryGetEntity(args.Sensor, out var sensUid))

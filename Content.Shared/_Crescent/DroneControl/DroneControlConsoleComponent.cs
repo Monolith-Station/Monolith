@@ -11,4 +11,9 @@ public sealed partial class DroneControlConsoleComponent : Component
     /// </summary>
     [DataField]
     public float? MaxOrderRadius = null;
+
+    // Mono Start
+    [DataField]
+    public bool IgnoreDronePoints;
+    // Mono End
 }

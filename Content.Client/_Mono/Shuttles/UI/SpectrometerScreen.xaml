@@ -1,0 +1,53 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+              xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+              Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
+    <BoxContainer Orientation="Horizontal" VerticalExpand="True" SizeFlagsStretchRatio="3" SeparationOverride="6">
+        <BoxContainer Orientation="Vertical" SetWidth="310" SeparationOverride="5">
+            <PanelContainer VerticalExpand="True" MinHeight="240">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#050A09" BorderThickness="3" BorderColor="#333333"/>
+                </PanelContainer.PanelOverride>
+                <Control Name="ScopeHost" Margin="3"/>
+            </PanelContainer>
+            <Button Name="Scan" Text="{Loc 'prospecting-survey'}" MinHeight="36" StyleClasses="ButtonSquare"/>
+        </BoxContainer>
+        <PanelContainer HorizontalExpand="True" MinHeight="280">
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#050A09" BorderThickness="3" BorderColor="#333333"/>
+            </PanelContainer.PanelOverride>
+            <Control Name="TraceHost" Margin="12 12 12 6"/>
+            <PanelContainer Name="StatusPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visible="False">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#090E0D" BorderThickness="2" BorderColor="#333333"/>
+                </PanelContainer.PanelOverride>
+                <Label Name="Status" StyleClasses="ConsoleSubHeading" Margin="12 6"/>
+            </PanelContainer>
+        </PanelContainer>
+    </BoxContainer>
+    <BoxContainer Orientation="Horizontal" VerticalExpand="True" SizeFlagsStretchRatio="2" SeparationOverride="6">
+        <BoxContainer Orientation="Vertical" SetWidth="310" SeparationOverride="2">
+            <controls:StripeBack MinHeight="36">
+                <Label Text="{Loc 'prospecting-asteroids'}" StyleClasses="ConsoleSubHeading" FontColorOverride="White" HorizontalAlignment="Center"/>
+            </controls:StripeBack>
+            <ScrollContainer Name="TargetScroll" VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="Targets" Orientation="Vertical" SeparationOverride="2"/>
+            </ScrollContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="5" SeparationOverride="2">
+            <controls:StripeBack MinHeight="36">
+                <Label Text="{Loc 'prospecting-surface'}" StyleClasses="ConsoleSubHeading" FontColorOverride="White" HorizontalAlignment="Center"/>
+            </controls:StripeBack>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="SurfaceList" Orientation="Vertical" SeparationOverride="2"/>
+            </ScrollContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="6" SeparationOverride="2">
+            <controls:StripeBack MinHeight="36">
+                <Label Text="{Loc 'prospecting-pockets'}" StyleClasses="ConsoleSubHeading" FontColorOverride="White" HorizontalAlignment="Center"/>
+            </controls:StripeBack>
+            <BoxContainer Name="PocketList" Orientation="Vertical" SeparationOverride="2"/>
+            <Label Name="Freed" Margin="8 4" Visible="False"/>
+        </BoxContainer>
+    </BoxContainer>
+</BoxContainer>

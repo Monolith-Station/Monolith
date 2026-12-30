@@ -1,3 +1,4 @@
+using Content.Server.Research.Disk;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
@@ -6,38 +7,18 @@ namespace Content.Server._Mono.Research.PointDiskPrinter.Components;
 [RegisterComponent]
 public sealed partial class PointDiskConsoleComponent : Component
 {
-    /// <summary>
-    /// How much it costs to print a 1k point disk
-    /// </summary>
-    [DataField("pricePer1KDisk"), ViewVariables(VVAccess.ReadWrite)]
-    public int PricePer1KDisk = 5000;
+    [DataField(required: true)]
+    public int MaxPoints;
+
+    [DataField(required: true)]
+    public EntProtoId<ResearchDiskComponent> DiskPrototype;
+
+    /// <summary>Keep the original disks and their fabrication tags at these amounts.</summary>
+    [DataField]
+    public Dictionary<int, EntProtoId<ResearchDiskComponent>> FixedDisks = new();
 
     /// <summary>
-    /// How much it costs to print a 5k point disk
-    /// </summary>
-    [DataField("pricePer5KDisk"), ViewVariables(VVAccess.ReadWrite)]
-    public int PricePer5KDisk = 10000;
-
-    /// <summary>
-    /// How much it costs to print a 10k point disk
-    /// </summary>
-    [DataField("pricePer10KDisk"), ViewVariables(VVAccess.ReadWrite)]
-    public int PricePer10KDisk = 35000;
-
-    /// <summary>
-    /// The prototype of what's being printed
-    /// </summary>
-    [DataField("diskPrototype1K"), ViewVariables(VVAccess.ReadWrite)]
-    public EntProtoId Disk1KPrototype = "ResearchDisk5000";
-
-    [DataField("diskPrototype5K"), ViewVariables(VVAccess.ReadWrite)]
-    public EntProtoId Disk5KPrototype = "ResearchDisk10000";
-
-    [DataField("diskPrototype10K"), ViewVariables(VVAccess.ReadWrite)]
-    public EntProtoId Disk10KPrototype = "ResearchDisk35000";
-
-    /// <summary>
-    /// How long it takes to print <see cref="PointDiskPrototype"/>
+    /// How long it takes to print a research point disk.
     /// </summary>
     [DataField("printDuration"), ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan PrintDuration = TimeSpan.FromSeconds(1);

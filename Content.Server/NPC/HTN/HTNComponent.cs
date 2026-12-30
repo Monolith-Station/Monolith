@@ -58,6 +58,12 @@ public sealed partial class HTNComponent : NPCComponent
     public float? SleepPlayerCheckRangeOverride = null;
 
     /// <summary>
+    /// Mono - Keep processing HTN even if there are no players on this map.
+    /// </summary>
+    [DataField]
+    public bool IgnorePlayerDistance;
+
+    /// <summary>
     /// Monolith - If not null, do not sleep if the grid we're on is moving at least this fast.
     /// </summary>
     [DataField]

@@ -24,18 +24,7 @@ namespace Content.Client._Mono.Research.UI
             {
                 SendMessage(new ConsoleServerSelectionMessage());
             };
-            _menu.OnPrint1KButtonPressed += () =>
-            {
-                SendMessage(new PointDiskConsolePrint1KDiskMessage());
-            };
-            _menu.OnPrint5KButtonPressed += () =>
-            {
-                SendMessage(new PointDiskConsolePrint5KDiskMessage());
-            };
-            _menu.OnPrint10KButtonPressed += () =>
-            {
-                SendMessage(new PointDiskConsolePrint10KDiskMessage());
-            };
+            _menu.OnPrintButtonPressed += points => SendMessage(new PointDiskConsolePrintDiskMessage(points));
         }
 
         protected override void UpdateState(BoundUserInterfaceState state)

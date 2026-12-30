@@ -1,4 +1,9 @@
 using Content.Client.Overlays;
+// Mono Start
+using Content.Shared._Mono.ArmoredVehicle;
+using Content.Shared.Buckle.Components;
+using Content.Shared.Movement.Components;
+// Mono End
 using Content.Shared.GameTicking;
 using Content.Shared.NightVision;
 using Content.Shared.Overlays;
@@ -25,6 +30,7 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
         SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<NightVisionComponent, AfterAutoHandleStateEvent>(OnHandleState);
+        SubscribeLocalEvent<RelayInputMoverComponent, ComponentRemove>(OnDriverExit); // Mono
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
@@ -40,8 +46,23 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
 
     private void OnHandleState(Entity<NightVisionComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        // Mono Start
+        if (HasComp<ArmoredDriverSeatComponent>(ent) && _player.LocalEntity is { } user &&
+            TryComp<BuckleComponent>(user, out var buckle) && buckle.BuckledTo == ent.Owner)
+        {
+            RefreshOverlay(user);
+            return;
+        }
+        // Mono End
         RefreshOverlay(ent);
     }
+
+    // Mono Start
+    private void OnDriverExit(Entity<RelayInputMoverComponent> ent, ref ComponentRemove args)
+    {
+        RefreshOverlay(ent);
+    }
+    // Mono End
 
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
@@ -112,6 +133,13 @@ public sealed partial class NightVisionSystem : SharedNightVisionSystem
             return;
         var ev = new RefreshNightVisionEvent();
         RaiseLocalEvent(target, ref ev);
+
+        // Mono Start
+        if (TryComp<RelayInputMoverComponent>(target, out var relay) && relay.LifeStage <= ComponentLifeStage.Running &&
+            TryComp<BuckleComponent>(target, out var buckle) && buckle.BuckledTo is { } seat &&
+            HasComp<ArmoredDriverSeatComponent>(seat) && TryComp<NightVisionComponent>(seat, out var optics) && optics.Enabled)
+            ev.Entities.Insert(0, (seat, optics));
+        // Mono End
 
         if (ev.Entities.Count > 0)
             Update(target, ev.Entities);

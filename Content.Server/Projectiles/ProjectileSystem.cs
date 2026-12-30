@@ -65,7 +65,11 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         }
 
         // Server-specific logic: penetration
-        if (component.PenetrationThreshold != 0)
+        // Mono Start
+        if (TryComp<Shared._Mono.ArmoredVehicle.ArmoredHullComponent>(target, out var hull))
+            component.ProjectileSpent = !hull.CanPenetrate(component.Damage.GetTotal().Float(), component.ArmorPenetration);
+        else if (component.PenetrationThreshold != 0)
+        // Mono End
         {
             // If a damage type is required, stop the bullet if the hit entity doesn't have that type.
             if (component.PenetrationDamageTypeRequirement != null)

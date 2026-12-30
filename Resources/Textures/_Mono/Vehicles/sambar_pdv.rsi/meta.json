@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "license": "Custom",
+  "copyright": "Sambar and wreck by Despong and TGMC contributors. Licensed under AGPL-3.0. Recentered and packed as RSI, stationary wheels extracted from frame 1. Recolored in coyote brown for the PDV. Source: https://github.com/tgstation/TerraGov-Marine-Corps/blob/9926a8d6cb256ed227b3230a928b871bb36d0068/icons/obj/armored/2x3/apc.dmi",
+  "size": {
+    "x": 128,
+    "y": 128
+  },
+  "states": [
+    {
+      "name": "hull",
+      "directions": 4
+    },
+    {
+      "name": "wreck",
+      "directions": 4
+    },
+    {
+      "name": "wheels",
+      "directions": 4
+    },
+    {
+      "name": "rolling",
+      "directions": 4,
+      "delays": [
+        [0.1, 0.1, 0.1, 0.1],
+        [0.1, 0.1, 0.1, 0.1],
+        [0.1, 0.1, 0.1, 0.1],
+        [0.1, 0.1, 0.1, 0.1]
+      ]
+    }
+  ]
+}

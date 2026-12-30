@@ -1,3 +1,4 @@
+using Content.Server._Mono.Armor; // Mono
 using Content.Server._Mono.Clothing; // Mono
 using Content.Server.Body.Components;
 using Content.Server.EntityEffects.Effects;
@@ -37,6 +38,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
+    [Dependency] private ArmorTraumaSystem _armorTrauma = default!; // Mono
     [Dependency] private SharedDrunkSystem _drunkSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
@@ -140,10 +142,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
                 // Mono Start
                 var shot = bloodstream.NextShotBleed;
                 bloodstream.NextShotBleed = default;
-                TryModifyBloodLevel(uid, -bloodstream.BleedAmount, bloodstream, shot);
+                var holding = _armorTrauma.Holding(uid);
+                if (!holding)
+                    TryModifyBloodLevel(uid, -bloodstream.BleedAmount, bloodstream, shot);
                 // Mono End
                 // Bleed rate is reduced by the bleed reduction amount in the bloodstream component.
                 TryModifyBleedAmount(uid, -bloodstream.BleedReductionAmount, bloodstream);
+                // Mono Start
+                if (!holding)
+                    _armorTrauma.TickLining((uid, bloodstream));
+                // Mono End
             }
 
             // deal bloodloss damage if their blood level is below a threshold.
@@ -231,6 +239,8 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (bloodloss.Empty)
             return;
+
+        _armorTrauma.ApplyGel(ent, bloodloss); // Mono
 
         // Does the calculation of how much bleed rate should be added/removed, then applies it
         var oldBleedAmount = ent.Comp.BleedAmount;

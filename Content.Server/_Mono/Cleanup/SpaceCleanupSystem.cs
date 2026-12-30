@@ -66,20 +66,27 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
     {
         var xform = Transform(uid);
 
-        var isStuck = false;
+        if (_gridQuery.HasComp(uid)
+            || _htnQuery.HasComp(uid) // handled by MobCleanupSystem
+            || _immuneQuery.HasComp(uid) // handled by GridCleanupSystem
+            || _mindQuery.HasComp(uid)) // no deleting anything that can have a mind - should be handled by MobCleanupSystem anyway
+            return false;
 
-        var price = 0f;
+        var inSpace = xform.ParentUid == xform.MapUid;
+        var isStuck = !inSpace && GetWallStuck((uid, xform));
+        if (!inSpace && !isStuck) // don't delete if on grid
+            return false;
 
-        return !_gridQuery.HasComp(uid)
-            && (xform.ParentUid == xform.MapUid // don't delete if on grid
-                || (isStuck |= GetWallStuck((uid, xform)))) // or wall-stuck
-            && !_htnQuery.HasComp(uid) // handled by MobCleanupSystem
-            && !_immuneQuery.HasComp(uid) // handled by GridCleanupSystem
-            && !_mindQuery.HasComp(uid) // no deleting anything that can have a mind - should be handled by MobCleanupSystem anyway
-            && (price = (float)_pricing.GetPrice(uid)) <= _maxPrice
-            && (isStuck
-                || !_cleanup.HasNearbyGrids(xform.Coordinates, _maxGridDistance * aggression * MathF.Sqrt(price / _maxPrice))
-                    && !_cleanup.HasNearbyPlayers(xform.Coordinates, _maxDistance * aggression * MathF.Sqrt(price / _maxPrice)));
+        var price = (float)_pricing.GetPrice(uid);
+        if (!float.IsFinite(price) || !float.IsFinite(_maxPrice) || price > _maxPrice)
+            return false;
+
+        if (isStuck)
+            return true;
+
+        var scale = price > 0f && _maxPrice > 0f ? MathF.Sqrt(price / _maxPrice) : 0f;
+        return !_cleanup.HasNearbyGrids(xform.Coordinates, _maxGridDistance * aggression * scale)
+            && !_cleanup.HasNearbyPlayers(xform.Coordinates, _maxDistance * aggression * scale);
     }
 
     private bool GetWallStuck(Entity<TransformComponent> ent)
@@ -129,6 +136,9 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
     public void QueueSweep(EntityCoordinates coordinates, TimeSpan time, float radius, float aggression)
     {
+        if (!float.IsFinite(radius) || radius <= 0f || !float.IsFinite(aggression) || aggression < 0f)
+            return;
+
         _sweepQueue.Add((coordinates, time, radius, aggression));
     }
 

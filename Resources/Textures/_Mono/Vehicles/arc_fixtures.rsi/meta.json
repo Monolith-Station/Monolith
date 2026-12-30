@@ -1,0 +1,38 @@
+{
+    "version":  1,
+    "license":  "CC-BY-SA-3.0",
+    "copyright":  "CM-SS13 development team. Extracted and repacked for RSI. Grey seats from general_wy.dmi, extinguisher cabinet states and weapons_loader (used for engine) from general.dmi via Colonial Marines Universe, _RMC14/Structures/Vehicles/Interiors. https://github.com/cmss13-devs/cmss13/blob/8ae019b22365be737c29873462e18646a3ea6e28/icons/obj/vehicles/interiors/general.dmi and https://github.com/cmss13-devs/cmss13/blob/8ae019b22365be737c29873462e18646a3ea6e28/icons/obj/vehicles/interiors/arc.dmi",
+    "size":  {
+                 "y":  32,
+                 "x":  32
+             },
+    "states":  [
+                   {
+                       "name":  "hatch"
+                   },
+                   {
+                       "name":  "engine"
+                   },
+                   {
+                       "name":  "extinguisher"
+                   },
+                   {
+                       "name":  "extinguisher_full"
+                   },
+                   {
+                       "name":  "extinguisher_empty"
+                   },
+                   {
+                       "directions":  4,
+                       "name":  "vehicle_seat"
+                   },
+                   {
+                       "directions":  4,
+                       "name":  "armor_chair"
+                   },
+                   {
+                       "directions":  4,
+                       "name":  "viewport"
+                   }
+               ]
+}

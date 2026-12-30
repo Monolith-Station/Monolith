@@ -5,6 +5,10 @@
   abstract: true
   components:
     - type: MapGrid
+    # Mono Start
+    - type: MineableAsteroid
+      floor: FloorAsteroidSand
+    # Mono End
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorAsteroidSand

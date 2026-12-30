@@ -8,6 +8,7 @@ using Content.Server._NF.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono;
+using Content.Shared._Mono.Armor; // Mono
 using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Hangars;
 using Content.Shared.Atmos.Components;
@@ -36,6 +37,7 @@ namespace Content.Server.Shuttles.Systems;
 // shuttle impact damage ported from Goobstation (AGPLv3) with agreement of all coders involved
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private ArmorResponseSystem _impactArmor = default!; // Mono
     [Dependency] private SpaceCleanupSystem _sweep = default!;
 
     private bool _enabled;
@@ -558,7 +560,7 @@ public sealed partial class ShuttleSystem
 
             if (speed > _minThrowVelocity)
             {
-                _stuns.TryKnockdown(uid, TimeSpan.FromSeconds(5), true);
+                _stuns.TryKnockdown(uid, _impactArmor.ImpactDuration(uid, TimeSpan.FromSeconds(5)), true); // Mono
                 if (ImpactAlive(uid) && !body.Deleted && !xform.Deleted)
                     _throwing.TryThrow(uid, direction, body, xform, _projQuery, speed, playSound: false);
             }

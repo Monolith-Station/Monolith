@@ -86,3 +86,16 @@
       Steel: 7
     requirements:
       Capacitor: 2
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SalvageShipDrillMachineCircuitboard
+  name: salvage ship drill machine board
+  description: A machine printed circuit board for a salvage ship drill.
+  components:
+  - type: MachineBoard
+    prototype: MachineShipDrillSalvage
+    stackRequirements:
+      Steel: 7
+    requirements:
+      Capacitor: 2

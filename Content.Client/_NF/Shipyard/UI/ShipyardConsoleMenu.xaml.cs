@@ -37,6 +37,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
     private List<string> _lastUnavailableProtos = new();
     private bool _freeListings = false;
     private bool _validId = false;
+    internal event Action? OnPickDock; // Mono
 
     public ShipyardConsoleMenu(ShipyardConsoleBoundUserInterface owner)
     {
@@ -48,6 +49,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         Categories.OnItemSelected += OnCategoryItemSelected;
         Classes.OnItemSelected += OnClassItemSelected;
         Engines.OnItemSelected += OnEngineItemSelected;
+        DockPicker.OnPressed += _ => OnPickDock?.Invoke(); // Mono
         SellShipButton.OnPressed += (args) => { OnSellShip?.Invoke(args); };
         UnassignDeedButton.OnPressed += (args) => { OnUnassignDeed?.Invoke(args); };
         RenameButton.OnPressed += OnRenameButtonPressed;
@@ -323,6 +325,16 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             }
         }
     }
+
+    // Mono Start
+    internal void ShowPreferredDock(int? number, string? label)
+    {
+        DockPicker.Text = number is { } port
+            ? Loc.GetString("shipyard-console-dock-port-button", ("number", port))
+            : Loc.GetString("shipyard-console-dock-auto-button");
+        DockPicker.ToolTip = label;
+    }
+    // Mono End
 
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
