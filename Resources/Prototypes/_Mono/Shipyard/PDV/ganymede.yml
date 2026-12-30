@@ -1,0 +1,41 @@
+- type: vessel
+  id: Ganymede
+  parent: BaseVesselIFFDisabled
+  name: HSS Ganymede
+  description: A "frigate" barely passable by current-day standards of the phaeron dinasty. Nearly every gun is on the right side with the left size having a massive weakpoint. Comes with: 4x hydra 130mm cannon, 2x fang 90mm autocannon, a bunch of PD and flares.
+  limit: 2
+  hyperwarLimit: 3
+  hyperwarTimelock: 3600
+  price: 680000
+  category: Large
+  purchasable: false # voucher only - T3
+  group: BlackMarket
+  shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/ganymede.yml
+  guidebookPage: Null
+  class:
+  - Brawler
+  - Pursuit
+  engine:
+  - AME
+
+- type: gameMap
+  id: Ganymede
+  mapName: 'PDV Ganymede'
+  mapPath: /SharedMaps/_Mono/Shuttles/PDV/ganymede.yml
+  minPlayers: 0
+  stations:
+    Ganymede:
+      stationProto: StandardFrontierSecurityVessel
+      gridComponents:
+      - type: VesselInfo
+        description: "Constant hum of computers and electronics shall accompany your journey.."
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Ganymede PDV{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+            Pirate: [ 0, 0 ]
+            PdvBorg: [ 0, 0 ]
