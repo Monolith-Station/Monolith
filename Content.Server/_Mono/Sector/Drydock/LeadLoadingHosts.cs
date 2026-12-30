@@ -7,6 +7,8 @@ using Content.Server.Storage.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.AmmoLoader;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -24,16 +26,17 @@ public sealed partial class DrydockSystem
     [Dependency] private ISerializationManager _loadingSerializer = default!;
     [Dependency] private ITileDefinitionManager _loadingTiles = default!;
 
-    private sealed class LoadingMap
+    internal sealed class LoadingMap
     {
         public HashSet<(string Host, int X, int Y)> Hosts = new();
+        public Dictionary<string, int> SpareCapacity = new();
         public HashSet<Vector2i> Tiles = new();
         public Dictionary<string, List<Vector2i>> Storage = new();
     }
 
     private Dictionary<VesselPrototype, LoadingMap> _loadingHosts = new();
 
-    private bool TryGetLoadingMap(VesselPrototype vessel, [NotNullWhen(true)] out LoadingMap? mapped)
+    internal bool TryGetLoadingMap(VesselPrototype vessel, [NotNullWhen(true)] out LoadingMap? mapped)
     {
         if (!_loadingHosts.TryGetValue(vessel, out mapped))
         {
@@ -57,7 +60,8 @@ public sealed partial class DrydockSystem
                     if (!group.TryGet<ValueDataNode>("proto", out var id) || string.IsNullOrWhiteSpace(id.Value) ||
                         !EngineeringPrototype(id.Value, out var proto) || !IsLoadingHost(proto))
                         continue;
-                    var storage = proto.HasComp<EntityStorageComponent>(Factory);
+                    if (proto.TryComp<EntityStorageComponent>(out var storage, Factory))
+                        mapped.SpareCapacity[proto.ID] = SpareCapacity(proto, storage.Capacity);
                     foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
                     {
                         var transform = entity.Get<SequenceDataNode>("components").OfType<MappingDataNode>()
@@ -69,7 +73,7 @@ public sealed partial class DrydockSystem
                         var key = (proto.ID, tile.X, tile.Y);
                         if (!mapped.Hosts.Add(key))
                             duplicates.Add(key);
-                        else if (storage && mapped.Tiles.Contains(tile))
+                        else if (storage != null && mapped.Tiles.Contains(tile))
                         {
                             if (!mapped.Storage.TryGetValue(proto.ID, out var slots))
                                 mapped.Storage.Add(proto.ID, slots = new());
@@ -87,6 +91,27 @@ public sealed partial class DrydockSystem
             _loadingHosts.Add(vessel, mapped);
         }
         return true;
+    }
+
+    private int SpareCapacity(EntityPrototype proto, int capacity)
+    {
+        if (!proto.TryComp<StorageFillComponent>(out var fill, Factory))
+            return capacity;
+
+        int MaxStock(EntitySpawnEntry entry)
+        {
+            if (entry.SpawnProbability <= 0 || entry.PrototypeId is not { } id ||
+                !_prototypes.TryIndex(id, out var item) || IsArmSpare(item))
+                return 0;
+            return Math.Max(entry.Amount, entry.MaxAmount - 1);
+        }
+
+        var entries = EntitySpawnCollection.CollectOrGroups(fill.Contents, out var groups);
+        foreach (var entry in entries)
+            capacity -= MaxStock(entry);
+        foreach (var group in groups)
+            capacity -= group.Entries.Max(MaxStock);
+        return Math.Max(0, capacity);
     }
 
     private static bool CanRestoreHosts(LoadingMap mapped, HullLoading load)

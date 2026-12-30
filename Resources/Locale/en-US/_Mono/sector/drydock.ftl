@@ -126,6 +126,7 @@ drydock-loading-unavailable = That supply isn't available here!
 drydock-loading-paused = Resupply isn't available here yet.
 drydock-capture-failed = Can't store the ship's current loadout!
 drydock-ammo-storage-failed = Move spare ammo out of containers that didn't come with the ship!
+drydock-ammo-storage-full = There's too much spare ammo to fit once the crates restock!
 drydock-refit-failed = Refit failed. Check gun availability and rack capacity.
 drydock-loadout-changed = This loadout no longer fits. Unmount incompatible guns before launch.
 drydock-status-ready = Ready
