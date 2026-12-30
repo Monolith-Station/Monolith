@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-4.0",
+  "copyright": "Onslaught capital design and likeness by David Baumgart, from Starsector, by Alexander Mosolov. Sprite drawn by tonotom1. Direct verbal permission for noncommercial likeness use as a plushie acquired from copyright holder, with rights reserved for revocation. Source: http://fractalsoftworks.com",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "onslaught"
+    }
+  ]
+}
