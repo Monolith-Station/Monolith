@@ -6,6 +6,7 @@ strategic-sleep-pod = Cross-round sleep keeps your gear. You can only wake here 
 strategic-sleep-failed = Couldn't put you to sleep.
 strategic-sleep-unbuckle-failed = Couldn't unbuckle you from the bed!
 strategic-sleep-pack-failed = Couldn't save your body or gear!
+strategic-sleep-item-failed = Couldn't save {$item}!
 strategic-sleep-pending = Couldn't confirm storage. Ask an admin for help.
 strategic-sleep-block-disabled = Cross-round sleep is disabled.
 strategic-sleep-block-login = Your connection isn't authenticated.

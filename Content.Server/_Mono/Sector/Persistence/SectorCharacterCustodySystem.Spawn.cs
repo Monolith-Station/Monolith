@@ -127,7 +127,7 @@ public sealed partial class SectorCharacterCustodySystem
         }
     }
 
-    private Task SettleClaim(CharacterClaim claim, bool delivered, bool alternate, bool deliveryUncertain, Guid token)
+    private Task SettleClaim(CharacterClaim claim, bool delivered, bool alternate, ClaimStep? rollback, Guid token)
     {
         return _poiPersistence.FenceCustody(async () =>
         {
@@ -144,9 +144,9 @@ public sealed partial class SectorCharacterCustodySystem
                     return;
                 }
             }
-            else if (!deliveryUncertain)
+            else if (rollback is { } step)
             {
-                await AdvanceClaim(claim, ClaimStep.Release);
+                await AdvanceClaim(claim, step);
             }
 
             var (ok, row) = await ReadStored(user, key);
@@ -168,8 +168,10 @@ public sealed partial class SectorCharacterCustodySystem
         var claim = new CharacterClaim(user, stored, Guid.NewGuid(), round);
         var claimTouched = false;
         var delivered = false;
-        var deliveryUncertain = false;
+        ClaimStep? rollback = ClaimStep.Release;
+        var attachmentStarted = false;
         EntityUid body = default;
+        CharacterSnapshotSystem.StagedCharacter? staged = null;
         EntityUid createdMind = default;
         Alternate? alternate = null;
         try
@@ -224,12 +226,14 @@ public sealed partial class SectorCharacterCustodySystem
             else
             {
                 if (berth == null || !_poiPersistence.IsCurrentBerth(stored, berth) || !Available(berth) ||
-                    _mind.GetMind(user) != null || !_poiPersistence.TryStageBody(payload, out body, out originalJob, out var ownedStores))
+                    _mind.GetMind(user) != null || !_snapshots.TryStage(payload, out staged))
                 {
                     Log.Warning($"Custody redeem failed pre-delivery for {user}: berth={(berth != null)}, current={(berth != null && _poiPersistence.IsCurrentBerth(stored, berth))}, available={(berth != null && Available(berth))}, hasMind={(_mind.GetMind(user) != null)}, staged={(body.IsValid())}.");
                     return;
                 }
-                _metaData.SetEntityPaused(body, true);
+                body = staged.Body;
+                originalJob = staged.Job;
+                _snapshots.SetPaused(staged.Members, true);
                 bool Ready()
                 {
                     if (Invalidated(token) || !InLobby(session) || !Current(session, stored, round))
@@ -258,15 +262,13 @@ public sealed partial class SectorCharacterCustodySystem
                     {
                         _mind.SetUserId(mind, user);
                         _transform.SetCoordinates(body, Transform(berth.Berth).Coordinates);
-                        _metaData.SetEntityPaused(body, false);
+                        _snapshots.Activate(staged);
                         if (TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
                             Dirty(body, humanoid);
                         _blocker.UpdateCanMove(body);
-                        if (ownedStores != null)
-                        {
-                            foreach (var store in ownedStores)
-                                store.AccountOwner = mind.Owner;
-                        }
+                        foreach (var store in staged.OwnedStores)
+                            store.AccountOwner = mind.Owner;
+                        attachmentStarted = true;
                         _mind.TransferTo(mind, body);
                         if (session.AttachedEntity != body || _mind.GetMind(body) != mind.Owner)
                             return false;
@@ -305,7 +307,8 @@ public sealed partial class SectorCharacterCustodySystem
                 }
 
                 var result = await _poiPersistence.DeliverBody(claim, Ready, Deliver);
-                deliveryUncertain = result == SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed;
+                if (result == SectorPoiPersistenceSystem.DeliveryResult.DeliveryFailed)
+                    rollback = null;
             }
         }
         catch (Exception e)
@@ -325,9 +328,12 @@ public sealed partial class SectorCharacterCustodySystem
                     if (createdMind.IsValid() && !TerminatingOrDeleted(createdMind) &&
                         !EntityManager.IsQueuedForDeletion(createdMind))
                         _mind.WipeMind(createdMind);
-                    if (body.IsValid() && !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
-                        _mind.GetMind(body) == null)
-                        QueueDel(body);
+                    if (staged != null && (TerminatingOrDeleted(body) || _mind.GetMind(body) == null))
+                    {
+                        _snapshots.Discard(staged);
+                        if (rollback == null && !attachmentStarted)
+                            rollback = ClaimStep.AbortBeforeDelivery;
+                    }
                 }
             }
             catch (Exception e)
@@ -337,7 +343,7 @@ public sealed partial class SectorCharacterCustodySystem
             try
             {
                 if (claimTouched)
-                    await SettleClaim(claim, delivered, alternate != null, deliveryUncertain, token);
+                    await SettleClaim(claim, delivered, alternate != null, rollback, token);
             }
             catch (Exception e)
             {

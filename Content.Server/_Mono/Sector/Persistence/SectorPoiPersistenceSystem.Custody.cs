@@ -221,8 +221,9 @@ public sealed partial class SectorPoiPersistenceSystem
     }
 
     internal Task<bool?> StoreOccupant(NetUserId account, Guid character, string company, string profileCompany,
-        Entity<StoredBerthComponent> berth, string payload, Func<bool> stillReserved)
+        Entity<StoredBerthComponent> berth, string payload, Func<bool> stillReserved, out SectorCharacterCustody? attempt)
     {
+        attempt = null;
         var grid = Transform(berth).ParentUid;
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !TryComp<StrategicOutpostComponent>(grid, out var site) ||
             !CustodyAllowed(poi.PersistenceKey))
@@ -230,7 +231,7 @@ public sealed partial class SectorPoiPersistenceSystem
 
         if (berth.Comp.BerthKey == Guid.Empty)
             berth.Comp.BerthKey = Guid.NewGuid();
-        var body = new SectorCharacterCustody
+        var body = attempt = new SectorCharacterCustody
         {
             CharacterKey = character,
             ServerId = ServerId,
