@@ -33,6 +33,7 @@
         - type: PersistentPoi
           persistenceKey: yangjiao
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 900

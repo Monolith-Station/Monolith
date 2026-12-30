@@ -75,6 +75,7 @@
         - type: PersistentPoi
           persistenceKey: cherno
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 90
@@ -140,6 +141,7 @@
         - type: PersistentPoi
           persistenceKey: borax
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 60
@@ -206,6 +208,7 @@
         - type: PersistentPoi
           persistenceKey: aramid
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 75

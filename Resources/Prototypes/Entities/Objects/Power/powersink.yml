@@ -1,5 +1,8 @@
 ﻿- type: entity
-  id: PowerSink
+  # Mono start
+  id: BasePowerSink
+  abstract: true
+  # Mono end
   parent: BaseMachine
   name: power sink
   description: Drains immense amounts of electricity from the grid.
@@ -34,7 +37,6 @@
         behaviors:
         - !type:DoActsBehavior
           acts: [ "Destruction" ]
-    - type: PowerSink
     - type: Battery
       maxCharge: 250000000
       pricePerJoule: 0.000009
@@ -45,5 +47,13 @@
     - type: Sprite
       sprite: Objects/Power/powersink.rsi
       state: powersink
+
+# Mono start
+- type: entity
+  id: PowerSink
+  parent: BasePowerSink
+  components:
+    - type: PowerSink
     - type: WarpPoint
       location: powersink
+# Mono end

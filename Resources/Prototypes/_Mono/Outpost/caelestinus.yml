@@ -10,6 +10,7 @@
     Frontier:
       stationProto: StandardFrontierStation
       gridComponents:
+      - type: DataMiningGrid
       - type: IFF
         color: "#37946e"
         readOnly: true # mono

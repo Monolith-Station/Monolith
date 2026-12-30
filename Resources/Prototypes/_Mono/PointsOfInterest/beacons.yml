@@ -26,6 +26,7 @@
         - type: PersistentPoi
           persistenceKey: beaconinso
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 30
@@ -71,6 +72,7 @@
         - type: PersistentPoi
           persistenceKey: beaconwilds
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           sectorRadius: 1
           claimDuration: 30

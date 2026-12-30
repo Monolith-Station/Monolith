@@ -27,6 +27,7 @@
       - type: PersistentPoi
         persistenceKey: "debug"
         persistGrid: true
+      - type: DataMiningGrid
       - type: StrategicOutpost
         passiveIncome: 5
         passiveIncomeInterval: 1
