@@ -1857,7 +1857,7 @@
   id: UplinkPirateT3VoucherGanymede
   name:  uplink-pdv-t3-ganymede-voucher-name
   description: uplink-pdv-t3-ganymede-voucher-desc
-  productEntity: ShipVoucherGanymede
+  productEntity: ShipVoucherGanymedeT3
   cost:
     Doubloon: 600 # 50 off due to being a direct purchase as well as having a massive weakpoint on the entire left side 
   categories:
