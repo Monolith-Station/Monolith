@@ -647,6 +647,10 @@ public partial class SharedGunSystem
             component.AmmoSlots.Add(null);
         }
 
+        // Mono Start
+        if (component.Chambers.Length == component.Capacity)
+            return;
+        // Mono End
         component.Chambers = new bool?[component.Capacity];
 
         if (component.FillPrototype != null)

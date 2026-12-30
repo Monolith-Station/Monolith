@@ -45,12 +45,30 @@ public sealed partial class LaserSurveyOverlaySystem : EntitySystem
             if (args.ViewportControl is not { } viewport || system._player.LocalEntity is not { } user ||
                 !system.TryComp<LaserSurveyComponent>(user, out var hud) || system._hands.GetActiveItem(user) != hud.Tool ||
                 !system.TryComp<TransformComponent>(hud.Grid, out var grid) || grid.MapID != args.MapId ||
-                system.Transform(user).MapID != args.MapId || hud.Progress.Index >= hud.Steps.Length || hud.Veins.Length == 0)
+                system.Transform(user).MapID != args.MapId || hud.Veins.Length == 0)
                 return;
 
             var handle = args.ScreenHandle;
             var progress = hud.Progress;
             var transform = system._transform.GetWorldMatrix(grid) * viewport.GetWorldToScreenMatrix();
+            var tile = Vector2.TransformNormal(Vector2.UnitX, transform).Length();
+            var size = MathF.Min(tile, 80f);
+            _font ??= new VectorFont(system._resources.GetResource<FontResource>("/Fonts/RobotoMono/RobotoMono-Regular.ttf"), 11);
+            if (hud.Steps.Length == 0)
+            {
+                var point = Vector2.Transform(hud.Veins[0], transform);
+                RadarLockOverlay.DrawDiamond(handle, point, size * 0.21f, _ink);
+                if (_lastSteps != hud.Veins)
+                {
+                    _lastSteps = hud.Veins;
+                    _label = system.Loc.GetString($"{hud.Ore}-short");
+                }
+                DrawLabel(handle, point + new Vector2(size * 0.25f, -size * 0.25f));
+                return;
+            }
+            if (progress.Index >= hud.Steps.Length)
+                return;
+
             var center = Vector2.Transform(hud.Steps[progress.Index], transform);
             var next = progress.Index + (progress.NextCleared ? 2 : 1);
             var target = next < hud.Steps.Length ? hud.Steps[next] : hud.Veins[0];
@@ -58,8 +76,6 @@ public sealed partial class LaserSurveyOverlaySystem : EntitySystem
             if (course.LengthSquared() < 1f)
                 return;
 
-            var tile = Vector2.TransformNormal(Vector2.UnitX, transform).Length();
-            var size = MathF.Min(tile, 80f);
             var forward = Vector2.Normalize(course);
             var start = center + forward * (size * 0.5f);
             for (var i = next; i < hud.Steps.Length; i++)
@@ -86,7 +102,6 @@ public sealed partial class LaserSurveyOverlaySystem : EntitySystem
             }
 
             DrawSight(handle, center, size, progress.Fracture);
-            _font ??= new VectorFont(system._resources.GetResource<FontResource>("/Fonts/RobotoMono/RobotoMono-Regular.ttf"), 11);
             if (hud.Steps != _lastSteps || progress.Index != _lastIndex)
             {
                 _lastSteps = hud.Steps;
@@ -99,8 +114,13 @@ public sealed partial class LaserSurveyOverlaySystem : EntitySystem
             var label = center + (MathF.Abs(course.Y) > MathF.Abs(course.X)
                 ? new Vector2(size * 0.5f + 5, -_labelSize.Y / 2)
                 : new Vector2(-_labelSize.X / 2, -size * 0.4f - _labelSize.Y - 4));
-            handle.DrawString(_font, label + Vector2.One, _label, Color.Black);
-            handle.DrawString(_font, label, _label, _ink);
+            DrawLabel(handle, label);
+        }
+
+        private void DrawLabel(DrawingHandleScreen handle, Vector2 label)
+        {
+            handle.DrawString(_font!, label + Vector2.One, _label, Color.Black);
+            handle.DrawString(_font!, label, _label, _ink);
         }
 
         private static void Stroke(DrawingHandleScreen handle, Vector2 from, Vector2 to, Color ink)

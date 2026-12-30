@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using Content.Server._Mono.FireControl;
 using Content.Server.Storage.Components;
 using Content.Shared._Crescent.Hardpoints;
@@ -23,7 +24,7 @@ public sealed partial class DrydockSystem
         public Dictionary<Vector2i, EntityUid> Mounts = new();
         public Dictionary<LoadKey, EntityUid> Holders = new();
         public HashSet<LoadKey> Ambiguous = new();
-        public List<(LoadKey Holder, EntityUid Item)> Spares = new();
+        public List<(LoadKey Holder, EntityUid Owner, EntityUid Item)> Spares = new();
     }
 
     private bool TryScanArms(EntityUid grid, MapGridComponent map, out ArmScan scan)
@@ -59,7 +60,7 @@ public sealed partial class DrydockSystem
             var holder = new LoadKey("spare", tile.X, tile.Y, proto.ID, path);
             if (loader == null && storage == null)
             {
-                scan.Spares.Add((holder, uid));
+                scan.Spares.Add((holder, uid, uid));
                 continue;
             }
 
@@ -79,7 +80,7 @@ public sealed partial class DrydockSystem
                 }
                 if (Transform(child).ParentUid != uid)
                     return false;
-                scan.Spares.Add((holder, child));
+                scan.Spares.Add((holder, uid, child));
             }
         }
 
@@ -109,9 +110,36 @@ public sealed partial class DrydockSystem
         return new LoadKey("gun", tile.X, tile.Y, host, mounted ? "mount" : "fixed");
     }
 
-    private bool TryCaptureArmaments(EntityUid grid, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
+    private static Dictionary<EntityUid, LoadKey> MatchStorage(LoadingMap mapped, ArmScan scan)
     {
-        error = ArmError;
+        var assigned = new Dictionary<EntityUid, LoadKey>();
+        var reserved = new HashSet<LoadKey>();
+        var loaded = scan.Spares.Where(spare => spare.Holder.Path == "storage")
+            .DistinctBy(spare => spare.Owner).OrderBy(spare => spare.Owner).ToArray();
+        foreach (var (source, owner, _) in loaded)
+        {
+            if (mapped.Hosts.Contains((source.Host, source.X, source.Y)) && reserved.Add(source))
+                assigned.Add(owner, source);
+        }
+        foreach (var (source, owner, _) in loaded)
+        {
+            if (assigned.ContainsKey(owner) || !mapped.Storage.TryGetValue(source.Host, out var slots))
+                continue;
+            foreach (var tile in slots)
+            {
+                var target = source with { X = tile.X, Y = tile.Y };
+                if (!mapped.Hosts.Contains((source.Host, tile.X, tile.Y)) || !reserved.Add(target))
+                    continue;
+                assigned.Add(owner, target);
+                break;
+            }
+        }
+        return assigned;
+    }
+
+    internal bool TryCaptureArmaments(EntityUid grid, LoadingMap mapped, out List<ArmState> arms, out HashSet<EntityUid> capturedRoots, out string error)
+    {
+        error = "drydock-capture-failed";
         arms = new();
         capturedRoots = new();
         if (!TryComp<MapGridComponent>(grid, out var map) || !TryScanArms(grid, map, out var scan))
@@ -158,13 +186,36 @@ public sealed partial class DrydockSystem
             }
         }
 
+        var assigned = MatchStorage(mapped, scan);
         var ordinals = new Dictionary<LoadKey, int>();
-        foreach (var (holder, uid) in scan.Spares)
+        var previous = EntityUid.Invalid;
+        var holder = default(LoadKey);
+        foreach (var (source, owner, uid) in scan.Spares)
         {
-            if (!capturedRoots.Add(uid) || scan.Ambiguous.Contains(holder) || !TryReadArmItem(uid, out var spare) ||
+            if (owner != previous)
+            {
+                previous = owner;
+                holder = source;
+                if (source.Path == "storage")
+                {
+                    if (!assigned.TryGetValue(owner, out holder))
+                    {
+                        error = "drydock-ammo-storage-failed";
+                        return false;
+                    }
+                }
+                else if (scan.Ambiguous.Contains(source))
+                    return false;
+            }
+            if (!capturedRoots.Add(uid) || !TryReadArmItem(uid, out var spare) ||
                 !ValidArmItem(spare, MetaData(uid).EntityPrototype!))
                 return false;
             var index = ordinals.GetValueOrDefault(holder);
+            if (holder.Path == "storage" && (!mapped.SpareCapacity.TryGetValue(holder.Host, out var capacity) || index >= capacity))
+            {
+                error = "drydock-ammo-storage-full";
+                return false;
+            }
             ordinals[holder] = index + 1;
             var key = holder with { Path = holder.Path + "/" + index.ToString(CultureInfo.InvariantCulture) };
             arms.Add(new ArmState(key, true, spare));
@@ -173,7 +224,7 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool TryApplyArmaments(EntityUid grid, IReadOnlyList<ArmState> arms, out string error)
+    internal bool TryApplyArmaments(EntityUid grid, IReadOnlyList<ArmState> arms, out string error)
     {
         error = ArmError;
         if (!TryComp<MapGridComponent>(grid, out var map) || !TryScanArms(grid, map, out var scan))
@@ -211,7 +262,7 @@ public sealed partial class DrydockSystem
         if (removed && TryComp<FireControlGridComponent>(grid, out var fireControl))
             _fireControl.RefreshControllables(grid, fireControl);
 
-        foreach (var (_, uid) in scan.Spares)
+        foreach (var (_, _, uid) in scan.Spares)
             Del(uid);
         foreach (var state in arms)
         {
@@ -248,9 +299,13 @@ public sealed partial class DrydockSystem
             !TrySpawnArmItem(item, coords, out var uid))
             return false;
 
-        if (key.Path == "storage" && TryComp<EntityStorageComponent>(holder, out var storage) && !storage.Open &&
-            _armStorage.CanInsert(uid, holder, storage) && _armStorage.Insert(uid, holder, storage) && storage.Contents.Contains(uid))
-            return true;
+        if (key.Path == "storage" && TryComp<EntityStorageComponent>(holder, out var storage) && !storage.Open)
+        {
+            if (storage.Contents.ContainedEntities.Count >= storage.Capacity && Transform(uid).Coordinates == coords)
+                return true;
+            if (_armStorage.CanInsert(uid, holder, storage) && _armStorage.Insert(uid, holder, storage) && storage.Contents.Contains(uid))
+                return true;
+        }
         if (key.Path == AmmoLoaderComponent.ContainerId && TryComp<AmmoLoaderComponent>(holder, out var loader) &&
             AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, uid) <= loader.MaxCapacity - AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, loader) &&
             _armContainers.Insert(uid, loader.Container))

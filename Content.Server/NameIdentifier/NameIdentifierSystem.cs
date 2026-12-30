@@ -21,6 +21,8 @@ public sealed partial class NameIdentifierSystem : EntitySystem
     [ViewVariables]
     public readonly Dictionary<string, List<int>> CurrentIds = new();
 
+    private Dictionary<EntityUid, (string Group, int Id)> _reservations = new(); // Mono
+
     public override void Initialize()
     {
         base.Initialize();
@@ -35,15 +37,15 @@ public sealed partial class NameIdentifierSystem : EntitySystem
 
     private void OnComponentShutdown(EntityUid uid, NameIdentifierComponent component, ComponentShutdown args)
     {
-        if (CurrentIds.TryGetValue(component.Group, out var ids) && ids.Count > 0)
-        {
-            // Avoid inserting the value right back at the end or shuffling in place:
-            // just pick a random spot to put it and then move that one to the end.
-            var randomIndex = _robustRandom.Next(ids.Count - 1);
-            var random = ids[randomIndex];
-            ids[randomIndex] = component.Identifier;
-            ids.Add(random);
-        }
+        // Mono Start
+        if (!_reservations.Remove(uid, out var reservation) || !CurrentIds.TryGetValue(reservation.Group, out var ids))
+            return;
+        // Avoid inserting the value right back at the end or shuffling in place:
+        // just pick a random spot to put it and then move that one to the end.
+        var index = ids.Count == 0 ? 0 : _robustRandom.Next(ids.Count);
+        ids.Add(reservation.Id);
+        (ids[index], ids[^1]) = (ids[^1], ids[index]);
+        // Mono End
     }
 
     /// <summary>
@@ -80,18 +82,24 @@ public sealed partial class NameIdentifierSystem : EntitySystem
             : $"{randomVal}";
     }
 
-    private void OnMapInit(EntityUid uid, NameIdentifierComponent component, MapInitEvent args)
-    {
-        if (!_prototypeManager.TryIndex<NameIdentifierGroupPrototype>(component.Group, out var group))
-            return;
+    // Mono Start
+    private void OnMapInit(EntityUid uid, NameIdentifierComponent component, MapInitEvent args) => TryReserve(uid, component);
 
+    internal bool TryReserve(EntityUid uid, NameIdentifierComponent component)
+    {
+        if (_reservations.ContainsKey(uid))
+            return true;
+        if (!_prototypeManager.TryIndex<NameIdentifierGroupPrototype>(component.Group, out var group) ||
+            !CurrentIds.TryGetValue(group.ID, out var free) || free.Count == 0)
+            return false;
+
+        var previous = component.FullIdentifier;
+        // Mono End
         int id;
         string uniqueName;
 
         // If it has an existing valid identifier then use that, otherwise generate a new one.
-        if (component.Identifier != -1 &&
-            CurrentIds.TryGetValue(component.Group, out var ids) &&
-            ids.Remove(component.Identifier))
+        if (component.Identifier != -1 && free.Remove(component.Identifier)) // Mono
         {
             id = component.Identifier;
             uniqueName = group.Prefix is not null
@@ -108,12 +116,22 @@ public sealed partial class NameIdentifierSystem : EntitySystem
             ? uniqueName
             : $"({uniqueName})";
 
+        // Mono Start
+        _reservations.Add(uid, (group.ID, id));
         var meta = MetaData(uid);
+        var name = meta.EntityName;
+        if (!string.IsNullOrEmpty(previous))
+        {
+            if (previous == component.FullIdentifier)
+                return true;
+            if (name.EndsWith(" " + previous, StringComparison.Ordinal))
+                name = name[..^(previous.Length + 1)];
+        }
         // "DR-1234" as opposed to "drone (DR-1234)"
-        _metaData.SetEntityName(uid, group.FullName
-            ? uniqueName
-            : $"{meta.EntityName} ({uniqueName})", meta);
+        _metaData.SetEntityName(uid, group.FullName ? uniqueName : $"{name} ({uniqueName})", meta);
         Dirty(uid, component);
+        return true;
+        // Mono End
     }
 
     private void InitialSetupPrototypes()
@@ -189,6 +207,7 @@ public sealed partial class NameIdentifierSystem : EntitySystem
 
     private void CleanupIds(RoundRestartCleanupEvent ev)
     {
+        _reservations.Clear(); // Mono
         EnsureIds();
     }
 }

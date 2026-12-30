@@ -29254,3 +29254,35 @@ Entries:
   id: 3091
   time: '2026-12-29T23:23:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5384
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: 'Added entity storage state for packets. '
+    - type: Tweak
+      message: Lathes now show their recipe on hovering them.
+    - type: Tweak
+      message: M25 firerate 2.5 -> 5
+  id: 3092
+  time: '2026-12-30T11:01:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5386
+- author: tonotom1
+  changes:
+    - type: Add
+      message: STARSECTOR PLUSHIE REAL
+  id: 3093
+  time: '2026-12-30T11:24:42.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5387
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed some general issues w/ spectrometer & ore pockets
+  id: 3094
+  time: '2026-12-30T12:17:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5388
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: Asteroid's internal ore now depends on their type.
+  id: 3095
+  time: '2026-12-30T14:27:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5389

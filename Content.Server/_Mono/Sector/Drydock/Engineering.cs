@@ -85,7 +85,7 @@ public sealed partial class DrydockSystem
         return canisters.IsSubsetOf(ports);
     }
 
-    private bool TryCaptureEngineering(EntityUid grid, HashSet<EntityUid> capturedRoots, out List<MachineState> machines, out string error)
+    private bool TryCaptureEngineering(EntityUid grid, LoadingMap layout, HashSet<EntityUid> capturedRoots, out List<MachineState> machines, out string error)
     {
         machines = new();
         error = "drydock-engineering-failed";
@@ -121,7 +121,8 @@ public sealed partial class DrydockSystem
 
         foreach (var (key, uid) in hosts)
         {
-            if (data != null && !mapped.Contains(key))
+            if (data != null && !mapped.Contains(key) &&
+                (key.Kind is not (EngineeringSolid or EngineeringChemical) || !layout.Hosts.Contains((key.Host, key.X, key.Y))))
                 return false;
             var state = new MachineState { Key = key, Present = true };
             var captured = key.Kind switch

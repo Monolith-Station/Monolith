@@ -8,6 +8,7 @@ using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared.Buckle.Components;
 using Content.Shared.GameTicking;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -16,7 +17,7 @@ namespace Content.Server._Mono.Sector.Persistence;
 public sealed partial class SectorCharacterCustodySystem : EntitySystem
 {
     [Dependency] private MindSystem _mind = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private CharacterSnapshotSystem _snapshots = default!;
     [Dependency] private SectorPoiPersistenceSystem _poiPersistence = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private GameTicker _ticker = default!;
@@ -89,6 +90,11 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             return;
 
         var original = Transform(body).Coordinates;
+        EntityCoordinates mapPosition = default;
+        var failure = "strategic-sleep-failed";
+        string? failedItem = null;
+        HashSet<EntityUid> members = [];
+        SectorCharacterCustody? attempt = null;
         var round = _ticker.RoundId;
         var detached = false;
         var buckled = false;
@@ -104,7 +110,9 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             {
                 if (original.IsValid(EntityManager))
                     _transform.SetCoordinates(body, original);
-                _metaData.SetEntityPaused(body, false);
+                else if (mapPosition.IsValid(EntityManager))
+                    _transform.SetCoordinates(body, mapPosition);
+                _snapshots.SetPaused(members, false);
                 if (buckled && kind == "bed" && !TerminatingOrDeleted(berthOwner) &&
                     !EntityManager.IsQueuedForDeletion(berthOwner) &&
                     (!TryComp<BuckleComponent>(body, out var buckle) || !buckle.Buckled))
@@ -128,34 +136,53 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
         try
         {
             await _prefs.WaitForProfileWrites(user, default);
-            if (_ticker.RoundId != round || !Connected(session) || !Eligible(berth, body, session, character) ||
-                _mind.GetMind(body) != mind || !_mind.TryGetMind(body, out _, out var current) ||
+            if (_ticker.RoundId != round || !Connected(session))
+                return;
+            if (CheckSleep(berth, body, session, character, false) is { } block)
+            {
+                failure = block;
+                return;
+            }
+            if (_mind.GetMind(body) != mind || !_mind.TryGetMind(body, out _, out var current) ||
                 current.UserId != user || current.OwnedEntity != body || current.VisitingEntity != null)
                 return;
             if (kind == "bed")
             {
                 if (!_buckle.TryUnbuckle(body, body))
+                {
+                    failure = "strategic-sleep-unbuckle-failed";
                     return;
+                }
                 buckled = true;
             }
 
-            original = Transform(body).Coordinates;
+            var transform = Transform(body);
+            original = transform.Coordinates;
+            if (transform.MapUid is { } map)
+                mapPosition = new EntityCoordinates(map, _transform.GetWorldPosition(transform));
             detached = true;
             _mind.TransferTo(mind, null, createGhost: false);
             _mind.SetUserId(mind, null);
-            if (!TryComp<MetaDataComponent>(body, out var metadata) || metadata.EntityPaused ||
-                HasComp<ActorComponent>(body) || !_poiPersistence.TryPackBody(body, mind, character.Job, out var payload))
+            if (!TryComp(body, out MetaDataComponent? metadata) || metadata.EntityPaused || HasComp<ActorComponent>(body))
                 return;
-            _transform.DetachEntity(body, Transform(body));
-            _metaData.SetEntityPaused(body, true);
+            if (!_snapshots.TryCapture(body, mind, character.Job, out var payload, out members, out var failedMember))
+            {
+                failure = "strategic-sleep-pack-failed";
+                if (failedMember != body)
+                    TryName(failedMember, out failedItem);
+                return;
+            }
+            _transform.DetachEntity(body, transform);
+            _snapshots.SetPaused(members, true);
 
             attempted = true;
+            failure = "strategic-sleep-block-save";
             committed = await _poiPersistence.StoreOccupant(user, key, character.Company, character.ProfileCompany, berth, payload,
                 () => _config.GetCVar(MonoCVars.SectorCharacterStorage) && !Invalidated(token) &&
                       round == _ticker.RoundId && _reserved.Contains(body) &&
                       !TerminatingOrDeleted(body) && !EntityManager.IsQueuedForDeletion(body) &&
                       !Transform(body).ParentUid.IsValid() && _mind.GetMind(body) == null &&
-                      !TerminatingOrDeleted(mind) && data.UserId == null && data.OwnedEntity == null);
+                      !TerminatingOrDeleted(mind) && data.UserId == null && data.OwnedEntity == null, out attempt);
         }
         catch (Exception e)
         {
@@ -195,6 +222,13 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
                 else
                 {
                     var (ok, stored) = await ReadStored(user, key);
+                    if (ok && committed == null && stored != null && (attempt == null ||
+                        stored.Revision != attempt.Revision || stored.ServerId != attempt.ServerId ||
+                        stored.PersistenceKey != site || stored.BerthKey != berthKey))
+                    {
+                        Log.Error("Stored character conflicts with the pending berth write.");
+                        stored = null;
+                    }
                     invalidation = InvalidationFor(token);
                     if (invalidation == InvalidationKind.Removed)
                     {
@@ -325,7 +359,10 @@ public sealed partial class SectorCharacterCustodySystem : EntitySystem
             {
                 try
                 {
-                    Notify(session, pending ? "strategic-sleep-pending" : "strategic-sleep-failed");
+                    if (!pending && !string.IsNullOrEmpty(failedItem) && Connected(session))
+                        _chat.DispatchServerMessage(session, Loc.GetString("strategic-sleep-item-failed", ("item", failedItem)));
+                    else
+                        Notify(session, pending ? "strategic-sleep-pending" : failure);
                 }
                 catch (Exception e)
                 {

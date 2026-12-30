@@ -24,6 +24,7 @@ namespace Content.Shared.StatusEffect
             SubscribeLocalEvent<StatusEffectsComponent, ComponentGetState>(OnGetState);
             SubscribeLocalEvent<StatusEffectsComponent, ComponentHandleState>(OnHandleState);
             SubscribeLocalEvent<StatusEffectsComponent, RejuvenateEvent>(OnRejuvenate);
+            SubscribeLocalEvent<ActiveStatusEffectsComponent, EntityUnpausedEvent>(OnUnpaused); // Mono
         }
 
         public override void Update(float frameTime)
@@ -88,6 +89,32 @@ namespace Content.Shared.StatusEffect
             else
                 EnsureComp<ActiveStatusEffectsComponent>(uid);
         }
+
+        // Mono Start
+        private void OnUnpaused(Entity<ActiveStatusEffectsComponent> ent, ref EntityUnpausedEvent args)
+        {
+            if (!TryComp<StatusEffectsComponent>(ent, out var status))
+                return;
+            foreach (var effect in status.ActiveEffects.Values)
+            {
+                effect.Cooldown.Item1 += args.PausedTime;
+                effect.Cooldown.Item2 += args.PausedTime;
+            }
+            Dirty(ent.Owner, status);
+        }
+
+        public bool TryRestoreEffect(Entity<StatusEffectsComponent> ent, string key, StatusEffectState effect)
+        {
+            if (!_prototypeManager.TryIndex<StatusEffectPrototype>(key, out var proto))
+                return false;
+            ent.Comp.ActiveEffects[key] = effect;
+            EnsureComp<ActiveStatusEffectsComponent>(ent);
+            if (proto.Alert is { } alert)
+                _alertsSystem.ShowAlert(ent, alert, null, GetAlertCooldown(ent, alert, ent.Comp));
+            Dirty(ent);
+            return true;
+        }
+        // Mono End
 
         private void OnRejuvenate(EntityUid uid, StatusEffectsComponent component, RejuvenateEvent args)
         {

@@ -44,6 +44,10 @@
       Gold: 50
   - type: Machine
     board: FlatpackerMachineCircuitboard
+  # Mono Start
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
+  # Mono End
   - type: MaterialStorage
     whitelist:
       tags:

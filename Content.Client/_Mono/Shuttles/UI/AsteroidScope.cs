@@ -1,12 +1,15 @@
 using System.Numerics;
 using Content.Client.Shuttles.UI;
 using Content.Shared._Mono.Drill;
+using Content.Shared.Shuttles.Systems;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Shuttles.UI;
@@ -30,6 +33,13 @@ internal sealed class AsteroidScope : BaseShuttleControl
     private Contact? _selected;
     private Contact? _hovered;
     private bool _revealSelection;
+    private EntityCoordinates? _retryOrigin;
+    private Vector2? _lastScan;
+    private List<Entity<MapGridComponent>> _nearby = new();
+    private Dictionary<EntityUid, Vector2> _scanPositions = new();
+    private float _surveyRange;
+    private float _maxSpeed;
+    private float _retryDelay;
     private float _range = 20f;
 
     internal AsteroidScope(ScrollContainer scroll, BoxContainer rows, Action<NetEntity?> survey)
@@ -43,7 +53,9 @@ internal sealed class AsteroidScope : BaseShuttleControl
 
     internal void UpdateContacts(SurveyReadout survey)
     {
-        if (survey.Contacts == null && survey.Status is not (SurveyStatus.Offline or SurveyStatus.Lost))
+        _retryOrigin = null;
+        _scanPositions.Clear();
+        if (survey.Contacts == null && survey.Status is not (SurveyStatus.Offline or SurveyStatus.Lost or SurveyStatus.TooFast))
             return;
 
         _rows.RemoveAllChildren();
@@ -62,6 +74,16 @@ internal sealed class AsteroidScope : BaseShuttleControl
         {
             var world = transform.GetWorldMatrix(ship.Value);
             origin = Vector2.Transform(start.Position, world);
+            if (survey.Status == SurveyStatus.TooFast || survey is { Status: SurveyStatus.Empty, Asteroid.Valid: false })
+            {
+                _retryOrigin = new EntityCoordinates(ship.Value, start.Position);
+                _lastScan = survey.Status == SurveyStatus.TooFast ? null : origin;
+                _maxSpeed = survey.MaxSurveySpeed;
+                _surveyRange = survey.SurveyRange;
+                if (_lastScan != null)
+                    NearbyChanged(_retryOrigin.Value, true);
+                _retryDelay = 1f;
+            }
             _ship = new Hull(ship.Value, GetRadarHull((ship.Value, grid)).Mesh, world * Matrix3x2.CreateTranslation(-origin));
         }
 
@@ -121,9 +143,50 @@ internal sealed class AsteroidScope : BaseShuttleControl
         _revealSelection = _selected != null;
     }
 
+    private bool NearbyChanged(EntityCoordinates origin, bool capture = false)
+    {
+        var transform = EntManager.System<SharedTransformSystem>();
+        var map = transform.ToMapCoordinates(origin);
+        if (!capture && (_lastScan == null || Vector2.DistanceSquared(_lastScan.Value, map.Position) >= 1f))
+            return true;
+
+        var bounds = Box2.CenteredAround(map.Position, new Vector2(_surveyRange * 2));
+        _nearby.Clear();
+        Maps.FindGridsIntersecting(map.MapId, bounds, ref _nearby, approx: true, includeMap: false);
+        var count = 0;
+        var shuttles = EntManager.System<SharedShuttleSystem>();
+        foreach (var (grid, tiles) in _nearby)
+        {
+            if (grid == origin.EntityId || !shuttles.CanDraw(grid))
+                continue;
+            var local = Vector2.Transform(map.Position, transform.GetInvWorldMatrix(grid));
+            var closest = Vector2.Clamp(local, tiles.LocalAABB.BottomLeft, tiles.LocalAABB.TopRight);
+            if (Vector2.DistanceSquared(local, closest) > _surveyRange * _surveyRange)
+                continue;
+            count++;
+            if (capture)
+                _scanPositions[grid] = local;
+            else if (!_scanPositions.TryGetValue(grid, out var last) || Vector2.DistanceSquared(last, local) >= 1f)
+                return true;
+        }
+        return count != _scanPositions.Count;
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (_retryOrigin is { } origin && VisibleInTree && (_retryDelay -= args.DeltaSeconds) <= 0f)
+        {
+            _retryDelay = 1f;
+            if (origin.IsValid(EntManager) &&
+                EntManager.System<SharedPhysicsSystem>().GetMapLinearVelocity(origin).LengthSquared() <= _maxSpeed * _maxSpeed &&
+                NearbyChanged(origin))
+            {
+                _retryOrigin = null;
+                _survey(null);
+            }
+        }
+
         if (!_revealSelection || _selected?.Row is not { IsArrangeValid: true } row || !_scroll.IsArrangeValid)
             return;
 

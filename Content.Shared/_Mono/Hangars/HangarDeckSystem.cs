@@ -264,6 +264,8 @@ public abstract partial class HangarDeckSystem : EntitySystem
 
     private void UpdateDecks()
     {
+        _firstDeck.Clear();
+        _deckLinks.Clear();
         var grids = EntityQueryEnumerator<HangarDeckComponent, MapGridComponent>();
         while (grids.MoveNext(out var uid, out var deck, out var grid))
         {

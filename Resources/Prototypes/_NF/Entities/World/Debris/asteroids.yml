@@ -1,12 +1,9 @@
 ﻿# Asteroid types & loot tables
 # region Rock Table
 - type: entity
-  id: NFBaseAsteroidDebris
-  parent: NFBaseDebris
+  id: BaseProspectableAsteroid
   abstract: true
   components:
-    - type: MineableAsteroid
-      floor: FloorAsteroidSand
     - type: ProspectableAsteroid
       maxPockets: 3
       minDepth: 4
@@ -35,6 +32,14 @@
         NFOreUraniumDense: prospecting-uranium
         CopperOre: prospecting-copper
         LithiumOre: prospecting-lithium
+
+- type: entity
+  id: NFBaseAsteroidDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
+  abstract: true
+  components:
+    - type: MineableAsteroid
+      floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorAsteroidSand
@@ -98,9 +103,13 @@
 # region Snow Table
 - type: entity
   id: NFBaseAsteroidIceDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
     - type: MineableAsteroid
       floor: FloorIce
     - type: BlobFloorPlanBuilder
@@ -169,9 +178,13 @@
 # region Andesite Table
 - type: entity
   id: NFBaseAsteroidAndesiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreSilver: prospecting-silver
+        LithiumOre: prospecting-lithium
     - type: MineableAsteroid
       floor: FloorCaveDrought
     - type: BlobFloorPlanBuilder
@@ -230,9 +243,13 @@
 # region Basalt Table
 - type: entity
   id: NFBaseAsteroidBasaltDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreCoal: prospecting-coal
+        NFOrePlasma: prospecting-plasma
     - type: MineableAsteroid
       floor: FloorBasalt
     - type: BlobFloorPlanBuilder
@@ -285,9 +302,13 @@
 # region Sand Table
 - type: entity
   id: NFBaseAsteroidSandDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreGold: prospecting-gold
+        CopperOre: prospecting-copper
     - type: MineableAsteroid
       floor: FloorLowDesert
     - type: BlobFloorPlanBuilder
@@ -346,9 +367,13 @@
 # region Chromite Table
 - type: entity
   id: NFBaseAsteroidChromiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOreUranium: prospecting-uranium
+        LithiumOre: prospecting-lithium
     - type: MineableAsteroid
       floor: FloorChromite
     - type: BlobFloorPlanBuilder
@@ -409,9 +434,13 @@
 # region AsteroidRock Table
 - type: entity
   id: NFBaseAsteroidRockDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
+    - type: ProspectableAsteroid
+      ores:
+        NFOrePlasma: prospecting-plasma
+        NFOreSpaceQuartz: prospecting-quartz
     - type: MineableAsteroid
       floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder

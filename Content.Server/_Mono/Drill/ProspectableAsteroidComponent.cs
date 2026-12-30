@@ -47,6 +47,20 @@ public sealed partial class ProspectableAsteroidComponent : Component
     /// <summary>Null until the first survey. Spent pockets aren't replaced.</summary>
     internal List<ProspectPocket>? Pockets;
 
+    internal bool Reserved(ProspectRock rock)
+    {
+        if (Pockets == null)
+            return false;
+
+        foreach (var pocket in Pockets)
+        {
+            if (!pocket.Spent && (Array.IndexOf(pocket.Steps, rock) >= 0 ||
+                Array.IndexOf(pocket.Veins, rock) >= 0 || pocket.Flanks.Contains(rock)))
+                return true;
+        }
+        return false;
+    }
+
     internal LocId? Identify(OreVeinComponent? vein)
     {
         if (vein is not { PreventSpawning: false, CurrentOre: { } ore })
@@ -88,6 +102,81 @@ public sealed partial class ProspectRockComponent : Component
 
 internal record struct ProspectRock(EntityUid Uid, Vector2 Position);
 internal record struct ProspectCell(ProspectRock Rock, ProtoId<OrePrototype>? Ore, float Units = 0);
+
+internal sealed class ProspectRim
+{
+    internal record struct Edge(ProspectRock Rock, Vector2i Inward, float Score = 0);
+
+    private Dictionary<(Vector2i Inward, int Line), Edge> _outer = new();
+    private HashSet<Vector2i> _solid = new();
+    private List<Edge> _remaining = new();
+    private int _rankedAt = -1;
+
+    public void Add(ProspectRock rock)
+    {
+        var tile = rock.Position.Floored();
+        _solid.Add(tile);
+        Consider(new Vector2i(1, 0), tile.Y);
+        Consider(new Vector2i(-1, 0), tile.Y);
+        Consider(new Vector2i(0, 1), tile.X);
+        Consider(new Vector2i(0, -1), tile.X);
+
+        void Consider(Vector2i inward, int line)
+        {
+            var key = (inward, line);
+            if (!_outer.TryGetValue(key, out var edge) || Vector2.Dot(rock.Position - edge.Rock.Position, inward) < 0)
+                _outer[key] = new Edge(rock, inward);
+        }
+    }
+
+    public bool Enclosed(Vector2i tile)
+    {
+        return _solid.Contains(tile + new Vector2i(1, 0)) && _solid.Contains(tile + new Vector2i(-1, 0)) &&
+               _solid.Contains(tile + new Vector2i(0, 1)) && _solid.Contains(tile + new Vector2i(0, -1));
+    }
+
+    public void Prepare()
+    {
+        foreach (var edge in _outer.Values)
+            _remaining.Add(edge);
+    }
+
+    public bool TryNext(List<ProspectPocket> pockets, Vector2 origin, out Edge edge)
+    {
+        if (_remaining.Count == 0)
+        {
+            edge = default;
+            return false;
+        }
+
+        if (_rankedAt != pockets.Count)
+        {
+            _rankedAt = pockets.Count;
+            for (var i = 0; i < _remaining.Count; i++)
+            {
+                var candidate = _remaining[i];
+                var position = candidate.Rock.Position;
+                var score = pockets.Count == 0 ? -Vector2.DistanceSquared(position, origin) : float.MaxValue;
+                foreach (var pocket in pockets)
+                    score = MathF.Min(score, Vector2.DistanceSquared(position, pocket.Support.Position));
+                _remaining[i] = candidate with { Score = score };
+            }
+            _remaining.Sort(static (a, b) => a.Score.CompareTo(b.Score));
+        }
+
+        edge = _remaining[^1];
+        _remaining.RemoveAt(_remaining.Count - 1);
+        return true;
+    }
+
+    public void Clear()
+    {
+        _outer.Clear();
+        _solid.Clear();
+        _remaining.Clear();
+        _rankedAt = -1;
+    }
+}
 
 internal sealed class ProspectPocket(EntityUid grid, ProspectRock[] steps, ProspectRock[] veins, ProtoId<OrePrototype> ore)
 {

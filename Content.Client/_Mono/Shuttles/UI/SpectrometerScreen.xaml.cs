@@ -35,7 +35,7 @@ public sealed partial class SpectrometerScreen : BoxContainer
     internal void Open()
     {
         Visible = true;
-        if (_reading == null)
+        if (!HasSurvey)
             Survey(null);
     }
 

@@ -7,10 +7,10 @@ public sealed class MobilityTrainingTraitSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<LayingDownModifierComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<LayingDownModifierComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnStartup(Entity<LayingDownModifierComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<LayingDownModifierComponent> ent, ref MapInitEvent args)
     {
         if (!TryComp<LayingDownComponent>(ent, out var laying))
             return;
