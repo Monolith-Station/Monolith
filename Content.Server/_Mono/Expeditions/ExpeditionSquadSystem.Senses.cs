@@ -3,6 +3,7 @@ using Content.Server.GameTicking;
 using Content.Server.Speech;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
 using Content.Shared.Damage;
 using Content.Shared.Doors.Components;
@@ -83,6 +84,36 @@ public sealed partial class ExpeditionSquadSystem
         InvestigateSound(actor, source, grid, _transform.GetMapCoordinates(xform), range, sprinting);
     }
 
+    internal int CountSupport(EntityUid uid, ExpeditionSoldierComponent soldier, float range, int limit = int.MaxValue)
+    {
+        if (soldier.Squad is not { Members.Count: > 1 } squad || Transform(uid).GridUid is not { } grid)
+            return 0;
+
+        var now = _timing.CurTime;
+        var count = 0;
+        foreach (var member in squad.Members)
+        {
+            if (member == uid || !TryComp<ExpeditionSoldierComponent>(member, out var ally) ||
+                ally.DefensiveUntil > now || ally.DisengagedUntil > now || ally.ReloadEnd > now || ally.Rescue != null ||
+                !HasComp<ActiveNPCComponent>(member) || HasComp<ActorComponent>(member) ||
+                Transform(member).GridUid != grid || !_mobs.IsAlive(member) || ShouldWithdraw(member, ally))
+                continue;
+
+            var gun = _hands.GetActiveItem(member);
+            if (gun == null && ExpeditionArmedPrecondition.IsSlung(EntityManager, member, ally))
+                gun = ally.SlungGun;
+            if (gun is not { } weapon || !HasComp<GunComponent>(weapon) || Blinded(member) ||
+                !_examine.InRangeUnOccluded(uid, member, range))
+                continue;
+
+            var ammo = new GetAmmoCountEvent();
+            RaiseLocalEvent(weapon, ref ammo);
+            if (ammo.Count > 0 && ++count >= limit)
+                break;
+        }
+        return count;
+    }
+
     private void OnImpact(EntityUid uid, ExpeditionSoldierComponent soldier, DamageChangedEvent args)
     {
         if (!args.DamageIncreased || !args.InterruptsDoAfters && args.Origin == null && args.ImpactDirection == null)
@@ -90,7 +121,8 @@ public sealed partial class ExpeditionSquadSystem
         soldier.UnderFireUntil = _timing.CurTime + soldier.ThreatMemory;
         if (soldier.Contact.IsValid() && args.Origin != uid && (args.Origin != null || args.ImpactDirection != null) &&
             TryComp<ExpeditionScavengerComponent>(uid, out var scavenger) && scavenger.Cautious &&
-            HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid))
+            HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid) &&
+            (ShouldWithdraw(uid, soldier) || CountSupport(uid, soldier, soldier.WithdrawRange, 1) == 0))
             WithdrawScavenger(soldier, scavenger, _timing.CurTime);
         if (soldier.Assault != null && Transform(uid).GridUid is { } grid)
         {

@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Numerics;
-using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Decals;
 using Robust.Shared.Map;
@@ -189,13 +188,6 @@ public sealed partial class TileSystem : EntitySystem
 
         var plating = _tileDefinitionManager[tileDef.BaseTurf];
         _maps.SetTile(gridUid, mapGrid, tileRef.GridIndices, new Tile(plating.TileId));
-        // Mono Start
-        if ((tileDef.CanShovel || plating.TileId == Tile.Empty.TypeId) && HasComp<DistrictSurfaceComponent>(gridUid))
-        {
-            var dug = new DistrictExcavatedEvent(indices);
-            RaiseLocalEvent(gridUid, ref dug);
-        }
-        // Mono End
 
         return true;
     }

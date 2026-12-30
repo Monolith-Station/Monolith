@@ -38,18 +38,8 @@ public sealed partial class NPCCombatSystem
                     enemies++;
             }
 
-            var allies = 1;
-            if (enemies >= soldier.ForceRatio && soldier.Squad is { } squad)
-            {
-                foreach (var member in squad.Members)
-                {
-                    if (member != uid && _soldiers.TryGetComponent(member, out var ally) && ally.Contact.IsValid() &&
-                        _mobs.IsAlive(member) && !_squads.ShouldWithdraw(member, ally) &&
-                        _examine.InRangeUnOccluded(uid, member, vision))
-                        allies++;
-                }
-            }
-            if (enemies >= allies * soldier.ForceRatio)
+            if (enemies >= soldier.ForceRatio &&
+                enemies >= (1 + _squads.CountSupport(uid, soldier, vision)) * soldier.ForceRatio)
             {
                 outnumbered = assault != null;
                 fallingBack = !outnumbered;

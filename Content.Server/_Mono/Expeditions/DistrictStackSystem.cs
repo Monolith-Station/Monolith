@@ -1,5 +1,6 @@
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._Mono.Crocus;
+using Content.Server._Mono.Grid;
 using Content.Server._Mono.Planets;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Parallax;
@@ -8,6 +9,7 @@ using Content.Shared._Mono.Expeditions;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
+using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Parallax;
 using Robust.Shared.Map;
@@ -39,6 +41,7 @@ public sealed partial class DistrictStackSystem : EntitySystem
     [Dependency] private SharedLightCycleSystem _lights = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private BiomeSystem _biomes = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
 
     public override void Initialize()
     {
@@ -47,7 +50,7 @@ public sealed partial class DistrictStackSystem : EntitySystem
         SubscribeLocalEvent<DistrictRockComponent, AnchorStateChangedEvent>(OnRockUnanchored);
         SubscribeLocalEvent<DistrictRockComponent, EntityTerminatingEvent>(OnRockDeleted);
         SubscribeLocalEvent<DistrictBedrockComponent, TileChangedEvent>(OnBedrockChanged);
-        SubscribeLocalEvent<DistrictSurfaceComponent, DistrictExcavatedEvent>(OnExcavated);
+        SubscribeLocalEvent<DistrictSurfaceComponent, TileChangedEvent>(OnSurfaceChanged);
         SubscribeLocalEvent<MobStateComponent, EntParentChangedMessage>(OnArrival);
     }
 
@@ -60,11 +63,30 @@ public sealed partial class DistrictStackSystem : EntitySystem
             _excavated.Add((map, args.Transform.LocalPosition.Floored()));
     }
 
-    private void OnExcavated(Entity<DistrictSurfaceComponent> ent, ref DistrictExcavatedEvent args)
+    private void OnSurfaceChanged(Entity<DistrictSurfaceComponent> ent, ref TileChangedEvent args)
     {
-        if (_levels.TryMapOffset(ent.Owner, -1, out var lower) && HasComp<DistrictBedrockComponent>(lower) &&
-            TryComp<MapGridComponent>(lower, out var grid) && _maps.GetTileRef(lower, grid, args.Tile).Tile.IsEmpty)
-            _biomes.ExposeBedrock(lower, grid, args.Tile);
+        if (_biomes.UnloadingGrid == ent.Owner || !_levels.TryMapOffset(ent.Owner, -1, out var lower) ||
+            !HasComp<DistrictBedrockComponent>(lower) || !TryComp<MapGridComponent>(lower, out var grid))
+            return;
+
+        foreach (var change in args.Changes)
+        {
+            if (change.OldTile.IsEmpty || change.OldTile.TypeId == change.NewTile.TypeId)
+                continue;
+
+            if (!change.NewTile.IsEmpty)
+            {
+                var next = (ContentTileDefinition) _tiles[change.NewTile.TypeId];
+                var old = (ContentTileDefinition) _tiles[change.OldTile.TypeId];
+                if (next.ID is not ("FloorBedrock" or "FloorPlanetCrocusBedrock") &&
+                    (old.BaseTurf != next.ID || !old.CanShovel && !next.CanShovel))
+                    continue;
+            }
+
+            var tile = change.GridIndices;
+            if (_maps.GetTileRef(lower, grid, tile).Tile.IsEmpty)
+                _biomes.ExposeBedrock(lower, grid, tile);
+        }
     }
 
     private void OnBedrockChanged(Entity<DistrictBedrockComponent> ent, ref TileChangedEvent args)
@@ -116,6 +138,9 @@ public sealed partial class DistrictStackSystem : EntitySystem
             climate.CloudLevel != 4 || HasComp<CEZMapComponent>(root))
             throw new InvalidOperationException($"Invalid district climate or map: {settings.Climate}, {root}");
 
+        if (!float.IsFinite(settings.TileBreakScale) || settings.TileBreakScale < 0)
+            throw new ArgumentOutOfRangeException(nameof(settings.TileBreakScale));
+
         var stack = AddComp<DistrictStackComponent>(root);
         stack.Climate = climate;
         stack.Maps.Add(root, 0);
@@ -153,6 +178,10 @@ public sealed partial class DistrictStackSystem : EntitySystem
             }
             _maps.InitializeMap(id, unpause: false);
         }
+
+        foreach (var map in stack.Maps.Keys)
+            EnsureComp<GridExplosionResistanceComponent>(map).TileBreakScale = settings.TileBreakScale;
+
         return stack;
     }
 

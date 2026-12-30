@@ -16,6 +16,7 @@ public sealed partial class DistrictLevels
     [DataField(required: true)] public EntProtoId Sandbag;
     [DataField(required: true)] public EntProtoId StairSign;
     [DataField(required: true)] public EntProtoId Climate;
+    [DataField(required: true)] public float TileBreakScale;
     [DataField(required: true)] public int Towers;
     [DataField(required: true)] public int ServiceStops;
     [DataField(required: true)] public int ServiceWings;

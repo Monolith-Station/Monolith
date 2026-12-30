@@ -27,6 +27,7 @@
       sandbag: N14BarricadeSandbagSingle
       stairSign: CMSemioticStairs
       climate: CrocusClimate
+      tileBreakScale: 0.125
       towers: 4
       serviceStops: 3
       serviceWings: 6
@@ -298,7 +299,7 @@
     mesh: Ointment1
     meshCount: 2
     pursue: false
-    withdrawDamage: 0.22
+    withdrawDamage: 0.32
     memoryLifetime: 10
     readyAimTime: 0.4
     training:

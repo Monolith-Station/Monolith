@@ -2,9 +2,6 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._Mono.Expeditions;
 
-[ByRefEvent]
-public record struct DistrictExcavatedEvent(Vector2i Tile);
-
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DistrictBedrockComponent : Component
 {

@@ -121,7 +121,8 @@ public sealed partial class ExpeditionSquadSystem
                 scavenger.AmbushUntil = default;
             }
 
-            if (now < soldier.UnderFireUntil || ShouldWithdraw(uid, soldier) ||
+            if (ShouldWithdraw(uid, soldier) ||
+                now < soldier.UnderFireUntil && CountSupport(uid, soldier, soldier.WithdrawRange, 1) == 0 ||
                 (ambush || now >= scavenger.ReconsiderContact) && CarryingSpoils(uid, scavenger))
             {
                 WithdrawScavenger(soldier, scavenger, now);
@@ -152,7 +153,8 @@ public sealed partial class ExpeditionSquadSystem
             return;
         }
 
-        ApplyScavengerAvoidance(soldier, now, scavenger.ReconsiderContact);
+        if (CountSupport(uid, soldier, soldier.WithdrawRange, 1) == 0)
+            ApplyScavengerAvoidance(soldier, now, scavenger.ReconsiderContact);
     }
 
     private static void WithdrawScavenger(ExpeditionSoldierComponent soldier, ExpeditionScavengerComponent scavenger, TimeSpan now)
