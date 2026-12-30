@@ -1,0 +1,147 @@
+- type: entity
+  id: GeneratorPlasmaTurbine
+  parent: BaseStructure
+  name: plasma gas turbine generator
+  description: A shipboard gas-turbine generator that runs on plasma gas.
+  components:
+  - type: Sprite
+    sprite: _Mono/Structures/Power/Generators/plasma_turbine.rsi
+    layers:
+    - sprite: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeUnaryConnectors
+      map: [ "inlet" ]
+    - state: idle
+      map: [ "body", "enum.SubfloorLayers.FirstLayer" ]
+  - type: SubFloorHide
+    blockInteractions: false
+    visibleLayers: [ enum.SubfloorLayers.FirstLayer ]
+  - type: PipeAppearance
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PlasmaTurbineVisuals.Running:
+        body:
+          False: { state: idle }
+          True: { state: running }
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,1.45,0.45"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+  - type: ShipRepairable
+    repairTime: 20
+    repairCost: 40
+  - type: RequiresGrid
+  - type: AtmosDevice
+  - type: AtmosPipeLayers
+    spriteLayersRsiPaths:
+      inlet:
+        Primary: _Carpmosia/Structures/Piping/Atmospherics/pipe.rsi
+        Secondary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt1.rsi
+        Tertiary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt2.rsi
+        Quaternary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt3.rsi
+        Quinary: _Carpmosia/Structures/Piping/Atmospherics/pipe_alt4.rsi
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      inlet:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 50
+      output:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerSupplier
+    supplyRate: 0
+    supplyRampRate: 125000
+    supplyRampTolerance: 5000
+    enabled: false
+  - type: PowerMonitoringDevice
+    group: Generator
+    loadNode: output
+    sprite: _Mono/Structures/Power/Generators/plasma_turbine.rsi
+    state: idle
+  - type: ThermalSignature
+  - type: PlasmaTurbineVisuals
+    minPitch: 0.32
+    maxPitch: 2
+    pitchResponse: 3
+    fadeSpeed: 0.3
+    runningSound:
+      path: /Audio/_Mono/Machines/PlasmaTurbine/running.ogg
+      params:
+        volume: -3
+        maxDistance: 7
+  - type: PlasmaTurbine
+    inlet: inlet
+    minRpm: 6000
+    maxRpm: 24000
+    targetRpm: 24000
+    rpmRamp: 3000
+    rpmDecay: 2000
+    loadDroopRpm: 3000
+    governorResponse: 1.5
+    unloadedFuelFraction: 0.4
+    maxPower: 120000
+    fullSpeedFuelRate: 1.02
+    shutdownCueRpm: 5200
+    cutoffPressure: 10
+    fullSpeedPressure: 50
+    startSound:
+      path: /Audio/_Mono/Machines/PlasmaTurbine/start.ogg
+      params:
+        maxDistance: 8
+    stopSound:
+      path: /Audio/_Mono/Machines/PlasmaTurbine/stop.ogg
+      params:
+        maxDistance: 8
+  - type: ActivatableUI
+    key: enum.PlasmaTurbineUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.PlasmaTurbineUiKey.Key:
+        type: PlasmaTurbineBoundUserInterface
+
+- type: entity
+  id: GeneratorPlasmaTurbineShuttle
+  parent: GeneratorPlasmaTurbine
+  suffix: Ship, 60kW
+  components:
+  - type: PlasmaTurbine
+    startOnMapInit: true
+    targetRpm: 12000
+    reserve:
+      volume: 50
+      temperature: 293.15
+      moles:
+        Plasma: 60
+
+- type: entity
+  id: GeneratorPlasmaTurbineShuttleFull
+  parent: GeneratorPlasmaTurbineShuttle
+  suffix: Ship, 120kW
+  components:
+  - type: PlasmaTurbine
+    targetRpm: 24000
