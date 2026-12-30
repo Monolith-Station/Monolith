@@ -29254,3 +29254,14 @@ Entries:
   id: 3091
   time: '2026-12-29T23:23:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5384
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: 'Added entity storage state for packets. '
+    - type: Tweak
+      message: Lathes now show their recipe on hovering them.
+    - type: Tweak
+      message: M25 firerate 2.5 -> 5
+  id: 3092
+  time: '2026-12-30T11:01:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5386
