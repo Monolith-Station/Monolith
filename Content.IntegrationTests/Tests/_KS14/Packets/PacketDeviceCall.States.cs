@@ -1,12 +1,15 @@
 using System.Linq;
 using Content.Server.Materials;
 using Content.Server.NodeContainer.Nodes;
+using Content.Server.Storage.Components; // Mono
 using Content.Server.VendingMachines;
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.NodeContainer;
+using Content.Shared.Storage; // Mono
 using Content.Shared.VendingMachines;
+using Robust.Shared.Containers; // Mono
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._KS14.Packets;
@@ -61,6 +64,34 @@ public sealed partial class PacketDeviceCallTest
     public Task HydroTrayStateReadsWaterAndNutrients() =>
         CheckReadback("hydroponicsTray", "HydroTrayState",
             "state.SeedName === 'none' && state.WaterLevel > 0 && state.NutritionLevel > 0 && !state.Dead");
+
+    // Mono Start
+    [Test]
+    public Task EntityStorageStateCountsDuplicateItems() =>
+        CheckReadback("CrateGenericSteel", "EntityStorageState",
+            "!state.Open && state.Capacity > 0 && state.Items.length === 1 && state.Items[0] === 'Screwdriver' && state.Amount[0] === 2",
+            (test, target) =>
+            {
+                var server = test.Pair.Server;
+                var contents = server.EntMan.GetComponent<EntityStorageComponent>(target).Contents;
+                var containers = server.System<SharedContainerSystem>();
+                Assert.That(containers.Insert(test.Spawn("Screwdriver"), contents), Is.True);
+                Assert.That(containers.Insert(test.Spawn("Screwdriver"), contents), Is.True);
+                return target;
+            });
+
+    [Test]
+    public Task EntityStorageStateCountsStackUnits() =>
+        CheckReadback("OreBox", "EntityStorageState",
+            "!state.Open && state.Capacity === 60 && state.Items[0] === 'SteelOre' && state.Amount[0] > 1",
+            (test, target) =>
+            {
+                var server = test.Pair.Server;
+                var contents = server.EntMan.GetComponent<StorageComponent>(target).Container;
+                Assert.That(server.System<SharedContainerSystem>().Insert(test.Spawn("SteelOre"), contents), Is.True);
+                return target;
+            });
+    // Mono End
 
     [Test]
     public Task MaterialStorageStateReadsLatheContents() =>

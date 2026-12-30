@@ -219,7 +219,7 @@
   - type: Appearance
   - type: AmmoCounter
   - type: Battery
-    maxCharge: 2250 # 15 seconds of constant fire, 75 rock walls destroyed per full mag
+    maxCharge: 2250 # 12 shots without recharging
     startingCharge: 2250
   - type: ExaminableBattery
   - type: WirelessNetworkConnection
@@ -227,7 +227,7 @@
   - type: FireControlRotate
   - type: Gun
     damageModifier: 1
-    fireRate: 2.5
+    fireRate: 5
     recoil: 2 # 2/25x
     projectileSpeed: 20
     minAngle: 0
