@@ -47,6 +47,20 @@ public sealed partial class ProspectableAsteroidComponent : Component
     /// <summary>Null until the first survey. Spent pockets aren't replaced.</summary>
     internal List<ProspectPocket>? Pockets;
 
+    internal bool Reserved(ProspectRock rock)
+    {
+        if (Pockets == null)
+            return false;
+
+        foreach (var pocket in Pockets)
+        {
+            if (!pocket.Spent && (Array.IndexOf(pocket.Steps, rock) >= 0 ||
+                Array.IndexOf(pocket.Veins, rock) >= 0 || pocket.Flanks.Contains(rock)))
+                return true;
+        }
+        return false;
+    }
+
     internal LocId? Identify(OreVeinComponent? vein)
     {
         if (vein is not { PreventSpawning: false, CurrentOre: { } ore })
@@ -94,12 +108,14 @@ internal sealed class ProspectRim
     internal record struct Edge(ProspectRock Rock, Vector2i Inward, float Score = 0);
 
     private Dictionary<(Vector2i Inward, int Line), Edge> _outer = new();
+    private HashSet<Vector2i> _solid = new();
     private List<Edge> _remaining = new();
     private int _rankedAt = -1;
 
     public void Add(ProspectRock rock)
     {
         var tile = rock.Position.Floored();
+        _solid.Add(tile);
         Consider(new Vector2i(1, 0), tile.Y);
         Consider(new Vector2i(-1, 0), tile.Y);
         Consider(new Vector2i(0, 1), tile.X);
@@ -111,6 +127,12 @@ internal sealed class ProspectRim
             if (!_outer.TryGetValue(key, out var edge) || Vector2.Dot(rock.Position - edge.Rock.Position, inward) < 0)
                 _outer[key] = new Edge(rock, inward);
         }
+    }
+
+    public bool Enclosed(Vector2i tile)
+    {
+        return _solid.Contains(tile + new Vector2i(1, 0)) && _solid.Contains(tile + new Vector2i(-1, 0)) &&
+               _solid.Contains(tile + new Vector2i(0, 1)) && _solid.Contains(tile + new Vector2i(0, -1));
     }
 
     public void Prepare()
@@ -150,6 +172,7 @@ internal sealed class ProspectRim
     public void Clear()
     {
         _outer.Clear();
+        _solid.Clear();
         _remaining.Clear();
         _rankedAt = -1;
     }

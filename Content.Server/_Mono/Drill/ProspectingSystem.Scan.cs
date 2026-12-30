@@ -118,15 +118,15 @@ public sealed partial class ProspectingSystem
             return;
 
         var local = LocalOrigin(survey, asteroid);
+        var assigned = data.Pockets == null;
+        data.Pockets ??= AssignPockets(asteroid, data, face, local, console.Range, survey.Sample);
         foreach (var rock in face)
         {
             if (Vector2.DistanceSquared(rock.Position, local) <= console.Range * console.Range &&
-                data.Identify(CompOrNull<OreVeinComponent>(rock.Uid)) is { } name && Intact(rock, asteroid))
+                data.Identify(CompOrNull<OreVeinComponent>(rock.Uid)) is { } name && !data.Reserved(rock) && Intact(rock, asteroid))
                 survey.Surface.Add((rock, name));
         }
 
-        var assigned = data.Pockets == null;
-        data.Pockets ??= AssignPockets(asteroid, data, face, local, console.Range, survey.Sample);
         foreach (var pocket in data.Pockets)
         {
             if (pocket.BuriedOn(face) && InRange(pocket, local, console.Range) &&

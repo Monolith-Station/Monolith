@@ -77,7 +77,18 @@ public sealed partial class ProspectingSystem
         foreach (var rock in face)
             exposed.Add(rock.Position.Floored());
 
-        ProspectCell? Cell(Vector2i tile) => _cells.TryGetValue(tile, out var cell) && !exposed.Contains(tile) ? cell : null;
+        ProspectCell? Cell(Vector2i tile)
+        {
+            if (!_cells.TryGetValue(tile, out var cell) || exposed.Contains(tile))
+                return null;
+            if (cell.Ore != null && !_rim.Enclosed(tile))
+            {
+                cell.Ore = null;
+                _cells[tile] = cell;
+            }
+            return cell;
+        }
+
         void Claim(ProspectRock rock, ProspectPocket pocket)
         {
             if (_cells.Remove(rock.Position.Floored(), out var cell))

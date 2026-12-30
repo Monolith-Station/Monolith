@@ -177,6 +177,13 @@ public sealed partial class ProspectingSystem
 
     private void OnSplit(Entity<ProspectableAsteroidComponent> asteroid, ref GridSplitEvent args)
     {
+        ProspectableAsteroidComponent? source = asteroid.Comp;
+        foreach (var grid in args.NewGrids)
+        {
+            if (TryCopyComponent(asteroid.Owner, grid, ref source, out var fragment))
+                fragment.Pockets = asteroid.Comp.Pockets == null ? null : [];
+        }
+
         if (asteroid.Comp.Pockets == null)
             return;
 

@@ -21,13 +21,23 @@ public sealed partial class LaserProspectorComponent : Component
     [DataField(required: true)] public EntProtoId MiningMode;
     [DataField(required: true)] public float Range;
     [DataField(required: true)] public TimeSpan ScanInterval;
+    [DataField(required: true)] public int ScanRays;
     [DataField(required: true)] public int Power;
 
     internal EntityUid? Holder;
     internal TimeSpan NextScan;
     internal ProspectPocket? Pocket;
     internal (EntityUid Grid, ProspectRock Rock, LocId Ore)? Surface;
-    internal Vector2 SurfaceOrigin;
+    private int _scanPhase;
+
+    internal (int Rays, float Offset) NextSweep()
+    {
+        var rays = Math.Max(1, ScanRays);
+        var phases = Math.Max(1, (int) MathF.Ceiling(MathF.Tau * Range / rays));
+        var offset = (float) _scanPhase / phases;
+        _scanPhase = (_scanPhase + 1) % phases;
+        return (rays, offset);
+    }
 }
 
 public sealed partial class ProspectingSystem
@@ -109,8 +119,6 @@ public sealed partial class ProspectingSystem
 
             laser.NextScan = _timing.CurTime + laser.ScanInterval;
             var pocket = ScanLaser(user, laser, out var surface);
-            if (pocket != null)
-                surface = null;
             if (pocket == laser.Pocket && surface == laser.Surface)
                 continue;
 
@@ -156,13 +164,20 @@ public sealed partial class ProspectingSystem
         surface = null;
         var origin = _transform.GetMapCoordinates(user);
         var best = laser.Range * laser.Range;
-        var nearest = best;
         bool Hits(ProspectRock rock, Vector2 delta)
         {
             if (delta.LengthSquared() < 0.001f)
                 return false;
-            var ray = new CollisionRay(origin.Position, Vector2.Normalize(delta), (int) CollisionGroup.BulletImpassable);
-            return _physics.IntersectRay(origin.MapId, ray, laser.Range, user, false).FirstOrDefault().HitEntity == rock.Uid;
+            var side = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * 0.4f;
+            return Cast(delta) || Cast(delta + side) || Cast(delta - side);
+
+            bool Cast(Vector2 offset)
+            {
+                var length = offset.Length();
+                var ray = new CollisionRay(origin.Position, offset / length, (int) CollisionGroup.BulletImpassable);
+                return _physics.IntersectRay(origin.MapId, ray, MathF.Min(laser.Range, length), user, false)
+                    .FirstOrDefault().HitEntity == rock.Uid;
+            }
         }
 
         if (laser.Pocket is { Spent: false } current && Intact(current.Support, current.Grid) &&
@@ -174,55 +189,32 @@ public sealed partial class ProspectingSystem
                 return current;
         }
 
-        if (laser.Surface is { } previous && Intact(previous.Rock, previous.Grid) &&
-            TryComp(previous.Grid, out TransformComponent? previousGrid) && previousGrid.MapID == origin.MapId &&
-            !EntityManager.IsQueuedForDeletion(previous.Grid))
-        {
-            var local = Vector2.Transform(origin.Position, _transform.GetInvWorldMatrix(previous.Grid));
-            var delta = Vector2.Transform(previous.Rock.Position, _transform.GetWorldMatrix(previous.Grid)) - origin.Position;
-            if (Vector2.DistanceSquared(local, laser.SurfaceOrigin) < 0.001f && delta.LengthSquared() <= best &&
-                Hits(previous.Rock, delta))
-            {
-                surface = previous;
-                return null;
-            }
-        }
-
         ProspectPocket? target = null;
         _nearby.Clear();
         _maps.FindGridsIntersecting(origin.MapId, Box2.CenteredAround(origin.Position, new Vector2(laser.Range * 2)),
             ref _nearby, approx: true, includeMap: false);
         var traced = false;
+        var hasAsteroid = false;
         foreach (var (grid, _) in _nearby)
         {
             if (!TryComp<ProspectableAsteroidComponent>(grid, out var asteroid) || EntityManager.IsQueuedForDeletion(grid))
                 continue;
 
-            if (!traced)
-            {
-                TraceLaser(user, origin, laser.Range);
-                traced = true;
-            }
-
             var local = Vector2.Transform(origin.Position, _transform.GetInvWorldMatrix(grid));
-            _laserFace.Clear();
-            foreach (var (parent, rock) in _laserHits)
-            {
-                if (parent != grid)
-                    continue;
-                var distance = Vector2.DistanceSquared(rock.Position, local);
-                if (distance > laser.Range * laser.Range)
-                    continue;
-                _laserFace.Add(rock);
-                if (distance <= nearest && asteroid.Identify(CompOrNull<OreVeinComponent>(rock.Uid)) is { } ore)
-                {
-                    surface = (grid, rock, ore);
-                    laser.SurfaceOrigin = local;
-                    nearest = distance;
-                }
-            }
+            hasAsteroid = true;
             if (asteroid.Pockets == null)
             {
+                if (!traced)
+                {
+                    TraceLaser(user, origin, laser);
+                    traced = true;
+                }
+                _laserFace.Clear();
+                foreach (var (parent, rock) in _laserHits)
+                {
+                    if (parent == grid && Vector2.DistanceSquared(rock.Position, local) <= laser.Range * laser.Range)
+                        _laserFace.Add(rock);
+                }
                 if (_laserFace.Count == 0)
                     continue;
                 asteroid.Pockets = AssignPockets(grid, asteroid, _laserFace, local, laser.Range);
@@ -230,12 +222,12 @@ public sealed partial class ProspectingSystem
 
             foreach (var pocket in asteroid.Pockets)
             {
-                if (pocket.Spent || !Intact(pocket.Support, grid))
+                if (pocket.Spent || pocket == laser.Pocket || !Intact(pocket.Support, grid))
                     continue;
                 var distance = Vector2.DistanceSquared(pocket.Support.Position, local);
                 if (distance > best)
                     continue;
-                if (!_laserFace.Contains(pocket.Support))
+                if (!traced || !_laserHits.Contains((grid, pocket.Support)))
                 {
                     var delta = Vector2.Transform(pocket.Support.Position, _transform.GetWorldMatrix(grid)) - origin.Position;
                     if (!Hits(pocket.Support, delta))
@@ -243,24 +235,52 @@ public sealed partial class ProspectingSystem
                 }
                 if (!IntactVeins(pocket))
                     continue;
-                if (pocket == laser.Pocket)
-                    return pocket;
                 target = pocket;
                 best = distance;
             }
         }
-        return target;
+        if (target != null || !hasAsteroid)
+            return target;
+
+        if (laser.Surface is { } previous && TryComp<ProspectableAsteroidComponent>(previous.Grid, out var data) &&
+            !EntityManager.IsQueuedForDeletion(previous.Grid) && Intact(previous.Rock, previous.Grid) &&
+            !data.Reserved(previous.Rock) && data.Identify(CompOrNull<OreVeinComponent>(previous.Rock.Uid)) == previous.Ore &&
+            TryComp(previous.Grid, out TransformComponent? previousGrid) && previousGrid.MapID == origin.MapId)
+        {
+            var delta = Vector2.Transform(previous.Rock.Position, _transform.GetWorldMatrix(previous.Grid)) - origin.Position;
+            if (delta.LengthSquared() <= best && Hits(previous.Rock, delta))
+            {
+                surface = previous;
+                return null;
+            }
+        }
+
+        if (!traced)
+            TraceLaser(user, origin, laser);
+        foreach (var (grid, rock) in _laserHits)
+        {
+            if (!TryComp<ProspectableAsteroidComponent>(grid, out var asteroid) || EntityManager.IsQueuedForDeletion(grid) ||
+                asteroid.Identify(CompOrNull<OreVeinComponent>(rock.Uid)) is not { } ore || asteroid.Reserved(rock))
+                continue;
+            var distance = Vector2.DistanceSquared(Vector2.Transform(rock.Position, _transform.GetWorldMatrix(grid)), origin.Position);
+            if (distance > best)
+                continue;
+            best = distance;
+            surface = (grid, rock, ore);
+        }
+        return null;
     }
 
-    private void TraceLaser(EntityUid user, MapCoordinates origin, float range)
+    private void TraceLaser(EntityUid user, MapCoordinates origin, LaserProspectorComponent laser)
     {
         _laserHits.Clear();
-        var rays = (int) MathF.Ceiling(MathF.Tau * range);
+        var range = laser.Range;
+        var (rays, offset) = laser.NextSweep();
         var transforms = GetEntityQuery<TransformComponent>();
         var gatherables = GetEntityQuery<GatherableComponent>();
         for (var i = 0; i < rays; i++)
         {
-            var (y, x) = MathF.SinCos(i * MathF.Tau / rays);
+            var (y, x) = MathF.SinCos((i + offset) * MathF.Tau / rays);
             var ray = new CollisionRay(origin.Position, new Vector2(x, y), (int) CollisionGroup.BulletImpassable);
             var uid = _physics.IntersectRay(origin.MapId, ray, range, user, false).FirstOrDefault().HitEntity;
             if (!transforms.TryComp(uid, out var xform) || !xform.Anchored ||

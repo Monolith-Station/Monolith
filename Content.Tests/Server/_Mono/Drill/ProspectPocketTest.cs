@@ -20,6 +20,54 @@ public sealed class ProspectPocketTest
     private static ProspectableAsteroidComponent Settings() => new() { MinDepth = 4, MaxDepth = 6, MaxVeins = 3, MaxOffsets = 2 };
 
     [Test]
+    public void ActiveRoutesReserveTheirStepsVeinsAndFlanks()
+    {
+        var asteroid = Settings();
+        var pocket = Pocket();
+        pocket.Flanks.Add(Rock(8));
+        asteroid.Pockets = [pocket];
+        Assert.That(asteroid.Reserved(Rock(2)), Is.True);
+        Assert.That(asteroid.Reserved(Rock(4)), Is.True);
+        Assert.That(asteroid.Reserved(Rock(6)), Is.True);
+        Assert.That(asteroid.Reserved(Rock(8)), Is.True);
+        Assert.That(asteroid.Reserved(Rock(9)), Is.False);
+        pocket.Collapse();
+        Assert.That(asteroid.Reserved(Rock(6)), Is.False);
+        Assert.That(asteroid.Reserved(Rock(8)), Is.False);
+    }
+
+    [Test]
+    public void OreBesideANotchIsExposedEvenWhenItIsntOutermost()
+    {
+        var rim = new ProspectRim();
+        var tile = new Vector2i(0, 0);
+        foreach (var x in new[] { -1, 0, 2 })
+            rim.Add(new ProspectRock(new EntityUid(x + 5), new Vector2(x + 0.5f, 0.5f)));
+        rim.Add(new ProspectRock(new EntityUid(8), new Vector2(0.5f, -0.5f)));
+        rim.Add(new ProspectRock(new EntityUid(9), new Vector2(0.5f, 1.5f)));
+        Assert.That(rim.Enclosed(tile), Is.False);
+        rim.Add(new ProspectRock(new EntityUid(10), new Vector2(1.5f, 0.5f)));
+        Assert.That(rim.Enclosed(tile), Is.True);
+        rim.Clear();
+        Assert.That(rim.Enclosed(tile), Is.False);
+    }
+
+    [Test]
+    public void LaserInterleavesDirectionsBeforeRepeatingASweep()
+    {
+        var laser = new LaserProspectorComponent { Range = 8, ScanRays = 12 };
+        var offsets = new HashSet<float>();
+        for (var i = 0; i < 5; i++)
+        {
+            var (rays, offset) = laser.NextSweep();
+            Assert.That(rays, Is.EqualTo(12));
+            Assert.That(offsets.Add(offset), Is.True);
+            Assert.That(offset, Is.EqualTo(i / 5f));
+        }
+        Assert.That(laser.NextSweep().Offset, Is.Zero);
+    }
+
+    [Test]
     public void RimSpreadsEntriesAndSkipsInteriorRocks()
     {
         var rim = new ProspectRim();
@@ -59,7 +107,14 @@ public sealed class ProspectPocketTest
             rim.Add(rock);
             cells[rock.Position.Floored()] = new ProspectCell(rock, y == 3 ? "NFOreCoal" : null);
         }
+        foreach (var x in new[] { -1, 1 })
+        {
+            var wall = new ProspectRock(new EntityUid(15 + x), new Vector2(x + 0.5f, 3.5f));
+            rim.Add(wall);
+            cells[wall.Position.Floored()] = new ProspectCell(wall, null);
+        }
         rim.Prepare();
+        Assert.That(rim.Enclosed(new Vector2i(0, 3)), Is.True);
         ProspectCell? At(Vector2i tile) => cells.TryGetValue(tile, out var cell) ? cell : null;
         var origin = new Vector2(0.5f, -2f);
         var settings = Settings();

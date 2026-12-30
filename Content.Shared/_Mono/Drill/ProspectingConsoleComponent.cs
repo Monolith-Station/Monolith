@@ -89,6 +89,7 @@ public sealed class SurveyReadout : SurveyUpdate
     public SurveyContact[]? Contacts;
     public NetCoordinates? Origin;
     public float MaxSurveySpeed;
+    public float SurveyRange;
     public NetEntity? Drill;
     public Vector2 DrillOffsets;
     public Vector2 DrillSize;
