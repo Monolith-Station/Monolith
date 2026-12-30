@@ -421,6 +421,10 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             if (mapObj is not GridMapObject gridObj || !EntManager.TryGetComponent(gridObj.Entity, out MapGridComponent? mapGrid))
                 continue;
 
+            // Mono
+            if (!_detection.IsIffInRange(gridObj.Entity, _console ?? _shuttleEntity))
+                continue;
+
             Entity<MapGridComponent> grid = (gridObj.Entity, mapGrid);
             IFFComponent? iffComp = null;
 

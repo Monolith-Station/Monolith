@@ -71,7 +71,8 @@ public partial class ShuttleNavControl
             if (uid == own || !bodies.TryGetComponent(uid, out var body) || !fixtures.HasComponent(uid))
                 continue;
             labels.TryGetComponent(uid, out var iff);
-            if (iff != null && !_shuttles.CanDraw(uid, body, iff))
+            if (iff != null && !_shuttles.CanDraw(uid, body, iff) ||
+                !_detection.IsIffInRange(uid, _consoleEntity ?? own ?? _coordinates?.EntityId, Detectors))
                 continue;
             var flags = iff?.Flags ?? IFFFlags.None;
             var hidden = (flags & IFFFlags.HideLabel) != 0;

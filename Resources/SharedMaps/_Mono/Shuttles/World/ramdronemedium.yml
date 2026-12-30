@@ -65,6 +65,9 @@ entities:
     - type: Shuttle
       dampingModifier: 0.25
     - type: HostileDroneGrid
+    - type: MaximumDetectionRange
+      range: 3000
+      applyOnIffOn: true
     - type: GridPathfinding
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier

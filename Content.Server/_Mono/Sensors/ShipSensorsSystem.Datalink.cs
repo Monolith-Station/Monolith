@@ -62,6 +62,8 @@ public sealed partial class ShipSensorsSystem
                     {
                         Level = level,
                         Flags = SensorContactFlags.Datalink,
+                        Designation = contact.Designation != null && TryGetEntity(net, out var target) &&
+                                      _detection.IsIffInRange(target.Value, uid) ? contact.Designation : null,
                         Range = (contact.WorldPosition - position).Length(),
                         LockStrength = 0,
                     };

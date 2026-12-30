@@ -378,6 +378,10 @@ public sealed partial class MapScreen : BoxContainer
             _mapHeadings.Add(mapComp.MapId, gridContents);
             foreach (var grid in _maps.GetAllGrids(mapComp.MapId))
             {
+                // Mono
+                if (!_detection.IsIffInRange(grid.Owner, _console ?? _shuttleEntity))
+                    continue;
+
                 _entManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
 
                 // Mono
@@ -537,7 +541,8 @@ public sealed partial class MapScreen : BoxContainer
         gridButton.OnPressed += args =>
         {
             // Mono
-            if (mapObj is GridMapObject grid && !_entManager.EntityExists(grid.Entity))
+            if (mapObj is GridMapObject grid && (!_entManager.EntityExists(grid.Entity) ||
+                !_detection.IsIffInRange(grid.Entity, _console ?? _shuttleEntity)))
             {
                 gridButton.Disabled = true;
                 return;
