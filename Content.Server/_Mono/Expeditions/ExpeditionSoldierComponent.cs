@@ -32,6 +32,10 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public bool Pursue;
 
+    /// <summary>Overrides Pursue when the soldier sees a target take the stairs.</summary>
+    [DataField]
+    public bool? PursueStairs;
+
     [DataField]
     public TimeSpan StairTimeout;
 

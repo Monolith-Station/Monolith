@@ -171,8 +171,9 @@ public sealed partial class ExpeditionSquadSystem
 
             LoseContact(observer);
             var now = _timing.CurTime;
-            if (!witnessed || stair is not { } link || eye.ParentUid != link.From || !observer.Pursue ||
-                observer.StairTimeout <= TimeSpan.Zero || now >= observer.AlertUntil || Blinded(uid) ||
+            if (!witnessed || stair is not { } link || eye.ParentUid != link.From ||
+                !(observer.PursueStairs ?? observer.Pursue) || observer.StairTimeout <= TimeSpan.Zero ||
+                now >= observer.AlertUntil || Blinded(uid) ||
                 (now - observer.LastSample).TotalSeconds > 2 * NPCCombatSystem.UnoccludedCooldown ||
                 !observer.LastKnown.InRange(new MapCoordinates(link.Entrance, eye.MapID), observer.SearchDistance) ||
                 !TryComp<CEZPhysicsComponent>(uid, out var body) || !body.AutoStep || ShouldWithdraw(uid, observer))

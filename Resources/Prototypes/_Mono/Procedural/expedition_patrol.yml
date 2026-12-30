@@ -640,6 +640,7 @@
   - type: Loadout
     prototypes: [ ExpeditionSuppressorTsfGear ]
   - type: ExpeditionSoldier
+    pursueStairs: true
     magazine: AmmoBox68x52mmCaseless
     sidearm: WeaponPistolMk58
     headset: ClothingHeadsetTsfmc
@@ -680,6 +681,7 @@
   - type: Loadout
     prototypes: [ ExpeditionMarksmanTsfGear ]
   - type: ExpeditionSoldier
+    pursueStairs: true
     magazine: Magazine8x65mmSKR
     sidearm: WeaponPistolMk58
     headset: ClothingHeadsetTsfmc
@@ -747,6 +749,7 @@
   - type: Loadout
     prototypes: [ ExpeditionSuppressorPdvGear ]
   - type: ExpeditionSoldier
+    pursueStairs: true
     magazine: Magazine762x39mmBox
     sidearm: WeaponPistolPollock
     headset: ClothingHeadsetAltMercenaryCommon

@@ -79,6 +79,7 @@
     holdRange: 8
     retreatRange: 3
     pursue: true
+    pursueStairs: true
     contactLines: [ expedition-specops-contact, expedition-specops-visual, expedition-specops-hostile ]
     reloadLines: [ expedition-specops-reload, expedition-specops-mag ]
     blockedLines: [ expedition-specops-masked, expedition-specops-hold ]
