@@ -1,31 +1,31 @@
-# USSP bags
+# SDR bags
 
 - type: entity
   parent: NFClothingBackpack
-  id: ClothingBackpackUSSP
-  name: USSP backpack
+  id: ClothingBackpackSDR
+  name: SDR backpack
   description: This is evidently repurposed from some industrial use.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Back/Backpacks/ussp.rsi
+    sprite: _Mono/Clothing/Back/Backpacks/sdr.rsi
 
 - type: entity
   parent: NFClothingDuffel # Frontier: ClothingBackpackDuffelNFClothingDuffel
-  id: ClothingBackpackDuffelUSSP
-  name: USSP duffel bag
+  id: ClothingBackpackDuffelSDR
+  name: SDR duffel bag
   description: This is evidently repurposed from some industrial use.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Back/Duffels/ussp.rsi
+    sprite: _Mono/Clothing/Back/Duffels/sdr.rsi
 
 - type: entity
   parent: ClothingBackpackSatchel
-  id: ClothingBackpackSatchelUSSP
-  name: USSP satchel
+  id: ClothingBackpackSatchelSDR
+  name: SDR satchel
   description: This is evidently repurposed from some industrial use.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Back/Satchels/ussp.rsi
+    sprite: _Mono/Clothing/Back/Satchels/sdr.rsi
 
 # TSFMC bags
 

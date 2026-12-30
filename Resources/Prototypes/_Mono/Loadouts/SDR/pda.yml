@@ -1,0 +1,47 @@
+# soldat
+
+- type: loadout
+  id: SDRSoldatPDA
+  equipment:
+    id: SDRSoldatPDA
+
+- type: loadoutGroup
+  id: SDRSoldatPDA
+  name: loadout-group-contractor-id
+  hidden: true # No point in showing this, it gets auto-selected.
+  loadouts:
+  - SDRSoldatPDA
+  fallbacks:
+  - SDRSoldatPDA
+
+# gefreiter
+
+- type: loadout
+  id: SDRGefreiterPDA
+  equipment:
+    id: SDRGefreiterPDA
+
+- type: loadoutGroup
+  id: SDRGefreiterPDA
+  name: loadout-group-contractor-id
+  hidden: true # No point in showing this, it gets auto-selected.
+  loadouts:
+  - SDRGefreiterPDA
+  fallbacks:
+  - SDRGefreiterPDA
+
+# politoffiziere
+
+- type: loadout
+  id: SDRPolitoffizierePDA
+  equipment:
+    id: SDRPolitoffizierePDA
+
+- type: loadoutGroup
+  id: SDRPolitoffizierePDA
+  name: loadout-group-contractor-id
+  hidden: true # No point in showing this, it gets auto-selected.
+  loadouts:
+  - SDRPolitoffizierePDA
+  fallbacks:
+  - SDRPolitoffizierePDA

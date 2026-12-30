@@ -1,8 +1,8 @@
 mono-roguetsf-title = Arms Race (TSF|PDV)
 mono-roguetsf-description = Native PDV imperials threaten the local TSFMC detachment in the sector.
 
-mono-rogueussp-title = Arms Race (USSP|PDV)
-mono-rogueussp-description = The PDV faces the USSP in the Colossus sector.
+mono-roguesdr-title = Arms Race (SDR|PDV)
+mono-roguesdr-description = The PDV faces the SDR in the Colossus sector.
 
 mono-roguetsf-hyperwar-title = Hyperwar (TSF|PDV ONLY, 3hr)
 mono-roguetsf-hyperwar-description = The TSFMC and PDV declare total war while all civilians wisely retreat far away from the warzone.
@@ -13,8 +13,8 @@ mono-roguetsf-hyperwar-nuclear-description = The TSFMC and PDV declare total war
 mono-mixed-title = Mixed (TSF|PDV)
 mono-mixed-description = Native PDV imperials threaten TSF colonial expansion into the sector. The sector seems ripe with a variety of danger.
 
-mono-tsfussp-title = Cold War (TSF)
-mono-tsfussp-description = TSF colonization efforts are threatened by USSP expansion. A cold war is in place between the local TSFMC detachment and USSP colonization forces.
+mono-tsfsdr-title = Cold War (TSF)
+mono-tsfsdr-description = TSF colonization efforts are threatened by SDR expansion. A cold war is in place between the local TSFMC detachment and SDR colonization forces.
 
 mono-standard-title = Insurgency (TSF|PDV, 6hr)
 mono-standard-description = The Trans-Solarian Federation's efforts to colonise the Colossus sector are put into danger by a theocratic insurgency, with civilians caught in the crossfire.

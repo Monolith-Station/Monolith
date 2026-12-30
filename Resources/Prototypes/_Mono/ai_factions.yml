@@ -33,7 +33,7 @@
   defaultHostile: true
 
 - type: npcFaction
-  id: USSP
+  id: SDR
   neutral:
   - CC
   - NanoTrasen
@@ -42,9 +42,9 @@
   defaultHostile: true
 
 - type: npcFaction
-  id: USSPTurret
+  id: SDRTurret
   friendly:
-  - USSP
+  - SDR
   neutral:
   - NanoTrasen
   - Cat
@@ -82,7 +82,7 @@
   - NanoTrasen
   - SimpleNeutral
   - Mouse
-  - USSP
+  - SDR
   defaultHostile: true
 
 - type: npcFaction
@@ -94,14 +94,14 @@
   - PetsNT
   - SimpleNeutral
   - Mouse
-  - USSP
+  - SDR
   defaultHostile: true
 
 - type: npcFaction
   id: MMC
   neutral:
   - CC
-  - USSP
+  - SDR
   - VG
   - NanoTrasen
   - SimpleNeutral

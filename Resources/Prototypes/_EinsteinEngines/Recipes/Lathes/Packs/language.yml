@@ -18,7 +18,7 @@
   - HydraspeakTranslator
   - ScratchTranslator
   - SqueakishTranslator
-  - NovaCygniClassicalTranslator
+  - SpeyerCreoleClassicalTranslator
   - FelyaicTranslator
   - AzazibaTranslator # Mono end
 
@@ -42,6 +42,6 @@
   - HydraspeakTranslatorImplanter # Mono start
   - ScratchTranslatorImplanter
   - SqueakishTranslatorImplanter
-  - NovaCygniClassicalTranslatorImplanter
+  - SpeyerCreoleClassicalTranslatorImplanter
   - FelyaicTranslatorImplanter
   - AzazibaTranslatorImplanter # Mono end

@@ -2004,7 +2004,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,1.5
-- proto: ThrusterLargeUSSP
+- proto: ThrusterLargeSDR
   entities:
   - uid: 253
     components:
@@ -2018,7 +2018,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,-4.5
-- proto: ThrusterUSSP
+- proto: ThrusterSDR
   entities:
   - uid: 255
     components:

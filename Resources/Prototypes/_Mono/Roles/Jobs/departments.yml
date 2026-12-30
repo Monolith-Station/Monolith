@@ -10,15 +10,15 @@
   editorHidden: true
 
 - type: department
-  id: UnionOfSovietSocialistPlanets
-  name: department-UnionOfSovietSocialistPlanets
-  description: department-UnionOfSovietSocialistPlanets-description
+  id: SpeyerDemokratischeRepubliik
+  name: department-SpeyerDemokratischeRepubliik
+  description: department-SpeyerDemokratischeRepubliik-description
   color: "#b2224b"
   weight: 117 # Master Chief!
   roles:
-  - USSPCommissar
-  - USSPSergeant
-  - USSPRifleman
+  - SDRPolitoffiziere
+  - SDRGefreiter
+  - SDRSoldat
   primary: false
 
 - type: department

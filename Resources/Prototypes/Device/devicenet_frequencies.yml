@@ -148,8 +148,10 @@
   frequency: 2947
 
 - type: deviceFrequency
-  id: SurveillanceCameraUSSP
-  name: device-frequency-prototype-name-surveillance-camera-USSP
+  # Mono Start
+  id: SurveillanceCameraSDR
+  name: device-frequency-prototype-name-surveillance-camera-SDR
+  # Mono End
   frequency: 3528
 
 #Xenoborg Frequency

@@ -17,8 +17,8 @@
   maxValue: 99
 
 - type: nameIdentifierGroup
-  id: NuclearReactorUSSP
-  prefix: USSP-NFR
+  id: NuclearReactorSDR
+  prefix: SDR-NFR
   minValue: 10
   maxValue: 99
 
@@ -49,8 +49,8 @@
   maxValue: 99
 
 - type: nameIdentifierGroup
-  id: NuclearReactorUSSPSmall
-  prefix: USSP-NFR-S
+  id: NuclearReactorSDRSmall
+  prefix: SDR-NFR-S
   minValue: 10
   maxValue: 99
 

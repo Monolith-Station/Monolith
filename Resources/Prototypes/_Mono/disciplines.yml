@@ -129,17 +129,17 @@
   uiName: PDV-HI
 
 - type: techDiscipline
-  id: Ussp
-  name: research-discipline-ussp
+  id: Sdr
+  name: research-discipline-sdr
   color: "#4b9160"
   icon:
-    sprite: _Mono/Interface/Misc/research_disciplines_ussp.rsi
+    sprite: _Mono/Interface/Misc/research_disciplines_sdr.rsi
     state: gear
   tierPrerequisites:
     1: 0
     2: 0.50
     3: 0.50
-  uiName: USSP
+  uiName: SDR
 
 - type: techDiscipline
   id: ViperGroup

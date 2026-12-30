@@ -24,15 +24,15 @@
     prototype: SecurityTechFabCaelestinus
 
 - type: entity
-  id: USSPTechfabMachineCircuitboard
+  id: SDRTechfabMachineCircuitboard
   parent: BaseMachineCircuitboard
-  name: USSP field assembler machine board
-  description: A machine printed circuit board for a USSP assembler.
+  name: SDR field assembler machine board
+  description: A machine printed circuit board for an SDR assembler.
   components:
   - type: Sprite
     state: security
   - type: MachineBoard
-    prototype: USSPLathe
+    prototype: SDRLathe
     requirements: # Frontier
       MatterBin: 2 # Frontier stackRequirements<requirements
       Manipulator: 2 # Frontier stackRequirements<requirements

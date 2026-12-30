@@ -10,7 +10,7 @@
     grey:        _Mono/Structures/Doors/HeavyAirlocks/Standard/grey.rsi
     pdv:         _Mono/Structures/Doors/HeavyAirlocks/Standard/pdv.rsi
     tsfmc:       _Mono/Structures/Doors/HeavyAirlocks/Standard/tsfmc.rsi
-    ussp:        _Mono/Structures/Doors/HeavyAirlocks/Standard/ussp.rsi
+    sdr:        _Mono/Structures/Doors/HeavyAirlocks/Standard/sdr.rsi
     mieyo:       _Mono/Structures/Doors/HeavyAirlocks/Standard/mieyo.rsi
 
 - type: AirlockGroup

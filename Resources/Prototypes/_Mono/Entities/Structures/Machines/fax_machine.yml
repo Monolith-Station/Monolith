@@ -1,19 +1,19 @@
 # Outpost
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
-  id: FaxMachineUSSP
-  suffix: POI, USSP
+  id: FaxMachineSDR
+  suffix: POI, SDR
   components:
   - type: FaxMachine
-    name: "USSP Station Camelot"
+    name: "SDR Station Camelot"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
-  id: FaxMachineUSSPCommisar
-  suffix: POI, USSP Commisar
+  id: FaxMachineSDRPolitoffiziere
+  suffix: POI, SDR Politoffiziere
   components:
   - type: FaxMachine
-    name: "USSP Station Camelot Commisar"
+    name: "SDR Station Camelot Politoffiziere"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]

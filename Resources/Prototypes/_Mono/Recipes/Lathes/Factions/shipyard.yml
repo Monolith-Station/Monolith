@@ -212,12 +212,12 @@
   materials:
     PdvComposite: 250
 
-#USSP
+#SDR
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
-  id: ShipVoucherUsspT0Recipe
-  result: ShipVoucherUSSPT0
+  id: ShipVoucherSdrT0Recipe
+  result: ShipVoucherSDRT0
   completetime: 10
   materialDiscountScale: 0.2
   materials:
@@ -229,7 +229,7 @@
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
-  id: ShipVoucherUsspDrakon
+  id: ShipVoucherSdrDrakon
   result: ShipVoucherDrakon
   completetime: 10
   materialDiscountScale: 0.2
@@ -246,7 +246,7 @@
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
-  id: ShipVoucherUsspTayfun
+  id: ShipVoucherSdrTayfun
   result: ShipVoucherTayfun
   completetime: 10
   materialDiscountScale: 0.2
@@ -263,7 +263,7 @@
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
-  id: ShipVoucherUsspBuran
+  id: ShipVoucherSdrBuran
   result: ShipVoucherBuran
   completetime: 25
   materialDiscountScale: 0.2

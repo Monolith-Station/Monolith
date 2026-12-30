@@ -145,7 +145,7 @@
 
 #endregion
 
-#region SDR/USSP
+#region SDR
 
 - type: entity
   parent: BaseFactionGearT0
@@ -154,7 +154,7 @@
   components:
   - type: Contraband
     severity: FactionGearSDR
-    allowedDepartments: [ UnionOfSovietSocialistPlanets ]
+    allowedDepartments: [ SpeyerDemokratischeRepubliik ]
 
 #endregion
 #region MMC

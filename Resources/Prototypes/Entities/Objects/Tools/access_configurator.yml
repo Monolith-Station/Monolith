@@ -31,9 +31,9 @@
       - GrandVizier
       - Caelestinus
       - CaelestinusCommand
-      - USSP
-      - USSPHigh
-      - USSPCommand
+      - SDR
+      - SDRHigh
+      - SDRCommand
       - Mieyo
       - MieyoSecurity
       - MieyoLiason
@@ -134,9 +134,9 @@
     - GrandVizier
     - Caelestinus
     - CaelestinusCommand
-    - USSP
-    - USSPHigh
-    - USSPCommand
+    - SDR
+    - SDRHigh
+    - SDRCommand
     - Mieyo
     - MieyoSecurity
     - MieyoLiason

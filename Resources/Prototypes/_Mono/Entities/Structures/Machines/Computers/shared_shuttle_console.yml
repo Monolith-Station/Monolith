@@ -37,7 +37,7 @@
 - type: entity
   parent: [BaseShuttleKPV63RWR, ComputerShuttleGunnery]
   id: ComputerShuttleGunneryKPV63RWR
-  suffix: PDV/USSP KPV-63 RWR
+  suffix: PDV/SDR KPV-63 RWR
   components:
   - type: Computer
     board: ShuttleGunneryConsoleCircuitboardKPV63RWR

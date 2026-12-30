@@ -1,0 +1,46 @@
+- type: loadoutGroup
+  id: SdrFirearm
+  name: loadout-group-weapon
+  minLimit: 1
+  loadouts:
+  - FactionAk502Loadout
+  - FactionMosinLoadout
+  - FactionSvsLoadout
+  - FactionDp29Loadout
+  fallbacks:
+  - FactionAk502Loadout
+
+- type: loadoutGroup
+  id: SdrFirearmPolitoffiziere
+  name: loadout-group-weapon
+  minLimit: 1
+  loadouts:
+  - FactionAk150Loadout
+  - FactionAk502Loadout
+  - FactionMosinLoadout
+  - FactionSvsLoadout
+  fallbacks:
+  - FactionAk150Loadout
+
+- type: loadoutGroup
+  id: SdrMag
+  name: loadout-group-magazine
+  minLimit: 1
+  loadouts:
+  - Faction762x39mmAmmoLoadout #AK502
+  - Faction762x54mmRAmmoLoadout #Mosin / SVS42
+  - FactionDp29AmmoLoadout #DP29
+  fallbacks:
+  - Faction762x39mmAmmoLoadout #AK502
+
+- type: loadoutGroup
+  id: SdrMagPolitoffiziere
+  name: loadout-group-magazine
+  minLimit: 1
+  loadouts:
+  - FactionAk150AmmoLoadout #Ak150
+  - Faction762x39mmAmmoLoadout #AK502
+  - Faction762x54mmRAmmoLoadout #Mosin / SVS42
+  fallbacks:
+  - FactionAk150AmmoLoadout #Ak150
+

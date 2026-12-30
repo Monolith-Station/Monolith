@@ -67,7 +67,7 @@
   - type: ComputerTabletopBoard # Frontier
     prototype: ComputerTabletopShuttleTSFNVWS # Frontier
 
-# PDV/USSP RWR (SPO-15)
+# PDV/SDR RWR (SPO-15)
 
 - type: entity
   id: BaseShuttleKPV63RWR
@@ -104,7 +104,7 @@
   parent: [BaseShuttleKPV63RWR, ComputerShuttle]
   id: ComputerShuttleKPV63RWR
   name: shuttle console
-  suffix: PDV/USSP KPV-63 RWR
+  suffix: PDV/SDR KPV-63 RWR
   description: Used to pilot a shuttle. This one is outfitted with a KPV-63 RWR for missile warning tones.
   components:
   - type: Computer
@@ -113,7 +113,7 @@
 - type: entity
   parent: [BaseStructureComputerTabletop, ComputerShuttleKPV63RWR]
   id: ComputerTabletopShuttleKPV63RWR
-  suffix: Tabletop, PDV/USSP KPV-63 RWR
+  suffix: Tabletop, PDV/SDR KPV-63 RWR
   components:
   - type: Sprite
     drawdepth: SmallObjects

@@ -57,24 +57,24 @@ pdv-tarkhan = PDRV Tarkhan
 pdv-ambassador = Ambassador
 pdv-prince = Prince
 
-### USSP loadout ranks
+### SDR loadout ranks
 
-### Rifleman Ranks
-ussp-or1 = Ryad.
-ussp-or2 = Efr.
+### Soldat Ranks
+sdr-or1 = Ryad.
+sdr-or2 = Efr.
 
-### Shared Rifle/Serzhant (Corporal Equivalent)
-ussp-or3 = MlSrz.
+### Shared Soldat/Gefreiter (Corporal Equivalent)
+sdr-or3 = MlGfr.
 
-### Serzhant Ranks
-ussp-or4 = Srz.
-ussp-or5 = StSrz.
-ussp-or6 = Sts.
+### Gefreiter Ranks
+sdr-or4 = Gfr.
+sdr-or5 = StGfr.
+sdr-or6 = Gfs.
 
-### Comissar Ranks
-ussp-cm1 = Pol.
-ussp-cm2 = StPol.
-ussp-cm3 = BKom.
+### Politoffiziere Ranks
+sdr-cm1 = Pol.
+sdr-cm2 = StPol.
+sdr-cm3 = BPol.
 
 
 

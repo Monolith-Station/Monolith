@@ -9,14 +9,14 @@
 # Notes:
 #
 - type: pointOfInterest
-  id: USSPCamelot
+  id: SDRCamelot
   parent: [BasePOI, BaseRepairablePOI]
   name: 'Freeport Camelot'
   minimumDistance: 0
   maximumDistance: 1700
   posX: 6500
   posY: -6900
-  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueUSSP, MonoTSFUSSP, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
+  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueSDR, MonoTSFSDR, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/camelot.yml
   addComponents:
@@ -32,12 +32,12 @@
   - type: StationTransit
 
 - type: gameMap
-  id: USSPCamelot
+  id: SDRCamelot
   mapName: 'Freeport Camelot'
   mapPath: /Maps/_Mono/POI/camelot.yml
   minPlayers: 0
   stations:
-    USSPCamelot:
+    SDRCamelot:
       stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: VesselMusic
@@ -55,9 +55,9 @@
           lobbySortOrder: 4
         - type: StationJobs
           availableJobs:
-            USSPCommissar: [1, 1]
-            USSPSergeant: [4, 4]
-            USSPRifleman: [-1, -1]
+            SDRPolitoffiziere: [1, 1]
+            SDRGefreiter: [4, 4]
+            SDRSoldat: [-1, -1]
             VGCommander: [1, 1]
             VGLieutenant: [2, 2]
             VGInfanteer: [-1, -1]
@@ -66,21 +66,21 @@
             #Pilot: [0, -1]
             #Mercenary: [0, -1]
           tags:
-          - USSPCommand
+          - SDRCommand
         - type: StationCargoBountyDatabase
           availableBounties:
-          - USSPBountyArtifact
-          - USSPBountyBread
-          - USSPBountySoup
-          - USSPBountyPizza
-          - USSPBountyVodka
-          - USSPBountyCivilianMech
-          - USSPBountyPotato
-          - USSPBountyBiomass
-          - USSPBountyMilitaryMech
-          - USSPKevlarVest
-          - USSPVT7
-          - USSPBountyLaserGun
+          - SDRBountyArtifact
+          - SDRBountyBread
+          - SDRBountySoup
+          - SDRBountyPizza
+          - SDRBountyVodka
+          - SDRBountyCivilianMech
+          - SDRBountyPotato
+          - SDRBountyBiomass
+          - SDRBountyMilitaryMech
+          - SDRKevlarVest
+          - SDRVT7
+          - SDRBountyLaserGun
         - type: StationDeadDrop
           maxDeadDrops: 12
         - type: TradeCrateDestination

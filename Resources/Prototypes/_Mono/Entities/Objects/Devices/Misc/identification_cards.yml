@@ -1,42 +1,42 @@
-#MARK: USSP
+#MARK: SDR
 - type: entity
   parent: IDCardStandard
-  id: USSPRiflemanIDCard
-  name: USSP rifleman ID card
+  id: SDRSoldatIDCard
+  name: SDR soldat ID card
   components:
   - type: PresetIdCard
-    job: USSPRifleman
+    job: SDRSoldat
   - type: Sprite
     sprite: _Mono/Objects/Misc/id_cards.rsi
     layers:
-    - state: usspbase
-    - state: id_rifleman
+    - state: sdrbase
+    - state: id_soldat
 
 - type: entity
   parent: IDCardStandard
-  id: USSPSergeantIDCard
-  name: USSP serzhant ID card
+  id: SDRGefreiterIDCard
+  name: SDR gefreiter ID card
   components:
   - type: PresetIdCard
-    job: USSPSergeant
+    job: SDRGefreiter
   - type: Sprite
     sprite: _Mono/Objects/Misc/id_cards.rsi
     layers:
-    - state: usspbase
-    - state: id_sergeant
+    - state: sdrbase
+    - state: id_gefreiter
 
 - type: entity
   parent: IDCardStandard
-  id: USSPCommissarIDCard
-  name: USSP commissar ID card
+  id: SDRPolitoffiziereIDCard
+  name: SDR politoffiziere ID card
   components:
   - type: PresetIdCard
-    job: USSPCommissar
+    job: SDRPolitoffiziere
   - type: Sprite
     sprite: _Mono/Objects/Misc/id_cards.rsi
     layers:
-    - state: usspbase
-    - state: id_commissar
+    - state: sdrbase
+    - state: id_politoffiziere
 
 # MARK: Medical
 

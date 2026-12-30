@@ -1,12 +1,12 @@
 - type: entity
   parent: ClothingModsuitBootsBase
-  id: ClothingModsuitBootsUSSPVaryag
+  id: ClothingModsuitBootsSDRVaryag
   name: Marshevyye Varyag
   description: Heavy-duty boots designed for combat and EVA.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Shoes/Modsuits/ussp-varyag.rsi
+    sprite: _Mono/Clothing/Shoes/Modsuits/sdr-varyag.rsi
   - type: SealableClothingVisuals
     spriteLayer: sealed
     clothingVisuals:
@@ -19,13 +19,13 @@
 
 - type: entity
   parent: ClothingModsuitBootsBase
-  id: ClothingModsuitBootsUSSPZastavnik
+  id: ClothingModsuitBootsSDRZastavnik
   name: Sapogi Zastavnika
   description: Thick, reinforced boots with magnetic stabilizers and shock absorption.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Shoes/Modsuits/ussp-zastavnik.rsi
+    sprite: _Mono/Clothing/Shoes/Modsuits/sdr-zastavnik.rsi
   - type: SealableClothingVisuals
     spriteLayer: sealed
     clothingVisuals:

@@ -1,7 +1,7 @@
-# MARK: USSP
-job-description-ussp-commissar = Preserve discipline, hold the battalion to a common purpose, and ensure the Union’s will does not die in the Colossus Sector.
-job-description-ussp-sergeant = Lead the ranks in battle, enforce standards, and hold the battalion together under pressure.
-job-description-ussp-rifleman = Serve the Union far from home. Follow your superiors, stand by your comrades, and endure where others would break.
+# MARK: SDR
+job-description-sdr-politoffiziere = Preserve discipline, hold the battalion to a common purpose, and ensure the Republic’s will does not die in the Colossus Sector.
+job-description-sdr-gefreiter = Lead the ranks in battle, enforce standards, and hold the battalion together under pressure.
+job-description-sdr-soldat = Serve the Republic far from home. Follow your superiors, stand by your comrades, and endure where others would break.
 
 # MARK: CAELESTINUS
 job-description-md-medic = Carry out the Director's whims and provide life-saving care to the inhabitants of the Colossus, no matter what tries to get in your way.

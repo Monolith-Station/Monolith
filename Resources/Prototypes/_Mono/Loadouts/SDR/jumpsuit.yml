@@ -1,0 +1,9 @@
+- type: loadout
+  id: SDRClothingJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformSDR
+
+- type: loadout
+  id: SDRClothingServiceDress
+  equipment:
+    jumpsuit: ClothingUniformServiceDressSDR

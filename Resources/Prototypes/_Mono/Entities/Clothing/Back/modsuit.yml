@@ -1,21 +1,21 @@
 - type: entity
   parent: [ ClothingModsuitBase, BaseFactionGearSDR ]
-  id: ClothingModsuitUSSPVaryag
-  name: USSP Varyag Modsuit Core
+  id: ClothingModsuitSDRVaryag
+  name: SDR Varyag Modsuit Core
   description: The power and life-support core of the Varyag modsuit.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Back/Modsuits/ussp-varyag.rsi
+    sprite: _Mono/Clothing/Back/Modsuits/sdr-varyag.rsi
   - type: ToggleableClothing
     clothingPrototypes:
-      head: ClothingModsuitHelmetUSSPVaryag
-      gloves: ClothingModsuitGauntletsUSSPVaryag
-      outerClothing: ClothingModsuitChestplateUSSPVaryag
-      shoes: ClothingModsuitBootsUSSPVaryag
+      head: ClothingModsuitHelmetSDRVaryag
+      gloves: ClothingModsuitGauntletsSDRVaryag
+      outerClothing: ClothingModsuitChestplateSDRVaryag
+      shoes: ClothingModsuitBootsSDRVaryag
 
 - type: entity
-  parent: ClothingModsuitUSSPVaryag
-  id: ClothingModsuitUSSPVaryagPowerCell
+  parent: ClothingModsuitSDRVaryag
+  id: ClothingModsuitSDRVaryagPowerCell
   suffix: High-Capacity Battery
   components:
   - type: ItemSlots
@@ -29,22 +29,22 @@
 
 - type: entity
   parent: [ ClothingModsuitBase, BaseFactionGearSDR ]
-  id: ClothingModsuitUSSPZastavnik
-  name: USSP Zastavnik Modsuit Core
+  id: ClothingModsuitSDRZastavnik
+  name: SDR Zastavnik Modsuit Core
   description: The sealed backpack unit powering the Zastavnik suit’s life support and locking mechanisms.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Back/Modsuits/ussp-zastavnik.rsi
+    sprite: _Mono/Clothing/Back/Modsuits/sdr-zastavnik.rsi
   - type: ToggleableClothing
     clothingPrototypes:
-      head: ClothingModsuitHelmetUSSPZastavnik
-      gloves: ClothingModsuitGauntletsUSSPZastavnik
-      outerClothing: ClothingModsuitChestplateUSSPZastavnik
-      shoes: ClothingModsuitBootsUSSPZastavnik
+      head: ClothingModsuitHelmetSDRZastavnik
+      gloves: ClothingModsuitGauntletsSDRZastavnik
+      outerClothing: ClothingModsuitChestplateSDRZastavnik
+      shoes: ClothingModsuitBootsSDRZastavnik
 
 - type: entity
-  parent: ClothingModsuitUSSPZastavnik
-  id: ClothingModsuitUSSPZastavnikPowerCell
+  parent: ClothingModsuitSDRZastavnik
+  id: ClothingModsuitSDRZastavnikPowerCell
   suffix: High-Capacity Battery
   components:
   - type: ItemSlots

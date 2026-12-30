@@ -1,0 +1,4 @@
+- type: loadout
+  id: SDRMedHud
+  equipment:
+    eyes: ClothingEyesHudMedical

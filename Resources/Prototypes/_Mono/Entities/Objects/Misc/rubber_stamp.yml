@@ -141,60 +141,60 @@
     tags:
     - PDVSpasakaStamp
 
-# USSP
+# SDR
 
 - type: entity
-  name: USSP rubber stamp
+  name: SDR rubber stamp
   parent: RubberStampBase
-  id: RubberStampUSSP
+  id: RubberStampSDR
   categories: [ DoNotMap ]
   components:
   - type: Stamp
-    stampedName: stamp-component-stamped-name-ussp
+    stampedName: stamp-component-stamped-name-sdr
     stampedColor: "#b2224b"
-    stampState: "paper_stamp-mono-ussp"
+    stampState: "paper_stamp-mono-sdr"
   - type: StaticPrice
     price: 50
     vendPrice: 500
   - type: Sprite
     sprite: _Mono/Objects/Misc/stamps.rsi
-    state: stamp-ussp
+    state: stamp-sdr
   - type: Tag
     tags:
-    - USSPStamp
+    - SDRStamp
 
 - type: entity
-  name: USSP TACCOMM rubber stamp
+  name: SDR TACCOMM rubber stamp
   parent: RubberStampBase
-  id: RubberStampUSSPTaccomm
+  id: RubberStampSDRTaccomm
   categories: [ DoNotMap ]
   components:
   - type: Stamp
-    stampedName: stamp-component-stamped-name-ussp-taccomm
+    stampedName: stamp-component-stamped-name-sdr-taccomm
     stampedColor: "#ff0026"
-    stampState: "paper_stamp-mono-ussp-taccomm"
+    stampState: "paper_stamp-mono-sdr-taccomm"
   - type: Sprite
     state: stamp-syndicate
   - type: Tag
     tags:
-    - USSPTaccommStamp
+    - SDRTaccommStamp
 
 - type: entity
-  name: USSP STRATCOMM rubber stamp
+  name: SDR STRATCOMM rubber stamp
   parent: RubberStampBase
-  id: RubberStampUSSPStratcomm
+  id: RubberStampSDRStratcomm
   categories: [ DoNotMap ]
   components:
   - type: Stamp
-    stampedName: stamp-component-stamped-name-ussp-stratcomm
+    stampedName: stamp-component-stamped-name-sdr-stratcomm
     stampedColor: "#ff0026"
-    stampState: "paper_stamp-mono-ussp-stratcomm"
+    stampState: "paper_stamp-mono-sdr-stratcomm"
   - type: Sprite
     sprite: _Mono/Objects/Misc/stamps.rsi
-    state: stamp-ussp-stratcomm
+    state: stamp-sdr-stratcomm
   - type: Tag
     tags:
-    - USSPStratcommStamp
+    - SDRStratcommStamp
 
 - type: entity
   name: MMC liason rubber stamp

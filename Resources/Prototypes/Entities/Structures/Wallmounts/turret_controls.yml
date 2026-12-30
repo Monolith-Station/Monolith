@@ -101,7 +101,7 @@
   - type: DeployableTurretController
     accessGroups:
     - TSF
-    - USSP
+    - SDR # Mono
     - PDV
     - Viper
     - Caelestinus
@@ -116,10 +116,12 @@
     - TsfmcArmory
     - TsfmcEngineering
     - Tsfmc
-    ## USSP
-    - USSPCommand
-    - USSPHigh
-    - USSP
+    # Mono Start
+    ## SDR
+    - SDRCommand
+    - SDRHigh
+    - SDR
+    # Mono End
     ## PDV
     - GrandVizier
     - PDVCommand

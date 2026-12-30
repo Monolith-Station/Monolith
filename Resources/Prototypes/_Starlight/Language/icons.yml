@@ -160,8 +160,8 @@
 
 - type: jobIcon
   parent: JobIcon
-  id: LanguageIconNovaCygni
+  id: LanguageIconSpeyerCreole # Mono
   icon:
     sprite: /Textures/_SpL/Interface/language_icon.rsi
-    state: novacygni
+    state: speyercreole # Mono
   allowSelection: false

@@ -1,7 +1,7 @@
 - type: entity
   parent: BasePDA
-  id: BaseUSSPPDA
-  description: A basic personal computer for access restriction and organization, manufactured in the USSP.
+  id: BaseSDRPDA
+  description: A basic personal computer for access restriction and organization, manufactured in the SDR.
   abstract: true
   components:
   - type: Pda
@@ -34,17 +34,17 @@
     state: pda
 
 - type: entity
-  parent: BaseUSSPPDA
-  id: USSPRiflemanPDA
-  name: USSP rifleman PDA
+  parent: BaseSDRPDA
+  id: SDRSoldatPDA
+  name: SDR soldat PDA
   components:
   - type: Pda
-    id: USSPRiflemanIDCard
+    id: SDRSoldatIDCard
   - type: Appearance
     appearanceDataInit:
       enum.PdaVisuals.PdaType:
         !type:String
-        pda-ussprifleman
+        pda-sdrsoldat
   - type: Geiger # Mono
     showExamine: true
     showControl: true
@@ -53,17 +53,17 @@
 
 
 - type: entity
-  parent: BaseUSSPPDA
-  id: USSPSergeantPDA
-  name: USSP serzhant PDA
+  parent: BaseSDRPDA
+  id: SDRGefreiterPDA
+  name: SDR gefreiter PDA
   components:
   - type: Pda
-    id: USSPSergeantIDCard
+    id: SDRGefreiterIDCard
   - type: Appearance
     appearanceDataInit:
       enum.PdaVisuals.PdaType:
         !type:String
-        pda-usspsergeant
+        pda-sdrgefreiter
   - type: Geiger # Mono
     showExamine: true
     showControl: true
@@ -71,17 +71,17 @@
     attachedToSuit: true # Mono
 
 - type: entity
-  parent: BaseUSSPPDA
-  id: USSPCommissarPDA
-  name: USSP commissar PDA
+  parent: BaseSDRPDA
+  id: SDRPolitoffizierePDA
+  name: SDR politoffiziere PDA
   components:
   - type: Pda
-    id: USSPCommissarIDCard
+    id: SDRPolitoffiziereIDCard
   - type: Appearance
     appearanceDataInit:
       enum.PdaVisuals.PdaType:
         !type:String
-        pda-usspcommissar
+        pda-sdrpolitoffiziere
   - type: Geiger # Mono
     showExamine: true
     showControl: true

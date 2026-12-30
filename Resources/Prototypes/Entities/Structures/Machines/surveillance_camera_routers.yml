@@ -46,7 +46,7 @@
         - SurveillanceCameraCommand
         - SurveillanceCameraTSF
         - SurveillanceCameraRogue
-        - SurveillanceCameraUSSP
+        - SurveillanceCameraSDR # Mono
 
 - type: entity
   parent: SurveillanceCameraRouterBase
@@ -190,12 +190,14 @@
 
 - type: entity
   parent: SurveillanceCameraRouterBase
-  id: SurveillanceCameraRouterUSSP
-  name: USSP camera router
-  suffix: USSP
+  # Mono Start
+  id: SurveillanceCameraRouterSDR
+  name: SDR camera router
+  suffix: SDR
+  # Mono End
   components:
     - type: SurveillanceCameraRouter
-      subnetFrequency: SurveillanceCameraUSSP
+      subnetFrequency: SurveillanceCameraSDR # Mono
 
 # Xenoborg
 - type: entity

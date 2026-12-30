@@ -72,42 +72,42 @@
     containers:
       board: [ DoorElectronicsGrandVizier ]
 
-# USSP
+# SDR
 
 - type: entity
   parent: AirlockHeavy
-  id: AirlockHeavyUSSP
-  suffix: USSP
+  id: AirlockHeavySDR
+  suffix: SDR
   components:
   - type: Sprite
-    sprite: _Mono/Structures/Doors/HeavyAirlocks/Standard/ussp.rsi
+    sprite: _Mono/Structures/Doors/HeavyAirlocks/Standard/sdr.rsi
 
 - type: entity
-  parent: AirlockHeavyUSSP
-  id: AirlockHeavyUSSPLocked
-  suffix: USSP, Locked
+  parent: AirlockHeavySDR
+  id: AirlockHeavySDRLocked
+  suffix: SDR, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
-  parent: AirlockHeavyUSSP
-  id: AirlockHeavyUSSPSecureLocked
-  suffix: USSP Secure, Locked
+  parent: AirlockHeavySDR
+  id: AirlockHeavySDRSecureLocked
+  suffix: SDR Secure, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPHigh ]
+      board: [ DoorElectronicsSDRHigh ]
 
 - type: entity
-  parent: AirlockHeavyUSSP
-  id: AirlockHeavyUSSPCommandLocked
-  suffix: USSP Command, Locked
+  parent: AirlockHeavySDR
+  id: AirlockHeavySDRCommandLocked
+  suffix: SDR Command, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPCommand ]
+      board: [ DoorElectronicsSDRCommand ]
 
 # CC
 

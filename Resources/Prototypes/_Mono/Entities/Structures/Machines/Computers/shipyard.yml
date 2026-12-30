@@ -1,14 +1,14 @@
 - type: entity
-  id: ComputerShipyardUSSP
+  id: ComputerShipyardSDR
   parent: ComputerShipyardBase
-  name: USSP shipyard console
-  description: Used to buy ships from USSP naval reserves.
+  name: SDR shipyard console
+  description: Used to buy ships from SDR naval reserves.
   components:
   - type: ActivatableUI
-    key: enum.ShipyardConsoleUiKey.Ussp
+    key: enum.ShipyardConsoleUiKey.Sdr
   - type: UserInterface
     interfaces:
-      enum.ShipyardConsoleUiKey.Ussp:
+      enum.ShipyardConsoleUiKey.Sdr:
         type: ShipyardConsoleBoundUserInterface
   - type: Sprite
     sprite: _NF/Structures/Machines/computers.rsi
@@ -18,11 +18,11 @@
     - map: ["computerLayerKeyboard"]
       state: generic_keyboard
     - map: ["computerLayerScreen"]
-      state: shipyard_ussp
+      state: shipyard_sdr
     - map: ["computerLayerKeys"]
       state: telesci_key
   - type: ShipyardConsole
-    shipyardChannel: Ussp
+    shipyardChannel: Sdr
     secretShipyardChannel: Nfsd
     ignoreBaseSaleRate: true # Fixed 70% sale rate.
     canTransferDeed: false

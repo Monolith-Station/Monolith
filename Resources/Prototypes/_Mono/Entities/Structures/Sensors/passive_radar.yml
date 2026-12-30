@@ -26,8 +26,8 @@
   parent: SensorPassiveRadarTSF
   id: SensorPassiveRadarPDV
   name: SPO-63/AK-M
-  description: An EM suite produced and exported in absurd amounts by USSP manufacturers, and used by both the PDV and USSP for their ships. Capable of identifying range, bearing, and output of detectable active radars.
-  suffix: PDV/USSP, passive radar
+  description: An EM suite produced and exported in absurd amounts by SDR manufacturers, and used by both the PDV and SDR for their ships. Capable of identifying range, bearing, and output of detectable active radars.
+  suffix: PDV/SDR, passive radar
   placement:
     mode: SnapgridCenter
   components:

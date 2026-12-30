@@ -211,7 +211,7 @@
 
 - type: latheRecipe
   parent: BaseToolRecipe
-  id: SeismicChargeUSSP
+  id: SeismicChargeSDR
   result: SeismicCharge
   categories:
   - FactionEquipment
@@ -224,7 +224,7 @@
 
 - type: latheRecipe
   parent: BaseToolRecipe
-  id: TearGasGrenadeUSSP
+  id: TearGasGrenadeSDR
   result: TearGasGrenade
   categories:
   - FactionEquipment
@@ -237,7 +237,7 @@
 
 - type: latheRecipe
   parent: BaseToolRecipe
-  id: GrenadeShrapnelUSSP
+  id: GrenadeShrapnelSDR
   result: GrenadeShrapnel
   categories:
   - FactionEquipment
@@ -250,7 +250,7 @@
 
 - type: latheRecipe
   parent: BaseToolRecipe
-  id: GrenadeIncendiaryUSSP
+  id: GrenadeIncendiarySDR
   result: GrenadeIncendiary
   categories:
   - FactionEquipment

@@ -44,10 +44,10 @@
     - WeaponTurretTSFMC
 
 - type: entity
-  id: SpawnMobWeaponTurretUSSP
+  id: SpawnMobWeaponTurretSDR
   parent: MarkerBase
-  name: USSP ballistic turret spawner
-  suffix: USSP
+  name: SDR ballistic turret spawner
+  suffix: SDR
   components:
   - type: Sprite
     layers:
@@ -56,7 +56,7 @@
       state: syndie_lethal
   - type: ConditionalSpawner
     prototypes:
-    - WeaponTurretUSSP
+    - WeaponTurretSDR
 
 - type: entity
   id: SpawnMobWeaponTurretPDV

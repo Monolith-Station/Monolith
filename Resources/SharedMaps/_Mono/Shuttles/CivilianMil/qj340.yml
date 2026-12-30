@@ -1275,7 +1275,7 @@ entities:
     - type: Transform
       pos: 1.5,2.5
       parent: 1
-- proto: ThrusterUSSP
+- proto: ThrusterSDR
   entities:
   - uid: 33
     components:

@@ -1,0 +1,20 @@
+- type: loadout
+  id: SDRBackpack
+  equipment:
+    back: ClothingBackpackSDR
+
+- type: loadout
+  id: SDRDuffel
+  equipment:
+    back: ClothingBackpackDuffelSDR
+
+- type: loadout
+  id: SDRSatchel
+  equipment:
+    back: ClothingBackpackSatchelSDR
+
+- type: loadout
+  id: SDRModsuitSDRZastavnik
+  price: 75000
+  equipment:
+    back: ClothingModsuitSDRZastavnikPowerCell

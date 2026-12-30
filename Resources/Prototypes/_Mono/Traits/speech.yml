@@ -129,17 +129,17 @@
   - Squeakish
 
 - type: trait
-  id: MonoNovaCygniClassical
-  name: language-NovaCygniClassical-name
-  description: language-NovaCygniClassical-description
+  id: MonoSpeyerCreoleClassical
+  name: language-SpeyerCreoleClassical-name
+  description: language-SpeyerCreoleClassical-description
   category: LanguageTraits
   cost: 1
   components:
   - type: LanguageSpeaker
   languagesSpoken:
-  - NovaCygniClassical
+  - SpeyerCreoleClassical
   languagesUnderstood:
-  - NovaCygniClassical
+  - SpeyerCreoleClassical
 
 - type: trait
   id: MonoDraconic

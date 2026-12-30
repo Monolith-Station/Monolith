@@ -829,7 +829,7 @@ public sealed partial class OverwatchSystem : EntitySystem // Monolith: Systems 
             "TSF" => "overwatch-title-tsf",
             "TSFHighComm" => "overwatch-title-tsfhighcomm",
             "PDV" => "overwatch-title-pdv",
-            "USSP" => "overwatch-title-ussp",
+            "SDR" => "overwatch-title-sdr", // Mono
             "MD" => "overwatch-title-md",
             "Colonial" => "overwatch-title-colonial",
             "MMC" => "overwatch-title-mmc",

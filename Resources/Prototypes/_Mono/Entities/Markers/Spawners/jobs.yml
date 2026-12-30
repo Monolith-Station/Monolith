@@ -82,37 +82,37 @@
     sprite: Structures/Decoration/banner.rsi
     state: banner-red
 
-#USSP
+#SDR
 
 - type: entity
-  id: SpawnPointUSSPRifleman
+  id: SpawnPointSDRSoldat
   parent: SpawnPointJobBase
-  name: USSP Rifleman
+  name: SDR Soldat
   components:
   - type: SpawnPoint
-    job_id: USSPRifleman
+    job_id: SDRSoldat
   - type: Sprite
     sprite: Structures/Decoration/banner.rsi
     state: banner-red
 
 - type: entity
-  id: SpawnPointUSSPSergeant
+  id: SpawnPointSDRGefreiter
   parent: SpawnPointJobBase
-  name: USSP Serzhant
+  name: SDR Gefreiter
   components:
   - type: SpawnPoint
-    job_id: USSPSergeant
+    job_id: SDRGefreiter
   - type: Sprite
     sprite: Structures/Decoration/banner.rsi
     state: banner-red
 
 - type: entity
-  id: SpawnPointUSSPCommissar
+  id: SpawnPointSDRPolitoffiziere
   parent: SpawnPointJobBase
-  name: USSP Commissar
+  name: SDR Politoffiziere
   components:
   - type: SpawnPoint
-    job_id: USSPCommissar
+    job_id: SDRPolitoffiziere
   - type: Sprite
     sprite: Structures/Decoration/banner.rsi
     state: banner-red

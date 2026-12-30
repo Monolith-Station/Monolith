@@ -162,7 +162,7 @@ public sealed class StationMachinesTest
             foreach (var (owner, model, key) in new[]
             {
                 ("TSF", "ComputerShipyardNfsd", ShipyardConsoleUiKey.Security),
-                ("USSP", "ComputerShipyardUSSP", ShipyardConsoleUiKey.Ussp),
+                ("SDR", "ComputerShipyardSDR", ShipyardConsoleUiKey.Sdr),
                 ("PDV", "ComputerShipyardBlackMarket", ShipyardConsoleUiKey.BlackMarket),
                 ("MMC", "ComputerShipyardMMC", ShipyardConsoleUiKey.Mieyo),
                 ("Colonial", "ComputerShipyardSr", ShipyardConsoleUiKey.Sr),

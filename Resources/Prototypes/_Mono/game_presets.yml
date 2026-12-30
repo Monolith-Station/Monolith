@@ -40,9 +40,9 @@
   - StarSystemKyphrus
 
 - type: gamePreset
-  id: MonoRogueUSSP
-  name: mono-rogueussp-title
-  description: mono-rogueussp-description
+  id: MonoRogueSDR
+  name: mono-roguesdr-title
+  description: mono-roguesdr-description
   showInVote: false # For admin usage really. General player opinion is that this was pretty boring.
   rules:
   - NFAdventure
@@ -56,9 +56,9 @@
   - StarSystemKyphrus
 
 - type: gamePreset
-  id: MonoTSFUSSP
-  name: mono-tsfussp-title
-  description: mono-tsfussp-description
+  id: MonoTSFSDR
+  name: mono-tsfsdr-title
+  description: mono-tsfsdr-description
   showInVote: false # For admin usage really. General player opinion is that this was pretty boring.
   rules:
   - NFAdventure

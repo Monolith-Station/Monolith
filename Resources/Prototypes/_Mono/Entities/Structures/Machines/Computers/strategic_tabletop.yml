@@ -100,8 +100,8 @@
       state: telesci_key
 
 - type: entity
-  id: ComputerTabletopShipyardUSSP
-  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardUSSP]
+  id: ComputerTabletopShipyardSDR
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardSDR]
   components:
   - type: Sprite
     layers:
@@ -109,7 +109,7 @@
     - *keyboard
     - map: ["computerLayerScreen"]
       sprite: _NF/Structures/Machines/computers.rsi
-      state: shipyard_ussp
+      state: shipyard_sdr
     - *shipyardKeys
 
 - type: entity

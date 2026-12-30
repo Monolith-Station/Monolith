@@ -20,7 +20,7 @@ public enum ShipyardConsoleUiKey : byte
     Sr,
     Medical,
     // Mono start
-    Ussp,
+    Sdr,
     SHM,
     Mieyo,
     DrakeIndustries,

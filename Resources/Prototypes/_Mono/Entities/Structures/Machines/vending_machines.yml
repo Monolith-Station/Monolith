@@ -52,20 +52,20 @@
 
 - type: entity
   parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
-  id: VendingMachineUSSP
-  name: USSP Automated Requisition Vendor
-  description: Sells various USSP equipment.
+  id: VendingMachineSDR
+  name: SDR Automated Requisition Vendor
+  description: Sells various SDR equipment.
   suffix: POI
   components:
   - type: VendingMachine
-    pack: USSPVendInventory
+    pack: SDRVendInventory
     offState: off
     brokenState: broken
     normalState: normal-unshaded
   - type: MarketModifier
     mod: 8
   - type: Sprite
-    sprite: _Mono/Structures/Machines/VendingMachines/usspvend.rsi
+    sprite: _Mono/Structures/Machines/VendingMachines/sdrvend.rsi
     layers:
     - state: "off"
       map: [ "enum.VendingMachineVisualLayers.Base" ]
@@ -75,7 +75,7 @@
     - state: panel
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
   - type: AccessReader
-    access: [["USSP"], ["USSPHigh"]]
+    access: [["SDR"], ["SDRHigh"]]
 
 - type: entity
   parent: [BaseStructureDisableToolUse, VendingMachineSyndieContraband]

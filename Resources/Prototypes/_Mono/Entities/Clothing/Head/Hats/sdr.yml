@@ -1,0 +1,21 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatSDROfficerCap
+  name: SDR officer cap
+  description: A green cap used by officer of the SDR.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hats/sdr_officer_cap.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hats/sdr_officer_cap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatSDRPolitoffiziereCap
+  name: SDR politoffiziere cap
+  description: A white cap used by politoffiziere of the SDR.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hats/sdr_politoffiziere_cap.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hats/sdr_politoffiziere_cap.rsi

@@ -1,0 +1,36 @@
+- type: loadoutGroup
+  id: SdrRanksSoldat
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SdrRankOR1
+  - SdrRankOR2
+  - SdrRankOR3TimeLock100HR
+  fallbacks:
+  - SdrRankOR1
+
+- type: loadoutGroup
+  id: SdrRanksGefreiter
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SdrRankOR3
+  - SdrRankOR4
+  - SdrRankOR5
+  - SdrRankOR6
+  fallbacks:
+  - SdrRankOR3
+
+- type: loadoutGroup
+  id: SdrRanksPolitoffiziere
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SdrRankCM1
+  - SdrRankCM2
+  - SdrRankCM3
+  fallbacks:
+  - SdrRankCM1

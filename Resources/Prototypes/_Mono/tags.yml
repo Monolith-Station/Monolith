@@ -573,7 +573,7 @@
 - type: Tag
   id: BorgIFFPDV
 
-# USSP Bounty
+# SDR Bounty
 
 - type: Tag
   id: VodkaBounty
@@ -647,13 +647,13 @@
   id: PDVSpasakaStamp
 
 - type: Tag
-  id: USSPTaccommStamp
+  id: SDRTaccommStamp
 
 - type: Tag
-  id: USSPStratcommStamp
+  id: SDRStratcommStamp
 
 - type: Tag
-  id: USSPStamp
+  id: SDRStamp
 
 - type: Tag
   id: MMCLiasonStamp
@@ -661,7 +661,7 @@
 # books
 
 - type: Tag
-  id: BookUSSPLaw
+  id: BookSDRLaw
 
 # Multi-tile lathe board tags
 

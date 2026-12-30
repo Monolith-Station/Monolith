@@ -5389,7 +5389,7 @@ entities:
         87:
         - - DoorStatus
           - DoorBolt
-- proto: AirlockExternalGlassUSSPLocked
+- proto: AirlockExternalGlassSDRLocked
   entities:
   - uid: 89
     components:
@@ -5709,7 +5709,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 36.5,9.5
-- proto: AirlockHeavyUSSPLocked
+- proto: AirlockHeavySDRLocked
   entities:
   - uid: 139
     components:

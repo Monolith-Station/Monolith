@@ -32,29 +32,29 @@
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconUSSPRifleman
+  id: JobIconSDRSoldat
   icon:
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
-    state: USSPRifleman
-  jobName: job-name-ussp-rifleman
+    state: SDRSoldat
+  jobName: job-name-sdr-soldat
   allowSelection: false
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconUSSPSergeant
+  id: JobIconSDRGefreiter
   icon:
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
-    state: USSPSergeant
-  jobName: job-name-ussp-sergeant
+    state: SDRGefreiter
+  jobName: job-name-sdr-gefreiter
   allowSelection: false
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconUSSPCommissar
+  id: JobIconSDRPolitoffiziere
   icon:
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
-    state: USSPCommissar
-  jobName: job-name-ussp-commissar
+    state: SDRPolitoffiziere
+  jobName: job-name-sdr-politoffiziere
   allowSelection: false
 
 - type: jobIcon

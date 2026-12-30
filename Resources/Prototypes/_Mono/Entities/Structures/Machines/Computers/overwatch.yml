@@ -99,14 +99,14 @@
 
 - type: entity
   parent: BaseComputerOverwatch
-  id: USSPOverwatchComputer
-  name: USSP overwatch console
+  id: SDROverwatchComputer
+  name: SDR overwatch console
   components:
   - type: OverwatchConsole
-    faction: USSP
+    faction: SDR
   - type: CompanyAccessReader
     requiredCompanies:
-    - USSP
+    - SDR
 
 - type: entity
   parent: BaseComputerOverwatch
@@ -202,14 +202,14 @@
 
 - type: entity
   parent: BaseHandheldOverwatchConsole
-  id: USSPHandheldOverwatchConsole
-  name: USSP handheld overwatch console
+  id: SDRHandheldOverwatchConsole
+  name: SDR handheld overwatch console
   components:
   - type: OverwatchConsole
-    faction: USSP
+    faction: SDR
   - type: CompanyAccessReader
     requiredCompanies:
-    - USSP
+    - SDR
 
 - type: entity
   parent: BaseHandheldOverwatchConsole

@@ -1,29 +1,29 @@
 - type: entity
   parent: HighSecDoor
-  id: HighSecUSSPSecureLocked
-  suffix: USSP Secure, Locked
+  id: HighSecSDRSecureLocked
+  suffix: SDR Secure, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPHigh ]
+      board: [ DoorElectronicsSDRHigh ]
 
 - type: entity
   parent: HighSecDoor
-  id: HighSecUSSPCommandLocked
-  suffix: USSP Command, Locked
+  id: HighSecSDRCommandLocked
+  suffix: SDR Command, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSPCommand ]
+      board: [ DoorElectronicsSDRCommand ]
 
 - type: entity
   parent: HighSecDoor
-  id: HighSecUSSPLocked
-  suffix: USSP, Locked
+  id: HighSecSDRLocked
+  suffix: SDR, Locked
   components:
   - type: ContainerFill
     containers:
-      board: [ DoorElectronicsUSSP ]
+      board: [ DoorElectronicsSDR ]
 
 - type: entity
   parent: HighSecDoor
