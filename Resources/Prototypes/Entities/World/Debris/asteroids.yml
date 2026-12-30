@@ -1,6 +1,6 @@
 - type: entity
   id: BaseAsteroidDebris
-  parent: BaseDebris
+  parent: [BaseDebris, BaseProspectableAsteroid] # Mono
   name: asteroid debris
   abstract: true
   components:

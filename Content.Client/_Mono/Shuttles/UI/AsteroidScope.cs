@@ -6,7 +6,9 @@ using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Shuttles.UI;
@@ -30,6 +32,10 @@ internal sealed class AsteroidScope : BaseShuttleControl
     private Contact? _selected;
     private Contact? _hovered;
     private bool _revealSelection;
+    private EntityCoordinates? _retryOrigin;
+    private Vector2? _lastScan;
+    private float _maxSpeed;
+    private float _retryDelay;
     private float _range = 20f;
 
     internal AsteroidScope(ScrollContainer scroll, BoxContainer rows, Action<NetEntity?> survey)
@@ -43,7 +49,8 @@ internal sealed class AsteroidScope : BaseShuttleControl
 
     internal void UpdateContacts(SurveyReadout survey)
     {
-        if (survey.Contacts == null && survey.Status is not (SurveyStatus.Offline or SurveyStatus.Lost))
+        _retryOrigin = null;
+        if (survey.Contacts == null && survey.Status is not (SurveyStatus.Offline or SurveyStatus.Lost or SurveyStatus.TooFast))
             return;
 
         _rows.RemoveAllChildren();
@@ -62,6 +69,13 @@ internal sealed class AsteroidScope : BaseShuttleControl
         {
             var world = transform.GetWorldMatrix(ship.Value);
             origin = Vector2.Transform(start.Position, world);
+            if (survey.Status == SurveyStatus.TooFast || survey is { Status: SurveyStatus.Empty, Asteroid.Valid: false })
+            {
+                _retryOrigin = new EntityCoordinates(ship.Value, start.Position);
+                _lastScan = survey.Status == SurveyStatus.TooFast ? null : origin;
+                _maxSpeed = survey.MaxSurveySpeed;
+                _retryDelay = 1f;
+            }
             _ship = new Hull(ship.Value, GetRadarHull((ship.Value, grid)).Mesh, world * Matrix3x2.CreateTranslation(-origin));
         }
 
@@ -124,6 +138,19 @@ internal sealed class AsteroidScope : BaseShuttleControl
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        if (_retryOrigin is { } origin && VisibleInTree && (_retryDelay -= args.DeltaSeconds) <= 0f)
+        {
+            _retryDelay = 1f;
+            if (origin.IsValid(EntManager) &&
+                (_lastScan == null || Vector2.DistanceSquared(_lastScan.Value,
+                    EntManager.System<SharedTransformSystem>().ToMapCoordinates(origin).Position) >= 1f) &&
+                EntManager.System<SharedPhysicsSystem>().GetMapLinearVelocity(origin).LengthSquared() <= _maxSpeed * _maxSpeed)
+            {
+                _retryOrigin = null;
+                _survey(null);
+            }
+        }
+
         if (!_revealSelection || _selected?.Row is not { IsArrangeValid: true } row || !_scroll.IsArrangeValid)
             return;
 

@@ -1,12 +1,9 @@
 ﻿# Asteroid types & loot tables
 # region Rock Table
 - type: entity
-  id: NFBaseAsteroidDebris
-  parent: NFBaseDebris
+  id: BaseProspectableAsteroid
   abstract: true
   components:
-    - type: MineableAsteroid
-      floor: FloorAsteroidSand
     - type: ProspectableAsteroid
       maxPockets: 3
       minDepth: 4
@@ -35,6 +32,14 @@
         NFOreUraniumDense: prospecting-uranium
         CopperOre: prospecting-copper
         LithiumOre: prospecting-lithium
+
+- type: entity
+  id: NFBaseAsteroidDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
+  abstract: true
+  components:
+    - type: MineableAsteroid
+      floor: FloorAsteroidSand
     - type: BlobFloorPlanBuilder
       floorTileset:
       - FloorAsteroidSand
@@ -98,7 +103,7 @@
 # region Snow Table
 - type: entity
   id: NFBaseAsteroidIceDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
@@ -169,7 +174,7 @@
 # region Andesite Table
 - type: entity
   id: NFBaseAsteroidAndesiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
@@ -230,7 +235,7 @@
 # region Basalt Table
 - type: entity
   id: NFBaseAsteroidBasaltDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
@@ -285,7 +290,7 @@
 # region Sand Table
 - type: entity
   id: NFBaseAsteroidSandDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
@@ -346,7 +351,7 @@
 # region Chromite Table
 - type: entity
   id: NFBaseAsteroidChromiteDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
@@ -409,7 +414,7 @@
 # region AsteroidRock Table
 - type: entity
   id: NFBaseAsteroidRockDebris
-  parent: NFBaseDebris
+  parent: [NFBaseDebris, BaseProspectableAsteroid]
   abstract: true
   components:
     - type: MineableAsteroid
