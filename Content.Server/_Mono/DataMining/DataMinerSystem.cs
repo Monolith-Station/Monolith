@@ -55,23 +55,22 @@ public sealed partial class DataMinerSystem : EntitySystem
             if (!transform.Anchored || transform.GridUid is not { } grid || consumer.ReceivedPower <= 0)
                 continue;
 
-            _battery.ChangeCharge(uid, consumer.ReceivedPower * frameTime, battery);
             var mining = miner.MiningGrid == grid && consumer.ReceivedPower >= miner.MinimumPower &&
                          HasComp<DataMiningGridComponent>(grid);
+
+            if (!mining)
+                continue;
+
+            _battery.ChangeCharge(uid, consumer.ReceivedPower * frameTime, battery);
             if (battery.CurrentCharge >= battery.MaxCharge)
             {
-                if (mining)
-                {
-                    Inject(uid, miner, grid, battery, full: true);
-                    _trigger.Trigger(uid);
-                }
+                Inject(uid, miner, grid, battery, full: true);
+                _trigger.Trigger(uid);
+
 
                 _explosion.TriggerExplosive(uid);
                 continue;
             }
-
-            if (!mining)
-                continue;
 
             miner.Progress += TimeSpan.FromSeconds(frameTime);
             if (miner.Progress < miner.Interval)
