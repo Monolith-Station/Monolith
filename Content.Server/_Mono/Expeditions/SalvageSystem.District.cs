@@ -7,6 +7,7 @@ using Content.Shared._Mono.Expeditions;
 using Content.Shared.Chat;
 using Content.Shared.Humanoid;
 using Content.Shared.Mind.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Popups;
 using Content.Shared.Salvage.Expeditions;
@@ -103,10 +104,11 @@ public sealed partial class SalvageSystem
     private void RecordArrival(SharedDistrictComponent district, EntityUid ship)
     {
         district.Arrivals.Add(ship);
-        var passengers = AllEntityQuery<HumanoidAppearanceComponent, TransformComponent>();
+        var passengers = AllEntityQuery<MobStateComponent, TransformComponent>();
         while (passengers.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.GridUid == ship)
+            if (xform.GridUid == ship && (HasComp<HumanoidAppearanceComponent>(uid) || HasComp<ActorComponent>(uid) ||
+                TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind))
                 district.Passengers[uid] = ship;
         }
     }
