@@ -84,6 +84,8 @@ public sealed partial class RainWashSystem : EntitySystem
                 if (face.Grid == grid && _weather.CanWeatherAffect(grid, tiles, _map.GetTileRef(grid, tiles, face.Tile)))
                     _splatter.RemoveFace(wall, face);
             }
+            if (wall.Marks.Count == 0)
+                _splatter.ClearWall(uid);
             return;
         }
 
