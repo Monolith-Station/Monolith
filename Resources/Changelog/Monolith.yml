@@ -29286,3 +29286,38 @@ Entries:
   id: 3095
   time: '2026-12-30T14:27:05.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5389
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: 'You can no longer "remove" (read: dupe) mindshields.'
+    - type: Remove
+      message: Fake mindshield implanters are no longer obtainable.
+  id: 3096
+  time: '2026-12-31T08:27:07.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5393
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Thermal goggles shouldn't constantly reset when trying to change colour
+        anymore.
+    - type: Fix
+      message: >-
+        Unremoveable items, such as cyborg module items, shouldn't be insertable
+        into entity lathes anymore.
+    - type: Fix
+      message: >-
+        Handheld mass scanners should be more optimised now to combat lag spikes
+        disrupting gameplay.
+  id: 3097
+  time: '2026-12-31T09:32:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5396
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added Zhuhai to TSF T1.
+    - type: Add
+      message: Cool plasma gas turbines. I didn't add a way to get them though yet.
+  id: 3098
+  time: '2026-12-31T09:33:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5395

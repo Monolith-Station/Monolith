@@ -9,6 +9,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
+using Content.Shared.Interaction.Components; // Mono
 using Content.Shared.Lathe.Prototypes;
 using Content.Shared.Localizations;
 using Content.Shared.Materials;
@@ -292,6 +293,7 @@ public abstract partial class SharedLatheSystem : EntitySystem
         SharedEntityStorageComponent? storage = null;
 
         if (HasComp<ToolComponent>(inserting) ||
+            HasComp<UnremoveableComponent>(inserting) || // Mono
             _tag.HasTag(inserting, "PartExchanger") ||
             !_storage.ResolveStorage(ent, ref storage)) // Don't insert tools.
             return;
