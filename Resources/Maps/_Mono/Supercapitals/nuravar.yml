@@ -4,8 +4,8 @@ meta:
   engineVersion: 299.3.2
   forkId: ""
   forkVersion: ""
-  time: 12/29/2026 14:00:01
-  entityCount: 6026
+  time: 12/31/2026 15:14:35
+  entityCount: 6029
 maps: []
 grids:
 - 1
@@ -3963,11 +3963,11 @@ entities:
       dampingModifier: 0.25
     - type: SpreaderGrid
       spreadQueues:
-        Kudzu: []
-        Smoke: []
         Puddle: []
-        MetalFoam: []
         ESTileFire: []
+        MetalFoam: []
+        Smoke: []
+        Kudzu: []
     - type: ThermalSignature
 - proto: ActionToggleLight
   entities:
@@ -26384,11 +26384,29 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,19.5
+  - uid: 1570
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 15.5,45.5
   - uid: 1668
     components:
     - type: Transform
       parent: 1
       pos: 15.5,22.5
+  - uid: 1981
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 15.5,46.5
+  - uid: 6029
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -9.5,22.5
 - proto: HardpointBallisticHeavy
   entities:
   - uid: 453
@@ -26471,12 +26489,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 17.5,32.5
-  - uid: 2531
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 20.5,79.5
   - uid: 2535
     components:
     - type: Transform
@@ -26591,6 +26603,25 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 8.5,86.5
+- proto: HardpointMissileMedium
+  entities:
+  - uid: 2506
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -14.5,-1.5
+  - uid: 2509
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,-1.5
+  - uid: 6028
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 20.5,79.5
 - proto: HeatExchanger
   entities:
   - uid: 1631
@@ -29753,16 +29784,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 9.5,78.5
-  - uid: 1570
-    components:
-    - type: Transform
-      parent: 1
-      pos: 15.5,46.5
-  - uid: 1981
-    components:
-    - type: Transform
-      parent: 1
-      pos: 15.5,45.5
   - uid: 2710
     components:
     - type: Transform
@@ -41280,18 +41301,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 12.5,79.5
-- proto: WeaponTurretFlare
-  entities:
-  - uid: 156
-    components:
-    - type: Transform
-      parent: 1
-      pos: 17.5,-1.5
-  - uid: 4040
-    components:
-    - type: Transform
-      parent: 1
-      pos: -14.5,-1.5
 - proto: WeaponTurretHeavyVDN
   entities:
   - uid: 87
@@ -41340,34 +41349,23 @@ entities:
       pos: 26.5,64.5
 - proto: WeaponTurretL85Autocannon
   entities:
+  - uid: 156
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -9.5,-2.5
   - uid: 2503
     components:
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 17.5,32.5
-  - uid: 2506
-    components:
-    - type: Transform
-      parent: 1
-      pos: -9.5,-2.5
   - uid: 2507
     components:
     - type: Transform
       parent: 1
       pos: 12.5,-2.5
-  - uid: 2509
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 20.5,79.5
-  - uid: 2511
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -5.5,47.5
   - uid: 2518
     components:
     - type: Transform
@@ -41424,6 +41422,31 @@ entities:
     - type: Transform
       parent: 1
       pos: 24.5,4.5
+- proto: WeaponTurretTovek
+  entities:
+  - uid: 2511
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -14.5,-1.5
+  - uid: 2531
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 20.5,79.5
+  - uid: 4040
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,-1.5
+  - uid: 6027
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,47.5
 - proto: WeaponTurretVanquisher
   entities:
   - uid: 4280
