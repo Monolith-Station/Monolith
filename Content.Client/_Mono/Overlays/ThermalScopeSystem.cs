@@ -2,12 +2,15 @@ using Content.Client._ES.Weapons.Ranged.Attachments;
 using Content.Client._RMC14.CombatMode;
 using Content.Client._White.Overlays;
 using Content.Client.Hands.Systems;
+using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._ES.Weapons.Ranged.Attachments.Components;
 using Content.Shared._Mono.Expeditions;
 using Content.Shared.Administration;
 using Content.Shared.Verbs;
 using Content.Shared.Wieldable.Components;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Console;
 using Robust.Shared.Containers;
@@ -20,6 +23,8 @@ public sealed partial class ThermalScopeSystem : EntitySystem
     internal const string PolarityCommand = "thermalpolarity";
 
     [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private CESharedZLevelsSystem _levels = default!;
     [Dependency] private ESGunAttachmentsSystem _attachments = default!;
     [Dependency] private ThermalVisionSystem _thermals = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
@@ -110,10 +115,17 @@ public sealed partial class ThermalScopeSystem : EntitySystem
         });
     }
 
+    private bool LookingUp()
+    {
+        return _player.LocalEntity is { } user && TryComp<CEZLevelViewerComponent>(user, out var viewer) &&
+               viewer.LookUp && Transform(user).MapUid is { } map && _levels.TryMapUp(map, out _);
+    }
+
     public override void FrameUpdate(float frameTime)
     {
         if (_hands.GetActiveHandEntity() is { } uid && TryComp<WieldableComponent>(uid, out var wield) &&
-            wield.Wielded && Scope(uid) is { DisplayOff: false } scope && ReferenceEquals(_ui.CurrentlyHovered, _eye.MainViewport))
+            wield.Wielded && Scope(uid) is { DisplayOff: false } scope &&
+            ReferenceEquals(_ui.CurrentlyHovered, _eye.MainViewport) && !LookingUp())
         {
             DisplayActive = true;
             _thermals.SetScope(scope, scope.LocalWhiteHot ?? scope.WhiteHot);
