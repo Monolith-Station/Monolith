@@ -96,6 +96,8 @@
       params:
         volume: -3
         maxDistance: 7
+  - type: Visibility
+    layer: 1
   - type: PlasmaTurbine
     inlet: inlet
     minRpm: 6000

@@ -4849,14 +4849,12 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 1.5,-13.5
-    - type: Visibility
   - uid: 138
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -0.5,-13.5
-    - type: Visibility
 - proto: GravityGeneratorMini
   entities:
   - uid: 551
