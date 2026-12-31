@@ -52,3 +52,9 @@
     ears: ClothingHeadsetService
     jumpsuit: ClothingUniformJumpsuitHawaiRed
     id: YipYipIDCard
+
+- type: startingGear
+  id: MobBoomroachGear
+  equipment:
+    id: BoomroachIDCard
+    belt: ClothingBeltNfsdWebbing

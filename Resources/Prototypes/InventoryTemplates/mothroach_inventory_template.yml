@@ -23,6 +23,26 @@
       tags:
         - PetWearable
         - HamsterWearable
+  - name: misc
+    slotTexture: misc
+    slotFlags: MISC
+    uiWindowPos: 3,4
+    strippingWindowPos: 0,3
+    displayName: Neck2
+    whitelist:
+      tags:
+        - PetWearable
+        - HamsterWearable
+  - name: misc2
+    slotTexture: misc
+    slotFlags: MISC
+    uiWindowPos: 3,5
+    strippingWindowPos: 2,3
+    displayName: Neck3
+    whitelist:
+      tags:
+        - PetWearable
+        - HamsterWearable
   - name: eyes
     slotTexture: glasses
     slotFlags: EYES
@@ -58,3 +78,38 @@
         - HamsterWearable
       components: # Frontier
         - HamsterWearable # Frontier
+  - name: belt
+    slotTexture: belt
+    slotFlags: BELT
+    slotGroup: SecondHotbar
+    stripTime: 1
+    uiWindowPos: 3,1
+    strippingWindowPos: 1,5
+    displayName: Belt
+    whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+  - name: outerClothing
+    slotTexture: suit
+    slotFlags: OUTERCLOTHING
+    stripTime: 6
+    uiWindowPos: 1,1
+    strippingWindowPos: 1,2
+    displayName: Suit
+    whitelist:
+      components:
+        - CatWearable
+      tags:
+        - PetWearable
+        - HamsterWearable
+  - name: id
+    slotTexture: id
+    slotFlags: IDCARD
+    slotGroup: SecondHotbar
+    stripTime: 6
+    uiWindowPos: 2,1
+    strippingWindowPos: 2,4
+    displayName: ID

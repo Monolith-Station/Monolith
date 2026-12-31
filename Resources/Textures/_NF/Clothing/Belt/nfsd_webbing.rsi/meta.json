@@ -25,6 +25,10 @@
         {
             "name": "equipped-BELT-cat",
             "directions": 4
+        },
+        {
+            "name": "equipped-BELT-mothroach",
+            "directions": 4
         }
     ]
 }

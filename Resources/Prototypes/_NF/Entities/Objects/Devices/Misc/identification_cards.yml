@@ -285,3 +285,10 @@
   components:
   - type: PresetIdCard
     name: Cappy
+
+- type: entity
+  parent: DeputyIDCard
+  id: BoomroachIDCard
+  name: Boomroach ID card
+  components:
+  - type: PresetIdCard

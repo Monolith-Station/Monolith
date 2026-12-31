@@ -1,3 +1,14 @@
+# Boomroach names
+- type: dataset
+  id: MonoBoomroachNameset
+  values:
+  - Operation Snacktime
+  - Semper Scuttle
+  - Freedom's Little Helper
+  - The Negotiator
+  - Improvised Eating Device
+  - Patriot Act
+
 - type: entity
   name: moproach
   parent: MobMothroach
@@ -115,6 +126,8 @@
     rules: ghost-role-information-boomroach-rules
     mindRoles:
     - MindRoleGhostRoleFamiliar
+  - type: Loadout
+    prototypes: [ MobBoomroachGear ]
   - type: AutoImplant
     implants:
     - MindShieldImplant
@@ -126,11 +139,13 @@
     - Common
     - Traffic
     - Nfsd
+    - Command
   - type: ActiveRadio
     channels:
     - Common
     - Traffic
     - Nfsd
+    - Command
   - type: NpcFactionMember
     factions:
     - TSFMC
@@ -182,6 +197,8 @@
         Base: mothroach_dead
       Dead:
         Base: mothroach_dead
+  - type: RandomMetadata
+    nameSegments: [MonoBoomroachNameset]
   - type: LanguageKnowledge # Einstein Engines - Language
     speaks:
     - Moffic
