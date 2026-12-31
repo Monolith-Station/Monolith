@@ -61,6 +61,9 @@
         volume: -12
         maxDistance: 3
   - type: LockVisuals
+  - type: ContainerContainer
+    containers:
+      entity_storage: !type:Container
   - type: EntityStorage
     airtight: false
     forceWhitelist: true
