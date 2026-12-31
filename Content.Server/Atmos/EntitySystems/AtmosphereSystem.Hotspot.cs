@@ -74,14 +74,15 @@ namespace Content.Server.Atmos.EntitySystems
                 if (tile.Air.Temperature > Atmospherics.FireMinimumTemperatureToSpread)
                 {
                     var radiatedTemperature = tile.Air.Temperature * Atmospherics.FireSpreadRadiosityScale;
-                    foreach (var otherTile in tile.AdjacentTiles)
+                    for (var i = 0; i < Atmospherics.Directions; i++)
                     {
+                        var otherTile = tile.AirNeighbor(i);
                         // TODO ATMOS: This is sus. Suss this out.
                         if (otherTile == null)
                             continue;
 
                         if(!otherTile.Hotspot.Valid)
-                            HotspotExpose(gridAtmosphere, otherTile, radiatedTemperature, Atmospherics.CellVolume/4);
+                            HotspotExpose(GridFor(ent, otherTile).Comp1, otherTile, radiatedTemperature, Atmospherics.CellVolume/4);
                     }
                 }
             }
