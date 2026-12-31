@@ -291,16 +291,14 @@ public sealed partial class NPCCombatSystem
             UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
 
             if (gunUid.Comp.NextFire > _timing.CurTime)
-            {
-                return;
-            }
+                continue; // Mono
 
             _gun.SetTarget(gunUid.Comp, comp.Target); // Frontier - This ensures that the bullet won't fly over the target if it's downed
             var lastFire = gunUid.Comp.LastFire; // Mono
             _gun.AttemptShoot(uid, gunUid, gunUid.Comp, targetCordinates);
             // Mono
             if (soldier != null && lastFire != gunUid.Comp.LastFire)
-                TrackBurst(soldier, gunUid.Comp);
+                TrackBurst(soldier, gunUid.Comp, distance);
         }
     }
 

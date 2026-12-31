@@ -126,11 +126,16 @@ public sealed partial class ExpeditionSquadSystem
             HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid) &&
             (ShouldWithdraw(uid, soldier) || CountSupport(uid, soldier, soldier.WithdrawRange, 1) == 0))
             WithdrawScavenger(soldier, scavenger, _timing.CurTime);
-        if (soldier.Assault != null && Transform(uid).GridUid is { } grid)
+        if ((soldier.Assault != null || args.ImpactDirection != null && args.Origin != uid) && Transform(uid).GridUid is { } grid)
         {
             soldier.ExposedAt = _transform.ToCoordinates(grid, _transform.GetMapCoordinates(uid));
             soldier.AvoidUntil = _timing.CurTime + soldier.ManeuverInterval;
             soldier.NextMove = _timing.CurTime;
+            if (soldier.Search == ExpeditionSearch.Watch && args.ImpactDirection != null)
+            {
+                soldier.RecheckAt = _timing.CurTime;
+                soldier.SearchSide = 0;
+            }
         }
         if (args.ImpactDirection is not { } travel || !float.IsFinite(travel.LengthSquared()) ||
             travel.LengthSquared() <= float.Epsilon || args.Origin == uid || soldier.Senses is not { } senses ||

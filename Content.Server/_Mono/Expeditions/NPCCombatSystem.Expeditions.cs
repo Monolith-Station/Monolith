@@ -272,6 +272,15 @@ public sealed partial class NPCCombatSystem
             return false;
         }
 
+        if (distance <= soldier.FullAutoRange && TryComp<GunComponent>(gun, out var automatic) &&
+            automatic.SelectedMode != SelectiveFire.FullAuto && (automatic.AvailableModes & SelectiveFire.FullAuto) != 0)
+        {
+            _gun.CycleFire(gun, automatic, uid);
+            if (automatic.SelectedMode != SelectiveFire.FullAuto)
+                _gun.CycleFire(gun, automatic, uid);
+            return false;
+        }
+
         var direction = impact - origin;
         var length = direction.Length();
         if (length < float.Epsilon)
@@ -380,8 +389,14 @@ public sealed partial class NPCCombatSystem
         return false;
     }
 
-    private void TrackBurst(ExpeditionSoldierComponent soldier, GunComponent gun)
+    private void TrackBurst(ExpeditionSoldierComponent soldier, GunComponent gun, float distance = float.PositiveInfinity)
     {
+        if (distance <= soldier.FullAutoRange && gun.SelectedMode == SelectiveFire.FullAuto)
+        {
+            soldier.Shots = 0;
+            return;
+        }
+
         var training = soldier.Squad?.Training;
         if (soldier.Shots == 0)
         {

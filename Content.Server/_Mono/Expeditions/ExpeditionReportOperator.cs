@@ -106,21 +106,26 @@ public sealed partial class ExpeditionReportOperator : ExpeditionOperator
             return HTNOperatorStatus.Continuing;
         }
 
-        if (soldier.Search == ExpeditionSearch.Watch && soldier.HeardDoor == null)
+        var underFire = _timing.CurTime < soldier.UnderFireUntil && soldier.ExposedAt is { } hit && hit.EntityId == grid;
+        var watching = soldier.Search == ExpeditionSearch.Watch && soldier.HeardDoor == null;
+        var ready = !ReturnFromCover && _timing.CurTime >= soldier.RecheckAt &&
+            _timing.CurTime >= soldier.DefensiveUntil && _timing.CurTime >= soldier.HoldUntil;
+        if (watching && (!ready || soldier.HeardOnly && !underFire))
+            return HTNOperatorStatus.Continuing;
+        if (watching || ready && underFire && soldier.HeardDoor == null && soldier.Search == ExpeditionSearch.None &&
+            !squads.ShouldWithdraw(uid, soldier))
         {
-            if (ReturnFromCover || soldier.HeardOnly || _timing.CurTime < soldier.RecheckAt ||
-                _timing.CurTime < soldier.DefensiveUntil || _timing.CurTime < soldier.HoldUntil)
-                return HTNOperatorStatus.Continuing;
-            if (squads.ShouldWithdraw(uid, soldier) || soldier.SearchSide != 0 || soldier.AnglesTried >= 2)
+            if (watching && squads.ShouldWithdraw(uid, soldier) || soldier.SearchSide != 0 || soldier.AnglesTried >= 2)
                 return HTNOperatorStatus.Finished;
             soldier.AnglesTried++;
+            soldier.RecheckAt = _timing.CurTime + soldier.MoveInterval;
             if (_entities.System<NPCCombatSystem>().FindSearchAngle(uid, soldier, grid, out var angle))
             {
                 soldier.Search = ExpeditionSearch.Angle;
                 Move(uid, grid, soldier, angle, true);
                 return HTNOperatorStatus.Continuing;
             }
-            if (!soldier.Pursue)
+            if (watching && (!soldier.Pursue || soldier.HeardOnly))
                 return HTNOperatorStatus.Finished;
             soldier.Search = ExpeditionSearch.None;
         }

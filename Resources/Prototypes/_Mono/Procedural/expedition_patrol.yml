@@ -467,6 +467,7 @@
     fireClearance: 2.5
     rollStacks: 1.25
     detourRetry: 3
+    fullAutoRange: 5
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
     reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
     blockedLines: [ expedition-squad-clear, expedition-squad-line ]

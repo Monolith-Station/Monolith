@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._EinsteinEngines.Language;
 using Content.Shared.Radio;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -135,6 +136,9 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     [DataField(required: true)]
     public int BurstSize;
+
+    [DataField]
+    public float FullAutoRange;
 
     [DataField]
     public TimeSpan SuppressionTime;
@@ -478,6 +482,7 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
 {
     public ExpeditionTraining Training = training;
     public bool Radios = radios;
+    public ProtoId<LanguagePrototype>? Language;
     public bool KeepAwake;
     public ExpeditionManeuver Maneuver;
     public TimeSpan ManeuverUntil;
