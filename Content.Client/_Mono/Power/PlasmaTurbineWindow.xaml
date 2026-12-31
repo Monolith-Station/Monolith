@@ -64,7 +64,7 @@
                         </PanelContainer>
                     </BoxContainer>
                     <BoxContainer Orientation="Vertical" SetWidth="152" SeparationOverride="4">
-                        <Label Name="FuelSource" Text="{Loc 'plasma-turbine-fuel-pressure'}" StyleClasses="LabelSmall" FontColorOverride="#E5E1D4" HorizontalAlignment="Center" />
+                        <Label Text="{Loc 'plasma-turbine-fuel-pressure'}" StyleClasses="LabelSmall" FontColorOverride="#E5E1D4" HorizontalAlignment="Center" />
                         <PanelContainer>
                             <PanelContainer.PanelOverride>
                                 <gfx:StyleBoxFlat BackgroundColor="Black" BorderColor="#62615A" BorderThickness="0 0 0 1" />
@@ -84,11 +84,18 @@
                 <PanelContainer.PanelOverride>
                     <gfx:StyleBoxFlat BackgroundColor="#100F0E" BorderColor="#59564E" BorderThickness="2" />
                 </PanelContainer.PanelOverride>
-                <Button Name="RunButton" Margin="3" StyleClasses="ButtonSquare" Text="{Loc 'plasma-turbine-start'}" Disabled="True">
-                    <Button.StyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#D9D3BA" BorderColor="#807567" BorderThickness="1 1 1 5" />
-                    </Button.StyleBoxOverride>
-                </Button>
+                <BoxContainer Orientation="Vertical" SeparationOverride="2" Margin="2 0">
+                    <Button Name="StartButton" VerticalExpand="True" StyleClasses="ButtonSquare" Text="{Loc 'plasma-turbine-start'}" Disabled="True">
+                        <Button.StyleBoxOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#D9D3BA" BorderColor="#807567" BorderThickness="1 0 1 2" />
+                        </Button.StyleBoxOverride>
+                    </Button>
+                    <Button Name="StopButton" VerticalExpand="True" StyleClasses="ButtonSquare ButtonColorRed" Text="{Loc 'plasma-turbine-stop'}" Disabled="True">
+                        <Button.StyleBoxOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#D9D3BA" BorderColor="#807567" BorderThickness="1 0 1 2" />
+                        </Button.StyleBoxOverride>
+                    </Button>
+                </BoxContainer>
             </PanelContainer>
         </BoxContainer>
     </BoxContainer>
