@@ -15,9 +15,11 @@ public sealed partial class WeatherPrototype : IPrototype
     [ViewVariables(VVAccess.ReadWrite), DataField("color")]
     public Color? Color;
 
-    // Mono
+    /// <summary>
+    /// Mono - Fire stacks and puddle units washed away per second at full intensity.
+    /// </summary>
     [DataField]
-    public int PuddleWash;
+    public float RainStrength;
 
     /// <summary>
     /// Sound to play on the affected areas.

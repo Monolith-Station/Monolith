@@ -44,10 +44,6 @@
           maxBurnTime: 60
           patchTime: 8
           scorchTime: 120
-          rainStrength:
-            MonoLightRain: 0.8
-            MonoRain: 4
-            MonoStorm: 12
         - type: MapAtmosphere
           space: False
           mixture:

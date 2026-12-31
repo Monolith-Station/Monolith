@@ -1,6 +1,6 @@
 - type: weather
   id: MonoLightRain
-  puddleWash: 3
+  rainStrength: 0.8
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm_very_light
@@ -12,7 +12,7 @@
 
 - type: weather
   id: MonoRain
-  puddleWash: 5
+  rainStrength: 4
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm_light
@@ -24,7 +24,7 @@
 
 - type: weather
   id: MonoStorm
-  puddleWash: 8
+  rainStrength: 12
   sprite:
     sprite: /Textures/_RMC14/Effects/weather.rsi
     state: strata_storm
