@@ -7,9 +7,9 @@
     state: green
   - type: RandomSpawner
     offset: 0
-    prototypes: [ SheetSteel1, SheetRGlass1, PartRodMetal1, CableMVStack1 ]
-    rarePrototypes: [ CapacitorStockPart, MicroManipulatorStockPart, ShipRepairDeviceAmmo ]
-    rareChance: 0.09
+    prototypes: [ SheetSteel, SheetRGlass, PartRodMetal, CableMVStack, ShipRepairDeviceAmmo, SpawnDungeonLootPowerCell ]
+    rarePrototypes: [ SpawnDungeonLootToolsAdvancedEngineering, SpawnDungeonLootMaterialsValuableFull, SpawnDungeonLootFlatpacksEngi ]
+    rareChance: 0.15
     chance: 1
 
 - type: entity
@@ -33,7 +33,73 @@
     state: green
   - type: RandomSpawner
     offset: 0
-    prototypes: [ Gauze1, Brutepack1, Ointment1, Syringe, PillCanister ]
-    rarePrototypes: [ BrutepackAdvanced1, OintmentAdvanced1, EmergencyMedipen ]
-    rareChance: 0.2
+    prototypes: [ Gauze, Brutepack, Ointment, Bloodpack, SpawnDungeonClutterMedipens ]
+    rarePrototypes: [ MedicatedSuture, RegenerativeMesh, MedkitBruteFilled, MedkitBurnFilled, MedkitToxinFilled ]
+    rareChance: 0.3
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictMedicalEquipment
+  name: medical equipment spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ SpawnDungeonLootToolsSurgeryAdvanced, SpawnDungeonClutterMedipens, SpawnDungeonLootChems, MedkitFilled, HandheldHealthAnalyzer ]
+    rarePrototypes: [ HypoMini, ClothingBackpackDuffelSurgeryFilled, SpawnDungeonLootFlatpacksMed, MedkitAdvancedFilled ]
+    rareChance: 0.15
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictHardware
+  name: hardware spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: DistrictHardware
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictRations
+  name: ration spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:NestedSelector
+      tableId: DistrictRations
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictLabTools
+  name: lab equipment spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ AnomalyScanner, NodeScanner, NetworkConfigurator, ClothingBeltUtilityFilled, PowerCellHigh, ToolboxElectricalFilled, ResearchDisk10000, SpawnDungeonLootPartsEngi ]
+    rarePrototypes: [ SpawnLootTechDisksT1, SpawnDungeonLootFlatpacksScience, ResearchDisk35000 ]
+    rareChance: 0.1
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictHospitalCrate
+  name: hospital crate spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ CrateMedicalSupplies, CrateMedicalSurgery, CrateChemistrySupplies, CrateMedicalSecureMedicine, CrateMedicalSecureDoctor, CrateMedicalSecureMedicinePierce ]
+    rarePrototypes: [ CrateServiceKitMedbay, CrateServiceKitMedbayCryo, CrateServiceKitChemLab, CrateEvaKitParamedic ]
+    rareChance: 0.1
     chance: 1

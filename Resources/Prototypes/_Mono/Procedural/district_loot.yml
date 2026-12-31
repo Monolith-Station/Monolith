@@ -1,0 +1,453 @@
+- type: entityTable
+  id: DistrictFreightCargo
+  table: !type:GroupSelector
+    prob: 0.2
+    children:
+    - !type:GroupSelector
+      weight: 75
+      children:
+      - id: CrateMaterialSteel
+      - id: CrateMaterialGlass
+      - id: CrateMaterialPlastic
+      - id: CrateEngineeringCableBulk
+      - id: CrateEngineeringElectricalSupplies
+      - id: CrateEngineeringShuttle
+      - id: CrateEngineeringToolbox
+      - id: CrateMedicalSupplies
+      - id: CrateChemistrySupplies
+      - id: CrateFoodMRE
+    - !type:GroupSelector
+      weight: 21
+      children:
+      - id: CrateMaterialPlasteel
+      - id: CrateMaterialUranium
+      - id: CrateEngineeringThruster
+      - id: CrateEngineeringGyroscope
+      - id: CrateEngineeringSolar
+      - id: CrateEngineerHardsuit
+      - id: CrateAtmosTechHardsuit
+      - id: CrateEvaKitParamedic
+    - !type:GroupSelector
+      weight: 4
+      children:
+      - id: CrateFunATV
+      - id: CrateFunHoverbikeNF
+      - id: CrateEngineeringKitRtg
+      - id: CrateEngineeringKitFabrication
+      - id: CrateEngineeringKitShipyardRcd
+      - id: CrateServiceKitHydroponics
+      - id: CrateServiceKitKitchen
+
+- type: entityTable
+  id: DistrictShelfStock
+  table: !type:GroupSelector
+    prob: 0.22
+    children:
+    - id: SpawnDungeonLootMaterialsBasicFull
+      weight: 4
+    - id: SpawnDungeonLootToolsSalvage
+      weight: 3
+    - id: SpawnDungeonLootPowerCell
+      weight: 3
+    - !type:NestedSelector
+      tableId: DistrictToolboxes
+      weight: 2
+    - id: SpawnDungeonLootMaterialsValuableFull
+    - id: SpawnDungeonLootPartsEngi
+    - id: SpawnDungeonLootFlatpacksEngi
+
+- type: entityTable
+  id: DistrictWorkshopStock
+  table: !type:GroupSelector
+    prob: 0.65
+    children:
+    - id: SpawnDungeonLootToolsAdvancedEngineering
+      weight: 3
+    - id: SpawnDungeonLootMaterialsValuableFull
+      weight: 2
+    - id: SpawnDungeonLootPartsEngi
+      weight: 2
+    - id: SpawnDungeonLootCircuitBoardEngi
+    - id: SpawnDungeonLootFlatpacksEngi
+    - id: SalvagePartsT3T4Spawner
+
+- type: entityTable
+  id: DistrictToolboxes
+  table: !type:GroupSelector
+    children:
+    - id: ToolboxMechanicalFilled
+      weight: 4
+    - id: ToolboxElectricalFilled
+      weight: 4
+    - id: ToolboxEmergencyFilled
+      weight: 3
+    - id: ToolboxArtisticFilled
+    - id: ToolboxGoldFilled
+      weight: 0.15
+
+- type: entityTable
+  id: DistrictHardware
+  table: !type:GroupSelector
+    children:
+    - id: PowerCellHigh
+    - id: CableHVStack
+    - id: CableMVStack
+    - id: CableApcStack
+    - id: PartRodMetal
+    - id: SheetSteel
+    - id: SheetRGlass
+    - id: SheetPlasteel10
+    - id: ShipRepairDeviceAmmo
+    - id: Multitool
+    - id: GasAnalyzer
+    - id: GeigerCounter
+    - id: trayScanner
+    - id: ClothingHandsGlovesColorYellow
+    - id: ClothingHeadHatWelding
+    - id: ClothingEyesGlassesMesonTray
+    - id: WelderIndustrialAdvanced
+    - id: PowerDrill
+    - id: JawsOfLife
+    - id: HolofanProjector
+    - id: JetpackMiniFilled
+    - id: RPED
+    - id: RCDAmmo
+    - id: AdvancedCapacitorStockPart
+    - id: AdvancedMatterBinStockPart
+    - id: PowerCellHyper
+    - id: WelderExperimental
+    - !type:NestedSelector
+      tableId: DistrictToolboxes
+      weight: 3
+    - !type:GroupSelector
+      children:
+      - id: RCD
+      - id: PowerCellMicroreactor
+      - id: BoxT3ComponentsAssorted
+      - id: ClothingBeltChiefEngineerFilled
+      - id: PortableGeneratorJrPacmanFlatpack
+      - id: PowerCellRechargerFlatpack
+
+- type: entityTable
+  id: DistrictFieldGear
+  table: !type:GroupSelector
+    children:
+    - id: HandheldGPSBasic
+    - id: RadioHandheldNF
+    - id: Binoculars
+    - id: MiningDrill
+    - id: AppraisalTool
+    - id: SpectralLocator
+    - id: LanternFlash
+    - id: Flare
+    - id: FlashlightLantern
+    - id: PowerCellHigh
+    - id: BoxSurvivalMonoOxygenExtended
+    - id: BoxSurvivalMonoNitrogenExtended
+    - id: DoubleEmergencyOxygenTankFilled
+    - id: DoubleEmergencyNitrogenTankFilled
+    - id: ClothingMaskGasExplorer
+    - id: ClothingBeltUtilityFilled
+    - id: ClothingBeltSalvageWebbingFilledNF
+    - id: ClothingBeltPilotFilled
+    - id: ClothingBeltMedicalFilled
+    - id: ClothingBeltMedicalEMTFilled
+    - id: HandheldHealthAnalyzer
+    - id: MedkitFilled
+    - id: MedkitBruteFilled
+    - id: MedkitBurnFilled
+    - id: MedkitToxinFilled
+    - id: MedkitRadiationFilled
+    - !type:GroupSelector
+      children:
+      - id: HandHeldMassScanner
+      - id: OreBagOfHolding
+      - id: ClothingShoesBootsMagVoid
+      - id: WeaponProtoKineticAccelerator
+      - id: WeaponCrusherGlaive
+      - id: MedkitAdvancedFilled
+
+- type: entityTable
+  id: DistrictValuables
+  table: !type:GroupSelector
+    children:
+    - id: GoldRing
+    - id: SilverRing
+    - id: SpaceCash5000
+    - id: SpaceCash10000
+    - id: IngotGold1
+    - id: IngotSilver1
+    - id: MaterialDiamond1
+    - id: ResearchDisk35000
+    - id: BriefcaseBrownFilled
+    - id: ArtifactFragment
+    - id: AnomalyCoreGravityInert
+    - id: AnomalyCorePyroclasticInert
+    - id: Stimpack
+    - id: CognizineChemistryBottle
+    - id: OmnizineChemistryBottle
+    - id: BoxT4ComponentsAssorted
+      weight: 0.15
+
+- type: entityTable
+  id: DistrictFreightStock
+  table: !type:GroupSelector
+    prob: 0.7
+    rolls: !type:RangeNumberSelector
+      range: 1, 2
+    children:
+    - !type:NestedSelector
+      tableId: DistrictHardware
+      weight: 4
+    - !type:NestedSelector
+      tableId: DistrictFieldGear
+      weight: 3
+    - !type:NestedSelector
+      tableId: DistrictToolboxes
+      weight: 2
+    - !type:NestedSelector
+      tableId: DistrictValuables
+    - !type:NestedSelector
+      tableId: MonoMaintFluffTable
+
+- type: entityTable
+  id: DistrictToolStock
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: DistrictHardware
+      rolls: !type:RangeNumberSelector
+        range: 1, 2
+    - !type:NestedSelector
+      tableId: DistrictToolboxes
+      prob: 0.25
+    - !type:NestedSelector
+      tableId: DistrictFieldGear
+      prob: 0.2
+
+- type: entityTable
+  id: DistrictMaintenanceStock
+  table: !type:AllSelector
+    children:
+    - !type:GroupSelector
+      rolls: !type:RangeNumberSelector
+        range: 1, 2
+      children:
+      - !type:NestedSelector
+        tableId: DistrictHardware
+      - !type:NestedSelector
+        tableId: DistrictFieldGear
+    - !type:NestedSelector
+      tableId: MonoMaintFluffTable
+      prob: 0.35
+    - !type:NestedSelector
+      tableId: DistrictValuables
+      prob: 0.1
+
+- type: entityTable
+  id: DistrictEmergencyStock
+  table: !type:GroupSelector
+    rolls: !type:RangeNumberSelector
+      range: 1, 2
+    children:
+    - id: InflatableWallStack
+    - id: OxygenTankFilled
+    - id: NitrogenTankFilled
+    - id: ClothingMaskGas
+    - id: FireExtinguisher
+    - id: ToolboxEmergencyFilled
+    - id: BoxSurvivalMonoOxygenExtended
+    - id: BoxSurvivalMonoNitrogenExtended
+    - id: Flare
+    - id: HolofanProjector
+    - !type:NestedSelector
+      tableId: DistrictFieldGear
+      weight: 3
+    - id: MedkitBurnFilled
+    - id: EmergencyMedipen
+    - id: FlashlightLantern
+    - id: SpaceMedipen
+    - id: RegenerativeMesh
+
+- type: entityTable
+  id: DistrictPersonalEffects
+  table: !type:AllSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - !type:NestedSelector
+        tableId: DistrictFieldGear
+        weight: 4
+      - !type:NestedSelector
+        tableId: DistrictHardware
+        weight: 2
+      - !type:NestedSelector
+        tableId: DistrictValuables
+      - !type:NestedSelector
+        tableId: MonoMaintFluffTable
+        weight: 2
+    - !type:NestedSelector
+      tableId: MonoMaintFluffTable
+      prob: 0.35
+    - !type:NestedSelector
+      tableId: AllPlushiesTable
+      prob: 0.05
+
+- type: entityTable
+  id: DistrictWardrobeStock
+  table: !type:GroupSelector
+    prob: 0.5
+    children:
+    - !type:NestedSelector
+      tableId: MonoMaintFluffTable
+      weight: 5
+    - !type:NestedSelector
+      tableId: DistrictBedsideStock
+    - !type:NestedSelector
+      tableId: AllPlushiesTable
+    - id: ClothingHandsGlovesColorYellow
+    - id: ClothingEyesHudMedical
+    - id: ClothingEyesGlassesChemical
+    - id: ClothingNeckBling
+    - id: Wristwatch
+
+- type: entityTable
+  id: DistrictDeskStock
+  table: !type:GroupSelector
+    prob: 0.12
+    children:
+    - id: HandheldGPSBasic
+    - id: RadioHandheldNF
+    - id: Multitool
+    - id: AppraisalTool
+    - id: NetworkConfigurator
+    - id: PowerCellHigh
+    - id: BriefcaseBrownFilled
+    - id: SpaceCash2500
+    - id: ResearchDisk10000
+    - !type:NestedSelector
+      tableId: DistrictValuables
+    - !type:NestedSelector
+      tableId: SpawnLootTechDisksT1Trunk
+      weight: 0.25
+
+- type: entityTable
+  id: DistrictOfficeStock
+  table: !type:GroupSelector
+    prob: 0.3
+    children:
+    - id: Pen
+    - id: PaperOffice
+    - id: LuxuryPen
+    - id: CyberPen
+    - id: PenHop
+    - id: PenCap
+    - id: PenCentcom
+      weight: 0.25
+
+- type: entityTable
+  id: DistrictBedsideStock
+  table: !type:GroupSelector
+    prob: 0.35
+    children:
+    - id: SpaceCash1000
+    - id: SpaceCash2500
+    - id: Wristwatch
+    - id: SilverRing
+    - id: CigCartonMixed
+    - id: Lighter
+    - id: PillCanisterStrange
+    - id: AntiPoisonMedipen
+    - id: IngotSilver1
+    - id: BruteAutoInjector
+    - id: BurnAutoInjector
+    - id: EmergencyMedipen
+    - id: Gauze
+    - id: GoldRing
+    - id: StimpackMini
+      weight: 0.25
+
+- type: entityTable
+  id: DistrictPantryStock
+  table: !type:NestedSelector
+    tableId: DistrictRations
+    prob: 0.65
+    rolls: !type:RangeNumberSelector
+      range: 1, 2
+
+- type: entityTable
+  id: DistrictRations
+  table: !type:GroupSelector
+    children:
+    - id: FoodTinPeaches
+    - id: FoodSnackBoritos
+    - id: FoodSnackCnDs
+    - id: FoodSnackCheesie
+    - id: FoodSnackChips
+    - id: FoodSnackPistachios
+    - id: FoodSnackRaisins
+    - id: FoodSnackPopcorn
+    - id: FoodSnackSemki
+    - id: FoodSnackChowMein
+    - id: FoodSnackDanDanNoodles
+    - id: FoodSnackCookieFortune
+    - id: DrinkRamen
+    - id: DrinkHellRamen
+    - id: FoodTinBeans
+    - id: FoodSnackNutribrickMRE
+    - id: FoodSnackEnergyMRE
+    - id: FoodSnackMREBrownie
+    - id: FoodSnackChocolateBar
+    - id: FoodSnackEnergyBar
+    - id: FoodTinMRE
+    - id: FoodBoxDonut
+    - id: FoodBoxPizzaFilled
+    - id: FoodBoxDonkpocketPizza
+    - id: DrinkCoffee
+    - id: FoodTinPeachesMaint
+
+- type: entity
+  parent: LockerMedicine
+  id: DistrictMedicineLocker
+  suffix: Expedition, filled
+  components:
+  - type: Lock
+    locked: false
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:GroupSelector
+          children:
+          - id: Gauze
+          - id: Ointment
+          - id: Brutepack
+          - id: Bloodpack
+          - id: MedicatedSuture
+          - id: RegenerativeMesh
+        - !type:GroupSelector
+          children:
+          - id: EmergencyMedipen
+          - id: BruteAutoInjector
+          - id: BurnAutoInjector
+          - id: AntiPoisonMedipen
+          - id: RadAutoInjector
+          - id: SpaceMedipen
+        - !type:GroupSelector
+          children:
+          - id: MedkitFilled
+          - id: MedkitBruteFilled
+          - id: MedkitBurnFilled
+          - id: MedkitToxinFilled
+          - id: MedkitRadiationFilled
+          - id: MedkitAdvancedFilled
+            weight: 0.5
+        - !type:GroupSelector
+          prob: 0.12
+          children:
+          - id: HypoMini
+          - id: OmnizineChemistryBottle
+          - id: CombatMedipen
+          - id: ClothingBackpackDuffelSurgeryAdvancedFilled
+          - id: StasisBedFlatpack
+          - id: MedicalTechFabFlatpack

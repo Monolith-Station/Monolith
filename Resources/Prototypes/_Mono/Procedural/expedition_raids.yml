@@ -27,6 +27,31 @@
   layers:
   - !type:SharedDistrictDunGen
     raid: DistrictRaid
+    cargo: DistrictFreightCargo
+    stock:
+      Rack: DistrictShelfStock
+      MonoIndustrialSteelRack: DistrictWorkshopStock
+      ClosetTool: DistrictToolStock
+      ClosetMaintenance: DistrictMaintenanceStock
+      ClosetFire: DistrictEmergencyStock
+      N14ClosetGrey1: DistrictPersonalEffects
+      N14CrateFootlocker: DistrictPersonalEffects
+      CivicNightstand: DistrictBedsideStock
+      N14ClosetCabinetWood: DistrictPantryStock
+      N14ClosetFridgeDirty: DistrictPantryStock
+      LockerFreezerBase: DistrictPantryStock
+      Dresser: DistrictWardrobeStock
+      TableWood: DistrictDeskStock
+      TableCounterWood: DistrictDeskStock
+      filingCabinet: DistrictOfficeStock
+      filingCabinetDrawer: DistrictOfficeStock
+      filingCabinetTall: DistrictOfficeStock
+      CrateGenericSteel: DistrictFreightStock
+      CratePlastic: DistrictFreightStock
+      CrateWood: DistrictFreightStock
+      N14CrateBreakWood: DistrictFreightStock
+      N14CrateBreakPlain: DistrictFreightStock
+      N14CrateBreakPlainDamaged: DistrictFreightStock
     levels:
       stairs: MonoCEZLevelLadderRMCFullSoloCap
       eaves: CEZLevelsLadderRoofRed

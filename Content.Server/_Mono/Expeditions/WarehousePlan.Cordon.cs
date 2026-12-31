@@ -146,7 +146,7 @@ internal sealed partial class WarehousePlan
         Put(-3, -6, district.CoatRack);
         Put(4, -2, Pick(style.Filing));
         Put(5, -2, Pick(style.Filing));
-        Put(8, -2, district.MedicalLocker);
+        Put(8, -2, district.HospitalCrate);
         Put(4, -6, district.Stretcher);
         Put(4, -4, district.Counter);
         Prop(4, -4, style.Monitor, line < 0);
@@ -210,7 +210,7 @@ internal sealed partial class WarehousePlan
         Prop(4, -6, district.Towel);
         Put(8, 0, district.LinenHamper);
         Put(4, 0, district.MedicalLocker);
-        Prop(5, 6, district.EmptyMedkit);
+        Prop(5, 6, district.Medkit);
         Put(8, 6, district.Counter, Raid?.Supplies ?? Pick(district.Dressings));
         if (resuscitation)
         {
@@ -220,7 +220,7 @@ internal sealed partial class WarehousePlan
             Chair(5, 3, district.Stool, false);
             Put(5, 0, district.Counter);
             Prop(5, 0, style.Monitor, line > 0);
-            Put(8, 4, district.InstrumentTable);
+            Put(8, 4, district.InstrumentTable, district.MedicalLoot);
         }
         else
         {
@@ -242,7 +242,7 @@ internal sealed partial class WarehousePlan
             Put(4, 6, district.Dresser);
             Chair(7, 4, district.Stool, false);
             Put(4, 4, district.Nightstand);
-            Put(7, 2, district.InstrumentTable);
+            Put(7, 2, district.InstrumentTable, district.MedicalLoot);
             Put(8, 2, district.Dresser);
         }
     }

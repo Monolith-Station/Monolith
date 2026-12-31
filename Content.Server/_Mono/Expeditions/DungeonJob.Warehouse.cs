@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._Mono.Expeditions;
 using Content.Server.Light.EntitySystems;
@@ -5,6 +6,7 @@ using Content.Server.Parallax;
 using Content.Server.Salvage;
 using Content.Server.Storage.Components;
 using Content.Server.Storage.EntitySystems;
+using Content.Shared.EntityTable;
 using Content.Shared.Item;
 using Content.Shared.Light.Components;
 using Content.Shared.Lock;
@@ -15,6 +17,7 @@ using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Procedural.DungeonJob;
 
@@ -160,6 +163,21 @@ public sealed partial class DungeonJob
         return await GenerateWarehouse(position, style, reserved, random, cqc: cqc);
     }
 
+    private void StockDistrictFixture(ProtoId<EntityTablePrototype> table, Random random, EntityUid entity, EntityCoordinates coords)
+    {
+        foreach (var item in _entManager.System<EntityTableSystem>().GetSpawns(_prototype.Index(table).Table, random))
+        {
+            if (_entManager.TryGetComponent<EntityStorageComponent>(entity, out var bin) &&
+                _entManager.TrySpawnInContainer(item, entity, bin.Contents.ID, out _))
+                continue;
+
+            var loot = _entManager.SpawnAtPosition(item, coords);
+            if (_entManager.TryGetComponent<StorageComponent>(entity, out var drawer))
+                _entManager.System<StorageSystem>().Insert(entity, loot, out _, storageComp: drawer,
+                    playSound: false, stackAutomatically: false);
+        }
+    }
+
     private void StockDistrictContainer(EntityUid container, EntityUid item)
     {
         if (_entManager.IsQueuedForDeletion(container) || _entManager.IsQueuedForDeletion(item) ||
@@ -285,6 +303,9 @@ public sealed partial class DungeonJob
                 plan.ApplyDefenses(contract, district, shared.Risks);
         }
 
+        var lootRandom = new Random(_seed);
+        var cargo = shared == null ? null : _prototype.Index(shared.Cargo).Table;
+        var crates = shared == null ? null : new HashSet<EntProtoId>(style.Crates);
         var stock = plan.Stores?.Stock;
         var containers = stock == null ? null : new Dictionary<Vector2i, EntityUid>(stock.Count);
         var cords = plan.BellCords;
@@ -296,9 +317,15 @@ public sealed partial class DungeonJob
                 : (fixture, Angle.Zero);
             if (biome?.Tree is { } tree && fixture == district?.Tree)
                 prototype = tree;
-            var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
+            var coords = _maps.GridTileToLocal(_gridUid, _grid, tile);
+            if (crates?.Contains(fixture) == true && stock?.ContainsKey(tile) != true)
+                prototype = _entManager.System<EntityTableSystem>().GetSpawns(cargo, lootRandom).FirstOrDefault(prototype);
+
+            var entity = _entManager.SpawnAtPosition(prototype, coords);
             if (stock != null && stock.TryGetValue(tile, out var source))
                 containers!.Add(source, entity);
+            else if (prototype == fixture && shared != null && shared.Stock.TryGetValue(fixture, out var table))
+                StockDistrictFixture(table, lootRandom, entity, coords);
             if (cords != null && cords.TryGetValue(tile, out var bell))
                 caches!.Add(bell, entity);
             if (cqc != null && prototype == style.Wall)
@@ -423,7 +450,7 @@ public sealed partial class DungeonJob
             }
         }
 
-        if (storeys != null && !await GenerateLevels(storeys, style))
+        if (storeys != null && shared != null && !await GenerateLevels(storeys, style, shared, lootRandom))
             return Dungeon.Empty;
 
         return plan.Dungeon;

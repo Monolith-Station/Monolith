@@ -1,3 +1,4 @@
+using Content.Shared.EntityTable;
 using Content.Shared.Procedural;
 using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.Audio;
@@ -12,6 +13,12 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField]
     public DistrictLevels? Levels;
+
+    [DataField(required: true)]
+    public ProtoId<EntityTablePrototype> Cargo;
+
+    [DataField]
+    public Dictionary<EntProtoId, ProtoId<EntityTablePrototype>> Stock = new();
 
     [DataField(required: true)]
     public TimeSpan Duration;
