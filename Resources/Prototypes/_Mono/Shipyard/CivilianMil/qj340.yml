@@ -15,6 +15,8 @@
   - Mercenary
   engine:
   - APU
+  addComponents:
+  - type: ShipIncreasedRepairSpeedGrid
 
 - type: gameMap
   id: QJ340
