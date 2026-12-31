@@ -1,0 +1,39 @@
+- type: vessel
+  id: Zhuhai
+  parent: BaseVesselIFFDisabled
+  name: TSF-SKR Zhuhai
+  description: A relatively multipurpose ship, with capable hardpoints for modifications, and a powerful sensor suite. Lacks in side protection somewhat, but well-defended from the front.
+  price: 150000
+  purchasable: false # voucher only - T1
+  category: Medium
+  group: Security
+  access: Tsfmc
+  shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/zhuhai.yml
+  guidebookPage: Null
+  class:
+  - Patrol
+  - Escort
+  engine:
+  - PlasmaTurbine
+  addComponents:
+  - type: ShipImprovedShieldPerformanceGrid
+
+- type: gameMap
+  id: Zhuhai
+  mapName: 'Zhuhai'
+  mapPath: /SharedMaps/_Mono/Shuttles/TSF/zhuhai.yml
+  minPlayers: 0
+  stations:
+    Zhuhai:
+      stationProto: StandardFrontierSecurityVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Zhuhai TSF{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Deputy: [ 0, 0 ]
+          TsfBorg: [ 0, 0 ]
+
