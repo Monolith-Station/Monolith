@@ -2,7 +2,7 @@
   id: Crocus
   normalTemperature: 285.15
   winterTemperature: 270.15
-  dockworkerCoat: ClothingOuterWinterCrocus
+  dockworkerCoat: ClothingOuterWinterCrocusBlack
   snowTiles:
     FloorPlanetGrassCrocus: FloorPlanetSnowCrocus
     FloorPlanetRedGrassCrocus: FloorPlanetSnowCrocus
