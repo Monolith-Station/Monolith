@@ -8,11 +8,12 @@ using Content.Server.Speech;
 using Content.Shared.Chat;
 using Content.Shared.Clothing;
 using Content.Shared.Examine;
-using Content.Shared.Hands;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Localizations;
 using Content.Shared.Maps;
 using Content.Shared.Mind.Components;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
@@ -56,18 +57,43 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         SubscribeLocalEvent<ExpeditionSoldierComponent, MapInitEvent>(OnSoldierInit, after: [typeof(LoadoutSystem)]);
         SubscribeLocalEvent<ExpeditionSoldierComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<ExpeditionSoldierComponent, Content.Shared.Damage.DamageChangedEvent>(OnImpact);
-        SubscribeLocalEvent<ExpeditionSoldierComponent, DidUnequipHandEvent>(OnGunLost);
+        SubscribeLocalEvent<GunComponent, DroppedEvent>(OnGunLost);
+        SubscribeLocalEvent<ExpeditionSoldierComponent, MobStateChangedEvent>(OnSoldierRevived);
         SubscribeLocalEvent<ExpeditionScavengerComponent, ExaminedEvent>(OnExamineScavenger);
         SubscribeLocalEvent<GunComponent, Robust.Shared.Containers.EntRemovedFromContainerMessage>(OnMagazineRemoved);
         SubscribeLocalEvent<ExpeditionSquadSpawnerComponent, MapInitEvent>(OnSpawnSquad, after: [typeof(LoadoutSystem)]);
     }
 
-    private void OnGunLost(EntityUid uid, ExpeditionSoldierComponent soldier, DidUnequipHandEvent args)
+    private void OnGunLost(EntityUid gun, GunComponent component, DroppedEvent args)
     {
-        if (args.Unequipped == soldier.SidearmItem || !HasComp<GunComponent>(args.Unequipped) || HasComp<ActorComponent>(uid))
+        var uid = args.User;
+        if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || HasComp<ActorComponent>(uid) ||
+            gun == soldier.SidearmItem && ExpeditionArmedPrecondition.IsSlung(EntityManager, uid, soldier))
             return;
 
-        soldier.DroppedGun = args.Unequipped;
+        soldier.DroppedGun = gun;
+        soldier.DropPosition = Transform(uid).Coordinates;
+        BeginGunRecovery(soldier);
+    }
+
+    private void OnSoldierRevived(EntityUid uid, ExpeditionSoldierComponent soldier, MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Alive || args.OldMobState is not (MobState.Critical or MobState.Dead) ||
+            !soldier.DroppedGun.IsValid() || HasComp<ActorComponent>(uid))
+            return;
+
+        if (!TryComp(soldier.DroppedGun, out TransformComponent? gun) || gun.Anchored ||
+            gun.ParentUid != Transform(uid).GridUid || ExpeditionArmedPrecondition.IsSlung(EntityManager, uid, soldier))
+        {
+            soldier.DroppedGun = default;
+            return;
+        }
+
+        BeginGunRecovery(soldier);
+    }
+
+    private void BeginGunRecovery(ExpeditionSoldierComponent soldier)
+    {
         soldier.DroppedAt = _timing.CurTime;
         soldier.NextPickup = soldier.DroppedAt + soldier.ReadyAimTime;
     }

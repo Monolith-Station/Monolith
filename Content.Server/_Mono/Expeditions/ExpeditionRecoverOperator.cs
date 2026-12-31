@@ -29,8 +29,22 @@ public sealed partial class ExpeditionRecoverOperator : ExpeditionOperator
     {
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var soldier = _entities.GetComponent<ExpeditionSoldierComponent>(uid);
-        return Available(uid, soldier) && _entities.System<ExamineSystem>().InRangeUnOccluded(uid,
-            soldier.DroppedGun, blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(_entities), _entities));
+        return Available(uid, soldier) && LocateGun(uid, soldier, blackboard, out _);
+    }
+
+    private bool LocateGun(EntityUid uid, ExpeditionSoldierComponent soldier, NPCBlackboard blackboard, out bool visible)
+    {
+        var vision = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(_entities), _entities);
+        visible = _entities.System<ExamineSystem>().InRangeUnOccluded(uid, soldier.DroppedGun, vision);
+        if (visible)
+            return true;
+
+        var drop = soldier.DropPosition;
+        var gun = _entities.GetComponent<TransformComponent>(soldier.DroppedGun);
+        var owner = _entities.GetComponent<TransformComponent>(uid);
+        return drop.EntityId == gun.ParentUid && drop.EntityId == owner.ParentUid &&
+               Vector2.DistanceSquared(drop.Position, gun.LocalPosition) <= soldier.StepTolerance * soldier.StepTolerance &&
+               Vector2.DistanceSquared(drop.Position, owner.LocalPosition) <= vision * vision;
     }
 
     private bool Available(EntityUid uid, ExpeditionSoldierComponent soldier)
@@ -70,17 +84,17 @@ public sealed partial class ExpeditionRecoverOperator : ExpeditionOperator
         if (!actions.CanMove(uid))
             return HTNOperatorStatus.Continuing;
 
-        var vision = blackboard.GetValueOrDefault<float>(blackboard.GetVisionRadiusKey(_entities), _entities);
-        if (!_entities.System<ExamineSystem>().InRangeUnOccluded(uid, gun, vision) ||
+        if (!LocateGun(uid, soldier, blackboard, out var visible) ||
             _entities.TryGetComponent<NPCSteeringComponent>(uid, out var step) && step.Status == SteeringStatus.NoPath)
         {
             soldier.DroppedGun = default;
             return HTNOperatorStatus.Failed;
         }
 
-        var steering = _entities.System<NPCSteeringSystem>().Register(uid, new EntityCoordinates(gun, Vector2.Zero));
+        var destination = visible ? new EntityCoordinates(gun, Vector2.Zero) : soldier.DropPosition;
+        var steering = _entities.System<NPCSteeringSystem>().Register(uid, destination);
         steering.ArriveOnLineOfSight = false;
-        steering.Range = InteractionSystem.InteractionRange - soldier.StepTolerance;
+        steering.Range = visible ? InteractionSystem.InteractionRange - soldier.StepTolerance : soldier.StepTolerance;
         steering.InRangeMaxSpeed = 0.03f;
         return HTNOperatorStatus.Continuing;
     }

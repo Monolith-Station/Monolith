@@ -256,6 +256,13 @@
         quiet: 2
         settle: 0.35
         dragDistance: 4
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionRecoverOperator
+        timeout: 12
+        retry: 0.4
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionTreatOperator
@@ -271,13 +278,6 @@
       operator: !type:ExpeditionWeaponOperator
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionReportOperator
-  - preconditions:
-    - !type:ActiveHandFreePrecondition
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:ExpeditionRecoverOperator
-        timeout: 12
-        retry: 0.4
   - preconditions:
     - !type:ActiveHandFreePrecondition
     - !type:ExpeditionArmedPrecondition

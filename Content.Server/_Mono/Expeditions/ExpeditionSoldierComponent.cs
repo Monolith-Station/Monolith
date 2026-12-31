@@ -386,6 +386,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public TimeSpan ReconsiderAt;
     public EntityUid SlungGun;
     public EntityUid DroppedGun;
+    public EntityCoordinates DropPosition;
     public TimeSpan DroppedAt;
     public TimeSpan NextPickup;
     public TimeSpan CheckFooting;
