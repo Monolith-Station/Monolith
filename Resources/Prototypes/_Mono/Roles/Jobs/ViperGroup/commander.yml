@@ -26,8 +26,6 @@
     - type: NpcFactionMember
       factions:
       - VG
-    - type: ChatRank
-      rank: vg-commander
     - type: RadioOnCryosleep
       radioChannel: Viper
   - !type:AddLanguageSpecial

@@ -42,6 +42,7 @@
       - type: PersistentPoi
         persistenceKey: zvezda
         persistGrid: true
+      - type: DataMiningGrid
       - type: StrategicOutpost
         claimDuration: 120
         passiveIncome: 1500

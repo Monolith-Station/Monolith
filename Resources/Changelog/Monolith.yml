@@ -29279,3 +29279,127 @@ Entries:
   id: 3094
   time: '2026-12-30T12:17:25.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5388
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: Asteroid's internal ore now depends on their type.
+  id: 3095
+  time: '2026-12-30T14:27:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5389
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: 'You can no longer "remove" (read: dupe) mindshields.'
+    - type: Remove
+      message: Fake mindshield implanters are no longer obtainable.
+  id: 3096
+  time: '2026-12-31T08:27:07.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5393
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Thermal goggles shouldn't constantly reset when trying to change colour
+        anymore.
+    - type: Fix
+      message: >-
+        Unremoveable items, such as cyborg module items, shouldn't be insertable
+        into entity lathes anymore.
+    - type: Fix
+      message: >-
+        Handheld mass scanners should be more optimised now to combat lag spikes
+        disrupting gameplay.
+  id: 3097
+  time: '2026-12-31T09:32:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5396
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added Zhuhai to TSF T1.
+    - type: Add
+      message: Cool plasma gas turbines. I didn't add a way to get them though yet.
+  id: 3098
+  time: '2026-12-31T09:33:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5395
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Expeds are now 1 shared exped, with a new big beautiful procgen
+        environment and objectives. It even has z-levels. It's still rather WIP,
+        but the other stuff can wait. The AI was redone too, so it's cooler
+        squad AI or whatever now instead of the same mob reskinned that walks
+        between 2 tiles endlessly.
+    - type: Add
+      message: >-
+        The ICWS, Anubis, & Shenzhen now have basic integrated thermal optics on
+        the cursor. It's not as good as real thermals though. Don't fucking
+        whine about the balance, I know you people never use these guns in their
+        current state (Shenzhen doesn't count, that's MARSOC).
+    - type: Add
+      message: Added a bit of new furniture, this time it's actually buildable.
+    - type: Add
+      message: Tuned up the thermal shader a bit. You can select WHOT/BHOT now too.
+    - type: Tweak
+      message: You can beat out tilefires with melee now.
+    - type: Tweak
+      message: >-
+        The floor of z-level planets (just Crocus and the new expeds) is no
+        longer an infinite chasm.
+    - type: Fix
+      message: >-
+        Fixed a few z-level issues, like ghosts going up/down stairs, or the
+        blur effect staying sometimes.
+    - type: Fix
+      message: Fixed the Bulldog not having an alt melee attack.
+  id: 3099
+  time: '2026-12-31T12:48:31.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5400
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        Added PDV data miner flatpacks to the PDV uplink for 10 DC! These
+        devices, when anchored on specific points of interest (CC, Freeport or
+        anything strategic), drain significant amounts of power from the grid in
+        order to produce data chits. Producing data chits also alerts the TSFMC
+        and anyone nearby, however! If the battery is allowed to completely
+        fill, the miner produces a massive payload of data chits and leaves a
+        shocking parting gift.
+  id: 3100
+  time: '2026-12-31T13:41:15.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5385
+- author: Ghost581
+  changes:
+    - type: Add
+      message: The Viper Group now has some chat rank display options.
+    - type: Tweak
+      message: Viper Group hardsuits slightly changed
+    - type: Fix
+      message: VG logo displays correctly now in the companies tab.
+  id: 3101
+  time: '2026-12-31T14:47:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5309
+- author: kasature90
+  changes:
+    - type: Add
+      message: Expeds can spawn w/ crocus summer/winter biomes now.
+    - type: Add
+      message: Medical implants report exped deaths now.
+    - type: Tweak
+      message: Changed exped AI loadouts to have less rare weapons like L6/bulldog.
+    - type: Tweak
+      message: Exped AI can shoot back at you now if you try to shoot it from far away.
+    - type: Tweak
+      message: >-
+        Exped AI spawnrates increased, exped AI now roams on paths that aren't
+        just the roads.
+    - type: Tweak
+      message: Expeds are 45 minutes long now instead of 30.
+    - type: Tweak
+      message: Exped contract payouts halved, more exped objectives at lowpop now.
+    - type: Fix
+      message: Fixed expeds not having the music for 2m left.
+  id: 3102
+  time: '2026-12-31T15:08:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5401

@@ -106,5 +106,6 @@ shipyard-console-engine-Plasma = Plasma
 shipyard-console-engine-Uranium = Uranium
 shipyard-console-engine-Bananium = Bananium
 # Mono start
+shipyard-console-engine-PlasmaTurbine = Plasma Turbine
 shipyard-console-engine-NFR = NFR
 # Mono end

@@ -33,6 +33,7 @@
         - type: PersistentPoi
           persistenceKey: surya
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           claimDuration: 75
           passiveIncome: 1000

@@ -1,0 +1,12 @@
+thermal-scope-white = Switch to white hot
+thermal-scope-black = Switch to black hot
+thermal-scope-on = Turn thermal sight on
+thermal-scope-off = Turn thermal sight off
+thermal-scope-status-on = Thermal sight: on ({$mode})
+thermal-scope-status-off = Thermal sight: off ({$mode})
+ui-options-function-thermalsight = Toggle Thermal Sight
+ui-options-function-thermalpolarity = Switch Thermal Polarity
+cmd-thermalsight-desc = Toggle the thermal sight in your active hand.
+cmd-thermalsight-help = Usage: thermalsight
+cmd-thermalpolarity-desc = Switch the sight in your active hand between WHOT and BHOT.
+cmd-thermalpolarity-help = Usage: thermalpolarity

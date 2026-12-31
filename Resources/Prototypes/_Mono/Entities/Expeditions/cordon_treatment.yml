@@ -1,0 +1,11 @@
+- type: entity
+  id: DistrictCordonDefibrillator
+  parent: DefibrillatorEmpty
+  name: cordon defibrillator
+  description: Runs on a removable power cell.
+  components:
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+  - type: PirateBountyItem
+    id: DistrictCordonDefibrillator

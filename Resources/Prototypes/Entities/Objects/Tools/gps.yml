@@ -12,6 +12,17 @@
   - type: Item
     sprite: Objects/Devices/gps.rsi
   - type: HandheldGPS
+  # Mono
+  - type: ActivatableUI
+    inHandsOnly: true
+    requireActiveHand: false
+    singleUser: true
+    key: enum.ExpeditionGpsUiKey.Map
+    verbText: expedition-gps-open
+  - type: UserInterface
+    interfaces:
+      enum.ExpeditionGpsUiKey.Map:
+        type: ExpeditionGpsBoundUserInterface
   - type: PhysicalComposition
     materialComposition:
       Steel: 400

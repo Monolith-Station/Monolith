@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._Mono.Expeditions; // Mono
 using Content.Server._NF.Salvage; // Frontier: job complete event
 using Content.Server.Atmos;
 using Content.Server.Atmos.Components;
@@ -62,6 +63,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
     public readonly EntityUid Station;
     public readonly EntityUid? CoordinatesDisk;
     private readonly SalvageMissionParams _missionParams;
+    // Mono Start
+    private DistrictSpawns? _district;
+    private EntityUid? _departureGrid;
+    // Mono End
 
     // Frontier: Used for saving state between async job
 #pragma warning disable IDE1006 // suppressing _ prefix complaints to reduce merge conflict area
@@ -110,6 +115,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         _xforms = xform;
         _map = map;
         Station = station;
+        _departureGrid = stationSystem.GetLargestGrid((station, null)); // Mono
         CoordinatesDisk = coordinatesDisk;
         _missionParams = missionParams;
     }
@@ -274,7 +280,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             if (dungeons.FirstOrDefault() is not { } generated || generated.Rooms.Count == 0)
                 return false;
 
-            dungeon = generated; // Mono
+            // Mono Start
+            dungeon = generated;
+            if (dungeon.Rooms[0].Site != null)
+                _district = new DistrictSpawns(dungeon, random);
+            // Mono End
             expedition.DungeonLocation = dungeonOffset;
         }
 
@@ -286,26 +296,6 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             foreach (var tile in dungeon.AllTiles)
                 dungeonBox = dungeonBox.ExtendToContain(tile);
         }
-
-        // Mono
-        if (!_entManager.TryGetComponent<StationDataComponent>(Station, out var stationData))
-            return false;
-
-        // Frontier: get ship bounding box relative to largest grid coords
-        var shuttleUid = _stationSystem.GetLargestGrid((Station, stationData));
-        Box2 shuttleBox = new Box2();
-
-        if (shuttleUid is { Valid: true } vesselUid &&
-            _entManager.TryGetComponent<MapGridComponent>(vesselUid, out var gridComp))
-        {
-            shuttleBox = gridComp.LocalAABB;
-        }
-
-        // Frontier: offset ship spawn point from bounding boxes
-        Vector2 dungeonProjection = new Vector2(dungeonBox.Width * (float) -Math.Sin(dungeonRotation) / 2, dungeonBox.Height * (float) Math.Cos(dungeonRotation) / 2); // Project boxes to get relevant offset for dungeon rotation.
-        Vector2 shuttleProjection = new Vector2(shuttleBox.Width * (float) -Math.Sin(dungeonRotation) / 2, shuttleBox.Height * (float) Math.Cos(dungeonRotation) / 2); // Note: sine is negative because of CCW rotation (starting north, then west)
-        Vector2 coords = dungeonBox.Center - dungeonProjection - dungeonOffset - shuttleProjection - shuttleBox.Center; // Coordinates to spawn the ship at to center it with the dungeon's bounding boxes
-        coords = coords.Rounded(); // Ensure grid is aligned to map coords
 
         List<Vector2i> reservedTiles = new();
 
@@ -355,11 +345,24 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
         // Frontier: delay ship FTL
         // Mono Start
-        if (Cancellation.IsCancellationRequested || shuttleUid is not { Valid: true } ship ||
+        if (Cancellation.IsCancellationRequested || _departureGrid is not { Valid: true } ship ||
+            _entManager.IsQueuedForDeletion(ship) || _entManager.IsQueuedForDeletion(mapUid) ||
+            !_entManager.TryGetComponent<MapGridComponent>(ship, out var gridComp) ||
             !_entManager.TryGetComponent<ShuttleComponent>(ship, out var shuttle) ||
+            !_entManager.TryGetComponent<StationDataComponent>(Station, out var stationData) ||
+            _stationSystem.GetLargestGrid((Station, stationData)) != ship ||
             !_entManager.TryGetComponent<SalvageExpeditionDataComponent>(Station, out var data) ||
             data.ActiveMission != _missionParams.Index || _stationSystem.GetOwningStation(ship) != Station)
             return false;
+
+        // Frontier: get ship bounding box relative to largest grid coords
+        var shuttleBox = gridComp.LocalAABB;
+
+        // Frontier: offset ship spawn point from bounding boxes
+        Vector2 dungeonProjection = new Vector2(dungeonBox.Width * (float) -Math.Sin(dungeonRotation) / 2, dungeonBox.Height * (float) Math.Cos(dungeonRotation) / 2); // Project boxes to get relevant offset for dungeon rotation.
+        Vector2 shuttleProjection = new Vector2(shuttleBox.Width * (float) -Math.Sin(dungeonRotation) / 2, shuttleBox.Height * (float) Math.Cos(dungeonRotation) / 2); // Note: sine is negative because of CCW rotation (starting north, then west)
+        Vector2 coords = dungeonBox.Center - dungeonProjection - dungeonOffset - shuttleProjection - shuttleBox.Center; // Coordinates to spawn the ship at to center it with the dungeon's bounding boxes
+        coords = coords.Rounded(); // Ensure grid is aligned to map coords
 
         MassAdjustFTLExpedStartup(ship, out var massStartupTime);
         expedition.OutboundShuttle = ship;
@@ -434,7 +437,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         Random random)
     {
         var structureComp = _entManager.EnsureComponent<SalvageStructureExpeditionComponent>(gridUid);
-        var availableRooms = dungeon.Rooms.ToList();
+        var availableRooms = dungeon.Rooms; // Mono
         var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
         await SpawnMobsRandomRooms(mission, dungeon, faction, grid, random);
 
@@ -445,7 +448,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         // Spawn the objectives
         for (var i = 0; i < structureCount; i++)
         {
-            var structureRoom = availableRooms[random.Next(availableRooms.Count)];
+            var structureRoom = _district?.Pick(i) ?? availableRooms[random.Next(availableRooms.Count)]; // Mono
             validSpawns.Clear();
             validSpawns.AddRange(structureRoom.Tiles);
             random.Shuffle(validSpawns);
@@ -460,6 +463,10 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 {
                     continue;
                 }
+
+                // Mono
+                if (_district != null && !_district.Occupied.Add(spawnTile))
+                    continue;
 
                 var spawnPosition = _map.GridTileToLocal(mapUid, grid, spawnTile);
                 var uid = _entManager.SpawnEntity(shaggy, spawnPosition);
@@ -478,9 +485,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         Random random)
     {
         // spawn megafauna in a random place
-        var roomIndex = random.Next(dungeon.Rooms.Count);
-        var room = dungeon.Rooms[roomIndex];
+        // Mono Start
+        var room = _district?.Pick(0) ?? dungeon.Rooms[random.Next(dungeon.Rooms.Count)];
         var tile = room.Tiles.ElementAt(random.Next(room.Tiles.Count));
+        _district?.Occupied.Add(tile);
+        // Mono End
         var position = _map.GridTileToLocal(mapUid, grid, tile);
 
         var faction = _prototypeManager.Index<SalvageFactionPrototype>(mission.Faction);
@@ -499,6 +508,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         // scale affects how many groups are spawned, not the size of the groups themselves
         var groupSpawns = _salvage.GetSpawnCount(mission.Difficulty) * scale;
         var groupSum = faction.MobGroups.Sum(o => o.Prob);
+        var squads = _entManager.System<ExpeditionSquadSystem>(); // Mono
         var validSpawns = new List<Vector2i>();
 
         for (var i = 0; i < groupSpawns; i++)
@@ -516,12 +526,12 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 var mobGroupIndex = random.Next(faction.MobGroups.Count);
                 var mobGroup = faction.MobGroups[mobGroupIndex];
 
-                var spawnRoomIndex = random.Next(dungeon.Rooms.Count);
-                var spawnRoom = dungeon.Rooms[spawnRoomIndex];
+                var spawnRoom = _district?.Pick(i) ?? dungeon.Rooms[random.Next(dungeon.Rooms.Count)]; // Mono
                 validSpawns.Clear();
                 validSpawns.AddRange(spawnRoom.Tiles);
                 random.Shuffle(validSpawns);
 
+                ExpeditionSquad? squad = null; // Mono
                 foreach (var entry in EntitySpawnCollection.GetSpawns(mobGroup.Entries, random))
                 {
                     while (validSpawns.Count > 0)
@@ -535,16 +545,27 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                             continue;
                         }
 
+                        // Mono
+                        if (_district != null && !_district.Occupied.Add(spawnTile))
+                            continue;
+
                         var spawnPosition = _map.GridTileToLocal(mapUid, grid, spawnTile); // Frontier: grid<_map
 
                         var uid = _entManager.CreateEntityUninitialized(entry, spawnPosition);
                         _entManager.RemoveComponent<GhostTakeoverAvailableComponent>(uid);
                         _entManager.RemoveComponent<GhostRoleComponent>(uid);
                         _entManager.InitializeAndStartEntity(uid);
+                        // Mono
+                        if (_entManager.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
+                            squad = squads.Join(uid, soldier, squad, random);
 
                         break;
                     }
                 }
+
+                // Mono
+                if (squad != null)
+                    _district?.AssignPatrol(squads, mapUid, squad, spawnRoom, i);
 
                 await SuspendIfOutOfTime();
                 break;

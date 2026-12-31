@@ -116,6 +116,7 @@
   rules:
     - Sandbox
     - NFAdventure # Mono - Required for POI spawning, which I actually do need for testing, believe it or not.
+    - SharedDistrictRotation # Mono
 
 - type: gamePreset
   id: Traitor

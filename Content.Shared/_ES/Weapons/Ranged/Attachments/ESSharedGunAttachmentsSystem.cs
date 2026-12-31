@@ -253,7 +253,7 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
     // Mono start
     private void OnCompAttachmentEquip(EntityUid uid, ESGunComponentAttachmentComponent component, GunRefreshModifiersEvent args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || TerminatingOrDeleted(args.Gun.Owner)) // Mono
             return;
         var target = args.Gun.Owner;
         EntityManager.AddComponents(target, component.Components);

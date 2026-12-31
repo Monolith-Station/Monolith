@@ -12,7 +12,8 @@ namespace Content.Server.Chat.Managers;
 /// </summary>
 public sealed partial class ChatSanitizationManager : IChatSanitizationManager
 {
-    private static readonly (Regex regex, string emoteKey)[] ShorthandToEmote =
+    // Mono
+    private static readonly (Regex regex, string emoteKey, string shorthand)[] ShorthandToEmote =
     [
         Entry(":)", "chatsan-smiles"),
         Entry(":]", "chatsan-smiles"),
@@ -101,6 +102,14 @@ public sealed partial class ChatSanitizationManager : IChatSanitizationManager
     public void Initialize()
     {
         _configurationManager.OnValueChanged(CCVars.ChatSanitizerEnabled, x => _doSanitize = x, true);
+
+        // Mono Start
+        if (_doSanitize)
+        {
+            foreach (var (pattern, _, shorthand) in ShorthandToEmote)
+                pattern.IsMatch(shorthand);
+        }
+        // Mono End
     }
 
     /// <summary>
@@ -125,7 +134,7 @@ public sealed partial class ChatSanitizationManager : IChatSanitizationManager
         // -1 is just a canary for nothing found yet
         var lastEmoteIndex = -1;
 
-        foreach (var (r, emoteKey) in ShorthandToEmote)
+        foreach (var (r, emoteKey, _) in ShorthandToEmote) // Mono
         {
             // We're using sanitized as the original message until the end so that we can make sure the indices of
             // the emotes are accurate.
@@ -147,7 +156,8 @@ public sealed partial class ChatSanitizationManager : IChatSanitizationManager
         return emote is not null;
     }
 
-    private static (Regex regex, string emoteKey) Entry(string shorthand, string emoteKey)
+    // Mono
+    private static (Regex regex, string emoteKey, string shorthand) Entry(string shorthand, string emoteKey)
     {
         // We have to escape it because shorthands like ":)" or "-_-" would break the regex otherwise.
         var escaped = Regex.Escape(shorthand);
@@ -161,6 +171,6 @@ public sealed partial class ChatSanitizationManager : IChatSanitizationManager
             $@"\s{escaped}(?=\p{{P}}|\s|$)|^{escaped}(?:\p{{P}}|(?=\s|$))",
             RegexOptions.RightToLeft | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        return (pattern, emoteKey);
+        return (pattern, emoteKey, shorthand);
     }
 }

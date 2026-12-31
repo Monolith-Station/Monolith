@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._CE.ZLevels.Core;
+using Content.Server._Mono.Expeditions;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._Mono.Crocus;
@@ -12,15 +14,25 @@ namespace Content.Server.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem
 {
+    [Dependency] private CEZLevelsSystem _shotLevels = default!;
+
+    private bool DistrictPatrol(EntityUid? shooter, EntityUid network)
+    {
+        return HasComp<ExpeditionSoldierComponent>(shooter) &&
+            _shotLevels.TryGetMapAtDepth(network, 0, out var street) && HasComp<DistrictStackComponent>(street);
+    }
+
     private void PlayGunshot(EntityUid gun, EntityUid? shooter, MapCoordinates origin, SoundSpecifier? sound,
         byte profile, bool spread)
     {
         if (sound == null)
             return;
 
-        if ((profile & InfantryShotVisualProfilePrototype.Suppressed) != 0 || !HasComp<ActorComponent>(shooter) ||
+        if ((profile & InfantryShotVisualProfilePrototype.Suppressed) != 0 ||
             Transform(gun).MapUid is not { } map || !TryComp<CEZMapComponent>(map, out var level) ||
-            !HasComp<CrocusCloudComponent>(level.NetworkUid) || !ProtoManager.TryIndex(CrocusAmbiencePrototype.Settings, out var settings))
+            !HasComp<CrocusCloudComponent>(level.NetworkUid) ||
+            !HasComp<ActorComponent>(shooter) && !DistrictPatrol(shooter, level.NetworkUid) ||
+            !ProtoManager.TryIndex(CrocusAmbiencePrototype.Settings, out var settings))
         {
             Audio.PlayPredicted(sound, gun, shooter);
             return;
