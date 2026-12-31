@@ -476,7 +476,7 @@
   parent: BaseShipLPCRenewable
   id: ShipVoucherEnceladus
   name: PDV Enceladus LPC [T4]
-  description: A small card that authorizes the procurement of a PDV Enceladus-class heavy-frigate. # missile spam ship with a sandbox :godo:
+  description: A small card that authorizes the procurement of a PDV Enceladus-class heavy frigate. # missile spam ship with a sandbox :godo:
   components:
   - type: Sprite
     sprite: _Mono/Objects/Misc/lpcnew.rsi
