@@ -29403,3 +29403,10 @@ Entries:
   id: 3102
   time: '2026-12-31T15:08:04.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5401
+- author: Mrrpip
+  changes:
+    - type: Tweak
+      message: Allows Hydras/Fangs to accept alternative ammo types.
+  id: 3103
+  time: '2026-12-31T16:29:43.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5381
