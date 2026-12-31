@@ -29380,3 +29380,26 @@ Entries:
   id: 3101
   time: '2026-12-31T14:47:22.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5309
+- author: kasature90
+  changes:
+    - type: Add
+      message: Expeds can spawn w/ crocus summer/winter biomes now.
+    - type: Add
+      message: Medical implants report exped deaths now.
+    - type: Tweak
+      message: Changed exped AI loadouts to have less rare weapons like L6/bulldog.
+    - type: Tweak
+      message: Exped AI can shoot back at you now if you try to shoot it from far away.
+    - type: Tweak
+      message: >-
+        Exped AI spawnrates increased, exped AI now roams on paths that aren't
+        just the roads.
+    - type: Tweak
+      message: Expeds are 45 minutes long now instead of 30.
+    - type: Tweak
+      message: Exped contract payouts halved, more exped objectives at lowpop now.
+    - type: Fix
+      message: Fixed expeds not having the music for 2m left.
+  id: 3102
+  time: '2026-12-31T15:08:04.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5401
