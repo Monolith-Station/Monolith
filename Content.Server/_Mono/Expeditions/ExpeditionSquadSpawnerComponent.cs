@@ -1,3 +1,4 @@
+using Content.Shared._EinsteinEngines.Language;
 using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -22,10 +23,16 @@ public sealed partial class ExpeditionSquadSpawnerComponent : Component
     public List<LocId>? Callsigns;
 
     [DataField]
+    public List<ProtoId<LanguagePrototype>>? Languages;
+
+    [DataField]
     public List<Vector2i>? Formation;
 
     [DataField]
     public float PatrolRange;
+
+    [DataField]
+    public bool GuardPost;
 
     [DataField]
     public ExpeditionRoamSettings? Roam;

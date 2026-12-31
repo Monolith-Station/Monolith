@@ -339,10 +339,12 @@ public sealed partial class SalvageSystem
                 state.ContractDistrict = district.Layout;
                 state.ChartDeadline = district.Deadline;
                 state.Orders = district.Orders;
-                var rewards = district.Settings.ContractRewards;
-                state.NorthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.North);
-                state.SouthReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.South);
-                state.WarehouseReward = rewards.GetValueOrDefault(state.Orders & DistrictOrders.Warehouse);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.North, out var north))
+                    (state.NorthReward, state.NorthRisks) = (north.Reward, north.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.South, out var south))
+                    (state.SouthReward, state.SouthRisks) = (south.Reward, south.Count);
+                if (district.Contracts.TryGetValue(state.Orders & DistrictOrders.Warehouse, out var warehouse))
+                    (state.WarehouseReward, state.WarehouseRisks) = (warehouse.Reward, warehouse.Count);
             }
             if (state.District is { Returning: true })
             {

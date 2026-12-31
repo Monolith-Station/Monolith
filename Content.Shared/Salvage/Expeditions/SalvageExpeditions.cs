@@ -18,6 +18,9 @@ public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
     public int NorthReward;
     public int SouthReward;
     public int WarehouseReward;
+    public byte NorthRisks;
+    public byte SouthRisks;
+    public byte WarehouseRisks;
     public int DistrictPayout;
     public bool CanCollect;
     // Mono End

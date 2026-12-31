@@ -82,6 +82,27 @@
       Freight: 330000
       Relay: 405000
       Safe: 450000
+    risks:
+      counts: [ 0, 0, 1, 1, 1, 1, 2, 2, 2, 3 ]
+      bonuses:
+        Reinforced: 40
+        Blackout: 25
+        HotCargo: 60
+        Counterattack: 50
+        DeadMansSwitch: 75
+        Contaminated: 40
+        Fortified: 35
+        EliteDetail: 100
+      guards: SpawnDistrictGuards
+      elite: SpawnDistrictDetail
+      reserves: SpawnDistrictReserves
+      reserveDistance: 14
+      reserveInterval: 1
+      signalInterval: 30
+      charge: DistrictDemolitionCharge
+      barricade: N14BarricadeSandbagSingle
+      gas: DistrictGasTrap
+      gasRange: 5
     contractThresholds: 10, 25
     relay: DistrictRelay
     override: DistrictDecoder
@@ -272,6 +293,99 @@
   - type: ExpeditionSquadSpawner
     members: [ MobRaidPointman, MobRaidRifleman, MobRaidRifleman ]
     faction: DistrictMagpies
+
+- type: npcFaction
+  id: DistrictSecurity
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnExpeditionPatrol
+  id: SpawnDistrictGuards
+  name: contract guard spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidPointman, MobRaidRifleman, MobRaidMarksman ]
+    discipline: Standard
+    guardPost: true
+    faction: DistrictSecurity
+    keepAwake: true
+
+- type: entity
+  parent: SpawnDistrictGuards
+  id: SpawnDistrictReserves
+  name: contract reserve spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidRifleman, MobRaidRifleman, MobRaidSuppressor ]
+    guardPost: false
+
+- type: entity
+  parent: SpawnDistrictGuards
+  id: SpawnDistrictDetail
+  name: security detail spawner
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobDistrictDetail, MobDistrictDetail, MobDistrictDetail ]
+    discipline: Open
+    languages: [ Tradeband, NovuNederic, Elyran ]
+
+- type: entity
+  parent: MobExpeditionSpecOpsBase
+  id: MobDistrictDetail
+  name: security contractor
+  components:
+  - type: NpcFactionMember
+    factions: [ DistrictSecurity ]
+  - type: Loadout
+    prototypes: [ DistrictDetailGear ]
+  - type: ExpeditionSoldier
+    headsetChance: 0
+    magazine: Magazine556x45mmFMJ
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
+
+- type: startingGear
+  id: DistrictDetailGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    eyes: ClothingEyesNightVisionGoggles
+    mask: ClothingMaskGasMercenary
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBasic
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalBlack
+  inhand:
+  - WeaponRifleIroh
+
+- type: entity
+  parent: DistrictScuttleCharge
+  id: DistrictDemolitionCharge
+  name: demolition charge
+  components:
+  - type: OnUseTimerTrigger
+    delay: 60
+    delayOptions: [60]
+
+- type: entity
+  parent: TearGasGrenade
+  id: DistrictGasTrap
+  name: tear gas canister
+  components:
+  - type: SmokeOnTrigger
+    duration: 30
+    spreadAmount: 36
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 150
 
 - type: npcFaction
   id: DistrictVultures

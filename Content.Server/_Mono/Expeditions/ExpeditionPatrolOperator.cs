@@ -24,6 +24,7 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public TimeSpan NextCheck;
     public TimeSpan LastPassCheck;
     public ExpeditionRoam? Roam;
+    public List<EntityCoordinates>? Posts;
     private EntityCoordinates _danger;
     private TimeSpan _avoidUntil;
     private float _radius;
@@ -57,6 +58,8 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
 
     public EntityCoordinates Destination(int rank, int count, float spacing)
     {
+        if (Posts is { Count: > 0 })
+            return Posts[rank % Posts.Count];
         if (Roam != null)
             return new EntityCoordinates(Grid, Roam.Position(rank, count, spacing));
 
@@ -218,6 +221,8 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
 
         if (steering.Status == SteeringStatus.InRange)
         {
+            if (patrol.Posts != null)
+                return HTNOperatorStatus.Continuing;
             if (now >= patrol.NextCheck)
             {
                 if (watch && soldier.Assault != null)

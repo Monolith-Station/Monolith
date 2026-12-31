@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Content.Server._EinsteinEngines.Language;
 using Content.Server.Chat.Systems;
 using Content.Server.Interaction;
 using Content.Server.Radio;
@@ -278,7 +279,11 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
                 return;
         }
 
-        if (squad != null && marker.PatrolRange > 0 && !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid))
+        if (squad == null || TerminatingOrDeleted(grid) || EntityManager.IsQueuedForDeletion(grid))
+            return;
+        if (marker.GuardPost)
+            squad.Patrol = new ExpeditionPatrol(grid, route, 0, 1) { Posts = positions };
+        else if (marker.PatrolRange > 0)
             AssignPatrol(squad, grid, start, 1, marker.PatrolRange);
     }
 
@@ -362,6 +367,15 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             }
 
             squad = new ExpeditionSquad(training, marker.Radios) { KeepAwake = marker.KeepAwake };
+            if (marker.Languages is { Count: > 0 } languages)
+                squad.Language = languages[_random.Next(languages.Count)];
+        }
+
+        if (squad.Language is { } language)
+        {
+            var speech = EntityManager.System<LanguageSystem>();
+            speech.AddLanguage(uid, language);
+            speech.SetLanguage(uid, language);
         }
 
         if (marker.Faction is { } faction)

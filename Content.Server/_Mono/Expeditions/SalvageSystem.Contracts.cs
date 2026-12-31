@@ -6,6 +6,7 @@ using Content.Server.Destructible.Thresholds.Behaviors;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Expeditions;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -17,6 +18,7 @@ using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
 using Content.Shared.Toggleable;
 using Robust.Shared.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -27,6 +29,7 @@ namespace Content.Server.Salvage;
 public sealed partial class DistrictManifestComponent : Component
 {
     public EntityUid Original;
+    public DistrictOrders Order;
     public int Reward;
 }
 
@@ -75,6 +78,7 @@ public sealed partial class SalvageSystem
     private void InitializeContracts()
     {
         SubscribeLocalEvent<DistrictManifestComponent, ExaminedEvent>(OnManifestExamined);
+        SubscribeLocalEvent<DistrictManifestComponent, EntGotInsertedIntoContainerMessage>(OnManifestTaken);
         SubscribeLocalEvent<DistrictTargetComponent, ExaminedEvent>(OnTargetExamined);
         SubscribeLocalEvent<SalvageExpeditionConsoleComponent, InteractUsingEvent>(OnDeliverManifest);
         SubscribeLocalEvent<DistrictTargetComponent, InteractHandEvent>(OnTargetHand);
@@ -88,8 +92,9 @@ public sealed partial class SalvageSystem
         SubscribeLocalEvent<MapGridComponent, ComponentRemove>(OnDistrictRewardGridRemoved);
     }
 
-    private void SelectOrders(EntityUid map, SharedDistrictComponent district)
+    internal Dictionary<DistrictOrders, DistrictContract> SelectOrders(WarehousePlan plan, SharedDistrictDunGen settings)
     {
+        var contracts = new Dictionary<DistrictOrders, DistrictContract>(3);
         var population = 0;
         var actors = EntityQueryEnumerator<ActorComponent, MobStateComponent>();
         while (actors.MoveNext(out var uid, out _, out var state))
@@ -98,14 +103,14 @@ public sealed partial class SalvageSystem
                 population++;
         }
 
-        var thresholds = district.Settings.ContractThresholds;
+        var thresholds = settings.ContractThresholds;
         var count = population >= thresholds.Y ? 3 : population >= thresholds.X ? 2 : 1;
         var sites = new List<DistrictOrders>(3);
-        if (district.Sites.Lab != null)
+        if (plan.LabDesk != null)
             sites.Add(DistrictOrders.Lab);
-        if (district.Sites.Surplus != null)
+        if (plan.SurplusDesk != null)
             sites.Add(DistrictOrders.Surplus);
-        if (district.Sites.Freight != null)
+        if (plan.FreightDesk != null)
             sites.Add(DistrictOrders.Freight);
         count = Math.Min(count, sites.Count);
         if (count == 1 && sites.Count > 1 && (_previousOrders & DistrictOrders.Disarm) != 0)
@@ -130,16 +135,22 @@ public sealed partial class SalvageSystem
             var order = site == fetch ? site : site switch
             {
                 DistrictOrders.Lab => PickOrder(DistrictOrders.Relay, DistrictOrders.Override),
-                DistrictOrders.Surplus when district.Sites.Jammer != null => PickOrder(DistrictOrders.Jammer, DistrictOrders.Safe),
+                DistrictOrders.Surplus when plan.JammerFloor != null => PickOrder(DistrictOrders.Jammer, DistrictOrders.Safe),
                 DistrictOrders.Surplus => DistrictOrders.Safe,
                 _ => DistrictOrders.Disarm,
             };
-            if (count == 3 && site == DistrictOrders.Freight)
-                district.LateOrder = order;
-            else
-                IssueOrder(map, district, order);
+            var tile = order switch
+            {
+                DistrictOrders.Jammer => plan.JammerFloor,
+                DistrictOrders.Disarm => plan.ChargeFloor,
+                DistrictOrders.Freight => plan.FreightDesk,
+                _ when site == DistrictOrders.Lab => plan.LabDesk,
+                _ => plan.SurplusDesk,
+            };
+            if (tile is { } target)
+                contracts.Add(order, RollContract(settings, order, target));
         }
-        _previousOrders = district.Orders | district.LateOrder;
+        return contracts;
     }
 
     private DistrictOrders PickOrder(DistrictOrders first, DistrictOrders second)
@@ -154,27 +165,27 @@ public sealed partial class SalvageSystem
     private bool IssueOrder(EntityUid map, SharedDistrictComponent district, DistrictOrders order)
     {
         var config = district.Settings;
-        var (tile, prototype) = order switch
+        if (!district.Contracts.TryGetValue(order, out var contract))
+            return false;
+        var prototype = order switch
         {
-            DistrictOrders.Lab => (district.Sites.Lab, config.ResearchManifest),
-            DistrictOrders.Surplus => (district.Sites.Surplus, config.SurplusManifest),
-            DistrictOrders.Freight => (district.Sites.Freight, config.FreightManifest),
-            DistrictOrders.Relay => (district.Sites.Lab, config.Relay),
-            DistrictOrders.Override => (district.Sites.Lab, config.Override),
-            DistrictOrders.Jammer => (district.Sites.Jammer, config.Jammer),
-            DistrictOrders.Safe => (district.Sites.Surplus, config.Safe),
-            DistrictOrders.Disarm => (district.Sites.Charge, config.Charge),
+            DistrictOrders.Lab => config.ResearchManifest,
+            DistrictOrders.Surplus => config.SurplusManifest,
+            DistrictOrders.Freight => config.FreightManifest,
+            DistrictOrders.Relay => config.Relay,
+            DistrictOrders.Override => config.Override,
+            DistrictOrders.Jammer => config.Jammer,
+            DistrictOrders.Safe => config.Safe,
+            DistrictOrders.Disarm => config.Charge,
             _ => throw new ArgumentOutOfRangeException(nameof(order)),
         };
-        if (tile == null)
-            return false;
-
-        var item = SpawnAtPosition(prototype, _mapSystem.GridTileToLocal(map, Comp<MapGridComponent>(map), tile.Value));
+        var item = SpawnAtPosition(prototype, _mapSystem.GridTileToLocal(map, Comp<MapGridComponent>(map), contract.Tile));
         if (IsManifestOrder(order))
         {
             var manifest = EnsureComp<DistrictManifestComponent>(item);
             manifest.Original = item;
-            manifest.Reward = config.ContractRewards[order];
+            manifest.Order = order;
+            manifest.Reward = contract.Reward;
         }
         else
             EnsureComp<DistrictTargetComponent>(item).Order = order;
@@ -212,20 +223,24 @@ public sealed partial class SalvageSystem
 
         foreach (var (order, item) in district.Objectives)
         {
+            var live = IsLiveContractEntity(item);
+            var present = live && InDistrict(Transform(item).MapUid, map);
+            if (present)
+                UpdateContractRisks(map, district, order, item, now);
+
             if (IsManifestOrder(order))
             {
-                if (!IsLiveContractEntity(item) || !TryComp<DistrictManifestComponent>(item, out var proof) ||
+                if (!live || !TryComp<DistrictManifestComponent>(item, out var proof) ||
                     proof.Original != item || proof.Reward <= 0)
                     RemoveOrder(district, order, item);
-                else if (InDistrict(Transform(item).MapUid, map))
+                else if (present)
                     district.Orders |= order;
                 else
                     district.Orders &= ~order;
                 continue;
             }
 
-            if (!IsLiveContractEntity(item) || !InDistrict(Transform(item).MapUid, map) ||
-                !TryComp<DistrictTargetComponent>(item, out var target) || target.Order != order)
+            if (!present || !TryComp<DistrictTargetComponent>(item, out var target) || target.Order != order)
             {
                 if (TryComp<DistrictTargetComponent>(item, out var stale))
                     ClearRelayOperator(item, stale);
@@ -243,6 +258,12 @@ public sealed partial class SalvageSystem
 
             if (target.Ready is { } next && next > now && next < _nextDistrictCheck)
                 _nextDistrictCheck = next;
+        }
+
+        foreach (var contract in district.Contracts.Values)
+        {
+            if (contract.Response is { } response && now >= response.Next)
+                EntityManager.System<ExpeditionSquadSystem>().DispatchReserves(map, district.Settings.Risks, contract, response);
         }
 
         if (previous != district.Orders)
@@ -461,6 +482,7 @@ public sealed partial class SalvageSystem
                         _popupSystem.PopupEntity(Loc.GetString("expedition-relay-stolen"), displaced, displaced);
                     target.Operator = args.User;
                     target.Ready = now + config.RelayTime;
+                    StartContractRisks(district, target.Order);
                     EnsureComp<DistrictRelayOperatorComponent>(args.User).Relay = uid;
                     _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, true);
                 }
@@ -472,6 +494,7 @@ public sealed partial class SalvageSystem
                 if (target.Ready == null)
                 {
                     target.Ready = now + config.SafeTime;
+                    StartContractRisks(district, target.Order);
                     _audio.PlayPvs(target.Alarm, uid);
                     EntityManager.System<ExpeditionSquadSystem>().HearAlarm(uid, target.Alarm);
                     Announce(_district!.Value, Loc.GetString("expedition-safe-alarm", ("seconds", config.SafeTime.TotalSeconds)));
@@ -486,6 +509,7 @@ public sealed partial class SalvageSystem
                 if (target.Ready == null)
                 {
                     target.Ready = now + config.OverrideDelay;
+                    StartContractRisks(district, target.Order);
                     _districtAppearance.SetData(uid, ToggleableVisuals.Enabled, false);
                     Tell(Loc.GetString("expedition-override-start", ("delay", config.OverrideDelay.TotalSeconds),
                         ("window", config.OverrideWindow.TotalSeconds)));
@@ -568,7 +592,7 @@ public sealed partial class SalvageSystem
         if (target.Order != DistrictOrders.Jammer)
             QueueDel(uid);
 
-        var reward = district.Settings.ContractRewards[target.Order];
+        var reward = district.Contracts[target.Order].Reward;
         if (ship is not { } winner)
             PayOrder(user, reward);
         else

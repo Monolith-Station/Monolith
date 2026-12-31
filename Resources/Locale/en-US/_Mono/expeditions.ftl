@@ -6,6 +6,12 @@ expedition-district-orders = Shared contracts
 expedition-district-no-orders = No open contracts
 expedition-district-job = [bold]{$location}    ${$reward}[/bold]
     {$task}
+expedition-contract-hidden =
+    { $count ->
+        [one] [color=gray]1 hidden modifier[/color]
+       *[other] [color=gray]{$count} hidden modifiers[/color]
+    }
+expedition-contract-signal = Cargo beacon detected in sector {$sector}.
 expedition-contract-north = North lab
 expedition-contract-south = South surplus store
 expedition-contract-warehouse = Warehouse receiving

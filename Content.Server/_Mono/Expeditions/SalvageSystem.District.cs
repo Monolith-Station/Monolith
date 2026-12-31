@@ -34,7 +34,7 @@ public sealed partial class SharedDistrictComponent : Component
     public bool Closed;
     public DistrictOrders Orders;
     public Dictionary<DistrictOrders, EntityUid> Objectives = new();
-    public (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) Sites;
+    internal Dictionary<DistrictOrders, DistrictContract> Contracts = new();
     public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
     public DistrictRelief? Relief;
@@ -60,7 +60,7 @@ public sealed partial class SalvageSystem
     }
 
     internal void OpenDistrict(EntityUid map, SharedDistrictDunGen settings, DistrictChart chart,
-        (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) sites)
+        Dictionary<DistrictOrders, DistrictContract> contracts)
     {
         var district = AddComp<SharedDistrictComponent>(map);
         district.Settings = settings;
@@ -68,7 +68,7 @@ public sealed partial class SalvageSystem
         district.Layout = chart.Layout;
         district.Center = chart.Origin;
         district.Radius = chart.Radius;
-        district.Sites = sites;
+        district.Contracts = contracts;
         if (map != _preparingDistrict)
             StartDistrict(map, district);
     }
@@ -92,7 +92,14 @@ public sealed partial class SalvageSystem
         district.FreightDue = _timing.CurTime + settings.FreightDelay;
         _district = map;
         _lastDistrictArrivals = 0;
-        SelectOrders(map, district);
+        foreach (var order in district.Contracts.Keys)
+        {
+            if (district.Contracts.Count == 3 && (order & DistrictOrders.Warehouse) != 0)
+                district.LateOrder = order;
+            else
+                IssueOrder(map, district, order);
+        }
+        _previousOrders = district.Orders | district.LateOrder;
         if (_random.Prob(settings.ReinforcementChance))
         {
             var window = settings.ReinforcementSeconds;

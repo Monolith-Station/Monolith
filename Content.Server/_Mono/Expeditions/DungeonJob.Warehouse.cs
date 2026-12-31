@@ -20,7 +20,7 @@ namespace Content.Server.Procedural.DungeonJob;
 
 public sealed partial class DungeonJob
 {
-    private (Vector2i? Lab, Vector2i? Surplus, Vector2i? Freight, Vector2i? Jammer, Vector2i? Charge) _contractSites;
+    private Dictionary<DistrictOrders, DistrictContract> _contracts = new();
     private DistrictChart? _districtChart;
 
     private async Task<Dungeon> GenerateSharedDistrict(Vector2i position, SharedDistrictDunGen settings,
@@ -58,7 +58,7 @@ public sealed partial class DungeonJob
 
         var result = await GenerateDistrict(position, district, reserved, random, raid, settings);
         if (result != Dungeon.Empty && _districtChart != null && salvage.CanOpenDistrict(_gridUid))
-            salvage.OpenDistrict(_gridUid, settings, _districtChart, _contractSites);
+            salvage.OpenDistrict(_gridUid, settings, _districtChart, _contracts);
         return result;
     }
 
@@ -94,7 +94,19 @@ public sealed partial class DungeonJob
 
     private bool ValidRewards(SharedDistrictDunGen settings)
     {
-        var limit = _entManager.System<SharedStackSystem>().GetMaxCount("SpaceCash");
+        var risks = settings.Risks;
+        if (risks.Counts.Count == 0 || risks.Counts.Exists(count => count is < 0 or > 3) ||
+            risks.SignalInterval <= TimeSpan.Zero || risks.ReserveInterval <= TimeSpan.Zero ||
+            !(risks.GasRange > 0) || !(risks.ReserveDistance > 0))
+            return false;
+        var percent = 100L;
+        foreach (var (risk, bonus) in risks.Bonuses)
+        {
+            if (!Enum.IsDefined(risk) || bonus is <= 0 or > 100)
+                return false;
+            percent += bonus;
+        }
+        var limit = _entManager.System<SharedStackSystem>().GetMaxCount("SpaceCash") * 100L / percent;
         for (var flag = 1; flag <= byte.MaxValue; flag <<= 1)
         {
             var reward = settings.ContractRewards.GetValueOrDefault((DistrictOrders) flag);
@@ -260,6 +272,13 @@ public sealed partial class DungeonJob
                 return Dungeon.Empty;
         }
 
+        if (shared != null && district != null && plan.Chart != null)
+        {
+            _contracts = _entManager.System<SalvageSystem>().SelectOrders(plan, shared);
+            foreach (var contract in _contracts.Values)
+                plan.ApplyDefenses(contract, district, shared.Risks);
+        }
+
         var stock = plan.Stores?.Stock;
         var containers = stock == null ? null : new Dictionary<Vector2i, EntityUid>(stock.Count);
         var cords = plan.BellCords;
@@ -321,7 +340,6 @@ public sealed partial class DungeonJob
 
         if (raid != null && district != null)
         {
-            _contractSites = (plan.LabDesk, plan.SurplusDesk, plan.FreightDesk, plan.JammerFloor, plan.ChargeFloor);
             _districtChart = plan.Chart;
             var gridTransform = _xformQuery.Comp(_gridUid);
             if (gridTransform.MapUid == _gridUid)
@@ -341,7 +359,36 @@ public sealed partial class DungeonJob
                 var path = plan.CityRoute(side, district.PatrolStep);
                 roads.Routes.Add(path);
                 roads.Approaches.Add((side, path));
-                await squads.SpawnDistrictPatrol(_gridUid, _grid, path, patrol, SuspendDungeon);
+                var replaced = false;
+                if (shared != null && side != Direction.East)
+                {
+                    var region = side switch
+                    {
+                        Direction.North => DistrictOrders.North,
+                        Direction.South => DistrictOrders.South,
+                        _ => DistrictOrders.Warehouse,
+                    };
+                    foreach (var (order, contract) in _contracts)
+                    {
+                        if ((order & region) == 0 || (contract.Risks & (DistrictRisk.Reinforced | DistrictRisk.EliteDetail)) == 0)
+                            continue;
+                        var elite = (contract.Risks & DistrictRisk.EliteDetail) != 0;
+                        var guards = elite ? shared.Risks.Elite : shared.Risks.Guards;
+                        if (squads.GuardPost(_gridUid, _grid, contract.Tile, guards) is not { } post)
+                        {
+                            var failed = elite ? DistrictRisk.EliteDetail : DistrictRisk.Reinforced;
+                            contract.Risks &= ~failed;
+                            contract.Reward -= (int) ((long) shared.ContractRewards[order] * shared.Risks.Bonuses[failed] / 100);
+                            continue;
+                        }
+                        await squads.SpawnDistrictPatrol(_gridUid, _grid, [post], guards, SuspendDungeon);
+                        if (!ValidateResume())
+                            return Dungeon.Empty;
+                        replaced = elite;
+                    }
+                }
+                if (!replaced)
+                    await squads.SpawnDistrictPatrol(_gridUid, _grid, path, patrol, SuspendDungeon);
                 await SuspendDungeon();
                 if (!ValidateResume())
                     return Dungeon.Empty;

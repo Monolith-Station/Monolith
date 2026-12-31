@@ -70,6 +70,9 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public Dictionary<DistrictOrders, int> ContractRewards = new();
 
     [DataField(required: true)]
+    public DistrictRisks Risks = default!;
+
+    [DataField(required: true)]
     public Vector2i ContractThresholds;
 
     [DataField(required: true)]

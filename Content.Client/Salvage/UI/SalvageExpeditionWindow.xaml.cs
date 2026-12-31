@@ -123,11 +123,11 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         NoOrders.Visible = state.Orders == DistrictOrders.None;
         if (Orders.Visible)
         {
-            SetOrder(LabOrder, DistrictOrders.North, state.NorthReward);
-            SetOrder(SurplusOrder, DistrictOrders.South, state.SouthReward);
-            SetOrder(FreightOrder, DistrictOrders.Warehouse, state.WarehouseReward);
+            SetOrder(LabOrder, DistrictOrders.North, state.NorthReward, state.NorthRisks);
+            SetOrder(SurplusOrder, DistrictOrders.South, state.SouthReward, state.SouthRisks);
+            SetOrder(FreightOrder, DistrictOrders.Warehouse, state.WarehouseReward, state.WarehouseRisks);
 
-            void SetOrder(RichTextLabel label, DistrictOrders site, int reward)
+            void SetOrder(RichTextLabel label, DistrictOrders site, int reward, byte risks)
             {
                 var order = state.Orders & site;
                 label.Visible = order != DistrictOrders.None;
@@ -151,8 +151,10 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
                     DistrictOrders.South => "expedition-contract-south",
                     _ => "expedition-contract-warehouse",
                 });
-                label.SetMessage(FormattedMessage.FromMarkupPermissive(Loc.GetString("expedition-district-job",
-                    ("location", location), ("reward", reward), ("task", task))));
+                var text = Loc.GetString("expedition-district-job", ("location", location), ("reward", reward), ("task", task));
+                if (risks > 0)
+                    text += "\n" + Loc.GetString("expedition-contract-hidden", ("count", (int) risks));
+                label.SetMessage(FormattedMessage.FromMarkupPermissive(text));
             }
         }
         if (_district is { } trip)
