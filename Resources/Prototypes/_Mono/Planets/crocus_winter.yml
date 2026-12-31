@@ -53,7 +53,25 @@
 
 - type: entity
   parent: ClothingOuterWinterColorBlack
-  id: ClothingOuterWinterCrocus
+  id: ClothingOuterWinterCrocusBlack
+  suffix: Crocus
+  components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.05
+
+- type: entity
+  parent: ClothingOuterWinterEngi
+  id: ClothingOuterWinterCrocusYellow
+  suffix: Crocus
+  components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.05
+
+- type: entity
+  parent: ClothingOuterWinterCE
+  id: ClothingOuterWinterCrocusCE
   suffix: Crocus
   components:
   - type: TemperatureProtection

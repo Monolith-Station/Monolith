@@ -33,3 +33,12 @@
   price: 0
   equipment:
     jumpsuit: ClothingUniformJumpsuitColorBrown
+
+- type: loadout
+  id: CrocusDockworkerJumpsuitCE
+  price: 0
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitChiefEngineerNT
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior

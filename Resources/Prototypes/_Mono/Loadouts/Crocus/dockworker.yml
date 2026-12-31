@@ -9,3 +9,12 @@
   - CrocusDockworkerShoes
   - NFSpeciesSpecific
   canCustomizeName: true
+
+- type: loadoutEffectGroup
+  id: CrocusDockworkerSenior
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobCrocusDockworker
+      time: 72000 # twenty hours

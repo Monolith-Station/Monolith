@@ -1,5 +1,37 @@
 - type: loadout
-  id: CrocusDockworkerShoes
+  id: CrocusDockworkerShoesWork
   price: 0
   equipment:
     shoes: ClothingShoesBootsWork
+
+- type: loadout
+  id: CrocusDockworkerShoesWinterYellow
+  price: 0
+  equipment:
+    shoes: ClothingShoesBootsWinterEngi
+
+- type: loadout
+  id: CrocusDockworkerShoesJackboots
+  price: 0
+  equipment:
+    shoes: ClothingShoesCrocusJackboot
+
+- type: loadout
+  id: CrocusDockworkerShoesWinterCE
+  price: 0
+  equipment:
+    shoes: ClothingShoesBootsWinterChiefEngineer
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingShoesCrocusJackboot
+  name: civilian jackboots
+  description: A cheaper and less robust version of standard jackboots meant for civilian use.
+  components:
+  - type: Sprite
+    sprite: Clothing/Shoes/Boots/jackboots.rsi
+  - type: Clothing
+    sprite: Clothing/Shoes/Boots/jackboots.rsi

@@ -1,5 +1,38 @@
 - type: loadout
-  id: CrocusDockworkerGloves
+  id: CrocusDockworkerGlovesYellow
   price: 0
   equipment:
-    gloves: ClothingHandsGlovesColorYellowBudget
+    gloves: ClothingHandsGlovesColorYellow
+
+- type: loadout
+  id: CrocusDockworkerGlovesBlack
+  price: 0
+  equipment:
+    gloves: ClothingHandsGlovesColorBlack
+
+- type: loadout
+  id: CrocusDockworkerGlovesFingerless
+  price: 0
+  equipment:
+    gloves: ClothingHandsGlovesFingerless
+
+- type: loadout
+  id: CrocusDockworkerGlovesBrown
+  price: 0
+  equipment:
+    gloves: ClothingHandsGlovesColorBrown
+
+- type: loadout
+  id: CrocusDockworkerGlovesLightbrown
+  price: 0
+  equipment:
+    gloves: ClothingHandsGlovesColorLightBrown
+
+- type: loadout
+  id: CrocusDockworkerGlovesCE
+  price: 0
+  equipment:
+    gloves: ClothingHandsGlovesTacticalCombatWhite
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: CrocusDockworkerSenior
