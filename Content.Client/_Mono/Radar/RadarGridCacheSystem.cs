@@ -24,6 +24,8 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
         public HashSet<Vector2i> Dirty = new();
         public HashSet<Vector2i>? Blocked;
         public bool RefreshBlocked = true;
+        public bool Scanned;
+        public bool Ready;
         public TimeSpan LastDraw;
     }
 
@@ -62,11 +64,14 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
         }
     }
 
-    internal Hull GetHull(Entity<MapGridComponent> grid)
+    internal Hull GetHull(Entity<MapGridComponent> grid, bool startBuild)
     {
         if (!_hulls.TryGetValue(grid.Owner, out var hull))
             _hulls.Add(grid.Owner, hull = new Hull());
         hull.LastDraw = _timing.CurTime;
+        if (!startBuild && !hull.Scanned)
+            return hull;
+
         if (hull.RefreshBlocked || hull.Blocked != null && !HasComp<HangarDeckComponent>(grid.Owner))
         {
             hull.RefreshBlocked = false;
@@ -86,8 +91,9 @@ public sealed partial class RadarGridCacheSystem : EntitySystem
                     hull.Blocked = null;
             }
         }
-        if (hull.Patches.Count == 0 || hull.Dirty.Count == 0 && hull.Mesh.LastBuild != grid.Comp.LastTileModifiedTick)
+        if (!hull.Scanned || hull.Dirty.Count == 0 && hull.Mesh.LastBuild != grid.Comp.LastTileModifiedTick)
         {
+            hull.Scanned = true;
             hull.Dirty.UnionWith(hull.Patches.Keys);
             var tiles = _maps.GetAllTiles(grid.Owner, grid.Comp);
             while (tiles.MoveNext(out var tile))
