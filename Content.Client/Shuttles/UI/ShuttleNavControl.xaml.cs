@@ -323,6 +323,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
 
         _radarModeDefaultsApplied = true;
         Draggable = radar.Pannable;
+        BudgetColdHulls = radar.FollowEntity && EntManager.HasComponent<Content.Shared.Item.ItemComponent>(_consoleEntity); // Mono
         _angleFollow = !radar.NoRotate;
         _relativePanning = radar.RelativePanning;
     }

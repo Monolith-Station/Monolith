@@ -8,7 +8,7 @@ namespace Content.Client._Mono.Overlays;
 [GenerateTypedNameReferences]
 public sealed partial class ThermalColorWindow : FancyWindow
 {
-    private Color _current;
+    private Color? _current;
     private StyleBoxFlat _preview = new() { BorderColor = Color.Gray, BorderThickness = new Thickness(1) };
 
     public event Action<Color>? OnApply;
@@ -23,9 +23,13 @@ public sealed partial class ThermalColorWindow : FancyWindow
 
     public void SetColor(Color color)
     {
-        _current = color.WithAlpha(1f);
-        ColorSelector.Color = _current;
-        UpdatePreview(_current);
+        var opaque = color.WithAlpha(1f);
+        if (_current == opaque)
+            return;
+
+        _current = opaque;
+        ColorSelector.Color = opaque;
+        UpdatePreview(opaque);
     }
 
     private void UpdatePreview(Color color)
