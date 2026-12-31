@@ -1,0 +1,24 @@
+- type: shader
+  id: MieyoPressure
+  kind: source
+  path: /Textures/_Mono/Shaders/hibiki.swsl
+
+- type: shader
+  id: MieyoFeedback
+  kind: source
+  path: /Textures/_Mono/Shaders/augment_feedback.swsl
+
+- type: shader
+  id: MieyoLock
+  kind: source
+  path: /Textures/_Mono/Shaders/iwao.swsl
+
+- type: shader
+  id: MieyoFlow
+  kind: source
+  path: /Textures/_Mono/Shaders/musubi.swsl
+
+- type: shader
+  id: MieyoBypass
+  kind: source
+  path: /Textures/_Mono/Shaders/bypass.swsl

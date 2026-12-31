@@ -22,7 +22,7 @@ public sealed partial class MenuButton : ContainerButton
     private Color NormalColor => HasStyleClass(StyleClassRedTopButton) ? ColorRedNormal : ColorNormal;
     private Color HoveredColor => HasStyleClass(StyleClassRedTopButton) ? ColorRedHovered : ColorHovered;
 
-    private BoundKeyFunction _function;
+    private BoundKeyFunction? _function; // Mono - WizDen #39732
     private readonly BoxContainer _root;
     private readonly TextureRect? _buttonIcon;
     private readonly Label? _buttonLabel;
@@ -30,15 +30,17 @@ public sealed partial class MenuButton : ContainerButton
     public string AppendStyleClass { set => AddStyleClass(value); }
     public Texture? Icon { get => _buttonIcon!.Texture; set => _buttonIcon!.Texture = value; }
 
-    public BoundKeyFunction BoundKey
+    // Mono Start - WizDen #39732
+    public BoundKeyFunction? BoundKey
     {
         get => _function;
         set
         {
             _function = value;
-            _buttonLabel!.Text = BoundKeyHelper.ShortKeyName(value);
+            OnKeyBindingChanged();
         }
     }
+    // Mono End
 
     public BoxContainer ButtonRoot => _root;
 
@@ -90,15 +92,14 @@ public sealed partial class MenuButton : ContainerButton
     }
 
 
-    private void OnKeyBindingChanged(IKeyBinding obj)
-    {
-        _buttonLabel!.Text = BoundKeyHelper.ShortKeyName(_function);
-    }
+    // Mono Start - WizDen #39732
+    private void OnKeyBindingChanged(IKeyBinding obj) => OnKeyBindingChanged();
 
     private void OnKeyBindingChanged()
     {
-        _buttonLabel!.Text = BoundKeyHelper.ShortKeyName(_function);
+        _buttonLabel!.Text = _function is { } key ? BoundKeyHelper.ShortKeyName(key) : string.Empty;
     }
+    // Mono End
 
     protected override void StylePropertiesChanged()
     {

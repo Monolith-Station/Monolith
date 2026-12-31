@@ -31,6 +31,7 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Content.Server._NF.Atmos.Components; // Frontier
+using Content.Server._Mono.Crocus; // Mono
 using Robust.Shared.Timing;
 
 namespace Content.Server.Atmos.EntitySystems
@@ -53,6 +54,7 @@ namespace Content.Server.Atmos.EntitySystems
         [Dependency] private AudioSystem _audio = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private CrocusFireSystem _crocusFire = default!; // Mono
 
         private EntityQuery<InventoryComponent> _inventoryQuery;
         private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -477,7 +479,7 @@ namespace Content.Server.Atmos.EntitySystems
 
             // TODO: This needs cleanup to take off the crust from TemperatureComponent and shit.
             var query = EntityQueryEnumerator<FlammableComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out var flammable, out _))
+            while (query.MoveNext(out var uid, out var flammable, out var xform)) // Mono
             {
                 if (curTime < flammable.NextUpdate)
                     continue;
@@ -549,7 +551,10 @@ namespace Content.Server.Atmos.EntitySystems
                         air.AdjustMoles(Gas.Oxygen, flammable.OxygenMolsBurntPerStack * flammable.FireStacks * -1);
                     // ES END
 
-                    AdjustFireStacks(uid, flammable.FirestackFade * (flammable.Resisting ? 15f : 1f), flammable, flammable.OnFire);
+                    // Mono Start
+                    var rain = flammable.CanExtinguish ? _crocusFire.GetRain(xform) : 0f;
+                    AdjustFireStacks(uid, flammable.FirestackFade * (flammable.Resisting ? 15f : 1f) - rain, flammable, flammable.OnFire);
+                    // Mono End
                 }
                 else
                 {

@@ -273,11 +273,19 @@ public sealed partial class ShipyardSystem
                 proto.TryComp(out nodes, Factory);
         }
 
+        proto.TryComp<HardpointComponent>(out var mount, Factory);
         foreach (var other in _map.GetAnchoredEntities(grid, tile))
         {
             if (MetaData(other).EntityPrototype?.ID == proto.ID || gun && HasComp<HardpointAnchorableOnlyComponent>(other) ||
-                proto.HasComp<HardpointComponent>(Factory) && HasComp<HardpointComponent>(other))
+                mount != null && HasComp<HardpointComponent>(other))
                 return true;
+
+            if (mount != null && TryComp<HardpointAnchorableOnlyComponent>(other, out var weapon))
+            {
+                if (!SharedHardpointSystem.CanLinkGun(mount, weapon))
+                    return true;
+                continue;
+            }
 
             if (nodes != null && TryComp<NodeContainerComponent>(other, out var existing) &&
                 PipeRestrictOverlapSystem.PipeNodesOverlap(nodes, spec.Rotation, layer, (other, existing, Transform(other))))

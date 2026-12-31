@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using Content.Server._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._FarHorizons.Materials;
@@ -12,7 +13,7 @@ public sealed partial class DrydockSystem
 {
     [Dependency] private NuclearReactorSystem _engineeringReactors = default!;
 
-    private const string EngineeringStage = "part_slot";
+    internal const string EngineeringStage = "part_slot";
 
     private bool EngineeringAcceptsPart(EntityPrototype host, EntityPrototype product)
     {
@@ -94,7 +95,23 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool CaptureEngineeringReactor(EntityUid uid, MachineState state)
+    internal MachineState CapturePoiReactor(EntityUid uid, Vector2i tile)
+    {
+        var host = MetaData(uid).EntityPrototype ?? throw new InvalidDataException("Missing POI reactor prototype.");
+        var state = new MachineState { Key = new LoadKey(EngineeringReactor, tile.X, tile.Y, host.ID, "0"), Present = true };
+        if (!CaptureEngineeringReactor(uid, state, includeStaged: false))
+            throw new InvalidDataException($"Couldn't save the reactor at {tile}.");
+        return state;
+    }
+
+    internal bool RestorePoiReactor(EntityUid uid, MachineState state)
+    {
+        return state.Present && state.Key.Kind == EngineeringReactor && state.Staged == null &&
+               MetaData(uid).EntityPrototype?.ID == state.Key.Host && HasComp<NuclearReactorComponent>(uid) &&
+               ApplyEngineeringReactor(uid, state, restoreStaged: false);
+    }
+
+    private bool CaptureEngineeringReactor(EntityUid uid, MachineState state, bool includeStaged = true)
     {
         var reactor = Comp<NuclearReactorComponent>(uid);
         if (reactor.ApplyPrefab || !float.IsFinite(reactor.Temperature) ||
@@ -124,7 +141,7 @@ public sealed partial class DrydockSystem
             state.Cells.Add(new CellState(x, y, saved));
         }
 
-        if (slot.Item is { } item)
+        if (includeStaged && slot.Item is { } item)
         {
             if (!SupplyIntact(item) || !TryComp<ReactorPartComponent>(item, out var staged) ||
                 MetaData(item).EntityPrototype is not { } proto || !EngineeringAcceptsPart(host, proto) ||
@@ -136,7 +153,7 @@ public sealed partial class DrydockSystem
         return true;
     }
 
-    private bool ApplyEngineeringReactor(EntityUid uid, MachineState state)
+    private bool ApplyEngineeringReactor(EntityUid uid, MachineState state, bool restoreStaged = true)
     {
         var reactor = Comp<NuclearReactorComponent>(uid);
         if (!EngineeringPrototype(state.Key.Host, out var host) ||
@@ -173,7 +190,7 @@ public sealed partial class DrydockSystem
         foreach (var cell in state.Cells)
             reactor.TemperatureGrid[cell.X, cell.Y] = cell.Part?.Temperature ?? 0;
 
-        if (slot.Item is { } mapped)
+        if (restoreStaged && slot.Item is { } mapped)
             Del(mapped);
         if (state.Staged is { } staged)
         {

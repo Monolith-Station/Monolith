@@ -68,19 +68,21 @@ public sealed partial class ShowRulesCommand : IConsoleCommand
         {
             return CompletionResult.FromHintOptions(
                 CompletionHelper.SessionNames(players: _player),
-                Loc.GetString("<username>"));
+                Loc.GetString("shell-argument-username-hint")); // Mono
         }
 
         if (args.Length == 2)
         {
             var durations = new CompletionOption[]
             {
-                new("300", Loc.GetString("5 minutes")),
-                new("600", Loc.GetString("10 minutes")),
-                new("1200", Loc.GetString("20 minutes")),
+                // Mono Start
+                new("300", Loc.GetString("admin-notes-minutes", ("minutes", 5))),
+                new("600", Loc.GetString("admin-notes-minutes", ("minutes", 10))),
+                new("1200", Loc.GetString("admin-notes-minutes", ("minutes", 20))),
+                // Mono End
             };
 
-            return CompletionResult.FromHintOptions(durations, Loc.GetString("[seconds]"));
+            return CompletionResult.FromHintOptions(durations, Loc.GetString("shell-argument-seconds-optional-hint")); // Mono
         }
 
         return CompletionResult.Empty;

@@ -1,0 +1,83 @@
+<controls:FancyWindow
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:packets="clr-namespace:Content.Client._KS14.Packets.UI"
+    SetSize="1580, 635"
+    Title="{Loc 'executor-menu-title'}" MinSize="1580, 635">
+    <TabContainer Name="ExecutorTabs" Access="Public">
+        <PanelContainer Name="Executor">
+            <PanelContainer Name="CodeControl" Margin="0 10 0 0" SetSize="230, 550" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <BoxContainer>
+                    <BoxContainer Orientation="Vertical" SetWidth="200" SeparationOverride="20"
+                              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="15">
+                        <PanelContainer Name="Data"
+                                SetSize="200, 350"
+                                VerticalAlignment="Top"
+                                HorizontalAlignment="Center">
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                            </PanelContainer.PanelOverride>
+                            <Label Name="DataLabel" VerticalAlignment="Top" Margin="5"></Label>
+                        </PanelContainer>
+                        <PanelContainer Name="Buttons" SetHeight="50">
+                            <PanelContainer.PanelOverride>
+                                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                            </PanelContainer.PanelOverride>
+                            <Button Name="ExecuteButton" SetSize="60, 30" Margin="5 0 0 0" TextAlign="Fill" HorizontalAlignment="Left" VerticalAlignment="Center" Text="EXEC"></Button>
+                            <Button Name="LoadButton" SetSize="60, 30" Margin="0 0 5 0" TextAlign="Center" HorizontalAlignment="Right" VerticalAlignment="Center" Text="UPDT"></Button>
+                            <Button Name="TerminateButton" SetSize="60, 30" Text="KILL" TextAlign="Center" HorizontalAlignment="Center" VerticalAlignment="Center"></Button>
+                        </PanelContainer>
+                        <LineEdit Name="FilterText" SetHeight="30" PlaceHolder="{Loc 'executor-menu-filter'}" />
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+            <PanelContainer Name="CodeInput"
+                            SetSize="700, 550"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Margin="-415 10 0 0">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" Margin="10">
+                    <Control VerticalExpand="True" RectClipContent="True">
+                        <TextEdit Name="Input" Access="Public" StyleIdentifier="PacketExecutorInput"/>
+                        <packets:ExecutorHighlight Name="Highlight" VerticalAlignment="Stretch" MouseFilter="Ignore"/>
+                    </Control>
+                    <BoxContainer>
+                        <Label Name="Diagnostic" HorizontalExpand="True" ClipText="True"/>
+                        <Label Name="PositionLabel"/>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+            <PanelContainer Name="CodeOutput"
+                            SetSize="350, 550"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="15 10 285 0"
+                            >
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#090909" />
+                </PanelContainer.PanelOverride>
+                <TextEdit Editable="False" Name="ExecutorLog" Access="Public" Margin="10, 10, 10, 10"/>
+            </PanelContainer>
+            <PanelContainer Name="DefinitionsPanel"
+                            SetSize="250, 550"
+                            Margin="15 10 15 0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            >
+            <PanelContainer.PanelOverride>
+                <gfx:StyleBoxFlat BackgroundColor="#090909" />
+            </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="10">
+                    <RichTextLabel Name="EmptyCalls"/>
+                    <ScrollContainer Name="CallScroll" VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="Definitions" Orientation="Vertical" SeparationOverride="8"/>
+                    </ScrollContainer>
+                </BoxContainer>
+            </PanelContainer>
+        </PanelContainer>
+    </TabContainer>
+</controls:FancyWindow>

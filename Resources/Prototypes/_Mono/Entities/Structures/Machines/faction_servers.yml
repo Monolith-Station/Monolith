@@ -13,6 +13,8 @@
     - state: server_o
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ResearchServer
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ResearchPointSource
     pointsPerSecond: 30
     active: true

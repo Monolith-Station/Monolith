@@ -20,6 +20,7 @@ using Content.Server._NF.Station.Systems;
 using Content.Server._NF.StationEvents.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._Mono.StationEvents;
+using Content.Server._Mono.Salvage;
 using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
@@ -34,6 +35,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
+    [Dependency] private ShipwreckSystem _wrecks = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -66,6 +68,8 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         foreach (var group in component.Groups.Values)
         {
             var count = _random.Next(group.MinCount, group.MaxCount + 1);
+            var wreck = group is BluespaceGridSpawnGroup { Shipwreck: { } id } ? _protoManager.Index(id) : null;
+            var vessels = wreck == null ? null : _wrecks.GetCandidates(wreck);
 
             for (var i = 0; i < count; i++)
             {
@@ -80,6 +84,11 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 {
                     case BluespaceDungeonSpawnGroup dungeon:
                         if (!TryDungeonSpawn(spawnCoords, component, ref dungeon, i, out spawned))
+                            continue;
+
+                        break;
+                    case BluespaceGridSpawnGroup when wreck != null && vessels != null:
+                        if (!_wrecks.TrySpawn(wreck, vessels, spawnCoords, out spawned))
                             continue;
 
                         break;

@@ -21,6 +21,7 @@
   - type: ThermalVision
     flashDurationMultiplier: 2
     pulseTime: 4
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
 
@@ -40,6 +41,7 @@
   - type: ThermalVision
     flashDurationMultiplier: 2
     pulseTime: 4
+    viewCircleRadius: 800
     isEquipment: true
     toggleAction: PulseThermalVision
   - type: ShowHealthBars

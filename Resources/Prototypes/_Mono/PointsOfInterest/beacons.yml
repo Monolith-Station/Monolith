@@ -21,7 +21,7 @@
   minPlayers: 0
   stations:
     BeaconClusterA:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: beaconinso
@@ -66,7 +66,7 @@
   minPlayers: 0
   stations:
     BeaconWilds:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: beaconwilds

@@ -1,0 +1,17 @@
+- files:
+  - tank_eng_start.ogg
+  - tank_eng_idle_1.ogg
+  - engine_rev_1.ogg
+  - tank_eng_interior_start.ogg
+  - tank_eng_interior_idle_2.ogg
+  - tank_eng_interior_loop_1.ogg
+  license: "Custom"
+  copyright: "TiviPlus and TGMC contributors, Tank Soundscape V2. Licensed under AGPL-3.0. Mixed to mono, leveled, faded starts and crossfaded loops for Monolith."
+  source: "https://github.com/tgstation/TerraGov-Marine-Corps/pull/17146"
+
+- files:
+  - tank_eng_stop.ogg
+  - tank_eng_interior_stop.ogg
+  license: "Custom"
+  copyright: "TiviPlus and TGMC contributors. Licensed under AGPL-3.0. Mixed to mono, leveled and faded for Monolith."
+  source: "https://github.com/tgstation/TerraGov-Marine-Corps/pull/17208"

@@ -38,6 +38,7 @@ public sealed partial class RadioSystem : EntitySystem
 
     // set used to prevent radio feedback loops.
     private readonly HashSet<string> _messages = new();
+    public Dictionary<int, ProtoId<RadioChannelPrototype>> Channels = new(); // Mono
 
     private EntityQuery<TelecomExemptComponent> _exemptQuery;
 
@@ -48,6 +49,15 @@ public sealed partial class RadioSystem : EntitySystem
         SubscribeLocalEvent<IntrinsicRadioTransmitterComponent, EntitySpokeEvent>(OnIntrinsicSpeak);
 
         _exemptQuery = GetEntityQuery<TelecomExemptComponent>();
+        // Mono start
+        foreach (var channel in _prototype.EnumeratePrototypes<RadioChannelPrototype>())
+        {
+            if (channel.Frequency == 0)
+                continue;
+
+            Channels.TryAdd(channel.Frequency, channel);
+        }
+        // Mono end
     }
 
     private void OnIntrinsicSpeak(EntityUid uid, IntrinsicRadioTransmitterComponent component, EntitySpokeEvent args)

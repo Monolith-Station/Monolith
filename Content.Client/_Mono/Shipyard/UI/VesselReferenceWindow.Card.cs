@@ -47,6 +47,20 @@ public sealed partial class VesselReferenceWindow
         CardBox.AddChild(new RichTextLabel { Text = proto.Description, Margin = new Thickness(0, 6) });
     }
 
+    private void DisplayHullmodDesc(string hullmodKey)
+    {
+        if (LayoutView.Selected >= 0)
+            _equipment[LayoutView.Selected].Button.Pressed = false;
+        LayoutView.Selected = -1; // deselect everything
+
+        CardScroll.VScroll = 0;
+        CardBox.RemoveAllChildren();
+
+        CardBox.AddChild(new RichTextLabel { Text = _loc.GetString($"vessel-reference-hullmod-{hullmodKey}"), StyleClasses = { "LabelHeading" }});
+        CardBox.AddChild(new Label { Text = _loc.GetString("vessel-reference-hullmod-description-label"), StyleClasses = { "LabelKeyText" }});
+        CardBox.AddChild(new RichTextLabel { Text = _loc.GetString($"vessel-reference-hullmod-description-{hullmodKey}")});
+    }
+
     private string Measure(string unit, double value) =>
         _loc.GetString($"vessel-reference-unit-{unit}", ("value", value.ToString("0.##")));
 

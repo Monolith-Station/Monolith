@@ -5,6 +5,8 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  # Mono
+  - type: InfantryGunVisuals
   - type: Sprite
     layers:
       - state: base
@@ -278,6 +280,9 @@
   id: WeaponPistolCobra
   description: A rugged, robust spec-ops handgun with an inbuilt silencer. Uses 6.35x40mm Caseless ammo. Once a common sight among insurgents, however its poor strength has led to it becoming mostly obsolete in the modern age.
   components:
+  # Mono
+  - type: InfantryGunVisuals
+    integratedSuppressor: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Pistols/cobra.rsi
     layers:

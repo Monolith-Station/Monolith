@@ -1,7 +1,7 @@
 # Overseer's Maul "Honor"
 
 - type: entity
-  parent: BaseMeleeWeaponEnergy
+  parent: [ BaseMeleeWeaponEnergy, BaseFactionGearCaelestinusT0 ]
   id: WeaponOverseerMace
   name: heavy maul "Honor"
   description: A large, weighty maul, designed to deal the pain, alongside disabling targets. But when activated, becomes an energy axe made of searing plasma, cleaving through anything in its way.

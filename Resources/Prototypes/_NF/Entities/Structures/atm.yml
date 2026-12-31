@@ -306,8 +306,8 @@
 - type: entity
   parent: BaseStationAdminBankATM
   id: StationAdminBankATMBlackMarket
-  description: Used to transfer funds to and from the black market account.
-  suffix: Black Market
+  description: Used to transfer funds to and from the Phaethon Dynasty treasury. # Mono
+  suffix: PDV
   components:
   - type: Sprite
     layers:

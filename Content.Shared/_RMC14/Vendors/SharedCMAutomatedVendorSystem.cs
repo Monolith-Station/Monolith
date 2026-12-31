@@ -221,6 +221,11 @@ public abstract class SharedCMAutomatedVendorSystem : EntitySystem
         }
 
         var user = CompOrNull<CMVendorUserComponent>(actor);
+        // Mono Start
+        if (entry.RemainingChoices(user) is <= 0)
+            return;
+        // Mono End
+
         if (section.TakeAll is { } takeAll)
         {
             user = EnsureComp<CMVendorUserComponent>(actor);
@@ -338,6 +343,10 @@ public abstract class SharedCMAutomatedVendorSystem : EntitySystem
                 : user.ExtraPoints?.GetValueOrDefault(vendor.Comp.PointsType) ?? 0;
             if (userPoints < entry.Points)
             {
+                // Mono Start
+                if (entry.Choices != null)
+                    ResetChoices();
+                // Mono End
                 Log.Error(
                     $"{ToPrettyString(actor)} with {user.Points} tried to buy {entry.Id} for {entry.Points} points without having enough points.");
                 return;
@@ -350,6 +359,16 @@ public abstract class SharedCMAutomatedVendorSystem : EntitySystem
 
             Dirty(actor, user);
         }
+
+        // Mono Start
+        if (entry.Choices is { } limit)
+        {
+            user ??= EnsureComp<CMVendorUserComponent>(actor);
+            user.Choices[limit.Id] = user.Choices.GetValueOrDefault(limit.Id) + 1;
+            if (section.Choices == null && entry.Points == null)
+                Dirty(actor, user);
+        }
+        // Mono End
 
         if (entry.Amount != null)
         {

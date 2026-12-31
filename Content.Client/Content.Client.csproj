@@ -26,4 +26,8 @@
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
+  <ItemGroup Condition="'$(RobustToolsBuild)' == 'true' And '$(FullRelease)' != 'True'">
+    <!-- Optional module discovered by the client loader, not a dependency of sandboxed code. -->
+    <ProjectReference Include="..\Content.XamlEditor\Content.XamlEditor.csproj" />
+  </ItemGroup>
 </Project>

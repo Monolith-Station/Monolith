@@ -84,7 +84,6 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         Subs.BuiEvents<ShuttleConsoleComponent>(SensorsUiKey.Key,
             subs =>
             {
-                subs.Event<BoundUIOpenedEvent>(OnUIOpened);
                 subs.Event<SensorsToggleHardwareMessage>(OnToggleHardware);
             });
 
@@ -155,7 +154,8 @@ public sealed partial class ShipSensorsSystem : EntitySystem
             return;
 
         if (!sensor.CanAutoTrack || !TryComp<FireControlConsoleComponent>(console, out var control) ||
-            Transform(console).GridUid != grid)
+            Transform(console).GridUid != grid ||
+            (control.SharedWithShuttle && !_crewRules.AllowsSharedGunnery(grid)))
         {
             sensor.TrackingConsole = null;
             return;
@@ -232,6 +232,7 @@ public sealed partial class ShipSensorsSystem : EntitySystem
         }
 
         ApplyIllumination();
+        UpdateSandboxTracks();
         PropagateDatalinks();
         foreach (var (uid, sensors) in _observers)
         {

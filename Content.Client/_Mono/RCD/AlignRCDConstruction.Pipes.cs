@@ -1,5 +1,6 @@
 using Content.Client.Atmos;
 using Content.Shared._Mono.Atmos;
+using Content.Shared._Mono.Engineering;
 using Content.Shared.Atmos.Components;
 using Content.Shared.RCD.Components;
 using Robust.Client.Graphics;
@@ -17,10 +18,15 @@ public sealed partial class AlignRCDConstruction
     private void UpdatePipePreview(EntityUid grid, MapGridComponent mapGrid)
     {
         _drawGuides = false;
-        if (!_entityManager.TryGetComponent<RCDComponent>(pManager.CurrentPermission?.MobUid, out var tool) || !tool.IsRpd)
+        var uid = pManager.CurrentPermission?.MobUid;
+        if (!_entityManager.TryGetComponent<RCDComponent>(uid, out var tool) || !tool.IsRpd)
             return;
 
         var layer = tool.PipeLayer;
+        if (_entityManager.TryGetComponent<WorkPlanComponent>(_playerManager.LocalEntity, out var plan) &&
+            plan.Tool == uid && plan.Tiles.Count > 0 && plan.Layer is { } captured)
+            layer = captured;
+        var freePlacement = layer == null;
         if (layer == null)
         {
             var center = _mapSystem.GridTileToLocal(grid, mapGrid, CurrentTile.GridIndices);
@@ -37,7 +43,7 @@ public sealed partial class AlignRCDConstruction
             PipePlacementPreview.SetSprite(pManager, _entityManager, _prototypes.Index(id));
         }
 
-        _drawGuides = tool.PipeLayer == null;
+        _drawGuides = freePlacement;
     }
 
     public override void Render(in OverlayDrawArgs args)

@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitUsspL27
   name: USSP L-27 tacsuit
   description: The standard combat suit of USSP naval operations.
@@ -43,7 +43,7 @@
     vendPrice: 7500
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitUsspL10
   name: USSP L-10 lightsuit
   description: An old USSP model of combat suit that is still in use in the frontlines.
@@ -87,7 +87,7 @@
     vendPrice: 2500
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitUsspL10A
   name: USSP L-10-A lightsuit
   description: An old USSP model of combat suit that is still in use in the frontlines.
@@ -131,7 +131,7 @@
     vendPrice: 3000
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitUsspM10
   name: USSP M-10 scoutsuit
   description: A new prototype of combat suit using the old L-10 as a baseline. It has a integrated mass scanner in his helmet.
@@ -174,7 +174,7 @@
     vendPrice: 8000
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitUsspL30
   name: USSP L-30 Naval Commissar parade hardsuit.
   description: A highly decorated hardsuit with upgraded mobility and higher quality lighter armor plates to quickly convey orders on the frontline. (or not be sweaty in a parade)
@@ -218,7 +218,7 @@
     vendPrice: 20000
 
 - type: entity
-  parent: ClothingOuterHardsuitBase
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitOfficerCombat
   name: USSP UF-16 "Voenkom" commissar tacsuit
   description: Developed by Union armament manufacturers for use by members of the commissariat on the frontlines. Features enhanced plating for survivability, allowing commanders to continue to give orders even while under heavy fire.

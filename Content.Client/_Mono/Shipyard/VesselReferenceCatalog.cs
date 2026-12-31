@@ -26,6 +26,7 @@ internal sealed partial class VesselReferenceCatalog
     private Dictionary<string, (Vector2 Begin, Vector2 End)> _markerShapes = new();
     public List<EquipmentCategory> Categories { get; } = new();
     public List<VesselReferenceEntry> Vessels { get; }
+    public string _hullmodCategoryName = "";
 
     public VesselReferenceCatalog()
     {
@@ -67,6 +68,8 @@ internal sealed partial class VesselReferenceCatalog
 
             foreach (var category in categories)
             {
+                if(category.ComponentTypes == null)
+                    continue;
                 foreach (var component in category.ComponentTypes)
                 {
                     if (!proto.Components.ContainsKey(component))
@@ -81,6 +84,11 @@ internal sealed partial class VesselReferenceCatalog
 
         foreach (var category in categories)
         {
+            if(category.ComponentTypes == null) //hullmods
+            {
+                _hullmodCategoryName = _loc.GetString(category.Name);
+                continue;
+            }
             var matches = items[category.ID];
             if (matches.Count == 0)
                 continue;
@@ -101,8 +109,9 @@ internal sealed partial class VesselReferenceCatalog
         return _loc.TryGetString($"{prefix}-{value}", out var text) ? text : value.ToString();
     }
 
-    public async Task<VesselLoadout?> Load(ResPath path)
+    public async Task<VesselLoadout?> Load(VesselPrototype vessel)
     {
+        var path = vessel.ShuttlePath;
         if (path == default)
             return null;
         if (_cache.TryGetValue(path, out var cached))
@@ -127,8 +136,17 @@ internal sealed partial class VesselReferenceCatalog
                 if (items.Count > 0)
                     groups.Add(new ReferenceGroup(category.Name, items));
             }
+            List<string> hullmods = [];
+            if(_hullmodCategoryName != null)
+            {
+                foreach(var key in vessel.AddComponents.Keys){
+                    // _log.GetSawmill("unitref").Debug($"VESSELCOMP DETECTED: {key}");
+                    if(_loc.TryGetString($"vessel-reference-hullmod-{key}", out var name) && _loc.TryGetString($"vessel-reference-hullmod-description-{key}", out var description))
+                        hullmods.Add(key);
+                }
+            }
 
-            return _cache[path] = new VesselLoadout(groups, map.Layout);
+            return _cache[path] = new VesselLoadout(groups, map.Layout, hullmods);
         }
         catch (Exception ex)
         {

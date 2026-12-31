@@ -1,4 +1,6 @@
+using Content.Server._NF.Station.Systems;
 using Content.Server.Administration.Logs;
+using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Database;
 using Content.Shared._Mono.Sector.Components;
@@ -13,6 +15,7 @@ public sealed partial class StrategicControlSystem
     [Dependency] private IAdminLogManager _audit = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private StationSystem _stations = default!;
+    [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
 
     private int RenameFee(StrategicOutpostComponent outpost)
     {
@@ -58,8 +61,11 @@ public sealed partial class StrategicControlSystem
         outpost.Balance -= fee;
         Dirty(grid, outpost);
         _audit.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(actor)} renamed {ToPrettyString(grid)} from {old} to {name} for {fee}, treasury now {outpost.Balance}");
-        if (_stations.GetOwningStation(grid) is { } station)
-            _stations.RenameStation(station, name, false);
+        var station = _stations.GetOwningStation(grid);
+        if (station is { } stationUid)
+            _stations.RenameStation(stationUid, name, false);
+        if (!HasComp<StationRenameWarpsComponent>(station))
+            _renameWarps.SyncWarpPointsToGrid(grid);
         _popup.PopupEntity(Loc.GetString("strategic-control-renamed", ("name", name), ("fee", fee)), ent.Owner, actor);
         UpdateUi(ent.Owner, actor);
     }

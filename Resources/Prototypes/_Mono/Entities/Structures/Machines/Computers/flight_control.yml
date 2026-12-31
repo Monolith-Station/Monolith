@@ -1,14 +1,9 @@
 # TSFN VWS (Simplified chinese missile warning, same tone for RWR)
 
 - type: entity
-  parent: ComputerShuttle
-  id: ComputerShuttleTSFNVWS
-  name: shuttle console
-  suffix: TSFN/TSFMC VWS
-  description: Used to pilot a shuttle. This one is outfitted with a TSFN VWS for missile warning tones.
+  id: BaseShuttleTSFNVWS
+  abstract: true
   components:
-  - type: Computer
-    board: ShuttleConsoleCircuitboardTSFN
   - type: ConsoleRadarLockTone
     lockAcquiredSound:
       path: /Audio/_Mono/Effects/Alerts/rwr_beep.ogg
@@ -26,6 +21,16 @@
         params:
           loop: true
           volume: 1.0
+
+- type: entity
+  parent: [BaseShuttleTSFNVWS, ComputerShuttle]
+  id: ComputerShuttleTSFNVWS
+  name: shuttle console
+  suffix: TSFN/TSFMC VWS
+  description: Used to pilot a shuttle. This one is outfitted with a TSFN VWS for missile warning tones.
+  components:
+  - type: Computer
+    board: ShuttleConsoleCircuitboardTSFN
 
 - type: entity
   parent: [BaseStructureComputerTabletop, ComputerShuttleTSFNVWS]
@@ -65,14 +70,9 @@
 # PDV/USSP RWR (SPO-15)
 
 - type: entity
-  parent: ComputerShuttle
-  id: ComputerShuttleKPV63RWR
-  name: shuttle console
-  suffix: PDV/USSP KPV-63 RWR
-  description: Used to pilot a shuttle. This one is outfitted with a KPV-63 RWR for missile warning tones.
+  id: BaseShuttleKPV63RWR
+  abstract: true
   components:
-  - type: Computer
-    board: ShuttleConsoleCircuitboardKPV63RWR
   - type: ConsoleRadarLockTone
     lockAcquiredSound:
       path: /Audio/_Mono/Effects/Alerts/spo15_lock.ogg
@@ -99,6 +99,16 @@
           loop: true
           volume: 1.0
           pitch: 1.0
+
+- type: entity
+  parent: [BaseShuttleKPV63RWR, ComputerShuttle]
+  id: ComputerShuttleKPV63RWR
+  name: shuttle console
+  suffix: PDV/USSP KPV-63 RWR
+  description: Used to pilot a shuttle. This one is outfitted with a KPV-63 RWR for missile warning tones.
+  components:
+  - type: Computer
+    board: ShuttleConsoleCircuitboardKPV63RWR
 
 - type: entity
   parent: [BaseStructureComputerTabletop, ComputerShuttleKPV63RWR]
@@ -137,14 +147,9 @@
 # Alternative sounds (AN/ALR-67)
 
 - type: entity
-  parent: ComputerShuttle
-  id: ComputerShuttleANALR67RWR
-  name: shuttle console
-  suffix: Alt AN/ALR-67 RWR
-  description: Used to pilot a shuttle. This one is outfitted with a AN/ALR-67 RWR for missile warning tones.
+  id: BaseShuttleANALR67RWR
+  abstract: true
   components:
-  - type: Computer
-    board: ShuttleConsoleCircuitboardANALR67RWR
   - type: ConsoleRadarLockTone
     lockAcquiredSound:
       path: /Audio/_Mono/Effects/Alerts/an_alr63_radar_lock.ogg
@@ -171,6 +176,16 @@
           loop: true
           volume: 1.0
           pitch: 1.0
+
+- type: entity
+  parent: [BaseShuttleANALR67RWR, ComputerShuttle]
+  id: ComputerShuttleANALR67RWR
+  name: shuttle console
+  suffix: Alt AN/ALR-67 RWR
+  description: Used to pilot a shuttle. This one is outfitted with a AN/ALR-67 RWR for missile warning tones.
+  components:
+  - type: Computer
+    board: ShuttleConsoleCircuitboardANALR67RWR
 
 - type: entity
   parent: [BaseStructureComputerTabletop, ComputerShuttleANALR67RWR]

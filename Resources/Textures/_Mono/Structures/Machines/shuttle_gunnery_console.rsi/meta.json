@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "Custom",
+  "copyright": "Created by synthetic_086 (Discord) for Monolith. Used with explicit permission.",
+  "size": {
+    "x": 41,
+    "y": 41
+  },
+  "states": [
+    { "name": "computer", "directions": 4 },
+    { "name": "shuttle_gunnery", "directions": 4 },
+    { "name": "gunnery_keys", "directions": 4 }
+  ]
+}

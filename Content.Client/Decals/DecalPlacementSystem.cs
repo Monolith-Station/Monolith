@@ -6,6 +6,7 @@ using Content.Shared.Decals;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
+using Robust.Client.Placement; // Mono
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
@@ -20,6 +21,7 @@ public sealed partial class DecalPlacementSystem : EntitySystem
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IPrototypeManager _protoMan = default!;
     [Dependency] private InputSystem _inputSystem = default!;
+    [Dependency] private PlacementSystem _placement = default!; // Mono
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -33,7 +35,6 @@ public sealed partial class DecalPlacementSystem : EntitySystem
 
     private bool _active;
     private bool _placing;
-    private bool _erasing;
 
     public (DecalPrototype? Decal, bool Snap, Angle Angle, Color Color) GetActiveDecal()
     {
@@ -82,25 +83,20 @@ public sealed partial class DecalPlacementSystem : EntitySystem
                 _placing = false;
                 return true;
             }, true))
-            .Bind(EngineKeyFunctions.EditorCancelPlace, new PointerStateInputCmdHandler(
-            (session, coords, uid) =>
-            {
-                if (!_active || _erasing)
-                    return false;
+            // Mono Start
+            .BindBefore(EngineKeyFunctions.EditorCancelPlace, new PointerInputCmdHandler(
+                (session, coords, uid) =>
+                {
+                    if (!_active || _placement.IsActive)
+                        return false;
 
-                _erasing = true;
+                    if (coords.IsValid(EntityManager) && _transform.GetGrid(coords) != null)
+                        RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
 
-                RaiseNetworkEvent(new RequestDecalRemovalEvent(GetNetCoordinates(coords)));
-
-                return true;
-            }, (session, coords, uid) =>
-            {
-                if (!_active)
-                    return false;
-                _erasing = false;
-
-                return true;
-            }, true)).Register<DecalPlacementSystem>();
+                    return true;
+                }, outsidePrediction: true), typeof(PlacementSystem))
+            .Register<DecalPlacementSystem>();
+            // Mono End
 
         SubscribeLocalEvent<FillActionSlotEvent>(OnFillSlot);
         SubscribeLocalEvent<PlaceDecalActionEvent>(OnPlaceDecalAction);

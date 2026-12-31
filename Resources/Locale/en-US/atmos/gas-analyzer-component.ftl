@@ -26,7 +26,8 @@ gas-analyzer-window-percentage-text = {$percentage}
 gas-analyzer-window-molarity-percentage-text = {$gasName}: {$amount} mol ({$percentage}%)
 
 # Used for GasEntry.ToString()
-gas-entry-info = {$gasName}: {$gasAmount} mol
+# Mono
+gas-entry-info = {$gasName}: {NATURALFIXED($gasAmount, 4)}mol
 
 # overrides for trinary devices to have saner names
 gas-analyzer-window-text-inlet = Inlet

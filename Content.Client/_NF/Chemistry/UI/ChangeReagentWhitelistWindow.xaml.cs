@@ -90,7 +90,7 @@ public sealed partial class ChangeReagentWhitelistWindow : DefaultWindow
         }
 
         ApplyButton.Text = Loc.GetString("ui-change-reagent-whitelist-apply",
-            ("reagent", _selectedReagent.ID));
+            ("reagent", _selectedReagent.LocalizedName));
         ApplyButton.Disabled = false;
     }
 
@@ -100,6 +100,7 @@ public sealed partial class ChangeReagentWhitelistWindow : DefaultWindow
     private void UpdateReagentPrototypes(string? filter = null)
     {
         ReagentList.Clear();
+        filter = filter?.Trim();
 
         List<string> allowedReagentGroups = new();
         if (_entityManager.TryGetComponent<ReagentWhitelistChangeComponent>(_injectorEntity, out var reagentWhitelistChangeComp))
@@ -110,13 +111,13 @@ public sealed partial class ChangeReagentWhitelistWindow : DefaultWindow
 
         foreach (var reagent in _prototypeManager.EnumeratePrototypes<ReagentPrototype>())
         {
-            if (!string.IsNullOrEmpty(filter) &&
-                !reagent.ID.ToLowerInvariant().Contains(filter.Trim().ToLowerInvariant()))
-            {
-                continue;
-            }
-
             if (!allowedReagentGroups.Contains(reagent.Group))
+                continue;
+
+            var name = reagent.LocalizedName;
+            if (!string.IsNullOrEmpty(filter) &&
+                !name.Contains(filter, StringComparison.OrdinalIgnoreCase) &&
+                !reagent.ID.Contains(filter, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -124,7 +125,7 @@ public sealed partial class ChangeReagentWhitelistWindow : DefaultWindow
             ItemList.Item reagentItem = new(ReagentList)
             {
                 Metadata = reagent,
-                Text = reagent.ID
+                Text = name
             };
 
             ReagentList.Add(reagentItem);

@@ -41,12 +41,11 @@
     node: TelescreenFrame
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: Structures/Machines/computers.rsi
+    sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono : Structures/Machines/Computers -> _Mono/.../computer_wallmount.rsi
+    offset: 0, -0.25 #Mono
     layers:
       - map: ["computerLayerBody"]
-        state: telescreen_frame
-      - map: ["computerLayerScreen"]
-        state: telescreen
+        state: computer_wallmount
   - type: Fixtures
     fixtures:
       fix1:
@@ -91,6 +90,14 @@
   name: telescreen
   description: Finally, some decent reception around here...
   components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: _Mono/Structures/Machines/computer_wallmount.rsi #Mono : Structures/Machines/Computers -> _Mono/.../computer_wallmount.rsi
+    layers:
+      - map: ["computerLayerBody"]
+        state: computer_wallmount
+      - map: ["computerLayerScreen"]
+        state: screen_camera
   - type: Construction
     graph: WallmountTelescreen
     node: Telescreen

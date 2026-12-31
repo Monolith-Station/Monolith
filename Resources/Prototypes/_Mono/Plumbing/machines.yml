@@ -11,6 +11,8 @@
     noRot: false
   - type: Clickable
   - type: Appearance
+  - type: PacketNetwork
+    frequency: MedicalFrequency
   - type: PlumbingConnector
     deployable: true
   - type: InteractionOutline

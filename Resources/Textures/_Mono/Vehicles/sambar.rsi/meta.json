@@ -1,0 +1,53 @@
+{
+    "version":  1,
+    "license":  "Custom",
+    "copyright":  "Sambar and wreck by Despong and TGMC contributors. Licensed under AGPL-3.0. Recentered and packed as RSI, stationary wheels extracted from frame 1. Source: https://github.com/tgstation/TerraGov-Marine-Corps/blob/9926a8d6cb256ed227b3230a928b871bb36d0068/icons/obj/armored/2x3/apc.dmi",
+    "size":  {
+                 "y":  128,
+                 "x":  128
+             },
+    "states":  [
+                   {
+                       "directions":  4,
+                       "name":  "hull"
+                   },
+                   {
+                       "directions":  4,
+                       "name":  "wreck"
+                   },
+                   {
+                       "directions":  4,
+                       "name":  "wheels"
+                   },
+                   {
+                       "delays":  [
+                                      [
+                                          0.1,
+                                          0.1,
+                                          0.1,
+                                          0.1
+                                      ],
+                                      [
+                                          0.1,
+                                          0.1,
+                                          0.1,
+                                          0.1
+                                      ],
+                                      [
+                                          0.1,
+                                          0.1,
+                                          0.1,
+                                          0.1
+                                      ],
+                                      [
+                                          0.1,
+                                          0.1,
+                                          0.1,
+                                          0.1
+                                      ]
+                                  ],
+                       "directions":  4,
+                       "name":  "rolling"
+                   }
+               ]
+}

@@ -70,7 +70,7 @@
   minPlayers: 0
   stations:
     Cherno:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: cherno
@@ -135,7 +135,7 @@
   minPlayers: 0
   stations:
     Borax:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: borax
@@ -201,7 +201,7 @@
   minPlayers: 0
   stations:
     Aramid:
-      stationProto: RecordsFrontierOutpost
+      stationProto: RecordsFrontierOutpostCargo
       gridComponents:
         - type: PersistentPoi
           persistenceKey: aramid

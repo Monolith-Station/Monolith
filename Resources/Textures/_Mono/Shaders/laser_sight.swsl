@@ -1,0 +1,25 @@
+light_mode unshaded;
+
+void fragment() {
+    highp vec2 row = vec2(0.0, TEXTURE_PIXEL_SIZE.y);
+    highp float weight = fract(UV.y / row.y - 0.5);
+    highp vec2 texel = UV - row * weight;
+    highp float halo = mix(zTexture(texel).a, zTexture(texel + row).a, weight);
+    highp float core = halo * halo;
+    core *= core;
+    core *= core;
+
+    highp float head = UV2.x;
+#ifdef HAS_DFDX
+    highp float x = head / max(length(vec2(dFdx(head), dFdy(head))), 0.0001);
+#else
+    highp float x = head * 320.0;
+#endif
+    highp float p = x * 0.065 + TIME * 0.28;
+    highp float mist = 0.5 + 0.5 * sin(p + 1.35 * sin(x * 0.031 - TIME * 0.19) + UV2.y * 2.3);
+    highp float streaks = 0.5 + 0.5 * sin(p * 2.57 - TIME * 0.44 - UV2.y * 3.0);
+    highp float scatter = mist * mist * (0.6 + 0.4 * streaks);
+    highp float envelope = smoothstep(3.0, 23.0, x) * (1.0 - 0.24 * smoothstep(0.0, 1.0, head));
+    highp float opacity = core * core * mix(0.075, 0.155, mist) + halo * mix(0.014, 0.09, scatter);
+    COLOR = vec4(vec3(1.0), opacity * envelope);
+}

@@ -25,11 +25,14 @@ uplink-security-cash7500-desc = Cold, hard cash.
 uplink-security-cash10000-name = 10,000 Credits
 uplink-security-cash10000-desc = Cold, hard cash.
 
+uplink-security-research65000-name = Research Disk (65,000)
+uplink-security-research65000-desc = A disk containing 65,000 research points.
+
 uplink-security-thrusterkit-name = Thruster Upgrade Kit
 uplink-security-thrusterkit-desc = Contains 32 super capaciters. Perfect for upgrading eight thrusters.
 
 uplink-security-cyborg-module-name = Security Cyborg Module
-uplink-security-cyborg-module-desc = A machete, an energy gun, and a stun baton, made specifically for borgs. Wait, doesnt the Phaethon Dynasty have the same thing?
+uplink-security-cyborg-module-desc = A machete, an energy gun, and a stun baton, made specifically for borgs. Wait, doesn't the Phaethon Dynasty have the same thing?
 
 uplink-security-eg4-name = EG-4 Energy Revolver
 uplink-security-eg4-desc = A self-recharging energy weapon, capable of shooting both disabling and lethal bolts. Like a mini-energy gun.

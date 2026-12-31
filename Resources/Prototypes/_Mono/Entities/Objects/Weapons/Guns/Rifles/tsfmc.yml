@@ -566,6 +566,8 @@
   id: WeaponRifleDragonfang
   description: A heavy battle rifle used by FORECON in the early stage of Colossus expedition, this rifle packs an outstanding firepower in an otherwise compact frame. Chambered in 7.62x51mm it decimates anything brave enough to stand in our military conquest. The barrel is threaded for suppressors, and an Erebus railmount is on the carryhandle and on the bottom for optics and grips.
   components:
+  - type: InfantryGunVisuals
+    style: Heavy
   - type: Item
     size: Large
     sprite: _Mono/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi

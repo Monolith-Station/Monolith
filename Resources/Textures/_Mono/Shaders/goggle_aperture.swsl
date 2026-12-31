@@ -1,0 +1,15 @@
+highp float goggleOcclusion(highp vec2 size, highp vec2 pixel, highp float radius, highp float spacing, highp int count)
+{
+    highp float occlusion = 1.0;
+    for (int i = 0; i < count; i++) {
+        highp float offset = (float(i) - (float(count) - 1.0) * 0.5) * spacing;
+        occlusion = min(occlusion, zCircleGradient(size, pixel - vec2(offset, 0.0), 1.0, radius, 0.0, 1.0));
+    }
+    return occlusion;
+}
+
+highp float roundAperture(highp vec2 size, highp vec2 pixel, highp float radius)
+{
+    highp float pixels = radius * size.y * 0.001;
+    return 1.0 - smoothstep(max(0.0, pixels - 1.0), pixels, length(pixel - size * 0.5));
+}

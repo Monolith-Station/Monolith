@@ -12,4 +12,11 @@ namespace Content.Shared._CE.ZLevels.Roof;
 /// Systems use this marker to add, update, or remove roof tiles when the underlying tiles change.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class CEZLevelRoofComponent : Component;
+public sealed partial class CEZLevelRoofComponent : Component
+{
+    /// <summary>
+    /// Mono - The map files contain old auto-generated roofs instead of authored roof flags.
+    /// </summary>
+    [DataField(serverOnly: true)]
+    public bool BakedRoofs;
+}

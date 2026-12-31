@@ -6,6 +6,10 @@
 using Content.Shared._Goobstation.MantisBlades;
 using Content.Server.Emp;
 using Content.Shared.Actions;
+// Mono Start
+using Content.Shared.Body.Events;
+using Content.Shared.Body.Organ;
+// Mono End
 using Content.Shared.Body.Part;
 using Content.Shared.Emp;
 using Content.Shared.Hands.Components;
@@ -30,6 +34,10 @@ public sealed class MantisBladesSystem : EntitySystem
         SubscribeLocalEvent<MantisBladeArmComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MantisBladeArmComponent, BodyPartRemovedEvent>(OnDetach);
         SubscribeLocalEvent<MantisBladeArmComponent, EmpPulseEvent>(OnEmpPulse);
+        // Mono Start
+        SubscribeLocalEvent<MantisBladeArmComponent, OrganAddedToBodyEvent>(OnInstalled);
+        SubscribeLocalEvent<MantisBladeArmComponent, OrganRemovedFromBodyEvent>(OnExtracted);
+        // Mono End
     }
 
     private void OnInit(Entity<MantisBladeArmComponent> ent, ref ComponentInit args) => AddAction(ent);
@@ -45,11 +53,33 @@ public sealed class MantisBladesSystem : EntitySystem
         ent.Comp.ActionUid = _actions.AddAction(part.Body.Value, ent.Comp.ActionProto, ent);
     }
 
+    // Mono Start
+    private void OnInstalled(Entity<MantisBladeArmComponent> ent, ref OrganAddedToBodyEvent args)
+    {
+        if (!Exists(ent.Comp.ActionUid))
+            ent.Comp.ActionUid = _actions.AddAction(args.Body, ent.Comp.ActionProto, ent);
+    }
+
+    private void OnExtracted(Entity<MantisBladeArmComponent> ent, ref OrganRemovedFromBodyEvent args) => ClearBlade(ent);
+
+    private void ClearBlade(Entity<MantisBladeArmComponent> ent)
+    {
+        if (ent.Comp.BladeUid is { } blade && !TerminatingOrDeleted(blade))
+            Del(blade);
+        if (ent.Comp.ActionUid is { } action && !TerminatingOrDeleted(action))
+            Del(action);
+        ent.Comp.BladeUid = null;
+        ent.Comp.ActionUid = null;
+    }
+    // Mono End
+
     private void OnToggle(Entity<MantisBladeArmComponent> ent, ref ToggleMantisBladeEvent args)
     {
-        if (!TryComp<BodyPartComponent>(ent, out var part)
-        || part.Body == null)
+        // Mono Start
+        var arm = HasComp<OrganComponent>(ent) ? Transform(ent).ParentUid : ent.Owner;
+        if (!TryComp<BodyPartComponent>(arm, out var part) || part.Body != args.Performer)
             return;
+        // Mono End
 
         if (HasComp<EmpDisabledComponent>(ent))
         {
@@ -75,17 +105,11 @@ public sealed class MantisBladesSystem : EntitySystem
             _audio.PlayPvs(ent.Comp.BladeUid == null ? ent.Comp.RetractSound : ent.Comp.ExtendSound, ent);
     }
 
-    private void OnShutdown(Entity<MantisBladeArmComponent> ent, ref ComponentShutdown args)
-    {
-        Del(ent.Comp.BladeUid);
-        Del(ent.Comp.ActionUid);
-    }
+    // Mono Start
+    private void OnShutdown(Entity<MantisBladeArmComponent> ent, ref ComponentShutdown args) => ClearBlade(ent);
 
-    private void OnDetach(Entity<MantisBladeArmComponent> ent, ref BodyPartRemovedEvent args)
-    {
-        Del(ent.Comp.BladeUid);
-        Del(ent.Comp.ActionUid);
-    }
+    private void OnDetach(Entity<MantisBladeArmComponent> ent, ref BodyPartRemovedEvent args) => ClearBlade(ent);
+    // Mono End
 
     private void OnEmpPulse(EntityUid uid, MantisBladeArmComponent comp, ref EmpPulseEvent args)
     {

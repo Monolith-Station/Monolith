@@ -1,8 +1,16 @@
 - type: entity
-  id: MachineShipDrill
+  id: BaseProspectingConsole
+  abstract: true
+  components:
+  - type: ProspectingConsole
+    range: 30
+    scanTime: 2
+    maxSpeed: 2
+
+- type: entity
+  id: BaseShipDrill
+  abstract: true
   parent: [ConstructibleMachine, BaseMachinePowered]
-  name: ship drill
-  description: A small ship drill, capable of digging into asteroids.
   components:
   - type: Transform
     anchored: true
@@ -33,6 +41,32 @@
     repairTime: 10
     repairCost: 30
   - type: ShipDrill
+    interval: 0.2
+
+- type: entity
+  id: MachineShipDrill
+  parent: BaseShipDrill
+  name: ship drill
+  description: A small ship drill, capable of digging into asteroids.
+  components:
+  - type: ShipMiningTool
+    power: 3
+  - type: ShipDrill
     drillType: !type:GatheringDrillType
   - type: Machine
     board: ShipDrillMachineCircuitboard
+
+- type: entity
+  id: MachineShipDrillSalvage
+  parent: BaseShipDrill
+  name: salvage ship drill
+  description: A small ship drill designed to dismantle salvageable hulls.
+  components:
+  - type: ShipDrill
+    drillType: !type:DeconstructionDrillType
+    gridWhitelist:
+      components:
+      - SalvageableGrid
+    tileWhitelist: null
+  - type: Machine
+    board: SalvageShipDrillMachineCircuitboard

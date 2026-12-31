@@ -3,7 +3,9 @@ using Content.Server.DeviceLinking.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Lua.AmmoLoader;
 using Content.Shared._Mono.AmmoLoader;
+using Content.Shared._Mono.Sandbox;
 using Content.Server._Mono.SpaceArtillery.Components;
+using Content.Shared.Containers;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Events;
@@ -36,6 +38,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
         SubscribeLocalEvent<AmmoLoaderComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<AmmoLoaderComponent, AfterInteractUsingEvent>(OnAfterInteractUsing);
+        SubscribeLocalEvent<SandboxLoadComponent, ContainerGettingInsertedAttemptEvent>(OnSandboxInsert);
+        SubscribeLocalEvent<AmmoLoaderComponent, BeforeThrowInsertEvent>(OnThrowInsert);
         SubscribeLocalEvent<AmmoLoaderComponent, LinkAttemptEvent>(OnLinkAttempt);
     }
 
@@ -44,7 +48,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         if (args.Source != ent.Owner)
             return;
 
-        if (TryComp<DeviceLinkSourceComponent>(ent, out var sourceComponent) &&
+        if (HasComp<SandboxLauncherComponent>(args.Sink) ||
+            TryComp<DeviceLinkSourceComponent>(ent, out var sourceComponent) &&
             sourceComponent.LinkedPorts.Count > ent.Comp.MaxConnections)
         {
             args.Cancel();
@@ -58,10 +63,23 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         _deviceLink.EnsureSourcePorts(ent, ent.Comp.LoadPort);
     }
 
+    private void OnSandboxInsert(Entity<SandboxLoadComponent> ent, ref ContainerGettingInsertedAttemptEvent args)
+    {
+        if (args.Container.ID == AmmoLoaderComponent.ContainerId && HasComp<AmmoLoaderComponent>(args.Container.Owner))
+            args.Cancel();
+    }
+
     private void OnAfterInteractUsing(Entity<AmmoLoaderComponent> ent, ref AfterInteractUsingEvent args)
     {
         if (args.Handled || !args.CanReach)
             return;
+
+        if (HasComp<SandboxLoadComponent>(args.Used))
+        {
+            _popup.PopupEntity(Loc.GetString("ammo-loader-sandbox"), ent, args.User);
+            args.Handled = true;
+            return;
+        }
 
         if (AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, ent.Comp) +
             AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, args.Used) > ent.Comp.MaxCapacity)
@@ -79,6 +97,12 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("ammo-loader-insert-success"), ent, args.User);
             args.Handled = true;
         }
+    }
+
+    private void OnThrowInsert(Entity<AmmoLoaderComponent> ent, ref BeforeThrowInsertEvent args)
+    {
+        if (HasComp<SandboxLoadComponent>(args.ThrownEntity))
+            args.Cancelled = true;
     }
 
     private bool CanInsert(Entity<AmmoLoaderComponent> ent, AmmoLoaderComponent component, EntityUid entity)
@@ -151,7 +175,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
         foreach (var (linkedEntity, portLinks) in sourceComponent.LinkedPorts)
         {
-            if (!Exists(linkedEntity) || portLinks.Count == 0) continue;
+            if (!Exists(linkedEntity) || portLinks.Count == 0 || HasComp<SandboxLauncherComponent>(linkedEntity)) continue;
             var isArtillery = HasComp<SpaceArtilleryComponent>(linkedEntity) || (HasComp<GunComponent>(linkedEntity) && HasComp<DeviceLinkSinkComponent>(linkedEntity));
             if (!isArtillery) continue;
             if (!linkedArtillery.Contains(linkedEntity)) linkedArtillery.Add(linkedEntity);
@@ -541,7 +565,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
     public bool TryTransferAmmoTo(Entity<AmmoLoaderComponent> loader, EntityUid artillery)
     {
-        if (loader.Comp.Container.ContainedEntities.Count == 0)
+        if (loader.Comp.Container.ContainedEntities.Count == 0 || HasComp<SandboxLauncherComponent>(artillery))
             return false;
 
         var successCount = 0;

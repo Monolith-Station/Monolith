@@ -17,6 +17,11 @@
       nameSet: True
       id: Bodycam
     - type: Eye
+    - type: PacketNetwork
+      frequency: TransmissionFrequency
+    - type: BasicRaycaster
+      maxRaycastAmount: 5
+      maxRange: 50
     - type: WirelessNetworkConnection
       range: 40000 # Modify this to change the range, make sure to change the range of the respective router to be the same
     - type: SurveillanceCameraMicrophone

@@ -17,7 +17,6 @@
   - type: ThermalVision
     isEquipment: true
     color: "#98EEFB"
-    lightRadius: 15
   - type: ChameleonClothing
     slot: [ eyes ]
     default: ClothingEyesGlassesDeathsquad

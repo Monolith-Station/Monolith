@@ -59,6 +59,9 @@
     whitelist:
       components:
       - XenoArtifact # Mono
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: DeviceNetwork
     deviceNetId: Wired
     receiveFrequencyId: BasicDevice
@@ -90,6 +93,9 @@
   name: artifact crusher
   description: Best not to let your fingers get stuck...
   components:
+  # Mono
+  - type: PacketNetwork
+    frequency: ResearchFrequency
   - type: ArtifactCrusher
     crushingWhitelist:
       components:

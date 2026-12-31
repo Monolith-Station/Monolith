@@ -219,7 +219,7 @@
   - type: Appearance
   - type: AmmoCounter
   - type: Battery
-    maxCharge: 2250 # 15 seconds of constant fire, 75 rock walls destroyed per full mag
+    maxCharge: 2250 # 12 shots without recharging
     startingCharge: 2250
   - type: ExaminableBattery
   - type: WirelessNetworkConnection
@@ -245,9 +245,11 @@
     powerUsePassive: 500
     powerUseActive: 0
   - type: Actions
+  - type: ShipMiningTool
+    power: 3
   - type: ProjectileBatteryAmmoProvider
     proto: ShipM25Projectile
-    fireCost: 100
+    fireCost: 175
   - type: Machine
     board: WeaponTurretM25Circuitboard
   - type: ContainerContainer
@@ -699,6 +701,8 @@
     pitchPerMeter: 0
   - type: ShipGunClass
     shipClass: Heavy
+  - type: ShipMiningTool
+    power: 1
   - type: HitscanBatteryAmmoProvider
     proto: ApolloLaser
     fireCost: 150

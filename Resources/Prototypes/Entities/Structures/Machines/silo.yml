@@ -19,6 +19,10 @@
           False: { state: silo }
   - type: OreSilo
     range: 125 # Mono
+  # Mono Start
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
+  # Mono End
   - type: MaterialStorage
     whitelist:
       tags:

@@ -8,15 +8,13 @@
               <Label Text="{Loc 'cargo-pallet-menu-appraisal-label'}"
                      StyleClasses="LabelKeyText" />
               <Control HorizontalExpand="True" />
-              <Label Name="AppraisalLabel"
-                     Text="{Loc 'cargo-pallet-menu-no-goods-text'}" />
+              <Label Name="AppraisalLabel" Text="{Loc 'generic-not-available-shorthand'}" /> <!-- Mono -->
         </BoxContainer>
         <BoxContainer Orientation="Horizontal">
               <Label Text="{Loc 'cargo-pallet-menu-count-label'}"
                      StyleClasses="LabelKeyText" />
               <Control HorizontalExpand="True" />
-              <Label Name="CountLabel"
-                     Text="{Loc 'cargo-pallet-menu-no-goods-text'}" />
+              <Label Name="CountLabel" Text="{Loc 'generic-not-available-shorthand'}" /> <!-- Mono -->
         </BoxContainer>
         <BoxContainer Orientation="Horizontal">
               <Label Text="{Loc 'cargo-pallet-menu-crate-multiplier-label'}"

@@ -48,11 +48,8 @@
     wieldRecoilIncreaseModifier: 0.9 # rounded from the inverse
     wieldMinSpreadModifier: 20
     wieldMaxSpreadModifier: 1
-  - type: ESGunComponentAttachment
-    component:
-    - type: LaserPointer
-      targetedColor: "#FF0040"
-      defaultColor: "#FF0040"
+  - type: WeaponLaserAttachment
+    color: "#FF0040"
   - type: Tag
     tags:
     - MonoGrip
@@ -84,11 +81,8 @@
     wieldRecoilIncreaseModifier: 0.9 # rounded from the inverse
     wieldMinSpreadModifier: 20
     wieldMaxSpreadModifier: 1
-  - type: ESGunComponentAttachment
-    component:
-    - type: LaserPointer
-      targetedColor: "#00FF22"
-      defaultColor: "#00FF22"
+  - type: WeaponLaserAttachment
+    color: "#00FF22"
   - type: Tag
     tags:
     - MonoGrip
@@ -118,19 +112,23 @@
     wieldRecoilIncreaseModifier: 1.0
     wieldMinSpreadModifier: 1.0
     wieldMaxSpreadModifier: 1.0
-  - type: ESGunComponentAttachment
-    component:
-    - type: ItemTogglePointLight
-    - type: PointLight
-      enabled: false
-      lightMask: ConeSingle
-      autoRot: true
-      radius: 7
-      netsync: true
-    - type: ItemToggle # No sfx because its annoying (it triggers it when u wield)
-      predictable: true
-      onUse: false
-      onAltUse: false
+  - type: ItemTogglePointLight
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 7
+    netsync: false
+  - type: Appearance
+  - type: ToggleableVisuals
+    spriteLayer: null
+  - type: ItemToggle # No sfx because its annoying (it triggers it when u wield)
+    predictable: true
+    onUse: false
+    onActivate: false
+    onAltUse: false
+    verbToggleOn: weapon-light-on
+    verbToggleOff: weapon-light-off
   - type: Tag
     tags:
     - MonoGrip

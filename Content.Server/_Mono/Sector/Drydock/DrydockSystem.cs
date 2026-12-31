@@ -107,8 +107,9 @@ public sealed partial class DrydockSystem : EntitySystem
         drydockUid = default;
         drydock = null;
 
-        var grid = Transform(terminal).GridUid;
-        if (grid == null)
+        var xform = Transform(terminal);
+        var grid = xform.GridUid;
+        if (grid == null || !_depot.EquipmentInService(terminal, xform) || !_replacements.MatchesSite(terminal, grid.Value))
             return false;
 
         if (!TryComp(grid.Value, out DrydockComponent? comp))

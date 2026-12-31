@@ -45,6 +45,8 @@
         enum.ToggleableVisuals.Layer:
           True: { visible: True }
           False: { visible: False }
+  - type: PacketNetwork
+    frequency: IndustrialFrequency
   - type: Storage
     grid:
     - 0,0,19,9 # DeltaV: Expanded to ore bag of holding storage

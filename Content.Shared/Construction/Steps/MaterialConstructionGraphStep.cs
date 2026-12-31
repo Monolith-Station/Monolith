@@ -19,7 +19,11 @@ namespace Content.Shared.Construction.Steps
         {
             var material = IoCManager.Resolve<IPrototypeManager>().Index<StackPrototype>(MaterialPrototypeId);
 
-            examinedEvent.PushMarkup(Loc.GetString("construction-insert-material-entity", ("amount", Amount), ("materialName", material.Name)));
+            // Mono Start
+            var loc = IoCManager.Resolve<ILocalizationManager>();
+            var name = loc.TryGetString(material.Name, out var localized) ? localized : material.Name;
+            examinedEvent.PushMarkup(loc.GetString("construction-insert-material-entity", ("amount", Amount), ("materialName", name)));
+            // Mono End
         }
 
         public override bool EntityValid(EntityUid uid, IEntityManager entityManager, IComponentFactory compFactory)

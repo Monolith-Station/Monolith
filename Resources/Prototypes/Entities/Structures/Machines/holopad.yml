@@ -170,6 +170,7 @@
     speechVerb: Robotic
     speechSounds: Borg
     speechBubbleOffset: 0.45
+  - type: PoiTransient # Mono
   - type: HolopadHologram
     rsiPath: Structures/Machines/holopad.rsi
     rsiState: icon_in_call

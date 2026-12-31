@@ -61,7 +61,6 @@ public sealed partial class BiomeSystem
     {
         component.ModifiedTiles.TryGetValue(chunk, out var modified);
         modified ??= _tilePool.Get();
-        _chunkLoaderTiles.Clear();
 
         LoadTiles(component, gridUid, grid, chunk, seed, modified);
         LoadEntities(component, gridUid, grid, chunk, seed, modified);
@@ -82,13 +81,15 @@ public sealed partial class BiomeSystem
 
         ForEachTileInChunk(chunk, modified, indices =>
         {
-            if (_mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
+            // Mono Start
+            if (_mapSystem.TryGetTile(grid, indices, out var tile) && !tile.IsEmpty)
                 return;
 
-            if (TryGetBiomeTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
+            if (TryGetTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
             {
                 _chunkLoaderTiles.Add((indices, biomeTile.Value));
             }
+            // Mono End
         });
 
         if (_chunkLoaderTiles.Count > 0) // Don't need to call setTiles if there's nothing to load
@@ -285,7 +286,7 @@ public sealed partial class BiomeSystem
             }
 
             if (!TryGetBiomeTile(indices, component.Layers, seed, null, out var biomeTile) ||
-                _mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && tileRef.Tile != biomeTile.Value)
+                _mapSystem.TryGetTile(grid, indices, out var tile) && tile != biomeTile.Value) // Mono
             {
                 modified.Add(indices);
                 return;

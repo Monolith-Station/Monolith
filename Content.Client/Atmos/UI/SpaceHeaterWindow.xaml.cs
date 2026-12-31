@@ -64,7 +64,7 @@ public sealed partial class SpaceHeaterWindow : DefaultWindow
 
     public void SetTemperature(float targetTemperature)
     {
-        Thermostat.SetText($"{targetTemperature - Atmospherics.T0C} °C");
+        Thermostat.SetText(Loc.GetString("comp-space-heater-ui-temperature", ("temp", targetTemperature - Atmospherics.T0C))); // Mono
 
         IncreaseTempRange.Disabled = targetTemperature + TemperatureChangeDelta > MaxTemp;
         DecreaseTempRange.Disabled = targetTemperature - TemperatureChangeDelta < MinTemp;

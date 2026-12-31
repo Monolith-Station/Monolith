@@ -49,10 +49,34 @@ public sealed partial class SectorPoiPersistenceSystem
             : "strategic-sleep-block-berth";
     }
 
+    internal async Task<string?> CheckBerthOccupancy(EntityUid uid)
+    {
+        if (!TryComp<StoredBerthComponent>(uid, out var berth) ||
+            !TryComp<PersistentPoiComponent>(Transform(uid).ParentUid, out var poi))
+            return "strategic-sleep-block-berth";
+
+        var key = berth.BerthKey;
+        if (key == Guid.Empty)
+            return null;
+
+        var site = poi.PersistenceKey;
+        var server = ServerId;
+        try
+        {
+            await _saves;
+            return await _db.IsBerthOccupiedAsync(server, site, key) ? "strategic-sleep-block-occupied" : null;
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Failed to check berth occupancy at '{site}': {e.GetType().Name}.");
+            return "strategic-sleep-block-save";
+        }
+    }
+
     internal void Captured(EntityUid grid, string displacedCompany)
     {
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !poi.PersistGrid ||
-            string.IsNullOrWhiteSpace(poi.PersistenceKey))
+            !poi.ReadyToSave || !CustodyAllowed(poi.PersistenceKey))
             return;
 
         _saves = ClearBedsAsync(_saves, ServerId, poi.PersistenceKey, grid, displacedCompany);
@@ -90,11 +114,11 @@ public sealed partial class SectorPoiPersistenceSystem
         NotReady,
         HandoffFailed,
         Delivered,
-        DeliveryFailed,
-        HandoffUnknown,
+        Discarded,
+        Uncertain,
     }
 
-    internal async Task<DeliveryResult> DeliverBody(CharacterClaim claim, Func<bool> ready, Func<bool> deliver)
+    internal async Task<DeliveryResult> DeliverBody(CharacterClaim claim, Func<bool> ready, Func<bool, DeliveryResult> resolve)
     {
         var previous = _saves;
         var fence = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -104,39 +128,38 @@ public sealed partial class SectorPoiPersistenceSystem
             await previous;
             if (!ready())
                 return DeliveryResult.NotReady;
-            bool handoff;
+            var confirmed = false;
             try
             {
-                handoff = await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff);
+                if (!await _db.AdvanceClaimAsync(claim, ClaimStep.Handoff))
+                    return DeliveryResult.HandoffFailed;
+                confirmed = ready();
             }
             catch (Exception e)
             {
                 Log.Error($"Stored character handoff failed: {e.GetType().Name}.");
-                return DeliveryResult.HandoffUnknown;
-            }
-            if (!handoff)
-                return DeliveryResult.HandoffFailed;
-            if (!ready())
-            {
-                try
-                {
-                    await _db.AdvanceClaimAsync(claim, ClaimStep.AbortBeforeDelivery);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Stored character handoff abort failed: {e.GetType().Name}.");
-                }
-                return DeliveryResult.NotReady;
             }
             try
             {
-                return deliver() ? DeliveryResult.Delivered : DeliveryResult.DeliveryFailed;
+                var result = resolve(confirmed);
+                if (result != DeliveryResult.Discarded)
+                    return result;
             }
             catch (Exception e)
             {
                 Log.Error($"Stored character delivery failed: {e.GetType().Name}.");
-                return DeliveryResult.DeliveryFailed;
+                return DeliveryResult.Uncertain;
             }
+            try
+            {
+                if (await _db.AdvanceClaimAsync(claim, ClaimStep.AbortBeforeDelivery))
+                    return DeliveryResult.Discarded;
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Stored character handoff abort failed: {e.GetType().Name}.");
+            }
+            return DeliveryResult.HandoffFailed;
         }
         finally
         {
@@ -199,8 +222,9 @@ public sealed partial class SectorPoiPersistenceSystem
     }
 
     internal Task<bool?> StoreOccupant(NetUserId account, Guid character, string company, string profileCompany,
-        Entity<StoredBerthComponent> berth, string payload, Func<bool> stillReserved)
+        Entity<StoredBerthComponent> berth, string payload, Func<bool> stillReserved, out SectorCharacterCustody? attempt)
     {
+        attempt = null;
         var grid = Transform(berth).ParentUid;
         if (!TryComp<PersistentPoiComponent>(grid, out var poi) || !TryComp<StrategicOutpostComponent>(grid, out var site) ||
             !CustodyAllowed(poi.PersistenceKey))
@@ -208,7 +232,7 @@ public sealed partial class SectorPoiPersistenceSystem
 
         if (berth.Comp.BerthKey == Guid.Empty)
             berth.Comp.BerthKey = Guid.NewGuid();
-        var body = new SectorCharacterCustody
+        var body = attempt = new SectorCharacterCustody
         {
             CharacterKey = character,
             ServerId = ServerId,

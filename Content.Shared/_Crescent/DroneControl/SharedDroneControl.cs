@@ -69,8 +69,13 @@ public static class DroneConsoleConstants
     public const string TargetCoords = "target";
 }
 
-public enum DroneOrderType
+// Mono Start
+[Serializable, NetSerializable]
+public enum DroneOrderType : byte
 {
     Move,
-    Target
+    Target,
+    Follow,
+    Return,
 }
+// Mono End

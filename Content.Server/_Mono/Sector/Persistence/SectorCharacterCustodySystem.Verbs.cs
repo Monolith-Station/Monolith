@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Content.Server._NF.CryoSleep;
 using Content.Server.EUI;
 using Content.Shared._Mono.CCVar;
@@ -8,6 +9,7 @@ using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Preferences;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
@@ -21,6 +23,7 @@ public sealed partial class SectorCharacterCustodySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private CryoSleepSystem _cryo = default!;
     [Dependency] private EuiManager _eui = default!;
 
@@ -52,6 +55,8 @@ public sealed partial class SectorCharacterCustodySystem
             return "strategic-sleep-block-items";
         if (_poiPersistence.BerthSleepBlock(berth.Owner, character.Company, out _) is { } siteBlock)
             return siteBlock;
+        if (_pulling.IsPulling(body) || _pulling.IsPulled(body))
+            return "strategic-sleep-block-pull";
         if (!_mobs.IsAlive(body) || !_blocker.CanInteract(body, berth.Owner))
             return "strategic-sleep-block-berth";
 
@@ -65,10 +70,12 @@ public sealed partial class SectorCharacterCustodySystem
             return berth.Comp.Kind == "pod" && seat == null &&
                 TryComp<CryoSleepComponent>(berth.Owner, out var occupied) && occupied.BodyContainer.ContainedEntity == body;
 
-        if (_containers.IsEntityInContainer(body) || !_interaction.InRangeUnobstructed(body, berth.Owner))
+        if (_containers.IsEntityInContainer(body))
             return false;
+        if (berth.Comp.Kind == "bed")
+            return seat == berth.Owner && Transform(body).ParentUid == berth.Owner;
 
-        return berth.Comp.Kind == "bed" ? seat == berth.Owner : berth.Comp.Kind == "pod" && seat == null &&
+        return berth.Comp.Kind == "pod" && seat == null && _interaction.InRangeUnobstructed(body, berth.Owner) &&
             TryComp<CryoSleepComponent>(berth.Owner, out var pod) && pod.BodyContainer.ContainedEntity == null;
     }
 
@@ -84,7 +91,13 @@ public sealed partial class SectorCharacterCustodySystem
 
     internal bool ShowSleepStatus(EntityUid berth) => StorageEnabled || _poiPersistence.IsAtStorageOutpost(berth);
 
-    internal string? GetPopupSleepBlock(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
+    internal Task<string?> GetPopupSleepBlock(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
+    {
+        var block = CheckPopup(berth, body, session, bed);
+        return block == null ? _poiPersistence.CheckBerthOccupancy(berth) : Task.FromResult<string?>(block);
+    }
+
+    private string? CheckPopup(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
     {
         if (!_config.GetCVar(MonoCVars.SectorCharacterStorage))
             return "strategic-sleep-block-disabled";
@@ -104,7 +117,7 @@ public sealed partial class SectorCharacterCustodySystem
 
     internal void StoreFromPopup(EntityUid berth, EntityUid body, ICommonSession session, bool bed)
     {
-        if (GetPopupSleepBlock(berth, body, session, bed) is { } block)
+        if (CheckPopup(berth, body, session, bed) is { } block)
         {
             if (!bed && session.AttachedEntity == body && _cryo.ContainsBody(berth, body))
                 _cryo.EjectBody(berth, body: body);

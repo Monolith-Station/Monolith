@@ -83,3 +83,25 @@
   materials:
     Steel: 3000
     Plastic: 600
+
+- type: latheRecipe
+  parent: SecBreachingHammerMMC
+  id: SecBreachingHammerTSF
+
+- type: latheRecipe
+  parent: EnergySwordRogue
+  id: EnergySwordTSF
+  result: EnergySwordNfsd
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: NavyOfficerSabreTSF
+  categories:
+  - Weapons
+  result: NavyOfficerSabre
+  materials:
+    Steel: 4500
+    Plasteel: 3500
+    Plastic: 1000
+    Glass: 500
+    PdvComposite: 1000

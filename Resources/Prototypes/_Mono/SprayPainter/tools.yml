@@ -4,8 +4,8 @@
   suffix: Cartridge
   components:
   - type: LimitedCharges
-    maxCharges: 15
-    charges: 15
+    maxCharges: 60
+    charges: 60
 
 - type: entity
   parent: SprayPainterLimited
@@ -23,7 +23,7 @@
   description: Uses an internal paint synthesizer to refill its reservoir. Use the alternative action to cycle floor modes.
   components:
   - type: AutoRecharge
-    rechargeDuration: 5
+    rechargeDuration: 3
 
 - type: entity
   parent: BaseItem
@@ -32,7 +32,7 @@
   description: A refill cartridge for a limited-capacity spray painter.
   components:
   - type: LimitedChargesAmmo
-    charges: 15
+    charges: 60
     whitelist:
       components:
       - SprayPainter

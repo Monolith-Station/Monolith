@@ -45,6 +45,7 @@
               anchored: true
           steps:
             - component: DoorElectronics
+              store: board # Mono
               name: door electronics
               icon:
                 sprite: "Objects/Misc/module.rsi"
@@ -98,9 +99,10 @@
               doAfter: 2
         - to: frame2
           completed:
-            - !type:SpawnPrototype
-              prototype: DoorElectronics
-              amount: 1
+            # Mono Start
+            - !type:EmptyContainer
+              container: board
+            # Mono End
           conditions:
             - !type:EntityAnchored
               anchored: true

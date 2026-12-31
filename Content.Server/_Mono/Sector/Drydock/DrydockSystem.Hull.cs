@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._Mono.SlotMachine;
 using Content.Server._NF.Shipyard.Components;
+using Content.Server._NF.Station.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
@@ -111,10 +112,15 @@ public sealed partial class DrydockSystem
             partsFull = 50;
         var baseline = (int)Math.Floor(partsFull * progress + 1e-4f);
 
-        if (!TryCaptureArmaments(shuttleUid, out var arms, out var capturedRoots, out _) ||
-            !TryCaptureEngineering(shuttleUid, capturedRoots, out var machines, out _))
+        if (!TryGetLoadingMap(vessel, out var mapped))
         {
             reason = "drydock-capture-failed";
+            return false;
+        }
+        if (!TryCaptureArmaments(shuttleUid, mapped, out var arms, out var capturedRoots, out var captureError) ||
+            !TryCaptureEngineering(shuttleUid, mapped, capturedRoots, out var machines, out captureError))
+        {
+            reason = captureError;
             return false;
         }
 
@@ -135,7 +141,7 @@ public sealed partial class DrydockSystem
             Hardpoints = CaptureHardpoints(shuttleUid, out var transferred),
         };
         var load = new HullLoading(arms, machines);
-        if (!ValidLoading(load, record.Hardpoints) || !CanRestoreHosts(vessel, load) || !TryQueueDel(shuttleUid))
+        if (!ValidLoading(load, record.Hardpoints) || !CanRestoreHosts(mapped, load) || !TryQueueDel(shuttleUid))
         {
             reason = "drydock-capture-failed";
             return false;
@@ -151,6 +157,9 @@ public sealed partial class DrydockSystem
 
         if (TryComp<ShuttleDeedComponent>(shuttleUid, out _))
             RemComp<ShuttleDeedComponent>(shuttleUid);
+
+        if (_station.GetOwningStation(shuttleUid) is { } shuttleStation && HasComp<ExtraShuttleInformationComponent>(shuttleStation))
+            _station.DeleteStation(shuttleStation);
 
         return true;
     }
@@ -233,9 +242,7 @@ public sealed partial class DrydockSystem
                 return false;
             }
 
-            var vesselComp = EnsureComp<VesselComponent>(grid);
-            vesselComp.VesselId = record.Vessel;
-            Dirty(grid, vesselComp);
+            _shipyard.SetVesselPrototype(grid, vessel);
 
             if (fee > 0 && (long) outpost.Balance + fee > int.MaxValue)
             {
@@ -264,13 +271,17 @@ public sealed partial class DrydockSystem
 
         drydock.StoredHulls.Remove(record);
         var shuttle = spawned.Value;
-        if (!string.IsNullOrWhiteSpace(record.CustomName))
-            _meta.SetEntityName(shuttle, record.CustomName);
+        var name = string.IsNullOrWhiteSpace(record.CustomName) ? null : record.CustomName;
+        if (name != null)
+            _meta.SetEntityName(shuttle, name);
 
         if (record.RepairProgress < 1f && TryGetPartialModifier(drydock, record.RepairProgress, out var mod))
             _gridModifiers.ModifyGrid(shuttle, [mod]);
 
+        _shipyard.InitializeVesselLaunch(shuttle, vessel, company?.Id, name);
         SpawnAndAssignDeed(drydock, shuttle, actor, record.CustomName);
+        _shipyard.ApplyVesselLaunchComponents(shuttle, vessel, outpostUid);
+        _shipyard.CompleteVesselLaunch(shuttle, actor);
 
         launchedShuttle = shuttle;
         return true;

@@ -16,11 +16,11 @@ public sealed partial class WillToLiveSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<WillToLiveComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<WillToLiveComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WillToLiveComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnStartup(Entity<WillToLiveComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<WillToLiveComponent> ent, ref MapInitEvent args)
     {
         AdjustDeathThreshold(ent.Owner, ent.Comp.DeadIncrease);
     }

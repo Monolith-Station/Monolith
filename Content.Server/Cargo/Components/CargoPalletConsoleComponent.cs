@@ -22,4 +22,10 @@ public sealed partial class CargoPalletConsoleComponent : Component
     [DataField]
     public EntityWhitelist? Whitelist;
     // End Frontier
+
+    /// <summary>
+    /// Mono - Apply the console's rate to the full payout, including trade crates and market-exempt goods.
+    /// </summary>
+    [DataField]
+    public bool ApplyMarketModifierToTotal;
 }

@@ -22,5 +22,8 @@ public enum PowerCellVisuals : byte
 [Serializable, NetSerializable]
 public enum PowerCellSlotVisuals : byte
 {
-    Enabled
+    // Mono Start - WizDen #45016
+    Enabled,
+    CanUse
+    // Mono End
 }

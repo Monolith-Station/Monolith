@@ -3,6 +3,8 @@
 
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Mono.FireControl;
+using Content.Shared._Mono.Sandbox;
+using Content.Server._Mono.Drone.EntitySystems;
 using Content.Shared.Power;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
@@ -29,6 +31,7 @@ public sealed partial class FireControlSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private GunSystem _gun = default!;
+    [Dependency] private DroneFireSafetySystem _droneSafety = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!;
@@ -151,7 +154,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnSensorsConsoleRefresh(EntityUid uid, FireControlConsoleComponent component, SensorsConsoleRefreshEvent args)
     {
-        UpdateUi(uid, component);
+        if (!component.SharedWithShuttle)
+            UpdateUi(uid, component);
     }
 
     private void Disconnect(EntityUid server, FireControlServerComponent? component = null)
@@ -208,8 +212,15 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
         }
 
+        foreach (var uid in server.Controlled)
+        {
+            if (TryComp<FireControllableComponent>(uid, out var controllable) && controllable.ControllingServer == component.ControllingServer)
+                controllable.ControllingServer = null;
+        }
+
         server.Controlled.Clear();
         server.UsedProcessingPower = 0;
+        _sandbox.LaunchersChanged(grid);
 
         var query = EntityQueryEnumerator<FireControllableComponent>();
 
@@ -267,13 +278,32 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         controlComp.Controlled.Remove(controllable);
+        if (controlComp.ConnectedGrid is { } grid && HasComp<SandboxLauncherComponent>(controllable))
+            _sandbox.LaunchersChanged(grid);
         controlComp.UsedProcessingPower -= GetProcessingPowerCost(controllable, component);
         component.ControllingServer = null;
     }
 
+    internal void RefreshSandboxLauncher(EntityUid uid)
+    {
+        if (!TryComp<FireControllableComponent>(uid, out var control) || TerminatingOrDeleted(uid))
+            return;
+        if (control.ControllingServer is { } server &&
+            (!TryComp<FireControlServerComponent>(server, out var link) || !link.Controlled.Contains(uid)))
+            control.ControllingServer = null;
+        if (!Transform(uid).Anchored || !_power.IsPowered(uid))
+        {
+            Unregister(uid, control);
+            return;
+        }
+        if (control.ControllingServer == null)
+            TryRegister(uid, control);
+    }
+
     private bool TryRegister(EntityUid controllable, FireControllableComponent? component = null)
     {
-        if (!Resolve(controllable, ref component))
+        if (!Resolve(controllable, ref component) || TerminatingOrDeleted(controllable) ||
+            EntityManager.IsQueuedForDeletion(controllable) || !Transform(controllable).Anchored)
             return false;
 
         var gridServer = TryGetGridServer(controllable);
@@ -296,6 +326,8 @@ public sealed partial class FireControlSystem : EntitySystem
         {
             gridServer.ServerComponent.UsedProcessingPower += processingPowerCost;
             component.ControllingServer = gridServer.ServerUid;
+            if (gridServer.ServerComponent.ConnectedGrid is { } grid && HasComp<SandboxLauncherComponent>(controllable))
+                _sandbox.LaunchersChanged(grid);
             return true;
         }
         else
@@ -503,7 +535,8 @@ public sealed partial class FireControlSystem : EntitySystem
     /// <summary>
     /// Attempts to fire a weapon, handling aiming and firing logic.
     /// </summary>
-    public bool AttemptFire(EntityUid weapon, EntityUid user, EntityCoordinates coords, FireControllableComponent? comp = null, bool noServer = false)
+    public bool AttemptFire(EntityUid weapon, EntityUid user, EntityCoordinates coords, FireControllableComponent? comp = null, bool noServer = false,
+        bool sandbox = false, EntityUid? droneConsole = null)
     {
         if (!Resolve(weapon, ref comp))
             return false;
@@ -518,6 +551,9 @@ public sealed partial class FireControlSystem : EntitySystem
         var weaponPos = weaponCoords.Position;
         var targetCoords = coords.ToMap(EntityManager, _xform);
         var targetPos = targetCoords.Position;
+        if (droneConsole is { } console && weaponXform.GridUid is { } drone &&
+            _droneSafety.IsFriendlyInFireLine(console, drone, weaponCoords, targetCoords))
+            return false;
 
         // Calculate direction
         var direction = targetPos - weaponPos;
@@ -543,7 +579,10 @@ public sealed partial class FireControlSystem : EntitySystem
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
 
-        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2));
+        if (sandbox)
+            return _gun.ShootSandbox(weapon, gun, coords);
+
+        _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2), phaseProjectiles: true);
         return true;
     }
 

@@ -1,0 +1,21 @@
+# Mono Start
+- files: ["ambiforest_day.ogg"]
+  license: "CC0-1.0"
+  copyright: "By kvgarlic on Freesound, via CrystallEdge. Mixed from stereo to mono and amplified by 13dB."
+  source: "https://freesound.org/people/kvgarlic/sounds/135834/"
+
+- files: ["ambiforest_night.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "By Moulaythami on Freesound, via CrystallEdge. Mixed from stereo to mono and amplified by 14dB. https://creativecommons.org/licenses/by/4.0/"
+  source: "https://freesound.org/people/Moulaythami/sounds/536930/"
+
+- files: ["cave.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "By EminYILDIRIM on Freesound, via CrystallEdge. Mixed from stereo to mono, amplified by 14dB, trimmed 97 samples from the start and 10 from the end for looping, then resampled to 48kHz. https://creativecommons.org/licenses/by/4.0/"
+  source: "https://freesound.org/people/EminYILDIRIM/sounds/711956/"
+
+- files: ["winds.ogg"]
+  license: "CC-BY-NC-4.0"
+  copyright: "By jgrzinich on Freesound, via CrystallEdge. Mixed from stereo to mono and amplified by 13dB. https://creativecommons.org/licenses/by-nc/4.0/"
+  source: "https://freesound.org/people/jgrzinich/sounds/329805/"
+# Mono End

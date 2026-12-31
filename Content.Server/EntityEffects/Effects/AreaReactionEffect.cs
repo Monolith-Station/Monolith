@@ -47,6 +47,7 @@ public sealed partial class AreaReactionEffect : EntityEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
             => Loc.GetString("reagent-effect-guidebook-area-reaction",
+                    ("chance", Probability), // Mono
                     ("duration", _duration)
                 );
 

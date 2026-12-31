@@ -1,0 +1,161 @@
+- type: entity
+  parent: OrganHumanHeart
+  id: OrganHeartMMCHibiki
+  name: MMC EVT-003 "Raijin" replacement heart
+  description: The harder you get hit, the stronger the shockwave you can send back.
+  components:
+  - type: Cybernetics
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/cybernetics.rsi
+    state: booster
+  - type: Organ
+    onAdd:
+    - type: KineticHeart
+      action: ActionMMCHibiki
+      impactEffect: BulletImpactEffectKinetic
+      pulseSound:
+        path: /Audio/_Mono/Mieyo/pulse.ogg
+        params: { volume: -2 }
+      readySound:
+        path: /Audio/_Mono/Mieyo/ready.ogg
+        params: { volume: -10 }
+      minimum: 15
+      capacity: 60
+      decayDelay: 10
+      decay: 0.5
+      range: 8
+      throwDistance: 5
+      itemMultiplier: 1.5
+      coneCosine: 0.707
+      knockdownThreshold: 45
+      knockdown: 1.2
+
+- type: entity
+  parent: OrganHumanHeart
+  id: OrganHeartMMCYuyo
+  name: MMC EVT-004 "Enma" bypass gate
+  description: Buys you a few seconds to get to medbay before your injuries catch up with you.
+  components:
+  - type: Cybernetics
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/mieyo_augments.rsi
+    state: yuyo
+  - type: Organ
+    onAdd:
+    - type: TraumaReservoir
+      action: ActionMMCYuyo
+      engageSound:
+        path: /Audio/_Mono/Mieyo/bypass.ogg
+        params: { volume: -4 }
+      releaseSound:
+        path: /Audio/_Mono/Mieyo/debt.ogg
+        params: { volume: -8 }
+      capacity: 100
+      fraction: 0.75
+      duration: 8
+      repaymentSeconds: 30
+
+- type: entity
+  parent: BaseSubdermalAugment
+  id: OrganMMCUroko
+  name: MMC SBR-114 "Kintsugi" adaptive plating
+  description: These scales harden against repeated hits of the same kind, but an EMP shuts them off.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/uroko.rsi
+    state: icon
+  - type: Organ
+    onAdd:
+    - type: AdaptivePlating
+      engageSound:
+        path: /Audio/_Mono/Mieyo/adapt.ogg
+        params: { volume: -2 }
+      deflectSound:
+        path: /Audio/_Mono/Mieyo/block.ogg
+        params: { volume: -7 }
+      soundInterval: 0.2
+      step: 0.16
+      limit: 2
+      memory: 10
+
+- type: entity
+  parent: BaseSubdermalAugment
+  id: OrganMMCIwao
+  name: MMC SBR-126 "Fudo" trauma lock
+  description: Braces that lock your joints so the pads under your skin take the brunt of the hit.
+  components:
+  - type: Sprite
+    state: skeletal_bracing
+  - type: Organ
+    onAdd:
+    - type: TraumaLock
+      action: ActionMMCIwao
+      engageSound:
+        path: /Audio/_Mono/Mieyo/lock.ogg
+        params: { volume: -3 }
+      releaseSound:
+        path: /Audio/_Mono/Mieyo/release.ogg
+        params: { volume: -8 }
+      duration: 2.5
+      resistance: 0.8
+      staminaCost: 30
+      cooldown: 10
+
+- type: entity
+  parent: BaseSupplementaryAugment
+  id: OrganMMCMusubi
+  name: MMC CVS-32 "Akaito" circulatory coupler
+  description: A transfusion pump with a retractable line that draws straight from your bloodstream.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/mieyo_augments.rsi
+    state: musubi
+  - type: ThoracicAugment
+  - type: Organ
+    slotId: thoracic
+    onAdd:
+    - type: CirculatoryLink
+      linkAction: ActionMMCMusubi
+      connectSound:
+        path: /Audio/_Mono/Mieyo/connect.ogg
+        params: { volume: -2 }
+      selectorSound:
+        path: /Audio/_Mono/Mieyo/selector.ogg
+        params: { volume: -6 }
+      disconnectSound:
+        path: /Audio/_Mono/Mieyo/disconnect.ogg
+        params: { volume: -6 }
+      modeAction: ActionMMCMusubiMode
+      bloodRate: 5
+      oxygenRate: 3
+      chemicalRate: 1
+      donorReserve: 0.7
+      range: 1.5
+      interval: 1
+
+- type: entity
+  parent: BaseSupplementaryAugment
+  id: OrganMMCShirase
+  name: MMC NCI-208 "Shirase" neural interface
+  description: Lets you share markers on a headset channel or a handheld radio frequency.
+  components:
+  - type: Sprite
+    state: circuit
+  - type: Augmentation
+    part: Head
+  - type: NeuralAugment
+  - type: Organ
+    slotId: neural
+    onAdd:
+    - type: TacticalLink
+      action: ActionMMCShirase
+      settingsAction: ActionMMCShiraseSettings
+      handheldChannel: Handheld
+      sounds:
+        Position: { path: /Audio/_Mono/Mieyo/position.ogg, params: { volume: -8 } }
+        Danger: { path: /Audio/_Mono/Mieyo/danger.ogg, params: { volume: -7 } }
+        Rally: { path: /Audio/_Mono/Mieyo/rally.ogg, params: { volume: -8 } }
+        Medical: { path: /Audio/_Mono/Mieyo/medical.ogg, params: { volume: -8 } }
+        Contact: { path: /Audio/_Mono/Mieyo/contact.ogg, params: { volume: -8 } }
+      lifetime: 8
+      advanced: true

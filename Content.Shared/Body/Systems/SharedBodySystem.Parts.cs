@@ -1,5 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+// Mono Start
+using Content.Shared._Mono.Body;
+using Content.Shared._Shitmed.Body.Organ;
+// Mono End
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
@@ -299,8 +303,13 @@ public partial class SharedBodySystem
 
                 Dirty(organ, organComp);
 
+                var updateAugment = organComp.Enabled && organComp.OnAdd != null && HasComp<AugmentationComponent>(organ); // Mono
                 if (organComp.Body is { Valid: true } oldBodyUid)
                 {
+                    // Mono Start
+                    if (updateAugment)
+                        RaiseLocalEvent(organ, new OrganComponentsModifyEvent(oldBodyUid, false));
+                    // Mono End
                     var removedEv = new OrganRemovedFromBodyEvent(oldBodyUid, ent);
                     RaiseLocalEvent(organ, ref removedEv);
                 }
@@ -310,6 +319,10 @@ public partial class SharedBodySystem
                 {
                     var addedEv = new OrganAddedToBodyEvent(bodyUid.Value, ent);
                     RaiseLocalEvent(organ, ref addedEv);
+                    // Mono Start
+                    if (updateAugment)
+                        RaiseLocalEvent(organ, new OrganComponentsModifyEvent(bodyUid.Value, true));
+                    // Mono End
                 }
             }
         }

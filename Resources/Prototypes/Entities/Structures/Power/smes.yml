@@ -58,6 +58,10 @@
     - type: BatteryCharger
       voltage: High
       node: input
+    # Mono Start
+    - type: PacketNetwork
+      frequency: PowerFrequency
+    # Mono End
     - type: PowerNetworkBattery
       maxSupply: 150000
       maxChargeRate: 5000

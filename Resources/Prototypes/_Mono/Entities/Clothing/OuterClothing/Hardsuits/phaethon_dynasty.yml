@@ -131,7 +131,7 @@
     - RogueHardsuit
 
 - type: entity
-  parent: ClothingOuterHardsuitSyndieCommander
+  parent: [ BaseC3PirateContrabandNoValue, ClothingOuterHardsuitSyndieCommander ]
   id: ClothingOuterHardsuitVizier
   name: PDV CV-67 combat tacsuit
   description: An adorned tacsuit designed with an imperfect nanolaminate composition. High maneuverability, sturdy armor.

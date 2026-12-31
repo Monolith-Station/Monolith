@@ -50,11 +50,17 @@
       - id: AmmoBox12_gaugeFlare
         name: 32-round shell box (12 gauge flare)
       - id: Cartridge35mmGrenadeHEDP
-        max: 2
+        choices: { CrocusHEDP: 2 }
         recommended: true
         name: 35mm HEDP grenade (UBGL)
       - id: Cartridge35mmGrenadeFlash
+        choices: { CrocusFlashbang: 2 }
         name: 35mm flash grenade (UBGL)
+      - id: Cartridge35mmGrenadeSmoke
+        choices: { CrocusSmoke: 3 }
+        name: 35mm smoke grenade (UBGL)
+      - id: Cartridge35mmGrenadeIllumination
+        name: 35mm illumination round (UBGL)
       - id: Cartridge35mmGrenadeBaton
         name: 35mm baton grenade (UBGL)
       - id: Cartridge35mmGrenadeEMP
@@ -87,6 +93,10 @@
       - id: GunAttachmentQLG20
         name: QLG-20 UBGL (Lecter only)
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: Utilities
       choices: { Utilities: 3 }
       entries:
@@ -95,13 +105,16 @@
         points: 1
         recommended: true
       - id: ExGrenade
+        choices: { CrocusExplosive: 1 }
         name: explosive grenade
         recommended: true
         points: 1
       - id: GrenadeFlashBang
+        choices: { CrocusFlashbang: 2 }
         name: flashbang
         recommended: true
       - id: SmokeGrenade
+        choices: { CrocusSmoke: 3 }
         name: smoke grenade
         recommended: true
       - id: FireExtinguisherBluespace
@@ -112,7 +125,6 @@
       - id: Floodlight
         name: floodlight
       - id: PinpointerSyndicateCrocusBeacon
-        name: radio-uplink beacon pinpointer
       - id: RemoteSignallerAdvanced
         name: remote signaller
       - id: DefibrillatorCompact
@@ -228,11 +240,17 @@
       - id: AmmoBox12_gaugeFlare
         name: 32-round shell box (12 gauge flare)
       - id: Cartridge35mmGrenadeHEDP
-        max: 2
+        choices: { CrocusHEDP: 2 }
         recommended: true
         name: 35mm HEDP grenade (UBGL)
       - id: Cartridge35mmGrenadeFlash
+        choices: { CrocusFlashbang: 2 }
         name: 35mm flash grenade (UBGL)
+      - id: Cartridge35mmGrenadeSmoke
+        choices: { CrocusSmoke: 3 }
+        name: 35mm smoke grenade (UBGL)
+      - id: Cartridge35mmGrenadeIllumination
+        name: 35mm illumination round (UBGL)
       - id: Cartridge35mmGrenadeBaton
         name: 35mm baton grenade (UBGL)
       - id: Cartridge35mmGrenadeEMP
@@ -265,6 +283,10 @@
       - id: GunAttachmentRKR40
         name: RKR/40 UBGL (Vympel only)
         points: 1
+    - name: crocus-vendor-navigation
+      choices: { CrocusMap: 1 }
+      entries:
+      - id: CrocusTacticalMap
     - name: Utilities
       choices: { Utilities: 3 }
       entries:
@@ -273,13 +295,16 @@
         points: 1
         recommended: true
       - id: ExGrenade
+        choices: { CrocusExplosive: 1 }
         name: explosive grenade
         recommended: true
         points: 1
       - id: GrenadeFlashBang
+        choices: { CrocusFlashbang: 2 }
         name: flashbang
         recommended: true
       - id: SmokeGrenade
+        choices: { CrocusSmoke: 3 }
         name: smoke grenade
         recommended: true
       - id: FireExtinguisherBluespace
@@ -290,7 +315,6 @@
       - id: Floodlight
         name: floodlight
       - id: PinpointerSyndicateCrocusBeacon
-        name: radio-uplink beacon pinpointer
       - id: RemoteSignallerAdvanced
         name: remote signaller
       - id: DefibrillatorCompact

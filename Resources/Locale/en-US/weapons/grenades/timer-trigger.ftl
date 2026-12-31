@@ -1,11 +1,15 @@
 
-verb-trigger-timer-set = {$time} Seconds
-verb-trigger-timer-set-current = {$time} Seconds (current)
+# Mono Start
+verb-trigger-timer-set = {NATURALFIXED($time, 2)}s
+verb-trigger-timer-set-current = {NATURALFIXED($time, 2)}s (current)
+# Mono End
 verb-trigger-timer-cycle = Cycle Time Delay
 
-examine-trigger-timer = The timer is set to {$time} seconds.
+# Mono
+examine-trigger-timer = The timer is set to {NATURALFIXED($time, 2)}s.
 
-popup-trigger-timer-set = Timer set to {$time} seconds.
+# Mono
+popup-trigger-timer-set = Timer set to {NATURALFIXED($time, 2)}s.
 
 verb-start-detonation = Start detonation
 

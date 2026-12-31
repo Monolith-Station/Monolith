@@ -14,4 +14,15 @@ public sealed partial class DroneControlComponent : Component
 
     [DataField]
     public string TargetKey = "DroneTarget";
+
+    // Mono Start
+    [DataField]
+    public float ApproachTimeout = 120f;
+
+    [DataField]
+    public float AttackDwell = 30f;
+
+    [DataField]
+    public float FollowDwell = 15f;
+    // Mono End
 }

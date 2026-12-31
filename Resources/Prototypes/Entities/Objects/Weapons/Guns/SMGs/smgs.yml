@@ -5,6 +5,8 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  # Mono
+  - type: InfantryGunVisuals
   - type: Sprite
   - type: Item
     size: Large

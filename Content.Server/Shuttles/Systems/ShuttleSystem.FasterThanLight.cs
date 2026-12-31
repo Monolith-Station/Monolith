@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Server._NF.PublicTransit.Components; // Mono
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Station.Events;
@@ -361,10 +362,10 @@ public sealed partial class ShuttleSystem
     }
 
     /// <summary>
-    /// Moves a shuttle from its current position to docked on the target one.
+    /// Mono - Queues a jump to a dock on the target grid and returns whether startup began.
     /// If no docks are free when FTLing it will arrive in proximity
     /// </summary>
-    public void FTLToDock(
+    public bool FTLToDock(
         EntityUid shuttleUid,
         ShuttleComponent component,
         EntityUid target,
@@ -372,14 +373,12 @@ public sealed partial class ShuttleSystem
         float? hyperspaceTime = null,
         string? priorityTag = null)
     {
-        // TODO: Validation
-        if (!TryComp<FTLDestinationComponent>(_mapSystem.GetMapOrInvalid(_transform.GetMapId(target)), out var dest))
-        {
-            return;
-        }
-
-        if (!dest.Enabled)
-            return;
+        // Mono Start
+        if (HasComp<FTLComponent>(shuttleUid) ||
+            !_xformQuery.TryComp(target, out var targetXform) ||
+            !TryComp<FTLDestinationComponent>(targetXform.MapUid, out var dest) || !dest.Enabled)
+            return false;
+        // Mono End
 
         // Check if destination is in an expedition map
         var targetCoords = new EntityCoordinates(target, Vector2.Zero);
@@ -414,15 +413,17 @@ public sealed partial class ShuttleSystem
             }
         }
 
-        var hyperspace = EnsureComp<FTLComponent>(shuttleUid);
-        SetupFTL(hyperspace, startupTime, hyperspaceTime, priorityTag);
+        // Mono Start
+        if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
+            return false;
+        // Mono End
 
         if (TryComp<DockingComponent>(target, out var dock) && dock.Docked && dock.DockedWith != null)
         {
             hyperspace.TargetCoordinates = new EntityCoordinates(dock.DockedWith.Value, Vector2.Zero);
             hyperspace.TargetAngle = _transform.GetWorldRotation(dock.DockedWith.Value) + Math.PI;
         }
-        else if (TryFTLDock(shuttleUid, component, target, out var config))
+        else if (_dockSystem.GetDockingConfig(shuttleUid, target, priorityTag) is { } config) // Mono
         {
             hyperspace.TargetCoordinates = config.Coordinates;
             hyperspace.TargetAngle = config.Angle;
@@ -438,6 +439,11 @@ public sealed partial class ShuttleSystem
             hyperspace.TargetCoordinates = Transform(shuttleUid).Coordinates;
             Log.Error($"Unable to FTL grid {ToPrettyString(shuttleUid)} to target properly?");
         }
+
+        // Mono Start
+        SetupFTL(hyperspace, startupTime, hyperspaceTime, priorityTag);
+        return true;
+        // Mono End
     }
 
     /// <summary>
@@ -557,18 +563,21 @@ public sealed partial class ShuttleSystem
             return false;
         }
 
-        // Get all docked shuttles to determine which ones are traveling together
-        var dockedShuttles = new HashSet<EntityUid>();
-        GetAllDockedShuttles(uid, dockedShuttles);
-
+        // Mono Start
         // Force undock emergency and arrivals shuttles
-        if (HasComp<EmergencyShuttleComponent>(uid) || HasComp<ArrivalsShuttleComponent>(uid))
+        if (HasComp<EmergencyShuttleComponent>(uid) || HasComp<ArrivalsShuttleComponent>(uid) ||
+            HasComp<TransitShuttleComponent>(uid))
         {
             _dockSystem.UndockDocks(uid);
         }
         // For other shuttles, check if docked shuttles can FTL and only undock those that cannot
         else
         {
+            // Get all docked shuttles to determine which ones are traveling together
+            var dockedShuttles = new HashSet<EntityUid>();
+            GetAllDockedShuttles(uid, dockedShuttles);
+            // Mono End
+
             // Check if all docked shuttles can FTL
             bool canAllFTL = true;
             foreach (var dockedUid in dockedShuttles)
@@ -1272,8 +1281,7 @@ public sealed partial class ShuttleSystem
                 else
                 {
                     var margin = _random.NextFloat(-maxMargin, maxMargin);
-                    targetAABB.Left += margin;
-                    targetAABB.Right += margin;
+                    targetAABB = targetAABB.Translated(new Vector2(margin, 0)); // Mono
                 }
 
                 if (positiveY == true)
@@ -1291,8 +1299,7 @@ public sealed partial class ShuttleSystem
                 else
                 {
                     var margin = _random.NextFloat(-maxMargin, maxMargin);
-                    targetAABB.Bottom += margin;
-                    targetAABB.Top += margin;
+                    targetAABB = targetAABB.Translated(new Vector2(0, margin)); // Mono
                 }
             }
             iteration++;
@@ -1565,6 +1572,12 @@ public sealed partial class ShuttleSystem
             return;
         var xform = _xformQuery.GetComponent(entity);
         DoTheDinosaur(xform);
+
+        // Mono Start
+        // Ensure the shuttle is undocked before initiating FTL travel
+        if (HasComp<TransitShuttleComponent>(uid))
+            _dockSystem.UndockDocks(uid);
+        // Mono End
 
         comp.State = FTLState.Travelling;
         var fromMapUid = xform.MapUid;

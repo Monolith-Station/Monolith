@@ -124,7 +124,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
                 if (args.State != BoundKeyState.Down)
                     return false;
 
-                TriggerAction(boundId);
+                TriggerAction(boundId, args); // Mono
                 return true;
             }, false, true));
         }
@@ -350,7 +350,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         CommandBinds.Unregister<ActionUIController>();
     }
 
-    private void TriggerAction(int index)
+    private void TriggerAction(int index, in PointerInputCmdArgs args) // Mono
     {
         if (_actionsSystem == null ||
             !_actions.TryGetValue(index, out var actionId) ||
@@ -358,6 +358,17 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         {
             return;
         }
+
+        // Mono Start
+        if (baseAction is WorldTargetActionComponent { Event: Content.Shared._Mono.Body.TacticalPingEvent } ping)
+        {
+            if (ping.Enabled && !(ping.Cooldown is { } cooldown && cooldown.End > _timing.CurTime) &&
+                _playerManager.LocalEntity is { } user && args.Coordinates.IsValid(EntityManager) &&
+                EntityManager.TryGetComponent<ActionsComponent>(user, out var actions))
+                TryTargetWorld(args, actionId.Value, ping, user, actions);
+            return;
+        }
+        // Mono End
 
         if (baseAction is BaseTargetActionComponent action)
             ToggleTargeting(actionId.Value, action);

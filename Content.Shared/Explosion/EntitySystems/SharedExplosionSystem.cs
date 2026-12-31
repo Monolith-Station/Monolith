@@ -17,7 +17,7 @@ public abstract class SharedExplosionSystem : EntitySystem
 
     private void OnArmorExamine(Entity<ExplosionResistanceComponent> ent, ref ArmorExamineEvent args)
     {
-        var value = MathF.Round((1f - ent.Comp.DamageCoefficient) * 100, 1);
+        var value = Math.Round((1f - ent.Comp.DamageCoefficient) * 100, 1); // Mono
 
         if (value == 0)
             return;

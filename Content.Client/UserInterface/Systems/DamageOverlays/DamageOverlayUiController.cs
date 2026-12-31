@@ -36,13 +36,14 @@ public sealed partial class DamageOverlayUiController : UIController
         ClearOverlay();
         if (!EntityManager.TryGetComponent<MobStateComponent>(args.Entity, out var mobState))
             return;
-        if (mobState.CurrentState != MobState.Dead)
-            UpdateOverlays(args.Entity, mobState);
+        UpdateOverlays(args.Entity, mobState); // Mono
+        CheckBodyReturn(args.Entity); // Mono
         _overlayManager.AddOverlay(_overlay);
     }
 
     private void OnPlayerDetached(LocalPlayerDetachedEvent args)
     {
+        RememberBody(args.Entity); // Mono
         _overlayManager.RemoveOverlay(_overlay);
         ClearOverlay();
     }
@@ -65,10 +66,7 @@ public sealed partial class DamageOverlayUiController : UIController
 
     private void ClearOverlay()
     {
-        _overlay.DeadLevel = 0f;
-        _overlay.CritLevel = 0f;
-        _overlay.BruteLevel = 0f;
-        _overlay.OxygenLevel = 0f;
+        ResetFeedback(); // Mono
     }
 
     //TODO: Jezi: adjust oxygen and hp overlays to use appropriate systems once bodysim is implemented
@@ -89,21 +87,24 @@ public sealed partial class DamageOverlayUiController : UIController
         }
 
         var critThreshold = foundThreshold.Value;
-        _overlay.State = mobState.CurrentState;
+        SetFeedbackState(entity, mobState, damageable); // Mono
+        _overlay.BruteLevel = 0; // Mono
+        _overlay.OxygenLevel = 0; // Mono
+        _overlay.CritLevel = 0; // Mono
 
         switch (mobState.CurrentState)
         {
             case MobState.Alive:
                 {
-                    if (!EntityManager.HasComponent<PainNumbnessComponent>(entity)) // Mono - makes this look better
+                    if (_overlay.Synthetic) // Mono
+                        _overlay.BruteLevel = FixedPoint2.Min(1f, damageable.TotalDamage / critThreshold).Float();
+                    else if (!EntityManager.HasComponent<PainNumbnessComponent>(entity)) // Mono - makes this look better
                     {
                         if (damageable.DamagePerGroup.TryGetValue("Brute", out var bruteDamage))
                             _overlay.BruteLevel = FixedPoint2.Min(1f, bruteDamage / critThreshold).Float();
                         if (damageable.DamagePerGroup.TryGetValue("Burn", out var burnDamage)) // Adds burn damage to pain overlay - Mono
                             _overlay.BruteLevel = FixedPoint2.Min(1f, _overlay.BruteLevel + (burnDamage / critThreshold)).Float();
                     }
-                    else
-                        _overlay.BruteLevel = 0;
 
                     if (damageable.DamagePerGroup.TryGetValue("Airloss", out var oxyDamage))
                     {
@@ -114,26 +115,12 @@ public sealed partial class DamageOverlayUiController : UIController
                     {
                         _overlay.BruteLevel = 0;
                     }
-
-                    _overlay.CritLevel = 0;
-                    _overlay.DeadLevel = 0;
                     break;
                 }
             case MobState.Critical:
                 {
-                    if (!_mobThresholdSystem.TryGetDeadPercentage(entity,
-                            FixedPoint2.Max(0.0, damageable.TotalDamage), out var critLevel))
-                        return;
-                    _overlay.CritLevel = critLevel.Value.Float();
-
-                    _overlay.BruteLevel = 0;
-                    _overlay.DeadLevel = 0;
-                    break;
-                }
-            case MobState.Dead:
-                {
-                    _overlay.BruteLevel = 0;
-                    _overlay.CritLevel = 0;
+                    if (_mobThresholdSystem.TryGetDeadThreshold(entity, out var dead, thresholds) && dead.Value > critThreshold) // Mono
+                        _overlay.CritLevel = Math.Clamp(((damageable.TotalDamage - critThreshold) / (dead.Value - critThreshold)).Float(), 0f, 1f);
                     break;
                 }
         }

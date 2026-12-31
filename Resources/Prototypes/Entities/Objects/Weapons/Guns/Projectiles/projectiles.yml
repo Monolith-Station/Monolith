@@ -67,6 +67,8 @@
   description: If you can see this you're probably dead!
   abstract: true
   components:
+  # Mono
+  - type: InfantryRound
   - type: Reflective
   - type: FlyBySound
   - type: Clickable

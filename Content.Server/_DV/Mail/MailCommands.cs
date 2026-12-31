@@ -148,7 +148,10 @@ public sealed partial class MailToCommand : LocalizedCommands // Frontier: ICons
 
         var teleporterQueue = containerSystem.EnsureContainer<Container>((EntityUid)teleporterUid, "queued");
         containerSystem.Insert(mailUid, teleporterQueue);
-        shell.WriteLine(Loc.GetString("command-mailto-success", ("timeToTeleport", sectorMail.TeleportInterval.TotalSeconds - sectorMail.Accumulator))); // Frontier: use SectorMailComponent
+        // Mono Start
+        var remaining = Math.Max(0, Math.Ceiling(sectorMail.TeleportInterval.TotalSeconds - sectorMail.Accumulator)); // Frontier: use SectorMailComponent
+        shell.WriteLine(Loc.GetString("command-mailto-success", ("timeToTeleport", remaining)));
+        // Mono End
     }
 
     // Frontier: completion

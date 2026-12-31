@@ -12,8 +12,11 @@
 - type: latheRecipePack
   id: MonoTSFWeaponsDynamicMelee
   recipes:
+  - EnergySwordTSF
   - EnergyShieldTSF
   - CrowbarPocketTSF
+  - NavyOfficerSabreTSF
+  - SecBreachingHammerTSF
 
 - type: latheRecipePack
   id: MonoTSFWeaponsDynamicRanged
@@ -27,6 +30,9 @@
   - WeaponLMGGrizzlyTSF
   - WeaponDEWCalico
   - WeaponDEWSmilodon
+  - WeaponEnergyRevolver
+  - WeaponEmpEmitter
+  - WeaponRevolverMatebaTSF
   #- WeaponLauncherTSFOsiris
   - WeaponLauncherTSFAnubis
   #- WeaponAMRShenzhenTSF
@@ -57,6 +63,7 @@
   - BasicBorgCombatModuleTSF
   - AdvancedBorgCombatModuleTSF
   - AutosurgeonSandevistanTSF
+  - HoloprojectorFieldTSF
 #  - AutosurgeonShuntTSF
 
 - type: latheRecipePack

@@ -1,7 +1,9 @@
 using System.Linq; // Frontier
+using Content.Server._Mono.Construction; // Mono
 using Content.Server.Construction.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Construction.Prototypes;
+using Content.Shared.Stacks; // Mono
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes; // Frontier
@@ -26,7 +28,11 @@ public sealed partial class ConstructionSystem
 
     private void OnMachineMapInit(EntityUid uid, MachineComponent component, MapInitEvent args)
     {
-        CreateBoardAndStockParts(uid, component);
+        // Mono Start
+        if (!HasComp<ConstructionPartsLoadedComponent>(uid))
+            CreateBoardAndStockParts(uid, component);
+        // Mono End
+        component.RestoredParts = null; // Mono
         RefreshParts(uid, component); // Frontier: get initial upgrade values
     }
 
@@ -86,9 +92,19 @@ public sealed partial class ConstructionSystem
             var partProto = component.PartOverrides.ContainsKey(part)
                 ? component.PartOverrides[part]
                 : _prototypeManager.Index<MachinePartPrototype>(part).StockPartPrototype;
+            var replacements = component.RestoredParts?.GetValueOrDefault(part.Id); // Mono
             for (var i = 0; i < amount; i++)
             {
-                var p = EntityManager.SpawnEntity(partProto, xform.Coordinates);
+                // Mono Start
+                var installed = partProto;
+                if (replacements != null && i < replacements.Count &&
+                    _prototypeManager.TryIndex<EntityPrototype>(replacements[i], out var proto) &&
+                    !proto.Abstract && proto.TryComp<MachinePartComponent>(out var stock, Factory) &&
+                    stock.PartType == part && (!proto.TryComp<StackComponent>(out var stack, Factory) || stack.Count == 1))
+                    installed = proto.ID;
+
+                var p = SpawnAttachedTo(installed, xform.Coordinates);
+                // Mono End
 
                 if (!_container.Insert(p, partContainer))
                     throw new Exception($"Couldn't insert machine part of type {part} to machine with prototype {partProto.ToString() ?? "N/A"}!");

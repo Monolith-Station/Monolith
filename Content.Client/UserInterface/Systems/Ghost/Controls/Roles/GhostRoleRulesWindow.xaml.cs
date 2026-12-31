@@ -18,15 +18,17 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
         public GhostRoleRulesWindow(string rules, Action<BaseButton.ButtonEventArgs> requestAction)
         {
             RobustXamlLoader.Load(this);
-            var ghostRoleTime = _cfg.GetCVar(CCVars.GhostRoleTime);
-            _timer = ghostRoleTime;
-
-            if (ghostRoleTime > 0f)
+            // Mono Start
+            _timer = _cfg.GetCVar(CCVars.GhostRoleTime);
+            RequestButton.Disabled = _timer > 0f;
+            if (RequestButton.Disabled)
             {
-                RequestButton.Text = Loc.GetString("ghost-roles-window-request-role-button-timer", ("time", $"{_timer:0.0}"));
-                TopBanner.SetMessage(FormattedMessage.FromMarkupPermissive(rules + "\n" + Loc.GetString("ghost-roles-window-rules-footer", ("time", ghostRoleTime))));
-                RequestButton.Disabled = true;
+                RequestButton.Text = Loc.GetString("ghost-roles-window-request-role-button-timer", ("time", Math.Ceiling(_timer * 10) / 10));
+                rules += "\n" + Loc.GetString("ghost-roles-window-rules-footer", ("time", _timer));
             }
+
+            TopBanner.SetMessage(FormattedMessage.FromMarkupPermissive(rules));
+            // Mono End
 
             RequestButton.OnPressed += requestAction;
         }
@@ -36,11 +38,16 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
         {
             base.FrameUpdate(args);
             if (!RequestButton.Disabled) return;
-            if (_timer > 0.0)
+            // Mono Start
+            var previous = Math.Ceiling(_timer * 10);
+            _timer -= args.DeltaSeconds;
+            if (_timer > 0f)
             {
-                _timer -= args.DeltaSeconds;
-                RequestButton.Text = Loc.GetString("ghost-roles-window-request-role-button-timer", ("time", $"{_timer:0.0}"));
+                var tenths = Math.Ceiling(_timer * 10);
+                if (previous != tenths)
+                    RequestButton.Text = Loc.GetString("ghost-roles-window-request-role-button-timer", ("time", tenths / 10));
             }
+            // Mono End
             else
             {
                 RequestButton.Disabled = false;

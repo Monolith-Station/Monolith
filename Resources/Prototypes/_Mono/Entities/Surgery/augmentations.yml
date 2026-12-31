@@ -1,0 +1,168 @@
+- type: entity
+  parent: SurgeryBase
+  id: BaseInstallAugment
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: SurgeryOrganCondition
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: BaseRemoveAugment
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallSubdermalAugment
+  name: Install Subdermal Implant
+  components:
+  - type: SurgeryOrganCondition
+    organ:
+    - type: SubdermalAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveSubdermalAugment
+  name: Remove Subdermal Implant
+  components:
+  - type: SurgeryOrganCondition
+    organ:
+    - type: SubdermalAugment
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallMusculoskeletalAugment
+  name: Install Musculoskeletal Implant
+  components:
+  - type: SurgeryOrganCondition
+    organ:
+    - type: MusculoskeletalAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveMusculoskeletalAugment
+  name: Remove Musculoskeletal Implant
+  components:
+  - type: SurgeryOrganCondition
+    organ:
+    - type: MusculoskeletalAugment
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallThoracicAugment
+  name: Install Thoracic Implant
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenRibcage
+  - type: SurgeryOrganCondition
+    organ:
+    - type: ThoracicAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveThoracicAugment
+  name: Remove Thoracic Implant
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenRibcage
+  - type: SurgeryOrganCondition
+    organ:
+    - type: ThoracicAugment
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallNeuralAugment
+  name: Install Neural Implant
+  components:
+  - type: Surgery
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Head
+  - type: SurgeryOrganCondition
+    organ:
+    - type: NeuralAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveNeuralAugment
+  name: Remove Neural Implant
+  components:
+  - type: Surgery
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Head
+  - type: SurgeryOrganCondition
+    organ:
+    - type: NeuralAugment
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallLeftForearmAugment
+  name: Install Left Forearm Implant
+  components:
+  - type: SurgeryPartCondition
+    part: Arm
+    symmetry: Left
+  - type: SurgeryOrganCondition
+    organ:
+    - type: LeftForearmAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveLeftForearmAugment
+  name: Remove Left Forearm Implant
+  components:
+  - type: SurgeryPartCondition
+    part: Arm
+    symmetry: Left
+  - type: SurgeryOrganCondition
+    organ:
+    - type: LeftForearmAugment
+
+- type: entity
+  parent: BaseInstallAugment
+  id: SurgeryInstallRightForearmAugment
+  name: Install Right Forearm Implant
+  components:
+  - type: SurgeryPartCondition
+    part: Arm
+    symmetry: Right
+  - type: SurgeryOrganCondition
+    organ:
+    - type: RightForearmAugment
+
+- type: entity
+  parent: BaseRemoveAugment
+  id: SurgeryRemoveRightForearmAugment
+  name: Remove Right Forearm Implant
+  components:
+  - type: SurgeryPartCondition
+    part: Arm
+    symmetry: Right
+  - type: SurgeryOrganCondition
+    organ:
+    - type: RightForearmAugment

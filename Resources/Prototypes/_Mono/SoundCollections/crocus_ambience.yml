@@ -1,0 +1,51 @@
+- type: crocusAmbience
+  id: Crocus
+  gain: 0.8
+  forest:
+    path: /Audio/_CP14/Ambience/Loops/ambiforest_day.ogg
+    params: { volume: -3 }
+  nightForest:
+    path: /Audio/_CP14/Ambience/Loops/ambiforest_night.ogg
+    params: { volume: -3 }
+  nightLightThreshold: 0.55
+  winter:
+    path: /Audio/_Mono/Effects/Weather/winter_wind.ogg
+    params: { volume: -4 }
+  wind:
+    path: /Audio/_CP14/Ambience/Loops/winds.ogg
+    params: { volume: -4 }
+  tunnel:
+    path: /Audio/_CP14/Ambience/Loops/cave.ogg
+    params: { volume: -3 }
+  windLevel: 2
+  fadeDistance: 4
+  exposureFadeTime: 0.45
+  crossfadeTime: 1.4
+  recheckInterval: 1
+  closeThunderRange: 20
+  thunderSpeed: 65
+  closeThunder:
+    path: /Audio/_CP14/Ambience/Lightning/lightning_close1.ogg
+    params: { volume: -5 }
+  farThunder:
+    collection: CrocusDistantThunder
+    params: { volume: -6 }
+  closeGunfireRange: 12
+  distantShot: { volume: -6, maxDistance: 80, variation: 0.045 }
+  distantShotDuration: 0.85
+  distantShotOcclusion: 2.3
+  distantShotOcclusionPerMeter: 0.04
+  distantHeavyShot:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/gun_shotgun_heavy.ogg
+    params: { volume: -5, maxDistance: 100, variation: 0.04 }
+  distantLaunch:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/mortar.ogg
+    params: { volume: -8, maxDistance: 120, variation: 0.035 }
+  launchers: [ WeaponLauncherMyoko, GunAttachmentQLG20, GunAttachmentRKR40 ]
+
+- type: soundCollection
+  id: CrocusDistantThunder
+  files:
+  - /Audio/_CP14/Ambience/Lightning/lightning_far1.ogg
+  - /Audio/_CP14/Ambience/Lightning/lightning_far2.ogg
+  - /Audio/_CP14/Ambience/Lightning/lightning_far3.ogg

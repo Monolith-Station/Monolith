@@ -6,6 +6,8 @@
   components:
   - type: Sprite
     sprite: _CE/Structures/Architecture/Ladders/dirt_cliff.rsi
+  # Mono
+  - type: VehicleRamp
 
 - type: entity
   parent:

@@ -438,6 +438,19 @@ public sealed partial class HTNSystem : EntitySystem
         currentOperator.TaskShutdown(blackboard, status);
     }
 
+    // Mono Start
+    public void InterruptPlan(HTNComponent component)
+    {
+        component.PlanningToken?.Cancel();
+        component.PlanningToken = null;
+        component.PlanningJob = null;
+        if (component.Plan is { } plan)
+            ShutdownTask(plan.CurrentOperator, component.Blackboard, HTNOperatorStatus.Failed);
+        ShutdownPlan(component);
+        Replan(component);
+    }
+    // Mono End
+
     public void ShutdownPlan(HTNComponent component)
     {
         // Mono
