@@ -1,0 +1,98 @@
+- type: entity
+  parent: BaseItem
+  id: DistrictClaimTag
+  name: claim tag
+  description: A punched blue plastic tag with the delivery address on the back.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: silver
+      color: "#56bdff"
+    - state: idcargotechnician
+  - type: Item
+    size: Tiny
+    sprite: Objects/Misc/id_cards.rsi
+    heldPrefix: blue
+  - type: DistrictClaimTag
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: BaseStructureDynamic
+  id: DistrictConsignment
+  name: cargo crate
+  description: A freight crate with a numbered seal and a claim tag slot.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Icon
+    sprite: Structures/Storage/Crates/secure.rsi
+    state: icon
+  - type: Sprite
+    noRot: true
+    sprite: Structures/Storage/Crates/secure.rsi
+    layers:
+    - state: base
+      map: ["enum.StorageVisualLayers.Base"]
+    - state: closed
+      map: ["enum.StorageVisualLayers.Door"]
+    - state: locked
+      map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.29"
+        density: 85
+        mask:
+        - CrateMask
+        layer:
+        - MachineLayer
+  - type: Appearance
+  - type: Lock
+    unlockOnClick: false
+    unlockingSound:
+      path: /Audio/Machines/door_lock_off.ogg
+      params:
+        volume: -12
+        maxDistance: 3
+  - type: LockVisuals
+  - type: ContainerContainer
+    containers:
+      entity_storage: !type:Container
+  - type: EntityStorage
+    airtight: false
+    forceWhitelist: true
+    whitelist:
+      components:
+      - Item
+  - type: EntityStorageVisuals
+    stateDoorOpen: open
+    stateDoorClosed: closed
+  - type: DistrictClaimLock
+  - type: DistrictSeal
+    alarm:
+      path: /Audio/_Mono/Effects/Alerts/alarm_small_02.ogg
+      params:
+        maxDistance: 16
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: RequireProjectileTarget
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist

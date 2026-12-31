@@ -19,10 +19,10 @@ public sealed partial class LiquorLifelineSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<LiquorLifelineComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<LiquorLifelineComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnStartup(EntityUid uid, LiquorLifelineComponent comp, ComponentStartup args)
+    private void OnMapInit(EntityUid uid, LiquorLifelineComponent comp, MapInitEvent args)
     {
         if (!TryComp<BodyComponent>(uid, out var body))
             return;

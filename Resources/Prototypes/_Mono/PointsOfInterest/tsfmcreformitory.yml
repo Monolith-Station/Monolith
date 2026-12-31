@@ -3,9 +3,9 @@
   parent: [BasePOI, BaseRepairablePOI]
   name: 'TSFMC Yangjiao Reformitory'
   minimumDistance: 0
-  maximumDistance: 1200
+  maximumDistance: 600
   posX: -3400
-  posY: 1600
+  posY: 6000
   spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueTSF, MonoTSFSDR, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/tsf_reformitory.yml
@@ -33,6 +33,7 @@
         - type: PersistentPoi
           persistenceKey: yangjiao
           persistGrid: true
+        - type: DataMiningGrid
         - type: StrategicOutpost
           claimDuration: 90
           passiveIncome: 900

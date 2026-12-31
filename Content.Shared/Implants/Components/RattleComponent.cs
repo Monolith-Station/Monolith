@@ -20,6 +20,10 @@ public sealed partial class RattleComponent : Component
     [DataField]
     public LocId ReviveMessage = "deathrattle-implant-revive-message";
 
+    // Mono
+    [DataField]
+    public LocId? ExpeditionLocation;
+
     // The message that the implant will send when crit
     [DataField]
     public LocId CritMessage = "deathrattle-implant-critical-message";

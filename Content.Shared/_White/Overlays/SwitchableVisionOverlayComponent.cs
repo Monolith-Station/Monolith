@@ -47,6 +47,7 @@ public abstract partial class SwitchableVisionOverlayComponent : BaseVisionOverl
 public sealed class SwitchableVisionOverlayComponentState : IComponentState
 {
     public Color Color;
+    public bool BlackHot; // Mono
     public bool IsActive;
     public float FlashDurationMultiplier;
     public SoundSpecifier? ActivateSound;

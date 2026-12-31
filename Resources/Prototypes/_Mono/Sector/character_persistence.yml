@@ -1,0 +1,19 @@
+- type: characterPersistenceRules
+  id: Default
+  transient:
+  - ActiveDoAfter
+  - ActiveUserInterface
+  - UserInterfaceUser
+  reinitialize:
+  - DoAfter
+  - KillTracker
+  resetFields:
+    MindContainer: [mind]
+    PlayerJob: [spawnStation, spawnCoordinates]
+    UserInterface: [actors]
+    Transform: [parent]
+  ownedEntities:
+    ActionGun: [gun]
+  relativeTimes:
+    Hands: [nextThrowTime]
+    UseDelay: [delays.*.startTime, delays.*.endTime]

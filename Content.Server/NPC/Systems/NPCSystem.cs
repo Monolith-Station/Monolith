@@ -1,7 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
-using Content.Server._Mono.Drone.Components; // Mono
+// Mono Start
+using Content.Server._Mono.Drone.Components;
+using Content.Server._Mono.Expeditions;
+// Mono End
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.Salvage.Expeditions; // Mono
 using Content.Shared.CCVar;
 using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
@@ -34,11 +38,14 @@ namespace Content.Server.NPC.Systems
         [Dependency] private NPCSteeringSystem _steering = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!; // Mono
 
         /// <summary>
         /// Whether any NPCs are allowed to run at all.
         /// </summary>
         public bool Enabled { get; set; } = true;
+
+        [Dependency] private NPCCombatSystem _combat = default!; // Mono
 
         private int _maxUpdates;
 
@@ -134,7 +141,11 @@ namespace Content.Server.NPC.Systems
             // Don't bother with an event
             if (TryComp<HTNComponent>(uid, out var htn))
             {
-                if (htn.Plan != null)
+                // Mono Start
+                if (HasComp<ExpeditionSoldierComponent>(uid))
+                    _htn.InterruptPlan(htn);
+                else if (htn.Plan != null)
+                // Mono End
                 {
                     var currentOperator = htn.Plan.CurrentOperator;
                     _htn.ShutdownTask(currentOperator, htn.Blackboard, HTNOperatorStatus.Failed);
@@ -191,6 +202,20 @@ namespace Content.Server.NPC.Systems
                 if (_mobState.IsIncapacitated(npcUid))
                     continue;
 
+                // Mono Start
+                if (npcTransform.GridUid is { } grid &&
+                    (HasComp<SalvageExpeditionComponent>(grid) ||
+                     TryComp<ExpeditionSoldierComponent>(npcUid, out var guard) &&
+                     (guard.StairAwakeUntil > _timing.CurTime &&
+                      (guard.Crossing || guard.Pursuit != null || guard.ReturnStairs is { Count: > 0 }) ||
+                      guard.Squad is { } squad && (squad.KeepAwake || grid == npcTransform.MapUid && squad.Patrol?.Grid == grid))))
+                {
+                    if (!IsAwake(npcUid, htn))
+                        WakeNPC(npcUid, htn);
+                    continue;
+                }
+
+                // Mono End
                 var npcCoords = npcTransform.Coordinates;
                 var hasNearbyPlayer = false;
 
@@ -218,8 +243,11 @@ namespace Content.Server.NPC.Systems
 
                         var playerCoords = Transform(playerEnt).Coordinates;
 
-                        if (npcCoords.TryDistance(EntityManager, playerCoords, out var distance) &&
-                            distance <= minDistance)
+                        // Mono Start
+                        if (npcCoords.TryDistance(EntityManager, playerCoords, out var distance)
+                            ? distance <= minDistance
+                            : _combat.NearbyDeckShooter(npcUid, npcTransform, Transform(playerEnt), minDistance))
+                        // Mono End
                         {
                             hasNearbyPlayer = true;
                             break;

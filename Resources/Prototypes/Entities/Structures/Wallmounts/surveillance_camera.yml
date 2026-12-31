@@ -43,6 +43,13 @@
   - type: ApcPowerReceiver
   - type: ExtensionCableReceiver
   - type: Eye
+  # Mono Start
+  - type: PacketNetwork
+    frequency: TransmissionFrequency
+  - type: BasicRaycaster
+    maxRaycastAmount: 5
+    maxRange: 50
+  # Mono End
   - type: WiredNetworkConnection
   - type: DeviceNetworkRequiresPower
   - type: Transform

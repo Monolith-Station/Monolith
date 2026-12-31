@@ -679,6 +679,13 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the FTL
         if (comp.LinkedShuttle.HasValue)
             return;
+        // Mono
+        if (EntityManager.System<Content.Server.Salvage.SalvageSystem>().AwaitDistrictLane(uid, comp))
+        {
+            comp.StateTime = StartEndTime.FromCurTime(_gameTiming, 1f);
+            return;
+        }
+
         var shuttle = entity.Comp2;
         comp.StateTime = StartEndTime.FromCurTime(_gameTiming, DefaultArrivalTime);
         comp.State = FTLState.Arriving;
@@ -728,6 +735,18 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the arrival
         if (comp.LinkedShuttle.HasValue)
             return;
+        // Mono Start
+        var advertised = comp.TargetCoordinates;
+        if (!EntityManager.System<Content.Server.Salvage.SalvageSystem>().CheckDistrictLanding(uid, comp) ||
+            comp.TargetCoordinates != advertised)
+        {
+            QueueDel(comp.VisualizerEntity);
+            comp.VisualizerEntity = null;
+            comp.State = FTLState.Travelling;
+            comp.StateTime = StartEndTime.FromCurTime(_gameTiming, 1f);
+            return;
+        }
+        // Mono End
         var xform = _xformQuery.GetComponent(uid);
         var body = _physicsQuery.GetComponent(uid);
         DoTheDinosaur(xform);

@@ -1,0 +1,90 @@
+- type: entity
+  parent: ChairBase
+  id: RMCBenchLeft
+  name: padded bench (left)
+  description: A row of worn synthetic leather seats on a steel frame.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/bench.rsi
+    state: bench_left
+  - type: Construction
+    graph: RMCBenchLeft
+    node: built
+
+- type: entity
+  parent: ChairBase
+  id: RMCBenchRight
+  name: padded bench (right)
+  description: A row of worn synthetic leather seats on a steel frame.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/bench.rsi
+    state: bench_right
+  - type: Construction
+    graph: RMCBenchRight
+    node: built
+
+- type: entity
+  parent: ComfyChair
+  id: CMChairComfyTeal
+  name: teal lounge chair
+  description: A padded chair with an adjustable headrest.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/chairs.rsi
+    state: comfychair_teal
+  - type: Construction
+    graph: CMChairComfyTeal
+    node: built
+
+- type: entity
+  parent: ComfyChair
+  id: CMChairComfyOrange
+  name: orange lounge chair
+  description: A padded chair with an adjustable headrest.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/chairs.rsi
+    state: comfychair_orange
+  - type: Construction
+    graph: CMChairComfyOrange
+    node: built
+
+- type: entity
+  parent: Bookshelf
+  id: RMCBookcase
+  name: metal bookcase
+  description: A low steel bookcase.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/bookshelf.rsi
+    layers:
+    - state: book-0
+    - map: ["enum.StorageFillLayers.Fill"]
+  - type: Tag
+    tags: [ Structure ]
+  - type: StorageFillVisualizer
+    maxFillLevels: 5
+    fillBaseName: book
+  - type: Storage
+    grid:
+    - 0,0,15,1
+  - type: Occluder
+    enabled: false
+  - type: Damageable
+    damageModifierSet: Metallic
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger { damage: 30 }
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound: { collection: MetalBreak }
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: Construction
+    graph: RMCBookcase
+    node: built

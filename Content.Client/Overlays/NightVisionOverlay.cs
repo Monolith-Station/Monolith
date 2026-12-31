@@ -159,6 +159,7 @@ public sealed partial class NightVisionOverlay : Overlay
                     thermalOpacity = opacity;
                 }
 
+                _nightVisionShader.SetParameter("SCOPE", thermal?.ScopeBounds(args.Viewport) ?? Vector4.Zero);
                 _nightVisionShader.SetParameter("THERMAL_RADIUS", thermalRadius);
                 _nightVisionShader.SetParameter("THERMAL_OPACITY", thermalOpacity);
                 _nightVisionShader.SetParameter("SCREEN_TEXTURE", screenTexture);

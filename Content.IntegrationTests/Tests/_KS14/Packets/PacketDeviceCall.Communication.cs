@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._KS14.Packet.Components; // Mono
 using Content.Server._KS14.Raycast;
 using Content.Server.DeviceLinking.Components;
 using Content.Server.Power.EntitySystems;
@@ -17,6 +18,28 @@ namespace Content.IntegrationTests.Tests._KS14.Packets;
 
 public sealed partial class PacketDeviceCallTest
 {
+    // Mono Start
+    [TestCase("SurveillanceCameraConstructed")]
+    [TestCase("SurveillanceCameraSecurity")]
+    [TestCase("SurveillanceWirelessCameraAnchoredConstructed")]
+    [TestCase("SurveillanceWirelessCameraMovableConstructed")]
+    [TestCase("ClothingNeckWearableCameraPDV")]
+    public async Task CamerasHavePacketRaycasters(string prototype)
+    {
+        await using var test = await StartPacketTest();
+        var server = test.Pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var camera = test.Spawn(prototype);
+            var raycaster = server.EntMan.GetComponent<BasicRaycasterComponent>(camera);
+            var packet = server.EntMan.GetComponent<PacketNetworkComponent>(camera);
+            Assert.That(raycaster.MaxRaycastAmount, Is.EqualTo(5));
+            Assert.That(raycaster.MaxRange, Is.EqualTo(50));
+            Assert.That(packet.Frequency.Id, Is.EqualTo("TransmissionFrequency"));
+        });
+    }
+    // Mono End
+
     [TestCase(false, TestName = "RaycastCallReturnsWallHit")]
     [TestCase(true, TestName = "RaycastCallReturnsWallHitAsync")]
     public async Task RaycastCallReturnsWallHit(bool asyncCall)

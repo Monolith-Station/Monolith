@@ -7,6 +7,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Maps;
 using Content.Shared.Random.Helpers;
+using Content.Shared.Weapons.Melee.Events; // Mono
 using JetBrains.Annotations;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -37,6 +38,14 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
 
         SubscribeLocalEvent<ESTileFireComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ESTileFireComponent, SpreadNeighborsEvent>(OnSpreadNeighbors);
+        SubscribeLocalEvent<ESTileFireComponent, AttackedEvent>(OnAttacked); // Mono
+    }
+
+    // Mono
+    private void OnAttacked(EntityUid uid, ESTileFireComponent tile, AttackedEvent args)
+    {
+        if (tile.MeleeStackReduction > 0 && TryComp<FlammableComponent>(uid, out var fire) && fire.OnFire && fire.CanExtinguish)
+            _flammable.AdjustFireStacks(uid, -tile.MeleeStackReduction, fire);
     }
 
     public override void Update(float frameTime)

@@ -14,6 +14,7 @@ public sealed partial class ProspectingSystem
     [Dependency] private IComponentFactory _factory = default!;
 
     private Dictionary<Vector2i, ProspectCell> _cells = new();
+    private ProspectRim _rim = new();
     private Dictionary<ProtoId<OrePrototype>, (int Bundle, float Mean)> _yields = new();
 
     private float Sample(EntityUid asteroid, ProspectableAsteroidComponent data, ProspectSample? sample, bool assigning)
@@ -32,7 +33,13 @@ public sealed partial class ProspectingSystem
             veins.TryComp(uid, out var vein);
             var name = data.Identify(vein);
             sample?.Add(name);
-            if (!assigning || rock.ShipMiningHardness <= 0)
+            if (!assigning)
+                continue;
+
+            var position = xform.LocalPosition;
+            var candidate = new ProspectRock(uid, position);
+            _rim.Add(candidate);
+            if (rock.ShipMiningHardness <= 0)
                 continue;
 
             var mean = 0f;
@@ -55,8 +62,7 @@ public sealed partial class ProspectingSystem
                 TryComp<DamageableComponent>(uid, out var damage) && damage.TotalDamage > 0)
                 continue;
 
-            var position = xform.LocalPosition;
-            _cells.TryAdd(position.Floored(), new ProspectCell(new ProspectRock(uid, position), bonus, mean));
+            _cells.TryAdd(position.Floored(), new ProspectCell(candidate, bonus, mean));
         }
         return total;
     }
@@ -71,7 +77,18 @@ public sealed partial class ProspectingSystem
         foreach (var rock in face)
             exposed.Add(rock.Position.Floored());
 
-        ProspectCell? Cell(Vector2i tile) => _cells.TryGetValue(tile, out var cell) && !exposed.Contains(tile) ? cell : null;
+        ProspectCell? Cell(Vector2i tile)
+        {
+            if (!_cells.TryGetValue(tile, out var cell) || exposed.Contains(tile))
+                return null;
+            if (cell.Ore != null && !_rim.Enclosed(tile))
+            {
+                cell.Ore = null;
+                _cells[tile] = cell;
+            }
+            return cell;
+        }
+
         void Claim(ProspectRock rock, ProspectPocket pocket)
         {
             if (_cells.Remove(rock.Position.Floored(), out var cell))
@@ -79,20 +96,16 @@ public sealed partial class ProspectingSystem
             AddComp<ProspectRockComponent>(rock.Uid).Pocket = pocket;
         }
 
-        foreach (var support in face)
+        void TryClaim(ProspectRock support, Vector2 from)
         {
-            if (pockets.Count >= data.MaxPockets)
-                break;
+            if (!_cells.TryGetValue(support.Position.Floored(), out var entry) || entry.Rock != support ||
+                ProspectPocket.Find(grid, support, from, data, Cell) is not { } pocket)
+                return;
 
-            if (Vector2.DistanceSquared(support.Position, origin) > range * range ||
-                !_cells.TryGetValue(support.Position.Floored(), out var entry) || entry.Rock != support ||
-                ProspectPocket.Find(grid, support, origin, data, Cell) is not { } pocket)
-                continue;
-
-            var inward = Angle.FromWorldVec(support.Position - origin).GetCardinalDir().ToIntVec();
+            var inward = Angle.FromWorldVec(support.Position - from).GetCardinalDir().ToIntVec();
             pocket.FindFlanks(inward, _cells);
             if (pocket.Flanks.Count <= data.LooseRocks)
-                continue;
+                return;
             foreach (var flank in pocket.Flanks)
                 _cells.Remove(flank.Position.Floored());
             pockets.Add(pocket);
@@ -101,6 +114,24 @@ public sealed partial class ProspectingSystem
             foreach (var rock in pocket.Veins)
                 Claim(rock, pocket);
         }
+
+        var index = 0;
+        void ClaimVisible(int limit)
+        {
+            while (index < face.Count && pockets.Count < limit)
+            {
+                var support = face[index++];
+                if (Vector2.DistanceSquared(support.Position, origin) <= range * range)
+                    TryClaim(support, origin);
+            }
+        }
+
+        ClaimVisible(Math.Min(1, data.MaxPockets));
+        _rim.Prepare();
+        while (pockets.Count < data.MaxPockets && _rim.TryNext(pockets, origin, out var edge))
+            TryClaim(edge.Rock, edge.Rock.Position - edge.Inward);
+        _rim.Clear();
+        ClaimVisible(data.MaxPockets);
 
         ProspectPocket.Allocate(pockets, total, marked, data.YieldMultiplier, _yields);
         _cells.Clear();

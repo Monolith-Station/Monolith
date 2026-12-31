@@ -10,6 +10,7 @@
   showInVote: true
   rules:
   - NFAdventure
+  - SharedDistrictRotation
   - BasicStationEventScheduler
   - BluespaceEventScheduler
   - BluespaceDungeonEventScheduler

@@ -53,6 +53,9 @@ uplink-pirate-wearable-camerapdv-desc = Camera used for overwatching an operatio
 uplink-pirate-romerol-name = Romerol Syringe
 uplink-pirate-romerol-desc = A bioweapon used in previous wars, and heavily outlawed. Its obviously taken some effort to smuggle this one. Reanimates the dead.
 
+uplink-pirate-data-miner-name = PDV Data Miner Flatpack
+uplink-pirate-data-miner-desc = Drains power from strategic points of interest to produce data chits. Comes with a shocking surprise if allowed to fill completely.
+
 uplink-pirate-empty-implanter-name = Empty Implanter
 uplink-pirate-empty-implanter-desc = A spare, empty implanter to remove implants with, including faction tracking implants. It does not backfire on you.
 

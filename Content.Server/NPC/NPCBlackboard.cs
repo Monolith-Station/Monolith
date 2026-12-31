@@ -38,9 +38,10 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     };
 
     /// <summary>
-    /// The specific blackboard for this NPC.
+    /// Mono - The specific blackboard for this NPC.
     /// </summary>
-    private readonly Dictionary<string, object> _blackboard = new();
+    private Dictionary<string, object> _blackboard;
+    private bool _shared; // Mono
 
     /// <summary>
     /// Should we allow setting values on the blackboard. This is true when we are planning.
@@ -50,20 +51,45 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     /// </summary>
     public bool ReadOnly = false;
 
+    // Mono Start
+    public NPCBlackboard()
+    {
+        _blackboard = new();
+    }
+
+    private NPCBlackboard(Dictionary<string, object> snapshot)
+    {
+        _blackboard = snapshot;
+        _shared = true;
+    }
+
     public void Clear()
     {
+        if (_shared)
+        {
+            _blackboard = new();
+            _shared = false;
+            return;
+        }
+
         _blackboard.Clear();
     }
 
     public NPCBlackboard ShallowClone()
     {
-        var dict = new NPCBlackboard();
-        foreach (var item in _blackboard)
-        {
-            dict.SetValue(item.Key, item.Value);
-        }
-        return dict;
+        _shared = true;
+        return new NPCBlackboard(_blackboard);
     }
+
+    private void EnsureWritable()
+    {
+        if (!_shared)
+            return;
+
+        _blackboard = new Dictionary<string, object>(_blackboard);
+        _shared = false;
+    }
+    // Mono End
 
     [Pure]
     public bool ContainsKey(string key)
@@ -139,6 +165,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
             return;
         }
 
+        EnsureWritable(); // Mono
         _blackboard[key] = value;
     }
 
@@ -264,9 +291,14 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
         }
     }
 
+    // Mono
     public bool Remove<T>(string key)
     {
+        if (_shared && !_blackboard.ContainsKey(key))
+            return false;
+
         DebugTools.Assert(!_blackboard.ContainsKey(key) || _blackboard[key] is T);
+        EnsureWritable();
         return _blackboard.Remove(key);
     }
 

@@ -151,6 +151,21 @@
   - type: Appearance
   - type: StaticPrice
     price: 500
+  # Mono Start
+  - type: MeleeRequiresWield
+  - type: MeleeWeapon
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 12
+    angle: 0
+    wideAnimationRotation: 135
+    animation: WeaponArcThrust
+    soundHit:
+      collection: MetalThud
+  - type: AltFireMelee
+    attackType: Light
+  # Mono End
 
 - type: entity
   name: double-barreled shotgun (12 gauge)

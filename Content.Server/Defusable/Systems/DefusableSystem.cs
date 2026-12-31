@@ -123,7 +123,8 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
 
     #region Public
 
-    public void TryStartCountdown(EntityUid uid, EntityUid user, DefusableComponent comp)
+    // Mono
+    public void TryStartCountdown(EntityUid uid, EntityUid? user, DefusableComponent comp)
     {
         if (!comp.Usable)
         {
@@ -174,7 +175,8 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
         _appearance.SetData(uid, DefusableVisuals.Active, comp.Activated);
     }
 
-    public void TryDefuseBomb(EntityUid uid, DefusableComponent comp)
+    // Mono
+    public void TryDefuseBomb(EntityUid uid, DefusableComponent comp, EntityUid? user = null)
     {
         if (!comp.Activated)
             return;
@@ -194,7 +196,7 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
 
         _audio.PlayPvs(comp.DefusalSound, uid);
 
-        RaiseLocalEvent(uid, new BombDefusedEvent(uid));
+        RaiseLocalEvent(uid, new BombDefusedEvent(uid, user));
 
         comp.ActivatedWireUsed = false;
         comp.DelayWireUsed = false;
@@ -276,11 +278,15 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
 
     public bool ActivateWireCut(EntityUid user, Wire wire, DefusableComponent comp)
     {
+        // Mono
+        if (EntityManager.IsQueuedForDeletion(wire.Owner))
+            return false;
+
         // if you cut the wire it just defuses the bomb
 
         if (comp.Activated)
         {
-            TryDefuseBomb(wire.Owner, comp);
+            TryDefuseBomb(wire.Owner, comp, user); // Mono
 
             _adminLogger.Add(LogType.Explosion, LogImpact.High,
                 $"{ToPrettyString(user):user} has defused {ToPrettyString(wire.Owner):entity}!");
@@ -372,13 +378,16 @@ public sealed partial class DefusableSystem : SharedDefusableSystem
     #endregion
 }
 
+// Mono
 public sealed class BombDefusedEvent : EntityEventArgs
 {
     public EntityUid Entity;
+    public EntityUid? User;
 
-    public BombDefusedEvent(EntityUid entity)
+    public BombDefusedEvent(EntityUid entity, EntityUid? user = null)
     {
         Entity = entity;
+        User = user;
     }
 }
 public sealed class BombArmedEvent : EntityEventArgs

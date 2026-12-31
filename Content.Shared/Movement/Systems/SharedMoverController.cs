@@ -366,6 +366,8 @@ public abstract partial class SharedMoverController : VirtualController
                     .WithVolume(sound.Params.Volume + soundModifier)
                     .WithVariation(sound.Params.Variation ?? mobMover.FootstepVariation);
 
+                OnFootstep(uid, xform, mover.Sprinting, audioParams.Volume, audioParams.MaxDistance); // Mono
+
                 // If we're a relay target then predict the sound for all relays.
                 if (relaySource != null)
                 {
@@ -504,6 +506,11 @@ public abstract partial class SharedMoverController : VirtualController
         }
 
         return false;
+    }
+
+    // Mono
+    protected virtual void OnFootstep(EntityUid uid, TransformComponent xform, bool sprinting, float volume, float maxDistance)
+    {
     }
 
     protected abstract bool CanSound();

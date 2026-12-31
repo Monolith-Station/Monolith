@@ -31,7 +31,7 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Content.Server._NF.Atmos.Components; // Frontier
-using Content.Server._Mono.Crocus; // Mono
+using Content.Server._Mono.Clothing; // Mono
 using Robust.Shared.Timing;
 
 namespace Content.Server.Atmos.EntitySystems
@@ -54,7 +54,7 @@ namespace Content.Server.Atmos.EntitySystems
         [Dependency] private AudioSystem _audio = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private IGameTiming _timing = default!;
-        [Dependency] private CrocusFireSystem _crocusFire = default!; // Mono
+        [Dependency] private RainWashSystem _rain = default!; // Mono
 
         private EntityQuery<InventoryComponent> _inventoryQuery;
         private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -552,7 +552,7 @@ namespace Content.Server.Atmos.EntitySystems
                     // ES END
 
                     // Mono Start
-                    var rain = flammable.CanExtinguish ? _crocusFire.GetRain(xform) : 0f;
+                    var rain = flammable.CanExtinguish ? _rain.GetRain(xform) : 0f;
                     AdjustFireStacks(uid, flammable.FirestackFade * (flammable.Resisting ? 15f : 1f) - rain, flammable, flammable.OnFire);
                     // Mono End
                 }
