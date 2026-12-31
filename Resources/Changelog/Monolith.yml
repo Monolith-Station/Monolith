@@ -29369,3 +29369,14 @@ Entries:
   id: 3100
   time: '2026-12-31T13:41:15.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5385
+- author: Ghost581
+  changes:
+    - type: Add
+      message: The Viper Group now has some chat rank display options.
+    - type: Tweak
+      message: Viper Group hardsuits slightly changed
+    - type: Fix
+      message: VG logo displays correctly now in the companies tab.
+  id: 3101
+  time: '2026-12-31T14:47:22.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5309
