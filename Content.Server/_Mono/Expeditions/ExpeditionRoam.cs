@@ -33,6 +33,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     private List<Vector2> _trail = new();
     private Vector2? _previous;
     private Vector2? _goal;
+    private bool _indoor;
     private int _attempt;
     private bool _pending;
     private float _length;
@@ -89,7 +90,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         return _trail[0];
     }
 
-    private Vector2? PickShop(ExpeditionRoadsComponent? roads, Vector2 origin, IRobustRandom random)
+    private Vector2? PickShop(ExpeditionRoadsComponent? roads, Vector2 origin, IRobustRandom random, float tolerance)
     {
         if (roads == null || roads.ShopStops.Count == 0 || !random.Prob(roads.IndoorChance))
             return null;
@@ -99,14 +100,14 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         {
             var shop = roads.ShopStops[(start + i) % roads.ShopStops.Count];
             var target = (Vector2) shop.Inside + new Vector2(0.5f);
-            if (InBounds(target) && Vector2.DistanceSquared(origin, target) > settings.MinProgress * settings.MinProgress)
+            if (InBounds(target) && Vector2.DistanceSquared(origin, target) > tolerance * tolerance)
                 return target;
         }
         return null;
     }
 
     public async void Select(EntityUid leader, Vector2 origin, ExpeditionPatrol patrol, PathfindingSystem paths,
-        IRobustRandom random, TimeSpan retry, ExpeditionRoadsComponent? roads)
+        IRobustRandom random, TimeSpan retry, ExpeditionRoadsComponent? roads, float tolerance)
     {
         if (_pending)
             return;
@@ -116,9 +117,10 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         try
         {
             var progress = settings.MinProgress * settings.MinProgress;
-            if (_goal == null || Vector2.DistanceSquared(origin, _goal.Value) <= progress)
+            if (_goal == null || Vector2.DistanceSquared(origin, _goal.Value) <= (_indoor ? tolerance * tolerance : progress))
             {
-                _goal = PickShop(roads, origin, random);
+                _goal = PickShop(roads, origin, random, tolerance);
+                _indoor = _goal != null;
             }
             if (_goal == null)
             {
@@ -169,9 +171,11 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
             }
 
             var destination = result.Path[end].Box.Center;
-            if (Vector2.DistanceSquared(origin, destination) < progress ||
+            var remaining = Vector2.DistanceSquared(destination, goal);
+            var reachedShop = _indoor && remaining <= tolerance * tolerance;
+            if (!reachedShop && (Vector2.DistanceSquared(origin, destination) < progress ||
                 _previous is { } previous && Vector2.DistanceSquared(previous, destination) < progress ||
-                Vector2.DistanceSquared(destination, goal) >= Vector2.DistanceSquared(origin, goal))
+                remaining >= Vector2.DistanceSquared(origin, goal)))
             {
                 _goal = null;
                 if (++_attempt < settings.Attempts)
