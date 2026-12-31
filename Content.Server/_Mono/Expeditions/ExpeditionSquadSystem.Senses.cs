@@ -94,7 +94,8 @@ public sealed partial class ExpeditionSquadSystem
         foreach (var member in squad.Members)
         {
             if (member == uid || !TryComp<ExpeditionSoldierComponent>(member, out var ally) ||
-                ally.DefensiveUntil > now || ally.DisengagedUntil > now || ally.ReloadEnd > now || ally.Rescue != null ||
+                ally.DefensiveUntil > now || ally.ReloadEnd > now || ally.Rescue != null ||
+                ally.DisengagedUntil > now && (!ally.Contact.IsValid() || ally.Disengaged(ally.LastKnown, now)) ||
                 !HasComp<ActiveNPCComponent>(member) || HasComp<ActorComponent>(member) ||
                 Transform(member).GridUid != grid || !_mobs.IsAlive(member) || ShouldWithdraw(member, ally))
                 continue;
@@ -103,7 +104,8 @@ public sealed partial class ExpeditionSquadSystem
             if (gun == null && ExpeditionArmedPrecondition.IsSlung(EntityManager, member, ally))
                 gun = ally.SlungGun;
             if (gun is not { } weapon || !HasComp<GunComponent>(weapon) || Blinded(member) ||
-                !_examine.InRangeUnOccluded(uid, member, range))
+                !_examine.InRangeUnOccluded(uid, member, range) || !CanDistinguish(uid, soldier, member) ||
+                !_actions.CanAttack(member))
                 continue;
 
             var ammo = new GetAmmoCountEvent();
@@ -155,6 +157,11 @@ public sealed partial class ExpeditionSquadSystem
         soldier.HeardDoor = null;
         soldier.LastDirection = default;
         soldier.Search = ExpeditionSearch.None;
+        if (TryComp<ExpeditionScavengerComponent>(uid, out var raider) && raider.Cautious &&
+            !ShouldWithdraw(uid, soldier) && CountSupport(uid, soldier, soldier.WithdrawRange, 1) > 0 &&
+            !CarryingSpoils(uid, raider))
+            return;
+
         soldier.IncomingUntil = now + soldier.MoveInterval;
         soldier.DefensiveUntil = now + soldier.ThreatMemory;
     }
