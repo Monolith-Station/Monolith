@@ -541,6 +541,9 @@
     avoidTime: 9
     interval: 3
     reach: 1.8
+    searchChance: 0.6
+    kits:
+      tags: [ Medkit, Toolbox ]
     loot:
       components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider, DistrictFiledClaim ]
     outfit:
@@ -612,6 +615,7 @@
       leadFraction: 0.55
   - type: ExpeditionScavenger
     cautious: false
+    searchChance: 0.8
     loot:
       components: [ Healing, PowerCell, Cash, Tool, BallisticAmmoProvider ]
     avoidChance: 0.25

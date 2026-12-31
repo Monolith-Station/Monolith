@@ -1,19 +1,25 @@
 using System.Numerics;
 using Content.Server.Medical.Components;
 using Content.Server.Salvage;
+using Content.Server.Storage.Components;
+using Content.Server.Storage.EntitySystems;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Examine;
 using Content.Shared.Item;
+using Content.Shared.Lock;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Tools.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Whitelist;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -26,6 +32,14 @@ public sealed partial class ExpeditionScavengerComponent : Component
 {
     [DataField(required: true)]
     public EntityWhitelist Loot = new();
+
+    [DataField(required: true)]
+    public EntityWhitelist Kits = new();
+
+    [DataField(required: true)]
+    public float SearchChance;
+
+    public HashSet<EntityUid> Searched = new();
 
     [DataField(required: true)]
     public TimeSpan Interval;
@@ -68,7 +82,10 @@ public sealed partial class ExpeditionScavengerComponent : Component
 public sealed partial class ExpeditionSquadSystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    private HashSet<Entity<ItemComponent>> _looseItems = new();
+    [Dependency] private EntityStorageSystem _entityStorage = default!;
+    [Dependency] private LockSystem _locks = default!;
+    [Dependency] private WeldableSystem _weldable = default!;
+    private HashSet<EntityUid> _nearbyLoot = new();
     private Dictionary<ProtoId<DamageTypePrototype>, (float Potency, int Doses)> _carriedMedicine = new();
     private HashSet<EntProtoId> _carriedLoot = new();
 
@@ -250,30 +267,12 @@ public sealed partial class ExpeditionSquadSystem
             return;
         }
 
-        _looseItems.Clear();
-        var flags = scavenger.Cautious ? LookupFlags.Dynamic | LookupFlags.Sundries : LookupFlags.Dynamic;
-        _lookup.GetEntitiesInRange(point, scavenger.Reach, _looseItems, flags);
-        if (_looseItems.Count == 0)
+        _nearbyLoot.Clear();
+        _lookup.GetEntitiesInRange(uid, scavenger.Reach, _nearbyLoot, LookupFlags.Uncontained);
+        if (_nearbyLoot.Count == 0)
             return;
 
-        EntityUid chosen = default;
-        if (scavenger.Cautious)
-            chosen = ChooseScavengerLoot(uid, soldier, scavenger, pack.Value, bag, grid.Value, point);
-        else
-        {
-            foreach (var (item, component) in _looseItems)
-            {
-                if (TerminatingOrDeleted(item) || Transform(item) is not { Anchored: false } xform || xform.ParentUid != grid ||
-                    !_whitelist.IsValid(scavenger.Loot, item) || !_storage.CanInsert(pack.Value, item, out _, bag, component) ||
-                    !_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable))
-                    continue;
-
-                chosen = item;
-                if (HasComp<HealingComponent>(item))
-                    break;
-            }
-        }
-
+        var chosen = ChooseScavengerLoot(uid, soldier, scavenger, pack.Value, bag, grid.Value, point);
         if (chosen.IsValid() && _hands.TryPickup(uid, chosen))
             StashLoot(chosen);
 
@@ -306,30 +305,135 @@ public sealed partial class ExpeditionSquadSystem
 
         EntityUid chosen = default;
         (LootTier Tier, float Value, float Proximity) best = default;
-        foreach (var (item, component) in _looseItems)
+        var now = _timing.CurTime;
+        var search = soldier.AlertUntil <= now && soldier.DefensiveUntil <= now && _actions.CanComplexInteract(uid);
+        var nearest = scavenger.Reach * scavenger.Reach;
+        EntityUid cache = default;
+        Container? contents = null;
+        foreach (var target in _nearbyLoot)
         {
-            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) ||
-                Transform(item) is not { Anchored: false } xform || xform.ParentUid != grid ||
-                (MetaData(item).Flags & MetaDataFlags.InContainer) != 0 || !_whitelist.IsValid(scavenger.Loot, item))
+            if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) || scavenger.Searched.Contains(target))
                 continue;
-
-            var (tier, value) = LootPriority(item, scavenger, damage, magazine, hasFiledClaim);
-            if (tier == LootTier.None)
+            var xform = Transform(target);
+            if (xform.ParentUid != grid || (MetaData(target).Flags & MetaDataFlags.InContainer) != 0)
                 continue;
 
             var distance = Vector2.DistanceSquared(point.Position, _transform.GetWorldPosition(xform));
-            var rank = (tier, value, -distance);
-            if (rank.CompareTo(best) <= 0 || !_actions.CanInteract(uid, item) ||
-                !_storage.CanInsert(pack, item, out _, bag, component) ||
-                !_interaction.InRangeUnobstructed(uid, item, scavenger.Reach) ||
-                !_examine.InRangeUnOccluded(uid, item, scavenger.Reach) || !CanDistinguish(uid, soldier, item))
+            if (!xform.Anchored && TryComp<ItemComponent>(target, out var item))
+                Consider(target, item, distance, true);
+
+            if (!search || chosen.IsValid() || distance > nearest ||
+                !TrySearchContainer(uid, target, soldier, scavenger, out var container))
                 continue;
+
+            nearest = distance;
+            cache = target;
+            contents = container;
+        }
+
+        if (contents == null || chosen.IsValid())
+            return chosen;
+
+        scavenger.Searched.Add(cache);
+        if (!_random.Prob(scavenger.SearchChance))
+            return default;
+
+        foreach (var item in contents.ContainedEntities)
+        {
+            if (HasComp<MobStateComponent>(item))
+                return default;
+            if (scavenger.Searched.Contains(item) || !TryComp<ItemComponent>(item, out var component))
+                continue;
+
+            Consider(item, component, nearest, false);
+            if (!TryComp<StorageComponent>(item, out var inner) || !_whitelist.IsValid(scavenger.Kits, item) ||
+                !_actions.CanInteract(uid, item) || !CanSearchStorage(item, inner))
+                continue;
+
+            foreach (var supply in inner.Container.ContainedEntities)
+            {
+                if (TryComp<ItemComponent>(supply, out var supplyItem))
+                    Consider(supply, supplyItem, nearest, false);
+            }
+        }
+
+        if (!chosen.IsValid())
+            return default;
+
+        var parent = Transform(chosen).ParentUid;
+        var nested = parent != cache;
+        if (HasComp<EntityStorageComponent>(cache))
+        {
+            scavenger.Searched.UnionWith(contents.ContainedEntities);
+            if (!_entityStorage.TryOpenStorage(uid, cache, silent: true))
+                return default;
+
+            var exposed = nested ? parent : chosen;
+            if (TerminatingOrDeleted(chosen) || TerminatingOrDeleted(exposed) || Transform(exposed).ParentUid != grid ||
+                !_interaction.InRangeUnobstructed(uid, exposed, scavenger.Reach) ||
+                nested && Transform(chosen).ParentUid != parent)
+                return default;
+        }
+        else if (nested)
+            scavenger.Searched.Add(parent);
+        return chosen;
+
+        void Consider(EntityUid item, ItemComponent component, float distance, bool loose)
+        {
+            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) ||
+                !_whitelist.IsValid(scavenger.Loot, item))
+                return;
+
+            var (tier, value) = LootPriority(item, scavenger, damage, magazine, hasFiledClaim);
+            var rank = (tier, value, -distance);
+            if (tier == LootTier.None || rank.CompareTo(best) <= 0 || !_actions.CanInteract(uid, item) ||
+                !_storage.CanInsert(pack, item, out _, bag, component))
+                return;
+
+            if (loose && (!_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable) ||
+                scavenger.Cautious && (!_examine.InRangeUnOccluded(uid, item, scavenger.Reach) || !CanDistinguish(uid, soldier, item))))
+                return;
 
             chosen = item;
             best = rank;
         }
+    }
 
-        return chosen;
+    private bool TrySearchContainer(EntityUid uid, EntityUid target, ExpeditionSoldierComponent soldier,
+        ExpeditionScavengerComponent scavenger, out Container? contents)
+    {
+        contents = null;
+        if (TryComp<EntityStorageComponent>(target, out var bin))
+        {
+            if (bin.Open || bin.Contents.ContainedEntities.Count == 0 || HasComp<DistrictSealComponent>(target) ||
+                HasComp<DistrictBellCordComponent>(target) || HasComp<DistrictTargetComponent>(target) ||
+                _locks.IsLocked(target) || _weldable.IsWelded(target))
+                return false;
+            contents = bin.Contents;
+        }
+        else if (TryComp<StorageComponent>(target, out var storage))
+        {
+            if (HasComp<ItemComponent>(target) && !_whitelist.IsValid(scavenger.Kits, target) ||
+                !CanSearchStorage(target, storage))
+                return false;
+            contents = storage.Container;
+        }
+        else
+            return false;
+
+        return !HasComp<MobStateComponent>(target) && _actions.CanInteract(uid, target) && _interaction.IsAccessible(uid, target) &&
+               _interaction.InRangeUnobstructed(uid, target, scavenger.Reach, CollisionGroup.Impassable) &&
+               _examine.InRangeUnOccluded(uid, target, scavenger.Reach) && CanDistinguish(uid, soldier, target);
+    }
+
+    private bool CanSearchStorage(EntityUid target, StorageComponent storage)
+    {
+        if (!storage.OpenOnActivate || storage.Container.ContainedEntities.Count == 0 || _weldable.IsWelded(target))
+            return false;
+
+        var attempt = new StorageInteractAttemptEvent(true);
+        RaiseLocalEvent(target, ref attempt);
+        return !attempt.Cancelled;
     }
 
     private void ReadCarriedLoot(StorageComponent storage, DamageableComponent? damage, (EntityUid Gun, ItemSlot Slot)? magazine,

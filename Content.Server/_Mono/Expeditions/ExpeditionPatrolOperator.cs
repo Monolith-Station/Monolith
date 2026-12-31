@@ -181,14 +181,14 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                 patrol.Advance(now, false);
         }
 
+        if (soldier.Assault == null && soldier.PatrolOrder == -1 && _entities.System<GunSystem>().TryGetGun(uid, out var gun))
+            ExpeditionWeaponOperator.Stow(_entities, uid, soldier, gun);
+
+        if (_entities.TryGetComponent<ExpeditionScavengerComponent>(uid, out var scavenger) && now >= scavenger.NextSearch)
+            _entities.System<ExpeditionSquadSystem>().Scavenge(uid, soldier, scavenger);
+
         if (soldier.PatrolOrder != patrol.Order || !_entities.TryGetComponent<NPCSteeringComponent>(uid, out var steering))
         {
-            if (soldier.Assault == null && soldier.PatrolOrder == -1 && _entities.System<GunSystem>().TryGetGun(uid, out var gun))
-                ExpeditionWeaponOperator.Stow(_entities, uid, soldier, gun);
-
-            if (_entities.TryGetComponent<ExpeditionScavengerComponent>(uid, out var scavenger) && now >= scavenger.NextSearch)
-                _entities.System<ExpeditionSquadSystem>().Scavenge(uid, soldier, scavenger);
-
             var rank = 0;
             var count = 0;
             foreach (var member in squad.Members)
