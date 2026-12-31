@@ -103,8 +103,7 @@ public sealed partial class SalvageSystem
                 population++;
         }
 
-        var thresholds = settings.ContractThresholds;
-        var count = population >= thresholds.Y ? 3 : population >= thresholds.X ? 2 : 1;
+        var count = population >= settings.ThirdContractPopulation ? 3 : 2;
         var sites = new List<DistrictOrders>(3);
         if (plan.LabDesk != null)
             sites.Add(DistrictOrders.Lab);
@@ -113,8 +112,6 @@ public sealed partial class SalvageSystem
         if (plan.FreightDesk != null)
             sites.Add(DistrictOrders.Freight);
         count = Math.Min(count, sites.Count);
-        if (count == 1 && sites.Count > 1 && (_previousOrders & DistrictOrders.Disarm) != 0)
-            sites.Remove(DistrictOrders.Freight);
         _random.Shuffle(sites);
         sites.RemoveRange(count, sites.Count - count);
         var fetch = DistrictOrders.None;
@@ -124,9 +121,15 @@ public sealed partial class SalvageSystem
                 fetch = DistrictOrders.Freight;
             else
             {
-                var index = _random.Next(count + 1);
-                if (index < count && (_previousOrders & sites[index]) == 0)
-                    fetch = sites[index];
+                foreach (var site in sites)
+                {
+                    if (count == 3 && site == DistrictOrders.Freight)
+                        continue;
+
+                    fetch = site;
+                    if ((_previousOrders & site) == 0)
+                        break;
+                }
             }
         }
 

@@ -4,19 +4,34 @@
   cost: 8
   groups:
   - entries:
+    - id: MobRaidSuppressor
+      amount: 1
+    - id: MobRaidPointman
+      amount: 1
+  - entries:
+    - id: MobRaidRifleman
+      amount: 1
+    - id: MobRaidMarksman
+      amount: 1
+  - entries:
+    - id: MobRaidRifleman
+      amount: 1
+    - id: MobRaidPointman
+      amount: 1
+  - entries:
     - id: MobExpeditionSuppressor
       amount: 1
+    - id: MobRaidRifleman
+      amount: 1
+  - entries:
     - id: MobExpeditionPointman
+      amount: 1
+    - id: MobRaidMarksman
       amount: 1
   - entries:
     - id: MobExpeditionRifleman
       amount: 1
-    - id: MobExpeditionMarksman
-      amount: 1
-  - entries:
-    - id: MobExpeditionRifleman
-      amount: 1
-    - id: MobExpeditionPointman
+    - id: MobRaidSuppressor
       amount: 1
   configs:
     DefenseStructure: CybersunDataMiner
@@ -384,6 +399,7 @@
     forceRatio: 2
     senses:
       hearing: 14
+      counterfireRange: 34
       walkingRange: 5
       runningRange: 8
       stepMemory: 5

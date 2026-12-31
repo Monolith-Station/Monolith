@@ -160,7 +160,8 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                         continue;
                     if (_entities.System<ExpeditionSquadSystem>().TryRoamStairs(leader, leaderTransform, patrol, roam, now))
                         return HTNOperatorStatus.Finished;
-                    roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
+                    _entities.TryGetComponent<ExpeditionRoadsComponent>(patrol.Grid, out var roads);
+                    roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay, roads);
                     break;
                 }
             }

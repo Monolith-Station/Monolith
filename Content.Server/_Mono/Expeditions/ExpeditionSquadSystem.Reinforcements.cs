@@ -21,7 +21,7 @@ public sealed partial class ExpeditionSquadSystem
         var settings = district.Settings;
         if (!TryComp<ExpeditionRoadsComponent>(map, out var roads) || roads.Approaches.Count == 0 ||
             !TryComp<MapGridComponent>(map, out var grid) ||
-            !_prototypes.Index(settings.Reinforcements).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
+            !_prototypes.Index(district.Reinforcements[^1]).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
             marker.Members.Count == 0)
         {
             district.Relief = null;
@@ -30,10 +30,11 @@ public sealed partial class ExpeditionSquadSystem
 
         var remaining = marker.Members.Count - relief.Deployed;
         var available = settings.ScavengerLimit;
+        TryComp<DistrictStackComponent>(map, out var stack);
         var scavengers = EntityQueryEnumerator<ExpeditionSoldierComponent, MobStateComponent, TransformComponent>();
         while (scavengers.MoveNext(out var uid, out _, out var state, out var xform))
         {
-            if (xform.MapUid == map && !_mobs.IsDead(uid, state))
+            if (xform.MapUid is { } level && (level == map || stack?.Maps.ContainsKey(level) == true) && !_mobs.IsDead(uid, state))
                 available--;
         }
 

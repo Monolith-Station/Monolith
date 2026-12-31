@@ -1,12 +1,33 @@
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Salvage;
+using Content.Shared.Decals;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Procedural;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Mono.Expeditions;
+
+[DataDefinition]
+public sealed partial class DistrictBiome
+{
+    [DataField(required: true)]
+    public ProtoId<BiomeTemplatePrototype> Template;
+
+    [DataField]
+    public ProtoId<ContentTileDefinition>? Lawn;
+
+    [DataField]
+    public EntProtoId? Tree;
+
+    [DataField]
+    public List<ProtoId<DecalPrototype>> GroundCover = new();
+
+    [DataField]
+    public bool Winter;
+}
 
 [RegisterComponent]
 public sealed partial class DistrictRotationRuleComponent : Component
@@ -20,7 +41,9 @@ public sealed partial class DistrictRotationRuleComponent : Component
     public int NextRaid;
 
     [DataField(required: true)]
-    public ProtoId<BiomeTemplatePrototype> Biome;
+    public List<DistrictBiome> Biomes = new();
+
+    public int? NextBiome;
 
     [DataField(required: true)]
     public TimeSpan PrepareAhead;

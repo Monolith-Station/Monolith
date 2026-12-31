@@ -1,5 +1,6 @@
 using Content.Shared.Procedural;
 using Content.Shared.Salvage.Expeditions;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Mono.Expeditions;
@@ -14,6 +15,21 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public TimeSpan Duration;
+
+    [DataField(required: true)]
+    public TimeSpan MusicLead;
+
+    [DataField(required: true)]
+    public SoundSpecifier CountdownMusic = default!;
+
+    [DataField(required: true)]
+    public int ShopInterval;
+
+    [DataField(required: true)]
+    public int IndoorWanderers;
+
+    [DataField(required: true)]
+    public float IndoorChance;
 
     [DataField(required: true)]
     public TimeSpan Startup;
@@ -37,10 +53,7 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public int Lanes;
 
     [DataField(required: true)]
-    public EntProtoId Reinforcements;
-
-    [DataField(required: true)]
-    public float ReinforcementChance;
+    public List<EntProtoId> Reinforcements = new();
 
     [DataField(required: true)]
     public Vector2i ReinforcementSeconds;
@@ -73,7 +86,7 @@ public sealed partial class SharedDistrictDunGen : IDunGenLayer
     public DistrictRisks Risks = default!;
 
     [DataField(required: true)]
-    public Vector2i ContractThresholds;
+    public int ThirdContractPopulation;
 
     [DataField(required: true)]
     public EntProtoId Relay;

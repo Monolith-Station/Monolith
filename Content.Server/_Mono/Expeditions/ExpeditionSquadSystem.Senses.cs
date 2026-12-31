@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server.Salvage;
 using Content.Server.Speech;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Weapons.Ranged.Components;
@@ -31,6 +32,9 @@ public sealed partial class ExpeditionSenses
 {
     [DataField(required: true)]
     public float Hearing;
+
+    [DataField]
+    public float CounterfireRange;
 
     [DataField(required: true)]
     public float WalkingRange;
@@ -73,6 +77,7 @@ public sealed partial class ExpeditionSquadSystem
     private HashSet<Entity<ExpeditionSoldierComponent>> _hearing = new();
 
     private float _stepRange;
+    private float _counterfireRange;
 
     internal void HearFootstep(EntityUid actor, TransformComponent xform, bool sprinting, float volume, float maxDistance)
     {
@@ -223,10 +228,12 @@ public sealed partial class ExpeditionSquadSystem
     {
         if (user is not { } actor || sound == null || sound.Params.MaxDistance <= 0 ||
             Count<ExpeditionSoldierComponent>() == 0 || !TryComp<NpcFactionMemberComponent>(actor, out var shooter) ||
-            Transform(actor).GridUid is not { } grid)
+            Transform(actor) is not { GridUid: { } grid } xform)
             return;
 
-        InvestigateSound(actor, shooter, grid, origin, HearingRange(sound), null);
+        var watch = _counterfireRange > 0 && HasComp<ActorComponent>(actor) &&
+                    EntityManager.System<SalvageSystem>().IsExpeditionMap(xform.MapUid);
+        InvestigateSound(actor, shooter, grid, origin, HearingRange(sound), null, watch);
     }
 
     internal void HearAlarm(EntityUid device, SoundSpecifier? sound)
@@ -243,18 +250,20 @@ public sealed partial class ExpeditionSquadSystem
     }
 
     private void InvestigateSound(EntityUid actor, NpcFactionMemberComponent? source, EntityUid grid,
-        MapCoordinates origin, float range, bool? sprinting)
+        MapCoordinates origin, float range, bool? sprinting, bool watch = false)
     {
         if (range <= 0 || !float.IsFinite(range))
             return;
 
         var now = _timing.CurTime;
         _hearing.Clear();
-        _lookup.GetEntitiesInRange(origin, range, _hearing, LookupFlags.Dynamic | LookupFlags.Approximate);
+        var radius = watch ? Math.Max(range, _counterfireRange) : range;
+        _lookup.GetEntitiesInRange(origin, radius, _hearing, LookupFlags.Dynamic | LookupFlags.Approximate);
         foreach (var (uid, soldier) in _hearing)
         {
-            if (uid == actor || soldier.Senses is not { } senses || soldier.AlertUntil > now ||
-                soldier.Contact.IsValid() || !HasComp<ActiveNPCComponent>(uid) || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
+            var busy = soldier.AlertUntil > now || soldier.Contact.IsValid();
+            if (uid == actor || soldier.Senses is not { } senses || busy && !watch ||
+                !HasComp<ActiveNPCComponent>(uid) || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) ||
                 !TryComp<NpcFactionMemberComponent>(uid, out var listener))
                 continue;
 
@@ -278,7 +287,13 @@ public sealed partial class ExpeditionSquadSystem
                 null => senses.Hearing,
             };
             var here = _transform.GetMapCoordinates(observer);
-            if (observer.GridUid != grid || !origin.InRange(here, Math.Min(hearing, range)))
+            if (watch && senses.CounterfireRange > 0 && origin.InRange(here, senses.CounterfireRange) &&
+                !Blinded(uid) && _examine.InRangeUnOccluded(uid, actor, senses.CounterfireRange))
+            {
+                soldier.CounterfireTarget = actor;
+                soldier.CounterfireUntil = now + soldier.ThreatMemory;
+            }
+            if (busy || observer.GridUid != grid || !origin.InRange(here, Math.Min(hearing, range)))
                 continue;
 
             var direction = origin.Position - here.Position;
@@ -403,7 +418,8 @@ public sealed partial class ExpeditionSquadSystem
 
     internal bool CanIdentify(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid target)
     {
-        if (soldier.Senses is not { } senses || Transform(target).MapUid is not { } map ||
+        if (soldier.CounterfireTarget == target && _timing.CurTime < soldier.CounterfireUntil ||
+            soldier.Senses is not { } senses || Transform(target).MapUid is not { } map ||
             !TryComp<LightCycleComponent>(map, out var cycle) || !cycle.Enabled)
             return true;
 

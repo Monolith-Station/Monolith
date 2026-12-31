@@ -5,7 +5,17 @@
   - type: DistrictRotationRule
     district: SharedDistrictRaid
     raids: [ DistrictRaid, IndustrialRaid, EvacuationRaid, CordonRaid ]
-    biome: DistrictLowlands
+    biomes:
+    - template: DistrictLowlands
+    - template: DistrictWinter
+      winter: true
+      lawn: FloorPlanetSnowCrocus
+      tree: FloraTreeCrocusPineSnow
+      groundCover: [ Basalt1, Basalt3, Basalt5, Basalt7, Basalt9 ]
+    - template: DistrictCrocus
+      lawn: FloorPlanetRedGrassCrocus
+      tree: FloraTreeCrocusPineRed
+      groundCover: [ BushCrocusRed1, BushCrocusRed2, BushCrocusRed3, BushCrocusRed4, BushCrocusRed5, BushCrocusRed6 ]
     prepareAhead: 60
     retryDelay: 60
     radiusPerParty: 10
@@ -49,7 +59,15 @@
       caveFloor: FloorAsteroidSand
       caveLinks: 2
       chamberChance: 0.1
-    duration: 1800
+    duration: 2700
+    musicLead: 120
+    countdownMusic:
+      collection: ExpeditionEnd
+      params:
+        volume: -5
+    shopInterval: 6
+    indoorWanderers: 3
+    indoorChance: 0.65
     startup: 5.5
     travel: 50
     exitMargin: 90
@@ -57,12 +75,17 @@
     distressCooldown: 90
     returnDistance: 1500
     lanes: 12
-    reinforcements: SpawnDistrictVultures
-    reinforcementChance: 0.25
-    reinforcementSeconds: 480, 1080
-    reinforcementRetry: 60
+    reinforcements:
+    - SpawnDistrictJackals
+    - SpawnDistrictRooks
+    - SpawnDistrictHounds
+    - SpawnDistrictMagpies
+    - SpawnDistrictVultures
+    - SpawnDistrictOutcast
+    reinforcementSeconds: 300, 390
+    reinforcementRetry: 30
     reinforcementClearance: 36
-    scavengerLimit: 15
+    scavengerLimit: 27
     researchManifest: DistrictLabRecords
     surplusManifest: DistrictSalesLedger
     freightManifest: DistrictFreightManifest
@@ -74,14 +97,14 @@
       items: 3
       minDistance: 45
     contractRewards:
-      Jammer: 180000
-      Override: 225000
-      Disarm: 270000
-      Lab: 300000
-      Surplus: 300000
-      Freight: 330000
-      Relay: 405000
-      Safe: 450000
+      Jammer: 90000
+      Override: 112500
+      Disarm: 135000
+      Lab: 150000
+      Surplus: 150000
+      Freight: 165000
+      Relay: 202500
+      Safe: 225000
     risks:
       counts: [ 0, 0, 1, 1, 1, 1, 2, 2, 2, 3 ]
       bonuses:
@@ -103,7 +126,7 @@
       barricade: N14BarricadeSandbagSingle
       gas: DistrictGasTrap
       gasRange: 5
-    contractThresholds: 10, 25
+    thirdContractPopulation: 15
     relay: DistrictRelay
     override: DistrictDecoder
     jammer: DistrictJammer
@@ -138,7 +161,13 @@
     eastPatrol: SpawnDistrictRooks
     northPatrol: SpawnDistrictHounds
     southPatrol: SpawnDistrictMagpies
-    wanderers: [ SpawnDistrictDrifter, SpawnDistrictPoacher, SpawnDistrictScrapper ]
+    wanderers: &wanderers
+    - SpawnDistrictDrifter
+    - SpawnDistrictPoacher
+    - SpawnDistrictScrapper
+    - SpawnDistrictLooter
+    - SpawnDistrictStalker
+    - SpawnDistrictStray
 
 - type: dungeonConfig
   id: IndustrialRaid
@@ -156,7 +185,7 @@
     eastPatrol: SpawnDistrictMagpies
     northPatrol: SpawnDistrictRooks
     southPatrol: SpawnDistrictJackals
-    wanderers: [ SpawnDistrictScrapper, SpawnDistrictDrifter, SpawnDistrictPoacher ]
+    wanderers: *wanderers
 
 - type: dungeonConfig
   id: EvacuationRaid
@@ -174,7 +203,7 @@
     eastPatrol: SpawnDistrictJackals
     northPatrol: SpawnDistrictMagpies
     southPatrol: SpawnDistrictHounds
-    wanderers: [ SpawnDistrictPoacher, SpawnDistrictScrapper, SpawnDistrictDrifter ]
+    wanderers: *wanderers
 
 - type: dungeonConfig
   id: CordonRaid
@@ -192,7 +221,7 @@
     eastPatrol: SpawnDistrictHounds
     northPatrol: SpawnDistrictJackals
     southPatrol: SpawnDistrictRooks
-    wanderers: [ SpawnDistrictScrapper, SpawnDistrictPoacher, SpawnDistrictDrifter ]
+    wanderers: *wanderers
 
 - type: npcFaction
   id: DistrictDrifter
@@ -234,6 +263,55 @@
   - type: ExpeditionSquadSpawner
     members: [ MobRaidPointman ]
     faction: DistrictScrapper
+
+- type: npcFaction
+  id: DistrictLooter
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictStalker
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictStray
+  defaultHostile: true
+
+- type: npcFaction
+  id: DistrictOutcast
+  defaultHostile: true
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictLooter
+  suffix: District, looter
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictLooter
+
+- type: entity
+  parent: SpawnDistrictPoacher
+  id: SpawnDistrictStalker
+  suffix: District, stalker
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictStalker
+
+- type: entity
+  parent: SpawnDistrictScrapper
+  id: SpawnDistrictStray
+  suffix: District, stray
+  components:
+  - type: ExpeditionSquadSpawner
+    faction: DistrictStray
+
+- type: entity
+  parent: SpawnDistrictDrifter
+  id: SpawnDistrictOutcast
+  suffix: District, outcast
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobRaidSuppressor ]
+    faction: DistrictOutcast
 
 - type: npcFaction
   id: DistrictJackals

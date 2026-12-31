@@ -15,6 +15,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server.Salvage;
@@ -37,6 +38,7 @@ public sealed partial class SharedDistrictComponent : Component
     internal Dictionary<DistrictOrders, DistrictContract> Contracts = new();
     public DistrictOrders LateOrder;
     public TimeSpan FreightDue;
+    public List<EntProtoId> Reinforcements = new();
     public DistrictRelief? Relief;
     public HashSet<EntityUid> Arrivals = new();
     public Dictionary<EntityUid, TimeSpan> NextDistress = new();
@@ -78,6 +80,9 @@ public sealed partial class SalvageSystem
         var settings = district.Settings;
         district.Deadline = _timing.CurTime + settings.Duration;
         district.Chart.Deadline = district.Deadline;
+        district.Chart.MusicStart = district.Deadline - settings.MusicLead;
+        district.Chart.CountdownMusic = _audio.ResolveSound(settings.CountdownMusic);
+        district.Chart.MusicVolume = settings.CountdownMusic.Params.Volume;
         AddComp<DistrictChartComponent>(map).Chart = district.Chart;
         if (TryComp<DistrictStackComponent>(map, out var stack))
         {
@@ -100,12 +105,21 @@ public sealed partial class SalvageSystem
                 IssueOrder(map, district, order);
         }
         _previousOrders = district.Orders | district.LateOrder;
-        if (_random.Prob(settings.ReinforcementChance))
-        {
-            var window = settings.ReinforcementSeconds;
-            district.Relief = new DistrictRelief(_timing.CurTime + TimeSpan.FromSeconds(_random.Next(window.X, window.Y + 1)));
-        }
+        district.Reinforcements.AddRange(settings.Reinforcements);
+        _random.Shuffle(district.Reinforcements);
+        ScheduleReinforcements(district);
         RefreshDistrictConsoles();
+    }
+
+    private void ScheduleReinforcements(SharedDistrictComponent district)
+    {
+        if (district.Reinforcements.Count == 0)
+            return;
+
+        var window = district.Settings.ReinforcementSeconds;
+        var next = _timing.CurTime + TimeSpan.FromSeconds(_random.Next(window.X, window.Y + 1));
+        if (next < district.BoardingEnds)
+            district.Relief = new DistrictRelief(next);
     }
 
     private void RecordArrival(SharedDistrictComponent district, EntityUid ship)
@@ -119,6 +133,9 @@ public sealed partial class SalvageSystem
                 district.Passengers[uid] = ship;
         }
     }
+
+    internal bool IsExpeditionMap(EntityUid? map) => HasComp<SalvageExpeditionComponent>(map) ||
+        HasComp<SharedDistrictComponent>(map) || _district is { } root && InDistrict(map, root);
 
     private bool InDistrict(EntityUid? location, EntityUid root) => location == root ||
         location is { } level && TryComp<DistrictStackComponent>(root, out var stack) && stack.Maps.ContainsKey(level);
@@ -234,6 +251,11 @@ public sealed partial class SalvageSystem
         if (district.Relief is { } relief && _timing.CurTime >= relief.Next && _timing.CurTime < district.BoardingEnds)
         {
             var report = EntityManager.System<ExpeditionSquadSystem>().Reinforce(map, district, relief);
+            if (district.Relief == null)
+            {
+                district.Reinforcements.RemoveAt(district.Reinforcements.Count - 1);
+                ScheduleReinforcements(district);
+            }
             if (report != null)
                 Announce(map, Loc.GetString(report));
         }

@@ -19,6 +19,7 @@ expedition-contract-collect = Collect ${$reward}
 expedition-contract-pending = On return: ${$reward}
 expedition-contract-earned = Collect ${$reward} at your ship's expedition console after extraction.
 expedition-district-idle = No expedition available.
+expedition-medical-location = the expedition site
 expedition-district-lab = Bring back the blue records folder.
 expedition-district-surplus = Bring back the red sales ledger.
 expedition-district-freight = Bring back the yellow manifest.
