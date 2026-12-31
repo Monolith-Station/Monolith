@@ -270,6 +270,7 @@ public sealed class SectorPoiPersistenceTest
             server.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(blunt, 5), true);
             var damage = entities.GetComponent<DamageableComponent>(body).TotalDamage;
             Assert.That(damage > 0);
+            Assert.That(entities.GetComponent<KillTrackerComponent>(body).LifetimeDamage, Is.Not.Empty);
             Assert.That(server.System<BloodstreamSystem>().TryModifyBleedAmount(body, 2));
             var bleed = entities.GetComponent<BloodstreamComponent>(body).BleedAmount;
             var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitViperGroupStandard", map.GridCoords);
@@ -282,7 +283,7 @@ public sealed class SectorPoiPersistenceTest
             entities.DeleteEntity(body);
             Assert.That(snapshots.TryStage(payload, out var staged));
             var restored = staged!.Body;
-            Assert.That(entities.HasComponent<KillTrackerComponent>(restored));
+            Assert.That(entities.GetComponent<KillTrackerComponent>(restored).LifetimeDamage, Is.Empty);
             Assert.That(entities.GetComponent<DamageableComponent>(restored).TotalDamage, Is.EqualTo(damage));
             Assert.That(entities.GetComponent<BloodstreamComponent>(restored).BleedAmount, Is.EqualTo(bleed));
             Assert.That(inventory.TryGetSlotEntity(restored, "outerClothing", out var worn), Is.True);
