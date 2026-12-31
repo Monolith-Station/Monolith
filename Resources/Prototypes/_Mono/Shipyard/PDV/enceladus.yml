@@ -2,7 +2,7 @@
   id: Enceladus
   parent: BaseVesselIFFDisabled
   name: HSS Enceladus
-  description: A prototype ship quickly cobbled together as a counter to the luda, what it might lack in strike potential well makes up for its secondarry missile armament and shear utility.
+  description: A prototype ship quickly cobbled together as a counter to the Luda, what it might lack in strike potential well makes up for its secondary missile armament and sheer utility.
   limit: 1
   hyperwarLimit: 2
   hyperwarTimelock: 3600
