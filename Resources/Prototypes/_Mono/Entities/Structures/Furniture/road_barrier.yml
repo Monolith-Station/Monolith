@@ -1,0 +1,46 @@
+- type: entity
+  parent: BaseStructure
+  id: WoodenRoadBarrier
+  name: wooden road barrier
+  description: Two striped boards on wooden trestles.
+  components:
+  - type: Sprite
+    sprite: _Nuclear14/Structures/Decoration/barriers.rsi
+    state: road_barrier
+  - type: Icon
+    sprite: _Nuclear14/Structures/Decoration/barriers.rsi
+    state: road_barrier
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: Climbable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.43,-0.14,0.43,0.14"
+        density: 95
+        mask: [MachineMask]
+        layer: [TableLayer]
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Tag
+    tags: [Structure, Wooden]
+  - type: Construction
+    graph: WoodenRoadBarrier
+    node: barrier

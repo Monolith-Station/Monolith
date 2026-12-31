@@ -1,4 +1,10 @@
 using Content.Server._Mono.Radar;
+// Mono Start
+using Content.Server._Mono.Drone.Components;
+using Content.Server._Mono.Drone.EntitySystems;
+using Content.Server.Power.EntitySystems;
+using Content.Shared._Mono.Drone;
+// Mono End
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
@@ -25,6 +31,11 @@ public sealed partial class DroneControlSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private ShuttleConsoleSystem _shuttleConsole = default!;
+    // Mono Start
+    [Dependency] private DronePointSystem _dronePoints = default!;
+    [Dependency] private DroneBerthingSystem _berthing = default!;
+    [Dependency] private PowerReceiverSystem _power = default!;
+    // Mono End
 
     private EntityQuery<DroneControlComponent> _controlQuery;
 
@@ -40,10 +51,11 @@ public sealed partial class DroneControlSystem : EntitySystem
         SubscribeLocalEvent<DroneControlConsoleComponent, DeviceListUpdateEvent>(OnListUpdate);
 
         SubscribeLocalEvent<DroneControlConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
-        SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleMoveMessage>(OnMoveMsg);
-        SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleTargetMessage>(OnTargetMsg);
-
-        SubscribeLocalEvent<DroneControlComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
+        // Mono Start
+        SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleReturnMessage>(OnReturnMsg);
+        InitializeWaypoints();
+        InitializeSensors();
+        // Mono End
 
         _controlQuery = GetEntityQuery<DroneControlComponent>();
     }
@@ -89,81 +101,38 @@ public sealed partial class DroneControlSystem : EntitySystem
             UpdateState(ent);
     }
 
-    private void OnMoveMsg(Entity<DroneControlConsoleComponent> ent, ref DroneConsoleMoveMessage args)
+    // Mono Start
+    private void OnReturnMsg(Entity<DroneControlConsoleComponent> ent, ref DroneConsoleReturnMessage args)
     {
-        DoTargetedDroneOrder(ent, args.SelectedDrones, DroneOrderType.Move, GetCoordinates(args.TargetCoordinates), args.Actor);
-    }
-
-    private void OnTargetMsg(Entity<DroneControlConsoleComponent> ent, ref DroneConsoleTargetMessage args)
-    {
-        DoTargetedDroneOrder(ent, args.SelectedDrones, DroneOrderType.Target, GetCoordinates(args.TargetCoordinates), args.Actor);
-    }
-
-    private void OnPacketReceived(Entity<DroneControlComponent> ent, ref DeviceNetworkPacketEvent args)
-    {
-        if (!args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? cmd)
-            || !TryComp<HTNComponent>(ent, out var htn)
-            || !args.Data.TryGetValue(DroneConsoleConstants.TargetCoords, out EntityCoordinates coords)
-        )
+        if (args.SelectedDrones.Count == 0 || !_power.IsPowered(ent))
             return;
 
-        var blackboard = htn.Blackboard;
-
-        if (!blackboard.TryGetValue<string>(ent.Comp.OrderKey, out var nowCmd, EntityManager) || !nowCmd.Equals(cmd))
-            _htn.ShutdownPlan(htn);
-
-        blackboard.SetValue(ent.Comp.OrderKey, cmd);
-        blackboard.SetValue(ent.Comp.TargetKey, coords);
-    }
-
-    private void DoTargetedDroneOrder(Entity<DroneControlConsoleComponent> console, HashSet<NetEntity> selected, DroneOrderType order, EntityCoordinates coordinates, EntityUid actor)
-    {
-        if (!coordinates.TryDistance(EntityManager, Transform(console).Coordinates, out var distance))
-            return;
-
-        if (distance > (console.Comp.MaxOrderRadius ?? float.MaxValue))
+        var origin = Transform(ent).Coordinates;
+        var failed = false;
+        foreach (var drone in _deviceList.GetDeviceList(ent).Values)
         {
-            _popup.PopupEntity(Loc.GetString("drone-control-out-of-range"), console, PopupType.Medium);
-            return;
+            if (!args.SelectedDrones.Contains(GetNetEntity(drone)))
+                continue;
+
+            if (!origin.TryDistance(EntityManager, Transform(drone).Coordinates, out var distance) ||
+                distance > (ent.Comp.MaxOrderRadius ?? float.MaxValue) || !_berthing.TryReturn(ent, drone))
+            {
+                failed = true;
+                continue;
+            }
+
+            RemComp<DroneWaypointQueueComponent>(drone);
+            PublishWaypointState(drone);
         }
 
-        var command = "";
-        switch (order)
-        {
-            case DroneOrderType.Move:
-                command = DroneConsoleConstants.CommandMove;
-                break;
-            case DroneOrderType.Target:
-                command = DroneConsoleConstants.CommandTarget;
-                break;
-        }
-
-        var payload = new NetworkPayload
-        {
-            [DeviceNetworkConstants.Command] = command,
-            [DroneConsoleConstants.TargetCoords] = coordinates
-        };
-
-        SendToSelected(console, selected, payload);
+        if (failed)
+            _popup.PopupEntity(Loc.GetString("drone-control-return-unavailable"), ent, PopupType.Medium);
     }
-
-    private void SendToSelected(EntityUid source, HashSet<NetEntity> selected, NetworkPayload payload)
-    {
-        if (!TryComp<DeviceListComponent>(source, out var devList))
-            return;
-
-        var linked = _deviceList.GetDeviceList(source, devList);
-
-        foreach (var (name, droneUid) in linked)
-        {
-            if (selected.Contains(GetNetEntity(droneUid)) && TryComp<DeviceNetworkComponent>(droneUid, out var droneNet))
-                _deviceNetwork.QueuePacket(source, droneNet.Address, payload);
-        }
-    }
+    // Mono End
 
     private void UpdateState(EntityUid console)
     {
-        var nav = _shuttleConsole.GetNavState(console, _shuttleConsole.GetAllDocks());
+        var nav = _shuttleConsole.GetNavState(console); // Mono
 
         var drones = new List<(NetEntity, NetEntity)>();
         var toRemove = new List<EntityUid>();
@@ -196,6 +165,13 @@ public sealed partial class DroneControlSystem : EntitySystem
         }
 
         _ui.SetUiState(console, DroneConsoleUiKey.Key, new DroneConsoleBoundUserInterfaceState(nav, drones));
+        // Mono Start
+        if (_ui.IsUiOpen(console, DroneConsoleUiKey.Key))
+        {
+            foreach (var drone in drones)
+                _ui.ServerSendUiMessage(console, DroneConsoleUiKey.Key, BuildWaypointState(GetEntity(drone.Item1)));
+        }
+        // Mono End
     }
 
     public void TryAutolink(EntityUid fromEnt)

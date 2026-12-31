@@ -38,6 +38,7 @@ public record struct HitscanTraceEvent
 
     // Mono Start
     public MapCoordinates? ZDestination;
+    public bool PredictedVisuals;
 
     internal float SegmentLength(Vector2 start, float range) => ZDestination is { } destination
         ? MathF.Min(range, Vector2.Distance(start, destination.Position))
@@ -84,6 +85,7 @@ public record struct HitscanRaycastFiredEvent
 
     // Mono Start
     public MapCoordinates? OtherSide;
+    public bool PredictedVisuals;
     public bool FromOpening;
     public bool ToOpening => !FromOpening && OtherSide != null;
     // Mono End

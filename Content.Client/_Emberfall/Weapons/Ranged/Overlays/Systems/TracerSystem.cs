@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._Emberfall.Weapons.Ranged.Overlays;
 using Content.Shared._Emberfall.Weapons.Ranged;
 using Content.Shared._Mono.Weapons.Ranged.Components; // Mono
+using Robust.Client.GameObjects; // Mono
 using Robust.Client.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -80,7 +81,10 @@ public sealed partial class TracerSystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var tracer, out var xform)) // Mono
         {
-            if (xform.MapID != currentMap || HasComp<InfantryShotVisualsComponent>(uid)) // Mono
+            // Mono Start
+            if (xform.MapID != currentMap || HasComp<InfantryShotVisualsComponent>(uid) ||
+                TryComp<SpriteComponent>(uid, out var sprite) && !sprite.Visible)
+            // Mono End
                 continue;
 
             var positions = tracer.Data.PositionHistory;

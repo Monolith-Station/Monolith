@@ -1,0 +1,138 @@
+- type: entity
+  abstract: true
+  id: BaseDistrictTarget
+  parent: BaseStructure
+  components:
+  - type: Appearance
+  - type: Sprite
+    drawdepth: SmallObjects
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.22,-0.22,0.22,0.22"
+        density: 10
+        layer:
+        - BulletImpassable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictRelay
+  name: lab uplink
+  description: A satellite uplink for the lab's test results.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
+    layers:
+    - state: relay_off
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: relay }
+          False: { state: relay_off }
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictDecoder
+  name: lab decoder
+  description: A laptop set up to decode the lab's files.
+  components:
+  - type: DistrictTarget
+    readySound:
+      path: /Audio/Machines/twobeep.ogg
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
+    layers:
+    - state: laptop_off
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { state: laptop_on }
+          False: { state: laptop_off }
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictJammer
+  name: surplus signal jammer
+  description: Blocks nearby radio traffic.
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DisableDistrictJammerBehavior
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  - type: RadioJammer
+    selectedPowerLevel: 0
+    settings:
+    - wattage: 12
+      range: 12
+      message: radio-jammer-component-set-message-high
+      name: radio-jammer-component-setting-high
+  - type: ActiveRadioJammer
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/AIStuff/telecommunication.rsi
+    layers:
+    - state: broadcast_receiver
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.RadioJammerVisuals.LEDOn:
+        enum.ToggleableVisuals.Layer:
+          True: { state: broadcast_receiver }
+          False: { state: broadcast_receiver_off }
+
+- type: entity
+  parent: BaseDistrictTarget
+  id: DistrictLockbox
+  name: surplus payroll case
+  description: A cash box with a time lock and a burglar alarm.
+  components:
+  - type: DistrictTarget
+    alarm:
+      path: /Audio/_Mono/Effects/Alerts/alarm_small_02.ogg
+    readySound:
+      path: /Audio/Machines/chime.ogg
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/Briefcases/secure.rsi
+    layers:
+    - state: secure
+    - state: secure0
+      visible: false
+      shader: unshaded
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        enum.ToggleableVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+
+- type: entity
+  parent: SyndicateBomb
+  id: DistrictScuttleCharge
+  name: warehouse scuttling charge
+  description: A hardbomb bolted to the warehouse floor.
+  components:
+  - type: OnUseTimerTrigger
+    delay: 600
+    delayOptions: [600]
+  - type: CargoSellBlacklist

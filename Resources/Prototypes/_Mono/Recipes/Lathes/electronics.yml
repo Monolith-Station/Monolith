@@ -150,6 +150,11 @@
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe
+  id: SalvageShipDrillMachineCircuitboard
+  result: SalvageShipDrillMachineCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
   id: LargeThrusterMachineCircuitboard
   result: LargeThrusterMachineCircuitboard
 

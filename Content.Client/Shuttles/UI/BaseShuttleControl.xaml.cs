@@ -405,12 +405,15 @@ public partial class BaseShuttleControl : MapGridControl
     // End Mono
 
     // Mono
-    private void RebuildPatches(Entity<MapGridComponent> grid, RadarGridCacheSystem.Hull hull)
+    private void RebuildPatches(Entity<MapGridComponent> grid, RadarGridCacheSystem.Hull hull, int count)
     {
         const int size = RadarGridCacheSystem.PatchSize;
         var tileSize = grid.Comp.TileSize;
         var hangarTile = _tileDef.TryGetDefinition(HangarDeckSystem.DeckTileId, out var deck) ? deck.TileId : -1;
-        var hangarChanged = false;
+        // Mono Start
+        var hangarChanged = !hull.Ready && hull.HangarPatches != null;
+        var partialBuild = count < hull.Dirty.Count;
+        // Mono End
         foreach (var patch in hull.Dirty)
         {
             var min = patch * size;
@@ -450,8 +453,18 @@ public partial class BaseShuttleControl : MapGridControl
             _geometry.BuildEdges(gridData, tileSize, new Box2i(min, max));
             if (gridData.EdgeIndex == 0 && hangarTiles == 0) // Mono
                 hull.Patches.Remove(patch);
+
+            // Mono Start
+            if (partialBuild)
+            {
+                hull.Dirty.Remove(patch);
+                if (--count == 0)
+                    return;
+            }
+            // Mono End
         }
         hull.Dirty.Clear();
+        hull.Ready = true; // Mono
         CombinePatches(grid, hull);
         if (hangarChanged)
             RebuildHangarRadarMesh(hull, tileSize);

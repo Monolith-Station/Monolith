@@ -1,0 +1,877 @@
+- type: salvageFaction
+  id: ExpeditionPatrol
+  desc: salvage-faction-expedition-patrol
+  cost: 8
+  groups:
+  - entries:
+    - id: MobRaidSuppressor
+      amount: 1
+    - id: MobRaidPointman
+      amount: 1
+  - entries:
+    - id: MobRaidRifleman
+      amount: 1
+    - id: MobRaidMarksman
+      amount: 1
+  - entries:
+    - id: MobRaidRifleman
+      amount: 1
+    - id: MobRaidPointman
+      amount: 1
+  - entries:
+    - id: MobExpeditionSuppressor
+      amount: 1
+    - id: MobRaidRifleman
+      amount: 1
+  - entries:
+    - id: MobExpeditionPointman
+      amount: 1
+    - id: MobRaidMarksman
+      amount: 1
+  - entries:
+    - id: MobExpeditionRifleman
+      amount: 1
+    - id: MobRaidSuppressor
+      amount: 1
+  configs:
+    DefenseStructure: CybersunDataMiner
+    Mining: Syndicate
+    Megafauna: MobSyndicateNavalCommanderA
+
+- type: entity
+  id: SpawnExpeditionPatrol
+  name: mercenary patrol spawner
+  suffix: Open, no radios
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionSuppressor, MobExpeditionPointman ]
+    spawnRadius: 4
+    discipline: Open
+    radios: false
+
+- type: entity
+  id: SpawnExpeditionPatrolRadio
+  suffix: Positions only, radios
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman, MobExpeditionMarksman ]
+    discipline: PositionsOnly
+    radios: true
+
+- type: entity
+  id: SpawnExpeditionRoadPatrol
+  suffix: Road patrol, radios
+  parent: SpawnExpeditionPatrolRadio
+  components:
+  - type: ExpeditionSquadSpawner
+    patrolRange: 12
+
+- type: entity
+  id: SpawnExpeditionRifleman
+  name: expedition rifleman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman ]
+
+- type: entity
+  id: SpawnExpeditionMarksman
+  name: expedition marksman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionMarksman ]
+
+- type: entity
+  id: SpawnExpeditionPointman
+  name: expedition pointman spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionPointman ]
+
+- type: entity
+  id: SpawnExpeditionSuppressor
+  name: expedition suppressor spawner
+  suffix: Solo
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionSuppressor ]
+
+- type: npcFaction
+  id: ExpeditionRed
+  defaultHostileIncluded: false
+  hostile: [ ExpeditionBlue ]
+
+- type: npcFaction
+  id: ExpeditionBlue
+  defaultHostileIncluded: false
+  hostile: [ ExpeditionRed ]
+
+- type: entity
+  id: SpawnExpeditionRed
+  name: expedition red squad spawner
+  suffix: Opposes Blue
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionRifleman, MobExpeditionPointman, MobExpeditionSuppressor, MobExpeditionMarksman ]
+    discipline: Random
+    faction: ExpeditionRed
+    iff: ClothingNeckIFFRed
+    keepAwake: true
+
+- type: entity
+  id: SpawnExpeditionBlue
+  name: expedition blue squad spawner
+  suffix: Opposes Red
+  parent: SpawnExpeditionRed
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    faction: ExpeditionBlue
+    iff: ClothingNeckIFFBlue
+
+- type: entity
+  id: SpawnExpeditionTsf
+  name: expedition tsf squad spawner
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionTsfRifleman, MobExpeditionTsfRifleman, MobExpeditionTsfRifleman, MobExpeditionTsfSuppressor, MobExpeditionTsfMarksman ]
+    discipline: Random
+    faction: TSFMC
+    iff: ClothingNeckIFFCyan
+    keepAwake: true
+
+- type: entity
+  id: SpawnExpeditionPdv
+  name: expedition pdv squad spawner
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionPdvRifleman, MobExpeditionPdvRifleman, MobExpeditionPdvRifleman, MobExpeditionPdvSuppressor, MobExpeditionPdvPointman ]
+    discipline: Random
+    faction: PirateNF
+    iff: ClothingNeckIFFOrange
+    keepAwake: true
+
+- type: utilityQuery
+  id: ExpeditionVisibleTargets
+  query:
+  - !type:NearbyHostilesQuery
+  considerations:
+  - !type:TargetIsAliveCon
+    curve: !type:BoolCurve
+  - !type:TurretTargetingCon
+    curve: !type:BoolCurve
+  - !type:TargetAccessibleCon
+    curve: !type:BoolCurve
+  - !type:TargetInLOSCon
+    curve: !type:BoolCurve
+  - !type:ExpeditionTargetCon
+    distanceWeight: 0.6
+    blockedScore: 0.15
+    switchPenalty: 0.2
+    curve: !type:QuadraticCurve
+      slope: 1
+      exponent: 1
+      xOffset: 0
+      yOffset: 0
+
+- type: htnCompound
+  id: ExpeditionPatrolCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionStairOperator
+        crossing: true
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionEscapeOperator
+  - preconditions:
+    - !type:GunAmmoPrecondition
+      maxPercent: 0
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        reload: true
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionReportOperator
+        returnFromCover: true
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionGrenadeOperator
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: ExpeditionVisibleTargets
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: Target
+      operator: !type:GunOperator
+        targetKey: Target
+        requireLOS: true
+      services:
+      - !type:UtilityService
+        id: RangedService
+        proto: ExpeditionVisibleTargets
+        key: Target
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:GunOperator
+        targetKey: Target
+        deckFire: Standard
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionRescueOperator
+        range: 8
+        reach: 0.9
+        timeout: 12
+        retry: 4
+        quiet: 2
+        settle: 0.35
+        dragDistance: 4
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionRecoverOperator
+        timeout: 12
+        retry: 0.4
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionTreatOperator
+        minDamage: 18
+        retry: 5
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionStairOperator
+  - preconditions:
+    - !type:ExpeditionArmedPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionReportOperator
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    - !type:ExpeditionArmedPrecondition
+      armed: false
+      backup: true
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: ExpeditionVisibleTargets
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        backup: true
+  - preconditions:
+    - !type:ActiveHandFreePrecondition
+    - !type:ExpeditionArmedPrecondition
+      armed: false
+    tasks:
+    - !type:HTNCompoundTask
+      task: MeleeCombatCompound
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        reload: true
+        topOff: 0.4
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        sling: true
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionPatrolOperator
+        spacing: 2.5
+        tolerance: 0.6
+        checkInterval: 0.2
+        legTimeout: 12
+        retryDelay: 3
+        watchEvery: 6
+        watchTime: 2
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionWeaponOperator
+        sling: true
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+- type: entity
+  id: MobExpeditionPatrolBase
+  parent: [ MobHumanoidInvetory, NFMobRestrictions, MobHumanoidHostileBaseRandomAppearance ]
+  abstract: true
+  components:
+  - type: NpcFactionMember
+    factions: [ SyndicateNF ]
+  - type: ClothingStainSource
+    slots: [outerClothing, jumpsuit]
+    gearSlots: [belt, head]
+    stainLifetime: 3600
+    fullBloodVolume: 120
+    footwearSlot: shoes
+    proneSlots: [gloves]
+    stepAmount: 192
+    proneAmount: 160
+    splashAmount: 192
+    fullExposureVolume: 2
+    reagentStrengths:
+      Water: 0
+      Holywater: 0
+      Ice: 0
+      SodaWater: 0
+      Saline: 0
+      Ethanol: 0
+      Vodka: 0
+      Bleach: 0
+      SpaceCleaner: 0
+      SoapReagent: 0
+  - type: FootprintOwner
+    footprintPrototype: Footprint
+    minimumPuddleSize: 6
+    maxFootVolume: 10
+    maxBodyVolume: 20
+    minFootprintVolume: 0.5
+    maxFootprintVolume: 1
+    minBodyprintVolume: 2
+    maxBodyprintVolume: 5
+    footDistance: 0.5
+    bodyDistance: 1
+    maxMoveDistance: 0.5
+    nextFootOffset: 0.0625
+  - type: HTN
+    rootTask:
+      task: ExpeditionPatrolCompound
+    blackboard:
+      NavInteract: !type:Bool
+        true
+  - type: ExpeditionSoldier
+    slingSlot: back
+    sidearm: WeaponPistolMk58
+    sidearmRange: 6
+    dressing: BrutepackAdvanced1
+    dressingCount: 15
+    mesh: OintmentAdvanced1
+    meshCount: 15
+    withdrawDamage: 0.4
+    withdrawRange: 14
+    threatMemory: 4
+    forceRatio: 2
+    senses:
+      hearing: 14
+      counterfireRange: 34
+      walkingRange: 5
+      runningRange: 8
+      stepMemory: 5
+      doorRangeScale: 0.8
+      investigateBeyondDoor: 1
+      uncertainty: 2.5
+      nightRange: 5
+      twilight: 0.3
+      lightRange: 9
+      lightInterval: 0.3
+    calloutInterval: 6
+    maneuverInterval: 8
+    reportLifetime: 12
+    memoryLifetime: 25
+    stairTimeout: 12
+    stairRetry: 3
+    searchDistance: 2.5
+    readyAimTime: 0.2
+    maxLeadTime: 0.45
+    aimDeviation: 0.12
+    movingDeviation: 0.1
+    settleTime: 1.6
+    correctionInterval: 0.36
+    trackingSpeed: 5
+    flankDistance: 3.5
+    flankAngle: 65
+    flankChance: 0.65
+    holdChance: 0.15
+    headset: ClothingHeadsetAltMercenary
+    radioChannel: Common
+    headsetChance: 0.5
+    training:
+    - discipline: Open
+      reactionDelay: 0.22
+      burstScale: 1.65
+      spreadLimit: 0.95
+      aimScale: 1.25
+      leadFraction: 0.45
+    - discipline: Standard
+      reactionDelay: 0.1
+      burstScale: 1
+      spreadLimit: 0.65
+      aimScale: 1
+      leadFraction: 0.7
+    - discipline: PositionsOnly
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+    variation: 0.24
+    combatInterval: 0.32
+    approachSpread: 0.6
+    reloadStep: 1.8
+    coverValue: 2.5
+    moveCost: 0.15
+    pathClearance: 0.35
+    positionSpacing: 1.8
+    queueGap: 1.25
+    slipLookahead: 1.6
+    edgeLookahead: 0.55
+    airInterval: 1
+    minimumOxygen: 16
+    airContamination: 0.01
+    footingInterval: 0.12
+    moveInterval: 1.25
+    stepDistance: 3.6
+    stepTolerance: 0.45
+    laneClearance: 0.5
+    shotRadius: 0.1
+    breakSeconds: 2
+    breakDamage: 60
+    muzzleClearance: 0.8
+    beyondTarget: 5
+    laneRetry: 0.15
+    throwMargin: 0.4
+    throwSpacing: 3
+    bankReturn: 0.3
+    bankSlope: 0.4
+    dangerRange: 6
+    fireClearance: 2.5
+    rollStacks: 1.25
+    detourRetry: 3
+    fullAutoRange: 5
+    contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
+    reloadLines: [ expedition-squad-reload, expedition-squad-mag, expedition-squad-empty ]
+    blockedLines: [ expedition-squad-clear, expedition-squad-line ]
+    flankLines: [ expedition-squad-flank, expedition-squad-around ]
+    advanceLines: [ expedition-squad-push, expedition-squad-moving ]
+
+- type: entity
+  id: MobExpeditionSuppressor
+  name: suppressor
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine762x39mmBox
+    grenade:
+      item: SmokeGrenade
+      minDamage: 25
+      minRange: 6
+      screenDistance: 3.5
+      exposure: 1.2
+      readyTime: 0.65
+      interval: 18
+    reloadTime: 3
+    holdRange: 9
+    aimDeviation: 0.15
+    pursue: false
+    retreatRange: 4
+    burstSize: 8
+    burstPause: 0.55
+    suppressionTime: 4.5
+    suppressionRounds: 15
+    suppressionRange: 20
+    laneWidth: 0.65
+    aimTime: 0.35
+    laneSpread: 0.12
+
+- type: entity
+  id: MobExpeditionPointman
+  name: pointman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionPointmanGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine12_gaugeBuckshot
+    charge:
+      item: C4
+      clearance: 4
+      approachTimeout: 5
+      detourDistance: 10
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
+    reloadTime: 2
+    holdRange: 4.5
+    pursue: true
+    retreatRange: 1.5
+    burstSize: 2
+    burstPause: 0.48
+    aimTime: 0.4
+    laneSpread: 0.25
+
+- type: entity
+  id: MobExpeditionRifleman
+  name: rifleman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine556x45mmFMJ
+    grenade:
+      item: ExGrenade
+      minRange: 6
+      clearance: 5.5
+      bank: true
+      cornerMemory: 5
+      cornerRadius: 2.5
+      exposure: 2.5
+      readyTime: 0.85
+      interval: 16
+    reloadTime: 1.6
+    holdRange: 8
+    pursue: true
+    retreatRange: 3
+    burstSize: 5
+    burstPause: 0.42
+    suppressionTime: 1.6
+    suppressionRounds: 4
+    suppressionRange: 14
+    laneWidth: 0.9
+    aimTime: 0.45
+    laneSpread: 0.1
+
+- type: entity
+  id: MobExpeditionMarksman
+  name: marksman
+  parent: MobExpeditionPatrolBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarksmanGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine762x51mmFMJ
+    reloadTime: 1.9
+    holdRange: 10
+    aimDeviation: 0.075
+    settleTime: 2
+    pursue: false
+    readyAimTime: 0.35
+    retreatRange: 6
+    burstSize: 2
+    burstPause: 0.58
+    suppressionTime: 1.8
+    suppressionRounds: 2
+    suppressionRange: 18
+    laneWidth: 0.5
+    aimTime: 0.85
+    laneSpread: 0.14
+
+- type: startingGear
+  id: ExpeditionSuppressorGear
+  equipment:
+    head: ClothingHeadHelmetMercenary
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEWorn
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsBigOlive
+  inhand:
+  - WeaponLightMachineGunL6
+
+- type: startingGear
+  id: ExpeditionPointmanGear
+  equipment:
+    head: ClothingHeadBPHelmetLight
+    jumpsuit: ClothingUniformJumpsuitCombatSuitDigitalGreenTan
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestMedium
+    belt: ClothingBeltWebbingsNormalTan
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: ExpeditionRiflemanGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformJumpsuitCombatSuitCCEBasic
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalBlack
+  inhand:
+  - WeaponRifleIroh
+
+- type: startingGear
+  id: ExpeditionMarksmanGear
+  equipment:
+    head: ClothingHeadHelmetMercenary
+    eyes: ClothingEyesNightVisionGoggles
+    jumpsuit: ClothingUniformJumpsuitCombatSuitGrassland
+    shoes: ClothingShoesTacticalSwatBlack
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalRangerGreen
+  inhand:
+  - WeaponRifleVulcanExpedition
+
+# TSF
+
+- type: entity
+  id: MobExpeditionTsfSuppressor
+  parent: MobExpeditionSuppressor
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorTsfGear ]
+  - type: ExpeditionSoldier
+    pursueStairs: true
+    magazine: AmmoBox68x52mmCaseless
+    sidearm: WeaponPistolMk58
+    headset: ClothingHeadsetTsfmc
+    radioChannel: Nfsd
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: entity
+  id: MobExpeditionTsfRifleman
+  parent: MobExpeditionRifleman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanTsfGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine68x52mmCaseless
+    sidearm: WeaponPistolMk58
+    headset: ClothingHeadsetTsfmc
+    radioChannel: Nfsd
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: entity
+  id: MobExpeditionTsfMarksman
+  parent: MobExpeditionMarksman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarksmanTsfGear ]
+  - type: ExpeditionSoldier
+    pursueStairs: true
+    magazine: Magazine8x65mmSKR
+    sidearm: WeaponPistolMk58
+    headset: ClothingHeadsetTsfmc
+    radioChannel: Nfsd
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: startingGear
+  id: ExpeditionSuppressorTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponLMGGrizzly
+
+- type: startingGear
+  id: ExpeditionRiflemanTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponRifleLecter
+
+- type: startingGear
+  id: ExpeditionMarksmanTsfGear
+  equipment:
+    head: ClothingHeadHelmetMercenaryBlack
+    jumpsuit: ClothingUniformTSFMCForest
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetTsfmc
+    eyes: ClothingEyesHudNfsd
+    outerClothing: ClothingOuterArmorBPVestLight
+    belt: ClothingBeltWebbingsNormalTSFMC
+  inhand:
+  - WeaponRifleMR3C
+
+# PDV
+
+- type: entity
+  id: MobExpeditionPdvSuppressor
+  parent: MobExpeditionSuppressor
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionSuppressorPdvGear ]
+  - type: ExpeditionSoldier
+    pursueStairs: true
+    magazine: Magazine762x39mmBox
+    sidearm: WeaponPistolPollock
+    headset: ClothingHeadsetAltMercenaryCommon
+    radioChannel: Freelance
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: entity
+  id: MobExpeditionPdvPointman
+  parent: MobExpeditionPointman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionPointmanPdvGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine12_gaugeBuckshot
+    sidearm: WeaponPistolPollock
+    headset: ClothingHeadsetAltMercenaryCommon
+    radioChannel: Freelance
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: entity
+  id: MobExpeditionPdvRifleman
+  parent: MobExpeditionRifleman
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionRiflemanPdvGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine556x45mmFMJ
+    sidearm: WeaponPistolPollock
+    headset: ClothingHeadsetAltMercenaryCommon
+    radioChannel: Freelance
+    headsetChance: 1
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 0.65
+      spreadLimit: 0.4
+      aimScale: 0.8
+      leadFraction: 0.85
+
+- type: startingGear
+  id: ExpeditionSuppressorPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponLightMachineGunL6
+
+- type: startingGear
+  id: ExpeditionPointmanPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponShotgunBulldog
+
+- type: startingGear
+  id: ExpeditionRiflemanPdvGear
+  equipment:
+    head: ClothingHeadHelmetCombatPDV
+    jumpsuit: ClothingUniformPDVInfantry
+    shoes: ClothingShoesBootsJackFilled
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    balaclava: ClothingBalaclavaSkiMaskBlack
+    ears: ClothingHeadsetAltMercenaryCommon
+    eyes: ClothingEyesHudSecurity
+    outerClothing: ClothingOuterArmorBPVestLightPDV
+    belt: ClothingBeltPDVInfantry
+  inhand:
+  - WeaponRifleVympel

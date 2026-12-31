@@ -9,6 +9,7 @@
 using Content.Shared.Damage;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
+using Content.Server.NPC.Components; // Mono
 using Content.Server.Power.Components; // Frontier
 using Content.Server.Power.EntitySystems; // Frontier
 using Content.Shared.Interaction; // Frontier
@@ -37,6 +38,11 @@ public sealed partial class GunSystem
             if (gun.BurstActivated)
             {
                 var parent = _transform.GetParentUid(uid);
+                // Mono Start
+                if (TryComp<NPCRangedCombatComponent>(parent, out var holder) && holder.DeckGun == uid ||
+                    TryComp<NPCRangedCombatComponent>(uid, out var turret) && turret.DeckGun == uid)
+                    continue;
+                // Mono End
                 if (_damageableQuery.HasComp(parent))
                     AttemptShoot(parent, uid, gun, gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection), gun.PhaseProjectiles); // Mono
                 else

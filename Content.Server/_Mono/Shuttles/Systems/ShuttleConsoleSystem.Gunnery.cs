@@ -12,8 +12,7 @@ public sealed partial class ShuttleConsoleSystem
 
     internal void RefreshSharedConsole(EntityUid uid)
     {
-        DockingInterfaceState? docks = null;
-        UpdateState(uid, ref docks);
+        UpdateState(uid);
     }
 
     internal void UpdateSharedGunnery(EntityUid uid, GunneryWeaponsState? gunnery)
@@ -27,6 +26,6 @@ public sealed partial class ShuttleConsoleSystem
             return;
 
         _ui.SetUiState(uid, ShuttleConsoleUiKey.Key,
-            new ShuttleBoundUserInterfaceState(state.NavState, state.MapState, state.DockState, state.Sensors, gunnery));
+            new ShuttleBoundUserInterfaceState(state.NavState, state.MapState, gunnery));
     }
 }

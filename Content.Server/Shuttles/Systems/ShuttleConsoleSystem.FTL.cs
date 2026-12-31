@@ -140,6 +140,11 @@ public sealed partial class ShuttleConsoleSystem
         if (shuttleComp.Enabled == false)
             return;
 
+        // Mono
+        if (TryComp<Content.Server.Salvage.SharedDistrictComponent>(_xformQuery.GetComponent(shuttleUid.Value).MapUid, out var district) &&
+            district.Closed)
+            return;
+
         // Check shuttle can even FTL
         if (!_shuttle.CanFTL(shuttleUid.Value, out var reason))
         {
@@ -253,7 +258,6 @@ public sealed partial class ShuttleConsoleSystem
 
     private void UpdateConsoleState(EntityUid uid, ShuttleConsoleComponent component)
     {
-        DockingInterfaceState? dockState = null;
-        UpdateState(uid, ref dockState);
+        UpdateState(uid); // Mono
     }
 }

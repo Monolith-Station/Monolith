@@ -37,6 +37,8 @@ public sealed partial class ScalingViewport
     private IEye? _lookUpAimEye;
     private MapId _lookUpSourceMap;
 
+    internal bool IsWorldViewport(IClydeViewport viewport) => viewport == _viewport;
+
     internal bool TryGetLookUpAim(MapCoordinates source, out MapCoordinates aim)
     {
         aim = default;
@@ -307,7 +309,10 @@ public sealed partial class ScalingViewport
                     // A pass with a cloud deck never wants the skybox: the deck IS
                     // the backdrop, and parallax would paint over it.
                     DrawParallax = !isTransit && depth == lowestDepth && cloudDeck == null,
-                    DrawWeather = crocusDeck == null || mapUid == altitudeAnchor, // Mono
+                    // Mono Start
+                    DrawWeather = crocusDeck == null || mapUid == altitudeAnchor,
+                    IsCurrentMap = mapUid == playerMap,
+                    // Mono End
                     Offset = _fallbackEye.Offset + offset,
                     Rotation = _fallbackEye.Rotation,
                     Scale = _fallbackEye.Scale * zScale,
@@ -521,6 +526,9 @@ public sealed partial class ScalingViewport
         /// whether parallax draws (only used on the actual bottom layer of a z stack so transit doesnt explode time)
         /// </summary>
         public bool DrawParallax = true;
-        public bool DrawWeather = true; // Mono
+        // Mono Start
+        public bool DrawWeather = true;
+        public bool IsCurrentMap { get; init; }
+        // Mono End
     }
 }

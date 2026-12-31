@@ -1,0 +1,10 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:sensors="clr-namespace:Content.Client._Mono.Sensors.UI"
+                      SetSize="860 500"
+                      MinSize="780 420">
+    <BoxContainer Orientation="Vertical">
+        <Label Name="Status" HorizontalAlignment="Center" VerticalExpand="True" VerticalAlignment="Center"/>
+        <sensors:SensorsControl Name="Sensors" Access="Internal" Visible="False"/>
+    </BoxContainer>
+</controls:FancyWindow>

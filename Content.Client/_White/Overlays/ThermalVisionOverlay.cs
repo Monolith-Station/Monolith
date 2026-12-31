@@ -12,6 +12,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
+using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -43,8 +44,9 @@ public sealed partial class ThermalVisionOverlay : Overlay
     private IRenderHandle? _heatHandle;
     private Vector2 _heatScale;
 
-    public override bool RequestScreenTexture => _drawScene;
-    public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    private bool _drawScope;
+    public override bool RequestScreenTexture => _drawScene || _drawScope;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV | OverlaySpace.WorldSpace | OverlaySpace.ScreenSpace;
 
     public ThermalVisionComponent? Comp;
 
@@ -52,6 +54,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
 
+        _occluders = _entity.System<OccluderSystem>();
         _sprites = _entity.System<SpriteSystem>();
         _container = _entity.System<ContainerSystem>();
         _transform = _entity.System<TransformSystem>();
@@ -64,8 +67,23 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _player.LocalEntity == null)
+        if (args.Viewport.Eye is not { } eye || _player.LocalEntity == null)
             return false;
+
+        _drawScope = false;
+        _drawScene = false;
+        if (args.Space == OverlaySpace.WorldSpaceBelowFOV)
+        {
+            PrepareScope(args);
+            return false;
+        }
+
+        if (args.Space == OverlaySpace.ScreenSpace)
+            return Scope is { Readout: true } && ScopeBounds(args.Viewport) != Vector4.Zero;
+
+        _drawScope = ScopeBounds(args.Viewport) != Vector4.Zero;
+        if (Comp is not { } comp)
+            return _drawScope;
 
         _overlays.TryGetOverlay(out _nightVision);
         _drawScene = comp.DrawOverlay && _nightVision == null && _lighting.DrawLighting && eye.DrawLight;
@@ -96,6 +114,16 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        if (args.Space == OverlaySpace.ScreenSpace)
+        {
+            DrawReadout(args);
+            return;
+        }
+
+        var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
+        if (_drawScope)
+            DrawScope(args, cache);
+
         if (Comp is not { } comp || args.Viewport.Eye is not { } eye || _drawScene && ScreenTexture == null)
             return;
 
@@ -105,35 +133,18 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
         var lensRadius = comp.IsEquipment ? comp.ViewCircleRadius : 0f;
         var maskScene = comp.DrawOverlay && lensRadius > 0f && _nightVision?.Aperture == null;
-        CollectHeat(args.MapId, args.WorldAABB, args.Viewport.GetWorldToLocalMatrix(), eye.Rotation);
-        if (!_drawScene && !maskScene && _signatures.Count == 0)
-            return;
-
-        var cache = _targets.GetForViewport(args.Viewport, static _ => new HeatTarget());
+        var scope = _drawScope ? cache.ScopeBounds : Vector4.Zero;
         var size = args.Viewport.RenderTarget.Size;
-        if (cache.Target?.Size != size)
-        {
-            cache.Target?.Dispose();
-            cache.Target = _clyde.CreateRenderTarget(size,
-                new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
-                name: "thermal-heat");
-        }
-
-        _heatScale = args.Viewport.RenderScale / eye.Zoom;
-        _heatHandle = args.RenderHandle;
-        try
-        {
-            args.RenderHandle.RenderInRenderTarget(cache.Target, _drawHeat, Color.Transparent);
-        }
-        finally
-        {
-            _heatHandle = null;
-        }
+        var heat = scope != Vector4.Zero && cache.Target?.Size == size
+            ? cache.Target
+            : RenderHeat(args, cache, eye, size, Vector2.Zero);
 
         if (_drawScene)
             _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture!);
 
-        _shader.SetParameter("HEAT_TEXTURE", cache.Target.Texture);
+        _shader.SetParameter("HEAT_TEXTURE", heat.Texture);
+        _shader.SetParameter("SCOPE", scope);
+        _shader.SetParameter("WHITE_HOT", !comp.BlackHot);
         _shader.SetParameter("HEAT_COLOR", comp.Color);
         _shader.SetParameter("PULSE", alpha);
         _shader.SetParameter("DRAW_SCENE", _drawScene);
@@ -147,9 +158,46 @@ public sealed partial class ThermalVisionOverlay : Overlay
         handle.UseShader(null);
     }
 
-    private void CollectHeat(MapId map, Box2 bounds, Matrix3x2 worldToViewport, Angle eyeRotation)
+    private IRenderTexture RenderHeat(in OverlayDrawArgs args, HeatTarget cache, IEye eye, Vector2i size, Vector2 origin, Box2? lens = null)
+    {
+        if (cache.Target?.Size != size)
+        {
+            cache.Target?.Dispose();
+            cache.Target = _clyde.CreateRenderTarget(size,
+                new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
+                name: "thermal-heat");
+        }
+
+        var matrix = args.Viewport.GetWorldToLocalMatrix();
+        matrix.Translation -= origin;
+        CollectHeat(args.MapId, new Box2(Vector2.Zero, size), matrix, eye.Rotation, lens);
+        _heatScale = args.Viewport.RenderScale / eye.Zoom;
+        PaintHeat(args, cache.Target, Color.Transparent);
+        return cache.Target;
+    }
+
+    private void PaintHeat(in OverlayDrawArgs args, IRenderTexture target, Color? clear)
+    {
+        _heatHandle = args.RenderHandle;
+        try
+        {
+            args.RenderHandle.RenderInRenderTarget(target, _drawHeat, clear);
+        }
+        finally
+        {
+            _heatHandle = null;
+            _signatures.Clear();
+        }
+    }
+
+    private void CollectHeat(MapId map, Box2 bounds, Matrix3x2 worldToViewport, Angle eyeRotation, Box2? lens)
     {
         _signatures.Clear();
+        _gogglesOnly.Clear();
+        var user = lens != null && _player.LocalEntity is { } viewer ? _transform.GetMapCoordinates(viewer) : MapCoordinates.Nullspace;
+        var sensorBounds = Scope is { SensorResolution: > 0 } sight
+            ? lens?.Enlarged(MathF.Ceiling(bounds.Height / sight.SensorResolution * 0.5f))
+            : lens;
         var entities = _entity.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
         while (entities.MoveNext(out var uid, out var body, out var sprite, out var xform))
         {
@@ -157,7 +205,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
                 continue;
 
             var position = _transform.GetWorldPosition(xform);
-            if (!_sprites.GetLocalBounds((uid, sprite)).Translated(position).Intersects(bounds))
+            var spriteBounds = worldToViewport.TransformBox(_sprites.GetLocalBounds((uid, sprite)).Translated(position));
+            if (!spriteBounds.Intersects(bounds))
                 continue;
 
             if (_entity.HasComponent<SmokeAffectedComponent>(uid) || _container.TryGetOuterContainer(uid, xform, out _))
@@ -166,8 +215,18 @@ public sealed partial class ThermalVisionOverlay : Overlay
             if (_entity.TryGetComponent(uid, out StealthComponent? stealth) && _stealth.GetVisibility(uid, stealth) <= 0.5f)
                 continue;
 
+            var signatures = _signatures;
+            if (lens is { } window && sensorBounds is { } area && area.Intersects(spriteBounds) && Scope is { } scope &&
+                !VisibleToSight(scope, user, map, position))
+            {
+                if (Comp == null || window.Contains(spriteBounds))
+                    continue;
+
+                signatures = _gogglesOnly;
+            }
+
             var rotation = _transform.GetWorldRotation(xform) + eyeRotation;
-            _signatures.Add(new HeatSignature(uid, sprite, Vector2.Transform(position, worldToViewport), rotation));
+            signatures.Add(new HeatSignature(uid, sprite, Vector2.Transform(position, worldToViewport), rotation));
         }
     }
 
@@ -184,6 +243,7 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override void DisposeBehavior()
     {
+        _scopeShader?.Dispose();
         _targets.Dispose();
         _shader.Dispose();
         base.DisposeBehavior();
@@ -192,6 +252,9 @@ public sealed partial class ThermalVisionOverlay : Overlay
     private sealed class HeatTarget : IDisposable
     {
         public IRenderTexture? Target;
+        public Vector2i LensSize;
+        public uint ScopeFrame;
+        public Vector4 ScopeBounds;
 
         public void Dispose()
         {

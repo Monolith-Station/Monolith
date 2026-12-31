@@ -37,6 +37,9 @@ public sealed partial class HTNComponent : NPCComponent
     [ViewVariables(VVAccess.ReadWrite)]
     public float PlanAccumulator = 0f;
 
+    // Mono
+    internal bool ReplansStaggered;
+
     [DataField]
     public bool ConstantlyReplan = true;
 
@@ -56,6 +59,12 @@ public sealed partial class HTNComponent : NPCComponent
     /// </summary>
     [DataField]
     public float? SleepPlayerCheckRangeOverride = null;
+
+    /// <summary>
+    /// Mono - Keep processing HTN even if there are no players on this map.
+    /// </summary>
+    [DataField]
+    public bool IgnorePlayerDistance;
 
     /// <summary>
     /// Monolith - If not null, do not sleep if the grid we're on is moving at least this fast.

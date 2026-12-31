@@ -19,6 +19,10 @@ public abstract partial class SharedGunSystem
 
     private void OnGunUnequipped(Entity<GunComponent> ent, ref GotUnequippedHandEvent args)
     {
+        // Mono Start
+        if (!ent.Comp.BurstActivated)
+            StopShooting(ent, ent.Comp);
+        // Mono End
         ent.Comp.Holder = null;
         RefreshModifiers((ent, ent));
     }

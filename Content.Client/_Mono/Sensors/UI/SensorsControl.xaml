@@ -60,5 +60,7 @@
         <LineEdit Name="DatalinkEdit" HorizontalExpand="True" PlaceHolder="{Loc 'gunnery-emcon-datalink-placeholder'}"/>
         <Label Name="DatalinkStatus" Margin="4 0"/>
         <Button Name="DatalinkApply" Text="{Loc 'gunnery-emcon-set'}" MinWidth="64"/>
+        <Button Name="DatalinkApplyAll" Text="{Loc 'drone-control-datalink-apply-all'}" StyleClasses="ButtonSquare"
+                Margin="4 0 0 0" Visible="False"/>
     </BoxContainer>
 </BoxContainer>

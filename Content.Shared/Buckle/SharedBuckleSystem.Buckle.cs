@@ -190,6 +190,10 @@ public abstract partial class SharedBuckleSystem
     private void OnBuckleUpdateCanMove(EntityUid uid, BuckleComponent component, UpdateCanMoveEvent args)
     {
         if (component.Buckled && // Umbra
+            // Mono Start
+            !(HasComp<_Mono.ArmoredVehicle.ArmoredDriverSeatComponent>(component.BuckledTo) &&
+              HasComp<Movement.Components.RelayInputMoverComponent>(uid)) &&
+            // Mono End
             !HasComp<VehicleComponent>(component.BuckledTo)) // buckle+vehicle shitcode // Umbra
             args.Cancel(); // Umbra
     }

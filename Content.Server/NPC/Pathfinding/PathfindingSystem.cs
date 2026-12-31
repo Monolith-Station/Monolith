@@ -64,6 +64,7 @@ namespace Content.Server.NPC.Pathfinding
         /// How many paths we can process in a single tick.
         /// </summary>
         private const int PathTickLimit = 256;
+        private ParallelOptions _pathOptions = new(); // Mono
 
         private int _portalIndex;
         private readonly Dictionary<int, PathPortal> _portals = new();
@@ -97,25 +98,47 @@ namespace Content.Server.NPC.Pathfinding
         {
             base.Shutdown();
             _subscribedSessions.Clear();
+            _dirtyGrids.Clear(); // Mono
             _playerManager.PlayerStatusChanged -= OnPlayerChange;
             _transform.OnGlobalMoveEvent -= OnMoveEvent;
         }
 
+        // Mono
+        private static void RunBatch(int count, ParallelOptions options, Action<int> run)
+        {
+            if (count > 1 && options.MaxDegreeOfParallelism != 1)
+            {
+                Parallel.For(0, count, options, run);
+                return;
+            }
+
+            for (var i = 0; i < count; i++)
+                run(i);
+        }
+
+        // Mono
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            var options = new ParallelOptions()
-            {
-                MaxDegreeOfParallelism = _parallel.ParallelProcessCount,
-            };
+            if (_dirtyGrids.Count == 0 && _pathRequests.Count == 0)
+                return;
 
-            UpdateGrid(options);
+            _pathOptions.MaxDegreeOfParallelism = _parallel.ParallelProcessCount;
+            if (_dirtyGrids.Count > 0)
+                UpdateGrid(_pathOptions);
+            if (_pathRequests.Count > 0)
+                UpdateRequests();
+        }
+
+        // Mono
+        private void UpdateRequests()
+        {
             _stopwatch.Restart();
             var amount = Math.Min(PathTickLimit, _pathRequests.Count);
             var results = ArrayPool<PathResult>.Shared.Rent(amount);
 
 
-            Parallel.For(0, amount, options, i =>
+            RunBatch(amount, _pathOptions, i =>
             {
                 // If we're over the limit (either time-sliced or hard cap).
                 if (_stopwatch.Elapsed >= PathTime)
@@ -155,6 +178,17 @@ namespace Content.Server.NPC.Pathfinding
                 var resultIndex = i + offset;
                 var path = _pathRequests[resultIndex];
                 var result = results[i];
+
+                // Mono Start
+                if (path.Cancellation.IsCancellationRequested)
+                {
+                    _pathRequests.RemoveAt(resultIndex);
+                    offset--;
+                    path.Polys.Clear();
+                    path.Tcs.SetCanceled(path.Cancellation);
+                    continue;
+                }
+                // Mono End
 
                 if (path.Task.Exception != null)
                 {
@@ -205,6 +239,10 @@ namespace Content.Server.NPC.Pathfinding
             {
                 return false;
             }
+
+            // Mono
+            if (gridA.RetiringChunks != null || gridB.RetiringChunks != null)
+                return false;
 
             handle = _portalIndex++;
             var portal = new PathPortal(handle, coordsA, coordsB);
@@ -257,12 +295,14 @@ namespace Content.Server.NPC.Pathfinding
             return true;
         }
 
+        // Mono
         public async Task<PathResultEvent> GetRandomPath(
             EntityUid entity,
             float maxRange,
             CancellationToken cancelToken,
             int limit = 40,
-            PathFlags flags = PathFlags.None)
+            PathFlags flags = PathFlags.None,
+            EntityCoordinates? preferredDestination = null)
         {
             if (!TryComp(entity, out TransformComponent? start))
                 return new PathResultEvent(PathResult.NoPath, new List<PathPoly>());
@@ -275,7 +315,10 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken);
+            var request = new BFSPathRequest(maxRange, limit, start.Coordinates, flags, layer, mask, cancelToken)
+            {
+                PreferredDestination = preferredDestination,
+            };
             var path = await GetPath(request);
 
             if (path.Result != PathResult.Path)
@@ -313,6 +356,7 @@ namespace Content.Server.NPC.Pathfinding
             {
                 var node = path.Path[i];
                 distance += GetTileCost(request, lastNode, node);
+                lastNode = node; // Mono
             }
 
             return distance;
@@ -389,7 +433,10 @@ namespace Content.Server.NPC.Pathfinding
             PathFlags flags = PathFlags.None)
         {
             var path = await GetPath(uid, start, end, range, cancelToken);
-            RaiseLocalEvent(uid, path);
+            // Mono Start
+            if (!cancelToken.IsCancellationRequested)
+                RaiseLocalEvent(uid, path);
+            // Mono End
         }
 
         /// <summary>
@@ -400,6 +447,7 @@ namespace Content.Server.NPC.Pathfinding
             var gridUid = _transform.GetGrid(coordinates);
 
             if (!TryComp<GridPathfindingComponent>(gridUid, out var comp) ||
+                comp.RetiringChunks != null || // Mono
                 !TryComp(gridUid, out TransformComponent? xform))
             {
                 return null;
@@ -481,6 +529,14 @@ namespace Content.Server.NPC.Pathfinding
             // We could maybe try an initial quick run to avoid forcing time-slicing over ticks.
             // For now it seems okay and it shouldn't block on 1 NPC anyway.
 
+            // Mono Start
+            if (request.Cancellation.IsCancellationRequested)
+            {
+                request.Tcs.SetCanceled(request.Cancellation);
+                return new PathResultEvent(PathResult.NoPath, request.Polys);
+            }
+            // Mono End
+
             if (safe)
             {
                 lock (_pathRequests)
@@ -493,14 +549,14 @@ namespace Content.Server.NPC.Pathfinding
                 _pathRequests.Add(request);
             }
 
-            await request.Task;
+            await ((Task) request.Task).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing); // Mono
 
             if (request.Task.Exception != null)
             {
                 throw request.Task.Exception;
             }
 
-            if (!request.Task.IsCompletedSuccessfully)
+            if (!request.Task.IsCompletedSuccessfully || request.Cancellation.IsCancellationRequested) // Mono
             {
                 return new PathResultEvent(PathResult.NoPath, new List<PathPoly>());
             }

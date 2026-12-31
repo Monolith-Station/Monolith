@@ -3,7 +3,11 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
-using Content.Shared.Interaction.Components; // Mono
+// Mono Start
+using Content.Shared.Interaction.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+// Mono End
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Shuttles.Components;
@@ -27,6 +31,7 @@ public sealed partial class MoverController : SharedMoverController
         "physics_active_mover_count",
         "Amount of ActiveInputMovers being processed by MoverController");
 
+    [Dependency] private Content.Server._Mono.Expeditions.ExpeditionSquadSystem _squads = default!; // Mono
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrusterSystem _thruster = default!;
 
@@ -37,6 +42,7 @@ public sealed partial class MoverController : SharedMoverController
     // Mono End
 
     [Dependency] private EntityQuery<ActiveInputMoverComponent> _activeQuery = default!;
+    [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!; // Mono
     [Dependency] private EntityQuery<DroneConsoleComponent> _droneQuery = default!;
     [Dependency] private EntityQuery<ShuttleComponent> _shuttleQuery = default!;
     [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
@@ -105,7 +111,9 @@ public sealed partial class MoverController : SharedMoverController
         _seenMovers.Clear();
         while (true)
         {
-            if (!MoverQuery.Resolve(ent, ref ent.Comp1, logMissing: false))
+            // Mono
+            if (!MoverQuery.Resolve(ent, ref ent.Comp1, logMissing: false) ||
+                _mobStateQuery.TryComp(ent.Owner, out var mob) && mob.CurrentState == MobState.Dead)
             {
                 RemCompDeferred<ActiveInputMoverComponent>(ent);
                 break;
@@ -203,6 +211,12 @@ public sealed partial class MoverController : SharedMoverController
             var relayEv = new PilotedShuttleRelayedEvent<TEvent>(args);
             RaiseLocalEvent(pilot, ref relayEv);
         }
+    }
+
+    // Mono
+    protected override void OnFootstep(EntityUid uid, TransformComponent xform, bool sprinting, float volume, float maxDistance)
+    {
+        _squads.HearFootstep(uid, xform, sprinting, volume, maxDistance);
     }
 
     protected override bool CanSound()
