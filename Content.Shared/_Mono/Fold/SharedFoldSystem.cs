@@ -1,11 +1,10 @@
 using System.Numerics;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Content.Shared.Wall;
 using Content.Shared.Tag;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -49,7 +48,6 @@ public abstract partial class SharedFoldSystem : EntitySystem
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(OnSecondary))
             .Register<SharedFoldSystem>();
         SubscribeLocalEvent<FoldProjectorComponent, GunShotEvent>(OnShot);
-        SubscribeLocalEvent<FoldProjectorComponent, UseInHandEvent>(OnUse, before: [typeof(SharedWieldableSystem)]);
         SubscribeLocalEvent<FoldProjectorComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<FoldSurfaceComponent, AnchorStateChangedEvent>(OnAnchor);
         SubscribeLocalEvent<FoldSurfaceComponent, ComponentRemove>((uid, _, _) => ReleasePulls(uid));
@@ -89,26 +87,17 @@ public abstract partial class SharedFoldSystem : EntitySystem
         return false;
     }
 
-    private void OnUse(Entity<FoldProjectorComponent> gun, ref UseInHandEvent args)
-    {
-        if (!args.Handled)
-            args.Handled = Reset(gun, true);
-    }
-
     private void OnActivate(Entity<FoldProjectorComponent> gun, ref ActivateInWorldEvent args)
     {
-        if (!args.Handled)
-            args.Handled = Reset(gun, false);
-    }
+        if (args.Handled || Transform(gun).ParentUid == args.User &&
+            TryComp<WieldableComponent>(gun, out var wieldable) && !wieldable.Wielded)
+            return;
 
-    private bool Reset(Entity<FoldProjectorComponent> gun, bool allowWield)
-    {
+        args.Handled = true;
         if (gun.Comp.NextReset > Timing.CurTime)
-            return true;
+            return;
 
-        if (!Close(gun) && allowWield)
-            return false;
-
+        Close(gun);
         gun.Comp.NextReset = Timing.CurTime + TimeSpan.FromSeconds(ResetDuration);
         Dirty(gun);
         if (TryComp<GunComponent>(gun, out var weapon) && weapon.NextFire < gun.Comp.NextReset)
@@ -116,8 +105,6 @@ public abstract partial class SharedFoldSystem : EntitySystem
             weapon.NextFire = gun.Comp.NextReset;
             DirtyField(gun.Owner, weapon, nameof(GunComponent.NextFire));
         }
-
-        return true;
     }
 
     private void OnShot(Entity<FoldProjectorComponent> gun, ref GunShotEvent args)
@@ -224,9 +211,8 @@ public abstract partial class SharedFoldSystem : EntitySystem
         Close(gun, deferred: true);
     }
 
-    private bool Close(Entity<FoldProjectorComponent> gun, bool deferred = false)
+    private void Close(Entity<FoldProjectorComponent> gun, bool deferred = false)
     {
-        var closed = false;
         var id = GetNetEntity(gun.Owner);
         var query = AllEntityQuery<FoldSurfaceComponent>();
         while (query.MoveNext(out var wall, out var surface))
@@ -234,14 +220,11 @@ public abstract partial class SharedFoldSystem : EntitySystem
             if (surface.Projector != id)
                 continue;
 
-            closed = true;
             if (deferred)
                 RemCompDeferred<FoldSurfaceComponent>(wall);
             else
                 RemComp<FoldSurfaceComponent>(wall);
         }
-
-        return closed;
     }
 
     protected void Collect()
