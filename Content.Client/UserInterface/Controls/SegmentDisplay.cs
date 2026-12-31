@@ -7,9 +7,11 @@ namespace Content.Client.UserInterface.Controls;
 
 public sealed class SegmentDisplay : Control
 {
-    private static readonly Color ActiveColor = Color.FromHex("#94daca");
-    private static readonly Color InactiveColor = Color.FromHex("#46635c");
-    private static readonly Color BackgroundColor = Color.FromHex("#1e272a");
+    // Mono Start
+    public Color ActiveColor { get; set; } = Color.FromHex("#94daca");
+    public Color InactiveColor { get; set; } = Color.FromHex("#46635c");
+    public Color BackgroundColor { get; set; } = Color.FromHex("#1e272a");
+    // Mono End
 
     /// <summary>
     /// 7-segment display patterns for digits 0-9.

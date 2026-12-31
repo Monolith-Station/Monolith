@@ -12,6 +12,8 @@
       map: [ "inlet" ]
     - state: idle
       map: [ "body", "enum.SubfloorLayers.FirstLayer" ]
+  - type: CollideOnAnchor
+    enable: true
   - type: SubFloorHide
     blockInteractions: false
     visibleLayers: [ enum.SubfloorLayers.FirstLayer ]

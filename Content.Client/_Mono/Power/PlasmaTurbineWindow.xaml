@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-                      Title="{Loc 'plasma-turbine-title'}" SetSize="372 254" MinSize="372 254" Resizable="False">
+                      Title="{Loc 'plasma-turbine-title'}" SetSize="392 284" MinSize="392 284" Resizable="False">
     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8">
         <BoxContainer SeparationOverride="6">
             <controls:StripeBack HorizontalExpand="True" MinHeight="32">
@@ -11,45 +11,51 @@
         </BoxContainer>
         <PanelContainer VerticalExpand="True">
             <PanelContainer.PanelOverride>
-                <gfx:StyleBoxFlat BackgroundColor="#17120C" BorderColor="#534637" BorderThickness="2" />
+                <gfx:StyleBoxFlat BackgroundColor="Black" BorderColor="#484641" BorderThickness="2" />
             </PanelContainer.PanelOverride>
-            <BoxContainer Orientation="Vertical" Margin="12 8" SeparationOverride="4">
-                <BoxContainer>
-                    <Label Text="{Loc 'plasma-turbine-output'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D9A86D" HorizontalExpand="True" />
-                    <Label Name="Output" StyleClasses="ConsoleHeading" FontColorOverride="#FFD39D" />
+            <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="7">
+                <BoxContainer SeparationOverride="6">
+                    <Label Text="{Loc 'plasma-turbine-output'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" HorizontalExpand="True" />
+                    <controls:SegmentDisplay Name="Load" DigitCount="3" SetSize="51 27" />
+                    <Label Text="/" StyleClasses="ConsoleSubHeading" FontColorOverride="#938D82" />
+                    <controls:SegmentDisplay Name="Output" DigitCount="3" SetSize="51 27" />
+                    <Label Text="{Loc 'plasma-turbine-unit-power'}" MinWidth="34" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" />
                 </BoxContainer>
-                <BoxContainer>
-                    <Label Name="FuelSource" Text="{Loc 'plasma-turbine-fuel-pressure'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D9A86D" HorizontalExpand="True" />
-                    <Label Name="FuelPressure" StyleClasses="ConsoleSubHeading" FontColorOverride="#FFD39D" />
+                <BoxContainer SeparationOverride="6">
+                    <Label Name="FuelSource" Text="{Loc 'plasma-turbine-fuel-pressure'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" HorizontalExpand="True" />
+                    <controls:SegmentDisplay Name="FuelPressure" DigitCount="6" SetSize="102 27" />
+                    <Label Text="{Loc 'plasma-turbine-unit-pressure'}" MinWidth="34" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" />
                 </BoxContainer>
-                <BoxContainer>
-                    <Label Text="{Loc 'plasma-turbine-speed'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D9A86D" HorizontalExpand="True" />
-                    <Label Name="Speed" StyleClasses="ConsoleSubHeading" FontColorOverride="#FFD39D" />
+                <BoxContainer SeparationOverride="6">
+                    <Label Text="{Loc 'plasma-turbine-speed'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" HorizontalExpand="True" />
+                    <controls:SegmentDisplay Name="Speed" DigitCount="5" SetSize="85 27" />
+                    <Label Text="{Loc 'plasma-turbine-unit-speed'}" MinWidth="34" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" />
                 </BoxContainer>
-                <ProgressBar Name="RotorGauge" MinHeight="6" Margin="0 0 0 4">
+                <ProgressBar Name="RotorGauge" SetHeight="5">
                     <ProgressBar.BackgroundStyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#422D19" />
+                        <gfx:StyleBoxFlat BackgroundColor="#28100F" />
                     </ProgressBar.BackgroundStyleBoxOverride>
                     <ProgressBar.ForegroundStyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#FFC685" />
+                        <gfx:StyleBoxFlat BackgroundColor="#FF4334" />
                     </ProgressBar.ForegroundStyleBoxOverride>
                 </ProgressBar>
-                <BoxContainer>
-                    <Label Text="{Loc 'plasma-turbine-target'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D9A86D" HorizontalExpand="True" />
-                    <Label Name="Setpoint" StyleClasses="ConsoleSubHeading" FontColorOverride="#FFD39D" />
+                <BoxContainer SeparationOverride="6">
+                    <Label Text="{Loc 'plasma-turbine-target'}" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" HorizontalExpand="True" />
+                    <controls:SegmentDisplay Name="Setpoint" DigitCount="5" SetSize="85 27" />
+                    <Label Text="{Loc 'plasma-turbine-unit-speed'}" MinWidth="34" StyleClasses="ConsoleSubHeading" FontColorOverride="#D5CFC1" />
                 </BoxContainer>
                 <Slider Name="Throttle" MinHeight="24" Step="1000" Disabled="True">
                     <Slider.BackgroundStyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#2D2318" BorderColor="#60452C" BorderThickness="1" />
+                        <gfx:StyleBoxFlat BackgroundColor="#242321" BorderColor="#605B52" BorderThickness="1" />
                     </Slider.BackgroundStyleBoxOverride>
                     <Slider.ForegroundStyleBoxOverride>
                         <gfx:StyleBoxFlat BackgroundColor="Transparent" />
                     </Slider.ForegroundStyleBoxOverride>
                     <Slider.FillStyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#80542B" />
+                        <gfx:StyleBoxFlat BackgroundColor="#6D2923" />
                     </Slider.FillStyleBoxOverride>
                     <Slider.GrabberStyleBoxOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#FFC685" BorderColor="#BD8A4C" BorderThickness="2" ContentMarginLeftOverride="12" />
+                        <gfx:StyleBoxFlat BackgroundColor="#D5CFC1" BorderColor="#908C83" BorderThickness="2" ContentMarginLeftOverride="12" />
                     </Slider.GrabberStyleBoxOverride>
                 </Slider>
             </BoxContainer>

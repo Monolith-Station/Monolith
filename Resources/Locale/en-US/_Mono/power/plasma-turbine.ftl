@@ -1,4 +1,7 @@
 plasma-turbine-title = Gas Turbine
+plasma-turbine-unit-power = kW
+plasma-turbine-unit-pressure = kPa
+plasma-turbine-unit-speed = RPM
 plasma-turbine-speed = Rotor speed
 plasma-turbine-speed-value = {$rpm}rpm
 plasma-turbine-fuel-pressure = Plasma pressure

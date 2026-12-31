@@ -16,7 +16,14 @@ public sealed partial class PlasmaTurbineWindow : FancyWindow
     public PlasmaTurbineWindow()
     {
         RobustXamlLoader.Load(this);
-        Throttle.OnValueChanged += slider => Setpoint.Text = FormatRpm((int) slider.Value);
+        foreach (var display in new[] { Load, Output, Speed, FuelPressure, Setpoint })
+        {
+            display.ActiveColor = Color.FromHex("#FF4334");
+            display.InactiveColor = Color.FromHex("#280605");
+            display.BackgroundColor = Color.Black;
+        }
+
+        Throttle.OnValueChanged += slider => Setpoint.Value = (int) slider.Value;
         Throttle.OnReleased += slider =>
         {
             if ((int) slider.Value != _readout.TargetRpm)
@@ -24,8 +31,6 @@ public sealed partial class PlasmaTurbineWindow : FancyWindow
         };
         RunButton.OnPressed += _ => OnSetRunning?.Invoke(!_readout.Running);
     }
-
-    private static string FormatRpm(int rpm) => Loc.GetString("plasma-turbine-speed-value", ("rpm", rpm));
 
     public void UpdateReadout(PlasmaTurbineReadout readout)
     {
@@ -35,16 +40,17 @@ public sealed partial class PlasmaTurbineWindow : FancyWindow
             Throttle.MaxValue = readout.MaxRpm;
             Throttle.MinValue = readout.MinRpm;
             Throttle.SetValueWithoutEvent(readout.TargetRpm);
-            Setpoint.Text = FormatRpm(readout.TargetRpm);
+            Setpoint.Value = readout.TargetRpm;
             Throttle.Disabled = false;
         }
 
         RotorGauge.MaxValue = readout.MaxRpm;
         RotorGauge.Value = readout.Rpm;
-        Speed.Text = FormatRpm(readout.Rpm);
+        Speed.Value = readout.Rpm;
         FuelSource.Text = Loc.GetString(readout.OnReserve ? "plasma-turbine-reserve" : "plasma-turbine-fuel-pressure");
-        FuelPressure.Text = Loc.GetString("plasma-turbine-pressure-value", ("pressure", readout.FuelPressure));
-        Output.Text = Loc.GetString("plasma-turbine-output-value", ("load", readout.DeliveredKw), ("power", readout.AvailableKw));
+        FuelPressure.Value = readout.FuelPressure;
+        Load.Value = readout.DeliveredKw;
+        Output.Value = readout.AvailableKw;
         Status.Text = Loc.GetString(readout switch
         {
             { Running: false, Rpm: > 0 } => "plasma-turbine-coasting",
