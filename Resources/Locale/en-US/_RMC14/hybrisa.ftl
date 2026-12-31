@@ -1,0 +1,10 @@
+tiles-hybrisa-lightbeige_bigtile = ivory paving tile
+tiles-hybrisa-darkgrey_bigtile = charcoal paving tile
+tiles-hybrisa-supermartfloor2 = tan checker tile
+tiles-hybrisa-supermartfloor1 = slate checker tile
+tiles-hybrisa-darkerwood = dark wood flooring
+tiles-hybrisa-greywood = weathered wood flooring
+tiles-hybrisa-carpetpatternblue = patterned blue carpet
+tiles-hybrisa-carpetpatternbrown = patterned brown carpet
+tiles-hybrisa-carpetgreen = green carpet
+tiles-hybrisa-carpetfadedred = faded red carpet

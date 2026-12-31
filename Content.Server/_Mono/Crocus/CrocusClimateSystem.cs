@@ -107,16 +107,40 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         }
     }
 
+    internal bool SetDistrictFront(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network,
+        ProtoId<WeatherPrototype>? rain, TimeSpan? end)
+    {
+        var front = climate.Fronts["clear"];
+        foreach (var candidate in climate.Fronts.Values)
+        {
+            if (candidate.Rain == rain)
+            {
+                front = candidate;
+                break;
+            }
+        }
+        ApplySky(climate, network, front, rain, end, 0);
+        if (!front.Lightning)
+            RemComp<CrocusLightningComponent>(network.Owner);
+        return front.Lightning;
+    }
+
     private void SetWeather(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network, CrocusFront? front)
     {
-        var weather = climate.Winter ? front?.Snow : front?.Rain;
+        ApplySky(climate, network, front, climate.Winter ? front?.Snow : front?.Rain, null, int.MinValue);
+    }
+
+    private void ApplySky(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network, CrocusFront? front,
+        ProtoId<WeatherPrototype>? weather, TimeSpan? end, int lowest)
+    {
         var precipitation = weather is { } id ? _prototypes.Index(id) : null;
         foreach (var (level, map) in network.Comp.ZLevels)
         {
-            if (level >= climate.CloudLevel || !TryComp<MapComponent>(map, out var mapComp) || TerminatingOrDeleted(map.Value))
+            if (level < lowest || level >= climate.CloudLevel || !TryComp<MapComponent>(map, out var mapComp) || TerminatingOrDeleted(map.Value))
                 continue;
 
-            _weather.SetWeather(mapComp.MapId, precipitation, null);
+            if (precipitation != null || front == null || lowest == int.MinValue)
+                _weather.SetWeather(mapComp.MapId, precipitation, end);
             if (front == null || !TryComp<LightCycleComponent>(map, out var cycle) || cycle.OriginalColor == front.Ambient)
                 continue;
 
@@ -162,14 +186,13 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
 
         if (climate.NextStrike <= now && TryComp<CEZMapNetworkComponent>(climate.Network, out var region))
         {
-            Strike(climate, (climate.Network.Value, region));
+            Strike(climate, (climate.Network.Value, region), climate.StrikeArea);
             ScheduleFlash(climate);
         }
     }
 
-    private void Strike(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network)
+    internal void Strike(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network, Box2i area)
     {
-        var area = climate.StrikeArea;
         for (var attempt = 0; attempt < 8; attempt++)
         {
             var indices = new Vector2i(RobustRandom.Next(area.Left, area.Right), RobustRandom.Next(area.Bottom, area.Top));

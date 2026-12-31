@@ -1,0 +1,416 @@
+- type: entity
+  id: SpawnExpeditionMarsoc
+  name: MARSOC squad spawner
+  suffix: Admeme
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionMarsocBreacher, MobExpeditionMarsocSuppressor, MobExpeditionMarsocSuppressor, MobExpeditionMarsocMarksman ]
+    discipline: Open
+    callsigns: [ expedition-slate-one, expedition-slate-two, expedition-slate-three, expedition-slate-four ]
+    radios: true
+    faction: TSFMC
+    formation: &formation [ "1,3", "-3,1", "3,-1", "-1,-3" ]
+    keepAwake: true
+
+- type: entity
+  id: SpawnExpeditionTarkhan
+  name: Tarkhan squad spawner
+  suffix: Admeme
+  parent: SpawnExpeditionPatrol
+  components:
+  - type: ExpeditionSquadSpawner
+    members: [ MobExpeditionTarkhanBreacher, MobExpeditionTarkhanRifleman, MobExpeditionTarkhanRifleman, MobExpeditionTarkhanSuppressor ]
+    discipline: Open
+    callsigns: [ expedition-rook-one, expedition-rook-two, expedition-rook-three, expedition-rook-four ]
+    radios: true
+    faction: PirateNF
+    formation: *formation
+    keepAwake: true
+
+- type: entity
+  id: MobExpeditionSpecOpsBase
+  parent: MobExpeditionPatrolBase
+  abstract: true
+  components:
+  - type: HTN
+    planCooldown: 0.25
+    blackboard:
+      NavInteract: !type:Bool
+        true
+      VisionRadius: !type:Single
+        16
+      AggroVisionRadius: !type:Single
+        16
+  - type: ExpeditionSoldier
+    slingSlot: suitstorage
+    forceRatio: 1.5
+    withdrawRange: 14
+    stepDistance: 4.2
+    reloadTime: 0.8
+    readyAimTime: 0.06
+    aimTime: 0.12
+    aimDeviation: 0.018
+    movingDeviation: 0.008
+    settleTime: 0.4
+    correctionInterval: 0.12
+    trackingSpeed: 8
+    maxLeadTime: 0.65
+    variation: 0.05
+    combatInterval: 0.18
+    moveInterval: 0.55
+    maneuverInterval: 3
+    calloutInterval: 3
+    flankChance: 0.35
+    holdChance: 0
+    assault:
+      lateralValue: 2.2
+      focusBonus: 0.4
+      pushTime: 1.6
+      boundTime: 1.4
+    fuseMargin: 0.4
+    throwbacks:
+      ExGrenade: 5.5
+      GrenadeFlashBang: 7.5
+    laneRetry: 0.10
+    laneSpread: 0.06
+    burstPause: 0.09
+    burstSize: 5
+    holdRange: 8
+    retreatRange: 3
+    pursue: true
+    pursueStairs: true
+    contactLines: [ expedition-specops-contact, expedition-specops-visual, expedition-specops-hostile ]
+    reloadLines: [ expedition-specops-reload, expedition-specops-mag ]
+    blockedLines: [ expedition-specops-masked, expedition-specops-hold ]
+    flankLines: [ expedition-specops-flank, expedition-specops-offset ]
+    advanceLines: [ expedition-specops-bound, expedition-specops-advance ]
+    training:
+    - discipline: Open
+      reactionDelay: 0
+      burstScale: 1
+      spreadLimit: 0.4
+      aimScale: 0.5
+      leadFraction: 1
+
+- type: entity
+  id: MobExpeditionMarsocBase
+  parent: MobExpeditionSpecOpsBase
+  abstract: true
+  components:
+  - type: LanguageSpeaker
+    currentLanguage: SolCommon
+  - type: LanguageKnowledge
+    speaks: [ SolCommon ]
+    understands: [ SolCommon ]
+  - type: NpcFactionMember
+    factions: [ TSFMC ]
+  - type: ExpeditionSoldier
+    headset: ClothingHeadsetAltTsfmcMarsoc
+    radioChannel: Nfsd
+    headsetChance: 1
+
+- type: entity
+  id: MobExpeditionMarsocBreacher
+  name: MARSOC breacher
+  parent: MobExpeditionMarsocBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarsocFenghuangGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine8x65mmSKRBox
+    charge:
+      item: C4
+      clearance: 4
+      approachTimeout: 5
+      detourDistance: 10
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
+
+- type: entity
+  id: MobExpeditionMarsocMarksman
+  name: MARSOC marksman
+  parent: MobExpeditionMarsocBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarsocShenzhenGear ]
+  - type: ExpeditionSoldier
+    magazine: MagazineShenzhen
+    holdRange: 12
+    retreatRange: 5
+    pursue: false
+    burstSize: 1
+
+- type: entity
+  id: MobExpeditionMarsocSuppressor
+  name: MARSOC suppressor
+  parent: MobExpeditionMarsocBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionMarsocFenghuangGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine8x65mmSKRBox
+    holdRange: 10
+    pursue: false
+    burstSize: 8
+    suppressionTime: 3
+    suppressionRounds: 10
+    suppressionRange: 18
+    laneWidth: 0.7
+
+- type: entity
+  id: MobExpeditionTarkhanBase
+  parent: MobExpeditionSpecOpsBase
+  abstract: true
+  components:
+  - type: LanguageSpeaker
+    currentLanguage: Freespeak
+  - type: LanguageKnowledge
+    speaks: [ Freespeak ]
+    understands: [ Freespeak ]
+  - type: NpcFactionMember
+    factions: [ PirateNF ]
+  - type: ExpeditionSoldier
+    headset: ClothingHeadsetAltVanguardCommand
+    radioChannel: Freelance
+    headsetChance: 1
+    sidearm: WeaponPistolAnaconda
+
+- type: entity
+  id: MobExpeditionTarkhanBreacher
+  name: Tarkhan breacher
+  parent: MobExpeditionTarkhanBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionTarkhanBreacherGear ]
+  - type: ExpeditionSoldier
+    magazine: ShellShotgun12_gaugeBuckshot
+    reloadTime: 3
+    reloadLines: [ expedition-specops-mag ]
+    holdRange: 6
+    charge:
+      item: C4
+      clearance: 4
+      approachTimeout: 5
+      detourDistance: 10
+    grenade:
+      item: GrenadeFlashBang
+      minRange: 7.5
+      clearance: 7.5
+      cornerMemory: 5
+      cornerRadius: 3
+      exposure: 0.6
+      readyTime: 0.55
+      interval: 12
+
+- type: entity
+  id: MobExpeditionTarkhanRifleman
+  name: Tarkhan rifleman
+  parent: MobExpeditionTarkhanBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionTarkhanMolotGear ]
+  - type: ExpeditionSoldier
+    magazine: Magazine762x51mmFMJ
+    grenade:
+      item: ExGrenade
+      minRange: 6
+      clearance: 5.5
+      bank: true
+      cornerMemory: 5
+      cornerRadius: 2.5
+      exposure: 2.5
+      readyTime: 0.85
+      interval: 16
+
+- type: entity
+  id: MobExpeditionTarkhanSuppressor
+  name: Tarkhan suppressor
+  parent: MobExpeditionTarkhanBase
+  components:
+  - type: Loadout
+    prototypes: [ ExpeditionTarkhanWsprGear ]
+  - type: ExpeditionSoldier
+    magazine: AmmoBox762x51mmFMJ
+    holdRange: 10
+    pursue: false
+    burstSize: 8
+    suppressionTime: 4
+    suppressionRounds: 12
+    suppressionRange: 20
+    laneWidth: 0.7
+
+- type: entity
+  parent: WeaponLMGMR8B
+  id: WeaponLMGMR8BMarsoc
+  suffix: MARSOC, box magazine
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: Magazine8x65mmSKRBox
+        insertSound: /Audio/Weapons/Guns/MagIn/sfrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/hpistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags: [ Magazine8x65mmSKR, MagazineBox8x65mmSKR ]
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        startingItem: Cartridge8x65mmSKR
+        priority: 1
+        whitelist:
+          tags: [ Cartridge8x65mmSKR ]
+      attachment_grip:
+        startingItem: GunAttachmentGripErebusVFG
+        priority: 0
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        whitelist:
+          tags: [ MonoGripErebusRailmount ]
+      attachment_optic:
+        priority: 0
+        insertSound: /Audio/Items/screwdriver2.ogg
+        ejectSound: /Audio/Items/screwdriver2.ogg
+        whitelist:
+          tags: [ MonoOpticErebusRailmount ]
+
+- type: startingGear
+  id: ExpeditionMarsocFenghuangGear
+  equipment:
+    jumpsuit: ClothingUniformTsfmcMopp
+    back: ClothingBackpackERTLeader
+    eyes: ClothingEyesGlassesSecurity
+    ears: ClothingHeadsetAltTsfmcMarsoc
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitM86Mk4
+    shoes: ClothingShoesBootsMagAdv
+    id: MarsocPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsNormalTSFMC
+    neck: ClothingNeckIFFCyan
+  inhand: [ WeaponLMGMR8BMarsoc ]
+  storage:
+    back:
+    - MedkitCombatFilled
+    - JawsOfLife
+    - GunAttachmentOpticThermalSquare
+    - Magazine8x65mmSKRBox
+    - Magazine8x65mmSKRBox
+    - Magazine8x65mmSKRBox
+    - Magazine8x65mmSKRBox
+    - EnergyShieldNfsd
+
+- type: startingGear
+  id: ExpeditionMarsocShenzhenGear
+  equipment:
+    jumpsuit: ClothingUniformTsfmcMopp
+    back: ClothingBackpackERTLeader
+    eyes: ClothingEyesGlassesSecurity
+    ears: ClothingHeadsetAltTsfmcMarsoc
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitM86Mk4
+    shoes: ClothingShoesBootsMagAdv
+    id: MarsocPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsNormalTSFMC
+    neck: ClothingNeckIFFCyan
+  inhand: [ WeaponAMRShenzhen ]
+  storage:
+    back:
+    - MedkitCombatFilled
+    - JawsOfLife
+    - MagazineShenzhen
+    - MagazineShenzhen
+    - MagazineShenzhen
+    - MagazineShenzhen
+    - AmmoBoxShenzhenBig
+    - PinpointerUniversal
+
+- type: startingGear
+  id: ExpeditionTarkhanBreacherGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsdTacCream
+    back: ClothingBackpackPDVTarkhan
+    eyes: ClothingEyesGlassesSunglasses
+    ears: ClothingHeadsetAltVanguardCommand
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitTarkhan
+    shoes: ClothingShoesBootsMagAshen
+    id: PDVTarkhanPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsPDVTarkhan
+    neck: ClothingNeckIFFOrange
+  inhand: [ WeaponShotgunFlagbearer ]
+  storage:
+    back:
+    - MedkitCombatFilled
+    - AccessBreaker
+    - JawsOfLife
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
+    - AmmoBox12_gaugeBuckshot
+
+- type: startingGear
+  id: ExpeditionTarkhanMolotGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsdTacCream
+    back: ClothingBackpackPDVTarkhan
+    eyes: ClothingEyesGlassesSunglasses
+    ears: ClothingHeadsetAltVanguardCommand
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitTarkhan
+    shoes: ClothingShoesBootsMagAshen
+    id: PDVTarkhanPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsPDVTarkhan
+    neck: ClothingNeckIFFOrange
+  inhand: [ WeaponRifleMolot ]
+  storage:
+    back:
+    - MedkitCombatFilled
+    - AccessBreaker
+    - WeaponVT7
+    - Magazine762x51mmFMJ
+    - Magazine762x51mmFMJ
+    - Magazine762x51mmFMJ
+    - Magazine762x51mmFMJ
+
+- type: startingGear
+  id: ExpeditionTarkhanWsprGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitNfsdTacCream
+    back: ClothingBackpackPDVTarkhan
+    eyes: ClothingEyesGlassesSunglasses
+    ears: ClothingHeadsetAltVanguardCommand
+    gloves: ClothingHandsGlovesTacticalCombatBlack
+    outerClothing: ClothingOuterHardsuitTarkhan
+    shoes: ClothingShoesBootsMagAshen
+    id: PDVTarkhanPDA
+    pocket1: CrowbarPocket
+    pocket2: DoubleEmergencyOxygenTankFilled
+    belt: ClothingBeltWebbingsPDVTarkhan
+    neck: ClothingNeckIFFOrange
+  inhand: [ WeaponRifleWSPRTarkhan ]
+  storage:
+    back:
+    - MedkitCombatFilled
+    - AccessBreaker
+    - GunAttachmentOpticThermalWide
+    - AmmoBox762x51mmFMJ
+    - AmmoBox762x51mmFMJ
+    - AmmoBox762x51mmFMJ
+    - AmmoBox762x51mmFMJ

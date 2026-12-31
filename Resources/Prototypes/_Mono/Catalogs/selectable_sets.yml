@@ -142,6 +142,7 @@
     state: icon
   content:
   - WeaponRifleWSPRTarkhan
+  - GunAttachmentOpticThermalWide
   - AmmoBox762x51mmFMJ
   - AmmoBox762x51mmFMJ
   - AmmoBox762x51mmFMJ
@@ -160,6 +161,7 @@
     state: icon
   content:
   - WeaponLMGMR8B
+  - GunAttachmentOpticThermalSquare
   - Magazine8x65mmSKR
   - Magazine8x65mmSKR
   - Magazine8x65mmSKR

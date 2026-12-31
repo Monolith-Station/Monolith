@@ -1,0 +1,69 @@
+- type: entity
+  id: SpawnExpeditionRoamingPatrol
+  parent: SpawnExpeditionPatrol
+  suffix: Roaming, no radios
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: &roam
+      radius: 48
+      legRange: 14
+      minProgress: 5
+      nodes: 180
+      attempts: 3
+      stairInterval: 22
+
+- type: entity
+  id: SpawnExpeditionRoamingPatrolRadio
+  parent: SpawnExpeditionPatrolRadio
+  suffix: Roaming, radios
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingRed
+  parent: SpawnExpeditionRed
+  suffix: Roaming, opposes Blue
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingBlue
+  parent: SpawnExpeditionBlue
+  suffix: Roaming, opposes Red
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingTsf
+  parent: SpawnExpeditionTsf
+  suffix: Roaming, Tsf
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingPdv
+  parent: SpawnExpeditionPdv
+  suffix: Roaming, Pdv
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingMarsoc
+  parent: SpawnExpeditionMarsoc
+  suffix: Admeme, roaming
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam
+
+- type: entity
+  id: SpawnExpeditionRoamingTarkhan
+  parent: SpawnExpeditionTarkhan
+  suffix: Admeme, roaming
+  components:
+  - type: ExpeditionSquadSpawner
+    roam: *roam

@@ -1,3 +1,6 @@
+- type: entityCategory
+  id: StructuralBarrier
+
 # sir. These are strong walls. For outposts. Indestructible is too much
 
 - type: entity

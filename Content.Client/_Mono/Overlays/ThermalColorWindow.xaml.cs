@@ -9,33 +9,49 @@ namespace Content.Client._Mono.Overlays;
 public sealed partial class ThermalColorWindow : FancyWindow
 {
     private Color? _current;
+    private bool _blackHot;
     private StyleBoxFlat _preview = new() { BorderColor = Color.Gray, BorderThickness = new Thickness(1) };
 
-    public event Action<Color>? OnApply;
+    public event Action<Color, bool>? OnApply;
 
     public ThermalColorWindow()
     {
         RobustXamlLoader.Load(this);
         ColorPreview.PanelOverride = _preview;
         ColorSelector.OnColorChanged += UpdatePreview;
-        ApplyButton.OnPressed += _ => OnApply?.Invoke(ColorSelector.Color.WithAlpha(1f));
+        WhiteHot.OnPressed += _ => SetMode(false);
+        BlackHot.OnPressed += _ => SetMode(true);
+        ApplyButton.OnPressed += _ => OnApply?.Invoke(ColorSelector.Color.WithAlpha(1f), BlackHot.Pressed);
     }
 
-    public void SetColor(Color color)
+    public void SetColor(Color color, bool blackHot)
     {
-        var opaque = color.WithAlpha(1f);
-        if (_current == opaque)
+        color = color.WithAlpha(1f);
+        if (_current == color && _blackHot == blackHot)
             return;
 
-        _current = opaque;
-        ColorSelector.Color = opaque;
-        UpdatePreview(opaque);
+        var editing = _current.HasValue && !MatchesCurrent(ColorSelector.Color);
+        if (!editing && _current != color)
+            ColorSelector.Color = color;
+
+        _current = color;
+        _blackHot = blackHot;
+        SetMode(editing ? BlackHot.Pressed : blackHot);
     }
+
+    private void SetMode(bool blackHot)
+    {
+        WhiteHot.Pressed = !blackHot;
+        BlackHot.Pressed = blackHot;
+        UpdatePreview(ColorSelector.Color);
+    }
+
+    private bool MatchesCurrent(Color color) => color == _current && BlackHot.Pressed == _blackHot;
 
     private void UpdatePreview(Color color)
     {
         var opaque = color.WithAlpha(1f);
         _preview.BackgroundColor = opaque;
-        ApplyButton.Disabled = opaque == _current;
+        ApplyButton.Disabled = MatchesCurrent(opaque);
     }
 }

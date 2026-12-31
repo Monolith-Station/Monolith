@@ -7,6 +7,7 @@ using System.Linq;
 using Content.Server._CE.ZLevels.Core;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Roof; // Mono
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems; // Mono
 using Content.Shared.Maps;
@@ -87,7 +88,7 @@ public sealed partial class CEZLevelsRoofSystem
             roof.ZLevelWeatherData = new(weather);
             Dirty(map, roof);
 
-            if (depth == network.Comp.SortedMin)
+            if (depth == network.Comp.SortedMin || HasComp<DistrictSurfaceComponent>(map)) // Mono
                 break;
 
             foreach (var (chunk, mask) in roof.Data)
@@ -117,7 +118,7 @@ public sealed partial class CEZLevelsRoofSystem
     private void OnMapTileChanged(Entity<RoofComponent> ent, ref TileChangedEvent args)
     {
         var roof = ent.Comp;
-        if (roof.ZLevelData == null || !ZMapQuery.TryComp(ent, out var map))
+        if (roof.ZLevelData == null || !ZMapQuery.TryComp(ent, out var map) || HasComp<DistrictSurfaceComponent>(ent)) // Mono
             return;
 
         _covers.Clear();
