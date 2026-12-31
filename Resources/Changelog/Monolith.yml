@@ -29355,3 +29355,17 @@ Entries:
   id: 3099
   time: '2026-12-31T12:48:31.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5400
+- author: SuperGDPWYL
+  changes:
+    - type: Add
+      message: >-
+        Added PDV data miner flatpacks to the PDV uplink for 10 DC! These
+        devices, when anchored on specific points of interest (CC, Freeport or
+        anything strategic), drain significant amounts of power from the grid in
+        order to produce data chits. Producing data chits also alerts the TSFMC
+        and anyone nearby, however! If the battery is allowed to completely
+        fill, the miner produces a massive payload of data chits and leaves a
+        shocking parting gift.
+  id: 3100
+  time: '2026-12-31T13:41:15.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5385
