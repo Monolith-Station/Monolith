@@ -13,9 +13,10 @@
   shuttlePath: /SharedMaps/_Mono/Shuttles/PDV/enceladus.yml
   guidebookPage: Null
   class:
+  - AntiShipMissileCarrier
   - MechCarrier
   - EarlyWarning
-  - Destroyer
+  - Frigate
   engine:
   - AME
 
