@@ -13,6 +13,7 @@
   class:
   - Patrol
   - Escort
+  - MissileCarrier
   engine:
   - PlasmaTurbine
   addComponents:
