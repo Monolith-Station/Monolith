@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Sector.Control;
@@ -5,11 +6,19 @@ using Content.Server._Mono.Sector.Depot;
 using Content.Server._Mono.Sector.Drydock;
 using Content.Server._Mono.Sector.Persistence;
 using Content.Server._NF.PublicTransit;
+using Content.Server.Atmos.Components;
+using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
+using Content.Server.CartridgeLoader;
 using Content.Server.Construction.Components;
 using Content.Server.Database;
+using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Doors.Systems;
 using Content.Server.GameTicking;
+using Content.Server.KillTracking;
 using Content.Server.Lathe;
+using Content.Server.Mind;
+using Content.Server.NameIdentifier;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Systems;
@@ -17,23 +26,38 @@ using Content.Server.Speech.Components;
 using Content.Server.StationRecords.Components;
 using Content.Server.Telephone;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
+using Content.Shared._Mono.Body;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._Mono.Sector.Drydock;
 using Content.Shared._Mono.Sector.Persistence;
 using Content.Shared._Mono.Sector.UI;
+using Content.Shared._Mono.Traits.Physical;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Body.Organ;
+using Content.Shared.CartridgeLoader;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Construction.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Instruments;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Lathe;
 using Content.Shared.MagicMirror;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
+using Content.Shared.NameIdentifier;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.PDA;
 using Content.Shared.Power;
 using Content.Shared.Preferences;
 using Content.Shared.Research.Prototypes;
@@ -41,7 +65,15 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.SmartFridge;
 using Content.Shared.Station;
 using Content.Shared.StationRecords;
+using Content.Shared.StatusEffect;
+using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Store.Components;
 using Content.Shared.Telephone;
+using Content.Shared.Timing;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Robust.Shared.Asynchronous;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -49,6 +81,10 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
+using YamlDotNet.Core;
+using YamlDotNet.RepresentationModel;
 
 namespace Content.IntegrationTests.Tests._Mono;
 
@@ -224,23 +260,534 @@ public sealed class SectorPoiPersistenceTest
         var entities = server.EntMan;
         var inventory = server.System<InventorySystem>();
         var clothing = server.System<ToggleableClothingSystem>();
-        var persistence = server.System<SectorPoiPersistenceSystem>();
+        var snapshots = server.System<CharacterSnapshotSystem>();
         await server.WaitAssertion(() =>
         {
             var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entities.EnsureComponent<KillTrackerComponent>(body);
+            ProtoId<DamageTypePrototype> damageType = "Blunt";
+            var blunt = server.ProtoMan.Index(damageType);
+            server.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(blunt, 5), true);
+            var damage = entities.GetComponent<DamageableComponent>(body).TotalDamage;
+            Assert.That(damage > 0);
+            Assert.That(entities.GetComponent<KillTrackerComponent>(body).LifetimeDamage, Is.Not.Empty);
+            Assert.That(server.System<BloodstreamSystem>().TryModifyBleedAmount(body, 2));
+            var bleed = entities.GetComponent<BloodstreamComponent>(body).BleedAmount;
             var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitViperGroupStandard", map.GridCoords);
             EntityUid Helmet(EntityUid owner) => clothing.GetAttachedClothingsList(owner)!.Single(uid =>
                 entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID == "ClothingHeadHelmetHardsuitViperGroupStandard");
             var helmet = Helmet(suit);
             Assert.That(inventory.TryEquip(body, suit, "outerClothing", force: true), Is.True);
             Assert.That(inventory.TryEquip(body, helmet, "head", force: true), Is.True);
-            Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
             entities.DeleteEntity(body);
-            Assert.That(persistence.TryStageBody(payload, out var restored, out _, out _), Is.True);
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            var restored = staged!.Body;
+            Assert.That(entities.GetComponent<KillTrackerComponent>(restored).LifetimeDamage, Is.Empty);
+            Assert.That(entities.GetComponent<DamageableComponent>(restored).TotalDamage, Is.EqualTo(damage));
+            Assert.That(entities.GetComponent<BloodstreamComponent>(restored).BleedAmount, Is.EqualTo(bleed));
             Assert.That(inventory.TryGetSlotEntity(restored, "outerClothing", out var worn), Is.True);
             Assert.That(inventory.TryGetSlotEntity(restored, "head", out var head), Is.True);
             Assert.That(Helmet(worn!.Value), Is.EqualTo(head));
+            server.System<SharedTransformSystem>().SetCoordinates(restored, map.GridCoords);
+            Assert.That(inventory.TryUnequip(restored, "head", force: true));
+            Assert.That(entities.GetComponent<TransformComponent>(head!.Value).ParentUid, Is.EqualTo(worn.Value));
             entities.DeleteEntity(restored);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoRestoresEquippedPdaAndBackpack()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var inventory = server.System<InventorySystem>();
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var programs = server.System<CartridgeLoaderSystem>();
+        await server.WaitAssertion(() =>
+        {
+            EntityUid Slot(EntityUid owner, string name)
+            {
+                Assert.That(inventory.TryGetSlotEntity(owner, name, out var item));
+                return item!.Value;
+            }
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.System<SharedStationSpawningSystem>().EquipStartingGear(body, "PDVTarkhanGear");
+            var bag = Slot(body, "back");
+            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(server.System<SharedStorageSystem>().Insert(bag, tool, out _));
+            var location = entities.GetComponent<StorageComponent>(bag).StoredItems[tool];
+            var pda = Slot(body, "id");
+            var original = entities.GetComponent<PdaComponent>(pda);
+            original.OwnerName = "invalid";
+            original.PdaOwner = body;
+            var installed = programs.GetInstalled(pda).Select(uid => entities.GetComponent<CartridgeComponent>(uid).InstallationStatus).ToArray();
+            Assert.That(installed, Is.Not.Empty);
+            var network = server.System<DeviceNetworkSystem>();
+            var liveDevice = entities.GetComponent<DeviceNetworkComponent>(pda);
+            Assert.That(network.IsDeviceConnected(pda, liveDevice));
+            var catalog = entities.EntityQuery<StoreComponent>().Single().FullListingsCatalog;
+            var listing = catalog.First();
+            listing.PurchaseAmount = 2;
+            listing.AddCostModifier("test", new() { ["Telecrystal"] = 1 });
+            listing.ProductActionEntity = tool;
+            var count = catalog.Count;
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "PDVTarkhan", out var payload, out _, out _));
+            Assert.That(catalog.Count, Is.EqualTo(count));
+            Assert.That(network.IsDeviceConnected(pda, liveDevice));
+            entities.DeleteEntity(body);
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            var restored = staged!.Body;
+            snapshots.Activate(staged);
+            var id = Slot(restored, "id");
+            Assert.That(network.IsDeviceConnected(id, entities.GetComponent<DeviceNetworkComponent>(id)));
+            var device = entities.GetComponent<PdaComponent>(id);
+            Assert.That(device.PdaOwner, Is.EqualTo(restored));
+            Assert.That(device.OwnerName, Is.EqualTo("invalid"));
+            Assert.That(server.System<SharedIdCardSystem>().TryGetIdCard(id, out var card));
+            Assert.That(card.Owner, Is.EqualTo(device.IdSlot.Item));
+            Assert.That(programs.GetInstalled(id).Select(uid => entities.GetComponent<CartridgeComponent>(uid).InstallationStatus), Is.EqualTo(installed));
+            var storage = entities.GetComponent<StorageComponent>(Slot(restored, "back"));
+            var saved = storage.Container.ContainedEntities.Single(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID == "Crowbar");
+            Assert.That(storage.StoredItems[saved], Is.EqualTo(location));
+            var listings = staged.Members.Where(uid => entities.HasComponent<StoreComponent>(uid))
+                .Select(uid => entities.GetComponent<StoreComponent>(uid)).Single().FullListingsCatalog;
+            Assert.That(listings.Count, Is.EqualTo(count));
+            var changed = listings.Single(entry => entry.ID == listing.ID);
+            Assert.That(changed.PurchaseAmount, Is.EqualTo(2));
+            Assert.That(changed.CostModifiersBySourceId["test"]["Telecrystal"], Is.EqualTo(listing.CostModifiersBySourceId["test"]["Telecrystal"]));
+            Assert.That(changed.ProductActionEntity, Is.EqualTo(saved));
+            Assert.That(changed.Categories, Is.EquivalentTo(listing.Categories));
+            entities.DeleteEntity(restored);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoRejectsBrokenGearButCanResetRuntimeState()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(hands.TryPickup(body, tool));
+            var cache = entities.AddComponent<SmartFridgeComponent>(tool);
+            cache.ContainedEntries.Add(new SmartFridgeEntry("test"), []);
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out var failed), Is.False);
+            Assert.That(failed, Is.EqualTo(tool));
+            Assert.That(payload, Is.Empty);
+            Assert.That(hands.TryGetActiveItem(body, out var original));
+            Assert.That(original, Is.EqualTo(tool));
+            Assert.That(cache.ContainedEntries, Has.Count.EqualTo(1));
+
+            ProtoId<CharacterPersistenceRulesPrototype> ruleId = "Default";
+            var rules = server.ProtoMan.Index(ruleId);
+            Assert.That(rules.Reinitialize.Add("SmartFridge"));
+            try
+            {
+                Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out payload, out _, out _));
+                Assert.That(snapshots.TryStage(payload, out var staged));
+                Assert.That(hands.TryGetActiveItem(staged!.Body, out var restored));
+                Assert.That(entities.GetComponent<SmartFridgeComponent>(restored!.Value).ContainedEntries, Is.Empty);
+                Assert.That(entities.GetComponent<MetaDataComponent>(restored.Value).EntityPrototype!.ID, Is.EqualTo("Crowbar"));
+                snapshots.Discard(staged);
+                Assert.That(cache.ContainedEntries, Has.Count.EqualTo(1));
+            }
+            finally
+            {
+                rules.Reinitialize.Remove("SmartFridge");
+            }
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoRejectsBrokenLinksAndCleansFailedWake()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickup(body, tool));
+            var virtualItem = entities.AddComponent<VirtualItemComponent>(tool);
+            virtualItem.BlockingEntity = map.Grid;
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out _, out _, out var failed), Is.False);
+            Assert.That(failed, Is.EqualTo(tool));
+            entities.RemoveComponent<VirtualItemComponent>(tool);
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out var members, out _));
+            snapshots.SetPaused(members, true);
+            Assert.That(members.All(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPaused));
+            snapshots.SetPaused(members, false);
+            Assert.That(members.All(uid => !entities.GetComponent<MetaDataComponent>(uid).EntityPaused));
+            var count = entities.EntityCount;
+            var missingParent = payload.Replace("parent: 1", "parent: 99999");
+            Assert.That(missingParent, Is.Not.EqualTo(payload));
+            Assert.That(snapshots.TryStage(missingParent, out _), Is.False);
+            var badHand = payload.Replace("activeHand: ", "activeHand: missing-");
+            Assert.That(badHand, Is.Not.EqualTo(payload));
+            Assert.That(snapshots.TryStage(badHand, out _), Is.False);
+            Assert.That(entities.EntityCount, Is.EqualTo(count));
+            var versionTwo = payload.Replace("characterFormat: 3", "characterFormat: 2");
+            Assert.That(versionTwo, Is.Not.EqualTo(payload));
+            Assert.That(snapshots.TryStage(versionTwo, out var staged));
+            snapshots.Discard(staged!);
+            Assert.That(entities.EntityCount, Is.EqualTo(count));
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoPreservesOwnedNullspaceEquipment()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var organ = entities.SpawnAttachedTo("OrganChimeraLiver", map.GridCoords);
+            entities.AddComponents(body, entities.GetComponent<OrganComponent>(organ).OnAdd!);
+            var action = entities.GetComponent<ActionGunComponent>(body);
+            Assert.That(action.Gun, Is.Not.Null);
+            var gun = action.Gun!.Value;
+            var nextFire = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(5);
+            entities.GetComponent<GunComponent>(gun).NextFire = nextFire;
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out var members, out _));
+            Assert.That(members.Contains(gun));
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            var restored = entities.GetComponent<ActionGunComponent>(staged!.Body).Gun;
+            Assert.That(restored, Is.Not.Null.And.Not.EqualTo(gun));
+            var restoredGun = entities.GetComponent<GunComponent>(restored!.Value);
+            Assert.That(restoredGun.NextFire, Is.EqualTo(nextFire));
+            Assert.That(restoredGun.FireRateModified, Is.Positive);
+            snapshots.Discard(staged);
+            Assert.That(entities.EntityExists(restored.Value), Is.False);
+            Assert.That(entities.EntityExists(gun));
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoReadsLegacyBodyPayload()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var item = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
+            Assert.That(hands.TryPickup(body, item));
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            var stream = new YamlStream();
+            stream.Load(new StringReader(payload));
+            var data = (YamlMappingNode)stream.Documents.Single().RootNode;
+            var groups = new YamlSequenceNode();
+            foreach (YamlMappingNode member in (YamlSequenceNode)data["members"])
+            {
+                var node = new YamlMappingNode
+                {
+                    { "uid", member["uid"] },
+                    { "custodyParent", member.Children.TryGetValue("parent", out var parent) ? parent : new YamlScalarNode("-1") },
+                    { "components", member["components"] },
+                };
+                if (member.Children.TryGetValue("container", out var slot))
+                    node.Add("custodyContainer", slot);
+                foreach (var key in new[] { "missingComponents", "mapInit" })
+                {
+                    if (member.Children.TryGetValue(key, out var field))
+                        node.Add(key, field);
+                }
+                groups.Add(new YamlMappingNode { { "proto", member["proto"] }, { "entities", new YamlSequenceNode(node) } });
+            }
+            var legacy = new YamlMappingNode
+            {
+                { "custodyJob", data["job"] }, { "custodyHands", data["hands"] },
+                { "custodyActiveHand", data["activeHand"] }, { "entities", groups },
+            };
+            using var output = new StringWriter();
+            new YamlStream(new YamlDocument(legacy)).Save(new YamlMappingFix(new Emitter(output)), false);
+            Assert.That(snapshots.TryStage(output.ToString(), out var staged));
+            Assert.That(staged!.Job, Is.EqualTo("Contractor"));
+            Assert.That(hands.TryGetActiveItem(staged.Body, out var held));
+            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("Crowbar"));
+            snapshots.Discard(staged);
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoKeepsTraitEffectsAndModifiedProstheticsAcrossRepeatedWakes()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var thresholds = server.System<MobThresholdSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var stamina = entities.GetComponent<StaminaComponent>(body);
+            var initial = stamina.CritThreshold;
+            var death = thresholds.GetThresholdForState(body, MobState.Dead);
+            var lethargy = entities.AddComponent<LethargyComponent>(body);
+            var will = entities.AddComponent<WillToLiveComponent>(body);
+            entities.AddComponent<BionicLegsComponent>(body);
+            entities.AddComponent<PrybarProstheticsComponent>(body);
+            Assert.That(stamina.CritThreshold, Is.EqualTo(initial - lethargy.StaminaPenalty));
+            var expected = (stamina.CritThreshold, stamina.Decay, stamina.Cooldown);
+            var limbs = new[] { "SpeedLeftLeg", "SpeedRightLeg", "JawsOfLifeLeftArm", "JawsOfLifeRightArm" };
+            foreach (var limb in limbs)
+            {
+                var part = server.System<BodySystem>().GetBodyChildren(body)
+                    .Single(child => entities.GetComponent<MetaDataComponent>(child.Id).EntityPrototype?.ID == limb);
+                server.System<MetaDataSystem>().SetEntityName(part.Id, "Modified " + limb);
+            }
+            for (var cycle = 0; cycle < 2; cycle++)
+            {
+                Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+                entities.DeleteEntity(body);
+                Assert.That(snapshots.TryStage(payload, out var staged));
+                snapshots.Activate(staged!);
+                body = staged!.Body;
+                stamina = entities.GetComponent<StaminaComponent>(body);
+                Assert.That((stamina.CritThreshold, stamina.Decay, stamina.Cooldown), Is.EqualTo(expected));
+                Assert.That(thresholds.GetThresholdForState(body, MobState.Dead), Is.EqualTo(death + will.DeadIncrease));
+                foreach (var limb in limbs)
+                {
+                    var part = staged.Members.Select(uid => entities.GetComponent<MetaDataComponent>(uid))
+                        .Single(meta => meta.EntityPrototype?.ID == limb);
+                    Assert.That(part.EntityName, Is.EqualTo("Modified " + limb));
+                }
+            }
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoKeepsTemporaryEffectsAndDeferredDamage()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var effects = server.System<StatusEffectsSystem>();
+        var clock = server.ResolveDependency<IGameTiming>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            const string key = "PressureImmunity";
+            var duration = TimeSpan.FromSeconds(12);
+            Assert.That(effects.TryAddStatusEffect<PressureImmunityComponent>(body, key, duration, false));
+            var debt = entities.AddComponent<DeferredTraumaComponent>(body);
+            ProtoId<DamageTypePrototype> blunt = "Blunt";
+            debt.Debt = new DamageSpecifier(server.ProtoMan.Index(blunt), 15);
+            debt.Stored = 15;
+            debt.Remaining = 5;
+            debt.Release = debt.NextTick = clock.CurTime + duration;
+            debt.End = debt.Release + TimeSpan.FromSeconds(5);
+            var thirst = entities.GetComponent<ThirstComponent>(body);
+            var value = thirst.CurrentThirst;
+            var decay = thirst.ActualDecayRate;
+            Assert.That(decay, Is.Positive);
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            entities.DeleteEntity(body);
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            snapshots.Activate(staged!);
+            var restored = staged!.Body;
+            var pending = entities.GetComponent<DeferredTraumaComponent>(restored);
+            Assert.That(pending.Debt.GetTotal(), Is.EqualTo(debt.Stored));
+            Assert.That(pending.Remaining, Is.EqualTo(5));
+            Assert.That(pending.NextTick - clock.CurTime, Is.EqualTo(duration));
+            Assert.That(pending.End - pending.Release, Is.EqualTo(TimeSpan.FromSeconds(5)));
+            thirst = entities.GetComponent<ThirstComponent>(restored);
+            Assert.That(thirst.ActualDecayRate, Is.EqualTo(decay));
+            Assert.That(thirst.CurrentThirst, Is.EqualTo(value));
+            Assert.That(entities.HasComponent<PressureImmunityComponent>(restored));
+            Assert.That(effects.TryGetTime(restored, key, out var interval));
+            Assert.That(interval!.Value.Item2 - clock.CurTime, Is.EqualTo(duration));
+            Assert.That(effects.TryRemoveStatusEffect(restored, key));
+            Assert.That(entities.HasComponent<PressureImmunityComponent>(restored), Is.False);
+            snapshots.Discard(staged);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoRestoresWieldMovementPenalty()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponAMRShenzhen", map.GridCoords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickup(body, gun));
+            var movement = entities.GetComponent<MovementSpeedModifierComponent>(body);
+            var unarmed = movement.CurrentSprintSpeed;
+            Assert.That(server.System<SharedWieldableSystem>().TryWield(gun, entities.GetComponent<WieldableComponent>(gun), body));
+            var speed = movement.CurrentSprintSpeed;
+            Assert.That(speed, Is.LessThan(unarmed));
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            entities.DeleteEntity(body);
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            snapshots.Activate(staged!);
+            Assert.That(entities.GetComponent<MovementSpeedModifierComponent>(staged!.Body).CurrentSprintSpeed, Is.EqualTo(speed));
+            snapshots.Discard(staged);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoReservesIdentifiersOnlyOnActivation()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var identifiers = server.System<NameIdentifierSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var item = entities.SpawnAttachedTo("MMI", map.GridCoords);
+            Assert.That(hands.TryPickup(body, item));
+            var original = entities.GetComponent<NameIdentifierComponent>(item);
+            var free = identifiers.CurrentIds[original.Group];
+            var count = free.Count;
+            Assert.That(free, Does.Not.Contain(original.Identifier));
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            Assert.That(snapshots.TryStage(payload, out var copy));
+            snapshots.Discard(copy!);
+            Assert.That(free.Count, Is.EqualTo(count));
+            Assert.That(free, Does.Not.Contain(original.Identifier));
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            snapshots.Activate(staged!);
+            Assert.That(hands.TryGetActiveItem(staged!.Body, out var held));
+            var restored = entities.GetComponent<NameIdentifierComponent>(held!.Value);
+            Assert.That(restored.Identifier, Is.Not.EqualTo(original.Identifier));
+            Assert.That(free, Does.Not.Contain(restored.Identifier));
+            Assert.That(free.Count, Is.EqualTo(count - 1));
+            snapshots.Discard(staged);
+            entities.DeleteEntity(body);
+            Assert.That(free.Count, Is.EqualTo(count + 1));
+            Assert.That(free.Distinct().Count(), Is.EqualTo(free.Count));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CryoKeepsEmptyChambersAndCooldowns()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var hands = server.System<SharedHandsSystem>();
+        var delay = server.System<UseDelaySystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponRevolverInspector", map.GridCoords);
+            Assert.That(hands.TryPickup(body, gun));
+            var cylinder = entities.GetComponent<RevolverAmmoProviderComponent>(gun);
+            cylinder.Chambers[0] = null;
+            cylinder.Chambers[1] = false;
+            var use = entities.EnsureComponent<UseDelayComponent>(gun);
+            Assert.That(delay.SetLength((gun, use), TimeSpan.FromSeconds(3)));
+            Assert.That(delay.TryResetDelay((gun, use)));
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            Assert.That(hands.TryGetActiveItem(staged!.Body, out var held));
+            var restored = held!.Value;
+            Assert.That(entities.GetComponent<RevolverAmmoProviderComponent>(restored).Chambers, Is.EqualTo(cylinder.Chambers));
+            Assert.That(delay.TryGetDelayInfo((restored, entities.GetComponent<UseDelayComponent>(restored)), out var info));
+            Assert.That(info!.Length, Is.EqualTo(TimeSpan.FromSeconds(3)));
+            Assert.That(info.EndTime - info.StartTime, Is.EqualTo(info.Length).Within(TimeSpan.FromTicks(2)));
+            snapshots.Discard(staged);
+            entities.DeleteEntity(body);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WakeReconcilesInterruptedMindAndSessionAttachment()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var session = server.PlayerMan.GetSessionById(pair.Client.User!.Value);
+        var snapshots = server.System<CharacterSnapshotSystem>();
+        var custody = server.System<SectorCharacterCustodySystem>();
+        var minds = server.System<MindSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
+            entities.DeleteEntity(body);
+            foreach (var attached in new[] { false, true })
+            {
+                Assert.That(snapshots.TryStage(payload, out var failed));
+                var abandoned = minds.CreateMind(session.UserId);
+                if (attached)
+                    Assert.That(server.PlayerMan.SetAttachedEntity(session, failed!.Body));
+                Assert.That(custody.ResolveAttachment(session, failed!, abandoned.Owner),
+                    Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Discarded));
+                Assert.That(session.AttachedEntity, Is.Null);
+                Assert.That(minds.GetMind(session.UserId), Is.Null);
+                Assert.That(entities.EntityExists(abandoned.Owner), Is.False);
+                Assert.That(failed!.Members.Any(uid => entities.EntityExists(uid)), Is.False);
+            }
+            Assert.That(snapshots.TryStage(payload, out var staged));
+            Assert.That(server.PlayerMan.SetAttachedEntity(session, staged!.Body));
+            Assert.That(custody.ResolveAttachment(session, staged, EntityUid.Invalid),
+                Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Uncertain));
+            Assert.That(entities.EntityExists(staged.Body));
+            Assert.That(server.PlayerMan.SetAttachedEntity(session, null));
+            var mind = minds.CreateMind(session.UserId);
+            minds.TransferTo(mind, staged.Body);
+            Assert.That(server.PlayerMan.SetAttachedEntity(session, null));
+            Assert.That(custody.ResolveAttachment(session, staged, mind.Owner),
+                Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Uncertain));
+            Assert.That(minds.GetMind(staged.Body), Is.EqualTo(mind.Owner));
+            Assert.That(server.PlayerMan.SetAttachedEntity(session, staged.Body));
+            Assert.That(custody.ResolveAttachment(session, staged, mind.Owner),
+                Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Delivered));
+            Assert.That(session.AttachedEntity, Is.EqualTo(staged.Body));
+            minds.WipeMind(mind.Owner);
+            snapshots.Discard(staged);
         });
         await pair.CleanReturnAsync();
     }
@@ -277,12 +824,14 @@ public sealed class SectorPoiPersistenceTest
             var berth = entities.GetComponent<StoredBerthComponent>(pod);
             Place(pair, map, "MachineCryoSleepPod", 1);
             var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
-            var tool = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
-            Assert.That(hands.TryPickup(body, tool), Is.True);
-            Assert.That(persistence.TryPackBody(body, EntityUid.Invalid, "Contractor", out var payload), Is.True);
+            var rifle = entities.SpawnAttachedTo("WeaponRifleAk", map.GridCoords);
+            Assert.That(hands.TryPickup(body, rifle), Is.True);
+            Assert.That(server.System<SharedWieldableSystem>().TryWield(rifle, entities.GetComponent<WieldableComponent>(rifle), body));
+            var snapshots = server.System<CharacterSnapshotSystem>();
+            Assert.That(snapshots.TryCapture(body, EntityUid.Invalid, "Contractor", out var payload, out _, out _));
             Assert.That(Finish(persistence.CheckBerthOccupancy(pod)), Is.Null);
             Assert.That(Finish(persistence.StoreOccupant(account, profile.CharacterKey, profile.Company, profile.Company,
-                (pod, berth), payload, () => true)), Is.True);
+                (pod, berth), payload, () => true, out _)), Is.True);
 
             var grid = ReloadPoi(pair, map, station);
             var stored = Finish(db.GetStoredCharacterAsync(account, profile.CharacterKey));
@@ -297,15 +846,41 @@ public sealed class SectorPoiPersistenceTest
             var saved = Finish(db.ClaimCharacterAsync(claim));
             Assert.That(saved, Is.Not.Null);
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
-            Assert.That(persistence.TryStageBody(saved!, out var restored, out var job, out _), Is.True);
-            Assert.That(job, Is.EqualTo("Contractor"));
+            Assert.That(snapshots.TryStage(saved!, out var staged));
+            Assert.That(staged!.Job, Is.EqualTo("Contractor"));
+            var restored = staged.Body;
             Assert.That(hands.TryGetActiveItem(restored, out var held), Is.True);
-            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("Crowbar"));
-            Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Handoff)), Is.True);
+            Assert.That(entities.GetComponent<MetaDataComponent>(held!.Value).EntityPrototype!.ID, Is.EqualTo("WeaponRifleAk"));
+            Assert.That(entities.GetComponent<GunComponent>(held.Value).Holder, Is.EqualTo(restored));
+            var offhand = hands.EnumerateHands(restored).Single(hand => hand.HeldEntity != held).HeldEntity;
+            Assert.That(entities.GetComponent<VirtualItemComponent>(offhand!.Value).BlockingEntity, Is.EqualTo(held.Value));
+            foreach (var canAttach in new[] { false, true })
+            {
+                var checks = 0;
+                var result = Finish(persistence.DeliverBody(claim, () => ++checks == 1 || canAttach, ready =>
+                {
+                    Assert.That(ready, Is.EqualTo(canAttach));
+                    snapshots.Discard(staged!);
+                    return SectorPoiPersistenceSystem.DeliveryResult.Discarded;
+                }));
+                Assert.That(result, Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Discarded));
+                Assert.That(staged!.Members.Any(uid => entities.EntityExists(uid)), Is.False);
+                stored = Finish(db.GetStoredCharacterAsync(account, profile.CharacterKey));
+                Assert.That(stored!.State, Is.EqualTo("stored"));
+                claim = new CharacterClaim(account, stored, Guid.NewGuid(), 1);
+                Assert.That(Finish(db.ClaimCharacterAsync(claim)), Is.EqualTo(saved));
+                Assert.That(snapshots.TryStage(saved!, out staged));
+            }
+            var attempts = 0;
+            Assert.That(Finish(persistence.DeliverBody(claim, () => ++attempts == 1, ready =>
+                ready ? SectorPoiPersistenceSystem.DeliveryResult.Delivered : SectorPoiPersistenceSystem.DeliveryResult.Uncertain)),
+                Is.EqualTo(SectorPoiPersistenceSystem.DeliveryResult.Uncertain));
+            Assert.That(Finish(db.GetStoredCharacterAsync(account, profile.CharacterKey))!.State, Is.EqualTo("handoff"));
+            Assert.That(Finish(db.ClaimCharacterAsync(new CharacterClaim(account, stored, Guid.NewGuid(), 1))), Is.Null);
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.EqualTo(occupied));
             Assert.That(Finish(db.AdvanceClaimAsync(claim, ClaimStep.Complete)), Is.True);
             Assert.That(Finish(persistence.CheckBerthOccupancy(target.Berth)), Is.Null);
-
+            snapshots.Discard(staged!);
             maps.DeleteMap(server.Transform(grid).MapID);
         });
         await pair.CleanReturnAsync();

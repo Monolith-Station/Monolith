@@ -22,10 +22,10 @@ public sealed partial class PrybarProstheticsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PrybarProstheticsComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<PrybarProstheticsComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnStartup(Entity<PrybarProstheticsComponent> ent, ref ComponentStartup args)
+    private void OnMapInit(Entity<PrybarProstheticsComponent> ent, ref MapInitEvent args)
     {
         ReplaceArms(ent);
     }

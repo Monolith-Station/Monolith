@@ -20,11 +20,29 @@ public partial class BaseShuttleControl
         _pendingHullFills.Clear();
     }
 
+    private const int ColdPatchesPerFrame = 64;
+    protected bool BudgetColdHulls;
+    private uint _patchFrame = uint.MaxValue;
+    private int _remainingPatches;
+
     private protected RadarGridCacheSystem.Hull GetRadarHull(Entity<MapGridComponent> grid)
     {
-        var hull = _radarCache.GetHull(grid);
-        if (hull.Dirty.Count != 0)
-            RebuildPatches(grid, hull);
+        if (BudgetColdHulls && _patchFrame != Timing.CurFrame)
+        {
+            _patchFrame = Timing.CurFrame;
+            _remainingPatches = ColdPatchesPerFrame;
+        }
+
+        var hull = _radarCache.GetHull(grid, !BudgetColdHulls || _remainingPatches > 0);
+        var count = hull.Dirty.Count;
+        if (BudgetColdHulls && !hull.Ready)
+        {
+            count = Math.Min(_remainingPatches, count);
+            _remainingPatches -= count;
+        }
+        if (count > 0)
+            RebuildPatches(grid, hull, count);
+
         return hull;
     }
 

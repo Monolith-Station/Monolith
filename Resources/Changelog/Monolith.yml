@@ -29254,3 +29254,70 @@ Entries:
   id: 3091
   time: '2026-12-29T23:23:48.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5384
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: 'Added entity storage state for packets. '
+    - type: Tweak
+      message: Lathes now show their recipe on hovering them.
+    - type: Tweak
+      message: M25 firerate 2.5 -> 5
+  id: 3092
+  time: '2026-12-30T11:01:27.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5386
+- author: tonotom1
+  changes:
+    - type: Add
+      message: STARSECTOR PLUSHIE REAL
+  id: 3093
+  time: '2026-12-30T11:24:42.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5387
+- author: kasature90
+  changes:
+    - type: Fix
+      message: Fixed some general issues w/ spectrometer & ore pockets
+  id: 3094
+  time: '2026-12-30T12:17:25.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5388
+- author: NazrinNya
+  changes:
+    - type: Tweak
+      message: Asteroid's internal ore now depends on their type.
+  id: 3095
+  time: '2026-12-30T14:27:05.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5389
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: 'You can no longer "remove" (read: dupe) mindshields.'
+    - type: Remove
+      message: Fake mindshield implanters are no longer obtainable.
+  id: 3096
+  time: '2026-12-31T08:27:07.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5393
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Thermal goggles shouldn't constantly reset when trying to change colour
+        anymore.
+    - type: Fix
+      message: >-
+        Unremoveable items, such as cyborg module items, shouldn't be insertable
+        into entity lathes anymore.
+    - type: Fix
+      message: >-
+        Handheld mass scanners should be more optimised now to combat lag spikes
+        disrupting gameplay.
+  id: 3097
+  time: '2026-12-31T09:32:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5396
+- author: kasature90
+  changes:
+    - type: Add
+      message: Added Zhuhai to TSF T1.
+    - type: Add
+      message: Cool plasma gas turbines. I didn't add a way to get them though yet.
+  id: 3098
+  time: '2026-12-31T09:33:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5395

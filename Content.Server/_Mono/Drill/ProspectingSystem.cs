@@ -167,7 +167,7 @@ public sealed partial class ProspectingSystem : EntitySystem
                 var velocity = _physics.GetMapLinearVelocity(survey.Origin);
                 if (velocity.LengthSquared() > console.MaxSpeed * console.MaxSpeed)
                 {
-                    Send(actor, survey, SurveyStatus.TooFast);
+                    Send(actor, survey, SurveyStatus.TooFast, scanner: console);
                     RemCompDeferred<ActiveSurveyComponent>(actor);
                     continue;
                 }
@@ -180,7 +180,7 @@ public sealed partial class ProspectingSystem : EntitySystem
                 var status = survey.Grid == EntityUid.Invalid && survey.Target != null
                     ? SurveyStatus.Lost
                     : survey.Marks.Count + survey.Surface.Count == 0 ? SurveyStatus.Empty : SurveyStatus.Ready;
-                Send(actor, survey, status, contacts);
+                Send(actor, survey, status, contacts, scanner: console);
             }
             else
             {
@@ -233,10 +233,18 @@ public sealed partial class ProspectingSystem : EntitySystem
         new(pocket.Index, pocket.NextCleared, _gather.Fracture(pocket.Support.Uid));
 
     private void Send(EntityUid actor, ActiveSurveyComponent survey, SurveyStatus status, SurveyContact[]? contacts = null,
-        bool collapsed = false)
+        bool collapsed = false, ProspectingConsoleComponent? scanner = null)
     {
-        var message = new SurveyReadout { Status = status, Freed = survey.Freed, Contacts = contacts, Collapsed = collapsed };
-        if (contacts != null)
+        var message = new SurveyReadout
+        {
+            Status = status,
+            Freed = survey.Freed,
+            Contacts = contacts,
+            Collapsed = collapsed,
+            MaxSurveySpeed = scanner?.MaxSpeed ?? 0f,
+            SurveyRange = scanner?.Range ?? 0f,
+        };
+        if (contacts != null || status == SurveyStatus.TooFast)
             message.Origin = GetNetCoordinates(survey.Origin);
         if (status is SurveyStatus.Ready or SurveyStatus.Empty && survey.Grid != EntityUid.Invalid)
             message.Asteroid = GetNetEntity(survey.Grid);
