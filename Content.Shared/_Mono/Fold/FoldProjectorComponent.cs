@@ -5,7 +5,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Fold;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 public sealed partial class FoldProjectorComponent : Component
 {
     [DataField(required: true)] public Color FirstColor;
@@ -13,6 +13,7 @@ public sealed partial class FoldProjectorComponent : Component
     [DataField] public float Range = 4096f;
     [AutoNetworkedField] public uint Sequence;
     [AutoNetworkedField] public bool Second;
+    [AutoNetworkedField, AutoPausedField] public TimeSpan NextReset;
 
     public Color CurrentColor => Second ? SecondColor : FirstColor;
 }
@@ -25,6 +26,16 @@ public sealed partial class FoldSurfaceComponent : Component
     [AutoNetworkedField] public bool Second;
     [AutoNetworkedField] public Color Color;
     [AutoNetworkedField] public Vector2 Normal;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, UnsavedComponent]
+public sealed partial class FoldPullComponent : Component
+{
+    [AutoNetworkedField] public EntityUid Near;
+    [AutoNetworkedField] public EntityUid Far;
+    [AutoNetworkedField] public NetEntity Gun;
+    [AutoNetworkedField] public uint NearSequence;
+    [AutoNetworkedField] public uint FarSequence;
 }
 
 [Serializable, NetSerializable]

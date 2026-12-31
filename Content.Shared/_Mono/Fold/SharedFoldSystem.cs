@@ -1,6 +1,11 @@
 using System.Numerics;
 using Content.Shared.CombatMode;
+using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Physics;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Wieldable;
 using Content.Shared.Wall;
 using Content.Shared.Tag;
 using Content.Shared.Weapons.Ranged.Systems;
@@ -24,6 +29,7 @@ public abstract partial class SharedFoldSystem : EntitySystem
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private TagSystem _tags = default!;
 
+    private const float ResetDuration = 0.25f;
     private EntityUid? _secondary;
     protected readonly record struct Face(EntityUid Wall, NetEntity Gun, uint Sequence, bool Second, Color Color, Vector2 Normal);
 
@@ -43,9 +49,13 @@ public abstract partial class SharedFoldSystem : EntitySystem
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(OnSecondary))
             .Register<SharedFoldSystem>();
         SubscribeLocalEvent<FoldProjectorComponent, GunShotEvent>(OnShot);
+        SubscribeLocalEvent<FoldProjectorComponent, UseInHandEvent>(OnUse, before: [typeof(SharedWieldableSystem)]);
+        SubscribeLocalEvent<FoldProjectorComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<FoldSurfaceComponent, AnchorStateChangedEvent>(OnAnchor);
+        SubscribeLocalEvent<FoldSurfaceComponent, ComponentRemove>((uid, _, _) => ReleasePulls(uid));
         SubscribeLocalEvent<FoldProjectorComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<FoldSurfaceComponent, PreventCollideEvent>(OnContact);
+        SubscribeLocalEvent<FoldPullComponent, PullStoppedMessage>((uid, _, _) => RemComp<FoldPullComponent>(uid));
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(BeforeSolve);
         SubscribeLocalEvent<PhysicsUpdateAfterSolveEvent>(AfterSolve);
     }
@@ -77,6 +87,37 @@ public abstract partial class SharedFoldSystem : EntitySystem
             _secondary = null;
         }
         return false;
+    }
+
+    private void OnUse(Entity<FoldProjectorComponent> gun, ref UseInHandEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = Reset(gun, true);
+    }
+
+    private void OnActivate(Entity<FoldProjectorComponent> gun, ref ActivateInWorldEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = Reset(gun, false);
+    }
+
+    private bool Reset(Entity<FoldProjectorComponent> gun, bool allowWield)
+    {
+        if (gun.Comp.NextReset > Timing.CurTime)
+            return true;
+
+        if (!Close(gun) && allowWield)
+            return false;
+
+        gun.Comp.NextReset = Timing.CurTime + TimeSpan.FromSeconds(ResetDuration);
+        Dirty(gun);
+        if (TryComp<GunComponent>(gun, out var weapon) && weapon.NextFire < gun.Comp.NextReset)
+        {
+            weapon.NextFire = gun.Comp.NextReset;
+            DirtyField(gun.Owner, weapon, nameof(GunComponent.NextFire));
+        }
+
+        return true;
     }
 
     private void OnShot(Entity<FoldProjectorComponent> gun, ref GunShotEvent args)
@@ -157,6 +198,9 @@ public abstract partial class SharedFoldSystem : EntitySystem
                 RemComp<FoldSurfaceComponent>(wall);
         }
 
+        if (existing != null)
+            ReleasePulls(face.Wall);
+
         var surface = EnsureComp<FoldSurfaceComponent>(face.Wall);
         surface.Projector = face.Gun;
         surface.Sequence = face.Sequence;
@@ -177,13 +221,27 @@ public abstract partial class SharedFoldSystem : EntitySystem
         if (Timing.ApplyingState || IsClientSide(gun.Owner))
             return;
 
+        Close(gun, deferred: true);
+    }
+
+    private bool Close(Entity<FoldProjectorComponent> gun, bool deferred = false)
+    {
+        var closed = false;
         var id = GetNetEntity(gun.Owner);
         var query = AllEntityQuery<FoldSurfaceComponent>();
         while (query.MoveNext(out var wall, out var surface))
         {
-            if (surface.Projector == id)
+            if (surface.Projector != id)
+                continue;
+
+            closed = true;
+            if (deferred)
                 RemCompDeferred<FoldSurfaceComponent>(wall);
+            else
+                RemComp<FoldSurfaceComponent>(wall);
         }
+
+        return closed;
     }
 
     protected void Collect()

@@ -30,7 +30,8 @@ public sealed partial class FoldSystem : SharedFoldSystem
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
-    private readonly Dictionary<Face, TimeSpan> _opened = new();
+    private const float OpenDuration = 0.22f;
+    private readonly Dictionary<Face, (TimeSpan Start, TimeSpan? End)> _opened = new();
     private readonly List<(FoldTraceEvent Beam, TimeSpan Start)> _beams = new();
     private readonly Pass _main = new();
     private readonly Pass _nested = new();
@@ -184,7 +185,7 @@ public sealed partial class FoldSystem : SharedFoldSystem
         public IClydeViewport? Target;
         public IEye? Eye;
         public Vector2 Viewer;
-        public readonly List<(Face Face, Mouth Mouth, Texture? View, Box2 Region)> Visible = new();
+        public readonly List<(Face Face, Mouth Mouth, Texture? View, Box2 Region, float Opacity)> Visible = new();
         public readonly List<ShaderInstance> Cuts = new();
         public readonly List<IClydeViewport> Exits = new();
 
@@ -205,13 +206,25 @@ public sealed partial class FoldSystem : SharedFoldSystem
             return;
 
         Collect();
-        foreach (var old in _opened.Keys)
-        {
-            if (!Faces.Contains(old))
-                _opened.Remove(old);
-        }
+        var now = Timing.RealTime;
         foreach (var face in Faces)
-            _opened.TryAdd(face, Timing.RealTime);
+        {
+            if (!_opened.TryGetValue(face, out var animation) || animation.End != null)
+                _opened[face] = (now, null);
+        }
+
+        foreach (var (face, animation) in _opened)
+        {
+            if (Faces.Contains(face))
+                continue;
+
+            var end = animation.End ?? now + TimeSpan.FromSeconds(Math.Min(OpenDuration, (now - animation.Start).TotalSeconds));
+            if (end <= now || HasComp<FoldSurfaceComponent>(face.Wall) ||
+                !TryComp(face.Wall, out TransformComponent? wall) || !wall.Anchored || wall.GridUid == null)
+                _opened.Remove(face);
+            else
+                _opened[face] = (animation.Start, end);
+        }
 
         _lightFocus = eye.Position;
         PrepareView(_main, viewport, eye.Position.Position);
@@ -226,7 +239,7 @@ public sealed partial class FoldSystem : SharedFoldSystem
         var through = eye.DrawFov || !HasComp<GhostComponent>(_player.LocalEntity);
         var bounds = new Box2(Vector2.Zero, viewport.Size);
         var slot = 0;
-        foreach (var face in Faces)
+        foreach (var (face, animation) in _opened)
         {
             if (face.Wall == exitWall)
                 continue;
@@ -234,7 +247,13 @@ public sealed partial class FoldSystem : SharedFoldSystem
             var mouth = GetMouth(face);
             if (exitWall != null && !InAperture(exit, viewer, mouth.Center.Position))
                 continue;
-            if (!Visible(eye.Position, _player.LocalEntity, mouth))
+            var delta = eye.Position.Position - mouth.Center.Position;
+            var side = MathF.Abs(Vector2.Dot(delta, mouth.Tangent));
+            var depth = Vector2.Dot(delta, mouth.Normal);
+            var grazing = Math.Clamp((side - 0.49f) / 0.08f, 0f, 1f);
+            var opacity = 1f - grazing * (1f - Math.Clamp(depth / (0.45f + side * 0.15f), 0f, 1f));
+            opacity *= Math.Clamp(16f - delta.Length(), 0f, 1f);
+            if (opacity <= 0f || !Visible(eye.Position, _player.LocalEntity, mouth))
                 continue;
 
             var center = viewport.WorldToLocal(mouth.Center.Position);
@@ -243,14 +262,14 @@ public sealed partial class FoldSystem : SharedFoldSystem
                 continue;
 
             var partner = default(Face);
-            var linked = through && Partner(face, out partner);
+            var linked = animation.End == null && through && Partner(face, out partner);
             var region = Crop(viewport.Size, center, normal, viewport.WorldToLocal(mouth.Center.Position + mouth.Tangent) - center,
                 viewport.WorldToLocal(viewer), linked);
 
             Texture? view = null;
             if (linked)
                 view = RenderExit(pass, slot++, viewport, mouth, partner, ref region);
-            pass.Visible.Add((face, mouth, view, region));
+            pass.Visible.Add((face, mouth, view, region, opacity));
         }
 
         pass.Target = viewport;
@@ -301,7 +320,7 @@ public sealed partial class FoldSystem : SharedFoldSystem
         var handle = args.WorldHandle;
         for (var i = 0; i < pass.Visible.Count; i++)
         {
-            var (face, mouth, view, region) = pass.Visible[i];
+            var (face, mouth, view, region, opacity) = pass.Visible[i];
             if (exterior && view == null)
                 continue;
 
@@ -312,8 +331,10 @@ public sealed partial class FoldSystem : SharedFoldSystem
             shader.SetParameter("normalAxis", viewport.WorldToLocal(mouth.Center.Position + mouth.Normal) - center);
             shader.SetParameter("sideAxis", viewport.WorldToLocal(mouth.Center.Position + mouth.Tangent) - center);
             shader.SetParameter("viewer", viewport.WorldToLocal(pass.Viewer));
-            var age = (float) (Timing.RealTime - _opened[face]).TotalSeconds;
-            shader.SetParameter("opening", Math.Clamp(age / 0.22f, 0f, 1f));
+            var (start, end) = _opened[face];
+            var age = end is { } close ? close - Timing.RealTime : Timing.RealTime - start;
+            shader.SetParameter("opening", Math.Clamp((float) age.TotalSeconds / OpenDuration, 0f, 1f));
+            shader.SetParameter("visibility", opacity);
             shader.SetParameter("tint", Tint(face.Color));
             shader.SetParameter("linked", view != null ? 1f : 0f);
             shader.SetParameter("exterior", exterior);

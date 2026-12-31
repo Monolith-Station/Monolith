@@ -1,10 +1,12 @@
 using System.Numerics;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Dynamics.Joints;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 
@@ -14,9 +16,11 @@ public abstract partial class SharedFoldSystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedBroadphaseSystem _broadphase = default!;
+    [Dependency] private SharedJointSystem _joints = default!;
 
     private readonly HashSet<EntityUid> _nearby = new();
     private readonly HashSet<EntityUid> _blocked = new();
+    private readonly List<DistanceJoint> _paused = new();
     private Dictionary<EntityUid, Passage> _passing = new();
     private Dictionary<EntityUid, Passage> _nextPass = new();
 
@@ -38,6 +42,7 @@ public abstract partial class SharedFoldSystem
     private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
         Collect();
+        SolvePulls(args.Prediction, args.DeltaTime);
         _nextPass.Clear();
         foreach (var face in Faces)
         {
@@ -52,7 +57,7 @@ public abstract partial class SharedFoldSystem
                     !body.CanCollide || HasComp<MapGridComponent>(uid) || Transform(uid).Anchored)
                     continue;
 
-                if (!HasComp<ThrownItemComponent>(uid) &&
+                if (!HasComp<ThrownItemComponent>(uid) && !HasComp<FoldPullComponent>(uid) &&
                     (!body.Hard || HasComp<ProjectileComponent>(uid) ||
                      body.BodyType != BodyType.Dynamic && !_physics.IsCurrentlyHardCollidable(uid, face.Wall)))
                     continue;
@@ -122,6 +127,10 @@ public abstract partial class SharedFoldSystem
 
     private void AfterSolve(ref PhysicsUpdateAfterSolveEvent args)
     {
+        foreach (var joint in _paused)
+            _joints.SetEnabled(joint, true);
+        _paused.Clear();
+
         foreach (var (uid, pass) in _passing)
         {
             if (TerminatingOrDeleted(uid) || !IsMounted(pass.Entry) || !IsMounted(pass.Exit))
@@ -139,15 +148,140 @@ public abstract partial class SharedFoldSystem
             if (Vector2.Dot(velocity, entry.Normal) >= 0f)
                 continue;
 
+            var destination = exit.Center.Position + exit.Normal * Math.Clamp(depth, 0.01f, pass.Radius) - exit.Tangent * side;
             if (MathF.Abs(side) + pass.Radius > 0.51f || !Clear(uid, pass.Exit.Wall, exit, side, pass.Radius))
             {
                 Xforms.SetWorldPosition(uid, entry.Center.Position + entry.Normal * (pass.Radius + 0.02f) + entry.Tangent * side);
                 continue;
             }
 
-            var destination = exit.Center.Position + exit.Normal * Math.Clamp(depth, 0.01f, pass.Radius) - exit.Tangent * side;
             Transfer(uid, pass.Entry.Wall, pass.Exit.Wall, destination, entry.TurnTo(exit));
+            if (TryComp<PullerComponent>(uid, out var puller) && puller.Pulling is { } target)
+                CrossPull(target, pass.Entry, pass.Exit);
+            if (TryComp<PullableComponent>(uid, out var pulled) && pulled.BeingPulled)
+                CrossPull(uid, pass.Exit, pass.Entry);
         }
+    }
+
+    private void CrossPull(EntityUid target, Face near, Face far)
+    {
+        if (TryComp<FoldPullComponent>(target, out var split))
+        {
+            if (split.Near != far.Wall || split.Far != near.Wall ||
+                split.NearSequence != far.Sequence || split.FarSequence != near.Sequence || split.Gun != near.Gun)
+                BreakPull(target);
+            else
+                RemComp<FoldPullComponent>(target);
+            return;
+        }
+
+        split = AddComp<FoldPullComponent>(target);
+        split.Near = near.Wall;
+        split.Far = far.Wall;
+        split.Gun = near.Gun;
+        split.NearSequence = near.Sequence;
+        split.FarSequence = far.Sequence;
+        Dirty(target, split);
+    }
+
+    private void ReleasePulls(EntityUid wall)
+    {
+        if (Timing.ApplyingState)
+            return;
+
+        var query = AllEntityQuery<FoldPullComponent>();
+        while (query.MoveNext(out var target, out var split))
+        {
+            if (split.Near == wall || split.Far == wall)
+                BreakPull(target);
+        }
+    }
+
+    private void BreakPull(EntityUid target)
+    {
+        if (TryComp<PullableComponent>(target, out var pulled) && pulled.PullJointId is { } id)
+            _joints.RemoveJoint(target, id);
+        RemComp<FoldPullComponent>(target);
+    }
+
+    private void SolvePulls(bool prediction, float dt)
+    {
+        var query = EntityQueryEnumerator<FoldPullComponent, PullableComponent, JointComponent, PhysicsComponent>();
+        while (query.MoveNext(out var uid, out var split, out var pulled, out var joints, out var body))
+        {
+            if (pulled.Puller is not { } owner || pulled.PullJointId is not { } id ||
+                !joints.GetJoints.TryGetValue(id, out var joint) || joint is not DistanceJoint { Enabled: true } rope)
+                continue;
+
+            // Only bypass the straight-line constraint for this physics step.
+            _joints.SetEnabled(rope, false);
+            _paused.Add(rope);
+            if (!TryComp<PhysicsComponent>(owner, out var other) || prediction && !body.Predict && !other.Predict)
+                continue;
+
+            if (!TryMouth(split.Near, split.NearSequence, split.Gun, out var near) ||
+                !TryMouth(split.Far, split.FarSequence, split.Gun, out var far) ||
+                near.Center.MapId != far.Center.MapId || Transform(uid).MapID != near.Center.MapId ||
+                Transform(owner).MapID != far.Center.MapId)
+            {
+                if (!prediction)
+                    BreakPull(uid);
+                continue;
+            }
+
+            var a = Xforms.GetWorldPosition(uid) - near.Center.Position;
+            var b = Xforms.GetWorldPosition(owner) - far.Center.Position;
+            var da = MathF.Max(0f, Vector2.Dot(a, near.Normal));
+            var db = MathF.Max(0f, Vector2.Dot(b, far.Normal));
+            var side = (Vector2.Dot(a, near.Tangent) * db - Vector2.Dot(b, far.Tangent) * da) / MathF.Max(0.001f, da + db);
+            var limit = MathF.Max(0f, 0.49f - PassageRadius(uid, body));
+            side = Math.Clamp(side, -limit, limit);
+            a -= near.Tangent * side;
+            b += far.Tangent * side;
+            var lengthA = a.Length();
+            var lengthB = b.Length();
+            var stretch = lengthA + lengthB - rope.MaxLength;
+            if (stretch > 1.5f)
+            {
+                if (!prediction)
+                    BreakPull(uid);
+                continue;
+            }
+
+            var invMass = body.InvMass + other.InvMass;
+            if (invMass <= 0f || dt <= 0f)
+                continue;
+
+            a /= MathF.Max(0.001f, lengthA);
+            b /= MathF.Max(0.001f, lengthB);
+            var va = _physics.GetMapLinearVelocity(uid, body) - _physics.GetMapLinearVelocity(split.Near);
+            var vb = _physics.GetMapLinearVelocity(owner, other) - _physics.GetMapLinearVelocity(split.Far);
+            var speed = Vector2.Dot(va, a) + Vector2.Dot(vb, b);
+            var correction = stretch > 0f ? stretch * 0.3f : stretch;
+            var tension = (speed + correction / dt) / invMass;
+            if (tension <= 0f)
+                continue;
+
+            if (!prediction || body.Predict)
+                _physics.ApplyLinearImpulse(uid, -a * tension, body: body);
+            if (!prediction || other.Predict)
+                _physics.ApplyLinearImpulse(owner, -b * tension, body: other);
+        }
+    }
+
+    private bool TryMouth(EntityUid wall, uint sequence, NetEntity gun, out Mouth mouth)
+    {
+        foreach (var face in Faces)
+        {
+            if (face.Wall == wall && face.Sequence == sequence && face.Gun == gun)
+            {
+                mouth = GetMouth(face);
+                return true;
+            }
+        }
+
+        mouth = default;
+        return false;
     }
 
     private void Transfer(EntityUid uid, EntityUid entry, EntityUid exit, Vector2 destination, Angle turn)
@@ -181,10 +315,17 @@ public abstract partial class SharedFoldSystem
         var clearance = Box2.CenteredAround(center, new Vector2(radius * 1.95f));
         _blocked.Clear();
         _lookup.GetEntitiesIntersecting(exit.Center.MapId, clearance, _blocked, LookupFlags.Static | LookupFlags.Dynamic);
+        var controller = Comp<PhysicsComponent>(uid).BodyType == BodyType.KinematicController;
         foreach (var blocker in _blocked)
         {
-            if (blocker != uid && blocker != wall && !HasComp<MapGridComponent>(blocker) &&
-                _physics.IsCurrentlyHardCollidable(uid, blocker))
+            if (blocker == uid || blocker == wall || HasComp<MapGridComponent>(blocker))
+                continue;
+            if (controller && TryComp<PhysicsComponent>(blocker, out var body) && body.BodyType == BodyType.KinematicController)
+                continue;
+            if (TryComp<PullableComponent>(uid, out var pulled) && pulled.Puller == blocker ||
+                TryComp<PullerComponent>(uid, out var puller) && puller.Pulling == blocker)
+                continue;
+            if (_physics.IsCurrentlyHardCollidable(uid, blocker))
                 return false;
         }
         return true;
