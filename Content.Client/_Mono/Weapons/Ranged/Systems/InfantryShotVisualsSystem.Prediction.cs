@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Emberfall.Weapons.Ranged;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared._Mono.SpaceArtillery;
+using Content.Shared._Mono.Weapons;
 using Content.Shared._Mono.Weapons.Ranged.Components;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.Damage.Components;
@@ -76,21 +77,36 @@ public sealed partial class InfantryShotVisualsSystem
             }
         }
 
-        if (HitTime(map, velocity, speed, continuation?.Start ?? travel) is { } hit)
+        var rotation = angle.ToVec().ToWorldAngle() + projectile.Angle;
+        if (Hit(map, velocity, speed, continuation?.Start ?? travel, shooter) is { } hit)
         {
-            travel = hit;
-            continuation = null;
+            var redirect = new PredictProjectileRedirectEvent(origin, velocity, rotation, fixture);
+            RaiseLocalEvent(hit.HitEntity, ref redirect);
+            if (redirect.Redirect is { } path)
+            {
+                continuation = new Segment(_transform.GetMapId(path.Origin), path.Origin, path.Velocity, path.Time, path.Turn);
+            }
+            else
+            {
+                travel = hit.Distance / speed;
+                continuation = null;
+            }
         }
-        else if (continuation is { } next)
+        if (continuation is { } next)
         {
             var start = _transform.ToMapCoordinates(next.Origin);
             var nextSpeed = next.Velocity.Length();
+            if (nextSpeed <= 0f || !float.IsFinite(nextSpeed))
+                return;
             var remaining = MathF.Min(travel - next.Start, (profile.PredictionRange - next.Start * speed) / nextSpeed);
-            travel = next.Start + (HitTime(start, next.Velocity, nextSpeed, remaining) ?? remaining);
+            var target = Hit(start, next.Velocity, nextSpeed, remaining, next.Turn == null ? shooter : null);
+            travel = next.Start + (target?.Distance / nextSpeed ?? remaining);
+            if (next.Turn != null)
+                continuation = next with { Velocity = (-_transform.GetWorldRotation(next.Origin.EntityId)).RotateVec(next.Velocity) };
         }
 
         var ghost = SpawnAttachedTo(null, origin);
-        _transform.SetWorldRotationNoLerp(ghost, angle.ToVec().ToWorldAngle() + projectile.Angle);
+        _transform.SetWorldRotationNoLerp(ghost, rotation);
         _sprites.CopySprite((EntityUid.Invalid, sprite), (ghost, AddComp<SpriteComponent>(ghost)));
         if (style != 0)
             AddComp(ghost, new InfantryShotVisualsComponent { StyleAndSuppression = style });
@@ -101,16 +117,16 @@ public sealed partial class InfantryShotVisualsSystem
         _flights.Add(new Flight(ghost, shooter, gun, bullet, source, continuation, _timing.CurTick, end,
             _clock - offset * _timing.TickPeriod.TotalSeconds, travel, profile.TracerLength));
 
-        float? HitTime(MapCoordinates start, Vector2 motion, float rate, float duration)
+        RayCastResults? Hit(MapCoordinates start, Vector2 motion, float rate, float duration, EntityUid? ignore)
         {
             var ray = new CollisionRay(start.Position, motion / rate, fixture.CollisionMask);
-            foreach (var result in _physics.IntersectRay(start.MapId, ray, rate * duration, shooter, false))
+            foreach (var result in _physics.IntersectRay(start.MapId, ray, rate * duration, ignore, false))
             {
                 if (result.HitEntity == gun.Owner || result.HitEntity != gun.Comp.Target &&
                     TryComp<RequireProjectileTargetComponent>(result.HitEntity, out var required) && required.Active)
                     continue;
 
-                return result.Distance / rate;
+                return result;
             }
             return null;
         }
@@ -137,6 +153,13 @@ public sealed partial class InfantryShotVisualsSystem
 
             var velocity = _transform.GetWorldRotation(parent).RotateVec(segment.Velocity);
             var error = Vector2.DistanceSquared(body.LinearVelocity, velocity);
+            if (flight.Continuation is { Turn: not null } exit &&
+                TryComp(exit.Origin.EntityId, out TransformComponent? exitParent))
+            {
+                var outgoing = _transform.GetWorldRotation(exitParent).RotateVec(exit.Velocity);
+                error = MathF.Min(error, Vector2.DistanceSquared(body.LinearVelocity, outgoing));
+            }
+
             if (error >= best)
                 continue;
 
@@ -176,9 +199,19 @@ public sealed partial class InfantryShotVisualsSystem
             }
 
             var point = segment.Origin.Offset(segment.Velocity * (age - segment.Start));
-            if (xform.MapID != segment.Map)
+            if (xform.MapID != segment.Map || segment.Turn != null && !flight.Crossed)
             {
-                _transform.SetCoordinates(flight.Ghost, point);
+                if (segment.Turn is { } turn)
+                {
+                    var rotation = _transform.GetWorldRotation(xform) + turn;
+                    _transform.SetCoordinates(flight.Ghost, point);
+                    _transform.SetWorldRotationNoLerp(flight.Ghost, rotation);
+                    _shots.Remove(flight.Ghost);
+                    flight.Crossed = true;
+                    _flights[i] = flight;
+                }
+                else
+                    _transform.SetCoordinates(flight.Ghost, point);
                 if (TryComp<TracerComponent>(flight.Ghost, out var tracer))
                     tracer.Data.PositionHistory.Clear();
                 continue;
@@ -193,7 +226,7 @@ public sealed partial class InfantryShotVisualsSystem
     {
         foreach (var flight in _flights)
         {
-            if (flight.Continuation is not { } segment || segment.Map != args.MapId)
+            if (flight.Continuation is not { } segment || segment.Turn != null || segment.Map != args.MapId)
                 continue;
 
             var age = (float) (_clock - flight.Start);
@@ -224,6 +257,16 @@ public sealed partial class InfantryShotVisualsSystem
             !TryComp(replica, out TransformComponent? transform) || !flight.TrySegment(transform.MapID, out var segment))
             return false;
 
+        if (flight.Continuation is { Turn: not null } exit &&
+            OnSegment(transform, exit, flight.Travel, flight.Tolerance))
+            return true;
+
+        var limit = transform.MapID == _map && flight.Continuation is { } next ? next.Start : flight.Travel;
+        return OnSegment(transform, segment, limit, flight.Tolerance);
+    }
+
+    private bool OnSegment(TransformComponent transform, Segment segment, float limit, float tolerance)
+    {
         var position = transform.LocalPosition;
         if (transform.ParentUid != segment.Origin.EntityId)
         {
@@ -233,9 +276,8 @@ public sealed partial class InfantryShotVisualsSystem
         }
         var displacement = position - segment.Origin.Position;
         var progress = Vector2.Dot(displacement, segment.Velocity) / segment.Velocity.LengthSquared();
-        var limit = transform.MapID == _map && flight.Continuation is { } next ? next.Start : flight.Travel;
-        return segment.Start + progress < limit &&
-               Vector2.DistanceSquared(displacement, segment.Velocity * progress) < flight.Tolerance * flight.Tolerance;
+        return (segment.Turn == null || progress >= -0.01f) && segment.Start + progress < limit &&
+               Vector2.DistanceSquared(displacement, segment.Velocity * progress) < tolerance * tolerance;
     }
 
     private void RemoveFlight(int index)
@@ -251,12 +293,13 @@ public sealed partial class InfantryShotVisualsSystem
         _flights.RemoveAt(index);
     }
 
-    private record struct Segment(MapId Map, EntityCoordinates Origin, Vector2 Velocity, float Start);
+    private record struct Segment(MapId Map, EntityCoordinates Origin, Vector2 Velocity, float Start, Angle? Turn = null);
 
     private record struct Flight(EntityUid Ghost, EntityUid Shooter, EntityUid Gun, EntityPrototype Bullet,
         Segment Source, Segment? Continuation, GameTick Tick, GameTick End, double Start, float Travel, float Tolerance)
     {
         public EntityUid? Replica;
+        public bool Crossed;
 
         public bool TrySegment(MapId map, out Segment segment)
         {

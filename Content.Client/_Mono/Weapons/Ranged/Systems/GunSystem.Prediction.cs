@@ -84,18 +84,14 @@ public sealed partial class GunSystem
             ZDestination = zShot is { } plan ? Projectiles.GetZShotDestination(plan, direction) : null,
         };
         bullet.TryComp<HitscanBasicDamageComponent>(out var shot, Factory);
-        var result = _beamTrace.TraceSegment(ray, trace, shot);
         var muzzle = bullet.TryComp<InfantryRoundComponent>(out _, Factory) &&
                      TryComp<InfantryGunVisualsComponent>(gun, out var style) &&
                      (style.MuzzleStyle ?? style.Style) != InfantryShotStyle.None;
-        if (_beamVisuals.GetEffects(in result, visuals, muzzle) is { } effects)
-            OnHitscan(effects);
-        if (!result.ToOpening || trace.ZDestination is not { } destination)
-            return;
-
-        var continuation = _beamTrace.TraceSegment(ray, trace, shot, destination);
-        if (_beamVisuals.GetEffects(in continuation, visuals, muzzle) is { } next)
-            OnHitscan(next);
+        foreach (var result in _beamTrace.TracePath(ray, trace, shot))
+        {
+            if (_beamVisuals.GetEffects(in result, visuals, muzzle) is { } effects)
+                OnHitscan(effects);
+        }
     }
 
     private void PredictRound(EntityUid shooter, Entity<GunComponent> gun, (EntityUid? Entity, IShootable Shootable) ammo,

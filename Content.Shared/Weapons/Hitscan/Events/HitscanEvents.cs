@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Damage;
+using Content.Shared._Mono.Weapons;
 using Robust.Shared.Map;
 
 namespace Content.Shared.Weapons.Hitscan.Events;
@@ -87,7 +88,8 @@ public record struct HitscanRaycastFiredEvent
     public MapCoordinates? OtherSide;
     public bool PredictedVisuals;
     public bool FromOpening;
-    public bool ToOpening => !FromOpening && OtherSide != null;
+    public RayRedirect? Redirect;
+    public bool ToOpening => Redirect != null || !FromOpening && OtherSide != null;
     // Mono End
 
     /// <summary>

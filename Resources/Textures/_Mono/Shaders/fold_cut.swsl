@@ -1,0 +1,57 @@
+light_mode unshaded;
+
+uniform highp vec4 region;
+uniform highp vec2 center;
+uniform highp vec2 normalAxis;
+uniform highp vec2 sideAxis;
+uniform highp vec2 viewer;
+uniform highp vec3 tint;
+uniform highp float opening;
+uniform highp float linked;
+uniform bool exterior;
+
+void fragment() {
+    highp vec2 pixel = region.xy + vec2(UV.x, 1.0 - UV.y) * region.zw;
+    highp vec2 across = sideAxis / dot(sideAxis, sideAxis);
+    highp vec2 inward = -normalAxis / dot(normalAxis, normalAxis);
+    highp float x = dot(pixel - center, across);
+    highp float y = dot(pixel - center, inward);
+    highp float eyeX = dot(viewer - center, across);
+    highp float gap = max(0.01, -dot(viewer - center, inward));
+    highp float approach = linked * (1.0 - smoothstep(0.16, 0.95, gap))
+        * (1.0 - smoothstep(0.42, 0.65, abs(eyeX)));
+
+    highp float grow = max(0.01, 1.0 - pow(1.0 - opening, 3.0));
+    highp float face = smoothstep(0.1, 0.95, abs(normalize(normalAxis).y));
+    highp vec2 axes = mix(vec2(0.405, 0.155), vec2(0.305, 0.405), face);
+    axes *= vec2(grow * grow, grow);
+    highp vec2 local = vec2(x, y - mix(0.255, 0.5, face));
+    highp vec2 oval = local / axes;
+    highp float radius = length(oval);
+    highp float edge = (radius - 1.0) * radius / max(0.01, length(oval / axes));
+    highp float aa = clamp(fwidth(edge), 0.004, 0.036);
+    highp float depth = max(0.0, y);
+    highp float crossing = (x * gap + eyeX * depth) / (gap + depth);
+    highp float feather = clamp(fwidth(crossing), 0.003, 0.024);
+    highp float halfWidth = mix(0.305, 0.49, smoothstep(0.65, 1.0, approach)) * grow;
+    highp float cone = 1.0 - smoothstep(halfWidth - feather, halfWidth + feather, abs(crossing));
+    // Clyde's hard FOV starts 0.75 sprite pixels before the wall ends.
+    const highp float rear = 1.0 - 1.0 / 32.0;
+    highp float cutoff = mix(mix(0.47, rear - 0.02, face), 0.0, approach);
+    highp float beyond = cone * smoothstep(cutoff, cutoff + 0.02, y) * smoothstep(0.15, 0.95, opening);
+    highp float aperture = 1.0 - smoothstep(-aa, aa, edge);
+    highp float view = max(aperture, beyond * linked);
+
+    highp float d = abs(edge);
+    highp float core = 1.0 - smoothstep(0.009, 0.02 + aa, d);
+    highp float glow = exp(-d * 38.0) * (1.0 - smoothstep(0.045, 0.085, d));
+    highp float spark = 0.5 + 0.5 * sin(oval.x * 12.0 + oval.y * 7.0 - TIME * 4.5);
+    highp float rim = max(core, glow) * (1.0 - approach);
+    highp float opacity = max(view, rim);
+    bool onWall = abs(x) <= 0.5 && y >= 0.0 && y < rear;
+    if (onWall == exterior || opacity < 0.005)
+        discard;
+    highp vec3 scene = linked > 0.5 ? texture2D(TEXTURE, UV).rgb : tint * 0.07;
+    highp vec3 light = tint * (1.0 + spark * 0.3) + vec3(0.45 * core * core + 0.45 * (1.0 - opening));
+    COLOR = vec4(mix(scene, light, rim / opacity), opacity);
+}

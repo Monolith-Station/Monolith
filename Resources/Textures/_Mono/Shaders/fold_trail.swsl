@@ -1,0 +1,20 @@
+light_mode unshaded;
+
+uniform highp float span;
+uniform highp vec3 tint;
+uniform highp float age;
+
+void fragment() {
+    highp float along = UV.x * (span + 1.3) - 0.5;
+    highp float side = (UV.y - 0.5) * 1.6;
+    highp float fade = max(0.0, 1.0 - age);
+    highp float d = length(vec2(along - span, side));
+    highp float shaft = smoothstep(0.12, 0.48, along) * (1.0 - smoothstep(span - 0.05, span, along));
+    highp float core = exp(-abs(side) * 46.0);
+    highp float beam = shaft * (core + 0.45 * exp(-abs(side) * 15.0));
+    highp float flash = exp(-d * 16.0) * fade;
+    highp float power = min(1.0, (beam + flash * 1.8) * fade);
+    if (power < 0.006)
+        discard;
+    COLOR = vec4((tint + vec3(0.65 * core * shaft + flash)) * sqrt(power), power);
+}

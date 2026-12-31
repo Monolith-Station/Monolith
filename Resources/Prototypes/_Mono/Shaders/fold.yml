@@ -1,0 +1,9 @@
+- type: shader
+  id: FoldCut
+  kind: source
+  path: /Textures/_Mono/Shaders/fold_cut.swsl
+
+- type: shader
+  id: FoldTrail
+  kind: source
+  path: /Textures/_Mono/Shaders/fold_trail.swsl

@@ -1,0 +1,42 @@
+- type: entity
+  parent: BaseItem
+  id: WeaponFoldProjector
+  name: dual portal gun
+  description: Uses advanced bluespace wormhole technology to create a portal to a seperate location. Do not look at the operational end of the device.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Battery/fold.rsi
+    layers:
+    - state: base
+    - state: glow
+      map: [glow]
+      shader: unshaded
+  - type: Item
+    sprite: _Mono/Objects/Weapons/Guns/Battery/fold_inhands.rsi
+    size: Normal
+    storedRotation: -90
+  - type: Wieldable
+    unwieldOnUse: false
+  - type: Gun
+    fireRate: 3
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    minAngle: 0
+    maxAngle: 0
+    angleIncrease: 0
+    cameraRecoilScalar: 0
+    recoil: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: BasicEntityAmmoProvider
+    proto: FoldPulse
+  - type: FoldProjector
+    range: 4096
+    firstColor: "#26B5FF"
+    secondColor: "#FF8730"
+
+- type: entity
+  id: FoldPulse
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanAmmo

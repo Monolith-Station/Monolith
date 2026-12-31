@@ -1,4 +1,5 @@
 using Content.Shared._Mono.ArmoredVehicle;
+using Content.Shared._Mono.Weapons;
 using Content.Shared._Mono.Weapons.Hitscan.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -39,15 +40,24 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
     }
 
     private bool TraceSegment(Entity<HitscanMultiRaycastComponent> ent, HitscanTraceEvent args,
-        MapCoordinates start, float length, ref int hitCount, bool fromOpening, bool toOpening)
+        MapCoordinates start, float length, ref int hitCount, bool fromOpening, bool toOpening, int passes = 0)
     {
         var shooter = args.Shooter ?? args.Gun;
         var ray = new CollisionRay(start.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, shooter, false);
+        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, passes == 0 ? shooter : null, false);
         var latestDistance = length;
+        var redirect = new RayRedirectEvent(start, args.ShotDirection);
 
         foreach (var result in rayCastResults)
         {
+            RaiseLocalEvent(result.HitEntity, ref redirect);
+            if (redirect.Redirect != null)
+            {
+                latestDistance = result.Distance;
+                toOpening = false;
+                break;
+            }
+
             if (!_physicQuery.TryComp(result.HitEntity, out var phys) || !_hitEntities.Add(result.HitEntity))
                 continue;
 
@@ -78,12 +88,22 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
             HitEntities = _hitEntities,
             DistanceTried = toOpening ? length : latestDistance,
             FromOpening = fromOpening,
-            OtherSide = fromOpening ? _transform.ToMapCoordinates(args.FromCoordinates)
-                : toOpening ? args.ZDestination : null,
+            Redirect = redirect.Redirect,
+            OtherSide = redirect.Redirect?.Origin ?? (fromOpening ? _transform.ToMapCoordinates(args.FromCoordinates)
+                : toOpening ? args.ZDestination : null),
         };
 
         RaiseLocalEvent(ent, ref trace);
         _hitEntities.Clear();
-        return trace.ToOpening && !trace.Canceled;
+        if (trace.Redirect is not { } next)
+            return trace.ToOpening && !trace.Canceled;
+
+        if (!trace.Canceled && passes < RayRedirectEvent.MaxRedirects && length > latestDistance)
+        {
+            args.FromCoordinates = _transform.ToCoordinates(start);
+            args.ShotDirection = next.Direction;
+            TraceSegment(ent, args, next.Origin, length - latestDistance, ref hitCount, true, false, passes + 1);
+        }
+        return false;
     }
 }

@@ -23,6 +23,7 @@ public sealed partial class ProjectileSystem
     private ZSegmentSweep? _zSweep;
     private Dictionary<EntityUid, CEZShotComponent> _crossings = new();
     private bool _hasZLaunch;
+    private readonly Dictionary<EntityUid, Vector2> _redirected = new();
 
     private void BeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
     {
@@ -45,6 +46,15 @@ public sealed partial class ProjectileSystem
             PrepareZCrossings(launch: false);
         _sweep.AfterSolve(ev.DeltaTime);
         FinishZCrossings(ev.DeltaTime, launch: false);
+
+        foreach (var (uid, origin) in _redirected)
+        {
+            if (!TryComp<ProjectileComponent>(uid, out var projectile) || projectile.ProjectileSpent)
+                continue;
+            projectile.LaunchOffset = _zTransform.GetWorldPosition(uid) - origin;
+            _zTransform.SetWorldPosition(uid, origin);
+        }
+        _redirected.Clear();
     }
 
     private void PrepareZCrossings(bool launch)
@@ -209,7 +219,7 @@ public sealed partial class ProjectileSystem
         protected override bool IsActive(Entity<ProjectileComponent> body)
         {
             _crossing = null;
-            if (body.Comp.ProjectileSpent)
+            if (body.Comp.ProjectileSpent || system._redirected.ContainsKey(body.Owner))
                 return false;
 
             if (system._crossings.Count > 0 && system._crossings.TryGetValue(body.Owner, out _crossing))
