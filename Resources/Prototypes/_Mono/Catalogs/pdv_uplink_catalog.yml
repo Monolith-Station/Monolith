@@ -1874,7 +1874,7 @@
   description: uplink-pdv-t3-ganymede-voucher-desc
   productEntity: ShipVoucherGanymedeT3
   cost:
-    Doubloon: 600 # 50 off due to being a direct purchase as well as having a massive weakpoint on the entire left side 
+    Doubloon: 400 # 250 off due to being a direct purchase as well as having a massive weakpoint on the entire left side, if its too cheap, bring it up to 450-500 DC
   categories:
   - UplinkPdvVouchers
   conditions:
