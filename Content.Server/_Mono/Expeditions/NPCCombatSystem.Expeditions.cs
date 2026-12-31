@@ -32,6 +32,15 @@ public sealed partial class NPCCombatSystem
     private HashSet<EntityUid> _lane = new();
     private EntityQuery<ExpeditionSoldierComponent> _soldiers;
 
+    internal (EntityUid Target, float Range) Counterfire(EntityUid uid)
+    {
+        if (!_soldiers.TryGetComponent(uid, out var soldier) || soldier.CounterfireUntil <= _timing.CurTime ||
+            soldier.Senses is not { } senses || TerminatingOrDeleted(soldier.CounterfireTarget))
+            return default;
+
+        return (soldier.CounterfireTarget, senses.CounterfireRange);
+    }
+
     public float VisionRadius(EntityUid uid, NPCBlackboard board, out float offset, EntityUid? gun = null)
     {
         var vision = board.GetValueOrDefault<float>(board.GetVisionRadiusKey(EntityManager), EntityManager);
@@ -49,6 +58,13 @@ public sealed partial class NPCCombatSystem
             offset = Math.Max(0, scope.MaxOffset);
 
         return vision + offset;
+    }
+
+    private float EngagementRange(EntityUid uid, NPCBlackboard board, EntityUid gun, EntityUid target, out float bonus)
+    {
+        var vision = VisionRadius(uid, board, out bonus, gun);
+        var counter = Counterfire(uid);
+        return target == counter.Target ? Math.Max(vision, counter.Range) : vision;
     }
 
     public bool CanDistinguishTarget(EntityUid uid, EntityUid target)
@@ -117,7 +133,7 @@ public sealed partial class NPCCombatSystem
             _factions.IsEntityFriendly(uid, target))
             return false;
 
-        var vision = VisionRadius(uid, htn.Blackboard, out var bonus, gun);
+        var vision = EngagementRange(uid, htn.Blackboard, gun, target, out var bonus);
         if (distance > vision || !_examine.InRangeUnOccluded(uid, target, vision) || !_squads.CanDistinguish(uid, soldier, target))
             return false;
 
@@ -263,7 +279,7 @@ public sealed partial class NPCCombatSystem
         if (now < soldier.NextShot || soldier.Contact != target || HasComp<ActorComponent>(uid))
             return false;
 
-        if (!TryComp<HTNComponent>(uid, out var htn) || distance > VisionRadius(uid, htn.Blackboard, out _, gun) ||
+        if (!TryComp<HTNComponent>(uid, out var htn) || distance > EngagementRange(uid, htn.Blackboard, gun, target, out _) ||
             !_examine.InRangeUnOccluded(uid, target, distance + 0.1f) || !_squads.CanDistinguish(uid, soldier, target) ||
             _factions.IsEntityFriendly(uid, target) ||
             (MetaData(target).Flags & MetaDataFlags.InContainer) != 0)

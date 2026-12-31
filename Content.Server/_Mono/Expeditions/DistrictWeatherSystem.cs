@@ -18,6 +18,7 @@ public sealed partial class DistrictWeatherComponent : Component
     public TimeSpan Next;
 
     public DistrictStackComponent? Stack;
+    public bool Winter;
     public Box2i StrikeArea;
 
     [AutoPausedField]
@@ -38,7 +39,7 @@ public sealed partial class DistrictWeatherSystem : EntitySystem
 
     private TimeSpan _check;
 
-    public void Schedule(EntityUid map, DistrictRaidDunGen settings)
+    public void Schedule(EntityUid map, DistrictRaidDunGen settings, bool winter)
     {
         if (settings.Weather.Count == 0 || HasComp<DistrictWeatherComponent>(map) ||
             settings.DrySeconds.X <= 0 || settings.DrySeconds.Y < settings.DrySeconds.X ||
@@ -47,6 +48,7 @@ public sealed partial class DistrictWeatherSystem : EntitySystem
 
         var schedule = AddComp<DistrictWeatherComponent>(map);
         schedule.Settings = settings;
+        schedule.Winter = winter;
         var start = _timing.CurTime - _meta.GetPauseTime(map);
         schedule.Next = start + Delay(settings.DrySeconds) * _random.NextFloat();
     }
@@ -105,7 +107,7 @@ public sealed partial class DistrictWeatherSystem : EntitySystem
                 continue;
             }
             schedule.ClearAt = end;
-            if (_climate.SetDistrictFront(stack.Climate, (stack.Network, Comp<CEZMapNetworkComponent>(stack.Network)), rain, end))
+            if (_climate.SetDistrictFront(stack.Climate, (stack.Network, Comp<CEZMapNetworkComponent>(stack.Network)), rain, end, schedule.Winter))
                 schedule.NextStrike = now + TimeSpan.FromSeconds(stack.Climate.FlashInterval.Next(_random));
         }
     }

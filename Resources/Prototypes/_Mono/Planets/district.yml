@@ -32,6 +32,88 @@
         fractalType: FBm
         octaves: 3
 
+- type: biomeTemplate
+  id: DistrictWinter
+  layers:
+    - !type:BiomeEntityLayer
+      allowedTiles: [ FloorPlanetSnowCrocus ]
+      threshold: 0.72
+      noise:
+        seed: 41
+        noiseType: OpenSimplex2
+        frequency: 0.84
+      entities: [ FloraTreeCrocusPineSnow, FloraTreeSnow, FloraTreeCrocusPineRedSnow ]
+    - !type:BiomeDecalLayer
+      allowedTiles: [ FloorPlanetSnowCrocus, FloorPlanetDirtCrocus ]
+      threshold: 0.78
+      noise:
+        seed: 13
+        noiseType: OpenSimplex2
+        frequency: 0.68
+      decals: [ Basalt1, Basalt3, Basalt5, Basalt7, Basalt9 ]
+    - !type:BiomeDummyLayer
+      id: Loot
+    - !type:BiomeTileLayer
+      threshold: -1
+      tile: FloorPlanetDirtCrocus
+    - !type:BiomeTileLayer
+      tile: FloorPlanetSnowCrocus
+      threshold: -0.62
+      noise:
+        seed: 7
+        noiseType: OpenSimplex2
+        frequency: 0.038
+        fractalType: FBm
+        octaves: 3
+
+- type: biomeTemplate
+  id: DistrictCrocus
+  layers:
+    - !type:BiomeEntityLayer
+      allowedTiles: [ FloorPlanetGrassCrocus ]
+      threshold: 0.72
+      noise: &crocusTrees
+        seed: 41
+        noiseType: OpenSimplex2
+        frequency: 0.84
+      entities: [ FloraTreeCrocusPine, FloraTreeCrocusDead ]
+    - !type:BiomeEntityLayer
+      allowedTiles: [ FloorPlanetRedGrassCrocus ]
+      threshold: 0.72
+      noise: *crocusTrees
+      entities: [ FloraTreeCrocusPineRed, FloraTreeCrocusPineRed, CrocusStump ]
+    - !type:BiomeDecalLayer
+      allowedTiles: [ FloorPlanetRedGrassCrocus ]
+      threshold: 0.62
+      noise: &crocusBrush
+        seed: 13
+        noiseType: OpenSimplex2
+        frequency: 0.68
+      decals: [ BushCrocusRed1, BushCrocusRed3, BushCrocusRed5, BushCrocusRed6 ]
+    - !type:BiomeDecalLayer
+      allowedTiles: [ FloorPlanetGrassCrocus ]
+      threshold: 0.62
+      noise: *crocusBrush
+      decals: [ GrassCrocusGreen3, BushCrocusGreen2, GrassCrocusGreen9, BushCrocusGreen7 ]
+    - !type:BiomeDummyLayer
+      id: Loot
+    - !type:BiomeTileLayer
+      threshold: -1
+      tile: FloorPlanetDirtCrocus
+    - !type:BiomeTileLayer
+      tile: FloorPlanetRedGrassCrocus
+      threshold: -0.44
+      noise: &crocusField
+        seed: 7
+        noiseType: OpenSimplex2
+        frequency: 0.038
+        fractalType: FBm
+        octaves: 3
+    - !type:BiomeTileLayer
+      tile: FloorPlanetGrassCrocus
+      threshold: 0.2
+      noise: *crocusField
+
 - type: tile
   id: FloorDistrictSand
   parent: BaseFloorPlanet

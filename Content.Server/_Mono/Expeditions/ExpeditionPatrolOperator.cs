@@ -63,11 +63,15 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
         if (Roam != null)
             return new EntityCoordinates(Grid, Roam.Position(rank, count, spacing));
 
-        var behind = rank * spacing;
+        var position = (Vector2) route[Index] + new Vector2(0.5f);
+        if (rank == 0)
+            return new EntityCoordinates(Grid, position);
+
         var previous = (Index - direction + route.Count) % route.Count;
         var offset = (Vector2) (route[previous] - route[Index]);
-        var position = (Vector2) route[Index] + new Vector2(0.5f);
-        return new EntityCoordinates(Grid, position + Vector2.Normalize(offset) * behind);
+        var length = offset.Length();
+        var behind = rank * Math.Min(spacing, length / count);
+        return new EntityCoordinates(Grid, length > 0 ? position + offset * (behind / length) : position);
     }
 
     public bool StraightAhead()
@@ -160,7 +164,8 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                         continue;
                     if (_entities.System<ExpeditionSquadSystem>().TryRoamStairs(leader, leaderTransform, patrol, roam, now))
                         return HTNOperatorStatus.Finished;
-                    roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay);
+                    _entities.TryGetComponent<ExpeditionRoadsComponent>(patrol.Grid, out var roads);
+                    roam.Select(leader, leaderTransform.LocalPosition, patrol, _entities.System<PathfindingSystem>(), _random, RetryDelay, roads, Tolerance);
                     break;
                 }
             }

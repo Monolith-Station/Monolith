@@ -25,6 +25,7 @@
       - Dead
     - type: Rattle
       radioChannel: "Medical"
+      expeditionLocation: expedition-medical-location
     - type: OverwatchImplant # Mono
       company: MD
 

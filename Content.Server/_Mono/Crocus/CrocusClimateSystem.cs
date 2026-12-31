@@ -108,7 +108,7 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
     }
 
     internal bool SetDistrictFront(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network,
-        ProtoId<WeatherPrototype>? rain, TimeSpan? end)
+        ProtoId<WeatherPrototype>? rain, TimeSpan? end, bool winter = false)
     {
         var front = climate.Fronts["clear"];
         foreach (var candidate in climate.Fronts.Values)
@@ -119,10 +119,11 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
                 break;
             }
         }
-        ApplySky(climate, network, front, rain, end, 0);
-        if (!front.Lightning)
+        ApplySky(climate, network, front, winter ? front.Snow : rain, end, 0);
+        var lightning = front.Lightning && !winter;
+        if (!lightning)
             RemComp<CrocusLightningComponent>(network.Owner);
-        return front.Lightning;
+        return lightning;
     }
 
     private void SetWeather(CrocusClimateComponent climate, Entity<CEZMapNetworkComponent> network, CrocusFront? front)

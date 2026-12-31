@@ -109,7 +109,10 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
             soldier.HoldRange * _random.NextFloat(1 - spread, 1 + spread));
         soldier.ApproachBias = _random.NextFloat(-soldier.ApproachSpread, soldier.ApproachSpread);
         if (soldier.Senses is { } senses)
+        {
             _stepRange = Math.Max(_stepRange, Math.Max(senses.WalkingRange, senses.RunningRange));
+            _counterfireRange = Math.Max(_counterfireRange, senses.CounterfireRange);
+        }
         if (soldier.DeferEquipment)
             return;
 

@@ -306,6 +306,8 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public EntityUid TreatmentItem;
     public TimeSpan NextTreatment;
     public TimeSpan UnderFireUntil;
+    public TimeSpan CounterfireUntil;
+    public EntityUid CounterfireTarget;
     internal ExpeditionRescue? Rescue;
     internal ExpeditionRescue? Covering;
     public TimeSpan NextRescue;

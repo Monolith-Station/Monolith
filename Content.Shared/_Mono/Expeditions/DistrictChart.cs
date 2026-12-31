@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using Robust.Shared.Audio;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Mono.Expeditions;
@@ -59,6 +60,9 @@ public sealed class DistrictChart
     public int Radius;
     public DistrictLayout Layout;
     public TimeSpan Deadline;
+    public TimeSpan MusicStart;
+    public ResolvedSoundSpecifier? CountdownMusic;
+    public float MusicVolume;
     public List<DistrictLot> Lots = new(128);
     public List<Vector2i> Streets = new(80);
     public List<Vector2i> Paths = new(512);

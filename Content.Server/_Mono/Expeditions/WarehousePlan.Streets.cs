@@ -7,6 +7,7 @@ namespace Content.Server._Mono.Expeditions;
 
 internal sealed partial class WarehousePlan
 {
+    public List<(Vector2i Outside, Vector2i Inside)> ShopStops = new();
     private int[] _columns = [];
     private int[] _rows = [];
     private List<(Vector2i Display, Vector2i Approach)> _serviceAisles = new();
@@ -48,6 +49,8 @@ internal sealed partial class WarehousePlan
             _ => throw new ArgumentOutOfRangeException(nameof(side)),
         };
         var route = new List<Vector2i>();
+        var interval = Shared?.ShopInterval ?? 0;
+        var untilShop = interval;
         for (var leg = 0; leg < corners.Length; leg++)
         {
             var start = corners[leg];
@@ -55,7 +58,36 @@ internal sealed partial class WarehousePlan
             var delta = end - start;
             var segments = Math.Max(1, (Math.Abs(delta.X) + Math.Abs(delta.Y) + step - 1) / step);
             for (var i = 0; i < segments; i++)
-                route.Add(start + new Vector2i(delta.X * i / segments, delta.Y * i / segments));
+            {
+                var street = start + new Vector2i(delta.X * i / segments, delta.Y * i / segments);
+                route.Add(street);
+                if (interval == 0 || --untilShop > 0)
+                    continue;
+
+                var best = step * step * 4;
+                var stop = -1;
+                for (var j = 0; j < ShopStops.Count; j++)
+                {
+                    var (outside, inside) = ShopStops[j];
+                    var offset = street - outside;
+                    var inward = inside - outside;
+                    var distance = offset.X * offset.X + offset.Y * offset.Y;
+                    if (distance >= best || offset.X * inward.X + offset.Y * inward.Y >= 0)
+                        continue;
+
+                    best = distance;
+                    stop = j;
+                }
+                if (stop < 0)
+                    continue;
+
+                var shop = ShopStops[stop];
+                route.Add(shop.Outside);
+                route.Add(shop.Inside);
+                route.Add(shop.Outside);
+                route.Add(street);
+                untilShop = interval;
+            }
         }
         return route;
     }
@@ -217,6 +249,20 @@ internal sealed partial class WarehousePlan
             var step = tile + normal;
             if (!Clear(step))
                 continue;
+
+            if (!freight && Shared is { ShopInterval: > 0 })
+            {
+                var inside = tile;
+                for (var depth = 1; depth <= district.PatrolStep; depth++)
+                {
+                    var next = tile - normal * depth;
+                    if (!Floors.ContainsKey(next) || Fixtures.ContainsKey(next) || occupied.Contains(next))
+                        break;
+                    inside = next;
+                }
+                if (inside != tile && inside != tile - normal)
+                    ShopStops.Add((step, inside));
+            }
 
             var facing = Angle.FromDegrees(normal.X != 0 ? 90 * normal.X : normal.Y > 0 ? 180 : 0);
             var tangent = new Vector2i(-normal.Y, normal.X);

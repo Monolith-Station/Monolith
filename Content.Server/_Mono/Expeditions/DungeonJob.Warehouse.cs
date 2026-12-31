@@ -38,7 +38,7 @@ public sealed partial class DungeonJob
             settings.Travel <= TimeSpan.FromSeconds(_entManager.System<Content.Server.Shuttles.Systems.ShuttleSystem>().DefaultArrivalTime) ||
             settings.ReinforcementSeconds.X <= 0 || settings.ReinforcementSeconds.Y < settings.ReinforcementSeconds.X ||
             settings.ReinforcementSeconds.Y >= settings.Duration.TotalSeconds || settings.ReinforcementRetry <= TimeSpan.Zero ||
-            settings.ReinforcementChance is < 0 or > 1 || settings.ReinforcementClearance <= 0 || settings.ScavengerLimit <= 0 ||
+            settings.ReinforcementClearance <= 0 || settings.ScavengerLimit <= 0 ||
             !ValidRewards(settings) || settings.FreightDelay < TimeSpan.Zero ||
             settings.Dispatch is { } dispatch && (dispatch.Items <= 0 || !float.IsFinite(dispatch.MinDistance) || dispatch.MinDistance < 0) ||
             settings.Levels is { } levels && (levels.Towers < 1 || levels.ServiceStops < 2 ||
@@ -46,7 +46,8 @@ public sealed partial class DungeonJob
                 levels.Mattresses.Count == 0 || levels.Wrecks.Count == 0 || levels.Litter.Count == 0 ||
                 levels.Wrappers.Count == 0 ||
                 levels.LightSpacing < 1 || levels.CaveLinks is < 0 or > 6 || levels.ChamberChance is not (>= 0 and <= 1)) ||
-            settings.ContractThresholds.X < 1 || settings.ContractThresholds.Y <= settings.ContractThresholds.X ||
+            settings.ThirdContractPopulation < 1 || settings.MusicLead <= TimeSpan.Zero || settings.MusicLead >= settings.Duration ||
+            settings.ShopInterval < 1 || settings.IndoorWanderers < 0 || settings.IndoorChance is not (>= 0 and <= 1) ||
             settings.RelayTime <= TimeSpan.Zero || settings.RelayRange <= 0 || settings.SafeTime <= TimeSpan.Zero ||
             settings.OverrideDelay <= TimeSpan.Zero || settings.OverrideWindow <= TimeSpan.Zero ||
             settings.Duration <= settings.Startup + settings.Travel + settings.ExitMargin + settings.FreightDelay ||
@@ -213,10 +214,12 @@ public sealed partial class DungeonJob
         if (!ValidateResume())
             return Dungeon.Empty;
 
+        var biome = _entManager.System<SalvageSystem>().PreparedBiome(_gridUid);
         var batch = new List<(Vector2i, Tile)>(128);
         foreach (var (tile, floor) in plan.Floors)
         {
-            batch.Add((tile, _tile.GetVariantTile(_prototype.Index(floor), random)));
+            var surface = biome?.Lawn is { } lawn && floor == district?.Lawn ? lawn : floor;
+            batch.Add((tile, _tile.GetVariantTile(_prototype.Index(surface), random)));
             if (batch.Count < 128)
                 continue;
 
@@ -251,7 +254,10 @@ public sealed partial class DungeonJob
                 decal == district.GalleryLine || decal == district.RoadEdge || decal == district.RoadBend ||
                 decal == district.RoadCorner);
             var layer = trim ? -1 : decal == style.Stripe ? 1 : 0;
-            _decals.TryAddDecal(decal, coords, out _, tint, rotation, layer, cleanable: style.Grime.Contains(decal));
+            var marking = biome?.GroundCover is { Count: > 0 } cover && district != null &&
+                (district.Shrubs.Contains(decal) || district.Flowers.Contains(decal))
+                ? cover[random.Next(cover.Count)] : decal;
+            _decals.TryAddDecal(marking, coords, out _, tint, rotation, layer, cleanable: style.Grime.Contains(decal));
             await SuspendDungeon();
             if (!ValidateResume())
                 return Dungeon.Empty;
@@ -288,6 +294,8 @@ public sealed partial class DungeonJob
             var (prototype, rotation) = district != null && fixture == district.Counter
                 ? plan.CounterAt(tile, district)
                 : (fixture, Angle.Zero);
+            if (biome?.Tree is { } tree && fixture == district?.Tree)
+                prototype = tree;
             var entity = _entManager.SpawnAtPosition(prototype, _maps.GridTileToLocal(_gridUid, _grid, tile));
             if (stock != null && stock.TryGetValue(tile, out var source))
                 containers!.Add(source, entity);
@@ -343,10 +351,12 @@ public sealed partial class DungeonJob
             _districtChart = plan.Chart;
             var gridTransform = _xformQuery.Comp(_gridUid);
             if (gridTransform.MapUid == _gridUid)
-                _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid);
+                _entManager.System<DistrictWeatherSystem>().Schedule(_gridUid, raid, biome?.Winter == true);
 
             var squads = _entManager.System<ExpeditionSquadSystem>();
             var roads = _entManager.GetComponent<ExpeditionRoadsComponent>(_gridUid);
+            roads.ShopStops = plan.ShopStops;
+            roads.IndoorChance = shared?.IndoorChance ?? 0;
             foreach (var side in new[] { Direction.West, Direction.East, Direction.North, Direction.South })
             {
                 var patrol = side switch
@@ -397,9 +407,14 @@ public sealed partial class DungeonJob
             if (plan.PatrolRoute is { Count: > 0 } outskirts && raid.Wanderers.Count > 0)
             {
                 var start = random.Next(outskirts.Count);
+                var indoors = Math.Min(shared?.IndoorWanderers ?? 0, Math.Min(roads.ShopStops.Count, raid.Wanderers.Count));
+                var firstShop = indoors > 0 ? random.Next(roads.ShopStops.Count) : 0;
+                var outside = raid.Wanderers.Count - indoors;
                 for (var i = 0; i < raid.Wanderers.Count; i++)
                 {
-                    var tile = outskirts[(start + i * outskirts.Count / raid.Wanderers.Count) % outskirts.Count];
+                    var tile = i < outside
+                        ? outskirts[(start + i * outskirts.Count / outside) % outskirts.Count]
+                        : roads.ShopStops[(firstShop + (i - outside) * roads.ShopStops.Count / indoors) % roads.ShopStops.Count].Inside;
                     _entManager.SpawnAtPosition(raid.Wanderers[i], _maps.GridTileToLocal(_gridUid, _grid, tile));
                     await SuspendDungeon();
                     if (!ValidateResume())
