@@ -211,6 +211,40 @@
       tableId: MonoMaintFluffTable
 
 - type: entityTable
+  id: DistrictBreakableStock
+  table: !type:GroupSelector
+    prob: 0.7
+    rolls: !type:RangeNumberSelector
+      range: 1, 2
+    children:
+    - id: PowerCellHigh
+    - id: CableHVStack
+    - id: CableMVStack
+    - id: CableApcStack
+    - id: SheetSteel
+    - id: SheetRGlass
+    - id: SheetPlasteel10
+    - id: ShipRepairDeviceAmmo
+    - id: Multitool
+    - id: GasAnalyzer
+    - id: HolofanProjector
+    - id: PowerDrill
+    - id: JawsOfLife
+    - id: HandheldGPSBasic
+    - id: HandheldHealthAnalyzer
+    - id: FlashlightLantern
+    - id: ClothingHandsGlovesColorYellow
+    - !type:GroupSelector
+      weight: 2
+      children:
+      - id: PowerCellMicroreactor
+      - id: SpaceCash10000
+      - id: MaterialDiamond1
+      - id: ResearchDisk35000
+      - id: IngotGold1
+      - id: Stimpack
+
+- type: entityTable
   id: DistrictToolStock
   table: !type:AllSelector
     children:

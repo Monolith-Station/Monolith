@@ -11,7 +11,6 @@ using Content.Shared.Examine;
 using Content.Shared.Item;
 using Content.Shared.Lock;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Physics;
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
@@ -19,6 +18,7 @@ using Content.Shared.Tools.Systems;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Whitelist;
+using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -84,6 +84,7 @@ public sealed partial class ExpeditionSquadSystem
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private EntityStorageSystem _entityStorage = default!;
     [Dependency] private LockSystem _locks = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WeldableSystem _weldable = default!;
     private HashSet<EntityUid> _nearbyLoot = new();
     private Dictionary<ProtoId<DamageTypePrototype>, (float Potency, int Doses)> _carriedMedicine = new();
@@ -258,7 +259,7 @@ public sealed partial class ExpeditionSquadSystem
             TryComp<DistrictTargetComponent>(safe, out var target) && target.Unlocked &&
             !EntityManager.IsQueuedForDeletion(safe) && point.InRange(_transform.GetMapCoordinates(safe), scavenger.Reach) &&
             _actions.CanInteract(uid, safe) && _actions.CanComplexInteract(uid) &&
-            _interaction.InRangeUnobstructed(uid, safe, scavenger.Reach, CollisionGroup.Impassable) &&
+            _interaction.InRangeUnobstructed(uid, safe, scavenger.Reach) &&
             (!scavenger.Cautious || _examine.InRangeUnOccluded(uid, safe, scavenger.Reach) && CanDistinguish(uid, soldier, safe)) &&
             _interaction.InteractHand(uid, safe))
         {
@@ -390,7 +391,7 @@ public sealed partial class ExpeditionSquadSystem
                 !_storage.CanInsert(pack, item, out _, bag, component))
                 return;
 
-            if (loose && (!_interaction.InRangeUnobstructed(uid, item, scavenger.Reach, CollisionGroup.Impassable) ||
+            if (loose && (!_interaction.InRangeUnobstructed(uid, item, scavenger.Reach) ||
                 scavenger.Cautious && (!_examine.InRangeUnOccluded(uid, item, scavenger.Reach) || !CanDistinguish(uid, soldier, item))))
                 return;
 
@@ -422,13 +423,14 @@ public sealed partial class ExpeditionSquadSystem
             return false;
 
         return !HasComp<MobStateComponent>(target) && _actions.CanInteract(uid, target) && _interaction.IsAccessible(uid, target) &&
-               _interaction.InRangeUnobstructed(uid, target, scavenger.Reach, CollisionGroup.Impassable) &&
+               _interaction.InRangeUnobstructed(uid, target, scavenger.Reach) &&
                _examine.InRangeUnOccluded(uid, target, scavenger.Reach) && CanDistinguish(uid, soldier, target);
     }
 
     private bool CanSearchStorage(EntityUid target, StorageComponent storage)
     {
-        if (!storage.OpenOnActivate || storage.Container.ContainedEntities.Count == 0 || _weldable.IsWelded(target))
+        if (!storage.OpenOnActivate || storage.Container.ContainedEntities.Count == 0 ||
+            !_ui.HasUi(target, StorageComponent.StorageUiKey.Key) || _weldable.IsWelded(target))
             return false;
 
         var attempt = new StorageInteractAttemptEvent(true);

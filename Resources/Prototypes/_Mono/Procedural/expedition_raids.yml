@@ -49,9 +49,9 @@
       CrateGenericSteel: DistrictFreightStock
       CratePlastic: DistrictFreightStock
       CrateWood: DistrictFreightStock
-      N14CrateBreakWood: DistrictFreightStock
-      N14CrateBreakPlain: DistrictFreightStock
-      N14CrateBreakPlainDamaged: DistrictFreightStock
+      N14CrateBreakWood: DistrictBreakableStock
+      N14CrateBreakPlain: DistrictBreakableStock
+      N14CrateBreakPlainDamaged: DistrictBreakableStock
     levels:
       stairs: MonoCEZLevelLadderRMCFullSoloCap
       eaves: CEZLevelsLadderRoofRed
