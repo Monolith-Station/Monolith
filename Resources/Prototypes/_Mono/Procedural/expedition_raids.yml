@@ -74,14 +74,14 @@
       items: 3
       minDistance: 45
     contractRewards:
-      Jammer: 60000
-      Override: 75000
-      Disarm: 90000
-      Lab: 100000
-      Surplus: 100000
-      Freight: 110000
-      Relay: 135000
-      Safe: 150000
+      Jammer: 180000
+      Override: 225000
+      Disarm: 270000
+      Lab: 300000
+      Surplus: 300000
+      Freight: 330000
+      Relay: 405000
+      Safe: 450000
     contractThresholds: 10, 25
     relay: DistrictRelay
     override: DistrictDecoder
