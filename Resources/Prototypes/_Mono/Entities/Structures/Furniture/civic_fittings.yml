@@ -1,0 +1,252 @@
+- type: entity
+  id: BaseCivicFittingStorage
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: Sprite
+    noRot: true
+  - type: Transform
+    noRot: true
+  - type: Anchorable
+  - type: InteractionOutline
+  - type: Storage
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: Damageable
+    damageContainer: StructuralInorganic
+
+- type: entity
+  id: CivicCoatRack
+  parent: BaseCivicFittingStorage
+  name: coat rack
+  description: A standing rack for coats and spare uniforms.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/coatrack.rsi
+    state: coatrack0
+  - type: Icon
+    sprite: _RMC14/Structures/Furniture/coatrack.rsi
+    state: coatrack0
+  - type: Storage
+    grid:
+    - 0,0,5,2
+    maxItemSize: Normal
+    whitelist:
+      components:
+      - Clothing
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.14
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Tag
+    tags:
+    - Structure
+    - Wooden
+  - type: Construction
+    graph: CivicCoatRack
+    node: coatRack
+
+- type: entity
+  id: CivicNightstand
+  parent: [BaseCivicFittingStorage, BaseBagOpenClose]
+  name: wooden nightstand
+  description: A low set of bedside drawers.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
+    layers:
+    - state: chestdrawerwood
+      map: [closeLayer]
+    - state: chestdrawerwood-open
+      map: [openLayer]
+      visible: false
+  - type: Icon
+    sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
+    state: chestdrawerwood
+  - type: Storage
+    grid:
+    - 0,0,5,2
+    maxItemSize: Normal
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.25,-0.28,0.25,0.12"
+        density: 75
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Tag
+    tags:
+    - Structure
+    - Wooden
+  - type: Construction
+    graph: CivicNightstand
+    node: nightstand
+
+- type: entity
+  id: CivicLinenHamper
+  parent: BaseCivicFittingStorage
+  name: linen hamper
+  description: A steel mesh hamper for sheets, towels and rags.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/linen_bin.rsi
+    layers:
+    - state: linenbin_empty
+      map: [linen]
+  - type: Icon
+    sprite: _RMC14/Structures/Furniture/linen_bin.rsi
+    state: linenbin_empty
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StorageVisuals.StorageUsed:
+        linen:
+          "0": { state: linenbin_empty }
+          "1": { state: linenbin_half }
+          "2": { state: linenbin_half }
+          "3": { state: linenbin_half }
+          "4": { state: linenbin_half }
+          "5": { state: linenbin_half }
+          "6": { state: linenbin_half }
+          "7": { state: linenbin_half }
+          "8": { state: linenbin_full }
+          "9": { state: linenbin_full }
+          "10": { state: linenbin_full }
+          "11": { state: linenbin_full }
+          "12": { state: linenbin_full }
+  - type: Storage
+    grid:
+    - 0,0,5,1
+    maxItemSize: Small
+    whitelist:
+      tags:
+      - Bedsheet
+      components:
+      - Absorbent
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.27,-0.28,0.27,0.15"
+        density: 75
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 45
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Construction
+    graph: CivicLinenHamper
+    node: linenHamper
+
+- type: entity
+  id: CivicParlorTable
+  parent: TableBase
+  name: parlor table
+  description: A dark wood table with a narrow inlaid border.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/Tables/fancy_wood.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Furniture/Tables/fancy_wood.rsi
+    state: full
+  - type: IconSmooth
+    key: civicParlorTable
+    base: state_
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 35
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 2
+            max: 2
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Tag
+    tags:
+    - Structure
+    - ForceFixRotations
+    - Wooden
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepWood
+  - type: Construction
+    graph: CivicParlorTable
+    node: parlorTable

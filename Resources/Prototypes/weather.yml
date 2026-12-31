@@ -56,6 +56,7 @@
 
 - type: weather
   id: Rain
+  rainStrength: 4 # Mono
   sprite:
     sprite: /Textures/Effects/weather.rsi
     state: rain
@@ -128,6 +129,7 @@
 
 - type: weather
   id: Storm
+  rainStrength: 12 # Mono
   sprite:
     sprite: /Textures/Effects/weather.rsi
     state: storm

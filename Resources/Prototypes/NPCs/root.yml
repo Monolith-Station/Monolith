@@ -22,6 +22,14 @@
               proto: NearbyGunTargets
               key: Target
 
+    # Mono Start
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: Target
+            deckFire: Standard
+    # Mono End
+
     - tasks:
         - !type:HTNCompoundTask
           task: IdleSpinCompound
@@ -54,6 +62,14 @@
               id: RangedService
               proto: NearbyGunTargets
               key: Target
+
+    # Mono Start
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:GunOperator
+            targetKey: Target
+            deckFire: RangeLimited
+    # Mono End
 
     - tasks:
         - !type:HTNCompoundTask

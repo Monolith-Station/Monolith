@@ -28,7 +28,21 @@ public sealed class SalvageExpeditionConsoleBoundUserInterface : BoundUserInterf
             });
         };
         _window.FinishMission += () => SendMessage(new FinishSalvageMessage());
+        // Mono Start
+        _window.RequestChart += deadline => SendMessage(new RequestDistrictChartMessage(deadline));
+        _window.Travel += trip => SendMessage(new DistrictTravelMessage(trip));
+        _window.Distress += trip => SendMessage(new DistrictDistressMessage(trip));
+        _window.CollectReward += amount => SendMessage(new CollectDistrictRewardMessage(amount));
+        // Mono End
         // End Frontier
+    }
+
+    // Mono
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is DistrictChartMessage response)
+            _window?.ShowChart(response.Chart);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

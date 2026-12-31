@@ -1,0 +1,39 @@
+- type: entity
+  parent: Rack
+  id: MonoIndustrialSteelRack
+  name: industrial steel rack
+  description: Three open steel shelves for tools and spares.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _RMC14/Structures/Storage/rack.rsi
+    state: rack
+    noRot: true
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 90
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 45
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Construction
+    graph: MonoIndustrialSteelRack
+    node: rack

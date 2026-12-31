@@ -46,6 +46,7 @@ selectable-set-pdvtarkhan-wspr-kit-name = LA/22 Kord kit
 selectable-set-pdvtarkhan-wspr-kit-desc =
     A kit with:
     - a LA/22 Kord LMG
+    - a T4W 4x thermal scope
     - 4 boxes of 7.62x51mm
     - an access breaker
     - and a combat medkit.
@@ -54,6 +55,7 @@ selectable-set-tsfmarsoc-fenghuang-kit-name = Fenghuang kit
 selectable-set-tsfmarsoc-fenghuang-kit-desc =
     A kit with:
     - a Fenghuang rifle
+    - a T4S 4x thermal scope
     - 4 mags of 8x65mm
     - a vertical foregrip
     - a jaws of life
@@ -62,7 +64,7 @@ selectable-set-tsfmarsoc-fenghuang-kit-desc =
 selectable-set-tsfmarsoc-shenzhen-kit-name = Shenzhen kit
 selectable-set-tsfmarsoc-shenzhen-kit-desc =
     A kit with:
-    - a Shenzhen coilgun AMR
+    - a Shenzhen coilgun AMR with a thermal sight
     - 4 mags of 13.4x92mm
     - a 30rnd box of 13.4x92mm
     - a jaws of life

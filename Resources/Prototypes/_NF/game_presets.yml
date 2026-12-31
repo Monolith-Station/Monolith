@@ -26,6 +26,7 @@
   showInVote: false # Mono
   rules:
     - NFAdventure
+    - SharedDistrictRotation
     - BasicStationEventScheduler
     - BluespaceEventScheduler
     - BluespaceDungeonEventScheduler

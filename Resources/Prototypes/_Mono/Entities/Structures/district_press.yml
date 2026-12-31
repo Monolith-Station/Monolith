@@ -1,0 +1,132 @@
+- type: entity
+  id: DistrictPressBase
+  parent: BaseStructure
+  abstract: true
+  name: scrap press
+  components:
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/pressinator.rsi
+    noRot: true
+    offset: 0, 0.2
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: DistrictPressBase
+  id: DistrictPressBroken
+  suffix: Stripped
+  description: The cover's hanging by one screw and the motor's missing its MV cable.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: error
+    - state: panel
+  - type: Construction
+    graph: DistrictPressRepair
+    node: start
+    edge: 0
+
+- type: entity
+  parent: DistrictPressBase
+  id: DistrictPress
+  suffix: Repaired
+  description: A noisy, cell-powered press for recycling scrap.
+  components:
+  - type: Construction
+    graph: DistrictPressRepair
+    node: restored
+  - type: Sprite
+    layers:
+    - state: icon
+      map: ["enum.LatheVisualLayers.IsRunning"]
+    - state: plates
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerCellSlotVisuals.Enabled:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+      enum.LatheVisuals.IsRunning:
+        enum.LatheVisualLayers.IsRunning:
+          True: { state: building }
+          False: { state: icon }
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+    fitsInCharger: false
+  - type: ContainerContainer
+    containers:
+      cell_slot: !type:ContainerSlot {}
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        ejectOnBreak: true
+        whitelist:
+          components: [PowerCell]
+        blacklist:
+          tags: [PowerCage]
+          components: [BatterySelfRecharger]
+  - type: DistrictPress
+    scrap:
+    - ScrapCanister1
+    - ScrapCanister2
+    - ScrapCloset
+    - ScrapFaxMachine
+    - ScrapFirelock1
+    - ScrapFirelock2
+    - ScrapFirelock3
+    - ScrapGeneratorFrame
+    - ScrapSteel
+    - ScrapGlass
+    - ScrapAirlock1
+    - ScrapAirlock2
+    - ScrapCamera
+    - ScrapFireExtinguisher
+    - ScrapIntercom
+    - ScrapBucket
+    recovery: 0.8
+    charge: 120
+    delay: 3
+    stroke:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        maxDistance: 20
+    slowDelay: 8
+    slowStroke:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -8
+        maxDistance: 8
+
+- type: entity
+  parent: Paper
+  id: DistrictPressNote
+  name: scrap press repair sheet
+  description: Repair steps and bay numbers for press parts.
+  components:
+  - type: Paper
+    content: district-press-note
+    editingDisabled: true
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist

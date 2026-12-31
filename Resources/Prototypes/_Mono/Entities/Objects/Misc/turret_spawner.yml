@@ -133,6 +133,12 @@
         key: Target
 
   - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:GunOperator
+        targetKey: Target
+        deckFire: Standard
+
+  - tasks:
     - !type:HTNCompoundTask
       task: IdleSpinCompound
 

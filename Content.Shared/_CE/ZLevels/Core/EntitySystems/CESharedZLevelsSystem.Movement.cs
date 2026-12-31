@@ -7,6 +7,11 @@ using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._Mono.ArmoredVehicle; // Mono
 using Content.Shared.Chasm;
+using Content.Shared.Movement.Components; // Mono
+// Mono Start
+using Content.Shared._Mono.Expeditions;
+using Content.Shared._Mono.Planets;
+// Mono End
 using JetBrains.Annotations;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -191,7 +196,13 @@ public abstract partial class CESharedZLevelsSystem
 
             //Find whichever grid (structure or planet) provides the floor here.
             if (!_map.TryFindGridAt(checkingMap, worldPos, out var gridUid, out var grid))
+            {
+                // Mono Start
+                if (HasComp<PlanetFloorComponent>(checkingMap.Owner))
+                    return -floor;
+                // Mono End
                 continue;
+            }
 
             var gridTile = _map.WorldToTile(gridUid, grid, worldPos);
 
@@ -253,6 +264,12 @@ public abstract partial class CESharedZLevelsSystem
             if (_map.TryGetTileRef(gridUid, grid, gridTile, out var tileRef) &&
                 !tileRef.Tile.IsEmpty)
                 return -floor; // tile ground has groundY == 0 -> -floor
+
+            // Mono Start
+            if (HasComp<PlanetFloorComponent>(checkingMap.Owner) ||
+                TryComp<DistrictSurfaceComponent>(gridUid, out var surface) && !surface.Openings.Contains(gridTile))
+                return -floor;
+            // Mono End
         }
 
         return -maxFloors;
@@ -429,6 +446,15 @@ public abstract partial class CESharedZLevelsSystem
         var ev = new CEZLevelMapMoveEvent(offset, targetMap.Comp.Depth);
         RaiseLocalEvent(ent, ref ev);
 
+        // Mono Start
+        var children = Transform(ent).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (HasComp<InputMoverComponent>(child) && ZPhysicsQuery.HasComp(child))
+                RaiseLocalEvent(child, ref ev);
+        }
+        // Mono End
+
         return true;
     }
 
@@ -474,6 +500,22 @@ public abstract partial class CESharedZLevelsSystem
     {
         if (TryMoveDown(ent))
             return true;
+
+        // Mono Start
+        if (HasComp<PlanetFloorComponent>(Transform(ent).MapUid))
+        {
+            if (ZPhysicsQuery.TryComp(ent, out var body))
+            {
+                body.CachedGroundHeight = 0;
+                body.CachedStickyGround = false;
+                if (body.LocalPosition < 0)
+                    SetZPosition((ent, body), 0);
+                if (body.Velocity < 0)
+                    SetZVelocity((ent, body), 0);
+            }
+            return false;
+        }
+        // Mono End
 
         //welp, that default Chasm behavior. Not really good, but ok for now.
         if (HasComp<ChasmFallingComponent>(ent))
