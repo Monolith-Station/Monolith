@@ -14,6 +14,7 @@ using Content.Shared.Damage;
 using Content.Shared.Emp;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
+using Content.Shared.Power.Components;
 using Content.Shared.PowerCell;
 using Robust.Server.GameObjects;
 
@@ -42,6 +43,14 @@ public sealed partial class ShipwreckSystem
         });
         SubscribeLocalEvent<WreckSurveyTerminalComponent, InteractUsingEvent>(OnTurnIn);
         SubscribeLocalEvent<WreckSurveyRecorderComponent, ComponentShutdown>((uid, _, _) => RemoveSurvey(uid));
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, AnchorStateChangedEvent>(OnSurveyHardwareChanged);
+        SubscribeLocalEvent<WreckSurveyRecorderComponent, EntParentChangedMessage>(OnSurveyHardwareChanged);
+        SubscribeLocalEvent<WreckSurveySourceComponent, AnchorStateChangedEvent>(OnSurveyHardwareChanged);
+        SubscribeLocalEvent<WreckSurveySourceComponent, EntParentChangedMessage>(OnSurveyHardwareChanged);
+        SubscribeLocalEvent<ClaimableGridComponent, GridClaimChangedEvent>((_, _, _) => _surveysChanged = true);
+        SubscribeLocalEvent<ShuttleDeedComponent, ComponentStartup>((uid, _, _) => EndGridSurvey(uid));
+        SubscribeLocalEvent<ShipOwnershipComponent, ComponentInit>((uid, _, _) => EndGridSurvey(uid));
+        SubscribeLocalEvent<AnomalySupercriticalComponent, ComponentStartup>((uid, _, _) => EndSourceSurvey(uid));
         SubscribeLocalEvent<AnomalyShutdownEvent>(OnSourceShutdown);
         SubscribeLocalEvent<WreckSurveyRecorderComponent, ExaminedEvent>(OnRecorderExamined);
         SubscribeLocalEvent<WreckSurveyRecorderComponent, InteractHandEvent>(OnRecorderHand);
@@ -49,20 +58,41 @@ public sealed partial class ShipwreckSystem
         SubscribeLocalEvent<WreckSurveyRecordComponent, ExaminedEvent>(OnRecordExamined);
     }
 
+    private void OnSurveyHardwareChanged<T, TEvent>(Entity<T> ent, ref TEvent args) where T : IComponent
+    {
+        _surveysChanged = true;
+    }
+
     private bool RemoveSurvey(EntityUid recorder)
     {
-        if (!_sites.Remove(recorder))
+        if (!_sites.Remove(recorder, out var site))
             return false;
 
         _surveysChanged = true;
+        if (site.Source is { } source && !TerminatingOrDeleted(source))
+            _anomalies.EndSurvey(source);
         return true;
     }
 
-    private void OnSourceShutdown(ref AnomalyShutdownEvent args)
+    public void EndGridSurvey(EntityUid grid)
     {
         foreach (var (recorder, site) in _sites)
         {
-            if (site.Source?.Owner != args.Anomaly)
+            if (site.Grid != grid)
+                continue;
+
+            RemoveSurvey(recorder);
+            return;
+        }
+    }
+
+    private void OnSourceShutdown(ref AnomalyShutdownEvent args) => EndSourceSurvey(args.Anomaly);
+
+    private void EndSourceSurvey(EntityUid source)
+    {
+        foreach (var (recorder, site) in _sites)
+        {
+            if (site.Source?.Owner != source)
                 continue;
 
             RemoveSurvey(recorder);
@@ -75,6 +105,12 @@ public sealed partial class ShipwreckSystem
         base.Update(frameTime);
         if (!_surveysChanged)
             return;
+
+        foreach (var (recorder, site) in _sites)
+        {
+            if (!IsSurveyIntact(recorder, site))
+                RemoveSurvey(recorder);
+        }
 
         _surveysChanged = false;
         var terminals = EntityQueryEnumerator<WreckSurveyTerminalComponent, UserInterfaceComponent>();
@@ -89,7 +125,9 @@ public sealed partial class ShipwreckSystem
         TryComp<StrategicMachineComponent>(uid, out var machine) && _strategic.MachineInService((uid, machine), user);
 
     private bool IsLiveSite(EntityUid recorder, SurveySite site) =>
-        TryComp<ClaimableGridComponent>(site.Grid, out var claim) && !claim.Claimed &&
+        TryComp<ClaimableGridComponent>(site.Grid, out var claim) && !claim.Claimed && IsSurveyIntact(recorder, site);
+
+    private bool IsSurveyIntact(EntityUid recorder, SurveySite site) =>
         !HasComp<ShuttleDeedComponent>(site.Grid) && !HasComp<ShipOwnershipComponent>(site.Grid) &&
         !TerminatingOrDeleted(site.Grid) && !EntityManager.IsQueuedForDeletion(site.Grid) &&
         OnDeck(recorder, site.Grid) && (site.Source is not { } source ||
@@ -186,6 +224,7 @@ public sealed partial class ShipwreckSystem
         }
 
         WreckSurveyReading? reading = null;
+        BatteryComponent? battery = null;
         if (site.Source is { } source)
         {
             if (!_anomalies.TryReadSurvey(args.Used, source, out reading))
@@ -196,22 +235,44 @@ public sealed partial class ShipwreckSystem
         }
         else if (!HasComp<PowerCellComponent>(args.Used) || HasComp<EmpDisabledComponent>(args.Used) ||
                  TryComp<RiggableComponent>(args.Used, out var rig) && rig.IsRigged ||
-                 !_battery.TryUseCharge(args.Used, ent.Comp.Charge))
+                 !TryComp(args.Used, out battery) || battery.CurrentCharge < ent.Comp.Charge)
         {
             _popup.PopupEntity(Loc.GetString("wreck-survey-no-charge"), ent, args.User);
             return;
         }
 
-        if (!RemoveSurvey(ent))
+        if (!_hands.TryGetEmptyHand(args.User, out var hand))
+        {
+            _popup.PopupEntity(Loc.GetString("wreck-survey-free-hand"), ent, args.User);
             return;
+        }
 
         var disk = SpawnAttachedTo(site.Plan.Settings.Record, Transform(ent).Coordinates);
+        if (!_hands.TryPickup(args.User, disk, hand))
+        {
+            Del(disk);
+            _popup.PopupEntity(Loc.GetString("wreck-survey-free-hand"), ent, args.User);
+            return;
+        }
+
+        if (battery != null && !_battery.TryUseCharge(args.Used, ent.Comp.Charge, battery))
+        {
+            Del(disk);
+            _popup.PopupEntity(Loc.GetString("wreck-survey-no-charge"), ent, args.User);
+            return;
+        }
+
+        if (!RemoveSurvey(ent))
+        {
+            Del(disk);
+            return;
+        }
+
         var record = Comp<WreckSurveyRecordComponent>(disk);
         record.Original = disk;
         record.Reward = site.Plan.Reward;
         record.Hull = site.Plan.Hull.Name;
         record.Reading = reading;
-        _hands.PickupOrDrop(args.User, disk, dropNear: true);
         _popup.PopupEntity(Loc.GetString("wreck-survey-export"), ent, args.User);
     }
 

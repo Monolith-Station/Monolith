@@ -256,6 +256,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
 
         foreach (var componentGridUid in component.GridsUid)
         {
+            _wrecks.EndGridSurvey(componentGridUid);
             if (!TryComp<TransformComponent>(componentGridUid, out var gridTransform) ||
                 gridTransform.GridUid is not { } gridUid)
                 continue;

@@ -132,6 +132,8 @@ public sealed partial class AnomalySystem
         var state = anomalyComponent != null && TryComp<WreckSurveySourceComponent>(component.ScannedAnomaly, out var source)
             ? new AnomalyScannerUserInterfaceState(GetSurveyMessage(component, anomalyComponent, source), nextPulse) { WreckSurvey = true }
             : new AnomalyScannerUserInterfaceState(GetScannerMessage(component), nextPulse);
+        if (!state.WreckSurvey)
+            component.Survey = null;
         // Mono End
         _ui.SetUiState(uid, AnomalyScannerUiKey.Key, state);
     }

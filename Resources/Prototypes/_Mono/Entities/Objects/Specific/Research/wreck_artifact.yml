@@ -7,6 +7,7 @@
   - type: WreckSurveyArtifact
   - type: XenoArtifact
     nodeCount: { min: 3, max: 4 }
+    priceMultiplier: 0
     nodesPerSegmentLayer: { min: 1, max: 2 }
     triggerWeights: WreckConductivityTriggers
 

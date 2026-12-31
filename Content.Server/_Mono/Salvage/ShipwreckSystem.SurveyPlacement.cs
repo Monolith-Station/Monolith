@@ -26,7 +26,7 @@ public sealed partial class ShipwreckSystem
 
         foreach (var (recorder, site) in _sites)
         {
-            if (!IsLiveSite(recorder, site))
+            if (!IsSurveyIntact(recorder, site))
                 RemoveSurvey(recorder);
             else if (site.Plan.Region.MinDistance == region.MinDistance)
                 return null;

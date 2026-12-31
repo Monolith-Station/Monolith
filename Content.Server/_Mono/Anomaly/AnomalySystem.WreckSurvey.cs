@@ -18,6 +18,12 @@ public sealed partial class AnomalySystem
         RefreshScanners(source);
     }
 
+    public void EndSurvey(EntityUid anomaly)
+    {
+        if (RemComp<WreckSurveySourceComponent>(anomaly))
+            RefreshScanners(anomaly);
+    }
+
     private void CaptureSurvey(AnomalyScannerComponent scanner, Entity<AnomalyComponent> anomaly)
     {
         scanner.Survey = null;
