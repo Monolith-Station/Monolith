@@ -29295,3 +29295,20 @@ Entries:
   id: 3096
   time: '2026-12-31T08:27:07.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5393
+- author: SuperGDPWYL
+  changes:
+    - type: Fix
+      message: >-
+        Thermal goggles shouldn't constantly reset when trying to change colour
+        anymore.
+    - type: Fix
+      message: >-
+        Unremoveable items, such as cyborg module items, shouldn't be insertable
+        into entity lathes anymore.
+    - type: Fix
+      message: >-
+        Handheld mass scanners should be more optimised now to combat lag spikes
+        disrupting gameplay.
+  id: 3097
+  time: '2026-12-31T09:32:17.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5396
