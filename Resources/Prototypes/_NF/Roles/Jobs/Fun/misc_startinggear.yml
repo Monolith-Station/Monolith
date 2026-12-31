@@ -58,3 +58,9 @@
   equipment:
     id: BoomroachIDCard
     belt: ClothingBeltNfsdWebbing
+
+- type: startingGear
+  id: MobImperiroachGear
+  equipment:
+    id: ImperiroachIDCard
+    belt: ClothingBeltPDVWebbing

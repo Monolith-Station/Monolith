@@ -8,6 +8,16 @@
   - The Negotiator
   - Improvised Eating Device
   - Patriot Act
+# Imperiroach names
+- type: dataset
+  id: MonoImperiroachNameset
+  values:
+  - The Sultan's WMD
+  - Mandatory Conscription
+  - Collateral Sovereignty
+  - The Anti-Negotiator
+  - Federation Eviction Notice
+  - Managed Democracyn't
 
 - type: entity
   name: moproach
@@ -134,6 +144,8 @@
     - TrackingImplant
     - RadioImplantTsf
     - MicroBombImplant
+  - type: AccessReader
+    access: [["Tsfmc"]]
   - type: IntrinsicRadioTransmitter
     channels:
     - Common
@@ -258,11 +270,15 @@
     rules: ghost-role-information-imperiroach-rules
     mindRoles:
     - MindRoleGhostRoleTeamAntagonist
+  - type: Loadout
+    prototypes: [ MobImperiroachGear ]
   - type: AutoImplant
     implants:
     - FreelanceTrackingImplant
     - RadioImplantFreelance
     - MicroBombImplant
+  - type: AccessReader
+    access: [["PDV"]]
   - type: ExplosionResistance
     damageCoefficient: 0.2
   - type: IntrinsicRadioTransmitter
@@ -326,6 +342,8 @@
         Base: mothroach_dead
       Dead:
         Base: mothroach_dead
+  - type: RandomMetadata
+    nameSegments: [MonoImperiroachNameset]
   - type: LanguageKnowledge # Einstein Engines - Language
     speaks:
     - Moffic

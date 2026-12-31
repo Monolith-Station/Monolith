@@ -292,3 +292,12 @@
   name: Boomroach ID card
   components:
   - type: PresetIdCard
+    name: Boomroach
+
+- type: entity
+  parent: PDVAsvaranIDCard
+  id: ImperiroachIDCard
+  name: imperiroach ID card
+  components:
+  - type: PresetIdCard
+    name: Imperiroach
