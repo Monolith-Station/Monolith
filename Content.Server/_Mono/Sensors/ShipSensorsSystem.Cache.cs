@@ -1,3 +1,5 @@
+using System.Numerics;
+using Robust.Shared.Map;
 using Content.Shared._Mono.Detection;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
@@ -137,17 +139,58 @@ public sealed partial class ShipSensorsSystem
         }
     }
 
+    private List<(RadarCountermeasureComponent Comp, Vector2 Position, MapId Map)> _activeChaff = new();
+    private List<RadarCountermeasureSystem.ChaffArc> _chaffArcs = new();
+    private Dictionary<EntityUid, (int Start, int End)> _radarArcs = new();
+
     private void BuildDecoyCache()
     {
+        _activeChaff.Clear();
         _activeDecoys.Clear();
 
         var q = EntityQueryEnumerator<RadarCountermeasureComponent, TransformComponent>();
         while (q.MoveNext(out var uid, out var cm, out var xform))
         {
-            if (!cm.Active || cm.DecoyContacts <= 0)
+            if (!cm.Active)
                 continue;
 
-            _activeDecoys.Add((uid, cm, _xform.GetWorldPosition(xform), xform.MapID));
+            var position = _xform.GetWorldPosition(xform);
+            _activeChaff.Add((cm, position, xform.MapID));
+            if (cm.DecoyContacts > 0)
+                _activeDecoys.Add((uid, cm, position, xform.MapID));
         }
+    }
+
+    private void CacheRadarArcs(EntityUid uid, TransformComponent radar)
+    {
+        if (_activeChaff.Count == 0)
+            return;
+
+        var position = _xform.GetWorldPosition(radar);
+        var start = _chaffArcs.Count;
+        foreach (var (cm, center, map) in _activeChaff)
+        {
+            if (map == radar.MapID && RadarCountermeasureSystem.GetArc(center - position, cm) is { } arc)
+                _chaffArcs.Add(arc);
+        }
+
+        if (_chaffArcs.Count != start)
+            _radarArcs[uid] = (start, _chaffArcs.Count);
+    }
+
+    private float GetRadarMultiplier(EntityUid uid, Angle bearing, float resistance)
+    {
+        if (_chaffArcs.Count == 0 || !_radarArcs.TryGetValue(uid, out var range))
+            return 1f;
+
+        var worst = 0f;
+        for (var i = range.Start; i < range.End; i++)
+        {
+            var attenuation = _chaffArcs[i].Attenuation(bearing);
+            if (attenuation > worst)
+                worst = attenuation;
+        }
+
+        return RadarCountermeasureSystem.ApplyResistance(worst, resistance);
     }
 }
