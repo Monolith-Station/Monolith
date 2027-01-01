@@ -77,7 +77,7 @@
   description: Essential tech for the spaceman on the go.
   components:
   - type: VendingMachine
-    pack: FlatpackVendInventoryPOI #Mono
+    pack: FlatpackVendInventory
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -115,7 +115,7 @@
   description: Essential tech for the spaceman on an expedition.
   components:
   - type: VendingMachine
-    pack: ExpeditionaryFlatpackVendInventoryPOI #Mono
+    pack: ExpeditionaryFlatpackVendInventory
   - type: Sprite
     sprite: _NF/Structures/Machines/VendingMachines/expeditionaryflatpackvend.rsi
 
@@ -636,7 +636,7 @@
   description: A vendor selling fuel for ship engines. Smells like ozone.
   components:
   - type: VendingMachine
-    pack: VendingMachineFuelVendInventoryPOI #Mono
+    pack: VendingMachineFuelVendInventory
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -762,7 +762,7 @@
   description: Make your thoughts known, send a letter today!
   components:
   - type: VendingMachine
-    pack: MailVendInventoryPOI #Mono
+    pack: MailVendInventory
     offState: off
     brokenState: broken
     normalState: normal-unshaded
