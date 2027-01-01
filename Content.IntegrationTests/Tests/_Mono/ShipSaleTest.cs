@@ -1,4 +1,10 @@
 using System.Linq;
+using Content.Server._Mono.Cargo;
+using Content.Server.Power.EntitySystems;
+using Content.Shared._Mono.CCVar;
+using Content.Shared._NF.Shipyard.BUI;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.FixedPoint;
 using Content.Server._NF.SectorServices;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server.Cargo.Systems;
@@ -24,7 +30,38 @@ namespace Content.IntegrationTests.Tests._Mono;
 public sealed class ShipSaleTest
 {
     [Test]
-    public async Task ShipResaleSharesLocalAppraisals()
+    public async Task StackVariantsAndFilledContainers()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var pricing = server.System<PricingSystem>();
+            foreach (var variant in new[] { "CableApcStack", "CableApcStack10", "CableApcStack1" })
+            {
+                var cable = server.EntMan.SpawnAttachedTo(variant, map.GridCoords);
+                var load = new SaleLoad();
+                pricing.GetPriceWithVendingDiscount(cable, map.Grid.Owner, ref load);
+                Assert.That(load.PrintableUnits, Is.EqualTo(server.EntMan.GetComponent<StackComponent>(cable).Count), variant);
+            }
+
+            var beaker = server.EntMan.SpawnAttachedTo("Beaker", map.GridCoords);
+            server.EntMan.EnsureComponent<StaticPriceComponent>(beaker).Price = 25;
+            var solutions = server.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(beaker, "beaker", out var solution));
+            Assert.That(solutions.TryAddReagent(solution.Value, "Nutriment", FixedPoint2.New(10)));
+            var filled = new SaleLoad();
+            var gross = pricing.GetPriceWithVendingDiscount(beaker, map.Grid.Owner, ref filled);
+            Assert.That(gross, Is.EqualTo(45));
+            Assert.That(filled.Printables.Single().Key, Is.EqualTo(25));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ShipResaleSharesLocalAppraisals(bool physical)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var map = await pair.CreateTestMap();
@@ -53,8 +90,9 @@ public sealed class ShipSaleTest
             var counter = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
             var player = entities.SpawnAttachedTo("MobHuman", counter);
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
-            entities.EnsureComponent<BankAccountComponent>(player);
-            entities.EnsureComponent<IronmanComponent>(player);
+            var bank = entities.EnsureComponent<BankAccountComponent>(player);
+            if (physical)
+                entities.EnsureComponent<IronmanComponent>(player);
             var uid = entities.SpawnAttachedTo("ComputerShipyard", counter);
             var console = entities.GetComponent<ShipyardConsoleComponent>(uid);
             var card = entities.SpawnAttachedTo("PassengerIDCard", counter);
@@ -76,13 +114,38 @@ public sealed class ShipSaleTest
             Assert.That(sale.Appraisal, Is.InRange(10_000_000, 11_000_000));
             var quote = yards.QuoteShipSale((uid, console), player, deed);
             Assert.That(quote.Payout, Is.InRange(1, sale.Proceeds - 1));
+            var ui = server.System<SharedUserInterfaceSystem>();
+            const ShipyardConsoleUiKey key = ShipyardConsoleUiKey.Shipyard;
+            server.System<PowerReceiverSystem>().SetNeedsPower(uid, false);
+            ui.OpenUi(uid, key, player);
+            void Sell(int expected) => yards.OnSellMessage(uid, console, new ShipyardConsoleSellMessage
+            {
+                Actor = player, UiKey = key, ExpectedPayout = expected,
+            });
+            server.System<SaleMarketSystem>().Price(map.Grid.Owner, player, 4_000_000, commit: true);
             var before = pricing.AppraiseForPlayer(kept, player);
-            Assert.That(yards.QuoteShipSale((uid, console), player, deed), Is.EqualTo(quote));
+            Sell(quote.Payout);
+            Assert.That(entities.IsQueuedForDeletion(ship), Is.False);
+            Assert.That(ui.TryGetUiState<ShipyardConsoleInterfaceState>(uid, key, out var refreshed));
+            Assert.That(refreshed.ShipSellValue, Is.InRange(1, quote.Payout - 1));
+            Assert.That(pricing.AppraiseForPlayer(kept, player), Is.EqualTo(before));
+            if (!physical)
+            {
+                server.CfgMan.SetCVar(MonoCVars.DepositEnabled, false);
+                Sell(refreshed.ShipSellValue);
+                Assert.That(entities.IsQueuedForDeletion(ship), Is.False);
+                Assert.That(pricing.AppraiseForPlayer(kept, player), Is.EqualTo(before));
+                server.CfgMan.SetCVar(MonoCVars.DepositEnabled, true);
+            }
+
             int Cash() => entities.EntityQuery<StackComponent>().Where(s => s.StackTypeId.Id == "Credit").Sum(s => s.Count);
             var initial = Cash();
-            yards.OnSellMessage(uid, console, new ShipyardConsoleSellMessage { Actor = player, UiKey = ShipyardConsoleUiKey.Shipyard });
+            var balance = bank.Balance;
+            Sell(refreshed.ShipSellValue);
             Assert.That(entities.IsQueuedForDeletion(ship), Is.True);
-            Assert.That(Cash() - initial, Is.EqualTo(quote.Payout));
+            Assert.That(Cash() - initial, Is.EqualTo(physical ? refreshed.ShipSellValue : 0));
+            if (!physical)
+                Assert.That(bank.Balance, Is.GreaterThan(balance));
             Assert.That(pricing.AppraiseForPlayer(kept, player), Is.LessThan(before));
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });

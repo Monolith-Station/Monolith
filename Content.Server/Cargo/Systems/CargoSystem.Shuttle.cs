@@ -490,20 +490,15 @@ public sealed partial class CargoSystem
                 if (_blacklistQuery.HasComponent(ent))
                     continue;
 
-                // Mono: Use vending machine discount pricing for cargo sales
-                var price = _pricing.GetPriceWithVendingDiscount(ent, gridUid, out var itemLoad); // Mono
-                if (price == 0)
-                    continue;
-                toSell.Add(ent);
-
                 var station = _station.GetOwningStation(ent);
+                var ignoreModifier = HasComp<IgnoreMarketModifierComponent>(ent); // Mono
                 double multiplier = 1;
 
                 if (station != null
                     && !consoleUid.Comp.ApplyMarketModifierToTotal // Mono
                     && !HasComp<TradeCrateWildcardDestinationComponent>(station)
                     && TryComp<MarketModifierComponent>(consoleUid, out var marketModifier)
-                    && !HasComp<IgnoreMarketModifierComponent>(ent)
+                    && !ignoreModifier // Mono
                     && !marketModifier.Buy
                     && !HasComp<TradeCrateComponent>(ent))
                 {
@@ -517,20 +512,19 @@ public sealed partial class CargoSystem
                     multiplier = wildcard.ValueMultiplier;
                 }
 
-                // Frontier: check for items that are immune to market modifiers
                 // Mono Start
-                if (HasComp<IgnoreMarketModifierComponent>(ent))
-                {
-                    noMultiplierAmount += price;
-                    load.Add(itemLoad);
-                }
-                else
-                {
-                    amount += price * multiplier;
-                    load.Add(itemLoad, multiplier);
-                }
-                // Mono End
+                // Mono: Use vending machine discount pricing for cargo sales
+                var price = _pricing.GetPriceWithVendingDiscount(ent, gridUid, ref load, ignoreModifier ? 1 : multiplier);
+                if (price == 0)
+                    continue;
+                toSell.Add(ent);
 
+                // Frontier: check for items that are immune to market modifiers
+                if (ignoreModifier)
+                    noMultiplierAmount += price;
+                else
+                    amount += price * multiplier;
+                // Mono End
 
                 // End Frontier: check for items that are immune to market modifiers
                 // Mono: ItemTaxs to budgets.
@@ -572,8 +566,7 @@ public sealed partial class CargoSystem
         {
             amount *= rate.Mod;
             noMultiplierAmount *= rate.Mod;
-            load.Materials *= rate.Mod;
-            load.PrintableValue *= rate.Mod;
+            load.Scale(rate.Mod);
         }
         // Mono End
     }

@@ -147,7 +147,7 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
     private void SellShip(ButtonEventArgs args)
     {
         //reserved for a sanity check, but im not sure what since we check all the important stuffs on server already
-        SendMessage(new ShipyardConsoleSellMessage());
+        SendMessage(new ShipyardConsoleSellMessage { ExpectedPayout = ShipSellValue ?? 0 });
     }
 
     private void UnassignDeed(ButtonEventArgs args)

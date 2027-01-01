@@ -15,6 +15,7 @@ shipyard-repair-details = Missing tiles: {$tiles} | Equipment: {$equipment}
 shipyard-repair-approve = Repair for {$price}
 shipyard-repair-unavailable = No usable repair data for this ship!
 shipyard-repair-none = No missing parts can be restored here!
+shipyard-sale-price-changed = The offer dropped! Check the new price before selling.
 shipyard-repair-changed = The estimate changed. Check the new price before paying.
 shipyard-repair-funds = Not enough cash or bank funds for repairs!
 shipyard-repair-complete = Repairs complete, paid ${$price}.

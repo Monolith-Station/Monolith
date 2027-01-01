@@ -250,29 +250,12 @@ public sealed partial class PricingSystem : EntitySystem
     /// </remarks>
     public double GetPrice(EntityUid uid, bool includeContents = true)
     {
-        var ev = new PriceCalculationEvent();
-        ev.Price = 0; // Structs doesnt initialize doubles when called by constructor.
-        RaiseLocalEvent(uid, ref ev);
-
-        if (ev.Handled)
-            return ev.Price;
-
-        var price = ev.Price;
+        // Mono Start
+        var price = GetOwnPrice(uid, null, out _, out var handled);
         //TODO: Add an OpaqueToAppraisal component or similar for blocking the recursive descent into containers, or preventing material pricing.
         // DO NOT FORGET TO UPDATE ESTIMATED PRICING
-        price += GetMaterialsPrice(uid);
-        price += GetSolutionsPrice(uid);
-
-        // Can't use static price with stackprice
-        var oldPrice = price;
-        price += GetStackPrice(uid);
-
-        if (oldPrice.Equals(price))
-        {
-            price += GetStaticPrice(uid);
-        }
-
-        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        if (!handled && includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono End
         {
             foreach (var container in containers.Containers.Values)
             {
@@ -286,51 +269,53 @@ public sealed partial class PricingSystem : EntitySystem
         return price;
     }
 
+    // Mono Start
+    private double GetOwnPrice(EntityUid uid, EntityUid? vendingGrid, out double itemValue, out bool handled)
+    {
+        var ev = new PriceCalculationEvent();
+        ev.Price = 0; // Structs doesnt initialize doubles when called by constructor.
+        RaiseLocalEvent(uid, ref ev);
+        handled = ev.Handled;
+        itemValue = 0;
+        if (handled)
+            return ev.Price;
+
+        var materials = GetMaterialsPrice(uid);
+        var price = ev.Price + materials + GetSolutionsPrice(uid);
+        // Can't use static price with stackprice
+        var basePrice = GetStackPrice(uid);
+        if (basePrice == 0)
+        {
+            // Use the vending machine discount version of static price
+            basePrice = vendingGrid is { } grid ? GetStaticPriceWithVendingDiscount(uid, grid) : GetStaticPrice(uid);
+        }
+
+        price += basePrice;
+        itemValue = Math.Min(price, materials + basePrice);
+        return price;
+    }
+    // Mono End
+
     /// <summary>
     /// Mono - Appraises an entity with vending machine discounts and tracks the sale mix.
     /// This method should be used by cargo systems when selling items.
     /// </summary>
     /// <param name="uid">The entity to appraise</param>
     /// <param name="currentGrid">The grid where the entity is being sold</param>
-    /// <param name="includeContents">Whether to include contained entities</param>
     /// <returns>The price with vending machine discount applied if applicable</returns>
-    internal double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, out SaleLoad load, bool includeContents = true)
+    internal double GetPriceWithVendingDiscount(EntityUid uid, EntityUid currentGrid, ref SaleLoad load, double multiplier = 1)
     {
-        var ev = new PriceCalculationEvent();
-        ev.Price = 0;
-        RaiseLocalEvent(uid, ref ev);
-
-        if (ev.Handled)
-        {
-            load = _saleMarket.Classify(uid, ev.Price); // Mono
-            return ev.Price;
-        }
-
-        var price = ev.Price;
-        price += GetMaterialsPrice(uid);
-        price += GetSolutionsPrice(uid);
-
-        // Can't use static price with stackprice
-        var oldPrice = price;
-        price += GetStackPrice(uid);
-
-        if (oldPrice.Equals(price))
-        {
-            // Use the vending machine discount version of static price
-            price += GetStaticPriceWithVendingDiscount(uid, currentGrid);
-        }
-
-        load = _saleMarket.Classify(uid, price); // Mono
-        if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono Start
+        var price = GetOwnPrice(uid, currentGrid, out var itemValue, out var handled);
+        _saleMarket.Classify(ref load, uid, itemValue * multiplier);
+        if (!handled && TryComp<ContainerManagerComponent>(uid, out var containers))
+        // Mono End
         {
             foreach (var container in containers.Containers.Values)
             {
                 foreach (var ent in container.ContainedEntities)
                 {
-                    // Mono Start
-                    price += GetPriceWithVendingDiscount(ent, currentGrid, out var contents);
-                    load.Add(contents);
-                    // Mono End
+                    price += GetPriceWithVendingDiscount(ent, currentGrid, ref load, multiplier); // Mono
                 }
             }
         }
@@ -344,7 +329,8 @@ public sealed partial class PricingSystem : EntitySystem
         if (Transform(user).GridUid is not { Valid: true } grid)
             return GetPrice(item);
 
-        var gross = GetPriceWithVendingDiscount(item, grid, out var load);
+        var load = new SaleLoad();
+        var gross = GetPriceWithVendingDiscount(item, grid, ref load);
         return _saleMarket.Appraise(grid, user, gross, load);
     }
     // Mono End
@@ -363,8 +349,10 @@ public sealed partial class PricingSystem : EntitySystem
         if (predicate is not null && !predicate(uid))
             return 0.0;
 
-        var price = GetPrice(uid, false);
-        onItem?.Invoke(uid, price); // Mono
+        // Mono Start
+        var price = GetOwnPrice(uid, null, out var itemValue, out _);
+        onItem?.Invoke(uid, itemValue);
+        // Mono End
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {

@@ -493,7 +493,17 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
-        var bill = voucherUsed ? 0 : _saleMarket.Price(stationUid, player, sale.Proceeds, sale.Load);
+        var quote = voucherUsed ? default : QuoteShipSale(stationUid, player, sale);
+        var bill = quote.Payout;
+        if (bill < args.ExpectedPayout)
+        {
+            RefreshState(uid, bank.Balance, _cash.GetCashBalance(uid), true, GetFullName(deed), quote, targetId,
+                (ShipyardConsoleUiKey) args.UiKey, voucherUsed);
+            ConsolePopup(player, Loc.GetString("shipyard-sale-price-changed"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
         if (sale.Proceeds > 0 && bill == 0)
         {
             ConsolePopup(player, Loc.GetString("bank-atm-menu-transaction-denied"));
@@ -514,7 +524,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                    CheckShuttleSale(stationUid, shuttleUid).Error == ShipyardSaleError.Success &&
                    FindDisableShipyardSaleObjects(shuttleUid, (ShipyardConsoleUiKey) args.UiKey,
                        GetEntityQuery<ShipyardSellConditionComponent>(), GetEntityQuery<TransformComponent>()) == null &&
-                   !attached.PurchasedWithVoucher && RevalidateShipSale(shuttleUid, component, stationUid, player, sale, bill);
+                   !attached.PurchasedWithVoucher && RevalidateShipSale(shuttleUid, component, stationUid, player, ref sale, bill);
         }
 
         if (!voucherUsed && !physical && bill > 0 && !await _bank.TryDepositAsync(player, bill, AcceptSale))

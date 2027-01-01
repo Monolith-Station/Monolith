@@ -26,17 +26,35 @@ public sealed partial class SaleMarketRates
     [DataField(required: true)] public double StationMaxDiscount;
 }
 
-internal record struct SaleLoad
+internal struct SaleLoad
 {
-    public double Materials;
-    public double PrintableValue;
-    public double PrintableUnits;
+    private static IComparer<double> HighestFirst = Comparer<double>.Create((a, b) => b.CompareTo(a));
 
-    public void Add(SaleLoad other, double multiplier = 1)
+    public double Materials;
+    public SortedDictionary<double, int>? Printables;
+    public double PrintableScale;
+    public int PrintableUnits;
+
+    public void AddPrintable(double value, int count)
     {
-        Materials += other.Materials * multiplier;
-        PrintableValue += other.PrintableValue * multiplier;
-        PrintableUnits += other.PrintableUnits;
+        if (value <= 0 || count <= 0)
+            return;
+
+        if (Printables == null)
+        {
+            Printables = new(HighestFirst);
+            PrintableScale = 1;
+        }
+
+        var unitPrice = value / count;
+        Printables[unitPrice] = Printables.GetValueOrDefault(unitPrice) + count;
+        PrintableUnits += count;
+    }
+
+    public void Scale(double multiplier)
+    {
+        Materials *= multiplier;
+        PrintableScale *= multiplier;
     }
 }
 
@@ -57,27 +75,46 @@ internal sealed class SaleMarket
         var hours = (now - seller.Updated).TotalHours;
         var value = Math.Max(0, seller.Value - hours * rates.RecoveryPerHour);
         var units = Math.Max(0, seller.Units - hours * rates.PrintableRecoveryPerHour);
-        var soldUnits = Marginal(units, load.PrintableUnits, rates.PrintableUnits, rates.PrintableTail);
-        if (load.PrintableUnits > 0)
-            gross -= load.PrintableValue * (1 - soldUnits / load.PrintableUnits);
+        if (load.Printables != null)
+        {
+            foreach (var (unitPrice, count) in load.Printables)
+            {
+                var soldUnits = Marginal(units, count, rates.PrintableUnits, rates.PrintableTail);
+                gross -= unitPrice * load.PrintableScale * (count - soldUnits);
+                units += soldUnits;
+            }
+        }
 
-        var weighted = gross - load.Materials * (1 - rates.MaterialWeight);
-        if (weighted <= 0)
-            return 0;
-
-        var sold = Marginal(value, weighted, rates.FullPrice, rates.Tail);
         var market = _stations.GetValueOrDefault(station);
         var demand = Math.Max(0, market.Value - (now - market.Updated).TotalHours * rates.StationRecoveryPerHour);
-        var local = Marginal(demand, sold, rates.StationFullPrice, rates.StationTail);
-        var net = sold - (sold - local) * rates.StationMaxDiscount;
-        var price = gross * (net / weighted);
+        if (!double.IsFinite(gross) || gross <= 0)
+            return 0;
+
+        var materials = Math.Clamp(load.Materials, 0, gross);
+        var price = Sell(materials, rates.MaterialWeight) + Sell(gross - materials, 1);
+
+        double Sell(double amount, double weight)
+        {
+            if (amount <= 0)
+                return 0;
+
+            var sold = Marginal(value, amount * weight, rates.FullPrice, rates.Tail);
+            var local = Marginal(demand, sold, rates.StationFullPrice, rates.StationTail);
+            value += sold;
+            demand += local;
+            if (local == sold && sold == amount * weight)
+                return amount;
+
+            return (sold - (sold - local) * rates.StationMaxDiscount) / weight;
+        }
+
         if (!double.IsFinite(price) || price <= 0 || price > int.MaxValue)
             return 0;
 
         if (commit && price >= 1)
         {
-            _sellers[(station, user)] = new Demand(now, value + sold, units + soldUnits);
-            _stations[station] = new Demand(now, demand + local);
+            _sellers[(station, user)] = new Demand(now, value, units);
+            _stations[station] = new Demand(now, demand);
         }
 
         return price;

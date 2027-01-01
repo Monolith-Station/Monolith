@@ -18,6 +18,7 @@ public sealed partial class SaleMarketSystem : EntitySystem
     private static ProtoId<SaleMarketPrototype> Rates = "StationSales";
     private SaleMarket _market = new();
     private HashSet<string>? _printable;
+    private HashSet<ProtoId<StackPrototype>> _printableStacks = new();
 
     public override void Initialize()
     {
@@ -25,36 +26,44 @@ public sealed partial class SaleMarketSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _market = new());
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(args =>
         {
-            if (args.WasModified<LatheRecipePrototype>())
+            if (args.WasModified<LatheRecipePrototype>() || args.WasModified<EntityPrototype>())
                 _printable = null;
         });
     }
 
-    internal SaleLoad Classify(EntityUid item, double value)
+    internal void Classify(ref SaleLoad load, EntityUid item, double value)
     {
         if (value <= 0)
-            return default;
+            return;
         if (HasComp<MaterialComponent>(item))
-            return new SaleLoad { Materials = value };
+        {
+            load.Materials += value;
+            return;
+        }
 
         if (_printable == null)
         {
             _printable = new();
+            _printableStacks.Clear();
             foreach (var recipe in _prototypes.EnumeratePrototypes<LatheRecipePrototype>())
             {
-                if (recipe.Result is { } result)
-                    _printable.Add(result.Id);
+                if (recipe.Result is not { } result || !_printable.Add(result.Id))
+                    continue;
+                if (_prototypes.TryIndex(result, out var product) &&
+                    product.TryComp<StackComponent>(out var stack, Factory))
+                    _printableStacks.Add(stack.StackTypeId);
             }
         }
 
-        if (MetaData(item).EntityPrototype is not { } prototype || !_printable.Contains(prototype.ID))
-            return default;
-
-        return new SaleLoad
+        if (TryComp<StackComponent>(item, out var stackable))
         {
-            PrintableValue = value,
-            PrintableUnits = TryComp<StackComponent>(item, out var stack) ? stack.Count : 1,
-        };
+            if (_printableStacks.Contains(stackable.StackTypeId))
+                load.AddPrintable(value, stackable.Count);
+            return;
+        }
+
+        if (MetaData(item).EntityPrototype is { } prototype && _printable.Contains(prototype.ID))
+            load.AddPrintable(value, 1);
     }
 
     internal static byte Discount(double gross, int payout)
