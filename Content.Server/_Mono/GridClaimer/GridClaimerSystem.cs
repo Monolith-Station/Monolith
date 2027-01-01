@@ -83,7 +83,8 @@ public sealed partial class GridClaimerSystem : EntitySystem
         if (popup)
             _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-claim-already" : "grid-claimer-claim"), with);
 
-        claimable.ClaimedBy.Add(with);
+        if (claimable.ClaimedBy.Add(with) && claimable.ClaimedBy.Count == 1 && !claimable.DeedRecovered)
+            RaiseLocalEvent(gridUid, new GridClaimChangedEvent());
     }
 
     public void UnclaimGrid(Entity<GridClaimerComponent> from, bool popup = false)
@@ -95,7 +96,8 @@ public sealed partial class GridClaimerSystem : EntitySystem
         from.Comp.ClaimingGrid = null;
         if (TryComp<ClaimableGridComponent>(gridUid, out var claimable))
         {
-            claimable.ClaimedBy.Remove(from);
+            if (claimable.ClaimedBy.Remove(from) && !claimable.Claimed)
+                RaiseLocalEvent(gridUid, new GridClaimChangedEvent());
 
             if (popup)
                 _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-unclaim-fail" : "grid-claimer-unclaim"), from);
@@ -107,3 +109,5 @@ public sealed partial class GridClaimerSystem : EntitySystem
         return HasComp<ClaimableGridComponent>(gridUid);
     }
 }
+
+public sealed class GridClaimChangedEvent : EntityEventArgs;

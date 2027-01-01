@@ -4,6 +4,31 @@
     Civilian: 84.5
     Military: 15
     Capital: 0.5
+  regions:
+  - minDistance: 0
+    destruction: { min: 65, max: 95 }
+    breakHelm: true
+  - minDistance: 9000
+    destruction: { min: 40, max: 85 }
+  - minDistance: 15000
+    destruction: { min: 25, max: 75 }
+    pristineChance: 0.02
+  survey:
+    hulls: [Peregrine, Medicus, Sakuratsu, Victoria, Rosetta, Pillbox]
+    rewardPerKm: 5000
+    record: WreckSurveyRecord
+    artifact: WreckSurveyArtifact
+    layouts:
+    - recorder: WreckFlightRecorder
+      reward: 25000
+      artifactChance: 0.3
+    - recorder: WreckAnomalyRecorder
+      reward: 40000
+      artifactChance: 0.5
+      signal:
+        source: WreckSurveySource
+        emitter: WeaponPistolCHIMP
+        minSeparation: 5
   civilianYards: [Shipyard, Expedition, Medical, Scrap]
   militaryYards: [Security, BlackMarket, Ussp, Viper, Syndicate, Mieyo, Sr]
   militaryClasses: [Mercenary, Fighter, Corvette, Pursuit, Patrol, Brawler, MissileCarrier]
@@ -310,7 +335,6 @@
     ThrusterLarge: [MachineFrame2x2, UnfinishedMachineFrame2x2]
     SolarPanel: [SolarPanelBroken]
     SolarPanelUranium: [SolarPanelUraniumBroken]
-  destruction: { min: 5, max: 100 }
   tilesPerImpact: 45
   minImpactRadius: 1.5
   maxImpactRadius: 5.5
