@@ -3,9 +3,12 @@ using Content.Server.Interaction;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.NPC.Pathfinding;
 using Content.Server.NPC.Systems;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
@@ -15,6 +18,7 @@ using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Expeditions;
@@ -210,20 +214,28 @@ public sealed partial class ExpeditionSquadSystem
     {
         if (roam.Transfer is { } current && current.From == patrol.Grid && now < roam.TransferUntil)
             return true;
-        if (now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
+        if (roam.Return != null || now < roam.CheckStairsAt || roam.StairInterval <= TimeSpan.Zero ||
+            roam.ObjectiveFloor != null && (roam.ObjectiveFloor == patrol.Grid || !roam.InBounds(eye.LocalPosition)) ||
             !TryComp<ExpeditionSoldierComponent>(leader, out var soldier) || ClaimedRecruit(leader) ||
             now < soldier.AlertUntil || now < soldier.DefensiveUntil || now < soldier.DisengagedUntil ||
             soldier.StairTimeout <= TimeSpan.Zero || eye.MapUid != patrol.Grid || !HasComp<CEZMapComponent>(patrol.Grid))
             return false;
 
-        roam.CheckStairsAt = now + soldier.ManeuverInterval;
+        var first = roam.CheckStairsAt == default;
+        roam.CheckStairsAt = now + roam.StairInterval;
+        if (first || !_random.Prob(roam.StairChance))
+            return false;
+
         var origin = eye.LocalPosition;
         var range = roam.StairRange;
         var best = float.PositiveInfinity;
         ExpeditionStair? choice = null;
         for (var offset = -1; offset <= 1; offset += 2)
         {
-            if (!_levels.TryMapOffset(patrol.Grid, offset, out var other))
+            if (!_levels.TryMapOffset(patrol.Grid, offset, out var other) ||
+                roam.ObjectiveFloor is { } floor && other.Owner != floor)
+                continue;
+            if (offset > 0 && !HasComp<RoofComponent>(other.Owner))
                 continue;
             var lower = offset > 0 ? patrol.Grid : other.Owner;
             _ramps.Clear();
@@ -240,6 +252,7 @@ public sealed partial class ExpeditionSquadSystem
                 var distance = Vector2.Distance(origin, stair.Entrance);
                 var score = distance + (roam.LastRamp == uid ? range : 0);
                 if (distance > range || score >= best || !roam.InBounds(stair.Exit) || patrol.Avoids(origin, stair.Entrance, now) ||
+                    offset > 0 && (!TryComp<RoofComponent>(other.Owner, out var roof) || !SharedRoofSystem.HasRoofFlag(roof, stair.Tile + step)) ||
                     !OpenStair(leader, soldier, stair))
                     continue;
                 choice = stair;
@@ -299,6 +312,7 @@ public sealed partial class ExpeditionSquadSystem
 
         bool Safe(EntityUid grid, MapGridComponent floor, Vector2i tile) =>
             !_map.GetTileRef(grid, floor, tile).Tile.IsEmpty && !_turf.IsTileBlocked(grid, tile, CollisionGroup.MobMask, floor) &&
+            !EntityManager.System<PathfindingSystem>().HazardousTile(grid, floor, tile) &&
             !BurningTile(grid, floor, tile) && (!CloudTile(grid, floor, tile) || BreathingSafely(uid, soldier, true));
     }
 
@@ -336,6 +350,9 @@ public sealed partial class ExpeditionSquadSystem
 
             if (delta.LengthSquared() <= float.Epsilon || delta.LengthSquared() > 9f)
                 return HTNOperatorStatus.Failed;
+            var lateral = delta - (Vector2) route.Step * Vector2.Dot(delta, route.Step);
+            if (lateral.LengthSquared() > soldier.PathClearance * soldier.PathClearance)
+                delta = lateral;
             var rotation = _mover.GetParentGridAngle(mover);
             mover.CurTickWalkMovement = (-rotation).RotateVec(Vector2.Normalize(delta));
             mover.CurTickSprintMovement = Vector2.Zero;
@@ -363,12 +380,12 @@ public sealed partial class ExpeditionSquadSystem
             var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, goal);
             steering.DirectMove = _interaction.InRangeUnobstructed(uid, goal, InteractionSystem.MaxRaycastRange, CollisionGroup.MobMask);
             steering.ArriveOnLineOfSight = false;
-            steering.Range = soldier.StepTolerance;
+            steering.Range = soldier.PathClearance;
             steering.Status = SteeringStatus.Moving;
         }
         if (now >= soldier.StairDeadline || !TryComp<NPCSteeringComponent>(uid, out var path) || path.Status == SteeringStatus.NoPath)
             return HTNOperatorStatus.Failed;
-        if (Vector2.DistanceSquared(transform.LocalPosition, stair.Entrance) > soldier.StepTolerance * soldier.StepTolerance)
+        if (Vector2.DistanceSquared(transform.LocalPosition, stair.Entrance) > soldier.PathClearance * soldier.PathClearance)
         {
             if (path.DirectMove && now >= path.LastStuckTime + soldier.MoveInterval)
                 path.DirectMove = false;

@@ -107,7 +107,8 @@ public sealed partial class ExpeditionSquadSystem
 
         var here = _transform.GetMapCoordinates(uid);
         var burning = TryComp<FlammableComponent>(uid, out var fire) && fire.OnFire && fire.CanExtinguish &&
-                      fire.CanResistFire && (fire.Resisting || fire.FireStacks >= soldier.RollStacks);
+                      fire.CanResistFire && (fire.Resisting || fire.FireStacks >= soldier.RollStacks &&
+                          _timing.CurTime >= soldier.RollAfter && _actions.CanInteract(uid, null));
         var tile = _map.TileIndicesFor(grid, floor, here);
         var hot = BurningTile(grid, floor, tile);
         var cloud = CloudTile(grid, floor, tile) && !BreathingSafely(uid, soldier, true);
@@ -199,8 +200,12 @@ public sealed partial class ExpeditionSquadSystem
             }
         }
         steering.Unregister(uid);
-        if (burning && !hot && gap >= soldier.PathClearance)
+        if (burning && !hot && gap >= soldier.PathClearance && !fire!.Resisting)
+        {
             _flammable.Resist(uid, fire);
+            if (fire.ResistCompleteTime is { } end)
+                soldier.RollAfter = end + soldier.RollRecovery;
+        }
         return burning || _danger.Count != 0 || hot || cloud;
     }
 
@@ -282,7 +287,8 @@ public sealed partial class ExpeditionSquadSystem
                     break;
                 if (d == soldier.StepTolerance || previous != tile.GridIndices)
                 {
-                    if (_turf.IsTileBlocked(tile, CollisionGroup.MobMask))
+                    if (_turf.IsTileBlocked(tile, CollisionGroup.MobMask) ||
+                        EntityManager.System<Content.Server.NPC.Pathfinding.PathfindingSystem>().HazardousTile(grid, floor, tile.GridIndices))
                         break;
                     previous = tile.GridIndices;
                     onFire = BurningTile(grid, floor, previous);

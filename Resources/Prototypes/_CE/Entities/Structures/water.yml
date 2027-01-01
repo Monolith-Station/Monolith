@@ -89,6 +89,8 @@
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.2
     sprintSpeedModifier: 0.2
+  # Mono
+  - type: ExpeditionHazard
   - type: DamageContacts
     damage:
       types:

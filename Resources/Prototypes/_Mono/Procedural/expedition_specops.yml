@@ -98,6 +98,8 @@
   parent: MobExpeditionSpecOpsBase
   abstract: true
   components:
+  - type: MindShield
+    mindShieldStatusIcon: MindShieldIcon
   - type: LanguageSpeaker
     currentLanguage: SolCommon
   - type: LanguageKnowledge
@@ -108,6 +110,7 @@
   - type: ExpeditionSoldier
     headset: ClothingHeadsetAltTsfmcMarsoc
     radioChannel: Nfsd
+    defibrillator: DefibrillatorCompact
     headsetChance: 1
 
 - type: entity
@@ -170,6 +173,9 @@
   parent: MobExpeditionSpecOpsBase
   abstract: true
   components:
+  - type: FakeMindShield
+    isEnabled: true
+    mindShieldStatusIcon: MindShieldIconPDV
   - type: LanguageSpeaker
     currentLanguage: Freespeak
   - type: LanguageKnowledge
@@ -180,6 +186,7 @@
   - type: ExpeditionSoldier
     headset: ClothingHeadsetAltVanguardCommand
     radioChannel: Freelance
+    defibrillator: DefibrillatorCompact
     headsetChance: 1
     sidearm: WeaponPistolAnaconda
 

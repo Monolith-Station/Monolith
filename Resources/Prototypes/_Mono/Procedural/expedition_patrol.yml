@@ -231,6 +231,11 @@
         returnFromCover: true
   - tasks:
     - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionFlareOperator
+        interval: 15
+        minRange: 3
+  - tasks:
+    - !type:HTNPrimitiveTask
       operator: !type:ExpeditionGrenadeOperator
   - preconditions:
     - !type:ExpeditionArmedPrecondition
@@ -263,7 +268,13 @@
         deckFire: Standard
   - tasks:
     - !type:HTNPrimitiveTask
+      operator: !type:ExpeditionTreatOperator
+        minDamage: 18
+        retry: 5
+  - tasks:
+    - !type:HTNPrimitiveTask
       operator: !type:ExpeditionRescueOperator
+        scanInterval: 1
         range: 8
         reach: 0.9
         timeout: 12
@@ -278,11 +289,6 @@
       operator: !type:ExpeditionRecoverOperator
         timeout: 12
         retry: 0.4
-  - tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:ExpeditionTreatOperator
-        minDamage: 18
-        retry: 5
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:ExpeditionStairOperator
@@ -482,6 +488,8 @@
     dangerRange: 6
     fireClearance: 2.5
     rollStacks: 1.25
+    rollRecovery: 5
+    detourTime: 0.35
     detourRetry: 3
     fullAutoRange: 5
     contactLines: [ expedition-squad-contact, expedition-squad-eyes, expedition-squad-hostile ]
@@ -662,8 +670,28 @@
 # TSF
 
 - type: entity
+  parent: TsfEngiIDCard
+  id: TsfInfantryIDCard
+  name: TSFMC infantry ID card
+  components:
+  - type: PresetIdCard
+    job: TsfInfantry
+
+- type: entity
+  id: BaseExpeditionTsfInfantry
+  abstract: true
+  components:
+  - type: NpcFactionMember
+    factions: [ TSFMC ]
+  - type: MindShield
+    mindShieldStatusIcon: MindShieldIcon
+  - type: ExpeditionSoldier
+    flare: Flare
+    defibrillator: DefibrillatorCompact
+
+- type: entity
   id: MobExpeditionTsfSuppressor
-  parent: MobExpeditionSuppressor
+  parent: [ BaseExpeditionTsfInfantry, MobExpeditionSuppressor ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionSuppressorTsfGear ]
@@ -684,7 +712,7 @@
 
 - type: entity
   id: MobExpeditionTsfRifleman
-  parent: MobExpeditionRifleman
+  parent: [ BaseExpeditionTsfInfantry, MobExpeditionRifleman ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionRiflemanTsfGear ]
@@ -704,7 +732,7 @@
 
 - type: entity
   id: MobExpeditionTsfMarksman
-  parent: MobExpeditionMarksman
+  parent: [ BaseExpeditionTsfInfantry, MobExpeditionMarksman ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionMarksmanTsfGear ]
@@ -726,6 +754,7 @@
 - type: startingGear
   id: ExpeditionSuppressorTsfGear
   equipment:
+    id: TsfInfantryIDCard
     head: ClothingHeadHelmetMercenaryBlack
     jumpsuit: ClothingUniformTSFMCForest
     shoes: ClothingShoesBootsJackFilled
@@ -741,6 +770,7 @@
 - type: startingGear
   id: ExpeditionRiflemanTsfGear
   equipment:
+    id: TsfInfantryIDCard
     head: ClothingHeadHelmetMercenaryBlack
     jumpsuit: ClothingUniformTSFMCForest
     shoes: ClothingShoesBootsJackFilled
@@ -756,6 +786,7 @@
 - type: startingGear
   id: ExpeditionMarksmanTsfGear
   equipment:
+    id: TsfInfantryIDCard
     head: ClothingHeadHelmetMercenaryBlack
     jumpsuit: ClothingUniformTSFMCForest
     shoes: ClothingShoesBootsJackFilled
@@ -771,14 +802,40 @@
 # PDV
 
 - type: entity
+  parent: IDCardStandard
+  id: PdvInfantryIDCard
+  name: PDV infantry ID card
+  components:
+  - type: PresetIdCard
+    job: PdvInfantry
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/id_cards.rsi
+    layers:
+    - state: base
+    - state: id_rakhshan
+
+- type: entity
+  id: BaseExpeditionPdvInfantry
+  abstract: true
+  components:
+  - type: NpcFactionMember
+    factions: [ PirateNF ]
+  - type: FakeMindShield
+    isEnabled: true
+    mindShieldStatusIcon: MindShieldIconPDV
+  - type: ExpeditionSoldier
+    flare: Flare
+    defibrillator: DefibrillatorCompact
+
+- type: entity
   id: MobExpeditionPdvSuppressor
-  parent: MobExpeditionSuppressor
+  parent: [ BaseExpeditionPdvInfantry, MobExpeditionSuppressor ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionSuppressorPdvGear ]
   - type: ExpeditionSoldier
     pursueStairs: true
-    magazine: Magazine762x39mmBox
+    magazine: AmmoBox556x45mmFMJ
     sidearm: WeaponPistolPollock
     headset: ClothingHeadsetAltMercenaryCommon
     radioChannel: Freelance
@@ -793,7 +850,7 @@
 
 - type: entity
   id: MobExpeditionPdvPointman
-  parent: MobExpeditionPointman
+  parent: [ BaseExpeditionPdvInfantry, MobExpeditionPointman ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionPointmanPdvGear ]
@@ -813,7 +870,7 @@
 
 - type: entity
   id: MobExpeditionPdvRifleman
-  parent: MobExpeditionRifleman
+  parent: [ BaseExpeditionPdvInfantry, MobExpeditionRifleman ]
   components:
   - type: Loadout
     prototypes: [ ExpeditionRiflemanPdvGear ]
@@ -834,6 +891,7 @@
 - type: startingGear
   id: ExpeditionSuppressorPdvGear
   equipment:
+    id: PdvInfantryIDCard
     head: ClothingHeadHelmetCombatPDV
     jumpsuit: ClothingUniformPDVInfantry
     shoes: ClothingShoesBootsJackFilled
@@ -844,11 +902,12 @@
     outerClothing: ClothingOuterArmorBPVestLightPDV
     belt: ClothingBeltPDVInfantry
   inhand:
-  - WeaponLightMachineGunL6
+  - WeaponLMGPKMS
 
 - type: startingGear
   id: ExpeditionPointmanPdvGear
   equipment:
+    id: PdvInfantryIDCard
     head: ClothingHeadHelmetCombatPDV
     jumpsuit: ClothingUniformPDVInfantry
     shoes: ClothingShoesBootsJackFilled
@@ -864,6 +923,7 @@
 - type: startingGear
   id: ExpeditionRiflemanPdvGear
   equipment:
+    id: PdvInfantryIDCard
     head: ClothingHeadHelmetCombatPDV
     jumpsuit: ClothingUniformPDVInfantry
     shoes: ClothingShoesBootsJackFilled

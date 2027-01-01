@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server.Atmos.Rotting;
+using Content.Server.Medical;
 using Content.Server.Medical.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.Components;
@@ -6,9 +8,15 @@ using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
+using Content.Shared.Item.ItemToggle;
+using Content.Shared.Medical;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.NPC.Components;
 using Content.Shared.Physics;
+using Content.Shared.Traits.Assorted;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -17,6 +25,12 @@ using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Expeditions;
 
+[RegisterComponent]
+public sealed partial class ExpeditionPatientComponent : Component
+{
+    public EntityUid Rescuer;
+}
+
 internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline, MapId map)
 {
     public MapId Map = map;
@@ -24,7 +38,7 @@ internal sealed class ExpeditionRescue(EntityUid patient, TimeSpan deadline, Map
     public TimeSpan Deadline = deadline;
     public TimeSpan SettleUntil;
     public bool Dragging;
-    public bool Dressing;
+    public EntityUid Treatment;
     public EntityUid Sentry;
     public TimeSpan SentryAlert;
     public MapCoordinates Watch;
@@ -48,6 +62,9 @@ public sealed partial class ExpeditionRescueOperator : ExpeditionOperator
 
     [DataField(required: true)]
     public TimeSpan Quiet;
+
+    [DataField(required: true)]
+    public TimeSpan ScanInterval;
 
     [DataField(required: true)]
     public TimeSpan Settle;
@@ -83,13 +100,17 @@ public sealed partial class ExpeditionRescueOperator : ExpeditionOperator
 public sealed partial class ExpeditionSquadSystem
 {
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private DefibrillatorSystem _defib = default!;
+    [Dependency] private RottingSystem _rotting = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
+    private HashSet<Entity<MobStateComponent>> _casualties = new();
 
     internal EntityUid? FindCasualty(EntityUid uid, ExpeditionRescueOperator settings)
     {
         if (!TryComp<ExpeditionSoldierComponent>(uid, out var soldier) || soldier.Squad is not { } squad ||
-            squad.Members.Count < 2 || soldier.NextRescue > _timing.CurTime || soldier.Rescue != null ||
-            soldier.Contact.IsValid() || soldier.Breach != null || !soldier.DressingItem.IsValid() ||
-            HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid) || Transform(uid).GridUid is not { } grid)
+            soldier.NextRescue > _timing.CurTime || soldier.Rescue != null || soldier.Breach != null ||
+            soldier.Contact.IsValid() || soldier.UnderFireUntil > _timing.CurTime || HasComp<ActorComponent>(uid) ||
+            !_mobs.IsAlive(uid) || Transform(uid).GridUid is not { } grid || !TryComp<NpcFactionMemberComponent>(uid, out var faction))
             return null;
 
         var range = settings.Range;
@@ -97,28 +118,75 @@ public sealed partial class ExpeditionSquadSystem
         var here = _transform.GetMapCoordinates(uid);
         foreach (var member in squad.Members)
         {
-            if (member == uid || !_mobs.IsCritical(member) || !TryComp<ExpeditionSoldierComponent>(member, out var ally) ||
-                ally.Squad != squad || HasComp<ActorComponent>(member) || Transform(member).ParentUid != grid ||
-                !TryComp<PullableComponent>(member, out var body) || body.BeingPulled || !_factions.IsEntityFriendly(uid, member))
-                continue;
+            if (member != uid && TryComp<ExpeditionSoldierComponent>(member, out var ally) && ally.Squad == squad &&
+                TryComp<MobStateComponent>(member, out var state) && state.CurrentState != MobState.Alive)
+                Consider(member);
+        }
+        if (patient != null || soldier.NextCasualtyScan > _timing.CurTime)
+            return patient;
 
-            var there = _transform.GetMapCoordinates(member);
+        _casualties.Clear();
+        _lookup.GetEntitiesInRange(here, range, _casualties, LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Approximate);
+        foreach (var (member, state) in _casualties)
+        {
+            if (state.CurrentState != MobState.Alive && !squad.Members.Contains(member))
+                Consider(member);
+        }
+        if (patient == null)
+            soldier.NextCasualtyScan = _timing.CurTime + settings.ScanInterval;
+        return patient;
+
+        void Consider(EntityUid member)
+        {
+            if (!TryComp(member, out TransformComponent? transform) || transform.ParentUid != grid ||
+                !_factions.IsMemberOfAny(member, faction.Factions) ||
+                !TryComp<PullableComponent>(member, out var body) || body.BeingPulled)
+                return;
+
+            var there = _transform.GetMapCoordinates(transform);
             if (!here.InRange(there, range) || !CanDistinguish(uid, soldier, member) ||
                 !_occluders.InRangeUnoccluded(here, there, range, ignoreTouching: false) ||
-                !TryComp<DamageableComponent>(member, out var damage) || !TryComp<HealingComponent>(soldier.DressingItem, out var healing) ||
-                !CanDress(damage, healing) || !InRig(uid, soldier, soldier.DressingItem) || ShouldWithdraw(uid, soldier) ||
+                !RescueItem(uid, soldier, member).IsValid() || ShouldWithdraw(uid, soldier) ||
                 SeekingRefuge(uid, soldier) || !SafeToHelp(uid, soldier, member, settings))
-                continue;
+                return;
 
             patient = member;
             range = Vector2.Distance(here.Position, there.Position);
         }
-        return patient;
+    }
+
+    private EntityUid RescueItem(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid patient)
+    {
+        if (!TryComp<DamageableComponent>(patient, out var damage))
+            return default;
+
+        if (_mobs.IsDead(patient))
+        {
+            var defib = soldier.DefibrillatorItem;
+            if (!InRig(uid, soldier, defib) || HasComp<UnrevivableComponent>(patient) || _rotting.IsRotten(patient) ||
+                !TryComp<DefibrillatorComponent>(defib, out var device) ||
+                !_thresholds.TryGetThresholdForState(patient, MobState.Dead, out var threshold))
+                return default;
+            if ((float) damage.TotalDamage - EffectiveHealing(damage, device.ZapHeal) < (float) threshold.Value)
+                return defib;
+        }
+        else if (!_mobs.IsCritical(patient))
+            return default;
+
+        if (Usable(soldier.DressingItem))
+            return soldier.DressingItem;
+        return Usable(soldier.MeshItem) ? soldier.MeshItem : default;
+
+        bool Usable(EntityUid item) => InRig(uid, soldier, item) && TryComp<HealingComponent>(item, out var healing) &&
+            MedicineFits(damage, healing) && CanDress(damage, healing);
     }
 
     private bool SafeToHelp(EntityUid uid, ExpeditionSoldierComponent soldier, EntityUid patient, ExpeditionRescueOperator settings)
     {
-        if (soldier.Squad is not { } squad || soldier.Contact.IsValid() ||
+        if (soldier.Squad is not { } squad || soldier.Contact.IsValid() || soldier.UnderFireUntil > _timing.CurTime ||
+            TryComp<ExpeditionPatientComponent>(patient, out var claim) && claim.Rescuer != uid &&
+            TryComp<ExpeditionSoldierComponent>(claim.Rescuer, out var medic) && medic.Rescue is { } active &&
+            active.Patient == patient && active.Deadline > _timing.CurTime && _mobs.IsAlive(claim.Rescuer) ||
             soldier.LastEnemy.IsValid() && _timing.CurTime < soldier.LastSample + settings.Quiet ||
             soldier.HeardOnly && soldier.AlertUntil > _timing.CurTime)
             return false;
@@ -128,8 +196,6 @@ public sealed partial class ExpeditionSquadSystem
             if (member == uid || member == patient || !TryComp<ExpeditionSoldierComponent>(member, out var other) ||
                 !_mobs.IsAlive(member))
                 continue;
-            if (other.Rescue is { } rescue && rescue.Patient == patient && rescue.Deadline > _timing.CurTime)
-                return false;
             if (other.Contact.IsValid() && _interaction.InRangeUnobstructed(uid, member, settings.Range, CollisionGroup.Impassable) &&
                 (Exposed(uid, other.LastKnown) || Exposed(patient, other.LastKnown)))
                 return false;
@@ -143,6 +209,7 @@ public sealed partial class ExpeditionSquadSystem
             return;
         var soldier = Comp<ExpeditionSoldierComponent>(uid);
         soldier.Rescue = new ExpeditionRescue(patient, _timing.CurTime + settings.Timeout, Transform(patient).MapID);
+        EnsureComp<ExpeditionPatientComponent>(patient).Rescuer = uid;
         AssignSentry(uid, soldier, soldier.Rescue, settings.Range);
         var destination = Transform(patient).Coordinates;
         var steering = EntityManager.System<NPCSteeringSystem>().Register(uid, destination);
@@ -185,17 +252,18 @@ public sealed partial class ExpeditionSquadSystem
             return HTNOperatorStatus.Failed;
 
         var patient = rescue.Patient;
-        if (!_mobs.IsCritical(patient))
+        if (!Exists(patient) || _mobs.IsAlive(patient))
             return HTNOperatorStatus.Finished;
-        if (HasComp<ActorComponent>(patient) || !TryComp<ExpeditionSoldierComponent>(patient, out var ally) ||
-            ally.Squad != soldier.Squad || Transform(uid).MapID != rescue.Map ||
+        if (!TryComp<NpcFactionMemberComponent>(uid, out var faction) ||
+            !_factions.IsMemberOfAny(patient, faction.Factions) ||
+            Transform(uid).MapID != rescue.Map ||
             Transform(uid).GridUid is not { } grid || Transform(patient).ParentUid != grid ||
             !TryComp<PullableComponent>(patient, out var body) || body.Puller != (rescue.Dragging ? uid : null) ||
             ShouldWithdraw(uid, soldier) || !SafeToHelp(uid, soldier, patient, settings))
             return HTNOperatorStatus.Failed;
 
-        if (rescue.Dressing)
-            return HasComp<ActiveDoAfterComponent>(uid) && _hands.GetActiveItem(uid) == soldier.DressingItem
+        if (rescue.Treatment.IsValid())
+            return HasComp<ActiveDoAfterComponent>(uid) && _hands.GetActiveItem(uid) == rescue.Treatment
                 ? HTNOperatorStatus.Continuing : HTNOperatorStatus.Finished;
 
         if (rescue.SettleUntil == default)
@@ -227,10 +295,20 @@ public sealed partial class ExpeditionSquadSystem
         if (_timing.CurTime < rescue.SettleUntil)
             return HTNOperatorStatus.Continuing;
         if (soldier.AlertUntil > _timing.CurTime && (Exposed(patient, soldier.LastKnown) || Exposed(uid, soldier.LastKnown)) ||
-            !_interaction.InRangeUnobstructed(uid, patient) || !TakeEquipment(uid, soldier, soldier.DressingItem) ||
-            !_interaction.InteractUsing(uid, soldier.DressingItem, patient, Transform(patient).Coordinates))
+            !_interaction.InRangeUnobstructed(uid, patient))
             return HTNOperatorStatus.Failed;
-        rescue.Dressing = true;
+
+        var item = RescueItem(uid, soldier, patient);
+        if (!item.IsValid() || !TakeEquipment(uid, soldier, item))
+            return HTNOperatorStatus.Failed;
+        rescue.Treatment = item;
+        if (item == soldier.DefibrillatorItem)
+        {
+            if (!_toggle.IsActivated(item) && !_toggle.TryActivate(item, uid) || !_defib.TryStartZap(item, patient, uid))
+                return HTNOperatorStatus.Failed;
+        }
+        else if (!_interaction.InteractUsing(uid, item, patient, Transform(patient).Coordinates))
+            return HTNOperatorStatus.Failed;
         return HTNOperatorStatus.Continuing;
     }
 
@@ -302,6 +380,10 @@ public sealed partial class ExpeditionSquadSystem
         EntityManager.System<NPCSteeringSystem>().Unregister(uid);
         if (rescue.Dragging && TryComp<PullableComponent>(rescue.Patient, out var body) && body.Puller == uid)
             _pulling.TryStopPull(rescue.Patient, body, uid);
-        ReturnEquipment(uid, soldier, soldier.DressingItem);
+        if (TryComp<ExpeditionPatientComponent>(rescue.Patient, out var claim) && claim.Rescuer == uid)
+            RemCompDeferred<ExpeditionPatientComponent>(rescue.Patient);
+        if (rescue.Treatment == soldier.DefibrillatorItem && Exists(rescue.Treatment) && _hands.GetActiveItem(uid) == rescue.Treatment)
+            _toggle.TryDeactivate(rescue.Treatment, uid);
+        ReturnEquipment(uid, soldier, rescue.Treatment);
     }
 }

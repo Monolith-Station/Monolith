@@ -120,4 +120,5 @@ public enum PathfindingBreadcrumbFlag : ushort
     /// Is there climbing involved
     /// </summary>
     Climb = 1 << 4,
+    Hazard = 1 << 5, // Mono
 }

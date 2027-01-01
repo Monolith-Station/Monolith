@@ -11,12 +11,14 @@ using Content.Shared.Physics;
 using Content.Shared.Slippery;
 using Content.Shared.StepTrigger.Components;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private RayCastSystem _rays = default!;
 
     private bool QueueBehindSquad(EntityUid uid, NPCSteeringComponent steering, ExpeditionSoldierComponent soldier, TransformComponent xform,
         EntityUid grid, MapGridComponent floor, Vector2 origin, Vector2 direction)
@@ -90,11 +92,28 @@ public sealed partial class NPCSteeringSystem
                 return 0;
             }
         }
-        if (!_mapSystem.TryGetTileRef(grid, floor, origin + direction * margin, out var tile) || tile.Tile.IsEmpty)
+        var now = _timing.CurTime;
+        var here = _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates);
+        var unsafeStep = !_mapSystem.TryGetTileRef(grid, floor, origin + direction * margin, out var tile) || tile.Tile.IsEmpty ||
+                         here != tile.GridIndices && _pathfindingSystem.HazardousTile(grid, floor, tile.GridIndices);
+        if (unsafeStep || now < soldier.SteerUntil || now >= steering.LastStuckTime + soldier.DetourTime)
         {
-            input = Vector2.Zero;
-            steering.Status = SteeringStatus.NoPath;
-            return 0;
+            var detour = FindStep(soldier, xform, grid, floor, origin, direction, unsafeStep);
+            if (unsafeStep)
+                steering.DirectMove = false;
+            if (detour != Vector2.Zero)
+            {
+                direction = detour;
+                input = (-rotation).RotateVec(direction) * input.Length();
+                _mapSystem.TryGetTileRef(grid, floor, origin + direction * margin, out tile);
+            }
+            else if (unsafeStep)
+            {
+                input = Vector2.Zero;
+                if (steering.CurrentPath.Count == 0 && !steering.Pathfind)
+                    steering.Status = SteeringStatus.NoPath;
+                return 0;
+            }
         }
         if (QueueBehindSquad(uid, steering, soldier, xform, grid, floor, origin, direction))
         {
@@ -106,7 +125,6 @@ public sealed partial class NPCSteeringSystem
         if (fires || smoke)
         {
             var squad = EntityManager.System<ExpeditionSquadSystem>();
-            var here = _mapSystem.TileIndicesFor(grid, floor, xform.Coordinates);
             if (here != tile.GridIndices &&
                 (fires && squad.BurningTile(grid, floor, tile.GridIndices) && !squad.BurningTile(grid, floor, here) ||
                  smoke && squad.CloudTile(grid, floor, tile.GridIndices) && !squad.BreathingSafely(uid, soldier, true) &&
@@ -119,7 +137,6 @@ public sealed partial class NPCSteeringSystem
         }
         if (soldier.SlipLookahead <= 0)
             return 0;
-        var now = _timing.CurTime;
         if (now < soldier.CheckFooting)
             return soldier.WalkFraction;
 
@@ -155,5 +172,42 @@ public sealed partial class NPCSteeringSystem
 
         soldier.WalkFraction = Math.Min(1, threshold * 0.9f / modifier.CurrentWalkSpeed);
         return soldier.WalkFraction;
+    }
+
+    private Vector2 FindStep(ExpeditionSoldierComponent soldier, TransformComponent xform, EntityUid grid,
+        MapGridComponent floor, Vector2 origin, Vector2 forward, bool unsafeStep)
+    {
+        var now = _timing.CurTime;
+        var filter = new QueryFilter { MaskBits = (int) CollisionGroup.MobMask };
+        var reach = soldier.EdgeLookahead + soldier.PathClearance;
+        if (now < soldier.SteerUntil && Clear(soldier.SteerDirection))
+            return soldier.SteerDirection;
+        if (!unsafeStep && Clear(forward))
+            return Vector2.Zero;
+
+        var side = new Vector2(-forward.Y, forward.X);
+        foreach (var direction in (ReadOnlySpan<Vector2>)[Vector2.Normalize(forward + side), Vector2.Normalize(forward - side), side, -side])
+        {
+            if (!Clear(direction))
+                continue;
+            soldier.SteerDirection = direction;
+            soldier.SteerUntil = now + soldier.DetourTime;
+            return direction;
+        }
+        return Vector2.Zero;
+
+        bool Clear(Vector2 direction)
+        {
+            var step = direction * reach;
+            var edge = new Vector2(-direction.Y, direction.X) * soldier.PathClearance;
+            return Safe(origin + direction * soldier.EdgeLookahead) && Safe(origin + step) &&
+                   Safe(origin + step + edge) && Safe(origin + step - edge) &&
+                   !_rays.CastRayClosest(xform.MapID, origin, step, filter).Hit &&
+                   !_rays.CastRayClosest(xform.MapID, origin + edge, step, filter).Hit &&
+                   !_rays.CastRayClosest(xform.MapID, origin - edge, step, filter).Hit;
+        }
+
+        bool Safe(Vector2 point) => _mapSystem.TryGetTileRef(grid, floor, point, out var tile) && !tile.Tile.IsEmpty &&
+            !_pathfindingSystem.HazardousTile(grid, floor, tile.GridIndices);
     }
 }

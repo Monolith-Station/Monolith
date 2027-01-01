@@ -41,6 +41,10 @@ public sealed partial class ExpeditionSquadSystem
             ent.Comp.DressingItem = Pack(ent, rig.Value, dressing, ent.Comp.DressingCount);
         if (ent.Comp.Mesh is { } mesh)
             ent.Comp.MeshItem = Pack(ent, rig.Value, mesh, ent.Comp.MeshCount);
+        if (ent.Comp.Flare is { } flare)
+            ent.Comp.FlareItem = Pack(ent, rig.Value, flare);
+        if (ent.Comp.Defibrillator is { } defibrillator)
+            ent.Comp.DefibrillatorItem = Pack(ent, rig.Value, defibrillator);
     }
 
     private EntityUid Pack(EntityUid uid, EntityUid rig, EntProtoId prototype, int count = 1)

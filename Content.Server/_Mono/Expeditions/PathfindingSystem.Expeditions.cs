@@ -1,7 +1,46 @@
+using Content.Shared.Tag;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
+
 namespace Content.Server.NPC.Pathfinding;
+
+[RegisterComponent]
+public sealed partial class ExpeditionHazardComponent : Component
+{
+    [DataField]
+    public ProtoId<TagPrototype>? Bridge;
+}
 
 public sealed partial class PathfindingSystem
 {
+    [Dependency] private TagSystem _tags = default!;
+
+    internal bool HazardousTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
+    {
+        if (Count<ExpeditionHazardComponent>() == 0)
+            return false;
+
+        foreach (var uid in _maps.GetAnchoredEntities(grid, floor, tile))
+        {
+            if (!TryComp<ExpeditionHazardComponent>(uid, out var hazard))
+                continue;
+            if (hazard.Bridge is not { } bridge)
+                return true;
+
+            var covered = false;
+            foreach (var cover in _maps.GetAnchoredEntities(grid, floor, tile))
+            {
+                if (!_tags.HasTag(cover, bridge))
+                    continue;
+                covered = true;
+                break;
+            }
+            if (!covered)
+                return true;
+        }
+        return false;
+    }
+
     internal bool ClearDistrictPaths(EntityUid map)
     {
         if (!TryComp<GridPathfindingComponent>(map, out var grid))
