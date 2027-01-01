@@ -13,7 +13,7 @@ public sealed partial class SafetyDepositFilterComponent : Component
 
     /// <summary>Maximum combined turn-in payout per occupied inventory tile, including contents.</summary>
     [DataField(required: true)]
-    public int MaxPayoutPerTile;
+    public double MaxPayoutPerTile;
 
     /// <summary>Reagents that can't be deposited in any quantity.</summary>
     [DataField(required: true)]

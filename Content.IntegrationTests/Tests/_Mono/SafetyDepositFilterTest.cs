@@ -83,8 +83,8 @@ public sealed class SafetyDepositFilterTest
 
             var pen = Spawn("Pen");
             var payout = entities.EnsureComponent<ContrabandComponent>(pen);
-            payout.TurnInValues["Doubloon"] = filter.MaxPayoutPerTile;
-            payout.TurnInValues["FederationMilitaryCredit"] = filter.MaxPayoutPerTile;
+            payout.TurnInValues["Doubloon"] = 2;
+            payout.TurnInValues["FederationMilitaryCredit"] = 2;
             Assert.That(Accepts(pen), Is.True);
             payout.TurnInValues["Doubloon"]++;
             Assert.That(Accepts(pen), Is.False);
@@ -97,8 +97,15 @@ public sealed class SafetyDepositFilterTest
             entities.EnsureComponent<ContrabandComponent>(sleeve).TurnInValues["FederationMilitaryCredit"] = 1;
             Assert.That(Accepts(sleeve), Is.False);
 
+            var wrench = Spawn("Wrench");
+            var reward = entities.EnsureComponent<ContrabandComponent>(wrench);
+            reward.TurnInValues["FederationMilitaryCredit"] = 5;
+            Assert.That(Accepts(wrench), Is.True);
+            reward.TurnInValues["FederationMilitaryCredit"] = 6;
+            Assert.That(Accepts(wrench), Is.False);
+
             var stack = Spawn("SheetSteel10");
-            entities.EnsureComponent<ContrabandComponent>(stack).TurnInValues["FederationMilitaryCredit"] = 1;
+            entities.EnsureComponent<ContrabandComponent>(stack).TurnInValues["FederationMilitaryCredit"] = 2;
             Assert.That(Accepts(stack), Is.False);
 
             var torso = Spawn("TorsoBorg");

@@ -16,7 +16,7 @@
   - type: SafetyDepositFilter
     maxDepth: 6
     maxEntities: 128
-    maxPayoutPerTile: 2
+    maxPayoutPerTile: 2.5
     reagents:
     - Letoferol
     - NaturalLetoferol

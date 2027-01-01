@@ -73,7 +73,7 @@ public sealed partial class SafetyDepositBoxSystem
             return true;
 
         return TryComp<ItemComponent>(uid, out var item) &&
-               payout <= (long) filter.MaxPayoutPerTile * _items.GetItemShape(item).GetArea();
+               payout <= filter.MaxPayoutPerTile * _items.GetItemShape(item).GetArea();
     }
 
     private bool CanDepositSolution(SafetyDepositFilterComponent filter, Solution solution)
