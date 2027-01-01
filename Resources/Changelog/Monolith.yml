@@ -29443,3 +29443,14 @@ Entries:
   id: 3106
   time: '2027-01-01T14:13:39.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5407
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        You'll get a malus on your sale price (for both items & gas) now if you
+        just sell a bunch at the same station. It's very forgiving this time
+        compared to taxes, you'll still make a million if you sell a million,
+        but you'll only get $5-6m if you sell $100m.
+  id: 3107
+  time: '2027-01-01T15:54:12.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5410
