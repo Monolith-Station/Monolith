@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Content.Server._Mono.Administration; // Mono
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -55,6 +56,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private IReplayRecordingManager _replay = default!;
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private AutoModSystem _autoMod = default!; // Mono
     [Dependency] private IChatSanitizationManager _sanitizer = default!;
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
@@ -242,7 +244,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool shouldCapitalizeTheWordI = (!CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Parent.Name == "en")
             || (CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Name == "en");
 
-        message = SanitizeInGameICMessage(source, message, out var emoteStr, shouldCapitalize, shouldPunctuate, shouldCapitalizeTheWordI);
+        // Mono Start
+        var prepared = PrepareSpeech(source, message, out var radioPrefix, out var emoteStr);
+        if (player != null && BlockedSpeech(source, player, message, radioPrefix + prepared, checkRadioPrefix, desiredType))
+            return;
+
+        message = radioPrefix + FormatSpeech(prepared, shouldCapitalize, shouldPunctuate, shouldCapitalizeTheWordI);
+        // Mono End
 
         var prefix = _language.GetLanguageFromPrefix(source, ref message, out var parsed, true); // Starlight: Language prefixes
         language = parsed && _language.CanSpeak(source, prefix) ? prefix : language;
@@ -324,6 +332,11 @@ public sealed partial class ChatSystem : SharedChatSystem
         // in-game IC messages.
         if (player?.AttachedEntity is not { Valid: true } entity || source != entity)
             return;
+
+        // Mono Start
+        if (_autoMod.Blocked(player, message))
+            return;
+        // Mono End
 
         message = SanitizeInGameOOCMessage(message);
 
@@ -1016,13 +1029,26 @@ public sealed partial class ChatSystem : SharedChatSystem
     // ReSharper disable once InconsistentNaming
     private string SanitizeInGameICMessage(EntityUid source, string message, out string? emoteStr, bool capitalize = true, bool punctuate = false, bool capitalizeTheWordI = true)
     {
-        var newMessage = SanitizeMessageReplaceWords(message.Trim());
+        // Mono Start
+        var prepared = PrepareSpeech(source, message, out var prefix, out emoteStr);
+        return prefix + FormatSpeech(prepared, capitalize, punctuate, capitalizeTheWordI);
+    }
 
-        GetRadioKeycodePrefix(source, newMessage, out newMessage, out var prefix);
+    private string PrepareSpeech(EntityUid source, string message, out string prefix, out string? emoteStr)
+    {
+        var newMessage = SanitizeMessageReplaceWords(message.Trim());
+        GetRadioKeycodePrefix(source, newMessage, out newMessage, out prefix);
+        // Mono End
 
         // Sanitize it first as it might change the word order
         _sanitizer.TrySanitizeEmoteShorthands(newMessage, source, out newMessage, out emoteStr);
+        // Mono Start
+        return newMessage;
+    }
 
+    private string FormatSpeech(string newMessage, bool capitalize, bool punctuate, bool capitalizeTheWordI)
+    {
+        // Mono End
         if (capitalize)
             newMessage = SanitizeMessageCapital(newMessage);
         if (capitalizeTheWordI)
@@ -1030,7 +1056,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (punctuate)
             newMessage = SanitizeMessagePeriod(newMessage);
 
-        return prefix + newMessage;
+        return newMessage; // Mono
     }
 
     private string SanitizeInGameOOCMessage(string message)

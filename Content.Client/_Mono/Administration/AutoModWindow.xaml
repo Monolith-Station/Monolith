@@ -1,0 +1,30 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+               Title="{Loc automod-title}" MinSize="610 400">
+    <BoxContainer Orientation="Vertical" SeparationOverride="5" Margin="6">
+        <BoxContainer SeparationOverride="5">
+            <LineEdit Name="Search" HorizontalExpand="True" PlaceHolder="{Loc automod-search}" />
+            <Button Name="AddRule" Text="{Loc automod-add}" />
+        </BoxContainer>
+        <ItemList Name="Rules" VerticalExpand="True" />
+        <BoxContainer Name="PatternRow" SeparationOverride="5">
+            <Label Name="Headset" Text="{Loc automod-headset}" />
+            <LineEdit Name="Pattern" HorizontalExpand="True" PlaceHolder="{Loc automod-pattern}" />
+            <CheckBox Name="Regex" Text="{Loc automod-regex}" />
+        </BoxContainer>
+        <BoxContainer SeparationOverride="5">
+            <Label Text="{Loc automod-action}" />
+            <OptionButton Name="Punishment" HorizontalExpand="True" />
+            <BoxContainer Name="Duration" SeparationOverride="4">
+                <LineEdit Name="Minutes" MinWidth="95" />
+                <Label Text="{Loc automod-minutes}" />
+            </BoxContainer>
+        </BoxContainer>
+        <LineEdit Name="Reason" PlaceHolder="{Loc automod-reason}" />
+        <BoxContainer SeparationOverride="5">
+            <Label Name="Feedback" HorizontalExpand="True" ClipText="True" />
+            <controls:ConfirmButton Name="Remove" Text="{Loc automod-delete}" ConfirmationText="{Loc automod-confirm}" />
+            <Button Name="Save" Text="{Loc automod-save}" />
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>

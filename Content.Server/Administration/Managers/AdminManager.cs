@@ -355,6 +355,7 @@ namespace Content.Server.Administration.Managers
             }
             else if (e.NewStatus == SessionStatus.Disconnected)
             {
+                _adminDataLoaded.Remove(e.Session); // Mono
                 if (_admins.Remove(e.Session, out var reg ) && _cfg.GetCVar(CCVars.AdminAnnounceLogout))
                 {
                     if (reg.Data.Stealth)
@@ -372,9 +373,19 @@ namespace Content.Server.Administration.Managers
             }
         }
 
+        // Mono Start
+        private HashSet<ICommonSession> _adminDataLoaded = new();
+
+        public bool IsAdminDataLoaded(ICommonSession session) => _adminDataLoaded.Contains(session);
+        // Mono End
+
         private async void LoginAdminMaybe(ICommonSession session)
         {
             var adminDat = await LoadAdminData(session);
+            // Mono Start
+            if (session.Status == SessionStatus.InGame)
+                _adminDataLoaded.Add(session);
+            // Mono End
             if (adminDat == null)
             {
                 // Not an admin.

@@ -5,6 +5,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared._Mono.Radio;
 using Robust.Shared.Prototypes;
 using Content.Server.Administration.Logs;
+using Content.Server.Administration.Managers;
 using Content.Shared.Database;
 
 namespace Content.Server._Mono.Radio;
@@ -16,6 +17,22 @@ public sealed partial class HeadsetPunishmentSystem : EntitySystem
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private StunSystem _stun = default!;
     [Dependency] private IAdminLogManager _logger = default!;
+    [Dependency] private IAdminManager _admins = default!;
+
+    public event Action? WordsChanged;
+    internal HashSet<string> DisabledWords { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public IEnumerable<string> ActiveWords()
+    {
+        foreach (var id in _activePrototypes)
+        {
+            if (!_prototypes.TryIndex<HeadsetPunishmentPrototype>(id, out var config))
+                continue;
+
+            foreach (var word in config.Words)
+                yield return word;
+        }
+    }
 
     private readonly HashSet<string> _activePrototypes = new(StringComparer.OrdinalIgnoreCase) { "Default" };
 
@@ -41,16 +58,27 @@ public sealed partial class HeadsetPunishmentSystem : EntitySystem
         if (!_prototypes.HasIndex<HeadsetPunishmentPrototype>(id))
             return false;
 
-        return _activePrototypes.Add(id);
+        if (!_activePrototypes.Add(id))
+            return false;
+
+        WordsChanged?.Invoke();
+        return true;
     }
 
     public bool RemovePrototype(string id)
     {
-        return _activePrototypes.Remove(id);
+        if (!_activePrototypes.Remove(id))
+            return false;
+
+        WordsChanged?.Invoke();
+        return true;
     }
 
     public void Punish(EntityUid wearer, EntityUid headset, string message)
     {
+        if (_admins.IsAdmin(wearer, includeDeAdmin: true))
+            return;
+
         var epicenter = Transform(headset).Coordinates;
         var stunSeconds = 0f;
         var punished = false;
@@ -62,7 +90,10 @@ public sealed partial class HeadsetPunishmentSystem : EntitySystem
 
             var matches = 0;
             foreach (var word in config.Words)
-                matches += CountMatches(message, word);
+            {
+                if (!DisabledWords.Contains(word))
+                    matches += CountMatches(message, word);
+            }
 
             if (matches == 0)
                 continue;
@@ -95,7 +126,7 @@ public sealed partial class HeadsetPunishmentSystem : EntitySystem
         QueueDel(headset);
     }
 
-    private static int CountMatches(string message, string word)
+    internal static int CountMatches(string message, string word)
     {
         if (string.IsNullOrWhiteSpace(word))
             return 0;

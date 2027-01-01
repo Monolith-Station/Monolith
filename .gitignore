@@ -22,6 +22,11 @@ x64/
 x86/
 bld/
 [Bb]in/
+# Mono Start
+automod.json
+automod.json.tmp
+automod.json.bak
+# Mono End
 [Oo]bj/
 [Ll]og/
 

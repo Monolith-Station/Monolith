@@ -1,4 +1,5 @@
 using Content.Server.Administration.Logs;
+using Content.Server.Chat.Systems; // Mono
 using Content.Shared.Actions;
 using Content.Shared.Database;
 using Content.Shared.Speech.Components;
@@ -11,6 +12,7 @@ namespace Content.Server.Speech.EntitySystems;
 public sealed partial class MeleeSpeechSystem : SharedMeleeSpeechSystem
 {
     [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private ChatSystem _chat = default!; // Mono
     [Dependency] private SharedActionsSystem _actionSystem = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
     public override void Initialize()
@@ -36,6 +38,11 @@ public sealed partial class MeleeSpeechSystem : SharedMeleeSpeechSystem
         var battlecry = args.Battlecry;
         if (battlecry.Length > comp.MaxBattlecryLength)
             battlecry = battlecry[..comp.MaxBattlecryLength];
+        // Mono Start
+        if (!TryComp<ActorComponent>(args.Actor, out var actor) ||
+            _chat.BlockedSpeech(args.Actor, actor.PlayerSession, battlecry.Trim()))
+            return;
+        // Mono End
         TryChangeBattlecry(uid, battlecry, meleeSpeechUser);
     }
     /// <summary>
