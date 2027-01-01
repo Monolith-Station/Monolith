@@ -142,10 +142,13 @@ public sealed partial class ExpeditionSquadSystem
         return useful > 0 && useful >= minimum;
     }
 
-    private static float EffectiveHealing(DamageableComponent damage, HealingComponent healing)
+    private static float EffectiveHealing(DamageableComponent damage, HealingComponent healing) =>
+        EffectiveHealing(damage, healing.Damage);
+
+    private static float EffectiveHealing(DamageableComponent damage, DamageSpecifier healing)
     {
         var useful = 0f;
-        foreach (var (type, amount) in healing.Damage.DamageDict)
+        foreach (var (type, amount) in healing.DamageDict)
         {
             if (amount >= 0 || !damage.Damage.DamageDict.TryGetValue(type, out var injury) || injury <= 0)
                 continue;

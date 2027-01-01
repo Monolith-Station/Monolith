@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Expeditions;
 using Content.Shared._Mono.Crocus;
 using Robust.Shared.Prototypes;
 
@@ -20,6 +21,15 @@ public sealed partial class CrocusOperationsComponent : Component
     [DataField(required: true)] public Vector2i BreakerTile;
     [DataField(required: true)] public Dictionary<CrocusMission, List<CrocusSite>> Sites = new();
 
+    [DataField(required: true)] public EntProtoId<ExpeditionSquadSpawnerComponent> TsfSquad;
+    [DataField(required: true)] public EntProtoId<ExpeditionSquadSpawnerComponent> PdvSquad;
+    [DataField(required: true)] public int TeamSize;
+    [DataField(required: true)] public int MaxSquads;
+    [DataField(required: true)] public TimeSpan WaveInterval;
+    [DataField(required: true)] public float ReturnFireRange;
+    [DataField(required: true)] public float NearMissRadius;
+
+    public TimeSpan NextWave;
     public EntityUid Map;
     public Dictionary<string, CrocusMapLayer> MapLayers = new();
     public EntityUid Breaker;
@@ -58,3 +68,15 @@ public sealed partial class CrocusTargetComponent : Component
 
 [RegisterComponent]
 public sealed partial class CrocusRelayTrackerComponent : Component;
+
+[RegisterComponent]
+public sealed partial class CrocusInfantryComponent : Component
+{
+    [DataField] public bool Tsf;
+}
+
+[RegisterComponent]
+public sealed partial class CrocusDockworkerComponent : Component
+{
+    public EntityUid Rule;
+}

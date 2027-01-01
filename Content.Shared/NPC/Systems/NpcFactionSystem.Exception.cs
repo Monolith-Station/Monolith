@@ -105,6 +105,15 @@ public sealed partial class NpcFactionSystem
         target.Comp.Entities.Add(ent);
     }
 
+    // Mono Start
+    public void StopIgnoring(EntityUid uid, EntityUid target)
+    {
+        if (_exceptionQuery.TryComp(uid, out var exceptions) && exceptions.Ignored.Remove(target) &&
+            !exceptions.Hostiles.Contains(target) && _trackerQuery.TryComp(target, out var tracker))
+            tracker.Entities.Remove(uid);
+    }
+    // Mono End
+
     /// <summary>
     /// Makes an entity no longer be considered hostile, if it was.
     /// Doesn't apply to regular faction hostilities.

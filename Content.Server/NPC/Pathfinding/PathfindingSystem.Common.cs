@@ -68,6 +68,11 @@ public sealed partial class PathfindingSystem
     {
         var modifier = 1f;
 
+        // Mono Start
+        if ((request.Flags & PathFlags.AvoidHazards) != 0 && (end.Data.Flags & PathfindingBreadcrumbFlag.Hazard) != 0)
+            return 0f;
+        // Mono End
+
         // TODO
         if ((end.Data.Flags & PathfindingBreadcrumbFlag.Space) != 0x0)
         {

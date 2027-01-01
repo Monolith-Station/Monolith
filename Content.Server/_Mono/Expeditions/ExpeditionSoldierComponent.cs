@@ -301,6 +301,16 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField]
     public int MeshCount = 1;
 
+    [DataField]
+    public EntProtoId? Defibrillator;
+
+    [DataField]
+    public EntProtoId? Flare;
+
+    public EntityUid DefibrillatorItem;
+    public EntityUid FlareItem;
+    public TimeSpan NextFlare;
+    public TimeSpan NextCasualtyScan;
     public EntityUid DressingItem;
     public EntityUid MeshItem;
     public EntityUid TreatmentItem;
@@ -339,6 +349,15 @@ public sealed partial class ExpeditionSoldierComponent : Component
     [DataField(required: true)]
     public float RollStacks;
 
+    [DataField(required: true)]
+    public TimeSpan RollRecovery;
+
+    [DataField(required: true)]
+    public TimeSpan DetourTime;
+
+    public TimeSpan RollAfter;
+    public TimeSpan SteerUntil;
+    public Vector2 SteerDirection;
     public TimeSpan CheckDanger;
     public TimeSpan EscapeUntil;
 
@@ -495,6 +514,7 @@ public sealed class ExpeditionSquad(ExpeditionTraining training, bool radios)
     public TimeSpan SwapAt;
     public int FlankSide;
     public TimeSpan NextThrow;
+    public TimeSpan NextFlare;
     public List<EntityUid> Members = new();
     internal ExpeditionPatrol? Patrol;
 }

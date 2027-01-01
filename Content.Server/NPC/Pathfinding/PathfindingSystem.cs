@@ -493,7 +493,12 @@ namespace Content.Server.NPC.Pathfinding
                 return PathFlags.None;
             }
 
-            return GetFlags(npc.Blackboard);
+            // Mono Start
+            var flags = GetFlags(npc.Blackboard);
+            if (HasComp<Content.Server._Mono.Expeditions.ExpeditionSoldierComponent>(uid))
+                flags |= PathFlags.AvoidHazards;
+            return flags;
+            // Mono End
         }
 
         public PathFlags GetFlags(NPCBlackboard blackboard)

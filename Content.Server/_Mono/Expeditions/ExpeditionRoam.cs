@@ -26,6 +26,15 @@ public sealed partial class ExpeditionRoamSettings
 
     [DataField]
     public TimeSpan StairInterval;
+
+    [DataField]
+    public float StairRange;
+
+    [DataField]
+    public float StairChance;
+
+    [DataField]
+    public TimeSpan FloorVisit;
 }
 
 internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settings)
@@ -38,8 +47,12 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
     private bool _pending;
     private float _length;
 
+    public EntityUid? ObjectiveFloor;
     public bool Ready => _trail.Count > 0;
-    public float StairRange => settings.LegRange;
+    public float StairRange => settings.StairRange;
+    public float StairChance => settings.StairChance;
+    public ExpeditionStair? Return;
+    public TimeSpan ReturnAt;
     public TimeSpan StairInterval => settings.StairInterval;
     public TimeSpan CheckStairsAt;
     public EntityUid LastRamp;
@@ -49,6 +62,8 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
     public ExpeditionStair? Route(EntityUid from, TimeSpan now)
     {
+        if (Return is { } back && back.From == from && from != ObjectiveFloor && now >= ReturnAt)
+            return back;
         if (Transfer is { } stair && stair.From == from && now < TransferUntil)
             return stair;
         return _crossings.TryGetValue(from, out var link) ? link : null;
@@ -56,11 +71,33 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
     public void Crossed(ExpeditionStair stair, TimeSpan now)
     {
+        if (Return == stair)
+            Return = null;
+        else
+        {
+            Return = stair.Reverse();
+            ReturnAt = now + settings.FloorVisit;
+        }
         _crossings.Remove(stair.To);
         _crossings[stair.From] = stair;
         Transfer = null;
         LastRamp = stair.Ramp;
         CheckStairsAt = now + StairInterval;
+    }
+
+    public void Redirect(ExpeditionPatrol patrol, Vector2 objective, EntityUid floor, TimeSpan now)
+    {
+        if (home == objective && ObjectiveFloor == floor)
+            return;
+
+        Transfer = null;
+        if (Return != null)
+            ReturnAt = now;
+        patrol.Advance(now, false);
+        home = objective;
+        ObjectiveFloor = floor;
+        _goal = null;
+        _previous = null;
     }
 
     public bool InBounds(Vector2 point) => Vector2.DistanceSquared(home, point) <= settings.Radius * settings.Radius;
@@ -144,6 +181,8 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
             var end = result.Path.Count - 1;
             var limit = Math.Max(settings.Radius * settings.Radius, Vector2.DistanceSquared(home, origin));
+            if (ObjectiveFloor != null && !InBounds(origin))
+                limit = float.PositiveInfinity;
             for (var i = 0; i <= end; i++)
             {
                 var node = result.Path[i];

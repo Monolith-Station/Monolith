@@ -370,7 +370,7 @@ namespace Content.Server.GameTicking
         public async void StartRound(bool force = false)
         {
             // If this game ticker is a dummy or the round is already being started, do nothing!
-            if (DummyTicker || _startingRound || WaitForClimateVotes(force)) // Mono
+            if (DummyTicker || _startingRound || WaitForCrocusVotes(force)) // Mono
                 return;
 
             _startingRound = true;
@@ -980,7 +980,7 @@ namespace Content.Server.GameTicking
             // Mono Start
             _roundStartGeneration++;
             _startingRound = false;
-            ResetClimateVotes();
+            ResetCrocusVotes();
             // Mono End
             ReplayEndRound();
 

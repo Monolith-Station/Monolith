@@ -18,6 +18,13 @@
     demolitionPoints: 4
     shipmentSize: 12
     radius: 8
+    tsfSquad: SpawnCrocusTsf
+    pdvSquad: SpawnCrocusPdv
+    teamSize: 8
+    maxSquads: 3
+    waveInterval: 90
+    returnFireRange: 24
+    nearMissRadius: 0.8
     breakerTile: 13,27
     sites:
       Radio:

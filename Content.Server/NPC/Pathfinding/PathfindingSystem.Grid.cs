@@ -51,6 +51,7 @@ public sealed partial class PathfindingSystem
         SubscribeLocalEvent<CollisionLayerChangeEvent>(OnCollisionLayerChange);
         SubscribeLocalEvent<PhysicsBodyTypeChangedEvent>(OnBodyTypeChange);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChange);
+        SubscribeLocalEvent<Content.Shared.Tag.TagComponent, AnchorStateChangedEvent>(OnBridgeAnchorChanged); // Mono
         _transform.OnGlobalMoveEvent += OnMoveEvent;
     }
 
@@ -258,6 +259,7 @@ public sealed partial class PathfindingSystem
         // Mono Start
         if (xform.ParentUid == xform.GridUid &&
             _fixturesQuery.TryGetComponent(ev.BodyUid, out var fixtures) && !IsBodyRelevant(fixtures) &&
+            !HasComp<ExpeditionHazardComponent>(ev.BodyUid) &&
             TryComp<GridPathfindingComponent>(xform.GridUid, out var grid) &&
             grid.Chunks.TryGetValue(GetOrigin(xform.LocalPosition), out var chunk) &&
             !chunk.SampledBodies.Contains(ev.BodyUid))
@@ -457,6 +459,10 @@ public sealed partial class PathfindingSystem
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
                 var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
+                // Mono Start
+                if (!tile.Tile.IsEmpty && HazardousTile(grid.Owner, grid.Comp, tilePos))
+                    flags |= PathfindingBreadcrumbFlag.Hazard;
+                // Mono End
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();

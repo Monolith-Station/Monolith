@@ -7,6 +7,9 @@
     snap:
     - Wall
   components:
+  # Mono
+  - type: ExpeditionHazard
+    bridge: Catwalk
   - type: TileEmission
     color: "#FF4500"
   - type: StepTrigger

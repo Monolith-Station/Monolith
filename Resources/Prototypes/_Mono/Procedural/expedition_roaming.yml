@@ -10,7 +10,10 @@
       minProgress: 5
       nodes: 180
       attempts: 3
-      stairInterval: 22
+      stairInterval: 45
+      stairRange: 5
+      stairChance: 0.25
+      floorVisit: 18
 
 - type: entity
   id: SpawnExpeditionRoamingPatrolRadio

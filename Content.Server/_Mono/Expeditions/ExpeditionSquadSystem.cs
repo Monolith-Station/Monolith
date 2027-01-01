@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server._EinsteinEngines.Language;
 using Content.Server.Chat.Systems;
@@ -351,14 +352,7 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         var positions = SquadPositions(ent, xform);
         if (positions.Count < ent.Comp.Members.Count)
             Log.Warning($"Only {positions.Count} clear squad positions at {ToPrettyString(ent)} for {ent.Comp.Members.Count} members.");
-        ExpeditionSquad? squad = null;
-        for (var i = 0; i < positions.Count; i++)
-        {
-            squad = SpawnMember(ent.Comp, i, positions[i], squad);
-            if (squad == null)
-                break;
-        }
-
+        var squad = SpawnSquad(ent.Comp, positions);
         if (squad != null && xform.GridUid is { } grid)
         {
             if (ent.Comp.Roam is { } settings)
@@ -371,6 +365,34 @@ public sealed partial class ExpeditionSquadSystem : EntitySystem
         }
 
         QueueDel(ent);
+    }
+
+    internal ExpeditionSquad? SpawnPatrol(ExpeditionSquadSpawnerComponent marker, EntityUid grid, Vector2i center,
+        Vector2 objective)
+    {
+        if (marker.Roam == null || !TryComp<MapGridComponent>(grid, out var mapGrid))
+            return null;
+
+        var positions = ClearPositions(grid, mapGrid, center, marker.Members.Count, marker.SpawnRadius, marker.Formation);
+        if (positions.Count != marker.Members.Count)
+            return null;
+
+        var squad = SpawnSquad(marker, positions);
+        if (squad != null)
+            squad.Patrol = new ExpeditionPatrol(grid, [], 0, 1) { Roam = new ExpeditionRoam(objective, marker.Roam) };
+        return squad;
+    }
+
+    private ExpeditionSquad? SpawnSquad(ExpeditionSquadSpawnerComponent marker, List<EntityCoordinates> positions)
+    {
+        ExpeditionSquad? squad = null;
+        for (var i = 0; i < positions.Count; i++)
+        {
+            squad = SpawnMember(marker, i, positions[i], squad);
+            if (squad == null)
+                break;
+        }
+        return squad;
     }
 
     private ExpeditionSquad? SpawnMember(ExpeditionSquadSpawnerComponent marker, int index, EntityCoordinates position, ExpeditionSquad? squad)

@@ -441,7 +441,7 @@ public sealed partial class NPCCombatSystem
         foreach (var other in _lane)
         {
             if (other == uid || !_factionQuery.TryGetComponent(other, out var faction) ||
-                !_factions.IsEntityFriendly(uid, (other, faction)))
+                !_factions.IsEntityFriendly(uid, (other, faction)) && !_factions.IsIgnored(uid, other))
                 continue;
 
             var delta = _transform.GetWorldPosition(other) - origin;
