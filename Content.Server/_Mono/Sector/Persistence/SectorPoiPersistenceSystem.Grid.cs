@@ -151,7 +151,7 @@ public sealed partial class SectorPoiPersistenceSystem
         }
     }
 
-    private GridSnapshot CaptureGrid(EntityUid grid, SectorPoiPayload payload)
+    private GridSnapshot CaptureGrid(string key, EntityUid grid, SectorPoiPayload payload)
     {
         if (!TryComp<MapGridComponent>(grid, out var mapGrid) || !_map.GetAllTiles(grid, mapGrid).MoveNext())
             throw new InvalidDataException("Refusing to overwrite a POI snapshot with an empty grid.");
@@ -242,7 +242,10 @@ public sealed partial class SectorPoiPersistenceSystem
                 Transform(uid) is { Anchored: true } transform && transform.ParentUid == grid)
             {
                 var tile = _map.LocalToTile(grid, mapGrid, transform.Coordinates);
-                (payload.ReactorsV1 ??= []).Add(_loadingDock.CapturePoiReactor(uid, tile));
+                if (_loadingDock.CapturePoiReactor(uid, tile) is { } state)
+                    (payload.ReactorsV1 ??= []).Add(state);
+                else
+                    Log.Warning($"POI '{key}': saving reactor at {tile} with prototype internals.");
             }
 
             if (nodes.TryComp(uid, out var container))
@@ -410,9 +413,11 @@ public sealed partial class SectorPoiPersistenceSystem
                 foreach (var reactor in reactors)
                 {
                     var tile = new Vector2i(reactor.Key.X, reactor.Key.Y);
-                    var uid = _map.GetAnchoredEntities(restored, tile).SingleOrDefault(ent => HasComp<NuclearReactorComponent>(ent));
-                    if (!uid.IsValid() || !_loadingDock.RestorePoiReactor(uid, reactor))
-                        throw new InvalidDataException($"Couldn't restore the reactor at {tile}.");
+                    var matches = _map.GetAnchoredEntities(restored, tile)
+                        .Where(ent => HasComp<NuclearReactorComponent>(ent) && MetaData(ent).EntityPrototype?.ID == reactor.Key.Host)
+                        .Take(2).ToArray();
+                    if (matches.Length != 1 || !_loadingDock.RestorePoiReactor(matches[0], reactor))
+                        Log.Warning($"POI '{key}': couldn't restore reactor internals at {tile}, keeping defaults.");
                 }
             }
 
@@ -423,11 +428,11 @@ public sealed partial class SectorPoiPersistenceSystem
         }
         catch (Exception e)
         {
-            _skipSave.Add(key);
+            _gridFallbacks.Add(key);
             if (result != null)
                 _mapLoader.Delete(result);
 
-            Log.Error($"Grid restore failed for '{key}'. Using the base layout and preserving the save: {e}");
+            Log.Error($"Grid restore failed for '{key}'. Using the base layout and preserving the saved snapshot: {e}");
             return false;
         }
     }

@@ -95,6 +95,29 @@ public sealed partial class DrydockSystem
                provider.Capacity > 0 && ArmRoundFits(provider, product);
     }
 
+    internal LoadItem ResetInvalidPersistedArmItem(LoadItem item)
+    {
+        if (item == null || !EngineeringPrototype(item.Proto, out var proto) || ValidArmItem(item, proto))
+            return item!;
+
+        proto.TryComp<BallisticAmmoProviderComponent>(out var provider, Factory);
+        proto.TryComp<ChamberMagazineAmmoProviderComponent>(out var chamber, Factory);
+        var ammo = provider?.Proto?.Id;
+        var infinite = provider?.InfiniteUnspawned == true;
+        var reset = item with
+        {
+            Spent = false,
+            VirtualProto = ammo,
+            VirtualCount = provider != null && ammo != null && !infinite ? provider.UnspawnedCount : 0,
+            Infinite = infinite,
+            BoltClosed = chamber?.BoltClosed,
+            Magazine = null,
+            Chamber = null,
+            Rounds = [],
+        };
+        return ValidArmItem(reset, proto) ? reset : item;
+    }
+
     private bool ValidArmItem(LoadItem item, EntityPrototype proto, int depth = 0, bool run = false)
     {
         if (depth > 3 || proto.Abstract || item.Proto != proto.ID || item.Count < 1 || !run && item.Count != 1 ||
