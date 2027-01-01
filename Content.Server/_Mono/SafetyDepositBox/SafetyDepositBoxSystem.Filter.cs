@@ -27,13 +27,25 @@ public sealed partial class SafetyDepositBoxSystem
             args.Cancel();
     }
 
+    private void OnStackMerge(EntityUid uid, SafetyDepositFilterComponent filter, ref SharedStackSystem.StackMergeAttempt args)
+    {
+        if (args.Cancelled)
+            return;
+
+        var remaining = filter.MaxEntities;
+        if (!CanDepositItem(filter, args.Source) ||
+            !CheckDepositTree(filter, args.Target, filter.MaxDepth, ref remaining, out _, args.NewCount))
+            args.Cancelled = true;
+    }
+
     private bool CanDepositItem(SafetyDepositFilterComponent filter, EntityUid item)
     {
         var remaining = filter.MaxEntities;
         return CheckDepositTree(filter, item, filter.MaxDepth, ref remaining, out _);
     }
 
-    private bool CheckDepositTree(SafetyDepositFilterComponent filter, EntityUid uid, int depth, ref int remaining, out long payout)
+    private bool CheckDepositTree(SafetyDepositFilterComponent filter, EntityUid uid, int depth, ref int remaining, out long payout,
+        int? stackCount = null)
     {
         payout = 0;
         if (depth < 0 || --remaining < 0 || !IsLive(uid) || !TryComp(uid, out TransformComponent? transform) ||
@@ -58,7 +70,7 @@ public sealed partial class SafetyDepositBoxSystem
             var dc = contraband.TurnInValues.GetValueOrDefault("Doubloon");
             payout = Math.Max(0, Math.Max(fmc, dc));
             if (TryComp<StackComponent>(uid, out var stack))
-                payout *= stack.Count;
+                payout *= stackCount ?? stack.Count;
         }
 
         var children = transform.ChildEnumerator;

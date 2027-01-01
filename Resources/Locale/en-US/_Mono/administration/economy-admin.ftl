@@ -37,6 +37,7 @@ economy-admin-confirm-reset = Empty box & replace ID
 economy-admin-loading = Working...
 economy-admin-invalid-account = Enter a username or account GUID.
 economy-admin-error = Couldn't complete the request.
+economy-admin-refresh-failed = Couldn't refresh the records.
 economy-admin-stale = The panel is out of date. Refresh and try again.
 economy-admin-invalid-amount = Enter a positive whole number of credits.
 economy-admin-bank-updated = Bank balance updated.

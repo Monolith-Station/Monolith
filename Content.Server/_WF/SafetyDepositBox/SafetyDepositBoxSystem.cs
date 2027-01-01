@@ -1,4 +1,5 @@
 using Content.Server._Mono.MonoCoins;
+using Content.Server._Mono.SafetyDepositBox; // Mono
 using Content.Server.Administration.Logs;
 using Content.Server.Database;
 using Content.Server.GameTicking;
@@ -10,6 +11,7 @@ using Content.Shared._Mono.SafetyDepositBox; // Mono
 using Content.Shared._WF.SafetyDepositBox.BUI;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Content.Shared._WF.SafetyDepositBox.Events;
+using Content.Shared.Stacks; // Mono
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Labels.Components;
@@ -55,7 +57,10 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<SafetyDepositBoxComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt); // Mono
+        // Mono Start
+        SubscribeLocalEvent<SafetyDepositBoxComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt);
+        SubscribeLocalEvent<SafetyDepositFilterComponent, SharedStackSystem.StackMergeAttempt>(OnStackMerge);
+        // Mono End
         SubscribeLocalEvent<SafetyDepositConsoleComponent, ComponentInit>(OnConsoleInit);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, BoundUIOpenedEvent>(OnUIOpen);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, BoundUIClosedEvent>(OnUIClose);

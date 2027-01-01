@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server._Mono.SafetyDepositBox;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Contraband;
+using Content.Shared.Stacks;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization.Systems;
@@ -107,6 +108,19 @@ public sealed class SafetyDepositFilterTest
             var stack = Spawn("SheetSteel10");
             entities.EnsureComponent<ContrabandComponent>(stack).TurnInValues["FederationMilitaryCredit"] = 2;
             Assert.That(Accepts(stack), Is.False);
+
+            var first = Spawn("SheetSteel1");
+            var second = Spawn("SheetSteel1");
+            var third = Spawn("SheetSteel1");
+            foreach (var sheet in new[] { first, second, third })
+                entities.EnsureComponent<ContrabandComponent>(sheet).TurnInValues["FederationMilitaryCredit"] = 5;
+            Assert.That(storage.Insert(box, first, out _, playSound: false));
+            Assert.That(storage.Insert(box, second, out var merged, playSound: false));
+            Assert.That(merged, Is.EqualTo(first));
+            Assert.That(storage.Insert(box, third, out var separate, playSound: false));
+            Assert.That(separate, Is.Null);
+            Assert.That(entities.GetComponent<StackComponent>(first).Count, Is.EqualTo(2));
+            Assert.That(entities.GetComponent<StackComponent>(third).Count, Is.EqualTo(1));
 
             var torso = Spawn("TorsoBorg");
             Assert.That(Accepts(torso), Is.True);

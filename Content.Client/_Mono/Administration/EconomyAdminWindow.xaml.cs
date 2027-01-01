@@ -104,6 +104,8 @@ public sealed partial class EconomyAdminWindow : DefaultWindow
         Reason.Visible = state.Owner.HasValue;
         Feedback.Visible = state.Status != null;
         Feedback.Text = state.Status == null ? string.Empty : Loc.GetString(state.Status);
+        if (state.RefreshFailed)
+            Feedback.Text += " " + Loc.GetString("economy-admin-refresh-failed");
 
         if (!state.Bank.Any(row => row.Slot == _bankSlot))
             _bankSlot = (state.Bank.FirstOrDefault(row => row.Selected) ?? state.Bank.FirstOrDefault())?.Slot;

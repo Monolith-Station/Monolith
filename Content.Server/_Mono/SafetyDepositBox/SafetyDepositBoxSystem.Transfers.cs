@@ -328,20 +328,15 @@ public sealed partial class SafetyDepositBoxSystem
                 return;
             }
 
-            issued = true;
             if (!CanDeliverWithdrawal(viewer, staged.Value, overflow))
             {
-                outcome = "delivery interrupted";
-                var data = box.Items.Select(item => item.EntityData).ToList();
-                if (await _dbManager.DepositSafetyDepositBoxItems(id, box.OwnerUserId, box.CharacterIndex,
-                        box.ProtoId, viewer.RoundId, data, box.Nickname))
-                {
-                    issued = false;
-                    outcome = "returned to storage";
-                }
+                outcome = await RestoreInterruptedWithdrawal(box, id, viewer.RoundId)
+                    ? "returned to storage" : "storage changed during rollback";
+                Notify(viewer, "safety-deposit-unavailable");
                 return;
             }
 
+            issued = true;
             Deliver(staged.Value, viewer.Player);
             if (recovery == null)
             {
@@ -394,15 +389,38 @@ public sealed partial class SafetyDepositBoxSystem
         }
     }
 
+    private async Task<bool> RestoreInterruptedWithdrawal(WayfarerSafetyDepositBox snapshot, Guid id, int roundId)
+    {
+        var data = snapshot.Items.Select(item => item.EntityData).ToList();
+        var delay = 1;
+        while (true)
+        {
+            try
+            {
+                if (await _dbManager.DepositSafetyDepositBoxItems(id, snapshot.OwnerUserId, snapshot.CharacterIndex,
+                        snapshot.ProtoId, roundId, data, snapshot.Nickname))
+                    return true;
+
+                var current = await _dbManager.GetSafetyDepositBox(id);
+                if (current != null && current.Id == snapshot.Id && current.LastWithdrawn == null &&
+                    current.Items.Select(item => item.EntityData).Order().SequenceEqual(data.Order()))
+                    return true;
+
+                Log.Error($"Safety deposit box {id} changed during rollback. Refusing to overwrite it.");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Couldn't restore safety deposit box {id}. Retrying in {delay}s: {ex}");
+                await Robust.Shared.Timing.Timer.Delay(TimeSpan.FromSeconds(delay));
+                delay = Math.Min(delay * 2, 60);
+            }
+        }
+    }
+
     private bool CanDeliverWithdrawal(Viewer viewer, EntityUid box, List<EntityUid> overflow)
     {
-        if (!IsCurrent(viewer) || !IsLive(box))
-            return false;
-
-        if (overflow.Count == 0)
-            return true;
-
-        return Transform(viewer.Player).MapUid != null && overflow.TrueForAll(IsLive);
+        return IsCurrent(viewer) && IsLive(box) && Transform(viewer.Player).MapUid != null && overflow.TrueForAll(IsLive);
     }
 
     private void DropOverflow(List<EntityUid> overflow, EntityCoordinates at)

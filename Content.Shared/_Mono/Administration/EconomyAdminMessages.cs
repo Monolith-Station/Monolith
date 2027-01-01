@@ -28,6 +28,7 @@ public sealed class EconomyAdminState : EuiStateBase
     public bool HasEarlierItems;
     public bool HasMoreItems;
     public string? Status;
+    public bool RefreshFailed;
 }
 
 [Serializable, NetSerializable]

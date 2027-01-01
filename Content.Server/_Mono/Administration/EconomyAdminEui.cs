@@ -57,6 +57,7 @@ public sealed partial class EconomyAdminEui : BaseEui
     private Guid? _owner;
     private string? _name;
     private string? _status;
+    private bool _refreshFailed;
     private List<BankProfile> _bank = new();
     private List<SafetyDepositBoxSummary> _boxes = new();
     private Guid? _selectedBox;
@@ -106,6 +107,7 @@ public sealed partial class EconomyAdminEui : BaseEui
             Owner = _owner,
             Name = _name,
             Status = _status,
+            RefreshFailed = _refreshFailed,
             Bank = _bank.Take(BankProfile.ListLimit).Select(row =>
                 new EconomyAdminBankRow(row.Slot, SingleLine(row.Name), row.Balance, row.Selected, row.Ironman)).ToArray(),
             Boxes = _boxes.Take(SafetyDepositBoxSummary.PageSize).Select(box =>
@@ -140,6 +142,7 @@ public sealed partial class EconomyAdminEui : BaseEui
 
         _busy = true;
         _status = null;
+        _refreshFailed = false;
         var cancel = _lifetime.Token;
         try
         {
@@ -176,8 +179,10 @@ public sealed partial class EconomyAdminEui : BaseEui
         }
         catch (Exception ex)
         {
-            Audit(LogImpact.High, $"economy panel request {msg.GetType().Name} for {_owner} failed ({ex.GetType().Name})");
-            _status = "economy-admin-error";
+            _refreshFailed = _status != null && msg is EconomyAdminBankAdjust or EconomyAdminBoxEdit;
+            var action = _refreshFailed ? "refresh after" : "request";
+            Audit(LogImpact.High, $"economy panel {action} {msg.GetType().Name} for {_owner} failed ({ex.GetType().Name})");
+            _status ??= "economy-admin-error";
         }
         finally
         {
@@ -299,6 +304,15 @@ public sealed partial class EconomyAdminEui : BaseEui
             return;
         }
 
+        var index = _boxes.FindIndex(row => row.BoxId == box);
+        if (index < 0 || index >= SafetyDepositBoxSummary.PageSize)
+        {
+            SelectBox(null);
+            _status ??= "economy-admin-stale";
+            return;
+        }
+
+        _boxes[index] = details.Box;
         _items = details.Items.Select(item => new EconomyAdminItemRow(item.Id, ReadPrototype(item.Data))).ToArray();
         _details = details with { Items = [] };
     }
@@ -376,6 +390,7 @@ public sealed partial class EconomyAdminEui : BaseEui
             Audit(LogImpact.High, $"bank adjustment for {account.UserId} slot {account.Slot}, delta {request.Delta}, reason {reason}: {outcome}");
         }
 
+        _bank.Clear();
         _bank = await _db.GetBankProfilesAsync(account.UserId, null, cancel);
     }
 
@@ -416,6 +431,7 @@ public sealed partial class EconomyAdminEui : BaseEui
                 $"slot {details.Box.CharacterIndex}, reason {reason}: {outcome}");
         }
 
+        _boxes.Clear();
         SelectBox(changed && replacement.HasValue ? replacement : details.Box.BoxId);
         await RefreshBoxes(cancel);
         await RefreshItems(cancel);

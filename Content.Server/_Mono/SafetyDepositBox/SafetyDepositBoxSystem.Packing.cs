@@ -83,22 +83,14 @@ public sealed partial class SafetyDepositBoxSystem
     {
         item = default;
         var source = $"safety deposit box {boxId}, item record {record.Id}";
-        try
+        using var reader = new StringReader(record.EntityData);
+        if (!_loader.TryLoadEntity(reader, source, out var entity))
         {
-            using var reader = new StringReader(record.EntityData);
-            if (!_loader.TryLoadEntity(reader, source, out var entity))
-            {
-                Log.Warning($"Couldn't load {source}.");
-                return false;
-            }
-
-            item = entity.Value.Owner;
-        }
-        catch (Exception ex)
-        {
-            Log.Error($"Couldn't load {source}: {ex}");
+            Log.Warning($"Couldn't load {source}.");
             return false;
         }
+
+        item = entity.Value.Owner;
 
         if (IsLive(item) && HasComp<ItemComponent>(item))
             return true;
