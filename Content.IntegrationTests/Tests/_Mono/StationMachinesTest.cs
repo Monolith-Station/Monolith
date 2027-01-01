@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Server._Mono.Sector.Control;
 using Content.Server._Mono.Sector.Depot;
 using Content.Server._NF.Atmos.Components;
+using Content.Server._NF.Atmos.Systems;
+using Content.Server.Cargo.Systems;
 using Content.Server._NF.Cargo.Components;
 using Content.Server._NF.PublicTransit;
 using Content.Server._NF.PublicTransit.Components;
@@ -19,15 +21,13 @@ using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Components;
 using Content.Shared._Mono.Sector.Prototypes;
 using Content.Shared._Mono.Sector.UI;
-using Content.Shared._NF.Atmos.BUI;
 using Content.Shared._NF.Atmos.Events;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.CCVar;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Atmos;
-using Content.Shared.Cargo;
-using Content.Shared.Cargo.BUI;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Events;
 using Content.Shared.Construction.Components;
 using Content.Shared.Physics;
@@ -223,12 +223,11 @@ public sealed class StationMachinesTest
     [TestCase("ComputerTabletopStrategicCargoSale", "ComputerTabletopStrategicGasSale")]
     public async Task CargoAndGasPayHalfTheNormalAppraisal(string cargoConsole, string gasConsole)
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var map = await pair.CreateTestMap();
         var server = pair.Server;
         var entities = server.EntMan;
         var maps = server.System<SharedMapSystem>();
-        var ui = server.System<SharedUserInterfaceSystem>();
         await server.WaitAssertion(() =>
         {
             for (var x = 0; x <= 6; x++)
@@ -236,18 +235,17 @@ public sealed class StationMachinesTest
             EntityUid Place(string id, int x) => entities.SpawnAttachedTo(id, new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
             int Cash() => entities.EntityQuery<StackComponent, TransformComponent>()
                 .Where(e => e.Item2.GridUid == map.Grid.Owner && e.Item1.StackTypeId.Id == "Credit").Sum(e => e.Item1.Count);
+            var actor = Place("MobHuman", 0);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             int Cargo(EntityUid uid)
             {
-                entities.EventBus.RaiseLocalEvent(uid, new CargoPalletAppraiseMessage());
-                Assert.That(ui.TryGetUiState<CargoPalletConsoleInterfaceState>(uid, CargoPalletConsoleUiKey.Sale, out var state), Is.True);
+                var state = server.System<CargoSystem>().AppraisePallet((uid, entities.GetComponent<CargoPalletConsoleComponent>(uid)), actor);
                 Assert.That(state.Count, Is.EqualTo(2));
                 return state.Appraisal;
             }
             int GasPrice(EntityUid uid)
             {
-                entities.EventBus.RaiseLocalEvent(uid, new GasSaleRefreshMessage());
-                Assert.That(ui.TryGetUiState<GasSaleConsoleBoundUserInterfaceState>(uid, GasSaleConsoleUiKey.Key, out var state), Is.True);
-                return state.Appraisal;
+                return server.System<GasDepositSystem>().AppraiseGas(uid, actor).Appraisal;
             }
             var normal = Place("ComputerPalletConsoleNFNormalMarket", 0);
             var strategic = Place(cargoConsole, 1);
@@ -257,7 +255,7 @@ public sealed class StationMachinesTest
             var credits = Cargo(normal) / 2;
             Assert.That(credits, Is.Positive);
             Assert.That(Cargo(strategic), Is.EqualTo(credits));
-            entities.EventBus.RaiseLocalEvent(strategic, new CargoPalletSellMessage());
+            entities.EventBus.RaiseLocalEvent(strategic, new CargoPalletSellMessage { Actor = actor });
             Assert.That(Cash(), Is.EqualTo(credits));
             var gas = Place(gasConsole, 4);
             var point = Place("GasSalePoint", 5);
@@ -267,8 +265,22 @@ public sealed class StationMachinesTest
             var value = GasPrice(Place("GasSaleConsole", 6)) / 2;
             Assert.That(value, Is.Positive);
             Assert.That(GasPrice(gas), Is.EqualTo(value));
-            entities.EventBus.RaiseLocalEvent(gas, new GasSaleSellMessage());
+            entities.EventBus.RaiseLocalEvent(gas, new GasSaleSellMessage { Actor = actor });
             Assert.That(Cash(), Is.EqualTo(credits + value));
+
+            var sign = Place("WetFloorSign", 2);
+            entities.EnsureComponent<StaticPriceComponent>(sign).Price = 10_000_000;
+            var quote = server.System<CargoSystem>().AppraisePallet((normal, entities.GetComponent<CargoPalletConsoleComponent>(normal)), actor);
+            Assert.That(quote.Discount, Is.InRange(67, 70));
+            entities.EventBus.RaiseLocalEvent(normal, new CargoPalletSellMessage { Actor = actor });
+            Assert.That(Cash() - credits - value, Is.EqualTo(quote.Appraisal));
+            server.System<AtmosphereSystem>().Merge(entities.GetComponent<GasSalePointComponent>(point).GasStorage, tank);
+            var discounted = GasPrice(gas);
+            Assert.That(discounted, Is.LessThan(value));
+            actor = Place("MobHuman", 0);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
+            Assert.That(GasPrice(gas), Is.EqualTo(discounted));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
         await pair.CleanReturnAsync();
     }

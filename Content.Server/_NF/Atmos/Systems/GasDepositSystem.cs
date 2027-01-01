@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._Mono.Cargo;
 using Content.Server._NF.Atmos.Components;
 using Content.Server.Administration.Logs;
 using Content.Server.Atmos.EntitySystems;
@@ -41,6 +42,7 @@ public sealed partial class GasDepositSystem : SharedGasDepositSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private NodeContainerSystem _nodeContainer = default!;
     [Dependency] private StackSystem _stack = default!;
+    [Dependency] private SaleMarketSystem _saleMarket = default!;
 
     /// <summary>
     /// The fraction that a deposit's volume should be depleted to before it is considered "low volume".
@@ -71,7 +73,6 @@ public sealed partial class GasDepositSystem : SharedGasDepositSystem
 
         SubscribeLocalEvent<GasSalePointComponent, AtmosDeviceUpdateEvent>(OnSalePointUpdate);
 
-        SubscribeLocalEvent<GasSaleConsoleComponent, BoundUIOpenedEvent>(OnConsoleUiOpened);
         SubscribeLocalEvent<GasSaleConsoleComponent, GasSaleSellMessage>(OnConsoleSell);
         SubscribeLocalEvent<GasSaleConsoleComponent, GasSaleRefreshMessage>(OnConsoleRefresh);
     }
@@ -249,75 +250,55 @@ public sealed partial class GasDepositSystem : SharedGasDepositSystem
         }
     }
 
-    private void OnConsoleUiOpened(Entity<GasSaleConsoleComponent> ent, ref BoundUIOpenedEvent args)
-    {
-        UpdateConsoleInterface(ent);
-    }
-
     private void OnConsoleRefresh(Entity<GasSaleConsoleComponent> ent, ref GasSaleRefreshMessage args)
     {
-        UpdateConsoleInterface(ent);
+        UI.ServerSendUiMessage(ent.Owner, GasSaleConsoleUiKey.Key, AppraiseGas(ent, args.Actor), args.Actor);
     }
 
     private void OnConsoleSell(Entity<GasSaleConsoleComponent> ent, ref GasSaleSellMessage args)
     {
-        var xform = Transform(ent);
-        if (xform.GridUid is not { } gridUid)
-        {
-            UI.SetUiState(ent.Owner,
-                GasSaleConsoleUiKey.Key,
-                new GasSaleConsoleBoundUserInterfaceState(0, new GasMixture(), false));
+        if (Transform(ent).GridUid is not { } gridUid)
             return;
-        }
 
-        var mixture = new GasMixture();
-        foreach (var salePoint in GetNearbySalePoints(ent, gridUid))
-        {
-            _atmosphere.Merge(mixture, salePoint.Comp.GasStorage);
-            salePoint.Comp.GasStorage.Clear();
-        }
+        var points = GetNearbySalePoints(ent, gridUid);
+        var gross = GetGasValue(ent, points, out _);
+        var price = _saleMarket.Price(gridUid, args.Actor, gross, commit: true);
+        if (price == 0)
+            return;
 
-        var amount = _atmosphere.GetPriceNoPurity(mixture); // Mono - No purity penalty
-        if (TryComp<MarketModifierComponent>(ent, out var priceMod))
-            amount *= priceMod.Mod;
+        foreach (var point in points)
+            point.Comp.GasStorage.Clear();
 
         var stackPrototype = _prototype.Index(ent.Comp.CashType);
-        _stack.Spawn((int)amount, stackPrototype, xform.Coordinates);
+        _stack.Spawn(price, stackPrototype, Transform(ent).Coordinates);
         _audio.PlayPvs(ent.Comp.ApproveSound, ent);
-        UI.SetUiState(ent.Owner,
-            GasSaleConsoleUiKey.Key,
+        UI.ServerSendUiMessage(ent.Owner, GasSaleConsoleUiKey.Key,
             new GasSaleConsoleBoundUserInterfaceState(0, new GasMixture(), false));
     }
 
-    private void UpdateConsoleInterface(Entity<GasSaleConsoleComponent> ent)
+    internal GasSaleConsoleBoundUserInterfaceState AppraiseGas(EntityUid console, EntityUid actor)
     {
-        if (Transform(ent).GridUid is not { } gridUid)
+        if (Transform(console).GridUid is not { } gridUid)
+            return new GasSaleConsoleBoundUserInterfaceState(0, new GasMixture(), false);
+
+        var gross = GetGasValue(console, GetNearbySalePoints(console, gridUid), out var mixture);
+        var price = _saleMarket.Price(gridUid, actor, gross);
+        return new GasSaleConsoleBoundUserInterfaceState(price, mixture, price > 0)
         {
-            UI.SetUiState(ent.Owner,
-                GasSaleConsoleUiKey.Key,
-                new GasSaleConsoleBoundUserInterfaceState(0, new GasMixture(), false));
-            return;
-        }
-
-        GetNearbyMixtures(ent, gridUid, out var mixture, out var amount);
-        if (TryComp<MarketModifierComponent>(ent, out var priceMod))
-            amount *= priceMod.Mod;
-
-        UI.SetUiState(ent.Owner,
-            GasSaleConsoleUiKey.Key,
-            new GasSaleConsoleBoundUserInterfaceState((int)amount, mixture, mixture.TotalMoles > 0));
+            Discount = SaleMarketSystem.Discount(gross, price),
+        };
     }
 
-    private void GetNearbyMixtures(EntityUid consoleUid, EntityUid gridUid, out GasMixture mixture, out double value)
+    private double GetGasValue(EntityUid console, List<Entity<GasSalePointComponent>> points, out GasMixture mixture)
     {
         mixture = new GasMixture();
+        foreach (var point in points)
+            _atmosphere.Merge(mixture, point.Comp.GasStorage);
 
-        foreach (var salePoint in GetNearbySalePoints(consoleUid, gridUid))
-        {
-            _atmosphere.Merge(mixture, salePoint.Comp.GasStorage);
-        }
-
-        value = _atmosphere.GetPriceNoPurity(mixture); // Mono - No purity penalty
+        var value = _atmosphere.GetPriceNoPurity(mixture); // Mono - No purity penalty
+        if (TryComp<MarketModifierComponent>(console, out var priceMod))
+            value *= priceMod.Mod;
+        return value;
     }
 
     private List<Entity<GasSalePointComponent>> GetNearbySalePoints(EntityUid consoleUid, EntityUid gridUid)

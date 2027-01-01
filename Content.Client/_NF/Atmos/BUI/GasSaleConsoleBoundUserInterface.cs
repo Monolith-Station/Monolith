@@ -17,6 +17,8 @@ public sealed class GasSaleConsoleBoundUserInterface(EntityUid owner, Enum uiKey
         _menu = this.CreateWindow<GasSaleMenu>();
         _menu.RefreshRequested += OnRefresh;
         _menu.SellRequested += OnSell;
+        _menu.SetEnabled(false);
+        OnRefresh();
     }
 
     private void OnRefresh()
@@ -29,14 +31,14 @@ public sealed class GasSaleConsoleBoundUserInterface(EntityUid owner, Enum uiKey
         SendMessage(new GasSaleSellMessage());
     }
 
-    protected override void UpdateState(BoundUserInterfaceState state)
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
-        base.UpdateState(state);
+        base.ReceiveMessage(message);
 
-        if (state is not GasSaleConsoleBoundUserInterfaceState gasState)
+        if (message is not GasSaleConsoleBoundUserInterfaceState gasState)
             return;
 
-        _menu?.SetEnabled(gasState.Enabled);
+        _menu?.SetEnabled(gasState.Enabled, gasState.Discount);
         _menu?.SetMixture(gasState.Mixture, gasState.Appraisal);
     }
 }

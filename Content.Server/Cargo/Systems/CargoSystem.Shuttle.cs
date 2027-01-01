@@ -41,6 +41,7 @@ public sealed partial class CargoSystem
     // The maximum distance from the console to look for pallets.
 
     [Dependency] private RadioSystem _radio = default!; // Mono
+    [Dependency] private SaleMarketSystem _saleMarket = default!; // Mono
     [Dependency] private CurrencyInjectionSystem _currencyInjection = default!;
     private const int DefaultPalletDistance = 8;
 
@@ -54,7 +55,6 @@ public sealed partial class CargoSystem
 
         SubscribeLocalEvent<CargoPalletConsoleComponent, CargoPalletSellMessage>(OnPalletSale);
         SubscribeLocalEvent<CargoPalletConsoleComponent, CargoPalletAppraiseMessage>(OnPalletAppraise);
-        SubscribeLocalEvent<CargoPalletConsoleComponent, BoundUIOpenedEvent>(OnPalletUIOpen);
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
@@ -79,21 +79,25 @@ public sealed partial class CargoSystem
         }
     }
 
-    private void UpdatePalletConsoleInterface(Entity<CargoPalletConsoleComponent> uid) // Frontier: EntityUid<Entity
+    // Mono Start
+    internal CargoPalletConsoleInterfaceState AppraisePallet(Entity<CargoPalletConsoleComponent> uid, EntityUid actor) // Frontier: EntityUid<Entity
     {
         if (Transform(uid).GridUid is not { Valid: true } gridUid)
-        {
-            _uiSystem.SetUiState(uid.Owner,
-                CargoPalletConsoleUiKey.Sale, // Frontier: uid<uid.Owner
-                new CargoPalletConsoleInterfaceState(0, 0, false));
-            return;
-        }
+            return new CargoPalletConsoleInterfaceState(0, 0, false);
 
         // Frontier: per-object market modification
-        GetPalletGoods(uid, gridUid, out var toSell, out var amount, out var noModAmount, out var blackMarketTaxAmount, out var frontierTaxAmount, out var nfsdTaxAmount, out var medicalTaxAmount, out _);
-
-        amount += noModAmount;
+        GetPalletGoods(uid, gridUid, out var toSell, out var amount, out var noModAmount, out _, out _, out _, out _, out _, out var load);
+        var gross = amount + noModAmount;
+        var price = _saleMarket.Price(gridUid, actor, gross, load);
         // End Frontier
+        var state = PalletState(uid, price, toSell.Count);
+        state.Discount = SaleMarketSystem.Discount(gross, price);
+        return state;
+    }
+
+    private CargoPalletConsoleInterfaceState PalletState(Entity<CargoPalletConsoleComponent> uid, int price, int count)
+    {
+        // Mono End
 
         // Monolith: display multiplier
         var station = _station.GetOwningStation(uid);
@@ -111,15 +115,8 @@ public sealed partial class CargoSystem
             tradeCrateMultiplier *= otherMultiplier;
         // Mono End
 
-        _uiSystem.SetUiState(uid.Owner,
-            CargoPalletConsoleUiKey.Sale, // Frontier: uid<uid.Owner
-            new CargoPalletConsoleInterfaceState((int)amount, toSell.Count, true, tradeCrateMultiplier, otherMultiplier));
+        return new CargoPalletConsoleInterfaceState(price, count, true, tradeCrateMultiplier, otherMultiplier); // Mono
         // End Monolith
-    }
-
-    private void OnPalletUIOpen(EntityUid uid, CargoPalletConsoleComponent component, BoundUIOpenedEvent args)
-    {
-        UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
     }
 
     /// <summary>
@@ -132,7 +129,7 @@ public sealed partial class CargoSystem
 
     private void OnPalletAppraise(EntityUid uid, CargoPalletConsoleComponent component, CargoPalletAppraiseMessage args)
     {
-        UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
+        _uiSystem.ServerSendUiMessage(uid, CargoPalletConsoleUiKey.Sale, AppraisePallet((uid, component), args.Actor), args.Actor); // Mono
     }
 
     private void OnCargoShuttleConsoleStartup(EntityUid uid, CargoShuttleConsoleComponent component, ComponentStartup args)
@@ -300,13 +297,14 @@ public sealed partial class CargoSystem
 
     #region Station
 
-    private bool SellPallets(Entity<CargoPalletConsoleComponent> consoleUid, EntityUid gridUid, out double amount, out double noMultiplierAmount, out double blackMarketTaxAmount, out double frontierTaxAmount, out double nfsdTaxAmount, out double medicalTaxAmount, out List<CurrencyInjection>? currencyInjections) // Frontier: first arg to Entity, add noMultiplierAmount
+    // Mono Start
+    private bool SellPallets(Entity<CargoPalletConsoleComponent> consoleUid, EntityUid gridUid, EntityUid actor, out int price, out double blackMarketTaxAmount, out double frontierTaxAmount, out double nfsdTaxAmount, out double medicalTaxAmount, out List<CurrencyInjection>? currencyInjections) // Frontier: first arg to Entity, add noMultiplierAmount
     {
-        GetPalletGoods(consoleUid, gridUid, out var toSell, out amount, out noMultiplierAmount, out blackMarketTaxAmount, out frontierTaxAmount, out nfsdTaxAmount, out medicalTaxAmount, out currencyInjections); // Frontier: add noMultiplierAmount
+        price = 0;
+        GetPalletGoods(consoleUid, gridUid, out var toSell, out var amount, out var noMultiplierAmount, out blackMarketTaxAmount, out frontierTaxAmount, out nfsdTaxAmount, out medicalTaxAmount, out currencyInjections, out var load); // Frontier: add noMultiplierAmount
+        // Mono End
 
-        Log.Debug($"Cargo sold {toSell.Count} entities for {amount} (plus {noMultiplierAmount} without mods). (Taxes: Black Market: {blackMarketTaxAmount}, CO: {frontierTaxAmount}, TSFMC: {nfsdTaxAmount}, MD: {medicalTaxAmount})"); // Frontier: add section in parentheses
-
-        if (toSell.Count == 0)
+        if (toSell.Count == 0 || _saleMarket.Price(gridUid, actor, amount + noMultiplierAmount, load) == 0) // Mono
             return false;
 
         // Mono comment out to move above sold event
@@ -330,6 +328,14 @@ public sealed partial class CargoSystem
 
         if (!SendSoldAlert(consoleUid, allEntsToDelete)) // Mono: sell snitching
             return false;
+
+        // Mono Start
+        price = _saleMarket.Price(gridUid, actor, amount + noMultiplierAmount, load, commit: true);
+        if (price == 0)
+            return false;
+
+        Log.Debug($"Cargo sold {toSell.Count} entities for {price} (gross {amount + noMultiplierAmount}). (Taxes: Black Market: {blackMarketTaxAmount}, CO: {frontierTaxAmount}, TSFMC: {nfsdTaxAmount}, MD: {medicalTaxAmount})"); // Frontier: add section in parentheses
+        // Mono End
 
         var ev = new EntitySoldEvent(toSell, gridUid); // Mono: moved here so refused sales dont count as sold
         RaiseLocalEvent(ref ev);
@@ -443,8 +449,9 @@ public sealed partial class CargoSystem
         }
     }
 
-    private void GetPalletGoods(Entity<CargoPalletConsoleComponent> consoleUid, EntityUid gridUid, out HashSet<EntityUid> toSell, out double amount, out double noMultiplierAmount, out double blackMarketTaxAmount, out double frontierTaxAmount, out double nfsdTaxAmount, out double medicalTaxAmount, out List<CurrencyInjection>? currencyInjections) // Frontier: first arg to Entity, add noMultiplierAmount // Mono: add currencyInjections
+    private void GetPalletGoods(Entity<CargoPalletConsoleComponent> consoleUid, EntityUid gridUid, out HashSet<EntityUid> toSell, out double amount, out double noMultiplierAmount, out double blackMarketTaxAmount, out double frontierTaxAmount, out double nfsdTaxAmount, out double medicalTaxAmount, out List<CurrencyInjection>? currencyInjections, out SaleLoad load) // Frontier: first arg to Entity, add noMultiplierAmount // Mono: add currencyInjections and sale load
     {
+        load = default; // Mono
         amount = 0;
         noMultiplierAmount = 0;
         blackMarketTaxAmount = 0;
@@ -483,20 +490,15 @@ public sealed partial class CargoSystem
                 if (_blacklistQuery.HasComponent(ent))
                     continue;
 
-                // Mono: Use vending machine discount pricing for cargo sales
-                var price = _pricing.GetPriceWithVendingDiscount(ent, gridUid);
-                if (price == 0)
-                    continue;
-                toSell.Add(ent);
-
                 var station = _station.GetOwningStation(ent);
+                var ignoreModifier = HasComp<IgnoreMarketModifierComponent>(ent); // Mono
                 double multiplier = 1;
 
                 if (station != null
                     && !consoleUid.Comp.ApplyMarketModifierToTotal // Mono
                     && !HasComp<TradeCrateWildcardDestinationComponent>(station)
                     && TryComp<MarketModifierComponent>(consoleUid, out var marketModifier)
-                    && !HasComp<IgnoreMarketModifierComponent>(ent)
+                    && !ignoreModifier // Mono
                     && !marketModifier.Buy
                     && !HasComp<TradeCrateComponent>(ent))
                 {
@@ -510,12 +512,19 @@ public sealed partial class CargoSystem
                     multiplier = wildcard.ValueMultiplier;
                 }
 
+                // Mono Start
+                // Mono: Use vending machine discount pricing for cargo sales
+                var price = _pricing.GetPriceWithVendingDiscount(ent, gridUid, ref load, ignoreModifier ? 1 : multiplier);
+                if (price == 0)
+                    continue;
+                toSell.Add(ent);
+
                 // Frontier: check for items that are immune to market modifiers
-                if (HasComp<IgnoreMarketModifierComponent>(ent))
+                if (ignoreModifier)
                     noMultiplierAmount += price;
                 else
                     amount += price * multiplier;
-
+                // Mono End
 
                 // End Frontier: check for items that are immune to market modifiers
                 // Mono: ItemTaxs to budgets.
@@ -557,6 +566,7 @@ public sealed partial class CargoSystem
         {
             amount *= rate.Mod;
             noMultiplierAmount *= rate.Mod;
+            load.Scale(rate.Mod);
         }
         // Mono End
     }
@@ -594,15 +604,14 @@ public sealed partial class CargoSystem
 
         if (xform.GridUid is not { Valid: true } gridUid)
         {
-            _uiSystem.SetUiState(uid, CargoPalletConsoleUiKey.Sale,
-            new CargoPalletConsoleInterfaceState(0, 0, false));
+            _uiSystem.ServerSendUiMessage(uid, CargoPalletConsoleUiKey.Sale, new CargoPalletConsoleInterfaceState(0, 0, false)); // Mono
             return;
         }
 
-        if (!SellPallets((uid, component), gridUid, out var price, out var noMultiplierPrice, out var blackMarketTaxAmount, out var frontierTaxAmount, out var nfsdTaxAmount, out var medicalTaxAmount, out var currencyInjections)) // Frontier: convert first arg to Entity, add noMultiplierPrice
+        // Mono Start
+        if (!SellPallets((uid, component), gridUid, args.Actor, out var price, out var blackMarketTaxAmount, out var frontierTaxAmount, out var nfsdTaxAmount, out var medicalTaxAmount, out var currencyInjections)) // Frontier: convert first arg to Entity, add noMultiplierPrice
             return;
-
-        price += noMultiplierPrice;
+        // Mono End
 
         // End Frontier: market modifiers & immune objects
         // Mono Begin
@@ -642,9 +651,11 @@ public sealed partial class CargoSystem
         }
         // Mono End
         var stackPrototype = _protoMan.Index<StackPrototype>(component.CashType);
-        _stack.Spawn((int)price, stackPrototype, xform.Coordinates);
+        // Mono Start
+        _stack.Spawn(price, stackPrototype, xform.Coordinates);
         _audio.PlayPvs(ApproveSound, uid);
-        UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
+        _uiSystem.ServerSendUiMessage(uid, CargoPalletConsoleUiKey.Sale, PalletState((uid, component), 0, 0));
+        // Mono End
     }
 
     #endregion

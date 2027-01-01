@@ -361,16 +361,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         ApplyVesselLaunchComponents(shuttleUid, vessel, Transform(shipyardConsoleUid).GridUid);
         // Mono End
 
-        var sellValue = 0;
-        if (!voucherUsed)
-        {
-            // Get the price of the ship
-            if (TryComp<ShuttleDeedComponent>(targetId, out var deed))
-                sellValue = (int)_pricing.AppraiseGrid((EntityUid)(deed?.ShuttleUid!), LacksPreserveOnSaleComp);
-
-            // Adjust for taxes
-            sellValue = CalculateShipResaleValue((shipyardConsoleUid, component), sellValue);
-        }
+        // Get the price of the ship
+        var sellValue = QuoteShipSale((shipyardConsoleUid, component), player, deedShuttle);
 
         SendPurchaseMessage(shipyardConsoleUid, player, name, component.ShipyardChannel, secret: false);
         if (component.SecretShipyardChannel is { } secretChannel)
@@ -493,17 +485,32 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
-        var price = _pricing.AppraiseGrid(shuttleUid, LacksPreserveOnSaleComp);
-        if (!voucherUsed && (!double.IsFinite(price) || price is < 0 or > int.MaxValue))
+        var sale = default(ShipSale);
+        if (!voucherUsed && !TryAppraiseShip(shuttleUid, component, out sale))
         {
             ConsolePopup(player, Loc.GetString("bank-atm-menu-transaction-denied"));
             PlayDenySound(player, uid, component);
             return;
         }
 
-        var appraisal = (int) price;
-        var originalBill = component.IgnoreBaseSaleRate ? appraisal : (int) Math.Min(int.MaxValue, (double) (appraisal * _baseSaleRate));
-        var bill = Math.Max(0, originalBill - CalculateTotalSalesTax(component, originalBill));
+        var quote = voucherUsed ? default : QuoteShipSale(stationUid, player, sale);
+        var bill = quote.Payout;
+        if (bill < args.ExpectedPayout)
+        {
+            RefreshState(uid, bank.Balance, _cash.GetCashBalance(uid), true, GetFullName(deed), quote, targetId,
+                (ShipyardConsoleUiKey) args.UiKey, voucherUsed);
+            ConsolePopup(player, Loc.GetString("shipyard-sale-price-changed"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
+        if (sale.Proceeds > 0 && bill == 0)
+        {
+            ConsolePopup(player, Loc.GetString("bank-atm-menu-transaction-denied"));
+            PlayDenySound(player, uid, component);
+            return;
+        }
+
         var physical = HasComp<IronmanComponent>(player);
 
         bool AcceptSale()
@@ -517,7 +524,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                    CheckShuttleSale(stationUid, shuttleUid).Error == ShipyardSaleError.Success &&
                    FindDisableShipyardSaleObjects(shuttleUid, (ShipyardConsoleUiKey) args.UiKey,
                        GetEntityQuery<ShipyardSellConditionComponent>(), GetEntityQuery<TransformComponent>()) == null &&
-                   (int) _pricing.AppraiseGrid(shuttleUid, LacksPreserveOnSaleComp) == appraisal;
+                   !attached.PurchasedWithVoucher && RevalidateShipSale(shuttleUid, component, stationUid, player, ref sale, bill);
         }
 
         if (!voucherUsed && !physical && bill > 0 && !await _bank.TryDepositAsync(player, bill, AcceptSale))
@@ -530,6 +537,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
+        if (bill > 0)
+            _saleMarket.Price(stationUid, player, sale.Proceeds, sale.Load, commit: true);
+
         if (_station.GetOwningStation(shuttleUid) is { Valid: true } shuttleStation
             && TryComp<StationRecordKeyStorageComponent>(targetId, out var keyStorage)
             && keyStorage.Key != null
@@ -541,14 +551,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             _records.Synchronize(stationUid);
         }
 
-        CompleteShuttleSale(shuttleUid, uid, appraisal);
+        CompleteShuttleSale(shuttleUid, uid, bill);
         RemComp<ShuttleDeedComponent>(targetId);
 
         if (!voucherUsed)
         {
             foreach (var (account, taxCoeff) in component.TaxAccounts)
             {
-                var tax = CalculateSalesTax(originalBill, taxCoeff);
+                var tax = CalculateSalesTax(sale.TaxBase, taxCoeff);
                 _bank.TrySectorDeposit(account, tax, LedgerEntryType.ShipyardTax); // BlackMarketShipyardTax->ShipyardTAx
             }
 
@@ -586,7 +596,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             refreshId = null;
         }
 
-        RefreshState(uid, bank.Balance, _cash.GetCashBalance(uid), true, null, 0, refreshId, (ShipyardConsoleUiKey)args.UiKey, voucherUsed); // Mono
+        RefreshState(uid, bank.Balance, _cash.GetCashBalance(uid), true, null, default, refreshId, (ShipyardConsoleUiKey)args.UiKey, voucherUsed); // Mono
     }
 
     /// <summary>
@@ -635,12 +645,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         var voucherUsed = HasComp<ShipyardVoucherComponent>(targetId);
 
-        int sellValue = 0;
-        if (deed?.ShuttleUid != null)
-        {
-            sellValue = (int)_pricing.AppraiseGrid((EntityUid)(deed?.ShuttleUid!), LacksPreserveOnSaleComp);
-            sellValue = CalculateShipResaleValue((uid, component), sellValue);
-        }
+        var sellValue = QuoteShipSale((uid, component), player, deed);
 
         var fullName = deed != null ? GetFullName(deed) : null;
 
@@ -738,12 +743,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
             var voucherUsed = HasComp<ShipyardVoucherComponent>(targetId);
 
-            int sellValue = 0;
-            if (deed?.ShuttleUid != null)
-            {
-                sellValue = (int)_pricing.AppraiseGrid(deed.ShuttleUid.Value, LacksPreserveOnSaleComp);
-                sellValue = CalculateShipResaleValue((uid, component), sellValue);
-            }
+            var sellValue = QuoteShipSale((uid, component), player, deed);
 
             var cashBalance = 0;
             if (TryComp<CreditReceiverComponent>(uid, out var receiverComponent)
@@ -933,20 +933,20 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         return (available, unavailable);
     }
 
-    private void RefreshState(EntityUid uid, int balance, int cashBalance, bool access, string? shipDeed, int shipSellValue, EntityUid? targetId, ShipyardConsoleUiKey uiKey, bool freeListings) // Mono
+    private void RefreshState(EntityUid uid, int balance, int cashBalance, bool access, string? shipDeed, ShipQuote quote, EntityUid? targetId, ShipyardConsoleUiKey uiKey, bool freeListings) // Mono
     {
         var newState = new ShipyardConsoleInterfaceState(
             balance,
             cashBalance, // Mono
             access,
             shipDeed,
-            shipSellValue,
+            quote.Payout,
             targetId.HasValue,
             ((byte)uiKey),
             GetAvailableShuttles(uid, uiKey, targetId: targetId),
             uiKey.ToString(),
             freeListings,
-            CalculateSellRate(uid));
+            quote.Rate ?? CalculateSellRate(uid));
 
         _ui.SetUiState(uid, uiKey, newState);
     }
@@ -1027,18 +1027,6 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return _baseSaleRate * taxRate;
     }
 
-    private int CalculateShipResaleValue(Entity<ShipyardConsoleComponent?> console, int baseAppraisal)
-    {
-        if (!Resolve(console, ref console.Comp))
-            return 0;
-
-        int resaleValue = baseAppraisal;
-        if (!console.Comp.IgnoreBaseSaleRate)
-            resaleValue = (int)(_baseSaleRate * resaleValue);
-        var unBalanceTaxedResaleValue = resaleValue - CalculateTotalSalesTax(console.Comp, resaleValue);
-        return unBalanceTaxedResaleValue;
-    }
-
     // Calculates total sales tax over all accounts.
     private int CalculateTotalSalesTax(ShipyardConsoleComponent component, int sellValue)
     {
@@ -1096,11 +1084,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         var oldName = GetFullName(deed);
 
         // Preserve the original sell value from the current UI state
-        int originalSellValue = 0;
-        if (_ui.TryGetUiState<ShipyardConsoleInterfaceState>(uid, (ShipyardConsoleUiKey)args.UiKey, out var currentState))
-        {
-            originalSellValue = currentState.ShipSellValue;
-        }
+        var originalSellValue = _ui.TryGetUiState<ShipyardConsoleInterfaceState>(uid, args.UiKey, out var currentState)
+            ? new ShipQuote(currentState.ShipSellValue, currentState.SellRate)
+            : QuoteShipSale((uid, component), player, deed);
 
         // Rename the ship using the existing method
         if (TryRenameShuttle(targetId, deed, newName, deed.ShuttleNameSuffix))
@@ -1191,7 +1177,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             balance = bank.Balance;
 
         // Update the UI
-        RefreshState(uid, balance, _cash.GetCashBalance(uid), true, null, 0, targetId, (ShipyardConsoleUiKey)args.UiKey, false); // Mono
+        RefreshState(uid, balance, _cash.GetCashBalance(uid), true, null, default, targetId, (ShipyardConsoleUiKey)args.UiKey, false); // Mono
 
         _adminLogger.Add(LogType.ShipYardUsage, LogImpact.Low,
             $"{ToPrettyString(player):actor} unassigned deed for ship '{shipName}' from {ToPrettyString(targetId)} via {ToPrettyString(uid)}");
