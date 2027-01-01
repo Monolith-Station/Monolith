@@ -58,6 +58,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
 
     internal Stack<ExpeditionStair>? ReturnStairs;
     internal ExpeditionStair? Approach;
+    internal EntityUid FailedRamp;
     internal TimeSpan StairDeadline;
     internal TimeSpan RetryStairsAt;
     internal TimeSpan StairAwakeUntil;
@@ -424,6 +425,7 @@ public sealed partial class ExpeditionSoldierComponent : Component
     public ExpeditionSquad? Squad;
     public int PatrolOrder = -1;
     public TimeSpan PatrolDeadline;
+    internal TimeSpan RetryPatrolAt;
 
     [DataField]
     public ExpeditionAssault? Assault;

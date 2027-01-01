@@ -42,9 +42,9 @@
       nodes: 240
       attempts: 3
       stairInterval: 45
-      stairRange: 5
+      stairRange: 14
       stairChance: 1
-      floorVisit: 18
+      transitRamps: true
 
 - type: entity
   id: SpawnCrocusPdv

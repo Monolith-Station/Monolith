@@ -35,6 +35,9 @@ public sealed partial class ExpeditionRoamSettings
 
     [DataField]
     public TimeSpan FloorVisit;
+
+    [DataField]
+    public bool TransitRamps;
 }
 
 internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settings)
@@ -49,6 +52,9 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
     public EntityUid? ObjectiveFloor;
     public bool Ready => _trail.Count > 0;
+    public Vector2 End => _trail[^1];
+    public bool TransitRamps => settings.TransitRamps;
+    public Vector2 Home => home;
     public float StairRange => settings.StairRange;
     public float StairChance => settings.StairChance;
     public ExpeditionStair? Return;
@@ -69,15 +75,23 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
         return _crossings.TryGetValue(from, out var link) ? link : null;
     }
 
+    public bool Backtracks(ExpeditionStair stair) => TransitRamps && ObjectiveFloor == null &&
+        _crossings.TryGetValue(stair.To, out var last) && last.To == stair.From &&
+        Vector2.DistanceSquared(last.Exit, stair.Entrance) <= StairRange * StairRange;
+
     public void Crossed(ExpeditionStair stair, TimeSpan now)
     {
-        if (Return == stair)
+        if (TransitRamps || Return == stair)
             Return = null;
         else
         {
             Return = stair.Reverse();
             ReturnAt = now + settings.FloorVisit;
         }
+        if (TransitRamps && ObjectiveFloor == null)
+            home = stair.Exit;
+        _previous = null;
+        _goal = null;
         _crossings.Remove(stair.To);
         _crossings[stair.From] = stair;
         Transfer = null;
@@ -91,6 +105,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
             return;
 
         Transfer = null;
+        CheckStairsAt = default;
         if (Return != null)
             ReturnAt = now;
         patrol.Advance(now, false);
@@ -115,6 +130,8 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
     public Vector2 Position(int rank, int count, float spacing)
     {
+        if (rank == 0)
+            return End;
         var behind = rank * Math.Min(spacing, _length / count);
         for (var i = _trail.Count - 1; i > 0; i--)
         {
@@ -165,16 +182,19 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
                 var destinationOffset = new Vector2(cos, sin) * settings.Radius;
                 if (Vector2.DistanceSquared(origin, home + destinationOffset) < settings.LegRange * settings.LegRange)
                     destinationOffset = -destinationOffset;
-                _goal = home + destinationOffset;
+                _goal = ObjectiveFloor != null && !InBounds(origin) && _attempt > 0
+                    ? origin + destinationOffset
+                    : home + destinationOffset;
             }
             var goal = _goal.Value;
             var result = await paths.GetRandomPath(leader, settings.LegRange, CancellationToken.None,
-                settings.Nodes, paths.GetFlags(leader), new EntityCoordinates(patrol.Grid, goal));
+                settings.Nodes, paths.GetFlags(leader), new EntityCoordinates(patrol.Grid, goal), settings.MinProgress, _previous);
             if (order != patrol.Order)
                 return;
             if (result.Result != PathResult.Path || result.Path.Count == 0)
             {
                 _goal = null;
+                patrol.LeadIndex++;
                 patrol.NextCheck += retry;
                 return;
             }
@@ -198,12 +218,13 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
             while (end >= 0 && !result.Path[end].Data.IsFreeSpace)
                 end--;
-            if (end < 0 || result.Path[end].Box.Center == origin)
+            if (end < 0 || Vector2.DistanceSquared(result.Path[end].Box.Center, origin) <= tolerance * tolerance)
             {
                 _goal = null;
                 if (++_attempt >= settings.Attempts)
                 {
                     _attempt = 0;
+                    patrol.LeadIndex++;
                     patrol.NextCheck += retry;
                 }
                 return;
@@ -214,7 +235,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
             var reachedShop = _indoor && remaining <= tolerance * tolerance;
             if (!reachedShop && (Vector2.DistanceSquared(origin, destination) < progress ||
                 _previous is { } previous && Vector2.DistanceSquared(previous, destination) < progress ||
-                remaining >= Vector2.DistanceSquared(origin, goal)))
+                ObjectiveFloor == null && remaining >= Vector2.DistanceSquared(origin, goal)))
             {
                 _goal = null;
                 if (++_attempt < settings.Attempts)

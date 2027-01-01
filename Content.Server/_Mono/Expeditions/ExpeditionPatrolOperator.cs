@@ -23,6 +23,9 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     public bool Watching;
     public TimeSpan NextCheck;
     public TimeSpan LastPassCheck;
+    public TimeSpan LegDeadline;
+    public TimeSpan RegroupUntil;
+    public int LeadIndex;
     public ExpeditionRoam? Roam;
     public List<EntityCoordinates>? Posts;
     private EntityCoordinates _danger;
@@ -89,7 +92,11 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
     {
         Watching = watch;
         if (Roam != null)
+        {
+            if (reverse && Roam.Ready)
+                LeadIndex++;
             Roam.Clear(reverse);
+        }
         else
         {
             if (reverse)
@@ -97,6 +104,8 @@ internal sealed class ExpeditionPatrol(EntityUid grid, List<Vector2i> route, int
             Index = (Index + direction + route.Count) % route.Count;
         }
         Order++;
+        LegDeadline = default;
+        RegroupUntil = default;
         HoldUntil = resume;
     }
 }
@@ -157,11 +166,14 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
             if (patrol.Roam is { } roam && now >= patrol.HoldUntil && now >= patrol.NextCheck)
             {
                 patrol.NextCheck = now + CheckInterval;
-                foreach (var leader in squad.Members)
+                for (var i = 0; i < squad.Members.Count; i++)
                 {
+                    var index = (patrol.LeadIndex + i) % squad.Members.Count;
+                    var leader = squad.Members[index];
                     if (!_entities.HasComponent<ActiveNPCComponent>(leader) ||
                         !_entities.TryGetComponent<TransformComponent>(leader, out var leaderTransform) || leaderTransform.ParentUid != patrol.Grid)
                         continue;
+                    patrol.LeadIndex = index;
                     if (_entities.System<ExpeditionSquadSystem>().TryRoamStairs(leader, leaderTransform, patrol, roam, now))
                         return HTNOperatorStatus.Finished;
                     _entities.TryGetComponent<ExpeditionRoadsComponent>(patrol.Grid, out var roads);
@@ -170,6 +182,19 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
                 }
             }
             return HTNOperatorStatus.Continuing;
+        }
+
+        if (patrol.Roam != null)
+        {
+            if (patrol.LegDeadline == default)
+                patrol.LegDeadline = now + LegTimeout;
+            else if (now >= patrol.LegDeadline || patrol.RegroupUntil != default && now >= patrol.RegroupUntil)
+            {
+                patrol.Advance(now, patrol.RegroupUntil == default);
+                return HTNOperatorStatus.Continuing;
+            }
+            if (soldier.PatrolOrder == patrol.Order && now < soldier.RetryPatrolAt)
+                return HTNOperatorStatus.Continuing;
         }
 
         var watch = WatchEvery > 0 && (patrol.Order + 1) % WatchEvery == 0;
@@ -191,8 +216,9 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
         {
             var rank = 0;
             var count = 0;
-            foreach (var member in squad.Members)
+            for (var i = 0; i < squad.Members.Count; i++)
             {
+                var member = squad.Members[(patrol.LeadIndex + i) % squad.Members.Count];
                 if (!_entities.HasComponent<ActiveNPCComponent>(member) ||
                     _entities.GetComponent<TransformComponent>(member).ParentUid != patrol.Grid)
                     continue;
@@ -219,6 +245,7 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
             steering.ArriveOnLineOfSight = false;
             steering.InRangeMaxSpeed = 0.03f;
             steering.Range = Tolerance;
+            soldier.RetryPatrolAt = default;
             soldier.PatrolDeadline = now + LegTimeout;
             soldier.PatrolOrder = patrol.Order;
             return HTNOperatorStatus.Continuing;
@@ -228,6 +255,9 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
         {
             if (patrol.Posts != null)
                 return HTNOperatorStatus.Continuing;
+            if (patrol.Roam is { } route && patrol.RegroupUntil == default &&
+                Vector2.DistanceSquared(transform.LocalPosition, route.End) <= Tolerance * Tolerance)
+                patrol.RegroupUntil = now + soldier.MoveInterval;
             if (now >= patrol.NextCheck)
             {
                 if (watch && soldier.Assault != null)
@@ -241,6 +271,12 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
         }
         else if (steering.Status == SteeringStatus.NoPath || now >= soldier.PatrolDeadline)
         {
+            if (patrol.Roam is { } route && steering.Coordinates.Position != route.End)
+            {
+                _entities.System<NPCSteeringSystem>().Unregister(uid, steering);
+                soldier.RetryPatrolAt = now + RetryDelay;
+                return HTNOperatorStatus.Continuing;
+            }
             Stop(uid, soldier);
             patrol.Advance(now + RetryDelay, true);
         }
@@ -284,8 +320,6 @@ public sealed partial class ExpeditionPatrolOperator : ExpeditionOperator
         if (!_entities.TryGetComponent<ExpeditionSoldierComponent>(uid, out var soldier))
             return;
 
-        if (soldier.Squad?.Patrol is { Roam: not null } patrol && soldier.PatrolOrder == patrol.Order)
-            patrol.Advance(_timing.CurTime + RetryDelay, false);
         Stop(uid, soldier);
     }
 

@@ -71,6 +71,10 @@ public sealed partial class PathfindingSystem
         // Mono Start
         if ((request.Flags & PathFlags.AvoidHazards) != 0 && (end.Data.Flags & PathfindingBreadcrumbFlag.Hazard) != 0)
             return 0f;
+        var squeeze = request.Diameter > 0 && end.Data.IsFreeSpace &&
+                      (end.Box.Width < request.Diameter || end.Box.Height < request.Diameter)
+            ? request.Diameter * request.Diameter / (end.Box.Width * end.Box.Height)
+            : 0f;
         // Mono End
 
         // TODO
@@ -88,7 +92,7 @@ public sealed partial class PathfindingSystem
 
             // TODO: Handling power + door prying
             // Door we should be able to open
-            if (isDoor && !isAccess && (request.Flags & PathFlags.Interact) != 0x0)
+            if (isDoor && (request.Flags & PathFlags.Interact) != 0x0 && (!isAccess || CanUseAirlock(request, end))) // Mono
             {
                 modifier += 0.5f;
             }
@@ -111,7 +115,7 @@ public sealed partial class PathfindingSystem
             }
         }
 
-        return modifier * OctileDistance(end, start);
+        return modifier * OctileDistance(end, start) + squeeze; // Mono
     }
 
     #region Simplifier

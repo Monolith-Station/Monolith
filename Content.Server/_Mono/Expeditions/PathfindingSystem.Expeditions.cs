@@ -1,3 +1,7 @@
+using System.Numerics;
+using Content.Server._Mono.Expeditions;
+using Content.Shared.Access.Systems;
+using Content.Shared.StationRecords;
 using Content.Shared.Tag;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -14,6 +18,45 @@ public sealed partial class ExpeditionHazardComponent : Component
 public sealed partial class PathfindingSystem
 {
     [Dependency] private TagSystem _tags = default!;
+
+    [Dependency] private AccessReaderSystem _accessReader = default!;
+
+    private void ConfigureExpeditionPath(EntityUid uid, PathRequest request)
+    {
+        if ((request.Flags & PathFlags.AvoidHazards) == 0 || !TryComp<ExpeditionSoldierComponent>(uid, out var soldier))
+            return;
+
+        request.Diameter = 2 * soldier.PathClearance;
+        const PathFlags openDoor = PathFlags.Interact | PathFlags.Access;
+        if ((request.Flags & openDoor) == openDoor)
+            request.AccessTags = _accessReader.FindAccessTags(uid);
+    }
+
+    private bool CanUseAirlock(PathRequest request, PathPoly node)
+    {
+        if (request.AccessTags == null || !_gridQuery.TryGetComponent(node.GraphUid, out var floor))
+            return false;
+
+        foreach (var uid in _maps.GetAnchoredEntities(node.GraphUid, floor, node.Box.Center.Floored()))
+        {
+            if (_doorQuery.HasComponent(uid) && _accessQuery.TryGetComponent(uid, out var reader))
+                return _accessReader.IsAllowed(request.AccessTags, Array.Empty<StationRecordKey>(), uid, reader);
+        }
+        return false;
+    }
+
+    internal static float PatrolScore(Vector2 origin, Vector2 point, Vector2 goal, Vector2? previous, float progress)
+    {
+        var distance = Vector2.Distance(point, goal);
+        if (progress <= 0 || distance < progress)
+            return distance;
+
+        var travel = Vector2.Distance(origin, point);
+        var score = distance + Math.Max(0, Vector2.Distance(origin, goal) - travel);
+        if (travel < progress || previous is { } last && Vector2.DistanceSquared(last, point) < progress * progress)
+            score += progress;
+        return score;
+    }
 
     private void OnBridgeAnchorChanged(Entity<TagComponent> ent, ref AnchorStateChangedEvent args)
     {
