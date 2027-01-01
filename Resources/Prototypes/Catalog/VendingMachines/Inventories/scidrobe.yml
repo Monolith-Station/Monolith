@@ -51,7 +51,7 @@
     ToyFigurineResearchDirector: 1
 
 - type: vendingMachineInventory
-  id: SciDrobeInventoryPOI
+  id: SciDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackScience: 4294967295
     ClothingBackpackSatchelScience: 4294967295

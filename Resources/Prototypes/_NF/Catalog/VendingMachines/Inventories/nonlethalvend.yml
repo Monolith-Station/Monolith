@@ -24,7 +24,7 @@
     ThrowingKnife: 1
 
 - type: vendingMachineInventory
-  id: NonLethalVendInventoryPOI
+  id: NonLethalVendInventoryPOI #Mono
   startingInventory:
     WeaponDisablerPractice: 4294967295
     WeaponLaserCarbinePractice: 4294967295

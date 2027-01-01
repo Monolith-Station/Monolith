@@ -56,7 +56,7 @@
     Rickenbacker4001Instrument: 1
 
 - type: vendingMachineInventory
-  id: AutoTuneVendInventoryPOI
+  id: AutoTuneVendInventoryPOI #Mono
   startingInventory:
     TrumpetInstrument: 4294967295
     TromboneInstrument: 4294967295

@@ -123,7 +123,7 @@
     ClothingHeadHatCowboyBountyHunter: 1
 
 - type: vendingMachineInventory
-  id: AutoDrobeInventoryPOI
+  id: AutoDrobeInventoryPOI #Mono
   startingInventory:
     ClothingHeadHatJester: 4294967295
     ClothingUniformJumpsuitJester: 4294967295

@@ -25,9 +25,10 @@
     ClothingOuterWinterSyndieCapArmored: 1
     ClothingHeadHatTacticalMaidHeadband: 5
     ClothingUniformJumpskirtTacticalMaid: 5
-    ClothingHandsTacticalMaidGloves: 5 
+    ClothingHandsTacticalMaidGloves: 5
+
 - type: vendingMachineInventory
-  id: SyndieDrobeInventoryPOI
+  id: SyndieDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackMessengerSyndicate: 4294967295
     ClothingHeadHatOutlawHat: 4294967295
@@ -53,4 +54,4 @@
     ClothingOuterWinterSyndieCapArmored: 4294967295
     ClothingHeadHatTacticalMaidHeadband: 4294967295
     ClothingUniformJumpskirtTacticalMaid: 4294967295
-    ClothingHandsTacticalMaidGloves: 5 
+    ClothingHandsTacticalMaidGloves: 5

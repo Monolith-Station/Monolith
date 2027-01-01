@@ -19,7 +19,7 @@
     ClothingOuterCoatPirateCaptain: 1
 
 - type: vendingMachineInventory
-  id: YarrrDrobeInventoryPOI
+  id: YarrrDrobeInventoryPOI #Mono
   startingInventory:
     ClothingNeckCloakPirateCap: 4294967295
     CageParrot: 4294967295

@@ -14,7 +14,7 @@
     #and if wizarditis reagent when hacked if we want this.
 
 - type: vendingMachineInventory
-  id: MagiVendInventoryPOI
+  id: MagiVendInventoryPOI #Mono
   startingInventory:
     ClothingHeadHatWizard: 4294967295
     ClothingOuterWizard: 4294967295

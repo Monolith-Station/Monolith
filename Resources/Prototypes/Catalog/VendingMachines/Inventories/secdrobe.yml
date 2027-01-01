@@ -44,7 +44,7 @@
     ToyFigurineHeadOfSecurity: 1
 
 - type: vendingMachineInventory
-  id: SecDrobeInventoryPOI
+  id: SecDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackSecurity: 4294967295
     ClothingBackpackSatchelSecurity: 4294967295

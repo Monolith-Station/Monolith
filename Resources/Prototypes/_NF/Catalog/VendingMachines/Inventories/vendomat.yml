@@ -1,5 +1,5 @@
 - type: vendingMachineInventory
-  id: VendomatInventoryPOI
+  id: VendomatInventoryPOI #Mono
   startingInventory:
     RemoteSignaller: 4294967295 # Infinite
     Igniter: 4294967295 # Infinite

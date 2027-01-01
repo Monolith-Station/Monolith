@@ -12,7 +12,7 @@
     DrinkNothing: 2
 
 - type: vendingMachineInventory
-  id: HotDrinksMachineInventoryPOI
+  id: HotDrinksMachineInventoryPOI #Mono
   startingInventory:
     DrinkHotCoffee: 4294967295
     DrinkCafeLatte: 4294967295

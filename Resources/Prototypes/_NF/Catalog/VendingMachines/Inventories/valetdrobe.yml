@@ -19,7 +19,7 @@
     DeskBell: 3 # Frontier
 
 - type: vendingMachineInventory
-  id: ValetDrobeInventoryPOI
+  id: ValetDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitValet: 4294967295
     ClothingUniformJumpskirtValet: 4294967295

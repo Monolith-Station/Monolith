@@ -22,7 +22,7 @@
     FoodBurgerRobot: 1
 
 - type: vendingMachineInventory
-  id: RoboticsInventoryPOI
+  id: RoboticsInventoryPOI #Mono
   startingInventory:
     CableApcStack: 4294967295
     SciFlash: 4294967295

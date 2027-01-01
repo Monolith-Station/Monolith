@@ -155,7 +155,7 @@
   description: Slather these thick gooey substances on your food for a full flavor effect.
   components:
   - type: VendingMachine
-    pack: CondimentInventoryPOI
+    pack: CondimentInventoryPOI #Mono
     offState: off
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/condiments.rsi
@@ -191,7 +191,7 @@
   description: An overwhelming amount of ancient patriotism washes over you just by looking at the machine.
   components:
   - type: VendingMachine
-    pack: WeaponryWorksVendInventoryPOI
+    pack: WeaponryWorksVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -219,7 +219,7 @@
   description: A technological marvel, supposedly able to mix just the mixture you'd like to drink the moment you ask for one.
   components:
   - type: VendingMachine
-    pack: BoozeOMatInventoryPOI
+    pack: BoozeOMatInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -253,7 +253,7 @@
   description: A refurbished Booze-O-Mat for boosting operative morale. An imprint of a blood-red hardsuit is visible on one side, and the paint seems ashed off on the other side.
   components:
   - type: VendingMachine
-    pack: BoozeOMatInventoryPOI
+    pack: BoozeOMatInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -287,7 +287,7 @@
   description: PTech vending! Providing a ROBUST selection of PDAs, cartridges, and anything else a dull paper pusher needs!
   components:
   - type: VendingMachine
-    pack: PTechInventoryPOI
+    pack: PTechInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -317,7 +317,7 @@
   description: An ingredient vendor for all your cheffin needs.
   components:
   - type: VendingMachine
-    pack: ChefvendInventoryPOI
+    pack: ChefvendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -350,7 +350,7 @@
   description: If you want to get cancer, might as well do it in style.
   components:
   - type: VendingMachine
-    pack: CigaretteMachineInventoryPOI
+    pack: CigaretteMachineInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -380,7 +380,7 @@
   description: A vending machine for clothing.
   components:
   - type: VendingMachine
-    pack: ClothesMateInventoryPOI
+    pack: ClothesMateInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -411,7 +411,7 @@
   description: The best place to enjoy the cold!
   components:
   - type: VendingMachine
-    pack: WinterDrobeInventoryPOI
+    pack: WinterDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -442,7 +442,7 @@
   description: Served boiling so it stays hot all shift!
   components:
   - type: VendingMachine
-    pack: HotDrinksMachineInventoryPOI
+    pack: HotDrinksMachineInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -483,7 +483,7 @@
   description: A softdrink vendor provided by Robust Industries, LLC.
   components:
   - type: VendingMachine
-    pack: RobustSoftdrinksInventoryPOI
+    pack: RobustSoftdrinksInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -560,7 +560,7 @@
   description: Indulge in an explosion of flavor.
   components:
   - type: VendingMachine
-    pack: SpaceUpInventoryPOI
+    pack: SpaceUpInventoryPOI #Mono
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/spaceup.rsi
     layers:
@@ -582,7 +582,7 @@
   suffix: Soda
   components:
   - type: VendingMachine
-    pack: SodaInventoryPOI
+    pack: SodaInventoryPOI #Mono
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/soda.rsi
     layers:
@@ -605,7 +605,7 @@
   description: The taste of a star in liquid form.
   components:
   - type: VendingMachine
-    pack: StarkistInventoryPOI
+    pack: StarkistInventoryPOI #Mono
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/starkist.rsi
     layers:
@@ -628,7 +628,7 @@
   description: ~Shake me up some of that Shambler's Juice!~
   components:
   - type: VendingMachine
-    pack: ShamblersJuiceInventoryPOI
+    pack: ShamblersJuiceInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -662,7 +662,7 @@
   description: You want it, we got it. Brought to you in partnership with Vlad's Salads.
   components:
   - type: VendingMachine
-    pack: PwrGameInventoryPOI
+    pack: PwrGameInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -698,7 +698,7 @@
   description: Canned explosion of different flavors in this very vendor!
   components:
   - type: VendingMachine
-    pack: DrGibbInventoryPOI
+    pack: DrGibbInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -744,7 +744,7 @@
     - state: panel
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
   - type: VendingMachine
-    pack: SmiteInventoryPOI
+    pack: SmiteInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -770,7 +770,7 @@
   description: A kitchen and restaurant equipment vendor.
   components:
   - type: VendingMachine
-    pack: DinnerwareInventoryPOI
+    pack: DinnerwareInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -805,7 +805,7 @@
   description: A magic vending machine.
   components:
   - type: VendingMachine
-    pack: MagiVendInventoryPOI
+    pack: MagiVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -835,7 +835,7 @@
   description: A vending machine containing discount snacks from the infamous 'Discount Dan' franchise.
   components:
   - type: VendingMachine
-    pack: DiscountDansInventoryPOI
+    pack: DiscountDansInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -868,7 +868,7 @@
   description: Spare tool vending. What? Did you expect some witty description?
   components:
   - type: VendingMachine
-    pack: EngiVendInventoryPOI
+    pack: EngiVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -896,7 +896,7 @@
   description: It's a medical drug dispenser. Natural chemicals only!
   components:
   - type: VendingMachine
-    pack: NanoMedPlusInventoryPOI
+    pack: NanoMedPlusInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -934,7 +934,7 @@
   description: A vending machine containing nutritional substances for plants and botanical tools.
   components:
   - type: VendingMachine
-    pack: NutriMaxInventoryPOI
+    pack: NutriMaxInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -968,7 +968,7 @@
   description: A vending machine containing Security equipment. A label reads CAELESTINUS PERSONNEL ONLY. # Mono
   components:
   - type: VendingMachine
-    pack: SecTechInventoryPOI
+    pack: SecTechInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1005,7 +1005,7 @@
   suffix: Unlocked
   components:
   - type: VendingMachine
-    pack: MegaSeedServitorInventoryPOI
+    pack: MegaSeedServitorInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1047,7 +1047,7 @@
   description: A snack machine courtesy of the Getmore Chocolate Corporation, based out of Mars.
   components:
   - type: VendingMachine
-    pack: GetmoreChocolateCorpInventoryPOI
+    pack: GetmoreChocolateCorpInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -1082,7 +1082,7 @@
   description: A vending machine which vends food, as required by section 47-C of the NT's Prisoner Ethical Treatment Agreement.
   components:
   - type: VendingMachine
-    pack: SustenanceInventoryPOI
+    pack: SustenanceInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -1194,7 +1194,7 @@
   description: An old vending machine containing sweet water.
   components:
   - type: VendingMachine
-    pack: BodaInventoryPOI
+    pack: BodaInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -1229,7 +1229,7 @@
   description: A vending machine containing costumes.
   components:
   - type: VendingMachine
-    pack: AutoDrobeInventoryPOI
+    pack: AutoDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1265,7 +1265,7 @@
   description: Only the finest robust equipment in space!
   components:
   - type: VendingMachine
-    pack: VendomatInventoryPOI
+    pack: VendomatInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1297,7 +1297,7 @@
   description: All the tools you need to create your own robot army.
   components:
   - type: VendingMachine
-    pack: RoboticsInventoryPOI
+    pack: RoboticsInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1334,7 +1334,7 @@
   description: "A vending machine containing standard tools. A label reads: Tools for tools."
   components:
   - type: VendingMachine
-    pack: YouToolInventoryPOI
+    pack: YouToolInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1362,7 +1362,7 @@
   description: Vends things that Fuscian overseers are probably not going to appreciate you fiddling with instead of your job... # zero fucking clue what this means im just replacing the word "colonial liaison here"
   components:
   - type: VendingMachine
-    pack: GoodCleanFunInventoryPOI
+    pack: GoodCleanFunInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1394,7 +1394,7 @@
   description: A self-serving Chinese food machine, for all your Chinese food needs.
   components:
   - type: VendingMachine
-    pack: ChangInventoryPOI
+    pack: ChangInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -1427,7 +1427,7 @@
   description: A dwarf's best friend!
   components:
   - type: VendingMachine
-    pack: NFSalvageEquipmentInventoryPOI # Frontier SalvageEquipmentInventory<NFSalvageEquipmentInventory
+    pack: NFSalvageEquipmentInventoryPOI # Frontier SalvageEquipmentInventory<NFSalvageEquipmentInventory, Mono POI inv
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1461,7 +1461,7 @@
   description: A donut vendor provided by Robust Industries, LLC.
   components:
   - type: VendingMachine
-    pack: DonutInventoryPOI
+    pack: DonutInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -1517,7 +1517,7 @@
   description: "It's a wall-mounted medical equipment dispenser. Natural chemicals only!"
   components:
   - type: VendingMachine
-    pack: NanoMedInventoryPOI
+    pack: NanoMedInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1553,7 +1553,7 @@
   description: A machine with a catchy name. It dispenses botany related clothing and gear.
   components:
   - type: VendingMachine
-    pack: HyDrobeInventoryPOI
+    pack: HyDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1585,7 +1585,7 @@
   description: Objection! This wardrobe dispenses the rule of law... and lawyer clothing..
   components:
   - type: VendingMachine
-    pack: LawDrobeInventoryPOI
+    pack: LawDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1611,7 +1611,7 @@
   description: A vending machine for security and security-related clothing!
   components:
   - type: VendingMachine
-    pack: SecDrobeInventoryPOI
+    pack: SecDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1643,7 +1643,7 @@
   description: A stylish vendor to dispense the most stylish bar clothing!
   components:
   - type: VendingMachine
-    pack: BarDrobeInventoryPOI
+    pack: BarDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1668,7 +1668,7 @@
   name: PietyVend
   components:
   - type: VendingMachine
-    pack: PietyVendInventoryPOI
+    pack: PietyVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1695,7 +1695,7 @@
   description: A highly advanced vending machine for buying cargo related clothing for free.
   components:
   - type: VendingMachine
-    pack: CargoDrobeInventoryPOI
+    pack: CargoDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1727,7 +1727,7 @@
   description: A vending machine rumoured to be capable of dispensing clothing for medical personnel.
   components:
   - type: VendingMachine
-    pack: MediDrobeInventoryPOI
+    pack: MediDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1753,7 +1753,7 @@
   description: A vending machine for dispensing chemistry related clothing.
   components:
   - type: VendingMachine
-    pack: ChemDrobeInventoryPOI
+    pack: ChemDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1779,7 +1779,7 @@
   description: A lowstock vendor only capable of vending clothing for curators and librarians.
   components:
   - type: VendingMachine
-    pack: CuraDrobeInventoryPOI
+    pack: CuraDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1807,7 +1807,7 @@
   description: This relatively unknown vending machine delivers clothing for Atmospherics Technicians, an equally unknown job.
   components:
   - type: VendingMachine
-    pack: AtmosDrobeInventoryPOI
+    pack: AtmosDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1839,7 +1839,7 @@
   description: A vending machine renowned for vending industrial grade clothing.
   components:
   - type: VendingMachine
-    pack: EngiDrobeInventoryPOI
+    pack: EngiDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1871,7 +1871,7 @@
   description: This vending machine might not dispense meat, but it certainly dispenses chef related clothing.
   components:
   - type: VendingMachine
-    pack: ChefDrobeInventoryPOI
+    pack: ChefDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1897,7 +1897,7 @@
   description: A machine for all your detective needs, as long as you need clothes.
   components:
   - type: VendingMachine
-    pack: DetDrobeInventoryPOI
+    pack: DetDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1923,7 +1923,7 @@
   description: A self cleaning vending machine capable of dispensing clothing for janitors.
   components:
   - type: VendingMachine
-    pack: JaniDrobeInventoryPOI
+    pack: JaniDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1955,7 +1955,7 @@
   description: A simple vending machine suitable to dispense well tailored science clothing. Endorsed by Space Cubans.
   components:
   - type: VendingMachine
-    pack: SciDrobeInventoryPOI
+    pack: SciDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1981,7 +1981,7 @@
   description: Wardrobe machine encoded by the syndicate, contains elite outfits for various operations.
   components:
   - type: VendingMachine
-    pack: SyndieDrobeInventoryPOI
+    pack: SyndieDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2013,7 +2013,7 @@
   description: A vending machine designed to dispense clothing known only to roboticists.
   components:
   - type: VendingMachine
-    pack: RoboDrobeInventoryPOI
+    pack: RoboDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2039,7 +2039,7 @@
   description: A machine for dispensing clothing related to genetics.
   components:
   - type: VendingMachine
-    pack: GeneDrobeInventoryPOI
+    pack: GeneDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2065,7 +2065,7 @@
   description: An unsterilized machine for dispending virology related clothing.
   components:
   - type: VendingMachine
-    pack: ViroDrobeInventoryPOI
+    pack: ViroDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2091,7 +2091,7 @@
   description: A one-of-a-kind vending machine for all your centcomm aesthetic needs!
   components:
   - type: VendingMachine
-    pack: CentDrobeInventoryPOI
+    pack: CentDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2119,7 +2119,7 @@
   description: A happy honk meal box dispenser made by honk! co.
   components:
   - type: VendingMachine
-    pack: HappyHonkDispenserInventoryPOI
+    pack: HappyHonkDispenserInventoryPOI #Mono
     dispenseOnHitChance: 0.25
     dispenseOnHitThreshold: 2
     offState: off
@@ -2161,7 +2161,7 @@
   description: A vending machine containing pride.
   components:
   - type: VendingMachine
-    pack: PrideDrobeInventoryPOI
+    pack: PrideDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2195,7 +2195,7 @@
   description: A vendor for dispensing gas tanks.
   components:
   - type: VendingMachine
-    pack: TankDispenserEVAInventoryPOI
+    pack: TankDispenserEVAInventoryPOI #Mono
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/tankdispenser.rsi #TODO add visualiser for remaining tanks as layers
     state: dispenser
@@ -2210,7 +2210,7 @@
   description: A vendor for dispensing gas tanks. This one has an engineering livery.
   components:
   - type: VendingMachine
-    pack: TankDispenserEngineeringInventoryPOI
+    pack: TankDispenserEngineeringInventoryPOI #Mono
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/tankdispenser.rsi #TODO add visualiser for remaining tanks as layers
     layers:
@@ -2224,7 +2224,7 @@
   description: Probably not the coffee machine.
   components:
   - type: VendingMachine
-    pack: ChemVendInventoryPOI
+    pack: ChemVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal
@@ -2251,7 +2251,7 @@
   description: Not made with freshly squeezed syndies I hope.
   components:
   - type: VendingMachine
-    pack: ChemVendInventorySyndicatePOI
+    pack: ChemVendInventorySyndicatePOI #Mono
     offState: off
     brokenState: broken
     normalState: normal

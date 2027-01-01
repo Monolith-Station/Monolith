@@ -25,7 +25,7 @@
     ClothingNeckScarfStripedCentcom: 3
 
 - type: vendingMachineInventory
-  id: WinterDrobeInventoryPOI
+  id: WinterDrobeInventoryPOI #Mono
   startingInventory:
     ClothingNeckScarfStripedRed: 4294967295
     ClothingNeckScarfStripedGreen: 4294967295

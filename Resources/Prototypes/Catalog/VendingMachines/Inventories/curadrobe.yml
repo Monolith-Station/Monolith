@@ -19,7 +19,7 @@
 
 
 - type: vendingMachineInventory
-  id: CuraDrobeInventoryPOI
+  id: CuraDrobeInventoryPOI #Mono
   startingInventory:
     BooksBag: 4294967295
     BriefcaseBrown: 4294967295

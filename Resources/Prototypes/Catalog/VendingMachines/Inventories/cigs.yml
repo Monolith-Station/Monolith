@@ -29,7 +29,7 @@
     CigPackSyndicate: 1
 
 - type: vendingMachineInventory
-  id: CigaretteMachineInventoryPOI
+  id: CigaretteMachineInventoryPOI #Mono
   startingInventory:
     CigPackGreen: 4294967295
     CigPackRed: 4294967295

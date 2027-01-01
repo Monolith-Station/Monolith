@@ -34,7 +34,7 @@
     ReagentContainerMayo: 1
 
 - type: vendingMachineInventory
-  id: CondimentInventoryPOI
+  id: CondimentInventoryPOI #Mono
   startingInventory:
     FoodCondimentPacketAstrotame: 4294967295
     FoodCondimentPacketBbq: 4294967295

@@ -17,7 +17,7 @@
     HoloGraffitiProjector: 4
 
 - type: vendingMachineInventory
-  id: VendingMachineBountyVendPunkInventoryPOI
+  id: VendingMachineBountyVendPunkInventoryPOI #Mono
   startingInventory:
     ClothingEyesPunkGoggles: 4294967295
     ClothingEyesPunkInfoShades: 4294967295

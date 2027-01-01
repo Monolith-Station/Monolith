@@ -52,7 +52,7 @@
     FlyAmanitaSeeds: 1
 
 - type: vendingMachineInventory
-  id: MegaSeedServitorInventoryPOI
+  id: MegaSeedServitorInventoryPOI #Mono
   startingInventory:
     AloeSeeds: 4294967295
     AmbrosiaVulgarisSeeds: 4294967295

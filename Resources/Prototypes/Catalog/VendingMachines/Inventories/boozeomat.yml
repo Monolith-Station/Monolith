@@ -61,7 +61,7 @@
     DrinkPremiumWhiskeyBottleFull: 1 # Frontier
 
 - type: vendingMachineInventory
-  id: BoozeOMatInventoryPOI
+  id: BoozeOMatInventoryPOI #Mono
   startingInventory:
     DrinkGlass: 4294967295
     DrinkShotGlass: 4294967295

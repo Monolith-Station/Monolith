@@ -29,7 +29,7 @@
   #   CyberPen: 1 # Frontier
 
 - type: vendingMachineInventory
-  id: LawDrobeInventoryPOI
+  id: LawDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitLawyerBlue: 4294967295
     ClothingUniformJumpskirtLawyerBlue: 4294967295

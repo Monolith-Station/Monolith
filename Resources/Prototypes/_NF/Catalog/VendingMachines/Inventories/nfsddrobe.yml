@@ -30,7 +30,7 @@
     ClothingBeltMilitaryWebbingMed: 3
 
 - type: vendingMachineInventory
-  id: NfsdDrobeInventoryPOI
+  id: NfsdDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackSecurity: 4294967295
     ClothingBackpackSatchelSecurity: 4294967295

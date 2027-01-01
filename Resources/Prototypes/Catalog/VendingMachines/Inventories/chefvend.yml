@@ -15,7 +15,7 @@
     FoodCondimentBottleKetchup: 2
     FoodCondimentBottleBBQ: 2
     FoodCondimentBottleVinegar: 5  # Frontier 2<5
-    FoodCondimentBottleSoysauce: 5 # Frontier    
+    FoodCondimentBottleSoysauce: 5 # Frontier
 #    ReagentContainerOliveoil: 2 # Frontier - Replaced with OilJarOlive
     ReagentContainerMayo: 2
     OilJarOlive: 1 # Frontier
@@ -42,7 +42,7 @@
 
 
 - type: vendingMachineInventory
-  id: ChefvendInventoryPOI
+  id: ChefvendInventoryPOI #Mono
   startingInventory:
     ReagentContainerFlour: 4294967295
     ReagentContainerCornmeal: 4294967295

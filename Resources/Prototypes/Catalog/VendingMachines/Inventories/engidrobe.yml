@@ -61,7 +61,7 @@
     ClothingUniformJumpsuitChiefEngineerSyndie: 1 # Frontier
 
 - type: vendingMachineInventory
-  id: EngiDrobeInventoryPOI
+  id: EngiDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackDuffelEngineering: 4294967295
     ClothingBackpackSatchelEngineering: 4294967295

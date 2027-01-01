@@ -28,7 +28,7 @@
     Left4ZedChemistryBottle: 1
 
 - type: vendingMachineInventory
-  id: NutriMaxInventoryPOI
+  id: NutriMaxInventoryPOI #Mono
   startingInventory:
     HydroponicsToolSpade: 4294967295
     HydroponicsToolMiniHoe: 4294967295

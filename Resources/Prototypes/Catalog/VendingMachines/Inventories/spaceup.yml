@@ -18,7 +18,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: SpaceUpInventoryPOI
+  id: SpaceUpInventoryPOI #Mono
   startingInventory:
     DrinkSpaceUpCan: 4294967295
     DrinkSpaceMountainWindCan: 4294967295

@@ -1,5 +1,5 @@
 - type: vendingMachineInventory
-  id: EngiVendInventoryPOI
+  id: EngiVendInventoryPOI #Mono
   startingInventory:
     ClothingHandsGlovesColorYellow: 4294967295 # Infinite
     CrowbarYellow: 4294967295 # Infinite

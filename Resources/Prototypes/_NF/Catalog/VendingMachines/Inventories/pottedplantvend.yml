@@ -36,7 +36,7 @@
 #  emaggedInventory:
 
 - type: vendingMachineInventory
-  id: PottedPlantVendInventoryPOI
+  id: PottedPlantVendInventoryPOI #Mono
   startingInventory:
     PottedPlant0: 4294967295
     PottedPlant1: 4294967295

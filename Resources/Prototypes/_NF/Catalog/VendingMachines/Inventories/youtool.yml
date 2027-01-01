@@ -1,5 +1,5 @@
 - type: vendingMachineInventory
-  id: YouToolInventoryPOI
+  id: YouToolInventoryPOI #Mono
   startingInventory:
     Screwdriver: 4294967295 # Frontier: 15<Infinite
     Crowbar: 4294967295 # Frontier: 15<Infinite

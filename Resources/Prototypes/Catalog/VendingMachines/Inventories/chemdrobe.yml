@@ -20,7 +20,7 @@
     ToyFigurineChemist: 1
 
 - type: vendingMachineInventory
-  id: ChemDrobeInventoryPOI
+  id: ChemDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitChemistry: 4294967295
     ClothingUniformJumpskirtChemistry: 4294967295

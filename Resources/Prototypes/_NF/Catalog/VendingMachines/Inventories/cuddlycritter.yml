@@ -70,11 +70,11 @@
     PlushieRGBee: 3
     BalloonCorgi: 2
     NFPlushieBotanist: 3
-    NFPlushieCmo: 3    
+    NFPlushieCmo: 3
     NFPlushieEngineer: 3
 
 - type: vendingMachineInventory
-  id: CuddlyCritterVendInventoryPOI
+  id: CuddlyCritterVendInventoryPOI #Mono
   startingInventory:
     PlushieBee: 4294967295
     PlushieHampter: 4294967295
@@ -144,5 +144,5 @@
     PlushieRGBee: 4294967295
     BalloonCorgi: 4294967295
     NFPlushieBotanist: 4294967295
-    NFPlushieCmo: 3    
+    NFPlushieCmo: 3
     NFPlushieEngineer: 4294967295

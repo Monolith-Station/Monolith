@@ -18,7 +18,7 @@
     ToyFigurineChef: 1
 
 - type: vendingMachineInventory
-  id: ChefDrobeInventoryPOI
+  id: ChefDrobeInventoryPOI #Mono
   startingInventory:
     ClothingOuterEVASuitServiceWorker: 4294967295
     ClothingOuterApronChef: 4294967295

@@ -45,7 +45,7 @@
     ToyFigurineQuartermaster: 1
 
 - type: vendingMachineInventory
-  id: CargoDrobeInventoryPOI
+  id: CargoDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackCargo: 4294967295
     ClothingBackpackSatchelCargo: 4294967295

@@ -13,7 +13,7 @@
     PowerCellSmall: 2
 
 - type: vendingMachineInventory
-  id: NanoMedInventoryPOI
+  id: NanoMedInventoryPOI #Mono
   startingInventory:
     Brutepack: 4294967295
     Ointment: 4294967295

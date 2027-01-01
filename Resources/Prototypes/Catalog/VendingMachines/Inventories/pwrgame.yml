@@ -17,7 +17,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: PwrGameInventoryPOI
+  id: PwrGameInventoryPOI #Mono
   startingInventory:
     DrinkPwrGameCan: 4294967295
     DrinkEnergyDrinkCan: 4294967295

@@ -3,7 +3,7 @@
   id: SpawnDungeonUniversalVend
   parent: MarkerBase
   suffix: "Dungeon, Spawner"
-  categories: [ HideSpawnMenu ] # Frontier
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:

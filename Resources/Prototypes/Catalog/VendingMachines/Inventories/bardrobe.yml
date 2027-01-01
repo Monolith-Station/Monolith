@@ -20,7 +20,7 @@
     ToyFigurineBartender: 1
 
 - type: vendingMachineInventory
-  id: BarDrobeInventoryPOI
+  id: BarDrobeInventoryPOI #Mono
   startingInventory:
     ClothingHeadHatBowlerHat: 4294967295
     ClothingHeadHatTophat: 4294967295

@@ -13,7 +13,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: SmiteInventoryPOI
+  id: SmiteInventoryPOI #Mono
   startingInventory:
     DrinkLemonLimeCan: 4294967295
     DrinkLemonLimeCranberryCan: 4294967295

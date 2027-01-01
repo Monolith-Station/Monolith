@@ -18,7 +18,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: DrGibbInventoryPOI
+  id: DrGibbInventoryPOI #Mono
   startingInventory:
     DrinkDrGibbCan: 4294967295
     DrinkGrapeCan: 4294967295

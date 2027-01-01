@@ -13,7 +13,7 @@
     ClothingBackpackMessengerGenetics: 2 # Frontier
 
 - type: vendingMachineInventory
-  id: GeneDrobeInventoryPOI
+  id: GeneDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitGenetics: 4294967295
     ClothingUniformJumpskirtGenetics: 4294967295

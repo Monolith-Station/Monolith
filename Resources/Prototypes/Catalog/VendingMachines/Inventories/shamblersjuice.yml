@@ -15,7 +15,7 @@
     DrinkNukieCan: 2
 
 - type: vendingMachineInventory
-  id: ShamblersJuiceInventoryPOI
+  id: ShamblersJuiceInventoryPOI #Mono
   startingInventory:
     DrinkShamblersJuiceCan: 4294967295
     DrinkGrapeCan: 4294967295

@@ -22,7 +22,7 @@
     FoodApple: 1
 
 - type: vendingMachineInventory
-  id: NanoMedPlusInventoryPOI
+  id: NanoMedPlusInventoryPOI #Mono
   startingInventory:
     HandheldHealthAnalyzer: 4294967295
     Brutepack: 4294967295

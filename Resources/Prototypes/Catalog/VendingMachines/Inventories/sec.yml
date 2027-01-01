@@ -34,7 +34,7 @@
     #box evidence
 
 - type: vendingMachineInventory
-  id: SecTechInventoryPOI
+  id: SecTechInventoryPOI #Mono
   startingInventory: # Mono changed some numbers from Frontier's small ones.
     SecurityWhistle: 4294967295
     Handcuffs: 4294967295

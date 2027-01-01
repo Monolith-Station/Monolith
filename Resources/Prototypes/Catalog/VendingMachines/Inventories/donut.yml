@@ -12,7 +12,7 @@
     FoodDonutPoison: 1
 
 - type: vendingMachineInventory
-  id: DonutInventoryPOI
+  id: DonutInventoryPOI #Mono
   startingInventory:
     FoodDonutChocolate: 4294967295
     FoodDonutApple: 4294967295

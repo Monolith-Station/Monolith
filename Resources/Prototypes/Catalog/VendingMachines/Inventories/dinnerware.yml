@@ -35,7 +35,7 @@
     BucketPaper: 2 # Mono
 
 - type: vendingMachineInventory
-  id: DinnerwareInventoryPOI
+  id: DinnerwareInventoryPOI #Mono
   startingInventory:
     ButchCleaver: 4294967295
     KitchenKnife: 4294967295

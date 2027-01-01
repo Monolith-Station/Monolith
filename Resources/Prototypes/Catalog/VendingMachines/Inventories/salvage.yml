@@ -14,7 +14,7 @@
     PlushieCarp: 1
 
 - type: vendingMachineInventory
-  id: SalvageEquipmentInventoryPOI
+  id: SalvageEquipmentInventoryPOI #Mono
   startingInventory:
     Crowbar: 4294967295
     Pickaxe: 4294967295

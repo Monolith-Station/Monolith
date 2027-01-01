@@ -8,7 +8,7 @@
     ClothingHeadHatUshanka: 2
 
 - type: vendingMachineInventory
-  id: BodaInventoryPOI
+  id: BodaInventoryPOI #Mono
   startingInventory:
     DrinkSodaWaterCan: 4294967295
   contrabandInventory:

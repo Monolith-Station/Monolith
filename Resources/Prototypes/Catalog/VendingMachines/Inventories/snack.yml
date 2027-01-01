@@ -11,7 +11,7 @@
     FoodSnackSyndi: 3
 
 - type: vendingMachineInventory
-  id: GetmoreChocolateCorpInventoryPOI
+  id: GetmoreChocolateCorpInventoryPOI #Mono
   startingInventory:
     FoodSnackRaisins: 4294967295
     FoodSnackChocolate: 4294967295

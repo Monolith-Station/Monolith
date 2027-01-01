@@ -13,7 +13,7 @@
     FoodBakedBunHoney: 3
 
 - type: vendingMachineInventory
-  id: DiscountDansInventoryPOI
+  id: DiscountDansInventoryPOI #Mono
   startingInventory:
     FoodSnackCheesie: 4294967295
     FoodSnackChips: 4294967295

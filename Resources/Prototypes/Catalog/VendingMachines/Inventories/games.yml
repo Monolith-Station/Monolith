@@ -24,7 +24,7 @@
     CardBoxNanotrasen: 1 # Frontier
 
 - type: vendingMachineInventory
-  id: GoodCleanFunInventoryPOI
+  id: GoodCleanFunInventoryPOI #Mono
   startingInventory:
     DiceBag: 4294967295
     Paper: 4294967295

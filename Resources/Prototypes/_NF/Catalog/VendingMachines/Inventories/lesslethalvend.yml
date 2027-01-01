@@ -24,7 +24,7 @@
     BoxCartridgeRGBB: 1
 
 - type: vendingMachineInventory
-  id: LessLethalVendInventoryPOI
+  id: LessLethalVendInventoryPOI #Mono
   startingInventory:
   # Weapons
     WeaponDisabler: 4294967295 # Infinite

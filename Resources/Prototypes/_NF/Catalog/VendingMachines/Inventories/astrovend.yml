@@ -36,7 +36,7 @@
     ClothingShoesBootsPilot: 3
 
 - type: vendingMachineInventory
-  id: AstroVendInventoryPOI
+  id: AstroVendInventoryPOI #Mono
   startingInventory:
     NFWeaponHoloflareGun: 4294967295 # Infinite
     ClothingOuterHardsuitSpatio: 4294967295 # Infinite

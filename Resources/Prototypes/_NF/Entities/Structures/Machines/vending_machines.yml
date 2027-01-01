@@ -5,7 +5,7 @@
   description: Step into the world of wonder and warmth with Cuddly Critters Vending Machine, a haven for plushie and toy enthusiasts alike.
   components:
   - type: VendingMachine
-    pack: CuddlyCritterVendInventoryPOI
+    pack: CuddlyCritterVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -42,7 +42,7 @@
   description: Essential gear for the spaceman on the go.
   components:
   - type: VendingMachine
-    pack: AstroVendInventoryPOI
+    pack: AstroVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -77,7 +77,7 @@
   description: Essential tech for the spaceman on the go.
   components:
   - type: VendingMachine
-    pack: FlatpackVendInventoryPOI
+    pack: FlatpackVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -115,7 +115,7 @@
   description: Essential tech for the spaceman on an expedition.
   components:
   - type: VendingMachine
-    pack: ExpeditionaryFlatpackVendInventoryPOI
+    pack: ExpeditionaryFlatpackVendInventoryPOI #Mono
   - type: Sprite
     sprite: _NF/Structures/Machines/VendingMachines/expeditionaryflatpackvend.rsi
 
@@ -175,7 +175,7 @@
   description: Essential gear for the bounty hunter on the go.
   components:
   - type: VendingMachine
-    pack: BountyVendInventoryPOI
+    pack: BountyVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -209,7 +209,7 @@
   description: Selling clothes from another reality for cheap prices!
   components:
     - type: VendingMachine
-      pack: ArcadiaDrobeInventoryPOI
+      pack: ArcadiaDrobeInventoryPOI #Mono
       dispenseOnHitChance: 0.25
       dispenseOnHitThreshold: 2
       offState: off
@@ -248,7 +248,7 @@
   description: Making violence safe since '08.
   components:
     - type: VendingMachine
-      pack: LessLethalVendInventoryPOI
+      pack: LessLethalVendInventoryPOI #Mono
       dispenseOnHitChance: 0.25
       dispenseOnHitThreshold: 2
       offState: off
@@ -278,10 +278,6 @@
   parent: [BaseStructureDisableAnchoring, LessLethalVendingMachine]
   id: LessLethalVendingMachinePOI
   suffix: POI
-  components:
-    - type: VendingMachine
-      pack: LessLethalVendInventoryPOI
-      requiresCash: true
 
 - type: entity
   parent: VendingMachineCredit
@@ -290,7 +286,7 @@
   description: Try not to aim for the eyes!
   components:
     - type: VendingMachine
-      pack: NonLethalVendInventoryPOI
+      pack: NonLethalVendInventoryPOI #Mono
       dispenseOnHitChance: 0.25
       dispenseOnHitThreshold: 2
       offState: off
@@ -329,7 +325,7 @@
   description: Feeling BASSed? Time to TUNE into AutoVend! Take NOTES and let your audience TREBLE.
   components:
   - type: VendingMachine
-    pack: AutoTuneVendInventoryPOI
+    pack: AutoTuneVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -384,7 +380,7 @@
   description: Sometimes potted plants are the best crewmates money can get.
   components:
   - type: VendingMachine
-    pack: PottedPlantVendInventoryPOI
+    pack: PottedPlantVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -417,7 +413,7 @@
   description: A vending machine for TSFMC clothing!
   components:
   - type: VendingMachine
-    pack: NfsdDrobeInventoryPOI
+    pack: NfsdDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -449,7 +445,7 @@
   description: A vending machine for skallywags and booty lovers!
   components:
   - type: VendingMachine
-    pack: YarrrDrobeInventoryPOI
+    pack: YarrrDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -478,7 +474,7 @@
   description: A vending machine for TSFMC tech!
   components:
   - type: VendingMachine
-    pack: NfsdTechInventoryPOI
+    pack: NfsdTechInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -509,7 +505,7 @@
   suffix: SR
   components:
   - type: VendingMachine
-    pack: NFPTechInventoryPOI
+    pack: NFPTechInventoryPOI #Mono
     requiresCash: true
   - type: AccessReader
     access: [["CaelestinusCommand"]] #Monolith Change: Access change to allow DOC and Colonel to use it
@@ -527,7 +523,7 @@
   suffix: NFSD
   components:
   - type: VendingMachine
-    pack: NFPTechNfsdInventoryPOI
+    pack: NFPTechNfsdInventoryPOI #Mono
   - type: AccessReader
     access: [["TsfmcColonel"]]
 
@@ -543,7 +539,7 @@
   suffix: MMC
   components:
   - type: VendingMachine
-    pack: MonoPTechMieyoInventoryPOI
+    pack: MonoPTechMieyoInventoryPOI #Mono
   - type: AccessReader
     access: [["MieyoLiason"]]
 
@@ -562,7 +558,7 @@
   description: A vandalized ClothesMate.
   components:
   - type: VendingMachine
-    pack: VendingMachineClothingPunkInventoryPOI
+    pack: VendingMachineClothingPunkInventoryPOI #Mono
     offState: broken
     brokenState: broken
     normalState: clothing-vandalized-unshaded
@@ -602,7 +598,7 @@
   description: A vandalised BountyVend.
   components:
   - type: VendingMachine
-    pack: VendingMachineBountyVendPunkInventoryPOI
+    pack: VendingMachineBountyVendPunkInventoryPOI #Mono
     offState: broken
     brokenState: broken
     normalState: normal-unshaded
@@ -640,7 +636,7 @@
   description: A vendor selling fuel for ship engines. Smells like ozone.
   components:
   - type: VendingMachine
-    pack: VendingMachineFuelVendInventoryPOI
+    pack: VendingMachineFuelVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -673,7 +669,7 @@
   abstract: true
   components:
   - type: VendingMachine
-    pack: CiviMedVendInventoryPOI
+    pack: CiviMedVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -727,7 +723,7 @@
   description: Assist others in style! Dress in top-top shape for tip-top tips!
   components:
   - type: VendingMachine
-    pack: ValetDrobeInventoryPOI
+    pack: ValetDrobeInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -766,7 +762,7 @@
   description: Make your thoughts known, send a letter today!
   components:
   - type: VendingMachine
-    pack: MailVendInventoryPOI
+    pack: MailVendInventoryPOI #Mono
     offState: off
     brokenState: broken
     normalState: normal-unshaded

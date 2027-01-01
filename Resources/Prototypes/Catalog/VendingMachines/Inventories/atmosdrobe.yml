@@ -19,7 +19,7 @@
     ToyFigurineAtmosTech: 1
 
 - type: vendingMachineInventory
-  id: AtmosDrobeInventoryPOI
+  id: AtmosDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackDuffelAtmospherics: 4294967295
     ClothingBackpackSatchelAtmospherics: 4294967295

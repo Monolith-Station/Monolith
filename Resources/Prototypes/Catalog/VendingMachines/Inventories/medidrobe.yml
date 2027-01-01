@@ -92,7 +92,7 @@
     ToyFigurineChiefMedicalOfficer: 1
 
 - type: vendingMachineInventory
-  id: MediDrobeInventoryPOI
+  id: MediDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackMedical: 4294967295
     ClothingBackpackSatchelMedical: 4294967295

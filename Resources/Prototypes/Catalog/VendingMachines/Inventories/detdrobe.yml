@@ -20,7 +20,7 @@
     ToyFigurineDetective: 1
 
 - type: vendingMachineInventory
-  id: DetDrobeInventoryPOI
+  id: DetDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitDetective: 4294967295
     ClothingUniformJumpskirtDetective: 4294967295

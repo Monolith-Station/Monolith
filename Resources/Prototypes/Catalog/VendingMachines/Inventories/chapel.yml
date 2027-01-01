@@ -55,7 +55,7 @@
     ClothingNeckScarfStripedBlack: 3
 
 - type: vendingMachineInventory
-  id: PietyVendInventoryPOI
+  id: PietyVendInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitChaplain: 4294967295
     ClothingUniformJumpskirtChaplain: 4294967295

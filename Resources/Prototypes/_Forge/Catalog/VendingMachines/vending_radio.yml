@@ -7,7 +7,7 @@
     StationRadioReceiverFlatpack: 4294967295 # Infinite
 
 - type: vendingMachineInventory
-  id: FlatpackVendRadioInventoryPOI
+  id: FlatpackVendRadioInventoryPOI #Mono
   startingInventory:
     StationRadioServerFlatpack: 4294967295
     StationRadioRigFlatpack: 4294967295

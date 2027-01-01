@@ -16,7 +16,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: RobustSoftdrinksInventoryPOI
+  id: RobustSoftdrinksInventoryPOI #Mono
   startingInventory:
     DrinkColaCan: 4294967295
     DrinkGrapeCan: 4294967295

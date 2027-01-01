@@ -23,7 +23,7 @@
     ToyFigurineHeadOfPersonnel: 1
 
 - type: vendingMachineInventory
-  id: CentDrobeInventoryPOI
+  id: CentDrobeInventoryPOI #Mono
   startingInventory:
     ClothingShoesBootsLaceup: 4294967295
     ClothingShoesBootsJack: 4294967295

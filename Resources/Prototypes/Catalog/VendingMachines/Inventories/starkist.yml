@@ -16,7 +16,7 @@
     DrinkChangelingStingCan: 2
 
 - type: vendingMachineInventory
-  id: StarkistInventoryPOI
+  id: StarkistInventoryPOI #Mono
   startingInventory:
     DrinkStarkistCan: 4294967295
     DrinkGrapeCan: 4294967295

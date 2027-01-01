@@ -40,7 +40,7 @@
     ClothingNeckScarfStripedLesbianLong: 2
 
 - type: vendingMachineInventory
-  id: PrideDrobeInventoryPOI
+  id: PrideDrobeInventoryPOI #Mono
   startingInventory:
     ClothingNeckLGBTPin: 4294967295
     ClothingNeckAllyPin: 4294967295

@@ -18,7 +18,7 @@
     DrinkNukieCan: 2
 
 - type: vendingMachineInventory
-  id: SustenanceInventoryPOI
+  id: SustenanceInventoryPOI #Mono
   startingInventory:
     DrinkMREFlask: 4294967295
     FoodSnackNutribrick: 4294967295

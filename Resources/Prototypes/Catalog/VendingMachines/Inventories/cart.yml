@@ -21,7 +21,7 @@
     LuxuryPen: 1
 
 - type: vendingMachineInventory
-  id: PTechInventoryPOI
+  id: PTechInventoryPOI #Mono
   startingInventory:
     PassengerPDA: 4294967295
     ClearPDA: 4294967295

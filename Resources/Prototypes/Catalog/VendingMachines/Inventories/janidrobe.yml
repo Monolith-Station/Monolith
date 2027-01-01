@@ -27,7 +27,7 @@
     ClothingHandsTacticalMaidGloves: 1
 
 - type: vendingMachineInventory
-  id: JaniDrobeInventoryPOI
+  id: JaniDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackMessengerJanitor: 4294967295
     ClothingUniformJumpsuitJanitor: 4294967295

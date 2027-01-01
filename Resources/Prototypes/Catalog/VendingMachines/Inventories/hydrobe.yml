@@ -23,7 +23,7 @@
     ToyFigurineBotanist: 1
 
 - type: vendingMachineInventory
-  id: HyDrobeInventoryPOI
+  id: HyDrobeInventoryPOI #Mono
   startingInventory:
     ClothingBackpackHydroponics: 4294967295
     ClothingBackpackSatchelHydroponics: 4294967295

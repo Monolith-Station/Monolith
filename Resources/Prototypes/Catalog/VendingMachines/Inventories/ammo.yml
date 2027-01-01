@@ -17,7 +17,7 @@
     AmmoBox556x45mmPractice: 3
 
 - type: vendingMachineInventory
-  id: AmmoVendInventoryPOI
+  id: AmmoVendInventoryPOI #Mono
   startingInventory:
     AmmoBox635x40mmCaseless: 4294967295
     AmmoBox635x40mmCaselessPractice: 4294967295

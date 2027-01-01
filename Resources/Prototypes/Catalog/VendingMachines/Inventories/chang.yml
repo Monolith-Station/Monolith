@@ -14,7 +14,7 @@
 # rice?
 
 - type: vendingMachineInventory
-  id: ChangInventoryPOI
+  id: ChangInventoryPOI #Mono
   startingInventory:
     FoodCondimentPacketSoy: 4294967295
     FoodSnackCookieFortune: 4294967295

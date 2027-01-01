@@ -17,7 +17,7 @@
     HappyHonkNukie: 1
 
 - type: vendingMachineInventory
-  id: HappyHonkDispenserInventoryPOI
+  id: HappyHonkDispenserInventoryPOI #Mono
   startingInventory:
     HappyHonk: 4294967295
     HappyHonkMime: 4294967295

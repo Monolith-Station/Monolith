@@ -115,7 +115,7 @@
   # DO NOT ADD MORE, USE UNIFORM DYING
 
 - type: vendingMachineInventory
-  id: ClothesMateInventoryPOI
+  id: ClothesMateInventoryPOI #Mono
   startingInventory:
     ClothingBackpack: 4294967295
     ClothingBackpackDuffel: 4294967295

@@ -92,7 +92,7 @@
     LuxuryPen: 1
 
 - type: vendingMachineInventory
-  id: NFPTechInventoryPOI
+  id: NFPTechInventoryPOI #Mono
   startingInventory:
     ContractorPDA: 4294967295
     ClearNFPDA: 4294967295
@@ -122,7 +122,7 @@
     LuxuryPen: 4294967295
 
 - type: vendingMachineInventory
-  id: NFPTechNfsdInventoryPOI
+  id: NFPTechNfsdInventoryPOI #Mono
   startingInventory:
     CadetPDA: 4294967295
     DeputyPDA: 4294967295
@@ -157,7 +157,7 @@
     LuxuryPen: 4294967295
 
 - type: vendingMachineInventory
-  id: MonoPTechMieyoInventoryPOI
+  id: MonoPTechMieyoInventoryPOI #Mono
   startingInventory:
     MieyoEmployeePDA: 4294967295
     MieyoSecurityPDA: 4294967295

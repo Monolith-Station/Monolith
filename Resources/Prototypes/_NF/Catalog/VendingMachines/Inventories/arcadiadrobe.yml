@@ -21,7 +21,7 @@
     ClothingHandsTacticalMaidGloves: 3
 
 - type: vendingMachineInventory
-  id: ArcadiaDrobeInventoryPOI
+  id: ArcadiaDrobeInventoryPOI #Mono
   startingInventory:
     ClothingOuterEVASuitArcadia: 4294967295
     ClothingBackpackArcadia: 4294967295

@@ -14,7 +14,7 @@
     ClothingBackpackMessengerVirology: 2 # Frontier
 
 - type: vendingMachineInventory
-  id: ViroDrobeInventoryPOI
+  id: ViroDrobeInventoryPOI #Mono
   startingInventory:
     ClothingUniformJumpsuitVirology: 4294967295
     ClothingUniformJumpskirtVirology: 4294967295

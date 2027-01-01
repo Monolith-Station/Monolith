@@ -37,7 +37,7 @@
     #box evidence
 
 - type: vendingMachineInventory
-  id: NfsdTechInventoryPOI
+  id: NfsdTechInventoryPOI #Mono
   startingInventory:
     HyperlinkBookSpaceLaw: 4294967295
     HyperlinkBookNfsdSop: 4294967295
