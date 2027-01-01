@@ -3,6 +3,7 @@
   id: SpawnDungeonUniversalVend
   parent: MarkerBase
   suffix: "Dungeon, Spawner"
+  categories: [ HideSpawnMenu ] # Frontier
   components:
   - type: Sprite
     layers:
@@ -105,7 +106,6 @@
     - LessLethalVendingMachine
     - NonLethalVendingMachine
     - VendingMachineYarrrDrobe
-    - VendingMachineNfsdTech
     - VendingMachineAmmoMercenary
     - VendingMachineBluespaceDrive
     - FlatpackVendPremium

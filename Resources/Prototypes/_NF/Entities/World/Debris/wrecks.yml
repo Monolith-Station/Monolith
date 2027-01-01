@@ -77,6 +77,8 @@
           prob: 0.05
         - id: SalvageTankSpawnerHighCapacity
           prob: 0.0005
+        - id: SpawnDungeonUniversalVend #Mono
+          prob: 0.08
         # Medical
         - id: MedicalPodFilled # Medical bounties
           prob: 0.03
