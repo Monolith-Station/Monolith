@@ -34,6 +34,12 @@ public abstract partial class SharedMoverController
         if (velocity == Vector2.Zero && target == 0f && mover.Comp.WishDir == Vector2.Zero)
             return;
 
+        if (target != 0f && TryComp<AmphibiousHullComponent>(mover.Owner, out var amphibious) &&
+            MapGridQuery.TryComp(xform.GridUid, out var grid) &&
+            _mapSystem.TryGetTileRef(xform.GridUid.Value, grid, xform.Coordinates, out var tile) &&
+            tile.Tile.TypeId == _tileDefinitionManager[amphibious.ShallowTile.Id].TileId)
+            target *= amphibious.WaterSpeed;
+
         var heading = _transform.GetWorldRotation(xform);
         var forward = heading.ToWorldVec();
         var speed = Vector2.Dot(velocity, forward);

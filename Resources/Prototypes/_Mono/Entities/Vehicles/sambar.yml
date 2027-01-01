@@ -51,6 +51,10 @@
         - MobMask
         layer:
         - LargeMobLayer
+        - AmphibiousHull
+  - type: AmphibiousHull
+    shallowTile: FloorYangshuiOceanBed
+    waterSpeed: 0.4
   - type: GravityAffected
   - type: CEZPhysics
   - type: InputMover

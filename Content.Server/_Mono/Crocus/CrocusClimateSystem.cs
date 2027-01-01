@@ -68,10 +68,13 @@ public sealed partial class CrocusClimateSystem : GameRuleSystem<CrocusClimateCo
         climate.Network = network.Owner;
         climate.Forecast = climate.Forecasts[RobustRandom.Pick(climate.Weights)];
         climate.Phase = RobustRandom.Next(climate.Forecast.Sequence.Count);
-        foreach (var map in network.Comp.ZLevels.Values)
+        foreach (var (level, map) in network.Comp.ZLevels)
         {
             if (map is not { } mapUid || TerminatingOrDeleted(mapUid))
                 continue;
+
+            if (HasComp<CEZCloudLayerComponent>(mapUid))
+                climate.CloudLevel = level;
 
             RaiseLocalEvent(new CrocusSeasonEvent(mapUid, climate.Winter));
             var cycle = EnsureComp<LightCycleComponent>(mapUid);

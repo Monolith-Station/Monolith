@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Damage;
+using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
@@ -20,6 +21,7 @@ public sealed partial class ArmoredVehicleSystem
         normal = args.WorldNormal;
         speed = 0f;
         if (args.PointCount == 0 || !args.OurFixture.Hard || !args.OtherFixture.Hard ||
+            args.OtherFixture.CollisionMask == (int) CollisionGroup.AmphibiousHull ||
             (!armored && args.OurBody.LinearVelocity == Vector2.Zero) || HasComp<ProjectileComponent>(args.OtherEntity))
             return false;
 

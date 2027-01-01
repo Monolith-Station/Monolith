@@ -168,8 +168,6 @@
   id: WarehousePallet
   components:
   - type: Sprite
-    enableOverrideDir: true
-    overrideDir: South
     offset: 0, 0.25
 
 - type: entity
@@ -177,8 +175,6 @@
   id: WarehousePalletStack
   components:
   - type: Sprite
-    enableOverrideDir: true
-    overrideDir: South
     offset: 0, 0.25
 
 - type: entity
@@ -186,8 +182,6 @@
   id: WarehouseCardboard
   components:
   - type: Sprite
-    enableOverrideDir: true
-    overrideDir: South
     offset: 0, 0.25
 
 - type: entity
@@ -195,8 +189,6 @@
   id: WarehouseScraps
   components:
   - type: Sprite
-    enableOverrideDir: true
-    overrideDir: South
     offset: 0, 0.25
 
 - type: entity
@@ -204,8 +196,6 @@
   id: WarehouseBrickRubble
   components:
   - type: Sprite
-    enableOverrideDir: true
-    overrideDir: South
     offset: 0, 0.25
 
 - type: entity
