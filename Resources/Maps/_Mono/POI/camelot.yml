@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/26/2026 14:31:23
-  entityCount: 11902
+  entityCount: 11905
 maps: []
 grids:
 - 1
@@ -120,6 +120,8 @@ entities:
       fixedRotation: False
       bodyType: Dynamic
       bodyStatus: InAir
+    - type: BecomesStation
+      id: SDRCamelot
     - type: Broadphase
     - type: ChunkContainer
       chunkEntities: []
@@ -24428,7 +24430,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClothingHeadHatSDRPolitoffiziereCap
+- proto: ClothingHeadHatSDRPolitoffizierCap
   entities:
   - uid: 3357
     components:
@@ -35313,7 +35315,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,-7.5
-- proto: FaxMachineSDRPolitoffiziere
+- proto: FaxMachineSDRPolitoffizier
   entities:
   - uid: 5159
     components:
@@ -57852,7 +57854,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 16.5,22.5
-- proto: HolopadPolitoffiziereBaikal
+- proto: HolopadPolitoffizierBaikal
   entities:
   - uid: 8018
     components:
@@ -66360,13 +66362,32 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5,37.5
-- proto: SpawnPointSDRPolitoffiziere
+- proto: SpawnPointSDRErsterOffizier
+  entities:
+  - uid: 11903
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-2.5
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 9220
     components:
     - type: Transform
       parent: 1
       pos: 12.5,0.5
+- proto: SpawnPointSDRSanitater
+  entities:
+  - uid: 11904
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,-5.5
+  - uid: 11905
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-5.5
 - proto: SpawnPointSDRSoldat
   entities:
   - uid: 9221
@@ -67651,7 +67672,7 @@ entities:
       locked: False
     - type: PlaceableSurface
       isPlaceable: True
-- proto: SuitStoragePolitoffiziere
+- proto: SuitStoragePolitoffizier
   entities:
   - uid: 9418
     components:

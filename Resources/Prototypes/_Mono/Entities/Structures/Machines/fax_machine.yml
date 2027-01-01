@@ -9,11 +9,11 @@
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]
-  id: FaxMachineSDRPolitoffiziere
-  suffix: POI, SDR Politoffiziere
+  id: FaxMachineSDRPolitoffizier
+  suffix: POI, SDR Politoffizier
   components:
   - type: FaxMachine
-    name: "SDR Station Camelot Politoffiziere"
+    name: "SDR Station Camelot Politoffizier"
 
 - type: entity
   parent: [BaseStructureDisableToolUse, FaxMachineBase]

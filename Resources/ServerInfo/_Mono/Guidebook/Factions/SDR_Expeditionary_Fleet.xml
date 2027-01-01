@@ -1,0 +1,47 @@
+<Document>
+  # Speyer Demokratische Republiik (SDR)
+
+  The [color=3B442F]Speyer Demokratische Republiik's[/color] 78th Expeditionary Fleet has been tasked with providing reinforcements for the existing survivors of the previous battle as well as securing the Colossus Sector against the [color=cyan]TSFMC[/color]'s attempt to completely colonise it.
+
+ The existing soldaten within the Colossus Sector find themselves overjoyed that their faith in the Revolution's survival has panned out, and with the reinforcements arriving within Colossus, the Revolution's goals have become clear once again: 
+
+  > [bold][color=red]Fight the Trans-Solarian Federation's efforts to colonise the Colossus Sector.[/bold][/color]
+
+  > [bold][color=red]Survive and resist the Phaethon Dynasty Vanguard's attempts to destroy the Cause.[/bold][/color]
+
+  > [bold][color=red]Spread the ideals of the Cause and the Revolution among the People, and turn them against the totalitarianism of the Federation.[/bold][/color]
+
+  # Gear
+
+  <Box>
+    <GuideEntityEmbed Entity="WeaponShotgunBigLeady"/>
+    <GuideEntityEmbed Entity="WeaponRifleAK502"/>
+    <GuideEntityEmbed Entity="WeaponDP29"/>
+  </Box>
+
+  The SDR's ground combat doctrine involves primarily ballistic weapons, namely the AK weapons platform along with 4 gauge shotguns and light machine guns.
+
+  [color=green]Strengths:
+  - SDR weapons for the most part use a variety of common calibres.
+  - Their research grants insight into a wider array of explosives.
+
+  [color=red]Weaknesses:
+  - The DP-29 lacks the ammo capacity that the L6B and Grizzly possess.
+  - What you see is generally what you get, lacking any of the fancy schticks TSF or PDV weapons possess.
+
+  <Box>
+    <GuideEntityEmbed Entity="ClothingOuterHardsuitSdrL27"/>
+    <GuideEntityEmbed Entity="ClothingModsuitSDRZastavnik"/>
+    <GuideEntityEmbed Entity="ClothingHeadHelmetHeavySDR"/>
+  </Box>
+
+  The 78th Expeditionary Fleet makes use of general purpose hardsuits, with a couple of MODsuits mixed in.
+
+  [color=green]Strengths:
+  - The L-line of suits all have MEDhuds, allowing for quick triage and medical applications within the field.
+  - The Varyag and Zastavnik MODsuits allow the flexible use of ground combat armors or lighter, less protected hardsuits. The Zastavnik in particular has HUD modules.
+
+  [color=red]Weaknesses:
+  - Their armor doesn't have any fancy specifications or gimmicks.
+
+</Document>

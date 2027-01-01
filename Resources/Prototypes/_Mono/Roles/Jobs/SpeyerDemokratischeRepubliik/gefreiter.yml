@@ -13,7 +13,7 @@
   alwaysUseSpawner: true
 # hideConsoleVisibility: true
   icon: "JobIconSDRGefreiter"
-  supervisors: job-supervisors-sdr-politoffiziere
+  supervisors: job-supervisors-sdr-erster-offizier
   assignedCompany: SDR
   canBeAntag: false
   weight: 30

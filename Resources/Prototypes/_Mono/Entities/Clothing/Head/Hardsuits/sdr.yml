@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons]
+  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitSdrL27
   name: SDR L-27 tacsuit helmet
   description: The standard combat suit of SDR naval operations, outfitted with a medical hud too!
@@ -29,7 +29,7 @@
     - HeadSide
 
 - type: entity
-  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons]
+  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitSdrL10
   name: SDR L-10 lightsuit helmet
   description: An old SDR model of combat suit that is still in use in the frontlines.
@@ -59,7 +59,7 @@
     - HeadSide
 
 - type: entity
-  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons]
+  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitSdrL10A
   name: SDR L-10-A lightsuit helmet
   description: An old SDR model of combat suit that is still in use in the frontlines.
@@ -89,7 +89,7 @@
     - HeadSide
 
 - type: entity
-  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase,]
+  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitSdrM10
   name: SDR M-10 scoutsuit helmet
   description: A new prototype of combat suit using the old L-10 as a baseline. It has a integrated mass scanner in his helmet.
@@ -131,14 +131,14 @@
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitSdrL30
-  name: SDR L-30 Politoffiziere parade hardsuit tactical helmet
-  description: The politoffiziere's parade hardsuit helmet, outfitted with a medical hud too to check on the troops!
+  name: SDR L-30 Politoffizier parade hardsuit tactical helmet
+  description: The Politoffizier's parade hardsuit helmet, outfitted with a medical hud too to check on the troops!
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hardsuits/sdr_politoffiziere_parade.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/sdr_politoffizier_parade.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hardsuits/sdr_politoffiziere_parade.rsi
+    sprite: _Mono/Clothing/Head/Hardsuits/sdr_politoffizier_parade.rsi
   - type: PointLight
     color: "#820a0e"
   - type: PressureProtection
@@ -161,7 +161,7 @@
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, ShowMedicalIcons, ShowSecurityIcons]
   id: ClothingHeadHelmetHardsuitOfficerCombat
-  name: SDR UF-16 "Voenkom" politoffiziere tacsuit helmet
+  name: SDR UF-16 "Voenkom" Politoffizier tacsuit helmet
   description: Cold, imposing, and unmistakably Republic -- developed to instill discipline and fear. It's visor grants enhanced battlefield awareness with It's built-in command control map. Ideal for Politoffiziere overseeing frontline operations.
   categories: [ HideSpawnMenu ]
   components:

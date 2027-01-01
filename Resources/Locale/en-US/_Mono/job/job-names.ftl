@@ -1,9 +1,12 @@
 # MARK: SDR
-job-name-sdr-politoffiziere = SDR Politoffiziere
+job-name-sdr-politoffiziere = SDR Politoffizier
+job-name-sdr-erster-offizier = SDR Erster Offizier
 job-name-sdr-gefreiter = SDR Gefreiter
 job-name-sdr-soldat = SDR Soldat
-job-supervisors-sdr-highcomm = SDR High Command.
-job-supervisors-sdr-politoffiziere = the Politoffiziere
+job-name-sdr-sanitater = SDR Sanitater
+job-supervisors-sdr-highcomm = the Speyer Autarchy High Command
+job-supervisors-sdr-politoffiziere = the Politoffizier
+job-supervisors-sdr-erster-offizier = the Erster Offizier
 job-supervisors-sdr-gefreiter = the Gefreite
 
 # MARK: CAELESTINUS

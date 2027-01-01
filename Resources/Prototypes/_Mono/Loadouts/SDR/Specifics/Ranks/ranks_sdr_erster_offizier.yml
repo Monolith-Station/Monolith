@@ -1,0 +1,13 @@
+- type: loadout
+  id: SdrRankEO1
+  name: SDR EO-1 (Stellvertretender Erster Offizier)
+  components:
+  - type: ChatRank
+    rank: sdr-eo1
+
+- type: loadout
+  id: SdrRankEO2
+  name: SDR EO-2 (Erster Offizier)
+  components:
+  - type: ChatRank
+    rank: sdr-eo2

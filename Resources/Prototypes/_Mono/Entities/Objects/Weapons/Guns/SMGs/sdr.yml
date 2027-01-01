@@ -1,5 +1,5 @@
 - type: entity
-  name: NCI AK-220 (9x19mm)
+  name: RTST GmbH AK-220 (9x19mm)
   parent: [BaseWeaponSubMachineGun, BaseGunWieldable]
   id: WeaponSubMachineGunAK220
   description: A mass produced 9x19mm bullpup SMG. The design originates from the SDR, but the blueprint has long since entered public possession.

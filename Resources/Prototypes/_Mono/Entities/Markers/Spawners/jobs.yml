@@ -96,6 +96,17 @@
     state: banner-red
 
 - type: entity
+  id: SpawnPointSDRSanitater
+  parent: SpawnPointJobBase
+  name: SDR Sanitater
+  components:
+  - type: SpawnPoint
+    job_id: SDRSanitater
+  - type: Sprite
+    sprite: Structures/Decoration/banner.rsi
+    state: banner-red
+
+- type: entity
   id: SpawnPointSDRGefreiter
   parent: SpawnPointJobBase
   name: SDR Gefreiter
@@ -107,12 +118,23 @@
     state: banner-red
 
 - type: entity
-  id: SpawnPointSDRPolitoffiziere
+  id: SpawnPointSDRErsterOffizier
   parent: SpawnPointJobBase
-  name: SDR Politoffiziere
+  name: SDR Erster Offizier
   components:
   - type: SpawnPoint
-    job_id: SDRPolitoffiziere
+    job_id: SDRErsterOffizier
+  - type: Sprite
+    sprite: Structures/Decoration/banner.rsi
+    state: banner-red
+
+- type: entity
+  id: SpawnPointSDRPolitoffizier
+  parent: SpawnPointJobBase
+  name: SDR Politoffizier
+  components:
+  - type: SpawnPoint
+    job_id: SDRPolitoffizier
   - type: Sprite
     sprite: Structures/Decoration/banner.rsi
     state: banner-red

@@ -1,7 +1,7 @@
 - type: entity
   id: WeaponRifleAK410
-  name: NCI AK-410 (7.62x54mmR)
-  parent: [ BaseWeaponRifle, BaseFactionGearSDR ]
+  name: RTST GmbH AK-410 (7.62x54mmR)
+  parent: [ BaseWeaponRifle, BaseFactionGearSDRT3 ]
   description: "Bullpup DMR feeding from 7.62x54mmR magazines, developed to modernize SDR long-range infantry weapons. It has an Erebus railmount attached to the reciever for optics."
   components:
   - type: Sprite

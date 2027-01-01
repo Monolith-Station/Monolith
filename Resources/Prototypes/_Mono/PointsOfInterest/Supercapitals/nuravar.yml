@@ -57,6 +57,9 @@
         removeFlags:
         - Hide
         applyOnTotalWar: false
+        totalWarPresets:
+        - MonoRogueTSF
+        - MonoRogueSDR
       - type: ApplyIFFFlagsOnTotalWar # portstrike makes it unable to hide
         addFlags:
         - None
@@ -65,6 +68,9 @@
         - HideLabelAlways
         reverseAddFlags:
         - HideLabelAlways
+        requiredPresets:
+        - MonoRogueTSF
+        - MonoRogueSDR
       - type: ShipRadarCrossSectionReducedGrid
       - type: ShipRadarEmissionReductionGrid
       - type: MaximumDetectionRange

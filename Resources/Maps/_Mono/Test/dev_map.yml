@@ -7799,7 +7799,7 @@ entities:
     - type: Transform
       pos: -4.5,2.5
       parent: 2
-- proto: SpawnPointSDRPolitoffiziere
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 1178
     components:

@@ -2,13 +2,13 @@
   id: SDRCombatWebbing
   name: chest rig
   equipment:
-    belt: ClothingBeltMilitaryWebbing
+    belt: ClothingBeltWebbingSDR
 
 - type: loadout
   id: SDRCombatWebbingLarge
   name: large chest rig
   equipment:
-    belt: ClothingBeltWebbingsBigBase
+    belt: ClothingBeltWebbingSDRLarge
 
 # Brigmedic
 - type: loadout

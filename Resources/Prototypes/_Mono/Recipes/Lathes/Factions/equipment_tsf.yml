@@ -55,3 +55,12 @@
     Plasteel: 6500
     Plastic: 800
     Plasma: 4000
+
+- type: latheRecipe
+  id: ClothingOuterArmorBPVestMilitaryTSF
+  categories:
+  - ArmorNF
+  - ClothesNF
+  - FactionEquipment
+  parent: NFBaseArmorRecipe
+  result: ClothingOuterArmorBPVestMilitary

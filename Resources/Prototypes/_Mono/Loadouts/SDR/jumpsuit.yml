@@ -4,6 +4,26 @@
     jumpsuit: ClothingUniformSDR
 
 - type: loadout
+  id: SDRClothingJumpsuitField
+  equipment:
+    jumpsuit: ClothingUniformSDRField
+
+- type: loadout
+  id: SDRClothingJumpsuitCombat
+  equipment:
+    jumpsuit: ClothingUniformSDRCombat
+
+- type: loadout
+  id: SDRClothingJumpsuitShirt
+  equipment:
+    jumpsuit: ClothingUniformSDRShirt
+
+- type: loadout
+  id: SDRClothingJumpsuitOfficer
+  equipment:
+    jumpsuit: ClothingUniformSDROfficer
+
+- type: loadout
   id: SDRClothingServiceDress
   equipment:
     jumpsuit: ClothingUniformServiceDressSDR

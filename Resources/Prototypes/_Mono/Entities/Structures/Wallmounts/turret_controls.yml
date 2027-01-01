@@ -198,7 +198,7 @@
   parent: WeaponEnergyTurretStationControlPanel
   id: WeaponEnergyTurretFreeportControlPanel
   name: freeport sentry turret control panel
-  suffix: SDR Politoffiziere access
+  suffix: SDR Politoffizier access
   description: A wall-mounted interface that allows a local artifical intelligence to adjust the operational parameters of linked sentry turrets.
   components:
   - type: AccessReader

@@ -656,6 +656,12 @@
     back:
     - BoxMagazine762x39mmFMJ
 
+- type: loadout #StG-27
+  id: FactionStg27Loadout
+  price: 0
+  equipment:
+    suitstorage: WeaponRifleStg27
+
 - type: loadout #Wespr
   id: Faction762x39mmSubsonicAmmoLoadout
   price: 0

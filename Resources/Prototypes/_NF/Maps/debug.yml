@@ -112,7 +112,7 @@
             TsfBorg: [ -1, -1 ]
             PdvBorg: [ -1, -1 ]
             # Prisoner: [ -1, -1] # Mono
-            SDRPolitoffiziere: [ -1, -1]
+            SDRPolitoffizier: [ -1, -1]
             SDRGefreiter: [ -1, -1]
             SDRSoldat: [ -1, -1]
             TsfEngineer: [ -1, -1 ]

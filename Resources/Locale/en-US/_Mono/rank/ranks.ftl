@@ -60,18 +60,22 @@ pdv-prince = Prince
 ### SDR loadout ranks
 
 ### Soldat Ranks
-sdr-or1 = Ryad.
+sdr-or1 = Sdt.
 sdr-or2 = Efr.
 
 ### Shared Soldat/Gefreiter (Corporal Equivalent)
-sdr-or3 = MlGfr.
+sdr-or3 = OGfr.
 
 ### Gefreiter Ranks
 sdr-or4 = Gfr.
 sdr-or5 = StGfr.
 sdr-or6 = Gfs.
 
-### Politoffiziere Ranks
+### Erster Offizier Ranks
+sdr-eo1 = StErstOf.
+sdr-eo2 = ErstOf.
+
+### Politoffizier Ranks
 sdr-cm1 = Pol.
 sdr-cm2 = StPol.
 sdr-cm3 = BPol.

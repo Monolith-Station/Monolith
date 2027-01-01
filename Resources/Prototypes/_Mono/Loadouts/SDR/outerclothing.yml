@@ -9,6 +9,11 @@
    outerClothing: ClothingOuterHardsuitSdrL10A
 
 - type: loadout
+  id: SDRClothingL27
+  equipment:
+   outerClothing: ClothingOuterHardsuitSdrL27
+
+- type: loadout
   id: SDRClothingCoat
   equipment:
    outerClothing: ClothingOuterCoatSDR

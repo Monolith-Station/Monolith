@@ -67,3 +67,21 @@
   parent: BaseGoldCircuitboardRecipe
   id: SDRTechfabMachineCircuitboard
   result: SDRTechfabMachineCircuitboard
+
+- type: latheRecipe
+  id: ClothingOuterArmorBPVestMilitaryGreenSDR
+  categories:
+  - ArmorNF
+  - ClothesNF
+  - FactionEquipment
+  parent: NFBaseArmorRecipe
+  result: ClothingOuterArmorBPVestMilitaryGreen
+
+- type: latheRecipe
+  id: ClothingOuterArmorBPVestMilitaryTanSDR
+  categories:
+  - ArmorNF
+  - ClothesNF
+  - FactionEquipment
+  parent: NFBaseArmorRecipe
+  result: ClothingOuterArmorBPVestMilitaryTan

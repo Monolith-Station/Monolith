@@ -24,7 +24,18 @@
   - SdrRankOR3
 
 - type: loadoutGroup
-  id: SdrRanksPolitoffiziere
+  id: SdrRanksErsterOffizier
+  name: loadout-group-chatrank
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - SdrRankEO1
+  - SdrRankEO2
+  fallbacks:
+  - SdrRankEO2
+
+- type: loadoutGroup
+  id: SdrRanksPolitoffizier
   name: loadout-group-chatrank
   minLimit: 1
   maxLimit: 1

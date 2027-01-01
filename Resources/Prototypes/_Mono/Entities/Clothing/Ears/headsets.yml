@@ -100,7 +100,7 @@
   parent: ClothingHeadsetAlt
   id: ClothingHeadsetSDRCommand
   name: SDR command headset
-  description: A modular headset issued exclusively to high ranking SDR personnel. This headset will accept standard encryption keys and comes prefitted with a key for SDR Tactical Communications. Switching to the Strategic channel produces only static.
+  description: A modular headset issued exclusively to high ranking SDR personnel. This headset will accept standard encryption keys and comes prefitted with a key for SDR Tactical and Strategic Communications.
   components:
   - type: Sprite
     sprite: Clothing/Ears/Headsets/security.rsi
@@ -111,6 +111,7 @@
       key_slots:
       - EncryptionKeyStationFactionAllCivilian
       - EncryptionKeySdr
+      - EncryptionKeySdrCommand
       - EncryptionKeyFreeport
 
 - type: entity

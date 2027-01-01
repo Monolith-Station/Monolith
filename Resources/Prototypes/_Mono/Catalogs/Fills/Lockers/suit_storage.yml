@@ -33,9 +33,9 @@
     access: [["SDR"]]
 
 - type: entity
-  id: SuitStoragePolitoffiziere
+  id: SuitStoragePolitoffizier
   parent: SuitStorageBase
-  suffix: SDR Politoffiziere Suits
+  suffix: SDR Politoffizier Suits
   components:
   - type: StorageFill
     contents:

@@ -2,6 +2,7 @@
   id: SDRVendInventory
   startingInventory:
     MagazineDP29: 4294967295 # Infinite
+    Magazine556x45mmFMJ: 4294967295 # Infinite
     Magazine762x39mmFMJ: 4294967295 # Infinite
     Magazine762x39mmLowCapacityFMJ: 4294967295 # Infinite
     Magazine762x54mmRFMJ: 4294967295 # Infinite
@@ -34,14 +35,8 @@
     Gauze: 4294967295 # Infinite
     EmergencyMedipen: 4294967295 # Infinite
     JugOmnizine: 10 # Limited to 10
-    ClothingOuterHardsuitSdrL27: 4294967295 # Infinite
-    ClothingOuterHardsuitSdrL10: 4294967295 # Infinite
-    ClothingOuterHardsuitSdrM10: 4294967295 # Infinite
     ClothingOuterCoatSDR: 4294967295 # Infinite
     ClothingHeadHelmetHeavySDR: 4294967295 # Infinite
-    WeaponRifleAK502: 4294967295 # Infinite
-    WeaponShotgunBigLeady: 4294967295 # Infinite
-    WeaponDP29: 4294967295 # Infinite
     RubberStampSDR: 4294967295 # Infinite
     RDServerSDRFlatpack: 4294967295 # Infinite
     SDRLatheFlatpack: 4294967295 # Infinite

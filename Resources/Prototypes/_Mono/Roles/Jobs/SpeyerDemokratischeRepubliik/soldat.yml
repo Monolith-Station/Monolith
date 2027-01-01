@@ -3,9 +3,6 @@
   name: job-name-sdr-soldat
   description: job-description-sdr-soldat
   playTimeTracker: JobSDRSoldat
-  requirements:
-  - !type:OverallPlaytimeRequirement
-    time: 32400 # 9 hrs
   startingGear: SDRSoldatGear
   alwaysUseSpawner: true
 # hideConsoleVisibility: true

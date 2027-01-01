@@ -1,5 +1,16 @@
 - type: entity
   parent: ClothingHeadBase
+  id: ClothingHeadHatSDRBeret
+  name: SDR beret
+  description: A beret worn by those who live and die for the Revolution.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Head/Hats/beret_sdr.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Head/Hats/beret_sdr.rsi
+
+- type: entity
+  parent: ClothingHeadBase
   id: ClothingHeadHatSDROfficerCap
   name: SDR officer cap
   description: A green cap used by officer of the SDR.
@@ -11,11 +22,11 @@
 
 - type: entity
   parent: ClothingHeadBase
-  id: ClothingHeadHatSDRPolitoffiziereCap
-  name: SDR politoffiziere cap
+  id: ClothingHeadHatSDRPolitoffizierCap
+  name: SDR Politoffizier cap
   description: A white cap used by politoffiziere of the SDR.
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/Head/Hats/sdr_politoffiziere_cap.rsi
+    sprite: _Mono/Clothing/Head/Hats/sdr_politoffizier_cap.rsi
   - type: Clothing
-    sprite: _Mono/Clothing/Head/Hats/sdr_politoffiziere_cap.rsi
+    sprite: _Mono/Clothing/Head/Hats/sdr_politoffizier_cap.rsi

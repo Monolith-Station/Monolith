@@ -7714,7 +7714,7 @@ entities:
     - type: Transform
       pos: -4.5,2.5
       parent: 2
-- proto: SpawnPointSDRPolitoffiziere # Mono
+- proto: SpawnPointSDRPolitoffizier # Mono
   entities:
   - uid: 1158
     components:

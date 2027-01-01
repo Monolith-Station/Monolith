@@ -16,7 +16,7 @@
   maximumDistance: 1700
   posX: 6500
   posY: -6900
-  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueSDR, MonoTSFSDR, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraTsf, MonoChimeraPdv ]
+  spawnGamePreset: [ NFAdventure, NFPirate, MonoStandard, MonoRogueSDR, MonoTSFSDR, MonoADS, MonoChimera, MonoMixed, MonoAllAtOnce, MonoChimeraSdr ]
   spawnGroup: Required
   gridPath: /Maps/_Mono/POI/camelot.yml
   addComponents:
@@ -55,8 +55,10 @@
           lobbySortOrder: 4
         - type: StationJobs
           availableJobs:
-            SDRPolitoffiziere: [1, 1]
+            SDRPolitoffizier: [1, 1]
+            SDRErsterOffizier: [1, 1]
             SDRGefreiter: [4, 4]
+            SDRSanitater: [2, 2]
             SDRSoldat: [-1, -1]
             VGCommander: [1, 1]
             VGLieutenant: [2, 2]

@@ -1,7 +1,7 @@
 - type: entity
   parent: ClothingMiscBase # Mono
   id: ClothingNeckCloakSdr
-  name: Politoffiziere parade cloak
+  name: Politoffizier parade cloak
   description: An exquisite white, red, blue and gold cloak fitting for those who can assert dominance over their troops.
   components:
   - type: Sprite

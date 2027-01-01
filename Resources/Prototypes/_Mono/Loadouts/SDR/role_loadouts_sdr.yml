@@ -29,6 +29,36 @@
   - SdrRanksSoldat
 
 - type: roleLoadout
+  id: JobSDRSanitater
+  groups:
+  - SDRHead
+  - SDRJumpsuit
+  - SDRNeck
+  - SDRMisc
+  - SDRGloves
+  - SDRBackpack
+  - SDROuterClothing
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBelt
+  - SDREars
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRSanitaterPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearm
+  - SdrMag
+  - SdrRanksSoldat
+
+- type: roleLoadout
   id: JobSDRGefreiter
   groups:
   - SDRHeadOfficer
@@ -59,13 +89,13 @@
   - SdrRanksGefreiter
 
 - type: roleLoadout
-  id: JobSDRPolitoffiziere
+  id: JobSDRErsterOffizier
   groups:
-  - SDRHeadPolitoffiziere
-  - SDRJumpsuitOfficer
+  - SDRHeadOfficer
+  - SDRJumpsuitOfficerHigh
   - SDRNeck
   - SDRMisc
-  - SDRPolitoffiziereGloves
+  - SDRGloves
   - SDRBackpack
   - SDROuterClothingOfficer
   - TsfmcShoes
@@ -76,7 +106,7 @@
   - SDREarsCommand
 #  - ContractorEncryptionKey #Added universal key to headset
   - NfsdBoxSurvival
-  - SDRPolitoffizierePDA
+  - SDRErsterOffizierPDA
   - ContractorWallet
 #  - ContractorCartridge #PDAs start with all apps now
   - ContractorImplanter
@@ -86,4 +116,34 @@
   - NfsdSpeciesSpecific
   - SdrFirearm
   - SdrMag
-  - SdrRanksPolitoffiziere
+  - SdrRanksErsterOffizier
+
+- type: roleLoadout
+  id: JobSDRPolitoffizier
+  groups:
+  - SDRHeadPolitoffizier
+  - SDRJumpsuitOfficerHigh
+  - SDRNeck
+  - SDRMisc
+  - SDRPolitoffizierGloves
+  - SDRBackpack
+  - SDROuterClothingOfficer
+  - TsfmcShoes
+  - TsfmcFace
+  - SDRBalaclava
+  - SDRGlasses
+  - SDRBeltOfficer
+  - SDREarsCommand
+#  - ContractorEncryptionKey #Added universal key to headset
+  - NfsdBoxSurvival
+  - SDRPolitoffizierPDA
+  - ContractorWallet
+#  - ContractorCartridge #PDAs start with all apps now
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorTrinkets
+  - SDRBureaucracy
+  - NfsdSpeciesSpecific
+  - SdrFirearmPolitoffizier
+  - SdrMagPolitoffizier
+  - SdrRanksPolitoffizier

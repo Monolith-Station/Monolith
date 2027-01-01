@@ -191,6 +191,62 @@
 
 - type: entity
   parent: ClothingUniformBase
+  id: ClothingUniformSDRShirt
+  name: SDR shirt
+  description: A comfortable shirt in the colours of the Speyer Demokratische Republiik.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_shirt.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_shirt.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDRCombat
+  name: SDR combat suit
+  description: A uniform designed for the SDR soldaten deeply entrenched in warfare for the Cause.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_combat.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_combat.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDRField
+  name: SDR field suit
+  description: A uniform designed for in the field. A favourite of sanitaters among the Republic's expeditionary fleet.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_field.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_field.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformSDROfficer
+  name: SDR officer suit
+  description: A uniform marking high rank within the Speyer Demokratische Republiik.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_officer.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Uniforms/Jumpsuit/sdr_officer.rsi
+  - type: SuitSensor
+    randomMode: false
+    mode: SensorVitals
+
+- type: entity
+  parent: ClothingUniformBase
   id: ClothingUniformRogue
   name: rogue field suit
   description: A matte black tactical outfit worn by independent agents working on contracts. The red armband marks affiliation—loose as it may be.

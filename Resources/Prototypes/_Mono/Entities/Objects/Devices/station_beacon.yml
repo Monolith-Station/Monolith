@@ -54,8 +54,8 @@
 
 - type: entity
   parent: DefaultStationBeacon
-  id: DefaultStationBeaconSDRPolitoffiziere
-  suffix: SDR Politoffiziere
+  id: DefaultStationBeaconSDRPolitoffizier
+  suffix: SDR Politoffizier
   components:
   - type: NavMapBeacon
     defaultText: station-beacon-sdr-politoffiziere

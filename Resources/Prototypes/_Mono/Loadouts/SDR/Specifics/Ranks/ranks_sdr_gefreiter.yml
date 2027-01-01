@@ -1,6 +1,6 @@
 - type: loadout
   id: SdrRankOR3
-  name: SDR OR-3 (Mladshiy Gefreiter)
+  name: SDR OR-3 (Obergefreiter)
   components:
   - type: ChatRank
     rank: sdr-or3

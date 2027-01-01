@@ -1,7 +1,7 @@
 # Below: Department name - should match department.ID, may collide with upstream definitions
 department-PMC = Private Military Contractors
 
-department-SpeyerDemokratischeRepubliik = Speyer Demokratische Republiik Remnants
+department-SpeyerDemokratischeRepubliik = Speyer Demokratische Republiik Expeditionary Fleet
 department-SpeyerDemokratischeRepubliik-description = Serve the glorious Republic in space against TSFMC and PDV forces.
 
 department-MieyoManufacturingConcern = Mieyo Manufacturing Concern

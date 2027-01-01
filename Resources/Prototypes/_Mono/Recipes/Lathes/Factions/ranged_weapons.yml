@@ -529,8 +529,8 @@
 
 - type: latheRecipe
   parent: BaseWeaponRecipeLong
-  id: WeaponRifleBangowSDR
-  result: WeaponRifleBangow
+  id: WeaponRifleStg27SDR
+  result: WeaponRifleStg27
   categories:
   - Rifles
   - Ballistic

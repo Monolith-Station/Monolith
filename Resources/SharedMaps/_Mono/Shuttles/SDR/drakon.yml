@@ -3987,7 +3987,7 @@ entities:
     - type: Transform
       pos: -0.5,-7.5
       parent: 1
-- proto: SpawnPointSDRPolitoffiziere
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 558
     components:

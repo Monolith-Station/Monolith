@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDRT2 ]
   id: ClothingOuterHardsuitSdrL27
   name: SDR L-27 tacsuit
   description: The standard combat suit of SDR naval operations.
@@ -14,21 +14,21 @@
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.65
+    damageCoefficient: 0.5
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.6
-        Slash: 0.7
-        Piercing: 0.45
-        Heat: 0.65
-        Radiation: 0.8
-        Caustic: 0.6
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.3
   - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.8
+    walkModifier: 0.9
+    sprintModifier: 0.9
   - type: HeldSpeedModifier
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing
@@ -43,7 +43,7 @@
     vendPrice: 7500
 
 - type: entity
-  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDRT2 ]
   id: ClothingOuterHardsuitSdrL10
   name: SDR L-10 lightsuit
   description: An old SDR model of combat suit that is still in use in the frontlines.
@@ -62,10 +62,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.8
-        Heat: 0.75
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
         Radiation: 0.7
         Caustic: 0.7
   - type: StaminaDamageResistance # Mono - Stamres
@@ -87,7 +87,7 @@
     vendPrice: 2500
 
 - type: entity
-  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDRT2 ]
   id: ClothingOuterHardsuitSdrL10A
   name: SDR L-10-A lightsuit
   description: An old SDR model of combat suit that is still in use in the frontlines.
@@ -102,14 +102,14 @@
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.8
+    damageCoefficient: 0.55
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.75
-        Heat: 0.7
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.55
+        Heat: 0.6
         Radiation: 0.7
         Caustic: 0.7
   - type: StaminaDamageResistance # Mono - Stamres
@@ -131,7 +131,7 @@
     vendPrice: 3000
 
 - type: entity
-  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
+  parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDRT2 ]
   id: ClothingOuterHardsuitSdrM10
   name: SDR M-10 scoutsuit
   description: A new prototype of combat suit using the old L-10 as a baseline. It has a integrated mass scanner in his helmet.
@@ -150,17 +150,17 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.8
-        Slash: 0.8
-        Piercing: 0.7
-        Heat: 0.7
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.65
+        Heat: 0.65
         Radiation: 0.7
         Caustic: 0.7
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.5
   - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
+    walkModifier: 1.05
+    sprintModifier: 1.05
   - type: ToggleableClothing # Goobstation - Modsuits change - Mono - this is a solution for helmet attachment/cover to not fit on hardsuits
     requiredSlot: outerclothing
     blockUnequipWhenAttached: false
@@ -176,15 +176,15 @@
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitSdrL30
-  name: SDR L-30 Naval Politoffiziere parade hardsuit.
+  name: SDR L-30 Naval Politoffizier parade hardsuit.
   description: A highly decorated hardsuit with upgraded mobility and higher quality lighter armor plates to quickly convey orders on the frontline. (or not be sweaty in a parade)
   components:
   - type: Sprite
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/sdr_politoffiziere_parade.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/sdr_politoffizier_parade.rsi
   - type: Item
     size: Huge
   - type: Clothing
-    sprite: _Mono/Clothing/OuterClothing/Hardsuits/sdr_politoffiziere_parade.rsi
+    sprite: _Mono/Clothing/OuterClothing/Hardsuits/sdr_politoffizier_parade.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.05
     lowPressureMultiplier: 1000
@@ -220,7 +220,7 @@
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseFactionGearSDR ]
   id: ClothingOuterHardsuitOfficerCombat
-  name: SDR UF-16 "Voenkom" politoffiziere tacsuit
+  name: SDR UF-16 "Voenkom" Politoffizier tacsuit
   description: Developed by Republic armament manufacturers for use by members of the political directorate on the frontlines. Features enhanced plating for survivability, allowing commanders to continue to give orders even while under heavy fire.
   components:
   - type: Sprite

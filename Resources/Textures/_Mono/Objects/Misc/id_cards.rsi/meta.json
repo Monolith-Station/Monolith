@@ -35,10 +35,16 @@
       "name": "sdrbase"
     },
     {
-      "name": "id_politoffiziere"
+      "name": "id_politoffizier"
     },
     {
       "name": "id_soldat"
+    },
+    {
+      "name": "id_sanitater"
+    },
+    {
+      "name": "id_erster_offizier"
     },
     {
       "name": "id_gefreiter"

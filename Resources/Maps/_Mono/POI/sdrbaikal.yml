@@ -29676,7 +29676,7 @@ entities:
     - type: Transform
       pos: 84.5,80.5
       parent: 1
-- proto: DefaultStationBeaconSDRPolitoffiziere
+- proto: DefaultStationBeaconSDRPolitoffizier
   entities:
   - uid: 4326
     components:
@@ -32885,7 +32885,7 @@ entities:
     - type: Transform
       pos: 76.5,73.5
       parent: 1
-- proto: FaxMachineSDRPolitoffiziere
+- proto: FaxMachineSDRPolitoffizier
   entities:
   - uid: 4872
     components:
@@ -47607,7 +47607,7 @@ entities:
     - type: Transform
       pos: 98.5,70.5
       parent: 1
-- proto: HolopadPolitoffiziereBaikal
+- proto: HolopadPolitoffizierBaikal
   entities:
   - uid: 6898
     components:
@@ -53129,7 +53129,7 @@ entities:
     - type: Transform
       pos: 48.5,80.5
       parent: 1
-- proto: SpawnPointSDRPolitoffiziere
+- proto: SpawnPointSDRPolitoffizier
   entities:
   - uid: 7835
     components:
@@ -53558,7 +53558,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 97.5,61.5
       parent: 1
-- proto: SuitStoragePolitoffiziere
+- proto: SuitStoragePolitoffizier
   entities:
   - uid: 7900
     components:

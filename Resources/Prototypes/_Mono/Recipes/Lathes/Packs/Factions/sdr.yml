@@ -3,7 +3,7 @@
   id: MonoSDRWeaponsDynamicRanged
   recipes:
   - WeaponRifleAK502SDR
-  - WeaponRifleBangowSDR
+  - WeaponRifleStg27SDR
   - WeaponRevolverMatebaSDR
   - WeaponDP29SDR
   - WeaponShotgunBigLeadySDR
@@ -20,6 +20,8 @@
 - type: latheRecipePack
   id: MonoSDRArmorDynamic
   recipes:
+  - ClothingOuterArmorBPVestMilitaryGreenSDR
+  - ClothingOuterArmorBPVestMilitaryTanSDR
   - ClothingOuterHardsuitSdrL10SDR
   - ClothingOuterHardsuitSdrL10ASDR
   - ClothingOuterHardsuitSdrL27SDR

@@ -53,6 +53,7 @@
   id: SDROuterClothing
   name: loadout-group-contractor-outerclothing
   loadouts:
+  - SDRClothingL27
   - SDRClothingL10
   - ContractorClothingOuterMilBomber
   - ContractorClothingOuterMilBomberCorpsman
@@ -66,10 +67,12 @@
 - type: loadoutGroup
   id: SDRJumpsuit
   name: loadout-group-contractor-jumpsuit
-  hidden: true # No point in showing this, it gets auto-selected.
   minLimit: 1
   loadouts:
   - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
   fallbacks:
   - SDRClothingJumpsuit
 
@@ -80,8 +83,25 @@
   loadouts:
   - SDRClothingServiceDress
   - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
   fallbacks:
   - SDRClothingJumpsuit
+
+- type: loadoutGroup
+  id: SDRJumpsuitOfficerHigh
+  name: loadout-group-contractor-jumpsuit
+  minLimit: 1
+  loadouts:
+  - SDRClothingJumpsuitOfficer
+  - SDRClothingServiceDress
+  - SDRClothingJumpsuit
+  - SDRClothingJumpsuitCombat
+  - SDRClothingJumpsuitField
+  - SDRClothingJumpsuitShirt
+  fallbacks:
+  - SDRClothingJumpsuitOfficer
 
 - type: loadoutGroup
   id: SDRGlasses
@@ -123,10 +143,10 @@
   - SDRHeadsetCommand
 
 - type: loadoutGroup
-  id: SDRHeadPolitoffiziere
+  id: SDRHeadPolitoffizier
   name: loadout-group-contractor-head
   loadouts:
-  - SDRPolitoffiziereCap
+  - SDRPolitoffizierCap
   - ContractorClothingHeadHatUshanka
 
 - type: loadoutGroup
@@ -146,7 +166,7 @@
   - MercenaryClothingHandsGlovesTacticalCombatTan
 
 - type: loadoutGroup
-  id: SDRPolitoffiziereGloves
+  id: SDRPolitoffizierGloves
   name: loadout-group-contractor-gloves
   hidden: true # No point in showing this, it gets auto-selected.
   loadouts:

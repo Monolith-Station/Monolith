@@ -6,8 +6,11 @@
   tier: 1
   cost: 25000
   recipeUnlocks:
+  - ClothingOuterArmorBPVestMilitaryGreenSDR
+  - ClothingOuterArmorBPVestMilitaryTanSDR
   - ClothingOuterHardsuitSdrL10SDR
   - ClothingOuterHardsuitSdrL10ASDR
+  - ClothingOuterHardsuitSdrL27SDR
   technologyPrerequisites:
   - UniversalMaterialResearchT1
   position: 2, -8
@@ -15,12 +18,11 @@
 - type: technology
   id: SdrMediumSuits
   name: research-technology-sdr-suits-medium
-  entityIcon: ClothingOuterHardsuitSdrL27
+  entityIcon: ClothingOuterHardsuitSdrM10
   discipline: Sdr
   tier: 2
   cost: 45000
   recipeUnlocks:
-  - ClothingOuterHardsuitSdrL27SDR
   - ClothingOuterHardsuitSdrM10SDR
   technologyPrerequisites:
   - SdrBasicSuits

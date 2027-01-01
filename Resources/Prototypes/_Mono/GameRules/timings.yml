@@ -91,3 +91,21 @@
     sectorStatus:
       TSF: false
       PDV: false
+
+- type: entity
+  id: ManualPortstrikeTsfSdr
+  parent: BaseGameRule
+  components:
+  - type: ManualPortstrikeRule
+    sectorStatus:
+      TSF: false
+      SDR: false
+
+- type: entity
+  id: ManualPortstrikeSdrPdv
+  parent: BaseGameRule
+  components:
+  - type: ManualPortstrikeRule
+    sectorStatus:
+      PDV: false
+      SDR: false

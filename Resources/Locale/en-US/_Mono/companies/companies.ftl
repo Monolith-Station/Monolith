@@ -13,7 +13,7 @@ harmony-medical-enterprises-description = Harmony Medical Enterprises is a corpo
 
 midnight-arms-co-description = Midnight Arms Company took advantage of a recently remade galaxy, one that lacked and forbid mega-corporations in all capacities. Midnight Arms provides independent masses and various other corporations armaments for whatever they need them for, what they are used for, well that is up to those that buy them. Guns are needed for all things in this age, self defense, expeditions, bounty hunting. All are jobs that need weapons to carry them out, MACo just finds itself to be the primary provider.
 
-sdr-description = The SDR Remnants are the surviving elements of the 78th Expeditionary Fleet and its attached 13th Naval Infantry Battalion. Once tasked with securing the Colossus Sector under Operation Roundtable, the expeditionary fleet was shattered by a sudden and disorganised withdrawal order, with much of it lost in the retreat through the far fringes of the sector. Cut off from their distant home and left without further orders from SDR Naval Command, the survivors now endure in isolation. The Naval Infantry, burdened by sustained losses and threadbare leadership, remain a battle-tested but increasingly strained force. Held together by camaraderie, pride, and the stubborn belief that their sacrifice must still have meaning, the Remnants now struggle to preserve what remains, some holding fast to the hope that one day the Republic will return, while others begin to doubt that it ever will.
+sdr-description = The SDR Expeditionary Fleet.
 
 # Major companies
 

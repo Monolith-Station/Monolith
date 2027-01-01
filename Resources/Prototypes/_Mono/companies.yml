@@ -110,6 +110,7 @@
   color: "#515a45"
   disabled: true
   description: sdr-description
+  retainAllCurrencies: true
   image: /Textures/_Mono/Companies/SDR.png
 
 - type: company

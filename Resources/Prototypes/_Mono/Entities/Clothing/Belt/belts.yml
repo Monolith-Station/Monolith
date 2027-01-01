@@ -21,6 +21,28 @@
     sprite: _Mono/Clothing/Belt/pdv_webbing.rsi
 
 
+- type: entity
+  id: ClothingBeltWebbingSDR
+  name: SDR webbing
+  parent: NFClothingBeltStorageBase
+  description: Standard webbing for members of the SDR expeditionary fleet.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Belt/webbing_sdr.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Belt/webbing_sdr.rsi
+
+- type: entity
+  id: ClothingBeltWebbingSDRLarge
+  name: large SDR webbing
+  parent: ClothingBeltWebbingsBigBase
+  description: Spacious webbing for members of the SDR expeditionary fleet. The extra space adds some weight.
+  components:
+  - type: Sprite
+    sprite: _Mono/Clothing/Belt/webbing_sdr.rsi
+  - type: Clothing
+    sprite: _Mono/Clothing/Belt/webbing_sdr.rsi
+
 #small chest rigs
 
 - type: entity

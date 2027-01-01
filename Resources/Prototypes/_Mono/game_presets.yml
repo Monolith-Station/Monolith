@@ -17,7 +17,7 @@
   - SmugglingEventScheduler
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
-  - ManualPortstrikeTsfPdv
+  - ManualPortstrikeTsfSdr
   - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
@@ -25,7 +25,7 @@
   id: MonoRogueTSF
   name: mono-roguetsf-title
   description: mono-roguetsf-description
-  showInVote: false # For admin usage really. General player opinion is that this was pretty boring.
+  showInVote: true # For admin usage really. General player opinion is that this was pretty boring. # 31/12/2026: why don't we run it back?
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -43,7 +43,7 @@
   id: MonoRogueSDR
   name: mono-roguesdr-title
   description: mono-roguesdr-description
-  showInVote: false # For admin usage really. General player opinion is that this was pretty boring.
+  showInVote: true # For admin usage really. General player opinion is that this was pretty boring. # 31/12/2026: why don't we run it back?
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -53,13 +53,14 @@
   - SmugglingEventScheduler
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
+  - ManualPortstrikeSdrPdv
   - StarSystemKyphrus
 
 - type: gamePreset
   id: MonoTSFSDR
   name: mono-tsfsdr-title
   description: mono-tsfsdr-description
-  showInVote: false # For admin usage really. General player opinion is that this was pretty boring.
+  showInVote: true # For admin usage really. General player opinion is that this was pretty boring. # 31/12/2026: why don't we run it back?
   rules:
   - NFAdventure
   - BasicStationEventScheduler
@@ -69,6 +70,7 @@
   - SmugglingEventScheduler
   - FrontierRoundstartVariation
   - MonoMonolithicEventsScheduler
+  - ManualPortstrikeTsfSdr
   - StarSystemKyphrus
 
 - type: gamePreset
@@ -88,7 +90,7 @@
   - MonoAISTCShuttleSpawnerSchedulerTier2
   #- MonoAsakimSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
-  - ManualPortstrikeTsfPdv
+  - ManualPortstrikeTsfSdr
   - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
@@ -109,7 +111,7 @@
   - FrontierRoundstartVariation
   - MonoChimeraSTCShuttleSpawnerScheduler
   - MonoMonolithicEventsScheduler
-  - ManualPortstrikeTsfPdv
+  - ManualPortstrikeTsfSdr
   - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 
@@ -162,6 +164,29 @@
   - StarSystemKyphrus
 
 - type: gamePreset
+  id: MonoChimeraSdr
+  disablePoiSaving: true
+  # weight: 0.5
+  name: mono-chimera-sdr-title
+  description: mono-chimera-sdr-description
+  showInVote: true
+  minPlayers: 30
+  rules:
+  - NFAdventure
+  - BasicStationEventScheduler
+  - BluespaceEventScheduler
+  - BluespaceDungeonEventScheduler
+  - BluespaceSalvageEventScheduler
+  - SmugglingEventScheduler
+  - FrontierRoundstartVariation
+  - MonoChimeraSTCShuttleSpawnerScheduler
+  - MonoChimeraSTCShuttleSpawnerSchedulerTier2
+  - MonoMonolithicEventsScheduler
+  - RoundEndRuleHour3
+  - CamelotBiodome
+  - StarSystemKyphrus
+
+- type: gamePreset
   id: MonoMixed
   name: mono-mixed-title
   description: mono-mixed-description
@@ -180,7 +205,7 @@
   - MonoAISTCShuttleSpawnerSchedulerTier2Slow
   #- MonoAsakimSTCShuttleSpawnerSchedulerSlow
   - MonoMonolithicEventsScheduler
-  - ManualPortstrikeTsfPdv
+  - ManualPortstrikeTsfSdr
   - SectorControlIncentiveTsfPdv
   - StarSystemKyphrus
 

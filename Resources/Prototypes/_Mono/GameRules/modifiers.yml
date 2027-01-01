@@ -6,3 +6,12 @@
     modifiers: 
       TSFMCHalcyon:
       - BiodomeShieldTsf
+
+- type: entity
+  parent: BaseGameRule
+  id: CamelotBiodome
+  components:
+  - type: ApplyGridModifierToStation
+    modifiers: 
+      SDRCamelot:
+      - BiodomeShieldSdr

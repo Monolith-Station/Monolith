@@ -51,6 +51,23 @@
     isEnabled: true
     attachedToSuit: true # Mono
 
+- type: entity
+  parent: BaseSDRPDA
+  id: SDRSanitaterPDA
+  name: SDR sanitater PDA
+  components:
+  - type: Pda
+    id: SDRSanitaterIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType:
+        !type:String
+        pda-sdrsoldat
+  - type: Geiger # Mono
+    showExamine: true
+    showControl: true
+    isEnabled: true
+    attachedToSuit: true # Mono
 
 - type: entity
   parent: BaseSDRPDA
@@ -72,16 +89,35 @@
 
 - type: entity
   parent: BaseSDRPDA
-  id: SDRPolitoffizierePDA
-  name: SDR politoffiziere PDA
+  id: SDRErsterOffizierPDA
+  name: SDR erster offizier PDA
   components:
   - type: Pda
-    id: SDRPolitoffiziereIDCard
+    id: SDRErsterOffizierIDCard
   - type: Appearance
     appearanceDataInit:
       enum.PdaVisuals.PdaType:
         !type:String
-        pda-sdrpolitoffiziere
+        pda-sdrgefreiter
+  - type: Geiger # Mono
+    showExamine: true
+    showControl: true
+    isEnabled: true
+    attachedToSuit: true # Mono
+
+
+- type: entity
+  parent: BaseSDRPDA
+  id: SDRPolitoffizierPDA
+  name: SDR Politoffizier PDA
+  components:
+  - type: Pda
+    id: SDRPolitoffizierIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType:
+        !type:String
+        pda-sdrpolitoffizier
   - type: Geiger # Mono
     showExamine: true
     showControl: true

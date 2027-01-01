@@ -37,7 +37,14 @@
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
     state: SDRSoldat
   jobName: job-name-sdr-soldat
-  allowSelection: false
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconSDRSanitater
+  icon:
+    sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
+    state: SDRSanitater
+  jobName: job-name-sdr-sanitater
 
 - type: jobIcon
   parent: JobIcon
@@ -46,16 +53,22 @@
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
     state: SDRGefreiter
   jobName: job-name-sdr-gefreiter
-  allowSelection: false
 
 - type: jobIcon
   parent: JobIcon
-  id: JobIconSDRPolitoffiziere
+  id: JobIconSDRErsterOffizier
   icon:
     sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
-    state: SDRPolitoffiziere
+    state: SDRErsterOffizier
+  jobName: job-name-sdr-erster-offizier
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconSDRPolitoffizier
+  icon:
+    sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
+    state: SDRPolitoffizier
   jobName: job-name-sdr-politoffiziere
-  allowSelection: false
 
 - type: jobIcon
   parent: JobIcon

@@ -76,8 +76,8 @@
 
 - type: guideEntry
   id: SDR_Entry
-  name: SDR Remnants
-  text: "/ServerInfo/_Mono/Guidebook/Factions/SDR_Remnants.xml"
+  name: SDR
+  text: "/ServerInfo/_Mono/Guidebook/Factions/SDR_Expeditionary_Fleet.xml"
   priority: 7
   children:
   - SDR_SoP

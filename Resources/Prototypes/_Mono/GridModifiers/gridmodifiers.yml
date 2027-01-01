@@ -133,6 +133,16 @@
       replaceWith: ShieldGeneratorPOIBioPdv
 
 - type: gridModifier
+  id: BiodomeShieldSdr
+  modifiers:
+  - !type:GridModEntityReplace
+    comp: ShipShieldEmitter
+    data:
+    - chance: 1
+      toReplace: ShieldGeneratorPOI
+      replaceWith: ShieldGeneratorPOIBioSdr
+
+- type: gridModifier
   id: DeOutpost
   modifiers:
   - !type:GridModEntityReplace

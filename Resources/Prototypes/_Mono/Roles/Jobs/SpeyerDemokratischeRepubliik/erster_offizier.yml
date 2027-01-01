@@ -1,26 +1,23 @@
 - type: job
-  id: SDRPolitoffiziere
-  name: job-name-sdr-politoffiziere
-  description: job-description-sdr-politoffiziere
-  playTimeTracker: JobSDRPolitoffiziere
+  id: SDRErsterOffizier
+  name: job-name-sdr-erster-offizier
+  description: job-description-sdr-erster-offizier
+  playTimeTracker: JobSDRErsterOffizier
   requirements:
   # - !type:DepartmentTimeRequirement # Disabled until newgens get hours in
   #   department: SpeyerDemokratischeRepubliik
-  #   time: 72000 # 20 hours
-  # - !type:RoleTimeRequirement
-  #   role: JobSDRGefreiter
-  #   time: 10800 # 3 hrs
+  #   time: 18000 # 5 hours
   - !type:OverallPlaytimeRequirement
-    time: 144000 # 40 hrs
-  startingGear: SDRPolitoffiziereGear
+    time: 108000 # 30 hrs
+  startingGear: SDRErsterOffizierGear
   alwaysUseSpawner: true
 # hideConsoleVisibility: true
-  icon: "JobIconSDRPolitoffiziere"
-  supervisors: job-supervisors-sdr-highcomm
+  icon: "JobIconSDRErsterOffizier"
+  supervisors: job-supervisors-sdr-politoffiziere
   assignedCompany: SDR
   canBeAntag: false
-  weight: 40
-  displayWeight: 40
+  weight: 35
+  displayWeight: 35
   guides:
   - SDR_Entry
   special:
@@ -43,17 +40,14 @@
     - SpeyerCreoleBasic
   accessGroups:
   - GeneralAccess
-  - SDRAA
+  - SDRHigh
 
 - type: startingGear
-  id: SDRPolitoffiziereGear
+  id: SDRErsterOffizierGear
   equipment:
-    pocket1: WeaponRevolverMatebaAP
-    pocket2: SpeedLoader357_magnumAP
+    pocket1: WeaponPistolPollock
+    pocket2: Magazine9x19mmPistolFMJ
   storage:
     back:
     - RadioHandheldNF
-    - RubberStampSDRTaccomm
     - BookSDRLaw
-    - BookTheCommonCauseFirstEdition
-    - SDRHandheldOverwatchConsole

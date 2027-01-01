@@ -8,8 +8,8 @@
 
 - type: entity
   parent: NFHolopadPoiBase
-  id: HolopadPolitoffiziereBaikal
-  suffix: SDR Politoffiziere
+  id: HolopadPolitoffizierBaikal
+  suffix: SDR Politoffizier
   components:
   - type: Label
     currentLabel: holopad-sdr-politoffiziere

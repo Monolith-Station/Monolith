@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "DMI to RSI conversion from Baystation12/Baystation12 contributors: https://github.com/Baystation12/Baystation12/blob/HEAD/icons/obj/clothing/obj_accessories.dmi [\"webbing\" (#27)]; https://github.com/Baystation12/Baystation12/blob/HEAD/icons/mob/species/unathi/onmob_accessories_unathi.dmi [\"webbing\" (#25)]. License: https://creativecommons.org/licenses/by-sa/3.0/",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "equipped-BELT",
+      "directions": 4
+    }
+  ]
+}

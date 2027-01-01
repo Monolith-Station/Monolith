@@ -12,7 +12,7 @@
 - type: loadout
   id: SDRBeret
   equipment:
-    head: ClothingHeadHatBeret
+    head: ClothingHeadHatSDRBeret
 
 - type: loadout
   id: SDROfficerCap
@@ -20,6 +20,6 @@
     head: ClothingHeadHatSDROfficerCap
 
 - type: loadout
-  id: SDRPolitoffiziereCap
+  id: SDRPolitoffizierCap
   equipment:
-    head: ClothingHeadHatSDRPolitoffiziereCap
+    head: ClothingHeadHatSDRPolitoffizierCap

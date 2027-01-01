@@ -16,8 +16,10 @@
   color: "#b2224b"
   weight: 117 # Master Chief!
   roles:
-  - SDRPolitoffiziere
+  - SDRPolitoffizier
+  - SDRErsterOffizier
   - SDRGefreiter
+  - SDRSanitater
   - SDRSoldat
   primary: false
 
