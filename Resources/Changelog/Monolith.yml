@@ -29487,3 +29487,29 @@ Entries:
   id: 3110
   time: '2027-01-01T18:32:22.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5414
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        CROCUS - There is now a vote at roundstart to include NPC infantry or
+        not using the exped squad AI. They don't shoot at dockworkers (unless
+        shot at), and they only exist to fill a team up to ~12 combatants. All
+        they'll do is try to hold the current objective (and they won't do the
+        actual objective themselves). I only really did this so 1 firefight
+        would stop putting the round into one teams favor heavily until the next
+        respawn wave. They'll also try to revive people on their team too near
+        them now, not just in their squad. They're still rather stupid during
+        night though.
+    - type: Add
+      message: Squad AI has systems for using flares & defibs now.
+    - type: Fix
+      message: >-
+        Fixed an issue where the AI would be really addicted to going up stairs
+        and just sitting on Z-levels.
+    - type: Fix
+      message: >-
+        Fixed an issue where the AI could just walk into lava/crocus water/other
+        hazards.
+  id: 3111
+  time: '2027-01-01T20:57:48.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5415
