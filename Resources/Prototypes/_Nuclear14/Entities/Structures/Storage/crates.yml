@@ -93,6 +93,7 @@
     sprite: _Nuclear14/Structures/Storage/Crates/trashbin.rsi
   - type: Sprite
     sprite: _Nuclear14/Structures/Storage/Crates/trashbin.rsi
+    noRot: true # Mono
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
@@ -122,6 +123,7 @@
     sprite: _Nuclear14/Structures/Storage/Crates/freezer.rsi
   - type: Sprite
     sprite: _Nuclear14/Structures/Storage/Crates/freezer.rsi
+    noRot: true # Mono
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
@@ -145,6 +147,7 @@
     state: icon
   - type: Sprite
     sprite: _Nuclear14/Structures/Storage/Crates/cratewooden.rsi
+    noRot: true # Mono
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
@@ -202,6 +205,7 @@
       - !type:EmptyAllContainersBehaviour
   - type: Sprite
     sprite: _Nuclear14/Structures/Storage/Crates/woodencrates.rsi
+    noRot: true # Mono
   - type: Storage
     grid:
     - 0,0,6,3
@@ -234,4 +238,14 @@
   suffix: plain damaged
   components:
   - type: Sprite
-    state: plain_crate-1 # TODO: Make this random between states -1, -2 and -3
+    # Mono Start
+    layers:
+    - state: plain_crate-1 # TODO: Make this random between states -1, -2 and -3
+      map: [ "random" ]
+  - type: RandomSprite
+    available:
+    - random:
+        plain_crate-1: ""
+        plain_crate-2: ""
+        plain_crate-3: ""
+  # Mono End
