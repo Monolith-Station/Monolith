@@ -321,9 +321,9 @@ public sealed partial class StrategicMountMap : Control
         {
             foreach (var (anchor, (site, offer)) in _sites)
             {
-                var tint = anchor == Source ? Color.Cyan : Source == null && anchor == Selected ? Color.Gold :
-                    Source == null && anchor == _hover ? Color.White : new Color(153, 208, 182);
-                DrawFootprint(handle, anchor, offer, site.Rotation, tint);
+                var tint = anchor == Source || Source == null && anchor == Selected ? new Color(181, 226, 255) :
+                    Source == null && anchor == _hover ? new Color(147, 205, 250) : new Color(95, 165, 219);
+                DrawFootprint(handle, anchor, offer, site.Rotation, tint, installed: true);
             }
             if (SelectedSite != null || _machine == null)
                 return;
@@ -359,14 +359,15 @@ public sealed partial class StrategicMountMap : Control
         }
     }
 
-    private void DrawFootprint(DrawingHandleScreen handle, Vector2i tile, StrategicMachineOffer offer, int rotation, Color color)
+    private void DrawFootprint(DrawingHandleScreen handle, Vector2i tile, StrategicMachineOffer offer, int rotation, Color color,
+        bool installed = false)
     {
         var origin = tile + StrategicMountLayout.FootprintMin(offer.Size, rotation);
         var size = StrategicMountLayout.DisplaySize(offer.Size, rotation);
         var min = ToScreen(origin + new Vector2i(0, size.Y));
         var max = ToScreen(origin + new Vector2i(size.X, 0));
         var bounds = new UIBox2(min, max);
-        handle.DrawRect(bounds, color.WithAlpha(0.25f));
+        handle.DrawRect(bounds, installed ? new Color(30, 65, 96) : color.WithAlpha(0.25f));
         handle.DrawRect(bounds, color, false);
         var depth = MathF.Min(4 * UIScale, Scale * 0.3f);
         var front = rotation switch
@@ -378,7 +379,7 @@ public sealed partial class StrategicMountMap : Control
         };
         handle.DrawRect(front, color);
         if (tile == Selected && Math.Max(size.X, size.Y) * Scale < 12 * UIScale)
-            handle.DrawCircle((min + max) / 2, 7 * UIScale, Color.Gold, false);
+            handle.DrawCircle((min + max) / 2, 7 * UIScale, installed ? color : Color.Gold, false);
         if (_ports.TryGetValue((offer.Index, rotation), out var ports))
         {
             DrawPort(ports.Inlet);
