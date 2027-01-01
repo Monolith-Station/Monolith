@@ -5,6 +5,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/np13_misc.rsi
     state: dresser
+    noRot: true # Mono
 
 - type: entity
   parent: BaseStructure
@@ -15,6 +16,7 @@
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/np13_misc.rsi
     state: grand_clock
+    noRot: true # Mono
 
 # Televisions
 - type: entity

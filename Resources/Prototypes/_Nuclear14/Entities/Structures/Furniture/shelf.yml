@@ -10,7 +10,7 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/bookshelf.rsi
-    snapCardinals: true
+    noRot: true # Mono
     netsync: false
     layers:
       - state: bookshelf_2
@@ -106,6 +106,7 @@
     sprite: _Nuclear14/Structures/Furniture/np13_misc.rsi
     netsync: false
     state: shelf_wood
+    noRot: true # Mono
   - type: Damageable
     damageModifierSet: Wood
     damageContainer: Inorganic
@@ -213,7 +214,7 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/64x64_furniture.rsi
-    snapCardinals: true
+    noRot: true # Mono
     state: showcase
 
 - type: entity

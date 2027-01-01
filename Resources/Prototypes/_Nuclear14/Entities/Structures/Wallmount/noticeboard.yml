@@ -8,6 +8,7 @@
   - type: WallMount
   - type: Sprite
     sprite: Structures/Wallmounts/noticeboard.rsi
+    noRot: true # Mono
     layers:
       - state: noticeboard
       - state: notice-0
