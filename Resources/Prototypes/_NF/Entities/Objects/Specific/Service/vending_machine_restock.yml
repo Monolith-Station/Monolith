@@ -6,7 +6,7 @@
   components:
   - type: VendingMachineRestock
     canRestock:
-    - AstroVendInventoryPOI #Mono
+    - AstroVendInventory
   - type: Sprite
     layers:
     - state: base
