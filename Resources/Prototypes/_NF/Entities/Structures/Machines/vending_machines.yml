@@ -1,5 +1,5 @@
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachineCuddlyCritterVend
   name: CuddlyCritterVend
   description: Step into the world of wonder and warmth with Cuddly Critters Vending Machine, a haven for plushie and toy enthusiasts alike.
@@ -32,11 +32,11 @@
 
 - type: entity
   parent: [VendingMachineCuddlyCritterVend, BaseStructureDisableAnchoring]
-  id: VendingMachineCuddlyCritterVendPOI
+  id: VendingMachineCuddlyCritterVendPOI #Mono
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachineAstroVend
   name: AstroVend
   description: Essential gear for the spaceman on the go.
@@ -67,11 +67,11 @@
 
 - type: entity
   parent: [VendingMachineAstroVend, BaseStructureDisableAnchoring]
-  id: VendingMachineAstroVendPOI
+  id: VendingMachineAstroVendPOI #Mono
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachineFlatpackVend
   name: FlatpackVend
   description: Essential tech for the spaceman on the go.
@@ -105,7 +105,7 @@
 
 - type: entity
   parent: [VendingMachineFlatpackVend, BaseStructureDisableAnchoring]
-  id: VendingMachineFlatpackVendPOI
+  id: VendingMachineFlatpackVendPOI #Mono
   suffix: POI
 
 - type: entity
@@ -121,7 +121,7 @@
 
 - type: entity
   parent: [VendingMachineExpeditionaryFlatpackVend, BaseStructureDisableAnchoring]
-  id: VendingMachineExpeditionaryFlatpackVendPOI
+  id: VendingMachineExpeditionaryFlatpackVendPOI #Mono
   suffix: POI
 
 - type: entity
@@ -238,7 +238,7 @@
 
 - type: entity
   id: VendingMachineArcadiaPOI
-  parent: [BaseStructureDisableAnchoring, VendingMachineArcadia]
+  parent: [BaseStructureDisableAnchoring, VendingMachineArcadia] #Mono
   suffix: POI
 
 - type: entity
@@ -315,11 +315,11 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, NonLethalVendingMachine]
-  id: NonLethalVendingMachinePOI
+  id: NonLethalVendingMachinePOI #Mono
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachineAutoTuneVend
   name: AutoTune
   description: Feeling BASSed? Time to TUNE into AutoVend! Take NOTES and let your audience TREBLE.
@@ -370,11 +370,11 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineAutoTuneVend]
-  id: VendingMachineAutoTuneVendPOI
+  id: VendingMachineAutoTuneVendPOI #Mono
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachinePottedPlantVend
   name: Plant-O-Matic
   description: Sometimes potted plants are the best crewmates money can get.
@@ -435,11 +435,11 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineNfsdDrobe]
-  id: VendingMachineNfsdDrobePOI
+  id: VendingMachineNfsdDrobePOI #Mono
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit]
+  parent: [BaseStructure, VendingMachineCredit] #Mono
   id: VendingMachineYarrrDrobe
   name: YarrrDrobe
   description: A vending machine for skallywags and booty lovers!
@@ -464,7 +464,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineYarrrDrobe]
-  id: VendingMachineYarrrDrobePOI
+  id: VendingMachineYarrrDrobePOI #Mono
   suffix: POI
 
 - type: entity
@@ -496,7 +496,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineNfsdTech]
-  id: VendingMachineNfsdTechPOI
+  id: VendingMachineNfsdTechPOI #Mono
   suffix: POI
 
 - type: entity
@@ -513,8 +513,8 @@
     mod: 5
 
 - type: entity
-  parent: [BaseStructureDisableAnchoring, NFVendingMachineCart]
-  id: NFVendingMachineCartPOI
+  parent: [BaseStructureDisableAnchoring, NFVendingMachineCart] #Mono
+  id: NFVendingMachineCartPOI #Mono
   suffix: POI
 
 - type: entity
@@ -529,7 +529,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, NFVendingMachineCartNfsd]
-  id: NFVendingMachineCartNfsdPOI
+  id: NFVendingMachineCartNfsdPOI #Mono
   suffix: POI
 
 # Mono
@@ -545,7 +545,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, MonoVendingMachineCartMieyo]
-  id: MonoVendingMachineCartMieyoPOI
+  id: MonoVendingMachineCartMieyoPOI #Mono
   suffix: POI
 
 # Punk stuff
@@ -586,7 +586,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineClothingPunk]
-  id: VendingMachineClothingPunkPOI
+  id: VendingMachineClothingPunkPOI #Mono
   suffix: POI
 
 - type: entity
@@ -626,7 +626,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineBountyVendPunk]
-  id: VendingMachineBountyVendPunkPOI
+  id: VendingMachineBountyVendPunkPOI #Mono
   suffix: POI
 
 - type: entity
@@ -661,7 +661,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineFuelVend]
-  id: VendingMachineFuelVendPOI
+  id: VendingMachineFuelVendPOI #Mono
   suffix: POI
 
 - type: entity
@@ -704,7 +704,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineCiviMedPlus]
-  id: VendingMachineCiviMedPlusPOI
+  id: VendingMachineCiviMedPlusPOI #Mono
   suffix: POI
 
 - type: entity
@@ -752,7 +752,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineValetDrobe]
-  id: VendingMachineValetDrobePOI
+  id: VendingMachineValetDrobePOI #Mono
   suffix: POI
 
 - type: entity
@@ -789,7 +789,7 @@
 
 - type: entity
   parent: [BaseStructureDisableAnchoring, VendingMachineMailVend]
-  id: VendingMachineMailVendPOI
+  id: VendingMachineMailVendPOI #Mono
   suffix: POI
 # POI versions of upstream machines
 
