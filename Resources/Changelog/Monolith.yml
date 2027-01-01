@@ -29454,3 +29454,14 @@ Entries:
   id: 3107
   time: '2027-01-01T15:54:12.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5410
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Redid the blacklist for the deposit boxes, so they're much less
+        restrictive now.
+    - type: Fix
+      message: Fixed an issue where a deposit box could just be stuck unusable.
+  id: 3108
+  time: '2027-01-01T16:52:52.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5411
