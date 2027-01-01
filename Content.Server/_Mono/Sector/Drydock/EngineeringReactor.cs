@@ -166,7 +166,7 @@ public sealed partial class DrydockSystem
         var visited = new bool[state.Width, state.Height];
         foreach (var cell in state.Cells)
         {
-            if ((uint) cell.X >= state.Width || (uint) cell.Y >= state.Height || visited[cell.X, cell.Y])
+            if (cell == null || (uint) cell.X >= state.Width || (uint) cell.Y >= state.Height || visited[cell.X, cell.Y])
                 return false;
             visited[cell.X, cell.Y] = true;
             if (cell.Part is not { } saved)

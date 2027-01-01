@@ -47,7 +47,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
     private bool _wipedAll;
     private Task<Dictionary<string, SectorPersistentPoi>?>? _loading;
     private Dictionary<string, EntityUid> _restoredGrids = new();
-    private HashSet<string> _gridFallbacks = new();
+    private Dictionary<string, bool> _gridFallbacks = new();
     private Dictionary<string, SectorPoiPayload> _payloads = new();
     private HashSet<string> _skipSave = new();
     private BeforeEntityReadEvent? _migrations;
@@ -162,6 +162,10 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             !TryComp(ent, out StrategicOutpostComponent? outpost))
             return;
 
+        var gridFallback = _gridFallbacks.TryGetValue(key, out var fallbackApplied);
+        if (fallbackApplied)
+            return;
+
         if (HasComp<CasinoHouseComponent>(ent))
         {
             _skipSave.Add(key);
@@ -178,14 +182,12 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         var (row, payload) = state;
         var expectsGrid = ent.Comp.PersistGrid && !string.IsNullOrWhiteSpace(payload.GridYaml) &&
             (string.IsNullOrWhiteSpace(payload.LayoutVersion) || payload.LayoutVersion == ent.Comp.LayoutVersion);
-        var gridFallback = _gridFallbacks.Contains(key);
-        if ((expectsGrid && !gridFallback && _restoredGrids.GetValueOrDefault(key) != ent.Owner) || !HasRequiredStorage(ent, payload))
+        if (!gridFallback && ((expectsGrid && _restoredGrids.GetValueOrDefault(key) != ent.Owner) || !HasRequiredStorage(ent, payload)))
         {
             Log.Error($"Missing POI grid or storage for '{key}'. Preserving previous save.");
             return;
         }
 
-        outpost.Balance = row.Balance;
         outpost.BuyEnabled = row.BuyEnabled;
         outpost.SellEnabled = row.SellEnabled;
         var owner = ParseCompany(row.OwnerCompany);
@@ -193,6 +195,16 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
             Log.Warning($"POI '{row.PersistenceKey}': missing company '{row.OwnerCompany}', reverting to unclaimed.");
 
         _depot.ResetClaim(outpost, owner);
+        _transit.SetBusStopOverride(ent, payload.BusStopOverride);
+        if (gridFallback)
+        {
+            _gridFallbacks[key] = true;
+            Dirty(ent, outpost);
+            Log.Info($"Loaded ownership and settings for POI '{key}' on the base layout. Saved assets remain in its snapshot.");
+            return;
+        }
+
+        outpost.Balance = row.Balance;
         outpost.ControlSeconds.Clear();
         if (payload.ControlSeconds != null)
         {
@@ -202,7 +214,6 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
                     outpost.ControlSeconds[id] = seconds;
             }
         }
-        _transit.SetBusStopOverride(ent, payload.BusStopOverride);
         if (payload.StationUpgrades != null)
             EntityManager.System<StrategicControlSystem>().RestoreUpgrades(ent, outpost, payload.StationUpgrades);
         outpost.Defenses.Clear();
@@ -217,10 +228,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         }
         ApplyEconomyOnly(ent, outpost, payload);
         _slots.RestoreCasino(ent, payload.CasinoV1);
-        if (gridFallback)
-            _skipSave.Add(key);
-        else
-            ent.Comp.ReadyToSave = true;
+        ent.Comp.ReadyToSave = true;
         Dirty(ent, outpost);
         Log.Info($"Loaded persistent POI state for key '{row.PersistenceKey}'.");
     }
@@ -439,7 +447,7 @@ public sealed partial class SectorPoiPersistenceSystem : EntitySystem
         while (query.MoveNext(out var uid, out var poi, out var outpost))
         {
             var key = poi.PersistenceKey;
-            if (string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) || TerminatingOrDeleted(uid) ||
+            if (string.IsNullOrWhiteSpace(key) || _skipSave.Contains(key) || _gridFallbacks.ContainsKey(key) || TerminatingOrDeleted(uid) ||
                 EntityManager.IsQueuedForDeletion(uid))
                 continue;
 

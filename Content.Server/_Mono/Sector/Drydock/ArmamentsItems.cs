@@ -3,6 +3,7 @@ using Content.Server.Construction.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared.Actions;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Containers;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Stacks;
@@ -97,25 +98,65 @@ public sealed partial class DrydockSystem
 
     internal LoadItem ResetInvalidPersistedArmItem(LoadItem item)
     {
-        if (item == null || !EngineeringPrototype(item.Proto, out var proto) || ValidArmItem(item, proto))
+        if (item == null || item.Count != 1 || !EngineeringPrototype(item.Proto, out var proto) || ValidArmItem(item, proto))
             return item!;
+
+        var reset = BuildArmDefaults(proto, 0);
+        return reset != null && ValidArmItem(reset, proto) ? reset : item;
+    }
+
+    private LoadItem? BuildArmDefaults(EntityPrototype proto, int depth)
+    {
+        if (depth > 3 || proto.Abstract)
+            return null;
 
         proto.TryComp<BallisticAmmoProviderComponent>(out var provider, Factory);
         proto.TryComp<ChamberMagazineAmmoProviderComponent>(out var chamber, Factory);
+        proto.TryComp<ContainerFillComponent>(out var fill, Factory);
+        var rounds = new List<LoadItem>();
+        if (provider != null && fill != null && fill.Containers.TryGetValue("ballistic-ammo", out var startingRounds))
+        {
+            foreach (var id in startingRounds)
+            {
+                if (!EngineeringPrototype(id.Id, out var round) || BuildArmDefaults(round, depth + 1) is not { } entry)
+                    return null;
+                rounds.Add(entry);
+            }
+        }
+
+        if (!TryStartingSlot(ArmMagazine, out var magazine) || !TryStartingSlot(ArmChamber, out var shot))
+            return null;
+
         var ammo = provider?.Proto?.Id;
         var infinite = provider?.InfiniteUnspawned == true;
-        var reset = item with
+        return new LoadItem
         {
+            Proto = proto.ID,
+            Count = 1,
             Spent = false,
             VirtualProto = ammo,
-            VirtualCount = provider != null && ammo != null && !infinite ? provider.UnspawnedCount : 0,
+            VirtualCount = provider != null && ammo != null && !infinite ? Math.Max(0, provider.Capacity - rounds.Count) : 0,
             Infinite = infinite,
             BoltClosed = chamber?.BoltClosed,
-            Magazine = null,
-            Chamber = null,
-            Rounds = [],
+            Magazine = magazine,
+            Chamber = shot,
+            Rounds = rounds,
         };
-        return ValidArmItem(reset, proto) ? reset : item;
+
+        bool TryStartingSlot(string slot, out LoadItem? item)
+        {
+            item = null;
+            if (fill != null && fill.Containers.TryGetValue(slot, out var items) && items.Count > 0)
+                return EngineeringPrototype(items[0].Id, out var product) && (item = BuildArmDefaults(product, depth + 1)) != null;
+
+            if (!proto.TryComp<ItemSlotsComponent>(out var slots, Factory))
+                return true;
+            IReadOnlyDictionary<string, ItemSlot> definitions = slots.Slots;
+            if (!definitions.TryGetValue(slot, out var definition) || definition.StartingItem is not { } starting ||
+                string.IsNullOrEmpty(starting.Id))
+                return true;
+            return EngineeringPrototype(starting.Id, out var initial) && (item = BuildArmDefaults(initial, depth + 1)) != null;
+        }
     }
 
     private bool ValidArmItem(LoadItem item, EntityPrototype proto, int depth = 0, bool run = false)

@@ -398,8 +398,8 @@ public sealed partial class SectorPoiPersistenceSystem
                 !_map.GetAllTiles(restored, restored.Comp).MoveNext())
             {
                 _mapLoader.Delete(result);
-                state.Payload.GridYaml = null;
-                Log.Warning($"POI '{key}' had no tiles or contents. Restoring its economy on the base layout.");
+                _gridFallbacks.TryAdd(key, false);
+                Log.Warning($"POI '{key}' had no tiles or contents. Using the base layout and preserving the saved snapshot.");
                 return false;
             }
 
@@ -412,6 +412,12 @@ public sealed partial class SectorPoiPersistenceSystem
             {
                 foreach (var reactor in reactors)
                 {
+                    if (reactor == null)
+                    {
+                        Log.Warning($"POI '{key}': skipped a missing reactor record.");
+                        continue;
+                    }
+
                     var tile = new Vector2i(reactor.Key.X, reactor.Key.Y);
                     var matches = _map.GetAnchoredEntities(restored, tile)
                         .Where(ent => HasComp<NuclearReactorComponent>(ent) && MetaData(ent).EntityPrototype?.ID == reactor.Key.Host)
@@ -428,7 +434,7 @@ public sealed partial class SectorPoiPersistenceSystem
         }
         catch (Exception e)
         {
-            _gridFallbacks.Add(key);
+            _gridFallbacks.TryAdd(key, false);
             if (result != null)
                 _mapLoader.Delete(result);
 
