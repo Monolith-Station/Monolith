@@ -72,13 +72,13 @@
       floor: FloorSteel
       bench: TableReinforced
       cargo: CrateEngineeringToolbox
-      stock: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootToolsBasicEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
+      stock: [ SpawnDistrictHardware, SpawnDungeonLootToolsAdvancedEngineering, LootSpawnerIndustrial, SpawnDungeonLootCircuitBoardEngi ]
     - sign: SignKitchen
       wall: WallWood
       floor: FloorLino
       bench: TableCounterWood
       cargo: CrateFoodMRE
-      stock: [ SpawnDungeonLootFood, SpawnDungeonLootClutterKitchen, FoodTinBeans, SpawnDungeonLootFood ]
+      stock: [ SpawnDistrictRations, ClothingBeltChefFilled, SpawnDungeonLootKitchenTabletop, SpawnDistrictRations ]
     - sign: SignScience
       wall: WallSolid
       floor: FloorSteelMono
@@ -91,7 +91,7 @@
       bench: TableCounterMetal
       cargo: CrateMaterialRandom
       stock: [ SpawnDungeonLootClutterSalvage, SpawnDungeonLootToolsSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull ]
-    salvage: [ SpawnDungeonLootClutterEngi, SpawnDungeonLootClutterSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull, SpawnDungeonLootFood ]
+    salvage: [ SpawnDistrictHardware, SpawnDungeonLootClutterSalvage, LootSpawnerIndustrial, SpawnDungeonLootMaterialsBasicFull, SpawnDistrictRations ]
     scrapPile: WallRockScrapPile
     veins: [ WallRockScrapPileIron, WallRockScrapPileCopper, WallRockScrapPileQuartz, WallRockScrapPileCoal ]
     wreckage: [ ScrapGeneratorFrame, ScrapCanister1, ScrapCanister2, ScrapFirelock1, ScrapCloset, ScrapFaxMachine ]
@@ -152,8 +152,9 @@
     medicalSign: N14SignClinic
     bed: MedicalBed
     bedSheet: BedsheetMedical
-    medicalLocker: LockerMedicine
-    medicalLoot: SpawnDungeonClutterMedical
+    medicalLocker: DistrictMedicineLocker
+    hospitalCrate: SpawnDistrictHospitalCrate
+    medicalLoot: SpawnDistrictMedicalEquipment
     glassDoor: N14DoorGlass
     openCurtain: HospitalCurtainsOpen
     counter: N14TableCounterMetal
@@ -164,7 +165,7 @@
     defibrillator: DistrictCordonDefibrillator
     operatingTable: OperatingTable
     stretcher: CheapRollerBed
-    emptyMedkit: Medkit
+    medkit: MedkitFilled
     patientCharts: BoxFolderClipboard
     theatreSign: SignSurgery
     resuscitationLots: 2
@@ -172,7 +173,7 @@
     bin: N14Trashbin
     paper: N14DecorFloorPaper3
     pantry: N14ClosetCabinetWood
-    dressings: [ Gauze1, Brutepack1, Ointment1, BrutepackAdvanced1, OintmentAdvanced1, Syringe, PillCanister ]
+    dressings: [ Gauze, Brutepack, Ointment, Bloodpack, MedicatedSuture, RegenerativeMesh, EmergencyMedipen ]
     bunk: BunkBarracks
     stool: Stool
     locker: N14ClosetGrey1
@@ -181,14 +182,14 @@
     evacuationCabinet: DistrictEvacuationCabinet
     evacuationPacking: WarehouseCardboard
     vending: SpawnDistrictVendor
-    arcadeCabinets: [ BlockGameArcade, SpaceVillainArcade ]
+    arcadeCabinets: [ BlockGameArcade, SpaceVillainArcadeFilled ]
     tabletopGames: SpawnDistrictTabletop
     barware: SpawnDistrictBarware
     labEquipment: SpawnDistrictLabEquipment
     researchDisk: ResearchDisk65000
     weaponCase: SpawnDistrictWeaponCase
     ammunition: SpawnDungeonLootAmmoLethal
-    labSalvage: [ LootSpawnerScienceMajor, SpawnDungeonLootCircuitBoardScience, SalvagePartsT3T4Spawner, SpawnDistrictResearchSample ]
+    labSalvage: [ SpawnDistrictLabTools, SpawnDungeonLootCircuitBoardScience, SalvagePartsT3T4Spawner, SpawnDistrictResearchSample ]
     surplusStock: [ SpawnDungeonLootArmoryRare, SpawnDungeonLootArmorMercenary, SpawnDungeonLootAmmoLethal, SpawnDungeonLootArmoryMelee ]
     reading: SpawnDistrictReading
     postalSupplies: SpawnDistrictPostalSupplies

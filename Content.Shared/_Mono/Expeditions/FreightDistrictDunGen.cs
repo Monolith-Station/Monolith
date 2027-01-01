@@ -333,7 +333,7 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
     public EntProtoId Stretcher;
 
     [DataField(required: true)]
-    public EntProtoId EmptyMedkit;
+    public EntProtoId Medkit;
 
     [DataField(required: true)]
     public EntProtoId PatientCharts;
@@ -346,6 +346,9 @@ public sealed partial class FreightDistrictDunGen : IDunGenLayer
 
     [DataField(required: true)]
     public EntProtoId MedicalLoot;
+
+    [DataField(required: true)]
+    public EntProtoId HospitalCrate;
 
     [DataField(required: true)]
     public EntProtoId Bin;

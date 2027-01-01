@@ -85,8 +85,8 @@
     - CableMVStack1
     - CableApcStack1
     - CableHVStack1
-    - ToolboxMechanical
-    - ToolboxElectrical
+    - ToolboxMechanicalFilled
+    - ToolboxElectricalFilled
     - ScrapCamera
     - ScrapIntercom
     - ScrapFireExtinguisher
@@ -118,7 +118,7 @@
     sofaLeft: BenchSofaCorpLeft
     sofaMiddle: BenchSofaCorpMiddle
     sofaRight: BenchSofaCorpRight
-    filing: [ filingCabinet, filingCabinetTall, filingCabinetDrawer, N14Bookshelf, Bookshelf ]
+    filing: [ filingCabinet, filingCabinetTall, filingCabinetDrawer, N14Bookshelf, BookshelfFilled ]
     stationery: [ BoxFolderClipboard, BoxFolderRed, BoxFolderBlue, BoxFolderBlack, BoxFolderYellow, PaperBin5, ScrapFaxMachine, HandLabeler, DeskBell, PaperOffice ]
     officeClutter:
     - N14DecorFloorPaper1

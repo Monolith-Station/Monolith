@@ -27,12 +27,16 @@
       children:
       - id: FoodSnackNutribrickMRE
       - id: FoodSnackEnergyMRE
-      - id: Gauze1
-      - id: Brutepack1
-      - id: Ointment1
+      - id: Gauze
+      - id: Brutepack
+      - id: Ointment
+      - id: FlashlightLantern
+      - id: PowerCellHigh
     - !type:GroupSelector
       weight: 12
       children:
-      - id: Flare
-      - id: InflatableWallStack1
+      - id: HandheldGPSBasic
+      - id: InflatableWallStack
       - id: EmergencyMedipen
+      - id: MedkitFilled
+      - id: SpaceCash5000
