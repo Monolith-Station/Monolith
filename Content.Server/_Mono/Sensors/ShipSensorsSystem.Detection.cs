@@ -38,11 +38,16 @@ public sealed partial class ShipSensorsSystem
         var maxPassiveSens = 0f;
         var maxStandby = 0f;
         var maxIrSens = 0f;
-        foreach (var (_, sens, _) in hardware)
+        _chaffArcs.Clear();
+        _radarArcs.Clear();
+        var omnidirectional = true;
+        foreach (var (uid, sens, radar) in hardware)
         {
+            omnidirectional &= sens.ArcDegrees >= 360f;
             switch (sens.SensorType)
             {
                 case SensorType.ActiveRadar:
+                    CacheRadarArcs(uid, radar);
                     if (sens.ActiveMode)
                         maxActiveSens = MathF.Max(maxActiveSens, sens.Sensitivity);
                     else
@@ -78,6 +83,7 @@ public sealed partial class ShipSensorsSystem
         if (!_gridsByMap.TryGetValue(xform.MapID, out var mapGrids))
             return;
 
+        var uniformSensitivity = omnidirectional && _chaffArcs.Count == 0;
         var maxRangeSquared = maxRange * maxRange;
         foreach (var otherUid in mapGrids)
         {
@@ -92,9 +98,9 @@ public sealed partial class ShipSensorsSystem
             var dist = MathF.Sqrt(squared);
             var passiveSens = maxPassiveSens;
             var irSens = maxIrSens;
-            var activeSens = 0f;
+            var activeSens = maxActiveSens;
             var locked = maxActiveSens > 0f && _illuminationPairs.Contains((gridUid, otherUid));
-            if (hardware.Count != 0)
+            if (!uniformSensitivity || locked)
             {
                 if (locked)
                     _fcrCandidates.Clear();
@@ -373,7 +379,7 @@ public sealed partial class ShipSensorsSystem
                     break;
                 case SensorType.ActiveRadar:
                 {
-                    var s = sens.Sensitivity * _chaff.GetActiveRadarMultiplier(uid, bearing, sens.ChaffResistance);
+                    var s = sens.Sensitivity * GetRadarMultiplier(uid, bearing, sens.ChaffResistance);
                     if (sens.ActiveMode)
                     {
                         active = MathF.Max(active, s);
