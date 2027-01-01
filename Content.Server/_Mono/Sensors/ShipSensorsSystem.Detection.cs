@@ -190,7 +190,7 @@ public sealed partial class ShipSensorsSystem
                 Level = level,
                 Flags = flags,
                 LastSeen = now,
-                Designation = designation,
+                Designation = GetTrackDesignation(otherUid, designation),
                 LockStrength = (byte)Math.Clamp(
                     (int)MathF.Round((1f - dist / MathF.Max(activeRange, 0.001f)) * 100f),
                     0,
@@ -227,7 +227,7 @@ public sealed partial class ShipSensorsSystem
                 Level = DetectionLevel.Detected,
                 Flags = SensorContactFlags.ActiveRadar | SensorContactFlags.Decoy,
                 LastSeen = now,
-                Designation = "UNK",
+                Designation = GetTrackDesignation(decoyUid),
                 LockStrength = 100, // I dont care
             };
             locallySensed.Add(netDecoy);
@@ -263,7 +263,7 @@ public sealed partial class ShipSensorsSystem
                         Range = Vector2.Distance(_gridWorldPos[uid], position),
                         Level = DetectionLevel.PartialDetected,
                         LastSeen = _timing.CurTime,
-                        Designation = _designations[source],
+                        Designation = GetTrackDesignation(source, _designations[source]),
                     };
                     sensors.LocallySensed.Add(net);
                 }
