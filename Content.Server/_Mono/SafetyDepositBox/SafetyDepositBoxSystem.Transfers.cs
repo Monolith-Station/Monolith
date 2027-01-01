@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Server._Mono.SafetyDepositBox;
 using Content.Shared._Mono.SafetyDepositBox;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._WF.SafetyDepositBox.BUI;
@@ -145,7 +146,8 @@ public sealed partial class SafetyDepositBoxSystem
         // Check if there's a box in the slot
         if (component.BoxSlot.Item is not { } box || !IsLive(box) ||
             !TryComp<SafetyDepositBoxComponent>(box, out var info) || info.BoxId != args.BoxId ||
-            !TryComp<StorageComponent>(box, out var storage) || !TryPrototype(box, out var prototype))
+            !TryComp<StorageComponent>(box, out var storage) || !TryComp<SafetyDepositFilterComponent>(box, out var filter) ||
+            !TryPrototype(box, out var prototype))
         {
             Notify(viewer, "safety-deposit-invalid-box");
             return;
@@ -165,14 +167,22 @@ public sealed partial class SafetyDepositBoxSystem
 
         var fallback = Transform(uid).Coordinates;
         var saved = false;
+        string? rejected = null;
         try
         {
             // Serialize each item in the box - store prototype + component data
             var data = new List<string>(storage.Container.ContainedEntities.Count);
             foreach (var item in storage.Container.ContainedEntities)
             {
+                if (!CanDepositItem(filter, item))
+                {
+                    if (IsLive(item))
+                        rejected = Name(item);
+                    return;
+                }
+
                 using var writer = new StringWriter();
-                if (!IsLive(item) || !_loader.TrySaveEntity(item, writer) || writer.GetStringBuilder().Length == 0)
+                if (!_loader.TrySaveEntity(item, writer) || writer.GetStringBuilder().Length == 0)
                     return;
                 data.Add(writer.ToString());
             }
@@ -209,7 +219,10 @@ public sealed partial class SafetyDepositBoxSystem
                 if (IsLive(box) && !Transform(box).ParentUid.IsValid())
                     ReturnBox(viewer, box, fallback);
                 _adminLogger.Add(LogType.Action, LogImpact.Medium, $"{viewer.Session:actor} failed to deposit safety deposit box {id}");
-                Notify(viewer, component.BoxSlot.Item == box ? "safety-deposit-save-failed" : "safety-deposit-returned");
+                if (rejected != null)
+                    Notify(viewer, "safety-deposit-restricted", false, ("item", rejected));
+                else
+                    Notify(viewer, component.BoxSlot.Item == box ? "safety-deposit-save-failed" : "safety-deposit-returned");
             }
             if (IsCurrent(viewer))
                 UpdateUI(uid, component, viewer.Player);

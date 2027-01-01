@@ -55,6 +55,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<SafetyDepositBoxComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt); // Mono
         SubscribeLocalEvent<SafetyDepositConsoleComponent, ComponentInit>(OnConsoleInit);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, BoundUIOpenedEvent>(OnUIOpen);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, BoundUIClosedEvent>(OnUIClose);
