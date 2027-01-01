@@ -10,21 +10,16 @@ public sealed class ShuttleBoundUserInterfaceState : BoundUserInterfaceState
 {
     public NavInterfaceState NavState;
     public ShuttleMapInterfaceState MapState;
-    public DockingInterfaceState DockState;
-    public SensorsBuiState? Sensors;
+    public SensorsBuiState? Sensors => NavState.Sensors; // Mono
     public GunneryWeaponsState? Gunnery; // Mono
 
     public ShuttleBoundUserInterfaceState(
         NavInterfaceState navState,
-        ShuttleMapInterfaceState mapState,
-        DockingInterfaceState dockState,
-        SensorsBuiState? sensors = null,
+        ShuttleMapInterfaceState mapState, // Mono
         GunneryWeaponsState? gunnery = null) // Mono
     {
         NavState = navState;
-        MapState = mapState;
-        DockState = dockState;
-        Sensors = sensors;
+        MapState = mapState; // Mono
         Gunnery = gunnery; // Mono
     }
 }

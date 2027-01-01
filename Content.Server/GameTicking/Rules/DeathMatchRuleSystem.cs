@@ -68,12 +68,12 @@ public sealed partial class DeathMatchRuleSystem : GameRuleSystem<DeathMatchRule
 
     private void OnSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
-        EnsureComp<KillTrackerComponent>(ev.Mob);
         var query = EntityQueryEnumerator<DeathMatchRuleComponent, RespawnTrackerComponent, GameRuleComponent>();
         while (query.MoveNext(out var uid, out _, out var tracker, out var rule))
         {
             if (!GameTicker.IsGameRuleActive(uid, rule))
                 continue;
+            EnsureComp<KillTrackerComponent>(ev.Mob); // Mono
             _respawn.AddToTracker((ev.Mob, null), (uid, tracker));
         }
     }

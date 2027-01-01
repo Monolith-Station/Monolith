@@ -1,5 +1,5 @@
 
-# Corporate War Era - Syndicate
+# Corporate War Era - Syndicate. Really, you renamed the file but not this? -Skye
 
 # Adder Scattercannon
 
@@ -77,7 +77,7 @@
   name: Fang heavy 57mm autocannon
   suffix: Medium, T3
   parent:
-  - BallisticArtillery
+  - BallisticArtilleryMagazine
   - BallisticArtilleryTier3HP
   description: A heavy autocannon designed by the Phaethon Dynasty, firing five 57mm shells in quick succession.
   components:
@@ -90,10 +90,7 @@
   - type: Appearance
   - type: FireControlRotate
   - type: AmmoCounter
-  - type: Battery
-    maxCharge: 40000
-    startingCharge: 40000
-  - type: ExaminableBattery
+  - type: AutoShootGun
   - type: WirelessNetworkConnection
     range: 500
   - type: Gun
@@ -112,17 +109,23 @@
       collection: ShipGunGenericSmallAlt
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 125
   - type: SpaceArtillery
     powerChargeRate: 125
     powerUsePassive: 600
     powerUseActive: 0
   - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: 90mmBulletHE
-    fireCost: 50
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: 90mmMagazineHE
+        insertSound: /Audio/Weapons/Guns/MagIn/hpistol_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/sfrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - Magazine90mm
+        whitelistFailPopup: gun-magazine-whitelist-fail
   - type: RadarBlip
     radarColor: "#FF0000"
     scale: 1.5
@@ -161,7 +164,7 @@
   suffix: Large, T4
   parent:
   - GunHullAudioSuperheavy
-  - BallisticArtillery
+  - BallisticArtilleryCartridge
   description: A Pizkian battery, firing powerful 130x820mm shells in bursts of three.
   components:
   - type: StaticPrice
@@ -173,10 +176,6 @@
   - type: Appearance
   - type: FireControlRotate
   - type: AmmoCounter
-  - type: Battery
-    maxCharge: 12000
-    startingCharge: 12000
-  - type: ExaminableBattery
   - type: WirelessNetworkConnection
     range: 500
   - type: Fixtures
@@ -207,17 +206,20 @@
       path: /Audio/_Mono/Weapons/Guns/Gunshots/cannon2.ogg
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 12000
   - type: SpaceArtillery
     powerChargeRate: 12000
     powerUsePassive: 1500
     powerUseActive: 0
   - type: Actions
-  - type: ProjectileBatteryAmmoProvider
-    proto: 220mmBulletHE
-    fireCost: 4000
+  - type: BallisticAmmoProvider
+    infiniteUnspawned: true
+    whitelist:
+      tags:
+      - 220mmCartridge
+    capacity: 24
+    proto: 220mmCartridgeAPHE
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
   - type: RadarBlip
     radarColor: "#FF0000"
     scale: 2.5

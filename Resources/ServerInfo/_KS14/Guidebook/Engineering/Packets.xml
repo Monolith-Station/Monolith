@@ -5,7 +5,7 @@
   ## Packet devices
   Each device that can receive packets requires 2 variables to access them:
   - Frequency: Represented as a number. Only available to Chief Engineer. Similar devices have the same frequency
-  - Address: Represented as a 4-digit hex code (0x0000) Can be obtained by probing device using packet network configurator. Every address is unique
+  - Address: Represented as a 6-digit hex code (0x000000). Can be obtained by probing device using packet network configurator. Every address is unique
 
   You can interact with packet devices by using packet network configurator.
 
@@ -124,7 +124,7 @@
 
   [color=#40C040]var freq = 916;
 
-  [color=#40C040]var addr = "0xE63D"
+  [color=#40C040]var addr = "0xE63D2A"
 
   [color=#40C040]var chemCall = new ChemMasterTransferCall();
 

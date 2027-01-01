@@ -11,7 +11,7 @@
     Steel: 100
     Glass: 500
     Gold: 100
-    Iridite: 100
+    Diamond: 100
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe
@@ -147,6 +147,11 @@
   parent: BaseCircuitboardRecipe
   id: ShipDrillMachineCircuitboard
   result: ShipDrillMachineCircuitboard
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SalvageShipDrillMachineCircuitboard
+  result: SalvageShipDrillMachineCircuitboard
 
 - type: latheRecipe
   parent: BaseCircuitboardRecipe

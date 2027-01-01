@@ -52,7 +52,7 @@ public sealed partial class PacketSystem
         if (!ent.Comp.ListeningPorts.TryGetValue(port, out var func))
             return;
 
-        ExecuteCommand(func + "();", ent, false);
+        ExecuteCommand(func, ent);
     }
 
     private void InvokeAction(string func, Entity<PacketExecutorComponent> ent)

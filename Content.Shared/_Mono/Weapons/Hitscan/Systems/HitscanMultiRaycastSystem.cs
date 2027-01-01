@@ -1,20 +1,19 @@
-using System.Linq;
+using Content.Shared._Mono.ArmoredVehicle;
 using Content.Shared._Mono.Weapons.Hitscan.Components;
 using Content.Shared.Administration.Logs;
-using Content.Shared.Damage.Components;
 using Content.Shared.Database;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
-using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._Mono.Weapons.Hitscan.Systems;
 
 public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 {
+    [Dependency] private ArmoredVehicleSystem _vehicle = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ISharedAdminLogManager _log = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -31,12 +30,21 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 
     private void OnHitscanFired(Entity<HitscanMultiRaycastComponent> ent, ref HitscanTraceEvent args)
     {
-        var shooter = args.Shooter ?? args.Gun;
-        var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
-        var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
+        var start = _transform.ToMapCoordinates(args.FromCoordinates);
+        var length = args.SegmentLength(start.Position, ent.Comp.MaxDistance);
+        var remaining = ent.Comp.MaxDistance - length;
         var hitCount = 0;
-        var latestDistance = ent.Comp.MaxDistance;
+        if (TraceSegment(ent, args, start, length, ref hitCount, false, remaining > 0f) && args.ZDestination is { } destination)
+            TraceSegment(ent, args, destination, remaining, ref hitCount, true, false);
+    }
+
+    private bool TraceSegment(Entity<HitscanMultiRaycastComponent> ent, HitscanTraceEvent args,
+        MapCoordinates start, float length, ref int hitCount, bool fromOpening, bool toOpening)
+    {
+        var shooter = args.Shooter ?? args.Gun;
+        var ray = new CollisionRay(start.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
+        var rayCastResults = _physics.IntersectRay(start.MapId, ray, length, shooter, false);
+        var latestDistance = length;
 
         foreach (var result in rayCastResults)
         {
@@ -47,11 +55,14 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 
             hitCount++;
 
-            if (hitCount > ent.Comp.MaxPierce)
+            var blocked = TryComp<ArmoredHullComponent>(result.HitEntity, out var hull)
+                ? !_vehicle.CanPenetrate(hull, CompOrNull<HitscanBasicDamageComponent>(ent))
+                : (phys.CollisionLayer & (int) ent.Comp.PierceCollisionMask) != 0;
+            if (hitCount > ent.Comp.MaxPierce || blocked)
+            {
+                toOpening = false;
                 break;
-
-            if ((phys.CollisionLayer & (int) ent.Comp.PierceCollisionMask) != 0x0)
-                break;
+            }
 
             _log.Add(LogType.HitScanHit,
                 $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.HitEntity):target}"
@@ -60,15 +71,19 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
 
         var trace = new HitscanRaycastFiredEvent
         {
-            FromCoordinates = args.FromCoordinates,
+            FromCoordinates = fromOpening ? _transform.ToCoordinates(start) : args.FromCoordinates,
             ShotDirection = args.ShotDirection,
             Gun = args.Gun,
             Shooter = args.Shooter,
             HitEntities = _hitEntities,
-            DistanceTried = latestDistance,
+            DistanceTried = toOpening ? length : latestDistance,
+            FromOpening = fromOpening,
+            OtherSide = fromOpening ? _transform.ToMapCoordinates(args.FromCoordinates)
+                : toOpening ? args.ZDestination : null,
         };
 
         RaiseLocalEvent(ent, ref trace);
         _hitEntities.Clear();
+        return trace.ToOpening && !trace.Canceled;
     }
 }

@@ -1,0 +1,28 @@
+- type: constructionGraph
+  id: MonoIndustrialSteelRack
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity {}
+    edges:
+    - to: rack
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: Steel
+        amount: 3
+        doAfter: 2
+  - node: rack
+    entity: MonoIndustrialSteelRack
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 3
+      steps:
+      - tool: Screwing
+        doAfter: 2
+        examine: construction-examine-industrial-steel-rack-deconstruct

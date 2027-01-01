@@ -7,6 +7,13 @@
   components:
     - type: InteractionOutline
     - type: Eye
+    # Mono Start
+    - type: PacketNetwork
+      frequency: TransmissionFrequency
+    - type: BasicRaycaster
+      maxRaycastAmount: 5
+      maxRange: 50
+    # Mono End
 #    - type: WirelessNetworkConnection
 #      range: 200
     - type: Damageable

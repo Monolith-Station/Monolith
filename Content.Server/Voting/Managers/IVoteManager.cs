@@ -14,6 +14,8 @@ namespace Content.Server.Voting.Managers
         /// </summary>
         IEnumerable<IVoteHandle> ActiveVotes { get; }
 
+        IVoteHandle? ActivePresetVote { get; } // Mono
+
         /// <summary>
         /// Try to get a vote handle by integer ID.
         /// </summary>

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Crocus; // Mono
 using Content.Shared.CCVar; // Mono - WizDen #45880
 using Content.Shared.Light.Components;
 using Content.Shared.Weather;
@@ -18,6 +19,7 @@ namespace Content.Client.Weather;
 
 public sealed partial class WeatherSystem : SharedWeatherSystem
 {
+    [Dependency] private CrocusAmbienceSystem _crocus = default!; // Mono
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private MapSystem _mapSystem = default!;
@@ -65,7 +67,12 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
         var occlusion = 0f;
 
         // Work out tiles nearby to determine volume.
-        if (TryComp<MapGridComponent>(entXform.GridUid, out var grid))
+        // Mono Start
+        var gain = _weatherGain;
+        if (_crocus.GetWeatherGain(mapUid.Value) is { } crocusGain)
+            gain = crocusGain;
+        else if (TryComp<MapGridComponent>(entXform.GridUid, out var grid))
+        // Mono End
         {
             TryComp(entXform.GridUid, out RoofComponent? roofComp);
             var gridId = entXform.GridUid.Value;
@@ -127,7 +134,7 @@ public sealed partial class WeatherSystem : SharedWeatherSystem
 
         var alpha = GetPercent(weather, uid);
         alpha *= SharedAudioSystem.VolumeToGain(weatherProto.Sound.Params.Volume);
-        _audio.SetGain(weather.Stream, alpha * _weatherGain, comp); // Mono - WizDen #45880
+        _audio.SetGain(weather.Stream, alpha * gain, comp); // Mono - WizDen #45880
         comp.Occlusion = occlusion;
     }
 

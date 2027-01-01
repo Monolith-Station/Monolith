@@ -15,14 +15,15 @@
     duration: 1800 # 30 minutes
     maxDuration: 1800 # 30 minutes
   - type: BluespaceErrorRule
+    wreckInterval: 1
     groups:
       grid: !type:BluespaceGridSpawnGroup
         nameDataset: NamesScrap
         nameDatasetType: Nanotrasen # they're shuttles
-        minCount: 3 #Mono: 2 >> 3
-        maxCount: 3
-        minimumDistance: 1000
-        maximumDistance: 2000
+        minCount: 6
+        maxCount: 12
+        minimumDistance: 3000
+        maximumDistance: 21000
         addComponents:
         - type: IFF
           color: "#AAAAAA"
@@ -32,6 +33,7 @@
         #  preventArtifactTriggers: true
         #- type: PreventPilot
         - type: ClaimableGrid # Mono
+        - type: SalvageableGrid # Mono
         shipwreck: BluespaceSalvage
   - type: ActiveRadio
     channels:

@@ -18,10 +18,12 @@ public sealed class ChemMasterTransferCall : DeviceCall
     [PacketField(PacketFieldType.Accepts)]
     public string? Mode { get; set; }
 
+    // Mono Start
     [PacketField(PacketFieldType.Accepts)]
-    public string[] Reagents = [];
+    public string[] Reagents { get; set; } = [];
     [PacketField(PacketFieldType.Accepts)]
-    public float[] Amount = [];
+    public float[] Amount { get; set; } = [];
+    // Mono End
 
     [PacketField(PacketFieldType.Accepts)]
     public bool? FromBuffer { get; set; }

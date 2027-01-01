@@ -1,3 +1,4 @@
+using Content.Shared._Mono.Expeditions; // Mono
 using Content.Shared.Salvage.Expeditions.Modifiers;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -9,6 +10,20 @@ namespace Content.Shared.Salvage.Expeditions;
 [Serializable, NetSerializable]
 public sealed class SalvageExpeditionConsoleState : BoundUserInterfaceState
 {
+    // Mono Start
+    public DistrictTravel? District;
+    public DistrictLayout? ContractDistrict;
+    public TimeSpan? ChartDeadline;
+    public DistrictOrders Orders;
+    public int NorthReward;
+    public int SouthReward;
+    public int WarehouseReward;
+    public byte NorthRisks;
+    public byte SouthRisks;
+    public byte WarehouseRisks;
+    public int DistrictPayout;
+    public bool CanCollect;
+    // Mono End
     public TimeSpan NextOffer;
     public bool Claimed;
     public bool Cooldown;
@@ -51,6 +66,12 @@ public sealed partial class SalvageExpeditionConsoleComponent : Component
     /// </summary>
     [DataField]
     public bool Debug = false;
+
+    /// <summary>
+    /// Mono - Allow this console to offer private expeditions alongside the shared district.
+    /// </summary>
+    [DataField]
+    public bool PrivateOffers;
 }
 
 [Serializable, NetSerializable]

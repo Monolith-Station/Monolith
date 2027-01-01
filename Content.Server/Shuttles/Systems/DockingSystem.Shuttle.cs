@@ -5,7 +5,6 @@ using Content.Shared._Mono.Hangars; // Mono
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
-using Robust.Shared.Physics.Collision.Shapes;
 using Robust.Shared.Physics.Components;
 using Content.Shared.Shuttles.Components; // Frontier
 
@@ -283,6 +282,27 @@ public sealed partial class DockingSystem
         return validDockConfigs;
     }
 
+    // Mono Start
+    public bool IsDockingLaneClear(EntityUid shuttle, EntityUid carrier, DockingConfig config, Vector2 staging)
+    {
+        return IsDockingSegmentClear(shuttle, carrier, config.Angle, config.Coordinates.Position, staging);
+    }
+
+    public DockingConfig? GetDockingConfigNear(EntityUid shuttle, EntityUid grid, EntityUid preferredDock, Vector2 preferredPosition)
+    {
+        var configs = GetDockingConfigs(shuttle, grid, GetDocks(shuttle), GetDocks(grid), DockType.Airlock);
+        var config = configs
+            .OrderByDescending(x => x.Docks.Any(dock => dock.DockBUid == preferredDock))
+            .ThenBy(x => x.Docks.Min(dock => Vector2.DistanceSquared(Transform(dock.DockBUid).LocalPosition, preferredPosition)))
+            .ThenByDescending(x => x.Docks.Count)
+            .FirstOrDefault();
+        if (config != null)
+            config.TargetGrid = grid;
+
+        return config;
+    }
+    // Mono End
+
     private DockingConfig? GetDockingConfigPrivate(
         EntityUid shuttleUid,
         EntityUid targetGrid,
@@ -324,42 +344,7 @@ public sealed partial class DockingSystem
     /// </summary>
     private bool ValidSpawn(Entity<MapGridComponent> gridEntity, Matrix3x2 matty, Angle angle, FixturesComponent shuttleFixturesComp, bool isMap)
     {
-        var transform = new Transform(Vector2.Transform(Vector2.Zero, matty), angle);
-        // Mono Start
-        var deckTile = !isMap && HasComp<HangarDeckComponent>(gridEntity.Owner) &&
-            _tileDefinitions.TryGetDefinition(HangarDeckSystem.DeckTileId, out var deck) ? deck.TileId : -1;
-        // Mono End
-
-        // Because some docking bounds are tight af need to check each chunk individually
-        foreach (var fix in shuttleFixturesComp.Fixtures.Values)
-        {
-            var polyShape = (PolygonShape)fix.Shape;
-            var aabb = polyShape.ComputeAABB(transform, 0);
-            aabb = aabb.Enlarged(-0.01f);
-
-            // If it's a map check no hard collidable anchored entities overlap
-            if (isMap || deckTile >= 0) // Mono
-            {
-                var localTiles = _mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb); // Mono
-
-                while (localTiles.MoveNext(out var tile))
-                {
-                    // Mono Start
-                    if ((!isMap && tile.Tile.TypeId != deckTile) ||
-                        _hangars.HasSolidAnchor(gridEntity, tile.GridIndices, requireMovementBlock: !isMap))
-                        return false;
-                    // Mono End
-                }
-            }
-            // If it's not a map check it doesn't overlap the grid.
-            else
-            {
-                if (_mapSystem.GetLocalTilesIntersecting(gridEntity.Owner, gridEntity.Comp, aabb).MoveNext()) // Mono
-                    return false;
-            }
-        }
-
-        return true;
+        return IsHullSweepClear(gridEntity, shuttleFixturesComp, new Transform(matty.Translation, angle), Vector2.Zero, isMap); // Mono
     }
 
     public List<Entity<DockingComponent>> GetDocks(EntityUid uid)

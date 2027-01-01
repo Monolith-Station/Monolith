@@ -3,6 +3,8 @@
 
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Mono.FireControl;
+using Content.Shared._Mono.Sandbox;
+using Content.Server._Mono.Drone.EntitySystems;
 using Content.Shared.Power;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
@@ -29,6 +31,7 @@ public sealed partial class FireControlSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private GunSystem _gun = default!;
+    [Dependency] private DroneFireSafetySystem _droneSafety = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!;
@@ -217,6 +220,7 @@ public sealed partial class FireControlSystem : EntitySystem
 
         server.Controlled.Clear();
         server.UsedProcessingPower = 0;
+        _sandbox.LaunchersChanged(grid);
 
         var query = EntityQueryEnumerator<FireControllableComponent>();
 
@@ -274,8 +278,26 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         controlComp.Controlled.Remove(controllable);
+        if (controlComp.ConnectedGrid is { } grid && HasComp<SandboxLauncherComponent>(controllable))
+            _sandbox.LaunchersChanged(grid);
         controlComp.UsedProcessingPower -= GetProcessingPowerCost(controllable, component);
         component.ControllingServer = null;
+    }
+
+    internal void RefreshSandboxLauncher(EntityUid uid)
+    {
+        if (!TryComp<FireControllableComponent>(uid, out var control) || TerminatingOrDeleted(uid))
+            return;
+        if (control.ControllingServer is { } server &&
+            (!TryComp<FireControlServerComponent>(server, out var link) || !link.Controlled.Contains(uid)))
+            control.ControllingServer = null;
+        if (!Transform(uid).Anchored || !_power.IsPowered(uid))
+        {
+            Unregister(uid, control);
+            return;
+        }
+        if (control.ControllingServer == null)
+            TryRegister(uid, control);
     }
 
     private bool TryRegister(EntityUid controllable, FireControllableComponent? component = null)
@@ -304,6 +326,8 @@ public sealed partial class FireControlSystem : EntitySystem
         {
             gridServer.ServerComponent.UsedProcessingPower += processingPowerCost;
             component.ControllingServer = gridServer.ServerUid;
+            if (gridServer.ServerComponent.ConnectedGrid is { } grid && HasComp<SandboxLauncherComponent>(controllable))
+                _sandbox.LaunchersChanged(grid);
             return true;
         }
         else
@@ -409,7 +433,8 @@ public sealed partial class FireControlSystem : EntitySystem
 
         var gridXform = Transform(grid);
         // Check if the weapon is an expedition
-        if (gridXform.MapUid != null && HasComp<SalvageExpeditionComponent>(gridXform.MapUid.Value))
+        if (gridXform.MapUid is { } map && (HasComp<SalvageExpeditionComponent>(map) ||
+            HasComp<Content.Server.Salvage.SharedDistrictComponent>(map)))
             return false;
 
         return true;
@@ -511,7 +536,8 @@ public sealed partial class FireControlSystem : EntitySystem
     /// <summary>
     /// Attempts to fire a weapon, handling aiming and firing logic.
     /// </summary>
-    public bool AttemptFire(EntityUid weapon, EntityUid user, EntityCoordinates coords, FireControllableComponent? comp = null, bool noServer = false)
+    public bool AttemptFire(EntityUid weapon, EntityUid user, EntityCoordinates coords, FireControllableComponent? comp = null, bool noServer = false,
+        bool sandbox = false, EntityUid? droneConsole = null)
     {
         if (!Resolve(weapon, ref comp))
             return false;
@@ -526,6 +552,9 @@ public sealed partial class FireControlSystem : EntitySystem
         var weaponPos = weaponCoords.Position;
         var targetCoords = coords.ToMap(EntityManager, _xform);
         var targetPos = targetCoords.Position;
+        if (droneConsole is { } console && weaponXform.GridUid is { } drone &&
+            _droneSafety.IsFriendlyInFireLine(console, drone, weaponCoords, targetCoords))
+            return false;
 
         // Calculate direction
         var direction = targetPos - weaponPos;
@@ -550,6 +579,9 @@ public sealed partial class FireControlSystem : EntitySystem
             var goalAngle = Angle.FromWorldVec(direction);
             _rotateToFace.TryRotateTo(weapon, goalAngle, 0f, Angle.FromDegrees(1), float.MaxValue, weaponXform);
         }
+
+        if (sandbox)
+            return _gun.ShootSandbox(weapon, gun, coords);
 
         _gun.AttemptShots(user, weapon, gun, coords, TimeSpan.FromSeconds(0.2), phaseProjectiles: true);
         return true;

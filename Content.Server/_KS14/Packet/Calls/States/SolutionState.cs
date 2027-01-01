@@ -10,10 +10,12 @@ namespace Content.Server._KS14.Packet.States;
 
 public sealed class SolutionState : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Returns)]
-    public ProtoId<ReagentPrototype>[] Reagents = [];
+    public ProtoId<ReagentPrototype>[] Reagents { get; set; } = [];
     [PacketField(PacketFieldType.Returns)]
-    public float[] Quantity = [];
+    public float[] Quantity { get; set; } = [];
+    // Mono End
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {

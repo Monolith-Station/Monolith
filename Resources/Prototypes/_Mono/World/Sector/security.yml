@@ -33,18 +33,106 @@
     - HardpointSynergyLight
     - HardpointSynergyMedium
     - HardpointSynergyHeavy
+    movable:
+    - type: StrategicMovableEquipment
+    - type: Anchorable
+      flags: [Anchorable, Unanchorable]
+      recheckOnCompletion: true
+    machines:
+    - { category: strategic-category-cargo, prototype: CargoPalletSell, price: 25000, seconds: 3600, rotatable: false }
+    - { category: strategic-category-cargo, prototype: ComputerStrategicCargoSale, price: 200000, seconds: 7200 }
+    - { category: strategic-category-cargo, prototype: GasSalePoint, price: 50000, seconds: 5400 }
+    - { category: strategic-category-cargo, prototype: GasSalePort, price: 75000, seconds: 5400 }
+    - { category: strategic-category-cargo, prototype: ComputerStrategicGasSale, price: 200000, seconds: 9000 }
+    - { category: strategic-category-cargo, prototype: ComputerCargoOrders, price: 500000, seconds: 14400 }
+    - { category: strategic-category-cargo, prototype: CargoTelepad, price: 400000, seconds: 14400 }
+    - { category: strategic-category-cargo, prototype: CrateMachine, price: 600000, seconds: 18000, menuOnly: true }
+    - { category: strategic-category-cargo, prototype: ComputerMarketConsoleNFNormal, price: 500000, seconds: 18000 }
+    - { category: strategic-category-power, prototype: NuclearReactorSmall, size: '3,3', price: 1750000, seconds: 18000, menuOnly: true }
+    - { category: strategic-category-power, prototype: NuclearReactorNormal, size: '5,5', price: 3500000, seconds: 32400, menuOnly: true }
+    - { category: strategic-category-power, prototype: TurbineSmall, size: '3,2', price: 1000000, seconds: 14400, menuOnly: true }
+    - { category: strategic-category-power, prototype: Turbine, size: '3,5', price: 2000000, seconds: 25200, menuOnly: true }
+    - { category: strategic-category-power, prototype: NuclearReactorMonitor, price: 25000, seconds: 7200 }
+    - { category: strategic-category-power, prototype: GasTurbineMonitor, price: 25000, seconds: 7200 }
+    - { category: strategic-category-services, prototype: WreckSurveyTerminal, price: 100000, seconds: 0, menuOnly: true }
+    - { category: strategic-category-services, prototype: ComputerStrategicControlTerminal, price: 2000000, seconds: 32400 }
+    - { category: strategic-category-services, prototype: ComputerStrategicStockpileTerminal, price: 500000, seconds: 14400 }
+    - { category: strategic-category-services, prototype: ComputerStrategicDrydockTerminal, price: 1500000, seconds: 27000 }
+    - { category: strategic-category-services, prototype: ComputerStrategicMaterialStorage, price: 500000, seconds: 14400 }
+    - { category: strategic-category-services, prototype: ComputerStrategicResourcePad, price: 350000, seconds: 10800 }
+    - { category: strategic-category-services, prototype: StrategicResourcePad, price: 150000, seconds: 7200 }
+    - { category: strategic-category-industry, prototype: StrategicReclaimer, price: 875000, seconds: 21600, rotatable: false }
+    - { category: strategic-category-industry, prototype: StrategicCondenser, price: 875000, seconds: 21600, rotatable: false }
+    - { category: strategic-category-industry, prototype: StrategicFoundry, price: 1000000, seconds: 25200, rotatable: false }
+    - { category: strategic-category-industry, prototype: StrategicRefinery, price: 1000000, seconds: 25200, rotatable: false }
+    - { category: strategic-category-industry, prototype: StrategicAmmoPress, price: 1250000, seconds: 28800, rotatable: false }
+    - { category: strategic-category-defense, prototype: ComputerGunneryConsole, price: 150000, seconds: 5400 }
+    - { category: strategic-category-defense, prototype: GunneryServerLow, price: 500000, seconds: 5400, rotatable: false }
+    - { category: strategic-category-defense, prototype: GunneryServerMedium, price: 900000, seconds: 9000, rotatable: false }
+    - { category: strategic-category-defense, prototype: GunneryServerHigh, price: 1400000, seconds: 12600, rotatable: false }
+    - { category: strategic-category-defense, prototype: GunneryServerUltra, price: 2300000, seconds: 18000, rotatable: false }
+    - { category: strategic-category-defense, prototype: GunneryServerOmega, price: 4500000, seconds: 28800, rotatable: false }
+    - { category: strategic-category-defense, prototype: GunneryServerStation, price: 10000000, seconds: 43200, rotatable: false }
+    - { category: strategic-category-defense, prototype: ShieldGeneratorPOI, price: 20000000, seconds: 43200, rotatable: false, menuOnly: true }
+    - { category: strategic-category-shipyards, prototype: SellOnlyCarrierComputer, price: 500000, seconds: 10800 }
+    - category: strategic-category-shipyards
+      prototype: ComputerShipyard
+      price: 5000000
+      seconds: 43200
+      companyModels:
+        TSF: ComputerShipyardNfsd
+        TheViperGroup: ComputerShipyardViper
+        DrakeIndustries: ComputerShipyardDrakeIndustries
+        SteelHammerManufacturing: ComputerShipyardSHM
+        USSP: ComputerShipyardUSSP
+        PDV: ComputerShipyardBlackMarket
+        MMC: ComputerShipyardMMC
+        Colonial: ComputerShipyardSr
+        MD: ComputerShipyardMedical
+        Underground: ComputerShipyardSyndicate
+    tabletops:
+      ComputerStrategicCargoSale: ComputerTabletopStrategicCargoSale
+      ComputerStrategicGasSale: ComputerTabletopStrategicGasSale
+      ComputerCargoOrders: ComputerTabletopCargoOrders
+      ComputerMarketConsoleNFNormal: ComputerTabletopMarketConsoleNFNormal
+      NuclearReactorMonitor: ComputerTabletopNuclearReactorMonitor
+      GasTurbineMonitor: ComputerTabletopGasTurbineMonitor
+      ComputerStrategicControlTerminal: ComputerTabletopStrategicControlTerminal
+      ComputerStrategicStockpileTerminal: ComputerTabletopStrategicStockpileTerminal
+      ComputerStrategicDrydockTerminal: ComputerTabletopStrategicDrydockTerminal
+      ComputerStrategicMaterialStorage: ComputerTabletopStrategicMaterialStorage
+      ComputerStrategicResourcePad: ComputerTabletopStrategicResourcePad
+      ComputerGunneryConsole: ComputerTabletopGunneryConsole
+      SellOnlyCarrierComputer: ComputerTabletopSellOnlyCarrier
+      ComputerShipyard: ComputerTabletopShipyard
+      ComputerShipyardNfsd: ComputerTabletopShipyardNfsd
+      ComputerShipyardViper: ComputerTabletopShipyardViper
+      ComputerShipyardDrakeIndustries: ComputerTabletopShipyardDrakeIndustries
+      ComputerShipyardSHM: ComputerTabletopShipyardSHM
+      ComputerShipyardUSSP: ComputerTabletopShipyardUSSP
+      ComputerShipyardBlackMarket: ComputerTabletopShipyardBlackMarket
+      ComputerShipyardMMC: ComputerTabletopShipyardMMC
+      ComputerShipyardSr: ComputerTabletopShipyardSr
+      ComputerShipyardMedical: ComputerTabletopShipyardMedical
+      ComputerShipyardSyndicate: ComputerTabletopShipyardSyndicate
+    upgrades:
+      berths: { step: 1, points: 120, price: 1500000, seconds: 14400 }
+      personal: { step: 1, points: 200, price: 3000000, seconds: 28800 }
+      materials: { step: 500, points: 60, price: 750000, seconds: 7200 }
+      company: { step: 25, points: 90, price: 1250000, seconds: 10800 }
+      equipment: { step: 5, points: 100, price: 1800000, seconds: 18000 }
   renameCostPerRadius: 500000
   defenses:
     Route:
-      cost: 4000000
+      cost: 1000000
       limit: 2
       seconds: 40
     Matrix:
-      cost: 4000000
+      cost: 1000000
       limit: 2
       seconds: 45
     Circuit:
-      cost: 4000000
+      cost: 1000000
       limit: 2
       seconds: 60
   blockedCells: 10

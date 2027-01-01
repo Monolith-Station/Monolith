@@ -3,6 +3,7 @@ using Content.Server._KS14.Packet.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking;
 using Jint;
+using Jint.Native;
 using Jint.Runtime.Interop;
 
 namespace Content.Server._KS14.Packet;
@@ -59,6 +60,20 @@ public sealed partial class PacketSystem
         try
         {
             await engine.ExecuteAsync(FormatReferences(command), cancellationToken: cts.Token);
+        }
+        catch (Exception e)
+        {
+            executor.Comp.Log += e.Message + '\n';
+        }
+    }
+
+    private async void ExecuteCommand(JsValue func, Entity<PacketExecutorComponent> executor)
+    {
+        try
+        {
+            var engine = EnsureEngine(executor);
+            var token = EnsureToken(engine).Token;
+            await engine.Invoke(func).UnwrapIfPromiseAsync(token);
         }
         catch (Exception e)
         {
@@ -204,7 +219,15 @@ public sealed partial class PacketSystem
 
         foreach (var type in types)
         {
-            engine.SetValue(type.Name, TypeReference.CreateTypeReference(engine, type));
+            var reference = TypeReference.CreateTypeReference(engine, type);
+
+            if (!TryGenerateConstructor(engine, type, reference, out var factory))
+            {
+                engine.SetValue(type.Name, reference);
+                continue;
+            }
+
+            engine.SetValue(type.Name, factory);
         }
     }
 }

@@ -10,14 +10,16 @@ namespace Content.Server._KS14.Packet.States;
 
 public sealed class ChemMasterState : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Returns)]
-    public ProtoId<ReagentPrototype>[] BeakerReagents = [];
+    public ProtoId<ReagentPrototype>[] BeakerReagents { get; set; } = [];
     [PacketField(PacketFieldType.Returns)]
-    public ProtoId<ReagentPrototype>[] BufferReagents = [];
+    public ProtoId<ReagentPrototype>[] BufferReagents { get; set; } = [];
     [PacketField(PacketFieldType.Returns)]
-    public float[] BeakerQuantity = [];
+    public float[] BeakerQuantity { get; set; } = [];
     [PacketField(PacketFieldType.Returns)]
-    public float[] BufferQuantity = [];
+    public float[] BufferQuantity { get; set; } = [];
+    // Mono End
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {

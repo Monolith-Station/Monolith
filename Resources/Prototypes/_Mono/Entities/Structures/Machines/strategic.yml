@@ -55,12 +55,7 @@
   - type: DrydockTerminal
     companyLockCost: 150000
     selfDestructCost: 5000
-    breakLockCost: 500000
     reactorRefitPartsCost: 15
-    breakLockMaterials:
-      Plasteel: 300
-      Silver: 150
-      Gold: 100
     targetIdSlot:
       name: id-card-console-target-id
       ejectSound: /Audio/Machines/id_swipe.ogg

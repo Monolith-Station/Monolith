@@ -1,0 +1,54 @@
+light_mode unshaded;
+blend_mode mix;
+
+#include "/Textures/_Mono/Shaders/thermal_sensor.swsl"
+
+uniform highp vec2 CENTER;
+uniform highp vec2 LENS_SIZE;
+uniform highp vec4 SCOPE_COLOR;
+uniform bool SHARED_HEAT;
+uniform bool CHEVRON;
+
+highp float sight(highp vec2 offset)
+{
+    highp vec2 p = vec2(abs(offset.x), -offset.y);
+    highp vec2 q = abs(p);
+    if (CHEVRON) {
+        if (q.x < 7.5 && abs(p.y - q.x) < 0.9)
+            return 1.0;
+        if (q.x > 14.0 && q.x < 159.0 && (q.y < 0.65 || (q.x < 110.0 && q.y < 4.0 && abs(mod(q.x + 13.0, 26.0) - 13.0) < 0.65)))
+            return 1.0;
+        if (p.y > 10.0 && p.y < 80.0 && q.x <= p.y * 0.32 && abs(mod(p.y + 9.5, 19.0) - 9.5) < 0.65)
+            return 1.0;
+    } else {
+        highp float outer = max(q.x, q.y);
+        highp float inner = min(q.x, q.y);
+        if (outer < 1.5 || (outer > 12.0 && outer < 51.0 && inner < 0.65) || (abs(outer - 22.0) < 0.65 && inner > 12.0))
+            return 1.0;
+    }
+    return 0.0;
+}
+
+highp vec4 scopeImage(highp vec2 pixel)
+{
+    highp vec2 delta = pixel - CENTER;
+    highp vec2 edge = LENS_SIZE * 0.5 - abs(delta);
+    highp float margin = min(edge.x, edge.y);
+    if (margin < -4.0)
+        return vec4(0.0);
+    if (margin < 0.0)
+        return vec4(vec3(0.012), 1.0);
+
+    highp float cell = sensorCell();
+    highp vec2 samplePixel = sensorPixel(pixel, cell);
+    highp vec2 uv = samplePixel * SCREEN_PIXEL_SIZE;
+    highp float backdrop = thermalBackdrop(uv, cell);
+    highp vec2 sensor = SHARED_HEAT ? uv : (samplePixel - CENTER) / LENS_SIZE + 0.5;
+    highp float heat = zTextureSpec(HEAT_TEXTURE, clamp(sensor, 0.0, 1.0)).a;
+    return vec4(SCOPE_COLOR.rgb * thermalValue(backdrop, max(heat, sight(delta))), 1.0);
+}
+
+void fragment()
+{
+    COLOR = scopeImage(FRAGCOORD.xy);
+}

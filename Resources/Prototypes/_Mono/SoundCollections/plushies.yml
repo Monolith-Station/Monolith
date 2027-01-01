@@ -4,3 +4,10 @@
     - /Audio/_Mono/Items/sevastopolplush/sevastopolplush-landing0.ogg
     - /Audio/_Mono/Items/sevastopolplush/sevastopolplush-landing1.ogg
     - /Audio/_Mono/Items/sevastopolplush/sevastopolplush-landing2.ogg
+    
+- type: soundCollection
+  id: OnslaughtPlushCollision
+  files:
+    - /Audio/_Mono/Items/onslaughtplush/onslaughtplush-collision0.ogg
+    - /Audio/_Mono/Items/onslaughtplush/onslaughtplush-collision1.ogg
+    - /Audio/_Mono/Items/onslaughtplush/onslaughtplush-collision2.ogg

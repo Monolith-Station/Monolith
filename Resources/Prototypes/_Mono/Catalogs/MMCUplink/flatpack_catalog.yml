@@ -131,7 +131,7 @@
   id: MMCComputerExecutorFlatpack
   productEntity: ComputerExecutorFlatpack
   cost:
-    MMCIndustrialCredit: 250
+    MMCIndustrialCredit: 125
   categories:
   - UplinkMmcEngineeringFlatpacks
   - UplinkMmcFlatpacks

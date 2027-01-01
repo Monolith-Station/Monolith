@@ -72,6 +72,7 @@
                                 </BoxContainer>
                                 <Label Name="RenameError" Visible="False" StyleClasses="LabelSubText" FontColorOverride="#e4b457"/>
                             </BoxContainer>
+                            <CheckBox Name="BusStopCheck" Text="{Loc strategic-control-bus-stop}" Visible="False"/>
                             <BoxContainer Name="SecurityRack" Orientation="Vertical" Visible="False" SeparationOverride="3">
                                 <controls:StripeBack HasMargins="False">
                                     <BoxContainer Orientation="Horizontal" Margin="5 2">

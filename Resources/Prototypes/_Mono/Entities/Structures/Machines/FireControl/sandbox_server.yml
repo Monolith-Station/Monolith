@@ -1,0 +1,57 @@
+- type: entity
+  parent: [BaseMachinePowered, ConstructibleMachine, BaseDataFarmService]
+  id: SandboxServer
+  name: SS-N-40 8K35 guidance server
+  description: Required for the targeting & uplink data required for 8K35 strike missions.
+  components:
+  - type: SandboxServer
+    capacity: 24
+  - type: Machine
+    board: SandboxServerCircuitboard
+  - type: ApcPowerReceiver
+    powerLoad: 12000
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _Mono/Structures/Machines/sandbox_server.rsi
+    offset: 0, 0.5
+    noRot: true
+    layers:
+    - state: rack
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { state: rack_on }
+          False: { state: rack }
+  - type: AmbientOnPowered
+  - type: AmbientSound
+    volume: -6
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/server_fans.ogg
+  - type: ShipRepairable
+    repairTime: 7
+    repairCost: 25
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SandboxServerCircuitboard
+  name: SS-N-40 8K35 guidance server board
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: SandboxServer
+    requirements:
+      Capacitor: 2
+      Manipulator: 2
+    stackRequirements:
+      Glass: 10
+      Steel: 10
+    tagRequirements:
+      MicroprocessorEconomy1:
+        amount: 4
+        defaultPrototype: MicroprocessorEconomy1

@@ -5,10 +5,10 @@ using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Timing;
 using Robust.Client.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Client._Mono.Weapons.Ranged.Systems;
 
@@ -20,7 +20,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
     [Dependency] private OccluderSystem _occluders = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
 
     private const int TrackLimit = 64;
     private const int LightLimit = 8;
@@ -43,6 +43,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
         _overlay = new InfantryShotOverlay(this, _eye, _overlays, _prototypes);
         _overlays.AddOverlay(_overlay);
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<ProjectileComponent, ComponentStartup>(OnProjectileStartup);
     }
 
     public override void Shutdown()
@@ -57,7 +58,8 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
     private void Clear()
     {
         _shots.Clear();
-        _flights.Clear();
+        while (_flights.Count > 0)
+            RemoveFlight(_flights.Count - 1);
         _muzzles.Clear();
         _smokeNext = 0;
         _smokeCount = 0;
@@ -102,6 +104,7 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
             return;
         }
 
+        UpdateFlights();
         _expired.Clear();
         foreach (var (uid, shot) in _shots)
         {
@@ -135,11 +138,12 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
         var metadata = GetEntityQuery<MetaDataComponent>();
         var tracers = GetEntityQuery<TracerComponent>();
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<InfantryShotVisualsComponent, ProjectileComponent, TransformComponent, SpriteComponent>();
+        var projectiles = GetEntityQuery<ProjectileComponent>();
+        var query = EntityQueryEnumerator<InfantryShotVisualsComponent, TransformComponent, SpriteComponent>();
         var checkedCount = 0;
-        while (checkedCount < TrackLimit && query.MoveNext(out var uid, out var visuals, out var projectile, out var xform, out var sprite))
+        while (checkedCount < TrackLimit && query.MoveNext(out var uid, out var visuals, out var xform, out var sprite))
         {
-            if (projectile.ProjectileSpent || xform.MapID != _map || !sprite.Visible)
+            if (xform.MapID != _map || !sprite.Visible || projectiles.TryComp(uid, out var projectile) && projectile.ProjectileSpent)
                 continue;
 
             var meta = metadata.GetComponent(uid);
@@ -172,8 +176,6 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
                     TraceLength = tracer == null ? 0f : TraceLength(tracer, profile),
                     TraceEnd = tracer?.Data.EndTime ?? TimeSpan.Zero,
                 };
-                if (!shot.SecondaryPellet && _flights.Count != 0)
-                    RetireFlight(projectile, meta.LastStateApplied);
             }
 
             var step = Vector2.Distance(shot.Position, point);
@@ -232,7 +234,6 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
             }
         }
 
-        UpdateFlights(origin, eye.DrawFov);
         UpdateLights();
     }
 
@@ -340,23 +341,13 @@ public sealed partial class InfantryShotVisualsSystem : EntitySystem
                     flashLife, muzzle.Scale, muzzle.Strength);
         }
 
-        foreach (var flight in _flights)
-        {
-            if (flight.Head != flight.Tail && args.WorldAABB.Contains(flight.Head))
-                overlay.AddTracer(flight.Tail, flight.Head, flight.Width, flight.Color);
-        }
-
         foreach (var shot in _shots.Values)
         {
             var time = (float) (_clock - shot.SeenAt);
             if (!args.WorldAABB.Contains(shot.Position))
                 continue;
-            if (time == 0f && shot.TraceStart != shot.Position && _clock - shot.TraceSeenAt < 0.035)
-            {
-                var intensity = shot.SecondaryPellet ? 0.45f : 1f;
-                overlay.AddTracer(shot.TraceStart, shot.Position, shot.Profile.TracerWidth,
-                    shot.TraceColor.WithAlpha(shot.TraceColor.A * intensity));
-            }
+            if (time == 0f && _clock - shot.TraceSeenAt < 0.035)
+                overlay.AddTracer(shot.TraceStart, shot.Position, shot.Profile.TracerWidth, shot.TraceColor, shot.SecondaryPellet);
             if (shot.SecondaryPellet || time >= shot.Profile.HeatDuration)
                 continue;
             var strength = shot.Profile.HeatStrength + (nvg ? shot.Profile.NightVisionBoost : 0f);

@@ -278,7 +278,7 @@ namespace Content.Shared.Damage
             }
 
             var before = new BeforeDamageChangedEvent(damage, origin, targetPart, //Shitmed Change
-                false, originFlag, tool); // Mono: originFlag, shield-breaking ammunition
+                false, originFlag, tool, armorPenetration, impactDirection); // Mono: originFlag, shield-breaking ammunition, vehicle armor
             RaiseLocalEvent(uid.Value, ref before);
 
             if (before.Cancelled)
@@ -544,7 +544,11 @@ namespace Content.Shared.Damage
         TargetBodyPart? TargetPart = null, // Shitmed Change
         bool Cancelled = false,
         DamageOriginFlag? OriginFlag = null,
-        EntityUid? Tool = null) : IInventoryRelayEvent // Mono: early shield interception
+        // Mono Start
+        EntityUid? Tool = null, // Mono: early shield interception
+        float ArmorPenetration = 0f,
+        Vector2? ImpactDirection = null) : IInventoryRelayEvent
+        // Mono End
     {
         public SlotFlags TargetSlots => ~SlotFlags.POCKET;
     }

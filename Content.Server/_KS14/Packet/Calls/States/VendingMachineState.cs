@@ -12,10 +12,12 @@ namespace Content.Server._KS14.Packet.States;
 
 public sealed class VendingMachineState : DeviceCall
 {
+    // Mono Start
     [PacketField(PacketFieldType.Returns)]
-    public string[] Items = [];
+    public string[] Items { get; set; } = [];
     [PacketField(PacketFieldType.Returns)]
-    public int[] Amount = [];
+    public int[] Amount { get; set; } = [];
+    // Mono End
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {

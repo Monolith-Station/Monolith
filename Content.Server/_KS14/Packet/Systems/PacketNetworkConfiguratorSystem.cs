@@ -135,17 +135,20 @@ public sealed partial class PacketNetworkConfiguratorSystem : EntitySystem
             return;
         }
 
+        // Mono Start
         if (!TryComp<PacketNetworkComponent>(target, out var packetNetwork)
-            || _packetSystem.GetFrequency(packetNetwork.Frequency) != ent.Comp.ActiveFrequency)
-            {
-                _sharedPopupSystem.PopupEntity(Loc.GetString("packet-configurator-no-signal"), ent, ev.User);
-                return;
-            }
+            || !_packetSystem._frequencies.TryGetValue(packetNetwork.Frequency, out var frequency)
+            || !ent.Comp.Frequencies.Contains(frequency))
+        {
+            _sharedPopupSystem.PopupEntity(Loc.GetString("packet-configurator-no-signal"), ent, ev.User);
+            return;
+        }
 
         if (ent.Comp.Mode == ConfiguratorMode.Probe)
-            OnProbeInteract(ent, (target, packetNetwork));
+            OnProbeInteract(ent, (target, packetNetwork), frequency);
         else
             OnSaveInteract(ent, (target, packetNetwork), ev.User);
+        // Mono End
     }
 
     /// <summary>
@@ -174,13 +177,18 @@ public sealed partial class PacketNetworkConfiguratorSystem : EntitySystem
         ev.Verbs.Add(verb);
     }
 
-    private void OnProbeInteract(Entity<PacketNetworkConfiguratorComponent> ent, Entity<PacketNetworkComponent> target)
+    // Mono Start
+    private void OnProbeInteract(Entity<PacketNetworkConfiguratorComponent> ent, Entity<PacketNetworkComponent> target, int frequency)
     {
         _chatSystem.TrySendInGameICMessage(ent,
-            Loc.GetString("packet-configurator-probe-address", ("address", target.Comp.Address), ("network", target.Comp.AddressNetwork ?? "NULL")),
+            Loc.GetString("packet-configurator-probe-address",
+                ("address", target.Comp.Address),
+                ("network", target.Comp.AddressNetwork ?? "NULL"),
+                ("frequency", frequency.ToString())),
             InGameICChatType.Whisper,
             false);
     }
+    // Mono End
 
     private void OnSaveInteract(Entity<PacketNetworkConfiguratorComponent> ent, Entity<PacketNetworkComponent> target, EntityUid user)
     {

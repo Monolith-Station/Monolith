@@ -1,6 +1,7 @@
 // Copyright Rane (elijahrane@gmail.com) 2025
 // All rights reserved. Relicensed under AGPL with permission
 
+using Content.Shared._Mono.Drill;
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Sensors;
 using JetBrains.Annotations;
@@ -24,6 +25,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         base.Open();
         _window = this.CreateWindow<FireControlWindow>();
         _window.Weapons.SetupWeaponGroups(EntMan.GetNetEntity(Owner));
+        _window.EnableSurvey(msg => SendMessage(msg));
 
         _window.Sensors.OnEmcon += msg => SendMessage(msg);
         _window.Sensors.OnArc += msg => SendMessage(msg);
@@ -62,6 +64,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
         };
 
         _window.Radar.DefaultCursorShape = Control.CursorShape.Crosshair;
+    }
+
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is SurveyUpdate survey)
+            _window?.ShowSurvey(survey);
     }
 
     private void OnRefreshServer()

@@ -1,7 +1,6 @@
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.Sector.Datums;
 using Content.Shared._NF.Shipyard.Prototypes;
-using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -20,7 +19,6 @@ public enum DrydockSecurityAction : byte
     Lock = 1,
     Arm = 2,
     Remove = 4,
-    Break = 8,
 }
 
 [Serializable, NetSerializable]
@@ -70,8 +68,6 @@ public sealed class DrydockUpdateMessage : BoundUserInterfaceMessage
     public string AccessHint = string.Empty;
     public int CompanyLockCost;
     public int SelfDestructCost;
-    public int BreakLockCost;
-    public Dictionary<ProtoId<StackPrototype>, int>? BreakLockMaterials;
 }
 
 [Serializable, NetSerializable]

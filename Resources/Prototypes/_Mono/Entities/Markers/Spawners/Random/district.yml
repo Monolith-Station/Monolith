@@ -1,0 +1,141 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictMiningKit
+  name: mining kit spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Objects/Weapons/Melee/pickaxe.rsi
+      state: pickaxe
+  - type: EntityTableSpawner
+    offset: 0.22
+    table: !type:AllSelector
+      children:
+      - id: Pickaxe
+      - id: OreBag
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictVendor
+  name: vending machine spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ VendingMachineSnack, VendingMachineSnackBlue, VendingMachineSoda ]
+    chance: 1
+
+- type: entity
+  parent: RMCBookcase
+  id: DistrictBookcase
+  suffix: Random books
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: BookshelfEntityTable
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictParcels
+  name: parcel spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.08
+    prototypes: [ BoxLatexGloves, BoxMouthSwab, BoxSyringe, BoxVial, SpawnDungeonLootPowerCell, SpawnDungeonLootSpesos, SpawnDungeonLootMaterialsBasicFull ]
+    rarePrototypes: [ BriefcaseBrownFilled, SpawnDungeonLootToolsAdvancedEngineering, SpawnDungeonLootMaterialsValuableFull ]
+    rareChance: 0.08
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictPostalSupplies
+  name: postal supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.08
+    prototypes: [ DeskBell, HandLabeler, BoxFolderClipboard, PaperBin5, BoxFolderBlue ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictGardenSupplies
+  name: florist supplies spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0.1
+    prototypes: [ PoppySeeds, LilySeeds ]
+    rarePrototypes: [ HydroponicsToolClippers, HydroponicsToolSpade ]
+    rareChance: 0.2
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictResearchSample
+  components:
+  - type: RandomSpawner
+    prototypes: [ ArtifactFragment, AnomalyCoreGravityInert, AnomalyCorePyroclasticInert, ResearchDisk35000 ]
+    chance: 1
+    offset: 0
+
+- type: entity
+  parent: SpawnDungeonLootFlatpacksScience
+  id: SpawnDistrictLabEquipment
+  components:
+  - type: RandomSpawner
+    chance: 1
+
+- type: entity
+  parent: SpawnDungeonLootGunT4
+  id: SpawnDistrictWeaponCase
+  components:
+  - type: RandomSpawner
+    prototypes: [ SpawnDungeonLootGunT4 ]
+    chance: 1
+    offset: 0
+    rarePrototypes: [ GunAttachmentOpticThermalSquare, GunAttachmentOpticThermalWide ]
+    rareChance: 0.15
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictTabletop
+  name: tabletop game spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ ChessBoard, CheckerBoard, BackgammonBoard, DiceBag ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictBarware
+  name: barware spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ DrinkGlass, DrinkGlass, DrinkShaker, BarSpoon ]
+    chance: 1
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnDistrictReading
+  name: reading material spawner
+  components:
+  - type: Sprite
+    state: green
+  - type: RandomSpawner
+    offset: 0
+    prototypes: [ BookEngineersHandbook, BookSpaceEncyclopedia, BookEarth, BookSun, BookAurora, BookCafe ]
+    chance: 1

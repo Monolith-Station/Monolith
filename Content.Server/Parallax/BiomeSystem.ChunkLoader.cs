@@ -1,4 +1,5 @@
 // Mono - Refactored into smaller subsystems
+using Content.Server._Mono.Planets; // Mono
 using Content.Shared.Parallax.Biomes;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -69,6 +70,55 @@ public sealed partial class BiomeSystem
         FinalizeChunk(component, chunk, modified);
     }
 
+    // Mono Start
+    private struct MappedTerrain
+    {
+        public Tile Subsoil;
+        public ulong Buried;
+        public Tile ShallowTile;
+        public ulong Shallows;
+
+        public bool TryGetTile(Vector2i chunk, Vector2i indices, out Tile tile)
+        {
+            tile = Tile.Empty;
+            if ((Buried | Shallows) == 0)
+                return false;
+
+            var local = indices - chunk;
+            var bit = 1UL << (local.Y * ChunkSize + local.X);
+            if ((Buried & bit) != 0)
+                tile = Subsoil;
+            else if ((Shallows & bit) != 0)
+                tile = ShallowTile;
+
+            return !tile.IsEmpty;
+        }
+    }
+
+    private bool TryGetMappedTerrain(EntityUid gridUid, Vector2i chunk, out MappedTerrain terrain)
+    {
+        terrain = default;
+        if (!TryComp<PlanetMapComponent>(gridUid, out var planet))
+            return false;
+
+        if (planet.SubsoilTile is { } id && planet.Subsoil?.TryGetValue(chunk, out var buried) == true &&
+            _proto.TryIndex(id, out var rock))
+        {
+            terrain.Subsoil = new Tile(rock.TileId);
+            terrain.Buried = buried;
+        }
+
+        if (planet.ShallowTile is { } shelf && planet.Shallows?.TryGetValue(chunk, out var shallows) == true &&
+            _proto.TryIndex(shelf, out var bed))
+        {
+            terrain.ShallowTile = new Tile(bed.TileId);
+            terrain.Shallows = shallows;
+        }
+
+        return planet.SubsoilTile != null || planet.ShallowTile != null;
+    }
+    // Mono End
+
     private void LoadTiles(
         BiomeComponent component,
         EntityUid gridUid,
@@ -78,6 +128,7 @@ public sealed partial class BiomeSystem
         HashSet<Vector2i> modified)
     {
         _chunkLoaderTiles.Clear();
+        TryGetMappedTerrain(gridUid, chunk, out var terrain); // Mono
 
         ForEachTileInChunk(chunk, modified, indices =>
         {
@@ -85,7 +136,9 @@ public sealed partial class BiomeSystem
             if (_mapSystem.TryGetTile(grid, indices, out var tile) && !tile.IsEmpty)
                 return;
 
-            if (TryGetTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
+            if (terrain.TryGetTile(chunk, indices, out var mappedTile))
+                _chunkLoaderTiles.Add((indices, mappedTile));
+            else if (TryGetTile(indices, component.Layers, seed, (gridUid, grid), out var biomeTile))
             {
                 _chunkLoaderTiles.Add((indices, biomeTile.Value));
             }
@@ -275,8 +328,11 @@ public sealed partial class BiomeSystem
         }
     }
 
+    internal EntityUid UnloadingGrid { get; private set; } // Mono
+
     private void UnloadTiles(BiomeComponent component, EntityUid gridUid, MapGridComponent grid, Vector2i chunk, int seed, HashSet<Vector2i> modified, List<(Vector2i, Tile)> tiles)
     {
+        var mapped = TryGetMappedTerrain(gridUid, chunk, out var terrain); // Mono
         ForEachTileInChunk(chunk, modified, indices =>
         {
             if (HasAnchoredEntity(gridUid, grid, indices))
@@ -285,12 +341,22 @@ public sealed partial class BiomeSystem
                 return;
             }
 
-            if (!TryGetBiomeTile(indices, component.Layers, seed, null, out var biomeTile) ||
-                _mapSystem.TryGetTile(grid, indices, out var tile) && tile != biomeTile.Value) // Mono
+            // Mono Start
+            if (terrain.TryGetTile(chunk, indices, out var mappedTile))
             {
-                modified.Add(indices);
+                if (_mapSystem.TryGetTile(grid, indices, out var current) && current == mappedTile)
+                    tiles.Add((indices, Tile.Empty));
                 return;
             }
+
+            if (!TryGetBiomeTile(indices, component.Layers, seed, null, out var biomeTile) ||
+                _mapSystem.TryGetTile(grid, indices, out var tile) && tile != biomeTile.Value)
+            {
+                if (!mapped)
+                    modified.Add(indices);
+                return;
+            }
+            // Mono End
 
             tiles.Add((indices, Tile.Empty));
         });
@@ -298,7 +364,18 @@ public sealed partial class BiomeSystem
         // Batch tile removal
         if (tiles.Count > 0)
         {
-            _mapSystem.SetTiles(gridUid, grid, tiles);
+            // Mono Start
+            var previous = UnloadingGrid;
+            UnloadingGrid = gridUid;
+            try
+            {
+                _mapSystem.SetTiles(gridUid, grid, tiles);
+            }
+            finally
+            {
+                UnloadingGrid = previous;
+            }
+            // Mono End
             tiles.Clear();
         }
     }

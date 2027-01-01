@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Content.Client.Overlays;
+using Content.Client.Viewport;
 using Content.Shared._Mono.Weapons.Ranged.Components;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
@@ -30,12 +31,15 @@ internal sealed class InfantryShotOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (args.Viewport.Eye != _eye.CurrentEye)
-            return;
-
         _vertices.Clear();
-        var nvg = _overlays.TryGetOverlay<NightVisionOverlay>(out var vision) && vision.GogglesEnabled;
-        _system.Draw(this, args, nvg);
+        if (args.Viewport.Eye == _eye.CurrentEye)
+        {
+            var nvg = _overlays.TryGetOverlay<NightVisionOverlay>(out var vision) && vision.GogglesEnabled;
+            _system.Draw(this, args, nvg);
+        }
+        else if (args.Viewport.Eye is ScalingViewport.ZEye)
+            _system.DrawCrossingTracers(this, args);
+
         if (_vertices.Count == 0)
             return;
 
@@ -61,8 +65,13 @@ internal sealed class InfantryShotOverlay : Overlay
             Color.White.WithAlpha(Math.Clamp(strength, 0f, 1f)), 1f);
     }
 
-    internal void AddTracer(Vector2 start, Vector2 end, float width, Color color)
+    internal void AddTracer(Vector2 start, Vector2 end, float width, Color color, bool secondaryPellet)
     {
+        if (start == end)
+            return;
+        if (secondaryPellet)
+            color = color.WithAlpha(color.A * 0.45f);
+
         var delta = end - start;
         var side = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * width;
         AddQuad(start - side, end - side, end + side, start + side, 0f, 1f, color, 2f);

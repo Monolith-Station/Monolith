@@ -123,3 +123,43 @@
   - type: SpentAmmoVisuals
     state: emp
     suffix: false
+
+- type: entity
+  id: Cartridge35mmGrenadeSmoke
+  name: 35x53mm smoke grenade
+  description: Pops smoke on impact or after 0.6s.
+  parent: Base35mmGrenade
+  suffix: for Crocus only
+  components:
+  - type: CartridgeAmmo
+    proto: Bullet35mmGrenadeSmoke
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Explosives/35mm_grenade.rsi
+    layers:
+    - state: stinger
+      color: "#a8ffb2"
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: Appearance
+  - type: SpentAmmoVisuals
+    state: stinger
+    suffix: false
+
+- type: entity
+  id: Cartridge35mmGrenadeIllumination
+  name: 35x53mm illumination round
+  description: Drops a white flare on impact or after 0.6s.
+  parent: Base35mmGrenade
+  suffix: for Crocus only
+  components:
+  - type: CartridgeAmmo
+    proto: Bullet35mmGrenadeIllumination
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Explosives/35mm_grenade.rsi
+    layers:
+    - state: frag
+      color: "#fff0a5"
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: Appearance
+  - type: SpentAmmoVisuals
+    state: frag
+    suffix: false

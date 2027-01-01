@@ -22,6 +22,9 @@ public sealed partial class StrategicOutpostComponent : Component
     public uint StockAccessRevision;
     public uint ControlRevision;
     public uint OwnershipRevision;
+    public TimeSpan ControlSince;
+    public Dictionary<string, double> ControlSeconds = new();
+    public Dictionary<string, int> StationUpgrades = new();
 
     [DataField, AutoNetworkedField]
     public Dictionary<StrategicResource, int> Pools = new();

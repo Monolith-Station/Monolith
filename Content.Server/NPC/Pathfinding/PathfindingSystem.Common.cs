@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices; // Mono
 using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using Content.Shared.NPC;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Spawners;
+using Robust.Shared.Utility; // Mono
 
 namespace Content.Server.NPC.Pathfinding;
 
@@ -27,20 +29,40 @@ public sealed partial class PathfindingSystem
 
     private static readonly PathComparer PathPolyComparer = new();
 
-    private List<PathPoly> ReconstructPath(Dictionary<PathPoly, PathPoly> path, PathPoly currentNodeRef)
+    // Mono Start
+    private static bool TryVisit(PathRequest request, PathPoly current, PathPoly neighbor, float cost)
     {
-        var running = new List<PathPoly> { currentNodeRef };
-        while (path.ContainsKey(currentNodeRef))
+        ref var best = ref CollectionsMarshal.GetValueRefOrAddDefault(request.CostSoFar, neighbor, out var seen);
+        if (seen && cost >= best)
+            return false;
+
+        best = cost;
+        request.CameFrom[neighbor] = current;
+        return true;
+    }
+
+    private static PathResult FinishPath(PathRequest request, PathPoly currentNode)
+    {
+        var route = new List<PathPoly> { currentNode };
+        while (request.CameFrom.Remove(currentNode, out var parent))
         {
-            var previousCurrent = currentNodeRef;
-            currentNodeRef = path[currentNodeRef];
-            path.Remove(previousCurrent);
-            running.Add(currentNodeRef);
+            currentNode = parent;
+            route.Add(currentNode);
         }
 
-        running.Reverse();
-        return running;
+        route.Reverse();
+        foreach (var node in route)
+        {
+            // Due to partial planning some nodes may have been invalidated.
+            if (!node.IsValid())
+                return PathResult.NoPath;
+        }
+
+        DebugTools.Assert(route.Count > 0);
+        request.Polys = route;
+        return PathResult.Path;
     }
+    // Mono End
 
     private float GetTileCost(PathRequest request, PathPoly start, PathPoly end)
     {

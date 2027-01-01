@@ -32,6 +32,7 @@ public sealed partial class StrategicControlWindow : FancyWindow
     public event Action<float>? FuelPriceChanged;
     public event Action<float>? AmmoPriceChanged;
     public event Action<float>? PartPriceChanged;
+    public event Action<StrategicBusStop>? OnBusStopToggled;
     public event Action<bool?, bool?>? TradeTogglesChanged;
     public event Action<string, bool>? OnShopOfferToggled;
     public event Action<StrategicControlShopPriceMessage>? OnShopPrice;
@@ -95,6 +96,11 @@ public sealed partial class StrategicControlWindow : FancyWindow
         Puzzle.OnSolved += (id, moves) => OnInterlock?.Invoke(id, moves);
         Puzzle.OnSound += Play;
 
+        BusStopCheck.OnToggled += args =>
+        {
+            if (_quote?.BusStop is { } stop && args.Pressed != stop.Enabled)
+                OnBusStopToggled?.Invoke(stop);
+        };
         BuyCheck.OnToggled += args =>
             TradeTogglesChanged?.Invoke(args.Pressed, null);
         SellCheck.OnToggled += args =>
@@ -237,6 +243,8 @@ public sealed partial class StrategicControlWindow : FancyWindow
         UpdateCapture(state);
         RebuildCompanyList(state);
 
+        BusStopCheck.Visible = state.BusStop.HasValue;
+        BusStopCheck.Pressed = state.BusStop?.Enabled ?? false;
         BuyCheck.Disabled = SellCheck.Disabled = !state.IsOwner;
         PriceGrid.Columns = state.IsOwner ? 4 : 2;
         FuelPriceLabel.Editable = AmmoPriceLabel.Editable = PartPriceLabel.Editable = state.IsOwner;

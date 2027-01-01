@@ -1,0 +1,4 @@
+- files: ["start.ogg", "running.ogg", "stop.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "CM13 contributors, PR #10291, via Colonial Marines Universe. Blackfoot enginestartup and engineshutdown trimmed, filtered and faded; engineidle and mechanical mixed and looped for Monolith."
+  source: "https://github.com/cmss13-devs/cmss13/tree/040a7c240f53d077c67edc92e2e57a927a477a4a/sound/vehicles/vtol"

@@ -1,6 +1,8 @@
 ## Controls menu
 
 ui-options-function-toggle-underbarrel = Toggle Underbarrel
+ui-options-function-toggle-weapon-light = Toggle Weapon Light
+ui-options-function-toggle-weapon-laser = Toggle Laser Sight
 
 ui-options-function-toggle-standing = Toggle Standing
 

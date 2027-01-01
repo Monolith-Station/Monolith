@@ -9,6 +9,7 @@ using Content.Shared.Damage;
 using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
@@ -117,6 +118,73 @@ public sealed class ShuttleImpactTest
             physics.SetLinearVelocity(ship, new Vector2(speed, 0));
             physics.Update(1f / 60);
             Assert.That(events.Hits, Is.EqualTo(2), "new contact in a later solve of the same tick");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(0f, false)]
+    [TestCase(4f, true)]
+    public async Task UraniumBrickPunchesThroughArmoredHullAtFullSpeed(float radius, bool expectBreach)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var transforms = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            var ship = maps.CreateGridEntity(map.MapId);
+            var target = maps.CreateGridEntity(map.MapId);
+            transforms.SetLocalPosition(ship, new Vector2(50, 50));
+            transforms.SetLocalPosition(target, new Vector2(57, 50));
+            var plating = new Tile(tiles["Plating"].TileId);
+
+            EntityUid Wall(Entity<MapGridComponent> grid, int x, int y, string prototype)
+            {
+                maps.SetTile(grid, new Vector2i(x, y), plating);
+                return em.SpawnAttachedTo(prototype, new EntityCoordinates(grid.Owner, x + 0.5f, y + 0.5f));
+            }
+
+            for (var x = 0; x < 4; x++)
+            for (var y = 0; y < 2; y++)
+                Wall(ship, x, y, "WallUranium");
+
+            var hull = Wall(target, 0, 0, "WallPlastitanium");
+            var otherHull = Wall(target, 0, 1, "WallPlastitanium");
+            var interior = Wall(target, 1, 0, "WallPlastitanium");
+            Wall(target, 1, 1, "WallPlastitanium");
+            for (var x = 2; x < 5; x++)
+                maps.SetTile(target, new Vector2i(x, 0), plating);
+            var distantHull = Wall(target, 5, 0, "WallPlastitanium");
+            physics.SetBodyType(target, BodyType.Static);
+
+            var maxSpeed = server.CfgMan.GetCVar(Robust.Shared.CVars.MaxLinVelocity);
+            var impactRadius = server.CfgMan.GetCVar(CCVars.ImpactRadius);
+            try
+            {
+                server.CfgMan.SetCVar(Robust.Shared.CVars.MaxLinVelocity, 500f);
+                server.CfgMan.SetCVar(CCVars.ImpactRadius, radius);
+                physics.SetLinearVelocity(ship, new Vector2(500f, 0));
+                physics.Update(1f / 60);
+                float Damage(EntityUid uid) => em.TryGetComponent<DamageableComponent>(uid, out var damageable)
+                    ? damageable.TotalDamage.Float()
+                    : 0f;
+                bool Destroyed(EntityUid uid) => !em.EntityExists(uid) || em.IsQueuedForDeletion(uid);
+                Assert.That(Destroyed(hull) || Destroyed(otherHull), Is.EqualTo(expectBreach),
+                    $"outer wall damage: {Damage(hull)}, {Damage(otherHull)}");
+                Assert.That(Destroyed(interior), Is.EqualTo(expectBreach), $"inner wall damage: {Damage(interior)}");
+                Assert.That(em.GetComponent<DamageableComponent>(distantHull).TotalDamage.Float(), Is.Zero);
+            }
+            finally
+            {
+                server.CfgMan.SetCVar(Robust.Shared.CVars.MaxLinVelocity, maxSpeed);
+                server.CfgMan.SetCVar(CCVars.ImpactRadius, impactRadius);
+            }
         });
 
         await pair.CleanReturnAsync();

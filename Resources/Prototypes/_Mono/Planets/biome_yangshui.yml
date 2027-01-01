@@ -1,0 +1,47 @@
+- type: tile
+  id: FloorYangshuiOceanBed
+  parent: FloorCave
+  indestructible: true
+
+- type: tile
+  id: FloorYangshuiDeepOceanBed
+  parent: FloorYangshuiOceanBed
+
+- type: entity
+  parent: CEWaterCrocus
+  id: WaterYangshuiShallow
+  suffix: Yangshui, shallows
+  components:
+  - type: SpeedModifierContacts
+    ignoreWhitelist:
+      components:
+      - AmphibiousHull
+  - type: DamageContacts
+    ignoreWhitelist:
+      components:
+      - AmphibiousHull
+
+- type: entity
+  parent: WaterYangshuiShallow
+  id: WaterYangshuiDeep
+  suffix: Yangshui, deep sea
+  components:
+  - type: Sprite
+    color: "#56749C"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        layer:
+        - SlipLayer
+        mask:
+        - ItemMask
+        density: 1000
+        hard: false
+      depth:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - AmphibiousHull
+        hard: true

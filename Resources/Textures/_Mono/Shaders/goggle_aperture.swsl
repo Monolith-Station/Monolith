@@ -8,6 +8,12 @@ highp float goggleOcclusion(highp vec2 size, highp vec2 pixel, highp float radiu
     return occlusion;
 }
 
+bool insideScope(highp vec2 pixel, highp vec4 scope)
+{
+    highp vec2 d = abs(pixel - scope.xy);
+    return d.x < scope.z && d.y < scope.w;
+}
+
 highp float roundAperture(highp vec2 size, highp vec2 pixel, highp float radius)
 {
     highp float pixels = radius * size.y * 0.001;

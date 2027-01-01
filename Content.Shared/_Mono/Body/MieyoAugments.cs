@@ -5,10 +5,11 @@ using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Mono.Body;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class AdaptivePlatingComponent : Component
 {
     public override bool SendOnlyToOwner => true;
@@ -16,14 +17,14 @@ public sealed partial class AdaptivePlatingComponent : Component
     [DataField(required: true), AutoNetworkedField] public float Step;
     [DataField(required: true), AutoNetworkedField] public int Limit;
     [DataField(required: true), AutoNetworkedField] public TimeSpan Memory;
-    [AutoNetworkedField] public ProtoId<DamageTypePrototype>? Type;
-    [AutoNetworkedField] public int Hits;
-    [AutoNetworkedField] public FixedPoint2 Blocked;
+    [DataField("damageType"), AutoNetworkedField] public ProtoId<DamageTypePrototype>? Type;
+    [DataField, AutoNetworkedField] public int Hits;
+    [DataField, AutoNetworkedField] public FixedPoint2 Blocked;
     [DataField(required: true)] public SoundSpecifier DeflectSound = default!;
     [DataField(required: true)] public TimeSpan SoundInterval;
-    public TimeSpan NextSound;
-    [AutoNetworkedField] public TimeSpan Expires;
-    [AutoNetworkedField] public TimeSpan DisabledUntil;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField] public TimeSpan NextSound;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan Expires;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan DisabledUntil;
 }
 
 [RegisterComponent]
@@ -36,16 +37,16 @@ public sealed partial class TraumaLockComponent : Component
     [DataField(required: true)] public float Resistance;
     [DataField(required: true)] public float StaminaCost;
     [DataField(required: true)] public TimeSpan Cooldown;
-    public EntityUid? ActionId;
+    [DataField] public EntityUid? ActionId;
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class TraumaLockedComponent : Component
 {
-    [AutoNetworkedField] public TimeSpan Until;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan Until;
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class KineticHeartComponent : Component
 {
     public override bool SendOnlyToOwner => true;
@@ -63,9 +64,9 @@ public sealed partial class KineticHeartComponent : Component
     [DataField(required: true)] public float ConeCosine;
     [DataField(required: true), AutoNetworkedField] public float KnockdownThreshold;
     [DataField(required: true)] public TimeSpan Knockdown;
-    [AutoNetworkedField] public float Charge;
-    [AutoNetworkedField] public TimeSpan LastHit;
-    public EntityUid? ActionId;
+    [DataField, AutoNetworkedField] public float Charge;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan LastHit;
+    [DataField] public EntityUid? ActionId;
 
     public float ChargeAt(TimeSpan now)
     {
@@ -84,21 +85,21 @@ public sealed partial class TraumaReservoirComponent : Component
     [DataField(required: true)] public int RepaymentSeconds;
     [DataField(required: true)] public SoundSpecifier EngageSound = default!;
     [DataField(required: true)] public SoundSpecifier ReleaseSound = default!;
-    public EntityUid? ActionId;
+    [DataField] public EntityUid? ActionId;
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class DeferredTraumaComponent : Component
 {
     public override bool SendOnlyToOwner => true;
-    public DamageSpecifier Debt = new();
-    [AutoNetworkedField] public FixedPoint2 Stored;
-    [AutoNetworkedField] public TimeSpan LastIntake;
-    [AutoNetworkedField] public FixedPoint2 Capacity;
-    [AutoNetworkedField] public TimeSpan Release;
-    [AutoNetworkedField] public TimeSpan End;
-    public TimeSpan NextTick;
-    public int Remaining;
+    [DataField] public DamageSpecifier Debt = new();
+    [DataField, AutoNetworkedField] public FixedPoint2 Stored;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan LastIntake;
+    [DataField, AutoNetworkedField] public FixedPoint2 Capacity;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan Release;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField] public TimeSpan End;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField] public TimeSpan NextTick;
+    [DataField] public int Remaining;
 }
 
 public sealed partial class KineticPulseEvent : WorldTargetActionEvent;

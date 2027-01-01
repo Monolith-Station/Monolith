@@ -106,6 +106,8 @@ public sealed partial class ThermalSignatureSystem : EntitySystem
         while (gridQuery.MoveNext(out _, out _, out var gridSigComp))
         {
             gridSigComp.TotalHeat = 0f;
+            gridSigComp.HottestSource = null;
+            gridSigComp.HottestSourceHeat = 0f;
         }
 
         _gridQueue.Clear();
@@ -127,8 +129,15 @@ public sealed partial class ThermalSignatureSystem : EntitySystem
             {
                 var xform = Transform(uid);
                 sigComp.TotalHeat = sigComp.StoredHeat;
-                if (xform.GridUid != null && _sigQuery.TryGetComponent(xform.GridUid.Value, out var gridSig))
+                if (xform.GridUid is { } grid && _sigQuery.TryGetComponent(grid, out var gridSig))
+                {
                     gridSig.TotalHeat += sigComp.StoredHeat;
+                    if (sigComp.StoredHeat > gridSig.HottestSourceHeat)
+                    {
+                        gridSig.HottestSource = uid;
+                        gridSig.HottestSourceHeat = sigComp.StoredHeat;
+                    }
+                }
             }
         }
 

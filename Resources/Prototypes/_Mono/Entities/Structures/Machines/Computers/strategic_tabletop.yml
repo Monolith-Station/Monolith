@@ -1,0 +1,203 @@
+- type: entity
+  id: ComputerTabletopStrategicCargoSale
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerStrategicCargoSale]
+  components:
+  - type: Sprite
+    layers:
+    - &body
+      map: ["computerLayerBody"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - &keyboard
+      map: ["computerLayerKeyboard"]
+      sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: cargo_sale
+    - map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: tech_key
+
+- type: entity
+  id: ComputerTabletopStrategicGasSale
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerStrategicGasSale]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: gas_sale_point
+    - map: ["computerLayerKeys"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: atmos_key
+
+- type: entity
+  id: ComputerTabletopNuclearReactorMonitor
+  parent: [BaseStructureComputerTabletop, NuclearReactorMonitor]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: Structures/Machines/computers.rsi
+      state: power_monitor
+    - &powerKeys
+      map: ["computerLayerKeys"]
+      sprite: Structures/Machines/computers.rsi
+      state: power_key
+
+- type: entity
+  id: ComputerTabletopGasTurbineMonitor
+  parent: [BaseStructureComputerTabletop, GasTurbineMonitor]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: Structures/Machines/computers.rsi
+      state: turbinecomp
+    - *powerKeys
+
+- type: entity
+  id: ComputerTabletopStrategicControlTerminal
+  parent: [BaseStructureComputerTabletop, ComputerStrategicControlTerminal]
+
+- type: entity
+  id: ComputerTabletopStrategicStockpileTerminal
+  parent: [BaseStructureComputerTabletop, ComputerStrategicStockpileTerminal]
+
+- type: entity
+  id: ComputerTabletopStrategicDrydockTerminal
+  parent: [BaseStructureComputerTabletop, ComputerStrategicDrydockTerminal]
+
+- type: entity
+  id: ComputerTabletopStrategicMaterialStorage
+  parent: [BaseStructureComputerTabletop, ComputerStrategicMaterialStorage]
+
+- type: entity
+  id: ComputerTabletopStrategicResourcePad
+  parent: [BaseStructureComputerTabletop, ComputerStrategicResourcePad]
+
+- type: entity
+  id: ComputerTabletopSellOnlyCarrier
+  parent: [BaseStructureDestructible, BaseStructureComputerTabletop, SellOnlyCarrierComputer]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard
+    - &shipyardKeys
+      map: ["computerLayerKeys"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: telesci_key
+
+- type: entity
+  id: ComputerTabletopShipyardUSSP
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardUSSP]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard_ussp
+    - *shipyardKeys
+
+- type: entity
+  id: ComputerTabletopShipyardSr
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardSr]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard_sr
+    - *shipyardKeys
+
+- type: entity
+  id: ComputerTabletopShipyardMedical
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardMedical]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard_medical
+    - *shipyardKeys
+
+- type: entity
+  id: ComputerTabletopShipyardSyndicate
+  parent: [BaseStructureDestructible, BaseStructureComputerTabletop, ComputerShipyardSyndicate]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: shipyard_blackmarket
+    - map: ["computerLayerKeys"]
+      sprite: _NF/Structures/Machines/computers.rsi
+      state: blackmarket_key
+
+- type: entity
+  id: ComputerTabletopShipyardSHM
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardSHM]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _Mono/Structures/Machines/computers.rsi
+      state: shipyard_SHM
+    - &gunneryKeys
+      map: ["computerLayerKeys"]
+      sprite: _Mono/Structures/Machines/computers.rsi
+      state: gunnery_keys
+
+- type: entity
+  id: ComputerTabletopShipyardMMC
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardMMC]
+  components:
+  - type: Sprite
+    layers:
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _Mono/Structures/Machines/computers.rsi
+      state: shipyard_MMC
+    - *gunneryKeys
+
+- type: entity
+  id: ComputerTabletopShipyardDrakeIndustries
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardDrakeIndustries]
+  components:
+  - type: Sprite
+    layers: &drakeShipyard
+    - *body
+    - *keyboard
+    - map: ["computerLayerScreen"]
+      sprite: _Mono/Structures/Machines/computers.rsi
+      state: shipyard_DrakeIndustries
+    - *gunneryKeys
+
+- type: entity
+  id: ComputerTabletopShipyardViper
+  parent: [BaseStructureIndestructible, BaseStructureComputerTabletop, ComputerShipyardViper]
+  components:
+  - type: Sprite
+    layers: *drakeShipyard

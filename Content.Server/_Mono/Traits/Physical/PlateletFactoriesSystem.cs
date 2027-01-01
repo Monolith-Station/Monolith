@@ -17,10 +17,10 @@ public sealed partial class PlateletFactoriesSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PlateletFactoriesComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<PlateletFactoriesComponent, MapInitEvent>(OnMapInit);
     }
 
-    private void OnInit(Entity<PlateletFactoriesComponent> ent, ref ComponentInit args)
+    private void OnMapInit(Entity<PlateletFactoriesComponent> ent, ref MapInitEvent args)
     {
         var interval = TimeSpan.FromSeconds(Math.Max(0.1f, ent.Comp.IntervalSeconds));
         ent.Comp.NextUpdate = _timing.CurTime + interval;

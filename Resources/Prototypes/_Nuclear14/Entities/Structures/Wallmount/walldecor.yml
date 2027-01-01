@@ -9,7 +9,8 @@
   - type: Sprite
     drawdepth: Overdoors
     sprite: _Nuclear14/Structures/Wallmounts/adverts.rsi
-    snapCardinals: true # one direction
+    # Mono
+    noRot: true # one direction
   - type: Destructible
     thresholds:
     - trigger:

@@ -18,6 +18,8 @@ public sealed partial class ShipSteererComponent : Component
     [ViewVariables(VVAccess.ReadWrite)]
     public EntityCoordinates Coordinates;
 
+    public float? ApproachSpeed;
+
     /// <summary>
     /// Whether to keep facing target if backing off due to RangeTolerance.
     /// </summary>

@@ -16,6 +16,7 @@
     snapCardinals: true
     sprite: _Nuclear14/Structures/Storage/storage.rsi
     state: vent
+    noRot: true # Mono
   - type: ContainerContainer
     containers:
       stash: !type:ContainerSlot {}

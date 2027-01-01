@@ -29,6 +29,7 @@ public sealed partial class GatherableSystem : EntitySystem
         SubscribeLocalEvent<GatherableComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<GatherableComponent, AttackedEvent>(OnAttacked);
         InitializeProjectile();
+        InitializeShipMining(); // Mono
     }
 
     private void OnAttacked(Entity<GatherableComponent> gatherable, ref AttackedEvent args)
@@ -51,7 +52,10 @@ public sealed partial class GatherableSystem : EntitySystem
         args.Handled = true;
     }
 
-    public void Gather(EntityUid gatheredUid, EntityUid? gatherer = null, GatherableComponent? component = null, bool spawnOnGatherer = false) //mono
+    // Mono Start
+    public void Gather(EntityUid gatheredUid, EntityUid? gatherer = null, GatherableComponent? component = null,
+        bool spawnOnGatherer = false, int bonusOre = 0)
+    // Mono End
     {
         if (!Resolve(gatheredUid, ref component))
             return;
@@ -67,7 +71,7 @@ public sealed partial class GatherableSystem : EntitySystem
         // var eventArgs = new DestructionEventArgs();
         // RaiseLocalEvent(gatheredUid, eventArgs); // Mono - just dont
 
-        RaiseLocalEvent(gatheredUid, new GatheredEvent(gatherer, spawnOnGatherer)); // mono
+        RaiseLocalEvent(gatheredUid, new GatheredEvent(gatherer, spawnOnGatherer, bonusOre)); // Mono
         component.Gathered = true; // mono
         // Now queue the entity for deletion
         QueueDel(gatheredUid);
@@ -97,9 +101,9 @@ public sealed partial class GatherableSystem : EntitySystem
 }
 
 /// <summary>
-/// Raised when entity has been gathered - Mono
+/// Mono - Raised when entity has been gathered.
 /// </summary>
-public record struct GatheredEvent(EntityUid? Gatherer, bool TeleportLootToGatherer)
+public record struct GatheredEvent(EntityUid? Gatherer, bool TeleportLootToGatherer, int BonusOre = 0)
 {
     /// <summary>
     /// Entity that gathered Gatherable entity.

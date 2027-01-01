@@ -297,11 +297,10 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         // Rename warp points after set up if needed
         if (proto.NameWarp)
         {
-            bool? hideWarp = proto.HideWarp ? true : null;
             if (stationUid != null)
-                _renameWarps.SyncWarpPointsToStation(stationUid.Value, forceAdminOnly: hideWarp);
+                _renameWarps.SyncWarpPointsToStation(stationUid.Value, forceAdminOnly: proto.HideWarp);
             else
-                _renameWarps.SyncWarpPointsToGrids(gridList, forceAdminOnly: hideWarp);
+                _renameWarps.SyncWarpPointsToGrids(gridList, forceAdminOnly: proto.HideWarp);
         }
 
         return true;

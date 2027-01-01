@@ -45,11 +45,14 @@ public abstract partial class SharedWeatherSystem : EntitySystem
 
     public bool CanWeatherAffect(EntityUid uid, MapGridComponent grid, TileRef tileRef, RoofComponent? roofComp = null)
     {
+        // Mono Start - eris-webserv/Monolith pzn_planet_redo
         if (tileRef.Tile.IsEmpty)
-            return true;
+            return !Resolve(uid, ref roofComp, false) || roofComp.ZLevelData == null ||
+                   !SharedRoofSystem.HasRoofFlag(roofComp, tileRef.GridIndices, weather: true);
 
-        if (Resolve(uid, ref roofComp, false) && _roof.IsRooved((uid, grid, roofComp), tileRef.GridIndices))
+        if (Resolve(uid, ref roofComp, false) && _roof.IsRooved((uid, grid, roofComp), tileRef.GridIndices, weather: true))
             return false;
+        // Mono End
 
         var tileDef = (ContentTileDefinition) _tileDefManager[tileRef.Tile.TypeId];
 

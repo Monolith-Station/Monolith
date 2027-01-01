@@ -27,14 +27,13 @@ public sealed partial class GunSystem
         // TODO: Combine with TakeAmmo
         if (component.Entities.Count > 0)
         {
-            var index = component.FireInLoadOrder ? 0 : component.Entities.Count - 1;
-            var existing = component.Entities[index];
-            component.Entities.RemoveAt(index);
-            DirtyField(uid, component, nameof(BallisticAmmoProviderComponent.Entities));
-
-            Containers.Remove(existing, component.Container);
-			ent = existing; //Mono: Sound bugfix
-            EnsureShootable(existing);
+            // Mono Start
+            if (TryTakeBallisticRound((uid, component), true, out var existing))
+            {
+                ent = existing; //Mono: Sound bugfix
+                EnsureShootable(existing);
+            }
+            // Mono End
         }
         else if (component.UnspawnedCount > 0 && !component.InfiniteUnspawned) // Mono - no ammo generator
         {

@@ -42,6 +42,7 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
         SubscribeLocalEvent<ESAttachableGunComponent, WieldRefreshModifiersEvent>(OnGunWieldRefreshModifiers);
         SubscribeLocalEvent<ESAttachableGunComponent, InteractUsingEvent>(OnAfterInteract, before: [typeof(ItemSlotsSystem)]);
         SubscribeLocalEvent<ESAttachableGunComponent, ExaminedEvent>(OnExamined);
+        InitializeWeaponSwitches(); // Mono
 
         SubscribeAllEvent<ESAttachableGunModifySlotEvent>(OnAttachableGunModifySlots);
 
@@ -66,9 +67,7 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
         var containerId = args.Container.ID;
         if (!ent.Comp.Slots.Any(s => s.ContainerId.Equals(containerId)))
             return;
-        _gun.RefreshModifiers(ent.Owner);
-        if (HasComp<GunWieldBonusComponent>(ent))
-            _wield.RefreshModifiers(ent.Owner);
+        OnAttachmentChanged(ent, args, true); // Mono
     }
 
     protected virtual void OnEntRemovedFromContainer(Entity<ESAttachableGunComponent> ent, ref EntRemovedFromContainerMessage args)
@@ -76,16 +75,17 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
         var containerId = args.Container.ID;
         if (!ent.Comp.Slots.Any(s => s.ContainerId.Equals(containerId)))
             return;
-        _gun.RefreshModifiers(ent.Owner);
-        if (HasComp<GunWieldBonusComponent>(ent))
-            _wield.RefreshModifiers(ent.Owner);
+        OnAttachmentChanged(ent, args, false); // Mono
     }
 
     private void OnGunRefreshModifiers(Entity<ESAttachableGunComponent> ent, ref GunRefreshModifiersEvent args)
     {
         foreach (var attachment in EnumerateAttachments(ent))
         {
-            RaiseLocalEvent(attachment, ref args);
+            // Mono Start
+            if (AppliesModifiers(ent.Owner, attachment.Owner))
+                RaiseLocalEvent(attachment, ref args);
+            // Mono End
         }
     }
 
@@ -93,7 +93,10 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
     {
         foreach (var attachment in EnumerateAttachments(ent))
         {
-            RaiseLocalEvent(attachment, ref args);
+            // Mono Start
+            if (AppliesModifiers(ent.Owner, attachment.Owner))
+                RaiseLocalEvent(attachment, ref args);
+            // Mono End
         }
     }
 
@@ -250,7 +253,7 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
     // Mono start
     private void OnCompAttachmentEquip(EntityUid uid, ESGunComponentAttachmentComponent component, GunRefreshModifiersEvent args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || TerminatingOrDeleted(args.Gun.Owner)) // Mono
             return;
         var target = args.Gun.Owner;
         EntityManager.AddComponents(target, component.Components);
@@ -259,6 +262,11 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
     private void OnCompAttachmentUnequip(EntityUid uid, ESGunComponentAttachmentComponent component, EntGotRemovedFromContainerMessage args)
     {
         var target = args.Container.Owner;
+        // Mono Start
+        if (_timing.ApplyingState || !TryComp<ESAttachableGunComponent>(target, out var gun) ||
+            !gun.Slots.Any(slot => slot.ContainerId == args.Container.ID))
+            return;
+        // Mono End
         EntityManager.RemoveComponents(target, component.Components);
     }
 

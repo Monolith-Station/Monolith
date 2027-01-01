@@ -1,0 +1,31 @@
+- type: entity
+  parent: Paper
+  id: DistrictWaybill
+  name: cargo waybill
+  description: An orange sheet listing crate seal numbers and claim tag pickups.
+  components:
+  - type: Sprite
+    layers:
+    - state: paper
+      color: "#ffb86b"
+    - state: paper_words
+      map: ["enum.PaperVisualLayers.Writing"]
+      color: "#ffb86b"
+      visible: false
+    - state: paper_stamp-generic
+      map: ["enum.PaperVisualLayers.Stamp"]
+      visible: false
+  - type: Paper
+    editingDisabled: true
+  - type: DistrictCarbon
+    traceTime: 2
+  - type: PaperVisuals
+    backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
+    contentImagePath: "/Textures/Interface/Paper/paper_content_lined.svg.96dpi.png"
+    backgroundModulate: "#ffcf94"
+    contentImageModulate: "#ffcf94"
+    backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
+    contentMargin: 16.0, 16.0, 16.0, 16.0
+  - type: StaticPrice
+    price: 0
+  - type: CargoSellBlacklist

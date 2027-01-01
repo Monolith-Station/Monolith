@@ -8,6 +8,8 @@ namespace Content.Shared._Mono.Sensors;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GridSensorsComponent : Component
 {
+    public override bool SessionSpecific => true;
+
     /// <summary>
     /// if we give the grid basic little baby shit sensors
     /// </summary>

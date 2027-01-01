@@ -1,5 +1,11 @@
 using System.Numerics;
 using Content.Shared._Mono.Projectiles;
+using Content.Shared._Mono.Company;
+using Content.Shared._Mono.Detection;
+using Content.Shared._Mono.Ships.Components.Hullmods;
+using Robust.Shared.Map.Components;
+using Content.Shared.Station;
+using Robust.Shared.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
@@ -20,6 +26,7 @@ public sealed partial class TargetSeekingSystem : EntitySystem
     [Dependency] private PhysicsSystem _physics = null!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedStationSystem _station = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -35,6 +42,27 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         SubscribeLocalEvent<TargetSeekingComponent, EntParentChangedMessage>(OnParentChanged);
 
         SubscribeLocalEvent<TargetSeekingComponent, ComponentShutdown>(OnTargetSeekingShutdown);
+    }
+
+    public void RecordLaunch(Entity<TargetSeekingComponent> missile, EntityUid gun)
+    {
+        if (!TryComp<TransformComponent>(gun, out var xform) || xform.GridUid is not { } grid)
+            return;
+
+        missile.Comp.LaunchGrid = grid;
+        missile.Comp.LaunchCompany = GetGridCompany(grid);
+    }
+
+    public ProtoId<CompanyPrototype>? GetGridCompany(EntityUid grid)
+    {
+        if (!TryComp<CompanyComponent>(grid, out var company) &&
+            !TryComp<CompanyComponent>(_station.GetOwningStation(grid), out company))
+            return null;
+
+        if (company.CompanyName.Id is null or "None")
+            return null;
+
+        return company.CompanyName;
     }
 
     private void OnTargetSeekingShutdown(Entity<TargetSeekingComponent> seekerEntity, ref ComponentShutdown args)
@@ -142,6 +170,9 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         var query = EntityQueryEnumerator<TargetSeekingComponent, PhysicsComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var seekingComp, out var body, out var xform))
         {
+            if (seekingComp.SeekingDisabled && HasComp<Sandbox.SandboxMissileComponent>(uid))
+                continue;
+
             var acceleration = seekingComp.Acceleration * frameTime;
             // Initialize launch speed.
             if (seekingComp.Launched == false)
@@ -168,25 +199,18 @@ public sealed partial class TargetSeekingSystem : EntitySystem
                 continue;
             }
 
-            // If we have a target, track it using the selected algorithm
-            if (seekingComp.CurrentTarget.HasValue && !TerminatingOrDeleted(seekingComp.CurrentTarget))
+            if (seekingComp.CurrentTarget is { } target && !TerminatingOrDeleted(target) &&
+                Transform(target).MapID == xform.MapID && TryGetHeatTrack(target, out var source, out var targetPos, out _))
             {
-                var target = seekingComp.CurrentTarget.Value;
-                if (!_physicsQuery.TryGetComponent(target, out var targetBody))
-                    continue;
-
-                var targetXform = Transform(target);
-
-                Angle wantAngle = new Angle(0);
-                switch (seekingComp.TrackingAlgorithm)
+                var offset = targetPos - _transform.GetWorldPosition(xform);
+                var targetVelocity = _physics.GetMapLinearVelocity(source);
+                var relativeVelocity = targetVelocity - _physics.GetMapLinearVelocity(uid, body, xform);
+                var wantAngle = seekingComp.TrackingAlgorithm switch
                 {
-                    case TrackingMethod.Direct:
-                        wantAngle = ApplyDirectTracking((uid, xform), (target, targetXform), frameTime); break;
-                    case TrackingMethod.Predictive:
-                        wantAngle = ApplyPredictiveTracking((uid, seekingComp, body, xform), (target, targetBody, targetXform), frameTime); break;
-                    case TrackingMethod.AdvancedPredictive:
-                        wantAngle = ApplyAdvancedTracking((uid, seekingComp, body, xform), (target, targetBody, targetXform), frameTime); break;
-                }
+                    TrackingMethod.Predictive => ApplyPredictiveTracking(offset, targetVelocity, relativeVelocity),
+                    TrackingMethod.AdvancedPredictive => CalculateAdvancedTracking(offset, relativeVelocity, seekingComp.Acceleration),
+                    _ => offset.ToWorldAngle(),
+                };
 
                 _rotateToFace.TryRotateTo(
                     uid,
@@ -199,112 +223,92 @@ public sealed partial class TargetSeekingSystem : EntitySystem
             }
             else
             {
-                // Try to acquire a new target
+                if (seekingComp.CurrentTarget != null)
+                    SetSeekerTarget((uid, seekingComp), null, xform);
                 AcquireTarget(uid, seekingComp, xform);
             }
         }
     }
 
-    /// <summary>
-    /// Finds the closest valid target within range and tracking parameters.
-    /// </summary>
-    public void AcquireTarget(EntityUid uid, TargetSeekingComponent component, TransformComponent transform)
+    public bool TryGetHeatTrack(EntityUid target, out EntityUid source, out Vector2 position, out float heat)
     {
-        var closestDistance = float.MaxValue;
-        EntityUid? bestTarget = null;
+        source = target;
+        position = default;
+        heat = 0f;
+        if (!_physicsQuery.TryComp(target, out var body))
+            return false;
 
-        // Look for shuttles to target
-        var shuttleQuery = EntityQueryEnumerator<TargetSeekingTargetComponent>();
-
-        while (shuttleQuery.MoveNext(out var targetUid, out var signatureComp))
+        if (!HasComp<MapGridComponent>(target))
         {
-            var targetXform = Transform(targetUid);
-
-            // If this entity has a grid UID, use that as our actual target
-            // This targets the ship grid rather than just the console
-            var actualTarget = targetXform.GridUid ?? targetUid;
-
-            // Get angle to the target
-            var targetPos = _transform.ToMapCoordinates(targetXform.Coordinates).Position;
-            var sourcePos = _transform.ToMapCoordinates(transform.Coordinates).Position;
-            var angleToTarget = (targetPos - sourcePos).ToWorldAngle();
-
-            // Get current direction of the projectile
-            var currentRotation = _transform.GetWorldRotation(transform);
-
-            // Check if target is within field of view
-            var angleDifference = Angle.ShortestDistance(currentRotation, angleToTarget).Degrees;
-            if (MathF.Abs((float)angleDifference) > component.ScanArc / 2)
-            {
-                continue; // Target is outside our field of view
-            }
-
-            // Calculate distance to target
-            var distance = Vector2.Distance(sourcePos, targetPos);
-
-            // Skip if target is out of range
-            if (distance > component.DetectionRange)
-                continue;
-
-            // Skip if the target is our own launcher (don't target our own ship)
-            if (_projectileQuery.TryGetComponent(uid, out var projectile) &&
-                TryComp(projectile.Shooter, out TransformComponent? shooterTransform))
-            {
-                var shooterGridUid = shooterTransform.GridUid;
-
-                // If the shooter is on the same grid as this potential target, skip it
-                if (targetXform.GridUid.HasValue && shooterGridUid == targetXform.GridUid)
-                {
-                    continue;
-                }
-            }
-            if(component.Tag != null && !_tag.HasTag(actualTarget, component.Tag.Value) || component.Tag == null && signatureComp.RequireSeekerWhitelist)
-                continue;
-
-            // If this is closer than our previous best target, update
-            if (closestDistance > distance)
-            {
-                closestDistance = distance;
-                bestTarget = actualTarget;
-            }
+            position = _transform.GetWorldPosition(target);
+            heat = TryComp<ThermalSignatureComponent>(target, out var pointSignature) && pointSignature.TotalHeat > 0f
+                ? pointSignature.TotalHeat : 1f;
+            return true;
         }
 
-        // Set our new target
+        if (!TryComp<ThermalSignatureComponent>(target, out var signature) || !(signature.TotalHeat > 0f))
+            return false;
+
+        heat = signature.TotalHeat;
+        if (TryComp<ShipThermalSignatureReductionGridComponent>(target, out var insulation))
+            heat *= insulation.ReductionCoefficient;
+
+        if (signature.HottestSource is { } hot && !TerminatingOrDeleted(hot) && Transform(hot).GridUid == target)
+        {
+            source = hot;
+            position = _transform.GetWorldPosition(hot);
+        }
+        else
+        {
+            position = Vector2.Transform(body.LocalCenter, _transform.GetWorldMatrix(target));
+        }
+
+        return heat > 0f;
+    }
+
+    public void AcquireTarget(EntityUid uid, TargetSeekingComponent component, TransformComponent transform)
+    {
+        var bestSignal = 0f;
+        EntityUid? bestTarget = null;
+        var sourcePos = _transform.GetWorldPosition(transform);
+        var rotation = _transform.GetWorldRotation(transform);
+        var rangeSquared = component.DetectionRange * component.DetectionRange;
+        EntityUid? launchGrid = component.LaunchGrid;
+        if (launchGrid == null && _projectileQuery.TryComp(uid, out var projectile) &&
+            TryComp<TransformComponent>(projectile.Shooter, out var shooter))
+            launchGrid = shooter.GridUid;
+
+        var targets = EntityQueryEnumerator<TargetSeekingTargetComponent, TransformComponent>();
+        while (targets.MoveNext(out var marker, out var rules, out var targetXform))
+        {
+            var target = targetXform.GridUid ?? marker;
+            if (target == launchGrid || target == uid || targetXform.MapID != transform.MapID ||
+                (component.Tag is { } tag ? !_tag.HasTag(target, tag) : rules.RequireSeekerWhitelist) ||
+                !TryGetHeatTrack(target, out _, out var position, out var heat))
+                continue;
+
+            var offset = position - sourcePos;
+            var distanceSquared = offset.LengthSquared();
+            var signal = heat / MathF.Max(1f, distanceSquared);
+            if (distanceSquared > rangeSquared || signal <= bestSignal ||
+                Math.Abs(Angle.ShortestDistance(rotation, offset.ToWorldAngle()).Degrees) > component.ScanArc / 2 ||
+                component.LaunchCompany is { } company && GetGridCompany(target) == company)
+                continue;
+
+            bestSignal = signal;
+            bestTarget = target;
+        }
+
         if (bestTarget.HasValue)
             SetSeekerTarget((uid, component), bestTarget, transform);
     }
 
-    /// <summary>
-    /// Advanced tracking that predicts where the target will be based on its velocity.
-    /// </summary>
-    public Angle ApplyPredictiveTracking(Entity<TargetSeekingComponent, PhysicsComponent, TransformComponent> ent, Entity<PhysicsComponent, TransformComponent> target, float frameTime)
+    private static Angle ApplyPredictiveTracking(Vector2 offset, Vector2 targetVelocity, Vector2 relativeVelocity)
     {
-        // Get current positions
-        var currentTargetPosition = _transform.GetWorldPosition(target.Comp2);
-        var sourcePosition = _transform.GetWorldPosition(ent.Comp3);
-
-        // Calculate current distance
-        var toTargetVec = currentTargetPosition - sourcePosition;
-        var currentDistance = toTargetVec.Length();
-
-        var targetVelocity = _physics.GetMapLinearVelocity(target, target.Comp1, target.Comp2);
-        var ourVelocity = _physics.GetMapLinearVelocity(ent, ent.Comp2, ent.Comp3);
-        var relVel = ourVelocity - targetVelocity;
-
-        // Calculate time to intercept (using closing rate)
-        var closingRate = Vector2.Dot(relVel, toTargetVec) / toTargetVec.Length();
-        var timeToIntercept = currentDistance / closingRate;
-
-        // Prevent negative or very small intercept times that could cause erratic behavior
-        timeToIntercept = MathF.Max(timeToIntercept, 0.1f);
-
-        // Predict where the target will be when we reach it
-        var predictedPosition = currentTargetPosition + (targetVelocity * timeToIntercept);
-
-        // Calculate angle to the predicted position
-        var targetAngle = (predictedPosition - sourcePosition).ToWorldAngle();
-
-        return targetAngle;
+        var distance = offset.Length();
+        var closingRate = distance > 0f ? -Vector2.Dot(relativeVelocity, offset) / distance : 0f;
+        var timeToIntercept = closingRate > 0f ? MathF.Max(distance / closingRate, 0.1f) : 0.1f;
+        return (offset + targetVelocity * timeToIntercept).ToWorldAngle();
     }
 
     /// <summary>
@@ -312,20 +316,6 @@ public sealed partial class TargetSeekingSystem : EntitySystem
     /// Works best for missiles with low friction and high max speed, where they spend all or most of their lifetime accelerating and being under max speed.
     /// </summary>
     // see: https://github.com/Ilya246/orbitfight/blob/master/src/entities.cpp for original
-    public Angle ApplyAdvancedTracking(Entity<TargetSeekingComponent, PhysicsComponent, TransformComponent> ent, Entity<PhysicsComponent, TransformComponent> target, float frameTime)
-    {
-        var accel = ent.Comp1.Acceleration;
-
-        var ownVel = _physics.GetMapLinearVelocity(ent, ent.Comp2, ent.Comp3);
-        var ownPos = _transform.GetWorldPosition(ent.Comp3);
-        var targetVel = _physics.GetMapLinearVelocity(target, target.Comp1, target.Comp2);
-        var targetPos = _transform.GetWorldPosition(target.Comp2);
-        var relVel = targetVel - ownVel;
-        var relPos = targetPos - ownPos;
-
-        return CalculateAdvancedTracking(relPos, relVel, accel);
-    }
-
     public float CalculateAdvancedTrackingTime(Vector2 relPos, Vector2 relVel, float accel)
     {
         const int guidanceIterations = 3;
@@ -358,14 +348,4 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         return targetRot;
     }
 
-    /// <summary>
-    /// Basic tracking that points directly at the current target position.
-    /// </summary>
-    public Angle ApplyDirectTracking(Entity<TransformComponent> ent, Entity<TransformComponent> target, float frameTime)
-    {
-        // Get the angle directly toward the target
-        var angleToTarget = (_transform.GetWorldPosition(target.Comp) - _transform.GetWorldPosition(ent.Comp)).ToWorldAngle();
-
-        return angleToTarget;
-    }
 }

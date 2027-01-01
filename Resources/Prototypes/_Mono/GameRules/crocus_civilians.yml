@@ -1,0 +1,67 @@
+- type: crocusCivilianSite
+  id: Jianghui
+  job: CrocusDockworker
+  breakerTile: 4,6
+  shelter: 3,6,10,13
+  siren: CrocusEvacSiren
+  shelterSiren: 7.5,12.5
+  hospitalSiren: 15.5,55.5
+  bed: CrocusTriageBed
+  triage: 15.5,52.5
+  supplies:
+    ToolboxElectricalFilled: 4.5,8.5
+    RollerBedSpawnFolded: 3.5,11.5
+    MedkitFilled: 3.5,12.5
+  minimumDamage: 25
+  keepPowered: 300
+  evacuationLeadTime: 300
+
+- type: entity
+  id: CrocusEvacSiren
+  name: evacuation siren
+  description: Single use, red when ready and green once it's gone off.
+  components:
+  - type: CrocusEvacSiren
+    sound:
+      path: /Audio/Machines/alarm.ogg
+      params:
+        maxDistance: 24
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+  - type: Clickable
+  - type: InteractionOutline
+  - type: ApcPowerReceiver
+    powerLoad: 10
+  - type: ExtensionCableReceiver
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0.25
+    sprite: _Mono/Structures/Wallmounts/evac_siren.rsi
+    layers:
+    - state: siren
+    - state: ready
+      map: [ "indicator" ]
+      visible: false
+      shader: unshaded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        indicator:
+          True: { visible: true }
+          False: { visible: false }
+      enum.SwitchVisuals.Visuals:
+        indicator:
+          True: { state: sounded }
+
+- type: entity
+  id: CrocusTriageBed
+  parent: MedicalBed
+  name: triage bed
+  description: For admitting casualties.
+  components:
+  - type: CrocusTriage

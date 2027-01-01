@@ -103,11 +103,7 @@ public sealed partial class PacketDeviceCallTest
             Assert.That(solutions.TryAddReagent(buffer.Value, "Sugar", 3), Is.True);
 
             test.Run(chemMaster, """
-                const transfer = new ChemMasterTransferCall();
-                transfer.Mode = "Transfer";
-                transfer.FromBuffer = true;
-                transfer.Reagents = ["Water"];
-                transfer.Amount = [4.5];
+                const transfer = new ChemMasterTransferCall("Transfer", ["Water"], [4.5], true); // Mono
                 call(TARGET_FREQ, TARGET_ADD, transfer);
                 log("packet-chem-master-transfer-complete");
                 """);

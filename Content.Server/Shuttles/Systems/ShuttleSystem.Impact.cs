@@ -8,6 +8,7 @@ using Content.Server._NF.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono;
+using Content.Shared._Mono.Armor; // Mono
 using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Hangars;
 using Content.Shared.Atmos.Components;
@@ -36,12 +37,14 @@ namespace Content.Server.Shuttles.Systems;
 // shuttle impact damage ported from Goobstation (AGPLv3) with agreement of all coders involved
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private ArmorResponseSystem _impactArmor = default!; // Mono
     [Dependency] private SpaceCleanupSystem _sweep = default!;
 
     private bool _enabled;
     private float _minimumImpactInertia;
     private float _minimumImpactVelocity;
     private float _tileBreakEnergyMultiplier;
+    private float _impactRadius; // Mono
     private float _damageMultiplier;
     private float _structuralDamage;
     private float _sparkEnergy;
@@ -75,6 +78,7 @@ public sealed partial class ShuttleSystem
     // Mono Start
     private List<HullContact> _contacts = new();
     private List<(EntityUid Grid, HullTile Surface)> _brokenTiles = new();
+    private Dictionary<Vector2i, float> _breachTiles = new();
     private List<(Vector2i Index, Tile Tile)> _tileChanges = new();
     private bool _applyingImpacts;
     private HashSet<EntityUid> _looseEntities = new();
@@ -98,6 +102,7 @@ public sealed partial class ShuttleSystem
         Subs.CVar(_cfg, CCVars.MinimumImpactInertia, value => _minimumImpactInertia = value, true);
         Subs.CVar(_cfg, CCVars.MinimumImpactVelocity, value => _minimumImpactVelocity = value, true);
         Subs.CVar(_cfg, CCVars.TileBreakEnergyMultiplier, value => _tileBreakEnergyMultiplier = value, true);
+        Subs.CVar(_cfg, CCVars.ImpactRadius, value => _impactRadius = value, true); // Mono
         Subs.CVar(_cfg, CCVars.ImpactDamageMultiplier, value => _damageMultiplier = value, true);
         Subs.CVar(_cfg, CCVars.ImpactStructuralDamage, value => _structuralDamage = value, true);
         Subs.CVar(_cfg, CCVars.SparkEnergy, value => _sparkEnergy = value, true);
@@ -267,8 +272,8 @@ public sealed partial class ShuttleSystem
 
         var split = secondary.Speed > 0f;
         var scale = split ? 0.5f : 1f;
-        var energy = ContactEnergy(hit, surfaceA, surfaceB, scale);
-        var otherEnergy = split ? ContactEnergy(secondary, secondA, secondB, scale) : default;
+        var energy = ContactEnergy(hit, (a, gridA), surfaceA, (b, gridB), surfaceB, scale);
+        var otherEnergy = split ? ContactEnergy(secondary, (a, gridA), secondA, (b, gridB), secondB, scale) : default;
         var extreme = energy.A + energy.B + otherEnergy.A + otherEnergy.B > 2f * _tileBreakEnergyMultiplier * _platingMass;
         // TODO: would be nice for it to also log who is piloting the grid(s)
         if (CheckShouldLog(a) && CheckShouldLog(b))
@@ -317,6 +322,9 @@ public sealed partial class ShuttleSystem
             DamageHull((a, gridA), secondA, otherEnergy.A * shields, otherImpulse * throwA);
             DamageHull((b, gridB), secondB, otherEnergy.B * shields, otherImpulse * throwB);
         }
+
+        DamageThroughBreach((a, gridA), surfaceA, energy.A * shields, split ? secondA : null, otherEnergy.A * shields);
+        DamageThroughBreach((b, gridB), surfaceB, energy.B * shields, split ? secondB : null, otherEnergy.B * shields);
     }
 
     private float ShieldFactor(EntityUid uid)
@@ -379,11 +387,35 @@ public sealed partial class ShuttleSystem
         return blocker;
     }
 
-    private (float A, float B) ContactEnergy(HullContact hit, HullTile a, HullTile b, float scale)
+    private float GetImpactMass(Entity<MapGridComponent> grid, HullTile surface)
+    {
+        var mass = surface.Mass;
+        if (_impactRadius <= 0f || !float.IsFinite(_impactRadius))
+            return mass;
+
+        var halfTile = new Vector2(grid.Comp.TileSize * 0.5f);
+        var center = (Vector2) surface.Index * grid.Comp.TileSize + halfTile;
+        var extent = new Vector2(_impactRadius);
+        var radiusSquared = _impactRadius * _impactRadius;
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, new Box2(center - extent, center + extent)))
+        {
+            var tileCenter = (Vector2) tile.GridIndices * grid.Comp.TileSize + halfTile;
+            if (tile.GridIndices == surface.Index || Vector2.DistanceSquared(tileCenter, center) > radiusSquared)
+                continue;
+
+            FindBlocker(grid, tile.GridIndices, tileCenter, out var blockerMass);
+            mass += blockerMass;
+        }
+        return mass;
+    }
+
+    private (float A, float B) ContactEnergy(HullContact hit, Entity<MapGridComponent> gridA, HullTile a,
+        Entity<MapGridComponent> gridB, HullTile b, float scale)
     {
         // E = MV^2/2
         var inertia = MathF.Pow(hit.Mass / _baseShuttleMass, _inertiaScaling);
-        return HullContact.Transfer(hit.Speed * hit.Speed * 0.5f * inertia * scale, a.Mass, b.Mass, _massBias);
+        return HullContact.Transfer(hit.Speed * hit.Speed * 0.5f * inertia * scale,
+            GetImpactMass(gridA, a), GetImpactMass(gridB, b), _massBias);
     }
 
     private void DamageHull(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2 throwDirection)
@@ -421,6 +453,58 @@ public sealed partial class ShuttleSystem
 
         if (energy > surface.FloorMass * _tileBreakEnergyMultiplier)
             _brokenTiles.Add((grid.Owner, surface));
+    }
+
+    private void DamageThroughBreach(Entity<MapGridComponent> grid, HullTile primary, float energy,
+        HullTile? secondary, float secondaryEnergy)
+    {
+        if (_impactRadius < grid.Comp.TileSize || !float.IsFinite(_impactRadius) || grid.Comp.Deleted || !ImpactAlive(grid.Owner))
+            return;
+
+        _breachTiles.Clear();
+        CollectBreachTiles(grid, primary, energy, secondary?.Index);
+        if (secondary is { } second)
+            CollectBreachTiles(grid, second, secondaryEnergy, primary.Index);
+
+        foreach (var (index, tileEnergy) in _breachTiles)
+        {
+            if (grid.Comp.Deleted || !ImpactAlive(grid.Owner))
+                break;
+
+            var center = (Vector2) index * grid.Comp.TileSize + grid.Comp.TileSizeHalfVector;
+            if (TryHullTile(grid, index, center, out var surface))
+                DamageHull(grid, surface, tileEnergy, Vector2.Zero);
+        }
+    }
+
+    private void CollectBreachTiles(Entity<MapGridComponent> grid, HullTile surface, float energy, Vector2i? otherContact)
+    {
+        if (!float.IsFinite(energy) || energy <= 0f || energy <= surface.FloorMass * _tileBreakEnergyMultiplier ||
+            surface.Blocker is not { } blocker || ImpactAlive(blocker) ||
+            FindBlocker(grid, surface.Index, surface.Face, out _) != null)
+            return;
+
+        var radius = MathF.Min(_impactRadius, MathF.Sqrt(energy / (_tileBreakEnergyMultiplier * _platingMass)));
+        var size = grid.Comp.TileSize;
+        if (radius < size || !float.IsFinite(radius))
+            return;
+
+        var center = (Vector2) surface.Index * size + grid.Comp.TileSizeHalfVector;
+        var bounds = Box2.CenteredAround(center, new Vector2(2f * radius));
+        foreach (var tile in _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, bounds))
+        {
+            var index = tile.GridIndices;
+            if (index == surface.Index || index == otherContact)
+                continue;
+
+            var distance = ((Vector2) (index - surface.Index) * size).Length();
+            if (distance > radius)
+                continue;
+
+            var incoming = energy * (1f - distance / (radius + size));
+            ref var stored = ref CollectionsMarshal.GetValueRefOrAddDefault(_breachTiles, index, out _);
+            stored = MathF.Max(stored, incoming);
+        }
     }
 
     private void BreakHullTiles()
@@ -476,7 +560,7 @@ public sealed partial class ShuttleSystem
 
             if (speed > _minThrowVelocity)
             {
-                _stuns.TryKnockdown(uid, TimeSpan.FromSeconds(5), true);
+                _stuns.TryKnockdown(uid, _impactArmor.ImpactDuration(uid, TimeSpan.FromSeconds(5)), true); // Mono
                 if (ImpactAlive(uid) && !body.Deleted && !xform.Deleted)
                     _throwing.TryThrow(uid, direction, body, xform, _projQuery, speed, playSound: false);
             }

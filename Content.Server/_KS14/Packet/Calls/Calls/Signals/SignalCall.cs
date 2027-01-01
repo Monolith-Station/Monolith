@@ -10,7 +10,7 @@ namespace Content.Server._KS14.Packet.States.Calls;
 public sealed class SignalCall : DeviceCall
 {
     [PacketField(PacketFieldType.Accepts)]
-    public string PortName = "";
+    public string PortName { get; set; } = ""; // Mono
 
     protected override void GetCall(EntityUid entity, PacketSystem packetSystem, EntityManager entityMan, IPrototypeManager protoMan, PacketExecutorComponent executor)
     {

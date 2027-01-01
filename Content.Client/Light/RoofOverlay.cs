@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Mono.Crocus; // Mono
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
@@ -21,6 +22,7 @@ public sealed partial class RoofOverlay : Overlay
     private readonly SharedRoofSystem _roof = default!;
     private readonly SharedTransformSystem _xformSystem;
 
+    private CrocusCloudSystem _clouds; // Mono
     private List<Entity<MapGridComponent>> _grids = new();
 
     public override OverlaySpace Space => OverlaySpace.BeforeLighting;
@@ -35,6 +37,7 @@ public sealed partial class RoofOverlay : Overlay
         _lookup = _entManager.System<EntityLookupSystem>();
         _mapSystem = _entManager.System<SharedMapSystem>();
         _roof = _entManager.System<SharedRoofSystem>();
+        _clouds = _entManager.System<CrocusCloudSystem>(); // Mono
         _xformSystem = _entManager.System<SharedTransformSystem>();
 
         ZIndex = ContentZIndex;
@@ -42,8 +45,11 @@ public sealed partial class RoofOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (args.Viewport.Eye == null || !_entManager.HasComponent<MapLightComponent>(args.MapUid))
+        // Mono Start
+        var map = args.MapUid;
+        if (args.Viewport.Eye == null || !_entManager.TryGetComponent<MapLightComponent>(map, out var light))
             return;
+        // Mono End
 
         var viewport = args.Viewport;
         var eye = args.Viewport.Eye;
@@ -63,6 +69,7 @@ public sealed partial class RoofOverlay : Overlay
         worldHandle.RenderInRenderTarget(target,
             () =>
             {
+                _clouds.DrawShadow(map, worldHandle, target.Size, invMatrix, light.AmbientLightColor); // Mono
                 for (var i = 0; i < _grids.Count; i++)
                 {
                     var grid = _grids[i];

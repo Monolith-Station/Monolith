@@ -46,7 +46,14 @@ public partial class AtmosphereSystem
         }
 
         var position = _transformSystem.GetGridTilePositionOrDefault((ent, ent.Comp));
-        return GetTileMixture(grid, map, position, excite);
+        // Mono Start
+        var mixture = GetTileMixture(grid, map, position, excite);
+        if (mixture is { Immutable: true } && !ent.Comp.Anchored && map is { } mapEnt &&
+            TryGetHangarAir(ent.Comp, mapEnt.Owner, excite, out var air))
+            return air;
+
+        return mixture;
+        // Mono End
     }
 
     public bool HasAtmosphere(EntityUid gridUid) => _atmosQuery.HasComponent(gridUid);

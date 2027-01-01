@@ -36,9 +36,10 @@ public sealed partial class PointOfInterestPrototype : IPrototype, IInheritingPr
 
     /// <summary>
     ///     If true, makes the warp point admin-only (hiding it for players).
+    ///     If unset, keep the mapped or saved visibility.
     /// </summary>
     [DataField]
-    public bool HideWarp { get; set; } = false;
+    public bool? HideWarp { get; set; }
 
     /// <summary>
     ///     Minimum range to spawn this POI at

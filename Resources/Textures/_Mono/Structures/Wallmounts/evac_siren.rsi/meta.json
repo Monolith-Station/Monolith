@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Goonstation contributors, CC BY-NC-SA 3.0 US (https://creativecommons.org/licenses/by-nc-sa/3.0/us/). Adapted from icons/obj/loudspeakers.dmi: paired the east and west loudspeaker frames with the transmitter panel and enlarged the transmitter and transmitter-on indicators.",
+  "source": "https://github.com/goonstation/goonstation/blob/master/icons/obj/loudspeakers.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "siren"
+    },
+    {
+      "name": "ready"
+    },
+    {
+      "name": "sounded"
+    }
+  ]
+}

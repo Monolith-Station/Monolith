@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
@@ -6,6 +7,8 @@ using Content.Server.Storage.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.AmmoLoader;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -23,13 +26,21 @@ public sealed partial class DrydockSystem
     [Dependency] private ISerializationManager _loadingSerializer = default!;
     [Dependency] private ITileDefinitionManager _loadingTiles = default!;
 
-    private Dictionary<VesselPrototype, (HashSet<(string, int, int)> Hosts, HashSet<Vector2i> Tiles)> _loadingHosts = new();
-
-    private bool CanRestoreHosts(VesselPrototype vessel, HullLoading load)
+    internal sealed class LoadingMap
     {
-        if (!_loadingHosts.TryGetValue(vessel, out var mapped))
+        public HashSet<(string Host, int X, int Y)> Hosts = new();
+        public Dictionary<string, int> SpareCapacity = new();
+        public HashSet<Vector2i> Tiles = new();
+        public Dictionary<string, List<Vector2i>> Storage = new();
+    }
+
+    private Dictionary<VesselPrototype, LoadingMap> _loadingHosts = new();
+
+    internal bool TryGetLoadingMap(VesselPrototype vessel, [NotNullWhen(true)] out LoadingMap? mapped)
+    {
+        if (!_loadingHosts.TryGetValue(vessel, out mapped))
         {
-            mapped = ([], []);
+            mapped = new();
             var duplicates = new HashSet<(string, int, int)>();
             try
             {
@@ -49,6 +60,8 @@ public sealed partial class DrydockSystem
                     if (!group.TryGet<ValueDataNode>("proto", out var id) || string.IsNullOrWhiteSpace(id.Value) ||
                         !EngineeringPrototype(id.Value, out var proto) || !IsLoadingHost(proto))
                         continue;
+                    if (proto.TryComp<EntityStorageComponent>(out var storage, Factory))
+                        mapped.SpareCapacity[proto.ID] = SpareCapacity(proto, storage.Capacity);
                     foreach (MappingDataNode entity in group.Get<SequenceDataNode>("entities"))
                     {
                         var transform = entity.Get<SequenceDataNode>("components").OfType<MappingDataNode>()
@@ -56,9 +69,16 @@ public sealed partial class DrydockSystem
                         if (transform == null || !transform.TryGet<ValueDataNode>("parent", out var parent) || parent.Value != grid.Value)
                             continue;
                         var pos = transform.TryGet<ValueDataNode>("pos", out var node) ? _loadingSerializer.Read<Vector2>(node) : Vector2.Zero;
-                        var key = (proto.ID, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y));
+                        var tile = new Vector2i((int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y));
+                        var key = (proto.ID, tile.X, tile.Y);
                         if (!mapped.Hosts.Add(key))
                             duplicates.Add(key);
+                        else if (storage != null && mapped.Tiles.Contains(tile))
+                        {
+                            if (!mapped.Storage.TryGetValue(proto.ID, out var slots))
+                                mapped.Storage.Add(proto.ID, slots = new());
+                            slots.Add(tile);
+                        }
                     }
                 }
             }
@@ -70,6 +90,32 @@ public sealed partial class DrydockSystem
             mapped.Hosts.ExceptWith(duplicates);
             _loadingHosts.Add(vessel, mapped);
         }
+        return true;
+    }
+
+    private int SpareCapacity(EntityPrototype proto, int capacity)
+    {
+        if (!proto.TryComp<StorageFillComponent>(out var fill, Factory))
+            return capacity;
+
+        int MaxStock(EntitySpawnEntry entry)
+        {
+            if (entry.SpawnProbability <= 0 || entry.PrototypeId is not { } id ||
+                !_prototypes.TryIndex(id, out var item) || IsArmSpare(item))
+                return 0;
+            return Math.Max(entry.Amount, entry.MaxAmount - 1);
+        }
+
+        var entries = EntitySpawnCollection.CollectOrGroups(fill.Contents, out var groups);
+        foreach (var entry in entries)
+            capacity -= MaxStock(entry);
+        foreach (var group in groups)
+            capacity -= group.Entries.Max(MaxStock);
+        return Math.Max(0, capacity);
+    }
+
+    private static bool CanRestoreHosts(LoadingMap mapped, HullLoading load)
+    {
         foreach (var (key, present, _) in load.Arms)
         {
             if (!present)

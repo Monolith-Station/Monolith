@@ -169,14 +169,21 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (ent.Owner != GetEntity(msg.Gun))
             return;
 
-        ent.Comp.PhaseProjectiles = false; // Mono
-        ent.Comp.ShootCoordinates = GetCoordinates(msg.Coordinates);
+        // Mono Start
+        var aim = GetCoordinates(msg.Coordinates);
+        if (aim.EntityId != user || !aim.IsValid(EntityManager) || !float.IsFinite(aim.Position.LengthSquared()) ||
+            aim.Position == Vector2.Zero || !ent.Comp.BurstActivated && ent.Comp.SelectedMode == SelectiveFire.SemiAuto && ent.Comp.ShotCounter != 0)
+            return;
+
+        ent.Comp.PhaseProjectiles = false;
+        ent.Comp.ShootCoordinates = aim;
+        // Mono End
         // Goob edit start
         var potentialTarget = GetEntity(msg.Target);
         if (ent.Comp.Target == null || !ent.Comp.BurstActivated || !ent.Comp.LockOnTargetBurst)
             ent.Comp.Target = potentialTarget;
         // Goob edit end
-        AttemptShoot(user.Value, ent, ent.Comp);
+        AttemptShoot(user.Value, ent, ent.Comp, trigger: true); // Mono
     }
 
     private void OnStopShootRequest(RequestStopShootEvent ev, EntitySessionEventArgs args)
@@ -263,7 +270,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         gun.ShootCoordinates = null;
         if (!gun.LockOnTargetBurst || !gun.BurstActivated) // Goob edit
             gun.Target = null;
-        Dirty(uid, gun);
+        DirtyField(uid, gun, nameof(GunComponent.ShotCounter)); // Mono
     }
 
     /// <summary>
@@ -320,7 +327,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             autoShoot.RemainingTime = duration;
     }
 
-    protected void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun)
+    protected void AttemptShoot(EntityUid user, EntityUid gunUid, GunComponent gun, bool trigger = false) // Mono
     {
         if (_autoShootGunQuery.TryComp(gunUid, out var auto) && !auto.CanFire && auto.RemainingTime <= TimeSpan.Zero) // Frontier // Mono
             return; // Frontier
@@ -336,7 +343,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (toCoordinates == null)
             return;
 
-        var curTime = Timing.CurTime;
+        var curTime = FireTime; // Mono
 
         // check if anything wants to prevent shooting
         var prevention = new ShotAttemptedEvent
@@ -370,13 +377,19 @@ public abstract partial class SharedGunSystem : EntitySystem
         // First shot
         // Previously we checked shotcounter but in some cases all the bullets got dumped at once
         // curTime - fireRate is insufficient because if you time it just right you can get a 3rd shot out slightly quicker.
-        if (gun.NextFire < curTime - TimeSpan.FromSeconds(0.2)) // Mono - hack to let guns properly fire faster than tickrate because shotCounter is weird
+        // Mono Start
+        if (fireRate <= TimeSpan.Zero)
+            return;
+
+        if (gun.NextFire < curTime - TimeSpan.FromSeconds(0.2) || trigger && gun.ShotCounter == 0 && !gun.BurstActivated)
             gun.NextFire = curTime;
 
         var lastFire = gun.NextFire;
         var catchupTime = curTime - gun.NextFire;
-        var shots = (int) Math.Max(Math.Floor(catchupTime.TotalSeconds / fireRate.TotalSeconds), 1);
+        var intervals = (int) (catchupTime.Ticks / fireRate.Ticks);
+        var shots = trigger ? intervals + 1 : Math.Max(intervals, 1);
         gun.NextFire += fireRate * shots;
+        // Mono End
 
         // NextFire has been touched regardless so need to dirty the gun.
         EntityManager.DirtyField(gunUid, gun, nameof(GunComponent.NextFire));
@@ -401,8 +414,16 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
         else
         {
-            shots = Math.Min(shots, gun.ShotsPerBurstModified - gun.ShotCounter);
+            shots = Math.Min(shots, gun.ShotsPerBurstModified - gun.BurstShotsCount); // Mono
         }
+
+        // Mono Start
+        if (gun.BurstActivated || gun.SelectedMode == SelectiveFire.Burst)
+        {
+            DirtyField(gunUid, gun, nameof(GunComponent.BurstActivated));
+            DirtyField(gunUid, gun, nameof(GunComponent.BurstShotsCount));
+        }
+        // Mono End
 
         var attemptEv = new AttemptShootEvent(user, null);
         RaiseLocalEvent(gunUid, ref attemptEv);
@@ -547,8 +568,10 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
     }
 
-    // Mono - handle hitscan
-    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid, EntityUid? user = null, EntityUid? target = null)
+    // Mono Start - handle hitscan
+    public virtual void ShootHitscan(EntityUid uid, EntityCoordinates? fromCoordinates, Vector2 direction, EntityUid gunUid,
+        EntityUid? user = null, EntityUid? target = null, MapCoordinates? zDestination = null, bool predicted = false)
+    // Mono End
     {
         if (fromCoordinates is null)
             return;
@@ -560,6 +583,10 @@ public abstract partial class SharedGunSystem : EntitySystem
             Gun = gunUid,
             Shooter = user,
             Target = target,
+            // Mono Start
+            ZDestination = zDestination,
+            PredictedVisuals = predicted,
+            // Mono End
         };
         RaiseLocalEvent(uid, ref hitscanEv);
     }
@@ -628,12 +655,10 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         cartridge.Spent = spent;
 
-        if (cartridge.DeleteOnSpawn) // Mono - No need to update appearance if cartridge is getting deleted anyways
+        // Mono Start - No need to update appearance if cartridge is getting deleted anyways
+        if (cartridge.DeleteOnSpawn)
             return;
-
-        if (cartridge.AutoTimedDespawn != 0)
-            EnsureComp<TimedDespawnComponent>(uid).Lifetime = cartridge.AutoTimedDespawn;
-        // End mono
+        // Mono End
 
         Appearance.SetData(uid, AmmoVisuals.Spent, spent);
     }
@@ -663,10 +688,17 @@ public abstract partial class SharedGunSystem : EntitySystem
             ejectAngle += 3.7f; // 212 degrees; casings should eject slightly to the right and behind of a gun
             ThrowingSystem.TryThrow(entity, ejectAngle.ToVec().Normalized() / 100, 5f);
         }
-        if (playSound && TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
-        {
+
+        // Mono Start
+        if (!TryComp<CartridgeAmmoComponent>(entity, out var cartridge))
+            return;
+
+        if (cartridge.Spent && cartridge.AutoTimedDespawn > 0)
+            EnsureComp<TimedDespawnComponent>(entity).Lifetime = cartridge.AutoTimedDespawn;
+
+        if (playSound)
             Audio.PlayPvs(cartridge.EjectSound, entity, AudioParams.Default.WithVariation(SharedContentAudioSystem.DefaultVariation).WithVolume(-1f));
-        }
+        // Mono End
     }
 
     public IShootable EnsureShootable(EntityUid uid) // FH - makes this public

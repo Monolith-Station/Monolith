@@ -20,6 +20,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Stacks;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
+using Robust.Shared.Utility; // Mono
 
 namespace Content.Client.Lathe.UI;
 
@@ -166,6 +167,7 @@ public sealed partial class LatheMenu : FancyWindow
     private string GenerateTooltipText(LatheRecipePrototype prototype)
     {
         StringBuilder sb = new();
+        sb.AppendLine(Loc.GetString("lathe-menu-recipe-id", ("id", FormattedMessage.EscapeText(prototype.ID)))); // Mono
         var multiplier = _entityManager.GetComponent<LatheComponent>(Entity).FinalMaterialUseMultiplier; // Frontier: MaterialUseMultiplier<FinalMaterialUseMultiplier
 
         foreach (var (id, amount) in prototype.Materials)
@@ -366,6 +368,11 @@ public sealed partial class LatheMenu : FancyWindow
             entProtoView.SetPrototype(result);
             return entProtoView;
         }
+
+        // Mono Start
+        if (recipe.MaterialResult.Count == 1 && _prototypeManager.TryIndex(recipe.MaterialResult.First().Key, out var material))
+            return new TextureRect { Texture = _spriteSystem.Frame0(material.Icon) };
+        // Mono End
 
         return new Control();
     }

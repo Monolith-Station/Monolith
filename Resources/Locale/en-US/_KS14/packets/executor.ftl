@@ -15,6 +15,11 @@ executor-menu-no-matches = No matching device calls.
 executor-menu-position = Ln {$line}, Col {$column}
 executor-menu-too-long = Script exceeds the limit of {$limit} characters.
 
+executor-log-invalid = Invalid log message.
+executor-log-invalid-sink = No such input port.
+executor-log-no-network = Network not found.
+executor-log-no-device = Can't reach the device at that address and frequency.
+
 cmd-addreference-desc = Assign a named reference to a packet device.
 cmd-addreference-help = Usage: {$command} <entity UID> <reference name (letters, digits, or underscores)>
 cmd-addreference-not-device = The entity must have a packet network component.
