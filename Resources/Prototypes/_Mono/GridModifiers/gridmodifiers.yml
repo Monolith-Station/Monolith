@@ -405,3 +405,12 @@
       - chance: 1
         toReplace: SuitStorageWallmountSdrL10
         replaceWith: SuitStorageBase
+    - !type:GridModEntityReplace
+      comp: ShipyardConsole
+      data:
+      - chance: 1
+        toReplace: ComputerShipyardSDR
+        replaceWith: ComputerShipyard
+      - chance: 1
+        toReplace: ComputerTabletopShipyardSDR
+        replaceWith: ComputerTabletopShipyard
