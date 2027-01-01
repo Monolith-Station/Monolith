@@ -439,35 +439,6 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseStructure, VendingMachineCredit] #Mono
-  id: VendingMachineYarrrDrobe
-  name: YarrrDrobe
-  description: A vending machine for skallywags and booty lovers!
-  components:
-  - type: VendingMachine
-    pack: YarrrDrobeInventoryPOI #Mono
-    offState: off
-    brokenState: broken
-    normalState: normal-unshaded
-  - type: Advertise
-    pack: YarrrDrobeAds
-  - type: Sprite
-    sprite: _NF/Structures/Machines/VendingMachines/yarrrdrobe.rsi
-    layers:
-    - state: "off"
-      map: ["enum.VendingMachineVisualLayers.Base"]
-    - state: "off"
-      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
-      shader: unshaded
-    - state: panel
-      map: ["enum.WiresVisualLayers.MaintenancePanel"]
-
-- type: entity
-  parent: [BaseStructureDisableAnchoring, VendingMachineYarrrDrobe]
-  id: VendingMachineYarrrDrobePOI #Mono
-  suffix: POI
-
-- type: entity
   parent: VendingMachineCredit # Mono - removed BaseStructureDisableAnchoring
   id: VendingMachineNfsdTech
   name: TSFMCTech
