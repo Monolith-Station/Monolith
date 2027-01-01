@@ -1,5 +1,6 @@
 // Mono - Refactored into smaller subsystems
 using System.Numerics;
+using Content.Server._Mono.Planets; // Mono
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Markers;
 using Robust.Shared.Player;
@@ -51,7 +52,14 @@ public sealed partial class BiomeSystem
                 }
 
                 var worldPos = _transform.GetWorldPosition(xform);
-                AddChunksInRange(biome, worldPos);
+                // Mono Start
+                Dictionary<Vector2i, ulong>? buried = null;
+                if (TryComp<PlanetMapComponent>(xform.MapUid, out var planet) && planet.Subsoil != null &&
+                    MetaData(viewer).EntityPrototype?.ID == "CEZLevelEye")
+                    buried = planet.Subsoil;
+
+                AddChunksInRange(biome, worldPos, buried);
+                // Mono End
 
                 foreach (var layer in biome.MarkerLayers)
                 {
@@ -67,13 +75,19 @@ public sealed partial class BiomeSystem
         return !_ghostQuery.HasComp(uid) || _tags.HasTag(uid, AllowBiomeLoadingTag);
     }
 
-    private void AddChunksInRange(BiomeComponent biome, Vector2 worldPos)
+    private void AddChunksInRange(BiomeComponent biome, Vector2 worldPos, Dictionary<Vector2i, ulong>? buried = null) // Mono
     {
         var enumerator = new ChunkIndicesEnumerator(_loadArea.Translated(worldPos), ChunkSize);
 
         while (enumerator.MoveNext(out var chunkOrigin))
         {
-            _activeChunks[biome].Add(chunkOrigin.Value * ChunkSize);
+            // Mono Start
+            var origin = chunkOrigin.Value * ChunkSize;
+            if (buried?.GetValueOrDefault(origin) == ulong.MaxValue)
+                continue;
+
+            _activeChunks[biome].Add(origin);
+            // Mono End
         }
     }
 
