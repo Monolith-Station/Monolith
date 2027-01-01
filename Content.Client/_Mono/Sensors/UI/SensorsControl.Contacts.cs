@@ -96,8 +96,7 @@ public sealed partial class SensorsControl
                 row.SetPositionInParent(i);
             var sources = SourceNames(contact.Sources);
             row.Visible = _filter.Length == 0 || sources.Contains(_filter, StringComparison.OrdinalIgnoreCase) ||
-                contact.Name?.Contains(_filter, StringComparison.OrdinalIgnoreCase) == true ||
-                contact.Target.ToString().Contains(_filter, StringComparison.OrdinalIgnoreCase);
+                contact.Name?.Contains(_filter, StringComparison.OrdinalIgnoreCase) == true;
             if (row.Visible)
                 row.UpdateContact(contact, sources, IsStale(contact, now), _state.FireControl, contact.Target == _lockedTarget);
         }
@@ -203,7 +202,7 @@ public sealed partial class SensorsControl
             _cells[3].Text = contact.Rcs > 0 ? Loc.GetString("gunnery-emcon-area", ("value", MathF.Round(contact.Rcs))) : _unknown;
             _cells[4].Text = contact.IrSignature > 0 ? contact.IrSignature.ToString("F0", CultureInfo.CurrentCulture) : _unknown;
             _cells[5].Text = contact.ActiveRadarWatts > 0 ? Loc.GetString("gunnery-emcon-ars-value", ("output", contact.ActiveRadarWatts)) : _unknown;
-            _cells[6].Text = contact.Name ?? Target.ToString();
+            _cells[6].Text = contact.Name ?? _unknown;
         }
     }
 }
