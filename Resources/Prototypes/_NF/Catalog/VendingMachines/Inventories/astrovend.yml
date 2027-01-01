@@ -55,19 +55,19 @@
     EncryptionKeyEngineering: 4294967295 # Infinite
     EncryptionKeyScience: 4294967295 # Infinite
 # Pilot drip
-    ClothingBackpackPilot: 3
-    ClothingBackpackDuffelPilot: 3
-    ClothingBackpackSatchelPilot: 3
-    ClothingBackpackMessengerPilot: 3
-    ClothingBeltPilot: 3
-    ClothingMaskPilot: 3
-    ClothingUniformJumpsuitPilot: 3
-    ClothingOuterCoatBomber: 3
-    ClothingHeadsetAltPilot: 3
-    ClothingEyesGlassesPilot: 3
-    ClothingHandsGlovesPilot: 3
-    ClothingHeadHatPilot: 3
-    ClothingNeckScarfPilot: 3
-    ClothingOuterEVASuitPilot: 5
-    ClothingOuterHardsuitPilot: 3
-    ClothingShoesBootsPilot: 3
+    ClothingBackpackPilot: 4294967295 # Infinite
+    ClothingBackpackDuffelPilot: 4294967295 # Infinite
+    ClothingBackpackSatchelPilot: 4294967295 # Infinite
+    ClothingBackpackMessengerPilot: 4294967295 # Infinite
+    ClothingBeltPilot: 4294967295 # Infinite
+    ClothingMaskPilot: 4294967295 # Infinite
+    ClothingUniformJumpsuitPilot: 4294967295 # Infinite
+    ClothingOuterCoatBomber: 4294967295 # Infinite
+    ClothingHeadsetAltPilot: 4294967295 # Infinite
+    ClothingEyesGlassesPilot: 4294967295 # Infinite
+    ClothingHandsGlovesPilot: 4294967295 # Infinite
+    ClothingHeadHatPilot: 4294967295 # Infinite
+    ClothingNeckScarfPilot: 4294967295 # Infinite
+    ClothingOuterEVASuitPilot: 4294967295 # Infinite
+    ClothingOuterHardsuitPilot: 4294967295 # Infinite
+    ClothingShoesBootsPilot: 4294967295 # Infinite

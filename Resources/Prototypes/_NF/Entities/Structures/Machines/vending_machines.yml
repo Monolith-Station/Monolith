@@ -109,7 +109,7 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseStructureDisableAnchoring, VendingMachineFlatpackVend]
+  parent: [BaseStructure, VendingMachineFlatpackVend]
   id: VendingMachineExpeditionaryFlatpackVend
   name: Expeditionary FlatpackVend
   description: Essential tech for the spaceman on an expedition.
@@ -630,7 +630,7 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseStructureDisableToolUse, BaseStructureIndestructible, VendingMachineCredit]
+  parent: [BaseStructure, BaseStructureIndestructible, VendingMachineCredit]
   id: VendingMachineFuelVend
   name: FuelVend
   description: A vendor selling fuel for ship engines. Smells like ozone.
@@ -708,13 +708,18 @@
   suffix: POI
 
 - type: entity
-  parent: [BaseCiviMedVend, BaseStructureDisableAnchoring, BaseStructureIndestructible, VendingMachineWallmount]
+  parent: [BaseCiviMedVend, BaseStructureIndestructible, VendingMachineWallmount] #Mono
   id: VendingMachineCiviMed
   name: CiviMed
   description: CiviMed, distributing lifesaving meds harder than the rocks you break! Miners, DON'T DIE!
   components:
   - type: Sprite
     sprite: _NF/Structures/Machines/VendingMachines/wallcivimed.rsi
+
+- type: entity
+  parent: [BaseStructureDisableAnchoring, VendingMachineCiviMed]
+  id: VendingMachineCiviMedPOI #Mono
+  suffix: POI
 
 - type: entity
   parent: VendingMachineCredit

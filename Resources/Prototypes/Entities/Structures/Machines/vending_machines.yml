@@ -453,7 +453,7 @@
     screenState: screen
     ejectDelay: 5
     soundVend: /Audio/Machines/machine_vend_hot_drink.ogg
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: HotDrinksMachineAds
   - type: SpeakOnUIClosed
@@ -492,7 +492,7 @@
     ejectState: eject-unshaded
     denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: RobustSoftdrinksAds
   - type: SpeakOnUIClosed
@@ -637,7 +637,7 @@
     ejectState: eject-unshaded
     denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: RobustSoftdrinksAds
   - type: Sprite
@@ -671,7 +671,7 @@
     ejectState: eject-unshaded
     denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: RobustSoftdrinksAds
   - type: SpeakOnUIClosed
@@ -707,7 +707,7 @@
     ejectState: eject-unshaded
     denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: DrGibbAds
   - type: SpeakOnUIClosed
@@ -753,7 +753,7 @@
     ejectState: eject-unshaded
     denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: SmiteAds
   - type: SpeakOnUIClosed
@@ -841,7 +841,7 @@
     offState: off
     brokenState: broken
     normalState: normal-unshaded
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: DiscountDansAds
   - type: SpeakOnUIClosed
@@ -1055,7 +1055,7 @@
     normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: GetmoreChocolateCorpAds
   - type: SpeakOnUIClosed
@@ -1202,7 +1202,7 @@
     normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: BodaAds
   - type: SpeakOnUIClosed
@@ -1400,7 +1400,7 @@
     offState: off
     brokenState: broken
     normalState: normal-unshaded
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: ChangAds
   - type: SpeakOnUIClosed
@@ -1467,7 +1467,7 @@
     offState: off
     brokenState: broken
     normalState: normal-unshaded
-    initialStockQuality: 0.33
+    #initialStockQuality: 0.33 #Mono
   - type: Advertise
     pack: DonutAds
   - type: SpeakOnUIClosed

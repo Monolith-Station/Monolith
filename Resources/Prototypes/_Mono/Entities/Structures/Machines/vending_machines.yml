@@ -163,7 +163,6 @@
     # ejectState: eject-unshaded
     # denyState: deny-unshaded
     ejectDelay: 1.9
-    initialStockQuality: 0.35
 
 - type: entity
   parent: [VendingMachineAstroVend, BaseStructure]
