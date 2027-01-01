@@ -111,7 +111,7 @@ public sealed partial class ShipyardSystem
             PlayConfirmSound(player, uid, component);
         }
 
-        var value = CalculateShipResaleValue((uid, component), (int) _pricing.AppraiseGrid(shuttle, LacksPreserveOnSaleComp));
+        var value = QuoteShipSale((uid, component), player, deed);
         RefreshState(uid, bank.Balance, _cash.GetCashBalance(uid), true, GetFullName(deed), value, card, key, deed.PurchasedWithVoucher);
     }
 

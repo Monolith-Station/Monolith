@@ -65,6 +65,11 @@ public sealed partial class SaleMarketSystem : EntitySystem
 
     internal int Price(EntityUid grid, EntityUid actor, double gross, SaleLoad load = default, bool commit = false)
     {
+        return (int) Appraise(grid, actor, gross, load, commit);
+    }
+
+    internal double Appraise(EntityUid grid, EntityUid actor, double gross, SaleLoad load, bool commit = false)
+    {
         if (!TryComp<ActorComponent>(actor, out var player) || player.PlayerSession.AttachedEntity != actor)
             return 0;
 

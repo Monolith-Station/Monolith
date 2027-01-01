@@ -338,20 +338,33 @@ public sealed partial class PricingSystem : EntitySystem
         return price;
     }
 
+    // Mono Start
+    public double AppraiseForPlayer(EntityUid item, EntityUid user)
+    {
+        if (Transform(user).GridUid is not { Valid: true } grid)
+            return GetPrice(item);
+
+        var gross = GetPriceWithVendingDiscount(item, grid, out var load);
+        return _saleMarket.Appraise(grid, user, gross, load);
+    }
+    // Mono End
+
     // Begin Frontier - GetPrice variant that uses predicate
     /// <summary>
-    /// Appraises an entity, returning its price. Respects predicate - an entity that is excluded will be removed from the
+    /// Mono - Reports each item's own price before its contents. The predicate excludes entire subtrees.
     /// </summary>
     /// <param name="uid">The entity to appraise.</param>
     /// <param name="includeContents">Whether to examine its contents.</param>
     /// <param name="predicate">An optional predicate that controls whether or not the entity or its children are counted toward the total.</param>
     /// <returns>The price of the entity.</returns>
-    public double GetPriceConditional(EntityUid uid, bool includeContents = true, Func<EntityUid, bool>? predicate = null)
+    public double GetPriceConditional(EntityUid uid, bool includeContents = true, Func<EntityUid, bool>? predicate = null,
+        Action<EntityUid, double>? onItem = null)
     {
         if (predicate is not null && !predicate(uid))
             return 0.0;
 
         var price = GetPrice(uid, false);
+        onItem?.Invoke(uid, price); // Mono
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
@@ -359,7 +372,7 @@ public sealed partial class PricingSystem : EntitySystem
             {
                 foreach (var ent in container.ContainedEntities)
                 {
-                    price += GetPriceConditional(ent, true, predicate);
+                    price += GetPriceConditional(ent, true, predicate, onItem); // Mono
                 }
             }
         }
@@ -530,13 +543,15 @@ public sealed partial class PricingSystem : EntitySystem
     // End of modified code
 
     /// <summary>
-    /// Appraises a grid, this is mainly meant to be used by yarrs.
+    /// Mono - Appraises a grid, optionally reporting individual item prices for resale.
+    /// This is mainly meant to be used by yarrs.
     /// </summary>
     /// <param name="grid">The grid to appraise.</param>
     /// <param name="predicate">An optional predicate that controls whether or not the entity is counted toward the total.</param>
     /// <param name="afterPredicate">An optional predicate to run after the price has been calculated. Useful for high scores or similar.</param>
     /// <returns>The total value of the grid.</returns>
-    public double AppraiseGrid(EntityUid grid, Func<EntityUid, bool>? predicate = null, Action<EntityUid, double>? afterPredicate = null)
+    public double AppraiseGrid(EntityUid grid, Func<EntityUid, bool>? predicate = null, Action<EntityUid, double>? afterPredicate = null,
+        Action<EntityUid, double>? onItem = null)
     {
         var xform = Transform(grid);
         var price = 0.0;
@@ -545,7 +560,7 @@ public sealed partial class PricingSystem : EntitySystem
         {
             if (predicate is null || predicate(child))
             {
-                var subPrice = GetPriceConditional(child, true, predicate); // Frontier: GetPrice<GetPriceConditional, add true, predicate
+                var subPrice = GetPriceConditional(child, true, predicate, onItem); // Frontier: GetPrice<GetPriceConditional, add true, predicate // Mono
                 price += subPrice;
                 afterPredicate?.Invoke(child, subPrice);
             }

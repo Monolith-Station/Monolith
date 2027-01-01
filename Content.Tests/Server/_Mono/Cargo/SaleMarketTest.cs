@@ -33,7 +33,8 @@ public sealed class SaleMarketTest
         var market = new SaleMarket();
         var now = TimeSpan.Zero;
         var quote = market.Price(_rates, _station, _user, now, 10_000_000, default, false);
-        Assert.That(market.Price(_rates, _station, _user, now, 0.25, default, true), Is.Zero);
+        Assert.That(market.Price(_rates, _station, _user, now, 0.25, default, false), Is.EqualTo(0.25));
+        Assert.That((int) market.Price(_rates, _station, _user, now, 0.25, default, true), Is.Zero);
         Assert.That(market.Price(_rates, _station, _user, now, 10_000_000, default, true), Is.EqualTo(quote));
         Assert.That(market.Price(_rates, _station, _user, now, 100_000, default, false), Is.LessThan(10_000));
         Assert.That(market.Price(_rates, _station, _user, TimeSpan.FromHours(3), 100_000, default, false), Is.EqualTo(100_000));
@@ -50,7 +51,7 @@ public sealed class SaleMarketTest
             var load = new SaleLoad { PrintableUnits = units / parts, PrintableValue = units == 0 ? 0 : amount };
             var total = 0;
             for (var i = 0; i < parts; i++)
-                total += market.Price(_rates, _station, _user, TimeSpan.Zero, amount, load, true);
+                total += (int) market.Price(_rates, _station, _user, TimeSpan.Zero, amount, load, true);
             return total;
         }
 
@@ -62,7 +63,7 @@ public sealed class SaleMarketTest
     public void MaterialsAndPrintables()
     {
         var market = new SaleMarket();
-        int Quote(int value, SaleLoad load = default) => market.Price(_rates, _station, _user, TimeSpan.Zero, value, load, false);
+        int Quote(int value, SaleLoad load = default) => (int) market.Price(_rates, _station, _user, TimeSpan.Zero, value, load, false);
         Assert.That(Quote(100_000), Is.EqualTo(100_000));
         Assert.That(Quote(5_000_000, new SaleLoad { Materials = 5_000_000 }), Is.InRange(Quote(5_000_000) + 1, 4_999_999));
         var printed = new SaleLoad { PrintableUnits = 2000, PrintableValue = 100_000 };
@@ -91,7 +92,7 @@ public sealed class SaleMarketTest
         var market = new SaleMarket();
         var total = 0;
         for (var i = 0; i <= 18; i++)
-            total += market.Price(_rates, _station, _user, TimeSpan.FromMinutes(10 * i), grossPerLoad, default, true);
+            total += (int) market.Price(_rates, _station, _user, TimeSpan.FromMinutes(10 * i), grossPerLoad, default, true);
         Assert.That(total, Is.InRange(low, high));
     }
 }

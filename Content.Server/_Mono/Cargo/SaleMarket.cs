@@ -26,7 +26,7 @@ public sealed partial class SaleMarketRates
     [DataField(required: true)] public double StationMaxDiscount;
 }
 
-internal struct SaleLoad
+internal record struct SaleLoad
 {
     public double Materials;
     public double PrintableValue;
@@ -47,7 +47,7 @@ internal sealed class SaleMarket
     private Dictionary<(EntityUid, NetUserId), Demand> _sellers = new();
     private Dictionary<EntityUid, Demand> _stations = new();
 
-    public int Price(SaleMarketRates rates, EntityUid station, NetUserId user, TimeSpan now,
+    public double Price(SaleMarketRates rates, EntityUid station, NetUserId user, TimeSpan now,
         double gross, SaleLoad load, bool commit)
     {
         if (!double.IsFinite(gross) || gross <= 0)
@@ -70,11 +70,11 @@ internal sealed class SaleMarket
         var demand = Math.Max(0, market.Value - (now - market.Updated).TotalHours * rates.StationRecoveryPerHour);
         var local = Marginal(demand, sold, rates.StationFullPrice, rates.StationTail);
         var net = sold - (sold - local) * rates.StationMaxDiscount;
-        var price = (int)(gross * (net / weighted));
-        if (price <= 0)
+        var price = gross * (net / weighted);
+        if (!double.IsFinite(price) || price <= 0 || price > int.MaxValue)
             return 0;
 
-        if (commit)
+        if (commit && price >= 1)
         {
             _sellers[(station, user)] = new Demand(now, value + sold, units + soldUnits);
             _stations[station] = new Demand(now, demand + local);
