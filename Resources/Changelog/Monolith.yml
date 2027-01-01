@@ -29410,3 +29410,18 @@ Entries:
   id: 3103
   time: '2026-12-31T16:29:43.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5381
+- author: kasature90
+  changes:
+    - type: Add
+      message: >-
+        Added some wreck survey terminals you can place in strat POI menu that
+        like, give you contracts for stuff on derelict wrecks.
+    - type: Tweak
+      message: >-
+        Close/safe wrecks are pretty shit quality (damage-wise) now, so you have
+        to go far out for the pristine ones.
+    - type: Tweak
+      message: Increased derelict spawn count to 6-12
+  id: 3104
+  time: '2027-01-01T12:27:13.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5406
