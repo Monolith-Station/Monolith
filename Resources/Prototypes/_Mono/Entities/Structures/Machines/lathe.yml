@@ -859,6 +859,17 @@
   parent: IndustrialFurnaceEconomy
   suffix: POI
   components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Sprite
     offset: -0.5,0
   - type: EntityStorage
@@ -880,6 +891,17 @@
   parent: PrecisionAssemblerEconomy
   suffix: POI
   components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Sprite
     offset: -0.5,0
   - type: EntityStorage

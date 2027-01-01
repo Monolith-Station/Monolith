@@ -55,7 +55,7 @@
     - { category: strategic-category-power, prototype: NuclearReactorMonitor, price: 25000, seconds: 7200 }
     - { category: strategic-category-power, prototype: GasTurbineMonitor, price: 25000, seconds: 7200 }
     - { category: strategic-category-services, prototype: WreckSurveyTerminal, price: 100000, seconds: 0, menuOnly: true }
-    - { category: strategic-category-services, prototype: MachineCryoSleepPod, price: 125000, seconds: 0, menuOnly: true }
+    - { category: strategic-category-services, prototype: MachineCryoSleepPodPOI, price: 125000, seconds: 0, menuOnly: true }
     - { category: strategic-category-services, prototype: ComputerStrategicControlTerminal, price: 2000000, seconds: 32400 }
     - { category: strategic-category-services, prototype: ComputerStrategicStockpileTerminal, price: 500000, seconds: 14400 }
     - { category: strategic-category-services, prototype: ComputerStrategicDrydockTerminal, price: 1500000, seconds: 27000 }
