@@ -162,6 +162,7 @@
           - StrategicHellfireFreezer
           - StrategicHellfireHeater
           - StrategicArcFurnaceBoard
+          - StrategicArcFurnaceFlatpack
         - type: Drydock
           deedPrototype: ShuttleDeed
           maxStoredHulls: 2

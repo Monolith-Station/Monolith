@@ -705,6 +705,30 @@
 
 - type: entity
   parent: BaseFlatpack
+  id: IndustrialFurnaceEconomyFlatpack
+  name: industrial arc furnace flatpack
+  components:
+  - type: Flatpack
+    entity: IndustrialFurnaceEconomy
+
+- type: entity
+  parent: BaseFlatpack
+  id: PrecisionAssemblerEconomyFlatpack
+  name: precision assembler flatpack
+  components:
+  - type: Flatpack
+    entity: PrecisionAssemblerEconomy
+
+- type: entity
+  parent: BaseFlatpack
+  id: MachineCryoSleepPodFlatpack
+  name: cryo sleep chamber flatpack
+  components:
+  - type: Flatpack
+    entity: MachineCryoSleepPod
+
+- type: entity
+  parent: BaseFlatpack
   id: ResearchAndDevelopmentServerMercFlatpack
   name: mercenary R&D server flatpack
   description: A flatpack used for constructing a mercenary R&D server.

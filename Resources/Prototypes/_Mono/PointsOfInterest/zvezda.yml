@@ -63,6 +63,7 @@
         - ZvezdaGeneticDatabaseBoard
         - ZvezdaBodyScannerBoard
         - ZvezdaMedicalScannerBoard
+        - ZvezdaCryoSleepPodFlatpack
         - ZvezdaCloningConsoleBoard
         - ZvezdaCloningPodBoard
         - StrategicShield250Board

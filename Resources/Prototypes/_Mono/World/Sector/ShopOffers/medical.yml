@@ -83,6 +83,12 @@
   resourceCost: { Parts: 30, Fuel: 12 }
 
 - type: strategicShopOffer
+  id: ZvezdaCryoSleepPodFlatpack
+  product: MachineCryoSleepPodFlatpack
+  cashCost: 125000
+  resourceCost: { Parts: 20, Fuel: 5 }
+
+- type: strategicShopOffer
   id: ZvezdaCloningConsoleBoard
   product: CloningConsoleComputerCircuitboard
   cashCost: 250000
