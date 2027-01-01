@@ -6,6 +6,7 @@ using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
+using Content.Server.PowerCell;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Item.ItemToggle;
@@ -16,6 +17,7 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.Physics;
+using Content.Shared.Timing;
 using Content.Shared.Traits.Assorted;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
@@ -101,6 +103,8 @@ public sealed partial class ExpeditionSquadSystem
 {
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private DefibrillatorSystem _defib = default!;
+    [Dependency] private PowerCellSystem _cells = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
     [Dependency] private RottingSystem _rotting = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
     private HashSet<Entity<MobStateComponent>> _casualties = new();
@@ -165,6 +169,8 @@ public sealed partial class ExpeditionSquadSystem
             var defib = soldier.DefibrillatorItem;
             if (!InRig(uid, soldier, defib) || HasComp<UnrevivableComponent>(patient) || _rotting.IsRotten(patient) ||
                 !TryComp<DefibrillatorComponent>(defib, out var device) ||
+                !TryComp<UseDelayComponent>(defib, out var delay) || _useDelay.IsDelayed((defib, delay), device.DelayId) ||
+                !_cells.HasActivatableCharge(defib) ||
                 !_thresholds.TryGetThresholdForState(patient, MobState.Dead, out var threshold))
                 return default;
             if ((float) damage.TotalDamage - EffectiveHealing(damage, device.ZapHeal) < (float) threshold.Value)

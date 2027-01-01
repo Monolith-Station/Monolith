@@ -51,6 +51,7 @@ public sealed partial class PathfindingSystem
         SubscribeLocalEvent<CollisionLayerChangeEvent>(OnCollisionLayerChange);
         SubscribeLocalEvent<PhysicsBodyTypeChangedEvent>(OnBodyTypeChange);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChange);
+        SubscribeLocalEvent<Content.Shared.Tag.TagComponent, AnchorStateChangedEvent>(OnBridgeAnchorChanged); // Mono
         _transform.OnGlobalMoveEvent += OnMoveEvent;
     }
 

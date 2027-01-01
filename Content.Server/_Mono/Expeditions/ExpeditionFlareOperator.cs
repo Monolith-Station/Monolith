@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server.Light.Components;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Shared.Hands.Components;
@@ -11,6 +12,26 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._Mono.Expeditions;
+
+[RegisterComponent]
+public sealed partial class ExpeditionFlareComponent : Component
+{
+    [DataField(required: true)] public float StartRadius;
+    [DataField(required: true)] public float Radius;
+    [DataField(required: true)] public float Warmup;
+
+    public float LightRadius(ExpendableLightComponent light, float endRadius)
+    {
+        if (light.CurrentState == ExpendableLightState.Fading)
+            return light.FadeOutDuration > 0
+                ? float.Lerp(endRadius, Radius, Math.Clamp(light.StateExpiryTime / light.FadeOutDuration, 0f, 1f))
+                : 0f;
+
+        return Warmup > 0
+            ? float.Lerp(StartRadius, Radius, Math.Clamp((light.GlowDuration - light.StateExpiryTime) / Warmup, 0f, 1f))
+            : Radius;
+    }
+}
 
 public sealed partial class ExpeditionFlareOperator : ExpeditionOperator
 {

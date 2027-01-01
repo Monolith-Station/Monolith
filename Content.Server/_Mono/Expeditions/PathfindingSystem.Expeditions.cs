@@ -15,6 +15,29 @@ public sealed partial class PathfindingSystem
 {
     [Dependency] private TagSystem _tags = default!;
 
+    private void OnBridgeAnchorChanged(Entity<TagComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        var xform = args.Transform;
+        if (xform.GridUid is not { } grid || xform.ParentUid != grid ||
+            !TryComp<GridPathfindingComponent>(grid, out var paths) || Count<ExpeditionHazardComponent>() == 0)
+            return;
+
+        var origin = GetOrigin(xform.LocalPosition);
+        if (!paths.Chunks.ContainsKey(origin) || paths.DirtyChunks.Contains(origin) ||
+            !TryComp<MapGridComponent>(grid, out var floor))
+            return;
+
+        var tile = _maps.TileIndicesFor(grid, floor, xform.Coordinates);
+        foreach (var uid in _maps.GetAnchoredEntities(grid, floor, tile))
+        {
+            if (TryComp<ExpeditionHazardComponent>(uid, out var hazard) && hazard.Bridge is { } bridge && _tags.HasTag(ent.Comp, bridge))
+            {
+                QueueChunk((grid, paths), origin, true);
+                return;
+            }
+        }
+    }
+
     internal bool HazardousTile(EntityUid grid, MapGridComponent floor, Vector2i tile)
     {
         if (Count<ExpeditionHazardComponent>() == 0)

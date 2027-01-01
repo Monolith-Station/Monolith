@@ -56,13 +56,17 @@
     netsync: false
   - type: IgnitionSource
     temperature: 1000
+  - type: ExpeditionFlare
+    startRadius: &flareStart 2.5
+    radius: &flareRadius 10.0
+    warmup: &flareWarmup 45.0
   - type: LightBehaviour
     behaviours:
     - !type:FadeBehaviour # have the radius start small and get larger as it starts to burn
       id: turn_on
-      maxDuration: 45.0
-      startValue: 2.5
-      endValue: 10.0
+      maxDuration: *flareWarmup
+      startValue: *flareStart
+      endValue: *flareRadius
     - !type:RandomizeBehaviour # weaker flicker as it fades out
       id: fade_out
       interpolate: Nearest

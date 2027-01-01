@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.GameTicking;
+using Content.Server.Light.Components;
 using Content.Server.Salvage;
 using Content.Server.Speech;
 using Content.Shared.Containers.ItemSlots;
@@ -451,14 +452,25 @@ public sealed partial class ExpeditionSquadSystem
         _lookup.GetEntitiesInRange(point, senses.LightRange, _lights, LookupFlags.Approximate | LookupFlags.All);
         foreach (var (uid, light) in _lights)
         {
-            if (!light.Enabled || light.ContainerOccluded || light.Energy <= 0 || light.Radius <= 0)
+            if (light.ContainerOccluded || light.Energy <= 0)
+                continue;
+
+            var radius = light.Radius;
+            if (!light.Enabled)
+            {
+                if (!TryComp<ExpeditionFlareComponent>(uid, out var flare) ||
+                    !TryComp<ExpendableLightComponent>(uid, out var burn) || !burn.Activated)
+                    continue;
+                radius = flare.LightRadius(burn, radius);
+            }
+            if (radius <= 0)
                 continue;
 
             var (source, rotation) = _transform.GetWorldPositionRotation(uid);
             source += rotation.RotateVec(light.Offset);
-            var strength = light.Energy * (1f - (source - point.Position).LengthSquared() / (light.Radius * light.Radius));
+            var strength = light.Energy * (1f - (source - point.Position).LengthSquared() / (radius * radius));
             if (strength >= senses.Twilight && (!light.CastShadows ||
-                _occluders.InRangeUnoccluded(new MapCoordinates(source, point.MapId), point, light.Radius, ignoreTouching: false)))
+                _occluders.InRangeUnoccluded(new MapCoordinates(source, point.MapId), point, radius, ignoreTouching: false)))
                 return true;
         }
         return false;
