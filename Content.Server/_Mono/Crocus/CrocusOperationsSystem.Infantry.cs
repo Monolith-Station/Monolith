@@ -19,52 +19,58 @@ public sealed partial class CrocusOperationsSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
 
+    internal record struct Force(int Players, int Bots)
+    {
+        public int Total => Players + Bots;
+    }
+
     private void Reinforce(EntityUid uid, CrocusOperationsComponent ops)
     {
         if (!TryComp<CrocusStatisticsComponent>(uid, out var stats))
             return;
 
-        var tsf = 0;
-        var pdv = 0;
+        var tsf = new Force();
+        var pdv = new Force();
         var players = EntityQueryEnumerator<CrocusDeploymentComponent, ActorComponent>();
         while (players.MoveNext(out var mob, out var deployment, out _))
         {
             if (_mob.IsDead(mob))
                 continue;
             if (deployment.Team == stats.Tsf)
-                tsf++;
+                tsf.Players++;
             else if (deployment.Team == stats.Pdv)
-                pdv++;
+                pdv.Players++;
         }
 
-        var tsfBots = 0;
-        var pdvBots = 0;
         var bots = EntityQueryEnumerator<CrocusInfantryComponent>();
         while (bots.MoveNext(out var bot, out var infantry))
         {
             if (_mob.IsDead(bot))
                 continue;
             if (infantry.Tsf)
-                tsfBots++;
+                tsf.Bots++;
             else
-                pdvBots++;
+                pdv.Bots++;
         }
 
-        var strength = Math.Max(ops.TeamSize, Math.Max(tsf, pdv));
-        Deploy(ops, ops.TsfSquad, "TsfInfantry", strength - tsf, tsfBots);
-        Deploy(ops, ops.PdvSquad, "PdvInfantry", strength - pdv, pdvBots);
+        Deploy(ops, ops.TsfSquad, "TsfInfantry", tsf, pdv);
+        Deploy(ops, ops.PdvSquad, "PdvInfantry", pdv, tsf);
     }
 
-    internal static bool NeedsSquad(CrocusOperationsComponent ops, int deficit, int deployed, int size)
+    internal static bool NeedsSquad(CrocusOperationsComponent ops, Force team, Force enemy, int size)
     {
-        return size > 0 && deployed + size <= ops.MaxSquads * size && deficit - deployed >= size / 2f;
+        if (size <= 0 || team.Bots + size > ops.MaxSquads * size)
+            return false;
+
+        var missing = Math.Max(ops.TeamSize, enemy.Players) - team.Total;
+        return missing >= size / 2f || enemy.Total - team.Total > size / 2f;
     }
 
     internal void Deploy(CrocusOperationsComponent ops, EntProtoId<ExpeditionSquadSpawnerComponent> prototype,
-        string job, int deficit, int deployed)
+        string job, Force team, Force enemy)
     {
         if (!_prototypes.Index(prototype).TryComp<ExpeditionSquadSpawnerComponent>(out var marker, Factory) ||
-            !NeedsSquad(ops, deficit, deployed, marker.Members.Count))
+            !NeedsSquad(ops, team, enemy, marker.Members.Count))
             return;
 
         var spots = new List<Vector2i>();

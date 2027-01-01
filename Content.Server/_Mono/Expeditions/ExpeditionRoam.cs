@@ -62,7 +62,7 @@ internal sealed class ExpeditionRoam(Vector2 home, ExpeditionRoamSettings settin
 
     public ExpeditionStair? Route(EntityUid from, TimeSpan now)
     {
-        if (Return is { } back && back.From == from && now >= ReturnAt)
+        if (Return is { } back && back.From == from && from != ObjectiveFloor && now >= ReturnAt)
             return back;
         if (Transfer is { } stair && stair.From == from && now < TransferUntil)
             return stair;
