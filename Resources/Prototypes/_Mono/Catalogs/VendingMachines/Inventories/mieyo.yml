@@ -10,7 +10,7 @@
     Hypospray: 2
 
 - type: vendingMachineInventory
-  id: MieyoAutomatedTraderPOI
+  id: MieyoAutomatedTraderPOI #Mono
   startingInventory:
     MotionDetectorMMC: 4294967295
     NaniteApplicatorMMC: 4294967295

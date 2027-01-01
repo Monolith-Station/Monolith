@@ -28,7 +28,7 @@
     DrinkMugRed: 2
 
 - type: vendingMachineInventory
-  id: BaristaVendInventoryPOI
+  id: BaristaVendInventoryPOI #Mono
   startingInventory:
     ReagentContainerBlackTeaPouch: 4294967295
     ReagentContainerGreenTeaPouch: 4294967295

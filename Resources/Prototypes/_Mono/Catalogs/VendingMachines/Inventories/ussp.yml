@@ -47,7 +47,7 @@
     USSPLatheFlatpack: 4294967295 # Infinite
 
 - type: vendingMachineInventory
-  id: USSPVendInventoryPOI
+  id: USSPVendInventoryPOI #Mono
   startingInventory:
     MagazineDP29: 4294967295
     Magazine762x39mmFMJ: 4294967295

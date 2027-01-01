@@ -96,7 +96,7 @@
     ToxinChemistryBottle: 4294967295
 
 - type: vendingMachineInventory
-  id: ChemVendInventorySyndicatePOI
+  id: ChemVendInventorySyndicatePOI #Mono
   startingInventory:
     Jug: 4294967295
     JugAluminium: 4294967295
