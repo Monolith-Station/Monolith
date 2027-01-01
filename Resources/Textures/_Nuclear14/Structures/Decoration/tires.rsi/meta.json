@@ -7,25 +7,25 @@
     "y": 32
   },
   "states": [
-    {
-      "name": "junktire1",
-      "directions": 4
-    },
-    {
-      "name": "junktire2",
-      "directions": 4
-    },
-    {
-      "name": "junktire3",
-      "directions": 4
-    },
-    {
-      "name": "junktire4",
-      "directions": 4
-    },
-    {
-      "name": "junktire5",
-      "directions": 4
-    }
+    { "name": "junktire1" },
+    { "name": "junktire1-2" },
+    { "name": "junktire1-3" },
+    { "name": "junktire1-4" },
+    { "name": "junktire2" },
+    { "name": "junktire2-2" },
+    { "name": "junktire2-3" },
+    { "name": "junktire2-4" },
+    { "name": "junktire3" },
+    { "name": "junktire3-2" },
+    { "name": "junktire3-3" },
+    { "name": "junktire3-4" },
+    { "name": "junktire4" },
+    { "name": "junktire4-2" },
+    { "name": "junktire4-3" },
+    { "name": "junktire4-4" },
+    { "name": "junktire5" },
+    { "name": "junktire5-2" },
+    { "name": "junktire5-3" },
+    { "name": "junktire5-4" }
   ]
 }

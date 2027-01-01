@@ -122,42 +122,48 @@
       "name": "sink",
       "directions": 4
     },
-    {
-      "name": "scattered_papers",
-      "directions": 8
-    },
-    {
-      "name": "papers_1",
-      "directions": 4
-    },
-    {
-      "name": "papers_2",
-      "directions": 4
-    },
-    {
-      "name": "papers_3",
-      "directions": 4
-    },
-    {
-      "name": "woodscrap",
-      "directions": 8
-    },
-    {
-      "name": "brickrubble",
-      "directions": 8
-    },
-    {
-      "name": "cardboard",
-      "directions": 8
-    },
-    {
-      "name": "pallet",
-      "directions": 4
-    },
-    {
-      "name": "pallet_stack",
-      "directions": 4
-    },
+    { "name": "scattered_papers" },
+    { "name": "scattered_papers-2" },
+    { "name": "scattered_papers-3" },
+    { "name": "scattered_papers-4" },
+    { "name": "scattered_papers-5" },
+    { "name": "scattered_papers-6" },
+    { "name": "scattered_papers-7" },
+    { "name": "scattered_papers-8" },
+    { "name": "papers_1" },
+    { "name": "papers_1-2" },
+    { "name": "papers_1-3" },
+    { "name": "papers_1-4" },
+    { "name": "papers_2" },
+    { "name": "papers_2-2" },
+    { "name": "papers_2-3" },
+    { "name": "papers_2-4" },
+    { "name": "papers_3" },
+    { "name": "papers_3-2" },
+    { "name": "papers_3-3" },
+    { "name": "papers_3-4" },
+    { "name": "woodscrap" },
+    { "name": "woodscrap-2" },
+    { "name": "woodscrap-3" },
+    { "name": "woodscrap-4" },
+    { "name": "woodscrap-5" },
+    { "name": "woodscrap-6" },
+    { "name": "brickrubble" },
+    { "name": "brickrubble-2" },
+    { "name": "brickrubble-3" },
+    { "name": "brickrubble-4" },
+    { "name": "brickrubble-5" },
+    { "name": "brickrubble-6" },
+    { "name": "cardboard" },
+    { "name": "cardboard-2" },
+    { "name": "cardboard-3" },
+    { "name": "cardboard-4" },
+    { "name": "cardboard-5" },
+    { "name": "cardboard-6" },
+    { "name": "pallet" },
+    { "name": "pallet-2" },
+    { "name": "pallet_stack" },
+    { "name": "pallet_stack-2" },
     {
       "name": "brickpile"
     },

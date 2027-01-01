@@ -57,7 +57,7 @@
     sprite: _Nuclear14/Structures/Furniture/barricades.rsi
     netsync: false
     state: iron_barricade
-    snapCardinals: true
+    noRot: true # Mono
   - type: Damageable
     damageModifierSet: Metallic
     damageContainer: Inorganic

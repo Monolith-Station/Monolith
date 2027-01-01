@@ -8,6 +8,7 @@
     - type: Sprite
       netsync: false
       drawdepth: Overdoors
+      noRot: true # Mono
       sprite: _Nuclear14/Structures/Furniture/barricades.rsi
       state: boarded
     - type: Icon
@@ -60,6 +61,7 @@
           path:
             "/Audio/Weapons/grille_hit.ogg"
     - type: Sprite
+      noRot: true # Mono
       sprite: _Nuclear14/Structures/Windows/windowbars.rsi
       state: icon
     - type: Icon

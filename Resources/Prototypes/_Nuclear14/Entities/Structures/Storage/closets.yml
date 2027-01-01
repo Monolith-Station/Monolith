@@ -231,6 +231,7 @@
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Storage/Closets/cabinet.rsi
+    noRot: true # Mono
   - type: Damageable
     damageModifierSet: Wood
     damageContainer: Inorganic
@@ -306,7 +307,7 @@
   - type: Sprite
     drawdepth: WallMountedItems
     netsync: false
-    noRot: false
+    noRot: true # Mono
     sprite: _Nuclear14/Structures/Storage/Closets/medicabinet.rsi
     layers:
     - state: closet

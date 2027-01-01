@@ -9,6 +9,9 @@
     snap:
     - Window
   components:
+  # Mono
+  - type: Sprite
+    noRot: true
   - type: MeleeSound
     soundGroups:
       Brute:
