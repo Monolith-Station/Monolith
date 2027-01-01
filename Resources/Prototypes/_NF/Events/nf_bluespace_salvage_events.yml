@@ -21,7 +21,7 @@
         nameDataset: NamesScrap
         nameDatasetType: Nanotrasen # they're shuttles
         minCount: 6
-        maxCount: 6
+        maxCount: 12
         minimumDistance: 3000
         maximumDistance: 21000
         addComponents:
