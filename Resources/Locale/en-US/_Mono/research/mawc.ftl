@@ -11,6 +11,7 @@ research-technology-mawc-vouchers-t2 = MAWC Medium Nanoforge Access
 research-technology-mawc-mask = MAWC Advanced Visor Production
 research-technology-mawc-cyborg-basic = MAWC Basic Silicon Production
 research-technology-mawc-scrapbag-holding = MAWC Advanced Scrapbag
+research-technology-mawc-neuroglia = M-EC AR-I "Neuroglia"
 # T3
 research-technology-mawc-weapons-advanced = MAWC Anti-Materiel Armament
 research-technology-mawc-vouchers-t3 = MAWC Subcapital Nanoforge Access

@@ -118,7 +118,7 @@ public sealed partial class MieyoWheelSystem : EntitySystem
         if (!ev.NetworkOnly)
         {
             var main = Layer(menu, "Marks");
-            foreach (var choice in Enum.GetValues<TacticalMark>())
+            foreach (var choice in ev.Marks)
             {
                 if (choice == TacticalMark.Contact)
                     continue;

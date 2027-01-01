@@ -7,3 +7,12 @@
     targetBodyPart: Head
     targetOrgan: neural
     newPartProto: OrganMAWCNeuroglia
+
+- type: entity
+  parent: BaseMMCImplantFlatpack
+  id: AutosurgeonMAWCNeurogliaFlatpack
+  name: MAWC autosurgeon (M-EC AR-I Neuroglia) flatpack
+  description: ""
+  components:
+  - type: Flatpack
+    entity: AutosurgeonMAWCNeuroglia

@@ -87,7 +87,7 @@ public sealed partial class TacticalLinkSystem : EntitySystem
         ent.Comp.Configuring = true;
         args.Handled = true;
         RaiseNetworkEvent(new OpenTacticalSettingsEvent(keys == null ? [] : [.. keys.Channels], ent.Comp.Channel ?? keys?.DefaultChannel,
-            ent.Comp.Frequency, _prototypes.Index(handheld).Frequency, ent.Comp.Mark), actor.PlayerSession);
+            ent.Comp.Frequency, _prototypes.Index(handheld).Frequency, ent.Comp.Mark) { Marks = ent.Comp.Marks }, actor.PlayerSession);
     }
 
     private void OnConfigure(SetTacticalSettingsEvent msg, EntitySessionEventArgs args)
@@ -100,7 +100,7 @@ public sealed partial class TacticalLinkSystem : EntitySystem
         if (!link.Configuring || !link.Advanced && (msg.Frequency != null || msg.Mark != TacticalMark.Position))
             return;
         link.Configuring = false;
-        if (!Enum.IsDefined(msg.Mark) || msg.Mark == TacticalMark.Contact)
+        if (msg.Mark == TacticalMark.Contact || Array.IndexOf(link.Marks, msg.Mark) < 0)
             return;
         string network;
         if (msg.Frequency is { } frequency)

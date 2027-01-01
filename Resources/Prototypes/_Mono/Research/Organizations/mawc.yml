@@ -117,6 +117,19 @@
   - UniversalMaterialResearchT2
   position: 6, -15
 
+- type: technology
+  id: MAWCNeuroglia
+  name: research-technology-mawc-neuroglia
+  entityIcon: OrganMAWCNeuroglia
+  discipline: MAWC
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - AutosurgeonMAWCNeuroglia
+  technologyPrerequisites:
+  - UniversalMaterialResearchT2
+  position: 7, -14
+
 ### T3
 - type: technology
   id: MAWCWeaponsAdvanced

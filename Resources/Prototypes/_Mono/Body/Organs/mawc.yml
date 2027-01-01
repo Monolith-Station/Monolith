@@ -7,3 +7,19 @@
   - type: Sprite
     sprite: _Mono/Objects/Misc/neuroglia.rsi
     state: icon
+  - type: Organ
+    onAdd:
+    - type: TacticalLink
+      marks: [Position, Danger, Rally, Medical, Scrap]
+      action: ActionMMCShirase
+      settingsAction: ActionMMCShiraseSettings
+      handheldChannel: Handheld
+      sounds:
+        Position: { path: /Audio/_Mono/Mieyo/position.ogg, params: { volume: -8 } }
+        Danger: { path: /Audio/_Mono/Mieyo/danger.ogg, params: { volume: -7 } }
+        Rally: { path: /Audio/_Mono/Mieyo/rally.ogg, params: { volume: -8 } }
+        Medical: { path: /Audio/_Mono/Mieyo/medical.ogg, params: { volume: -8 } }
+        Contact: { path: /Audio/_Mono/Mieyo/contact.ogg, params: { volume: -8 } }
+        Scrap: { path: /Audio/Items/wrench_drop.ogg, params: { volume: -8 } }
+      lifetime: 8
+      advanced: true

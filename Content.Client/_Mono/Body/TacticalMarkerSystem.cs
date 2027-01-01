@@ -147,6 +147,7 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
                         TacticalMark.Danger => "mmc-danger-label",
                         TacticalMark.Rally => "mmc-rally-label",
                         TacticalMark.Medical => "mmc-medical-label",
+                        TacticalMark.Scrap => "mawc-scrap-label",
                         _ => "mmc-ping-label",
                     }, ("distance", distance)).ToUpperInvariant();
                     marker.Width = handle.GetDimensions(_font, marker.Label, 1f).X;
@@ -158,6 +159,7 @@ public sealed partial class TacticalMarkerSystem : EntitySystem
                     TacticalMark.Contact => Color.Orange,
                     TacticalMark.Rally => Color.LimeGreen,
                     TacticalMark.Medical => Color.HotPink,
+                    TacticalMark.Scrap => Color.Gold,
                     _ => Color.Cyan,
                 };
                 var remaining = (float) (marker.Expires - system._clock.CurTime).TotalSeconds;

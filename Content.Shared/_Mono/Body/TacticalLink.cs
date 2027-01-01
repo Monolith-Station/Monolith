@@ -17,6 +17,7 @@ public sealed partial class TacticalLinkComponent : Component
     [DataField] public EntProtoId? SettingsAction;
     [DataField] public ProtoId<RadioChannelPrototype>? HandheldChannel;
     [DataField] public bool Advanced;
+    [DataField] public TacticalMark[] Marks = [TacticalMark.Position, TacticalMark.Danger, TacticalMark.Rally, TacticalMark.Medical];
     public EntityUid? ActionId;
     public EntityUid? SettingsId;
     public string? Channel;
@@ -45,12 +46,14 @@ public enum TacticalMark : byte
     Rally,
     Medical,
     Contact,
+    Scrap,
 }
 
 [Serializable, NetSerializable]
 public sealed class OpenTacticalSettingsEvent(string[] channels, string? selected, int? frequency, int defaultFrequency, TacticalMark mark) : EntityEventArgs
 {
     public bool NetworkOnly;
+    public TacticalMark[] Marks = [];
     public string[] Channels = channels;
     public string? Selected = selected;
     public int? Frequency = frequency;
