@@ -29465,3 +29465,16 @@ Entries:
   id: 3108
   time: '2027-01-01T16:52:52.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/5411
+- author: Corrupt142
+  changes:
+    - type: Add
+      message: Ganymede exists now..
+    - type: Add
+      message: >-
+        New T4 PDV ship: Enceladus (PDV version of luda with less sandbox and a
+        little bit cheaper)
+    - type: Tweak
+      message: Nuravar is now armed with a couple TOVEKS (Fractures beware..)
+  id: 3109
+  time: '2027-01-01T18:00:36.0000000+00:00'
+  url: https://github.com/Monolith-Station/Monolith/pull/5390
